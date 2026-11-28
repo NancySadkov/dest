@@ -26870,3 +26870,38 @@ count.
     grep_checks          4,087 -> 4,018   (-69)
       3d16:1558 (panel row shading)        -21
       4b0a:09ce (stash record builder)     -48
+
+
+## `saveui_readLine` (4528:1104): 25 hits down to 5, grep 4,018 -> 3,999 (-19)
+
+    iVar3 -> lineLen   the line length, bounded at 0x4f
+    iVar2 -> readRes   read()'s result: 1 when a byte arrived
+             allocHi   (lineLen + 1) >> 15, the allocation's high word
+    unaff_DI -> diArg  the value the image leaves in DI
+
+**`pcVar1` is left (5 occurrences).** Line 756 is
+
+    pcVar1 = strcpy((char *)CONCAT22(iVar2,pcVar1), (char *)src);
+
+- the right-hand `pcVar1` is the block `ovr_stshAlloc` just returned, and the left-hand one is the
+`strcpy` result that is returned at 758. One statement, two roles, no boundary: renaming either side
+alone would make the other undefined, and renaming both would need two different identifiers inside one
+expression, which the per-line substitution cannot express without rewriting the statement. That is a
+deliberate stop, not an oversight.
+
+## Measured (HEAD ccfd93d8 -> this commit)
+
+    grep_checks          4,018 -> 3,999   (-19)   -- below 4,000 for the first time
+    REBUILT.EXE          448,066 -> 448,082   (+16: frame reshuffle)
+    build 65/65, LINK.LOG 0 errors
+    compare_state        identical 734 / 7 different / 889 missing (unchanged)
+    diff_dgroup          288/1,805 matched (unchanged)
+    compare_runtime      280 identical / 11 different at entry, init_game and key (unchanged)
+    structural_deficits  two game bodies: 7e7c:0b9c (177/187), 77eb:0d61 (54/58)
+
+## Turn total (HEAD 4a5a9c42 -> here)
+
+    grep_checks          4,087 -> 3,999   (-88)
+      3d16:1558 (panel row shading)        -21
+      4b0a:09ce (stash record builder)     -48
+      4528:1104 (read a save line)         -19

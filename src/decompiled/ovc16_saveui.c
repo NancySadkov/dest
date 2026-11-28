@@ -728,32 +728,33 @@ char * __cdecl16far saveui_readLine(int fd)
 
 {
   char *pcVar1;
-  int iVar2;
-  int iVar3;
-  uint unaff_DI;
+  int readRes;             /* read()'s result: 1 when a byte arrived */
+  int allocHi;             /* (lineLen + 1) >> 15, the allocation's high word */
+  int lineLen;              /* the line length, bounded at 0x4f */
+  uint diArg;               /* the value the image leaves in DI */
   uint8_t *src;
   uint8_t lineBuf;
   
-  iVar3 = 0;
-  while (iVar3 < 0x4f) {
-    iVar2 = read(fd,(void *)CONCAT22(1,_SS),unaff_DI);
-    if ((iVar2 != 1) || ((&lineBuf)[iVar3] == 0xa)) break;
-    if ((&lineBuf)[iVar3] != 0xd) {
-      iVar3 = iVar3 + 1;
+  lineLen = 0;
+  while (lineLen < 0x4f) {
+    readRes = read(fd,(void *)CONCAT22(1,_SS),diArg);
+    if ((readRes != 1) || ((&lineBuf)[lineLen] == 0xa)) break;
+    if ((&lineBuf)[lineLen] != 0xd) {
+      lineLen = lineLen + 1;
     }
   }
   if (lineBuf == 0x1a) {
-    iVar3 = 0;
+    lineLen = 0;
   }
-  (&lineBuf)[iVar3] = 0x0;
-  if (iVar3 == 0) {
+  (&lineBuf)[lineLen] = 0x0;
+  if (lineLen == 0) {
     pcVar1 = (char *)0x0;
   }
   else {
     src = (uint8_t *)CONCAT22(_SS,&lineBuf);
-    iVar2 = iVar3 + 1 >> 0xf;
-    pcVar1 = ovr_stshAlloc((long)(iVar3 + 1));
-    pcVar1 = strcpy((char *)CONCAT22(iVar2,pcVar1),(char *)src);
+    allocHi = lineLen + 1 >> 0xf;
+    pcVar1 = ovr_stshAlloc((long)(lineLen + 1));
+    pcVar1 = strcpy((char *)CONCAT22(allocHi,pcVar1),(char *)src);
   }
   return pcVar1;
 }
