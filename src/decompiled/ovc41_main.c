@@ -437,17 +437,17 @@ uint __cdecl16far ovc41_settleAgentCombat(agnt_t far *a,agnt_t far *b,uint16_t a
 void __cdecl16far ovc41_usesPlay_sfxU(void)
 
 {
-  uint *puVar1;
+  uint *flagsPtr;           /* &Agnts[i].flags, for the read-modify-write */
   uint16_t unk;
-  int iVar2;
+  int agntIdx;              /* 0 .. AgntCount */
 
   if (AgntFlag1) {
-    for (iVar2 = 0; iVar2 < (int)(uint)AgntCount; iVar2 = iVar2 + 1) {
-      if ((Agnts[iVar2].flags & 0x800) == 0) {
-        OVC41_6a8f_01e7_entry((agnt_t far *)&Agnts[iVar2].x,SEG_OF(Agnts));
-        puVar1 = (uint *)&Agnts[iVar2].flags;
-        *puVar1 = *puVar1 | 0x800;
-        unk = ovr_audio_panFromX((agnt_t far *)&Agnts[iVar2].x,SEG_OF(Agnts));
+    for (agntIdx = 0; agntIdx < (int)(uint)AgntCount; agntIdx = agntIdx + 1) {
+      if ((Agnts[agntIdx].flags & 0x800) == 0) {
+        OVC41_6a8f_01e7_entry((agnt_t far *)&Agnts[agntIdx].x,SEG_OF(Agnts));
+        flagsPtr = (uint *)&Agnts[agntIdx].flags;
+        *flagsPtr = *flagsPtr | 0x800;
+        unk = ovr_audio_panFromX((agnt_t far *)&Agnts[agntIdx].x,SEG_OF(Agnts));
         ovr_play_sfxU(0x1b,0,unk,0,0);
         ovr_attact_usesEntityCount();
         return;

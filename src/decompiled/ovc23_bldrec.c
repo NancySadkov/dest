@@ -1237,20 +1237,20 @@ void __cdecl16far ovc23_usesBlitGfxRect2(int x,int y,int recordIndex,brect_t *re
 uint __cdecl16far ovc23_findRecordAt(int x,int y,uint16_t arg3)
 
 {
-  int iVar1;
-  uint uVar2;
+  int recX;                 /* the record's x */
+  uint recIdx;              /* 0 .. GRecordCount, the record being tested */
   
-  uVar2 = 0;
+  recIdx = 0;
   while( true ) {
-    if (GRecordCount <= uVar2) {
+    if (GRecordCount <= recIdx) {
       return 0xffff;
     }
-    if (((GRecords[uVar2].y == y) &&
-        (iVar1 = GRecords[uVar2].x,
-        x <= (int)(iVar1 + (uint)GRecords[uVar2].width + -1))) && (iVar1 <= x)) break;
-    uVar2 = uVar2 + 1;
+    if (((GRecords[recIdx].y == y) &&
+        (recX = GRecords[recIdx].x,
+        x <= (int)(recX + (uint)GRecords[recIdx].width + -1))) && (recX <= x)) break;
+    recIdx = recIdx + 1;
   }
-  return uVar2;
+  return recIdx;
 }
 
 

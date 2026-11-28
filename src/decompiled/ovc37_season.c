@@ -213,19 +213,22 @@ void __cdecl16far season_countPromotable(void)
 void __cdecl16far season_usesGPromotableCount(void)
 
 {
-  byte bVar1;
-  uint uVar2;
+  byte firstLeader;         /* ovr_manage_findFirstLeader's index, or 0xff */
+  byte difficulty;          /* season_usesDifficulty's value */
+  uint leaderCount;         /* ovr_manage_usesGLeaderCount's value */
+  uint promotable;          /* season_usesGPromotableCount2's value */
+  uint halflingOk;          /* season_textHalflingCastle's verdict */
   
   season_countPromotable();
-  bVar1 = ovr_manage_findFirstLeader();
-  if ((bVar1 != 0xff) && ((GLeaderSheets[bVar1])->titleIndex < 9)) {
-    uVar2 = ovr_manage_usesGLeaderCount();
-    bVar1 = season_usesDifficulty();
-    if (bVar1 <= uVar2) {
-      uVar2 = season_usesGPromotableCount2();
-      if (uVar2 <= GPromotableCount) {
-        uVar2 = season_textHalflingCastle(0x1);
-        if ((char)uVar2 != '\0') {
+  firstLeader = ovr_manage_findFirstLeader();
+  if ((firstLeader != 0xff) && ((GLeaderSheets[firstLeader])->titleIndex < 9)) {
+    leaderCount = ovr_manage_usesGLeaderCount();
+    difficulty = season_usesDifficulty();
+    if (difficulty <= leaderCount) {
+      promotable = season_usesGPromotableCount2();
+      if (promotable <= GPromotableCount) {
+        halflingOk = season_textHalflingCastle(0x1);
+        if ((char)halflingOk != '\0') {
           promotionCount = promotionCount + '\x01';
         }
       }

@@ -13,28 +13,29 @@ char * __cdecl16far ovc42_textProvidesMoreHousing(uint32_t timeoutTicks)
 {
   uint16_t tickLo;
   ulong *retStorage;
-  uint16_t uVar2;
+  uint16_t keyAvail;        /* ovr_biosKeyAvail's verdict */
+  uint16_t keyCode;         /* ovr_gameProcessKey's key */
   uint mouseBtnResult;
-  ulong *puVar4;
-  ulong *puVar5;
-  uint unaff_SI;
+  ulong *elapsed;           /* the tick delta since the loop began */
+  ulong *prevPtr;           /* the tick value this pass started from */
+  uint siArg;               /* the value the image leaves in SI */
   uint16_t tickHi;
   ulong prevTick;
   
-  prevTick = (ulong)unaff_SI << 0x10;
+  prevTick = (ulong)siArg << 0x10;
   tickLo = *(uint16_t far *)((uint8_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs) +  2);
   retStorage = *(ulong * far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs)   /* hand fix: the offset half is the address, not the far_t struct */;
   MiceNeedsUpdate = 1;
-  puVar5 = retStorage;
+  prevPtr = retStorage;
   do {
     tickHi = (uint16_t)(prevTick >> 0x10);
-    uVar2 = ovr_biosKeyAvail();
-    if ((char)uVar2 != '\0') {
-      uVar2 = ovr_gameProcessKey();
-      if (uVar2 == 0x11b) {
+    keyAvail = ovr_biosKeyAvail();
+    if ((char)keyAvail != '\0') {
+      keyCode = ovr_gameProcessKey();
+      if (keyCode == 0x11b) {
         return (char *)((int)&GUnitDescriptions[5].seg + 1);
       }
-      if (uVar2 == 0x1c0d) {
+      if (keyCode == 0x1c0d) {
         return (char *)0x1c01;
       }
     }
@@ -46,10 +47,10 @@ char * __cdecl16far ovc42_textProvidesMoreHousing(uint32_t timeoutTicks)
       return (char *)0x2401;
     }
     prevTick = CONCAT22(tickHi,tickLo);
-    puVar4 = ovr_attact_usesBDADailyTimeCounter(retStorage,prevTick,0);
-  } while ((puVar5 < (*(uint16_t *)((uint8_t *)&(timeoutTicks) + 2))) ||
-          ((puVar5 == (*(uint16_t *)((uint8_t *)&(timeoutTicks) + 2)) && (puVar4 < (ulong *)timeoutTicks))));
-  return (char *)((uint)puVar4 & 0xff00);
+    elapsed = ovr_attact_usesBDADailyTimeCounter(retStorage,prevTick,0);
+  } while ((prevPtr < (*(uint16_t *)((uint8_t *)&(timeoutTicks) + 2))) ||
+          ((prevPtr == (*(uint16_t *)((uint8_t *)&(timeoutTicks) + 2)) && (elapsed < (ulong *)timeoutTicks))));
+  return (char *)((uint)elapsed & 0xff00);
 }
 
 
