@@ -168,15 +168,15 @@ void __cdecl16far saveui_usesBlitLoadRleGfx2(far_t textTable,int rowIndex,int it
 uint16_t __cdecl16far saveui_usesMouseMoved(far_t textTable,int rowLimit,int itemOffset)
 
 {
-  uint16_t uVar1;
+  uint16_t result;          /* the value every return path produces */
   uint uVar2;
   uint rowIndex;
-  int *piVar3;
+  int *itemPtr;             /* the menu row's far pointer, tested for null */
   char menuItem;
   
   if ((((MouseMoved == 0) && (8 < MouseX)) && (MouseX < 0x19)) &&
      ((0xb4 < MouseY && ((MouseY < 0xb6 | 0xeU) != 0)))) {
-    uVar1 = 0;
+    result = 0;
   }
   else {
     uVar2 = 0x2410;
@@ -185,17 +185,17 @@ uint16_t __cdecl16far saveui_usesMouseMoved(far_t textTable,int rowLimit,int ite
       rowIndex = (MouseY - 0x1a) / 0xf;
       uVar2 = rowIndex * 0xf + 0x1a;
       if ((MouseY - uVar2 < 0xf) &&
-         (piVar3 = (int *)(textTable.ofs + (rowIndex + itemOffset) * 4), uVar2 = 0,
-         *piVar3 != 0 || piVar3[1] != 0)) {
+         (itemPtr = (int *)(textTable.ofs + (rowIndex + itemOffset) * 4), uVar2 = 0,
+         *itemPtr != 0 || itemPtr[1] != 0)) {
         saveui_usesBlitLoadRleGfx2(textTable,rowIndex,itemOffset);
         menuItem = (char)rowIndex;
         GMenuItem = menuItem + '\x01';
         return CONCAT11(0x24,menuItem + '\x01');
       }
     }
-    uVar1 = CONCAT11((char)(uVar2 >> 8),0xff);
+    result = CONCAT11((char)(uVar2 >> 8),0xff);
   }
-  return uVar1;
+  return result;
 }
 
 
