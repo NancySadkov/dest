@@ -1083,16 +1083,17 @@ void __cdecl16far ovc23_usesBlitGfxRect2(int x,int y,int recordIndex,brect_t *re
 
 {
   int y_00;
-  byte bVar1;
+  byte recWidth;            /* GRecords[y].width, the piece test */
+  byte recState;            /* GRecords[y].state, the animation state */
   byte frame;
   uint buildTimer;
   uint16_t spriteOfs;
   uint16_t spriteSeg;
   int x_00;
   uint animPhase;
-  uint16_t unaff_SI;
-  uint16_t unaff_DI;
-  int in_stack_00000004;
+  uint16_t siArg;           /* the value the image leaves in SI */
+  uint16_t diArg;           /* the value the image leaves in DI */
+  int xOfs;                 /* the caller's x offset, added to each blit column */
   far_t gfx;
   far_t gfx_00;
   far_t gfx_01;
@@ -1114,29 +1115,29 @@ void __cdecl16far ovc23_usesBlitGfxRect2(int x,int y,int recordIndex,brect_t *re
   uint16_t gfxOfs;
   uint16_t gfxSeg;
   
-  bVar1 = GRecords[y].width;
-  if (bVar1 < 2) {
+  recWidth = GRecords[y].width;
+  if (recWidth < 2) {
     spanCount = (uint)GRecords[y].frameCount;
     buildTimer = GRecords[y].buildTimer;
-    bVar1 = GRecords[y].state;
+    recState = GRecords[y].state;
     frame = GRecords[y].frame;
     if (frame < spanCount) {
       spanCount = frame + 1;
     }
-    x_00 = in_stack_00000004 + -1;
+    x_00 = xOfs + -1;
     yBase = x + spanCount * -0x13 + 0x2a;
     spanLeft = spanCount;
     while (spriteSeg = csite1_12Seg, spriteOfs = csite1_12Ofs, spanLeft = spanLeft - 1, -1 < (int)spanLeft)
     {
       y_00 = yBase + 0x13;
       type_00 = (uint8_t)rect;
-      if ((bVar1 == 2) || (0x13 < buildTimer)) {
-        if (bVar1 < 2) {
+      if ((recState == 2) || (0x13 < buildTimer)) {
+        if (recState < 2) {
           if (spanLeft == 0) {
             animPhase = (buildTimer + GfxRndSeed2) % 0xe;
             gfx_01.seg = ((uint16_t *)&tmstrsSprites6Seg)[animPhase * 2];
             gfx_01.ofs = ((uint16_t *)&tmstrsSprites6Ofs)[animPhase * 2];
-            ovr_blitGfxRect(gfx_01,in_stack_00000004 + 0xe,yBase + 0x22,(brect_t *)recordIndex,type_00,true,1,0,0,0,0,0);
+            ovr_blitGfxRect(gfx_01,xOfs + 0xe,yBase + 0x22,(brect_t *)recordIndex,type_00,true,1,0,0,0,0,0);
           }
           gfx_02.seg = spriteSeg;
           gfx_02.ofs = spriteOfs;
@@ -1162,27 +1163,27 @@ void __cdecl16far ovc23_usesBlitGfxRect2(int x,int y,int recordIndex,brect_t *re
           animPhase = (buildTimer + 5) % 7;
           gfx_05.seg = ((uint16_t *)&tmstrsSprites3Seg)[animPhase * 2];
           gfx_05.ofs = ((uint16_t *)&tmstrsSprites3Ofs)[animPhase * 2];
-          ovr_blitGfxRect(gfx_05,in_stack_00000004 + 4,yBase + 0xd,(brect_t *)recordIndex,type_00,true,0,0,0,0,0,0);
+          ovr_blitGfxRect(gfx_05,xOfs + 4,yBase + 0xd,(brect_t *)recordIndex,type_00,true,0,0,0,0,0,0);
           gfx_06.seg = ((uint16_t *)&tmstrsSprites3Seg)[(buildTimer % 7) * 2];
           gfx_06.ofs = ((uint16_t *)&tmstrsSprites3Ofs)[(buildTimer % 7) * 2];
-          ovr_blitGfxRect(gfx_06,in_stack_00000004 + 6,yBase + 0xd,(brect_t *)recordIndex,type_00,true,0,0,0,0,0,0);
+          ovr_blitGfxRect(gfx_06,xOfs + 6,yBase + 0xd,(brect_t *)recordIndex,type_00,true,0,0,0,0,0,0);
           animPhase = (buildTimer + 2) % 7;
           gfx_07.seg = ((uint16_t *)&tmstrsSprites3Seg)[animPhase * 2];
           gfx_07.ofs = ((uint16_t *)&tmstrsSprites3Ofs)[animPhase * 2];
-          ovr_blitGfxRect(gfx_07,in_stack_00000004 + 0x18,yBase + 0xd,(brect_t *)recordIndex,type_00,true,0,0,0,0,0,0);
+          ovr_blitGfxRect(gfx_07,xOfs + 0x18,yBase + 0xd,(brect_t *)recordIndex,type_00,true,0,0,0,0,0,0);
           animPhase = buildTimer + 3 & 7;
           gfx_08.seg = ((uint16_t *)&tmstrsSprites2Seg)[animPhase * 2];
           gfx_08.ofs = ((uint16_t *)&tmstrsSprites2Ofs)[animPhase * 2];
-          ovr_blitGfxRect(gfx_08,in_stack_00000004 + 0x22,yBase + 0xd,(brect_t *)recordIndex,type_00,true,0,0,0,0,0,0);
+          ovr_blitGfxRect(gfx_08,xOfs + 0x22,yBase + 0xd,(brect_t *)recordIndex,type_00,true,0,0,0,0,0,0);
           gfx_09.seg = ((uint16_t *)&tmstrsSprites2Seg)[(buildTimer & 7) * 2];
           gfx_09.ofs = ((uint16_t *)&tmstrsSprites2Ofs)[(buildTimer & 7) * 2];
-          ovr_blitGfxRect(gfx_09,in_stack_00000004 + 0x1d,yBase + 0xd,(brect_t *)recordIndex,type_00,true,0,0,0,0,0,0);
+          ovr_blitGfxRect(gfx_09,xOfs + 0x1d,yBase + 0xd,(brect_t *)recordIndex,type_00,true,0,0,0,0,0,0);
           gfx_10.seg = ((uint16_t *)&tmstrsSprites1Seg)[(buildTimer % 5) * 2];
           gfx_10.ofs = ((uint16_t *)&tmstrsSprites1Ofs)[(buildTimer % 5) * 2];
-          ovr_blitGfxRect(gfx_10,in_stack_00000004 + 0x13,yBase + 0xd,(brect_t *)recordIndex,type_00,true,0,0,0,0,0,0);
+          ovr_blitGfxRect(gfx_10,xOfs + 0x13,yBase + 0xd,(brect_t *)recordIndex,type_00,true,0,0,0,0,0,0);
           gfx_11.seg = ((uint16_t *)&tmstrsSprites1Seg)[(buildTimer % 5) * 2];
           gfx_11.ofs = ((uint16_t *)&tmstrsSprites1Ofs)[(buildTimer % 5) * 2];
-          ovr_blitGfxRect(gfx_11,in_stack_00000004 + 0x1f,yBase + 0xd,(brect_t *)recordIndex,type_00,true,0,0,0,0,0,0);
+          ovr_blitGfxRect(gfx_11,xOfs + 0x1f,yBase + 0xd,(brect_t *)recordIndex,type_00,true,0,0,0,0,0,0);
           yBase = y_00;
         }
         else {
@@ -1217,12 +1218,12 @@ void __cdecl16far ovc23_usesBlitGfxRect2(int x,int y,int recordIndex,brect_t *re
     }
   }
   else {
-    rect_00 = (brect_t *)CONCAT22(unaff_DI,(brect_t *)rect);
-    ovc23_usesBlitGfxRect(x + 10,y,recordIndex,rect_00,unaff_SI);
-    if (2 < bVar1) {
+    rect_00 = (brect_t *)CONCAT22(diArg,(brect_t *)rect);
+    ovc23_usesBlitGfxRect(x + 10,y,recordIndex,rect_00,siArg);
+    if (2 < recState) {
       ovc23_usesBlitGfxRect
                 (x + 10,y,recordIndex,
-                 (brect_t *)CONCAT22((int)((ulong)rect_00 >> 0x10),(brect_t *)rect),unaff_SI);
+                 (brect_t *)CONCAT22((int)((ulong)rect_00 >> 0x10),(brect_t *)rect),siArg);
     }
   }
   return;
