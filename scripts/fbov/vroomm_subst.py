@@ -47,7 +47,7 @@ def main():
         seg = int(a.overlay_seg, 16)
         ofs = int(a.ofs, 16)
         pos = None
-        for r in csv.DictReader(open(os.path.join(ROOT, "doc", "fbov_overlays.csv"))):
+        for r in csv.DictReader(open(os.path.join(ROOT, "audit", "fbov_overlays.csv"))):
             if int(r["code_seg"], 16) == seg:
                 pos = int(r["code_file_offset"], 0) + ofs - int(r["code_disp"], 16)
                 break

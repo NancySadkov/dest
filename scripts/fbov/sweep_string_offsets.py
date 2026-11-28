@@ -38,11 +38,11 @@ def build_literals():
 
 def build_segments():
     segs = {}
-    path = os.path.join(ROOT, "doc", "fbov_segments.csv")
+    path = os.path.join(ROOT, "audit", "fbov_segments.csv")
     for r in csv.DictReader(open(path)):
         segs[int(r["static_seg"], 16)] = r
     # Overlay code and header segments are also 16-bit segment constants.
-    path = os.path.join(ROOT, "doc", "fbov_overlays.csv")
+    path = os.path.join(ROOT, "audit", "fbov_overlays.csv")
     for r in csv.DictReader(open(path)):
         segs.setdefault(int(r["code_seg"], 16),
                         {"class": "OVRCODE", "static_seg": r["code_seg"]})

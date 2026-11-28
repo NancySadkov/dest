@@ -37,7 +37,7 @@ def patch_fixups(path):
     table_sz = int(row["fixupsz"], 16)
 
     exe = open(os.path.join(ROOT, "game", "STRONG.EXE"), "rb").read()
-    man = json.load(open(os.path.join(ROOT, "doc", "fbov_manifest.json")))
+    man = json.load(open(os.path.join(ROOT, "audit", "fbov_manifest.json")))
     ov = [x for x in man["overlays"] if x["code_seg"] == int(OV_SEG, 16)][0]
     orig = exe[ov["code_file_offset"]:ov["code_file_offset"] + ov["codesz"]]
     image = open(os.path.join(ROOT, "tmp", "key_patched.bin"), "rb").read()

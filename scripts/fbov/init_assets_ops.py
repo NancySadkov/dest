@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Extract the asset operations from the recovered init_assets decompilation.
 
-Writes doc/init_assets_ops.csv: one row per helper call, in order.
+Writes audit/init_assets_ops.csv: one row per helper call, in order.
 This is the operation list that the C reconstruction and the eventual
 byte-exact version must reproduce.
 """
@@ -12,7 +12,7 @@ import re
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 SRC = os.path.join(ROOT, "reference", "decompiled_baseline", "hard",
                    "ovc44_strong_dat__init_assets.c")
-OUT = os.path.join(ROOT, "doc", "init_assets_ops.csv")
+OUT = os.path.join(ROOT, "audit", "init_assets_ops.csv")
 CALL = re.compile(r"(ovr_[A-Za-z0-9_]+|func_0x0007ffe0)\s*\(([^;]*)\)")
 
 

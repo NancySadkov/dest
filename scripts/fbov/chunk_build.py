@@ -3,7 +3,7 @@ import json, os, re, sys
 ROOT = r"C:\Users\nangl\d\code\dest"
 hdr_hex = sys.argv[1]
 hdr = int(hdr_hex, 16)
-m = json.load(open(os.path.join(ROOT, "doc", "fbov_manifest.json")))
+m = json.load(open(os.path.join(ROOT, "audit", "fbov_manifest.json")))
 ov = [x for x in m["overlays"] if x["header_seg"] == hdr][0]
 seg = ov["code_seg"]
 segname = "OV_%04X_TEXT" % seg

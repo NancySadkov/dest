@@ -6,11 +6,11 @@ It follows the format described in tools/devroomm/doc/bcpp_overlays.txt and
 the reversed overlay manager in tools/devroomm/src/ovrman.c.
 
 Outputs:
-  doc/fbov_manifest.json
-  doc/fbov_segments.csv
-  doc/fbov_overlays.csv
-  doc/fbov_fixups.csv
-  doc/fbov_relocs.csv
+  audit/fbov_manifest.json
+  audit/fbov_segments.csv
+  audit/fbov_overlays.csv
+  audit/fbov_fixups.csv
+  audit/fbov_relocs.csv
 
 Run from the repo root or pass --exe.
 """
@@ -302,7 +302,7 @@ def build_blocks(m):
 
     The layout is driven by _SEGTABLE_ plus the next segment's start, which is
     how Borland packs segments that share a 64K window.  It is emitted to
-    doc/fbov_blocks.csv so the loader and the audit cannot disagree.
+    audit/fbov_blocks.csv so the loader and the audit cannot disagree.
     """
     start_ofs = m["mz"]["start_ofs"]
     load_end = m["fbov"]["offset"]
@@ -388,7 +388,7 @@ def build_blocks(m):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--exe", default=os.path.join("game", "STRONG.EXE"))
-    ap.add_argument("--out", default=os.path.join("doc", "fbov_manifest.json"))
+    ap.add_argument("--out", default=os.path.join("audit", "fbov_manifest.json"))
     a = ap.parse_args()
     m = parse(a.exe)
     v = validate(m, open(a.exe, "rb").read())

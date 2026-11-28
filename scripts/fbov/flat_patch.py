@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Apply the original EXE's MZ relocations and FBOV fixups to the flat build.
 
-Reads tmp/flat/FLAT.EXE + FLAT.MAP + segmap.json + doc/fbov_manifest.json and
+Reads tmp/flat/FLAT.EXE + FLAT.MAP + segmap.json + audit/fbov_manifest.json and
 rewrites FLAT.EXE so that every original segment reference points at the
 corresponding flat segment.  New MZ relocation entries are added so DOS adds
 the load segment at run time.
@@ -14,7 +14,7 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 FLAT = os.path.join(ROOT, "tmp", "flat")
-MAN = os.path.join(ROOT, "doc", "fbov_manifest.json")
+MAN = os.path.join(ROOT, "audit", "fbov_manifest.json")
 
 exe_path = sys.argv[1] if len(sys.argv) > 1 else os.path.join(FLAT, "FLAT.EXE")
 map_path = sys.argv[2] if len(sys.argv) > 2 else os.path.join(FLAT, "FLAT.MAP")

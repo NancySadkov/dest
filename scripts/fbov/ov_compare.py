@@ -27,7 +27,7 @@ def main():
 
     seg = int(a.overlay_seg, 16)
     row = None
-    for r in csv.DictReader(open(os.path.join(ROOT, "doc", "fbov_overlays.csv"))):
+    for r in csv.DictReader(open(os.path.join(ROOT, "audit", "fbov_overlays.csv"))):
         if int(r["code_seg"], 16) == seg:
             row = r
             break

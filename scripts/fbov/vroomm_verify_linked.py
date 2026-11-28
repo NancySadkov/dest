@@ -188,7 +188,7 @@ def pure_functions(src, seg):
 
 
 def codesize(seg):
-    for r in csv.DictReader(open(os.path.join(ROOT, "doc", "fbov_overlays.csv"))):
+    for r in csv.DictReader(open(os.path.join(ROOT, "audit", "fbov_overlays.csv"))):
         if int(r["code_seg"], 16) == seg:
             return int(r["codesz"], 16)
     raise SystemExit("segment missing from overlay table")

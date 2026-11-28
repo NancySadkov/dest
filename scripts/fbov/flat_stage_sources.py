@@ -5,7 +5,7 @@ SRC = os.path.join(ROOT, "src")
 OUT = os.path.join(ROOT, "tmp", "flat")
 os.makedirs(OUT, exist_ok=True)
 
-m = json.load(open(os.path.join(ROOT, "doc", "fbov_manifest.json")))
+m = json.load(open(os.path.join(ROOT, "audit", "fbov_manifest.json")))
 renamed = 0
 for ov in m["overlays"]:
     code = ov["code_seg"]

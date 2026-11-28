@@ -113,7 +113,7 @@ def main():
 
     exe = open(os.path.join(ROOT, "game", "STRONG.EXE"), "rb").read()
     import json
-    man = json.load(open(os.path.join(ROOT, "doc", "fbov_manifest.json")))
+    man = json.load(open(os.path.join(ROOT, "audit", "fbov_manifest.json")))
     ov = [x for x in man["overlays"] if x["code_seg"] == OV_SEG][0]
     orig = exe[ov["code_file_offset"]:ov["code_file_offset"] + ov["codesz"]]
 

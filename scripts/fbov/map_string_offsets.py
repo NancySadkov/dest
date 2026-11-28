@@ -2,7 +2,7 @@
 """Map every remaining `"string" + offset` value to its DGROUP symbol/gap.
 
 Reads the sweep report produced by sweep_string_offsets.py and resolves each
-numeric value against doc/dgroup_map.csv plus the gap arrays in src/dgroup.h.
+numeric value against audit/dgroup_map.csv plus the gap arrays in src/dgroup.h.
 """
 import argparse
 import csv
@@ -14,7 +14,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 
 def build_symbols():
     syms = []
-    for r in csv.DictReader(open(os.path.join(ROOT, "doc", "dgroup_map.csv"))):
+    for r in csv.DictReader(open(os.path.join(ROOT, "audit", "dgroup_map.csv"))):
         off = int(r["offset"], 16)
         syms.append((off, off + int(r["length"]), r["name"]))
     text = open(os.path.join(ROOT, "src", "dgroup.h")).read()

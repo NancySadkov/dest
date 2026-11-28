@@ -15,7 +15,7 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 FLAT = os.path.join(ROOT, "tmp", "flat")
-MAN = os.path.join(ROOT, "doc", "fbov_manifest.json")
+MAN = os.path.join(ROOT, "audit", "fbov_manifest.json")
 
 exe_path = sys.argv[1] if len(sys.argv) > 1 else os.path.join(FLAT, "FLAT.EXE")
 map_path = sys.argv[2] if len(sys.argv) > 2 else os.path.join(FLAT, "FLAT.MAP")

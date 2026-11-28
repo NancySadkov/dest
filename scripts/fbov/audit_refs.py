@@ -19,7 +19,7 @@ DGROUP = 0x2410
 OVRDATA = 0x225D
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-MANIFEST = os.path.join(ROOT, "doc", "fbov_manifest.json")
+MANIFEST = os.path.join(ROOT, "audit", "fbov_manifest.json")
 
 
 def build_blocks(m):
@@ -27,7 +27,7 @@ def build_blocks(m):
     import csv
     ranges = {}
     starts = {}
-    path = os.path.join(ROOT, "doc", "fbov_blocks.csv")
+    path = os.path.join(ROOT, "audit", "fbov_blocks.csv")
     with open(path, newline="", encoding="ascii") as f:
         for row in csv.DictReader(f):
             s = int(row["static_seg"], 16)
@@ -118,7 +118,7 @@ def main():
         "errors": errors,
         "notes": notes,
     }
-    out = os.path.join(ROOT, "doc", "audit_report.json")
+    out = os.path.join(ROOT, "audit", "audit_report.json")
     json.dump(report, open(out, "w"), indent=1)
     print("wrote", out)
     return 1 if errors else 0

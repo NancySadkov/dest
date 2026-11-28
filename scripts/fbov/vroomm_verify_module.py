@@ -82,7 +82,7 @@ def main():
                     break
 
     codesz = 0
-    for r in csv.DictReader(open(os.path.join(ROOT, "doc", "fbov_overlays.csv"))):
+    for r in csv.DictReader(open(os.path.join(ROOT, "audit", "fbov_overlays.csv"))):
         if int(r["code_seg"], 16) == seg:
             codesz = int(r["codesz"], 16)
             break

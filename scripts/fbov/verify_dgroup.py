@@ -3,13 +3,13 @@
 
 Reconstructs the DGROUP data from a TC30 OMF object, compares every byte with
 the original EXE, and checks every exported symbol offset against
-doc/dgroup_map.csv.
+audit/dgroup_map.csv.
 
 Usage:
   python scripts/fbov/verify_dgroup.py \
       --obj tmp/dgbuild/DGROUP.OBJ \
       --exe game/STRONG.EXE \
-      --map doc/dgroup_map.csv
+      --map audit/dgroup_map.csv
 """
 import argparse
 import csv
@@ -58,7 +58,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--obj", required=True)
     ap.add_argument("--exe", default=os.path.join("game", "STRONG.EXE"))
-    ap.add_argument("--map", default=os.path.join("doc", "dgroup_map.csv"))
+    ap.add_argument("--map", default=os.path.join("audit", "dgroup_map.csv"))
     a = ap.parse_args()
 
     buf, pub = parse_omf(a.obj)

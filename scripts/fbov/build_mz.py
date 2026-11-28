@@ -22,7 +22,7 @@ def main():
     extra = bytes.fromhex(meta["extra"])
     out[0x1C:0x1C + len(extra)] = extra
     i = 0
-    for r in csv.DictReader(open(os.path.join(ROOT, "doc", "fbov_relocs.csv"))):
+    for r in csv.DictReader(open(os.path.join(ROOT, "audit", "fbov_relocs.csv"))):
         struct.pack_into("<HH", out, f["lfarlc"] + 4 * i,
                          int(r["ofs"], 16), int(r["seg"], 16))
         i += 1

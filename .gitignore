@@ -52,23 +52,23 @@ Mkfile.old
 dkms.conf
 
 # Generated FBOV manifest (regenerate with scripts/fbov/model.py)
-doc/fbov_manifest.json
+audit/fbov_manifest.json
 
 # Fresh Ghidra model (regenerate with BuildFbovModel.java)
 gpr_fresh/
 
 
 # Generated audit report (regenerate with scripts/fbov/audit_refs.py)
-doc/audit_report.json
+audit/audit_report.json
 
 
 # DGROUP verification intermediates
-doc/dgroup_items.csv
+audit/dgroup_items.csv
 tmp/
 
 
 # DGROUP candidate diagnostics
-doc/dgroup_old_symbols.csv
+audit/dgroup_old_symbols.csv
 
 
 # python cache

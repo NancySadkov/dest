@@ -43,7 +43,7 @@ def is_c(body):
 
 def codesizes():
     out = {}
-    for r in csv.DictReader(open(os.path.join(ROOT, "doc", "fbov_overlays.csv"))):
+    for r in csv.DictReader(open(os.path.join(ROOT, "audit", "fbov_overlays.csv"))):
         out[int(r["code_seg"], 16)] = int(r["codesz"], 16)
     return out
 

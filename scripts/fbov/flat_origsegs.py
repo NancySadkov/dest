@@ -17,7 +17,7 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 if not os.path.isdir(os.path.join(ROOT, "doc")):
     ROOT = r"C:\Users\nangl\d\code\dest"
-MAN = os.path.join(ROOT, "doc", "fbov_manifest.json")
+MAN = os.path.join(ROOT, "audit", "fbov_manifest.json")
 EXE = os.path.join(ROOT, "game", "STRONG.EXE")
 OUT = os.path.join(ROOT, "tmp", "flat")
 LOAD = 0x1E00

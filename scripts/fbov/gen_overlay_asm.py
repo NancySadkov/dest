@@ -37,7 +37,7 @@ def main():
     ap.add_argument("--header", required=True)
     a = ap.parse_args()
     hdr = int(a.header, 16)
-    m = json.load(open(os.path.join(ROOT, "doc", "fbov_manifest.json")))
+    m = json.load(open(os.path.join(ROOT, "audit", "fbov_manifest.json")))
     ovs = [x for x in m["overlays"] if x["header_seg"] == hdr]
     if not ovs:
         raise SystemExit("overlay not found")

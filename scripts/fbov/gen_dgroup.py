@@ -4,7 +4,7 @@
 Outputs:
   src/dgroup.c
   src/dgroup.h
-  doc/dgroup_map.csv
+  audit/dgroup_map.csv
 
 Every byte of DGROUP (0x2410:0000..0x9499) is defined exactly once.  Known
 symbols keep their recovered names/types/initialisers; gaps become byte arrays
@@ -16,10 +16,10 @@ import re
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 EXE = os.path.join(ROOT, "game", "STRONG.EXE")
-CAND = os.path.join(ROOT, "doc", "dgroup_candidate.csv")
+CAND = os.path.join(ROOT, "audit", "dgroup_candidate.csv")
 OUT_C = os.path.join(ROOT, "src", "dgroup.c")
 OUT_H = os.path.join(ROOT, "src", "dgroup.h")
-OUT_MAP = os.path.join(ROOT, "doc", "dgroup_map.csv")
+OUT_MAP = os.path.join(ROOT, "audit", "dgroup_map.csv")
 
 FILE_OFF = 0x15F00
 SIZE = 0x949A

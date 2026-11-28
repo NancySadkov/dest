@@ -48,7 +48,7 @@ FUNCS = [
 
 
 def overlay_offset(seg):
-    for row in csv.DictReader(open(os.path.join(ROOT, "doc", "fbov_overlays.csv"))):
+    for row in csv.DictReader(open(os.path.join(ROOT, "audit", "fbov_overlays.csv"))):
         if int(row["code_seg"], 16) == seg:
             return int(row["code_file_offset"], 0)
     raise SystemExit("overlay segment %04X not found" % seg)
