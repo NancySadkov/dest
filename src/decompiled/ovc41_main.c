@@ -818,28 +818,27 @@ void __cdecl16far ovc41_buildingNotice(char delta)
 void __cdecl16far dbgPromoteEnemy(void)
 
 {
-  char *pcVar1;
+  char *lvlPtr;             /* &Entities[i] + 0xd, the level byte */
   char *msg;
-  int iVar2;
   uint16_t i;
-  uint16_t uVar3;
+  uint16_t entSeg;          /* the segment of Entities, moved through DX */
   char buf [80];
   
   for (i = 0; i < EntityCount; i = i + 1) {
-    uVar3 = (uint16_t)((ulong)Entities >> 0x10);
+    entSeg = (uint16_t)((ulong)Entities >> 0x10);
     if (((GfxRndSeed - 2U <= *(uint *)((entity_t far *)Entities + i)) &&
         (*(uint *)((entity_t far *)Entities + i) <= GfxRndSeed + 1U)) &&
        (((entity_t far *)Entities)[i].base.y == GfxRndSeed2)) {
-      pcVar1 = (char *)((uint8_t *)&(Entities)[i] + 0xd);
-      *pcVar1 = *pcVar1 + '\x01';
-      uVar3 = (uint16_t)((ulong)Entities >> 0x10);
+      lvlPtr = (char *)((uint8_t *)&(Entities)[i] + 0xd);
+      *lvlPtr = *lvlPtr + '\x01';
+      entSeg = (uint16_t)((ulong)Entities >> 0x10);
       if (0x29 < (Entities)[i].base.gindex) {
         (Entities)[i].base.gindex = 0;
       }
       msg = ovr_stsprintf((char far *)buf,(char far *)"Enemy %s.",
                           AgntGs[(Entities)[i].base.gindex].name);
-      asm { mov uVar3,dx };
-      ovr_say(msg,uVar3);
+      asm { mov entSeg,dx };
+      ovr_say(msg,entSeg);
     }
   }
   TextBlitFlag = 0;

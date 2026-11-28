@@ -618,26 +618,26 @@ void __cdecl16far ovc13_usesScreenY2(void)
 int __cdecl16far ovc13_usesEntities(int entityIndex)
 
 {
-  int iVar1;
-  byte bVar2;
+  int result;               /* the value every return path produces */
+  byte segByte;             /* the high byte of entityIndex * 0x37 */
   
   if (unitTypeFilter == 0xfe) {
 L_OVC13_3d16_1045_10C4:
     if (partyFilter == -1) {
       if (AgntGs[(uint)((entity_t far *)Entities)[entityIndex].base.gindex].ai == '\0') {
-        iVar1 = 1;
+        result = 1;
       }
       else {
-        iVar1 = 0;
+        result = 0;
       }
     }
     else {
-      bVar2 = (byte)((uint)(entityIndex * 0x37) >> 8);
+      segByte = (byte)((uint)(entityIndex * 0x37) >> 8);
       if (AGNT_FIELD(&(Entities)[entityIndex], base.entity, 3) == partyFilter) {
-        iVar1 = CONCAT11(bVar2,1);
+        result = CONCAT11(segByte,1);
       }
       else {
-        iVar1 = (uint)bVar2 << 8;
+        result = (uint)segByte << 8;
       }
     }
   }
@@ -647,9 +647,9 @@ L_OVC13_3d16_1045_10C4:
       if (((entity_t far *)Entities)[entityIndex].base.level <=
           (byte)((undefined1 *)&LevelRangeMax)[unitTypeFilter]) goto L_OVC13_3d16_1045_10C4;
     }
-    iVar1 = 0;
+    result = 0;
   }
-  return iVar1;
+  return result;
 }
 
 

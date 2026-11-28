@@ -120,26 +120,27 @@ uint __cdecl16far attact_isTerrainFlat(int x,int y)
 uint16_t __cdecl16far attact_usesGUnits(int x,int y)
 
 {
-  uint uVar1;
-  uint16_t uVar2;
+  uint mapFlags;            /* attact_usesGMapFlags2's result */
+  uint flatRes;             /* attact_isTerrainFlat's verdict */
+  uint16_t result;          /* the value every return path produces */
   
-  uVar1 = attact_usesGMapFlags2(x,y);
-  if ((uVar1 & 0xff) == 0) {
-    uVar2 = 0;
+  mapFlags = attact_usesGMapFlags2(x,y);
+  if ((mapFlags & 0xff) == 0) {
+    result = 0;
   }
   else {
-    uVar1 = attact_isTerrainFlat(x,y);
-    if ((uVar1 & 0xff) == 0) {
-      uVar2 = 0;
+    flatRes = attact_isTerrainFlat(x,y);
+    if ((flatRes & 0xff) == 0) {
+      result = 0;
     }
     else if ((BuildingTypes[(uint)(GUnits + (*(short (*) [148] [60])GUnitGrid)[x][y])->bldType].flags & 3) == 3) {
-      uVar2 = 0;
+      result = 0;
     }
     else {
-      uVar2 = 1;
+      result = 1;
     }
   }
-  return uVar2;
+  return result;
 }
 
 
