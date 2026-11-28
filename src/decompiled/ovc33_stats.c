@@ -14,26 +14,26 @@
 char __cdecl16far stats_compute1(agnt_t far *agnt)
 
 {
-  char cVar1;
+  char cmapOfs;             /* the colour-table index the unit draws with */
   agnt_t far *paVar2;
   
   paVar2 = (agnt_t far *)agnt;
   if ((((agntG_t far *)paVar2->gdata)->shortName[3] == '\x04') &&
      (0xb < (((entity_t *)paVar2->entity)->base).level)) {
-    cVar1 = (((entity_t *)paVar2->entity)->base).level + 0x37;
+    cmapOfs = (((entity_t *)paVar2->entity)->base).level + 0x37;
   }
   else if ((((agntG_t far *)paVar2->gdata)->shortName[3] == '\x05') &&
           (9 < (((entity_t *)paVar2->entity)->base).level)) {
-    cVar1 = (((entity_t *)paVar2->entity)->base).level + 0x39;
+    cmapOfs = (((entity_t *)paVar2->entity)->base).level + 0x39;
   }
   else if ((((agntG_t far *)paVar2->gdata)->shortName[3] == '\x06') &&
           (7 < (((entity_t *)paVar2->entity)->base).level)) {
-    cVar1 = (((entity_t *)paVar2->entity)->base).level + 0x39;
+    cmapOfs = (((entity_t *)paVar2->entity)->base).level + 0x39;
   }
   else {
-    cVar1 = '0';
+    cmapOfs = '0';
   }
-  return cVar1;
+  return cmapOfs;
 }
 
 
@@ -45,26 +45,26 @@ char __cdecl16far stats_compute1(agnt_t far *agnt)
 uint8_t __cdecl16far stats_compute2(agnt_t far *agnt)
 
 {
-  uint8_t uVar1;
+  uint8_t palIdx;           /* the palette entry the unit draws with */
   agnt_t far *paVar2;
   
   paVar2 = (agnt_t far *)agnt;
   if ((((agntG_t far *)paVar2->gdata)->shortName[3] == '\x04') &&
      (0xc < (((entity_t *)paVar2->entity)->base).level)) {
-    uVar1 = 0xc;
+    palIdx = 0xc;
   }
   else if ((((agntG_t far *)paVar2->gdata)->shortName[3] == '\x05') &&
           (10 < (((entity_t *)paVar2->entity)->base).level)) {
-    uVar1 = 0xa;
+    palIdx = 0xa;
   }
   else if ((((agntG_t far *)paVar2->gdata)->shortName[3] == '\x06') &&
           (8 < (((entity_t *)paVar2->entity)->base).level)) {
-    uVar1 = 0x8;
+    palIdx = 0x8;
   }
   else {
-    uVar1 = (((entity_t *)paVar2->entity)->base).level;
+    palIdx = (((entity_t *)paVar2->entity)->base).level;
   }
-  return uVar1;
+  return palIdx;
 }
 
 

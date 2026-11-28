@@ -193,17 +193,17 @@ ovc42_showAgentStats(byte gindex,uint8_t partyIndex,char flag,far_t cmap,byte le
 
 {
   far_t cmap_00;
-  int iVar1;
+  int classOfs;             /* shortName[3] * 0x94 + level * 4, the class record offset */
   far_t gfx;
   entity_t agntRec;   /* the 0x37-byte record at [BP-0x76] */
   agnt_t agntTmp;     /* the 0x34-byte temp at [BP-0x3e] */
   entity_t *peStack_29;
   uint8_t rect;
-  int16_t iStack_6;
+  int16_t deadPause;        /* 150, stored and never read */
   
   ovr_draw_freeRingBuffers();
   _fmemmove((char far *)MK_FP(_SS,&rect),(char *)(BlitRects + 1),10);
-  iStack_6 = 150;
+  deadPause = 150;
   gfx.seg = talkwin9Cut1Seg;
   gfx.ofs = talkwin9Cut1Ofs;
   ovr_blitGfxRect(gfx,0,0,(brect_t *)&rect,(uint8_t)_SS,true,0,0,0,0,0,0);
@@ -227,10 +227,10 @@ ovc42_showAgentStats(byte gindex,uint8_t partyIndex,char flag,far_t cmap,byte le
     (*(uint16_t *)((uint8_t *)&(agntRec) + 16)) = *(uint16_t *)((uint)agntRec.base.level * 4 + -4);
   }
   else {
-    iVar1 = (uint)AgntGs[(uint)gindex].shortName[3] * 0x94 +
+    classOfs = (uint)AgntGs[(uint)gindex].shortName[3] * 0x94 +
             (uint)agntRec.base.level * 4;
-    (*(uint16_t *)((uint8_t *)&(agntRec) + 18)) = *(uint16_t *)(iVar1 + -2);
-    (*(uint16_t *)((uint8_t *)&(agntRec) + 16)) = *(uint16_t *)(iVar1 + -4);
+    (*(uint16_t *)((uint8_t *)&(agntRec) + 18)) = *(uint16_t *)(classOfs + -2);
+    (*(uint16_t *)((uint8_t *)&(agntRec) + 16)) = *(uint16_t *)(classOfs + -4);
   }
   if ((*(uint16_t *)((uint8_t *)&(agntRec) + 16)) == 0 && (*(uint16_t *)((uint8_t *)&(agntRec) + 18)) == 0) {
     (*(uint16_t *)((uint8_t *)&(agntRec) + 18)) = 0;

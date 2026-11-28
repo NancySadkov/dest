@@ -649,10 +649,10 @@ int __cdecl16far ovc25_usesAlignUp46(uint16_t x,uint16_t y,char excluded,uint8_t
 void __cdecl16far ovc25_clearEntityFlags(void)
 
 {
-  uint16_t uStack_6;
+  uint16_t entIdx;          /* 0 .. EntityCount */
   
-  for (uStack_6 = 0; uStack_6 < EntityCount; uStack_6 = uStack_6 + 1) {
-    AGNT_FIELD(&(Entities)[uStack_6], base.entity, 2) = 0;
+  for (entIdx = 0; entIdx < EntityCount; entIdx = entIdx + 1) {
+    AGNT_FIELD(&(Entities)[entIdx], base.entity, 2) = 0;
   }
   if (EntityCount != 0) {
     ovc25_usesAlignUp47();

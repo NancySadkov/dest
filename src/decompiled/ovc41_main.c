@@ -507,22 +507,22 @@ void __cdecl16far ovc41_usesXOfs(int agntIndex)
 {
   uint targetIdx;
   far_t dst;
-  int iStack_c;
+  int xDir;                 /* the target's y, clamped to 3, indexes the offsets */
   uint8_t xOfs;
   
   dst.seg = _SS;
   dst.ofs = (uint16_t)&xOfs;
   F_SCOPY(far_from_u32((uint32_t)(0x24106e00)),dst,8);
   targetIdx = (uint)Agnts[agntIndex].target;
-  iStack_c = Agnts[agntIndex].targetY;
-  if (2 < iStack_c) {
-    iStack_c = 3;
+  xDir = Agnts[agntIndex].targetY;
+  if (2 < xDir) {
+    xDir = 3;
   }
   if (Agnts[agntIndex].level == '\0') {
-    Agnts[targetIdx].x = Agnts[agntIndex].x + *(int *)(&xOfs + iStack_c * 2);
+    Agnts[targetIdx].x = Agnts[agntIndex].x + *(int *)(&xOfs + xDir * 2);
   }
   else {
-    Agnts[targetIdx].x = Agnts[agntIndex].x - *(int *)(&xOfs + iStack_c * 2);
+    Agnts[targetIdx].x = Agnts[agntIndex].x - *(int *)(&xOfs + xDir * 2);
   }
   if (0xd2 < Agnts[targetIdx].x) {
     Agnts[targetIdx].x = 0xd2;

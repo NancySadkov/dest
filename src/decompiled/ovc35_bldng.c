@@ -163,7 +163,7 @@ int __cdecl16far bldng_compute2(uint8_t buildType,char leader)
 {
   byte leaderIdx;
   uint tableVal;
-  int iVar3;
+  int retVal;               /* the packed value every return path produces */
   byte extraout_AH;
   
   tableVal = bldng_usesGStrangeTable(buildType);
@@ -171,16 +171,16 @@ int __cdecl16far bldng_compute2(uint8_t buildType,char leader)
   if (BuildingTypes[tableVal & 0xff].unitType == '\x17') {
     leaderIdx = ovr_manage_findFirstLeader();
     if (leaderIdx == leader) {
-      iVar3 = CONCAT11(extraout_AH,1);
+      retVal = CONCAT11(extraout_AH,1);
     }
     else {
-      iVar3 = (uint)extraout_AH << 8;
+      retVal = (uint)extraout_AH << 8;
     }
   }
   else {
-    iVar3 = CONCAT11((char)((uint)iVar3 >> 8),1);
+    retVal = CONCAT11((char)((uint)retVal >> 8),1);
   }
-  return iVar3;
+  return retVal;
 }
 
 
