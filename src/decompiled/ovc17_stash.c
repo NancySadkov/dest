@@ -1090,15 +1090,17 @@ uint16_t __cdecl16far fmOutOfMemory(uint32_t nbytes)
   bool freed;
   undefined1 extraout_AH;
   long *plVar3;
-  uint uVar4;
-  undefined1 uVar5;
+  uint wantOfs;             /* the requested offset: plVar3 + HeapPtr */
+  uint bestVal;             /* the best node size seen, or 0xffff */
+  undefined1 axHiDead;      /* the AH byte, stored and never read */
+  undefined1 retHi;         /* the high byte of the packed return */
   byte extraout_AH_00;
-  int iVar6;
-  uint16_t unaff_SI;
-  uint uVar7;
-  long *unaff_DI;
-  uint uVar8;
-  uint16_t uVar9;
+  int wantSeg;              /* the requested offset's high word */
+  uint16_t siArg;           /* the value the image leaves in SI */
+  uint candSize;            /* the candidate node's size */
+  long *diArg;              /* the left operand the image leaves in DI */
+  uint bestSize2;           /* the running best size for the second probe */
+  uint16_t retOfs;          /* the offset half of the packed return */
   far_t block;
   far_t bestBlock;
   uint16_t bestOfs;
@@ -1109,18 +1111,18 @@ uint16_t __cdecl16far fmOutOfMemory(uint32_t nbytes)
   uint16_t nodeSeg;
   
   freed = ovr_fmFreeAudio(0);
-  uVar5 = extraout_AH;
+  axHiDead = extraout_AH;
   if (!freed) {
-    iVar6 = (*(uint16_t *)((uint8_t *)&(nbytes) + 2)) + (uint)(0xffec < (uint)nbytes);
-    plVar3 = LXRSH_at_(unaff_DI,CONCAT22(bestOfs,unaff_SI),bestSegLo);
-    uVar4 = (int)plVar3 + HeapPtr;
-    iVar6 = iVar6 + (uint)CARRY2((uint)plVar3,HeapPtr);
-    uVar8 = uVar4;
-    if (iVar6 != 0) {
-      uVar8 = 0xffff;
+    wantSeg = (*(uint16_t *)((uint8_t *)&(nbytes) + 2)) + (uint)(0xffec < (uint)nbytes);
+    plVar3 = LXRSH_at_(diArg,CONCAT22(bestOfs,siArg),bestSegLo);
+    wantOfs = (int)plVar3 + HeapPtr;
+    wantSeg = wantSeg + (uint)CARRY2((uint)plVar3,HeapPtr);
+    bestSize2 = wantOfs;
+    if (wantSeg != 0) {
+      bestSize2 = 0xffff;
     }
-    if (((MUSHandle.ofs != 0 || MUSHandle.seg != 0) && ((iVar6 != 0 || (MUSHandle.seg < uVar4)))) ||
-       ((DIGHandle.ofs != 0 || DIGHandle.seg != 0 && ((iVar6 != 0 || (MUSHandle.seg < uVar4)))))) {
+    if (((MUSHandle.ofs != 0 || MUSHandle.seg != 0) && ((wantSeg != 0 || (MUSHandle.seg < wantOfs)))) ||
+       ((DIGHandle.ofs != 0 || DIGHandle.seg != 0 && ((wantSeg != 0 || (MUSHandle.seg < wantOfs)))))) {
       ovr_fmFreeAudio(1);
     }
     bestSize = 0xffff;
@@ -1128,11 +1130,11 @@ uint16_t __cdecl16far fmOutOfMemory(uint32_t nbytes)
     freed = false;
     nodeSeg = StshCtPtr2.seg;
     nodeOfs = StshCtPtr2.ofs;
-    uVar4 = 0xffff;
+    bestVal = 0xffff;
     while (nodeOfs != 0 || nodeSeg != 0) {
-      uVar7 = uVar4;
+      candSize = bestVal;
       if (*(int *)(nodeOfs + 0x11) != 0 || *(int *)(nodeOfs + 0x13) != 0) {
-        if (*(uint *)(nodeOfs + 0x13) < uVar8) {
+        if (*(uint *)(nodeOfs + 0x13) < bestSize2) {
           block.seg = *(uint16_t *)(nodeOfs + 0x13);
           block.ofs = *(uint16_t *)(nodeOfs + 0x11);
           stshFree(block);
@@ -1141,12 +1143,12 @@ uint16_t __cdecl16far fmOutOfMemory(uint32_t nbytes)
           freed = true;
         }
         else {
-          if (*(uint *)(nodeOfs + 0x13) < uVar4) {
-            uVar7 = *(uint *)(nodeOfs + 0x13);
+          if (*(uint *)(nodeOfs + 0x13) < bestVal) {
+            candSize = *(uint *)(nodeOfs + 0x13);
             bestSegLo = (uint8_t)nodeSeg;
             bestSegHi = (undefined1)(nodeSeg >> 8);
             bestOfs = nodeOfs;
-            bestSize = uVar4;
+            bestSize = bestVal;
           }
           if (*(uint *)(nodeOfs + 0x13) < HeapPtr) {
             HeapPtr = *(uint *)(nodeOfs + 0x13);
@@ -1155,12 +1157,12 @@ uint16_t __cdecl16far fmOutOfMemory(uint32_t nbytes)
       }
       nextSegPtr = (uint16_t *)(nodeOfs + 0xb);
       nodeOfs = *(uint16_t *)(nodeOfs + 9);
-      uVar4 = uVar7;
+      bestVal = candSize;
       nodeSeg = *nextSegPtr;
     }
-    uVar5 = 0;
+    retHi = 0;
     if (!freed) {
-      if (uVar4 == 0xffff) {
+      if (bestVal == 0xffff) {
         freed = ovr_fmFreeAudio(1);
         if (freed) {
           return CONCAT11(extraout_AH_00,1);
@@ -1171,20 +1173,20 @@ uint16_t __cdecl16far fmOutOfMemory(uint32_t nbytes)
         }
         return (uint)extraout_AH_00 << 8;
       }
-      uVar9 = (uint16_t)(CONCAT13(bestSegHi,CONCAT12(bestSegLo,bestOfs)) >> 0x10)
+      retOfs = (uint16_t)(CONCAT13(bestSegHi,CONCAT12(bestSegLo,bestOfs)) >> 0x10)
       ;
       bestBlock.seg = *(uint16_t *)(bestOfs + 0x13);
       bestBlock.ofs = *(uint16_t *)(bestOfs + 0x11);
       stshFree(bestBlock);
-      uVar9 = (uint16_t)(CONCAT13(bestSegHi,CONCAT12(bestSegLo,bestOfs)) >> 0x10)
+      retOfs = (uint16_t)(CONCAT13(bestSegHi,CONCAT12(bestSegLo,bestOfs)) >> 0x10)
       ;
       *(uint16_t *)(bestOfs + 0x13) = 0;
       *(uint16_t *)(bestOfs + 0x11) = 0;
-      uVar5 = 0x24;
+      retHi = 0x24;
       HeapPtr = bestSize;
     }
   }
-  return CONCAT11(uVar5,1);
+  return CONCAT11(retHi,1);
 }
 
 

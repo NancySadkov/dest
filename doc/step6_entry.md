@@ -26245,3 +26245,33 @@ The 8 remaining hits are `unaff_DI` in `grabLbm`'s other bodies, not this one.
     diff_dgroup          288/1,805 matched (unchanged)
     compare_runtime      280 identical / 11 different at entry, init_game and key (unchanged)
     structural_deficits  two game bodies: 7e7c:0b9c (177/187), 77eb:0d61 (54/58)
+
+
+## `474a:12dc` (stash allocation probe): 38 hits down to 0, grep 4,675 -> 4,637 (-38)
+
+    uVar4 -> wantOfs     the requested offset: plVar3 + HeapPtr
+             bestVal     the best node size seen, or 0xffff
+    iVar6 -> wantSeg     the requested offset's high word
+    uVar5 -> axHiDead    the AH byte, stored and never read
+             retHi       the high byte of the packed return
+    uVar7 -> candSize    the candidate node's size
+    uVar8 -> bestSize2   the running best size for the second probe
+    uVar9 -> retOfs      the offset half of the packed return
+    unaff_SI -> siArg ;  unaff_DI -> diArg
+
+## Measured (HEAD 201289dd -> this commit)
+
+    grep_checks          4,675 -> 4,637   (-38)
+    REBUILT.EXE          447,970 -> 447,986   (+16: frame reshuffle)
+    build 65/65, LINK.LOG 0 errors
+    compare_state        identical 734 / 7 different / 889 missing (unchanged)
+    diff_dgroup          288/1,805 matched (unchanged)
+    compare_runtime      280 identical / 11 different at entry, init_game and key (unchanged)
+    structural_deficits  two game bodies: 7e7c:0b9c (177/187), 77eb:0d61 (54/58)
+
+## Turn total (HEAD 80aeb187 -> here)
+
+    grep_checks          4,779 -> 4,637   (-142)
+      30e6:0321 (ILBM chunk parser)        -58
+      30e6:0024 (ILBM row blitter)         -46
+      474a:12dc (allocation probe)         -38
