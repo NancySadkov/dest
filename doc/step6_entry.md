@@ -26777,3 +26777,33 @@ sites share one name and the early return has its own.
     grep_checks          4,184 -> 4,121   (-63)
       6ffe:733c (PADD_at_ chain)           -43
       5d45:031f (fill-grid walk)           -20
+
+
+## `3b1d:0426` (adjacent-agent picker): 34 hits down to 0, grep 4,121 -> 4,087 (-34)
+
+    iVar7  -> framesSegDead   framePtr[1], stored and never read
+              rowCand        baseRow + rowOff * rowDir, the grid row tried
+    in_stack_0000000a -> outSeg    the segment of the caller's out byte
+    in_stack_0000000c -> prevFlag  the caller's previous flag, incremented into out
+
+`rowCand` runs through twenty `AgntArrayA[rowCand][colA]` / `AgntArrayB[rowCand][colA]` probes, testing
+strength below maximum, matching faction and AI, and a clear 0x20 flag bit before returning the agent.
+`in_stack_0000000a` is read nine times as the segment half of `CONCAT22(outSeg, ...)` around the caller's
+result byte.
+
+## Measured (HEAD 11a440fe -> this commit)
+
+    grep_checks          4,121 -> 4,087   (-34)
+    REBUILT.EXE          448,066 (unchanged size)
+    build 65/65, LINK.LOG 0 errors
+    compare_state        identical 734 / 7 different / 889 missing (unchanged)
+    diff_dgroup          288/1,805 matched (unchanged)
+    compare_runtime      280 identical / 11 different at entry, init_game and key (unchanged)
+    structural_deficits  two game bodies: 7e7c:0b9c (177/187), 77eb:0d61 (54/58)
+
+## Turn total (HEAD 38ec5e9f -> here)
+
+    grep_checks          4,184 -> 4,087   (-97)
+      6ffe:733c (PADD_at_ chain)           -43
+      5d45:031f (fill-grid walk)           -20
+      3b1d:0426 (adjacent-agent picker)    -34

@@ -225,10 +225,11 @@ undefined1 __cdecl16far agnt_usesStrengthMax(agnt_t far *agnt,byte *out)
   int frameOfs;
   bool compute4Flag;
   undefined1 result;
-  int iVar7;
+  int framesSegDead;       /* framePtr[1], stored and never read */
+  int rowCand;             /* baseRow + rowOff * rowDir, the grid row tried */
   int *framePtr;
-  uint16_t in_stack_0000000a;
-  char in_stack_0000000c;
+  uint16_t outSeg;         /* the segment of the caller's out byte */
+  char prevFlag;           /* the caller's previous flag, incremented into out */
   char rowDir;
   char levelSign;
   int colB;
@@ -238,14 +239,14 @@ undefined1 __cdecl16far agnt_usesStrengthMax(agnt_t far *agnt,byte *out)
   
   if (((agnt->strength < agnt->strengthMax) && ((agnt->flags & 0x820) == 0)) &&
      ((((agntG_t far *)agnt->gdata)->flags & 0x20) == 0)) {
-    *(byte *)CONCAT22(in_stack_0000000a,(*(uint16_t *)((uint8_t *)&(out) + 2))) = in_stack_0000000c + 1;
+    *(byte *)CONCAT22(outSeg,(*(uint16_t *)((uint8_t *)&(out) + 2))) = prevFlag + 1;
     result = 1;
   }
   else {
     factionId = agnt->faction;
     framesHi = *(uint16_t *)((int)&agnt->frames + 2);
     framePtr = (int *)(*(int *)&agnt->frames + (uint)agnt->frameIndex * 4);
-    iVar7 = framePtr[1];
+    framesSegDead = framePtr[1];
     frameOfs = *framePtr;
     baseRow = (int)agnt->y >> 1;
     if (baseRow < 0) {
@@ -287,46 +288,46 @@ undefined1 __cdecl16far agnt_usesStrengthMax(agnt_t far *agnt,byte *out)
           rowOff = rowOff + 1) {
         rowDir = -1;
         while (((rowDir < '\x02' && (rowOff != 0)) || ((rowDir == -1 && (rowOff == 0))))) {
-          iVar7 = baseRow + rowOff * rowDir;
-          if ((-1 < iVar7) && (iVar7 < 10)) {
-            if ((AgntArrayA[iVar7][colA] != '\0') &&
-               ((((AgntArrayA[iVar7][colA] <= AgntCount &&
-                  (Agnts[AgntArrayA[iVar7][colA] - 1].strength <
-                   Agnts[AgntArrayA[iVar7][colA] - 1].strengthMax)) &&
-                 (Agnts[AgntArrayA[iVar7][colA] - 1].faction ==
+          rowCand = baseRow + rowOff * rowDir;
+          if ((-1 < rowCand) && (rowCand < 10)) {
+            if ((AgntArrayA[rowCand][colA] != '\0') &&
+               ((((AgntArrayA[rowCand][colA] <= AgntCount &&
+                  (Agnts[AgntArrayA[rowCand][colA] - 1].strength <
+                   Agnts[AgntArrayA[rowCand][colA] - 1].strengthMax)) &&
+                 (Agnts[AgntArrayA[rowCand][colA] - 1].faction ==
                   factionId)) &&
-                ((Agnts[AgntArrayA[iVar7][colA] - 1].gdata->ai
+                ((Agnts[AgntArrayA[rowCand][colA] - 1].gdata->ai
                    == factionId &&
-                 ((Agnts[AgntArrayA[iVar7][colA] - 1].gdata->flags & 0x20) == 0)))))) {
-              *(byte *)CONCAT22(in_stack_0000000a,(*(uint16_t *)((uint8_t *)&(out) + 2))) =
-                   AgntArrayA[iVar7][colA];
-              compute4Flag = agnt_compute4((char *)CONCAT22(in_stack_0000000a,(*(uint16_t *)((uint8_t *)&(out) + 2))));
+                 ((Agnts[AgntArrayA[rowCand][colA] - 1].gdata->flags & 0x20) == 0)))))) {
+              *(byte *)CONCAT22(outSeg,(*(uint16_t *)((uint8_t *)&(out) + 2))) =
+                   AgntArrayA[rowCand][colA];
+              compute4Flag = agnt_compute4((char *)CONCAT22(outSeg,(*(uint16_t *)((uint8_t *)&(out) + 2))));
               if ((compute4Flag) &&
-                 ((*(byte *)((uint)*(byte *)CONCAT22(in_stack_0000000a,(*(uint16_t *)((uint8_t *)&(out) + 2))) * 0x34 + -0x13) <
-                   *(byte *)((uint)*(byte *)CONCAT22(in_stack_0000000a,(*(uint16_t *)((uint8_t *)&(out) + 2))) * 0x34 + -0x12) &&
-                  ((*(uint *)((uint)*(byte *)CONCAT22(in_stack_0000000a,(*(uint16_t *)((uint8_t *)&(out) + 2))) * 0x34 + -9) &
+                 ((*(byte *)((uint)*(byte *)CONCAT22(outSeg,(*(uint16_t *)((uint8_t *)&(out) + 2))) * 0x34 + -0x13) <
+                   *(byte *)((uint)*(byte *)CONCAT22(outSeg,(*(uint16_t *)((uint8_t *)&(out) + 2))) * 0x34 + -0x12) &&
+                  ((*(uint *)((uint)*(byte *)CONCAT22(outSeg,(*(uint16_t *)((uint8_t *)&(out) + 2))) * 0x34 + -9) &
                    0x820) == 0)))) {
-                return AgntArrayA[iVar7][colA];
+                return AgntArrayA[rowCand][colA];
               }
             }
-            if ((((AgntArrayB[iVar7][colA] != '\0') &&
-                 (AgntArrayB[iVar7][colA] <= AgntCount)) &&
-                (Agnts[AgntArrayB[iVar7][colA] - 1].strength <
-                 Agnts[AgntArrayB[iVar7][colA] - 1].strengthMax)) &&
-               (((Agnts[AgntArrayB[iVar7][colA] - 1].faction ==
-                  factionId && (Agnts[AgntArrayB[iVar7][colA] - 1].gdata->ai ==
+            if ((((AgntArrayB[rowCand][colA] != '\0') &&
+                 (AgntArrayB[rowCand][colA] <= AgntCount)) &&
+                (Agnts[AgntArrayB[rowCand][colA] - 1].strength <
+                 Agnts[AgntArrayB[rowCand][colA] - 1].strengthMax)) &&
+               (((Agnts[AgntArrayB[rowCand][colA] - 1].faction ==
+                  factionId && (Agnts[AgntArrayB[rowCand][colA] - 1].gdata->ai ==
                             factionId)) &&
-                ((Agnts[AgntArrayB[iVar7][colA] - 1].gdata->flags & 0x20) == 0)))) {
-              *(byte *)CONCAT22(in_stack_0000000a,(*(uint16_t *)((uint8_t *)&(out) + 2))) =
-                   AgntArrayB[iVar7][colA];
-              return AgntArrayB[iVar7][colA];
+                ((Agnts[AgntArrayB[rowCand][colA] - 1].gdata->flags & 0x20) == 0)))) {
+              *(byte *)CONCAT22(outSeg,(*(uint16_t *)((uint8_t *)&(out) + 2))) =
+                   AgntArrayB[rowCand][colA];
+              return AgntArrayB[rowCand][colA];
             }
           }
           rowDir = rowDir + '\x02';
         }
       }
     }
-    *(byte *)CONCAT22(in_stack_0000000a,(*(uint16_t *)((uint8_t *)&(out) + 2))) = 0;
+    *(byte *)CONCAT22(outSeg,(*(uint16_t *)((uint8_t *)&(out) + 2))) = 0;
     result = 0;
   }
   return result;
