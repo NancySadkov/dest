@@ -254,32 +254,34 @@ void __cdecl16far ovc18_checkFortressPlacement(char strongholdKind)
   uint32_t lastPartyPtr;
   far_t dst;
   bool arenaDrawn;
-  uint uVar3;
+  uint entXAligned;         /* alignUp4(Entities[i].base.x) */
+  uint cursorAligned;       /* alignUp4(GfxRndSeed), compared with it */
+  uint dyVal;               /* the leader's y minus the cursor y */
   char *textPtr;
   undefined1 *bufPtr;
   uint entSign;
-  uint uVar3Sign;
+  uint dySign;              /* sign(dyVal), for the absolute value */
   uint entityIndex;
   int leaderIndex;
-  uint16_t unaff_DI;
+  uint16_t diArg;           /* the value the image leaves in DI */
   undefined1 xLo;
   undefined1 xHi;
   char partyIndex;
   undefined1 auStack_12 [13];
-  uint8_t uStack_5;
+  uint8_t scratchByte;      /* a one-byte scratch the callees are given by address */
   uint foundIdx;
   
   (*(uint8_t *)((uint8_t *)&(dst.seg))) = (char)_SS;
   dst.ofs = (uint16_t)auStack_12;
   (*(uint8_t *)((uint8_t *)&(dst.seg) + 1)) = (char)((uint)_SS >> 8);
   F_SCOPY(far_from_u32((uint32_t)(0x241045b9)),dst,12);
-  for (entityIndex = 0; partyIndex = (char)unaff_DI, entityIndex < EntityCount; entityIndex = entityIndex + 1) {
+  for (entityIndex = 0; partyIndex = (char)diArg, entityIndex < EntityCount; entityIndex = entityIndex + 1) {
     if (AgntGs[(uint)(Entities)[entityIndex].base.gindex].ai != '\0') {
-      uVar3 = ovr_alignUp4((Entities)[entityIndex].base.x,0,0);
-      xLo = (undefined1)uVar3;
-      xHi = (undefined1)(uVar3 >> 8);
-      uVar3 = ovr_alignUp4(GfxRndSeed,0,0);
-      if ((CONCAT11(xHi,xLo) == uVar3) &&
+      entXAligned = ovr_alignUp4((Entities)[entityIndex].base.x,0,0);
+      xLo = (undefined1)entXAligned;
+      xHi = (undefined1)(entXAligned >> 8);
+      cursorAligned = ovr_alignUp4(GfxRndSeed,0,0);
+      if ((CONCAT11(xHi,xLo) == cursorAligned) &&
          ((Entities)[entityIndex].base.y == GfxRndSeed2)) {
         ovr_stats_openCastlePanel();
         ovr_say((char *)"A fortress cannot be placed among enemy units.",0x10);
@@ -353,8 +355,8 @@ void __cdecl16far ovc18_checkFortressPlacement(char strongholdKind)
             (*((char far *)GLeaderSheets[leaderIndex] + 0x3f) == '\0')) &&
            (entityIndex = (GLeaderSheets[leaderIndex])->x - GfxRndSeed,
            entSign = (int)entityIndex >> 0xf,
-           uVar3 = (GLeaderSheets[leaderIndex])->y - GfxRndSeed2,
-           uVar3Sign = (int)uVar3 >> 0xf, entityIndex = ((entityIndex ^ entSign) - entSign) + ((uVar3 ^ uVar3Sign) - uVar3Sign),
+           dyVal = (GLeaderSheets[leaderIndex])->y - GfxRndSeed2,
+           dySign = (int)dyVal >> 0xf, entityIndex = ((entityIndex ^ entSign) - entSign) + ((dyVal ^ dySign) - dySign),
            entityIndex < foundIdx)) {
           foundIdx = entityIndex;
         }
@@ -378,10 +380,10 @@ void __cdecl16far ovc18_checkFortressPlacement(char strongholdKind)
       lastPartyPtr = *(uint32_t *)((uint)PartyCount * 4 + -4);
       *(undefined1 *)((int)lastPartyPtr + 0x5a) = 1;
       ovr_createConstructionRecordFar
-                (0x89,GfxRndSeed - 2,GfxRndSeed2,(uint8_t *)CONCAT22(_SS,&uStack_5),
-                 PartyCount - 1,partyIndex,(char)GfxRndSeed2,(char)&uStack_5,PartyCount - 1);
+                (0x89,GfxRndSeed - 2,GfxRndSeed2,(uint8_t *)CONCAT22(_SS,&scratchByte),
+                 PartyCount - 1,partyIndex,(char)GfxRndSeed2,(char)&scratchByte,PartyCount - 1);
       ovc18_textTypeLen(PartyCount - 1,GfxRndSeed,GfxRndSeed2,0x0);
-      ovr_ovc22_usesRandBelow2(PartyCount - 1,(uint16_t)&uStack_5);
+      ovr_ovc22_usesRandBelow2(PartyCount - 1,(uint16_t)&scratchByte);
     }
     else {
       lastPartyPtr = *(uint32_t *)((uint)PartyCount * 4 + -4);
@@ -390,12 +392,12 @@ void __cdecl16far ovc18_checkFortressPlacement(char strongholdKind)
       ovr_createConstructionRecordFar
                 (*(byte *)((int)(far_t *)(worldMenuLabels + 0xb) +
                           (uint)*(byte *)((int)lastPartyPtr + 0x3e) * 0x95),GfxRndSeed - 1,GfxRndSeed2,
-                 (uint8_t *)CONCAT22(_SS,&uStack_5),PartyCount - 1,partyIndex,(char)GfxRndSeed2
-                 ,(char)&uStack_5,PartyCount - 1);
+                 (uint8_t *)CONCAT22(_SS,&scratchByte),PartyCount - 1,partyIndex,(char)GfxRndSeed2
+                 ,(char)&scratchByte,PartyCount - 1);
       ovc18_textTypeLen(PartyCount - 1,GfxRndSeed,GfxRndSeed2,0x0);
     }
     if (2 < Difficulty) {
-      ovr_ovc22_usesRandBelow2(PartyCount - 1,(uint16_t)&uStack_5);
+      ovr_ovc22_usesRandBelow2(PartyCount - 1,(uint16_t)&scratchByte);
     }
     ovr_ovc22_textRingProt(PartyCount - 1);
     PartyCount = 0;
