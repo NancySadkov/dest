@@ -294,12 +294,12 @@ ovc40_usesAlignToSeg
   char *capTextShownSeg;   /* segment half of the caption's text pointer */
   uint8_t format2;
   uint16_t auStack_52 [4];
-  uint16_t uStack_38;
-  uint16_t uStack_36;
-  uint16_t uStack_34;
-  uint16_t uStack_32;
-  uint16_t uStack_30;
-  uint16_t uStack_2e;
+  uint16_t cap1Ofs;         /* the first caption's offset, never written */
+  uint16_t cap1Seg;         /* the first caption's segment, never written */
+  uint16_t cap2Ofs;         /* the second caption's offset, never written */
+  uint16_t cap2Seg;         /* the second caption's segment, never written */
+  uint16_t cap3Ofs;         /* the third caption's offset, never written */
+  uint16_t cap3Seg;         /* the third caption's segment, never written */
   char *text1Seg;          /* segment half of the &text1 far pointer */
   char backKind;           /* 2 or -2, from backdropIndex */
   char waitTicks;          /* 0x77 ticks the wait loop counts down */
@@ -509,20 +509,20 @@ ovc40_usesAlignToSeg
         gfx_01.seg = marbleCut2Seg;
         gfx_01.ofs = marbleCut2Ofs;
         ovr_blitLoadRleGfx(gfx_01,far_from_u32((uint32_t)(0xa000b400)),0);
-        text1_12.seg = uStack_36;
-        text1_12.ofs = uStack_38;
-        text2_11.seg = uStack_36;
-        text2_11.ofs = uStack_38;
+        text1_12.seg = cap1Seg;
+        text1_12.ofs = cap1Ofs;
+        text2_11.seg = cap1Seg;
+        text2_11.ofs = cap1Ofs;
         ovc40_usesBlitLabel(text1_12,text2_11,0,0xf2);
-        text1_13.seg = uStack_32;
-        text1_13.ofs = uStack_34;
-        text2_12.seg = uStack_32;
-        text2_12.ofs = uStack_34;
+        text1_13.seg = cap2Seg;
+        text1_13.ofs = cap2Ofs;
+        text2_12.seg = cap2Seg;
+        text2_12.ofs = cap2Ofs;
         ovc40_usesBlitLabel(text1_13,text2_12,1,0xf2);
-        text1_14.seg = uStack_2e;
-        text1_14.ofs = uStack_30;
-        text2_13.seg = uStack_2e;
-        text2_13.ofs = uStack_30;
+        text1_14.seg = cap3Seg;
+        text1_14.ofs = cap3Ofs;
+        text2_13.seg = cap3Seg;
+        text2_13.ofs = cap3Ofs;
         ovc40_usesBlitLabel(text1_14,text2_13,2,0xf2);
       }
       ovc40_usesBlitGfx10(backdropIndex,scrollOffset,

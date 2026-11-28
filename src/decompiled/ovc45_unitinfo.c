@@ -180,8 +180,11 @@ uint16_t __cdecl16far ovc45_textChoosePartyBuild(uint16_t x,uint16_t y,int *enti
   int clsOfs;              /* the class record offset, bldIdx * 0x95 */
   uint16_t *sheetSlot;     /* &GLeaderSheets[party] as a word pair */
   char *msgPtr;            /* ovr_fmVsprintf's result */
-  uint8_t *puVar4;
-  uint16_t uVar5;
+  uint8_t *ansPtr;          /* the menu's answer buffer; its low byte is the choice */
+  uint16_t sheetWord;       /* the word read from the sheet slot */
+  uint16_t retWord;         /* the packed value every return path produces */
+  uint16_t hintSeg;         /* _DS, split into the hint pointer's segment bytes */
+  uint16_t entSegDead;      /* Entities' segment, overwritten before it is read */
   uint16_t count;
   uint16_t diArg;          /* the segment the image passes in DI */
   uint slotMin;
@@ -198,43 +201,43 @@ uint16_t __cdecl16far ovc45_textChoosePartyBuild(uint16_t x,uint16_t y,int *enti
     slotMin = ovc45_usesAlignUp4(slotMin,x_00,y,(uint *)CONCAT22(diArg,_SS));
     if (slotMin == 0xffff) break;
     *(int *)(&foundEntities + count * 2) = entityIndex;
-    uVar5 = *(uint16_t *)(slotMin * 4);
+    sheetWord = *(uint16_t *)(slotMin * 4);
     aiStack_2c[count * 2] = ((uint16_t *)(slotMin * 4))[1];
-    *(uint16_t *)(&menuItems + count * 4) = uVar5;
+    *(uint16_t *)(&menuItems + count * 4) = sheetWord;
   }
   if ((int)count < 2) {
     *entityIndexPtr = entityIndex;
     clsOfs = (uint)*(byte *)((int)Entities + *entityIndexPtr * 0x37 + 0xd) * 0x95;
-    uVar5 = CONCAT11((char)((uint)clsOfs >> 8),
+    retWord = CONCAT11((char)((uint)clsOfs >> 8),
                      '\x01' << (*(byte *)((int)&worldMenuLabels[9].ofs + 1 + clsOfs) & 0x1f));
   }
   else {
     ovr_ovc22_className(*(byte *)((int)Entities + *entityIndexPtr * 0x37 + 0x1a),0);
     sheetSlot = (uint16_t *)((uint)*(byte *)((int)Entities + *entityIndexPtr * 0x37 + 0x1a) * 4);
-    uVar5 = _DS;
+    hintSeg = _DS;
     msgPtr = ovr_fmVsprintf("Choose party to build for.  Now building for %s the %s.",
                             (char *)CONCAT22(sheetSlot[1],(char *)*sheetSlot));
-    puVar4 = &menuItems;
+    ansPtr = &menuItems;
     entries.seg = (uint16_t)_SS;
-    entries.ofs = (uint16_t)puVar4;
-    (*(uint8_t *)((uint8_t *)&(hint.seg))) = (char)uVar5;
+    entries.ofs = (uint16_t)ansPtr;
+    (*(uint8_t *)((uint8_t *)&(hint.seg))) = (char)hintSeg;
     hint.ofs = (uint16_t)msgPtr;
-    (*(uint8_t *)((uint8_t *)&(hint.seg) + 1)) = (char)((uint)uVar5 >> 8);
+    (*(uint8_t *)((uint8_t *)&(hint.seg) + 1)) = (char)((uint)hintSeg >> 8);
     ovr_ovc28_compute2(entries,count,hint,0,0);
-    choice = (char)puVar4;
-    if ((char)puVar4 == '\0') {
-      uVar5 = 0xff;
+    choice = (char)ansPtr;
+    if ((char)ansPtr == '\0') {
+      retWord = 0xff;
     }
     else {
-      *entityIndexPtr = aiStack_2c[((uint)puVar4 & 0xff) - 0xc];
-      uVar5 = (uint16_t)((ulong)Entities >> 0x10);
+      *entityIndexPtr = aiStack_2c[((uint)ansPtr & 0xff) - 0xc];
+      entSegDead = (uint16_t)((ulong)Entities >> 0x10);
       selectedPartyIndex = *(undefined1 *)((int)Entities + *entityIndexPtr * 0x37 + 0x1a);
       clsOfs = (uint)*(byte *)((int)Entities + *entityIndexPtr * 0x37 + 0xd) * 0x95;
-      uVar5 = CONCAT11((char)((uint)clsOfs >> 8),
+      retWord = CONCAT11((char)((uint)clsOfs >> 8),
                        '\x01' << (*(byte *)((int)&worldMenuLabels[9].ofs + 1 + clsOfs) & 0x1f));
     }
   }
-  return uVar5;
+  return retWord;
 }
 
 
