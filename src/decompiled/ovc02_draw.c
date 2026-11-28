@@ -40,33 +40,33 @@ void __cdecl16far draw_menuRowBar(int menuItem,uint16_t dstSeg)
 void __cdecl16far draw_usesFillRect2(uint value,int dstSeg)
 
 {
-  int iVar1;
-  uint uVar2;
-  uint uStack_4;
+  int clearCol;             /* ovr_ovc23_findClearColumn's result */
+  uint barLen;              /* ovr_attact_usesLDIV_at_'s low byte */
+  uint partyUnits;          /* ovr_attact_countPartyUnits(GMenuItem) */
   
   if (GMenuItem < 5) {
     if (dstSeg == -0x6000) {
       draw_usesBlitLoadRleGfx2();
     }
-    uStack_4 = ovr_attact_countPartyUnits(GMenuItem);
-    iVar1 = ovr_ovc23_findClearColumn(GfxRndSeed,GfxRndSeed2);
-    if (iVar1 < 0) {
-      uStack_4 = 0;
+    partyUnits = ovr_attact_countPartyUnits(GMenuItem);
+    clearCol = ovr_ovc23_findClearColumn(GfxRndSeed,GfxRndSeed2);
+    if (clearCol < 0) {
+      partyUnits = 0;
     }
     if ((int)value < 0) {
       value = 0;
     }
-    else if (uStack_4 < value) {
-      value = uStack_4;
+    else if (partyUnits < value) {
+      value = partyUnits;
     }
     ((uint8_t *)menuItemRow)[GMenuItem] = (uint8_t)value;
-    uVar2 = ovr_attact_usesLDIV_at_(GMenuItem);
-    uVar2 = uVar2 & 0xff;
-    if (uVar2 != 0) {
-      ovr_driver_fillRect(0xea,0x6d,uVar2 + 0xe9,0x6f,SpecialColors[6],dstSeg,0,0,0,0,0);
+    barLen = ovr_attact_usesLDIV_at_(GMenuItem);
+    barLen = barLen & 0xff;
+    if (barLen != 0) {
+      ovr_driver_fillRect(0xea,0x6d,barLen + 0xe9,0x6f,SpecialColors[6],dstSeg,0,0,0,0,0);
     }
-    if (uVar2 < 0x50) {
-      ovr_driver_fillRect(uVar2 + 0xea,0x6d,0x139,0x6f,SpecialColors[7],dstSeg,0,0,0,0,0);
+    if (barLen < 0x50) {
+      ovr_driver_fillRect(barLen + 0xea,0x6d,0x139,0x6f,SpecialColors[7],dstSeg,0,0,0,0,0);
     }
     draw_menuRowBar((uint)GMenuItem,dstSeg);
   }

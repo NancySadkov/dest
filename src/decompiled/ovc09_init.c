@@ -1577,20 +1577,20 @@ void __cdecl16far init_grayscale_palette(void)
 void __cdecl16far init_normalizeName(uint32_t s)
 
 {
-  uint uVar1;
-  int iVar2;
-  int iVar3;
+  uint lowerCh;             /* tolower of the byte being copied */
+  int srcPos;               /* the read cursor */
+  int dstPos;               /* the write cursor, which skips spaces */
   
   if (s != 0) {
-    iVar3 = 0;
-    for (iVar2 = 0; *(char *)((int)s + iVar2) != '\0'; iVar2 = iVar2 + 1) {
-      if (*(char *)((int)s + iVar2) != ' ') {
-        uVar1 = tolower((int)*(char *)((int)s + iVar2));
-        *(undefined1 *)((int)s + iVar3) = (char)uVar1;
-        iVar3 = iVar3 + 1;
+    dstPos = 0;
+    for (srcPos = 0; *(char *)((int)s + srcPos) != '\0'; srcPos = srcPos + 1) {
+      if (*(char *)((int)s + srcPos) != ' ') {
+        lowerCh = tolower((int)*(char *)((int)s + srcPos));
+        *(undefined1 *)((int)s + dstPos) = (char)lowerCh;
+        dstPos = dstPos + 1;
       }
     }
-    *(undefined1 *)((int)s + iVar3) = 0;
+    *(undefined1 *)((int)s + dstPos) = 0;
   }
   return;
 }
