@@ -82,20 +82,20 @@ void __cdecl16far draw_usesFillRect2(uint value,int dstSeg)
 int __cdecl16far draw_compute1(int menuIndex)
 
 {
-  int iVar1;
-  int iVar2;
+  int barY;                 /* the cursor's y, scaled to the bar's range */
+  int barX;                 /* the cursor's x, scaled, then nudged toward the bar */
   
-  iVar1 = ((char)((undefined *)&menuCursorY)[menuIndex] * 0x12) / 0x39;
-  iVar2 = ((char)((undefined *)&menuCursorX)[menuIndex] * 0x12) / 0x39;
-  if ((iVar2 < 9) || (iVar2 + -8 <= iVar1)) {
-    if ((iVar2 < 8) && (iVar1 < 8 - iVar2)) {
-      iVar2 = iVar2 + 1;
+  barY = ((char)((undefined *)&menuCursorY)[menuIndex] * 0x12) / 0x39;
+  barX = ((char)((undefined *)&menuCursorX)[menuIndex] * 0x12) / 0x39;
+  if ((barX < 9) || (barX + -8 <= barY)) {
+    if ((barX < 8) && (barY < 8 - barX)) {
+      barX = barX + 1;
     }
   }
   else {
-    iVar2 = iVar2 + -1;
+    barX = barX + -1;
   }
-  return iVar2 + 0x124;
+  return barX + 0x124;
 }
 
 

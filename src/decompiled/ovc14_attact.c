@@ -187,22 +187,24 @@ uint __cdecl16far attact_usesSCARRY2(int x,int y,byte dir,char ignoreBlocked)
 uint __cdecl16far attact_usesSCARRY22(int x,int y,byte dir,char ignoreBlocked,char directionOnly)
 
 {
-  int iVar1;
-  uint uVar2;
+  int stepX;                /* the direction's x step, at dir+0x885 */
+  int stepY;                /* the direction's y step, at dir+0x889 */
+  int iVar1;                /* the last step read, whose sign reaches the tail return */
+  uint cellFlags;           /* the map cell's flag word, shifted by dir */
   
-  iVar1 = (int)*(char *)(dir + 0x885);
-  if (((1 < x + iVar1) && (iVar1 = (int)*(char *)(dir + 0x889), SCARRY2(y,iVar1) == y + iVar1 < 0))
-     && (iVar1 = (int)*(char *)(dir + 0x885), x + iVar1 < 0x92)) {
-    iVar1 = (int)*(char *)(dir + 0x889);
-    if (y + iVar1 < 0x3a) {
+  stepX = (int)*(char *)(dir + 0x885);
+  if (((1 < x + stepY) && (stepY = (int)*(char *)(dir + 0x889), SCARRY2(y,stepY) == y + stepY < 0))
+     && (stepX = (int)*(char *)(dir + 0x885), x + stepX < 0x92)) {
+    stepY = (int)*(char *)(dir + 0x889);
+    if (y + stepY < 0x3a) {
       if (directionOnly != '\0') {
         return (uint)(byte)(*(char *)(dir + 0x889) >> 7) << 8;
       }
-      uVar2 = (uint)(*(short (*) [60] [148])GMapFlags)[y][x] >> (dir + 4 & 0x1f);
-      if (((uVar2 & 1) != 0) && (ignoreBlocked == '\0')) {
+      cellFlags = (uint)(*(short (*) [60] [148])GMapFlags)[y][x] >> (dir + 4 & 0x1f);
+      if (((cellFlags & 1) != 0) && (ignoreBlocked == '\0')) {
         return (uint)(*(short (*) [60] [148])GMapFlags)[y][x] >> (dir + 8 & 0x1f) & 0xff01 ^ 1;
       }
-      return (uint)((byte)uVar2 & 1);
+      return (uint)((byte)cellFlags & 1);
     }
   }
   return CONCAT11((char)((uint)iVar1 >> 8),1);
@@ -1414,33 +1416,35 @@ attact_compute3(far_t table,uint16_t index,far_t pctOut,far_t remainderOut,far_t
 uint __cdecl16far attact_usesAlignUp44(int *xPtr,int y,uint8_t dir)
 
 {
-  uint uVar1;
-  uint16_t uVar2;
-  uint uVar3;
+  uint result;              /* the value every return path produces */
+  uint alignNew;            /* alignUp4 of the stepped coordinate */
+  uint16_t entrySeg;        /* this segment, used as the helper's first argument */
+  uint16_t deadConst;       /* 0x2379, stored and never read */
+  uint alignOld;            /* alignUp4 of the current coordinate */
   int value;
-  undefined1 in_stack_0000000c;
+  undefined1 argFour;       /* the caller's fifth argument, passed straight through */
   
-  uVar2 = 0x3f0b;
+  entrySeg = 0x3f0b;
   if ((dir & 1) == 0) {
-    uVar1 = ovr_EXT_FUN_8000_f2fa(0x3f0b,*xPtr,y,dir,in_stack_0000000c);
+    result = ovr_EXT_FUN_8000_f2fa(0x3f0b,*xPtr,y,dir,argFour);
   }
   else {
     value = *xPtr;
     do {
-      uVar2 = ovr_EXT_FUN_8000_f2fa(uVar2,*xPtr,y,dir,in_stack_0000000c);
-      if ((char)uVar2 != '\0') {
+      entrySeg = ovr_EXT_FUN_8000_f2fa(entrySeg,*xPtr,y,dir,argFour);
+      if ((char)entrySeg != '\0') {
         return 1;
       }
       value = value + *(char *)(dir + 0x885);
-      uVar3 = ovr_alignUp4(*xPtr,0,0);
-      uVar2 = 0x2379;
-      uVar1 = ovr_alignUp4(value,0,0);
-    } while (uVar3 == uVar1);
+      alignOld = ovr_alignUp4(*xPtr,0,0);
+      deadConst = 0x2379;
+      alignNew = ovr_alignUp4(value,0,0);
+    } while (alignOld == alignNew);
     *xPtr = value;
     /* 0x332DA mov al,0: this path returns zero; the exported mask kept a stale AH. */
-    uVar1 = 0;
+    result = 0;
   }
-  return uVar1;
+  return result;
 }
 
 
