@@ -5,14 +5,9 @@
  * functions: 8
  */
 #include "recovered.h"
-
-
 /* 69c8:0000 */
-
 /* [R4] calls ovr_blitLabel */
-
 void __cdecl16far ovc40_usesBlitLabel(far_t text1,far_t text2,byte row,byte term)
-
 {
   int textWidth2;
   
@@ -42,12 +37,8 @@ void __cdecl16far ovc40_usesBlitLabel(far_t text1,far_t text2,byte row,byte term
   }
   return;
 }
-
-
-
 /* 69c8:011e */
 void __cdecl16far ovc40_usesVgaSetPalette8bit(far_t palette)
-
 {
   /* Re-derived: the mirror fade, from the full palette down to black, stopping once the factor
      goes below zero.  Same 768-byte buffer fix as setSeasonPalette. */
@@ -56,7 +47,6 @@ void __cdecl16far ovc40_usesVgaSetPalette8bit(far_t palette)
   uint8_t pal [0x300];
   int savedHi;
   int savedLo;
-
   savedHi = *(int far *)((uint8_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs) +  2);
   savedLo = *(int far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs);
   factor = 10;
@@ -78,11 +68,8 @@ void __cdecl16far ovc40_usesVgaSetPalette8bit(far_t palette)
     factor = factor + -1;
   } while( true );
 }
-
-
 /* 69c8:01ac */
 void __cdecl16far setSeasonPalette(far_t palette)
-
 {
   /* Re-derived: fades the palette in from black.  Each step scales every one of the 0x300 channel
      bytes by factor/10, sets the palette, then busy-waits on the BIOS daily tick counter before
@@ -93,7 +80,6 @@ void __cdecl16far setSeasonPalette(far_t palette)
   uint8_t pal [0x300];
   int savedHi;
   int savedLo;
-
   savedHi = *(int far *)((uint8_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs) +  2);
   savedLo = *(int far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs);
   factor = 0;
@@ -115,14 +101,9 @@ void __cdecl16far setSeasonPalette(far_t palette)
     factor = factor + 1;
   } while( true );
 }
-
-
 /* 69c8:023a */
-
 /* [R4] calls ovr_stshLoadGfx */
-
 stg_tmp_t * __cdecl16far ovc40_usesStshLoadGfx(byte backdropIndex)
-
 {
   far_t handle;
   far_t handle_00;
@@ -162,15 +143,9 @@ stg_tmp_t * __cdecl16far ovc40_usesStshLoadGfx(byte backdropIndex)
             cmapBackupB,0xcf);
   return gfxRec;
 }
-
-
-
 /* 69c8:0317 */
-
 /* [R4] calls ovr_calcSeasonPalette */
-
 void __cdecl16far ovc40_usesCalcSeasonPalette(char useVgaPalette)
-
 {
   uint16_t inDX;           /* DX on entry, used as the palette segment */
   far_t handle;
@@ -195,15 +170,9 @@ void __cdecl16far ovc40_usesCalcSeasonPalette(char useVgaPalette)
   }
   return;
 }
-
-
-
 /* 69c8:0373 */
-
 /* [R4] calls ovr_blitGfx10 */
-
 void __cdecl16far ovc40_usesBlitGfx10(byte backdropIndex,int scrollOffset,brect_t *rect)
-
 {
   brect_t *dst;
   far_t gfx;
@@ -233,15 +202,9 @@ void __cdecl16far ovc40_usesBlitGfx10(byte backdropIndex,int scrollOffset,brect_
   ovr_blitRect(dst,0);
   return;
 }
-
-
-
 /* 69c8:047f */
-
 /* Drains pending keyboard and mouse input, then clears the mouse-button flags. */
-
 void __cdecl16far ovc40_flushInput(void)
-
 {
   uint16_t keyOrMouse;     /* biosKeyAvail then miceButtonsStates */
   bool pending;            /* either source still has input */
@@ -259,14 +222,10 @@ void __cdecl16far ovc40_flushInput(void)
   middleButtonLatch = 0;
   return;
 }
-
-
-
 /* 69c8:04c6 */
 char __cdecl16far
 ovc40_usesAlignToSeg
           (char backdropIndex,char *capTextOfs,uint16_t capTextSeg,char *textOfs,uint16_t textSeg,byte formatIndex,uint16_t arg7,uint16_t arg8,uint16_t arg9,uint16_t arg10)
-
 {
   char waitTmp;            /* the countdown value before it is stored */
   bool waiting;            /* the wait loop's condition */
@@ -329,37 +288,19 @@ ovc40_usesAlignToSeg
   uint8_t text1;
   uint8_t text2;
   far_t groupNames[4];     /* 16 bytes copied from ds:0x6b76: four far pointers */
-  uint16_t uStack_68;
-  uint16_t uStack_66;
   uint8_t format1;
   uint16_t auStack_62 [3];
   far_t rankNames[15];    /* 60 bytes copied from ds:0x6b3a: fifteen far pointers */
-  uint16_t uStack_5a;
-  uint16_t uStack_58;
   char *capTextShownSeg;   /* segment half of the caption's text pointer */
   uint8_t format2;
   uint16_t auStack_52 [4];
-  uint16_t uStack_4a;
-  uint16_t uStack_48;
-  uint16_t uStack_46;
-  uint16_t uStack_44;
-  uint16_t uStack_42;
-  uint16_t uStack_40;
-  uint16_t uStack_3e;
-  uint16_t uStack_3c;
-  uint16_t uStack_3a;
   uint16_t uStack_38;
   uint16_t uStack_36;
   uint16_t uStack_34;
   uint16_t uStack_32;
   uint16_t uStack_30;
   uint16_t uStack_2e;
-  uint16_t uStack_2c;
   char *text1Seg;          /* segment half of the &text1 far pointer */
-  uint16_t uStack_28;
-  uint16_t uStack_26;
-  uint16_t uStack_24;
-  uint16_t uStack_22;
   char backKind;           /* 2 or -2, from backdropIndex */
   char waitTicks;          /* 0x77 ticks the wait loop counts down */
   char result;             /* the value the function returns */
@@ -512,7 +453,7 @@ ovc40_usesAlignToSeg
     labelIdx = 1;
     msgPtr = ovr_stsprintf((char *)&text1,(char far *)MK_FP(groupNames[1].seg,groupNames[1].ofs),
                            (char *)CONCAT13((char)((uint)capTextOfs >> 8),
-                                            CONCAT12((char)capTextOfs,uStack_66)),(char)capTextOfs,
+                                            CONCAT12((char)capTextOfs,groupNames[1].ofs)),(char)capTextOfs,
                            capTextSeg);
     ofsLo = SUB21(msgPtr,0);
     ofsHi = (undefined1)((uint)msgPtr >> 8);
@@ -678,4 +619,3 @@ L_OVC40_69c8_04c6_0AF0:
   ovr_miceBlitRect((brect_t *)(BlitRects + 1),0x10);
   return result;
 }
-

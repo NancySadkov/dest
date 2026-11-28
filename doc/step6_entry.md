@@ -26402,3 +26402,44 @@ low/med/high/wave is not alphabetical but follows the order the values are consu
     grep_checks          4,564 -> 4,484   (-80)
       3a5b:0000 (jingle scheduler)         -37
       4528:1ae8 (enemy-mix counts)         -43
+
+
+## `69c8:04c6` cleanup: 37 hits down to 6, grep 4,484 -> 4,465 (-19)
+
+Two mechanical changes to the label-table routine, both verified by the build and the gates:
+
+**Seventeen `uStack_XX` declarations were dead.** `uStack_68`, `uStack_5a`, `uStack_58`,
+`uStack_4a`/`_48`/`_46`/`_44`/`_42`/`_40`/`_3e`/`_3c`/`_3a`, `uStack_2c`, `uStack_28`/`_26`/`_24`/`_22`
+each appeared exactly once in the body - the declaration - because the earlier passes replaced every
+*use* with `rankNames[k]`. Deleted. (The compiler would have caught any that were still referenced.)
+
+**`uStack_66` is `groupNames[1].ofs`.** `groupNames` is a `far_t[4]` at `bp-0x6a`, so `bp-0x66` is entry
+1's offset word - exactly the word the `F_SCOPY` at 0x04e0 fills. The one use in the caption
+`CONCAT12` now reads the table entry directly and the separate declaration is gone. This is an
+alias-name change, not a value change: both spellings address the same stack word.
+
+**Left: six occurrences**, `uStack_36`/`_38`, `_32`/`_34`, `_2e`/`_30` at 571..584. They pair
+`seg = <entry k's offset>` with `ofs = <entry k-1's segment>` - the same off-by-one-word corruption the
+earlier passes fixed at 0x0676/0x068e/0x06a6/0x06c7/0x06df/0x06f7/0x07a5/0x08fa/0x0912/0x092a. The
+difference is that I have **no image site for these three calls**: the disassembly scan of
+0x04c6..0x0b7b found only ten 7-push `call 0` sites, all of them already wired. The C body therefore
+appears to contain a **duplicated drawing block**, in which case these three labels are the same
+`rankNames[9]`/`[10]`/`[11]` as `text1_09`/`_10`/`_11` - but that is an inference from a duplicate, not
+from the call site, so they are left named as the slots they are rather than wired on a guess.
+
+## Measured (HEAD 37c9779d -> this commit)
+
+    grep_checks          4,484 -> 4,465   (-19)
+    REBUILT.EXE          448,034 (unchanged size)
+    build 65/65, LINK.LOG 0 errors
+    compare_state        identical 734 / 7 different / 889 missing (unchanged)
+    diff_dgroup          288/1,805 matched (unchanged)
+    compare_runtime      280 identical / 11 different at entry, init_game and key (unchanged)
+    structural_deficits  two game bodies: 7e7c:0b9c (177/187), 77eb:0d61 (54/58)
+
+## Turn total (HEAD bc10051f -> here)
+
+    grep_checks          4,564 -> 4,465   (-99)
+      3a5b:0000 (jingle scheduler)         -37
+      4528:1ae8 (enemy-mix counts)         -43
+      69c8:04c6 (dead declarations)        -19
