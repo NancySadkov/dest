@@ -87,8 +87,8 @@ char * __cdecl16far ovc39_lordOrLady(void)
 uint16_t __cdecl16far ovc39_findBuildingAt(int x,uint16_t y)
 
 {
-  byte bVar1;
-  short sVar2;
+  byte unitType;            /* ovr_ovc45_getUnitType's type byte */
+  short unitIdx;            /* ovr_ovc45_getUnitIndex's result */
   byte bStack_4;
   
   bStack_4 = 0;
@@ -96,12 +96,12 @@ uint16_t __cdecl16far ovc39_findBuildingAt(int x,uint16_t y)
     if (3 < bStack_4) {
       return 0;
     }
-    bVar1 = ovr_ovc45_getUnitType(x - (uint)bStack_4,y);
-    if ((bVar1 != 0) && (bStack_4 < BuildingTypes[bVar1].size)) break;
+    unitType = ovr_ovc45_getUnitType(x - (uint)bStack_4,y);
+    if ((unitType != 0) && (bStack_4 < BuildingTypes[unitType].size)) break;
     bStack_4 = bStack_4 + 1;
   }
-  sVar2 = ovr_ovc45_getUnitIndex(x - (uint)bStack_4,y);
-  return sVar2;
+  unitIdx = ovr_ovc45_getUnitIndex(x - (uint)bStack_4,y);
+  return unitIdx;
 }
 
 

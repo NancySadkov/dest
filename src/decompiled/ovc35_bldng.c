@@ -14,17 +14,17 @@
 int __cdecl16far bldng_getClass(byte partyIndex)
 
 {
-  uint32_t uVar1;
-  int iVar2;
+  uint32_t sheetPtr;         /* the leader sheet's address */
+  int retVal;               /* the value the function returns */
   
   if (*((char far *)GLeaderSheets[partyIndex] + 0x2f) == -1) {
-    iVar2 = (uint)(partyIndex >> 6) << 8;
+    retVal = (uint)(partyIndex >> 6) << 8;
   }
   else {
-    uVar1 = (uint32_t)GLeaderSheets[partyIndex];
-    iVar2 = CONCAT11((char)(((uint)partyIndex << 2) >> 8),*(undefined1 *)((int)uVar1 + 0x2f));
+    sheetPtr = (uint32_t)GLeaderSheets[partyIndex];
+    retVal = CONCAT11((char)(((uint)partyIndex << 2) >> 8),*(undefined1 *)((int)sheetPtr + 0x2f));
   }
-  return iVar2;
+  return retVal;
 }
 
 

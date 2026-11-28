@@ -14,16 +14,16 @@
 bool __cdecl16far season_textMainCastle(void)
 
 {
-  int iVar1;
+  int leaderIdx;            /* 0 .. GLeaderCount */
   
-  iVar1 = 0;
+  leaderIdx = 0;
   while( true ) {
-    if ((int)(uint)GLeaderCount <= iVar1) {
+    if ((int)(uint)GLeaderCount <= leaderIdx) {
       return true;
     }
-    if (((GLeaderSheets[iVar1])->active != '\0') &&
-       (*((char far *)GLeaderSheets[iVar1] + 0x3f) != '\0')) break;
-    iVar1 = iVar1 + 1;
+    if (((GLeaderSheets[leaderIdx])->active != '\0') &&
+       (*((char far *)GLeaderSheets[leaderIdx] + 0x3f) != '\0')) break;
+    leaderIdx = leaderIdx + 1;
   }
   return false;
 }
@@ -511,12 +511,13 @@ int __cdecl16far season_usesAlignUp42(int unitIndex,byte partyIndex)
 void __cdecl16far season_repairBuildings(byte rank)
 
 {
-  int iVar1;
+  int placeRes;             /* season_usesAlignUp42's verdict */
   char *msg;
   char *dst;
   uint unitIndex;
   int count;
-  uint16_t uVar2;
+  uint16_t unitsSeg;        /* GUnits' segment, overwritten before it is read */
+  uint16_t suffix;          /* ovr_ovc41_pluralSuffix's result */
   static char text[64];   /* DGROUP-backed formatting buffer */
   byte bStack_7;
   uint8_t promoteThreshold;
@@ -531,12 +532,12 @@ void __cdecl16far season_repairBuildings(byte rank)
     if ((&promoteThreshold)[rank] <= *(byte *)((int)*(uint32_t *)dst + 0xa5)) {
       for (unitIndex = 0xf8; unitIndex < GUnitCount; unitIndex = unitIndex + 1) {
         dst = (char *)0x26510;
-        uVar2 = (uint16_t)((ulong)GUnits >> 0x10);
+        unitsSeg = (uint16_t)((ulong)GUnits >> 0x10);
         if ((GUnits)[unitIndex].unitType == bStack_7) {
           dst = (char *)0x26510;
           if ((GUnits)[unitIndex].level < 8) {
-            iVar1 = season_usesAlignUp42(unitIndex,bStack_7);
-            if ((char)iVar1 != '\0') {
+            placeRes = season_usesAlignUp42(unitIndex,bStack_7);
+            if ((char)placeRes != '\0') {
               dst = (char *)0x26510;
               (GUnits)[unitIndex].level = 8;
               count = count + 1;
@@ -548,9 +549,9 @@ void __cdecl16far season_repairBuildings(byte rank)
   }
   if (count != 0) {
     ovr_inputUpdate(0x24);
-    uVar2 = ovr_ovc41_pluralSuffix(count);
+    suffix = ovr_ovc41_pluralSuffix(count);
     msg = ovr_stsprintf(text,(char *)CONCAT22(0x6a6e,_SS),
-                        (char *)CONCAT22(count,(char *)0x26510),uVar2,dst);
+                        (char *)CONCAT22(count,(char *)0x26510),suffix,dst);
     ovr_uiNotify(msg,(uint16_t)dst,0);
   }
   return;
