@@ -394,47 +394,48 @@ uint16_t __cdecl16far inputUpdate(ulong msg_delay)
 {
   bool debugFlag;
   bool housing;
-  ulong *puVar3;
-  uint16_t uVar4;
+  ulong *elapsed;           /* ovr_attact_usesBDADailyTimeCounter's result */
+  uint16_t tickNow;         /* the BDA tick counter */
   bool mouseDirty;
-  ulong in_stack_0000fff8;
+  ulong segPack;            /* the segment half, packed with 0x2410 and masked */
+  ulong tickArg;            /* the packed tick value handed to the counter helper */
   uint longHi;
   long lVar6;
-  uint16_t uVar8;
+  uint16_t packHi;          /* the high half of the packed tick argument */
   undefined1 retHi;
   
   rightButtonLatch = 0;
   mouseDirty = MiceNeedsUpdate != '\0';
   if (mouseDirty) {
-    in_stack_0000fff8 = CONCAT22((int)(in_stack_0000fff8 >> 0x10),0x2410);
+    segPack = CONCAT22((int)(segPack >> 0x10),0x2410);
     ovr_miceBlitRect((brect_t *)(BlitRects + 1),0x2410);
   }
   debugFlag = GDebug;
   GDebug = false;
   do {
-    in_stack_0000fff8 = in_stack_0000fff8 & 0xffff0000;
+    segPack = segPack & 0xffff0000;
     housing = ovr_draw_textProvidesMoreHousing();
   } while (housing);
   do {
-    longHi = (uint)(in_stack_0000fff8 >> 0x10);
-    uVar4 = *(uint16_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs);
+    longHi = (uint)(segPack >> 0x10);
+    tickNow = *(uint16_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs);
     if ((*(uint16_t far *)((uint8_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs) +  2) != InputEventTime.hi) ||
-       (uVar4 != InputEventTime.lo)) {
+       (tickNow != InputEventTime.lo)) {
       InputEventTime.hi = *(uint16_t far *)((uint8_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs) +  2);
-      uVar4 = *(uint16_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs);
-      InputEventTime.lo = uVar4;
+      tickNow = *(uint16_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs);
+      InputEventTime.lo = tickNow;
       ovr_draw_usesBlitLoadRleGfx();
     }
     lVar6 = (ulong)longHi << 0x10;
     housing = ovr_draw_textProvidesMoreHousing();
-    uVar8 = (uint16_t)(CONCAT13(housing,(int3)lVar6) >> 0x10);
+    packHi = (uint16_t)(CONCAT13(housing,(int3)lVar6) >> 0x10);
     if (housing) break;
-    in_stack_0000fff8 = CONCAT22(uVar8,(*(uint16_t *)((uint8_t *)&(TextBlitCycle) + 2)));
-    puVar3 = ovr_attact_usesBDADailyTimeCounter((ulong *)TextBlitCycle,in_stack_0000fff8,0);
-    uVar8 = (uint16_t)(in_stack_0000fff8 >> 0x10);
-  } while ((uVar4 < (*(uint16_t *)((uint8_t *)&(msg_delay) + 2))) ||
-          ((uVar4 == (*(uint16_t *)((uint8_t *)&(msg_delay) + 2)) && (puVar3 < (ulong *)msg_delay))));
-  retHi = (undefined1)((uint)uVar8 >> 8);
+    tickArg = CONCAT22(packHi,(*(uint16_t *)((uint8_t *)&(TextBlitCycle) + 2)));
+    elapsed = ovr_attact_usesBDADailyTimeCounter((ulong *)TextBlitCycle,tickArg,0);
+    packHi = (uint16_t)(tickArg >> 0x10);
+  } while ((tickNow < (*(uint16_t *)((uint8_t *)&(msg_delay) + 2))) ||
+          ((tickNow == (*(uint16_t *)((uint8_t *)&(msg_delay) + 2)) && (elapsed < (ulong *)msg_delay))));
+  retHi = (undefined1)((uint)packHi >> 8);
   if (mouseDirty) {
     ovr_miceRestoreArea((brect_t *)(BlitRects + 1),0);
   }
