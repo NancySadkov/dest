@@ -335,13 +335,13 @@ uint __cdecl16far ovc25_findUnitCell(int *x,uint *y)
 void __cdecl16far ovc25_usesEntityCount(char partyIndex)
 
 {
-  byte *pbVar1;
-  uint uVar2;
+  byte *flagPtr;            /* &Entities[i] + 0x33, the flag byte cleared */
+  uint entIdx;              /* 0 .. EntityCount */
   
-  for (uVar2 = 0; uVar2 < EntityCount; uVar2 = uVar2 + 1) {
-    if (*(char *)((int)&(Entities)[uVar2].base.entity + 3) == partyIndex) {
-      pbVar1 = (byte *)((uint8_t *)&(Entities)[uVar2] + 0x33);
-      *pbVar1 = *pbVar1 & 0xf7;
+  for (entIdx = 0; entIdx < EntityCount; entIdx = entIdx + 1) {
+    if (*(char *)((int)&(Entities)[entIdx].base.entity + 3) == partyIndex) {
+      flagPtr = (byte *)((uint8_t *)&(Entities)[entIdx] + 0x33);
+      *flagPtr = *flagPtr & 0xf7;
     }
   }
   return;

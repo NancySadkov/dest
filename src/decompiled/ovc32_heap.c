@@ -180,27 +180,28 @@ long * __cdecl16far heapRealloc(long *retStorage,long block,long nbytes)
   long *plVar1;
   far_t ptr;
   far_t blockPtr;
-  bool bVar2;
+  bool isBad;               /* heapIsBadPtr's verdict */
   long *plVar3;
   long *plVar4;
-  int iVar5;
+  int blockSize;            /* the block's size, from the header word */
+  int borrowBase;           /* zero, so the expression at the resize becomes a borrow */
   uint16_t unaff_SI;
   uint16_t entry;
   long *unaff_DI;
-  uint32_t in_stack_0000fff0;
+  uint32_t packHi;          /* the high word of the packed argument */
   long lVar6;
-  uint8_t in_stack_0000fff4;
+  uint8_t shiftCount;       /* the shift count handed to LXRSH_at_ */
   byte s;
   
-  lVar6 = CONCAT22((int)((ulong)in_stack_0000fff0 >> 0x10),unaff_SI);
+  lVar6 = CONCAT22((int)((ulong)packHi >> 0x10),unaff_SI);
   ptr.seg = (uint16_t)block;
   ptr.ofs = (uint16_t)retStorage;
-  bVar2 = heapIsBadPtr(ptr);
-  if (bVar2) {
+  isBad = heapIsBadPtr(ptr);
+  if (isBad) {
     retStorage = (long *)0x0;
   }
   else {
-    plVar3 = LXRSH_at_(unaff_DI,lVar6,in_stack_0000fff4);
+    plVar3 = LXRSH_at_(unaff_DI,lVar6,shiftCount);
     plVar4 = (long *)*(uint *)0x0;
     if (plVar3 != plVar4) {
       if (plVar3 < plVar4) {
@@ -216,13 +217,13 @@ long * __cdecl16far heapRealloc(long *retStorage,long block,long nbytes)
         heapFreeSub((uint16_t)block + (int)plVar3);
       }
       else {
-        iVar5 = *(int *)0x0;
-        lVar6 = CONCAT22(iVar5,(int)lVar6);
+        blockSize = *(int *)0x0;
+        lVar6 = CONCAT22(blockSize,(int)lVar6);
         if ((*(int *)((int)(uint32_t *)&_DATA + 2) == 0) &&
-           (plVar3 <= (long *)((int)plVar4 + iVar5))) {
+           (plVar3 <= (long *)((int)plVar4 + blockSize))) {
           *(uint16_t *)0x0 = (uint16_t)plVar3;   /* hand fix: 2-byte slot */
-          if (plVar3 < (long *)((int)plVar4 + iVar5)) {
-            *(int *)0x0 = (int)plVar4 + (iVar5 - (int)plVar3);
+          if (plVar3 < (long *)((int)plVar4 + blockSize)) {
+            *(int *)0x0 = (int)plVar4 + (blockSize - (int)plVar3);
             *(uint16_t *)((int)(uint32_t *)&_DATA + 2) = 0;
             *(uint16_t *)((byte *)__C0_ASM_CopyRight + 4) = (uint16_t)block;
             heapFreeSub((uint16_t)block + (int)plVar3);
@@ -256,12 +257,12 @@ long * __cdecl16far heapRealloc(long *retStorage,long block,long nbytes)
           else {
             heapFreeSub(entry);
           }
-          iVar5 = 0;
+          borrowBase = 0;
           plVar4 = LXLSH_at_(unaff_DI,lVar6,s);
           heapMemmove((byte *)__C0_ASM_CopyRight,entry,
                       (uint8_t *)CONCAT22((uint16_t)block,retStorage),
                       (uint16_t)(plVar4 + -1),
-                      iVar5 + -1 + (uint)((long *)((int)(uint32_t *)&_DATA + 3U) < plVar4),
+                      borrowBase + -1 + (uint)((long *)((int)(uint32_t *)&_DATA + 3U) < plVar4),
                       (int)unaff_DI);
           blockPtr.seg = (uint16_t)block;
           blockPtr.ofs = (uint16_t)retStorage;
