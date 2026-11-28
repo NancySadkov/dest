@@ -1313,38 +1313,38 @@ while (((int)(uint)*(byte *)((int)valuePtr + slot + 0xe) < (int)placedCount &&
 uint16_t __cdecl16far attact_usesLDIV_at_(uint8_t menuIndex)
 
 {
-  long *plVar1;
-  undefined1 uVar2;
+  long *prod;               /* the product LXMUL_at_ returns */
+  undefined1 valHi;           /* the upper byte of the value returned */
   uint16_t dividendHi;
   uint16_t unaff_BP;
   long lVar4;
-  uint16_t in_stack_00000000;
-  long *plVar5;
+  uint16_t segArg;          /* the segment half of the caller's far pointer */
+  long *divisor;            /* the divisor handed to LDIV_at_ */
   uint16_t divisorHi;
-  undefined1 in_stack_0000fffc;
-  undefined1 uVar7;
-  undefined1 in_stack_0000fffd;
+  undefined1 argLo;           /* the low byte of the caller's packed argument */
+  undefined1 valLo;           /* the lower byte of the value returned */
+  undefined1 argHi;           /* the high byte of the caller's packed argument */
   
   callResultTemp = sub_OVC21_manage_c_24B1(0x3f0b,menuIndex);
   if ((long *)callResultTemp == (long *)0x0) {
-    uVar7 = 0;
-    uVar2 = 0;
+    valLo = 0;
+    valHi = 0;
   }
   else {
     divisorHi = 0;
     dividendHi = 0;
-    plVar5 = (long *)callResultTemp;
-    plVar1 = LXMUL_at_((long *)callResultTemp,
-                       (ulong)CONCAT11(in_stack_0000fffd,in_stack_0000fffc) << 0x10,
-                       CONCAT22(in_stack_00000000,unaff_BP));
-    lVar4 = LDIV_at_((long)CONCAT22(dividendHi,plVar1),(long)CONCAT22(divisorHi,plVar5));
-    uVar2 = (undefined1)((ulong)lVar4 >> 8);
-    uVar7 = (undefined1)lVar4;
+    divisor = (long *)callResultTemp;
+    prod = LXMUL_at_((long *)callResultTemp,
+                       (ulong)CONCAT11(argHi,argLo) << 0x10,
+                       CONCAT22(segArg,unaff_BP));
+    lVar4 = LDIV_at_((long)CONCAT22(dividendHi,prod),(long)CONCAT22(divisorHi,divisor));
+    valHi = (undefined1)((ulong)lVar4 >> 8);
+    valLo = (undefined1)lVar4;
   }
-  if (0x50 < CONCAT11(uVar2,uVar7)) {
-    uVar7 = 0x50;
+  if (0x50 < CONCAT11(valHi,valLo)) {
+    valLo = 0x50;
   }
-  return CONCAT11(uVar2,uVar7);
+  return CONCAT11(valHi,valLo);
 }
 
 

@@ -355,32 +355,32 @@ void __cdecl16far heapFree(far_t ptr)
   uint16_t dseg;
   bool badPtr;
   uint16_t in_DX;
-  uint16_t unaff_DI;
-  int iVar3;
-  uint16_t uStack_4;
+  uint16_t diArg;           /* the value the image leaves in DI */
+  int ofsDelta;             /* the block's size, accumulated across the merge test */
+  uint16_t linkSeg;         /* the free-list segment being relinked */
   
   badPtr = heapIsBadPtr(ptr);
   if (!badPtr) {
-    ovr_mkp((uint32_t *)ptr.ofs,ptr.seg,unaff_DI);
-    iVar3 = *(int *)0x0;
+    ovr_mkp((uint32_t *)ptr.ofs,ptr.seg,diArg);
+    ofsDelta = *(int *)0x0;
     dseg = *(uint16_t *)((int)(uint32_t *)&_DATA + 2);
     if (dseg == 0) {
       printf("%lx already free \r");
       ovr_biosReadKey();
     }
     else {
-      if ((in_DX + iVar3 < HeapMax) && (*(int *)((int)(uint32_t *)&_DATA + 2) == 0)) {
-        iVar3 = iVar3 + *(int *)0x0;
+      if ((in_DX + ofsDelta < HeapMax) && (*(int *)((int)(uint32_t *)&_DATA + 2) == 0)) {
+        ofsDelta = ofsDelta + *(int *)0x0;
       }
-      uStack_4 = dseg;
+      linkSeg = dseg;
       if ((dseg != in_DX) && (*(int *)((int)(uint32_t *)&_DATA + 2) == 0)) {
-        iVar3 = iVar3 + *(int *)0x0;
-        uStack_4 = *(uint16_t *)((byte *)__C0_ASM_CopyRight + 4);
+        ofsDelta = ofsDelta + *(int *)0x0;
+        linkSeg = *(uint16_t *)((byte *)__C0_ASM_CopyRight + 4);
         in_DX = dseg;
       }
-      *(uint16_t *)((byte *)__C0_ASM_CopyRight + 4) = uStack_4;
+      *(uint16_t *)((byte *)__C0_ASM_CopyRight + 4) = linkSeg;
       *(uint16_t *)((int)(uint32_t *)&_DATA + 2) = 0;
-      *(int *)0x0 = iVar3;
+      *(int *)0x0 = ofsDelta;
       heapFreeSub(in_DX);
     }
   }

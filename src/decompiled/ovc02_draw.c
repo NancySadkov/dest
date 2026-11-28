@@ -822,28 +822,28 @@ void __cdecl16far draw_toolbarLabels(void)
 bool __cdecl16far draw_textArena(void)
 
 {
-  bool bVar1;
-  int iVar2;
+  bool ok;                  /* true until a flag says the spot is taken */
+  int i;                    /* 0 .. 3, the three cells tested */
   
   if (DebugVerbose) {
-    bVar1 = true;
+    ok = true;
   }
   else if (CurPartySlot == '\0') {
-    bVar1 = true;
+    ok = true;
   }
   else if ((CurPartySlot == '\x01') && (PartyCount != '\0')) {
-    bVar1 = true;
+    ok = true;
   }
   else {
-    for (iVar2 = 0; iVar2 < 3; iVar2 = iVar2 + 1) {
-      if ((((short (*) [60] [148])GMapFlags)[-1][GfxRndSeed2 + 0x3b][GfxRndSeed + iVar2 + 0x92] & 8U
+    for (i = 0; i < 3; i = i + 1) {
+      if ((((short (*) [60] [148])GMapFlags)[-1][GfxRndSeed2 + 0x3b][GfxRndSeed + i + 0x92] & 8U
           ) != 0) {
         return true;
       }
     }
-    bVar1 = false;
+    ok = false;
   }
-  return bVar1;
+  return ok;
 }
 
 
