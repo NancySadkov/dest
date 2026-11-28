@@ -297,17 +297,17 @@ void __cdecl16far clearSquareRecords(void)
 int __cdecl16far attact_usesSquareRecCount(int x,int y)
 
 {
-  uint uVar1;
+  uint recIdx;              /* 0 .. SquareRecCount, the record being matched */
   
-  uVar1 = 0;
+  recIdx = 0;
   while( true ) {
-    if (SquareRecCount <= uVar1) {
+    if (SquareRecCount <= recIdx) {
       return 0x86e;
     }
-    if ((*(int *)(uVar1 * 0x13) == x) && (*(int *)((uint8_t *)&SquareRecs[uVar1] + 2) == y)) break;
-    uVar1 = uVar1 + 1;
+    if ((*(int *)(recIdx * 0x13) == x) && (*(int *)((uint8_t *)&SquareRecs[recIdx] + 2) == y)) break;
+    recIdx = recIdx + 1;
   }
-  return uVar1 * 0x13;
+  return recIdx * 0x13;
 }
 
 
@@ -412,18 +412,18 @@ ulong * __cdecl16far
 attact_usesBDADailyTimeCounter(ulong *retStorage,ulong prevTick,uint16_t arg3)
 
 {
-  uint uVar1;
-  int iVar2;
+  uint tickNow;             /* the current BDA tick */
+  int elapsed;              /* ticks elapsed, or the remainder of 0xb0 */
   
-  uVar1 = *(uint far *)((uint8_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs) +  2);
-  if (((uint)prevTick < uVar1) ||
-     (((uint)prevTick == uVar1 && (retStorage <= *(ulong * far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs))))) {
-    iVar2 = -(int)retStorage;
+  tickNow = *(uint far *)((uint8_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs) +  2);
+  if (((uint)prevTick < tickNow) ||
+     (((uint)prevTick == tickNow && (retStorage <= *(ulong * far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs))))) {
+    elapsed = -(int)retStorage;
   }
   else {
-    iVar2 = 0xb0 - (int)retStorage;
+    elapsed = 0xb0 - (int)retStorage;
   }
-  return (ulong *)((int)*(ulong * far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs) + iVar2);
+  return (ulong *)((int)*(ulong * far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs) + elapsed);
 }
 
 

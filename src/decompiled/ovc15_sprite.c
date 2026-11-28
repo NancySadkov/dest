@@ -1483,17 +1483,17 @@ long __cdecl16far ovc15_textError(agnt_t far *agnt,long value)
 bool __cdecl16far ovc15_usesAlignUp42(void)
 
 {
-  uint uVar1;
-  uint uVar2;
+  uint cellX;               /* alignUp4(GfxRndSeed), the cell column */
+  uint flagBits;            /* the four cells' 0x3000 bits, or-ed together */
   byte bStack_3;
   
-  uVar2 = 0;
-  uVar1 = ovr_alignUp4(GfxRndSeed,0,0);
+  flagBits = 0;
+  cellX = ovr_alignUp4(GfxRndSeed,0,0);
   for (bStack_3 = 0; bStack_3 < 4; bStack_3 = bStack_3 + 1) {
-    uVar2 = uVar2 | ((short (*) [60] [148])GMapFlags)[-1][GfxRndSeed2 + 0x3b]
-                    [uVar1 + bStack_3 + 0x92] & 0x3000U;
+    flagBits = flagBits | ((short (*) [60] [148])GMapFlags)[-1][GfxRndSeed2 + 0x3b]
+                    [cellX + bStack_3 + 0x92] & 0x3000U;
   }
-  return uVar2 == 0x3000;
+  return flagBits == 0x3000;
 }
 
 

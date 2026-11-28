@@ -99,16 +99,16 @@ void __cdecl16far manage_blitTalkWindow(void)
 char __cdecl16far manage_rollDice(char count,char sides)
 
 {
-  uint16_t uVar1;
-  undefined1 uStack_3;
+  uint16_t rollRes;         /* ovr_randBelow's roll */
+  undefined1 total;         /* the accumulated dice total */
   
-  uStack_3 = '\0';
+  total = '\0';
   while (count != '\0') {
-    uVar1 = ovr_randBelow((uint)(byte)sides,0);
-    uStack_3 = (char)uVar1 + uStack_3 + '\x01';
+    rollRes = ovr_randBelow((uint)(byte)sides,0);
+    total = (char)rollRes + total + '\x01';
     count = count + -1;
   }
-  return uStack_3;
+  return total;
 }
 
 

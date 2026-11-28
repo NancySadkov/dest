@@ -358,20 +358,20 @@ void __cdecl16far play_sfx(int16_t track,int16_t type,uint16_t arg3)
 void __cdecl16far audio_textMidiError(byte track,int status)
 
 {
-  char cVar1;
-  uint uVar2;
+  char handleChk;           /* MUSHandle's offset plus CR, the failure test */
+  uint trackState;          /* the previous track or the play status, then the result */
   uint16_t musSeg;
   bool wasPlaying;
   far_t entry;
   
   if (((MusRunning != '\0') && (AudioAssetsReady2 != '\0')) &&
-     ((uVar2 = (uint)CurrentTrack, CurrentTrack == track ||
-      ((status != 1 || (ovr_midGetSequenceStatus(), uVar2 != 1)))))) {
+     ((trackState = (uint)CurrentTrack, CurrentTrack == track ||
+      ((status != 1 || (ovr_midGetSequenceStatus(), trackState != 1)))))) {
     do {
       if (status != 2) break;
       ovr_midGetSequenceStatus();
-      wasPlaying = uVar2 == 1;
-      uVar2 = 1;
+      wasPlaying = trackState == 1;
+      trackState = 1;
     } while (wasPlaying);
     ovr_midMidiStop();
     audioBusy = 1;
@@ -389,9 +389,9 @@ void __cdecl16far audio_textMidiError(byte track,int status)
     audioBusy = 0;
     if ((undefined1 *)MUSHandle.ofs != (undefined1 *)0x0 || musSeg != 0) {
       MUS_2410_07a9 = 0;
-      cVar1 = (char)MUSHandle.ofs + '\r';
+      handleChk = (char)MUSHandle.ofs + '\r';
       ovr_midRegisterXMIDI();
-      if (cVar1 == '\0') {
+      if (handleChk == '\0') {
         printf("Midi error\r");
       }
       else {

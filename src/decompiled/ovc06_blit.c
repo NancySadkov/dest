@@ -17,7 +17,7 @@ stshRleSub(far_t *retStorage,uint8_t *src,uint16_t sx,uint16_t sy,uint16_t ex,ui
   uint16_t rlesz;
   uint16_t written;
   uint16_t start;
-  uint16_t uVar1;
+  uint16_t blkSize;         /* the block's span, header size included */
   uint16_t rows_left;
   uint32_t block;
   uint32_t r;
@@ -33,17 +33,17 @@ stshRleSub(far_t *retStorage,uint8_t *src,uint16_t sx,uint16_t sy,uint16_t ex,ui
                              );
   uStack_6 = (undefined1 *)CONCAT22((*(uint16_t *)((uint8_t *)&(block) + 2)),(undefined1 *)((int)(void *)block + hdrsz + -10));
   prow = (int)&retStorage[sy * 0x50].ofs + sx;
-  uVar1 = (int)(void *)block + hdrsz + -1;
+  blkSize = (int)(void *)block + hdrsz + -1;
   width = (ex - sx) + 1;
   rows_left = (ey - sy) + 1;
-  dst = uVar1;
+  dst = blkSize;
   while (rows_left != 0) {
     rlesz = ovr_rle_line((uint8_t *)prow,(uint8_t *)CONCAT22(dst,src),(*(uint16_t *)((uint8_t *)&(block) + 2)));
     dst = dst + rlesz;
     prow = prow + 0x140;
     rows_left = rows_left - 1;
   }
-  written = dst - uVar1;
+  written = dst - blkSize;
   if (written <= sz) {
     *(uint16_t *)((int)(void *)block + hdrsz + -7) = 0;
     *(uint16_t *)((int)(void *)block + hdrsz + -9) = written;
