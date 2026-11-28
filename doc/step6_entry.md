@@ -26524,3 +26524,39 @@ Three identical `LXMUL_at_` / `LDIV_at_` pairs feed the average, each with the s
     diff_dgroup          288/1,805 matched (unchanged)
     compare_runtime      280 identical / 11 different at entry, init_game and key (unchanged)
     structural_deficits  two game bodies: 7e7c:0b9c (177/187), 77eb:0d61 (54/58)
+
+
+## `3381:2ee2` (`copyProtectionCheck`): 30 hits down to 0, grep 4,360 -> 4,321 (-39)
+
+    uVar1  -> randCode   ovr_randBelow(0x19,0): which code word to ask for
+              fontOfs    Font03.ofs, the text font's offset
+    pcVar2 -> msgPtr     ovr_stsprintf's result, handed to blitText
+              bufPtr     ovr_stshAlloc(2), the answer buffer
+    uVar3  -> fontSeg    Font03.seg
+    uVar4  -> colour     0xde, the text colour
+    uStack_8 -> bufW     the answer buffer as a far pointer
+
+The routine asks for three words from the manual, `attempts` times, and exits if they do not match;
+`randCode` selects which of the 25 code words is printed, and `fontOfs`/`fontSeg`/`colour` are reloaded
+before each of the three `blitText` calls.
+
+One correction during the pass: my first line list had `pcVar2` at 1656, which is
+`*uStack_8 = *(char *)*(uint32_t *)((uint)codes * 4 + 0x54c);` and contains no `pcVar2` at all - the
+guard caught it before anything was written.
+
+## Measured (HEAD c5f5f5f1 -> this commit)
+
+    grep_checks          4,360 -> 4,321   (-39)
+    REBUILT.EXE          448,034 (unchanged size)
+    build 65/65, LINK.LOG 0 errors
+    compare_state        identical 734 / 7 different / 889 missing (unchanged)
+    diff_dgroup          288/1,805 matched (unchanged)
+    compare_runtime      280 identical / 11 different at entry, init_game and key (unchanged)
+    structural_deficits  two game bodies: 7e7c:0b9c (177/187), 77eb:0d61 (54/58)
+
+## Turn total (HEAD 54260cb9 -> here)
+
+    grep_checks          4,428 -> 4,321   (-107)
+      5b66:11cb (column search)            -31
+      67d1:0000 (weighted average)         -37
+      3381:2ee2 (copy protection)          -39

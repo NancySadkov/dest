@@ -1599,22 +1599,24 @@ void __cdecl16far init_normalizeName(uint32_t s)
 void __cdecl16far copyProtectionCheck(void)
 
 {
-  uint16_t uVar1;
-  char *pcVar2;
+  uint16_t randCode;        /* ovr_randBelow(0x19,0): which code word to ask for */
+  uint16_t fontOfs;         /* Font03.ofs, the text font's offset */
+  char *msgPtr;             /* ovr_stsprintf's result, handed to blitText */
+  char *bufPtr;             /* ovr_stshAlloc(2), the answer buffer */
   byte *in_DX;
-  uint16_t uVar3;
-  uint8_t uVar4;
+  uint16_t fontSeg;         /* Font03.seg */
+  uint8_t colour;           /* 0xde, the text colour */
   far_t handle;
   static char msg[64];   /* DGROUP-backed formatting buffer */
   uint16_t input;
   byte *pbStack_a;
-  char *uStack_8;   /* hand fix: *uStack_8 deref */
+  char *bufW;               /* the answer buffer as a far pointer */
   uint8_t attempts;
   uint8_t codes;
   
   if (CopyProtectionDone == '\0') {
-    uVar1 = ovr_randBelow(0x19,0);
-    codes = (uint8_t)uVar1;
+    randCode = ovr_randBelow(0x19,0);
+    codes = (uint8_t)randCode;
     attempts = 0x0;
     while( true ) {
       if (3 < attempts) {
@@ -1631,31 +1633,31 @@ void __cdecl16far copyProtectionCheck(void)
                    (byte *)CONCAT22(Font03.ofs,(char *)0x26510),Font03.seg,0xde);
       TextBlitX = 0x16;
       TextBlitY = 0x2f;
-      uVar4 = 0xde;
-      uVar1 = Font03.ofs;
-      uVar3 = Font03.seg;
-      pcVar2 = ovr_stsprintf(msg,(char *)CONCAT22(0x6cd,_SS),
+      colour = 0xde;
+      fontOfs = Font03.ofs;
+      fontSeg = Font03.seg;
+      msgPtr = ovr_stsprintf(msg,(char *)CONCAT22(0x6cd,_SS),
                              (char *)(ulong)CONCAT12(*(undefined1 *)(codes + 0x51a),0x2410));
-      ovr_blitText(pcVar2,(byte *)CONCAT22(uVar1,in_DX),uVar3,uVar4);
+      ovr_blitText(msgPtr,(byte *)CONCAT22(fontOfs,in_DX),fontSeg,colour);
       TextBlitX = 0x16;
       TextBlitY = 0x43;
-      uVar4 = 0xde;
-      uVar1 = Font03.ofs;
-      uVar3 = Font03.seg;
-      pcVar2 = ovr_stsprintf(msg,(char *)CONCAT22(0x6ed,_SS),
+      colour = 0xde;
+      fontOfs = Font03.ofs;
+      fontSeg = Font03.seg;
+      msgPtr = ovr_stsprintf(msg,(char *)CONCAT22(0x6ed,_SS),
                              (char *)(ulong)CONCAT12(*(undefined1 *)(codes + 0x533),0x2410));
-      ovr_blitText(pcVar2,(byte *)CONCAT22(uVar1,in_DX),uVar3,uVar4);
+      ovr_blitText(msgPtr,(byte *)CONCAT22(fontOfs,in_DX),fontSeg,colour);
       TextBlitX = 0x16;
       TextBlitY = 0x57;
       ovr_blitText((char *)(char *)"Enter the first word.",
                    (byte *)CONCAT22(Font03.ofs,(char *)0x26510),Font03.seg,0xde);
       pbStack_a = (byte *)0x0;
       input = 0;
-      pcVar2 = ovr_stshAlloc(2);
-      uStack_8 = (char *)CONCAT22(in_DX,pcVar2);
-      *uStack_8 = *(char *)*(uint32_t *)((uint)codes * 4 + 0x54c);
-      pcVar2[1] = '\0';
-      input = (uint16_t)ovr_uiReadString((char *)0x0,0,6,pcVar2,(uint16_t)in_DX,0);
+      bufPtr = ovr_stshAlloc(2);
+      bufW = (char *)CONCAT22(in_DX,bufPtr);
+      *bufW = *(char *)*(uint32_t *)((uint)codes * 4 + 0x54c);
+      bufPtr[1] = '\0';
+      input = (uint16_t)ovr_uiReadString((char *)0x0,0,6,bufPtr,(uint16_t)in_DX,0);
       pbStack_a = in_DX;
       init_normalizeName((uint32_t)CONCAT22(in_DX,input));
       if (UserWantsExit != '\0') {
