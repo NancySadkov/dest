@@ -1051,11 +1051,10 @@ uint16_t __cdecl16far ovc15_usesStExit2(byte agntIndex)
 uint16_t __cdecl16far ovc15_compute1(uint16_t *agnt)
 
 {
-  /* Re-derived: the sprite's y position relative to its screen column, offset by 0x93
-     normally or 0xac when agnt[0x11] is set.  The exported
-     CONCAT11((char)((uint)iVar5 >> 8), uStack_c) only reassembles iVar5 from its own bytes
-     (uStack_c = (undefined1)iVar5), so it is returned directly; the reads assigned to
-     iVar5 before the real computation (piVar2[1], piVar2[9]) are dead. */
+  /* The sprite's y position relative to its screen column, offset by 0x93 normally or
+     0xac when the agent's +0x11 byte is set. The exported body only reassembled a
+     temporary from its own bytes and returned it, so the value is returned directly;
+     the two frame reads ahead of the real computation are dead. */
   uint16_t agntSeg;
   int *frameOfs;
   int frameWord;
