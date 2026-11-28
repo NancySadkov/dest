@@ -26596,3 +26596,32 @@ split because 763 is an assignment that precedes every later read.
       67d1:0000 (weighted average)         -37
       3381:2ee2 (copy protection)          -39
       474a:0cf8 (stash link fixup)         -39
+
+
+## `48ac:0bf4` (unit slot allocator): 61 hits down to 33, grep 4,282 -> 4,250 (-32)
+
+    uVar2    -> unitIdx    (randDraw & 0xff) + 0xf8, the unit slot chosen
+                col        the grid column scanned for the evicted unit
+                flagKind   ovr_constr_usesGMapFlags2(x,y)
+    uStack_6 -> row        the grid row scanned for the evicted unit
+    puVar1   -> flagCell   &GMapFlags[y][x]
+    uVar6    -> segDead    a SEG_OF hoist, stored and never read (three sites)
+
+`uVar2` carries three lifetimes: the eviction spiral's start slot, the nested grid scan's column, and
+the ground-flag kind that chooses the timer. All three are separated by an assignment before the first
+read.
+
+**The remaining 33 are `unaff_SI`** - the same slot is the "unit being placed" through all four of the
+routine's branches (`unaff_SI` is set at 442, 453, 464, 469, 471, 486 and read at 443-445, 454, 457,
+466-468, 477-478, 488-493). Splitting it into named pieces would mean naming one variable four times; it
+is a register-passed working value, the same class as `getcache`'s 37 `unaff_DI`, and is left as such.
+
+## Measured (HEAD 605137cf -> this commit)
+
+    grep_checks          4,282 -> 4,250   (-32)
+    REBUILT.EXE          448,066 (unchanged size)
+    build 65/65, LINK.LOG 0 errors
+    compare_state        identical 734 / 7 different / 889 missing (unchanged)
+    diff_dgroup          288/1,805 matched (unchanged)
+    compare_runtime      280 identical / 11 different at entry, init_game and key (unchanged)
+    structural_deficits  two game bodies: 7e7c:0b9c (177/187), 77eb:0d61 (54/58)

@@ -424,16 +424,18 @@ void __cdecl16far ovc18_checkFortressPlacement(char strongholdKind)
 uint __cdecl16far ovc18_usesRandBelow(int x,int y,byte bldType,byte unitType,uint16_t arg5,uint16_t arg6)
 
 {
-  uint16_t *puVar1;
-  uint uVar2;
+  uint16_t *flagCell;       /* &GMapFlags[y][x] */
+  uint unitIdx;            /* (randDraw & 0xff) + 0xf8, the unit slot chosen */
+  uint col;                /* the grid column scanned for the evicted unit */
+  uint flagKind;           /* ovr_constr_usesGMapFlags2(x,y) */
   uint16_t randDraw;
   short (*paasVar4) [148] [60];
   uint unaff_SI;
-  uint16_t uVar6;
-  uint uStack_6;
+  uint16_t segDead;        /* a SEG_OF hoist, stored and never read */
+  uint row;                 /* the grid row scanned for the evicted unit */
   
   paasVar4 = (short (*) [148] [60])GUnitGrid;
-  uVar6 = (uint16_t)((ulong)GUnitGrid >> 0x10);
+  segDead = (uint16_t)((ulong)GUnitGrid >> 0x10);
   if (bldType == 0) {
     if ((uint)(*paasVar4)[x][y] < 0xf8) {
       (*paasVar4)[x][y] = 0;
@@ -445,8 +447,8 @@ uint __cdecl16far ovc18_usesRandBelow(int x,int y,byte bldType,byte unitType,uin
       (GUnits)[unaff_SI].unitType = 0xff;
       (*(short (*) [148] [60])GUnitGrid)[x][y] = 0;
     }
-    puVar1 = (uint16_t *)((*(short (*) [60] [148])GMapFlags)[y] + x);
-    *puVar1 = *puVar1 & 0x3fff;
+    flagCell = (uint16_t *)((*(short (*) [60] [148])GMapFlags)[y] + x);
+    *flagCell = *flagCell & 0x3fff;
   }
   else {
     if ((uint)(*paasVar4)[x][y] < 0xf8) {
@@ -460,8 +462,8 @@ uint __cdecl16far ovc18_usesRandBelow(int x,int y,byte bldType,byte unitType,uin
         }
         else {
           randDraw = ovr_randBelow(0x3b8,0);
-          uVar2 = (randDraw & 0xff) + 0xf8;
-          unaff_SI = uVar2;
+          unitIdx = (randDraw & 0xff) + 0xf8;
+          unaff_SI = unitIdx;
           do {
             if ((((*(uint *)((uint8_t *)&BuildingTypes[unaff_SI] + 19) & 0xa0) != 0) ||
                 (*(char *)((uint8_t *)&BuildingTypes[unaff_SI] + 37) == '\0')) ||
@@ -470,12 +472,12 @@ uint __cdecl16far ovc18_usesRandBelow(int x,int y,byte bldType,byte unitType,uin
             if (0x4af < unaff_SI) {
               unaff_SI = 0xf8;
             }
-          } while (uVar2 != unaff_SI);
-          for (uStack_6 = 0; uStack_6 < 0x94; uStack_6 = uStack_6 + 1) {
-            for (uVar2 = 0; uVar2 < 0x3c; uVar2 = uVar2 + 1) {
-              uVar6 = (uint16_t)((ulong)GUnitGrid >> 0x10);
-              if ((*(short (*) [148] [60])GUnitGrid)[uStack_6][uVar2] == unaff_SI) {
-                (*(short (*) [148] [60])GUnitGrid)[uStack_6][uVar2] = 0;
+          } while (unitIdx != unaff_SI);
+          for (row = 0; row < 0x94; row = row + 1) {
+            for (col = 0; col < 0x3c; col = col + 1) {
+              segDead = (uint16_t)((ulong)GUnitGrid >> 0x10);
+              if ((*(short (*) [148] [60])GUnitGrid)[row][col] == unaff_SI) {
+                (*(short (*) [148] [60])GUnitGrid)[row][col] = 0;
               }
             }
           }
@@ -491,7 +493,7 @@ uint __cdecl16far ovc18_usesRandBelow(int x,int y,byte bldType,byte unitType,uin
     (GUnits)[unaff_SI].x = x;
     (GUnits)[unaff_SI].y = y;
     (*(short (*) [148] [60])GUnitGrid)[x][y] = unaff_SI;
-    uVar6 = (uint16_t)((ulong)GMapFlags >> 0x10);
+    segDead = (uint16_t)((ulong)GMapFlags >> 0x10);
     (*(short (*) [60] [148])GMapFlags)[y][x] =
          (*(short (*) [60] [148])GMapFlags)[y][x] & 0x3fffU |
          (uint)BuildingTypes[bldType].flags << 0xe;
@@ -499,12 +501,12 @@ uint __cdecl16far ovc18_usesRandBelow(int x,int y,byte bldType,byte unitType,uin
       (GUnits)[unaff_SI].timer = 0;
     }
     else {
-      uVar2 = ovr_constr_usesGMapFlags2(x,y);
-      if ((uVar2 & 0xff) == 3) {
+      flagKind = ovr_constr_usesGMapFlags2(x,y);
+      if ((flagKind & 0xff) == 3) {
         randDraw = ovr_randBelow(0x28,0);
         (GUnits)[unaff_SI].timer = (char)randDraw + 0x1e;
       }
-      else if ((uVar2 & 0xff) == 4) {
+      else if ((flagKind & 0xff) == 4) {
         randDraw = ovr_randBelow(0x50,0);
         (GUnits)[unaff_SI].timer = (char)randDraw + 0x3c;
       }
