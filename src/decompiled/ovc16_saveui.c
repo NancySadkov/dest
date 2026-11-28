@@ -1466,29 +1466,30 @@ int __cdecl16far saveui_usesBlitText(char *prompt,int textSeg,int row)
   uint ey;
   far_t far *pfVar1;
   int underscoreW;
-  int iVar3;
+  int textWidth;            /* ovr_font_textWidth's result */
+  int result;               /* the parsed number, or -1 */
   uint16_t rowOfs;
-  uint16_t unaff_SI;
-  char *in_stack_00000004;
-  uint3 uStack_5e;
+  uint16_t siArg;           /* the value the image leaves in SI */
+  char *promptOfs;          /* the prompt text's offset */
+  uint3 blitBufPtr;         /* the source far pointer handed to every blit */
   uint8_t text;
-  undefined1 uStack_5b;
-  int in_stack_0000ffa6;
+  undefined1 bufTail;       /* the byte written after the text, at bufTail[i] */
+  int argA;                 /* the extra argument every blit call carries */
   uint8_t cursorX;
   byte bStack_5;
   uint16_t keyCode;
   
-  uStack_5e = (uint16_t)CONCAT22(text,unaff_SI);
+  blitBufPtr = (uint16_t)CONCAT22(text,siArg);
   inputCancelled = 0;
-  if (in_stack_00000004 != (char *)0x0 || (char *)prompt != (char *)0x0) {
+  if (promptOfs != (char *)0x0 || (char *)prompt != (char *)0x0) {
     TextBlitX = 0x16;
     TextBlitY = 0xb;
-    ovr_blitText(in_stack_00000004,(byte *)CONCAT22(Font03.ofs,(char *)prompt),Font03.seg,0xde,0xde,
+    ovr_blitText(promptOfs,(byte *)CONCAT22(Font03.ofs,(char *)prompt),Font03.seg,0xde,0xde,
                  7);
   }
   bStack_5 = 0;
-  ey = (uint)uStack_5e;
-  uStack_5e = (uint3)(uint)uStack_5e;
+  ey = (uint)blitBufPtr;
+  blitBufPtr = (uint3)(uint)blitBufPtr;
   rowOfs = (uint16_t)((ulong)((long)(*(uint16_t *)((uint8_t *)&(prompt) + 2)) * 0xf) >> 0x10);
   pfVar1 = ovr_stshRleCut((far_t far *)0x0,far_from_u32((uint32_t)(0x16a000)),(int)((long)(*(uint16_t *)((uint8_t *)&(prompt) + 2)) * 0xf) + 0x1d,222,(*(uint16_t *)((uint8_t *)&(prompt) + 2)) * 0xf + 0x27,ey,0xde,0,0);
   TextBlitX = 0x2a;
@@ -1498,7 +1499,7 @@ int __cdecl16far saveui_usesBlitText(char *prompt,int textSeg,int row)
   gfx.ofs = rowOfs;
   saveui_usesBlitGfx10
             (gfx,(char *)CONCAT22(&cursorX,_SS),(byte *)CONCAT22((*(uint16_t *)((uint8_t *)&(prompt) + 2)),_SS),
-             (uint *)uStack_5e,in_stack_0000ffa6);
+             (uint *)blitBufPtr,argA);
   ovr_ovc40_flushInput();
 L_saveui_4528_1d55_1E1D:
   do {
@@ -1506,11 +1507,11 @@ L_saveui_4528_1d55_1E1D:
       while ((keyCode = uiReadKey2(), (((byte *)_ctype + 1)[keyCode & 0xff] & 2) != 0 &&
              (bStack_5 < 2))) {
         (&text)[bStack_5] = (uint8_t)keyCode;
-        (&uStack_5b)[bStack_5] = 0;
-        iVar3 = ovr_font_textWidth((char *)&text,(char *)CONCAT13((char)(Font03.ofs >> 8),
+        (&bufTail)[bStack_5] = 0;
+        textWidth = ovr_font_textWidth((char *)&text,(char *)CONCAT13((char)(Font03.ofs >> 8),
                                                     CONCAT12((char)Font03.ofs,_SS)),(char)Font03.ofs,Font03.seg,0);
         underscoreW = ovr_font_textWidth((char *)"_",(char *)CONCAT22(Font03.ofs,(char *)0x26510),(char)Font03.seg,0,0);
-        if (iVar3 + underscoreW + 0x2aU < 0xe0) {
+        if (textWidth + underscoreW + 0x2aU < 0xe0) {
           bStack_5 = bStack_5 + 1;
         }
         (&text)[bStack_5] = 0x0;
@@ -1518,7 +1519,7 @@ L_saveui_4528_1d55_1E1D:
         gfx_00.ofs = rowOfs;
         saveui_usesBlitGfx10
                   (gfx_00,(char *)CONCAT22(&cursorX,_SS),
-                   (byte *)CONCAT22((*(uint16_t *)((uint8_t *)&(prompt) + 2)),_SS),(uint *)uStack_5e,in_stack_0000ffa6);
+                   (byte *)CONCAT22((*(uint16_t *)((uint8_t *)&(prompt) + 2)),_SS),(uint *)blitBufPtr,argA);
       }
       if (keyCode != 0x4b00) break;
 L_saveui_4528_1d55_1F0C:
@@ -1529,7 +1530,7 @@ L_saveui_4528_1d55_1F0C:
         gfx_01.ofs = rowOfs;
         saveui_usesBlitGfx10
                   (gfx_01,(char *)CONCAT22(&cursorX,_SS),
-                   (byte *)CONCAT22((*(uint16_t *)((uint8_t *)&(prompt) + 2)),_SS),(uint *)uStack_5e,in_stack_0000ffa6);
+                   (byte *)CONCAT22((*(uint16_t *)((uint8_t *)&(prompt) + 2)),_SS),(uint *)blitBufPtr,argA);
       }
     }
     if (0x4b00 < keyCode) {
@@ -1553,12 +1554,12 @@ L_saveui_4528_1d55_1F59:
       handle.ofs = (uint16_t)pfVar1;
       ovr_stshFree(handle);
       if (bStack_5 == 0) {
-        iVar3 = -1;
+        result = -1;
       }
       else {
-        iVar3 = saveui_parseNumber((char *)CONCAT22(_SS,&text));
+        result = saveui_parseNumber((char *)CONCAT22(_SS,&text));
       }
-      return iVar3;
+      return result;
     }
   } while( true );
 }
