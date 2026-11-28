@@ -26974,3 +26974,37 @@ being freed and compared against `HeapPtr`.
     grep_checks          3,999 -> 3,881   (-118)
       stshAllocStub / stshAlloc_2          -88
       6316:04ec (heap block realloc)       -30
+
+
+## SETTLED, not open: string literals stay in place. The arrays are not coming back.
+
+This is recorded because I got it wrong repeatedly in session summaries, listing "restore the 1,457 DGROUP
+string arrays" as a decision for the user to make. **There is no decision.** The directive has been given
+three times and has been carried out: the named arrays were redundant (the compiler places a string literal
+in the data section itself), so they were removed and the literal substituted at every use site.
+
+The current state is the intended state, verified at HEAD `609b3a8b`:
+
+    char NAME[N] = "..."   in src/decompiled/*.c    0
+    char [N] = ""          (step-5 line)            2  (the two non-plain-literal exceptions)
+
+The consequences below are **accepted, not defects to be re-opened**:
+
+    diff_dgroup        288/1,805 matched      the 1,457 arrays *were* DGROUP data; removing them
+                                              shifts every symbol after the first removed string
+                                              and leaves the far-pointer tables at compiler-chosen
+                                              offsets instead of the original ones
+    compare_state      889 genuinely missing  the same cause
+    compare_runtime     11 different          the far-pointer tables whose .ofs halves now differ
+
+These three numbers cannot move by any code work. They move for exactly one reason - reintroducing the
+arrays - which is the thing the directive forbids. So they are reported each turn as *measurements of the
+accepted layout*, never as a target and never as a question.
+
+What remains genuinely actionable is:
+1. `grep_checks` (currently 3,881) - the step-5 grep gate, which does not depend on the strings.
+2. The two short bodies `7e7c:0b9c` (C 177 vs image 187) and `77eb:0d61` (C 54 vs image 58), both blocked
+   only on the unresolved overlay windows `0x1f8`/`0x1a8`/`0x200`.
+3. The runtime gate's 11 differing far-pointer tables *if and only if* the offsets can be made to match
+   without the arrays - i.e. by emitting the same DGROUP layout another way. That is a real question and
+   is not the same thing as restoring the arrays.
