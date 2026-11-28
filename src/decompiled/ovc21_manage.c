@@ -838,18 +838,18 @@ uint16_t __cdecl16far alignmentDlg(char_sheet_t *sheet)
 bool __cdecl16far uiPickGender(char_sheet_t *sheet)
 
 {
-  char *pcVar1;
-  bool bVar2;
+  char *inputStr;           /* ovr_uiInputText's result */
+  bool gotInput;            /* whether the input was non-empty */
   char gender;
   
   ovr_drawString((char *)"Male or female?",0x2410,0);
-  pcVar1 = ovr_uiInputText(far_from_u32((uint32_t)(0x24104933)),2,far_from_u32((uint32_t)(0x0)),0x0,0);
-  bVar2 = ((uint)pcVar1 & 0xff) != 0;
-  if (bVar2) {
-    gender = (char)pcVar1;
+  inputStr = ovr_uiInputText(far_from_u32((uint32_t)(0x24104933)),2,far_from_u32((uint32_t)(0x0)),0x0,0);
+  gotInput = ((uint)inputStr & 0xff) != 0;
+  if (gotInput) {
+    gender = (char)inputStr;
     ((char_sheet_t *)sheet)->gender = gender - 1;
   }
-  return bVar2;
+  return gotInput;
 }
 
 

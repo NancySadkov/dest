@@ -1057,17 +1057,17 @@ void __cdecl16far ovc25_intelAttackingNotice(byte partyIndex)
 void __cdecl16far ovc25_tickCountdown(int partyIndex)
 
 {
-  int *piVar1;
-  byte *pbVar2;
+  int *recPtr;              /* the leader sheet's transient word at +0x5e */
+  byte *flagPtr;            /* the leader sheet's flag byte at +0x5d */
   
   if ((((*((char far *)GLeaderSheets[partyIndex] + 0x3f) != '\0') &&
        (*((int far *)GLeaderSheets[partyIndex] + 0x5e) != 0)) &&
-      (piVar1 = (int *)((int)(uint32_t)GLeaderSheets[partyIndex] + 0x5e), *piVar1 = *piVar1 + -1,
+      (recPtr = (int *)((int)(uint32_t)GLeaderSheets[partyIndex] + 0x5e), *recPtr = *recPtr + -1,
       ((GLeaderSheets[partyIndex])->flags5d & 1) != 0)) &&
      (*((int far *)GLeaderSheets[partyIndex] + 0x5e) == 0)) {
     *((uint16_t far *)GLeaderSheets[partyIndex] + 0x5e) = 10;
-    pbVar2 = (byte *)((int)(uint32_t)GLeaderSheets[partyIndex] + 0x5d);
-    *pbVar2 = *pbVar2 & 0xfe;
+    flagPtr = (byte *)((int)(uint32_t)GLeaderSheets[partyIndex] + 0x5d);
+    *flagPtr = *flagPtr & 0xfe;
   }
   return;
 }

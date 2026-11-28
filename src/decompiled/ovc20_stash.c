@@ -1093,8 +1093,8 @@ void __cdecl16far grabBldLbm(int16_t file_normal,int16_t file_ruin,uint16_t inde
   cte_t *stored;
   uint16_t pg;
   uint16_t in_DX;
-  uint16_t uVar3;
-  uint16_t uVar5;
+  uint16_t ruinSeg;         /* DX from the first RLE conversion: the graphic's segment */
+  uint16_t ruinSeg2;        /* DX from the second RLE conversion */
   int16_t unaff_DI;
   uint32_t p;
   far_t pixels;
@@ -1168,9 +1168,9 @@ void __cdecl16far grabBldLbm(int16_t file_normal,int16_t file_ruin,uint16_t inde
     pixels_08.seg = 0;
     pixels_08.ofs = *(uint *)(pg + 0x302);
     (*(uint16_t *)((uint8_t *)&(p))) = ovr_stshRleType2((far_t *)*(uint16_t *)(pg + 0x300),0,130,99,194,26,-1);
-    asm { mov uVar3,dx };
-    (*(uint16_t *)((uint8_t *)&(p) + 2)) = uVar3;
-    BldGfxRuin[index * 3] = stsh_store(MK_FP(uVar3,(far_t *)p));
+    asm { mov ruinSeg,dx };
+    (*(uint16_t *)((uint8_t *)&(p) + 2)) = ruinSeg;
+    BldGfxRuin[index * 3] = stsh_store(MK_FP(ruinSeg,(far_t *)p));
     pixels_09.seg = 100;
     pixels_09.ofs = *(uint16_t *)(pg + 0x302);
     pfVar1 = ovr_stshRleType2((far_t *)*(uint16_t *)(pg + 0x300),0,130,199,194,26,-1);
@@ -1199,8 +1199,8 @@ void __cdecl16far grabBldLbm(int16_t file_normal,int16_t file_ruin,uint16_t inde
     pixels_14.seg = 0;
     pixels_14.ofs = *(uint *)(pg + 0x302);
     pfVar1 = ovr_stshRleType2((far_t *)*(uint16_t *)(pg + 0x300),0,0,99,64,26,-1);
-    asm { mov uVar5,dx };
-    BldGfxRuin[6 + index * 3] = stsh_store(MK_FP(uVar5,pfVar1));
+    asm { mov ruinSeg2,dx };
+    BldGfxRuin[6 + index * 3] = stsh_store(MK_FP(ruinSeg2,pfVar1));
     pixels_15.seg = 100;
     pixels_15.ofs = *(uint16_t *)(pg + 0x302);
     pfVar1 = ovr_stshRleType2((far_t *)*(uint16_t *)(pg + 0x300),0,0,199,64,26,-1);
@@ -1211,7 +1211,7 @@ void __cdecl16far grabBldLbm(int16_t file_normal,int16_t file_ruin,uint16_t inde
     pfVar1 = ovr_stshRleType2((far_t *)*(uint16_t *)(pg + 0x300),0,0,299,64,26,-1);
     asm { mov segArg,dx };
     BldGfxRuin[8 + index * 3] = stsh_store(MK_FP(segArg,pfVar1));
-    stgFreeTmp((stg_tmp_t *)pg,uVar3);
+    stgFreeTmp((stg_tmp_t *)pg,ruinSeg);
   }
   return;
 }

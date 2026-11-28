@@ -60,17 +60,17 @@ bool __cdecl16far ovc22_textArena(int x,int y)
 char * __cdecl16far ovc22_className(byte partyIndex,uint16_t arg2)
 
 {
-  byte bVar1;
-  char *pcVar2;
+  byte typeVal;             /* the leader sheet's type byte at +0x2f */
+  char *nameStr;            /* the class name, or "monster" */
   
-  bVar1 = *((byte far *)GLeaderSheets[partyIndex] + 0x2f);
-  if (bVar1 < 7) {
-    pcVar2 = (char *)*(uint16_t *)((uint)bVar1 * 4 + 0x123);
+  typeVal = *((byte far *)GLeaderSheets[partyIndex] + 0x2f);
+  if (typeVal < 7) {
+    nameStr = (char *)*(uint16_t *)((uint)typeVal * 4 + 0x123);
   }
   else {
-    pcVar2 = (char *)"monster";
+    nameStr = (char *)"monster";
   }
-  return pcVar2;
+  return nameStr;
 }
 
 

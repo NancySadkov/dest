@@ -11,10 +11,10 @@
 spr_t far * __cdecl16far stshRleAnims(uint8_t far *src,anm_t far *anms,uint16_t nanims)
 
 {
-  uint uVar1;
+  uint animIdx;             /* the animation index byte of this entry */
   uint16_t anim_height;
   uint16_t row;
-  int *piVar2;
+  int *entryPtr;            /* &dst + animIdx * 4, the entry's far pointer */
   uint16_t i;
   uint16_t unaff_DI;
   uint16_t count;
@@ -43,11 +43,11 @@ spr_t far * __cdecl16far stshRleAnims(uint8_t far *src,anm_t far *anms,uint16_t 
   _fsetmem(MK_FP(dst.seg,dst.ofs),0xb0,0);
   i = 0;
   while ((i < (*(uint16_t *)((uint8_t *)&(anms) + 2)) && (*(char *)((*(uint16_t *)((uint8_t *)&(src) + 2)) + i * 0x1e + 0x1b) != '\0'))) {
-    uVar1 = (uint)*(byte *)((*(uint16_t *)((uint8_t *)&(src) + 2)) + i * 0x1e);
-    prev_next = CONCAT22(dst.seg,dst.ofs + uVar1 * 4 + 0x58);
-    piVar2 = (int *)(dst.ofs + uVar1 * 4);
-    piVar2[1] = (int)(anm_t *)anms;
-    *piVar2 = (*(uint16_t *)((uint8_t *)&(src) + 2)) + i * 0x1e;
+    animIdx = (uint)*(byte *)((*(uint16_t *)((uint8_t *)&(src) + 2)) + i * 0x1e);
+    prev_next = CONCAT22(dst.seg,dst.ofs + animIdx * 4 + 0x58);
+    entryPtr = (int *)(dst.ofs + animIdx * 4);
+    entryPtr[1] = (int)(anm_t *)anms;
+    *entryPtr = (*(uint16_t *)((uint8_t *)&(src) + 2)) + i * 0x1e;
     sx = *(uint16_t *)((*(uint16_t *)((uint8_t *)&(src) + 2)) + i * 0x1e + 1);
     sy = *(uint16_t *)((*(uint16_t *)((uint8_t *)&(src) + 2)) + i * 0x1e + 3);
     ex = *(uint16_t *)((*(uint16_t *)((uint8_t *)&(src) + 2)) + i * 0x1e + 5);
