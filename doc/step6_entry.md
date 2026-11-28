@@ -26560,3 +26560,39 @@ guard caught it before anything was written.
       5b66:11cb (column search)            -31
       67d1:0000 (weighted average)         -37
       3381:2ee2 (copy protection)          -39
+
+
+## `474a:0cf8` (`stshLoadGfx` link fixup): 36 hits down to 0, grep 4,321 -> 4,282 (-39)
+
+    uVar5  -> hSeg      handle's new segment, from DX
+              prevB     cmap[+0xb], the previous block's high word
+              headOfs   Stsh_2410_47f6.ofs
+    uVar2  -> prevA     cmap[+9], the previous block's low word
+              ctOfs     StshCtPtr2.ofs
+    iVar1  -> nextNext cmap[+0xf], the next-next block's high word
+    psVar3 -> newHead  ovr_mkp's result for the new head
+    in_stack_0000fff6 -> argOfs   the offset ovr_mkp is given
+                         prevD    cmap[+0xd], the previous block's link word
+
+This body splices a block into the stash's doubly-linked list. `uVar5` and `uVar2` each carry two
+different `cmap[]` words plus a `StshCtPtr2` field, and `in_stack_0000fff6` is the incoming `ovr_mkp`
+offset for its first two uses and then becomes the previous block's link word at 763 - which is safe to
+split because 763 is an assignment that precedes every later read.
+
+## Measured (HEAD 5ad15d03 -> this commit)
+
+    grep_checks          4,321 -> 4,282   (-39)
+    REBUILT.EXE          448,034 -> 448,066   (+32: frame reshuffle)
+    build 65/65, LINK.LOG 0 errors
+    compare_state        identical 734 / 7 different / 889 missing (unchanged)
+    diff_dgroup          288/1,805 matched (unchanged)
+    compare_runtime      280 identical / 11 different at entry, init_game and key (unchanged)
+    structural_deficits  two game bodies: 7e7c:0b9c (177/187), 77eb:0d61 (54/58)
+
+## Turn total (HEAD 54260cb9 -> here)
+
+    grep_checks          4,428 -> 4,282   (-146)
+      5b66:11cb (column search)            -31
+      67d1:0000 (weighted average)         -37
+      3381:2ee2 (copy protection)          -39
+      474a:0cf8 (stash link fixup)         -39

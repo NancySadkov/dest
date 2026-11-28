@@ -744,40 +744,44 @@ fmReadIntoHimem(char *filename,uint16_t filenameSeg,int skipLo,int skipHi,char u
 stg_tmp_t * __cdecl16far stshLoadGfx(far_t handle)
 
 {
-  int iVar1;
-  uint16_t uVar2;
-  stg_tmp_t *psVar3;
+  int nextNext;             /* cmap[+0xf], the next-next block's high word */
+  uint16_t prevA;           /* cmap[+9], the previous block's low word */
+  uint16_t ctOfs;           /* StshCtPtr2.ofs */
+  stg_tmp_t *newHead;       /* ovr_mkp's result for the new head */
   far_t *pfVar4;
   uint16_t in_DX;
-  uint16_t uVar5;
-  uint16_t in_stack_0000fff6;
+  uint16_t hSeg;            /* handle's new segment, from DX */
+  uint16_t prevB;           /* cmap[+0xb], the previous block's high word */
+  uint16_t headOfs;         /* Stsh_2410_47f6.ofs */
+  uint16_t argOfs;          /* the offset ovr_mkp is given */
+  uint16_t prevD;           /* cmap[+0xd], the previous block's link word */
   
-  handle.ofs = (uint16_t)ovr_mkp((uint32_t *)handle.ofs,handle.seg,in_stack_0000fff6);
+  handle.ofs = (uint16_t)ovr_mkp((uint32_t *)handle.ofs,handle.seg,argOfs);
   handle.seg = in_DX;
   if (*(char *)MK_FP(handle.seg, handle.ofs) == '\0') {
-    uVar5 = in_DX;
-    psVar3 = (stg_tmp_t *)
-             ovr_mkp((uint32_t *)Stsh_2410_47f6.ofs,Stsh_2410_47f6.seg,in_stack_0000fff6);
-    if ((uVar5 != in_DX) || (psVar3 != (stg_tmp_t *)handle.ofs)) {
-      iVar1 = *(int *)(((stg_tmp_t *)handle.ofs)->cmap + 0xf);
-      in_stack_0000fff6 = *(uint16_t *)(((stg_tmp_t *)handle.ofs)->cmap + 0xd);
-      uVar5 = *(uint16_t *)(((stg_tmp_t *)handle.ofs)->cmap + 0xb);
-      uVar2 = *(uint16_t *)(((stg_tmp_t *)handle.ofs)->cmap + 9);
-      if (uVar2 != 0 || uVar5 != 0) {
-        *(int *)(uVar2 + 0xf) = iVar1;
-        *(uint16_t *)(uVar2 + 0xd) = in_stack_0000fff6;
+    hSeg = in_DX;
+    newHead = (stg_tmp_t *)
+             ovr_mkp((uint32_t *)Stsh_2410_47f6.ofs,Stsh_2410_47f6.seg,argOfs);
+    if ((hSeg != in_DX) || (newHead != (stg_tmp_t *)handle.ofs)) {
+      nextNext = *(int *)(((stg_tmp_t *)handle.ofs)->cmap + 0xf);
+      prevD = *(uint16_t *)(((stg_tmp_t *)handle.ofs)->cmap + 0xd);
+      prevB = *(uint16_t *)(((stg_tmp_t *)handle.ofs)->cmap + 0xb);
+      prevA = *(uint16_t *)(((stg_tmp_t *)handle.ofs)->cmap + 9);
+      if (prevA != 0 || nextNext != 0) {
+        *(int *)(prevA + 0xf) = nextNext;
+        *(uint16_t *)(prevA + 0xd) = prevD;
       }
-      if (in_stack_0000fff6 != 0 || iVar1 != 0) {
-        *(uint16_t *)(in_stack_0000fff6 + 0xb) = uVar5;
-        *(uint16_t *)(in_stack_0000fff6 + 9) = uVar2;
-        uVar2 = StshCtPtr2.ofs;
-        uVar5 = StshCtPtr2.seg;
+      if (prevD != 0 || nextNext != 0) {
+        *(uint16_t *)(prevD + 0xb) = prevB;
+        *(uint16_t *)(prevD + 9) = prevA;
+        ctOfs = StshCtPtr2.ofs;
+        prevB = StshCtPtr2.seg;
       }
-      StshCtPtr2.seg = uVar5;
-      StshCtPtr2.ofs = uVar2;
-      uVar5 = Stsh_2410_47f6.ofs;
+      StshCtPtr2.seg = prevB;
+      StshCtPtr2.ofs = ctOfs;
+      headOfs = Stsh_2410_47f6.ofs;
       *(uint16_t *)(((stg_tmp_t *)handle.ofs)->cmap + 0xf) = Stsh_2410_47f6.seg;
-      *(uint16_t *)(((stg_tmp_t *)handle.ofs)->cmap + 0xd) = uVar5;
+      *(uint16_t *)(((stg_tmp_t *)handle.ofs)->cmap + 0xd) = headOfs;
       (((stg_tmp_t *)handle.ofs)->cmap + 0xb)[0] = 0x0;
       (((stg_tmp_t *)handle.ofs)->cmap + 0xb)[1] = 0x0;
       (((stg_tmp_t *)handle.ofs)->cmap + 9)[0] = 0x0;
@@ -786,14 +790,14 @@ stg_tmp_t * __cdecl16far stshLoadGfx(far_t handle)
       *(uint16_t far *)((uint8_t far *)MK_FP(Stsh_2410_47f6.seg, Stsh_2410_47f6.ofs) +  9) = handle.ofs;
       Stsh_2410_47f6.seg = in_DX;
       Stsh_2410_47f6.ofs = handle.ofs;
-      uVar5 = in_DX;
+      hSeg = in_DX;
     }
     if (*(int *)(((stg_tmp_t *)handle.ofs)->cmap + 0x11) == 0 &&
         *(int *)(((stg_tmp_t *)handle.ofs)->cmap + 0x13) == 0) {
       pfVar4 = fmMalloc(*(far_t **)(((stg_tmp_t *)handle.ofs)->cmap + 5),
-                        CONCAT22(in_stack_0000fff6,
+                        CONCAT22(prevD,
                                  *(uint16_t *)(((stg_tmp_t *)handle.ofs)->cmap + 7)));
-      *(uint16_t *)(((stg_tmp_t *)handle.ofs)->cmap + 0x13) = uVar5;
+      *(uint16_t *)(((stg_tmp_t *)handle.ofs)->cmap + 0x13) = hSeg;
       *(far_t **)(((stg_tmp_t *)handle.ofs)->cmap + 0x11) = pfVar4;
       if (*(int *)(((stg_tmp_t *)handle.ofs)->cmap + 0x11) == 0 &&
           *(int *)(((stg_tmp_t *)handle.ofs)->cmap + 0x13) == 0) {
