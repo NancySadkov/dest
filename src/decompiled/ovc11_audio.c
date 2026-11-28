@@ -13,18 +13,22 @@ void __cdecl16far audio_usesLDIV_at_(void)
 {
   bool soundPlaying;
   uint8_t sfxId;
-  uint uVar3;
+  uint playing;             /* audio_isPlaying's result */
+  uint randVal;             /* rand(), scaled into the jitter delay */
   uint16_t roll;
-  ulong *puVar5;
+  ulong *deadline;          /* ovr_attact_usesBDADailyTimeCounter's result */
   int in_DX;
   long lVar6;
-  uint16_t uVar7;
+  uint16_t sfxWord;         /* {roll low byte, sfxId}: the word play_sfx is given */
+  uint16_t divLo;           /* 0x8000, the divisor's low word */
+  uint16_t tickWord;        /* the BDA tick counter's high word */
+  uint16_t deadZero;        /* 0, overwritten before any read */
   uint16_t divisorHi;
-  undefined1 in_stack_0000fffc;
+  undefined1 sfxHiByte;     /* the next sound tick's high byte, never written here */
   
   if (GameRunning) {
-    uVar3 = audio_isPlaying();
-    if ((uVar3 & 0xff) == 0) {
+    playing = audio_isPlaying();
+    if ((playing & 0xff) == 0) {
       GameRunning = false;
       play_sfx(46,0,0);
       GameRunning = true;
@@ -32,35 +36,35 @@ void __cdecl16far audio_usesLDIV_at_(void)
   }
   else {
     if (((MusRunning != '\0') && (CurMusicType != 0xff)) &&
-       (uVar3 = audio_isPlaying(), (uVar3 & 0xff) == 0)) {
+       (playing = audio_isPlaying(), (playing & 0xff) == 0)) {
       play_sfx((uint)CurMusicType,0,0);
     }
     if (((SfxRunning != '\0') && (CurSfxType3 != 0xff)) && (soundPlaying = ovr_digSoundPlaying(), !soundPlaying))
     {
-      uVar7 = 0;
+      deadZero = 0;
       if (CurSfxType3 == 0x80) {
         roll = ovr_randBelow(3,0);
         sfxId = (char)roll + 0x80;
-        uVar7 = CONCAT11((char)(roll >> 8),sfxId);
+        sfxWord = CONCAT11((char)(roll >> 8),sfxId);
       }
       else if (CurSfxType3 == 0x83) {
         roll = ovr_randBelow(3,0);
         sfxId = (char)roll + 0x83;
-        uVar7 = CONCAT11((char)(roll >> 8),sfxId);
+        sfxWord = CONCAT11((char)(roll >> 8),sfxId);
       }
       else if (CurSfxType3 == 0x76) {
-        puVar5 = ovr_attact_usesBDADailyTimeCounter
-                           (sfxTickLo,CONCAT13(0x76,CONCAT12(in_stack_0000fffc,sfxTickHi)),0);
-        if ((in_DX == 0) && (puVar5 < SfxDeadline)) {
+        deadline = ovr_attact_usesBDADailyTimeCounter
+                           (sfxTickLo,CONCAT13(0x76,CONCAT12(sfxHiByte,sfxTickHi)),0);
+        if ((in_DX == 0) && (deadline < SfxDeadline)) {
           return;
         }
         roll = ovr_randBelow(4,0);
         sfxId = (char)roll + 0x76;
         divisorHi = 0;
-        uVar7 = 0x8000;
-        uVar3 = rand();
-        lVar6 = LDIV_at_(CONCAT22(((int)uVar3 >> 0xf) << 1 | (uint)((int)uVar3 < 0),uVar3 << 1),
-                         CONCAT22(divisorHi,uVar7));
+        divLo = 0x8000;
+        randVal = rand();
+        lVar6 = LDIV_at_(CONCAT22(((int)randVal >> 0xf) << 1 | (uint)((int)randVal < 0),randVal << 1),
+                         CONCAT22(divisorHi,divLo));
         if ((int)lVar6 == 0) {
           SfxDeadline = (uint16_t)(0x0);
         }
@@ -68,69 +72,69 @@ void __cdecl16far audio_usesLDIV_at_(void)
           roll = ovr_randBelow(0x48,0);
           SfxDeadline = (uint16_t)(((roll & 0xff) + 0x80));
         }
-        uVar7 = *(uint16_t far *)((uint8_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs) +  2);
+        tickWord = *(uint16_t far *)((uint8_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs) +  2);
         sfxTickLo = *(uint16_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs);   /* hand fix: the offset half is the address, and sfxTickLo is 16-bit */
-        sfxTickHi = uVar7;
+        sfxTickHi = tickWord;
       }
       else if (CurSfxType3 == 0x70) {
         roll = ovr_randBelow(3,0);
         sfxId = (char)roll + 0x70;
-        uVar7 = CONCAT11((char)(roll >> 8),sfxId);
+        sfxWord = CONCAT11((char)(roll >> 8),sfxId);
       }
       else if (CurSfxType3 == 0x86) {
         roll = ovr_randBelow(3,0);
         sfxId = (char)roll + 0x86;
-        uVar7 = CONCAT11((char)(roll >> 8),sfxId);
+        sfxWord = CONCAT11((char)(roll >> 8),sfxId);
       }
       else if (CurSfxType3 == 0x7a) {
         roll = ovr_randBelow(3,0);
         sfxId = (char)roll + 0x7a;
-        uVar7 = CONCAT11((char)(roll >> 8),sfxId);
+        sfxWord = CONCAT11((char)(roll >> 8),sfxId);
       }
       else if (CurSfxType3 == 0x7d) {
         roll = ovr_randBelow(3,0);
         sfxId = (char)roll + 0x7d;
-        uVar7 = CONCAT11((char)(roll >> 8),sfxId);
+        sfxWord = CONCAT11((char)(roll >> 8),sfxId);
       }
       else if (CurSfxType3 == 0x6a) {
         roll = ovr_randBelow(3,0);
         sfxId = (char)roll + 0x6a;
-        uVar7 = CONCAT11((char)(roll >> 8),sfxId);
+        sfxWord = CONCAT11((char)(roll >> 8),sfxId);
       }
       else if (CurSfxType3 == 0x64) {
         roll = ovr_randBelow(3,0);
         sfxId = (char)roll + 0x64;
-        uVar7 = CONCAT11((char)(roll >> 8),sfxId);
+        sfxWord = CONCAT11((char)(roll >> 8),sfxId);
       }
       else if (CurSfxType3 == 0x67) {
         roll = ovr_randBelow(3,0);
         sfxId = (char)roll + 0x67;
-        uVar7 = CONCAT11((char)(roll >> 8),sfxId);
+        sfxWord = CONCAT11((char)(roll >> 8),sfxId);
       }
       else if (CurSfxType3 == 0x5e) {
         roll = ovr_randBelow(3,0);
         sfxId = (char)roll + 0x5e;
-        uVar7 = CONCAT11((char)(roll >> 8),sfxId);
+        sfxWord = CONCAT11((char)(roll >> 8),sfxId);
       }
       else if (CurSfxType3 == 0x61) {
         roll = ovr_randBelow(6,0);
         sfxId = (char)roll + 0x5e;
-        uVar7 = CONCAT11((char)(roll >> 8),sfxId);
+        sfxWord = CONCAT11((char)(roll >> 8),sfxId);
       }
       else if (CurSfxType3 == 0x73) {
         roll = ovr_randBelow(6,0);
         sfxId = (char)roll + 0x73;
-        uVar7 = CONCAT11((char)(roll >> 8),sfxId);
+        sfxWord = CONCAT11((char)(roll >> 8),sfxId);
       }
       else {
         sfxId = CurSfxType3;
         if (CurSfxType3 == 0x6f) {
           roll = ovr_randBelow(3,0);
           sfxId = (char)roll + 0x6d;
-          uVar7 = CONCAT11((char)(roll >> 8),sfxId);
+          sfxWord = CONCAT11((char)(roll >> 8),sfxId);
         }
       }
-      play_sfx(CONCAT11((char)((uint)uVar7 >> 8),sfxId),4,0);
+      play_sfx(CONCAT11((char)((uint)sfxWord >> 8),sfxId),4,0);
     }
   }
   return;

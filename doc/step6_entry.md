@@ -26344,3 +26344,29 @@ and the gap is recorded rather than filled with a guess.
       474a:12dc (allocation probe)         -38
       474a:0ba8 (file copy loop)           -36
       474a:0e9b (record loader)            -37
+
+
+## `3a5b:0000` (jingle scheduler): 34 hits down to 0, grep 4,564 -> 4,527 (-37)
+
+    uVar7 -> sfxWord     {roll's low byte, sfxId}: the word play_sfx is given (14 sites)
+             divLo       0x8000, the divisor's low word
+             tickWord    the BDA tick counter's high word
+             deadZero    0, overwritten before any read
+    uVar3 -> playing    audio_isPlaying's result
+             randVal    rand(), scaled into the jitter delay
+    puVar5 -> deadline  ovr_attact_usesBDADailyTimeCounter's result
+    in_stack_0000fffc -> sfxHiByte   the next sound tick's high byte, never written here
+
+`sfxWord` is the same `CONCAT11((char)(roll >> 8), sfxId)` expression fourteen times in a row - the
+routine schedules a jingle by recomputing the same word per candidate slot - so one name covers all of
+them, and 133 strips its high byte back out for the final call.
+
+## Measured (HEAD bc10051f -> this commit)
+
+    grep_checks          4,564 -> 4,527   (-37)
+    REBUILT.EXE          448,018 -> 448,034   (+16: frame reshuffle)
+    build 65/65, LINK.LOG 0 errors
+    compare_state        identical 734 / 7 different / 889 missing (unchanged)
+    diff_dgroup          288/1,805 matched (unchanged)
+    compare_runtime      280 identical / 11 different at entry, init_game and key (unchanged)
+    structural_deficits  two game bodies: 7e7c:0b9c (177/187), 77eb:0d61 (54/58)
