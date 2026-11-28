@@ -173,45 +173,45 @@ char * __cdecl16far agntCopyNthField(uint8_t filed_index,char *dst,char *src)
 
 {
   int packed;
-  char *pcVar2;
-  bool bVar3;
+  char *srcPtr;             /* a copy of src, kept for the final strcpy */
+  bool found;               /* set once the field has been written */
   uint16_t len;
   uint16_t i;
-  uint8_t in_stack_00000004;
-  undefined1 in_stack_00000007;
+  uint8_t fieldIdxArg;      /* the field index the scan compares against */
+  undefined1 packHi;         /* the high byte of the packed (packHi, filed_index) pair */
   uint8_t j;
   
-  packed = CONCAT11(in_stack_00000007,filed_index);
+  packed = CONCAT11(packHi,filed_index);
   j = 0x0;
-  bVar3 = false;
+  found = false;
   i = 0;
   while( true ) {
-    in_stack_00000007 = (undefined1)((uint)packed >> 8);
+    packHi = (undefined1)((uint)packed >> 8);
     filed_index = (uint8_t)packed;
-    pcVar2 = (char *)src;
-    len = strlen((char *)CONCAT22(pcVar2,(*(uint16_t *)((uint8_t *)&(dst) + 2))));
-    packed = CONCAT11(in_stack_00000007,filed_index);
+    srcPtr = (char *)src;
+    len = strlen((char *)CONCAT22(srcPtr,(*(uint16_t *)((uint8_t *)&(dst) + 2))));
+    packed = CONCAT11(packHi,filed_index);
     if (len <= i) break;
     if ((*(char *)((int)*(uint16_t *)((uint8_t *)&(dst) + 2) + i)) == ',') {
       j = j + 0x1;
-      packed = CONCAT11(in_stack_00000007,filed_index);
-      if (bVar3) break;
+      packed = CONCAT11(packHi,filed_index);
+      if (found) break;
     }
-    else if (j == in_stack_00000004) {
-      *(char *)((int)*(uint16_t *)((uint8_t *)&(dst) + 2) + (int)(char)CONCAT11(in_stack_00000007,filed_index)) = (*(char *)((int)*(uint16_t *)((uint8_t *)&(dst) + 2) + i));
-      packed = CONCAT11(in_stack_00000007,filed_index) + 1;
-      bVar3 = true;
+    else if (j == fieldIdxArg) {
+      *(char *)((int)*(uint16_t *)((uint8_t *)&(dst) + 2) + (int)(char)CONCAT11(packHi,filed_index)) = (*(char *)((int)*(uint16_t *)((uint8_t *)&(dst) + 2) + i));
+      packed = CONCAT11(packHi,filed_index) + 1;
+      found = true;
     }
     i = i + 1;
   }
-  if (bVar3) {
-    *(undefined1 *)CONCAT22((char *)dst,(undefined1 *)CONCAT11(in_stack_00000007,filed_index)) = 0;
+  if (found) {
+    *(undefined1 *)CONCAT22((char *)dst,(undefined1 *)CONCAT11(packHi,filed_index)) = 0;
   }
   else {
-    strcpy((char *)CONCAT22((char *)dst,(char *)CONCAT11(in_stack_00000007,filed_index)),
-           (char *)CONCAT22(pcVar2,(*(uint16_t *)((uint8_t *)&(dst) + 2))));
+    strcpy((char *)CONCAT22((char *)dst,(char *)CONCAT11(packHi,filed_index)),
+           (char *)CONCAT22(srcPtr,(*(uint16_t *)((uint8_t *)&(dst) + 2))));
   }
-  return (char *)CONCAT11(in_stack_00000007,filed_index);
+  return (char *)CONCAT11(packHi,filed_index);
 }
 
 
