@@ -830,12 +830,13 @@ uint __cdecl16far ovc27_breathHalfDamage(agnt_t far *agnt)
 
 {
   uint in_AX;
-  char *pcVar1;
-  uint8_t *puVar2;
-  uint uVar3;
+  char *statusPtr;          /* ovr_agnt_statusText's result */
+  char *msgPtr;             /* ovr_stsprintf's result, handed to uiNotify */
+  uint8_t *stashPtr;        /* ovr_ovc15_usesStshRealloc's buffer */
+  uint result;               /* the value every return path produces */
   uint16_t in_DX;
-  char *in_stack_00000006;
-  uint16_t uVar4;
+  char *textSeg;            /* the segment of the local text buffer */
+  uint16_t blitSeg;         /* GSavedBlitSeg */
   uint8_t text;
   static char msg[64];   /* DGROUP-backed formatting buffer */
   
@@ -843,18 +844,18 @@ uint __cdecl16far ovc27_breathHalfDamage(agnt_t far *agnt)
       (0xd < (((entity_t *)agnt->entity)->base).level)) ||
      ((((agntG_t far *)agnt->gdata)->shortName[3] == '\x06' &&
       (0xe < (((entity_t *)agnt->entity)->base).level)))) {
-    uVar4 = GSavedBlitSeg;
-    pcVar1 = ovr_agnt_statusText(agnt,(char *)CONCAT22(&text,in_stack_00000006),0);
-    puVar2 = ovr_ovc15_usesStshRealloc(pcVar1,in_DX,uVar4,0,0,0,0,0);
-    pcVar1 = ovr_stsprintf(msg,(char *)CONCAT22(0x5be1,_SS),
-                           (char *)CONCAT22(puVar2,(char *)0x26510),in_DX);
-    ovr_uiNotify(pcVar1,in_DX,0);
-    uVar3 = CONCAT11((char)((uint)pcVar1 >> 8),1);
+    blitSeg = GSavedBlitSeg;
+    statusPtr = ovr_agnt_statusText(agnt,(char *)CONCAT22(&text,textSeg),0);
+    stashPtr = ovr_ovc15_usesStshRealloc(statusPtr,in_DX,blitSeg,0,0,0,0,0);
+    msgPtr = ovr_stsprintf(msg,(char *)CONCAT22(0x5be1,_SS),
+                           (char *)CONCAT22(stashPtr,(char *)0x26510),in_DX);
+    ovr_uiNotify(msgPtr,in_DX,0);
+    result = CONCAT11((char)((uint)msgPtr >> 8),1);
   }
   else {
-    uVar3 = in_AX & 0xff00;
+    result = in_AX & 0xff00;
   }
-  return uVar3;
+  return result;
 }
 
 
