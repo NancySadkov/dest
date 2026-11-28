@@ -438,10 +438,10 @@ void __cdecl16far agnt_advanceAnimFrame(agnt_t far *agnt,uint16_t arg2)
 char far * __cdecl16far agnt_statusText(agnt_t far *agnt,char *text,uint16_t arg3)
 
 {
-  char *pcVar1;
+  char *nameOrMsg;          /* the agent's name, or the formatted variant of it */
   agntG_t far *paVar2;
-  uint16_t uVar3;
-  char *in_stack_0000000a;
+  uint16_t gdataSeg;        /* agnt->gdata's segment */
+  char *fmtSeg;             /* the format string's segment */
   
   if ((agnt->flags & 0x20) == 0) {
     if ((agnt->flags & 4) == 0) {
@@ -451,69 +451,69 @@ char far * __cdecl16far agnt_statusText(agnt_t far *agnt,char *text,uint16_t arg
             if ((agnt->flags & 0x80) == 0) {
               if ((agnt->flags & 0x40) == 0) {
                     /* WARNING: Load size is inaccurate */
-                pcVar1 = ((agntG_t far *)agnt->gdata)->name;
+                nameOrMsg = ((agntG_t far *)agnt->gdata)->name;
               }
               else {
-                uVar3 = (uint16_t)((ulong)agnt->gdata >> 0x10);
+                gdataSeg = (uint16_t)((ulong)agnt->gdata >> 0x10);
                 paVar2 = (agntG_t far *)agnt->gdata;
-                pcVar1 = ovr_stsprintf((*(uint16_t *)((uint8_t *)&(text) + 2)),(char *)CONCAT22(0x83c,in_stack_0000000a),
+                nameOrMsg = ovr_stsprintf((*(uint16_t *)((uint8_t *)&(text) + 2)),(char *)CONCAT22(0x83c,fmtSeg),
                                        (char *)CONCAT22(*(uint16_t *)&paVar2->name,
                                                         (char *)0x26510),
                                        *(uint16_t *)((int)&paVar2->name + 2));
               }
             }
             else {
-              uVar3 = (uint16_t)((ulong)agnt->gdata >> 0x10);
+              gdataSeg = (uint16_t)((ulong)agnt->gdata >> 0x10);
               paVar2 = (agntG_t far *)agnt->gdata;
-              pcVar1 = ovr_stsprintf((*(uint16_t *)((uint8_t *)&(text) + 2)),(char *)CONCAT22(0x830,in_stack_0000000a),
+              nameOrMsg = ovr_stsprintf((*(uint16_t *)((uint8_t *)&(text) + 2)),(char *)CONCAT22(0x830,fmtSeg),
                                      (char *)CONCAT22(*(uint16_t *)&paVar2->name,
                                                       (char *)0x26510),
                                      *(uint16_t *)((int)&paVar2->name + 2));
             }
           }
           else {
-            uVar3 = (uint16_t)((ulong)agnt->gdata >> 0x10);
+            gdataSeg = (uint16_t)((ulong)agnt->gdata >> 0x10);
             paVar2 = (agntG_t far *)agnt->gdata;
-            pcVar1 = ovr_stsprintf((*(uint16_t *)((uint8_t *)&(text) + 2)),(char *)CONCAT22(0x823,in_stack_0000000a),
+            nameOrMsg = ovr_stsprintf((*(uint16_t *)((uint8_t *)&(text) + 2)),(char *)CONCAT22(0x823,fmtSeg),
                                    (char *)CONCAT22(*(uint16_t *)&paVar2->name,
                                                     (char *)0x26510),
                                    *(uint16_t *)((int)&paVar2->name + 2));
           }
         }
         else {
-          uVar3 = (uint16_t)((ulong)agnt->gdata >> 0x10);
+          gdataSeg = (uint16_t)((ulong)agnt->gdata >> 0x10);
           paVar2 = (agntG_t far *)agnt->gdata;
-          pcVar1 = ovr_stsprintf((*(uint16_t *)((uint8_t *)&(text) + 2)),(char *)CONCAT22(0x817,in_stack_0000000a),
+          nameOrMsg = ovr_stsprintf((*(uint16_t *)((uint8_t *)&(text) + 2)),(char *)CONCAT22(0x817,fmtSeg),
                                  (char *)CONCAT22(*(uint16_t *)&paVar2->name,
                                                   (char *)0x26510),
                                  *(uint16_t *)((int)&paVar2->name + 2));
         }
       }
       else {
-        uVar3 = (uint16_t)((ulong)agnt->gdata >> 0x10);
+        gdataSeg = (uint16_t)((ulong)agnt->gdata >> 0x10);
         paVar2 = (agntG_t far *)agnt->gdata;
-        pcVar1 = ovr_stsprintf((*(uint16_t *)((uint8_t *)&(text) + 2)),(char *)CONCAT22(0x80d,in_stack_0000000a),
+        nameOrMsg = ovr_stsprintf((*(uint16_t *)((uint8_t *)&(text) + 2)),(char *)CONCAT22(0x80d,fmtSeg),
                                (char *)CONCAT22(*(uint16_t *)&paVar2->name,
                                                 (char *)0x26510),
                                *(uint16_t *)((int)&paVar2->name + 2));
       }
     }
     else {
-      uVar3 = (uint16_t)((ulong)agnt->gdata >> 0x10);
+      gdataSeg = (uint16_t)((ulong)agnt->gdata >> 0x10);
       paVar2 = (agntG_t far *)agnt->gdata;
-      pcVar1 = ovr_stsprintf((*(uint16_t *)((uint8_t *)&(text) + 2)),(char *)CONCAT22(0x803,in_stack_0000000a),
+      nameOrMsg = ovr_stsprintf((*(uint16_t *)((uint8_t *)&(text) + 2)),(char *)CONCAT22(0x803,fmtSeg),
                              (char *)CONCAT22(*(uint16_t *)&paVar2->name,(char *)0x26510
                                              ),*(uint16_t *)((int)&paVar2->name + 2));
     }
   }
   else {
-    uVar3 = (uint16_t)((ulong)agnt->gdata >> 0x10);
+    gdataSeg = (uint16_t)((ulong)agnt->gdata >> 0x10);
     paVar2 = (agntG_t far *)agnt->gdata;
-    pcVar1 = ovr_stsprintf((*(uint16_t *)((uint8_t *)&(text) + 2)),(char *)CONCAT22(0x7f8,in_stack_0000000a),
+    nameOrMsg = ovr_stsprintf((*(uint16_t *)((uint8_t *)&(text) + 2)),(char *)CONCAT22(0x7f8,fmtSeg),
                            (char *)CONCAT22(*(uint16_t *)&paVar2->name,(char *)0x26510),
                            *(uint16_t *)((int)&paVar2->name + 2));
   }
-  return pcVar1;
+  return nameOrMsg;
 }
 
 
@@ -1297,32 +1297,32 @@ uint __cdecl16far agnt_acquireTarget(agnt_t far *agnt,char *agntIndex,uint16_t a
 
 {
   uint in_AX;
-  uint uVar2;
-  int iVar3;
+  uint result;               /* the value every return path produces */
+  int rankOk;               /* agnt_compute15's verdict on the rank test */
   uint16_t unk;
-  uint16_t in_stack_0000000a;
-  int iStack_4;
+  uint16_t flagSeg;         /* the segment of the caller's result byte */
+  int otherIdx;             /* the agent being compared against */
   
   if ((agnt->flags & 1) == 0) {
-    for (iStack_4 = 0; iStack_4 < (int)(uint)AgntCount; iStack_4 = iStack_4 + 1) {
-      if ((((Agnts[iStack_4].faction != agnt->faction) &&
-           ((Agnts[iStack_4].flags & 0xae4) == 0)) &&
-          (Agnts[iStack_4].combatState == '\0')) &&
-         (iVar3 = agnt_compute15(Agnts[iStack_4].gdata->rank,
-                                (((entity_t *)agnt->entity)->base).level), (char)iVar3 != '\0')) {
+    for (otherIdx = 0; otherIdx < (int)(uint)AgntCount; otherIdx = otherIdx + 1) {
+      if ((((Agnts[otherIdx].faction != agnt->faction) &&
+           ((Agnts[otherIdx].flags & 0xae4) == 0)) &&
+          (Agnts[otherIdx].combatState == '\0')) &&
+         (rankOk = agnt_compute15(Agnts[otherIdx].gdata->rank,
+                                (((entity_t *)agnt->entity)->base).level), (char)rankOk != '\0')) {
         agnt->flags = agnt->flags | 3;
-        *(char *)CONCAT22(in_stack_0000000a,(*(uint16_t *)((uint8_t *)&(agntIndex) + 2))) = (char)iStack_4 + '\x01';
+        *(char *)CONCAT22(flagSeg,(*(uint16_t *)((uint8_t *)&(agntIndex) + 2))) = (char)otherIdx + '\x01';
         unk = ovr_audio_panFromX(agnt,(char *)agntIndex);
         ovr_play_sfxU(0x3b,0,unk,0,0);
         return CONCAT11((char)(unk >> 8),1);
       }
     }
-    uVar2 = 0;
+    result = 0;
   }
   else {
-    uVar2 = in_AX & 0xff00;
+    result = in_AX & 0xff00;
   }
-  return uVar2;
+  return result;
 }
 
 
