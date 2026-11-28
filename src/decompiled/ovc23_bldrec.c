@@ -213,18 +213,18 @@ bool __cdecl16far ovc23_tickRecordsAt(uint16_t x,int y,char excluded,uint16_t ar
 bool __cdecl16far ovc23_isCursorAt(uint16_t x,int y)
 
 {
-  uint uVar1;
-  uint uVar2;
-  
-  uVar1 = ovr_alignUp4(x,0,0);
-  uVar2 = ovr_alignUp4(GfxRndSeed,0,0);
-  if ((uVar1 == uVar2) && (uVar2 = GfxRndSeed2, GfxRndSeed2 == y)) {
-    uVar2 = CONCAT11((char)(GfxRndSeed2 >> 8),1);
+  uint cellX;               /* alignUp4(x) */
+  uint retVal;              /* alignUp4(GfxRndSeed), then the packed answer 0x??01 or 0 */
+
+  cellX = ovr_alignUp4(x,0,0);
+  retVal = ovr_alignUp4(GfxRndSeed,0,0);
+  if ((cellX == retVal) && (retVal = GfxRndSeed2, GfxRndSeed2 == y)) {
+    retVal = CONCAT11((char)(GfxRndSeed2 >> 8),1);
   }
   else {
-    uVar2 = uVar2 & 0xff00;
+    retVal = retVal & 0xff00;
   }
-  return uVar2;
+  return retVal;
 }
 
 
@@ -1433,14 +1433,14 @@ uint __cdecl16far ovc23_compute1(int x,int y,byte bldType,uint8_t unitType)
 int __cdecl16far ovc23_findClearColumn(int x,int y)
 
 {
-  uint uVar1;
-  int iVar2;
+  uint colStart;            /* alignUp4(x), the four-column window's start */
+  int colOff;               /* 0 .. 3, the column tested inside the window */
   
   if (((*(short (*) [60] [148])GMapFlags)[y + 1][x] & 3U) != 0) {
-    uVar1 = ovr_alignUp4(x,0,0);
-    for (iVar2 = 0; iVar2 < 4; iVar2 = iVar2 + 1) {
-      if (((*(short (*) [60] [148])GMapFlags)[y][uVar1 + iVar2 + 0x92] & 3U) == 0) {
-        return uVar1 + iVar2 + -2;
+    colStart = ovr_alignUp4(x,0,0);
+    for (colOff = 0; colOff < 4; colOff = colOff + 1) {
+      if (((*(short (*) [60] [148])GMapFlags)[y][colStart + colOff + 0x92] & 3U) == 0) {
+        return colStart + colOff + -2;
       }
     }
     x = -1;
