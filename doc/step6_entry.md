@@ -26625,3 +26625,40 @@ is a register-passed working value, the same class as `getcache`'s 37 `unaff_DI`
     diff_dgroup          288/1,805 matched (unchanged)
     compare_runtime      280 identical / 11 different at entry, init_game and key (unchanged)
     structural_deficits  two game bodies: 7e7c:0b9c (177/187), 77eb:0d61 (54/58)
+
+
+## `ovc45_textDone` (77eb:1754) finished: 26 hits down to 0, grep 4,250 -> 4,214 (-36)
+
+The last three slots of the "search for minerals?" prompt:
+
+    puVar5  -> namePtr     ovr_ovc15_usesStshRealloc's assembled name
+               menuBase    &menuItems, the menu's far offset
+               labelBase   &menuLabel, the label buffer's far offset
+    uVar8   -> dsSeg       _DS, the segment of the static building name
+               nameSeg     BuildingTypes[bldType].name's segment half
+               choiceRes   ovc45_textChoosePartyBuild's result
+    uVar11  -> widthArg    0x10, compute9's width argument
+               ssLo        SUB21(_SS,0), the low byte of _SS
+
+`puVar5` is the pointer slot the earlier pass deliberately left: it is the realloc'd name at 1064, then
+`&menuItems` at 1074, then `&menuLabel` at 1138 - three disjoint far-offset sources. `uVar8` likewise is
+`_DS`, the name's segment, and the party-choice result.
+
+The `loopState` declaration comment still said `(char)uVar8`; it now names `choiceRes`, so the comment
+does not outlive the slot it described.
+
+## Measured (HEAD a5f78d51 -> this commit)
+
+    grep_checks          4,250 -> 4,214   (-36)
+    REBUILT.EXE          448,066 (unchanged size)
+    build 65/65, LINK.LOG 0 errors
+    compare_state        identical 734 / 7 different / 889 missing (unchanged)
+    diff_dgroup          288/1,805 matched (unchanged)
+    compare_runtime      280 identical / 11 different at entry, init_game and key (unchanged)
+    structural_deficits  two game bodies: 7e7c:0b9c (177/187), 77eb:0d61 (54/58)
+
+## Turn total (HEAD 605137cf -> here)
+
+    grep_checks          4,282 -> 4,214   (-68)
+      48ac:0bf4 (unit slot allocator)      -32
+      77eb:1754 (minerals prompt)          -36

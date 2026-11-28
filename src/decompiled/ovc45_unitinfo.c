@@ -1006,20 +1006,25 @@ ovc45_textDone(char foundFlag,byte bldType,int entityIndex,uint16_t x,uint16_t o
   char *msgPtr;            /* className's result, then fmVsprintf's */
   uint16_t *sheetSlot;     /* &GLeaderSheets[partyIdx] as a word pair */
   int nameLen;             /* ovc45_compute9's result */
-  uint8_t *puVar5;
+  uint8_t *namePtr;         /* ovr_ovc15_usesStshRealloc's assembled name */
+  uint8_t *menuBase;        /* &menuItems, the menu's far offset */
+  uint8_t *labelBase;       /* &menuLabel, the label buffer's far offset */
   uint randRes;            /* ovc45_usesRandBelow(entityIndex) */
   uint16_t randPick;       /* ovr_randBelow(0x10) */
-  uint16_t uVar8;
+  uint16_t dsSeg;           /* _DS, the segment of the static building name */
+  uint16_t nameSeg;         /* BuildingTypes[bldType].name's segment half */
+  uint16_t choiceRes;       /* ovc45_textChoosePartyBuild's result */
   uint16_t vsSeg;          /* DX returned by ovr_fmVsprintf */
   int menuIdx;             /* 2 or 3, then the chosen item */
   uint16_t diArg;          /* the value the image passes in DI */
-  undefined1 uVar11;
+  undefined1 widthArg;      /* 0x10, compute9's width argument */
+  undefined1 ssLo;          /* SUB21(_SS,0), the low byte of _SS */
   undefined1 ssHi;         /* high byte of _SS */
   uint8_t menuItems;
   uint16_t auStack_28e [19];
   uint8_t msg;
   uint8_t text;
-  char loopState;          /* (char)uVar8, -1 ends the loop */
+  char loopState;          /* (char)choiceRes, -1 ends the loop */
   char didSpend;           /* 0, set to 1 when the action is taken */
   char menuCode;           /* the code ovc28_compute2 returns */
   uint8_t menuLabel;
@@ -1053,36 +1058,36 @@ ovc45_textDone(char foundFlag,byte bldType,int entityIndex,uint16_t x,uint16_t o
   acStack_d[menuIdx + 1] = '\x04';
   didSpend = '\0';
   do {
-    uVar11 = 0x10;
+    widthArg = 0x10;
     msgPtr = ovr_ovc22_className(AGNT_FIELD(&(Entities)[entityIndex], base.entity, 3),0);
     sheetSlot = (uint16_t *)((uint)AGNT_FIELD(&(Entities)[entityIndex], base.entity, 3) * 4);
-    uVar8 = _DS;
+    dsSeg = _DS;
     nameLen = ovc45_compute9((char *)&text,(char *)CONCAT22(*sheetSlot,_SS),
                            (char *)CONCAT13((char)(Font03.ofs >> 8),
                                             CONCAT12((char)Font03.ofs,sheetSlot[1])),Font03.seg,'U',
-                           (char)Font03.ofs,0x55,3,msgPtr,uVar11);
-    puVar5 = ovr_ovc15_usesStshRealloc
-                       ((char *)BLD_WORD(&BuildingTypes[bldType], name, 0),BLD_WORD(&BuildingTypes[bldType], name, 2),(char)nameLen,uVar8,0,0,0,0);
+                           (char)Font03.ofs,0x55,3,msgPtr,widthArg);
+    namePtr = ovr_ovc15_usesStshRealloc
+                       ((char *)BLD_WORD(&BuildingTypes[bldType], name, 0),BLD_WORD(&BuildingTypes[bldType], name, 2),(char)nameLen,dsSeg,0,0,0,0);
     msgPtr = ovr_fmVsprintf("%s: Search this location for minerals?  Active party is %s the %s.",
-                            (char *)CONCAT22(vsSeg,puVar5));
+                            (char *)CONCAT22(vsSeg,namePtr));
                             asm { mov vsSeg,dx };
     strcpy((char *)CONCAT22(_SS,&msg),
            (char *)CONCAT13((char)((uint)vsSeg >> 8),CONCAT12((char)vsSeg,msgPtr)));
     goldPartyIndex = AGNT_FIELD(&(Entities)[entityIndex], base.entity, 3);
-    uVar11 = SUB21(_SS,0);
+    ssLo = SUB21(_SS,0);
     ssHi = (undefined1)((uint)_SS >> 8);
-    puVar5 = &menuItems;
-    (*(uint8_t *)((uint8_t *)&(entries.seg))) = uVar11;
-    entries.ofs = (uint16_t)puVar5;
+    menuBase = &menuItems;
+    (*(uint8_t *)((uint8_t *)&(entries.seg))) = ssLo;
+    entries.ofs = (uint16_t)menuBase;
     (*(uint8_t *)((uint8_t *)&(entries.seg) + 1)) = ssHi;
-    (*(uint8_t *)((uint8_t *)&(hint.seg))) = uVar11;
+    (*(uint8_t *)((uint8_t *)&(hint.seg))) = ssLo;
     hint.ofs = (uint16_t)&msg;
     (*(uint8_t *)((uint8_t *)&(hint.seg) + 1)) = ssHi;
     ovr_ovc28_compute2(entries,menuIdx + 1,hint,0,0);
-    menuCode = (char)puVar5;
+    menuCode = (char)menuBase;
     goldPartyIndex = 0xff;
     if (menuCode != '\0') {
-      menuCode = acStack_d[(uint)puVar5 & 0xff];
+      menuCode = acStack_d[(uint)menuBase & 0xff];
     }
     if (menuCode == '\x01') {
       randRes = ovc45_usesRandBelow(entityIndex);
@@ -1129,21 +1134,21 @@ ovc45_textDone(char foundFlag,byte bldType,int entityIndex,uint16_t x,uint16_t o
       attr = '\x10';
       acStack_d[0] = '$';
       fmtOfs = 0x77ba;
-      uVar8 = BLD_WORD(&BuildingTypes[bldType], name, 2);
+      nameSeg = BLD_WORD(&BuildingTypes[bldType], name, 2);
       msgPtr = ovr_fmVsprintf("Remove %s permanently. Are you sure?",
-                              (char *)CONCAT13((char)((uint)uVar8 >> 8),
-                                               CONCAT12((char)uVar8,
+                              (char *)CONCAT13((char)((uint)nameSeg >> 8),
+                                               CONCAT12((char)nameSeg,
                                                         BLD_WORD(&BuildingTypes[bldType], name, 0))));
                                                         asm { mov vsSeg,dx };
-      puVar5 = &menuLabel;
-      (*(uint8_t *)((uint8_t *)&(entries_00.seg))) = uVar11;
-      entries_00.ofs = (uint16_t)puVar5;
+      labelBase = &menuLabel;
+      (*(uint8_t *)((uint8_t *)&(entries_00.seg))) = ssLo;
+      entries_00.ofs = (uint16_t)labelBase;
       (*(uint8_t *)((uint8_t *)&(entries_00.seg) + 1)) = ssHi;
       (*(uint8_t *)((uint8_t *)&(hint_00.seg))) = (char)vsSeg;
       hint_00.ofs = (uint16_t)msgPtr;
       (*(uint8_t *)((uint8_t *)&(hint_00.seg) + 1)) = (char)((uint)vsSeg >> 8);
       ovr_ovc28_compute2(entries_00,2,hint_00,0,0);
-      menuCode = (char)puVar5;
+      menuCode = (char)labelBase;
       if (menuCode == '\x01') {
         partyIdx = AGNT_FIELD(&(Entities)[entityIndex], base.entity, 3);
         ovr_createConstructionRecordFar
@@ -1152,8 +1157,8 @@ ovc45_textDone(char foundFlag,byte bldType,int entityIndex,uint16_t x,uint16_t o
       didSpend = '\x01';
     }
     else if (menuCode == '\x03') {
-      uVar8 = ovc45_textChoosePartyBuild(x_00,GfxRndSeed2,&entityIndex,0);
-      loopState = (char)uVar8;
+      choiceRes = ovc45_textChoosePartyBuild(x_00,GfxRndSeed2,&entityIndex,0);
+      loopState = (char)choiceRes;
       if (loopState == -1) {
         didSpend = '\x01';
       }
