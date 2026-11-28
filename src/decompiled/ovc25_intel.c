@@ -160,50 +160,51 @@ void __cdecl16far
 ovc25_usesAlignUp43(char partyIndex,byte count,uint16_t destX,uint16_t destY,char setFlag8)
 
 {
-  byte *pbVar1;
-  bool bVar2;
-  uint uVar3;
-  uint uVar4;
-  int iVar5;
-  uint16_t uVar6;
+  byte *flagPtr;            /* &Entities[i] + 0x33, the flags byte */
+  bool placed;              /* ovc25_textArena's verdict */
+  uint entityX;             /* alignUp4(Entities[i].base.x) */
+  uint entityDestX;         /* alignUp4(Entities[i].base.destX) */
+  uint wantX;               /* alignUp4(destX), the column being filled */
+  int placedCount;          /* how many entities are already at the column */
+  uint16_t entSeg;          /* SEG_OF(Entities) */
   uint16_t curSeg = _SS;
   uint8_t entityIndex;
   
   if (count != 0) {
-    iVar5 = 0;
+    placedCount = 0;
     for (entityIndex = 0; entityIndex < EntityCount; entityIndex = entityIndex + 1) {
-      uVar6 = (uint16_t)((ulong)Entities >> 0x10);
+      entSeg = (uint16_t)((ulong)Entities >> 0x10);
       if (*(char *)((int)&(Entities)[entityIndex].base.entity + 3) == partyIndex) {
-        uVar3 = ovr_alignUp4((Entities)[entityIndex].base.x,0,0);
-        uVar4 = ovr_alignUp4(destX,0,0);
-        uVar6 = (uint16_t)((ulong)Entities >> 0x10);
-        if ((uVar3 != uVar4) || ((Entities)[entityIndex].base.y != destY))
+        entityX = ovr_alignUp4((Entities)[entityIndex].base.x,0,0);
+        wantX = ovr_alignUp4(destX,0,0);
+        entSeg = (uint16_t)((ulong)Entities >> 0x10);
+        if ((entityX != wantX) || ((Entities)[entityIndex].base.y != destY))
         {
-          uVar3 = ovr_alignUp4((Entities)[entityIndex].base.destX,0,0);
-          uVar4 = ovr_alignUp4(destX,0,0);
-          if ((uVar3 != uVar4) ||
+          entityDestX = ovr_alignUp4((Entities)[entityIndex].base.destX,0,0);
+          wantX = ovr_alignUp4(destX,0,0);
+          if ((entityDestX != wantX) ||
              ((Entities)[entityIndex].base.destY != destY))
           goto L_OVC25_5b66_038d_0482;
         }
-        iVar5 = iVar5 + 1;
+        placedCount = placedCount + 1;
         if (setFlag8 != '\0') {
-          pbVar1 = (byte *)((uint8_t *)&(Entities)[entityIndex] + 0x33);
-          *pbVar1 = *pbVar1 | 8;
+          flagPtr = (byte *)((uint8_t *)&(Entities)[entityIndex] + 0x33);
+          *flagPtr = *flagPtr | 8;
         }
       }
 L_OVC25_5b66_038d_0482:
     }
-    while ((iVar5 < (int)(uint)count &&
-           (bVar2 = ovc25_textArena((uint *)CONCAT22(curSeg,&entityIndex),setFlag8,
-                                    (uint)(byte)partyIndex,destX), bVar2))) {
+    while ((placedCount < (int)(uint)count &&
+           (placed = ovc25_textArena((uint *)CONCAT22(curSeg,&entityIndex),setFlag8,
+                                    (uint)(byte)partyIndex,destX), placed))) {
       (Entities)[entityIndex].base.state = 0;
       (Entities)[entityIndex].base.destX = destX;
       (Entities)[entityIndex].base.destY = destY;
       if (setFlag8 != '\0') {
-        pbVar1 = (byte *)((uint8_t *)&(Entities)[entityIndex] + 0x33);
-        *pbVar1 = *pbVar1 | 8;
+        flagPtr = (byte *)((uint8_t *)&(Entities)[entityIndex] + 0x33);
+        *flagPtr = *flagPtr | 8;
       }
-      iVar5 = iVar5 + 1;
+      placedCount = placedCount + 1;
     }
   }
   return;

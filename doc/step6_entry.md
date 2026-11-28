@@ -26443,3 +26443,36 @@ from the call site, so they are left named as the slots they are rather than wir
       3a5b:0000 (jingle scheduler)         -37
       4528:1ae8 (enemy-mix counts)         -43
       69c8:04c6 (dead declarations)        -19
+
+
+## `5b66:038d` (column filler): 30 hits down to 0, grep 4,465 -> 4,428 (-37)
+
+    pbVar1 -> flagPtr        &Entities[i] + 0x33, the flags byte
+    bVar2  -> placed         ovc25_textArena's verdict
+    uVar3  -> entityX        alignUp4(Entities[i].base.x)
+              entityDestX    alignUp4(Entities[i].base.destX)
+    uVar4  -> wantX          alignUp4(destX), the column being filled
+    iVar5  -> placedCount    how many entities are already at the column
+    uVar6  -> entSeg         SEG_OF(Entities)
+
+The routine counts the entities already standing at `destX`, sets bit 8 on each, then spawns more until
+`count` is reached. `uVar3` is the only split: it holds the entity's current aligned x in the first test
+and its *destination* aligned x in the retry at 182.
+
+## Measured (HEAD 14af5772 -> this commit)
+
+    grep_checks          4,465 -> 4,428   (-37)
+    REBUILT.EXE          448,034 (unchanged size)
+    build 65/65, LINK.LOG 0 errors
+    compare_state        identical 734 / 7 different / 889 missing (unchanged)
+    diff_dgroup          288/1,805 matched (unchanged)
+    compare_runtime      280 identical / 11 different at entry, init_game and key (unchanged)
+    structural_deficits  two game bodies: 7e7c:0b9c (177/187), 77eb:0d61 (54/58)
+
+## Turn total (HEAD bc10051f -> here)
+
+    grep_checks          4,564 -> 4,428   (-136)
+      3a5b:0000 (jingle scheduler)         -37
+      4528:1ae8 (enemy-mix counts)         -43
+      69c8:04c6 (dead declarations)        -19
+      5b66:038d (column filler)            -37
