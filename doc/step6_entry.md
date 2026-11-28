@@ -26705,3 +26705,39 @@ The remaining 5 are `unaff_DI` (3) and `unaff_SI` (2) - the register values the 
       48ac:0bf4 (unit slot allocator)      -32
       77eb:1754 (minerals prompt)          -36
       4b0a:0b9c (audio asset init)         -30
+
+
+## `stshInitPtrs` (6ffe:733c): the three renamable slots of the `PADD_at_` chain, grep 4,184 -> 4,141 (-43)
+
+This is the body that defeated an earlier pass because its arithmetic is the compiler's segmented-pointer
+idiom (`PADD_at_` on a `far_t`, `LXMUL_at_` on a 32-bit pair). Reading it statement by statement, three of
+its slots are ordinary:
+
+    uVar2 -> ctSegDead    StshCtPtr.seg, overwritten before any read
+             ctOfs1       StshCtPtr.ofs, the head record being patched
+             const1000    0x1000, used as a segment and as an offset in the same block
+             const1000b   the same constant in the second half of the body
+             headOfs      Stsh_2410_47f6.ofs
+    uVar4 -> ctSegDead2   StshCtPtr.seg again, overwritten
+             const1000c   0x1000 in the second block
+             headSeg      Stsh_2410_47f6.seg
+    uVar7 -> ctOfs2       StshCtPtr.ofs, cleared at 2503
+             padSeg1..5   the segment `PADD_at_` produced in each of the five blocks
+             const1000d   0x1000 in the fourth block
+
+**Left: 32 occurrences that are not renamable.** `in_stack_0000fffa` (13) and `in_stack_0000fffc` (7)
+are the low and high halves of one 32-bit pointer, and every block reuses them for *three* different
+things - the offset of a `padOfs` far_t, the segment of the next one, and the `ovr_mkp` result - so a
+name would have to pick one of the three per site. `unaff_SI` (12) is the register working value that
+feeds every `PADD_at_`/`LXMUL_at_` argument. This is the entangled shape the campaign has documented
+before; it needs the image's data flow, not names.
+
+## Measured (HEAD 38ec5e9f -> this commit)
+
+    grep_checks          4,184 -> 4,141   (-43)
+    REBUILT.EXE          448,066 (unchanged size)
+    build 65/65, LINK.LOG 0 errors
+    compare_state        identical 734 / 7 different / 889 missing (unchanged)
+    diff_dgroup          288/1,805 matched (unchanged)
+    compare_runtime      280 identical / 11 different at entry, init_game and key (unchanged)
+    structural_deficits  two game bodies: 7e7c:0b9c (177/187), 77eb:0d61 (54/58)

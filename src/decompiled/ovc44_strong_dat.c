@@ -2482,25 +2482,37 @@ void __cdecl16far stshInitPtrs(void)
   far_t padOfs07;
   far_t padOfs08;
   uint32_t *recPtr;
-  uint16_t uVar2;
+  uint16_t ctSegDead;       /* StshCtPtr.seg, overwritten before any read */
+  uint16_t ctOfs1;          /* StshCtPtr.ofs, the head record being patched */
+  uint16_t const1000;       /* 0x1000, used as a segment and as an offset */
+  uint16_t const1000b;      /* the same constant in the second half of the body */
+  uint16_t headOfs;         /* Stsh_2410_47f6.ofs */
   uint16_t unaff_BP;
   uint16_t unaff_SI;
   uint i;                  /* 1 .. StshCount-2 slot index */
-  uint16_t uVar4;
+  uint16_t ctSegDead2;      /* StshCtPtr.seg, overwritten before any read */
+  uint16_t const1000c;      /* 0x1000, same role in the second block */
+  uint16_t headSeg;         /* Stsh_2410_47f6.seg */
   far_t fVar5;
   long *plVar6;
-  uint16_t uVar7;
+  uint16_t ctOfs2;          /* StshCtPtr.ofs, cleared at 2503 */
+  uint16_t padSeg1;         /* the segment PADD_at_ produced, first block */
+  uint16_t padSeg2;         /* ... second block */
+  uint16_t padSeg3;         /* ... third block */
+  uint16_t padSeg4;         /* ... fourth block */
+  uint16_t const1000d;      /* 0x1000, same role in the fourth block */
+  uint16_t padSeg5;         /* ... fifth block */
   long *retStorage;
   long *retStorage2;
   uint32_t *in_stack_0000fffa;
   uint16_t in_stack_0000fffc;
   
-  uVar2 = StshCtPtr.seg;
-  uVar7 = StshCtPtr.ofs;
+  ctSegDead = StshCtPtr.seg;
+  ctOfs2 = StshCtPtr.ofs;
   StshCtPtr2.seg = StshCtPtr.seg;
   StshCtPtr2.ofs = StshCtPtr.ofs;
   *(uint16_t far *)((uint8_t far *)MK_FP(StshCtPtr.seg, StshCtPtr.ofs) +  0xf) = 0;
-  *(uint16_t *)(uVar7 + 0xd) = 0;
+  *(uint16_t *)(ctOfs2 + 0xd) = 0;
   retStorage2 =
        (long *)((char *)0x6ffe);
   fVar5.seg = unaff_SI;
@@ -2508,12 +2520,12 @@ void __cdecl16far stshInitPtrs(void)
   padOfs08.seg = in_stack_0000fffc;
   padOfs08.ofs = (uint16_t)in_stack_0000fffa;
   fVar5 = PADD_at_(fVar5,padOfs08);
-  uVar7 = fVar5.seg;
-  recPtr = ovr_mkp((uint32_t *)fVar5.ofs,uVar7,(uint16_t)retStorage2);
-  uVar4 = StshCtPtr.seg;
-  uVar2 = StshCtPtr.ofs;
-  *(uint16_t *)(uVar2 + 0xb) = uVar7;
-  *(uint16_t *)(uVar2 + 9) = (uint16_t)recPtr;   /* hand fix: 2-byte half */
+  padSeg1 = fVar5.seg;
+  recPtr = ovr_mkp((uint32_t *)fVar5.ofs,padSeg1,(uint16_t)retStorage2);
+  ctSegDead2 = StshCtPtr.seg;
+  ctOfs1 = StshCtPtr.ofs;
+  *(uint16_t *)(ctOfs1 + 0xb) = padSeg1;
+  *(uint16_t *)(ctOfs1 + 9) = (uint16_t)recPtr;   /* hand fix: 2-byte half */
   for (i = 1; i < StshCount - 1; i = i + 1) {
     LXMUL_at_(retStorage2,CONCAT22(in_stack_0000fffa,unaff_SI),
               CONCAT22(unaff_BP,in_stack_0000fffc));
@@ -2528,79 +2540,79 @@ void __cdecl16far stshInitPtrs(void)
          ovr_mkp((uint32_t *)fVar5.ofs,in_stack_0000fffc,(uint16_t)retStorage);
     LXMUL_at_(retStorage,(long)CONCAT22(unaff_SI,retStorage2),
               (long)CONCAT22(in_stack_0000fffc,in_stack_0000fffa));
-    uVar2 = 0x1000;
+    const1000 = 0x1000;
     padBase03.seg = (uint16_t)retStorage;
     padBase03.ofs = 0x1000;
     padOfs04.seg = unaff_SI;
     padOfs04.ofs = (uint16_t)retStorage2;
     PADD_at_(padBase03,padOfs04);
     plVar6 = (long *)((int)&AgntAnms[0x38].halfWidth + 1);
-    padBase01.seg = uVar2;
+    padBase01.seg = const1000;
     padBase01.ofs = 0x1000;
     padOfs02.seg = (uint16_t)retStorage2;
     padOfs02.ofs = (uint16_t)retStorage;
     fVar5 = PADD_at_(padBase01,padOfs02);
-    uVar7 = fVar5.seg;
-    recPtr = ovr_mkp((uint32_t *)fVar5.ofs,uVar7,(uint16_t)plVar6);
-    *(uint16_t *)((int)in_stack_0000fffa + 0xb) = uVar7;
+    padSeg2 = fVar5.seg;
+    recPtr = ovr_mkp((uint32_t *)fVar5.ofs,padSeg2,(uint16_t)plVar6);
+    *(uint16_t *)((int)in_stack_0000fffa + 0xb) = padSeg2;
     *(uint16_t *)((int)in_stack_0000fffa + 9) = (uint16_t)recPtr;
-    LXMUL_at_(plVar6,CONCAT22(retStorage,uVar2),
+    LXMUL_at_(plVar6,CONCAT22(retStorage,const1000),
               (long)CONCAT22(unaff_SI,retStorage2));
     padBase.seg = (uint16_t)plVar6;
     padBase.ofs = 0x1000;
     padOfs00.seg = (uint16_t)retStorage;
-    padOfs00.ofs = uVar2;
+    padOfs00.ofs = const1000;
     PADD_at_(padBase,padOfs00);
     retStorage2 = (long *)((int)&AgntAnms[0x38].halfWidth + 1);
     padBase07.seg = unaff_SI;
     padBase07.ofs = 0x1000;
-    padOfs.seg = uVar2;
+    padOfs.seg = const1000;
     padOfs.ofs = (uint16_t)plVar6;
     fVar5 = PADD_at_(padBase07,padOfs);
-    uVar7 = fVar5.seg;
-    recPtr = ovr_mkp((uint32_t *)fVar5.ofs,uVar7,(uint16_t)retStorage2);
-    *(uint16_t *)((int)in_stack_0000fffa + 0xf) = uVar7;
+    padSeg3 = fVar5.seg;
+    recPtr = ovr_mkp((uint32_t *)fVar5.ofs,padSeg3,(uint16_t)retStorage2);
+    *(uint16_t *)((int)in_stack_0000fffa + 0xf) = padSeg3;
     *(uint16_t *)((int)in_stack_0000fffa + 0xd) = (uint16_t)recPtr;
   }
   LXMUL_at_(retStorage2,CONCAT22(in_stack_0000fffa,unaff_SI),
             CONCAT22(unaff_BP,in_stack_0000fffc));
-  uVar4 = 0x1000;
+  const1000c = 0x1000;
   padBase06.seg = (uint16_t)retStorage2;
   padBase06.ofs = 0x1000;
   padOfs07.seg = (uint16_t)in_stack_0000fffa;
   padOfs07.ofs = unaff_SI;
   PADD_at_(padBase06,padOfs07);
   plVar6 = (long *)((int)&AgntAnms[0x38].halfWidth + 1);
-  padBase04.seg = uVar4;
+  padBase04.seg = const1000c;
   padBase04.ofs = 0x1000;
   padOfs05.seg = unaff_SI;
   padOfs05.ofs = (uint16_t)retStorage2;
   fVar5 = PADD_at_(padBase04,padOfs05);
-  uVar7 = fVar5.seg;
-  recPtr = ovr_mkp((uint32_t *)fVar5.ofs,uVar7,(uint16_t)plVar6);
-  Stsh_2410_47f6.seg = uVar7;
+  padSeg4 = fVar5.seg;
+  recPtr = ovr_mkp((uint32_t *)fVar5.ofs,padSeg4,(uint16_t)plVar6);
+  Stsh_2410_47f6.seg = padSeg4;
   Stsh_2410_47f6.ofs = (uint16_t)recPtr;
   *(uint16_t *)((int)recPtr + 0xb) = 0;
   *(uint16_t *)((int)recPtr + 9) = 0;
-  LXMUL_at_(plVar6,CONCAT22(retStorage2,uVar4),CONCAT22(in_stack_0000fffa,unaff_SI));
-  uVar7 = 0x1000;
+  LXMUL_at_(plVar6,CONCAT22(retStorage2,const1000c),CONCAT22(in_stack_0000fffa,unaff_SI));
+  const1000d = 0x1000;
   padBase02.seg = (uint16_t)plVar6;
   padBase02.ofs = 0x1000;
   padOfs03.seg = (uint16_t)retStorage2;
-  padOfs03.ofs = uVar4;
+  padOfs03.ofs = const1000c;
   PADD_at_(padBase02,padOfs03);
-  uVar2 = 0x1000;
-  padBase00.seg = uVar7;
+  const1000b = 0x1000;
+  padBase00.seg = const1000d;
   padBase00.ofs = 0x1000;
-  padOfs01.seg = uVar4;
+  padOfs01.seg = const1000c;
   padOfs01.ofs = (uint16_t)plVar6;
   fVar5 = PADD_at_(padBase00,padOfs01);
-  uVar7 = fVar5.seg;
-  recPtr = ovr_mkp((uint32_t *)fVar5.ofs,uVar7,uVar2);
-  uVar4 = Stsh_2410_47f6.seg;
-  uVar2 = Stsh_2410_47f6.ofs;
-  *(uint16_t *)(uVar2 + 0xf) = uVar7;
-  *(uint16_t *)(uVar2 + 0xd) = (uint16_t)recPtr;
+  padSeg5 = fVar5.seg;
+  recPtr = ovr_mkp((uint32_t *)fVar5.ofs,padSeg5,const1000b);
+  headSeg = Stsh_2410_47f6.seg;
+  headOfs = Stsh_2410_47f6.ofs;
+  *(uint16_t *)(headOfs + 0xf) = padSeg5;
+  *(uint16_t *)(headOfs + 0xd) = (uint16_t)recPtr;
   return;
 }
 
