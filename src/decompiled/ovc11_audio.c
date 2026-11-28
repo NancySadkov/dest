@@ -463,37 +463,37 @@ void __cdecl16far sfxInit(void)
 
 {
   far_t handle;
-  bool bVar1;
+  bool installed;           /* whether the driver reports itself installed */
   undefined1 extraout_AH;
   uint8_t *in_DX;
   int recOfs;
-  int unaff_SI;
+  int sizeArg;              /* the driver's reported size, from SI */
   uint16_t recSeg;
   int size;
   
-  size = unaff_SI;
-  bVar1 = ovr_digIsInstalled();
-  if (bVar1) {
+  size = sizeArg;
+  installed = ovr_digIsInstalled();
+  if (installed) {
     SfxRunning = 1;
   }
   else {
     if ((CFG_Sfx < '1') || ('9' < CFG_Sfx)) {
       if (('@' < CFG_Sfx) && (CFG_Sfx < 'G')) {
-        unaff_SI = CFG_Sfx + -0x38;
+        sizeArg = CFG_Sfx + -0x38;
       }
     }
     else {
-      unaff_SI = CFG_Sfx + -0x31;
+      sizeArg = CFG_Sfx + -0x31;
     }
-    if (((uint16_t *)&ibmsndComOfs)[unaff_SI * 2] != 0 ||
-        ((uint16_t *)&ibmsndComSeg)[unaff_SI * 2] != 0) {
-      (*(uint8_t *)((uint8_t *)&(handle.seg))) = (char)((uint16_t *)&ibmsndComSeg)[unaff_SI * 2];
-      handle.ofs = ((uint16_t *)&ibmsndComOfs)[unaff_SI * 2];
-      (*(uint8_t *)((uint8_t *)&(handle.seg) + 1)) = (char)((uint)((uint16_t *)&ibmsndComSeg)[unaff_SI * 2] >> 8);
+    if (((uint16_t *)&ibmsndComOfs)[sizeArg * 2] != 0 ||
+        ((uint16_t *)&ibmsndComSeg)[sizeArg * 2] != 0) {
+      (*(uint8_t *)((uint8_t *)&(handle.seg))) = (char)((uint16_t *)&ibmsndComSeg)[sizeArg * 2];
+      handle.ofs = ((uint16_t *)&ibmsndComOfs)[sizeArg * 2];
+      (*(uint8_t *)((uint8_t *)&(handle.seg) + 1)) = (char)((uint)((uint16_t *)&ibmsndComSeg)[sizeArg * 2] >> 8);
       SfxGfxOfs = ovr_stshLoadGfx(handle);
       recSeg = (uint16_t)
-              ((ulong)*(uint32_t *)((uint16_t *)&ibmsndComOfs + unaff_SI * 2) >> 0x10);
-      recOfs = (int)*(uint32_t *)((uint16_t *)&ibmsndComOfs + unaff_SI * 2);
+              ((ulong)*(uint32_t *)((uint16_t *)&ibmsndComOfs + sizeArg * 2) >> 0x10);
+      recOfs = (int)*(uint32_t *)((uint16_t *)&ibmsndComOfs + sizeArg * 2);
       SfxGfxSeg = (uint16_t)in_DX;   /* hand fix: segment is 16-bit */
       DIGHandle.ofs =
            audio_usesAlignToSeg
@@ -501,10 +501,10 @@ void __cdecl16far sfxInit(void)
                       ,size);
       DIGHandle.seg = (uint16_t)in_DX;
       audio_parseHexDigit((char *)CONCAT22(in_DX,DIGHandle.ofs),CFG_Irq);
-      ovr_ovc20_compute1((char *)((uint16_t *)&ibmsndComOfs)[unaff_SI * 2],
-                         (char)((uint16_t *)&ibmsndComSeg)[unaff_SI * 2]);
-      bVar1 = audio_init(DIGHandle.seg);
-      if (CONCAT11(extraout_AH,bVar1) == 0) {
+      ovr_ovc20_compute1((char *)((uint16_t *)&ibmsndComOfs)[sizeArg * 2],
+                         (char)((uint16_t *)&ibmsndComSeg)[sizeArg * 2]);
+      installed = audio_init(DIGHandle.seg);
+      if (CONCAT11(extraout_AH,installed) == 0) {
         DIGHandle.seg = 0;
         DIGHandle.ofs = 0;
                     /* WARNING: Subroutine does not return */
@@ -523,28 +523,28 @@ void __cdecl16far musInit(void)
 {
   far_t handle;
   far_t handle_00;
-  bool bVar1;
+  bool installed;           /* whether the driver reports itself installed */
   undefined1 extraout_AH;
   undefined1 extraout_AH_00;
   uint8_t *in_DX;
   int recOfs;
-  int unaff_SI;
+  int sizeArg;              /* the driver's reported size, from SI */
   uint16_t recSeg;
   int size;
   
-  size = unaff_SI;
-  bVar1 = ovr_midIsLoaded();
-  if (CONCAT11(extraout_AH,bVar1) == 0) {
+  size = sizeArg;
+  installed = ovr_midIsLoaded();
+  if (CONCAT11(extraout_AH,installed) == 0) {
     if ((CFG_Mus < '1') || ('9' < CFG_Mus)) {
       if (('@' < CFG_Mus) && (CFG_Mus < 'G')) {
-        unaff_SI = CFG_Mus + -0x38;
+        sizeArg = CFG_Mus + -0x38;
       }
     }
     else {
-      unaff_SI = CFG_Mus + -0x31;
+      sizeArg = CFG_Mus + -0x31;
     }
-    if (((uint16_t *)&musDriver0Ofs)[unaff_SI * 2] != 0 ||
-        ((uint16_t *)&musDriver0Seg)[unaff_SI * 2] != 0) {
+    if (((uint16_t *)&musDriver0Ofs)[sizeArg * 2] != 0 ||
+        ((uint16_t *)&musDriver0Seg)[sizeArg * 2] != 0) {
       MidGfxOfs = ovr_stshLoadGfx(cmidpakComOfs);
       MidGfxSeg = (uint16_t)in_DX;   /* hand fix: segment is 16-bit */
       MIDHandle.ofs =
@@ -553,26 +553,26 @@ void __cdecl16far musInit(void)
                       *(uint16_t *)((char *)cmidpakComOfs + 7),size);
       MIDHandle.seg = (uint16_t)in_DX;
       ovr_ovc20_compute1(cmidpakComOfs,cmidpakComSeg);
-      handle.seg = ((uint16_t *)&musDriver0Seg)[unaff_SI * 2];
-      handle.ofs = ((uint16_t *)&musDriver0Ofs)[unaff_SI * 2];
+      handle.seg = ((uint16_t *)&musDriver0Seg)[sizeArg * 2];
+      handle.ofs = ((uint16_t *)&musDriver0Ofs)[sizeArg * 2];
       MusGfxOfs = ovr_stshLoadGfx(handle);
       recSeg = (uint16_t)
-              ((ulong)*(uint32_t *)((uint16_t *)&musDriver0Ofs + unaff_SI * 2) >> 0x10);
-      recOfs = (int)*(uint32_t *)((uint16_t *)&musDriver0Ofs + unaff_SI * 2);
+              ((ulong)*(uint32_t *)((uint16_t *)&musDriver0Ofs + sizeArg * 2) >> 0x10);
+      recOfs = (int)*(uint32_t *)((uint16_t *)&musDriver0Ofs + sizeArg * 2);
       MusGfxSeg = (uint16_t)in_DX;   /* hand fix: segment is 16-bit */
       MusHandle_07ca = audio_usesAlignToSeg
                             ((uint8_t *)CONCAT22(*(uint16_t *)(recOfs + 5),in_DX),
                              *(uint16_t *)(recOfs + 7),size);
       MusHandleSeg_07cc = (uint16_t)in_DX;   /* hand fix: segment is 16-bit */
-      ovr_ovc20_compute1((char *)((uint16_t *)&musDriver0Ofs)[unaff_SI * 2],
-                         ((uint16_t *)&musDriver0Seg)[unaff_SI * 2]);
+      ovr_ovc20_compute1((char *)((uint16_t *)&musDriver0Ofs)[sizeArg * 2],
+                         ((uint16_t *)&musDriver0Seg)[sizeArg * 2]);
       handle_00.seg = midpakAd.seg;
       handle_00.ofs = midpakAd.ofs;
       MusDrvOfs = ovr_stshLoadGfx(handle_00);
       MusDrvSeg = (uint16_t)in_DX;   /* hand fix: segment is 16-bit */
       ovr_ovc20_compute1((char *)midpakAd.ofs,midpakAd.seg);
-      bVar1 = audio_init(MIDHandle.seg);
-      if (CONCAT11(extraout_AH_00,bVar1) == 0) {
+      installed = audio_init(MIDHandle.seg);
+      if (CONCAT11(extraout_AH_00,installed) == 0) {
         MIDHandle.seg = 0;
         MIDHandle.ofs = 0;
                     /* WARNING: Subroutine does not return */
