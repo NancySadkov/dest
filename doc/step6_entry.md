@@ -26741,3 +26741,39 @@ before; it needs the image's data flow, not names.
     diff_dgroup          288/1,805 matched (unchanged)
     compare_runtime      280 identical / 11 different at entry, init_game and key (unchanged)
     structural_deficits  two game bodies: 7e7c:0b9c (177/187), 77eb:0d61 (54/58)
+
+
+## `5d45:031f` (fill-grid staleness walk): 24 hits down to 4, grep 4,141 -> 4,121 (-20)
+
+    uVar5  -> age      GameTick - the entity's tick
+              tickNow  GameTick, for the early return after clearing the entity
+              retVal   the value the loop's tail returns (GameTick & 0xff00, or the packed
+                       direction byte)
+              (left as uVar5: the x-delta and the Manhattan distance, which share the slot
+               *inside one comma expression* at 189..193)
+    pcVar3 -> cellAt   the fill-grid cell being tested
+
+`uVar5` at 189 is the x-delta (`... + row`), at 190 its sign, and at 193 the slot is both read as the
+delta and written as the total distance in the same statement: `uVar5 = ((uVar5 ^ dxSign) - dxSign) + ...`.
+There is no boundary inside a single expression, so that one lifetime keeps the slot name and its
+declaration stays.
+
+`tickNow` vs `retVal` is a real split: 203/205 is a self-contained `return uVar5 & 0xff00`, while
+211/213, 243/245 and 260 all fall through to the single `return retVal` at 264 - which is why those eight
+sites share one name and the early return has its own.
+
+## Measured (HEAD cea4a77b -> this commit)
+
+    grep_checks          4,141 -> 4,121   (-20)
+    REBUILT.EXE          448,066 (unchanged size)
+    build 65/65, LINK.LOG 0 errors
+    compare_state        identical 734 / 7 different / 889 missing (unchanged)
+    diff_dgroup          288/1,805 matched (unchanged)
+    compare_runtime      280 identical / 11 different at entry, init_game and key (unchanged)
+    structural_deficits  two game bodies: 7e7c:0b9c (177/187), 77eb:0d61 (54/58)
+
+## Turn total (HEAD 38ec5e9f -> here)
+
+    grep_checks          4,184 -> 4,121   (-63)
+      6ffe:733c (PADD_at_ chain)           -43
+      5d45:031f (fill-grid walk)           -20

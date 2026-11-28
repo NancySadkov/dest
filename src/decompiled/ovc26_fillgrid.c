@@ -129,9 +129,12 @@ uint __cdecl16far ovc26_usesStExit(int entityIndex)
 
 {
   byte *flagByte;
-  char *pcVar3;
+  char *cellAt;             /* the fill-grid cell being tested */
   byte bits;
-  uint uVar5;
+  uint uVar5;              /* the x-delta, then the Manhattan distance, in one expression */
+  uint age;                /* GameTick - the entity's tick */
+  uint tickNow;            /* GameTick, for the early return */
+  uint retVal;             /* the value the loop's tail returns */
   int row;
   int col;
   uint dy;
@@ -152,9 +155,9 @@ uint __cdecl16far ovc26_usesStExit(int entityIndex)
   char *cellPtr;
   
   peVar11 = Entities + entityIndex;
-  uVar5 = GameTick - peVar11->tick;
-  if (uVar5 < 0x19) {
-    uVar5 = uVar5 & 0xff00;
+  age = GameTick - peVar11->tick;
+  if (age < 0x19) {
+    age = age & 0xff00;
   }
   else {
     debugStaleTickCount = debugStaleTickCount + 1;
@@ -181,9 +184,9 @@ uint __cdecl16far ovc26_usesStExit(int entityIndex)
       bestDist = 0xffff;
       cellPtr = (uint16_t)FillGrid;
       for (row = 0; row < 0xa1; row = row + 1) {
-        for (col = 0; pcVar3 = cellPtr, col < 0xa1; col = col + 1) {
+        for (col = 0; cellAt = cellPtr, col < 0xa1; col = col + 1) {
           cellPtr = (char *)CONCAT22((*(uint16_t *)((uint8_t *)&(cellPtr) + 2)),(char *)cellPtr + 1);
-          if ((*pcVar3 != '\0') &&
+          if ((*cellAt != '\0') &&
              (uVar5 = (((peVar11->base).x - 0x50) - (peVar11->base).destX) + row,
              dxSign = (int)uVar5 >> 0xf,
              dy = (((peVar11->base).y - 0x50) - (peVar11->base).destY) + col,
@@ -200,17 +203,17 @@ uint __cdecl16far ovc26_usesStExit(int entityIndex)
       if (bestDist == 0xffff) {
         (peVar11->base).faction = 0x0;
         *(undefined1 *)&(peVar11->base).state = 0;
-        uVar5 = GameTick;
+        tickNow = GameTick;
         peVar11->tick = GameTick;
-        return uVar5 & 0xff00;
+        return tickNow & 0xff00;
       }
     }
     if ((row == 0x50) && (col == 0x50)) {
       (peVar11->base).faction = 0x0;
       *(undefined1 *)&(peVar11->base).state = 0;
-      uVar5 = GameTick;
+      retVal = GameTick;
       peVar11->tick = GameTick;
-      uVar5 = uVar5 & 0xff00;
+      retVal = retVal & 0xff00;
     }
     else {
       dirCount = 0;
@@ -240,9 +243,9 @@ uint __cdecl16far ovc26_usesStExit(int entityIndex)
       if (dirCount == 0) {
         (peVar11->base).faction = 0x0;
         *(undefined1 *)&(peVar11->base).state = 0;
-        uVar5 = GameTick;
+        retVal = GameTick;
         peVar11->tick = GameTick;
-        uVar5 = uVar5 & 0xff00;
+        retVal = retVal & 0xff00;
       }
       else {
         _fmemset(MK_FP(ST_SEG(peVar11), ST_OFF(peVar11) + 0x1b), 0, 0x14);
@@ -257,11 +260,11 @@ uint __cdecl16far ovc26_usesStExit(int entityIndex)
           bitPos = bitPos + 1;
         }
         (peVar11->base).faction = 0x0;
-        uVar5 = CONCAT11((char)((uint)row >> 8),1);
+        retVal = CONCAT11((char)((uint)row >> 8),1);
       }
     }
   }
-  return uVar5;
+  return retVal;
 }
 
 
