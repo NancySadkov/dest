@@ -14,16 +14,17 @@
 void __cdecl16far manage_mapPartySlots(void)
 
 {
-  int iVar1;
+  int slot;                 /* 0 .. 5, the party slot being cleared */
+  int leaderIdx;            /* 0 .. GLeaderCount, the leader being placed */
   
-  for (iVar1 = 0; iVar1 < 5; iVar1 = iVar1 + 1) {
-    ((uint8_t *)MenuItemEnabled)[iVar1] = 0xff;
+  for (slot = 0; slot < 5; slot = slot + 1) {
+    ((uint8_t *)MenuItemEnabled)[slot] = 0xff;
   }
-  for (iVar1 = 0; iVar1 < (int)(uint)GLeaderCount; iVar1 = iVar1 + 1) {
-    if (((GLeaderSheets[iVar1])->active != '\0') &&
-       ((GLeaderSheets[iVar1])->partySlot != -1)) {
-      ((uint8_t *)MenuItemEnabled)[(GLeaderSheets[iVar1])->partySlot] =
-           (uint8_t)iVar1;
+  for (leaderIdx = 0; leaderIdx < (int)(uint)GLeaderCount; leaderIdx = leaderIdx + 1) {
+    if (((GLeaderSheets[leaderIdx])->active != '\0') &&
+       ((GLeaderSheets[leaderIdx])->partySlot != -1)) {
+      ((uint8_t *)MenuItemEnabled)[(GLeaderSheets[leaderIdx])->partySlot] =
+           (uint8_t)leaderIdx;
     }
   }
   return;

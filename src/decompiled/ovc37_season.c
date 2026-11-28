@@ -314,16 +314,16 @@ calcSeasonPalette(uint8_t *srcOfs,uint16_t srcSeg,uint8_t *dstOfs,uint16_t dstSe
   far_t dst_01;
   far_t dst_02;
   far_t handle;
-  uint16_t uVar1;
+  uint16_t cutOfs;          /* the season cut's l1Cut2Ofs entry, also the fmemmove segment operand */
   uint8_t seasonPalette;
-  uint16_t uStack_18;
-  uint16_t uStack_16;
+  uint16_t retOfs;          /* the cut's offset, which the function returns */
+  uint16_t cutSeg;          /* the season cut's l1Cut2Seg entry */
   byte bStack_13;
   uint8_t colorC;
   uint8_t colorB;
   uint8_t colorA;
   stg_tmp_t *psStack_6;
-  uint16_t uStack_4;
+  uint16_t deadOfs;         /* a copy of cutOfs, never read */
   
   dst.seg = _SS;
   dst.ofs = (uint16_t)&seasonPalette;
@@ -338,14 +338,14 @@ calcSeasonPalette(uint8_t *srcOfs,uint16_t srcSeg,uint8_t *dstOfs,uint16_t dstSe
   dst_02.ofs = (uint16_t)&colorC;
   F_SCOPY(far_from_u32((uint32_t)(0x241069c8)),dst_02,3);
   _fmemmove((char far *)MK_FP(dstSeg,dstOfs),(char far *)MK_FP(srcSeg,srcOfs),0x300);
-  uStack_16 = ((uint16_t *)&l1Cut2Seg)[((uint)seasonGroupBase + (uint)GSeason) * 2];
-  uVar1 = ((uint16_t *)&l1Cut2Ofs)[((uint)seasonGroupBase + (uint)GSeason) * 2];
-  handle.seg = uStack_16;
-  handle.ofs = uVar1;
-  uStack_18 = uVar1;
+  cutSeg = ((uint16_t *)&l1Cut2Seg)[((uint)seasonGroupBase + (uint)GSeason) * 2];
+  cutOfs = ((uint16_t *)&l1Cut2Ofs)[((uint)seasonGroupBase + (uint)GSeason) * 2];
+  handle.seg = cutSeg;
+  handle.ofs = cutOfs;
+  retOfs = cutOfs;
   psStack_6 = ovr_stshLoadGfx(handle);
-  uStack_4 = uVar1;
-  _fmemmove((char far *)MK_FP(dstSeg,dstOfs + 0x1e0),(char far *)MK_FP(uVar1,psStack_6),0x90);
+  deadOfs = cutOfs;
+  _fmemmove((char far *)MK_FP(dstSeg,dstOfs + 0x1e0),(char far *)MK_FP(cutOfs,psStack_6),0x90);
   _fmemmove((char far *)MK_FP(dstSeg,dstOfs + 0x2d0),
             (char far *)MK_FP(_SS,&seasonPalette + (uint)GSeason * 0x2d),0x2d);
   if (GameRunning == false) {
@@ -358,7 +358,7 @@ calcSeasonPalette(uint8_t *srcOfs,uint16_t srcSeg,uint8_t *dstOfs,uint16_t dstSe
   for (bStack_13 = 0; bStack_13 < 0x2d; bStack_13 = bStack_13 + 1) {
     dstOfs[bStack_13 + 0x2d0] = (uint8_t)((int)(uint)dstOfs[bStack_13 + 0x2d0] >> 2);
   }
-  return uStack_18;
+  return retOfs;
 }
 
 

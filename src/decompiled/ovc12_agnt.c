@@ -1362,33 +1362,34 @@ undefined1 __cdecl16far agnt_compute16(agnt_t far *a,agnt_t far *b)
 
 {
   agntG_t far *paVar1;
-  undefined1 uVar2;
-  byte bVar3;
-  uint16_t uVar4;
+  undefined1 result;        /* 1 when the pairing is allowed */
+  byte cmpResult;          /* agnt_compute9's verdict */
+  uint16_t aSeg;            /* the first agent's segment */
+  uint16_t deadSeg;         /* the second agent's segment, overwritten before use */
   
-  uVar4 = (uint16_t)((ulong)a >> 0x10);
+  aSeg = (uint16_t)((ulong)a >> 0x10);
   paVar1 = ((agnt_t far *)a)->gdata;
   if ((((agntG_t *)paVar1)->flags & 2) == 0) {
-    uVar2 = 1;
+    result = 1;
   }
   else {
-    bVar3 = agnt_compute9((agnt_t far *)a,uVar4);
-    uVar4 = (uint16_t)((ulong)b >> 0x10);
+    cmpResult = agnt_compute9((agnt_t far *)a,aSeg);
+    deadSeg = (uint16_t)((ulong)b >> 0x10);
     paVar1 = ((agnt_t far *)b)->gdata;
-    if (((((agntG_t *)paVar1)->flags3 & 0x40) == 0) || ('\x01' < (char)bVar3)) {
+    if (((((agntG_t *)paVar1)->flags3 & 0x40) == 0) || ('\x01' < (char)cmpResult)) {
       paVar1 = ((agnt_t far *)b)->gdata;
-      if (((((agntG_t *)paVar1)->flags2 & 8) == 0) || ('\0' < (char)bVar3)) {
-        uVar2 = 1;
+      if (((((agntG_t *)paVar1)->flags2 & 8) == 0) || ('\0' < (char)cmpResult)) {
+        result = 1;
       }
       else {
-        uVar2 = 0;
+        result = 0;
       }
     }
     else {
-      uVar2 = 0;
+      result = 0;
     }
   }
-  return uVar2;
+  return result;
 }
 
 

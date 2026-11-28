@@ -1109,33 +1109,35 @@ void __cdecl16far draw_usesToggle_pause(void)
 bool __cdecl16far draw_textProvidesMoreHousing(void)
 
 {
-  undefined1 uVar1;
-  uint16_t uVar2;
+  undefined1 result;        /* 0 keep waiting, 1 confirm, 2 cancel */
+  uint16_t btnState;        /* ovr_miceButtonsStates' bits */
+  uint16_t keyAvail;        /* ovr_biosKeyAvail's verdict */
+  uint16_t keyCode;         /* gameProcessKey's key */
   
-  uVar2 = ovr_miceButtonsStates();
-  if ((uVar2 & 1) == 0) {
-    if ((uVar2 & 2) == 0) {
-      uVar2 = ovr_biosKeyAvail();
-      if ((char)uVar2 != '\0') {
-        uVar2 = gameProcessKey();
-        if (uVar2 == 0x11b) {
+  btnState = ovr_miceButtonsStates();
+  if ((btnState & 1) == 0) {
+    if ((btnState & 2) == 0) {
+      keyAvail = ovr_biosKeyAvail();
+      if ((char)keyAvail != '\0') {
+        keyCode = gameProcessKey();
+        if (keyCode == 0x11b) {
           return true;
         }
-        if (uVar2 == 0x1c0d) {
+        if (keyCode == 0x1c0d) {
           return true;
         }
       }
       ovr_audio_usesLDIV_at_();
-      uVar1 = 0;
+      result = 0;
     }
     else {
-      uVar1 = 2;
+      result = 2;
     }
   }
   else {
-    uVar1 = 1;
+    result = 1;
   }
-  return (bool)uVar1;
+  return (bool)result;
 }
 
 
