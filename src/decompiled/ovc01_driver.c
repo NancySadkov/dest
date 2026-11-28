@@ -253,12 +253,12 @@ void __cdecl16far miceDisableHandler(void)
 uint16_t __cdecl16far miceButton0PressStates(void)
 
 {
-  code *pcVar1;
-  uint uVar2;
+  code *int33Ptr;           /* the INT 33h handler swi() returns */
+  uint maskRes;             /* the button mask the handler reports */
   
-  pcVar1 = (code *)swi(0x33);
-  uVar2 = (*pcVar1)(0x2410);
-  return uVar2 & 7;
+  int33Ptr = (code *)swi(0x33);
+  maskRes = (*int33Ptr)(0x2410);
+  return maskRes & 7;
 }
 
 
@@ -1640,7 +1640,8 @@ int __cdecl16far vgaDoSomethingWithPalette(int far *paletteData)
   undefined1 *lenPtr;
   int *entryPtr2;
   undefined1 countHi;
-  int iVar3;
+  int countVal;             /* the block count read from the palette data */
+  int retVal;               /* the packed value the function returns */
   int repeatCount;
   int blocksLeft;
   int *palPtr;
@@ -1649,10 +1650,10 @@ int __cdecl16far vgaDoSomethingWithPalette(int far *paletteData)
   
   curIndex = 0;
   palPtr = (int *)paletteData + 1;
-  iVar3 = *paletteData;
-  for (blocksLeft = iVar3; blocksLeft != 0; blocksLeft = blocksLeft + -1) {
+  countVal = *paletteData;
+  for (blocksLeft = countVal; blocksLeft != 0; blocksLeft = blocksLeft + -1) {
     lenPtr = (undefined1 *)((int)palPtr + 1);
-    countHi = (undefined1)((uint)iVar3 >> 8);
+    countHi = (undefined1)((uint)countVal >> 8);
     startIndex = curIndex + CONCAT11(countHi,(char)*palPtr);
     palPtr = palPtr + 1;
     repeatCount = CONCAT11(countHi,*lenPtr);
@@ -1666,13 +1667,13 @@ int __cdecl16far vgaDoSomethingWithPalette(int far *paletteData)
       entryPtr2 = palPtr + 1;
       out(0x3c9,*(undefined1 *)((int)palPtr + 1));
       palPtr = (int *)((int)palPtr + 3);
-      iVar3 = CONCAT11((char)((uint)startIndex >> 8),(char)*entryPtr2);
+      retVal = CONCAT11((char)((uint)startIndex >> 8),(char)*entryPtr2);
       out(0x3c9,(char)*entryPtr2);
       repeatCount = repeatCount + -1;
       startIndex = curIndex;
     } while (repeatCount != 0);
   }
-  return iVar3;
+  return retVal;
 }
 
 

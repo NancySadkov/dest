@@ -663,18 +663,19 @@ undefined1 __cdecl16far agnt_usesAnimFrame2(agnt_t far *agnt,uint16_t arg2)
 uint __cdecl16far agnt_compute12(agnt_t far *a,agnt_t far *b,uint16_t arg3,uint16_t arg4,uint16_t arg5)
 
 {
-  uint uVar1;
-  uint16_t in_stack_0000000a;
+  uint agX;                 /* the second agent's x */
+  uint flagVal;             /* its +0xf flag byte */
+  uint16_t segArg;          /* the segment half of the second agent */
   
-  uVar1 = ((agnt_t far *)CONCAT22((agnt_t far *)b,a))->x;
-  if ((int)uVar1 < *(int *)CONCAT22(in_stack_0000000a,(*(uint16_t *)((uint8_t *)&(b) + 2)))) {
+  agX = ((agnt_t far *)CONCAT22((agnt_t far *)b,a))->x;
+  if ((int)agX < *(int *)CONCAT22(segArg,(*(uint16_t *)((uint8_t *)&(b) + 2)))) {
     if (*(char *)((int)(*(uint16_t *)((uint8_t *)&(b) + 2)) + 0xf) != '\0') {
       return 1;
     }
   }
   else {
-    uVar1 = (uint)*(char *)((int)(*(uint16_t *)((uint8_t *)&(b) + 2)) + 0xf);
-    if (uVar1 == 0) {
+    flagVal = (uint)*(char *)((int)(*(uint16_t *)((uint8_t *)&(b) + 2)) + 0xf);
+    if (flagVal == 0) {
       return 1;
     }
   }

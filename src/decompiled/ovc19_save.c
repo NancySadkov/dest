@@ -375,25 +375,25 @@ int __cdecl16far save_writeBlock(int handle,void *buf,uint16_t bufSeg,uint16_t c
 
 {
   uint16_t in_AX;
-  int iVar1;
+  int retVal;               /* the value every return path produces */
   uint16_t written;
   byte writtenHi;
-  int in_stack_00000004;
+  int handleArg;            /* the file handle, read from the stack */
   
   if ((*(uint16_t *)((uint8_t *)&(buf) + 2)) == 0) {
-    iVar1 = CONCAT11((char)((uint)in_AX >> 8),1);
+    retVal = CONCAT11((char)((uint)in_AX >> 8),1);
   }
   else {
-    written = write(in_stack_00000004,(void *)CONCAT22((void *)buf,handle),(*(uint16_t *)((uint8_t *)&(buf) + 2)));
+    written = write(handleArg,(void *)CONCAT22((void *)buf,handle),(*(uint16_t *)((uint8_t *)&(buf) + 2)));
     writtenHi = (byte)(written >> 8);
     if (written == (*(uint16_t *)((uint8_t *)&(buf) + 2))) {
-      iVar1 = CONCAT11(writtenHi,1);
+      retVal = CONCAT11(writtenHi,1);
     }
     else {
-      iVar1 = (uint)writtenHi << 8;
+      retVal = (uint)writtenHi << 8;
     }
   }
-  return iVar1;
+  return retVal;
 }
 
 
