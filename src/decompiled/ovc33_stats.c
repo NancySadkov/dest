@@ -1066,10 +1066,10 @@ void __cdecl16far stats_setAgentBase(byte agntIndex)
 void __cdecl16far stats_calledAwayNotice(byte agntIndex)
 
 {
-  byte *pbVar1;
+  byte *flagPtr;            /* &Entities[i] + 0x33, the flag byte cleared */
   int entityIndex;
-  int iVar2;
-  uint8_t *puVar3;
+  int foundX;               /* ovr_ovc23_compute2's cell x */
+  uint8_t *nameBuf;         /* ovr_ovc15_usesStshRealloc's text buffer */
   char *text;
   uint16_t widths;
   static char msg[64];   /* DGROUP-backed formatting buffer */
@@ -1078,20 +1078,20 @@ void __cdecl16far stats_calledAwayNotice(byte agntIndex)
   
   entityIndex = Agnts[agntIndex].owner;
   agntData = AGNT_WORD(&Agnts[agntIndex], gdata, 0);
-  iVar2 = ovr_ovc23_compute2(GfxRndSeed,GfxRndSeed2);
-  (Entities)[entityIndex].base.x = iVar2;
+  foundX = ovr_ovc23_compute2(GfxRndSeed,GfxRndSeed2);
+  (Entities)[entityIndex].base.x = foundX;
   (Entities)[entityIndex].base.y = GfxRndSeed2;
   (Entities)[entityIndex].base.targetX =
        (Entities)[entityIndex].base.x;
   (Entities)[entityIndex].base.targetY = GfxRndSeed2;
   widths = 0x2410;
-  pbVar1 = (byte *)((uint8_t *)&(Entities)[entityIndex] + 0x33);
-  *pbVar1 = *pbVar1 & 0xfd;
+  flagPtr = (byte *)((uint8_t *)&(Entities)[entityIndex] + 0x33);
+  *flagPtr = *flagPtr & 0xfd;
   ovr_attact_usesEntities(entityIndex,0,0,(uint16_t)&unitFlags,(uint16_t)_SS,0,0,0,0);
-  puVar3 = ovr_ovc15_usesStshRealloc
+  nameBuf = ovr_ovc15_usesStshRealloc
                      ((char *)*(uint16_t *)(agntData + 0x24),*(uint16_t *)(agntData + 0x26),0,0,0,0,0,0);
   text = ovr_stsprintf(msg,(char *)CONCAT22(0x644e,_SS),
-                       (char *)CONCAT22(puVar3,(char *)0x26510),widths);
+                       (char *)CONCAT22(nameBuf,(char *)0x26510),widths);
   drawString(text,widths,0);
   drawAgntStats((agnt_t far *)&Agnts[agntIndex].x,far_from_u32((uint32_t)(SEG_OF(Agnts))),0);
   return;

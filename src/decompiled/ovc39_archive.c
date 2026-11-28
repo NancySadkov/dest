@@ -16,14 +16,14 @@ int __cdecl16far ovc39_loadArchiveEntry(byte fileId)
 {
   uint32_t entryPtr;
   far_t handle;
-  stg_tmp_t *psVar2;
+  stg_tmp_t *loadedGfx;     /* the archive record ovr_stshLoadGfx returns */
   stg_tmp_t *in_DX;
   uint16_t archiveSeg;
   int entryOfs;
   uint16_t entrySeg;
   bool carry;
   word wStack_e;
-  int iStack_c;
+  int sizeHi;               /* the high word of the record's size */
   char *buf;
   stg_tmp_t *psStack_8;
   
@@ -31,20 +31,20 @@ int __cdecl16far ovc39_loadArchiveEntry(byte fileId)
     archiveSeg = 0x2410;
     handle.seg = *(uint16_t *)((uint)fileId * 4 + -0x6c6e);
     handle.ofs = *(uint16_t *)((uint)fileId * 4 + -0x6c70);
-    psVar2 = ovr_stshLoadGfx(handle);
+    loadedGfx = ovr_stshLoadGfx(handle);
     entryPtr = *(uint32_t *)((uint)fileId * 4 + -0x6c70);
     entrySeg = (uint16_t)((ulong)entryPtr >> 0x10);
     entryOfs = (int)entryPtr;
-    iStack_c = *(int *)(entryOfs + 7);
+    sizeHi = *(int *)(entryOfs + 7);
     wStack_e = *(uint *)(entryOfs + 5);
-    if (wStack_e == 0 && iStack_c == 0) {
+    if (wStack_e == 0 && sizeHi == 0) {
       carry = 0xfffe < wStack_e;
       wStack_e = wStack_e + 1;
-      iStack_c = iStack_c + (uint)carry;
+      sizeHi = sizeHi + (uint)carry;
     }
-    psStack_8 = psVar2;
-    buf = ovr_stshAlloc(CONCAT22(iStack_c,wStack_e));
-    _fmemmove((char far *)MK_FP(psStack_8,buf),(char far *)MK_FP(archiveSeg,psVar2),wStack_e);
+    psStack_8 = loadedGfx;
+    buf = ovr_stshAlloc(CONCAT22(sizeHi,wStack_e));
+    _fmemmove((char far *)MK_FP(psStack_8,buf),(char far *)MK_FP(archiveSeg,loadedGfx),wStack_e);
   }
   else {
     buf = ovr_stshAlloc(1);

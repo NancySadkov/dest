@@ -41,17 +41,17 @@ uint __cdecl16far season_textHalflingCastle(uint8_t formatIndex)
   bool isMain;
   byte extraout_AH;
   uint result;
-  size_t sVar4;
+  size_t textLen;           /* strlen of the season's text */
   char *capText;
   undefined1 extraout_AH_00;
   undefined1 extraout_AH_01;
   undefined1 retHi;
   uint8_t *capTextSeg;
-  uint8_t *puVar7;
+  uint8_t *textPtr;         /* &text, passed to both caption blits */
   ulong packed;
   uint8_t text;
   static char text2[64];   /* DGROUP-backed formatting buffer */
-  int iStack_8;
+  int deadSheet;            /* the packed sheet record, stored and never read */
   char mayContinue;
   byte leaderIdx;
   
@@ -62,7 +62,7 @@ uint __cdecl16far season_textHalflingCastle(uint8_t formatIndex)
   else {
     result = (uint16_t)SEG_OF(GLeaderSheets[leaderIdx]);
     sheet = GLeaderSheets[leaderIdx];
-    iStack_8 = CONCAT22(result,far_ofs_u32(sheet));
+    deadSheet = CONCAT22(result,far_ofs_u32(sheet));
     if (sheet->titleIndex < 9) {
       sheet->titleIndex = sheet->titleIndex + '\x01';
       strcpy((char *)CONCAT22(_SS,&text),
@@ -72,9 +72,9 @@ uint __cdecl16far season_textHalflingCastle(uint8_t formatIndex)
                                ),(char *)((far_t *)(GStatsLabels + 4) +
                                          (uint)sheet->gender +
                                          (uint)sheet->titleIndex * 2)->ofs));
-      sVar4 = strlen((char *)CONCAT22(_SS,&text));
+      textLen = strlen((char *)CONCAT22(_SS,&text));
       capTextSeg = &text;
-      capTextSeg[sVar4 - 1] = 0x0;
+      capTextSeg[textLen - 1] = 0x0;
       if ((GHighScoreSaved == '\0') &&
          ((((1 < PlayerIndex &&
             (capTextSeg = (uint8_t *)((char *)0x2627a),
@@ -94,18 +94,18 @@ uint __cdecl16far season_textHalflingCastle(uint8_t formatIndex)
       }
       if (mayContinue == '\0') {
         packed = (ulong)CONCAT12(formatIndex,_SS);
-        puVar7 = &text;
+        textPtr = &text;
         capText = ovr_ovc15_capitalize(text2);
         ovr_ovc40_usesAlignToSeg
-                  ('\0',capText,(uint16_t)capTextSeg,(char *)puVar7,(uint16_t)packed,(byte)(packed >> 0x10),0,0,0,0);
+                  ('\0',capText,(uint16_t)capTextSeg,(char *)textPtr,(uint16_t)packed,(byte)(packed >> 0x10),0,0,0,0);
         retHi = extraout_AH_01;
       }
       else {
         packed = (ulong)CONCAT12(formatIndex,_SS);
-        puVar7 = &text;
+        textPtr = &text;
         capText = ovr_ovc15_capitalize(text2);
         ovr_ovc40_usesAlignToSeg
-                  ('\x02',capText,(uint16_t)capTextSeg,(char *)puVar7,(uint16_t)packed,(byte)(packed >> 0x10),0,0,0,0);
+                  ('\x02',capText,(uint16_t)capTextSeg,(char *)textPtr,(uint16_t)packed,(byte)(packed >> 0x10),0,0,0,0);
         retHi = extraout_AH_00;
       }
       if (mayContinue != '\0') {
