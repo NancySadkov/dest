@@ -404,27 +404,27 @@ int __cdecl16far ovc27_usesRandBelow4(byte level,byte threshold)
 
 {
   uint16_t in_AX;
-  byte bVar3;
-  int iVar1;
+  byte ahByte;              /* the caller's AH, kept for the two returns */
+  int result;               /* the value every return path produces */
   uint16_t randVal;
   
-  bVar3 = (byte)((uint)in_AX >> 8);
+  ahByte = (byte)((uint)in_AX >> 8);
   if (level < threshold) {
-    iVar1 = (uint)bVar3 << 8;
+    result = (uint)ahByte << 8;
   }
   else if (level == threshold) {
     randVal = ovr_randBelow(8,0);
     if ((randVal & 0xff) == 0) {
-      iVar1 = 1;
+      result = 1;
     }
     else {
-      iVar1 = 0;
+      result = 0;
     }
   }
   else {
-    iVar1 = CONCAT11(bVar3,1);
+    result = CONCAT11(ahByte,1);
   }
-  return iVar1;
+  return result;
 }
 
 

@@ -291,8 +291,8 @@ int __cdecl16far ovc23_usesCornerBR2(int x,int step)
 
 {
   int cornerSampleTL;
-  int iVar2;
-  int iStack_12;
+  int minCorner;            /* the lower of the TR and TL samples */
+  int result;               /* the corner average, then the guarded minimum */
   static char cornerBR[64];
   static char cornerBL[64];
   static char cornerTR[64];
@@ -313,15 +313,15 @@ int __cdecl16far ovc23_usesCornerBR2(int x,int step)
     cornerSampleTR = ovr_constr_usesSmoothPrev(x + step,-1,(int *)&cornerTR,0,0);
     cornerSampleBR = ovr_constr_usesSmoothPrev(x + step,0,(int *)&cornerBR,0,0);
   }
-  iStack_12 = cornerSampleBL + cornerSampleTL + cornerSampleTR + cornerSampleBR >> 2;
-  iVar2 = cornerSampleTR;
+  result = cornerSampleBL + cornerSampleTL + cornerSampleTR + cornerSampleBR >> 2;
+  minCorner = cornerSampleTR;
   if (cornerSampleTL < cornerSampleTR) {
-    iVar2 = cornerSampleTL;
+    minCorner = cornerSampleTL;
   }
-  if ((iStack_12 < iVar2) && (iStack_12 = cornerSampleTR, cornerSampleTL < cornerSampleTR)) {
-    iStack_12 = cornerSampleTL;
+  if ((result < minCorner) && (result = cornerSampleTR, cornerSampleTL < cornerSampleTR)) {
+    result = cornerSampleTL;
   }
-  return iStack_12;
+  return result;
 }
 
 
@@ -396,20 +396,21 @@ void __cdecl16far ovc23_textBuildThfres01Lbm(far_t dst)
 int __cdecl16far ovc23_isLargeBuilding(int x,int y)
 
 {
-  int iVar1;
-  byte bVar2;
+  int typeOffset;          /* bldType * 0x27, the record's offset */
+  int result;               /* the value every return path produces */
+  byte segByte;             /* the high byte of typeOffset */
   byte bldType;
 
   bldType = (GUnits + ((short (*) [148] [60])GUnitGrid)[-1][x + 0x93][y])->bldType;
-  iVar1 = (uint)bldType * 0x27;
-  bVar2 = (byte)((uint)iVar1 >> 8);
+  typeOffset = (uint)bldType * 0x27;
+  segByte = (byte)((uint)typeOffset >> 8);
   if (BuildingTypes[bldType].size < 2) {
-    iVar1 = (uint)bVar2 << 8;
+    result = (uint)segByte << 8;
   }
   else {
-    iVar1 = CONCAT11(bVar2,1);
+    result = CONCAT11(segByte,1);
   }
-  return iVar1;
+  return result;
 }
 
 
