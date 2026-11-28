@@ -15,25 +15,26 @@ int __cdecl16far save_readBlock(int handle,void *buf,uint16_t bufSeg,uint count)
 
 {
   uint16_t in_AX;
-  int iVar1;
-  byte bVar2;
-  uint unaff_SI;
-  int in_stack_00000004;
+  int result;               /* the value every return path produces */
+  int readCount;            /* read's return, compared with the requested segment */
+  byte segByte;             /* the high byte of readCount */
+  uint siArg;               /* the value the image leaves in SI */
+  int handleArg;            /* the file handle, read from the stack */
   
   if ((*(uint16_t *)((uint8_t *)&(buf) + 2)) == 0) {
-    iVar1 = CONCAT11((char)((uint)in_AX >> 8),1);
+    result = CONCAT11((char)((uint)in_AX >> 8),1);
   }
   else {
-    iVar1 = read(in_stack_00000004,buf,unaff_SI);
-    bVar2 = (byte)((uint)iVar1 >> 8);
-    if (iVar1 == (*(uint16_t *)((uint8_t *)&(buf) + 2))) {
-      iVar1 = CONCAT11(bVar2,1);
+    readCount = read(handleArg,buf,siArg);
+    segByte = (byte)((uint)readCount >> 8);
+    if (readCount == (*(uint16_t *)((uint8_t *)&(buf) + 2))) {
+      result = CONCAT11(segByte,1);
     }
     else {
-      iVar1 = (uint)bVar2 << 8;
+      result = (uint)segByte << 8;
     }
   }
-  return iVar1;
+  return result;
 }
 
 

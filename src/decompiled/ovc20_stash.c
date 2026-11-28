@@ -774,36 +774,36 @@ far_t * __cdecl16far stshStoreFile_2(far_t *retStorage,char *filename,uint16_t f
   far_t *pfVar1;
   uint16_t in_DX;
   uint v;
-  uint16_t unaff_DI;
+  uint16_t diArg;           /* the value the image leaves in DI */
   uint16_t pbuf;
   void far *p;   /* buffer returned by ovr_stshAlloc (DX:AX) */
   long *plStack_c;
   uint16_t len;
-  uint16_t uStack_8;
+  uint16_t lenHi;           /* the high word of the file length */
   
   retStorage2 =
        (long *)ovr_open_wait_unlock_and_disk((char *)retStorage,(char *)filename);
   if (-1 < (int)retStorage2) {
-    plStack_c = filelength(retStorage2,unaff_DI);
+    plStack_c = filelength(retStorage2,diArg);
     len = (uint16_t)plStack_c;
-    uStack_8 = in_DX;
+    lenHi = in_DX;
     if ((*(uint8_t *)((uint8_t *)&(filename) + 2)) != '\0') {
       len = (int)plStack_c + 0xf;
-      uStack_8 = in_DX + ((long *)0xfff0 < plStack_c);
+      lenHi = in_DX + ((long *)0xfff0 < plStack_c);
     }
-    sz_00.hi = unaff_DI;
-    sz_00.lo = uStack_8;
+    sz_00.hi = diArg;
+    sz_00.lo = lenHi;
     pfVar1 = (far_t *)stshAlloc_2((long *)len,sz_00);
-    if (((int)uStack_8 < 0) || ((uStack_8 == 0 && (len < 0xc000)))) {
-      p = ovr_stshAlloc(CONCAT22(uStack_8,len));
+    if (((int)lenHi < 0) || ((lenHi == 0 && (len < 0xc000)))) {
+      p = ovr_stshAlloc(CONCAT22(lenHi,len));
     }
     else {
       p = ovr_stshAlloc(0xc000);
     }
     pbuf = ST_OFF(p);
-    for (; len != 0 || uStack_8 != 0; len = len - v) {
+    for (; len != 0 || lenHi != 0; len = len - v) {
       v = len;
-      if ((-1 < (int)uStack_8) && ((uStack_8 != 0 || (0xbfff < len)))) {
+      if ((-1 < (int)lenHi) && ((lenHi != 0 || (0xbfff < len)))) {
         v = 0xc000;
       }
       _fmemset(p, 0, v);
@@ -813,7 +813,7 @@ far_t * __cdecl16far stshStoreFile_2(far_t *retStorage,char *filename,uint16_t f
       sz.hi = 0;
       sz.lo = v;
       stshWriteFile(StshFile,buf,sz,0,0);
-      uStack_8 = uStack_8 - (len < v);
+      lenHi = lenHi - (len < v);
     }
     close((int)retStorage2);
     handle.seg = (uint16_t)plStack_c;

@@ -865,20 +865,21 @@ void __cdecl16far ovc15_usesStExit(int entityIndex)
 uint8_t * __cdecl16far ovc15_usesStshRealloc(char *text,uint16_t arg2,uint16_t arg3,uint16_t arg4,uint16_t arg5,uint16_t arg6,uint16_t arg7,uint16_t arg8)
 
 {
-  byte bVar1;
-  size_t sVar2;
-  byte *pbVar3;
+  byte upperCh;             /* the toupper'd first character */
+  size_t textLen;           /* strlen of the input text */
+  byte *bufPtr;             /* ovr_stshRealloc's buffer */
+  byte *result;             /* upperTextOfs, which the function returns */
   uint16_t in_DX;
-  uint16_t in_stack_00000006;
+  uint16_t textSeg;         /* the segment of the input text */
   
-  sVar2 = strlen((char *)CONCAT22(in_stack_00000006,text));
-  pbVar3 = ovr_stshRealloc((uint32_t)upperTextOfs,(ulong)(sVar2 + 1));
-  upperTextOfs = (byte *)CONCAT22(in_DX,pbVar3);
-  strcpy((char *)CONCAT22(in_DX,pbVar3),(char *)CONCAT22(in_stack_00000006,text));
-  bVar1 = toupper((int)(char)*upperTextOfs);
-  *upperTextOfs = bVar1;
-  pbVar3 = upperTextOfs;
-  return pbVar3;
+  textLen = strlen((char *)CONCAT22(textSeg,text));
+  bufPtr = ovr_stshRealloc((uint32_t)upperTextOfs,(ulong)(textLen + 1));
+  upperTextOfs = (byte *)CONCAT22(in_DX,bufPtr);
+  strcpy((char *)CONCAT22(in_DX,bufPtr),(char *)CONCAT22(textSeg,text));
+  upperCh = toupper((int)(char)*upperTextOfs);
+  *upperTextOfs = upperCh;
+  result = upperTextOfs;
+  return result;
 }
 
 
