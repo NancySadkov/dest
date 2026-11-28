@@ -535,29 +535,29 @@ char * __cdecl16far uiReadString(char *textOfs,int textSeg,int row,char *gfxOfs,
   far_t handle_02;
   far_t handle_03;
   far_t handle_04;
-  size_t sVar1;
+  size_t textLen;            /* strlen of the row's text */
   far_t far *pfVar2;
   uint16_t rowOfs;
   int textW;
   int underscoreW;
-  char *pcVar6;
-  uint8_t *puVar7;
+  char *result;             /* the value every return path produces */
+  uint8_t *bufPtr;          /* ovr_stshRealloc's grown buffer */
   uint16_t rowSegHi;
-  uint16_t uVar9;
+  uint16_t bufSeg;          /* the buffer's segment, 0 */
   /* 4528:0C98 prologue: mov si, word ptr [bp + 0xa] - the third parameter (row),
      and the only write to SI in the whole function, so the pseudo-register IS
      that parameter. */
-  uint8_t *puVar10;
+  uint8_t *textPtr;         /* the row's text */
   uint *ey;
-  uint3 uStack_5e;
+  uint3 blitBufPtr;         /* the source far pointer handed to every blit */
   uint8_t text;
-  undefined1 uStack_5b;
-  int in_stack_0000ffa6;
+  undefined1 bufTail;       /* the byte written after the text, at bufTail[i] */
+  int argA;                 /* the extra argument every blit call carries */
   uint8_t cursorX;
   byte bStack_5;
   uint16_t keyCode;
   
-  uStack_5e = (uint16_t)CONCAT22(text,row);
+  blitBufPtr = (uint16_t)CONCAT22(text,row);
   UserWantsExit = 0;
   inputCancelled = 0;
   if (textOfs != (char *)0x0 || textSeg != 0) {
@@ -566,13 +566,13 @@ char * __cdecl16far uiReadString(char *textOfs,int textSeg,int row,char *gfxOfs,
     ovr_blitText(textOfs,(byte *)CONCAT22(Font03.ofs,textSeg),Font03.seg,0xde,0xde,7);
   }
   if (gfxOfs == (char *)0x0 && gfxSeg == 0) {
-    uStack_5e = ZEXT23(ey);
+    blitBufPtr = ZEXT23(ey);
   }
   else {
     strcpy((char *)CONCAT22(_SS,&text),(char *)CONCAT22(gfxSeg,gfxOfs));
   }
-  sVar1 = strlen((char *)CONCAT22(_SS,&text));
-  bStack_5 = (byte)sVar1;
+  textLen = strlen((char *)CONCAT22(_SS,&text));
+  bStack_5 = (byte)textLen;
   rowSegHi = (uint16_t)((ulong)((long)row * 0xf) >> 0x10);
   pfVar2 = ovr_stshRleCut((far_t far *)0x0,far_from_u32((uint32_t)(0x16a000)),(int)((long)row * 0xf) + 0x1d,222,row * 0xf + 0x29,(int16_t)ey,0xde,0,0);
   TextBlitX = 0x2a;
@@ -581,8 +581,8 @@ char * __cdecl16far uiReadString(char *textOfs,int textSeg,int row,char *gfxOfs,
   gfx.seg = (uint16_t)&text;
   gfx.ofs = rowSegHi;
   saveui_usesBlitGfx10
-            (gfx,(char *)CONCAT22(&cursorX,_SS),(byte *)CONCAT22(row,_SS),(uint *)uStack_5e,
-             in_stack_0000ffa6);
+            (gfx,(char *)CONCAT22(&cursorX,_SS),(byte *)CONCAT22(row,_SS),(uint *)blitBufPtr,
+             argA);
   rowOfs = row * 0x12c0 + 0x2096;
   gfx_02.seg = trianglsCut4Seg;
   gfx_02.ofs = trianglsCut4Ofs;
@@ -597,7 +597,7 @@ L_uiReadString_0DC9:
       while ((((keyCode = uiReadKey2(), 0x1f < (keyCode & 0xff) && ((keyCode & 0xff) < 0x7f)) &&
               (bStack_5 < 0x4f)) && ((keyCode & 0xff) != 0x40))) {
         (&text)[bStack_5] = (uint8_t)keyCode;
-        (&uStack_5b)[bStack_5] = 0;
+        (&bufTail)[bStack_5] = 0;
         textW = ovr_font_textWidth((char *)&text,(char *)CONCAT13((char)(Font03.ofs >> 8),
                                                     CONCAT12((char)Font03.ofs,_SS)),(char)Font03.ofs,Font03.seg,0);
         underscoreW = ovr_font_textWidth((char *)"_",(char *)CONCAT22(Font03.ofs,(char *)0x26510),(char)Font03.seg,0,0);
@@ -609,7 +609,7 @@ L_uiReadString_0DC9:
         gfx_00.ofs = rowSegHi;
         saveui_usesBlitGfx10
                   (gfx_00,(char *)CONCAT22(&cursorX,_SS),(byte *)CONCAT22(row,_SS),
-                   (uint *)uStack_5e,in_stack_0000ffa6);
+                   (uint *)blitBufPtr,argA);
       }
       if (keyCode != 0x4b00) break;
 L_uiReadString_0ECE:
@@ -620,7 +620,7 @@ L_uiReadString_0ECE:
         gfx_01.ofs = rowSegHi;
         saveui_usesBlitGfx10
                   (gfx_01,(char *)CONCAT22(&cursorX,_SS),(byte *)CONCAT22(row,_SS),
-                   (uint *)uStack_5e,in_stack_0000ffa6);
+                   (uint *)blitBufPtr,argA);
       }
     }
     if (keyCode < 0x4b01) {
@@ -673,15 +673,15 @@ L_uiReadString_0FF7:
             handle_02.ofs = (uint16_t)gfxOfs;
             ovr_stshFree(handle_02);
           }
-          pcVar6 = (char *)0x0;
+          result = (char *)0x0;
         }
         else {
-          puVar10 = &text;
-          uVar9 = 0;
-          puVar7 = ovr_stshRealloc((uint32_t)CONCAT22(gfxSeg,gfxOfs),(ulong)(bStack_5 + 1));
-          pcVar6 = strcpy((char *)CONCAT22(uVar9,puVar7),(char *)CONCAT22(_SS,puVar10));
+          textPtr = &text;
+          bufSeg = 0;
+          bufPtr = ovr_stshRealloc((uint32_t)CONCAT22(gfxSeg,gfxOfs),(ulong)(bStack_5 + 1));
+          result = strcpy((char *)CONCAT22(bufSeg,bufPtr),(char *)CONCAT22(_SS,textPtr));
         }
-        return pcVar6;
+        return result;
       }
     }
   } while( true );
