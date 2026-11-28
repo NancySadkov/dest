@@ -14,9 +14,9 @@
 void __cdecl16far ovc50_usesBlitText(char *text,uint16_t widths)
 
 {
-  uint uVar1;
-  size_t sVar2;
-  char *in_stack_00000004;
+  uint blitRes;             /* ovr_blitText's byte count */
+  size_t textLen;           /* strlen of the remaining text */
+  char *textPtr;            /* the text, advanced by each blit */
   
   TextBlitY = 0xc;
   while( true ) {
@@ -25,11 +25,11 @@ void __cdecl16far ovc50_usesBlitText(char *text,uint16_t widths)
       TextBlitX = 0x13;
       return;
     }
-    uVar1 = ovr_blitText(in_stack_00000004,(byte *)CONCAT22(Font03.ofs,(char *)text),Font03.seg,0xd7
+    blitRes = ovr_blitText(textPtr,(byte *)CONCAT22(Font03.ofs,(char *)text),Font03.seg,0xd7
                         );
-    sVar2 = strlen((char *)CONCAT22((char *)text,in_stack_00000004));
-    if (sVar2 <= uVar1) break;
-    in_stack_00000004 = in_stack_00000004 + uVar1;
+    textLen = strlen((char *)CONCAT22((char *)text,textPtr));
+    if (textLen <= blitRes) break;
+    textPtr = textPtr + blitRes;
     TextBlitY = TextBlitY + 0xb;
   }
   return;

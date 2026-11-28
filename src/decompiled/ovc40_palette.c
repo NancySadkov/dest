@@ -110,11 +110,11 @@ stg_tmp_t * __cdecl16far ovc40_usesStshLoadGfx(byte backdropIndex)
   far_t handle_01;
   far_t handle_02;
   uint16_t gfxSeg;         /* segment of the record ovr_stshLoadGfx returns */
-  uint16_t uVar1;
+  uint16_t segConst;        /* 0x2410, copied into the segment slot */
   static char cmapBackupB[64];   /* DGROUP-backed formatting buffer */
   static char cmapBackupA[64];   /* DGROUP-backed formatting buffer */
   stg_tmp_t *gfxRec;
-  uint16_t uStack_4;
+  uint16_t cmapSeg;         /* the segment the palette is copied to */
   
   handle.seg = marbleCut1Seg;
   handle.ofs = marbleCut1Ofs;
@@ -130,16 +130,16 @@ stg_tmp_t * __cdecl16far ovc40_usesStshLoadGfx(byte backdropIndex)
     handle_01.seg = youlose1Cut1Seg;
     handle_01.ofs = youlose1Cut1Ofs;
     gfxRec = ovr_stshLoadGfx(handle_01);
-    uStack_4 = gfxSeg;
+    cmapSeg = gfxSeg;
   }
   else {
-    uVar1 = 0x2410;
+    segConst = 0x2410;
     handle_02.seg = ((uint16_t *)&back03Cut1Seg)[(uint)backdropIndex * 2];
     handle_02.ofs = ((uint16_t *)&back03Cut1Ofs)[(uint)backdropIndex * 2];
     gfxRec = ovr_stshLoadGfx(handle_02);
-    uStack_4 = uVar1;
+    cmapSeg = segConst;
   }
-  _fmemmove((char far *)MK_FP(uStack_4,gfxRec->cmap + 0x231),
+  _fmemmove((char far *)MK_FP(cmapSeg,gfxRec->cmap + 0x231),
             cmapBackupB,0xcf);
   return gfxRec;
 }

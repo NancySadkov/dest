@@ -794,17 +794,17 @@ void * __cdecl16far ovc49_fillGridCells(byte count,agnt_t far *agnt,uint16_t arg
 
 {
   uint16_t row;
-  int iVar3;
+  int framePtr;             /* the frame record the column extents come from */
   int colStart;
   void *pvVar5;
-  int *piVar6;
+  int *frameSlotPtr;        /* &frames[frameIndex], the entry's far pointer */
   int colEnd;
   
   row = *(uint16_t *)((int)&agnt->frames + 2);
-  piVar6 = (int *)(*(int *)&agnt->frames + (uint)agnt->frameIndex * 4);
-  iVar3 = *piVar6;
-  colStart = (int)(agnt->x - *(int *)(iVar3 + 0x17)) >> 1;
-  colEnd = (int)(agnt->x + *(int *)(iVar3 + 0x17)) >> 1;
+  frameSlotPtr = (int *)(*(int *)&agnt->frames + (uint)agnt->frameIndex * 4);
+  framePtr = *frameSlotPtr;
+  colStart = (int)(agnt->x - *(int *)(framePtr + 0x17)) >> 1;
+  colEnd = (int)(agnt->x + *(int *)(framePtr + 0x17)) >> 1;
   if (colStart < 0) {
     colStart = 0;
   }

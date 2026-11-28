@@ -1795,11 +1795,11 @@ void __cdecl16far ovc41_resolveSpecialAttack(agnt_t far *agnt,uint16_t param)
 void __cdecl16far ovc41_usesAgntCount3(void)
 
 {
-  int iVar1;
+  int agntIdx;              /* 0 .. AgntCount */
   
-  for (iVar1 = 0; iVar1 < (int)(uint)AgntCount; iVar1 = iVar1 + 1) {
-    if (Agnts[iVar1].faction != '\0') {
-      ovc41_settleAgentCombat((agnt_t far *)0x0,(agnt_t far *)MK_FP(SEG_OF(Agnts),(agnt_t far *)&Agnts[iVar1].x),0);
+  for (agntIdx = 0; agntIdx < (int)(uint)AgntCount; agntIdx = agntIdx + 1) {
+    if (Agnts[agntIdx].faction != '\0') {
+      ovc41_settleAgentCombat((agnt_t far *)0x0,(agnt_t far *)MK_FP(SEG_OF(Agnts),(agnt_t far *)&Agnts[agntIdx].x),0);
     }
   }
   return;
