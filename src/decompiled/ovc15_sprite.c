@@ -184,15 +184,15 @@ void __cdecl16far stshInitSprites(bool grab)
   int labelOfs;
   int prtOfs;
   stg_tmp_t far *gfx;
-  cte_t *pcVar4;
-  uint32_t *puVar5;
+  uint32_t *writeRes;       /* ovr_stshWrite's result */
   uint16_t in_DX;
-  uint16_t uVar6;
-  uint8_t *puVar7;
-  uint8_t *puVar8;
-  uint16_t uVar9;
+  uint16_t prtSeg;          /* the sprite segment stored for the palette */
+  uint16_t dxSeg;           /* DX from ovr_stshAllocStub: the sprite's segment */
+  uint8_t *palSrcPtr;       /* the palette source the grab writes through */
+  uint8_t *deadPtr;         /* a copy of palSrcPtr, never read */
+  uint16_t palSeg;          /* DX from the second ovr_stshAllocStub */
   uint16_t i;
-  far_t far *unaff_DI;
+  far_t far *diArg;         /* the value the image leaves in DI */
   int slot;
   uint16_t j;
   far_t pixels;
@@ -233,30 +233,30 @@ void __cdecl16far stshInitSprites(bool grab)
         continue;
       }
       if (grab) {
-        puVar7 = (uint8_t *)((int)&BuildingTypes[0x9f].income + 1);
+        palSrcPtr = (uint8_t *)((int)&BuildingTypes[0x9f].income + 1);
         gfx = ovr_grabLbm(AgntGs[i].prtfls[j],0,0);
-        puVar8 = puVar7;
+        deadPtr = palSrcPtr;
         ovr_stshUniqueColorsRemap(gfx);
         pixels.seg = 0;
         pixels.ofs = (gfx->aptr).seg;
         pfVar1 = ovr_stshRleType2((far_t far *)(&gfx->aptr)->ofs,0,0,114,103,0,0);
         asm { mov segArg,dx };
         AgntGs[i].prts[j] = stsh_store(MK_FP(segArg,pfVar1));
-        sz = ZEXT24(unaff_DI) << 0x10;
-        puVar5 = ovr_stshWrite((uint32_t *)gfx,sz);
-        unaff_DI = (far_t far *)((ulong)sz >> 0x10);
-        AgntGs[i].prtpals[j].seg = uVar6;
-        AgntGs[i].prtpals[j].ofs = (uint16_t)( puVar5);
+        sz = ZEXT24(diArg) << 0x10;
+        writeRes = ovr_stshWrite((uint32_t *)gfx,sz);
+        diArg = (far_t far *)((ulong)sz >> 0x10);
+        AgntGs[i].prtpals[j].seg = prtSeg;
+        AgntGs[i].prtpals[j].ofs = (uint16_t)( writeRes);
         ovr_stgFreeTmp(gfx);
       }
       else {
         pfVar1 = ovr_stshAllocStub();
-        asm { mov uVar6,dx };
-        AgntGs[i].prts[j].seg = uVar6;
+        asm { mov dxSeg,dx };
+        AgntGs[i].prts[j].seg = dxSeg;
         AgntGs[i].prts[j].ofs = (uint16_t)( pfVar1);
         pfVar1 = ovr_stshAllocStub();
-        asm { mov uVar9,dx };
-        AgntGs[i].prtpals[j].seg = uVar9;
+        asm { mov palSeg,dx };
+        AgntGs[i].prtpals[j].seg = palSeg;
         AgntGs[i].prtpals[j].ofs = (uint16_t)( pfVar1);
       }
     }
