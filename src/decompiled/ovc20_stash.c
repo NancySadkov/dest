@@ -550,7 +550,10 @@ void __cdecl16far stshInitAudioAssets(char grab)
   long *plVar2;
   uint16_t freq;
   uint32_t *fileSizePtr;    /* ovr_stshFilesize's result */
-  int iVar4;
+  int sizeHighA;            /* in_DX + (0xfff2 < fileSizePtr) */
+  int readA;                /* ovr_stshRead's result */
+  int zeroA;                /* the low word initialiser for the .voc size sum */
+  int sizeLowB;             /* sumLo + 0xb */
   void *pvVar5;
   uint16_t file_id;
   cte_t *storedPtr;         /* stshStoreFile's result */
@@ -558,7 +561,14 @@ void __cdecl16far stshInitAudioAssets(char grab)
   uint sumLo;
   uint blkLen;              /* the .voc block length being stored */
   int in_DX;
-  int iVar10;
+  int deadSeg;              /* in_DX, overwritten before any read */
+  int sizeLowA;             /* (int)fileSizePtr + 0xd, the .xmi allocation size */
+  int readB;                /* ovr_stshRead's result for the .xmi */
+  int zeroB;                /* the high word initialiser for the .voc size sum */
+  int sizeHighB;            /* sumHi + (0xfff2 < blkLen) */
+  int entryOfs;             /* the new record's offset */
+  int readC;                /* ovr_stshRead's result for the .voc */
+  int handleSeg;            /* 0x1703, the stored handle's segment */
   uint16_t *namePtr;        /* the name table entry for entry i */
   uint sumHi;
   uint16_t unaff_SI;
@@ -594,18 +604,18 @@ void __cdecl16far stshInitAudioAssets(char grab)
       pfVar7 = ovr_stshAllocStub();
       ((uint16_t *)(i * 4))[1] = in_DX;
       *(uint16_t *)(i * 4) =(uint16_t)( pfVar7);
-      iVar10 = in_DX;
+      deadSeg = in_DX;
     }
     else {
       if (*(int *)(&AudioHandles[i]) == 0) {
         fileSizePtr = ovr_stshFilesize((uint32_t *)*(uint16_t *)(i * 2),(uint16_t)unaff_DI);
-        iVar10 = (int)fileSizePtr + 0xd;
-        iVar4 = in_DX + (uint)((uint32_t *)0xfff2 < fileSizePtr);
-        pvVar5 = ovr_stshAlloc(CONCAT13((char)((uint)iVar4 >> 8),CONCAT12((char)iVar4,iVar10)));
+        sizeLowA = (int)fileSizePtr + 0xd;
+        sizeHighA = in_DX + (uint)((uint32_t *)0xfff2 < fileSizePtr);
+        pvVar5 = ovr_stshAlloc(CONCAT13((char)((uint)sizeHighA >> 8),CONCAT12((char)sizeHighA,sizeLowA)));
         {
           uint8_t far *handle;
           /* 014B: the table lives in AudioHandles' own segment, not at DS offset i*4. */
-          ((uint16_t far *)((uint8_t far *)&AudioHandles[0] + i * 4))[1] = iVar10;
+          ((uint16_t far *)((uint8_t far *)&AudioHandles[0] + i * 4))[1] = sizeLowA;
           ((uint16_t far *)((uint8_t far *)&AudioHandles[0] + i * 4))[0] = (uint16_t)pvVar5;
           handle = (uint8_t far *)*(uint32_t far *)&AudioHandles[i];
           *handle = 3;
@@ -614,8 +624,8 @@ void __cdecl16far stshInitAudioAssets(char grab)
           *(uint16_t far *)(handle + 5) = (uint16_t)fileSizePtr;
         }
         file_id = ovr_stshOpen(*(uint16_t *)(i * 2));
-        iVar4 = ovr_stshRead();
-        if (iVar4 != 0 || iVar10 != 0) {
+        readA = ovr_stshRead();
+        if (readA != 0 || sizeLowA != 0) {
                     /* WARNING: Subroutine does not return */
           ovr_stExit(0x20);
         }
@@ -623,30 +633,30 @@ void __cdecl16far stshInitAudioAssets(char grab)
       }
       else {
         file_id = ovr_stshOpen(*(uint16_t *)(i * 2));
-        iVar10 = ovr_stshRead();
-        if (iVar10 != 0 || in_DX != 0) {
+        readB = ovr_stshRead();
+        if (readB != 0 || in_DX != 0) {
                     /* WARNING: Subroutine does not return */
           ovr_stExit(0x20);
         }
         blkSizeHi = 0;
-        iVar4 = 0;
-        iVar10 = 0;
+        zeroA = 0;
+        zeroB = 0;
         blkSize = voc.blksz[0];
         plVar2 = LXLSH_at_((long *)0x0,CONCAT22(unaff_DI,(uint)voc.blksz[0]),(byte)unaff_SI);
         sumLo = CONCAT11(blkSizeHi,blkSize) + (int)plVar2;
         blkLen = sumLo - 2;
-        sumHi = (iVar4 + iVar10 + (uint)CARRY2(CONCAT11(blkSizeHi,blkSize),(uint)plVar2) +
+        sumHi = (zeroA + zeroB + (uint)CARRY2(CONCAT11(blkSizeHi,blkSize),(uint)plVar2) +
                  (uint)voc.blksz[2]) - (uint)(sumLo < 2);
-        iVar4 = sumLo + 0xb;
-        iVar10 = sumHi + (0xfff2 < blkLen);
-        pvVar5 = ovr_stshAlloc(CONCAT13((char)((uint)iVar10 >> 8),CONCAT12((char)iVar10,iVar4)));
-        ((uint16_t *)(i * 4))[1] = iVar4;
+        sizeLowB = sumLo + 0xb;
+        sizeHighB = sumHi + (0xfff2 < blkLen);
+        pvVar5 = ovr_stshAlloc(CONCAT13((char)((uint)sizeHighB >> 8),CONCAT12((char)sizeHighB,sizeLowB)));
+        ((uint16_t *)(i * 4))[1] = sizeLowB;
         *(uint16_t *)(i * 4) =(uint16_t)( pvVar5);
         *(undefined1 *)*(uint32_t *)(i << 2) = 3;
         entrySeg = (uint16_t)((ulong)*(uint32_t *)(i << 2) >> 0x10);
-        iVar10 = (int)*(uint32_t *)(i << 2);
-        *(uint16_t *)(iVar10 + 3) = 0;
-        *(uint16_t *)(iVar10 + 1) = 0;
+        entryOfs = (int)*(uint32_t *)(i << 2);
+        *(uint16_t *)(entryOfs + 3) = 0;
+        *(uint16_t *)(entryOfs + 1) = 0;
         *(uint *)((int)*(uint32_t *)(i << 2) + 5) = blkLen;
         if ((bestHi <= sumHi) && ((sumHi != bestHi || (bestLo <= blkLen)))) {
           carry = 0xfff2 < blkLen;
@@ -654,22 +664,22 @@ void __cdecl16far stshInitAudioAssets(char grab)
           bestHi = sumHi + carry;
           bestLo = blkLen;
         }
-        iVar10 = ovr_stshRead();
-        if (iVar10 != 0 || blkLen != 0) {
+        readC = ovr_stshRead();
+        if (readC != 0 || blkLen != 0) {
                     /* WARNING: Subroutine does not return */
           ovr_stExit(0x20);
         }
         freq = stshDecVocSampleRate(voc.freq);
-        iVar10 = 0x1703;
+        handleSeg = 0x1703;
         ((anm_t *)((i << 2)))->x = freq;
       }
       ovr_stshClose(file_id);
       storedPtr = stshStoreFile((uint8_t *)*(uint16_t *)(i * 4),(char)((uint16_t *)(i * 4))[1]);
-      ((uint16_t *)(i * 4))[1] = iVar10;
+      ((uint16_t *)(i * 4))[1] = handleSeg;
       *(uint16_t *)(i * 4) =(uint16_t)( storedPtr);
     }
     i = i + 1;
-    in_DX = iVar10;
+    in_DX = handleSeg;
   } while( true );
 }
 

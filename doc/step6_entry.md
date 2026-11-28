@@ -26662,3 +26662,46 @@ does not outlive the slot it described.
     grep_checks          4,282 -> 4,214   (-68)
       48ac:0bf4 (unit slot allocator)      -32
       77eb:1754 (minerals prompt)          -36
+
+
+## `stshInitAudioAssets` (4b0a:0b9c) finished: 37 hits down to 5, grep 4,214 -> 4,184 (-30)
+
+The two multi-role slots the earlier pass left, resolved into twelve lifetimes:
+
+    iVar4  -> sizeHighA   in_DX + (0xfff2 < fileSizePtr)
+              readA       ovr_stshRead's result
+              zeroA       the low-word initialiser for the .voc size sum
+              sizeLowB    sumLo + 0xb
+    iVar10 -> deadSeg     in_DX, overwritten before any read
+              sizeLowA    (int)fileSizePtr + 0xd, the .xmi allocation size
+              readB       ovr_stshRead's result for the .xmi
+              zeroB       the high-word initialiser for the .voc size sum
+              sizeHighB   sumHi + (0xfff2 < blkLen)
+              entryOfs    the new record's offset
+              readC       ovr_stshRead's result for the .voc
+              handleSeg   0x1703, the stored handle's segment
+
+The routine walks 0x90 .xmi/.voc files; each loop iteration reuses both slots for the size high word,
+the read result, the sum initialisers and the handle segment, so every lifetime is separated by an
+assignment before its first read. `readA`/`readB`/`readC` are three successive `ovr_stshRead` calls in
+the same iteration.
+
+The remaining 5 are `unaff_DI` (3) and `unaff_SI` (2) - the register values the image leaves for
+`ovr_stshFilesize`/`ovr_stshAlloc`, not locals.
+
+## Measured (HEAD dd1cb420 -> this commit)
+
+    grep_checks          4,214 -> 4,184   (-30)
+    REBUILT.EXE          448,066 (unchanged size)
+    build 65/65, LINK.LOG 0 errors
+    compare_state        identical 734 / 7 different / 889 missing (unchanged)
+    diff_dgroup          288/1,805 matched (unchanged)
+    compare_runtime      280 identical / 11 different at entry, init_game and key (unchanged)
+    structural_deficits  two game bodies: 7e7c:0b9c (177/187), 77eb:0d61 (54/58)
+
+## Turn total (HEAD 605137cf -> here)
+
+    grep_checks          4,282 -> 4,184   (-98)
+      48ac:0bf4 (unit slot allocator)      -32
+      77eb:1754 (minerals prompt)          -36
+      4b0a:0b9c (audio asset init)         -30
