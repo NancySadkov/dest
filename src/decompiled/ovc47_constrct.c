@@ -14,13 +14,13 @@
 void __cdecl16far constrct_usesGLeaderCount(void)
 
 {
-  int iVar1;
+  int i;                    /* 0 .. 10 */
   uint8_t outFlag;
   byte bStack_3;
   
   outFlag = 0x0;
   for (bStack_3 = 0; bStack_3 < GLeaderCount; bStack_3 = bStack_3 + 1) {
-    for (iVar1 = 0; iVar1 < 10; iVar1 = iVar1 + 1) {
+    for (i = 0; i < 10; i = i + 1) {
       ovr_ovc22_usesRandBelow2(bStack_3,(uint16_t)&outFlag,_SS);
     }
   }
@@ -376,19 +376,19 @@ int __cdecl16far constrct_compute1(void)
 
 {
   byte leaderIdx;
-  int iVar2;
+  int yOfs;                 /* the label's y offset, title-dependent */
   
   leaderIdx = ovr_manage_findFirstLeader();
   if (leaderIdx == 0xff) {
-    iVar2 = 0;
+    yOfs = 0;
   }
   else if ((GLeaderSheets[leaderIdx])->titleIndex < 5) {
-    iVar2 = 0x14;
+    yOfs = 0x14;
   }
   else {
-    iVar2 = (uint)(GLeaderSheets[leaderIdx])->titleIndex * 4 + 0x14;
+    yOfs = (uint)(GLeaderSheets[leaderIdx])->titleIndex * 4 + 0x14;
   }
-  return iVar2;
+  return yOfs;
 }
 
 

@@ -768,19 +768,20 @@ uint16_t __cdecl16far ovc49_agentIsActive(agnt_t far *agnt)
 
 {
   agnt_t far *paVar1;
-  uint16_t uVar2;
+  uint16_t deadSeg;         /* the agent pointer's segment, stored and never read */
+  uint16_t result;          /* 1 when the agent may move, else 0 */
   
-  uVar2 = (uint16_t)((ulong)agnt >> 0x10);
+  deadSeg = (uint16_t)((ulong)agnt >> 0x10);
   paVar1 = (agnt_t far *)agnt;
   if ((paVar1->moveState < 2) &&
      ((((paVar1->flags & 4) != 0 || (paVar1->moveState == 0x1)) ||
       ((paVar1->teamCode == 0x2 && (BothFactions != '\0')))))) {
-    uVar2 = 1;
+    result = 1;
   }
   else {
-    uVar2 = 0;
+    result = 0;
   }
-  return uVar2;
+  return result;
 }
 
 
