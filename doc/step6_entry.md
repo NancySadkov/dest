@@ -26306,3 +26306,41 @@ The 8 remaining hits are `unaff_DI` in `grabLbm`'s other bodies, not this one.
       30e6:0024 (ILBM row blitter)         -46
       474a:12dc (allocation probe)         -38
       474a:0ba8 (file copy loop)           -36
+
+
+## `474a:0e9b` (stash record loader): 37 hits down to 0, grep 4,601 -> 4,564 (-37)
+
+    uVar6 -> dstSeg      the destination segment, from DX
+             entrySeg8   entry[+8]'s segment half
+             ctSeg       StshCtPtr2.seg
+             blkOfs      Stsh_2410_47f6.ofs
+    uVar7 -> dstSeg2     the same destination segment, second copy
+             entryOfs8   entry[+8]'s offset half
+             ctOfs       StshCtPtr2.ofs
+    bVar3 -> wrote       set when a record or a copy was written
+    in_stack_0000fff0 -> segHiByte   the high byte of the destination segment
+    in_stack_0000fff1 -> bkHiByte    the high byte of the block pointer
+
+The two `in_stack_` slots are **never written** - they are the high bytes of the far pointers the
+`CONCAT12`/`CONCAT13` chains build at 836/837 and 852/853. That is the sixth instance of this class; as
+with `stgSeg2`, `resultSeg`, `uStack_16`, `cStack_13` and `flagUnset` they are named for the slot's role
+and the gap is recorded rather than filled with a guess.
+
+## Measured (HEAD e3cf4ddb -> this commit)
+
+    grep_checks          4,601 -> 4,564   (-37)
+    REBUILT.EXE          447,986 -> 448,018   (+32: frame reshuffle)
+    build 65/65, LINK.LOG 0 errors
+    compare_state        identical 734 / 7 different / 889 missing (unchanged)
+    diff_dgroup          288/1,805 matched (unchanged)
+    compare_runtime      280 identical / 11 different at entry, init_game and key (unchanged)
+    structural_deficits  two game bodies: 7e7c:0b9c (177/187), 77eb:0d61 (54/58)
+
+## Turn total (HEAD 80aeb187 -> here)
+
+    grep_checks          4,779 -> 4,564   (-215)
+      30e6:0321 (ILBM chunk parser)        -58
+      30e6:0024 (ILBM row blitter)         -46
+      474a:12dc (allocation probe)         -38
+      474a:0ba8 (file copy loop)           -36
+      474a:0e9b (record loader)            -37

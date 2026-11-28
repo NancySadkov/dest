@@ -818,87 +818,92 @@ undefined1 * __cdecl16far stash_loadFromStrongDat(far_t entry)
 {
   int recWord0F;
   int recWord0D;
-  bool bVar3;
+  bool wrote;               /* set when a record or a copy was written */
   far_t far *pfVar4;
   far_t far *pfVar5;
   uint16_t in_DX;
-  uint16_t uVar6;
-  uint16_t uVar7;
-  undefined1 in_stack_0000fff0;
-  undefined1 in_stack_0000fff1;
+  uint16_t dstSeg;          /* the destination segment, from DX */
+  uint16_t entrySeg8;       /* entry[+8]'s segment half */
+  uint16_t ctSeg;           /* StshCtPtr2.seg */
+  uint16_t blkOfs;          /* Stsh_2410_47f6.ofs */
+  uint16_t dstSeg2;         /* the same destination segment, second copy */
+  uint16_t entryOfs8;       /* entry[+8]'s offset half */
+  uint16_t ctOfs;           /* StshCtPtr2.ofs */
+  undefined1 segHiByte;     /* the high byte of the destination segment */
+  undefined1 bkHiByte;      /* the high byte of the block pointer */
   
   entry.ofs = (uint16_t)ovr_mkp((uint32_t *)entry.ofs,entry.seg);
   entry.seg = in_DX;
   pfVar4 = (far_t far *)entry.ofs;
   if (*(char *)MK_FP(entry.seg, entry.ofs) == '\0') {
-    uVar6 = in_DX;
+    dstSeg = in_DX;
     pfVar4 = fmMalloc((far_t *)*(uint16_t *)((int)&((far_t *)(entry.ofs + 4))->ofs + 1),
-                      CONCAT13(in_stack_0000fff1,
-                               CONCAT12(in_stack_0000fff0,
+                      CONCAT13(bkHiByte,
+                               CONCAT12(segHiByte,
                                         *(uint16_t *)((int)&((far_t far *)(entry.ofs + 4))->seg + 1)))
                      );
-    if (pfVar4 == (far_t far *)0x0 && uVar6 == 0) {
+    if (pfVar4 == (far_t far *)0x0 && dstSeg == 0) {
       pfVar4 = (far_t far *)0x0;
     }
     else {
       if (*(int *)((int)&((far_t far *)(entry.ofs + 0x10))->ofs + 1) == 0 &&
           *(int *)((int)&((far_t far *)(entry.ofs + 0x10))->seg + 1) == 0) {
-        uVar7 = uVar6;
+        dstSeg2 = dstSeg;
         stshSeek(StshStrongDatHnd,
                  CONCAT22(*(uint16_t *)((int)&((far_t far *)entry.ofs)->seg + 1),
                           *(uint16_t *)((int)&((far_t far *)entry.ofs)->ofs + 1)));
         stshRead();
         pfVar5 = ovr_heapMalloc((far_t far *)*(uint16_t *)((int)&((far_t far *)(entry.ofs + 4))->ofs + 1),
-                                CONCAT13(in_stack_0000fff1,
-                                         CONCAT12(in_stack_0000fff0,
+                                CONCAT13(bkHiByte,
+                                         CONCAT12(segHiByte,
                                                   *(uint16_t *)
                                                    ((int)&((far_t far *)(entry.ofs + 4))->seg + 1))));
-        *(uint16_t *)((int)&((far_t far *)(entry.ofs + 0x10))->seg + 1) = uVar7;
+        *(uint16_t *)((int)&((far_t far *)(entry.ofs + 0x10))->seg + 1) = dstSeg2;
         *(uint16_t *)((int)&((far_t far *)(entry.ofs + 0x10))->ofs + 1) =(uint16_t) pfVar5;
         if (*(int *)((int)&((far_t far *)(entry.ofs + 0x10))->ofs + 1) == 0 &&
             *(int *)((int)&((far_t far *)(entry.ofs + 0x10))->seg + 1) == 0) {
-          bVar3 = false;
+          wrote = false;
         }
         else {
           _fmemmove((char far *)MK_FP(*(uint16_t *)((int)&((far_t far *)(entry.ofs + 0x10))->seg + 1),
                                   (char *)*(uint16_t *)
                                            ((int)&((far_t far *)(entry.ofs + 0x10))->ofs + 1)),
-                 (char far *)MK_FP(uVar6,pfVar4),*(word *)((int)&((far_t far *)(entry.ofs + 4))->ofs + 1)
+                 (char far *)MK_FP(dstSeg,pfVar4),*(word *)((int)&((far_t far *)(entry.ofs + 4))->ofs + 1)
                 );
-          bVar3 = true;
+          wrote = true;
         }
       }
       else {
-        _fmemmove((char far *)MK_FP(uVar6,pfVar4),
+        _fmemmove((char far *)MK_FP(dstSeg,pfVar4),
                (char far *)MK_FP(*(uint16_t *)((int)&((far_t far *)(entry.ofs + 0x10))->seg + 1),
                                 (char *)*(uint16_t *)
                                          ((int)&((far_t far *)(entry.ofs + 0x10))->ofs + 1)),
                *(word *)((int)&((far_t far *)(entry.ofs + 4))->ofs + 1));
-        bVar3 = true;
-        uVar7 = uVar6;
+        wrote = true;
+        dstSeg2 = dstSeg;
       }
-      if (bVar3) {
+      if (wrote) {
         pfVar5 = (far_t far *)ovr_mkp((uint32_t *)Stsh_2410_47f6.ofs,Stsh_2410_47f6.seg);
-        if ((uVar7 != in_DX) || (pfVar5 != (far_t far *)entry.ofs)) {
+        if ((dstSeg2 != in_DX) || (pfVar5 != (far_t far *)entry.ofs)) {
           recWord0F = *(int *)((int)&((far_t far *)(entry.ofs + 0xc))->seg + 1);
           recWord0D = *(int *)((int)&((far_t far *)(entry.ofs + 0xc))->ofs + 1);
-          uVar6 = *(uint16_t *)((int)&((far_t far *)(entry.ofs + 8))->seg + 1);
-          uVar7 = *(uint16_t *)((int)&((far_t far *)(entry.ofs + 8))->ofs + 1);
-          if (uVar7 != 0 || uVar6 != 0) {
-            *(int *)(uVar7 + 0xf) = recWord0F;
-            *(int *)(uVar7 + 0xd) = recWord0D;
+          entrySeg8 = *(uint16_t *)((int)&((far_t far *)(entry.ofs + 8))->seg + 1);
+          entryOfs8 = *(uint16_t *)((int)&((far_t far *)(entry.ofs + 8))->ofs + 1);
+          if (entryOfs8 != 0 || entrySeg8 != 0) {
+            *(int *)(entryOfs8 + 0xf) = recWord0F;
+            *(int *)(entryOfs8 + 0xd) = recWord0D;
           }
           if (recWord0D != 0 || recWord0F != 0) {
-            *(uint16_t *)(recWord0D + 0xb) = uVar6;
-            *(uint16_t *)(recWord0D + 9) = uVar7;
-            uVar7 = StshCtPtr2.ofs;
-            uVar6 = StshCtPtr2.seg;
+            *(uint16_t *)(recWord0D + 0xb) = entrySeg8;
+            *(uint16_t *)(recWord0D + 9) = entryOfs8;
+            ctOfs = StshCtPtr2.ofs;
+            ctSeg = StshCtPtr2.seg;
           }
-          StshCtPtr2.seg = uVar6;
-          StshCtPtr2.ofs = uVar7;
-          uVar6 = Stsh_2410_47f6.ofs;
+          StshCtPtr2.seg = ctSeg;
+          StshCtPtr2.ofs = ctOfs;
+          blkOfs = Stsh_2410_47f6.ofs;
           *(uint16_t *)((int)&((far_t far *)(entry.ofs + 0xc))->seg + 1) = Stsh_2410_47f6.seg;
-          *(uint16_t *)((int)&((far_t far *)(entry.ofs + 0xc))->ofs + 1) = uVar6;
+          *(uint16_t *)((int)&((far_t far *)(entry.ofs + 0xc))->ofs + 1) = blkOfs;
           *(uint16_t *)((int)&((far_t far *)(entry.ofs + 8))->seg + 1) = 0;
           *(uint16_t *)((int)&((far_t far *)(entry.ofs + 8))->ofs + 1) = 0;
           *(uint16_t far *)((uint8_t far *)MK_FP(Stsh_2410_47f6.seg, Stsh_2410_47f6.ofs) +  0xb) = in_DX;
