@@ -978,32 +978,32 @@ void __cdecl16far ovc13_usesAlignUp4(void)
 void __cdecl16far ovc13_usesBlitLoadRleGfx2(int x,int y,char force)
 
 {
-  uint uVar1;
-  int iVar2;
+  uint cellX;              /* the grid origin, clamped to 4..0x90 */
+  int cellY;               /* the grid row, clamped to 0..0x39 */
   far_t gfx;
   
-  uVar1 = Seed_2000_d110 + x + 2U & 0xfffc;
-  iVar2 = (y + -2) / 3 + Seed_2000_d10e;
-  if (iVar2 < 0) {
-    iVar2 = 0;
+  cellX = Seed_2000_d110 + x + 2U & 0xfffc;
+  cellY = (y + -2) / 3 + Seed_2000_d10e;
+  if (cellY < 0) {
+    cellY = 0;
   }
-  if ((int)uVar1 < 4) {
-    uVar1 = 4;
+  if ((int)cellX < 4) {
+    cellX = 4;
   }
-  if (0x93 < (int)(uVar1 + 3)) {
-    uVar1 = 0x90;
+  if (0x93 < (int)(cellX + 3)) {
+    cellX = 0x90;
   }
-  if (0x39 < iVar2) {
-    iVar2 = 0x39;
+  if (0x39 < cellY) {
+    cellY = 0x39;
   }
-  if (((force != '\0') || (GfxRndSeed != uVar1)) || (GfxRndSeed2 != iVar2)) {
+  if (((force != '\0') || (GfxRndSeed != cellX)) || (GfxRndSeed2 != cellY)) {
     gfx.seg = FontHandle.seg;
     gfx.ofs = FontHandle.ofs;
     ovr_blitLoadRleGfx(gfx,far_from_u32((uint32_t)(0xa000c31d)),0);
     ovr_attact_usesAgntFlag1();
     AgntFlag1 = false;
-    GfxRndSeed2 = iVar2;
-    GfxRndSeed = uVar1;
+    GfxRndSeed2 = cellY;
+    GfxRndSeed = cellX;
     ovr_ovc41_usesAgnt_clear('\x01');
   }
   return;
@@ -1018,32 +1018,32 @@ void __cdecl16far ovc13_usesBlitLoadRleGfx2(int x,int y,char force)
 void __cdecl16far ovc13_usesBlitLoadRleGfx3(int x,int y,char force)
 
 {
-  uint uVar1;
-  int iVar2;
+  uint cellX;              /* the grid origin, clamped to 4..0x90 */
+  int cellY;               /* the grid row, clamped to 0..0x39 */
   far_t gfx;
   
-  uVar1 = PanelGridX + x + 2U & 0xfffc;
-  iVar2 = (y + -2) / 3 + PanelGridY;
-  if (iVar2 < 0) {
-    iVar2 = 0;
+  cellX = PanelGridX + x + 2U & 0xfffc;
+  cellY = (y + -2) / 3 + PanelGridY;
+  if (cellY < 0) {
+    cellY = 0;
   }
-  if ((int)uVar1 < 4) {
-    uVar1 = 4;
+  if ((int)cellX < 4) {
+    cellX = 4;
   }
-  if (0x93 < (int)(uVar1 + 3)) {
-    uVar1 = 0x90;
+  if (0x93 < (int)(cellX + 3)) {
+    cellX = 0x90;
   }
-  if (0x39 < iVar2) {
-    iVar2 = 0x39;
+  if (0x39 < cellY) {
+    cellY = 0x39;
   }
-  if (((force != '\0') || (GfxRndSeed != uVar1)) || (GfxRndSeed2 != iVar2)) {
+  if (((force != '\0') || (GfxRndSeed != cellX)) || (GfxRndSeed2 != cellY)) {
     gfx.seg = FontHandle.seg;
     gfx.ofs = FontHandle.ofs;
     ovr_blitLoadRleGfx(gfx,far_from_u32((uint32_t)(0xa000c31d)),0);
     ovr_attact_usesAgntFlag1();
     AgntFlag1 = false;
-    GfxRndSeed2 = iVar2;
-    GfxRndSeed = uVar1;
+    GfxRndSeed2 = cellY;
+    GfxRndSeed = cellX;
     ovr_ovc41_usesAgnt_clear('\x01');
   }
   return;
