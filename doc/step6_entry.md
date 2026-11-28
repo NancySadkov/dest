@@ -26905,3 +26905,41 @@ deliberate stop, not an oversight.
       3d16:1558 (panel row shading)        -21
       4b0a:09ce (stash record builder)     -48
       4528:1104 (read a save line)         -19
+
+
+## `stshAllocStub` (4b0a:08ee) and `stshAlloc_2` (4b0a:0eda): two identical bodies cleared, grep 3,999 -> 3,911 (-88)
+
+Both routines build one stash record the same way, and both are now down to `unaff_BP` only (which the
+step-5 list does not count):
+
+    puVar1 -> newRec   the record ovr_mkp builds and this returns (13 sites each)
+    uVar4  -> const1000  0x1000, the record's size argument
+              ctLo       StshCtOfs.lo, copied into the new record
+    bVar2  -> carry    the carry out of StshCtOfs.lo + the size
+    in_stack_0000fffa -> mulPtr   LXMUL_at_'s return storage
+    in_stack_0000fffc -> mulLo    the multiply's low word
+    in_stack_00000000 -> mulHi    the multiply's other operand
+
+Each body is a `LXMUL_at_` / `PADD_at_` pair that produces the record address, then ten word stores into
+it (`sz`, `StshCtOfs`, and eight zeroed link/info words), then `stshWriteFile` and `stshFree`.
+
+**Two process notes from this pass.**
+
+1. I first tried to do both bodies in one script with absolute line numbers. The declaration replacement
+   for the *first* body shifts the line numbers of the *second*, and the assert fired on the wrong line.
+   The fix was to run one body per invocation, later body first.
+2. A `strip().endswith(name + ";")` declaration matcher matched **two** lines in one body - the
+   declaration and a `padOfs.ofs = <name>;` assignment. Replaced with a full-line declaration regex
+   (`^\s*<type tokens> name;$`). A related slip left `in_stack_0000fffc` renamed in only two of its three
+   sites; the **linker** caught it (`Undefined symbol _IN_STACK_0000FFFC in module O20.C`), not the
+   compiler.
+
+## Measured (HEAD 452b951d -> this commit)
+
+    grep_checks          3,999 -> 3,911   (-88)
+    REBUILT.EXE          448,082 (unchanged size)
+    build 65/65, LINK.LOG 0 errors
+    compare_state        identical 734 / 7 different / 889 missing (unchanged)
+    diff_dgroup          288/1,805 matched (unchanged)
+    compare_runtime      280 identical / 11 different at entry, init_game and key (unchanged)
+    structural_deficits  two game bodies: 7e7c:0b9c (177/187), 77eb:0d61 (54/58)

@@ -390,44 +390,45 @@ undefined1 * __cdecl16far ovc20_allocBlock(far_t buf,DW sz)
 
 {
   far_t padOfs;
-  uint32_t *puVar1;
+  uint32_t *newRec;         /* the record ovr_mkp builds and this returns */
   uint16_t unaff_BP;
-  bool bVar2;
+  bool carry;               /* the carry out of StshCtOfs.lo + the size */
   far_t fVar3;
-  long in_stack_00000000;
-  uint16_t uVar4;
-  long *in_stack_0000fffa;
-  uint16_t in_stack_0000fffc;
+  long mulHi;               /* the multiply's other operand */
+  uint16_t const1000;       /* 0x1000, the record's size argument */
+  uint16_t ctLo;            /* StshCtOfs.lo, copied into the new record */
+  long *mulPtr;             /* LXMUL_at_'s return storage */
+  uint16_t mulLo;           /* the multiply's low word */
   
   if (StshCount < 0xd93) {
     StshCount = StshCount + 1;
-    LXMUL_at_(in_stack_0000fffa,CONCAT22(unaff_BP,in_stack_0000fffc),in_stack_00000000);
-    uVar4 = 0x1000;
-    fVar3.seg = (uint16_t)in_stack_0000fffa;
+    LXMUL_at_(mulPtr,CONCAT22(unaff_BP,mulLo),mulHi);
+    const1000 = 0x1000;
+    fVar3.seg = (uint16_t)mulPtr;
     fVar3.ofs = 0x1000;
     padOfs.seg = unaff_BP;
-    padOfs.ofs = in_stack_0000fffc;
+    padOfs.ofs = mulLo;
     fVar3 = PADD_at_(fVar3,padOfs);
     fVar3.seg = fVar3.seg;
-    puVar1 = ovr_mkp((uint32_t *)fVar3.ofs,fVar3.seg,uVar4);
-    *(uint16_t *)((int)puVar1 + 7) = sz.hi;
-    *(uint16_t *)((int)puVar1 + 5) = sz.lo;
-    *(undefined1 *)CONCAT22(fVar3.seg,puVar1) = 0;
-    uVar4 = StshCtOfs.lo;
-    *(uint16_t *)((int)puVar1 + 3) = StshCtOfs.hi;
-    *(uint16_t *)((int)puVar1 + 1) = uVar4;
-    *(uint16_t *)((int)puVar1 + 0x13) = 0;
-    *(uint16_t *)((int)puVar1 + 0x11) = 0;
-    bVar2 = CARRY2(StshCtOfs.lo,sz.lo);
+    newRec = ovr_mkp((uint32_t *)fVar3.ofs,fVar3.seg,const1000);
+    *(uint16_t *)((int)newRec + 7) = sz.hi;
+    *(uint16_t *)((int)newRec + 5) = sz.lo;
+    *(undefined1 *)CONCAT22(fVar3.seg,newRec) = 0;
+    ctLo = StshCtOfs.lo;
+    *(uint16_t *)((int)newRec + 3) = StshCtOfs.hi;
+    *(uint16_t *)((int)newRec + 1) = ctLo;
+    *(uint16_t *)((int)newRec + 0x13) = 0;
+    *(uint16_t *)((int)newRec + 0x11) = 0;
+    carry = CARRY2(StshCtOfs.lo,sz.lo);
     StshCtOfs.lo = StshCtOfs.lo + sz.lo;
-    StshCtOfs.hi = StshCtOfs.hi + sz.hi + (uint)bVar2;
-    *(uint16_t *)((int)puVar1 + 0xb) = 0;
-    *(uint16_t *)((int)puVar1 + 9) = 0;
-    *(uint16_t *)((int)puVar1 + 0xf) = 0;
-    *(uint16_t *)((int)puVar1 + 0xd) = 0;
+    StshCtOfs.hi = StshCtOfs.hi + sz.hi + (uint)carry;
+    *(uint16_t *)((int)newRec + 0xb) = 0;
+    *(uint16_t *)((int)newRec + 9) = 0;
+    *(uint16_t *)((int)newRec + 0xf) = 0;
+    *(uint16_t *)((int)newRec + 0xd) = 0;
     stshWriteFile(StshFile,buf,sz,0,0);
     ovr_stshFree(buf);
-    return (undefined1 *)puVar1;
+    return (undefined1 *)newRec;
   }
                     /* WARNING: Subroutine does not return */
   ovr_stExit(0x24);
@@ -689,42 +690,43 @@ long * __cdecl16far stshAlloc_2(long *retStorage,DW sz)
 
 {
   far_t padOfs;
-  uint32_t *puVar1;
+  uint32_t *newRec;         /* the record ovr_mkp builds and this returns */
   uint16_t unaff_BP;
-  bool bVar2;
+  bool carry;               /* the carry out of StshCtOfs.lo + the size */
   far_t fVar3;
-  long in_stack_00000000;
-  uint16_t uVar4;
-  long *in_stack_0000fffa;
-  uint16_t in_stack_0000fffc;
+  long mulHi;               /* the multiply's other operand */
+  uint16_t const1000;       /* 0x1000, the record's size argument */
+  uint16_t ctLo;            /* StshCtOfs.lo, copied into the new record */
+  long *mulPtr;             /* LXMUL_at_'s return storage */
+  uint16_t mulLo;           /* the multiply's low word */
   
   if (StshCount < 0xd93) {
     StshCount = StshCount + 1;
-    LXMUL_at_(in_stack_0000fffa,CONCAT22(unaff_BP,in_stack_0000fffc),in_stack_00000000);
-    uVar4 = 0x1000;
-    fVar3.seg = (uint16_t)in_stack_0000fffa;
+    LXMUL_at_(mulPtr,CONCAT22(unaff_BP,mulLo),mulHi);
+    const1000 = 0x1000;
+    fVar3.seg = (uint16_t)mulPtr;
     fVar3.ofs = 0x1000;
     padOfs.seg = unaff_BP;
-    padOfs.ofs = in_stack_0000fffc;
+    padOfs.ofs = mulLo;
     fVar3 = PADD_at_(fVar3,padOfs);
     fVar3.seg = fVar3.seg;
-    puVar1 = ovr_mkp((uint32_t *)fVar3.ofs,fVar3.seg,uVar4);
-    *(uint16_t *)((int)puVar1 + 7) = sz.lo;
-    *(uint16_t *)((int)puVar1 + 5) =(uint16_t)( retStorage);
-    *(undefined1 *)CONCAT22(fVar3.seg,puVar1) = 0;
-    uVar4 = StshCtOfs.lo;
-    *(uint16_t *)((int)puVar1 + 3) = StshCtOfs.hi;
-    *(uint16_t *)((int)puVar1 + 1) = uVar4;
-    *(uint16_t *)((int)puVar1 + 0x13) = 0;
-    *(uint16_t *)((int)puVar1 + 0x11) = 0;
-    bVar2 = CARRY2(StshCtOfs.lo,(uint)retStorage);
+    newRec = ovr_mkp((uint32_t *)fVar3.ofs,fVar3.seg,const1000);
+    *(uint16_t *)((int)newRec + 7) = sz.lo;
+    *(uint16_t *)((int)newRec + 5) =(uint16_t)( retStorage);
+    *(undefined1 *)CONCAT22(fVar3.seg,newRec) = 0;
+    ctLo = StshCtOfs.lo;
+    *(uint16_t *)((int)newRec + 3) = StshCtOfs.hi;
+    *(uint16_t *)((int)newRec + 1) = ctLo;
+    *(uint16_t *)((int)newRec + 0x13) = 0;
+    *(uint16_t *)((int)newRec + 0x11) = 0;
+    carry = CARRY2(StshCtOfs.lo,(uint)retStorage);
     StshCtOfs.lo = StshCtOfs.lo + (int)retStorage;
-    StshCtOfs.hi = StshCtOfs.hi + sz.lo + (uint)bVar2;
-    *(uint16_t *)((int)puVar1 + 0xb) = 0;
-    *(uint16_t *)((int)puVar1 + 9) = 0;
-    *(uint16_t *)((int)puVar1 + 0xf) = 0;
-    *(uint16_t *)((int)puVar1 + 0xd) = 0;
-    return (long *)puVar1;
+    StshCtOfs.hi = StshCtOfs.hi + sz.lo + (uint)carry;
+    *(uint16_t *)((int)newRec + 0xb) = 0;
+    *(uint16_t *)((int)newRec + 9) = 0;
+    *(uint16_t *)((int)newRec + 0xf) = 0;
+    *(uint16_t *)((int)newRec + 0xd) = 0;
+    return (long *)newRec;
   }
                     /* WARNING: Subroutine does not return */
   ovr_stExit(0x24);
