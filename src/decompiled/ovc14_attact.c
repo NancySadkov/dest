@@ -555,19 +555,19 @@ attact_usesEntities(int entityIndex,uint16_t destX,uint16_t destY,uint16_t flags
 {
   uint16_t x;
   uint16_t y;
-  int iVar1;
+  int entsBase;             /* the Entities array's base address */
   
   (Entities)[entityIndex].base.faction = 0;
   (Entities)[entityIndex].base.state = 0;
-  iVar1 = (int)Entities;
-  x = ((entity_t *)iVar1)[entityIndex].base.destX;
-  y = ((entity_t *)iVar1)[entityIndex].base.destY;
-  if ((*(uint16_t *)((entity_t *)iVar1 + entityIndex) == destX) &&
-     (((entity_t *)iVar1)[entityIndex].base.y == destY)) {
+  entsBase = (int)Entities;
+  x = ((entity_t *)entsBase)[entityIndex].base.destX;
+  y = ((entity_t *)entsBase)[entityIndex].base.destY;
+  if ((*(uint16_t *)((entity_t *)entsBase + entityIndex) == destX) &&
+     (((entity_t *)entsBase)[entityIndex].base.y == destY)) {
     destX = 0;
     destY = 0;
   }
-  ((entity_t *)iVar1)[entityIndex].base.destX = destX;
+  ((entity_t *)entsBase)[entityIndex].base.destX = destX;
   (Entities)[entityIndex].base.destY = destY;
   if ((x != 0) || (y != 0)) {
     attact_usesAlignUp4(x,y,*(char *)((int)&(Entities)[entityIndex].base.entity + 3),CONCAT22(flagsSeg,flagsOfs),0);

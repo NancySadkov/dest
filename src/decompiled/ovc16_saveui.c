@@ -133,7 +133,7 @@ void __cdecl16far saveui_usesBlitLoadRleGfx2(far_t textTable,int rowIndex,int it
 {
   far_t gfx;
   far_t gfx_00;
-  uint16_t *puVar1;
+  uint16_t *entryPtr;       /* textTable.ofs + row * 4, the row's far pointer */
   far_t dst;
   far_t dst_00;
   
@@ -144,8 +144,8 @@ void __cdecl16far saveui_usesBlitLoadRleGfx2(far_t textTable,int rowIndex,int it
   ovr_blitLoadRleGfx(gfx,dst,0);
   TextBlitX = 0x2a;
   TextBlitY = rowIndex * 0xf + 0x1d;
-  puVar1 = (uint16_t *)(textTable.ofs + (rowIndex + itemOffset) * 4);
-  ovr_blitText((char *)*puVar1,(byte *)CONCAT22(Font03.ofs,(byte *)puVar1[1]),Font03.seg,0xde);
+  entryPtr = (uint16_t *)(textTable.ofs + (rowIndex + itemOffset) * 4);
+  ovr_blitText((char *)*entryPtr,(byte *)CONCAT22(Font03.ofs,(byte *)entryPtr[1]),Font03.seg,0xde);
   ovr_ovc28_usesBDADailyTimeCounter(3);
   dst_00.seg = 0xa000;
   dst_00.ofs = rowIndex * 0x12c0 + 0x2096;
@@ -154,8 +154,8 @@ void __cdecl16far saveui_usesBlitLoadRleGfx2(far_t textTable,int rowIndex,int it
   ovr_blitLoadRleGfx(gfx_00,dst_00,0);
   TextBlitX = 0x2a;
   TextBlitY = rowIndex * 0xf + 0x1d;
-  puVar1 = (uint16_t *)(textTable.ofs + (rowIndex + itemOffset) * 4);
-  ovr_blitText((char *)*puVar1,(byte *)CONCAT22(Font03.ofs,(byte *)puVar1[1]),Font03.seg,0xde);
+  entryPtr = (uint16_t *)(textTable.ofs + (rowIndex + itemOffset) * 4);
+  ovr_blitText((char *)*entryPtr,(byte *)CONCAT22(Font03.ofs,(byte *)entryPtr[1]),Font03.seg,0xde);
   return;
 }
 

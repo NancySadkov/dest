@@ -533,17 +533,17 @@ bool __cdecl16far ovc18_textArena(uint16_t x,uint16_t y)
 {
   uint xAligned;
   uint entX;
-  uint uVar3;
+  uint entIdx;              /* 0 .. EntityCount, the entity being matched */
   
   xAligned = ovr_alignUp4(x,0,0);
-  uVar3 = 0;
+  entIdx = 0;
   while( true ) {
-    if (EntityCount <= uVar3) {
+    if (EntityCount <= entIdx) {
       return false;
     }
-    entX = ovr_alignUp4((Entities)[uVar3].base.x,0,0);
-    if ((entX == xAligned) && ((Entities)[uVar3].base.y == y)) break;
-    uVar3 = uVar3 + 1;
+    entX = ovr_alignUp4((Entities)[entIdx].base.x,0,0);
+    if ((entX == xAligned) && ((Entities)[entIdx].base.y == y)) break;
+    entIdx = entIdx + 1;
   }
   return true;
 }

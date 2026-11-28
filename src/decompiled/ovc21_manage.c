@@ -1337,17 +1337,17 @@ void __cdecl16far manage_textHalflingCastle(void)
 byte __cdecl16far manage_findFirstLeader(void)
 
 {
-  byte bVar1;
+  byte leaderIdx;           /* 0 .. GLeaderCount, the leader with a title */
   
-  bVar1 = 0;
+  leaderIdx = 0;
   while( true ) {
-    if (GLeaderCount <= bVar1) {
+    if (GLeaderCount <= leaderIdx) {
       return 0xff;
     }
-    if ((GLeaderSheets[bVar1])->titleIndex != '\0') break;
-    bVar1 = bVar1 + 1;
+    if ((GLeaderSheets[leaderIdx])->titleIndex != '\0') break;
+    leaderIdx = leaderIdx + 1;
   }
-  return bVar1;
+  return leaderIdx;
 }
 
 

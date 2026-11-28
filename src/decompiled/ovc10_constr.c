@@ -287,19 +287,19 @@ uint16_t __cdecl16far
 constr_compute2(uint8_t cornerA,uint8_t cornerB,uint8_t cornerC,byte flags,byte bit)
 
 {
-  char cVar1;
+  char cornerRes;           /* ovr_driver_compute2's verdict */
   uint16_t in_AX;
-  uint16_t uVar2;
+  uint16_t retVal;          /* the packed value every return path produces */
   undefined1 extraout_AH;
   
   if ((flags & bit) == 0) {
-    cVar1 = ovr_driver_compute2(cornerA,cornerB,cornerC);
-    uVar2 = CONCAT11(extraout_AH,cVar1);
+    cornerRes = ovr_driver_compute2(cornerA,cornerB,cornerC);
+    retVal = CONCAT11(extraout_AH,cornerRes);
   }
   else {
-    uVar2 = CONCAT11((char)((uint)in_AX >> 8),0xe2);
+    retVal = CONCAT11((char)((uint)in_AX >> 8),0xe2);
   }
-  return uVar2;
+  return retVal;
 }
 
 

@@ -65,20 +65,20 @@ char __cdecl16far ovc24_usesEntities(int entityIndex)
   char statResult;
   entity_t *peVar3;
   uint16_t entitiesSeg;
-  char cStack_3;
+  char levelAdj;            /* the level plus the rank bonus, then clamped at 0 */
   
   rankBonus = ovr_agnt_compute8(&Entities[entityIndex].base,DAT_2000_d190);
   entitiesSeg = (uint16_t)((ulong)Entities >> 0x10);
   peVar3 = Entities;
-  cStack_3 = peVar3[entityIndex].base.level + rankBonus +
+  levelAdj = peVar3[entityIndex].base.level + rankBonus +
              AgntGs[(uint)peVar3[entityIndex].base.gindex].rank +
              AgntGs[(uint)peVar3[entityIndex].base.gindex].shortName[1] + '\t';
   statResult = ovr_stats_compute4(&peVar3[entityIndex].base,entitiesSeg);
-  cStack_3 = cStack_3 - statResult;
-  if (cStack_3 < '\0') {
-    cStack_3 = '\0';
+  levelAdj = levelAdj - statResult;
+  if (levelAdj < '\0') {
+    levelAdj = '\0';
   }
-  return cStack_3;
+  return levelAdj;
 }
 
 
