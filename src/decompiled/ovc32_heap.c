@@ -282,42 +282,43 @@ far_t * __cdecl16far heapMalloc(far_t *retStorage,uint32_t nbytes)
   long *plVar1;
   long *plVar2;
   far_t far *pfVar3;
-  uint16_t unaff_SI;
-  uint16_t uVar4;
-  long *unaff_DI;
-  uint16_t uVar5;
-  uint32_t in_stack_0000fff2;
-  uint16_t uVar6;
-  uint8_t in_stack_0000fff6;
+  uint16_t siArg;           /* the value the image leaves in SI */
+  uint16_t blockOfs;        /* the block offset heapValidate walks */
+  uint16_t freedOfs;        /* the offset handed to heapFreeSub */
+  long *diArg;              /* the left operand the image leaves in DI */
+  uint16_t bestBlock;       /* the last block that passed validation */
+  uint32_t argWord;         /* the caller's 32-bit argument */
+  uint16_t topWord;         /* the free-list head's high word */
+  uint8_t shiftArg;         /* the shift LXRSH_at_ is given */
   
-  plVar2 = LXRSH_at_(unaff_DI,CONCAT22((int)((ulong)in_stack_0000fff2 >> 0x10),unaff_SI),
-                     in_stack_0000fff6);
-  uVar4 = 0;
-  uVar5 = 0;
+  plVar2 = LXRSH_at_(diArg,CONCAT22((int)((ulong)argWord >> 0x10),siArg),
+                     shiftArg);
+  blockOfs = 0;
+  bestBlock = 0;
   while( true ) {
-    uVar4 = heapValidate(uVar4);
-    if (uVar4 == 0) break;
+    blockOfs = heapValidate(blockOfs);
+    if (blockOfs == 0) break;
     if ((*(int *)((int)(uint32_t *)&_DATA + 2) == 0) && (plVar2 <= (long *)*(uint *)0x0)) {
-      uVar5 = uVar4;
+      bestBlock = blockOfs;
     }
   }
-  if (uVar5 == 0) {
+  if (bestBlock == 0) {
     pfVar3 = (far_t far *)0x0;
   }
   else {
     plVar1 = (long *)*(uint *)0x0;
-    uVar4 = uVar5;
-    uVar6 = *(uint16_t *)((byte *)__C0_ASM_CopyRight + 4);
+    freedOfs = bestBlock;
+    topWord = *(uint16_t *)((byte *)__C0_ASM_CopyRight + 4);
     if (plVar2 < plVar1) {
       *(int *)0x0 = (int)plVar1 - (int)plVar2;
-      uVar4 = (int)plVar1 + (uVar5 - (int)plVar2);
-      uVar6 = uVar5;
+      freedOfs = (int)plVar1 + (bestBlock - (int)plVar2);
+      topWord = bestBlock;
     }
     *(uint16_t *)0x0 = (uint16_t)plVar2;   /* hand fix: 2-byte slot */
-    *(uint16_t *)((int)(uint32_t *)&_DATA + 2) = uVar6;
-    heapFreeSub(uVar4);
-    if (uVar4 < HeapPtr) {
-      HeapPtr = uVar4;
+    *(uint16_t *)((int)(uint32_t *)&_DATA + 2) = topWord;
+    heapFreeSub(freedOfs);
+    if (freedOfs < HeapPtr) {
+      HeapPtr = freedOfs;
     }
     pfVar3 = (far_t far *)__C0_ASM_CopyRight;
   }

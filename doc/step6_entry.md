@@ -26943,3 +26943,34 @@ it (`sz`, `StshCtOfs`, and eight zeroed link/info words), then `stshWriteFile` a
     diff_dgroup          288/1,805 matched (unchanged)
     compare_runtime      280 identical / 11 different at entry, init_game and key (unchanged)
     structural_deficits  two game bodies: 7e7c:0b9c (177/187), 77eb:0d61 (54/58)
+
+
+## `6316:04ec` (heap block realloc): 30 hits down to 0, grep 3,911 -> 3,881 (-30)
+
+    uVar4 -> blockOfs   the block offset heapValidate walks
+             freedOfs   the offset handed to heapFreeSub
+    uVar5 -> bestBlock  the last block that passed validation
+    uVar6 -> topWord    the free-list head's high word
+    unaff_SI -> siArg ;  unaff_DI -> diArg
+    in_stack_0000fff2 -> argWord ;  in_stack_0000fff6 -> shiftArg
+
+The routine walks the heap with `heapValidate` until it returns 0, keeping the last good block; if the
+requested `LXRSH_at_` value lies above the free-list head it splits the block and rewrites the head's
+high word before `heapFreeSub`. `uVar4` is the only split: the validation walk's offset, then the offset
+being freed and compared against `HeapPtr`.
+
+## Measured (HEAD 25b985f8 -> this commit)
+
+    grep_checks          3,911 -> 3,881   (-30)
+    REBUILT.EXE          448,082 (unchanged size)
+    build 65/65, LINK.LOG 0 errors
+    compare_state        identical 734 / 7 different / 889 missing (unchanged)
+    diff_dgroup          288/1,805 matched (unchanged)
+    compare_runtime      280 identical / 11 different at entry, init_game and key (unchanged)
+    structural_deficits  two game bodies: 7e7c:0b9c (177/187), 77eb:0d61 (54/58)
+
+## Turn total (HEAD 452b951d -> here)
+
+    grep_checks          3,999 -> 3,881   (-118)
+      stshAllocStub / stshAlloc_2          -88
+      6316:04ec (heap block realloc)       -30
