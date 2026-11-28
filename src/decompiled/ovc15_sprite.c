@@ -309,11 +309,11 @@ void __cdecl16far agnt_clear(void)
 void __cdecl16far ovc15_fillGridColumn(uint vramOfs)
 
 {
-  uint uVar1;
+  uint i;                   /* 0 .. 10, the row being cleared */
   
   if (vramOfs >> 1 < 0x69) {
-    for (uVar1 = 0; uVar1 < 10; uVar1 = uVar1 + 1) {
-      AgntArrayA[uVar1][(vramOfs >> 1)] = 0xff;
+    for (i = 0; i < 10; i = i + 1) {
+      AgntArrayA[i][(vramOfs >> 1)] = 0xff;
     }
   }
   return;
@@ -328,10 +328,10 @@ void __cdecl16far ovc15_fillGridColumn(uint vramOfs)
 void __cdecl16far ovc15_clearVisited(void)
 
 {
-  int iVar1;
+  int agntIdx;              /* 0 .. AgntCount */
   
-  for (iVar1 = 0; iVar1 < (int)(uint)AgntCount; iVar1 = iVar1 + 1) {
-    Agnts[iVar1].visited = 0;
+  for (agntIdx = 0; agntIdx < (int)(uint)AgntCount; agntIdx = agntIdx + 1) {
+    Agnts[agntIdx].visited = 0;
   }
   return;
 }

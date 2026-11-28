@@ -403,10 +403,10 @@ void __cdecl16far draw_usesPlay_sfx(void)
 void __cdecl16far draw_usesPrintf(void)
 
 {
-  bool bVar1;
-  ulong *puVar2;
+  bool alignRes;            /* ovr_ovc15_usesAlignUp42's verdict */
+  ulong *elapsed;           /* the tick delta the wait compares */
   int in_DX;
-  uint16_t unaff_BP;
+  uint16_t bpArg;           /* the value the image leaves in BP */
   
   MiceUnkState = 1;
   DrawBusy = 1;
@@ -421,10 +421,10 @@ void __cdecl16far draw_usesPrintf(void)
   }
   ovr_agnt_usesAlignToSeg();
   if ((timePassing != '\0') ||
-     (((GPaused == '\0' || ((bVar1 = ovr_ovc15_usesAlignUp42(), bVar1 && (GOngoingBattle == '\0'))))
-      && ((puVar2 = ovr_attact_usesBDADailyTimeCounter
-                              ((ulong *)GDailyTimeCounter,CONCAT22(unaff_BP,(*(uint16_t *)((uint8_t *)&(GDailyTimeCounter) + 2))),0), in_DX != 0 ||
-          ((char *)0x2415a < puVar2)))))) {
+     (((GPaused == '\0' || ((alignRes = ovr_ovc15_usesAlignUp42(), alignRes && (GOngoingBattle == '\0'))))
+      && ((elapsed = ovr_attact_usesBDADailyTimeCounter
+                              ((ulong *)GDailyTimeCounter,CONCAT22(bpArg,(*(uint16_t *)((uint8_t *)&(GDailyTimeCounter) + 2))),0), in_DX != 0 ||
+          ((char *)0x2415a < elapsed)))))) {
     ovr_attact_usesUpdSeason();
   }
   if (GGameInProgress == '\0') {

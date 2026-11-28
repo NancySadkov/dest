@@ -635,23 +635,23 @@ byte __cdecl16far agnt_compute11(agnt_t far *agnt,uint16_t arg2)
 undefined1 __cdecl16far agnt_usesAnimFrame2(agnt_t far *agnt,uint16_t arg2)
 
 {
-  undefined1 uVar1;
+  undefined1 result;        /* 1 when the agent may act */
   
   if (agnt->animFrame == 0xff) {
     if ((char)agnt->health < '\x02') {
-      uVar1 = 1;
+      result = 1;
     }
     else if (agnt->health == 0x4) {
-      uVar1 = 1;
+      result = 1;
     }
     else {
-      uVar1 = 0;
+      result = 0;
     }
   }
   else {
-    uVar1 = 0;
+    result = 0;
   }
-  return uVar1;
+  return result;
 }
 
 

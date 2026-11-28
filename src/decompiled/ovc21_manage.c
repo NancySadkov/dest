@@ -252,7 +252,7 @@ byte __cdecl16far manage_compute4(char_sheet_t far *sheet)
 void * __cdecl16far manage_playerTitle(char_sheet_t far *sheet,...)
 
 {
-  char *pcVar1;
+  char *labelStr;           /* the title or stat label, which the function returns */
   far_t dst;
   uint8_t titlesMap;
   
@@ -260,21 +260,21 @@ void * __cdecl16far manage_playerTitle(char_sheet_t far *sheet,...)
   dst.ofs = (uint16_t)&titlesMap;
   F_SCOPY(far_from_u32((uint32_t)(0x241049a5)),dst,56);
   if (sheet->cls == 0xff) {
-    pcVar1 = (char *)0x28c75;
+    labelStr = (char *)0x28c75;
   }
   else if (sheet->titleIndex == 0) {
     if ((sheet->race < 9) && ((sheet->cls != 6 || (sheet->race < 8)))) {
-      pcVar1 = (char *)0x28c75;
+      labelStr = (char *)0x28c75;
     }
     else {
-      pcVar1 = *(char **)(&titlesMap + (uint)sheet->cls * 8 + (uint)sheet->gender * 4);
+      labelStr = *(char **)(&titlesMap + (uint)sheet->cls * 8 + (uint)sheet->gender * 4);
     }
   }
   else {
-    pcVar1 = (char *)((far_t *)(GStatsLabels + 4) +
+    labelStr = (char *)((far_t *)(GStatsLabels + 4) +
                      (uint)sheet->gender + (uint)sheet->titleIndex * 2)->ofs;
   }
-  return pcVar1;
+  return labelStr;
 }
 
 

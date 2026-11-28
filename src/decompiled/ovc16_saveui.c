@@ -727,7 +727,7 @@ void __cdecl16far saveui_writeLine(int handle,char *text,int count)
 char * __cdecl16far saveui_readLine(int fd)
 
 {
-  char *pcVar1;
+  char *allocLine;          /* the copied line, which the function returns */
   int readRes;             /* read()'s result: 1 when a byte arrived */
   int allocHi;             /* (lineLen + 1) >> 15, the allocation's high word */
   int lineLen;              /* the line length, bounded at 0x4f */
@@ -748,15 +748,15 @@ char * __cdecl16far saveui_readLine(int fd)
   }
   (&lineBuf)[lineLen] = 0x0;
   if (lineLen == 0) {
-    pcVar1 = (char *)0x0;
+    allocLine = (char *)0x0;
   }
   else {
     src = (uint8_t *)CONCAT22(_SS,&lineBuf);
     allocHi = lineLen + 1 >> 0xf;
-    pcVar1 = ovr_stshAlloc((long)(lineLen + 1));
-    pcVar1 = strcpy((char *)CONCAT22(allocHi,pcVar1),(char *)src);
+    allocLine = ovr_stshAlloc((long)(lineLen + 1));
+    allocLine = strcpy((char *)CONCAT22(allocHi,allocLine),(char *)src);
   }
-  return pcVar1;
+  return allocLine;
 }
 
 

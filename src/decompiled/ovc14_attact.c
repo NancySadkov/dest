@@ -1131,7 +1131,8 @@ bool __cdecl16far attact_textArena2(uint *foundIndexOut,uint16_t partyIndex,uint
 {
   uint targetX;
   uint dist;
-  uint uVar3;
+  uint dyVal;               /* base.y - targetY, the row distance */
+  uint destAligned;         /* alignUp4(base.destX), compared with targetX */
   uint signMaskX;
   uint signMaskY;
   uint entityIndex;
@@ -1144,11 +1145,11 @@ bool __cdecl16far attact_textArena2(uint *foundIndexOut,uint16_t partyIndex,uint
     if (*(char *)((int)&(Entities)[entityIndex].base.entity + 3) == (char)partyIndex) {
       dist = ovr_alignUp4((Entities)[entityIndex].base.x,0,0);
       signMaskX = (int)(dist - targetX) >> 0xf;
-      uVar3 = (Entities)[entityIndex].base.y - targetY;
-      signMaskY = (int)uVar3 >> 0xf;
-      dist = ((dist - targetX ^ signMaskX) - signMaskX) + ((uVar3 ^ signMaskY) - signMaskY) * 2;
+      dyVal = (Entities)[entityIndex].base.y - targetY;
+      signMaskY = (int)dyVal >> 0xf;
+      dist = ((dist - targetX ^ signMaskX) - signMaskX) + ((dyVal ^ signMaskY) - signMaskY) * 2;
       if (((bestDist < dist) &&
-          (uVar3 = ovr_alignUp4((Entities)[entityIndex].base.destX,0,0), uVar3 == targetX)) &&
+          (destAligned = ovr_alignUp4((Entities)[entityIndex].base.destX,0,0), destAligned == targetX)) &&
          ((Entities)[entityIndex].base.destY == targetY)) {
         *foundIndexOut = entityIndex;
         bestDist = dist;
