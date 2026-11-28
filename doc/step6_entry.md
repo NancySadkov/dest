@@ -26501,3 +26501,26 @@ the target's aligned x in the flagging test and the entity's own aligned x in th
     diff_dgroup          288/1,805 matched (unchanged)
     compare_runtime      280 identical / 11 different at entry, init_game and key (unchanged)
     structural_deficits  two game bodies: 7e7c:0b9c (177/187), 77eb:0d61 (54/58)
+
+
+## `67d1:0000` (weighted-average helper): 37 hits down to 0, grep 4,397 -> 4,360 (-37)
+
+    uVar2  -> numHi    the LDIV numerator's high word, always 0
+    uVar8  -> divHi    the divisor's high word, always 0
+    uVar4  -> result   the weighted average this returns
+    iVar3  -> termC    the third weighted term, clamped 0..200
+    unaff_DI -> mulArg the multiplier the image leaves in DI
+    unaff_SI -> argLo ;  in_stack_0000fffa -> argWord   the 32-bit argument pair
+
+Three identical `LXMUL_at_` / `LDIV_at_` pairs feed the average, each with the same zero high words - so
+`numHi`/`divHi` are single names even though they are re-zeroed before each division.
+
+## Measured (HEAD 128503ac -> this commit)
+
+    grep_checks          4,397 -> 4,360   (-37)
+    REBUILT.EXE          448,034 (unchanged size)
+    build 65/65, LINK.LOG 0 errors
+    compare_state        identical 734 / 7 different / 889 missing (unchanged)
+    diff_dgroup          288/1,805 matched (unchanged)
+    compare_runtime      280 identical / 11 different at entry, init_game and key (unchanged)
+    structural_deficits  two game bodies: 7e7c:0b9c (177/187), 77eb:0d61 (54/58)
