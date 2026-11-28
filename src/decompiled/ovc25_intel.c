@@ -601,39 +601,40 @@ uint __cdecl16far ovc25_hasBuildingNear(uint16_t x,int y)
 int __cdecl16far ovc25_usesAlignUp46(uint16_t x,uint16_t y,char excluded,uint8_t *foundFlag)
 
 {
-  uint uVar1;
-  uint uVar2;
-  uint uVar3;
-  uint16_t uVar4;
-  undefined1 *in_stack_0000000a;
-  int iStack_4;
+  uint wantX;               /* alignUp4(x), the column being searched */
+  uint targetX2;            /* alignUp4(Entities[i].base.targetX) */
+  uint entityX2;            /* alignUp4(Entities[i].base.x) */
+  uint entIdx;              /* 0 .. EntityCount */
+  uint16_t entSeg;          /* SEG_OF(Entities) */
+  undefined1 *flagSeg;      /* the segment of the caller's foundFlag */
+  int matchCount;           /* how many agents matched but were excluded */
   
-  uVar1 = ovr_alignUp4(x,0,0);
-  iStack_4 = 0;
-  *(undefined1 *)CONCAT22((uint8_t *)foundFlag,in_stack_0000000a) = 0;
-  uVar3 = 0;
+  wantX = ovr_alignUp4(x,0,0);
+  matchCount = 0;
+  *(undefined1 *)CONCAT22((uint8_t *)foundFlag,flagSeg) = 0;
+  entIdx = 0;
   do {
-    if (EntityCount <= uVar3) {
-      return iStack_4;
+    if (EntityCount <= entIdx) {
+      return matchCount;
     }
-    uVar4 = (uint16_t)((ulong)Entities >> 0x10);
-    if ((((*((uint8_t far *)&(Entities)[uVar3].base.flags32 + 1) & 2) != 0) &&
-        (uVar2 = ovr_alignUp4((Entities)[uVar3].base.targetX,0,0), uVar2 == uVar1)) &&
-       ((Entities)[uVar3].base.targetY == y)) {
-      *(undefined1 *)CONCAT22((uint8_t *)foundFlag,in_stack_0000000a) = 1;
+    entSeg = (uint16_t)((ulong)Entities >> 0x10);
+    if ((((*((uint8_t far *)&(Entities)[entIdx].base.flags32 + 1) & 2) != 0) &&
+        (targetX2 = ovr_alignUp4((Entities)[entIdx].base.targetX,0,0), targetX2 == wantX)) &&
+       ((Entities)[entIdx].base.targetY == y)) {
+      *(undefined1 *)CONCAT22((uint8_t *)foundFlag,flagSeg) = 1;
     }
-    uVar2 = ovr_alignUp4((Entities)[uVar3].base.x,0,0);
-    if (uVar2 == uVar1) {
-      uVar4 = (uint16_t)((ulong)Entities >> 0x10);
-      if ((Entities)[uVar3].base.y == y) {
-        if (AgntGs[(uint)(Entities)[uVar3].base.gindex].ai != excluded
+    entityX2 = ovr_alignUp4((Entities)[entIdx].base.x,0,0);
+    if (entityX2 == wantX) {
+      entSeg = (uint16_t)((ulong)Entities >> 0x10);
+      if ((Entities)[entIdx].base.y == y) {
+        if (AgntGs[(uint)(Entities)[entIdx].base.gindex].ai != excluded
            ) {
           return 0xff;
         }
-        iStack_4 = iStack_4 + 1;
+        matchCount = matchCount + 1;
       }
     }
-    uVar3 = uVar3 + 1;
+    entIdx = entIdx + 1;
   } while( true );
 }
 

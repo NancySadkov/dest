@@ -26476,3 +26476,28 @@ and its *destination* aligned x in the retry at 182.
       4528:1ae8 (enemy-mix counts)         -43
       69c8:04c6 (dead declarations)        -19
       5b66:038d (column filler)            -37
+
+
+## `5b66:11cb` (`ovc25_usesAlignUp46`): 31 hits down to 0, grep 4,428 -> 4,397 (-31)
+
+    uVar1  -> wantX        alignUp4(x), the column being searched
+    uVar2  -> targetX2     alignUp4(Entities[i].base.targetX)
+              entityX2     alignUp4(Entities[i].base.x)
+    uVar3  -> entIdx       0 .. EntityCount
+    uVar4  -> entSeg       SEG_OF(Entities)
+    in_stack_0000000a -> flagSeg   the segment of the caller's foundFlag
+    iStack_4 -> matchCount how many agents matched the column but were excluded
+
+The routine scans for an entity standing on `x, y`; the first pass flags the cell when a *target* sits
+there, the second returns 0xff for an excluded agent or counts a match. `uVar2` is the only split: it is
+the target's aligned x in the flagging test and the entity's own aligned x in the counting test.
+
+## Measured (HEAD 54260cb9 -> this commit)
+
+    grep_checks          4,428 -> 4,397   (-31)
+    REBUILT.EXE          448,034 (unchanged size)
+    build 65/65, LINK.LOG 0 errors
+    compare_state        identical 734 / 7 different / 889 missing (unchanged)
+    diff_dgroup          288/1,805 matched (unchanged)
+    compare_runtime      280 identical / 11 different at entry, init_game and key (unchanged)
+    structural_deficits  two game bodies: 7e7c:0b9c (177/187), 77eb:0d61 (54/58)
