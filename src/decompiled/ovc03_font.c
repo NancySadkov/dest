@@ -370,19 +370,19 @@ uint __cdecl16far blitLabel(char far *text,byte far *widths,uint16_t term,uint8_
 int __cdecl16far font_textWidth(char far *text, char far *font, uint16_t arg3, uint16_t arg4, uint16_t arg5)
 
 {
-  int iVar1;
-  int iVar2;
+  int total;                /* the summed widths of the text's glyphs */
+  int charIdx;              /* position in the text */
   
   if (text == (char *)0x0 && (char *)font == (char *)0x0) {
-    iVar1 = 0;
+    total = 0;
   }
   else {
-    iVar1 = 0;
-    for (iVar2 = 0; text[iVar2] != '\0'; iVar2 = iVar2 + 1) {
-      iVar1 = iVar1 + (uint)*(byte *)((*(uint16_t *)((uint8_t *)&(font) + 2)) + (uint)(byte)text[iVar2] + 0xa1);
+    total = 0;
+    for (charIdx = 0; text[charIdx] != '\0'; charIdx = charIdx + 1) {
+      total = total + (uint)*(byte *)((*(uint16_t *)((uint8_t *)&(font) + 2)) + (uint)(byte)text[charIdx] + 0xa1);
     }
   }
-  return iVar1;
+  return total;
 }
 
 

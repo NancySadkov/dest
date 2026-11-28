@@ -459,38 +459,38 @@ far_t * __cdecl16far fmMalloc(far_t *retStorage,uint32_t nbytes)
   far_t *pfVar1;
   uint recovered;
   int in_DX;
-  int iVar3;
-  ulong in_stack_0000fff8;
-  ulong uVar4;
+  int allocSeg;             /* the segment in_DX after each alloc attempt */
+  ulong argPack;            /* the caller's packed argument */
+  ulong allocPack;         /* the packed value the retry loop carries */
   uint16_t mallocSeg;
   
-  uVar4 = in_stack_0000fff8 & 0xffff0000;
+  allocPack = argPack & 0xffff0000;
   ovr_fmFreeAudio(0);
   if (retStorage == (far_t *)0x0 && (int)nbytes == 0) {
                     /* WARNING: Subroutine does not return */
     ovr_stExit(0x1c);
   }
   do {
-    mallocSeg = (uint16_t)(uVar4 >> 0x10);
+    mallocSeg = (uint16_t)(allocPack >> 0x10);
     if (HeapReady == '\0') {
       pfVar1 = farmalloc(retStorage,CONCAT22(mallocSeg,(int)nbytes));
-      iVar3 = in_DX;
+      allocSeg = in_DX;
     }
     else {
       pfVar1 = ovr_heapMalloc(retStorage,CONCAT22(mallocSeg,(int)nbytes));
-      iVar3 = in_DX;
+      allocSeg = in_DX;
     }
-    uVar4 = ZEXT24(pfVar1) << 0x10;
-    in_DX = iVar3;
-    if (pfVar1 == (far_t *)0x0 && iVar3 == 0) {
-      uVar4 = ZEXT24(pfVar1) << 0x10;
+    allocPack = ZEXT24(pfVar1) << 0x10;
+    in_DX = allocSeg;
+    if (pfVar1 == (far_t *)0x0 && allocSeg == 0) {
+      allocPack = ZEXT24(pfVar1) << 0x10;
       recovered = fmMallocRecover();
       if ((recovered & 0xff) == 0) {
         return (far_t *)0x0;
       }
     }
-    pfVar1 = (far_t *)(uVar4 >> 0x10);
-  } while (pfVar1 == (far_t *)0x0 && iVar3 == 0);
+    pfVar1 = (far_t *)(allocPack >> 0x10);
+  } while (pfVar1 == (far_t *)0x0 && allocSeg == 0);
   return pfVar1;
 }
 

@@ -1386,22 +1386,22 @@ void __cdecl16far
 attact_compute3(far_t table,uint16_t index,far_t pctOut,far_t remainderOut,far_t partOut)
 
 {
-  int iVar1;
-  uint16_t uVar2;
-  uint16_t uVar3;
+  int rowHeight;            /* twice the row's height byte */
+  uint16_t tableOfs;        /* table.ofs, the percentage column's base */
+  uint16_t tableSegDead;    /* table.seg, stored and never read */
   
-  uVar3 = table.seg;
-  uVar2 = table.ofs;
-  *(char *)MK_FP(pctOut.seg, pctOut.ofs) = (char)(((0x1c - *(char *)(uVar2 + (index & 0xff) + 9)) * 100) / 0x1c);
-  iVar1 = (int)*(char *)(uVar2 + (index & 0xff) + 9) << 1;
-  if (iVar1 == 0) {
+  tableSegDead = table.seg;
+  tableOfs = table.ofs;
+  *(char *)MK_FP(pctOut.seg, pctOut.ofs) = (char)(((0x1c - *(char *)(tableOfs + (index & 0xff) + 9)) * 100) / 0x1c);
+  rowHeight = (int)*(char *)(tableOfs + (index & 0xff) + 9) << 1;
+  if (rowHeight == 0) {
     *(undefined1 *)MK_FP(partOut.seg, partOut.ofs) = 0;
     *(undefined1 *)MK_FP(remainderOut.seg, remainderOut.ofs) = 0;
   }
   else {
     *(char *)MK_FP(partOut.seg, partOut.ofs) =
          (char)((int)((100 - (uint)*(byte *)MK_FP(pctOut.seg, pctOut.ofs)) *
-                     ((int)*(char *)(uVar2 + (index & 0xff) + 4) + iVar1 / 2 + -0x1c)) / iVar1);
+                     ((int)*(char *)(tableOfs + (index & 0xff) + 4) + rowHeight / 2 + -0x1c)) / rowHeight);
     *(char *)MK_FP(remainderOut.seg, remainderOut.ofs) = ('d' - *(char *)MK_FP(pctOut.seg, pctOut.ofs)) - *(char *)MK_FP(partOut.seg, partOut.ofs);
   }
   return;
