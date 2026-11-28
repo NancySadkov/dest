@@ -26842,3 +26842,31 @@ aliasing itself; only re-reading the diff did.
     diff_dgroup          288/1,805 matched (unchanged)
     compare_runtime      280 identical / 11 different at entry, init_game and key (unchanged)
     structural_deficits  two game bodies: 7e7c:0b9c (177/187), 77eb:0d61 (54/58)
+
+
+## `4b0a:09ce` (stash record builder): 30 hits down to 2, grep 4,066 -> 4,018 (-48)
+
+    psVar4 -> newRec   the record ovr_mkp builds and this returns (19 sites)
+    in_stack_00000006 -> recSeg   the new record's segment, from the caller's stack
+    uStack_6 -> szHi   the size's high word
+    in_stack_0000fffc -> mulLo   the low word of the multiply
+
+`newRec` carries the whole body: the record's `sz`, `ofs` and eleven `info` words are zeroed or copied
+through it before it is returned. The remaining 2 are `unaff_BP`, which the step-5 grep list does not
+count.
+
+## Measured (HEAD 156359af -> this commit)
+
+    grep_checks          4,066 -> 4,018   (-48)
+    REBUILT.EXE          448,066 (unchanged size)
+    build 65/65, LINK.LOG 0 errors
+    compare_state        identical 734 / 7 different / 889 missing (unchanged)
+    diff_dgroup          288/1,805 matched (unchanged)
+    compare_runtime      280 identical / 11 different at entry, init_game and key (unchanged)
+    structural_deficits  two game bodies: 7e7c:0b9c (177/187), 77eb:0d61 (54/58)
+
+## Turn total (HEAD 4a5a9c42 -> here)
+
+    grep_checks          4,087 -> 4,018   (-69)
+      3d16:1558 (panel row shading)        -21
+      4b0a:09ce (stash record builder)     -48

@@ -442,17 +442,17 @@ cte_t * __cdecl16far stshStoreFile(uint8_t *data,uint16_t arg2)
   far_t buf;
   uint16_t ctOfsLo;
   uint16_t sizeLo;
-  cte_t *psVar4;
+  cte_t *newRec;            /* the record ovr_mkp builds and this returns */
   uint16_t unaff_BP;
   bool carry;
   far_t fVar4;
-  uint16_t in_stack_00000006;
+  uint16_t recSeg;          /* the new record's segment, from the caller's stack */
   DW sz_00;
   far_t handle;
   DW DStack_c;
   DW sz;
-  uint16_t uStack_6;
-  uint16_t in_stack_0000fffc;
+  uint16_t szHi;            /* the size's high word */
+  uint16_t mulLo;           /* the low word of the multiply */
   uint16_t ofs;
   
   if (5 < *data) {
@@ -482,47 +482,47 @@ cte_t * __cdecl16far stshStoreFile(uint8_t *data,uint16_t arg2)
   sizeLo = sz.lo;
   if (StshCount < 0xd93) {
     StshCount = StshCount + 1;
-    LXMUL_at_((long *)sz.lo,CONCAT22(uStack_6,sz.hi),CONCAT22(unaff_BP,in_stack_0000fffc));
+    LXMUL_at_((long *)sz.lo,CONCAT22(szHi,sz.hi),CONCAT22(unaff_BP,mulLo));
     DStack_c.lo = 0x1000;
-    fVar4.seg = uStack_6;
+    fVar4.seg = szHi;
     fVar4.ofs = sz.hi;
     fVar4 = PADD_at_(far_from_u32(CONCAT22(DStack_c.hi, DStack_c.lo)),fVar4);
     ofs = fVar4.seg;
-    psVar4 = (cte_t *)ovr_mkp((uint32_t *)fVar4.ofs,ofs,0x1000);
-    (psVar4->sz).hi = sz.hi;
-    (&psVar4->sz)->lo = sizeLo;
-    ((cte_t *)CONCAT22(ofs,psVar4))->state = 0x0;
+    newRec = (cte_t *)ovr_mkp((uint32_t *)fVar4.ofs,ofs,0x1000);
+    (newRec->sz).hi = sz.hi;
+    (&newRec->sz)->lo = sizeLo;
+    ((cte_t *)CONCAT22(ofs,newRec))->state = 0x0;
     ctOfsLo = StshCtOfs.lo;
-    (psVar4->ofs).hi = StshCtOfs.hi;
-    (&psVar4->ofs)->lo = ctOfsLo;
-    (psVar4->info + 10)[0] = 0x0;
-    (psVar4->info + 10)[1] = 0x0;
-    (psVar4->info + 8)[0] = 0x0;
-    (psVar4->info + 8)[1] = 0x0;
+    (newRec->ofs).hi = StshCtOfs.hi;
+    (&newRec->ofs)->lo = ctOfsLo;
+    (newRec->info + 10)[0] = 0x0;
+    (newRec->info + 10)[1] = 0x0;
+    (newRec->info + 8)[0] = 0x0;
+    (newRec->info + 8)[1] = 0x0;
     carry = CARRY2(StshCtOfs.lo,sizeLo);
     StshCtOfs.lo = StshCtOfs.lo + sizeLo;
     StshCtOfs.hi = StshCtOfs.hi + sz.hi + (uint)carry;
-    (psVar4->info + 2)[0] = 0x0;
-    (psVar4->info + 2)[1] = 0x0;
-    psVar4->info[0] = 0x0;
-    psVar4->info[1] = 0x0;
-    (psVar4->info + 6)[0] = 0x0;
-    (psVar4->info + 6)[1] = 0x0;
-    (psVar4->info + 4)[0] = 0x0;
-    (psVar4->info + 4)[1] = 0x0;
+    (newRec->info + 2)[0] = 0x0;
+    (newRec->info + 2)[1] = 0x0;
+    newRec->info[0] = 0x0;
+    newRec->info[1] = 0x0;
+    (newRec->info + 6)[0] = 0x0;
+    (newRec->info + 6)[1] = 0x0;
+    (newRec->info + 4)[0] = 0x0;
+    (newRec->info + 4)[1] = 0x0;
     if (DebugVerbose != false) {
       printf("type %d len %ld \r",*data,sz);
       ovr_biosReadKey();
     }
     sz_00.hi = sz.hi;
     sz_00.lo = sizeLo;
-    buf.seg = in_stack_00000006;
+    buf.seg = recSeg;
     buf.ofs = (uint16_t)data;
     stshWriteFile(StshFile,buf,sz_00,0,0);
-    handle.seg = in_stack_00000006;
+    handle.seg = recSeg;
     handle.ofs = (uint16_t)data;
     ovr_stshFree(handle);
-    return psVar4;
+    return newRec;
   }
                     /* WARNING: Subroutine does not return */
   ovr_stExit(0x24);
