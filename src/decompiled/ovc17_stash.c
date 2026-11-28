@@ -675,58 +675,59 @@ fmReadIntoHimem(char *filename,uint16_t filenameSeg,int skipLo,int skipHi,char u
   long *retStorage;
   long *plVar1;
   uint in_DX;
-  uint unaff_DI;
-  bool bVar2;
+  uint diArg;               /* the value the image leaves in DI */
+  bool borrow;              /* the skip subtracted out of the low word */
+  bool carry;               /* the carry out of the destination offset add */
   far_t handle;
-  uint uStack_e;
-  uint16_t uStack_c;
+  uint dstOfs;              /* the destination offset accumulator */
+  uint16_t dstSeg;          /* the destination segment accumulator */
   long *plStack_a;
-  uint uStack_8;
+  uint remainHi;            /* the high word of the bytes still to copy */
   void *pvStack_6;
   long *plStack_4;
   
   retStorage = (long *)open_wait_unlock_and_disk(filename,0);
   if (-1 < (int)retStorage) {
-    plStack_a = filelength(retStorage,unaff_DI);
-    uStack_8 = in_DX;
+    plStack_a = filelength(retStorage,diArg);
+    remainHi = in_DX;
     if (skipLo != 0 || skipHi != 0) {
-      lseek((int)retStorage,(ulong)(uint)skipHi,unaff_DI);
-      bVar2 = plStack_a < (uint)skipLo;
+      lseek((int)retStorage,(ulong)(uint)skipHi,diArg);
+      borrow = plStack_a < (uint)skipLo;
       plStack_a = (long *)((int)plStack_a - skipLo);
-      uStack_8 = (in_DX - skipHi) - (uint)bVar2;
+      remainHi = (in_DX - skipHi) - (uint)borrow;
     }
-    if ((limitHi <= uStack_8) && ((uStack_8 != limitHi || (limitLo < plStack_a)))) {
-      uStack_8 = limitHi;
+    if ((limitHi <= remainHi) && ((remainHi != limitHi || (limitLo < plStack_a)))) {
+      remainHi = limitHi;
       plStack_a = (long *)limitLo;
     }
     plStack_4 = plStack_a;
-    if (((int)uStack_8 < 0) || (((int)uStack_8 < 1 && (plStack_a < (long *)0xc001)))) {
-      pvStack_6 = stshAlloc((uint32_t)CONCAT22(uStack_8,plStack_a));
+    if (((int)remainHi < 0) || (((int)remainHi < 1 && (plStack_a < (long *)0xc001)))) {
+      pvStack_6 = stshAlloc((uint32_t)CONCAT22(remainHi,plStack_a));
     }
     else {
       pvStack_6 = stshAlloc(0xc000);
     }
-    uStack_c = 0;
-    uStack_e = 0;
-    for (; plStack_a != (long *)0x0 || uStack_8 != 0;
+    dstSeg = 0;
+    dstOfs = 0;
+    for (; plStack_a != (long *)0x0 || remainHi != 0;
         plStack_a = (long *)((int)plStack_a - (int)plVar1)) {
       plVar1 = plStack_a;
-      if ((-1 < (int)uStack_8) && ((0 < (int)uStack_8 || ((long *)0xc000 < plStack_a)))) {
+      if ((-1 < (int)remainHi) && ((0 < (int)remainHi || ((long *)0xc000 < plStack_a)))) {
         plVar1 = (long *)0xc000;
       }
-      plVar1 = (long *)read((int)retStorage,(long *)CONCAT22(plVar1,plStack_4),unaff_DI)
+      plVar1 = (long *)read((int)retStorage,(long *)CONCAT22(plVar1,plStack_4),diArg)
       ;
       if ((plVar1 == (long *)0x0) || (plVar1 == (long *)0xffff)) break;
       if (useEms == '\0') {
-        xms_usesXmsHandle2(uStack_e,uStack_c,(int)pvStack_6,(uint16_t)plStack_4,(uint)plVar1,0);
+        xms_usesXmsHandle2(dstOfs,dstSeg,(int)pvStack_6,(uint16_t)plStack_4,(uint)plVar1,0);
       }
       else {
-        ems_memmove2(uStack_e,uStack_c,(uint16_t)pvStack_6,(uint16_t)plStack_4,(uint16_t)plVar1,0);
+        ems_memmove2(dstOfs,dstSeg,(uint16_t)pvStack_6,(uint16_t)plStack_4,(uint16_t)plVar1,0);
       }
-      bVar2 = CARRY2(uStack_e,(uint)plVar1);
-      uStack_e = uStack_e + (int)plVar1;
-      uStack_c = uStack_c + bVar2;
-      uStack_8 = uStack_8 - (plStack_a < plVar1);
+      carry = CARRY2(dstOfs,(uint)plVar1);
+      dstOfs = dstOfs + (int)plVar1;
+      dstSeg = dstSeg + carry;
+      remainHi = remainHi - (plStack_a < plVar1);
     }
     close((int)retStorage);
     handle.seg = (uint16_t)plStack_4;

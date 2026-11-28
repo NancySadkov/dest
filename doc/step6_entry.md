@@ -26275,3 +26275,34 @@ The 8 remaining hits are `unaff_DI` in `grabLbm`'s other bodies, not this one.
       30e6:0321 (ILBM chunk parser)        -58
       30e6:0024 (ILBM row blitter)         -46
       474a:12dc (allocation probe)         -38
+
+
+## `474a:0ba8` (stash file copy loop): 36 hits down to 0, grep 4,637 -> 4,601 (-36)
+
+    uStack_8  -> remainHi   the high word of the bytes still to copy
+    uStack_e  -> dstOfs     the destination offset accumulator
+    uStack_c  -> dstSeg     the destination segment accumulator
+    bVar2     -> borrow     the skip subtracted out of the low word
+                 carry      the carry out of the destination offset add
+    unaff_DI  -> diArg      the value the image leaves in DI
+
+`bVar2` is the one split: it is the `plStack_a < skipLo` borrow at 694/696 and the
+`CARRY2(dstOfs, plVar1)` carry at 726/728 - two unrelated one-bit values forty lines apart.
+
+## Measured (HEAD 62e8b0ec -> this commit)
+
+    grep_checks          4,637 -> 4,601   (-36)
+    REBUILT.EXE          447,986 (unchanged size)
+    build 65/65, LINK.LOG 0 errors
+    compare_state        identical 734 / 7 different / 889 missing (unchanged)
+    diff_dgroup          288/1,805 matched (unchanged)
+    compare_runtime      280 identical / 11 different at entry, init_game and key (unchanged)
+    structural_deficits  two game bodies: 7e7c:0b9c (177/187), 77eb:0d61 (54/58)
+
+## Turn total (HEAD 80aeb187 -> here)
+
+    grep_checks          4,779 -> 4,601   (-178)
+      30e6:0321 (ILBM chunk parser)        -58
+      30e6:0024 (ILBM row blitter)         -46
+      474a:12dc (allocation probe)         -38
+      474a:0ba8 (file copy loop)           -36
