@@ -695,12 +695,12 @@ void __cdecl16far init_textFilename(void)
 void __cdecl16far init_initGUnits(void)
 
 {
-  int iVar1;
+  int unitIdx;              /* 0 .. 0xf8, the unit record being reset */
   
-  for (iVar1 = 0; iVar1 < 0xf8; iVar1 = iVar1 + 1) {
-    (GUnits + iVar1)->bldType = (byte)iVar1;
-    (GUnits)[iVar1].level = 0xff;
-    (GUnits)[iVar1].unitType = 0xff;
+  for (unitIdx = 0; unitIdx < 0xf8; unitIdx = unitIdx + 1) {
+    (GUnits + unitIdx)->bldType = (byte)unitIdx;
+    (GUnits)[unitIdx].level = 0xff;
+    (GUnits)[unitIdx].unitType = 0xff;
   }
   return;
 }
@@ -1045,8 +1045,8 @@ void __cdecl16far init_usesClearEntities(void)
 
 {
   far_t handle;
-  uint16_t uVar1;
-  uint16_t uVar2;
+  uint16_t groupOfs;        /* randBelow(3) * 3, the season group's palette offset */
+  uint16_t featureCount;    /* randBelow(0x14), the feature count */
   stg_tmp_t *srcOfs;
   uint8_t palette [768];
   
@@ -1065,12 +1065,12 @@ void __cdecl16far init_usesClearEntities(void)
   tickCountHi = 0;
   tickCountLo = 0;
   PlayerIndex = 0;
-  uVar1 = ovr_randBelow(3,0);
-  uVar1 = (uVar1 & 0xff) * 3;
-  seasonGroupBase = (undefined1)uVar1;
+  groupOfs = ovr_randBelow(3,0);
+  groupOfs = (groupOfs & 0xff) * 3;
+  seasonGroupBase = (undefined1)groupOfs;
   if (GameRunning == false) {
-    uVar2 = ovr_randBelow(0x14,0);
-    randomFeatureCount = (undefined1)uVar2;
+    featureCount = ovr_randBelow(0x14,0);
+    randomFeatureCount = (undefined1)featureCount;
   }
   else {
     seasonGroupBase = 0;
@@ -1105,7 +1105,7 @@ void __cdecl16far init_usesClearEntities(void)
   handle.seg = Lbm_nwpanel1.seg;
   handle.ofs = Lbm_nwpanel1.ofs;
   srcOfs = ovr_stshLoadGfx(handle);
-  ovr_calcSeasonPalette(srcOfs->cmap,uVar1,palette,_SS,0,0);
+  ovr_calcSeasonPalette(srcOfs->cmap,groupOfs,palette,_SS,0,0);
   if (GameRunning == false) {
     ovr_vgaSetPalette8bit(palette,0);
   }

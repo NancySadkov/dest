@@ -190,24 +190,24 @@ void __cdecl16far stshStubifyFromSrc(int src,int dst,uint16_t arg3)
 void __cdecl16far StubifyCopy1to0_alt(int index)
 
 {
-  uint16_t uVar1;
+  uint16_t gfxOfs;          /* the source entry's offset, copied across */
   
-  uVar1 = ((far_t *)(BldGfxNormal + 1) + index * 3)->ofs;
+  gfxOfs = ((far_t *)(BldGfxNormal + 1) + index * 3)->ofs;
   BldGfxNormal[index * 3].seg =
        BldGfxNormal[1 + index * 3].seg;
-  ((far_t far *)BldGfxNormal + index * 3)->ofs = uVar1;
-  uVar1 = ((far_t *)(BldGfxNormal + 1) + index * 3)->ofs;
+  ((far_t far *)BldGfxNormal + index * 3)->ofs = gfxOfs;
+  gfxOfs = ((far_t *)(BldGfxNormal + 1) + index * 3)->ofs;
   BldGfxNormal[2 + index * 3].seg =
        BldGfxNormal[1 + index * 3].seg;
-  ((far_t *)(BldGfxNormal + 2) + index * 3)->ofs = uVar1;
-  uVar1 = ((far_t *)(BldGfxRuin + 1) + index * 3)->ofs;
+  ((far_t *)(BldGfxNormal + 2) + index * 3)->ofs = gfxOfs;
+  gfxOfs = ((far_t *)(BldGfxRuin + 1) + index * 3)->ofs;
   BldGfxRuin[index * 3].seg =
        BldGfxRuin[1 + index * 3].seg;
-  ((far_t far *)BldGfxRuin + index * 3)->ofs = uVar1;
-  uVar1 = ((far_t *)(BldGfxRuin + 1) + index * 3)->ofs;
+  ((far_t far *)BldGfxRuin + index * 3)->ofs = gfxOfs;
+  gfxOfs = ((far_t *)(BldGfxRuin + 1) + index * 3)->ofs;
   BldGfxRuin[2 + index * 3].seg =
        BldGfxRuin[1 + index * 3].seg;
-  ((far_t *)(BldGfxRuin + 2) + index * 3)->ofs = uVar1;
+  ((far_t *)(BldGfxRuin + 2) + index * 3)->ofs = gfxOfs;
   return;
 }
 

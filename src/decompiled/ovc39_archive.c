@@ -64,17 +64,17 @@ int __cdecl16far ovc39_loadArchiveEntry(byte fileId)
 char * __cdecl16far ovc39_lordOrLady(void)
 
 {
-  byte bVar1;
-  char *pcVar2;
+  byte firstLeader;         /* ovr_manage_findFirstLeader's index, or 0xff */
+  char *titleStr;           /* "lord" or "lady", which the function returns */
   
-  bVar1 = ovr_manage_findFirstLeader();
-  if ((bVar1 == 0xff) || ((GLeaderSheets[bVar1])->gender == '\0')) {
-    pcVar2 = (char *)"lord";
+  firstLeader = ovr_manage_findFirstLeader();
+  if ((firstLeader == 0xff) || ((GLeaderSheets[firstLeader])->gender == '\0')) {
+    titleStr = (char *)"lord";
   }
   else {
-    pcVar2 = (char *)"lady";
+    titleStr = (char *)"lady";
   }
-  return pcVar2;
+  return titleStr;
 }
 
 

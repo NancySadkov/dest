@@ -319,23 +319,23 @@ int __cdecl16far attact_usesSquareRecCount(int x,int y)
 void __cdecl16far attact_usesSquareRecCount2(void)
 
 {
-  uint uVar1;
+  uint recIdx;              /* 0 .. SquareRecCount, the record being matched */
   
-  uVar1 = 0;
+  recIdx = 0;
   while( true ) {
-    if (SquareRecCount <= uVar1) {
+    if (SquareRecCount <= recIdx) {
       SquareRecX = GfxRndSeed;
       SquareRecY = GfxRndSeed2;
       _fmemmove((char far *)MK_FP(0x2410,0x9074),(char *)&SquareRecX,0x13);
       SquareRecIndex = SquareRecCount;
       return;
     }
-    if ((*(int *)(uVar1 * 0x13) == GfxRndSeed) && (*(int *)((uint8_t *)&SquareRecs[uVar1] + 2) == GfxRndSeed2))
+    if ((*(int *)(recIdx * 0x13) == GfxRndSeed) && (*(int *)((uint8_t *)&SquareRecs[recIdx] + 2) == GfxRndSeed2))
     break;
-    uVar1 = uVar1 + 1;
+    recIdx = recIdx + 1;
   }
-  _fmemmove((char far *)MK_FP(0x2410,0x9074),(char far *)MK_FP(0x17f8,(char *)(uVar1 * 0x13)),0x13);
-  SquareRecIndex = uVar1;
+  _fmemmove((char far *)MK_FP(0x2410,0x9074),(char far *)MK_FP(0x17f8,(char *)(recIdx * 0x13)),0x13);
+  SquareRecIndex = recIdx;
   return;
 }
 
