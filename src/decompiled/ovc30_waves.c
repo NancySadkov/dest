@@ -415,18 +415,18 @@ void __cdecl16far ovc30_usesRandBelow2(int centerX,int centerY,uint16_t arg3)
 
 {
   uint16_t randPick;
-  uint uVar2;
-  int iVar3;
-  int iStack_6;
+  uint cellRes;             /* ovr_ovc45_compute4's verdict */
+  int dy;                   /* -8 .. 8, the column offset */
+  int dx;                   /* -0xc .. 0xc, the row offset */
   
-  for (iStack_6 = -0xc; iStack_6 < 0xd; iStack_6 = iStack_6 + 1) {
-    for (iVar3 = -8; iVar3 < 9; iVar3 = iVar3 + 1) {
+  for (dx = -0xc; dx < 0xd; dx = dx + 1) {
+    for (dy = -8; dy < 9; dy = dy + 1) {
       randPick = ovr_randBelow(2,0);
       if ((randPick & 0xff) == 0) {
-        uVar2 = ovr_ovc45_compute4(centerX + iStack_6,centerY + iVar3,0);
-        if ((char)uVar2 != '\0') {
+        cellRes = ovr_ovc45_compute4(centerX + dx,centerY + dy,0);
+        if ((char)cellRes != '\0') {
           randPick = ovr_randBelow(9,0);
-          (*(short (*) [148] [60])GUnitGrid)[centerX + iStack_6][centerY + iVar3] =
+          (*(short (*) [148] [60])GUnitGrid)[centerX + dx][centerY + dy] =
                (randPick & 0xff) + 0xef;
         }
       }

@@ -1180,18 +1180,20 @@ uint __cdecl16far init_getMapFlags(int x,int y)
 int __cdecl16far init_sumMapCells2x2(int x,int y)
 
 {
-  uint uVar1;
-  uint uVar2;
-  int iVar3;
+  uint cellA;               /* getMapCell(x, y) */
+  uint cellB;               /* getMapCell(x, y+1) */
+  uint cellC;               /* getMapCell(x+1, y+1) */
+  uint cellRight;           /* getMapCell(x+1, y) */
+  int sum;                  /* the four cells' low bytes, summed */
   
-  uVar1 = init_getMapCell(x,y,0);
-  uVar1 = uVar1 & 0xff;
-  uVar2 = init_getMapCell(x + 1,y,0);
-  iVar3 = uVar1 + (uVar2 & 0xff);
-  uVar1 = init_getMapCell(x,y + 1,0);
-  iVar3 = iVar3 + (uVar1 & 0xff);
-  uVar1 = init_getMapCell(x + 1,y + 1,0);
-  return iVar3 + (uVar1 & 0xff);
+  cellA = init_getMapCell(x,y,0);
+  cellA = cellA & 0xff;
+  cellRight = init_getMapCell(x + 1,y,0);
+  sum = cellA + (cellRight & 0xff);
+  cellB = init_getMapCell(x,y + 1,0);
+  sum = sum + (cellB & 0xff);
+  cellC = init_getMapCell(x + 1,y + 1,0);
+  return sum + (cellC & 0xff);
 }
 
 
