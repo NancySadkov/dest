@@ -16,8 +16,8 @@ void __cdecl16far stshUniqueColorsRemap(stg_tmp_t *gfx,uint16_t arg2)
 {
   uint16_t si;
   uint16_t i;
-  uint uVar1;
-  uint16_t in_stack_00000006;
+  uint colorIdx;            /* 0 .. 0x100: the palette entry being remapped */
+  uint16_t gfxSegArg;       /* the segment of the graphic the palette is read from */
   uint8_t cmap [769];
   uint8_t c;
   
@@ -33,20 +33,20 @@ void __cdecl16far stshUniqueColorsRemap(stg_tmp_t *gfx,uint16_t arg2)
     }
     *(uint8_t *)((gfx->aptr).ofs + i) = c;
   }
-  _fmemmove((char far *)MK_FP(_SS,cmap),(char far *)MK_FP(in_stack_00000006,gfx),0x300);
-  for (uVar1 = 0; uVar1 < 0x100; uVar1 = uVar1 + 1) {
-    if ((uVar1 < 0x50) || (0x9f < uVar1)) {
-      si = uVar1;
-      if ((0x9f < uVar1) && (uVar1 < 0xd0)) {
-        si = uVar1 - 0x50;
+  _fmemmove((char far *)MK_FP(_SS,cmap),(char far *)MK_FP(gfxSegArg,gfx),0x300);
+  for (colorIdx = 0; colorIdx < 0x100; colorIdx = colorIdx + 1) {
+    if ((colorIdx < 0x50) || (0x9f < colorIdx)) {
+      si = colorIdx;
+      if ((0x9f < colorIdx) && (colorIdx < 0xd0)) {
+        si = colorIdx - 0x50;
       }
     }
     else {
-      si = uVar1 + 0x30;
+      si = colorIdx + 0x30;
     }
-    gfx->cmap[uVar1 * 3] = cmap[si * 3];
-    gfx->cmap[uVar1 * 3 + 1] = cmap[si * 3 + 1];
-    gfx->cmap[uVar1 * 3 + 2] = cmap[si * 3 + 2];
+    gfx->cmap[colorIdx * 3] = cmap[si * 3];
+    gfx->cmap[colorIdx * 3 + 1] = cmap[si * 3 + 1];
+    gfx->cmap[colorIdx * 3 + 2] = cmap[si * 3 + 2];
   }
   return;
 }

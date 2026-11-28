@@ -264,12 +264,12 @@ ovc07_usesLDIV_at_(int ofs1,int row1,int ofs2,int row2,uint8_t colour,brect_t *r
   long *plVar7;
   int deltaHi;               /* the high word of a 32-bit delta */
   int divHi;                /* the high word of the division numerator */
-  int iVar10;
+  int curRow;              /* the current endpoint's row */
+  int yDiffSign;            /* the high word of (clip - curRow), for the divide */
   uint unaff_SI;
   uint16_t unaff_DI;
   bool anyOut;              /* either endpoint is still outside */
   long lVar12;
-  uint16_t in_stack_00000010;
   uint3 out2;                /* the second endpoint's packed outcodes */
   byte outcodeB;            /* the second endpoint's outcode byte */
   ulong b;
@@ -313,12 +313,12 @@ ovc07_usesLDIV_at_(int ofs1,int row1,int ofs2,int row2,uint8_t colour,brect_t *r
   outcodeA = outcodeA & outcodeB;
   while ((outcodeA == 0 && (anyOut))) {
     curOfs = (uint8_t *)ofs1;
-    iVar10 = row1;
+    curRow = row1;
     b = outpack;
     if ((char)(outpack >> 0x18) == '\0') {
       b = CONCAT13((char)(outpack >> 0x10),(uint3)(uint)outpack);
       curOfs = (uint8_t *)ofs2;
-      iVar10 = row2;
+      curRow = row2;
       ofs2 = ofs1;
       row2 = row1;
     }
@@ -326,13 +326,13 @@ ovc07_usesLDIV_at_(int ofs1,int row1,int ofs2,int row2,uint8_t colour,brect_t *r
     if ((b & 0x1000000) == 0) {
       if ((b & 0x2000000) == 0) {
         if ((b & 0x4000000) == 0) {
-          row1 = iVar10;
+          row1 = curRow;
           if ((b & 0x8000000) != 0) {
-            plVar6 = (long *)(row2 - iVar10);
+            plVar6 = (long *)(row2 - curRow);
             deltaHi = (int)plVar6 >> 0xf;
-            iVar10 = clipY1 - iVar10 >> 0xf;
+            yDiffSign = clipY1 - yDiffSign >> 0xf;
             plVar7 = LXMUL_at_(plVar6,CONCAT22(unaff_DI,deltaHi),b);
-            lVar12 = LDIV_at_((long)CONCAT22(iVar10,plVar7),(long)CONCAT22(deltaHi,plVar6));
+            lVar12 = LDIV_at_((long)CONCAT22(yDiffSign,plVar7),(long)CONCAT22(deltaHi,plVar6));
             ofs1 = ofs1 + (int)lVar12;
             row1 = clipY1;
           }
@@ -344,15 +344,15 @@ ovc07_usesLDIV_at_(int ofs1,int row1,int ofs2,int row2,uint8_t colour,brect_t *r
           plVar7 = LXMUL_at_(plVar6,CONCAT22(unaff_DI,deltaHi),b);
           lVar12 = LDIV_at_((long)CONCAT22(divHi,plVar7),(long)CONCAT22(deltaHi,plVar6));
           ofs1 = (int)clipX1;
-          row1 = iVar10 + (int)lVar12;
+          row1 = curRow + (int)lVar12;
         }
       }
       else {
-        plVar6 = (long *)(row2 - iVar10);
+        plVar6 = (long *)(row2 - curRow);
         deltaHi = (int)plVar6 >> 0xf;
-        iVar10 = clipY0 - iVar10 >> 0xf;
+        yDiffSign = clipY0 - yDiffSign >> 0xf;
         plVar7 = LXMUL_at_(plVar6,CONCAT22(unaff_DI,deltaHi),b);
-        lVar12 = LDIV_at_((long)CONCAT22(iVar10,plVar7),(long)CONCAT22(deltaHi,plVar6));
+        lVar12 = LDIV_at_((long)CONCAT22(yDiffSign,plVar7),(long)CONCAT22(deltaHi,plVar6));
         ofs1 = (int)(ofs1 + (int)lVar12);
         row1 = clipY0;
       }
@@ -364,7 +364,7 @@ ovc07_usesLDIV_at_(int ofs1,int row1,int ofs2,int row2,uint8_t colour,brect_t *r
       plVar7 = LXMUL_at_(plVar6,CONCAT22(unaff_DI,deltaHi),b);
       lVar12 = LDIV_at_((long)CONCAT22(divHi,plVar7),(long)CONCAT22(deltaHi,plVar6));
       ofs1 = (int)clipX0;
-      row1 = iVar10 + (int)lVar12;
+      row1 = curRow + (int)lVar12;
     }
     outpack = b & 0xffffff;
     if (ofs1 < (int)clipX0) {
