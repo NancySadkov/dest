@@ -14,18 +14,18 @@
 void __cdecl16far draw_menuRowBar(int menuItem,uint16_t dstSeg)
 
 {
-  uint uVar1;
+  uint barOfs;              /* the menu item scaled into the bar's 0x17-pixel range */
   uint y1;
   
   if ((menuItem < 5) && (((uint8_t *)MenuItemEnabled)[menuItem] != 0xff)) {
-    uVar1 = ovr_attact_usesLDIV_at_((uint8_t)menuItem);
-    uVar1 = ((uVar1 & 0xff) * 0x17) / 0x51;
+    barOfs = ovr_attact_usesLDIV_at_((uint8_t)menuItem);
+    barOfs = ((barOfs & 0xff) * 0x17) / 0x51;
     y1 = menuItem * 0xd + 0x91;
-    if (uVar1 != 0) {
-      ovr_driver_fillRect(0x124,y1,uVar1 + 0x123,y1,SpecialColors[6],dstSeg,0,0,0,0,0);
+    if (barOfs != 0) {
+      ovr_driver_fillRect(0x124,y1,barOfs + 0x123,y1,SpecialColors[6],dstSeg,0,0,0,0,0);
     }
-    if (uVar1 < 0x16) {
-      ovr_driver_fillRect(uVar1 + 0x124,y1,0x139,y1,SpecialColors[7],dstSeg,0,0,0,0,0);
+    if (barOfs < 0x16) {
+      ovr_driver_fillRect(barOfs + 0x124,y1,0x139,y1,SpecialColors[7],dstSeg,0,0,0,0,0);
     }
   }
   return;

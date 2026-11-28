@@ -2152,8 +2152,8 @@ uint16_t __cdecl16far ovc22_usesGMapFlags2(char skipCheck,int x1,int y1,int x2,i
 {
   uint16_t axIn;           /* AX on entry, as the image's caller passed it */
   uint16_t result;
-  int iVar2;
-  byte bVar3;
+  int deadY;                /* stepY, then the doubled x; only its high byte is used */
+  byte retHi;               /* the high byte of the folded pair, returned << 8 */
   int dy;
   int dx;
   int stepY;
@@ -2169,15 +2169,15 @@ uint16_t __cdecl16far ovc22_usesGMapFlags2(char skipCheck,int x1,int y1,int x2,i
         dx = stepX;
         dy = stepY;
         result = (uint16_t)((ulong)GMapFlags >> 0x10);
-        iVar2 = stepY;
+        deadY = stepY;
         if ((stepX != 0) &&
-           (iVar2 = (x1 + stepX) * 2,
+           (deadY = (x1 + stepX) * 2,
            ((*(short (*) [60] [148])GMapFlags)[y1][x1 + stepX] & 3U) != 0)) {
           dx = 0;
         }
-        bVar3 = (byte)((uint)iVar2 >> 8);
+        retHi = (byte)((uint)deadY >> 8);
         if ((stepY != 0) &&
-           (bVar3 = (byte)((uint)(x1 * 2) >> 8),
+           (retHi = (byte)((uint)(x1 * 2) >> 8),
            ((*(short (*) [60] [148])GMapFlags)[y1 + stepY][x1] & 3U) != 0)) {
           dy = 0;
         }
@@ -2202,7 +2202,7 @@ uint16_t __cdecl16far ovc22_usesGMapFlags2(char skipCheck,int x1,int y1,int x2,i
         }
         toggle = '\x01' - (toggle != '\0');
       }
-      return (uint)bVar3 << 8;
+      return (uint)retHi << 8;
     }
     result = 1;
   }

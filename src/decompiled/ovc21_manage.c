@@ -1634,25 +1634,25 @@ void __cdecl16far manage_settlementScreen(byte partyIndex)
 char far * __cdecl16far litoa10(char far *buf,long n)
 
 {
-  bool bVar1;
+  bool negative;            /* set when the value was negated */
   size_t textLen;
   uint16_t len;
-  bool bVar3;
+  bool borrow;              /* the borrow out of the low word's negation */
   uint32_t digit;
   long dividend;
   long lVar4;
-  int in_stack_0000000a;
+  int valueArg;            /* the caller's value, negated when negative */
   
-  if ((in_stack_0000000a < 1) && (in_stack_0000000a < 0)) {
-    bVar1 = true;
-    bVar3 = (*(uint16_t *)((uint8_t *)&(n) + 2)) != 0;
+  if ((valueArg < 1) && (valueArg < 0)) {
+    negative = true;
+    borrow = (*(uint16_t *)((uint8_t *)&(n) + 2)) != 0;
     (*(uint16_t *)((uint8_t *)&(n) + 2)) = -(*(uint16_t *)((uint8_t *)&(n) + 2));
-    in_stack_0000000a = -(uint)bVar3 - in_stack_0000000a;
+    valueArg = -(uint)borrow - valueArg;
   }
   else {
-    bVar1 = false;
+    negative = false;
   }
-  dividend = CONCAT22(in_stack_0000000a,(*(uint16_t *)((uint8_t *)&(n) + 2)));
+  dividend = CONCAT22(valueArg,(*(uint16_t *)((uint8_t *)&(n) + 2)));
   digit = LMOD_at_(dividend,10);
   *(char *)CONCAT22((uint16_t)n,buf) = (char)digit + '0';
   buf[1] = '\0';
@@ -1671,7 +1671,7 @@ char far * __cdecl16far litoa10(char far *buf,long n)
     lVar4 = LMOD_at_(dividend,10);
     *(char *)CONCAT22((uint16_t)n,buf) = (char)lVar4 + '0';
   }
-  if (bVar1) {
+  if (negative) {
     textLen = strlen((char *)CONCAT22((uint16_t)n,buf));
     _fmemmove((char far *)MK_FP((uint16_t)n,buf + 1),(char far *)MK_FP((uint16_t)n,buf),len + 1)
     ;
