@@ -740,26 +740,27 @@ void __cdecl16far ovc24_usesLDIV_at_(int entityIndex)
   uint randVal;
   long *plVar5;
   int randSign;
-  uint16_t unaff_SI;
+  uint16_t siArg;           /* the value the image leaves in SI */
   long lVar7;
   undefined1 scaleLo;
   undefined1 scaleHi;
-  uint16_t uVar10;
-  byte in_stack_0000fffc;
+  uint16_t packHi;          /* zero, the high word of the scaled value */
+  uint16_t entSeg;          /* Entities' segment, handed to agnt_compute8 */
+  byte shiftArg;            /* the shift count handed to LXLSH_at_ */
   
-  uVar10 = 0;
+  packHi = 0;
   scaleLo = 0;
   scaleHi = 0x80;
   randVal = rand();
   randSign = (int)randVal >> 0xf;
-  plVar5 = LXLSH_at_((long *)CONCAT11(scaleHi,scaleLo),CONCAT22(unaff_SI,uVar10),in_stack_0000fffc);
-  lVar7 = LDIV_at_((long)CONCAT22(randSign,plVar5),CONCAT22(uVar10,CONCAT11(scaleHi,scaleLo)));
+  plVar5 = LXLSH_at_((long *)CONCAT11(scaleHi,scaleLo),CONCAT22(siArg,packHi),shiftArg);
+  lVar7 = LDIV_at_((long)CONCAT22(randSign,plVar5),CONCAT22(packHi,CONCAT11(scaleHi,scaleLo)));
   if ((int)lVar7 == 0) {
-    uVar10 = (uint16_t)((ulong)Entities >> 0x10);
+    entSeg = (uint16_t)((ulong)Entities >> 0x10);
     if (((AgntGs[(uint)(Entities)[entityIndex].base.gindex].flags & 0x2000) != 0
-        ) && (stepVal = ovr_agnt_compute8((agnt_t far *)((uint8_t *)&(Entities)[entityIndex]),uVar10),
+        ) && (stepVal = ovr_agnt_compute8((agnt_t far *)((uint8_t *)&(Entities)[entityIndex]),entSeg),
              -1 < (char)stepVal)) {
-      uVar10 = (uint16_t)((ulong)Entities >> 0x10);
+      entSeg = (uint16_t)((ulong)Entities >> 0x10);
       dirBase = (Entities)[entityIndex].dir -
               (Entities)[entityIndex].dir % 6;
       dirStep = ovr_ovc22_compute3(stepVal - 1);

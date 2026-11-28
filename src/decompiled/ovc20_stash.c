@@ -307,21 +307,21 @@ void __cdecl16far stshReadFile(int handle,far_t dst,DW nbytes,uint16_t arg4)
 {
   uint16_t remaining;
   uint16_t dstSeg;
-  uint uVar3;
-  uint16_t unaff_DI;
+  uint chunkLen;            /* bytes handled in this pass, at most 0xc000 */
+  uint16_t diArg;           /* the value the image leaves in DI */
   far_t pdst;
   
   do {
-    if ((0 < (int)nbytes.hi) || ((uVar3 = nbytes.lo, -1 < (long)CONCAT22(nbytes.hi, nbytes.lo) && (0xbfff < nbytes.lo)))) {
-      uVar3 = 0xc000;
+    if ((0 < (int)nbytes.hi) || ((chunkLen = nbytes.lo, -1 < (long)CONCAT22(nbytes.hi, nbytes.lo) && (0xbfff < nbytes.lo)))) {
+      chunkLen = 0xc000;
     }
-    pdst.ofs = (uint16_t)ovr_mkp((uint32_t *)dst.ofs,dst.seg,unaff_DI);
+    pdst.ofs = (uint16_t)ovr_mkp((uint32_t *)dst.ofs,dst.seg,diArg);
     dstSeg = pdst.seg;
-    read(handle,(void *)CONCAT22(uVar3,pdst.seg),unaff_DI);
+    read(handle,(void *)CONCAT22(chunkLen,pdst.seg),diArg);
     dst.seg = pdst.seg;
-    dst.ofs = pdst.ofs + uVar3;
-    remaining = nbytes.lo - uVar3;
-    nbytes.hi = nbytes.hi - (nbytes.lo < uVar3);
+    dst.ofs = pdst.ofs + chunkLen;
+    remaining = nbytes.lo - chunkLen;
+    nbytes.hi = nbytes.hi - (nbytes.lo < chunkLen);
     nbytes.lo = remaining;
     pdst.seg = dstSeg;
   } while (remaining != 0 || nbytes.hi != 0);

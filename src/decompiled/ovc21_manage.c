@@ -650,12 +650,12 @@ void __cdecl16far manage_usesLitoa10(char_sheet_t far *sheet)
 byte __cdecl16far manage_statSelectable(byte statIndex,char_sheet_t *sheet)
 
 {
-  byte bVar1;
-  int in_stack_00000006;
+  byte slot;                /* 0 .. 3, the leader slot tested */
+  int basePtr;              /* the leader array the stats are read from */
   
-  if (*(byte *)(in_stack_00000006 + (uint)statIndex + 0x29) < 0x12) {
-    for (bVar1 = 0; bVar1 < 3; bVar1 = bVar1 + 1) {
-      if ((10 < *(byte *)(in_stack_00000006 + (uint)bVar1 + 0x29)) && (statIndex != bVar1)) {
+  if (*(byte *)(basePtr + (uint)statIndex + 0x29) < 0x12) {
+    for (slot = 0; slot < 3; slot = slot + 1) {
+      if ((10 < *(byte *)(basePtr + (uint)slot + 0x29)) && (statIndex != slot)) {
         return 1;
       }
     }

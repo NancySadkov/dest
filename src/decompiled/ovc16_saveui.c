@@ -227,8 +227,8 @@ void __cdecl16far saveui_usesBlitGfx10(far_t gfx,char *text,byte *widths,uint *c
 {
   far_t gfx_00;
   far_t gfx_01;
-  uint16_t uVar1;
-  uint16_t in_stack_00000004;
+  uint16_t textY;           /* the row's y, row * 0xf + 0x1d */
+  uint16_t gfxOfs;          /* the graphic's offset, from the caller's stack */
   far_t dst;
   uint8_t rect;
   
@@ -236,10 +236,10 @@ void __cdecl16far saveui_usesBlitGfx10(far_t gfx,char *text,byte *widths,uint *c
   dst.ofs = (uint16_t)&rect;
   F_SCOPY(far_from_u32((uint32_t)(0x241026ad)),dst,10);
   rect = *(uint *)CONCAT22((byte *)widths,(*(uint16_t *)((uint8_t *)&(text) + 2)));
-  uVar1 = (*(uint16_t *)((uint8_t *)&(widths) + 2)) * 0xf + 0x1d;
+  textY = (*(uint16_t *)((uint8_t *)&(widths) + 2)) * 0xf + 0x1d;
   gfx_00.seg = gfx.ofs;
-  gfx_00.ofs = in_stack_00000004;
-  ovr_blitGfx10(gfx_00,0x16,uVar1,(brect_t *)&rect,SUB21(_SS,0),(char)uVar1,0);
+  gfx_00.ofs = gfxOfs;
+  ovr_blitGfx10(gfx_00,0x16,textY,(brect_t *)&rect,SUB21(_SS,0),(char)textY,0);
   TextBlitX = 0x2a;
   TextBlitY = (*(uint16_t *)((uint8_t *)&(widths) + 2)) * 0xf + 0x1d;
   ovr_blitText((char *)gfx.seg,
@@ -247,10 +247,10 @@ void __cdecl16far saveui_usesBlitGfx10(far_t gfx,char *text,byte *widths,uint *c
                Font03.seg,0xde,(char)Font03.ofs);
   if (TextBlitX < *(uint *)CONCAT22((byte *)widths,(*(uint16_t *)((uint8_t *)&(text) + 2)))) {
     rect = TextBlitX;
-    uVar1 = (*(uint16_t *)((uint8_t *)&(widths) + 2)) * 0xf + 0x1d;
+    textY = (*(uint16_t *)((uint8_t *)&(widths) + 2)) * 0xf + 0x1d;
     gfx_01.seg = gfx.ofs;
-    gfx_01.ofs = in_stack_00000004;
-    ovr_blitGfx10(gfx_01,0x16,uVar1,(brect_t *)&rect,SUB21(_SS,0),(char)uVar1,0);
+    gfx_01.ofs = gfxOfs;
+    ovr_blitGfx10(gfx_01,0x16,textY,(brect_t *)&rect,SUB21(_SS,0),(char)textY,0);
   }
   *(uint16_t *)CONCAT22((byte *)widths,(*(uint16_t *)((uint8_t *)&(text) + 2))) = TextBlitX;
   ovr_blitLetter('_',(byte *)Font03.ofs,(uint8_t)Font03.seg,0xf);
