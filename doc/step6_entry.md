@@ -26370,3 +26370,35 @@ them, and 133 strips its high byte back out for the final call.
     diff_dgroup          288/1,805 matched (unchanged)
     compare_runtime      280 identical / 11 different at entry, init_game and key (unchanged)
     structural_deficits  two game bodies: 7e7c:0b9c (177/187), 77eb:0d61 (54/58)
+
+
+## `4528:1ae8` (enemy-mix counts): 36 hits down to 0, grep 4,527 -> 4,484 (-43)
+
+    puVar1 -> worldBase      &worldItems
+              hostilityBase  &hostilityItems
+    iStack_a -> lowCount     the low-intelligence count
+    iStack_8 -> medCount     the medium-intelligence count
+    iStack_6 -> highCount    the high-intelligence count
+    iStack_4 -> waveCount    the second-wave size
+    in_stack_0000ffae -> arg0   the argument the four blit calls share
+
+The four counts are the four `saveui_usesBlitText` results, each floored at 0 and then summed by the
+`0x3c < low + med + high + wave` guard before being stored into `lowIntelEnemies`,
+`medIntelEnemies`, `highIntelEnemies` and `secondWaveSize`. `iStack_a`/`_8`/`_6`/`_4` sorting into
+low/med/high/wave is not alphabetical but follows the order the values are consumed.
+
+## Measured (HEAD 33b1ea11 -> this commit)
+
+    grep_checks          4,527 -> 4,484   (-43)
+    REBUILT.EXE          448,034 (unchanged size)
+    build 65/65, LINK.LOG 0 errors
+    compare_state        identical 734 / 7 different / 889 missing (unchanged)
+    diff_dgroup          288/1,805 matched (unchanged)
+    compare_runtime      280 identical / 11 different at entry, init_game and key (unchanged)
+    structural_deficits  two game bodies: 7e7c:0b9c (177/187), 77eb:0d61 (54/58)
+
+## Turn total (HEAD bc10051f -> here)
+
+    grep_checks          4,564 -> 4,484   (-80)
+      3a5b:0000 (jingle scheduler)         -37
+      4528:1ae8 (enemy-mix counts)         -43

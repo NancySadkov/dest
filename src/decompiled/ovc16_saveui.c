@@ -1320,24 +1320,25 @@ void __cdecl16far uiMainMenuLoop(void)
 void __cdecl16far saveui_configureNewWorld(void)
 
 {
-  uint8_t *puVar1;
+  uint8_t *worldBase;      /* &worldItems */
+  uint8_t *hostilityBase;  /* &hostilityItems */
   far_t items;
   far_t items_00;
   far_t dst_00;
   far_t dst_01;
   far_t dst_02;
   uint8_t worldItems;
-  int in_stack_0000ffae;
+  int arg0;                 /* the argument the four blit calls share */
   uint8_t hostilityItems;
   uint8_t seedTable;
   uint16_t auStack_26 [3];
   uint8_t dst;
   char worldIdx;
   byte bStack_b;
-  int iStack_a;
-  int iStack_8;
-  int iStack_6;
-  int iStack_4;
+  int lowCount;             /* the low-intelligence count */
+  int medCount;             /* the medium-intelligence count */
+  int highCount;            /* the high-intelligence count */
+  int waveCount;            /* the second-wave size */
   
   dst_00.seg = _SS;
   dst_00.ofs = (uint16_t)&dst;
@@ -1348,11 +1349,11 @@ void __cdecl16far saveui_configureNewWorld(void)
   dst_02.seg = _SS;
   dst_02.ofs = (uint16_t)&worldItems;
   F_SCOPY(far_from_u32((uint32_t)(0x2410270b)),dst_02,32);
-  puVar1 = &worldItems;
+  worldBase = &worldItems;
   items.seg = _SS;
-  items.ofs = (uint16_t)puVar1;
+  items.ofs = (uint16_t)worldBase;
   uiMenu((char far *)"Which new world:",items,0);
-  bStack_b = (byte)puVar1;
+  bStack_b = (byte)worldBase;
   saveui_blitPanel();
   if ((bStack_b != 8) && (bStack_b != 0)) {
     if (bStack_b == 7) {
@@ -1369,54 +1370,54 @@ void __cdecl16far saveui_configureNewWorld(void)
     }
     srand8(CONCAT22(SeedHi,GSeed));
     worldIdx = bStack_b - 1;
-    puVar1 = &hostilityItems;
+    hostilityBase = &hostilityItems;
     items_00.seg = _SS;
-    items_00.ofs = (uint16_t)puVar1;
+    items_00.ofs = (uint16_t)hostilityBase;
     uiMenu((char far *)"Hostility level:",items_00,0);
-    bStack_b = (byte)puVar1;
+    bStack_b = (byte)hostilityBase;
     saveui_blitPanel();
     if ((bStack_b != '\x05') && (bStack_b != '\0')) {
       if (bStack_b == '\x04') {
-        iStack_a = saveui_usesBlitText((char *)&__C0_ASM_CopyRight[2],worldItems,in_stack_0000ffae);
+        lowCount = saveui_usesBlitText((char *)&__C0_ASM_CopyRight[2],worldItems,arg0);
         saveui_blitPanel();
-        if (iStack_a < 0) {
+        if (lowCount < 0) {
           if (inputCancelled != '\0') {
             return;
           }
-          iStack_a = 0;
+          lowCount = 0;
         }
-        iStack_8 = saveui_usesBlitText((char *)&__C0_ASM_CopyRight[2],worldItems,in_stack_0000ffae);
+        medCount = saveui_usesBlitText((char *)&__C0_ASM_CopyRight[2],worldItems,arg0);
         saveui_blitPanel();
-        if (iStack_8 < 0) {
+        if (medCount < 0) {
           if (inputCancelled != '\0') {
             return;
           }
-          iStack_8 = 0;
+          medCount = 0;
         }
-        iStack_6 = saveui_usesBlitText((char *)&__C0_ASM_CopyRight[2],worldItems,in_stack_0000ffae);
+        highCount = saveui_usesBlitText((char *)&__C0_ASM_CopyRight[2],worldItems,arg0);
         saveui_blitPanel();
-        if (iStack_6 < 0) {
+        if (highCount < 0) {
           if (inputCancelled != '\0') {
             return;
           }
-          iStack_6 = 0;
+          highCount = 0;
         }
-        iStack_4 = saveui_usesBlitText((char *)&__C0_ASM_CopyRight[2],worldItems,in_stack_0000ffae);
+        waveCount = saveui_usesBlitText((char *)&__C0_ASM_CopyRight[2],worldItems,arg0);
         saveui_blitPanel();
-        if (iStack_4 < 0) {
+        if (waveCount < 0) {
           if (inputCancelled != '\0') {
             return;
           }
-          iStack_4 = 0;
+          waveCount = 0;
         }
-        if (0x3c < iStack_a + iStack_8 + iStack_6 + iStack_4) {
+        if (0x3c < lowCount + medCount + highCount + waveCount) {
           ovr_say((char *)"Too many enemies. 60 enemies maximum.",0);
           return;
         }
-        lowIntelEnemies[0] = (uint8_t)iStack_a;
-        medIntelEnemies[0] = (uint8_t)iStack_8;
-        highIntelEnemies[0] = (uint8_t)iStack_6;
-        secondWaveSize[0] = (uint8_t)iStack_4;
+        lowIntelEnemies[0] = (uint8_t)lowCount;
+        medIntelEnemies[0] = (uint8_t)medCount;
+        highIntelEnemies[0] = (uint8_t)highCount;
+        secondWaveSize[0] = (uint8_t)waveCount;
       }
       Difficulty = bStack_b;
       worldIndex = worldIdx;
