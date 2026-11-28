@@ -34,27 +34,27 @@ void __cdecl16far
 heapMemmove(uint8_t *dstOfs,uint16_t dstSeg,uint8_t *srcOfs,uint16_t srcSeg,uint countLo,int countHi)
 
 {
-  uint32_t *puVar1;
-  uint32_t *puVar2;
+  uint32_t *dstPtr;         /* ovr_mkp's result for the destination */
+  uint32_t *srcPtr;         /* ovr_mkp's result for the source */
   uint16_t in_DX;
-  uint16_t uVar3;
-  uint16_t uVar4;
-  uint16_t unaff_SI;
+  uint16_t dstSegTmp;       /* in_DX, the destination segment */
+  uint16_t srcSegTmp;       /* a copy of it for the source side */
+  uint16_t siArg;           /* the value the image leaves in SI */
   uint count;
   
-  for (; (uVar3 = in_DX, countLo != 0 || (srcSeg != 0)); srcSeg = srcSeg - count) {
-    puVar1 = ovr_mkp((uint32_t *)dstOfs,dstSeg,unaff_SI);
-    uVar4 = uVar3;
-    puVar2 = ovr_mkp((uint32_t *)srcOfs,(*(uint16_t *)((uint8_t *)&(srcOfs) + 2)),unaff_SI);
+  for (; (dstSegTmp = in_DX, countLo != 0 || (srcSeg != 0)); srcSeg = srcSeg - count) {
+    dstPtr = ovr_mkp((uint32_t *)dstOfs,dstSeg,siArg);
+    srcSegTmp = dstSegTmp;
+    srcPtr = ovr_mkp((uint32_t *)srcOfs,(*(uint16_t *)((uint8_t *)&(srcOfs) + 2)),siArg);
     if ((countLo != 0) || (count = srcSeg, 0xff00 < srcSeg)) {
       count = 0xff00;
     }
-    in_DX = uVar4;
-    _fmemmove((char far *)MK_FP(uVar3,puVar1),(char far *)MK_FP(uVar4,puVar2),count);
-    dstOfs = (uint8_t *)((int)puVar1 + count);
-    srcOfs = (uint8_t *)CONCAT22(uVar4,(uint8_t *)((int)puVar2 + count));
+    in_DX = srcSegTmp;
+    _fmemmove((char far *)MK_FP(dstSegTmp,dstPtr),(char far *)MK_FP(srcSegTmp,srcPtr),count);
+    dstOfs = (uint8_t *)((int)dstPtr + count);
+    srcOfs = (uint8_t *)CONCAT22(srcSegTmp,(uint8_t *)((int)srcPtr + count));
     countLo = countLo - (srcSeg < count);
-    dstSeg = uVar3;
+    dstSeg = dstSegTmp;
   }
   return;
 }
