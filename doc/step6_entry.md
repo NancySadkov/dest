@@ -26212,3 +26212,36 @@ holds `IdFORM.lo`, so it is `formLo`; the pre-existing `formHi` is untouched.
     diff_dgroup          288/1,805 matched (unchanged)
     compare_runtime      280 identical / 11 different at entry, init_game and key (unchanged)
     structural_deficits  two game bodies: 7e7c:0b9c (177/187), 77eb:0d61 (54/58)
+
+
+## `30e6:0024` (ILBM row blitter): 46 hits down to 8, grep 4,721 -> 4,675 (-46)
+
+    uVar4 -> padOfsVal    the pad base offset carried across rows (0x2337, then 0x22a6/0x1000
+                          chosen per branch - it is a loop-carried value, not a constant)
+    uVar2 -> poolSeg      the segment alignToSeg returned for the pool
+             srcSeg       the source segment read from src.seg + 0x302
+    uVar3 -> col          the plane column being combined
+    uVar5 -> lineSegLo / uVar6 -> lineSegHi    the two halves of dstline.seg
+    uVar7 -> unrleFlag    0, or 0x1000 when DebugVerbose is on
+    in_stack_00000004 -> formatFlag   non-zero for the bit-plane path
+    unaff_SI -> siArg ;  unaff_DI -> diArg
+
+`padOfsVal` is the interesting one: `uVar4` is assigned 0x2337 before the row loop, re-assigned 0x22a6
+inside `if (DebugVerbose)`, then re-assigned again in each branch body - but the only **read** is
+`padBase.ofs = uVar4` at the top of the next iteration. So the last branch's value is what the next row
+uses. That is what the statement text says, and it is recorded as a loop-carried value rather than
+tidied into a single constant.
+
+`in_stack_0000000d` was declared and referenced nowhere - deleted (fourth such dead declaration).
+
+The 8 remaining hits are `unaff_DI` in `grabLbm`'s other bodies, not this one.
+
+## Measured (HEAD eeb320cb -> this commit)
+
+    grep_checks          4,721 -> 4,675   (-46)
+    REBUILT.EXE          447,970 (unchanged size)
+    build 65/65, LINK.LOG 0 errors
+    compare_state        identical 734 / 7 different / 889 missing (unchanged)
+    diff_dgroup          288/1,805 matched (unchanged)
+    compare_runtime      280 identical / 11 different at entry, init_game and key (unchanged)
+    structural_deficits  two game bodies: 7e7c:0b9c (177/187), 77eb:0d61 (54/58)

@@ -46,28 +46,28 @@ lbm_decode_body(lbm_type_t format,int8_t encoding,uint8_t nplanes,uint8_t mask,f
   far_t handle_00;
   far_t padBase;
   far_t padOfs;
-  uint16_t uVar2;
+  uint16_t poolSeg;         /* the segment alignToSeg returned for the pool */
+  uint16_t srcSeg;          /* the source segment read from src.seg + 0x302 */
   uint16_t written;
   uint32_t *retStorage;
   uint16_t t;
-  uint16_t unaff_SI;
-  uint uVar3;
+  uint16_t siArg;           /* the value the image leaves in SI */
+  uint col;                 /* the plane column being combined */
   int16_t y;
-  uint16_t unaff_DI;
+  uint16_t diArg;           /* the value the image leaves in DI */
   word len;
   uint16_t dseg;
-  uint16_t uVar4;
+  uint16_t padOfsVal;       /* the pad base offset carried across rows */
   uint32_t buf;
   far_t dstline;
   far_t bsrcline;
   char *srcline;
-  char in_stack_00000004;
-  undefined1 in_stack_0000000d;
+  char formatFlag;          /* non-zero for the bit-plane path */
   far_t src_01;
   far_t src_02;
-  undefined1 uVar5;
-  undefined1 uVar6;
-  uint16_t uVar7;
+  undefined1 lineSegLo;     /* (undefined1)dstline.seg */
+  undefined1 lineSegHi;     /* (undefined1)(dstline.seg >> 8) */
+  uint16_t unrleFlag;       /* 0, or 0x1000 when verbose */
   uint16_t x;
   uint16_t npixels;
   uint16_t plane_sz;
@@ -85,36 +85,36 @@ lbm_decode_body(lbm_type_t format,int8_t encoding,uint8_t nplanes,uint8_t mask,f
   *(uint16_t *)(src.seg + 0x304) = (uint16_t)(void *)buf;   /* hand fix: 2-byte slot */
   ptr.seg = *(uint16_t *)(src.seg + 0x306);
   ptr.ofs = *(uint16_t *)(src.seg + 0x304);
-  uVar2 = alignToSeg(ptr);
+  poolSeg = alignToSeg(ptr);
   *(uint16_t *)(src.seg + 0x302) = (*(uint16_t *)((uint8_t *)&(buf) + 2));
-  *(uint16_t *)(src.seg + 0x300) = uVar2;
+  *(uint16_t *)(src.seg + 0x300) = poolSeg;
   _fmemset(MK_FP(*(uint16_t *)(src.seg + 0x302), *(uint16_t *)(src.seg + 0x300)), 0, 64000);
-  uVar2 = *(uint16_t *)(src.seg + 0x302);
+  srcSeg = *(uint16_t *)(src.seg + 0x302);
   dst_ofs = *(uint16_t *)(src.seg + 0x300);
-  if (((((format == LBM_PBM) || (in_stack_00000004 != '\0')) || ((*(uint16_t *)((uint8_t *)&(dst) + 2)) != 0)) ||
+  if (((((format == LBM_PBM) || (formatFlag != '\0')) || ((*(uint16_t *)((uint8_t *)&(dst) + 2)) != 0)) ||
       ((sx != 0 || (0x140 < (uint)sy)))) || (encoding != '\b')) {
-    if (in_stack_00000004 == '\0') {
+    if (formatFlag == '\0') {
       plane_sz = sy;
       lVar1 = CONCAT22(dst_ofs,sy);
     }
     else {
       plane_sz = (sy + 0xfU >> 4) * 2;
       lVar1 = (long)(int)plane_sz * (long)(int)(uint)(byte)encoding;
-      if ((in_stack_00000004 != '\0') && ((nplanes & 1) != 0)) {
+      if ((formatFlag != '\0') && ((nplanes & 1) != 0)) {
         lVar1 = CONCAT22((int)((ulong)lVar1 >> 0x10),(int)lVar1 + plane_sz);
       }
     }
     dstline.seg = (uint16_t)((ulong)lVar1 >> 0x10);
     len = (word)lVar1;
     dstline.ofs = (uint16_t)ovr_stshAlloc((ulong)(len + 0x80));
-    uVar7 = 0;
-    uVar4 = 0x2337;
+    unrleFlag = 0;
+    padOfsVal = 0x2337;
     bsrcline.seg = dstline.seg;
     bsrcline.ofs = (uint16_t)ovr_stshAlloc((ulong)(len + 0x80));
     if (DebugVerbose != false) {
       printf("N %d W %u s %u \r");
-      uVar7 = 0x1000;
-      uVar4 = 0x22a6;
+      unrleFlag = 0x1000;
+      padOfsVal = 0x22a6;
       ovr_biosReadKey();
     }
     if ((long)dst < 0) {
@@ -131,35 +131,35 @@ lbm_decode_body(lbm_type_t format,int8_t encoding,uint8_t nplanes,uint8_t mask,f
     }
     if (npixels != 0) {
       for (y = 0; ((uint)y < (uint)w && (y - sx < 200)); y = y + 1) {
-        padBase.seg = unaff_SI;
-        padBase.ofs = uVar4;
+        padBase.seg = siArg;
+        padBase.ofs = padOfsVal;
         padOfs.seg = x;
-        padOfs.ofs = unaff_SI;
+        padOfs.ofs = siArg;
         *(far_t far *)&srcline = PADD_at_(padBase,padOfs);   /* hand fix: PADD_at_ returns a far_t struct; assign the 4 bytes through the pointer */
-        uVar5 = (undefined1)dstline.seg;
-        uVar6 = (undefined1)(dstline.seg >> 8);
+        lineSegLo = (undefined1)dstline.seg;
+        lineSegHi = (undefined1)(dstline.seg >> 8);
         if (format == LBM_PBM) {
-          uVar4 = 0x1000;
+          padOfsVal = 0x1000;
           _fmemmove((char far *)MK_FP(dstline.seg,dstline.ofs),srcline,len);
         }
         else {
-          uVar4 = 0x22a6;
-          (*(uint8_t *)((uint8_t *)&(dst_02.seg))) = uVar5;
+          padOfsVal = 0x22a6;
+          (*(uint8_t *)((uint8_t *)&(dst_02.seg))) = lineSegLo;
           dst_02.ofs = dstline.ofs;
-          (*(uint8_t *)((uint8_t *)&(dst_02.seg) + 1)) = uVar6;
-          ovr_unrle(far_from_u32((uint32_t)(srcline)),dst_02,len,uVar5,uVar7);
+          (*(uint8_t *)((uint8_t *)&(dst_02.seg) + 1)) = lineSegHi;
+          ovr_unrle(far_from_u32((uint32_t)(srcline)),dst_02,len,lineSegLo,unrleFlag);
         }
         if (sx <= y) {
-          if (in_stack_00000004 == '\0') {
-            uVar4 = 0x1000;
-            _fmemmove((char far *)MK_FP(uVar2,dst_ofs),
-                      (char *)CONCAT13(uVar6,CONCAT12(uVar5,dstline.ofs + x)),npixels);
+          if (formatFlag == '\0') {
+            padOfsVal = 0x1000;
+            _fmemmove((char far *)MK_FP(srcSeg,dst_ofs),
+                      (char *)CONCAT13(lineSegHi,CONCAT12(lineSegLo,dstline.ofs + x)),npixels);
           }
           else if (x == 0) {
             src_01.seg = dstline.seg;
             src_01.ofs = dstline.ofs;
-            uVar4 = 0x22a6;
-            dst_00.seg = uVar2;
+            padOfsVal = 0x22a6;
+            dst_00.seg = srcSeg;
             dst_00.ofs = dst_ofs;
             ovr_lbm_combine_bitplanes(src_01,dst_00,npixels,encoding,plane_sz,encoding);
           }
@@ -169,8 +169,8 @@ lbm_decode_body(lbm_type_t format,int8_t encoding,uint8_t nplanes,uint8_t mask,f
             dst_01.seg = bsrcline.seg;
             dst_01.ofs = bsrcline.ofs;
             ovr_lbm_combine_bitplanes(src_02,dst_01,sy,encoding,plane_sz,encoding);
-            uVar4 = 0x1000;
-            _fmemmove((char far *)MK_FP(uVar2,dst_ofs),
+            padOfsVal = 0x1000;
+            _fmemmove((char far *)MK_FP(srcSeg,dst_ofs),
                       (char *)CONCAT13((char)(bsrcline.seg >> 8),
                                        CONCAT12((char)bsrcline.seg,bsrcline.ofs + x)),npixels);
           }
@@ -191,14 +191,14 @@ lbm_decode_body(lbm_type_t format,int8_t encoding,uint8_t nplanes,uint8_t mask,f
     if (200 < (uint)w) {
       w = 200;
     }
-    for (uVar3 = 0; uVar3 < (uint)w; uVar3 = uVar3 + 1) {
+    for (col = 0; col < (uint)w; col = col + 1) {
       src_00.seg = src_seg;
       src_00.ofs = src_ofs;
-      dst_03.seg = uVar2;
+      dst_03.seg = srcSeg;
       dst_03.ofs = dst_ofs;
       written = ovr_unrle(src_00,dst_03,0x140,(char)dst_ofs,0);
       retStorage = (uint32_t *)(src_ofs + written);
-      src_ofs = (uint16_t)ovr_mkp(retStorage,src_seg,unaff_DI);
+      src_ofs = (uint16_t)ovr_mkp(retStorage,src_seg,diArg);
       dst_ofs = dst_ofs + 0x140;
       src_seg = (uint16_t)retStorage;
     }
