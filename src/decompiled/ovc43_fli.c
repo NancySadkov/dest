@@ -20,12 +20,13 @@ ovc43_usesFmFreeAudio(uint32_t gindex,char_sheet_t *sheet,uint16_t sheetSeg)
   char_sheet_t *nextSheet;     /* the sheet the chain step found */
   char_sheet_t *allocSheet;    /* ovr_stshAlloc(0xae)'s result */
   uint16_t in_CX;
-  char_sheet_t *pcVar5;
+  char_sheet_t *nameEnd;    /* sheet->nameText + 6; the bytes of this address also
+                              feed the segment slots, as the compiler left it */
   uint opcode;              /* nameText[4] - 0xb, the record kind */
   uint newLeaderIdx;        /* GLeaderCount before the increment */
-  uint16_t unaff_SI;
+  uint16_t siArg;           /* the value the image leaves in SI */
   int scanIdx;              /* how many records the chain has walked */
-  int unaff_DI;
+  int diArg;                /* the value the image leaves in DI */
   uint16_t gindexHi;        /* the high word of gindex */
   uint16_t sheetSegHi;      /* the high word of newSheet */
   byte bStack_8;
@@ -42,14 +43,14 @@ ovc43_usesFmFreeAudio(uint32_t gindex,char_sheet_t *sheet,uint16_t sheetSeg)
     }
     curSheet = (char_sheet_t *)CONCAT22(sheetSeg,sheet);
     bStack_8 = (byte)sheetSeg;
-    pcVar5 = (char_sheet_t *)(sheet->nameText + 6);
+    nameEnd = (char_sheet_t *)(sheet->nameText + 6);
     opcode = *(int *)(sheet->nameText + 4) - 0xb;
     if (opcode < 6) break;
     nextSheet = (char_sheet_t *)
              ovr_lowNibble((uint)(sheet->nameText + *(int *)curSheet->nameText),sheetSeg);
     scanIdx = scanIdx + 1;
     sheet = nextSheet;
-    sheetSeg = (uint16_t)pcVar5;
+    sheetSeg = (uint16_t)nameEnd;
   }
   switch(opcode) {
   case 0:
@@ -58,7 +59,7 @@ ovc43_usesFmFreeAudio(uint32_t gindex,char_sheet_t *sheet,uint16_t sheetSeg)
     goto code_r0x00061e64;
   case 1:
     statPtrA = (char *)(opcode * 2 + scanIdx);
-    *statPtrA = *statPtrA + (char)pcVar5;
+    *statPtrA = *statPtrA + (char)nameEnd;
     break;
   case 2:
     goto L_OVC30_619c_0339_03CE;
@@ -76,19 +77,19 @@ code_r0x00061d78:
     }
 L_OVC30_619c_0339_03CE:
     allocSheet = ovr_stshAlloc(0xae);
-    newSheet = (char_sheet_t *)CONCAT22(pcVar5,allocSheet);
+    newSheet = (char_sheet_t *)CONCAT22(nameEnd,allocSheet);
     bStack_8 = GLeaderCount;
     newLeaderIdx = (uint)GLeaderCount;
-    ((uint16_t *)(newLeaderIdx * 4))[1] = (uint16_t)pcVar5;   /* hand fix: segment half into a 2-byte slot */
+    ((uint16_t *)(newLeaderIdx * 4))[1] = (uint16_t)nameEnd;   /* hand fix: segment half into a 2-byte slot */
     *(uint16_t *)(newLeaderIdx * 4) = (uint16_t)allocSheet;   /* hand fix: offset half into a 2-byte slot */
     GLeaderCount = GLeaderCount + 1;
     break;
   case 5:
-    statPtrB = (char *)(opcode * 2 + unaff_DI + -0x1ba);
+    statPtrB = (char *)(opcode * 2 + diArg + -0x1ba);
     *statPtrB = *statPtrB + (char)in_CX;
-    newSheet = (char_sheet_t *)CONCAT22(sheetSeg,pcVar5);
+    newSheet = (char_sheet_t *)CONCAT22(sheetSeg,nameEnd);
   }
-  _fmemset((void *)(ulong)(*(uint16_t *)((uint8_t *)&(newSheet) + 2)),0xae,unaff_SI);
+  _fmemset((void *)(ulong)(*(uint16_t *)((uint8_t *)&(newSheet) + 2)),0xae,siArg);
   strcpy(newSheet->nameText,
          (char *)CONCAT22(*(uint16_t *)
                            ((int)&worldMenuLabels[1].ofs + 1 + (uint)(byte)gindex * 0x95),

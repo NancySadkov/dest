@@ -956,20 +956,20 @@ bool __cdecl16far ovc24_textArena(uint16_t x,uint y,char faction)
 {
   uint xAligned;
   uint seedAligned;
-  int iVar3;
+  int agntIdx;              /* 0 .. AgntCount */
   
   if ((GOngoingBattle == '\0') && (GfxRndSeed2 == y)) {
     xAligned = alignUp4(x,0,0);
     seedAligned = alignUp4(GfxRndSeed,0,0);
     if (xAligned == seedAligned) {
-      iVar3 = 0;
+      agntIdx = 0;
       while( true ) {
-        if ((int)(uint)AgntCount <= iVar3) {
+        if ((int)(uint)AgntCount <= agntIdx) {
           return false;
         }
-        if (((Agnts[iVar3].flags & 0xae4) == 0) &&
-           (Agnts[iVar3].faction == faction)) break;
-        iVar3 = iVar3 + 1;
+        if (((Agnts[agntIdx].flags & 0xae4) == 0) &&
+           (Agnts[agntIdx].faction == faction)) break;
+        agntIdx = agntIdx + 1;
       }
       return true;
     }
