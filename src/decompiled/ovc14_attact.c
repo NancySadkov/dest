@@ -221,7 +221,7 @@ uint __cdecl16far attact_usesSCARRY22(int x,int y,byte dir,char ignoreBlocked,ch
 int __cdecl16far attact_countPartyUnits(byte menuIndex)
 
 {
-  uint uVar2;
+  uint entIdx;              /* 0 .. EntityCount, the entity counted */
   int count;
   
   count = 0;
@@ -229,12 +229,12 @@ int __cdecl16far attact_countPartyUnits(byte menuIndex)
     count = 0;
   }
   else {
-    for (uVar2 = 0; uVar2 < EntityCount; uVar2 = uVar2 + 1) {
-      if (((AGNT_FIELD(&(Entities)[uVar2], base.entity, 3) == ((uint8_t *)MenuItemEnabled)[menuIndex]) &&
-          (((*(uint *)(Entities + uVar2) < GfxRndSeed - 2U ||
-            (GfxRndSeed + 1U < *(uint *)(Entities + uVar2))) ||
-           ((Entities)[uVar2].base.y != GfxRndSeed2)))) &&
-         ((AGNT_FIELD(&(Entities)[uVar2], base.flags32, 1) & 2) == 0)) {
+    for (entIdx = 0; entIdx < EntityCount; entIdx = entIdx + 1) {
+      if (((AGNT_FIELD(&(Entities)[entIdx], base.entity, 3) == ((uint8_t *)MenuItemEnabled)[menuIndex]) &&
+          (((*(uint *)(Entities + entIdx) < GfxRndSeed - 2U ||
+            (GfxRndSeed + 1U < *(uint *)(Entities + entIdx))) ||
+           ((Entities)[entIdx].base.y != GfxRndSeed2)))) &&
+         ((AGNT_FIELD(&(Entities)[entIdx], base.flags32, 1) & 2) == 0)) {
         count = count + 1;
       }
     }
@@ -1693,21 +1693,21 @@ void __cdecl16far attact_usesAgntCount2(uint16_t *sum,uint16_t *enemySum)
 void __cdecl16far attact_usesBlitLoadRleGfx(void)
 
 {
-  int iVar1;
-  uint uVar2;
+  int frameIdx;             /* the time-of-day frame index, 0 .. 11 */
+  uint hourIdx;             /* the clock hour, wrapped past 0xe and clamped */
   far_t gfx;
   
   mapViewActive = 1;
-  uVar2 = GTimeLo;
+  hourIdx = GTimeLo;
   if (0xe < GTimeLo) {
-    uVar2 = GTimeLo - 0xf;
+    hourIdx = GTimeLo - 0xf;
   }
-  if (0xe < uVar2) {
-    uVar2 = 0xe;
+  if (0xe < hourIdx) {
+    hourIdx = 0xe;
   }
-  iVar1 = (int)(((long)(int)uVar2 * 0xc & 0xffffU) / 0xf);
-  gfx.seg = *(uint16_t *)((int)&timeOfDayGfx[0].seg + iVar1 * 4);
-  gfx.ofs = ((far_t *)timeOfDayGfx + iVar1)->ofs;
+  frameIdx = (int)(((long)(int)hourIdx * 0xc & 0xffffU) / 0xf);
+  gfx.seg = *(uint16_t *)((int)&timeOfDayGfx[0].seg + frameIdx * 4);
+  gfx.ofs = ((far_t *)timeOfDayGfx + frameIdx)->ofs;
   ovr_blitLoadRleGfx(gfx,far_from_u32((uint32_t)(0xa000c510)),0);
   ovr_ovc13_blitAnimFrame();
   return;

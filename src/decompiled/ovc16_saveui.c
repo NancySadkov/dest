@@ -808,8 +808,8 @@ void __cdecl16far saveui_writeSavesList(far_t entries,uint count)
   char *path;
   int handle;
   uint16_t in_DX;
-  uint16_t *puVar1;
-  uint uVar2;
+  uint16_t *entryPtr;       /* entries.ofs + i * 4, the entry's far pointer */
+  uint i;                   /* 0 .. count, the entry being written */
   static char msg[64];   /* DGROUP-backed formatting buffer */
   
   path = ovr_fmVsprintf("%ssaves.txt",&GWorkDir);
@@ -817,9 +817,9 @@ void __cdecl16far saveui_writeSavesList(far_t entries,uint count)
   if (-1 < handle) {
     sprintf(msg,"%u");
     saveui_writeLine(handle,msg,_SS);
-    for (uVar2 = 0; uVar2 < count; uVar2 = uVar2 + 1) {
-      puVar1 = (uint16_t *)(entries.ofs + uVar2 * 4);
-      saveui_writeLine(handle,(char *)*puVar1,puVar1[1]);
+    for (i = 0; i < count; i = i + 1) {
+      entryPtr = (uint16_t *)(entries.ofs + i * 4);
+      saveui_writeLine(handle,(char *)*entryPtr,entryPtr[1]);
     }
     close(handle);
   }

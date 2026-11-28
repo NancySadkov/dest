@@ -1052,7 +1052,8 @@ uint __cdecl16far agnt_usesAgntSaved(int agntIndex)
 
 {
   byte copyHiB;
-  uint uVar1;
+  uint scratch;             /* one slot: the agent count, then the previous y,
+                              then the packed result the merge returns */
   void *copyResult;
   int scanIdx;
   int toIndex;
@@ -1061,10 +1062,10 @@ uint __cdecl16far agnt_usesAgntSaved(int agntIndex)
   
   if ((agntIndex < 1) ||
      (scanIdx = agntIndex, Agnts[agntIndex - 1].y <= Agnts[agntIndex].y)) {
-    uVar1 = (uint)AgntCount;
-    if ((agntIndex + 1 < (int)uVar1) &&
-       (uVar1 = Agnts[agntIndex].y, scanIdx = agntIndex,
-       Agnts[agntIndex + 1].y < (int)uVar1)) {
+    scratch = (uint)AgntCount;
+    if ((agntIndex + 1 < (int)scratch) &&
+       (scratch = Agnts[agntIndex].y, scanIdx = agntIndex,
+       Agnts[agntIndex + 1].y < (int)scratch)) {
       do {
         toIndex = scanIdx + 1;
         if ((int)(uint)AgntCount <= scanIdx + 2) break;
@@ -1079,10 +1080,10 @@ uint __cdecl16far agnt_usesAgntSaved(int agntIndex)
                       (char far *)MK_FP(_DS,&agntSaved),0x34);
       copyHiA = (undefined1)((uint)copyResult >> 8);
       agnt_remapGridRefs(agntIndex,toIndex);
-      uVar1 = CONCAT11(copyHiA,1);
+      scratch = CONCAT11(copyHiA,1);
     }
     else {
-      uVar1 = uVar1 & 0xff00;
+      scratch = scratch & 0xff00;
     }
   }
   else {
@@ -1098,9 +1099,9 @@ uint __cdecl16far agnt_usesAgntSaved(int agntIndex)
                     (char far *)MK_FP(_DS,&agntSaved),0x34);
     copyHiB = (byte)((uint)copyResult >> 8);
     agnt_remapGridRefs(agntIndex,scanIdx);
-    uVar1 = (uint)copyHiB << 8;
+    scratch = (uint)copyHiB << 8;
   }
-  return uVar1;
+  return scratch;
 }
 
 
