@@ -131,7 +131,8 @@ uint __cdecl16far ovc26_usesStExit(int entityIndex)
   byte *flagByte;
   char *cellAt;             /* the fill-grid cell being tested */
   byte bits;
-  uint uVar5;              /* the x-delta, then the Manhattan distance, in one expression */
+  uint distVal;             /* the x-delta first, then the Manhattan distance; the two
+                              roles share one comma expression with no boundary */
   uint age;                /* GameTick - the entity's tick */
   uint tickNow;            /* GameTick, for the early return */
   uint retVal;             /* the value the loop's tail returns */
@@ -187,14 +188,14 @@ uint __cdecl16far ovc26_usesStExit(int entityIndex)
         for (col = 0; cellAt = cellPtr, col < 0xa1; col = col + 1) {
           cellPtr = (char *)CONCAT22((*(uint16_t *)((uint8_t *)&(cellPtr) + 2)),(char *)cellPtr + 1);
           if ((*cellAt != '\0') &&
-             (uVar5 = (((peVar11->base).x - 0x50) - (peVar11->base).destX) + row,
-             dxSign = (int)uVar5 >> 0xf,
+             (distVal = (((peVar11->base).x - 0x50) - (peVar11->base).destX) + row,
+             dxSign = (int)distVal >> 0xf,
              dy = (((peVar11->base).y - 0x50) - (peVar11->base).destY) + col,
              dySign = (int)dy >> 0xf,
-             uVar5 = ((uVar5 ^ dxSign) - dxSign) + ((dy ^ dySign) - dySign), uVar5 < bestDist)) {
+             distVal = ((distVal ^ dxSign) - dxSign) + ((dy ^ dySign) - dySign), distVal < bestDist)) {
             bestCol = col;
             bestRow = row;
-            bestDist = uVar5;
+            bestDist = distVal;
           }
         }
       }

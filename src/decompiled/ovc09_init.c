@@ -974,16 +974,16 @@ void __cdecl16far clearEntities(void)
 void __cdecl16far freeLeaderData(void)
 
 {
-  int iVar1;
+  int leaderIdx;            /* 0 .. GLeaderCount */
   far_t handle;
   far_t handle_00;
   far_t handle_01;
   far_t handle_02;
   far_t handle_03;
   
-  for (iVar1 = 0; iVar1 < (int)(uint)GLeaderCount; iVar1 = iVar1 + 1) {
-    handle.seg = ((uint16_t *)(iVar1 * 4))[1];
-    handle.ofs = *(uint16_t *)(iVar1 * 4);
+  for (leaderIdx = 0; leaderIdx < (int)(uint)GLeaderCount; leaderIdx = leaderIdx + 1) {
+    handle.seg = ((uint16_t *)(leaderIdx * 4))[1];
+    handle.ofs = *(uint16_t *)(leaderIdx * 4);
     ovr_stshFree(handle);
   }
   GLeaderCount = 0;
@@ -1535,7 +1535,7 @@ void __cdecl16far init_rebuildAllDirectionFlags(void)
 void __cdecl16far init_grayscale_palette(void)
 
 {
-  stg_tmp_t *psVar1;
+  stg_tmp_t *loadedGfx;     /* the palette source ovr_stshLoadGfx returns */
   uint16_t max_c;
   uint16_t in_DX;
   uint16_t i;
@@ -1553,15 +1553,15 @@ void __cdecl16far init_grayscale_palette(void)
   }
   handle.seg = Lbm_nwpanel1.seg;
   handle.ofs = Lbm_nwpanel1.ofs;
-  psVar1 = ovr_stshLoadGfx(handle);
+  loadedGfx = ovr_stshLoadGfx(handle);
   *(undefined1 far *)MK_FP(GrayscalePalette.seg, GrayscalePalette.ofs) = 0;
   for (i = 1; (int)i < 0x100; i = i + 1) {
-    max_c = (uint16_t)psVar1->cmap[i * 3];
-    if (max_c < psVar1->cmap[i * 3 + 1]) {
-      max_c = (uint16_t)psVar1->cmap[i * 3 + 1];
+    max_c = (uint16_t)loadedGfx->cmap[i * 3];
+    if (max_c < loadedGfx->cmap[i * 3 + 1]) {
+      max_c = (uint16_t)loadedGfx->cmap[i * 3 + 1];
     }
-    if (max_c < psVar1->cmap[i * 3 + 2]) {
-      max_c = (uint16_t)psVar1->cmap[i * 3 + 2];
+    if (max_c < loadedGfx->cmap[i * 3 + 2]) {
+      max_c = (uint16_t)loadedGfx->cmap[i * 3 + 2];
     }
     *(char far *)((uint8_t far *)MK_FP(GrayscalePalette.seg, GrayscalePalette.ofs) +  i) = buf[max_c * 0xb >> 6];
   }

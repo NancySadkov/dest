@@ -84,8 +84,8 @@ bool __cdecl16far miceInitDriver(void)
 void __cdecl16far blitTillAlpha(far_t dst,far_t src,uint16_t size)
 
 {
-  char *pcVar1;
-  char *pcVar2;
+  char *srcPtr;             /* the source cursor */
+  char *dstPtr;             /* the destination cursor */
   uint16_t s;
   uint16_t d;
   
@@ -93,12 +93,12 @@ void __cdecl16far blitTillAlpha(far_t dst,far_t src,uint16_t size)
   d = dst.ofs;
   do {
     while( true ) {
-      pcVar1 = (char *)s;
+      srcPtr = (char *)s;
       s = s + 1;
-      if (*pcVar1 == '\0') break;
-      pcVar2 = (char *)d;
+      if (*srcPtr == '\0') break;
+      dstPtr = (char *)d;
       d = d + 1;
-      *pcVar2 = *pcVar1;
+      *dstPtr = *srcPtr;
       size = size - 1;
       if (size == 0) {
         return;

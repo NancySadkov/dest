@@ -36,19 +36,19 @@ int __cdecl16far constr_getCellAtOffset(int dx,int dy)
 uint16_t __cdecl16far constr_getFlagsAtOffset(int dx,int dy)
 
 {
-  int iVar1;
+  int dyDist;               /* GfxRndSeed2 - dy, the cell's row distance */
   uint16_t packed;
   
-  iVar1 = 0x2410;
-  if ((((dx + GfxRndSeed < 0x94) && (iVar1 = 0x2410, SCARRY2(dx,GfxRndSeed) == dx + GfxRndSeed < 0))
-      && (iVar1 = GfxRndSeed2 - dy, iVar1 < 0x3c)) && (iVar1 = GfxRndSeed2 - dy, dy <= GfxRndSeed2))
+  dyDist = 0x2410;
+  if ((((dx + GfxRndSeed < 0x94) && (dyDist = 0x2410, SCARRY2(dx,GfxRndSeed) == dx + GfxRndSeed < 0))
+      && (dyDist = GfxRndSeed2 - dy, dyDist < 0x3c)) && (dyDist = GfxRndSeed2 - dy, dy <= GfxRndSeed2))
   {
     packed = CONCAT11(0x24,*(undefined1 *)
                            ((int)(short (*) [60] [148])GMapFlags +
                            (dx + GfxRndSeed) * 2 + (GfxRndSeed2 - dy) * 0x128));
   }
   else {
-    packed = CONCAT11((char)((uint)iVar1 >> 8),3);
+    packed = CONCAT11((char)((uint)dyDist >> 8),3);
   }
   return packed;
 }
@@ -262,19 +262,19 @@ uint16_t __cdecl16far
 constr_compute1(uint8_t cornerA,uint8_t cornerB,uint8_t cornerC,byte flags,byte bit,uint16_t arg6,uint16_t arg7,uint16_t arg8)
 
 {
-  char cVar1;
+  char cornerRes;           /* ovr_driver_compute1's verdict */
   uint16_t in_AX;
-  uint16_t uVar2;
+  uint16_t retVal;          /* the packed value every return path produces */
   undefined1 extraout_AH;
   
   if ((flags & bit) == 0) {
-    cVar1 = ovr_driver_compute1(cornerA,cornerB,cornerC);
-    uVar2 = CONCAT11(extraout_AH,cVar1);
+    cornerRes = ovr_driver_compute1(cornerA,cornerB,cornerC);
+    retVal = CONCAT11(extraout_AH,cornerRes);
   }
   else {
-    uVar2 = CONCAT11((char)((uint)in_AX >> 8),0xe2);
+    retVal = CONCAT11((char)((uint)in_AX >> 8),0xe2);
   }
-  return uVar2;
+  return retVal;
 }
 
 
