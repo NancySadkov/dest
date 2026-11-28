@@ -818,7 +818,10 @@ void __cdecl16far ovc13_usesAlignUp4(void)
   uint8_t cornerC_00;
   int savedBelow;
   int savedRow;
-  uint8_t uVar3;
+  uint8_t belowPrevByte;    /* belowPrevSaved, the corner fed into the first call */
+  uint8_t corner1;          /* the low byte of shadeTop1 */
+  uint8_t corner2;          /* the low byte of shadeTop2 */
+  uint8_t attr;             /* 0x3f, the blitText attribute */
   uint alignResult;
   char *text;
   byte *rowCellPtr;
@@ -846,7 +849,11 @@ void __cdecl16far ovc13_usesAlignUp4(void)
   uint16_t cellsSeg;
   uint16_t flagsSeg;
   uint16_t savedDstSeg;
-  uint16_t uVar4;
+  uint16_t shadeTop1;       /* ovr_constr_compute1 for the first corner pair */
+  uint16_t shadePrev1;      /* the same call for the previous row */
+  uint16_t shadeTop2;       /* the second corner pair, variant 2 */
+  uint16_t shadePrev2;      /* the previous row, variant 2 */
+  uint16_t colour;          /* 0xe0, the blitText colour */
 
   cellsSeg = *(uint16_t *)((uint8_t *)&(GMapCells) + 2);
   flagsSeg = *(uint16_t *)((uint8_t *)&(GMapFlags) + 2);
@@ -901,7 +908,7 @@ void __cdecl16far ovc13_usesAlignUp4(void)
       flags2 = *flagsAbove;
       flagsAbove = (uint16_t *)CONCAT22(flagsSeg,flagsAbove + 1);
       (*(uint8_t *)((uint8_t *)&(belowPrevSaved))) = (uint8_t)belowPrev;
-      uVar3 = (uint8_t)belowPrevSaved;
+      belowPrevByte = (uint8_t)belowPrevSaved;
       belowPrev = (int)(char)cornerB;
       belowPrevSaved = savedBelow;
       if ((flags & 4) == 0) {
@@ -910,20 +917,20 @@ void __cdecl16far ovc13_usesAlignUp4(void)
         drawSeg = blitSeg;
         rowPrev = (int)(char)cornerC;
         rowPrevSaved = savedRow;
-        uVar4 = ovr_constr_compute1(uVar3,cornerB,cornerC_00,(byte)flags,1,0,0,0);
-        uVar3 = (uint8_t)uVar4;
-        uVar4 = ovr_constr_compute1((uint8_t)rowPrevSaved,(uint8_t)rowPrev,
+        shadeTop1 = ovr_constr_compute1(belowPrevByte,cornerB,cornerC_00,(byte)flags,1,0,0,0);
+        corner1 = (uint8_t)shadeTop1;
+        shadePrev1 = ovr_constr_compute1((uint8_t)rowPrevSaved,(uint8_t)rowPrev,
                                     (uint8_t)belowPrev,(byte)flags,2,0,0,0);
-        ovr_driver_compute4(xPos,(byte)rowY,(uint8_t)uVar4,uVar3,drawSeg);
+        ovr_driver_compute4(xPos,(byte)rowY,(uint8_t)shadePrev1,corner1,drawSeg);
       }
       else {
         drawSeg = blitSeg;
         rowPrev = (int)(char)cornerC;
-        uVar4 = ovr_constr_compute1(uVar3,cornerB,cornerC,(byte)flags,2,0,0,0);
-        uVar3 = (uint8_t)uVar4;
-        uVar4 = ovr_constr_compute1((uint8_t)rowPrevSaved,(uint8_t)rowPrev,
+        shadeTop2 = ovr_constr_compute1(corner1,cornerB,cornerC,(byte)flags,2,0,0,0);
+        corner2 = (uint8_t)shadeTop2;
+        shadePrev2 = ovr_constr_compute1((uint8_t)rowPrevSaved,(uint8_t)rowPrev,
                                     (uint8_t)belowPrevSaved,(byte)flags,1,0,0,0);
-        ovr_driver_compute3(xPos,(byte)rowY,(uint8_t)uVar4,uVar3,drawSeg);
+        ovr_driver_compute3(xPos,(byte)rowY,(uint8_t)shadePrev2,corner2,drawSeg);
       }
       if (((flags | flags2) & 0xc000) != 0) {
         ovc13_compute2(xPos,rowY,(byte)(flags2 >> 0xe),(byte)(flags >> 0xe),blitSeg);
@@ -949,14 +956,14 @@ void __cdecl16far ovc13_usesAlignUp4(void)
   TextBlitX = 0xb6;
   TextBlitY = 10;
   if (GameRunning == false) {
-    uVar4 = 0xe0;
-    uVar3 = 0x3f;
+    colour = 0xe0;
+    attr = 0x3f;
     drawSeg = Font02.seg;
     fontOfs = Font02.ofs;
     alignResult = ovr_alignUp4(GfxRndSeed,GfxRndSeed2,0);
     text = ovr_stsprintf(msg,(char *)CONCAT22(0x864,_SS),
                          (char *)CONCAT22(alignResult,(char *)0x26510));
-    ovr_blitText(text,(byte *)CONCAT22(fontOfs,rowCellPtr),drawSeg,uVar3,uVar4);
+    ovr_blitText(text,(byte *)CONCAT22(fontOfs,rowCellPtr),drawSeg,attr,colour);
   }
   TextBlitDstSeg = savedDstSeg;
   return;

@@ -26807,3 +26807,38 @@ result byte.
       6ffe:733c (PADD_at_ chain)           -43
       5d45:031f (fill-grid walk)           -20
       3b1d:0426 (adjacent-agent picker)    -34
+
+
+## `3d16:1558` (panel row shading): 21 hits down to 0, grep 4,087 -> 4,066 (-21)
+
+    uVar3 -> belowPrevByte  belowPrevSaved, the corner fed into the first call
+             corner1       the low byte of shadeTop1
+             corner2       the low byte of shadeTop2
+             attr          0x3f, the blitText attribute
+    uVar4 -> shadeTop1     ovr_constr_compute1 for the first corner pair
+             shadePrev1    the same call for the previous row
+             shadeTop2     the second corner pair, variant 2
+             shadePrev2    the previous row, variant 2
+             colour        0xe0, the blitText colour
+
+The two slots alternate inside each of the two branches: `compute1` returns into `uVar4`, its low byte is
+copied into `uVar3`, then `compute1` runs again for the previous row and both are handed to
+`driver_compute4`/`compute3`.
+
+**A near-miss worth recording.** My first attempt named `uVar3`'s first role `belowPrev`, which is
+**already an `int` local in this function** (`belowPrev = (int)(char)*belowPtr`). The build did not reject
+it - the two declarations coexisted because the pre-existing one is `int` and mine was `uint8_t`... in
+fact it did fail on a *later* line, and the intermediate file had `belowPrev = (uint8_t)belowPrevSaved;`
+assigning a byte into the int. The alias would have silently merged two different variables, so the file
+was reverted to HEAD and redone with `belowPrevByte`. The compiler caught the tail of the mistake, not the
+aliasing itself; only re-reading the diff did.
+
+## Measured (HEAD 4a5a9c42 -> this commit)
+
+    grep_checks          4,087 -> 4,066   (-21)
+    REBUILT.EXE          448,066 (unchanged size)
+    build 65/65, LINK.LOG 0 errors
+    compare_state        identical 734 / 7 different / 889 missing (unchanged)
+    diff_dgroup          288/1,805 matched (unchanged)
+    compare_runtime      280 identical / 11 different at entry, init_game and key (unchanged)
+    structural_deficits  two game bodies: 7e7c:0b9c (177/187), 77eb:0d61 (54/58)
