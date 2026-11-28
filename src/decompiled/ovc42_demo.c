@@ -169,13 +169,13 @@ void __cdecl16far ovc42_endDemo(char exitCode,int paletteOfs,int paletteSeg)
 void __cdecl16far ovc42_usesEntityCount(void)
 
 {
-  uint uVar2;
+  uint entIdx;              /* 0 .. EntityCount */
   
-  for (uVar2 = 0; uVar2 < EntityCount; uVar2 = uVar2 + 1) {
-    if ((AGNT_FIELD(&(Entities)[uVar2], base.entity, 3) != -1) &&
-       (AgntGs[(uint)(Entities)[uVar2].base.gindex].ai != '\0')) {
-      *(uint16_t *)(Entities + uVar2) = 0;
-      (Entities)[uVar2].base.y = 0;
+  for (entIdx = 0; entIdx < EntityCount; entIdx = entIdx + 1) {
+    if ((AGNT_FIELD(&(Entities)[entIdx], base.entity, 3) != -1) &&
+       (AgntGs[(uint)(Entities)[entIdx].base.gindex].ai != '\0')) {
+      *(uint16_t *)(Entities + entIdx) = 0;
+      (Entities)[entIdx].base.y = 0;
     }
   }
   return;

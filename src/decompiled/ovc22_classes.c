@@ -2264,7 +2264,7 @@ uint __cdecl16far
 ovc22_searchCellsAround(uint *xPtr,uint *yPtr,byte yOutOfs,byte yOutSeg,char partyIndex)
 
 {
-  byte *pbVar1;
+  byte *flagPtr;            /* &record + 0x5d, the flag byte set */
   byte skipCheck;
   uint x1;
   uint y1;
@@ -2273,7 +2273,7 @@ ovc22_searchCellsAround(uint *xPtr,uint *yPtr,byte yOutOfs,byte yOutSeg,char par
   uint checkRes;
   uint16_t alignRes;
   uint16_t flagsRes;
-  uint32_t *puVar6;
+  uint32_t *entOffPtr;      /* the entity record's address, 0 when absent */
   uint *xSeg;
   char dy;
   char dx;
@@ -2414,15 +2414,15 @@ ovc22_searchCellsAround(uint *xPtr,uint *yPtr,byte yOutOfs,byte yOutSeg,char par
           }
         }
       }
-      puVar6 = (uint32_t *)0x0;
+      entOffPtr = (uint32_t *)0x0;
       if ((yOutOfs & 1) == 0) {
-        puVar6 = (uint32_t *)((uint)(*(uint8_t *)((uint8_t *)&(yPtr) + 2)) << 2);
-        pbVar1 = (byte *)((int)*puVar6 + 0x5d);
-        *pbVar1 = *pbVar1 | 2;
+        entOffPtr = (uint32_t *)((uint)(*(uint8_t *)((uint8_t *)&(yPtr) + 2)) << 2);
+        flagPtr = (byte *)((int)*entOffPtr + 0x5d);
+        *flagPtr = *flagPtr | 2;
       }
       *(uint *)CONCAT22((uint *)xPtr,xSeg) = x1;
       *(uint *)CONCAT22((uint *)yPtr,(*(uint16_t *)((uint8_t *)&(xPtr) + 2))) = y1;
-      checkRes = (uint)puVar6 & 0xff00;
+      checkRes = (uint)entOffPtr & 0xff00;
     }
     else {
       checkRes = alignRes & 0xff00;

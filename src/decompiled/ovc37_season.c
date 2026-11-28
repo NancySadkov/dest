@@ -246,20 +246,20 @@ void __cdecl16far season_usesGPromotableCount(void)
 int __cdecl16far season_usesGPromotableCount2(void)
 
 {
-  byte bVar1;
-  int iVar2;
+  byte firstLeader;         /* ovr_manage_findFirstLeader's index, or 0xff */
+  int result;               /* the value every return path produces */
   
-  bVar1 = ovr_manage_findFirstLeader();
-  if (bVar1 == 0xff) {
-    iVar2 = 0;
+  firstLeader = ovr_manage_findFirstLeader();
+  if (firstLeader == 0xff) {
+    result = 0;
   }
   else {
-    iVar2 = GPromotableCount;
-    if (*((uint8_t far *)GLeaderSheets[bVar1] + 0x86) < 9) {
-      iVar2 = (uint)promotionCount * 0x32 + 0x32;
+    result = GPromotableCount;
+    if (*((uint8_t far *)GLeaderSheets[firstLeader] + 0x86) < 9) {
+      result = (uint)promotionCount * 0x32 + 0x32;
     }
   }
-  return iVar2;
+  return result;
 }
 
 

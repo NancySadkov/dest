@@ -1133,7 +1133,9 @@ void __cdecl16far ovc49_drawAgents(void)
   uint16_t randByte;        /* ovr_randBelow(0x100) for the paralysis frame */
   uint16_t pan;             /* ovr_audio_panFromX's result, fed to play_sfxU */
   uint16_t sprOfs;          /* the sprite entry's offset half */
-  uint16_t uVar13;
+  uint16_t xSave;           /* the agent's x, held across the move attempts */
+  uint16_t moveActiveRes;   /* ovc49_agentIsActive's verdict in the move block */
+  uint16_t savedRes;        /* ovr_agnt_usesAgntSaved's verdict */
   uint16_t framesSeg;       /* Agnts[].frames high word */
   uint16_t agntsSeg;        /* SEG_OF(Agnts) for stgFar, then a pointer high word */
   uint16_t ptrHi;           /* the high word of a 32-bit pointer */
@@ -1239,7 +1241,7 @@ void __cdecl16far ovc49_drawAgents(void)
     ovc49_fillGridCells(0,(agnt_t far *)&Agnts[agentIndex].x,(char)(agnt_t far *)&Agnts[agentIndex].x,0x26);
     ovc49_textLongerParalyzed
               ((agnt_t far *)MK_FP(SEG_OF(Agnts), agentIndex * 0x34),(byte)agentIndex);
-    uVar13 = Agnts[agentIndex].x;
+    xSave = Agnts[agentIndex].x;
     savedY = Agnts[agentIndex].y;
     bodyFrame = ovc49_body1((agnt_t far *)&Agnts[agentIndex].x,0x26);
     frameNo = (byte)bodyFrame;
@@ -1325,7 +1327,7 @@ void __cdecl16far ovc49_drawAgents(void)
           < 0x96)))))) {
       if ((Agnts[agentIndex].animVariant == '\0') &&
          (compute1Res = ovc49_compute1(Agnts[agentIndex].x), (char)compute1Res != '\0')) {
-        Agnts[agentIndex].x = uVar13;
+        Agnts[agentIndex].x = xSave;
         Agnts[agentIndex].y = savedY;
         if (AGNT_FIELD(&Agnts[agentIndex], targetX, 0) == '\0') {
           randRes = ovr_randBelow(3,0);
@@ -1334,8 +1336,8 @@ void __cdecl16far ovc49_drawAgents(void)
         else {
           AGNT_FIELD(&Agnts[agentIndex], targetX, 0) = -AGNT_FIELD(&Agnts[agentIndex], targetX, 0);
         }
-        uVar13 = ovc49_agentIsActive((agnt_t far *)MK_FP(SEG_OF(Agnts), agentIndex * 0x34));
-        if ((char)uVar13 == '\0') {
+        moveActiveRes = ovc49_agentIsActive((agnt_t far *)MK_FP(SEG_OF(Agnts), agentIndex * 0x34));
+        if ((char)moveActiveRes == '\0') {
           randRes = ovr_randBelow(3,0);
           AGNT_FIELD(&Agnts[agentIndex], targetX, 1) = (char)randRes + -1;
         }
@@ -1362,7 +1364,7 @@ void __cdecl16far ovc49_drawAgents(void)
                (activeRes & 0xff) != 0)))) {
         stExitRes = ovc49_usesStExit((agnt_t far *)&Agnts[agentIndex].x,0x26);
         if ((char)stExitRes != '\0') {
-          Agnts[agentIndex].x = uVar13;
+          Agnts[agentIndex].x = xSave;
           Agnts[agentIndex].y = savedY;
           if ((Agnts[agentIndex].animVariant == '\0') ||
              (AGNT_FIELD(&Agnts[agentIndex], targetX, 0) != '\0')) {
@@ -1390,7 +1392,7 @@ void __cdecl16far ovc49_drawAgents(void)
         }
       }
       else if (Agnts[agentIndex].moveState != '\x02') {
-        Agnts[agentIndex].x = uVar13;
+        Agnts[agentIndex].x = xSave;
         Agnts[agentIndex].y = savedY;
         if ((Agnts[agentIndex].flags & 0xbc0) == 0) {
           if (AGNT_FIELD(&Agnts[agentIndex], targetX, 0) == '\0') {
@@ -1418,7 +1420,7 @@ void __cdecl16far ovc49_drawAgents(void)
     }
     ovc49_fillGridCells((byte)agentIndex + 1,(agnt_t far *)&Agnts[agentIndex].x,
                         (char)(agnt_t far *)&Agnts[agentIndex].x,0x26);
-    if ((moved) && (uVar13 = ovr_agnt_usesAgntSaved(agentIndex), (char)uVar13 != '\0')) {
+    if ((moved) && (savedRes = ovr_agnt_usesAgntSaved(agentIndex), (char)savedRes != '\0')) {
       agentIndex = agentIndex + -1;
     }
   }

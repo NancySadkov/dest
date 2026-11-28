@@ -92,23 +92,23 @@ void __cdecl16far heapInit(void)
 uint16_t __cdecl16far heapValidate(int entry)
 
 {
-  uint16_t uVar1;
+  uint16_t blockEnd;        /* the block's end offset, validated against the heap */
   
-  uVar1 = HeapMin;
+  blockEnd = HeapMin;
   if (entry != 0) {
-    uVar1 = entry + *(int *)0x0;
-    if (uVar1 == HeapMax) {
-      uVar1 = 0;
+    blockEnd = entry + *(int *)0x0;
+    if (blockEnd == HeapMax) {
+      blockEnd = 0;
     }
-    else if ((uVar1 < HeapMin) || (HeapMax < uVar1)) {
+    else if ((blockEnd < HeapMin) || (HeapMax < blockEnd)) {
       printf("Str %x %x  \r");
       ovr_biosReadKey();
       printf("Bad heap @%x S%x Z%x P%x  \r");
       ovr_biosReadKey();
-      uVar1 = 0;
+      blockEnd = 0;
     }
   }
-  return uVar1;
+  return blockEnd;
 }
 
 
