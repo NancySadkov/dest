@@ -834,15 +834,17 @@ blit_usesStExit(far_t gfx,int x1,int y1,byte shade1,int x2,int y2,byte shade2,in
 
 {
   byte shadeTmp;           /* shade1 saved across the x/y swap */
-  int iVar2;
-  int iVar3;
+  int x1Save;               /* x1 held across the x/y swap */
+  int clipWidth;            /* min(rectR, x2) - leftX, the span width minus one */
+  int rowY;                 /* the row being drawn, from y1 down by the shader */
+  int y1Save;               /* y1 held across the swap */
+  int decoded;              /* the row decoder's byte count */
   uint16_t loadedSeg;       /* DX on entry: the loaded graphic's segment */
   uint signMask;           /* sign of the modulus, used to make it absolute */
   uint16_t gfxOfs;          /* gfx.ofs, the header this walks */
   uint bitMask;            /* rotated 1, 2, 4 ... 0x8000 per row */
   uint16_t gfxSeg;          /* gfx.seg */
-  uint16_t in_stack_00000016;
-  char in_stack_00000018;
+  char flagArg;             /* selects which row decoder to use */
   far_t src;
   uint8_t rowBuf;
   int srcOfs;              /* source data offset, advanced per row */
@@ -860,20 +862,20 @@ blit_usesStExit(far_t gfx,int x1,int y1,byte shade1,int x2,int y2,byte shade2,in
   uint16_t spanW;          /* columns in the span */
   uint row;                /* row counter within the graphic */
   uint16_t clipLeft;        /* columns clipped off the left edge */
-  uint uStack_a;           /* spare: shade1's value, written and never read */
+  uint spareShade;          /* shade1's value, written and never read */
   byte shade;              /* the larger of the two shades */
   far_t *rowDecode;        /* the row decoder selected by the argument */
   far_t *unusedSel;        /* 0x22a6, stored and never read */
   
   shadeTmp = shade1;
-  iVar3 = y1;
-  iVar2 = x1;
+  y1Save = y1;
+  x1Save = x1;
   if (x2 < x1) {
     x1 = x2;
-    x2 = iVar2;
+    x2 = x1Save;
     y1 = y2;
-    y2 = iVar3;
-    uStack_a = (uint)shade1;
+    y2 = y1Save;
+    spareShade = (uint)shade1;
     shade1 = shade2;
     shade2 = shadeTmp;
   }
@@ -899,12 +901,12 @@ blit_usesStExit(far_t gfx,int x1,int y1,byte shade1,int x2,int y2,byte shade2,in
       clipLeft = 0;
     }
     if (rectR < x2) {
-      iVar2 = rectR - leftX;
+      clipWidth = rectR - leftX;
     }
     else {
-      iVar2 = x2 - leftX;
+      clipWidth = x2 - leftX;
     }
-    spanW = iVar2 + 1;
+    spanW = clipWidth + 1;
     if (0 < (int)spanW) {
       shade = shade2;
       if (shade2 < shade1) {
@@ -912,9 +914,9 @@ blit_usesStExit(far_t gfx,int x1,int y1,byte shade1,int x2,int y2,byte shade2,in
       }
       gfxSeg = gfx.seg;
       gfxOfs = gfx.ofs;
-      iVar2 = y1 - (*(int *)(gfxOfs + 7) * (uint)shade >> 4);
+      rowY = y1 - (*(int *)(gfxOfs + 7) * (uint)shade >> 4);
       bitMask = 1;
-      if (in_stack_00000018 == '\0') {
+      if (flagArg == '\0') {
         rowDecode = (far_t *)(GUnitDescriptions + 0x12);
       }
       else {
@@ -923,7 +925,7 @@ blit_usesStExit(far_t gfx,int x1,int y1,byte shade1,int x2,int y2,byte shade2,in
       unusedSel = (far_t *)0x22a6;
       srcOfs = gfxOfs + 9;
       dxSpan = x2 - x1;
-      dySpan = (y2 - (*(int *)(gfxOfs + 7) * (uint)shade >> 4)) - iVar2;
+      dySpan = (y2 - (*(int *)(gfxOfs + 7) * (uint)shade >> 4)) - rowY;
       if (dxSpan == 0) {
         slope = 0;
         remainder = 0;
@@ -936,16 +938,16 @@ blit_usesStExit(far_t gfx,int x1,int y1,byte shade1,int x2,int y2,byte shade2,in
       gfxSegArg = gfxSeg;
       dySign = ovr_ovc07_signum(dySpan);
       row = 0;
-      while ((row < *(uint *)(gfxOfs + 7) && (iVar2 <= rectB))) {
-        iVar3 = (*(code *)rowDecode)(0x22da,srcOfs,gfxSegArg,&rowBuf);
-        srcOfs = srcOfs + iVar3;
+      while ((row < *(uint *)(gfxOfs + 7) && (rowY <= rectB))) {
+        decoded = (*(code *)rowDecode)(0x22da,srcOfs,gfxSegArg,&rowBuf);
+        srcOfs = srcOfs + decoded;
         if ((*(uint *)((uint)shade * 2 + 0x470) & bitMask) != 0) {
           src.seg = _SS;
           src.ofs = (uint16_t)&rowBuf;
-          blit_compute1(rectOfs[4],iVar2,leftX,src,clipLeft,*(uint16_t *)(gfxOfs + 5),spanW,
+          blit_compute1(rectOfs[4],rowY,leftX,src,clipLeft,*(uint16_t *)(gfxOfs + 5),spanW,
                         *(uint16_t *)((uint)shade * 2 + 0x470),dxSpan,slope,remainder,
                         dySign,rectT,rectB);
-          iVar2 = iVar2 + 1;
+          rowY = rowY + 1;
         }
         if (bitMask == 0x8000) {
           bitMask = 1;
