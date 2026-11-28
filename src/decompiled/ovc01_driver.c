@@ -940,13 +940,13 @@ void __cdecl16far
 driver_compute3(int ofs,byte y,uint8_t colour1,uint8_t colour2,uint16_t dstSeg)
 
 {
-  uint16_t *puVar1;
+  uint16_t *rowPtr;         /* the VRAM row the span is written to */
   
-  puVar1 = (uint16_t *)(ofs + (uint)y * 0x140);
-  *puVar1 = CONCAT11(colour1,colour1);
-  *(uint8_t *)(puVar1 + 0xa0) = colour1;
-  *(uint8_t *)((int)puVar1 + 0x141) = colour2;
-  puVar1[0x140] = CONCAT11(colour2,colour2);
+  rowPtr = (uint16_t *)(ofs + (uint)y * 0x140);
+  *rowPtr = CONCAT11(colour1,colour1);
+  *(uint8_t *)(rowPtr + 0xa0) = colour1;
+  *(uint8_t *)((int)rowPtr + 0x141) = colour2;
+  rowPtr[0x140] = CONCAT11(colour2,colour2);
   return;
 }
 
@@ -960,13 +960,13 @@ void __cdecl16far
 driver_compute4(int ofs,byte y,uint8_t colour1,uint8_t colour2,uint16_t dstSeg)
 
 {
-  uint16_t *puVar1;
+  uint16_t *rowPtr;         /* the VRAM row the span is written to */
   
-  puVar1 = (uint16_t *)(ofs + (uint)y * 0x140);
-  *puVar1 = CONCAT11(colour1,colour1);
-  *(uint8_t *)((int)puVar1 + 0x141) = colour1;
-  *(uint8_t *)(puVar1 + 0xa0) = colour2;
-  puVar1[0x140] = CONCAT11(colour2,colour2);
+  rowPtr = (uint16_t *)(ofs + (uint)y * 0x140);
+  *rowPtr = CONCAT11(colour1,colour1);
+  *(uint8_t *)((int)rowPtr + 0x141) = colour1;
+  *(uint8_t *)(rowPtr + 0xa0) = colour2;
+  rowPtr[0x140] = CONCAT11(colour2,colour2);
   return;
 }
 
@@ -977,12 +977,12 @@ driver_compute4(int ofs,byte y,uint8_t colour1,uint8_t colour2,uint16_t dstSeg)
 bool __cdecl16far digSoundPlaying(void)
 
 {
-  code *pcVar1;
-  undefined1 uVar2;
+  code *int66Ptr;           /* the INT 66h handler swi() returns */
+  undefined1 playingRes;    /* the driver's playing flag */
   
-  pcVar1 = (code *)swi(0x66);
-  uVar2 = (*pcVar1)();
-  return (bool)uVar2;
+  int66Ptr = (code *)swi(0x66);
+  playingRes = (*int66Ptr)();
+  return (bool)playingRes;
 }
 
 
@@ -1447,12 +1447,12 @@ void __cdecl16far driver_fillSpan(int x1,int x2,byte y,uint8_t colour,int *rect,
 uint8_t __cdecl16far vda_query(void)
 
 {
-  code *pcVar1;
-  uint8_t uVar2;
+  code *int2fPtr;           /* the INT 2Fh handler swi() returns */
+  uint8_t modeRes;          /* the VDA mode the handler reports */
   
-  pcVar1 = (code *)swi(0x2f);
-  uVar2 = (*pcVar1)();
-  return uVar2;
+  int2fPtr = (code *)swi(0x2f);
+  modeRes = (*int2fPtr)();
+  return modeRes;
 }
 
 

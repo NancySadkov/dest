@@ -260,7 +260,7 @@ void __cdecl16far play_sfxU(byte fid,int type,uint16_t unk,uint16_t arg4,uint16_
 
 {
   bool playing;
-  uint8_t *puVar2;
+  uint8_t *digBuf;          /* ovr_stshRealloc's grown sound buffer */
   uint16_t stashSeg;
   uint16_t recOfs;
   uint16_t blockSize;
@@ -313,14 +313,14 @@ void __cdecl16far play_sfxU(byte fid,int type,uint16_t unk,uint16_t arg4,uint16_
           sampleLen = *(uint far *)((uint8_t far *)MK_FP(DIGHandle.seg, DIGHandle.ofs) +  5);
         }
         blockSize = sampleLen + 0xd;
-        puVar2 = ovr_stshRealloc((uint32_t)CONCAT22(stashSeg,DIGHandle.ofs),
+        digBuf = ovr_stshRealloc((uint32_t)CONCAT22(stashSeg,DIGHandle.ofs),
                                  CONCAT22((uint)(0xfff1 < sampleLen) - (uint)(sampleLen == 0xfff2),
                                           blockSize));
         DIGHandle.seg = blockSize;
-        DIGHandle.ofs = (uint16_t)puVar2;
+        DIGHandle.ofs = (uint16_t)digBuf;
         DIG_2410_07a8 = 0;
-        *(uint16_t *)(puVar2 + 3) = blockSize;
-        *(uint8_t **)(puVar2 + 1) = puVar2 + 0xd;
+        *(uint16_t *)(digBuf + 3) = blockSize;
+        *(uint8_t **)(digBuf + 1) = digBuf + 0xd;
         blockSeg = DIGHandle.seg;
         recOfs = DIGHandle.ofs;
         *(uint16_t *)(recOfs + 9) = 0x2410;   /* hand fix: 2-byte segment-half slot; the literal offset is that DGROUP segment value */

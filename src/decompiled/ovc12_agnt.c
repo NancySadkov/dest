@@ -563,13 +563,13 @@ uint16_t __cdecl16far agnt_abilityModifier(byte partyIndex,byte abilityIndex)
 byte __cdecl16far agnt_compute8(agnt_t far *agnt,uint16_t arg2)
 
 {
-  byte bVar1;
+  byte dirVal;
   
-  bVar1 = (byte)agnt[1].y % 6;
-  if (3 < bVar1) {
-    bVar1 = bVar1 - 6;
+  dirVal = (byte)agnt[1].y % 6;
+  if (3 < dirVal) {
+    dirVal = dirVal - 6;
   }
-  return bVar1;
+  return dirVal;
 }
 
 
@@ -581,13 +581,13 @@ byte __cdecl16far agnt_compute8(agnt_t far *agnt,uint16_t arg2)
 byte __cdecl16far agnt_compute9(agnt_t far *agnt,uint16_t arg2)
 
 {
-  byte bVar1;
+  byte dirVal;              /* the direction mod 6, wrapped into -2..3 */
   
-  bVar1 = ((entity_t *)agnt->entity)->dir % 6;
-  if (3 < bVar1) {
-    bVar1 = bVar1 - 6;
+  dirVal = ((entity_t *)agnt->entity)->dir % 6;
+  if (3 < dirVal) {
+    dirVal = dirVal - 6;
   }
-  return bVar1;
+  return dirVal;
 }
 
 
@@ -599,13 +599,13 @@ byte __cdecl16far agnt_compute9(agnt_t far *agnt,uint16_t arg2)
 byte __cdecl16far agnt_compute10(agnt_t far *agnt,uint16_t arg2)
 
 {
-  byte bVar1;
+  byte dirVal;              /* the direction mod 6, wrapped into -2..3 */
   
-  bVar1 = (byte)(((ulong)(byte)agnt[1].y / 6) % 6);
-  if (4 < bVar1) {
-    bVar1 = bVar1 - 6;
+  dirVal = (byte)(((ulong)(byte)agnt[1].y / 6) % 6);
+  if (4 < dirVal) {
+    dirVal = dirVal - 6;
   }
-  return bVar1;
+  return dirVal;
 }
 
 
@@ -617,13 +617,13 @@ byte __cdecl16far agnt_compute10(agnt_t far *agnt,uint16_t arg2)
 byte __cdecl16far agnt_compute11(agnt_t far *agnt,uint16_t arg2)
 
 {
-  byte bVar1;
+  byte dirVal;              /* the direction mod 6, wrapped into -2..3 */
   
-  bVar1 = (byte)(((ulong)((entity_t *)agnt->entity)->dir / 6) % 6);
-  if (4 < bVar1) {
-    bVar1 = bVar1 - 6;
+  dirVal = (byte)(((ulong)((entity_t *)agnt->entity)->dir / 6) % 6);
+  if (4 < dirVal) {
+    dirVal = dirVal - 6;
   }
-  return bVar1;
+  return dirVal;
 }
 
 
