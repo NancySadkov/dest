@@ -1879,14 +1879,15 @@ uint16_t __cdecl16far sub_OVC21_manage_c_24B1()
 {
   byte bldTypeVal;
   uint32_t unitPtr;
-  uint16_t uVar3;
+  uint16_t result;          /* manage_usesGUnits' result */
+  uint16_t unitsSegDead;    /* GUnits' segment, stored and never read */
   uint in_AX;
   uint tallyPtr;
-  unit_t *puVar5;
+  unit_t *units;            /* a copy of GUnits */
   uint unaff_BP;
   uint unaff_SI;
   int unaff_DI;
-  uint uVar6;
+  uint recIdx;              /* 0 .. GRecordCount */
   
   do {
     tallyPtr = in_AX;
@@ -1906,9 +1907,9 @@ uint16_t __cdecl16far sub_OVC21_manage_c_24B1()
     do {
       unaff_SI = unaff_SI + 1;
       if (GUnitCount <= unaff_SI) {
-        for (uVar6 = 0; uVar6 < GRecordCount; uVar6 = uVar6 + 1) {
-          if ((GRecords[uVar6].party == *(char *)(tallyPtr + 6)) &&
-             (bldTypeVal = GRecords[uVar6].reserved08,
+        for (recIdx = 0; recIdx < GRecordCount; recIdx = recIdx + 1) {
+          if ((GRecords[recIdx].party == *(char *)(tallyPtr + 6)) &&
+             (bldTypeVal = GRecords[recIdx].reserved08,
              BuildingTypes[bldTypeVal].unitType == *(char *)(tallyPtr + 8))) {
             *(int *)*(uint32_t *)(tallyPtr + 0x16) = *(int *)*(uint32_t *)(tallyPtr + 0x16) + 1;
             if (BuildingTypes[bldTypeVal].resource == '\x01') {
@@ -1932,15 +1933,15 @@ uint16_t __cdecl16far sub_OVC21_manage_c_24B1()
         return *(uint16_t *)(tallyPtr - 2);
       }
       if (*(char *)(tallyPtr + 6) != -1) {
-        uVar3 = manage_usesGUnits();
-        return uVar3;
+        result = manage_usesGUnits();
+        return result;
       }
-      uVar3 = (uint16_t)((ulong)GUnits >> 0x10);
-      puVar5 = GUnits;
-    } while ((puVar5[unaff_SI].unitType == 0xff) ||
-            (unitPtr = *(uint32_t *)((uint)puVar5[unaff_SI].unitType << 2),
+      unitsSegDead = (uint16_t)((ulong)GUnits >> 0x10);
+      units = GUnits;
+    } while ((units[unaff_SI].unitType == 0xff) ||
+            (unitPtr = *(uint32_t *)((uint)units[unaff_SI].unitType << 2),
             *(char *)((int)unitPtr + 0x3f) != '\0'));
-    in_AX = CONCAT11((char)(unaff_SI * 9 >> 8),(puVar5 + unaff_SI)->bldType);
+    in_AX = CONCAT11((char)(unaff_SI * 9 >> 8),(units + unaff_SI)->bldType);
     unaff_BP = tallyPtr;
   } while( true );
 }
