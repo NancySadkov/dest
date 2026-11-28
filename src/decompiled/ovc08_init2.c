@@ -188,29 +188,29 @@ void __cdecl16far miceInit(void)
 byte __cdecl16far init2_usesCFGMice(uint16_t *mouseX,uint16_t *mouseY,uint16_t arg3)
 
 {
-  byte bVar1;
-  uint uVar2;
-  uint16_t in_stack_0000000a;
+  byte btnMask;             /* the button mask the function returns */
+  uint btnRes;              /* init2_updateMouseButtons' result */
+  uint16_t dstSegArg;       /* the segment of the caller's mouse pair */
   
   ovr_audio_usesLDIV_at_();
   if (CFG_Mice == 0) {
-    bVar1 = 0;
+    btnMask = 0;
   }
   else {
-    uVar2 = init2_updateMouseButtons();
-    bVar1 = (byte)uVar2;
+    btnRes = init2_updateMouseButtons();
+    btnMask = (byte)btnRes;
     if (MiceClick == '\0') {
       *(uint16_t *)CONCAT22((uint16_t *)mouseY,mouseX) = MiceX;
-      *(uint16_t *)CONCAT22(in_stack_0000000a,(*(uint16_t *)((uint8_t *)&(mouseY) + 2))) = MiceY;
+      *(uint16_t *)CONCAT22(dstSegArg,(*(uint16_t *)((uint8_t *)&(mouseY) + 2))) = MiceY;
     }
     else {
       *(uint16_t *)CONCAT22((uint16_t *)mouseY,mouseX) = MiceClickX;
-      *(uint16_t *)CONCAT22(in_stack_0000000a,(*(uint16_t *)((uint8_t *)&(mouseY) + 2))) = MiceClickY;
-      bVar1 = bVar1 | 1;
+      *(uint16_t *)CONCAT22(dstSegArg,(*(uint16_t *)((uint8_t *)&(mouseY) + 2))) = MiceClickY;
+      btnMask = btnMask | 1;
       MiceClick = '\0';
     }
   }
-  return bVar1;
+  return btnMask;
 }
 
 

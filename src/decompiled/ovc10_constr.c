@@ -62,18 +62,19 @@ uint16_t __cdecl16far constr_getFlagsAtOffset(int dx,int dy)
 int __cdecl16far constr_usesSmoothPrev(uint16_t dx,int dy,int *cell,uint16_t arg4,uint16_t arg5)
 
 {
-  int iVar1;
+  int cellVal;              /* constr_getCellAtOffset's value */
+  int smoothOut;            /* the smoothed slope returned */
   
-  iVar1 = constr_getCellAtOffset(dx,dy);
-  *cell = iVar1;
-  iVar1 = (*cell - SmoothPrev) * 3;
-  if (iVar1 < 0) {
-    iVar1 = (int)(iVar1 * (uint)*(byte *)(dy + 0x733)) / 0x10;
+  cellVal = constr_getCellAtOffset(dx,dy);
+  *cell = cellVal;
+  smoothOut = (*cell - SmoothPrev) * 3;
+  if (smoothOut < 0) {
+    smoothOut = (int)(smoothOut * (uint)*(byte *)(dy + 0x733)) / 0x10;
   }
   else {
-    iVar1 = (int)(iVar1 * (uint)*(byte *)(dy + 0x733)) >> 4;
+    smoothOut = (int)(smoothOut * (uint)*(byte *)(dy + 0x733)) >> 4;
   }
-  return iVar1;
+  return smoothOut;
 }
 
 
@@ -313,7 +314,10 @@ void __cdecl16far constr_usesScreenOriginY(uint16_t rect,uint16_t type,uint16_t 
   byte flags;
   int smoothL;
   int smoothR;
-  uint uVar4;
+  uint cellFlags;           /* constr_getFlagsAtOffset's word */
+  uint leftRes;             /* the left column's constr_compute2 result */
+  uint rightRes;            /* the right column's constr_compute2 result */
+  uint mapRes;              /* constr_usesGMapFlags' verdict */
   undefined1 extraout_AH;
   uint16_t sq;
   uint16_t col;
@@ -334,28 +338,28 @@ void __cdecl16far constr_usesScreenOriginY(uint16_t rect,uint16_t type,uint16_t 
       cellR2 = constr_getCellAtOffset(col + 1,-2);
       smoothL = constr_usesSmoothPrev(col,-1,(int *)&cell,0,0);
       smoothR = constr_usesSmoothPrev(col + 1,-1,(int *)&cellNext,0,0);
-      uVar4 = constr_getFlagsAtOffset(col,-1);
-      flags = (byte)uVar4;
-      if ((uVar4 & 4) == 0) {
+      cellFlags = constr_getFlagsAtOffset(col,-1);
+      flags = (byte)cellFlags;
+      if ((cellFlags & 4) == 0) {
         fillColor = constr_compute2(cell,cellNext,(uint8_t)cellR2,flags,2);
         fillColor = fillColor & 0xff;
         ovr_ovc07_usesBiosReadKey
                   (*(int *)(&mapSquareLeftX[sq]),ScreenOriginY[0] - smoothL,*(int *)(&mapSquareRightX[sq]),ScreenOriginY[0] - smoothR,*(int *)(&mapSquareRightX[sq]),0x96,fillColor,(brect_t *)CONCAT22(type,rect),0,0,0,0,0,0);
-        uVar4 = constr_compute2((uint8_t)cellL2,(uint8_t)cellR2,cell,flags,1);
+        leftRes = constr_compute2((uint8_t)cellL2,(uint8_t)cellR2,cell,flags,1);
         ovr_ovc07_usesBiosReadKey
-                  (*(int *)(&mapSquareLeftX[sq]),ScreenOriginY[0] - smoothL,*(int *)(&mapSquareLeftX[sq]),0x96,*(int *)(&mapSquareRightX[sq]),0x96,uVar4 & 0xff,(brect_t *)CONCAT22(type,rect),0,0,0,0,0,0);
+                  (*(int *)(&mapSquareLeftX[sq]),ScreenOriginY[0] - smoothL,*(int *)(&mapSquareLeftX[sq]),0x96,*(int *)(&mapSquareRightX[sq]),0x96,leftRes & 0xff,(brect_t *)CONCAT22(type,rect),0,0,0,0,0,0);
       }
       else {
         fillColor = constr_compute2(cell,cellNext,(uint8_t)cellL2,flags,1);
         fillColor = fillColor & 0xff;
         ovr_ovc07_usesBiosReadKey
                   (*(int *)(&mapSquareLeftX[sq]),ScreenOriginY[0] - smoothL,*(int *)(&mapSquareRightX[sq]),ScreenOriginY[0] - smoothR,*(int *)(&mapSquareLeftX[sq]),0x96,fillColor,(brect_t *)CONCAT22(type,rect),0,0,0,0,0,0);
-        uVar4 = constr_compute2((uint8_t)cellL2,(uint8_t)cellR2,cellNext,flags,2);
+        rightRes = constr_compute2((uint8_t)cellL2,(uint8_t)cellR2,cellNext,flags,2);
         ovr_ovc07_usesBiosReadKey
-                  (*(int *)(&mapSquareRightX[sq]),ScreenOriginY[0] - smoothR,*(int *)(&mapSquareLeftX[sq]),0x96,*(int *)(&mapSquareRightX[sq]),0x96,uVar4 & 0xff,(brect_t *)CONCAT22(type,rect),0,0,0,0,0,0);
+                  (*(int *)(&mapSquareRightX[sq]),ScreenOriginY[0] - smoothR,*(int *)(&mapSquareLeftX[sq]),0x96,*(int *)(&mapSquareRightX[sq]),0x96,rightRes & 0xff,(brect_t *)CONCAT22(type,rect),0,0,0,0,0,0);
       }
-      uVar4 = constr_usesGMapFlags(col + GfxRndSeed,GfxRndSeed2);
-      if ((char)uVar4 != '\0') {
+      mapRes = constr_usesGMapFlags(col + GfxRndSeed,GfxRndSeed2);
+      if ((char)mapRes != '\0') {
         ovr_ovc07_usesLDIV_at_
                   (*(int *)(&mapSquareLeftX[sq]),ScreenOriginY[0] - smoothL,*(int *)(&mapSquareRightX[sq]),ScreenOriginY[0] - smoothR,(char)fillColor + 0xfe,(brect_t *)rect,0);
         ovr_ovc07_usesLDIV_at_
