@@ -478,7 +478,9 @@ undefined1 spawnGindexTable[8] = { 0x00, 0x01, 0x02, 0x03, 0x05, 0x08, 0x0A, 0x0
 brect_t lowerScreenRect = { 0, 152, 319, 199, 0xA000 };  /* 0x715b */
 /* 7394: twin of "                     and grow..." */
 uint32_t StshFileSizeVar = 0x0;
-/* the original's StshFileSize symbol spans five zero bytes; the long is written as four */
+/* the original's StshFileSize symbol spans five zero bytes; the long is written as four.
+   Our name carries a Var suffix because TLINK folds case and the tree also has the public
+   function stshFilesize (2337:0057). */
 undefined1 s_stshFileSizeTail[1] = { 0x00 };   /* GUESS: trailing byte of the span */
 undefined1 selectedPartyIndex = 0xFF;
 far_t PersonWordPtrs[2] = { { 0x77E2, 0x2410 }, { 0x77E9, 0x2410 } };

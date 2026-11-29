@@ -210,7 +210,7 @@ extern far_t MIDHandle;
 extern uint16_t MusGfxOfs;
 extern uint16_t MusGfxSeg;
 extern uint16_t MusHandle_07ca;
-extern uint16_t MusHandleSeg_07cc;
+extern uint16_t MusHandleSeg;
 extern uint16_t MusDrvOfs;
 extern uint16_t MusDrvSeg;
 extern uint8_t musDrvExtra[4];

@@ -333,7 +333,7 @@ uint16_t MusGfxSeg = 0x0000;
 /* 07ca: the later MusHandle pair; address-suffixed because TLINK folds
    MUSHandle/MusHandle to the same name. */
 uint16_t MusHandle_07ca = 0x0000;
-uint16_t MusHandleSeg_07cc = 0x0000;
+uint16_t MusHandleSeg = 0x0000;
 uint16_t MusDrvOfs = 0x0000;
 uint16_t MusDrvSeg = 0x0000;
 /* GUESS: 0x7d2, four unnamed bytes after MusDrvSeg; emitted so the

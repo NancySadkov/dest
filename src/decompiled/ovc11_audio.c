@@ -563,7 +563,7 @@ void __cdecl16far musInit(void)
       MusHandle_07ca = audio_alignBufferSeg
                             ((uint8_t *)CONCAT22(*(uint16_t *)(recOfs + 5),drvSegPtr),
                              *(uint16_t *)(recOfs + 7),size);
-      MusHandleSeg_07cc = (uint16_t)drvSegPtr;   /* hand fix: segment is 16-bit */
+      MusHandleSeg = (uint16_t)drvSegPtr;   /* hand fix: segment is 16-bit */
       ovr_ovc20_compute1((char *)((uint16_t *)&musDriver0Ofs)[sizeArg * 2],
                          ((uint16_t *)&musDriver0Seg)[sizeArg * 2]);
       handle_00.seg = midpakAd.seg;

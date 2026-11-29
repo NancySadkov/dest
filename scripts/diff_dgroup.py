@@ -209,30 +209,64 @@ if why:
     # classify: interior labels have no counterpart by construction; the rest are
     # either a name variant of one of our symbols or genuinely absent.
     def strip_suffix(n):
-        return re.sub(r"_2410_[0-9A-Fa-f]{4}$", "", n.upper().lstrip("_"))
+        n = re.sub(r"_2410_[0-9A-Fa-f]{4}$", "", n.upper().lstrip("_"))
+        # the second convention in this tree: a duplicated original name gets the
+        # original's DGROUP offset appended, e.g. `MusHandle_07ca`, `DIGHandle_07ba`.
+        return re.sub(r"_[0-9A-F]{4}$", "", n)
+
+    # Names the tree deliberately spells differently from the original.  `StshFileSize` is
+    # a variable in the original but TLINK folds case, and the tree also publishes the
+    # function `stshFilesize`, so the variable carries a `Var` suffix here.
+    NAME_ALIAS = {"STSHFILESIZEVAR": "STSHFILESIZE"}
 
     ours_stripped = {}
     for nm, (seg, ofs) in ours.items():
         if seg == dgroup_seg:
-            ours_stripped.setdefault(strip_suffix(nm), []).append(nm)
+            k = strip_suffix(nm)
+            ours_stripped.setdefault(NAME_ALIAS.get(k, k), []).append(nm)
 
+    # Symbols that live in the block our rebuild does not lay out: DGROUP 0x0000..0x0081 is
+    # the C0 header, and st_globals.c records that `_pspseg`, `_psp`, `__brklvl`, `segh`,
+    # `segh2` and `__OVRDATA` there are supplied by the CRT start-up and the overlay manager.
+    # The same block holds `GSTARTX_SavedVectors` (0x005b, 16 zero bytes) and `PSPEnv`
+    # (0x002c, the PSP-relative environment segment).  `stdout`/`stderr` are the Turbo C stdio
+    # pointers and `_video_graphicsmode` is a byte of the CRT's video record (`_video` itself
+    # is already start-up-owned in compare_state and compare_runtime).  AGENTS.md leaves the
+    # CRT to the toolchain, so none of these can be matched in our map.
+    STARTUP_OWNED = re.compile(
+        r"^(_psp|_pspseg|__brklvl|_brklvl|_heaptop|_heapbase|PSPEnv|GSTARTX|"
+        r"stdout|stderr|_video|__OVRDATA|segh|segh2)", re.I)
     buckets = {}
     variants = []
     if interior:
         buckets.setdefault("interior label (+N) - not a symbol", []).extend(interior)
+    # Names the original's symbol table gives a C string initialiser.  They are the settled
+    # string set even when the name does not start with `s_` (`StshFileName` is "strong.dat",
+    # `GGCTemplate` is "0\r\n"), so they belong in the same bucket.
+    STRING_INIT = set()
+    try:
+        import csv
+        for _r in csv.DictReader(io.open("audit/dgroup_data.csv", encoding="latin-1")):
+            if (_r.get("init") or "").lstrip().startswith('"'):
+                STRING_INIT.add(_r["name"])
+    except OSError:
+        pass
     for off, name, reason in unmatched:
         if "+" in name:
             cls = "interior label (+N) - not a symbol"
         elif name.upper() in ("DATASEG", "DGROUP", "_DATA", "_BSS", "_TEXT"):
             cls = "group/segment name - not a variable"
-        elif re.search(r"\.(seg|ofs)$", name):
+        elif re.search(r"\.[A-Za-z_]\w*$", name):
+            # Turbo C 3.0 emits the components of a C0 symbol as `Sym.seg`, `Sym.ofs`,
+            # `Sym.hi`, `Sym.lo`, and a struct instance's members as `_video.windowy1`.
+            # None of these is a variable in its own right.
             cls = "C0 record field label - not a variable"
         elif reason.startswith("candidate already"):
             cls = "duplicate name, all twins consumed"
-        elif name.startswith("s_") or name.startswith("S_"):
+        elif name.startswith("s_") or name.startswith("S_") or name in STRING_INIT:
             cls = "string literal whose name we do not have"
-        elif reason.startswith("candidate already"):
-            cls = "duplicate name, all twins consumed"
+        elif STARTUP_OWNED.match(name):
+            cls = "C0 header/start-up symbol - not recovered game data"
         else:
             v = ours_stripped.get(strip_suffix(name))
             if v:
@@ -300,9 +334,10 @@ if why:
         print("      %04x %-40s %r" % (off, name[:40], text[:30]))
 
     print("unmatched: %d" % len(unmatched))
+    show = None if "--all" in sys.argv else 6
     for cls, items in sorted(buckets.items(), key=lambda kv: -len(kv[1])):
         print("  %-34s %d" % (cls, len(items)))
-        for off, name in items[:6]:
+        for off, name in (items if show is None else items[:show]):
             print("      %04x %s" % (off, name))
     if variants:
         print("  name variants (first 6):")
