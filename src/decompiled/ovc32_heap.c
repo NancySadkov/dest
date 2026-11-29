@@ -12,18 +12,18 @@
 bool __cdecl16far heapIsBadPtr(far_t ptr)
 
 {
-  bool bVar1;
+  bool isValid;             /* whether the block passes the checks */
   
   if (((ptr.ofs == 4) && (HeapMin <= ptr.seg)) && (ptr.seg < HeapMax)) {
-    bVar1 = false;
+    isValid = false;
   }
   else {
     ovr_biosReadKey();
     printf("Bad Pointer %lx \r",ptr.seg);
     ovr_biosReadKey();
-    bVar1 = true;
+    isValid = true;
   }
-  return bVar1;
+  return isValid;
 }
 
 

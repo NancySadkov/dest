@@ -95,16 +95,16 @@ uint16_t __cdecl16far ovc13_readPixel(int16_t screenX,int16_t screenY,brect_t *s
 int __cdecl16far ovc13_usesSeedD110(int x,int y)
 
 {
-  int iVar1;
+  int cellVal;              /* the map cell's value under the cursor */
   
   if ((((x + Seed_2000_d110 < 0x94) && (SCARRY2(x,Seed_2000_d110) == x + Seed_2000_d110 < 0)) &&
       (Seed_2000_d10e + y < 0x3c)) && (SCARRY2(Seed_2000_d10e,y) == Seed_2000_d10e + y < 0)) {
-    iVar1 = (int)(char)(*(byte (*) [59] [148])GMapCells)[Seed_2000_d10e + y][Seed_2000_d110 + x];
+    cellVal = (int)(char)(*(byte (*) [59] [148])GMapCells)[Seed_2000_d10e + y][Seed_2000_d110 + x];
   }
   else {
-    iVar1 = 0;
+    cellVal = 0;
   }
-  return iVar1;
+  return cellVal;
 }
 
 
@@ -116,16 +116,16 @@ int __cdecl16far ovc13_usesSeedD110(int x,int y)
 short __cdecl16far ovc13_usesSeedD1102(int x,int y)
 
 {
-  short sVar1;
+  short cellFlags;          /* the map cell's flag word under the cursor */
   
   if ((((x + Seed_2000_d110 < 0x94) && (SCARRY2(x,Seed_2000_d110) == x + Seed_2000_d110 < 0)) &&
       (Seed_2000_d10e + y < 0x3c)) && (SCARRY2(Seed_2000_d10e,y) == Seed_2000_d10e + y < 0)) {
-    sVar1 = (*(short (*) [60] [148])GMapFlags)[Seed_2000_d10e + y][x + Seed_2000_d110];
+    cellFlags = (*(short (*) [60] [148])GMapFlags)[Seed_2000_d10e + y][x + Seed_2000_d110];
   }
   else {
-    sVar1 = 0;
+    cellFlags = 0;
   }
-  return sVar1;
+  return cellFlags;
 }
 
 

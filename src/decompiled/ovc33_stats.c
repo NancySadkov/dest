@@ -372,7 +372,7 @@ char __cdecl16far stats_compute4(agnt_t far *agnt,uint16_t arg2)
 char * __cdecl16far stats_formatThousands(char *text,uint32_t value)
 
 {
-  size_t sVar1;
+  size_t textLen;           /* strlen of the text before the marker */
   long lVar2;
   
   if ((long)value < 1000000) {
@@ -381,9 +381,9 @@ char * __cdecl16far stats_formatThousands(char *text,uint32_t value)
   else {
     lVar2 = LDIV_at_(value,1000);
     ovr_litoa10((char *)text,CONCAT22((int)lVar2,(*(uint16_t *)((uint8_t *)&(text) + 2))),(int)((ulong)lVar2 >> 0x10),0);
-    sVar1 = strlen(text);
-    ((char *)text)[sVar1] = 'K';
-    ((char *)text)[sVar1 + 1] = '\0';
+    textLen = strlen(text);
+    ((char *)text)[textLen] = 'K';
+    ((char *)text)[textLen + 1] = '\0';
   }
   return (char *)text;
 }

@@ -792,7 +792,7 @@ uint16_t __cdecl16far abilitiesDlg(char_sheet_t *sheet)
 uint16_t __cdecl16far alignmentDlg(char_sheet_t *sheet)
 
 {
-  byte *pbVar1;
+  byte *maskPtr;            /* &sheet->statMask, the flag byte set */
   uint16_t widths;
   far_t dst;
   char *inputResult;
@@ -814,8 +814,8 @@ uint16_t __cdecl16far alignmentDlg(char_sheet_t *sheet)
     }
     align = (char)inputResult;
     ((char_sheet_t *)sheet)->alignment = align - 1;
-    pbVar1 = &((char_sheet_t *)sheet)->statMask;
-    *pbVar1 = *pbVar1 | 4;
+    maskPtr = &((char_sheet_t *)sheet)->statMask;
+    *maskPtr = *maskPtr | 4;
     if (CurPartySlot != '\0') {
       return 1;
     }

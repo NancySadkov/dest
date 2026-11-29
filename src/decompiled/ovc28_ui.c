@@ -483,11 +483,11 @@ void __cdecl16far ovc28_drawButton(int x,int y,char *label)
 void __cdecl16far ovc28_blitMenuEntry(far_t entries,int index)
 
 {
-  uint16_t *puVar1;
+  uint16_t *entryPtr;       /* entries.ofs + index * 4, the button label pointer */
   
   if (index < 0xfa) {
-    puVar1 = (uint16_t *)(entries.ofs + index * 4);
-    ovc28_drawButton(0xeb,index * 0xe + 0x3c,(char *)CONCAT22(puVar1[1],(char *)*puVar1));
+    entryPtr = (uint16_t *)(entries.ofs + index * 4);
+    ovc28_drawButton(0xeb,index * 0xe + 0x3c,(char *)CONCAT22(entryPtr[1],(char *)*entryPtr));
   }
   return;
 }

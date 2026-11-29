@@ -2783,7 +2783,7 @@ void __cdecl16far ovc22_spawnForLeaders(void)
 uint16_t __cdecl16far ovc22_usesGOngoingBattle(byte x,byte y)
 
 {
-  uint16_t uVar1;
+  uint16_t retVal;          /* 0 or 1, the test's verdict */
   
   if (GOngoingBattle == '\0') {
     if (((int)(uint)y < GfxRndSeed2 + -4) || (GfxRndSeed2 < (int)(uint)y)) {
@@ -2795,12 +2795,12 @@ uint16_t __cdecl16far ovc22_usesGOngoingBattle(byte x,byte y)
   }
   if (((int)(uint)x < GfxRndSeed + *(int *)((GfxRndSeed2 - (uint)y) * 2 + -0x73ed)) ||
      (GfxRndSeed + *(int *)((GfxRndSeed2 - (uint)y) * 2 + -0x73ff) < (int)(uint)x)) {
-    uVar1 = 0;
+    retVal = 0;
   }
   else {
-    uVar1 = 1;
+    retVal = 1;
   }
-  return uVar1;
+  return retVal;
 }
 
 
@@ -2812,7 +2812,7 @@ uint16_t __cdecl16far ovc22_usesGOngoingBattle(byte x,byte y)
 uint16_t __cdecl16far ovc22_usesGOngoingBattle2(byte x,byte y)
 
 {
-  uint16_t uVar1;
+  uint16_t retVal;          /* 0 or 1, the test's verdict */
   
   if (GOngoingBattle == '\0') {
     if (((int)(uint)y < GfxRndSeed2 + -2) || (GfxRndSeed2 < (int)(uint)y)) {
@@ -2824,12 +2824,12 @@ uint16_t __cdecl16far ovc22_usesGOngoingBattle2(byte x,byte y)
   }
   if (((int)(uint)x < GfxRndSeed + *(int *)((GfxRndSeed2 - (uint)y) * 2 + -0x73ed)) ||
      (GfxRndSeed + *(int *)((GfxRndSeed2 - (uint)y) * 2 + -0x73ff) < (int)(uint)x)) {
-    uVar1 = 0;
+    retVal = 0;
   }
   else {
-    uVar1 = 1;
+    retVal = 1;
   }
-  return uVar1;
+  return retVal;
 }
 
 
