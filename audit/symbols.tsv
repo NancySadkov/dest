@@ -1989,7 +1989,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 22d3:004d	OVR06	ovr_gfxInitRand	Function	false
 22d3:0052	OVR06	ovr_blit_usesBlitGfxN2	Function	false
 22d3:0061	OVR06	ovr_blitGfxN	Function	false
-22da:0020	OVR07	ovr_ovc07_usesBiosReadKey	Function	false
+22da:0020	OVR07	ovr_ovc07_fillTriangle	Function	false
 22da:0025	OVR07	ovr_ovc07_usesFillRect	Function	false
 22da:002a	OVR07	ovr_ovc07_usesLDIV_at_	Function	false
 22da:002f	OVR07	ovr_ovc07_signum	Function	false
@@ -2027,7 +2027,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 22e3:0098	OVR09	ovr_init_getMapCell	Function	false
 22e3:009d	OVR09	ovr_init_setMapCell	Function	false
 22e3:00ac	OVR09	ovr_init_usesRandBelow	Function	false
-22ef:002a	OVR10	ovr_constr_usesGMapFlags	Function	false
+22ef:002a	OVR10	ovr_constr_checkPlacement	Function	false
 22ef:0034	OVR10	ovr_constr_usesBlitRect	Function	false
 22ef:0039	OVR10	ovr_constr_flushDirtyRects	Function	false
 22ef:003e	OVR10	ovr_blitRect	Function	false
@@ -2036,7 +2036,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 22ef:0057	OVR10	ovr_constr_compute1	Function	false
 22ef:005c	OVR10	ovr_constr_blitRowObjects	Function	false
 22ef:0061	OVR10	ovr_constr_usesGMapFlags2	Function	false
-22ef:0070	OVR10	ovr_constr_usesSmoothPrev	Function	false
+22ef:0070	OVR10	ovr_constr_sampleCorner	Function	false
 22ef:0075	OVR10	ovr_constr_setHighlightAtOffset	Function	false
 22f8:0020	OVR11	ovr_play_sfx	Function	false
 22f8:0025	OVR11	ovr_sfxInit	Function	false
@@ -2082,11 +2082,11 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 230c:0034	OVR13	ovr_ovc13_usesBlitRect	Function	false
 230c:0039	OVR13	ovr_ovc13_blitAnimFrame	Function	false
 230c:004d	OVR13	ovr_ovc13_usesMiceBlitRect	Function	false
-2315:0020	OVR14	ovr_attact_usesAgntFlag1	Function	false
+2315:0020	OVR14	ovr_attact_refreshAgentState	Function	false
 2315:0025	OVR14	ovr_attact_usesSquareRecCount2	Function	false
 2315:002a	OVR14	ovr_clearSquareRecords	Function	false
 2315:002f	OVR14	ovr_attact_usesUpdSeason	Function	false
-2315:0034	OVR14	ovr_attact_usesBDADailyTimeCounter	Function	false
+2315:0034	OVR14	ovr_attact_tickDelta	Function	false
 2315:0039	OVR14	ovr_attact_updateAttractEntry	Function	false
 2315:003e	OVR14	ovr_attact_usesLDIV_at_	Function	false
 2315:0043	OVR14	ovr_attact_textAbnormalProgramTermination	Function	false
@@ -2103,8 +2103,8 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 2315:007f	OVR14	ovr_attact_usesGMapFlags3	Function	false
 2315:0084	OVR14	ovr_attact_usesSCARRY2	Function	false
 2315:00a2	OVR14	ovr_attact_usesAlignUp4	Function	false
-2322:0020	OVR15	ovr_ovc15_usesLDIV_at_	Function	false
-2322:0025	OVR15	ovr_ovc15_usesStshRealloc	Function	false
+2322:0020	OVR15	ovr_ovc15_spawnEntity	Function	false
+2322:0025	OVR15	ovr_ovc15_copyTextCapitalized	Function	false
 2322:002a	OVR15	ovr_ovc15_capitalize	Function	false
 2322:002f	OVR15	ovr_stshInitSprites	Function	false
 2322:0034	OVR15	ovr_ovc15_removeEntity	Function	false
@@ -2290,7 +2290,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 23cc:0020	OVR39	ovr_ovc39_textHalflingCastle	Function	false
 23d0:0020	OVR40	ovr_ovc40_usesAlignToSeg	Function	false
 23d0:0025	OVR40	ovr_setSeasonPalette	Function	false
-23d0:002a	OVR40	ovr_ovc40_usesVgaSetPalette8bit	Function	false
+23d0:002a	OVR40	ovr_ovc40_fadePaletteToBlack	Function	false
 23d0:002f	OVR40	ovr_ovc40_usesCalcSeasonPalette	Function	false
 23d0:0034	OVR40	ovr_ovc40_flushInput	Function	false
 23d5:0020	OVR41	ovr_ovc41_usesPlay_sfxU	Function	false
@@ -5798,7 +5798,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 32c9:0036	OVC07	L_OVC07_32c9_0026_0036	Label	false
 32c9:003f	OVC07	L_OVC07_32c9_0026_003F	Label	false
 32c9:0041	OVC07	L_OVC07_32c9_0026_0041	Label	false
-32c9:0044	OVC07	ovc07_usesBiosReadKey	Function	false
+32c9:0044	OVC07	ovc07_fillTriangle	Function	false
 32c9:00f6	OVC07	L_OVC07_32c9_0044_00F6	Label	false
 32c9:0119	OVC07	L_OVC07_32c9_0044_0119	Label	false
 32c9:0137	OVC07	L_OVC07_32c9_0044_0137	Label	false
@@ -6271,7 +6271,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 36ce:00c8	OVC10_constr.c	L_constr_36ce_0080_00C8	Label	false
 36ce:00cc	OVC10_constr.c	L_constr_36ce_0080_00CC	Label	false
 36ce:00fd	OVC10_constr.c	L_constr_36ce_0080_00FD	Label	false
-36ce:0101	OVC10_constr.c	constr_usesSmoothPrev	Function	false
+36ce:0101	OVC10_constr.c	constr_sampleCorner	Function	false
 36ce:0143	OVC10_constr.c	L_constr_36ce_0101_0143	Label	false
 36ce:0155	OVC10_constr.c	L_constr_36ce_0101_0155	Label	false
 36ce:0159	OVC10_constr.c	constr_setHighlightAtOffset	Function	false
@@ -6465,7 +6465,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 36ce:3057	OVC10_constr.c	L_constr_36ce_1f99_3057	Label	false
 36ce:3058	OVC10_constr.c	L_constr_36ce_1f99_3058	Label	false
 36ce:3067	OVC10_constr.c	L_constr_36ce_1f99_3067	Label	false
-36ce:306b	OVC10_constr.c	constr_usesGMapFlags	Function	false
+36ce:306b	OVC10_constr.c	constr_checkPlacement	Function	false
 36ce:3091	OVC10_constr.c	L_constr_36ce_306b_3091	Label	false
 36ce:309b	OVC10_constr.c	L_constr_36ce_306b_309B	Label	false
 36ce:30e4	OVC10_constr.c	L_constr_36ce_306b_30E4	Label	false
@@ -7100,7 +7100,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 3f0b:0649	OVC14_attact.c	L_attact_3f0b_05df_0649	Label	false
 3f0b:064a	OVC14_attact.c	L_attact_3f0b_05df_064A	Label	false
 3f0b:0682	OVC14_attact.c	L_attact_3f0b_05df_0682	Label	false
-3f0b:0685	OVC14_attact.c	attact_usesAgntFlag1	Function	false
+3f0b:0685	OVC14_attact.c	attact_refreshAgentState	Function	false
 3f0b:0699	OVC14_attact.c	L_attact_3f0b_0685_0699	Label	false
 3f0b:06a6	OVC14_attact.c	L_attact_3f0b_0685_06A6	Label	false
 3f0b:06d3	OVC14_attact.c	L_attact_3f0b_0685_06D3	Label	false
@@ -7114,7 +7114,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 3f0b:07c5	OVC14_attact.c	L_attact_3f0b_0685_07C5	Label	false
 3f0b:07f1	OVC14_attact.c	L_attact_3f0b_0685_07F1	Label	false
 3f0b:082c	OVC14_attact.c	L_attact_3f0b_0685_082C	Label	false
-3f0b:082f	OVC14_attact.c	attact_usesBDADailyTimeCounter	Function	false
+3f0b:082f	OVC14_attact.c	attact_tickDelta	Function	false
 3f0b:085e	OVC14_attact.c	L_attact_3f0b_082f_085E	Label	false
 3f0b:0872	OVC14_attact.c	L_attact_3f0b_082f_0872	Label	false
 3f0b:087e	OVC14_attact.c	L_attact_3f0b_082f_087E	Label	false
@@ -7517,7 +7517,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 4207:1094	OVC15	L_OVC15_4207_0ff0_1094	Label	false
 4207:109d	OVC15	L_OVC15_4207_0ff0_109D	Label	false
 4207:109f	OVC15	L_OVC15_4207_0ff0_109F	Label	false
-4207:10a3	OVC15	ovc15_usesLDIV_at_	Function	false
+4207:10a3	OVC15	ovc15_spawnEntity	Function	false
 4207:10c3	OVC15	L_OVC15_4207_10a3_10C3	Label	false
 4207:10f8	OVC15	L_OVC15_4207_10a3_10F8	Label	false
 4207:1111	OVC15	L_OVC15_4207_10a3_1111	Label	false
@@ -7569,7 +7569,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 4207:1bfb	OVC15	L_OVC15_4207_1aae_1BFB	Label	false
 4207:1bfc	OVC15	L_OVC15_4207_1aae_1BFC	Label	false
 4207:1c12	OVC15	L_OVC15_4207_1aae_1C12	Label	false
-4207:1c16	OVC15	ovc15_usesStshRealloc	Function	false
+4207:1c16	OVC15	ovc15_copyTextCapitalized	Function	false
 4207:1c79	OVC15	ovc15_capitalize	Function	false
 4207:1cae	OVC15	stshStoreSprite	Function	false
 4207:1cbb	OVC15	L_stshStoreSprite_1CBB	Label	false
@@ -11613,13 +11613,13 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 690b:0a9b	OVC39	L_OVC39_690b_0180_0A9B	Label	false
 690b:0ae8	OVC39	L_OVC39_690b_0180_0AE8	Label	false
 690b:0b0e	OVC39	L_OVC39_690b_0180_0B0E	Label	false
-69c8:0000	OVC40	ovc40_usesBlitLabel	Function	false
+69c8:0000	OVC40	ovc40_drawLabelRow	Function	false
 69c8:003d	OVC40	L_OVC40_69c8_0000_003D	Label	false
 69c8:008c	OVC40	L_OVC40_69c8_0000_008C	Label	false
 69c8:009f	OVC40	L_OVC40_69c8_0000_009F	Label	false
 69c8:00e1	OVC40	L_OVC40_69c8_0000_00E1	Label	false
 69c8:011b	OVC40	L_OVC40_69c8_0000_011B	Label	false
-69c8:011e	OVC40	ovc40_usesVgaSetPalette8bit	Function	false
+69c8:011e	OVC40	ovc40_fadePaletteToBlack	Function	false
 69c8:0143	OVC40	L_OVC40_69c8_011e_0143	Label	false
 69c8:0147	OVC40	L_OVC40_69c8_011e_0147	Label	false
 69c8:015d	OVC40	L_OVC40_69c8_011e_015D	Label	false

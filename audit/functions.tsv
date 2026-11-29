@@ -328,7 +328,7 @@ address	block	name	size	default
 22d3:004d	OVR06	ovr_gfxInitRand	5	false
 22d3:0052	OVR06	ovr_blit_usesBlitGfxN2	5	false
 22d3:0061	OVR06	ovr_blitGfxN	5	false
-22da:0020	OVR07	ovr_ovc07_usesBiosReadKey	5	false
+22da:0020	OVR07	ovr_ovc07_fillTriangle	5	false
 22da:0025	OVR07	ovr_ovc07_usesFillRect	5	false
 22da:002a	OVR07	ovr_ovc07_usesLDIV_at_	5	false
 22da:002f	OVR07	ovr_ovc07_signum	5	false
@@ -366,7 +366,7 @@ address	block	name	size	default
 22e3:0098	OVR09	ovr_init_getMapCell	5	false
 22e3:009d	OVR09	ovr_init_setMapCell	5	false
 22e3:00ac	OVR09	ovr_init_usesRandBelow	5	false
-22ef:002a	OVR10	ovr_constr_usesGMapFlags	5	false
+22ef:002a	OVR10	ovr_constr_checkPlacement	5	false
 22ef:0034	OVR10	ovr_constr_usesBlitRect	5	false
 22ef:0039	OVR10	ovr_constr_flushDirtyRects	5	false
 22ef:003e	OVR10	ovr_blitRect	5	false
@@ -375,7 +375,7 @@ address	block	name	size	default
 22ef:0057	OVR10	ovr_constr_compute1	5	false
 22ef:005c	OVR10	ovr_constr_blitRowObjects	5	false
 22ef:0061	OVR10	ovr_constr_usesGMapFlags2	5	false
-22ef:0070	OVR10	ovr_constr_usesSmoothPrev	5	false
+22ef:0070	OVR10	ovr_constr_sampleCorner	5	false
 22ef:0075	OVR10	ovr_constr_setHighlightAtOffset	5	false
 22f8:0020	OVR11	ovr_play_sfx	5	false
 22f8:0025	OVR11	ovr_sfxInit	5	false
@@ -421,11 +421,11 @@ address	block	name	size	default
 230c:0034	OVR13	ovr_ovc13_usesBlitRect	5	false
 230c:0039	OVR13	ovr_ovc13_blitAnimFrame	5	false
 230c:004d	OVR13	ovr_ovc13_usesMiceBlitRect	5	false
-2315:0020	OVR14	ovr_attact_usesAgntFlag1	5	false
+2315:0020	OVR14	ovr_attact_refreshAgentState	5	false
 2315:0025	OVR14	ovr_attact_usesSquareRecCount2	5	false
 2315:002a	OVR14	ovr_clearSquareRecords	5	false
 2315:002f	OVR14	ovr_attact_usesUpdSeason	5	false
-2315:0034	OVR14	ovr_attact_usesBDADailyTimeCounter	5	false
+2315:0034	OVR14	ovr_attact_tickDelta	5	false
 2315:0039	OVR14	ovr_attact_updateAttractEntry	5	false
 2315:003e	OVR14	ovr_attact_usesLDIV_at_	5	false
 2315:0043	OVR14	ovr_attact_textAbnormalProgramTermination	5	false
@@ -442,8 +442,8 @@ address	block	name	size	default
 2315:007f	OVR14	ovr_attact_usesGMapFlags3	5	false
 2315:0084	OVR14	ovr_attact_usesSCARRY2	5	false
 2315:00a2	OVR14	ovr_attact_usesAlignUp4	5	false
-2322:0020	OVR15	ovr_ovc15_usesLDIV_at_	5	false
-2322:0025	OVR15	ovr_ovc15_usesStshRealloc	5	false
+2322:0020	OVR15	ovr_ovc15_spawnEntity	5	false
+2322:0025	OVR15	ovr_ovc15_copyTextCapitalized	5	false
 2322:002a	OVR15	ovr_ovc15_capitalize	5	false
 2322:002f	OVR15	ovr_stshInitSprites	5	false
 2322:0034	OVR15	ovr_ovc15_removeEntity	5	false
@@ -629,7 +629,7 @@ address	block	name	size	default
 23cc:0020	OVR39	ovr_ovc39_textHalflingCastle	5	false
 23d0:0020	OVR40	ovr_ovc40_usesAlignToSeg	5	false
 23d0:0025	OVR40	ovr_setSeasonPalette	5	false
-23d0:002a	OVR40	ovr_ovc40_usesVgaSetPalette8bit	5	false
+23d0:002a	OVR40	ovr_ovc40_fadePaletteToBlack	5	false
 23d0:002f	OVR40	ovr_ovc40_usesCalcSeasonPalette	5	false
 23d0:0034	OVR40	ovr_ovc40_flushInput	5	false
 23d5:0020	OVR41	ovr_ovc41_usesPlay_sfxU	5	false
@@ -819,7 +819,7 @@ address	block	name	size	default
 317e:1240	OVC06_blit.c	blit_usesBlitGfxN2	519	false
 32c9:0000	OVC07	ovc07_swapWords	38	false
 32c9:0026	OVC07	ovc07_signum	30	false
-32c9:0044	OVC07	ovc07_usesBiosReadKey	896	false
+32c9:0044	OVC07	ovc07_fillTriangle	896	false
 32c9:03c4	OVC07	ovc07_usesFillRect	162	false
 32c9:0466	OVC07	ovc07_usesLDIV_at_	610	false
 3338:0000	OVC08_init2.c	miceRestoreArea	254	false
@@ -864,7 +864,7 @@ address	block	name	size	default
 3381:2ee2	OVC09_init.c	copyProtectionCheck	581	false
 36ce:0000	OVC10_constr.c	constr_getCellAtOffset	128	false
 36ce:0080	OVC10_constr.c	constr_getFlagsAtOffset	129	false
-36ce:0101	OVC10_constr.c	constr_usesSmoothPrev	88	false
+36ce:0101	OVC10_constr.c	constr_sampleCorner	88	false
 36ce:0159	OVC10_constr.c	constr_setHighlightAtOffset	227	false
 36ce:023c	OVC10_constr.c	constr_usesSmoothPrev2	180	false
 36ce:02f0	OVC10_constr.c	constr_usesGOngoingBattle	35	false
@@ -880,7 +880,7 @@ address	block	name	size	default
 36ce:1e76	OVC10_constr.c	constr_usesBlitRect3	134	false
 36ce:1efc	OVC10_constr.c	constr_usesBlitRect4	157	false
 36ce:1f99	OVC10_constr.c	constr_usesBlitGfxRect2	4306	false
-36ce:306b	OVC10_constr.c	constr_usesGMapFlags	263	false
+36ce:306b	OVC10_constr.c	constr_checkPlacement	263	false
 36ce:3172	OVC10_constr.c	constr_usesGMapFlags2	624	false
 3a5b:0000	OVC11_audio.c	audio_usesLDIV_at_	623	false
 3a5b:026f	OVC11_audio.c	fmFreeAudio	191	false
@@ -960,8 +960,8 @@ address	block	name	size	default
 3f0b:057a	OVC14_attact.c	clearSquareRecords	11	false
 3f0b:0585	OVC14_attact.c	attact_usesSquareRecCount	90	false
 3f0b:05df	OVC14_attact.c	attact_usesSquareRecCount2	166	false
-3f0b:0685	OVC14_attact.c	attact_usesAgntFlag1	426	false
-3f0b:082f	OVC14_attact.c	attact_usesBDADailyTimeCounter	81	false
+3f0b:0685	OVC14_attact.c	attact_refreshAgentState	426	false
+3f0b:082f	OVC14_attact.c	attact_tickDelta	81	false
 3f0b:0880	OVC14_attact.c	attact_decrementCounter	20	false
 3f0b:0894	OVC14_attact.c	attact_usesAgntCount	173	false
 3f0b:0941	OVC14_attact.c	attact_usesAlignUp4	413	false
@@ -994,10 +994,10 @@ address	block	name	size	default
 4207:0bb7	OVC15	ovc15_usesAgntIndex	608	false
 4207:0e17	OVC15	ovc15_removeEntity	473	false
 4207:0ff0	OVC15	ovc15_usesAlignUp4	179	false
-4207:10a3	OVC15	ovc15_usesLDIV_at_	1538	false
+4207:10a3	OVC15	ovc15_spawnEntity	1538	false
 4207:16a5	OVC15	ovc15_usesLDIV_at_2	1033	false
 4207:1aae	OVC15	ovc15_usesStExit	360	false
-4207:1c16	OVC15	ovc15_usesStshRealloc	99	false
+4207:1c16	OVC15	ovc15_copyTextCapitalized	99	false
 4207:1c79	OVC15	ovc15_capitalize	53	false
 4207:1cae	OVC15	stshStoreSprite	217	false
 4207:1d87	OVC15	ovc15_usesStExit2	468	false
@@ -1355,8 +1355,8 @@ address	block	name	size	default
 690b:00d1	OVC39	ovc39_lordOrLady	64	false
 690b:0111	OVC39	ovc39_findBuildingAt	111	false
 690b:0180	OVC39	ovc39_textHalflingCastle	2450	false
-69c8:0000	OVC40	ovc40_usesBlitLabel	286	false
-69c8:011e	OVC40	ovc40_usesVgaSetPalette8bit	142	false
+69c8:0000	OVC40	ovc40_drawLabelRow	286	false
+69c8:011e	OVC40	ovc40_fadePaletteToBlack	142	false
 69c8:01ac	OVC40	setSeasonPalette	142	false
 69c8:023a	OVC40	ovc40_usesStshLoadGfx	221	false
 69c8:0317	OVC40	ovc40_usesCalcSeasonPalette	92	false
