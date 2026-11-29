@@ -114,13 +114,13 @@ uint16_t __cdecl16far ovc30_randomInBand(byte band)
   uint16_t packed;
   uint16_t randVal;
   uint8_t bandMax;
-  byte abStack_8 [2];
+  byte bandMaxCopy [2];      /* a copy of LevelBandMax's first two bytes */
   uint8_t bandMin;
-  byte abStack_4 [2];
+  byte bandMinCopy [2];      /* a copy of LevelBandMin's first two bytes */
   
-  memcpy(&abStack_4, &((*(uint16_t *)((uint8_t *)&(LevelBandMin) + 2))), 2);
+  memcpy(&bandMinCopy, &((*(uint16_t *)((uint8_t *)&(LevelBandMin) + 2))), 2);
   bandMin = (*(uint16_t *)((uint8_t *)&(LevelBandMin)));
-  memcpy(&abStack_8, &((*(uint16_t *)((uint8_t *)&(LevelBandMax) + 2))), 2);
+  memcpy(&bandMaxCopy, &((*(uint16_t *)((uint8_t *)&(LevelBandMax) + 2))), 2);
   bandMax = (*(uint16_t *)((uint8_t *)&(LevelBandMax)));
   if (band == 4) {
     packed = CONCAT11(SUB21((*(uint16_t *)((uint8_t *)&(LevelBandMax) + 2)),1),0x29);

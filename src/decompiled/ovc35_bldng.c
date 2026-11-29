@@ -207,15 +207,15 @@ void bldng_selectBuildingType(byte partyIndex)
   undefined1 widthLo;       /* the low byte of widthWord */
   uint8_t buildTypes;
   uint8_t menuEntries;
-  uint16_t auStack_190 [97];
-  char acStack_ce [200];
+  uint16_t strangeEntries [97];  /* the far-pointer list built from GStrangeTable */
+  char textBuf [200];       /* the formatted menu text */
   int buildIdx;             /* 7 .. 0x30, the building type scan */
   byte bitMask;
   
   bitMask = '\x01' << (AgntGs[(uint)(GLeaderSheets[leaderIdx])->classStr].shortName[3] & 0x1f);
   buildTypes = bldng_getClass(leaderIdx);
   buildTypes = buildTypes & 0xff;
-  auStack_190[0] = *(uint16_t *)((int)&GStrangeTable[0x31].seg + buildTypes * 4);
+  strangeEntries[0] = *(uint16_t *)((int)&GStrangeTable[0x31].seg + buildTypes * 4);
   menuEntries = ((far_t far *)(GStrangeTable + 0x31) + buildTypes)->ofs;
   count = 1;
   buildIdx = 7;
@@ -229,7 +229,7 @@ void bldng_selectBuildingType(byte partyIndex)
         if ((char)allowed != '\0') {
           *(int *)(&buildTypes + count * 2) = buildIdx;
           tableOfs = ((far_t far *)(GStrangeTable + 0x31) + buildIdx)->ofs;
-          auStack_190[count * 2] = *(uint16_t *)((int)&GStrangeTable[0x31].seg + buildIdx * 4);
+          strangeEntries[count * 2] = *(uint16_t *)((int)&GStrangeTable[0x31].seg + buildIdx * 4);
           *(uint16_t *)(&menuEntries + count * 4) = tableOfs;
           count = count + 1;
         }
@@ -246,7 +246,7 @@ void bldng_selectBuildingType(byte partyIndex)
   recOfs = (classVal & 0xff) * 0x27;
   widthWord = *(uint16_t *)(recOfs + 0x10e);
   widthLo = (undefined1)widthWord;
-  choiceText = ovr_stsprintf(acStack_ce,(char *)CONCAT22(0x690b,_SS),
+  choiceText = ovr_stsprintf(textBuf,(char *)CONCAT22(0x690b,_SS),
                          (char *)CONCAT13((char)((uint)widthWord >> 8),CONCAT12(widthLo,0x2410)),widthLo,
                          (char)*(uint16_t *)(recOfs + 0x110));
   asm { mov textSeg,dx };

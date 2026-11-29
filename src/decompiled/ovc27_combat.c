@@ -31,7 +31,7 @@ void __cdecl16far ovc27_intelAttackingNotice(int x1,int y1,int x2,int y2,int *re
   int slope;                /* (y2 - y1) / (x2 - x1) */
   int px;                   /* the column being drawn */
   int y2Saved;
-  byte bStack_3;
+  byte stepIdx;              /* 0-based index into the edge walk */
   
   y2SaveTmp = y2;
   x2Save = x2;
@@ -65,11 +65,11 @@ void __cdecl16far ovc27_intelAttackingNotice(int x1,int y1,int x2,int y2,int *re
     }
     yStep = ovr_ovc07_signum(y2 - y1);
     err = x2 - x1 >> 1;
-    bStack_3 = 0;
+    stepIdx = 0;
     for (px = x1; px <= x2; px = px + 1) {
-      rowTop = y1 + *(int *)(&yOffset + ((uint)bStack_3 + (uint)phaseOfs & 0xf) * 2);
+      rowTop = y1 + *(int *)(&yOffset + ((uint)stepIdx + (uint)phaseOfs & 0xf) * 2);
       rowAbove = rowTop + -1;
-      bStack_3 = bStack_3 + 1;
+      stepIdx = stepIdx + 1;
       pixelPtr = (undefined1 *)(rowAbove * 0x140 + px);
       if ((rectBase[1] <= rowAbove) && (rowAbove <= rectBase[3])) {
         *pixelPtr = 0xc;

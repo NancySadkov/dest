@@ -293,7 +293,7 @@ ovc26_randomStepToDest(int entityIndex,uint16_t outFlag,uint16_t outFlagSeg,uint
   int stepX;                /* ovr_ovc07_signum(destX - x): -1, 0 or 1 */
   char diArg;
   short *signPtr;           /* ovr_ovc07_signum's result, the row delta */
-  byte bStack_7;
+  byte sprIdx;               /* 0xa0 or 0xa1, the sprite stamped on the cell */
   
   entitiesOfs = (int)Entities;
   if (AgntGs[(uint)((entity_t *)entitiesOfs)[entityIndex].base.gindex].ai == '\0') {
@@ -335,15 +335,15 @@ ovc26_randomStepToDest(int entityIndex,uint16_t outFlag,uint16_t outFlagSeg,uint
             }
           }
           if (stepX == 0) {
-            bStack_7 = 0xa1;
+            sprIdx = 0xa1;
           }
           else {
-            bStack_7 = 0xa0;
+            sprIdx = 0xa0;
           }
           unitType = ovr_ovc45_getUnitType(entX + stepX,entY + (int)signPtr);
           if ((BuildingTypes[unitType].flags & 0xc) == 0) {
             ovr_createConstructionRecordFar
-                      (bStack_7,entX + stepX,entY + (int)signPtr,(uint8_t *)CONCAT22(outFlagSeg,outFlag),AGNT_FIELD(&(Entities)[entityIndex], base.entity, 3),diArg,0,0,0);
+                      (sprIdx,entX + stepX,entY + (int)signPtr,(uint8_t *)CONCAT22(outFlagSeg,outFlag),AGNT_FIELD(&(Entities)[entityIndex], base.entity, 3),diArg,0,0,0);
             ovr_attact_initEntity
                       (entityIndex,entX + stepX,entY + (int)signPtr,flagsOfs,flagsSeg,0,0,0,0);
             (Entities)[entityIndex].base.targetX = entX + stepX;
