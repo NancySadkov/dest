@@ -1683,7 +1683,7 @@ void __cdecl16far getcache(bool updateFile)
     *(uint16_t *)(rleSeg2 + 0x18) = (uint16_t)stored;
     ovr_stgFreeTmp((stg_tmp_t far *)tg);
   }
-  builtin_memcpy(&ram0x0000d528 + 0x153,"\x02\x02\x02\x03\x03\x03",6);
+  builtin_memcpy((uint8_t *)0xd528 + 0x153,"\x02\x02\x02\x03\x03\x03",6);
   if (updateFile == false) {
     BldGfxNormal[0x15a] = far_from_u32((uint32_t)(func_0x0007ffe0(0x4c)));
     BldGfxNormal[0x15d] = far_from_u32((uint32_t)(func_0x0007ffe0(0x4c)));
@@ -2175,7 +2175,7 @@ void __cdecl16far getcache(bool updateFile)
           segArg = (uint16_t)((ulong)((long)(int)cc * 0x87) >> 0x10);
           pixels_01.seg = (uint16_t)((long)(int)cc * 0x87);
           pixels_01.ofs = (((stg_tmp_t *)tg)->aptr).seg;
-          pfVar1 = ovr_stshRleType2((far_t far *)(&((stg_tmp_t *)tg)->aptr)->ofs,0,row3 * 0x41,cc * 0x87 + 0x86,row3 * 0x41 + 0x40,30,-10);
+          pfVar1 = ovr_stshRleType2((far_t far *)(&((stg_tmp_t *)tg)->aptr)->ofs,0,(row3 * 0x41),(cc * 0x87) + 0x86,(row3 * 0x41) + 0x40,30,-10);
           asm { mov rleSeg,dx };
           asm { mov rleSeg3,dx };
           asm { mov rleSeg2,dx };
