@@ -41,8 +41,8 @@ def label(name):
     labels[name] = BASE + len(code)
 
 
-def rel8(name, at):
-    patches.append((at, "rel8", name))
+def rel8(name, at, kind="rel8"):
+    patches.append((at, kind, name))
 
 
 # ---- installer --------------------------------------------------------------------------
@@ -53,10 +53,25 @@ b("8C06"); rv2 = len(code); b("0000")
 b("B81625")                       # mov ax,2516h
 b("BA"); rh = len(code); b("0000")
 b("CD21")                         # int 21h
-b("EB"); rel8("residency", len(code)); b("00")
+b("E9"); rel8("residency", len(code), "rel16"); b("0000")   # jmp near
 
 # ---- handler ----------------------------------------------------------------------------
 label("handler")
+# Record the caller's CS:IP before anything else.  INT pushes FLAGS, CS, IP, so at entry
+# [sp]=IP and [sp+2]=CS; after `push ax` and `push bp` they are at [bp+4] and [bp+6].  Without
+# this the dump says *what* the state is but not *where* the game was, so a routine that blocks
+# on input can only be guessed at.  AX is saved and restored, because the AH=00/01 dispatch
+# below tests it.
+b("50")                           # push ax
+b("55")                           # push bp
+b("89E5")                         # mov bp,sp
+b("8B4604")                       # mov ax,[bp+4]        caller IP
+b("2EA3"); rk1 = len(code); b("0000")   # mov cs:[savedIP],ax
+b("8B4606")                       # mov ax,[bp+6]        caller CS
+b("2EA3"); rk2 = len(code); b("0000")   # mov cs:[savedCS],ax
+b("5D")                           # pop bp
+b("58")                           # pop ax
+
 b("80FC00")                       # cmp ah,0
 b("75"); rel8("not00", len(code)); b("00")
 b("2EA0"); rc = len(code); b("0000")     # mov al,cs:[counter]
@@ -103,6 +118,15 @@ if SLOT is not None:
     b("58")                                        # pop ax
     b("8EDE")                                      # mov ds,si   (back to the caller's DGROUP)
 
+# Append the recorded CS:IP as a 4-byte tail, so the caller's address travels with the dump.
+b("0E")                           # push cs
+b("1F")                           # pop ds      -> our own segment
+b("BA"); rk3 = len(code); b("0000")     # mov dx,offset savedIP
+b("B90400")                       # mov cx,4     (IP then CS)
+b("B440")                         # mov ah,40h
+b("CD21")                         # int 21h
+b("8EDE")                         # mov ds,si   (back to the caller's DGROUP)
+
 b("B43E")                         # mov ah,3Eh  close
 b("CD21")                         # int 21h
 b("5E")                           # pop si
@@ -138,6 +162,10 @@ b("2EFF2E"); rv3 = len(code); b("0000")
 # ---- resident data ----------------------------------------------------------------------
 label("vec")
 b("00000000")
+label("savedIP")
+b("0000")
+label("savedCS")
+b("0000")
 label("counter")
 code.append(N)
 label("name")
@@ -163,11 +191,21 @@ put16(rc, labels["counter"])
 put16(rc2, labels["counter"])
 put16(rv3, labels["vec"])
 put16(rn, labels["name"])
+put16(rk1, labels["savedIP"])
+put16(rk2, labels["savedCS"])
+put16(rk3, labels["savedIP"])
 if SLOT is not None:
     put16(rslot, SLOT)
     put16(rslot2, SLOT + 2)
 
-for pos, _kind, target in patches:
+for pos, kind, target in patches:
+    if kind == "rel16":
+        # disp is relative to the end of the 3-byte instruction
+        disp = labels[target] - (BASE + pos + 2)
+        assert -32768 <= disp <= 32767, (target, disp)
+        image[pos] = disp & 0xFF
+        image[pos + 1] = (disp >> 8) & 0xFF
+        continue
     disp = labels[target] - (BASE + pos + 1)
     assert -128 <= disp <= 127, (target, disp)
     image[pos] = disp & 0xFF
