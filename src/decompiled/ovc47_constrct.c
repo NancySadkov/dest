@@ -16,12 +16,12 @@ void __cdecl16far constrct_spawnUnits(void)
 {
   int i;                    /* 0 .. 10 */
   uint8_t outFlag;
-  byte bStack_3;
+  byte leaderIdx;            /* 0 .. GLeaderCount */
   
   outFlag = 0x0;
-  for (bStack_3 = 0; bStack_3 < GLeaderCount; bStack_3 = bStack_3 + 1) {
+  for (leaderIdx = 0; leaderIdx < GLeaderCount; leaderIdx = leaderIdx + 1) {
     for (i = 0; i < 10; i = i + 1) {
-      ovr_ovc22_spawnLeaderUnit(bStack_3,(uint16_t)&outFlag,_SS);
+      ovr_ovc22_spawnLeaderUnit(leaderIdx,(uint16_t)&outFlag,_SS);
     }
   }
   if (outFlag != 0x0) {

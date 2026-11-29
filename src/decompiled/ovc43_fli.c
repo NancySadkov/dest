@@ -29,7 +29,7 @@ ovc43_walkSheetChain(uint32_t gindex,char_sheet_t *sheet,uint16_t sheetSeg)
   int diArg;                /* the value the image leaves in DI */
   uint16_t gindexHi;        /* the high word of gindex */
   uint16_t sheetSegHi;      /* the high word of newSheet */
-  byte bStack_8;
+  byte selByte;              /* the sheet byte the switch selects on */
   char_sheet_t *curSheet;      /* the sheet the chain is walking */
   char_sheet_t *newSheet;      /* the sheet being built */
   
@@ -42,7 +42,7 @@ ovc43_walkSheetChain(uint32_t gindex,char_sheet_t *sheet,uint16_t sheetSeg)
       return resultSheet;
     }
     curSheet = (char_sheet_t *)CONCAT22(sheetSeg,sheet);
-    bStack_8 = (byte)sheetSeg;
+    selByte = (byte)sheetSeg;
     nameEnd = (char_sheet_t *)(sheet->nameText + 6);
     opcode = *(int *)(sheet->nameText + 4) - 0xb;
     if (opcode < 6) break;
@@ -55,7 +55,7 @@ ovc43_walkSheetChain(uint32_t gindex,char_sheet_t *sheet,uint16_t sheetSeg)
   switch(opcode) {
   case 0:
     do {
-    } while (bStack_8 == 0xff);
+    } while (selByte == 0xff);
     goto code_r0x00061e64;
   case 1:
     statPtrA = (char *)(opcode * 2 + scanIdx);
@@ -78,7 +78,7 @@ code_r0x00061d78:
 L_OVC30_619c_0339_03CE:
     allocSheet = ovr_stshAlloc(0xae);
     newSheet = (char_sheet_t *)CONCAT22(nameEnd,allocSheet);
-    bStack_8 = GLeaderCount;
+    selByte = GLeaderCount;
     newLeaderIdx = (uint)GLeaderCount;
     ((uint16_t *)(newLeaderIdx * 4))[1] = (uint16_t)nameEnd;   /* hand fix: segment half into a 2-byte slot */
     *(uint16_t *)(newLeaderIdx * 4) = (uint16_t)allocSheet;   /* hand fix: offset half into a 2-byte slot */
@@ -125,8 +125,8 @@ code_r0x00061e64:
   *(uint16_t *)((int)&((char_sheet_t *)newSheet)->gold + 2) = 0;
   *(uint16_t *)&((char_sheet_t *)newSheet)->gold = 100;
   ((char_sheet_t *)newSheet)->partySlot = 0xff;
-  protPtr = ovr_ovc22_textRingProt(bStack_8);
-  return (char_sheet_t *)CONCAT11((char)((uint)protPtr >> 8),bStack_8);
+  protPtr = ovr_ovc22_textRingProt(selByte);
+  return (char_sheet_t *)CONCAT11((char)((uint)protPtr >> 8),selByte);
 }
 
 

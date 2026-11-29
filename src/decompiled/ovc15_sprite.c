@@ -1484,13 +1484,13 @@ bool __cdecl16far ovc15_cellWindowFlagged(void)
 {
   uint cellX;               /* alignUp4(GfxRndSeed), the cell column */
   uint flagBits;            /* the four cells' 0x3000 bits, or-ed together */
-  byte bStack_3;
+  byte k;                    /* 0 .. 3, the cell tested in the window */
   
   flagBits = 0;
   cellX = ovr_alignUp4(GfxRndSeed,0,0);
-  for (bStack_3 = 0; bStack_3 < 4; bStack_3 = bStack_3 + 1) {
+  for (k = 0; k < 4; k = k + 1) {
     flagBits = flagBits | ((short (*) [60] [148])GMapFlags)[-1][GfxRndSeed2 + 0x3b]
-                    [cellX + bStack_3 + 0x92] & 0x3000U;
+                    [cellX + k + 0x92] & 0x3000U;
   }
   return flagBits == 0x3000;
 }

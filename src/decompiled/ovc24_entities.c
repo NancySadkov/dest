@@ -137,7 +137,7 @@ void __cdecl16far ovc24_textKill(uint entityIndex)
   long *plStack_18;
   int timerHi;
   char attackMode;          /* 1 or 2, handed to ovr_ovc27_compute3 */
-  byte bStack_10;
+  byte moveOk;               /* 1 when the move was taken */
   uint otherIdx;
   uint dmgShare;            /* 1 or 2, the animFrame damage applied this pass */
   
@@ -238,14 +238,14 @@ void __cdecl16far ovc24_textKill(uint entityIndex)
   pickLo = randPick2 & 0xff;
   if ((randPickB & 0xff) < (randPick & 0xff)) {
     dmgShare = dmgShare / (pickLo + 1);
-    bStack_10 = 1;
+    moveOk = 1;
   }
   else {
     if (pickLo <= dmgShare) {
       return;
     }
     dmgShare = pickLo / (dmgShare + 1);
-    bStack_10 = 0;
+    moveOk = 0;
   }
   dmgShare = dmgShare + 1;
   if (2 < dmgShare) {
@@ -370,18 +370,18 @@ void __cdecl16far ovc24_textKill(uint entityIndex)
       if (alignedX == entX0) {
         entitiesSeg = (uint16_t)((ulong)Entities >> 0x10);
         peVar15 = Entities;
-        if (AgntGs[(uint)peVar15[entityIndex].base.gindex].ai == bStack_10) {
+        if (AgntGs[(uint)peVar15[entityIndex].base.gindex].ai == moveOk) {
           gindex = (byte)((ulong)lVar29 >> 0x18);
           if (peVar15[entityIndex].base.level < gindex) {
 L_OVC24_5943_026e_0772:
             entitiesSeg = (uint16_t)((ulong)Entities >> 0x10);
             gindex = (Entities)[entityIndex].base.gindex;
             if (((((AgntGs[(uint)gindex].flags3 & 0x40) == 0)
-                 || ('\x01' < (char)factionMax[(bStack_10 ^ 1) + 2])) &&
+                 || ('\x01' < (char)factionMax[(moveOk ^ 1) + 2])) &&
                 (((AgntGs[(uint)gindex].flags2 & 8) == 0 ||
-                 ('\0' < (char)factionMax[(bStack_10 ^ 1) + 2])))) &&
+                 ('\0' < (char)factionMax[(moveOk ^ 1) + 2])))) &&
                (((AgntGs[(uint)gindex].flags2 & 0x10) == 0 ||
-                (-1 < (char)factionMax[bStack_10 ^ 1])))) {
+                (-1 < (char)factionMax[moveOk ^ 1])))) {
               lVar29 = CONCAT13((Entities)[entityIndex].base.level,(int3)lVar29);
               candIdx = entityIndex;
             }
