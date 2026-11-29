@@ -828,10 +828,10 @@ ovc28_choosePagedEntry(far_t entries,uint16_t count,far_t hint,uint8_t *pageOut,
   uint16_t entryWord;       /* the menu entry's offset word */
   char *deadRes;           /* the short-list uiInputText result, unused */
   char *choice;            /* the paged uiInputText result */
-  uint entryCount;         /* bStack_7, the entry being copied */
+  uint entryCount;         /* entryIdx, the entry being copied */
   uint insertAt;           /* the index the choice maps to */
-  uint16_t *entryPtr;       /* &entries[bStack_6 + bStack_7] */
-  uint insertBase;          /* bStack_4, the paging offset */
+  uint16_t *entryPtr;       /* &entries[firstEntry + entryIdx] */
+  uint insertBase;          /* pageBase, the paging offset */
   far_t entries_00;
   far_t hint_00;
   uint8_t menuEntries;
@@ -840,12 +840,12 @@ ovc28_choosePagedEntry(far_t entries,uint16_t count,far_t hint,uint8_t *pageOut,
   uint16_t fmtSeg;          /* 0x2410, its segment */
   uint16_t hintOfs;         /* hint.ofs, carried across the page loop */
   uint16_t hintSeg;         /* hint.seg */
-  byte bStack_9;
+  byte menuSize;             /* entries handed to uiInputText */
   uint8_t defaultItem;      /* 2, 3 or 1: which item is the default for this page */
-  byte bStack_7;
-  byte bStack_6;
-  byte bStack_5;
-  byte bStack_4;
+  byte entryIdx;             /* the page entry being copied */
+  byte firstEntry;           /* index of the page's first entry */
+  byte pageCount;            /* how many entries the page shows */
+  byte pageBase;             /* the menu's leading entries before the page */
   char choiceLo;            /* (char)choice, the menu's answer code */
   
   hintSeg = hint.seg;
@@ -860,31 +860,31 @@ ovc28_choosePagedEntry(far_t entries,uint16_t count,far_t hint,uint8_t *pageOut,
       fmtSeg = 0x2410;
       fmtOfs = 0x5dc2;
       if (*pageOut == 0) {
-        bStack_4 = 0;
-        bStack_6 = 0;
-        bStack_5 = 9;
+        pageBase = 0;
+        firstEntry = 0;
+        pageCount = 9;
         defaultItem = 0x2;
-        bStack_9 = 10;
+        menuSize = 10;
       }
       else if ((int)((uint)*pageOut * 8 + 8) < (int)count) {
-        bStack_4 = 1;
-        bStack_6 = *pageOut * '\b' + 1;
-        bStack_5 = 8;
+        pageBase = 1;
+        firstEntry = *pageOut * '\b' + 1;
+        pageCount = 8;
         defaultItem = 0x3;
-        bStack_9 = 10;
+        menuSize = 10;
       }
       else {
-        bStack_4 = 1;
-        bStack_6 = *pageOut * '\b' + 1;
-        bStack_5 = (char)count - bStack_6;
-        bStack_9 = bStack_5 + 1;
+        pageBase = 1;
+        firstEntry = *pageOut * '\b' + 1;
+        pageCount = (char)count - firstEntry;
+        menuSize = pageCount + 1;
         defaultItem = 0x1;
       }
-      for (bStack_7 = 0; bStack_7 < bStack_5; bStack_7 = bStack_7 + 1) {
-        entryPtr = (uint16_t *)(entries.ofs + ((uint)bStack_6 + (uint)bStack_7) * 4);
+      for (entryIdx = 0; entryIdx < pageCount; entryIdx = entryIdx + 1) {
+        entryPtr = (uint16_t *)(entries.ofs + ((uint)firstEntry + (uint)entryIdx) * 4);
         entryWord = *entryPtr;
-        insertBase = (uint)bStack_4;
-        entryCount = (uint)bStack_7;
+        insertBase = (uint)pageBase;
+        entryCount = (uint)entryIdx;
         auStack_34[(insertBase + entryCount) * 2] = entryPtr[1];
         *(uint16_t *)(&menuEntries + (insertBase + entryCount) * 4) = entryWord;
       }
@@ -892,7 +892,7 @@ ovc28_choosePagedEntry(far_t entries,uint16_t count,far_t hint,uint8_t *pageOut,
       hint_00.ofs = hintOfs;
       entries_00.seg = _SS;
       entries_00.ofs = (uint16_t)&menuEntries;
-      choice = uiInputText(entries_00,(uint)bStack_9,hint_00,defaultItem,0);
+      choice = uiInputText(entries_00,(uint)menuSize,hint_00,defaultItem,0);
       choiceLo = (char)choice;
       if (choiceLo == '\0') {
         return (char *)0;
@@ -900,8 +900,8 @@ ovc28_choosePagedEntry(far_t entries,uint16_t count,far_t hint,uint8_t *pageOut,
       if (choiceLo == -2) {
         return (char *)0xfe;
       }
-      if ((bStack_4 + 1 <= ((uint)choice & 0xff)) &&
-         (insertAt = (uint)bStack_4 + (uint)bStack_5 + 1, ((uint)choice & 0xff) < insertAt)) break;
+      if ((pageBase + 1 <= ((uint)choice & 0xff)) &&
+         (insertAt = (uint)pageBase + (uint)pageCount + 1, ((uint)choice & 0xff) < insertAt)) break;
       if (choiceLo == '\x01') {
         *pageOut = *pageOut - 1;
       }
@@ -909,7 +909,7 @@ ovc28_choosePagedEntry(far_t entries,uint16_t count,far_t hint,uint8_t *pageOut,
         *pageOut = *pageOut + 1;
       }
     }
-    choice = (char *)CONCAT11((char)(insertAt >> 8),(bStack_6 + choiceLo) - bStack_4);
+    choice = (char *)CONCAT11((char)(insertAt >> 8),(firstEntry + choiceLo) - pageBase);
   }
   return choice;
 }
