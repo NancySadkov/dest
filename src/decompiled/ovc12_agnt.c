@@ -1270,23 +1270,23 @@ int __cdecl16far agnt_compute15(byte rank,uint8_t level)
 
 {
   byte baseRank;
-  int iVar2;
+  int retVal;               /* the packed value every return path produces */
   byte packHi;
   
   if (rank == 0) {
-    iVar2 = 0;
+    retVal = 0;
   }
   else {
     baseRank = agnt_compute14(level);
     packHi = (byte)(baseRank + 2 >> 8);
     if (baseRank + 2 < (uint)rank) {
-      iVar2 = (uint)packHi << 8;
+      retVal = (uint)packHi << 8;
     }
     else {
-      iVar2 = CONCAT11(packHi,1);
+      retVal = CONCAT11(packHi,1);
     }
   }
-  return iVar2;
+  return retVal;
 }
 
 

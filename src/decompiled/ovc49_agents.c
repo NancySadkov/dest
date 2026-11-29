@@ -300,15 +300,15 @@ uint __cdecl16far ovc49_compute1(int x)
 
 {
   uint in_AX;
-  uint uVar1;
+  uint retVal;              /* the value every return path produces */
   
   if ((x < 0) || (0xd2 < x)) {
-    uVar1 = in_AX & 0xff00;
+    retVal = in_AX & 0xff00;
   }
   else {
-    uVar1 = (uint)(*(int *)(x * 2) == 0);
+    retVal = (uint)(*(int *)(x * 2) == 0);
   }
-  return uVar1;
+  return retVal;
 }
 
 

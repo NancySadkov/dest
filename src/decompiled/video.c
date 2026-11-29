@@ -15,16 +15,16 @@
 uint16_t __cdecl16far video_pointInButton(int x,int y)
 
 {
-  uint16_t uVar1;
+  uint16_t modeWord;        /* 0x1601 or 0x1600, the graphics mode word */
   
   if ((((y + 7U < *(uint *)((x + -0xc) * 2 + 0x34c)) &&
        (*(uint *)((x + -0xc) * 2 + 0x34c) <= y + 0x39U)) && (8 < x)) && (x < 0xc9)) {
-    uVar1 = 0x1601;
+    modeWord = 0x1601;
   }
   else {
-    uVar1 = 0x1600;
+    modeWord = 0x1600;
   }
-  return uVar1;
+  return modeWord;
 }
 
 

@@ -236,9 +236,9 @@ void __cdecl16far stshInit(void)
 
 {
   long *retStorage;
-  uint uVar1;
+  uint retVal;              /* the value every return path produces */
   uint16_t file_id;
-  uint32_t *unaff_DI;
+  uint32_t *diArg;          /* the value the image leaves in DI */
   uint32_t flen;
   uint16_t szlo;
   uint16_t szhi;
@@ -254,7 +254,7 @@ void __cdecl16far stshInit(void)
       szlo = 0;
     }
     else {
-      (*(uint16_t *)((uint8_t *)&(flen))) =(uint16_t) filelength(retStorage,(int)unaff_DI);
+      (*(uint16_t *)((uint8_t *)&(flen))) =(uint16_t) filelength(retStorage,(int)diArg);
       close((int)retStorage);
       szlo = (uint16_t)(long *)flen;
       szhi = (*(uint16_t *)((uint8_t *)&(flen) + 2));
@@ -265,9 +265,9 @@ void __cdecl16far stshInit(void)
     *(uint16_t *)((long far *)StshPtrs + file_id) = 0;
     (*(uint16_t *)((uint8_t *)&(flen) + 2)) = szhi;
   }
-  (*(uint16_t *)((uint8_t *)&(FMXmsHandle))) =(uint16_t) xms_init(unaff_DI);
+  (*(uint16_t *)((uint8_t *)&(FMXmsHandle))) =(uint16_t) xms_init(diArg);
   (*(uint16_t *)((uint8_t *)&(FMXmsHandle) + 2)) = (*(uint16_t *)((uint8_t *)&(flen) + 2));
-  (*(uint16_t *)((uint8_t *)&(FMEmsHandle))) =(uint16_t) ems_init(unaff_DI);
+  (*(uint16_t *)((uint8_t *)&(FMEmsHandle))) =(uint16_t) ems_init(diArg);
   (*(uint16_t *)((uint8_t *)&(FMEmsHandle) + 2)) = (*(uint16_t *)((uint8_t *)&(flen) + 2));
   if ((uint32_t *)FMXmsHandle != (uint32_t *)0x0 || (*(uint16_t *)((uint8_t *)&(FMXmsHandle) + 2)) != 0) {
     if (((*(uint16_t *)((uint8_t *)&(StshSizes[0]) + 2)) <= (*(uint16_t *)((uint8_t *)&(FMXmsHandle) + 2))) &&
@@ -291,10 +291,10 @@ void __cdecl16far stshInit(void)
     (*(uint16_t *)((uint8_t *)&(FMEmsHandle))) =(uint16_t) (uint32_t *)0x0;
   }
   else {
-    uVar1 = (*(uint16_t *)((uint8_t *)&(FMXmsHandle) + 2)) + (*(uint16_t *)((uint8_t *)&(FMEmsHandle) + 2)) +
+    retVal = (*(uint16_t *)((uint8_t *)&(FMXmsHandle) + 2)) + (*(uint16_t *)((uint8_t *)&(FMEmsHandle) + 2)) +
             (uint)CARRY2((uint)(uint32_t *)FMXmsHandle,(uint)(uint32_t *)FMEmsHandle);
-    if (((*(uint16_t *)((uint8_t *)&(StshSizes[0]) + 2)) <= uVar1) &&
-       (((*(uint16_t *)((uint8_t *)&(StshSizes[0]) + 2)) < uVar1 ||
+    if (((*(uint16_t *)((uint8_t *)&(StshSizes[0]) + 2)) <= retVal) &&
+       (((*(uint16_t *)((uint8_t *)&(StshSizes[0]) + 2)) < retVal ||
         ((uint32_t far *)StshSizes[0] <
          (uint32_t *)((int)(uint32_t *)FMXmsHandle + (int)(uint32_t *)FMEmsHandle))))) {
       (*(uint16_t *)((uint8_t *)&(FMEmsHandle))) = (uint16_t)((uint32_t *)((int)(uint32_t far *)StshSizes[0] - (int)(uint32_t *)FMXmsHandle))

@@ -597,13 +597,13 @@ void __cdecl16far musInit(void)
 int __cdecl16far audio_panFromX(agnt_t far *agnt,uint16_t arg2)
 
 {
-  uint uVar1;
+  uint panVal;              /* the agent's x scaled into 0..0x7f */
   
-  uVar1 = (uint)(((long)(int)agnt->x * 0x7f & 0xffffU) / 0xd2);
-  if (0x7f < uVar1) {
-    uVar1 = 0x7f;
+  panVal = (uint)(((long)(int)agnt->x * 0x7f & 0xffffU) / 0xd2);
+  if (0x7f < panVal) {
+    panVal = 0x7f;
   }
-  return 0x7f - uVar1;
+  return 0x7f - panVal;
 }
 
 

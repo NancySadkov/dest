@@ -341,21 +341,21 @@ spr_t * __cdecl16far stshSpriteStub(anm_t *anms,uint16_t nanims)
 {
   uint16_t k;
   uint16_t pd;
-  int iVar1;
+  int retVal;               /* the value every return path produces */
   uint16_t j;
-  far_t *unaff_DI;
+  far_t *diArg;             /* the value the image leaves in DI */
   uint16_t i;
   far_t dst;
   far_t pstub;
-  uint in_stack_00000008;
+  uint arg8;                /* the caller's fourth argument */
   
   if (StshSprIndex < 0x4f) {
     dst.seg = (uint16_t)((spr_t far *)StshSprites + StshSprIndex);
     StshSprIndex = StshSprIndex + 1;
-    dst.ofs = (uint16_t)ovr_mkp((uint32_t *)dst.seg,(*(uint16_t *)((uint8_t *)&(StshSprites) + 2)),(uint16_t)unaff_DI);
+    dst.ofs = (uint16_t)ovr_mkp((uint32_t *)dst.seg,(*(uint16_t *)((uint8_t *)&(StshSprites) + 2)),(uint16_t)diArg);
     _fsetmem(MK_FP(dst.seg,dst.ofs),0xb0,0);
     i = 0;
-    while ((i < in_stack_00000008 && (anms[i].nframes != 0x0))) {
+    while ((i < arg8 && (anms[i].nframes != 0x0))) {
       k = (uint16_t)(anms + i)->frmid;
       pd = dst.ofs + k * 4;
       *(uint16_t *)(pd + 2) = nanims;
@@ -364,9 +364,9 @@ spr_t * __cdecl16far stshSpriteStub(anm_t *anms,uint16_t nanims)
           j < (&anms->nframes)[(int)((long)(int)i * 0x1e)]; j = j + 1) {
         if (j == 0) {
           pstub.ofs = (uint16_t)ovr_stshAllocStub();
-          iVar1 = dst.ofs + k * 4;
-          *(uint16_t *)(iVar1 + 0x5a) = pstub.seg;
-          *(uint16_t *)(iVar1 + 0x58) = pstub.ofs;
+          retVal = dst.ofs + k * 4;
+          *(uint16_t *)(retVal + 0x5a) = pstub.seg;
+          *(uint16_t *)(retVal + 0x58) = pstub.ofs;
         }
         else {
           ovr_stshAllocStub();

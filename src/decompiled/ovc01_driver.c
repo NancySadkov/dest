@@ -223,13 +223,13 @@ char __cdecl16far driver_compute1(char cornerA,byte cornerB,char cornerC)
 char __cdecl16far driver_compute2(char cornerA,byte cornerB,char cornerC)
 
 {
-  byte bVar1;
+  byte sumHi;               /* the summed corners shifted right by seven */
   
-  bVar1 = (byte)(CONCAT11(CARRY1(cornerC + cornerA,cornerB),cornerC + cornerA + cornerB) >> 7);
-  if (2 < bVar1) {
-    bVar1 = 2;
+  sumHi = (byte)(CONCAT11(CARRY1(cornerC + cornerA,cornerB),cornerC + cornerA + cornerB) >> 7);
+  if (2 < sumHi) {
+    sumHi = 2;
   }
-  return bVar1 * '\x05' + -0xe;
+  return sumHi * '\x05' + -0xe;
 }
 
 

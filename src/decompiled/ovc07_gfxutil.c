@@ -34,18 +34,18 @@ void __cdecl16far ovc07_swapWords(uint16_t far *wordA,uint16_t far *wordB)
 uint16_t __cdecl16far ovc07_signum(int value)
 
 {
-  uint16_t uVar1;
+  uint16_t checkVal;        /* 0xffff, 0 or 1, which the function returns */
   
   if (value < 0) {
-    uVar1 = 0xffff;
+    checkVal = 0xffff;
   }
   else if (value < 1) {
-    uVar1 = 0;
+    checkVal = 0;
   }
   else {
-    uVar1 = 1;
+    checkVal = 1;
   }
-  return uVar1;
+  return checkVal;
 }
 
 

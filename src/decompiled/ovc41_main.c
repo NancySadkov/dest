@@ -386,14 +386,14 @@ uint __cdecl16far ovc41_settleAgentCombat(agnt_t far *a,agnt_t far *b,uint16_t a
 
 {
   uint in_AX;
-  uint uVar1;
+  uint retVal;              /* the packed value every return path produces */
   int ownerOfs;
   byte ofsHi;
   agnt_t far *agnt;
   
   agnt = (agnt_t far *)b;
   if (agnt->combatState == 0x2) {
-    uVar1 = in_AX & 0xff00;
+    retVal = in_AX & 0xff00;
   }
   else {
     if ((a != (agnt_t far *)0x0) && (((agnt_t far *)a)->gdata->ai == ((agnt_t far *)a)->faction)) {
@@ -419,13 +419,13 @@ uint __cdecl16far ovc41_settleAgentCombat(agnt_t far *a,agnt_t far *b,uint16_t a
     ovr_ovc25_attackingNotice(*(byte *)((int)Entities + ownerOfs + 0x1a));
     if ((agnt->flags & 0xae4) == 0) {
       ovc41_markAgentDead(b);
-      uVar1 = CONCAT11(ofsHi,1);
+      retVal = CONCAT11(ofsHi,1);
     }
     else {
-      uVar1 = (uint)ofsHi << 8;
+      retVal = (uint)ofsHi << 8;
     }
   }
-  return uVar1;
+  return retVal;
 }
 
 

@@ -66,15 +66,15 @@ heapMemmove(uint8_t *dstOfs,uint16_t dstSeg,uint8_t *srcOfs,uint16_t srcSeg,uint
 void __cdecl16far heapInit(void)
 
 {
-  byte *pbVar1;
+  byte *corePtr;            /* coreleft's byte pointer */
   int in_DX;
-  uint32_t in_stack_0000fff6;
+  uint32_t packArg;         /* the caller's packed argument */
   long *retStorage;
   
-  retStorage = (long *)((ulong)in_stack_0000fff6 >> 0x10);
-  pbVar1 = (byte *)coreleft(retStorage);
-  in_DX = in_DX - (uint)(pbVar1 < (byte *)__C0_ASM_CopyRight);
-  farmalloc((far_t *)(pbVar1 + -4),CONCAT22(retStorage,in_DX));
+  retStorage = (long *)((ulong)packArg >> 0x10);
+  corePtr = (byte *)coreleft(retStorage);
+  in_DX = in_DX - (uint)(corePtr < (byte *)__C0_ASM_CopyRight);
+  farmalloc((far_t *)(corePtr + -4),CONCAT22(retStorage,in_DX));
   HeapMin = in_DX + 1;
   *(int *)0x0 = *(int *)0x0 + -1;
   *(uint16_t *)((int)(uint32_t *)&_DATA + 2) = 0;
