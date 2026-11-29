@@ -254,25 +254,15 @@ int __cdecl16far attact_countPartyUnits(byte menuIndex)
 uint16_t __cdecl16far attact_textAbnormalProgramTermination(uint16_t value,uint8_t partyIndex)
 
 {
-  long *plVar1;
-  uint16_t dividendHi;
-  uint16_t bpArg;
-  long lVar3;
-  uint16_t arg00;
-  uint16_t divisorLo;
-  undefined1 divisorMid;
-  undefined1 divisorHi;
-  uint argLo32;              /* the low half of the 32-bit argument */
-  
-  callResultTemp = attact_countPartyUnits(partyIndex);
-  divisorMid = 0;
-  divisorHi = 0;
-  divisorLo = 0x51;
-  dividendHi = 0;
-  plVar1 = LXMUL_at_((long *)((char *)0x24151),
-                     (ulong)argLo32 << 0x10,CONCAT22(arg00,bpArg));
-  lVar3 = ((long)((long)CONCAT22(dividendHi,plVar1)) / (long)(CONCAT13(divisorHi,CONCAT12(divisorMid,divisorLo))));
-  return (uint16_t)lVar3;
+  /* Recovered from 3f0b:0540.  0551 pushes 0x51 as the 32-bit divisor, 055b sign-extends `value`,
+     055d..0560 compute count+1 from the DGROUP word the helper's result was stored in, and 056d
+     divides the product by 81. */
+  uint16_t count;
+  long product;
+
+  count = attact_countPartyUnits(partyIndex);
+  product = (long)(int)value * (long)(uint16_t)(count + 1);
+  return (uint16_t)(product / 81L);
 }
 
 
@@ -1315,38 +1305,21 @@ while (((int)(uint)*(byte *)((int)valuePtr + slot + 0xe) < (int)placedCount &&
 uint16_t __cdecl16far attact_statPercent(uint8_t menuIndex)
 
 {
-  long *prod;               /* the product LXMUL_at_ returns */
-  undefined1 valHi;           /* the upper byte of the value returned */
-  uint16_t dividendHi;
-  uint16_t bpArg;
-  long lVar4;
-  uint16_t segArg;          /* the segment half of the caller's far pointer */
-  long *divisor;            /* the divisor handed to LDIV_at_ */
-  uint16_t divisorHi;
-  undefined1 argLo;           /* the low byte of the caller's packed argument */
-  undefined1 valLo;           /* the lower byte of the value returned */
-  undefined1 argHi;           /* the high byte of the caller's packed argument */
-  
-  callResultTemp = sub_OVC21_manage_c_24B1(0x3f0b,menuIndex);
-  if ((long *)callResultTemp == (long *)0x0) {
-    valLo = 0;
-    valHi = 0;
+  /* Recovered from 3f0b:21ef.  The helper's result is a single word (2200 stores AX in a DGROUP
+     word), the numerator is 80 * menuItemRow[menuIndex] (221c reads DGROUP:0x9082+index through
+     ES=0x280, the original's DGROUP link segment) and 2242 clamps the quotient to 0x50. */
+  uint16_t temp;
+  uint16_t result;
+
+  temp = sub_OVC21_manage_c_24B1(0x3f0b,menuIndex);
+  if (temp == 0) {
+    return 0;
   }
-  else {
-    divisorHi = 0;
-    dividendHi = 0;
-    divisor = (long *)callResultTemp;
-    prod = LXMUL_at_((long *)callResultTemp,
-                       (ulong)CONCAT11(argHi,argLo) << 0x10,
-                       CONCAT22(segArg,bpArg));
-    lVar4 = ((long)((long)CONCAT22(dividendHi,prod)) / (long)((long)CONCAT22(divisorHi,divisor)));
-    valHi = (undefined1)((ulong)lVar4 >> 8);
-    valLo = (undefined1)lVar4;
+  result = (uint16_t)((80L * (uint)menuItemRow[menuIndex]) / (long)temp);
+  if (0x50 < result) {
+    result = 0x50;
   }
-  if (0x50 < CONCAT11(valHi,valLo)) {
-    valLo = 0x50;
-  }
-  return CONCAT11(valHi,valLo);
+  return result;
 }
 
 
