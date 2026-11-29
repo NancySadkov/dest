@@ -1278,7 +1278,7 @@ void __cdecl16far ovc23_abandonConstruction(int recordIndex)
        if ((kind & 3) == 1 && acc == mask2 &&
            ovc24_textArena(x, y, sheet[0x3f]) == 0) {     ; 0x4A896..0x4A8C9
            if (ovc23_isCursorAt(x, y)) ovr_say("Construction abandoned.");
-           if (idx + 1 < GRecordCount) fmemmove(...);
+  if (idx + 1 < GRecordCount) fmemmove(record, record + 1, (GRecordCount - idx) * 0x13);
            GRecordCount--;
            ovc23_textAdlibNone();                        ; push cs / call, no arguments
        }

@@ -1123,11 +1123,11 @@ void __cdecl16far ovc49_drawAgents(void)
   char frameOk;
   uint bodyFrame;           /* ovc49_body1's frame index */
   uint compute1Res;         /* ovc49_compute1(x), tested for non-zero */
-  uint activeRes;           /* ovc49_agentIsActive(...) */
+  uint activeRes;           /* ovc49_agentIsActive's verdict */
   uint crossIdx;            /* timer & 3, the cross-graphic selector */
-  uint compute27Res;        /* ovr_ovc27_compute1(...) */
-  uint spellRes;            /* ovr_ovc27_spellNotice(...) */
-  uint compute12Res;        /* ovr_agnt_compute12(...) */
+  uint compute27Res;        /* ovr_ovc27_compute1's result */
+  uint spellRes;            /* ovr_ovc27_spellNotice's result */
+  uint compute12Res;        /* ovr_agnt_compute12's result */
   uint entScan;             /* the EntityCount..0 scan for orphaned entities */
   stg_tmp_t *stgTmp;
   uint16_t randRes;         /* ovr_randBelow's result in the wander block */

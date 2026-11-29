@@ -449,7 +449,7 @@ void __cdecl16far constr_drawPieceIcons(void)
   uint flagsHere;           /* constr_getFlagsAtOffset(sqCol,row) */
   uint shadeVal;            /* constr_compute1's shade for the corner being drawn */
   uint flagsBelow;          /* constr_getFlagsAtOffset(sqCol,-1) */
-  uint alignRes;            /* ovr_alignUp4(GfxRndSeed,...), the cursor position */
+  uint alignRes;            /* ovr_alignUp4(GfxRndSeed, ...), the cursor position */
   int scrY;
   int topY;                 /* ScreenOriginY[row] - smoothTL */
   int brX;                  /* ScreenOriginX[row] - smoothBR */

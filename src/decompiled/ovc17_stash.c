@@ -59,7 +59,7 @@ uint __cdecl16far stshRead(void)
   uint boundHi;            /* (FMXmsHandle - StshPtrs[0]) high word, clamped */
   uint boundHi2;           /* the same bound after the subtract */
   uint lenLo;              /* wantLo, handed to xms_copyFromBlock */
-  uint usedHi;             /* (FMXmsHandle + FMEmsHandle + ...) high word */
+  uint usedHi;             /* the high word of FMXmsHandle + FMEmsHandle and the copies */
   uint usedHi2;            /* its value with the remaining budget added */
   uint usedHi3;            /* the same total before the final compare */
   uint chunkLo1;           /* chunkLo, the length for ems_memmove1 */

@@ -800,11 +800,11 @@ void __cdecl16far ovc22_createUnitRecords(int unitIndex,uint8_t *outFlag)
        bldType = GUnits[si].bldType
        if (BuildingTypes[bldType].flags2 & 4) return
        if (ovc22_isOnScreenRow(x, y)) *outFlag = 1
-       create(0, x,   y, ...)
+       create(0, x, y)
        if (BuildingTypes[bldType].size >= 2) {
-           create(0, x+1, y, ...)
-           if (BuildingTypes[bldType].size >= 4) { create(0, x+2, y, ...);
-                                                   create(0, x+3, y, ...); }
+           create(0, x+1, y)
+           if (BuildingTypes[bldType].size >= 4) { create(0, x+2, y);
+                                                   create(0, x+3, y); }
        }
 
      Corrections to the exported form: the unit record is fetched once instead of
