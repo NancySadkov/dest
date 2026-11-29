@@ -195,7 +195,7 @@ _DATA ends
     extrn _agnt_drawSpriteFrame:far
     extrn _agnt_usesAgntCount4:far
     extrn _agnt_usesAgntCount5:far
-    extrn _ovc13_usesAlignUp4:far
+    extrn _ovc13_drawTerrainPanel:far
     extrn _ovc13_usesBlitRects:far
     extrn _ovc13_usesBlitLoadRleGfx2:far
     extrn _ovc13_usesBlitLoadRleGfx3:far
@@ -247,7 +247,7 @@ _DATA ends
     extrn _saveui_writeLine:far
     extrn _uiReadKey2:far
     extrn _stshLoadGfx:far
-    extrn _stash_usesStExit:far
+    extrn _stash_copyPalette:far
     extrn _stshOpen:far
     extrn _stshClose:far
     extrn _stshInit:far
@@ -313,7 +313,7 @@ _DATA ends
     extrn _manage_abilityModifier:far
     extrn _ovc22_spawnForLeaders:far
     extrn _ovc22_isOnScreenRow:far
-    extrn _upd_usesAlignUp4:far
+    extrn _upd_updateUnits:far
     extrn _ovc22_textRingProt:far
     extrn _ovc22_compute3:far
     extrn _ovc22_spawnLeaderUnit:far
@@ -450,7 +450,7 @@ _DATA ends
     extrn _ovc45_getUnitType:far
     extrn _ovc45_showLandInfo:far
     extrn _ovc45_compute3:far
-    extrn _ovc45_usesLDIV_at_:far
+    extrn _ovc45_scaleTenth:far
     extrn _ovc45_compute9:far
     extrn _ovc45_findEntityAt:far
     extrn _ovc45_textChoosePartyBuild:far
@@ -1364,10 +1364,10 @@ _ovr_agnt_usesAgntCount5 proc far
     jmp _agnt_usesAgntCount5
 _ovr_agnt_usesAgntCount5 endp
 
-    public _ovr_ovc13_usesAlignUp4
-_ovr_ovc13_usesAlignUp4 proc far
-    jmp _ovc13_usesAlignUp4
-_ovr_ovc13_usesAlignUp4 endp
+    public _ovr_ovc13_drawTerrainPanel
+_ovr_ovc13_drawTerrainPanel proc far
+    jmp _ovc13_drawTerrainPanel
+_ovr_ovc13_drawTerrainPanel endp
 
     public _ovr_ovc13_usesBlitRects
 _ovr_ovc13_usesBlitRects proc far
@@ -1624,10 +1624,10 @@ _ovr_stshLoadGfx proc far
     jmp _stshLoadGfx
 _ovr_stshLoadGfx endp
 
-    public _ovr_stash_usesStExit
-_ovr_stash_usesStExit proc far
-    jmp _stash_usesStExit
-_ovr_stash_usesStExit endp
+    public _ovr_stash_copyPalette
+_ovr_stash_copyPalette proc far
+    jmp _stash_copyPalette
+_ovr_stash_copyPalette endp
 
     public _ovr_stshOpen
 _ovr_stshOpen proc far
@@ -1954,10 +1954,10 @@ _ovr_ovc22_isOnScreenRow proc far
     jmp _ovc22_isOnScreenRow
 _ovr_ovc22_isOnScreenRow endp
 
-    public _ovr_upd_usesAlignUp4
-_ovr_upd_usesAlignUp4 proc far
-    jmp _upd_usesAlignUp4
-_ovr_upd_usesAlignUp4 endp
+    public _ovr_upd_updateUnits
+_ovr_upd_updateUnits proc far
+    jmp _upd_updateUnits
+_ovr_upd_updateUnits endp
 
     public _ovr_ovc22_textRingProt
 _ovr_ovc22_textRingProt proc far
@@ -2639,10 +2639,10 @@ _ovr_ovc45_compute3 proc far
     jmp _ovc45_compute3
 _ovr_ovc45_compute3 endp
 
-    public _ovr_ovc45_usesLDIV_at_
-_ovr_ovc45_usesLDIV_at_ proc far
-    jmp _ovc45_usesLDIV_at_
-_ovr_ovc45_usesLDIV_at_ endp
+    public _ovr_ovc45_scaleTenth
+_ovr_ovc45_scaleTenth proc far
+    jmp _ovc45_scaleTenth
+_ovr_ovc45_scaleTenth endp
 
     public _ovr_ovc45_compute9
 _ovr_ovc45_compute9 proc far

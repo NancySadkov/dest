@@ -414,7 +414,7 @@ address	block	name	size	default
 22ff:00b1	OVR12	ovr_agnt_drawSpriteFrame	5	false
 22ff:00bb	OVR12	ovr_agnt_usesAgntCount4	5	false
 22ff:00c5	OVR12	ovr_agnt_usesAgntCount5	5	false
-230c:0020	OVR13	ovr_ovc13_usesAlignUp4	5	false
+230c:0020	OVR13	ovr_ovc13_drawTerrainPanel	5	false
 230c:0025	OVR13	ovr_ovc13_usesBlitRects	5	false
 230c:002a	OVR13	ovr_ovc13_usesBlitLoadRleGfx2	5	false
 230c:002f	OVR13	ovr_ovc13_usesBlitLoadRleGfx3	5	false
@@ -466,7 +466,7 @@ address	block	name	size	default
 232e:0039	OVR16	ovr_saveui_writeLine	5	false
 232e:0043	OVR16	ovr_uiReadKey2	5	false
 2337:0020	OVR17_heap	ovr_stshLoadGfx	5	false
-2337:0025	OVR17_heap	ovr_stash_usesStExit	5	false
+2337:0025	OVR17_heap	ovr_stash_copyPalette	5	false
 2337:002a	OVR17_heap	ovr_stshOpen	5	false
 2337:002f	OVR17_heap	ovr_stshClose	5	false
 2337:0034	OVR17_heap	ovr_stshInit	5	false
@@ -532,7 +532,7 @@ address	block	name	size	default
 2356:005c	OVR21	ovr_manage_abilityModifier_2	5	false
 2363:0020	OVR22	ovr_ovc22_spawnForLeaders	5	false
 2363:0025	OVR22	ovr_ovc22_isOnScreenRow	5	false
-2363:002a	OVR22	ovr_upd_usesAlignUp4	5	false
+2363:002a	OVR22	ovr_upd_updateUnits	5	false
 2363:002f	OVR22	ovr_ovc22_textRingProt	5	false
 2363:0034	OVR22	ovr_ovc22_compute3	5	false
 2363:0039	OVR22	ovr_ovc22_spawnLeaderUnit	5	false
@@ -669,7 +669,7 @@ address	block	name	size	default
 23f1:0025	OVR45	ovr_ovc45_getUnitType	5	false
 23f1:002a	OVR45	ovr_ovc45_showLandInfo	5	false
 23f1:002f	OVR45	ovr_ovc45_compute3	5	false
-23f1:0034	OVR45	ovr_ovc45_usesLDIV_at_	5	false
+23f1:0034	OVR45	ovr_ovc45_scaleTenth	5	false
 23f1:0039	OVR45	ovr_ovc45_compute9	5	false
 23f1:0048	OVR45	ovr_ovc45_findEntityAt	5	false
 23f1:004d	OVR45	ovr_ovc45_textChoosePartyBuild	5	false
@@ -944,7 +944,7 @@ address	block	name	size	default
 3d16:1045	OVC13	ovc13_usesEntities	248	false
 3d16:113d	OVC13	ovc13_drawWindowEntities	544	false
 3d16:135d	OVC13	ovc13_drawPanelHighlight	507	false
-3d16:1558	OVC13	ovc13_usesAlignUp4	1005	false
+3d16:1558	OVC13	ovc13_drawTerrainPanel	1005	false
 3d16:1945	OVC13	ovc13_usesBlitLoadRleGfx2	188	false
 3d16:1a01	OVC13	ovc13_usesBlitLoadRleGfx3	188	false
 3d16:1abd	OVC13	ovc13_usesBlitRect	126	false
@@ -1056,7 +1056,7 @@ address	block	name	size	default
 474a:0ba8	OVC17_stash.c	fmReadIntoHimem	336	false
 474a:0cf8	OVC17_stash.c	stshLoadGfx	419	false
 474a:0e9b	OVC17_stash.c	stash_loadFromStrongDat	529	false
-474a:10ac	OVC17_stash.c	stash_usesStExit	135	false
+474a:10ac	OVC17_stash.c	stash_copyPalette	135	false
 474a:1133	OVC17_stash.c	fmRewindHeapPtr	99	false
 474a:1196	OVC17_stash.c	fmMallocRecover	190	false
 474a:1254	OVC17_stash.c	fmFree	136	false
@@ -1156,14 +1156,14 @@ address	block	name	size	default
 5087:1ac1	OVC22	ovc22_usesEntities3	483	false
 5087:1ca4	OVC22	ovc22_usesEntities4	166	false
 5087:1d4a	OVC22	ovc22_usesLUDIV_at_2	51	false
-5087:1d7d	OVC22	upd_usesAlignUp4	7406	false
+5087:1d7d	OVC22	upd_updateUnits	7406	false
 5087:3a6b	OVC22	ovc22_textArena2	552	false
 5087:3c93	OVC22	ovc22_usesAlignUp4	146	false
 5087:3d25	OVC22	ovc22_usesGUnitGrid	162	false
 5087:3dc7	OVC22	ovc22_usesGUnitGrid2	234	false
 5087:3eb1	OVC22	ovc22_buildingTypeAt	138	false
 5087:3f3b	OVC22	ovc22_testMapFlags	82	false
-5087:3f8d	OVC22	ovc22_usesGMapFlags2	288	false
+5087:3f8d	OVC22	ovc22_flagLine	288	false
 5087:40ad	OVC22	ovc22_usesAlignUp42	193	false
 5087:416e	OVC22	ovc22_searchCellsAround	1032	false
 5087:4576	OVC22	ovc22_usesRandBelow	1023	false
@@ -1218,7 +1218,7 @@ address	block	name	size	default
 5b66:112d	OVC25	ovc25_hasBuildingNear	158	false
 5b66:11cb	OVC25	ovc25_usesAlignUp46	275	false
 5b66:12de	OVC25	ovc25_clearEntityFlags	65	false
-5b66:131f	OVC25	ovc25_usesAlignUp47	840	false
+5b66:131f	OVC25	ovc25_claimCell	840	false
 5b66:1667	OVC25	ovc25_usesEntities	165	false
 5b66:170e	OVC25	ovc25_usesAlignUp48	21	false
 5b66:1723	OVC25	OVC25_5b66_131f_entry	24	false
@@ -1270,7 +1270,7 @@ address	block	name	size	default
 6190:0039	OVC29_anim.c	animAdvance	116	false
 619c:0000	OVC30	ovc30_difficultyFactor	78	false
 619c:004e	OVC30	ovc30_nextWave	527	false
-619c:025d	OVC30	ovc30_usesRandBelow	192	false
+619c:025d	OVC30	ovc30_randomInBand	192	false
 619c:031d	OVC30	ovc30_compute1	28	false
 619c:0339	OVC30	ovc30_createLeader	620	false
 619c:05a5	OVC30	ovc30_textDivideError	1209	false
@@ -1360,7 +1360,7 @@ address	block	name	size	default
 69c8:01ac	OVC40	setSeasonPalette	142	false
 69c8:023a	OVC40	ovc40_usesStshLoadGfx	221	false
 69c8:0317	OVC40	ovc40_loadSeasonPalette	92	false
-69c8:0373	OVC40	ovc40_usesBlitGfx10	268	false
+69c8:0373	OVC40	ovc40_drawBackdrop	268	false
 69c8:047f	OVC40	ovc40_flushInput	71	false
 69c8:04c6	OVC40	ovc40_usesAlignToSeg	1717	false
 6a8f:0000	OVC41	ovc41_pluralSuffix	23	false
@@ -1431,7 +1431,7 @@ address	block	name	size	default
 77eb:0708	OVC45	ovc45_cellFullyFlagged	58	false
 77eb:0742	OVC45	ovc45_cellBelowBlocked	54	false
 77eb:0778	OVC45	ovc45_compute1	396	false
-77eb:0904	OVC45	ovc45_usesLDIV_at_	114	false
+77eb:0904	OVC45	ovc45_scaleTenth	114	false
 77eb:0976	OVC45	ovc45_rankPercent	75	false
 77eb:09c1	OVC45	ovc45_compute3	65	false
 77eb:0a02	OVC45	ovc45_usesGPopulationLo	232	false

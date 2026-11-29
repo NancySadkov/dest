@@ -414,7 +414,7 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 22ff:00b1	ovr_agnt_drawSpriteFrame	5	8	0	0	
 22ff:00bb	ovr_agnt_usesAgntCount4	5	9	0	0	
 22ff:00c5	ovr_agnt_usesAgntCount5	5	213	0	0	
-230c:0020	ovr_ovc13_usesAlignUp4	5	3	0	0	
+230c:0020	ovr_ovc13_drawTerrainPanel	5	3	0	0	
 230c:0025	ovr_ovc13_usesBlitRects	5	4	0	0	
 230c:002a	ovr_ovc13_usesBlitLoadRleGfx2	5	4	0	0	
 230c:002f	ovr_ovc13_usesBlitLoadRleGfx3	5	3	0	0	
@@ -466,7 +466,7 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 232e:0039	ovr_saveui_writeLine	5	8	1	1	near*1
 232e:0043	ovr_uiReadKey2	5	657	0	0	
 2337:0020	ovr_stshLoadGfx	5	4	0	0	
-2337:0025	ovr_stash_usesStExit	5	4	0	0	
+2337:0025	ovr_stash_copyPalette	5	4	0	0	
 2337:002a	ovr_stshOpen	5	3	0	0	
 2337:002f	ovr_stshClose	5	4	0	0	
 2337:0034	ovr_stshInit	5	3	0	0	
@@ -532,7 +532,7 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 2356:005c	ovr_manage_abilityModifier_2	5	83	0	0	
 2363:0020	ovr_ovc22_spawnForLeaders	5	1	0	0	
 2363:0025	ovr_ovc22_isOnScreenRow	5	3	0	0	
-2363:002a	ovr_upd_usesAlignUp4	5	3	0	0	
+2363:002a	ovr_upd_updateUnits	5	3	0	0	
 2363:002f	ovr_ovc22_textRingProt	5	3	0	0	
 2363:0034	ovr_ovc22_compute3	5	3	0	0	
 2363:0039	ovr_ovc22_spawnLeaderUnit	5	3	0	0	
@@ -669,7 +669,7 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 23f1:0025	ovr_ovc45_getUnitType	5	3	0	0	
 23f1:002a	ovr_ovc45_showLandInfo	5	4	0	0	
 23f1:002f	ovr_ovc45_compute3	5	3	0	0	
-23f1:0034	ovr_ovc45_usesLDIV_at_	5	3	0	0	
+23f1:0034	ovr_ovc45_scaleTenth	5	3	0	0	
 23f1:0039	ovr_ovc45_compute9	5	13	0	0	
 23f1:0048	ovr_ovc45_findEntityAt	5	3	0	0	
 23f1:004d	ovr_ovc45_textChoosePartyBuild	5	18	0	0	
@@ -944,7 +944,7 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 3d16:1045	ovc13_usesEntities	248	248	0	0	
 3d16:113d	ovc13_drawWindowEntities	544	544	4	2	near*2;0xe0,0x9d*2
 3d16:135d	ovc13_drawPanelHighlight	507	507	7	2	0xe0,0x9d*6;0x190,0x34*1
-3d16:1558	ovc13_usesAlignUp4	1005	1005	18	9	near*5;0x138,0x57*4;0xe0,0x9d*2;0x120,0x25*2
+3d16:1558	ovc13_drawTerrainPanel	1005	1005	18	9	near*5;0x138,0x57*4;0xe0,0x9d*2;0x120,0x25*2
 3d16:1945	ovc13_usesBlitLoadRleGfx2	188	188	3	3	0x118,0x2a*1;0x158,0x20*1;0x230,0x75*1
 3d16:1a01	ovc13_usesBlitLoadRleGfx3	188	188	3	3	0x118,0x2a*1;0x158,0x20*1;0x230,0x75*1
 3d16:1abd	ovc13_usesBlitRect	126	126	5	5	0x128,0x20*1;near*1;0x128,0x25*1;0x138,0x3e*1
@@ -1056,7 +1056,7 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 474a:0ba8	fmReadIntoHimem	336	336	10	7	near*4;0,0x238b*1;0,0xc57*1;0,0xd07*1
 474a:0cf8	stshLoadGfx	419	419	6	3	near*3;0xe0,0x25*2;0x108,0x20*1
 474a:0e9b	stash_loadFromStrongDat	529	529	8	4	near*3;0xe0,0x25*2;0,0x261e*2;0x1e8,0x2a*1
-474a:10ac	stash_usesStExit	135	135	4	2	0x108,0x20*3;near*1
+474a:10ac	stash_copyPalette	135	135	4	2	0x108,0x20*3;near*1
 474a:1133	fmRewindHeapPtr	99	99	0	0	
 474a:1196	fmMallocRecover	190	190	5	3	0x140,0x39*2;near*2;0x108,0x20*1
 474a:1254	fmFree	136	136	3	2	near*2;0x140,0x39*1
@@ -1156,14 +1156,14 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 5087:1ac1	ovc22_usesEntities3	483	483	2	2	0x148,0x57*1;near*1
 5087:1ca4	ovc22_usesEntities4	166	166	0	0	
 5087:1d4a	ovc22_usesLUDIV_at_2	51	51	2	2	0,0x938*1;0,0x9cb*1
-5087:1d7d	upd_usesAlignUp4	7406	7406	53	23	near*12;0x170,0x5c*10;0,0x2747*7;0x1a8,0x43*3
+5087:1d7d	upd_updateUnits	7406	7406	53	23	near*12;0x170,0x5c*10;0,0x2747*7;0x1a8,0x43*3
 5087:3a6b	ovc22_textArena2	552	552	1	1	near*1
 5087:3c93	ovc22_usesAlignUp4	146	146	1	1	0x1a8,0x43*1
 5087:3d25	ovc22_usesGUnitGrid	162	162	1	1	0x1a0,0x39*1
 5087:3dc7	ovc22_usesGUnitGrid2	234	234	1	1	0x1a0,0x39*1
 5087:3eb1	ovc22_buildingTypeAt	138	138	1	1	0x1a0,0x39*1
 5087:3f3b	ovc22_testMapFlags	82	82	1	1	near*1
-5087:3f8d	ovc22_usesGMapFlags2	288	288	2	1	0x120,0x2f*2
+5087:3f8d	ovc22_flagLine	288	288	2	1	0x120,0x2f*2
 5087:40ad	ovc22_usesAlignUp42	193	193	1	1	0x1a8,0x43*1
 5087:416e	ovc22_searchCellsAround	1032	1032	18	1	near*18
 5087:4576	ovc22_usesRandBelow	1023	1023	15	4	0x170,0x5c*11;near*2;0x200,0x2f*1;0x200,0x2a*1
@@ -1218,7 +1218,7 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 5b66:112d	ovc25_hasBuildingNear	158	158	1	1	0x1a8,0x43*1
 5b66:11cb	ovc25_usesAlignUp46	275	275	3	1	0x1a8,0x43*3
 5b66:12de	ovc25_clearEntityFlags	65	63	0	0	
-5b66:131f	ovc25_usesAlignUp47	840	838	6	4	0x1a8,0x43*3;0x170,0x5c*1;0x158,0x6b*1;near*1
+5b66:131f	ovc25_claimCell	840	838	6	4	0x1a8,0x43*3;0x170,0x5c*1;0x158,0x6b*1;near*1
 5b66:1667	ovc25_usesEntities	165	166	0	0	
 5b66:170e	ovc25_usesAlignUp48	21	19	0	0	
 5b66:1723	OVC25_5b66_131f_entry	24	24	0	0	
@@ -1270,7 +1270,7 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 6190:0039	animAdvance	116	116	1	1	0x118,0x34*1
 619c:0000	ovc30_difficultyFactor	78	78	0	0	
 619c:004e	ovc30_nextWave	527	527	19	6	near*10;0x170,0x5c*3;0xf8,0x39*2;0xf8,0x4d*2
-619c:025d	ovc30_usesRandBelow	192	192	1	1	0x170,0x5c*1
+619c:025d	ovc30_randomInBand	192	192	1	1	0x170,0x5c*1
 619c:031d	ovc30_compute1	28	28	0	0	
 619c:0339	ovc30_createLeader	620	620	8	8	0x108,0x20*1;0x140,0x39*1;0x170,0x43*1;0,0x2666*1
 619c:05a5	ovc30_textDivideError	1209	1209	19	8	0x170,0x5c*5;near*4;0x160,0x20*3;0x138,0x2a*2
@@ -1360,7 +1360,7 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 69c8:01ac	setSeasonPalette	142	142	1	1	0xe0,0x11f*1
 69c8:023a	ovc40_usesStshLoadGfx	221	221	7	2	0x170,0x20*4;0,0x26d7*3
 69c8:0317	ovc40_loadSeasonPalette	92	92	4	3	near*2;0x170,0x20*1;0x210,0x2f*1
-69c8:0373	ovc40_usesBlitGfx10	268	268	6	3	0x118,0x2f*4;0x118,0x2a*1;0x138,0x3e*1
+69c8:0373	ovc40_drawBackdrop	268	268	6	3	0x118,0x2f*4;0x118,0x2a*1;0x138,0x3e*1
 69c8:047f	ovc40_flushInput	71	71	3	3	0xe0,0x61*1;0xf0,0x7a*1;0xe0,0x20*1
 69c8:04c6	ovc40_usesAlignToSeg	1717	1717	70	25	near*29;0x170,0x7a*6;0x118,0x2a*4;0,0x94f*3
 6a8f:0000	ovc41_pluralSuffix	23	23	0	0	
@@ -1431,7 +1431,7 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 77eb:0708	ovc45_cellFullyFlagged	58	58	0	0	
 77eb:0742	ovc45_cellBelowBlocked	54	54	0	0	
 77eb:0778	ovc45_compute1	396	396	18	1	near*18
-77eb:0904	ovc45_usesLDIV_at_	114	114	2	2	0,0x938*1;0,0x9c4*1
+77eb:0904	ovc45_scaleTenth	114	114	2	2	0,0x938*1;0,0x9c4*1
 77eb:0976	ovc45_rankPercent	75	75	0	0	
 77eb:09c1	ovc45_compute3	65	65	1	1	near*1
 77eb:0a02	ovc45_usesGPopulationLo	232	232	1	1	near*1

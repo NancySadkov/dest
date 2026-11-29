@@ -165,7 +165,7 @@ void __cdecl16far constr_usesGOngoingBattle(void)
     ovr_ovc13_usesBlitRects();
   }
   else {
-    ovr_ovc13_usesAlignUp4();
+    ovr_ovc13_drawTerrainPanel();
   }
   ovr_attact_drawAverageBar();
   return;
@@ -228,7 +228,7 @@ void __cdecl16far constr_usesBlitRect(void)
   ovr_alignToSeg(ptr);
   if (GOngoingBattle != '\0') {
     ovr_miceRestoreArea((brect_t *)BlitRects,0);
-    ovr_ovc13_usesAlignUp4();
+    ovr_ovc13_drawTerrainPanel();
     ovr_miceBlitRect((brect_t *)BlitRects,0);
     blitRect((brect_t *)BlitRects,0);
     ovr_miceUpdate();
@@ -965,7 +965,7 @@ void __cdecl16far constr_usesAgnt_clear(void)
   }
   else {
     constr_usesBlitGfxRect2();
-    ovr_ovc13_usesAlignUp4();
+    ovr_ovc13_drawTerrainPanel();
     ovr_attact_drawAverageBar();
   }
   return;

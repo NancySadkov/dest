@@ -798,7 +798,7 @@ void __cdecl16far ovc13_drawPanelHighlight(void)
 
 /* [R4] calls ovr_alignUp4 */
 
-void __cdecl16far ovc13_usesAlignUp4(void)
+void __cdecl16far ovc13_drawTerrainPanel(void)
 
 {
   /* Re-derived (3d16:1558).  Draws the terrain panel: for each of the 48 rows and 105

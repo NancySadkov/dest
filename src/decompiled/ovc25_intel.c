@@ -655,7 +655,7 @@ void __cdecl16far ovc25_clearEntityFlags(void)
     AGNT_FIELD(&(Entities)[entIdx], base.entity, 2) = 0;
   }
   if (EntityCount != 0) {
-    ovc25_usesAlignUp47();
+    ovc25_claimCell();
     return;
   }
   return;
@@ -669,7 +669,7 @@ void __cdecl16far ovc25_clearEntityFlags(void)
 /* WARNING: Unknown calling convention -- yet parameter storage is locked */
 /* [R4] calls ovr_alignUp4 */
 
-void ovc25_usesAlignUp47(void)
+void ovc25_claimCell(void)
 
 {
   uint32_t tablePtr;
@@ -795,7 +795,7 @@ void ovc25_usesAlignUp47(void)
     if (EntityCount <= srcIdx) {
       return;
     }
-    ovc25_usesAlignUp47();
+    ovc25_claimCell();
     return;
   }
   ovc25_usesAlignUp48();
@@ -840,7 +840,7 @@ void ovc25_usesEntities(void)
   }
   srcIdx = srcIdx + 1;
   if (srcIdx < EntityCount) {
-    ovc25_usesAlignUp47();
+    ovc25_claimCell();
     return;
   }
   return;
@@ -906,7 +906,7 @@ void ovc25_usesAlignUp48(void)
   }
   srcIdx = srcIdx + 1;
   if (srcIdx < EntityCount) {
-    ovc25_usesAlignUp47();
+    ovc25_claimCell();
     return;
   }
   return;
@@ -926,7 +926,7 @@ void __cdecl16far OVC25_5b66_131f_entry(void)
   
   srcIdx = srcIdx + 1;
   if (srcIdx < EntityCount) {
-    ovc25_usesAlignUp47();
+    ovc25_claimCell();
     return;
   }
   return;

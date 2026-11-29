@@ -573,7 +573,7 @@ void __cdecl16far manage_drawStatPanel(char_sheet_t far *sheet)
                   Font02.seg,0xde,0xde,0xe0);
     loByte = 0xdc;
     hiByte = 0;
-    diffValue = ovr_ovc45_usesLDIV_at_(sheet_00->charIndex,0,0);
+    diffValue = ovr_ovc45_scaleTenth(sheet_00->charIndex,0,0);
     textPtr = litoa10(textBuf,(long)CONCAT22(diffValue,_SS));
     manage_blitLabelRight
               ((char *)CONCAT13((char)((uint)signWord >> 8),CONCAT12((char)signWord,textPtr)),
@@ -2433,7 +2433,7 @@ void __cdecl16far manage_highlightStructures(uint8_t partyIndex,int structType)
   savedSeed = GfxRndSeed2;
   GfxRndSeed = Seed_2000_d1da;
   GfxRndSeed2 = Seed_2000_d1d8;
-  ovr_ovc13_usesAlignUp4();
+  ovr_ovc13_drawTerrainPanel();
   GfxRndSeed = savedSeed2;
   GfxRndSeed2 = savedSeed;
   Highlight1 = 0xff;
@@ -2675,7 +2675,7 @@ void __cdecl16far manage_applyUnitFilter(uint8_t partyIndex,uint16_t unitType,ch
   savedSeed = GfxRndSeed2;
   GfxRndSeed = Seed_2000_d1da;
   GfxRndSeed2 = Seed_2000_d1d8;
-  ovr_ovc13_usesAlignUp4();
+  ovr_ovc13_drawTerrainPanel();
   GfxRndSeed = savedSeed3;
   GfxRndSeed2 = savedSeed;
   unitTypeFilter = 0xff;

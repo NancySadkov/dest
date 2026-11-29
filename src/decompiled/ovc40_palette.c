@@ -172,7 +172,7 @@ void __cdecl16far ovc40_loadSeasonPalette(char useVgaPalette)
 }
 /* 69c8:0373 */
 /* [R4] calls ovr_blitGfx10 */
-void __cdecl16far ovc40_usesBlitGfx10(byte backdropIndex,int scrollOffset,brect_t *rect)
+void __cdecl16far ovc40_drawBackdrop(byte backdropIndex,int scrollOffset,brect_t *rect)
 {
   brect_t *dst;
   far_t gfx;
@@ -359,10 +359,10 @@ ovc40_usesAlignToSeg
     ovr_blitLoadRleGfx(gfx_00,far_from_u32((uint32_t)(0xa0000000)),0);
   }
   else if (backKind < '\0') {
-    ovc40_usesBlitGfx10(backdropIndex,0xef,(brect_t *)CONCAT13(ssHi,CONCAT12(ssLo,&rect)));
+    ovc40_drawBackdrop(backdropIndex,0xef,(brect_t *)CONCAT13(ssHi,CONCAT12(ssLo,&rect)));
   }
   else {
-    ovc40_usesBlitGfx10(backdropIndex,0,(brect_t *)CONCAT13(ssHi,CONCAT12(ssLo,&rect)));
+    ovc40_drawBackdrop(backdropIndex,0,(brect_t *)CONCAT13(ssHi,CONCAT12(ssLo,&rect)));
   }
   palRec = ovc40_usesStshLoadGfx(backdropIndex);
   if (formatIndex == 4) {
@@ -525,7 +525,7 @@ ovc40_usesAlignToSeg
         text2_13.ofs = cap3Ofs;
         ovc40_drawLabelRow(text1_14,text2_13,2,0xf2);
       }
-      ovc40_usesBlitGfx10(backdropIndex,scrollOffset,
+      ovc40_drawBackdrop(backdropIndex,scrollOffset,
                           (brect_t *)CONCAT13(ssHi,CONCAT12(ssLo,&rect)));
       segTmp = ovr_biosKeyAvail();
       if ((char)segTmp != '\0') {
@@ -551,10 +551,10 @@ ovc40_usesAlignToSeg
       scrollOffset = scrollOffset + backKind;
     }
     if (backKind < '\x01') {
-      ovc40_usesBlitGfx10(backdropIndex,0,(brect_t *)CONCAT13(ssHi,CONCAT12(ssLo,&rect)));
+      ovc40_drawBackdrop(backdropIndex,0,(brect_t *)CONCAT13(ssHi,CONCAT12(ssLo,&rect)));
     }
     else {
-      ovc40_usesBlitGfx10(backdropIndex,0xef,(brect_t *)CONCAT13(ssHi,CONCAT12(ssLo,&rect)));
+      ovc40_drawBackdrop(backdropIndex,0xef,(brect_t *)CONCAT13(ssHi,CONCAT12(ssLo,&rect)));
     }
     ovc40_flushInput();
     rightButtonLatch = '\0';

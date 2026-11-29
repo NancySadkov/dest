@@ -19,7 +19,7 @@ int ovc45_textdone2() { return 0; }
 int ovc45_usesgfxrndseed2() { return 0; }
 int ovc45_usesgmapflags4() { return 0; }
 int ovc45_usesgpopulationlo() { return 0; }
-int ovc45_usesldiv_at_() { return 0; }
+int ovc45_scaletenth() { return 0; }
 int ovc49_body1() { return 0; }
 int ovc49_compute1() { return 0; }
 int ovc49_drawagents() { return 0; }
@@ -43,7 +43,7 @@ int ovc22_usesludiv_at_() { return 0; }
 int ovc22_usesludiv_at_2() { return 0; }
 int ovc22_usesrandbelow() { return 0; }
 int ovc22_spawnleaderunit() { return 0; }
-int upd_usesalignup4() { return 0; }
+int upd_updateunits() { return 0; }
 int init_assets() { return 0; }
 int stshallocstub() { return 0; }
 int stshstubifybld() { return 0; }

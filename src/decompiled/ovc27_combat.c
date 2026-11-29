@@ -759,7 +759,7 @@ void __cdecl16far ovc27_usesBlitGfxRect(int agntIndex,brect_t *rect,uint16_t typ
                               agnt->animFrame << 1);
         }
         if (0xf8 < agnt->animFrame) {
-          stash = ovr_stash_usesStExit((stg_tmp_t *)*(uint16_t far *)((uint8_t far *)MK_FP(SprProjectiles.seg, SprProjectiles.ofs) +  0x8c),0,0);
+          stash = ovr_stash_copyPalette((stg_tmp_t *)*(uint16_t far *)((uint8_t far *)MK_FP(SprProjectiles.seg, SprProjectiles.ofs) +  0x8c),0,0);
           gfx_00.seg = spriteSeg;
           gfx_00.ofs = (uint16_t)(stash->cmap + 6);
           ovr_blitGfxRect(gfx_00,(int16_t)Agnts[agnt->target].screenX,(int16_t)Agnts[agnt->target].screenY,rect,(uint8_t)type,true,CONCAT11((char)((uint)stash >> 8),(char)agnt->flags32),0,0,0,0,0);

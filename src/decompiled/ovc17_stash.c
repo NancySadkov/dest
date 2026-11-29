@@ -926,7 +926,7 @@ undefined1 * __cdecl16far stash_loadFromStrongDat(far_t entry)
 
 /* [R4] calls ovr_stExit */
 
-stg_tmp_t * __cdecl16far stash_usesStExit(stg_tmp_t *gfxListOfs,uint16_t arg2,uint16_t arg3)
+stg_tmp_t * __cdecl16far stash_copyPalette(stg_tmp_t *gfxListOfs,uint16_t arg2,uint16_t arg3)
 
 {
   uint i;                   /* 0 .. countArg, the palette entry copied */

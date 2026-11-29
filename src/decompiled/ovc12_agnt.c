@@ -789,7 +789,7 @@ void __cdecl16far agnt_drawSpriteFrame(byte index,brect_t *rect,uint16_t type)
 {
   /* Re-derived from 3b1d:1035 (396 bytes).  frames is the agent's frame table; frame is the entry
      for its current animation frame, stateFrame the one for its state (falling back to
-     SprProjectiles when that entry is null).  The sprite comes from stash_usesStExit, the vertical
+     SprProjectiles when that entry is null).  The sprite comes from stash_copyPalette, the vertical
      offset depends on the state (0xd screenY, 0xc screenY minus the frame's +0xd, otherwise
      screenY minus half of it), then the frame is blitted, the animation counter advanced and
      wrapped, and agnt_compute13 called.
@@ -817,7 +817,7 @@ void __cdecl16far agnt_drawSpriteFrame(byte index,brect_t *rect,uint16_t type)
     framesSeg = SprProjectiles.seg;
   }
   stateFrameOfs = *(int *)(framesOfs + (uint)(byte)agnt->state * 4);
-  stash = ovr_stash_usesStExit(
+  stash = ovr_stash_copyPalette(
               (stg_tmp_t *)*(uint16_t *)(framesOfs + (uint)(byte)agnt->state * 4 + 0x58),
               *(uint16_t *)(framesOfs + (uint)(byte)agnt->state * 4 + 0x5a),
               CONCAT11((char)((uint)index * 0x34 >> 8),

@@ -176,7 +176,7 @@
 /* 22ff:00b1 -> agnt_drawSpriteFrame */
 /* 22ff:00bb -> agnt_usesAgntCount4 */
 /* 22ff:00c5 -> agnt_usesAgntCount5 */
-/* 230c:0020 -> ovc13_usesAlignUp4 */
+/* 230c:0020 -> ovc13_drawTerrainPanel */
 /* 230c:0025 -> ovc13_usesBlitRects */
 /* 230c:002a -> ovc13_usesBlitLoadRleGfx2 */
 /* 230c:002f -> ovc13_usesBlitLoadRleGfx3 */
@@ -228,7 +228,7 @@
 /* 232e:0039 -> saveui_writeLine */
 /* 232e:0043 -> uiReadKey2 */
 /* 2337:0020 -> stshLoadGfx */
-/* 2337:0025 -> stash_usesStExit */
+/* 2337:0025 -> stash_copyPalette */
 /* 2337:002a -> stshOpen */
 /* 2337:002f -> stshClose */
 /* 2337:0034 -> stshInit */
@@ -294,7 +294,7 @@
 /* 2356:005c -> manage_abilityModifier */
 /* 2363:0020 -> ovc22_spawnForLeaders */
 /* 2363:0025 -> ovc22_isOnScreenRow */
-/* 2363:002a -> upd_usesAlignUp4 */
+/* 2363:002a -> upd_updateUnits */
 /* 2363:002f -> ovc22_textRingProt */
 /* 2363:0034 -> ovc22_compute3 */
 /* 2363:0039 -> ovc22_spawnLeaderUnit */
@@ -431,7 +431,7 @@
 /* 23f1:0025 -> ovc45_getUnitType */
 /* 23f1:002a -> ovc45_showLandInfo */
 /* 23f1:002f -> ovc45_compute3 */
-/* 23f1:0034 -> ovc45_usesLDIV_at_ */
+/* 23f1:0034 -> ovc45_scaleTenth */
 /* 23f1:0039 -> ovc45_compute9 */
 /* 23f1:0048 -> ovc45_findEntityAt */
 /* 23f1:004d -> ovc45_textChoosePartyBuild */

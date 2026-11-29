@@ -378,7 +378,7 @@ uint __cdecl16far ovc45_compute1(byte bldType,int x,int y)
 
 /* 77eb:0904 */
 
-uint16_t __cdecl16far ovc45_usesLDIV_at_(uint8_t partyIndex,uint16_t arg2,uint16_t arg3)
+uint16_t __cdecl16far ovc45_scaleTenth(uint8_t partyIndex,uint16_t arg2,uint16_t arg3)
 
 {
   long *plVar1;
@@ -433,11 +433,11 @@ int __cdecl16far ovc45_compute3(byte partyIndex)
 {
   int sheetOfs;            /* offset of the party's leader sheet */
   int heldLo;              /* the sheet's 32-bit holding, low word */
-  int converted;           /* what ovc45_usesLDIV_at_ returns for it */
+  int converted;           /* what ovc45_scaleTenth returns for it */
   
   sheetOfs = (int)(uint32_t)GLeaderSheets[partyIndex];
   heldLo = *(int *)(sheetOfs + 0x56);
-  converted = ovc45_usesLDIV_at_(partyIndex,heldLo,*(uint16_t *)(sheetOfs + 0x58));
+  converted = ovc45_scaleTenth(partyIndex,heldLo,*(uint16_t *)(sheetOfs + 0x58));
   return heldLo + converted;
 }
 
@@ -455,7 +455,7 @@ void __cdecl16far ovc45_usesGPopulationLo(byte partyIndex,uint goldLo,int goldHi
   /* Re-derived.  The party sheet keeps a 32-bit gold value at +0x56 (low) and +0x58
      (high).  When the sheet cannot cover goldLo/goldHi the sheet is zeroed and the
      remainder is taken from the population counters instead, split between the
-     ovc45_usesLDIV_at_ result and the shortfall by comparing both halves.  The dead
+     ovc45_scaleTenth result and the shortfall by comparing both halves.  The dead
      segment half is gone; the export's first temporary carried two roles (party offset,
      then _DS) and is split into partyOfs / dsValue. */
   uint *goldLoPtr;
@@ -480,7 +480,7 @@ void __cdecl16far ovc45_usesGPopulationLo(byte partyIndex,uint goldLo,int goldHi
     partyOfs = (int)(uint32_t)GLeaderSheets[partyIndex];
     *(uint16_t *)(partyOfs + 0x58) = 0;
     *(uint16_t *)(partyOfs + 0x56) = 0;
-    availLo = ovc45_usesLDIV_at_(partyIndex,0,0);
+    availLo = ovc45_scaleTenth(partyIndex,0,0);
     if ((costHi < dsValue) || ((costHi == dsValue && (costLo < availLo)))) {
       borrow = GPopulationLo < costLo;
       GPopulationLo = GPopulationLo - costLo;

@@ -1251,7 +1251,7 @@ void __cdecl16far ovc49_drawAgents(void)
     rec = (uint8_t far *)MK_FP((uint16_t)(recPtr >> 0x10),(uint16_t)recPtr);
     agntsSeg2 = SEG_OF(Agnts);
     sprEntryOfs = (int)sprPtr + (bodyFrame & 0xff) * 4;
-    stgTmp = ovr_stash_usesStExit
+    stgTmp = ovr_stash_copyPalette
                         ((stg_tmp_t *)*(uint16_t *)(sprEntryOfs + 0x58),
                          (char)*(uint16_t *)(sprEntryOfs + 0x5a),AGNT_FIELD(&Agnts[agentIndex], targetY, 0))
     ;
@@ -1445,7 +1445,7 @@ void __cdecl16far ovc49_drawAgents(void)
     agntsSeg = SEG_OF(Agnts);
     sprSeg = (uint16_t)((ulong)sprPtr >> 0x10);
     sprEntryOfs = (int)sprPtr + (uint)frameNo * 4;
-    stgTmp = ovr_stash_usesStExit
+    stgTmp = ovr_stash_copyPalette
                         ((stg_tmp_t *)*(uint16_t *)(sprEntryOfs + 0x58),
                          (char)*(uint16_t *)(sprEntryOfs + 0x5a),AGNT_FIELD(&Agnts[agentIndex], targetY, 0))
     ;
@@ -1733,7 +1733,7 @@ void __cdecl16far ovc49_drawAgents(void)
           ovr_stExit(0xf);
         }
         scanOfs = scanOfs + (uint)sprIdx * 4;
-        stgTmp = ovr_stash_usesStExit
+        stgTmp = ovr_stash_copyPalette
                             ((stg_tmp_t *)*(uint16_t *)(scanOfs + 0x58),
                              (char)*(uint16_t *)(scanOfs + 0x5a),animFrameVal);
         stgFar = (stg_tmp_t *)CONCAT22(sprOfs,stgTmp);

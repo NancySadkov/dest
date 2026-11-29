@@ -322,7 +322,7 @@ void __cdecl16far ovc28_drawGold(byte partyIndex)
 
 {
   /* Re-derived: the party's gold panel.  "Gold" and its amount are centred at y 0x9c / 0xa7;
-     when ovc45_usesLDIV_at_(party) returns non-zero (the original tests dx:ax, i.e. the whole
+     when ovc45_scaleTenth(party) returns non-zero (the original tests dx:ax, i.e. the whole
      32-bit result) the "Fund" heading and amount are added at y 0xb2 / 0xbd.  The export reused
      one int local for the sheet offset and the gold result, and one uint for three different
      x positions; each now has its own name. */
@@ -352,7 +352,7 @@ void __cdecl16far ovc28_drawGold(byte partyIndex)
   TextBlitY = 0xa7;
   TextBlitX = fundX;
   ovr_blitText((char *)&numText,(byte *)CONCAT22(Font03.ofs,_SS),Font03.seg,0x3f,0xed);
-  goldResult = ovr_ovc45_usesLDIV_at_(partyIndex,0,0);
+  goldResult = ovr_ovc45_scaleTenth(partyIndex,0,0);
   if (goldResult != 0 || fundX != 0) {
     width = ovr_font_textWidth((char *)"Fund",(char *)CONCAT22(Font03.ofs,(char *)0x26510),
                                Font03.seg,0,0);
@@ -361,7 +361,7 @@ void __cdecl16far ovc28_drawGold(byte partyIndex)
     TextBlitX = fundX;
     ovr_blitText((char *)"Fund",(byte *)CONCAT22(Font03.ofs,(char *)0x26510),Font03.seg,
                  0x3f,0xed);
-    goldSeg = ovr_ovc45_usesLDIV_at_(partyIndex,0,0);
+    goldSeg = ovr_ovc45_scaleTenth(partyIndex,0,0);
     ovr_litoa10((char *)&numText,(long)CONCAT22(goldSeg,_SS),fundX,0);
     width = ovr_font_textWidth((char *)&numText,(char *)CONCAT22(Font03.ofs,_SS),Font03.seg,0,0);
     textXPtr = (byte *)(0x10e - (width >> 1));
@@ -370,7 +370,7 @@ void __cdecl16far ovc28_drawGold(byte partyIndex)
     blitArgs = CONCAT22(0x13f,Font03.seg);
     TextBlitX = (uint16_t)textXPtr;
     goldSeg = Font03.ofs;
-    goldResult = ovr_ovc45_usesLDIV_at_(partyIndex,0,0);
+    goldResult = ovr_ovc45_scaleTenth(partyIndex,0,0);
     text = ovr_litoa10((char *)&numText,(long)CONCAT22(goldResult,_SS),textXPtr,0);
     ovr_blitText(text,(byte *)CONCAT22(goldSeg,textXPtr),(uint16_t)blitArgs,
                  (uint8_t)((ulong)blitArgs >> 0x10),blitColor);

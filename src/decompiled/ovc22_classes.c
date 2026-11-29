@@ -1069,7 +1069,7 @@ uint16_t __cdecl16far ovc22_usesLUDIV_at_2(uint16_t valueLo,uint16_t valueHi,int
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 /* [R4] calls ovr_alignUp4 */
 
-void __cdecl16far upd_usesAlignUp4(void)
+void __cdecl16far upd_updateUnits(void)
 
 {
   byte *flagsPtr;          /* &GUnits[idx].flags */
@@ -2147,7 +2147,7 @@ int __cdecl16far ovc22_testMapFlags(int x,int y,uint mask)
 
 /* [R6] touches GMapFlags */
 
-uint16_t __cdecl16far ovc22_usesGMapFlags2(char skipCheck,int x1,int y1,int x2,int y2)
+uint16_t __cdecl16far ovc22_flagLine(char skipCheck,int x1,int y1,int x2,int y2)
 
 {
   uint16_t axIn;           /* AX on entry, as the image's caller passed it */
@@ -2320,7 +2320,7 @@ ovc22_searchCellsAround(uint *xPtr,uint *yPtr,byte yOutOfs,byte yOutSeg,char par
                     (flagsRes = ovc22_testMapFlags(*(uint *)CONCAT22((uint *)xPtr,xSeg),
                                                 *(uint *)CONCAT22((uint *)yPtr,(*(uint16_t *)((uint8_t *)&(xPtr) + 2))),mask),
                     (char)flagsRes != '\0')) &&
-                   (checkRes = ovc22_usesGMapFlags2
+                   (checkRes = ovc22_flagLine
                                       (skipCheck,x1,y1,
                                        *(uint *)CONCAT22((uint *)xPtr,xSeg),
                                        *(uint *)CONCAT22((uint *)yPtr,(*(uint16_t *)((uint8_t *)&(xPtr) + 2)))),
@@ -2330,7 +2330,7 @@ ovc22_searchCellsAround(uint *xPtr,uint *yPtr,byte yOutOfs,byte yOutSeg,char par
                 if ((((yOutOfs & 1) == 0) && (yOutSeg == 0)) &&
                    (textArenaRes = ovc22_textArena2(*(uint *)CONCAT22((uint *)xPtr,xSeg),
                                              *(uint *)CONCAT22((uint *)yPtr,(*(uint16_t *)((uint8_t *)&(xPtr) + 2)))), textArenaRes)) {
-                  flagsRes = ovc22_usesGMapFlags2
+                  flagsRes = ovc22_flagLine
                                     (skipCheck,x1,y1,
                                      *(uint *)CONCAT22((uint *)xPtr,xSeg),
                                      *(uint *)CONCAT22((uint *)yPtr,(*(uint16_t *)((uint8_t *)&(xPtr) + 2))));
@@ -2343,7 +2343,7 @@ ovc22_searchCellsAround(uint *xPtr,uint *yPtr,byte yOutOfs,byte yOutSeg,char par
                                       (*(uint *)CONCAT22((uint *)xPtr,xSeg),
                                        *(uint *)CONCAT22((uint *)yPtr,(*(uint16_t *)((uint8_t *)&(xPtr) + 2))),(*(uint8_t *)((uint8_t *)&(yPtr) + 2))),
                    checkRes != 0)) {
-                  flagsRes = ovc22_usesGMapFlags2
+                  flagsRes = ovc22_flagLine
                                     (skipCheck,x1,y1,
                                      *(uint *)CONCAT22((uint *)xPtr,xSeg),
                                      *(uint *)CONCAT22((uint *)yPtr,(*(uint16_t *)((uint8_t *)&(xPtr) + 2))));
@@ -2378,7 +2378,7 @@ ovc22_searchCellsAround(uint *xPtr,uint *yPtr,byte yOutOfs,byte yOutSeg,char par
                     (flagsRes = ovc22_testMapFlags(*(uint *)CONCAT22((uint *)xPtr,xSeg),
                                                 *(uint *)CONCAT22((uint *)yPtr,(*(uint16_t *)((uint8_t *)&(xPtr) + 2))),mask),
                     (char)flagsRes != '\0')) &&
-                   (checkRes = ovc22_usesGMapFlags2
+                   (checkRes = ovc22_flagLine
                                       (skipCheck,x1,y1,
                                        *(uint *)CONCAT22((uint *)xPtr,xSeg),
                                        *(uint *)CONCAT22((uint *)yPtr,(*(uint16_t *)((uint8_t *)&(xPtr) + 2)))),
@@ -2388,7 +2388,7 @@ ovc22_searchCellsAround(uint *xPtr,uint *yPtr,byte yOutOfs,byte yOutSeg,char par
                 if ((((yOutOfs & 1) == 0) && (yOutSeg == 0)) &&
                    (textArenaRes = ovc22_textArena2(*(uint *)CONCAT22((uint *)xPtr,xSeg),
                                              *(uint *)CONCAT22((uint *)yPtr,(*(uint16_t *)((uint8_t *)&(xPtr) + 2)))), textArenaRes)) {
-                  flagsRes = ovc22_usesGMapFlags2
+                  flagsRes = ovc22_flagLine
                                     (skipCheck,x1,y1,
                                      *(uint *)CONCAT22((uint *)xPtr,xSeg),
                                      *(uint *)CONCAT22((uint *)yPtr,(*(uint16_t *)((uint8_t *)&(xPtr) + 2))));
@@ -2401,7 +2401,7 @@ ovc22_searchCellsAround(uint *xPtr,uint *yPtr,byte yOutOfs,byte yOutSeg,char par
                                       (*(uint *)CONCAT22((uint *)xPtr,xSeg),
                                        *(uint *)CONCAT22((uint *)yPtr,(*(uint16_t *)((uint8_t *)&(xPtr) + 2))),(*(uint8_t *)((uint8_t *)&(yPtr) + 2))),
                    checkRes != 0)) {
-                  flagsRes = ovc22_usesGMapFlags2
+                  flagsRes = ovc22_flagLine
                                     (skipCheck,x1,y1,
                                      *(uint *)CONCAT22((uint *)xPtr,xSeg),
                                      *(uint *)CONCAT22((uint *)yPtr,(*(uint16_t *)((uint8_t *)&(xPtr) + 2))));

@@ -180,7 +180,7 @@ struct char_sheet_t {
     uint16_t unitCount; /* Total number of units belonging to this leader: incremented for every entity whose party byte equals the leader index, regardless of distance. ovc22_usesPlayerCount divides it by 10 and ovc22_textDecreaseMessageDelay compares it with 0x23/0x4b/0x19 to scale the message delay. */
     uint16_t unitsOnTile; /* Count of this leader's units standing on the leader's own tile: incremented when the entity x and y equal the leader x and y. */
     uint8_t nearestEnemyLeader; /* Index of the nearest leader of a different faction, 0xff when none. Computed only when spyReports is nonzero; the loop runs over GLeaderSheets and requires leader[j].faction != leader[i].faction, keeping the smallest hex distance. */
-    uint8_t reportState; /* Last spy/intel notice state: 0/1/2 are written at the end of the three notice branches, and the checks are "!= 2" before repeating "Spies report ..." and "!= 0" in ovc25_usesAlignUp47 to suppress a second report for the same entity. */
+    uint8_t reportState; /* Last spy/intel notice state: 0/1/2 are written at the end of the three notice branches, and the checks are "!= 2" before repeating "Spies report ..." and "!= 0" in ovc25_claimCell to suppress a second report for the same entity. */
     uint16_t nearestEnemy; /* Index of the nearest enemy entity (0xffff when none), stored from the report pass and tested with "== -1" before computing distances to it. */
     short population;
     short foodProd;
@@ -194,10 +194,10 @@ struct char_sheet_t {
     byte flags5d;
     byte pad_5e[2];
     long foodStored;
-    uint16_t dirBudgetIn[3]; /* Three input words of the per-turn direction budget.  Written together by the ring-of-protection recompute (5087:132b store from [BP-0x28], 1346 from [BP-0x26], 1361 from [BP-0x24]); upd_usesAlignUp4 partitions them into dirBudget. */
-    uint16_t dirBudget[3]; /* Per-turn inner-direction budget.  upd_usesAlignUp4 clears 6 bytes here (5087:2a9c) and assigns the three dirBudgetIn words; ovc22_usesEntities2 then loops over the three entries and, for an entity whose computed value is below the entry index, decrements the entry and sets dir = dir - dir%6 + ovc22_compute3(index), i.e. the inner (6-way) direction. */
-    uint16_t ringBudgetIn[3]; /* Three input words of the per-turn ring budget, written from local_32[1..3] at 5087:1619-1623 (the accumulated per-building-type totals).  upd_usesAlignUp4 partitions them into ringBudget. */
-    uint16_t ringBudget[4]; /* Per-turn outer-ring budget.  upd_usesAlignUp4 clears 6 bytes and fills the entries from ringBudgetIn; ovc22_usesEntities3 loops over four entries and, when it consumes one, rewrites dir to dir%6 + ovc22_compute3(group+1)*6, i.e. it picks the ring (the dir/6 term) rather than the inner direction. */
+    uint16_t dirBudgetIn[3]; /* Three input words of the per-turn direction budget.  Written together by the ring-of-protection recompute (5087:132b store from [BP-0x28], 1346 from [BP-0x26], 1361 from [BP-0x24]); upd_updateUnits partitions them into dirBudget. */
+    uint16_t dirBudget[3]; /* Per-turn inner-direction budget.  upd_updateUnits clears 6 bytes here (5087:2a9c) and assigns the three dirBudgetIn words; ovc22_usesEntities2 then loops over the three entries and, for an entity whose computed value is below the entry index, decrements the entry and sets dir = dir - dir%6 + ovc22_compute3(index), i.e. the inner (6-way) direction. */
+    uint16_t ringBudgetIn[3]; /* Three input words of the per-turn ring budget, written from local_32[1..3] at 5087:1619-1623 (the accumulated per-building-type totals).  upd_updateUnits partitions them into ringBudget. */
+    uint16_t ringBudget[4]; /* Per-turn outer-ring budget.  upd_updateUnits clears 6 bytes and fills the entries from ringBudgetIn; ovc22_usesEntities3 loops over four entries and, when it consumes one, rewrites dir to dir%6 + ovc22_compute3(group+1)*6, i.e. it picks the ring (the dir/6 term) rather than the inner direction. */
     long foodStorage;
     uint16_t reserved_82; /* Two-byte scratch: the ring-of-protection recompute stores 0 at 5087:... and the word from [BP-0x38] at 5087:122b (MOV word ptr ES:[BX+0x82],AX).  No instruction reads it and no table points at it. */
     byte popularity;

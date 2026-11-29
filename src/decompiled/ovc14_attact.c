@@ -1540,7 +1540,7 @@ void __cdecl16far attact_usesUpdSeason(void)
       if (DebugVerbose != false) {
         printf("%d \r",GGameState);
       }
-      ovr_upd_usesAlignUp4();
+      ovr_upd_updateUnits();
       GGameState = 0x3c;
       if (DebugVerbose != false) {
         printf("%d \r",GGameState);
