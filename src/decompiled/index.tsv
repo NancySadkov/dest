@@ -397,7 +397,7 @@ ovc09_init	3381:23f9	init_sumMapCells2x2	89	ok	ovc09_init.c	int __cdecl16far ini
 ovc09_init	3381:2452	init_compute2	113	ok	ovc09_init.c	undefined2 __cdecl16far init_compute2(int x,int y,byte direction);
 ovc09_init	3381:24c3	init_usesRandBelow	398	ok	ovc09_init.c	uint16_t __cdecl16far init_usesRandBelow(int16_t x,int16_t y,uint8_t dir,uint8_t *lastDir,uint8_t *sameDirCount,...);
 ovc09_init	3381:2651	init_flagCellEdges	562	ok	ovc09_init.c	void __cdecl16far init_flagCellEdges(int x,int y);
-ovc09_init	3381:2883	init_usesRandBelow2	1203	ok	ovc09_init.c	void __cdecl16far init_usesRandBelow2(void);
+ovc09_init	3381:2883	init_seedRandomEdges	1203	ok	ovc09_init.c	void __cdecl16far init_seedRandomEdges(void);
 ovc09_init	3381:2d36	init_rebuildAllDirectionFlags	104	ok	ovc09_init.c	void __cdecl16far init_rebuildAllDirectionFlags(void);
 ovc09_init	3381:2d9e	init_grayscale_palette	252	ok	ovc09_init.c	void __cdecl16far init_grayscale_palette(void);
 ovc09_init	3381:2e9a	init_normalizeName	72	ok	ovc09_init.c	void __cdecl16far init_normalizeName(uint32_t s);
@@ -478,7 +478,7 @@ ovc13_panel	3d16:0255	ovc13_drawPanelEntitiesAll	541	ok	ovc13_panel.c	void __cde
 ovc13_panel	3d16:0472	ovc13_drawPanelEntities	560	ok	ovc13_panel.c	void __cdecl16far ovc13_drawPanelEntities(void);
 ovc13_panel	3d16:06a2	ovc13_drawPanelLeaders	481	ok	ovc13_panel.c	void __cdecl16far ovc13_drawPanelLeaders(void);
 ovc13_panel	3d16:0883	ovc13_compute2	107	ok	ovc13_panel.c	void __cdecl16far ovc13_compute2(int x,int y,byte upperMask,byte lowerMask,uint16_t seg);
-ovc13_panel	3d16:08ee	ovc13_usesBlitRects	820	ok	ovc13_panel.c	void __cdecl16far ovc13_usesBlitRects(void);
+ovc13_panel	3d16:08ee	ovc13_drawCells	820	ok	ovc13_panel.c	void __cdecl16far ovc13_drawCells(void);
 ovc13_panel	3d16:0c22	ovc13_drawPanelCell	481	ok	ovc13_panel.c	void __cdecl16far ovc13_drawPanelCell(int x,int y);
 ovc13_panel	3d16:0e03	ovc13_usesScreenY2	578	ok	ovc13_panel.c	void __cdecl16far ovc13_usesScreenY2(void);
 ovc13_panel	3d16:1045	ovc13_unitPassesFilter	248	ok	ovc13_panel.c	int __cdecl16far ovc13_unitPassesFilter(int entityIndex);
@@ -504,7 +504,7 @@ ovc14_attact	3f0b:0685	attact_usesAgntFlag1	426	ok	ovc14_attact.c	void __cdecl16
 ovc14_attact	3f0b:082f	attact_usesBDADailyTimeCounter	81	ok	ovc14_attact.c	ulong * __cdecl16far attact_usesBDADailyTimeCounter(ulong *__return_storage_ptr__,ulong prevTick,...);
 ovc14_attact	3f0b:0880	attact_decrementCounter	20	ok	ovc14_attact.c	void __cdecl16far attact_decrementCounter(char *counter);
 ovc14_attact	3f0b:0894	attact_usesAgntCount	173	ok	ovc14_attact.c	int __cdecl16far attact_usesAgntCount(int ownerIndex);
-ovc14_attact	3f0b:0941	attact_usesAlignUp4	413	ok	ovc14_attact.c	void __cdecl16far attact_usesAlignUp4(uint16_t x,uint16_t y,char partyIndex,uint32_t flags,...);
+ovc14_attact	3f0b:0941	attact_updateSquareCount	413	ok	ovc14_attact.c	void __cdecl16far attact_updateSquareCount(uint16_t x,uint16_t y,char partyIndex,uint32_t flags,...);
 ovc14_attact	3f0b:0ade	attact_initEntity	332	ok	ovc14_attact.c	void __cdecl16far attact_initEntity(int entityIndex,uint16_t destX,uint16_t destY,uint16_t flagsOfs,uint16_t flagsSeg,...);
 ovc14_attact	3f0b:0c2a	attact_reportEngagements	221	ok	ovc14_attact.c	void __stdcall16far attact_reportEngagements(void);
 ovc14_attact	3f0b:1082	attact_usesAlignUp42	2172	ok	ovc14_attact.c	void __cdecl16far attact_usesAlignUp42(void);
@@ -512,7 +512,7 @@ ovc14_attact	3f0b:18fe	attact_updateAttractEntry	305	ok	ovc14_attact.c	void __cd
 ovc14_attact	3f0b:1a2f	attact_textArena	461	ok	ovc14_attact.c	bool __cdecl16far attact_textArena(uint16_t *foundIndexOut,int mode,uint8_t partyIndex,uint16_t x,uint16_t y);
 ovc14_attact	3f0b:1bfc	attact_textArena2	255	ok	ovc14_attact.c	bool __cdecl16far attact_textArena2(uint *foundIndexOut,uint16_t partyIndex,uint16_t x);
 ovc14_attact	3f0b:1cfb	attact_textArena3	182	ok	ovc14_attact.c	bool __cdecl16far attact_textArena3(uint *foundIndexOut,uint16_t partyIndex,int x);
-ovc14_attact	3f0b:1db1	attact_usesAlignUp43	118	ok	ovc14_attact.c	void __cdecl16far attact_usesAlignUp43(uint16_t *value);
+ovc14_attact	3f0b:1db1	attact_assignColumnTargets	118	ok	ovc14_attact.c	void __cdecl16far attact_assignColumnTargets(uint16_t *value);
 ovc14_attact	3f0b:21ef	attact_statPercent	99	ok	ovc14_attact.c	undefined2 __cdecl16far attact_statPercent(uint8_t menuIndex,...);
 ovc14_attact	3f0b:2252	attact_compute2	177	ok	ovc14_attact.c	void __cdecl16far attact_compute2(uint16_t menuIndex,far_t pctOut,far_t remainderOut,far_t partOut,...);
 ovc14_attact	3f0b:2303	attact_compute3	168	ok	ovc14_attact.c	void __cdecl16far attact_compute3(far_t table,uint16_t index,far_t pctOut,far_t remainderOut,far_t partOut);
@@ -540,7 +540,7 @@ ovc15_sprite	4207:1aae	ovc15_usesStExit	360	ok	ovc15_sprite.c	void __cdecl16far 
 ovc15_sprite	4207:1c16	ovc15_usesStshRealloc	99	ok	ovc15_sprite.c	uint8_t * __cdecl16far ovc15_usesStshRealloc(char *text,...);
 ovc15_sprite	4207:1c79	ovc15_capitalize	53	ok	ovc15_sprite.c	char * __cdecl16far ovc15_capitalize(char *text,...);
 ovc15_sprite	4207:1cae	stshStoreSprite	217	ok	ovc15_sprite.c	void __cdecl16far stshStoreSprite(spr_t *spr,anm_t *anms,int16_t nanims);
-ovc15_sprite	4207:1d87	ovc15_usesStExit2	468	ok	ovc15_sprite.c	undefined2 __cdecl16far ovc15_usesStExit2(byte agntIndex);
+ovc15_sprite	4207:1d87	ovc15_ownsFullRow	468	ok	ovc15_sprite.c	undefined2 __cdecl16far ovc15_ownsFullRow(byte agntIndex);
 ovc15_sprite	4207:1f5b	ovc15_compute1	163	ok	ovc15_sprite.c	undefined2 __cdecl16far ovc15_compute1(uint16_t *agnt);
 ovc15_sprite	4207:1ffe	ovc15_usesRandBelow	771	ok	ovc15_sprite.c	int __cdecl16far ovc15_usesRandBelow(agnt_t *agnt,int xSide,char keepPos,char randomY);
 ovc15_sprite	4207:2301	ovc15_textArena	732	ok	ovc15_sprite.c	char * __cdecl16far ovc15_textArena(int owner,...);
@@ -552,7 +552,7 @@ ovc15_sprite	4207:2961	ovc15_selectLeftmostAgent	173	ok	ovc15_sprite.c	bool __cd
 ovc15_sprite	4207:2a0e	ovc15_selectRightmostAgent	171	ok	ovc15_sprite.c	bool __cdecl16far ovc15_selectRightmostAgent(void);
 ovc15_sprite	4207:2ab9	ovc15_textArena4	351	ok	ovc15_sprite.c	bool __cdecl16far ovc15_textArena4(void);
 ovc15_sprite	4207:2c18	ovc15_textArena5	349	ok	ovc15_sprite.c	bool __cdecl16far ovc15_textArena5(void);
-ovc15_sprite	4207:2d75	ovc15_usesRandBelow2	515	ok	ovc15_sprite.c	uint __cdecl16far ovc15_usesRandBelow2(void);
+ovc15_sprite	4207:2d75	ovc15_pickBusyLeaderEntity	515	ok	ovc15_sprite.c	uint __cdecl16far ovc15_pickBusyLeaderEntity(void);
 ovc16_saveui	4528:0000	uiReadKey2	434	ok	ovc16_saveui.c	uint16_t __cdecl16far uiReadKey2(void);
 ovc16_saveui	4528:01b2	saveui_startCrossBlit	329	ok	ovc16_saveui.c	void __cdecl16far saveui_startCrossBlit(void);
 ovc16_saveui	4528:02fb	saveui_usesBlitLoadRleGfx2	265	ok	ovc16_saveui.c	void __cdecl16far saveui_usesBlitLoadRleGfx2(far_t textTable,int rowIndex,int itemOffset);
@@ -651,7 +651,7 @@ ovc21_manage	4d05:029d	manage_compute2	84	ok	ovc21_manage.c	byte __cdecl16far ma
 ovc21_manage	4d05:02f1	manage_compute3	79	ok	ovc21_manage.c	byte __cdecl16far manage_compute3(char_sheet_t *sheet);
 ovc21_manage	4d05:0340	manage_compute4	100	ok	ovc21_manage.c	byte __cdecl16far manage_compute4(char_sheet_t *sheet);
 ovc21_manage	4d05:03a4	manage_playerTitle	170	ok	ovc21_manage.c	void * __cdecl16far manage_playerTitle(char_sheet_t *sheet,...);
-ovc21_manage	4d05:044e	manage_usesGLeaderCount	120	ok	ovc21_manage.c	uint __cdecl16far manage_usesGLeaderCount(void);
+ovc21_manage	4d05:044e	manage_meanPopularity	120	ok	ovc21_manage.c	uint __cdecl16far manage_meanPopularity(void);
 ovc21_manage	4d05:04c6	manage_blitLabelRight	83	ok	ovc21_manage.c	void __cdecl16far manage_blitLabelRight(char *text,int x);
 ovc21_manage	4d05:0519	manage_drawLabelEndingAt	85	ok	ovc21_manage.c	void __cdecl16far manage_drawLabelEndingAt(char *text,int x);
 ovc21_manage	4d05:056e	manage_drawStatPanel	2061	ok	ovc21_manage.c	void __cdecl16far manage_drawStatPanel(char_sheet_t *sheet);
@@ -692,9 +692,9 @@ ovc22_classes	5087:018f	ovc22_applyRankBonus	165	ok	ovc22_classes.c	int __cdecl1
 ovc22_classes	5087:0234	ovc22_textPOPULATION	469	ok	ovc22_classes.c	char * __cdecl16far ovc22_textPOPULATION(byte bldType,byte partyIndex,agnt_t *agnt,...);
 ovc22_classes	5087:0411	ovc22_seasonalIncome	349	ok	ovc22_classes.c	uint __cdecl16far ovc22_seasonalIncome(byte bldType,uint8_t partyIndex,...);
 ovc22_classes	5087:056e	ovc22_textRingProt	3168	ok	ovc22_classes.c	far_t * __cdecl16far ovc22_textRingProt(byte partyIndex,...);
-ovc22_classes	5087:1470	ovc22_usesPlayerCount	194	ok	ovc22_classes.c	undefined2 __cdecl16far ovc22_usesPlayerCount(byte partyIndex);
+ovc22_classes	5087:1470	ovc22_allowedUnitCount	194	ok	ovc22_classes.c	undefined2 __cdecl16far ovc22_allowedUnitCount(byte partyIndex);
 ovc22_classes	5087:1532	ovc22_usesEntities	322	ok	ovc22_classes.c	uint __cdecl16far ovc22_usesEntities(int entityIndex);
-ovc22_classes	5087:1674	ovc22_usesGUnits	578	ok	ovc22_classes.c	void __cdecl16far ovc22_usesGUnits(int unitIndex,uint8_t *outFlag);
+ovc22_classes	5087:1674	ovc22_createUnitRecords	578	ok	ovc22_classes.c	void __cdecl16far ovc22_createUnitRecords(int unitIndex,uint8_t *outFlag);
 ovc22_classes	5087:18b6	ovc22_usesLUDIV_at_	199	ok	ovc22_classes.c	void __cdecl16far ovc22_usesLUDIV_at_(entity_t *entity);
 ovc22_classes	5087:197d	ovc22_compute3	20	ok	ovc22_classes.c	char __cdecl16far ovc22_compute3(char direction,...);
 ovc22_classes	5087:1991	ovc22_usesEntities2	304	ok	ovc22_classes.c	void __cdecl16far ovc22_usesEntities2(int entityIndex);
@@ -704,8 +704,8 @@ ovc22_classes	5087:1d4a	ovc22_usesLUDIV_at_2	51	ok	ovc22_classes.c	uint16_t __cd
 ovc22_classes	5087:1d7d	upd_updateUnits	7406	ok	ovc22_classes.c	void __cdecl16far upd_updateUnits(void);
 ovc22_classes	5087:3a6b	ovc22_textArena2	552	ok	ovc22_classes.c	bool __cdecl16far ovc22_textArena2(uint x,int y);
 ovc22_classes	5087:3c93	ovc22_usesAlignUp4	146	ok	ovc22_classes.c	uint __cdecl16far ovc22_usesAlignUp4(int x,int y,byte unitType,uint mask);
-ovc22_classes	5087:3d25	ovc22_usesGUnitGrid	162	ok	ovc22_classes.c	uint __cdecl16far ovc22_usesGUnitGrid(int x,int y);
-ovc22_classes	5087:3dc7	ovc22_usesGUnitGrid2	234	ok	ovc22_classes.c	uint __cdecl16far ovc22_usesGUnitGrid2(int x,int y,byte partyIndex);
+ovc22_classes	5087:3d25	ovc22_canClearUnitCell	162	ok	ovc22_classes.c	uint __cdecl16far ovc22_canClearUnitCell(int x,int y);
+ovc22_classes	5087:3dc7	ovc22_canClearUnitCellFor	234	ok	ovc22_classes.c	uint __cdecl16far ovc22_canClearUnitCellFor(int x,int y,byte partyIndex);
 ovc22_classes	5087:3eb1	ovc22_buildingTypeAt	138	ok	ovc22_classes.c	uint __cdecl16far ovc22_buildingTypeAt(int x,int y);
 ovc22_classes	5087:3f3b	ovc22_testMapFlags	82	ok	ovc22_classes.c	int __cdecl16far ovc22_testMapFlags(int x,int y,uint mask);
 ovc22_classes	5087:3f8d	ovc22_flagLine	288	ok	ovc22_classes.c	undefined2 __cdecl16far ovc22_flagLine(char skipCheck,int x1,int y1,int x2,int y2);

@@ -400,7 +400,7 @@ void __cdecl16far init_rebuildMapFlags(void)
 
    Verified against tmp/o09_08dc.txt, 1,290 instructions, 60 calls: 43 ovr_randBelow,
    6 constr_checkPlacement, 2 constr_placementQuality, 2 _fsetmem, 6 near
-   (init_rebuildMapFlags x2, init_usesRandBelow2, init_getMapFlags x2, init_rebuildAllDirectionFlags).
+   (init_rebuildMapFlags x2, init_seedRandomEdges, init_getMapFlags x2, init_rebuildAllDirectionFlags).
    The three grids are three views of one 60x148 map: GMapCells signed bytes (stride 148),
    GMapFlags words, GUnitGrid words transposed (GUnitGrid[col][row], stride 60). */
 void __cdecl16far init_textFilename(void)
@@ -537,7 +537,7 @@ void __cdecl16far init_textFilename(void)
   }
 
   init_rebuildMapFlags();
-  init_usesRandBelow2();
+  init_seedRandomEdges();
   init_rebuildMapFlags();
 
   /* 5. terrain typing into the transposed GUnitGrid, per height band. */
@@ -1369,7 +1369,7 @@ void __cdecl16far init_flagCellEdges(int x,int y)
 
 /* [R4] calls ovr_randBelow */
 
-void __cdecl16far init_usesRandBelow2(void)
+void __cdecl16far init_seedRandomEdges(void)
 
 {
   /* Re-derived (3381:2883).  The flag writes go through uint16_t* - the original is

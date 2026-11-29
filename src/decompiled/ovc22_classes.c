@@ -336,7 +336,7 @@ uint __cdecl16far ovc22_seasonalIncome(byte bldType,uint8_t partyIndex,agnt_t fa
      - rank (+0x87) = resourceTotal;
      - level (+0x52) = levelCap > 0xff ? 0xff : levelCap;
      - popularity (+0x84) = the one-argument overlay call `lcall 0x208,0x20` (see below);
-     - finally ovc22_usesPlayerCount(partyIndex) (5087:143a).
+     - finally ovc22_allowedUnitCount(partyIndex) (5087:143a).
 
    Stack-alias inventory.  The image seats several locals so that one word is shared, which the body
    must reproduce explicitly (all offsets are bp-relative, and every pair below is the *same address*):
@@ -685,7 +685,7 @@ void __cdecl16far ovc22_textRingProt(byte partyIndex)
      audit/overlay_segments.csv, so the target has no static name and the call cannot be emitted
      without inventing one.  The store is left out rather than guessed. */
 
-  ovc22_usesPlayerCount(partyIndex);
+  ovc22_allowedUnitCount(partyIndex);
 }
 
 
@@ -694,7 +694,7 @@ void __cdecl16far ovc22_textRingProt(byte partyIndex)
 
 /* [R6] touches PlayerCount */
 
-uint16_t __cdecl16far ovc22_usesPlayerCount(byte partyIndex)
+uint16_t __cdecl16far ovc22_allowedUnitCount(byte partyIndex)
 
 {
   /* Re-derived: the party's allowed unit count.  For the human party (leader-sheet byte +0x3f
@@ -788,7 +788,7 @@ uint __cdecl16far ovc22_usesEntities(int entityIndex)
 
 /* [R6] touches GUnits, GRecordCount */
 
-void __cdecl16far ovc22_usesGUnits(int unitIndex,uint8_t *outFlag)
+void __cdecl16far ovc22_createUnitRecords(int unitIndex,uint8_t *outFlag)
 
 {
   /* 5087:1674 (file 0x43CE4), re-derived from the original:
@@ -1217,7 +1217,7 @@ void __cdecl16far upd_updateUnits(void)
             if (((BuildingTypes[bldType].flags2 & 4) == 0) &&
                ((units[unitIdx].level == 0 ||
                 ((BuildingTypes[bldType].flags2 & 0x200) != 0)))) {
-              ovc22_usesGUnits(unitIdx,(uint8_t *)
+              ovc22_createUnitRecords(unitIdx,(uint8_t *)
                                       CONCAT13((char)(unitIdx * 9 >> 8),
                                                CONCAT12(units[unitIdx].unitType,_SS)));
             }
@@ -1279,7 +1279,7 @@ void __cdecl16far upd_updateUnits(void)
                        ((bldByteOfs = 0, units[unitIdx].level == 0 ||
                         (bldByteOfs = (uint)bldType * 0x27, (BuildingTypes[bldType].flags2 & 0x200) != 0))))
                     {
-                      ovc22_usesGUnits(unitIdx,(uint8_t *)
+                      ovc22_createUnitRecords(unitIdx,(uint8_t *)
                                               CONCAT13((char)((uint)bldByteOfs >> 8),
                                                        CONCAT12((byte)idx,_SS)));
                     }
@@ -1674,7 +1674,7 @@ void __cdecl16far upd_updateUnits(void)
             ovr_say(msg,sayPause);
             ovr_inputUpdate((ulong)((uint)MessageDelay * 2 + 0x24));
           }
-          ovc22_usesGUnits(unitIdx,(uint8_t *)
+          ovc22_createUnitRecords(unitIdx,(uint8_t *)
                                   CONCAT13((char)(unitIdx * 9 >> 8),
                                            CONCAT12((GUnits)[unitIdx].unitType,_SS)));
         }
@@ -2005,7 +2005,7 @@ uint __cdecl16far ovc22_usesAlignUp4(int x,int y,byte unitType,uint mask)
 
 /* [R6] touches GUnitGrid, GUnits */
 
-uint __cdecl16far ovc22_usesGUnitGrid(int x,int y)
+uint __cdecl16far ovc22_canClearUnitCell(int x,int y)
 
 {
   uint gridVal;
@@ -2039,7 +2039,7 @@ uint __cdecl16far ovc22_usesGUnitGrid(int x,int y)
 
 /* [R6] touches GUnitGrid, GUnits */
 
-uint __cdecl16far ovc22_usesGUnitGrid2(int x,int y,byte partyIndex)
+uint __cdecl16far ovc22_canClearUnitCellFor(int x,int y,byte partyIndex)
 
 {
   uint gridVal;
@@ -2311,7 +2311,7 @@ ovc22_searchCellsAround(uint *xPtr,uint *yPtr,byte yOutOfs,byte yOutSeg,char par
                   return checkRes & 0xff00;
                 }
                 if ((skipCheck != 0) &&
-                   (checkRes = ovc22_usesGUnitGrid(*(uint *)CONCAT22((uint *)xPtr,xSeg),
+                   (checkRes = ovc22_canClearUnitCell(*(uint *)CONCAT22((uint *)xPtr,xSeg),
                                                 *(uint *)CONCAT22((uint *)yPtr,(*(uint16_t *)((uint8_t *)&(xPtr) + 2)))),
                    checkRes != 0)) {
                   return CONCAT11((char)(checkRes >> 8),1);
@@ -2339,7 +2339,7 @@ ovc22_searchCellsAround(uint *xPtr,uint *yPtr,byte yOutOfs,byte yOutSeg,char par
                   }
                 }
                 if (((yOutOfs & 2) == 0) &&
-                   (checkRes = ovc22_usesGUnitGrid2
+                   (checkRes = ovc22_canClearUnitCellFor
                                       (*(uint *)CONCAT22((uint *)xPtr,xSeg),
                                        *(uint *)CONCAT22((uint *)yPtr,(*(uint16_t *)((uint8_t *)&(xPtr) + 2))),(*(uint8_t *)((uint8_t *)&(yPtr) + 2))),
                    checkRes != 0)) {
@@ -2369,7 +2369,7 @@ ovc22_searchCellsAround(uint *xPtr,uint *yPtr,byte yOutOfs,byte yOutSeg,char par
                   return checkRes & 0xff00;
                 }
                 if ((skipCheck != 0) &&
-                   (checkRes = ovc22_usesGUnitGrid(*(uint *)CONCAT22((uint *)xPtr,xSeg),
+                   (checkRes = ovc22_canClearUnitCell(*(uint *)CONCAT22((uint *)xPtr,xSeg),
                                                 *(uint *)CONCAT22((uint *)yPtr,(*(uint16_t *)((uint8_t *)&(xPtr) + 2)))),
                    checkRes != 0)) {
                   return CONCAT11((char)(checkRes >> 8),1);
@@ -2397,7 +2397,7 @@ ovc22_searchCellsAround(uint *xPtr,uint *yPtr,byte yOutOfs,byte yOutSeg,char par
                   }
                 }
                 if (((yOutOfs & 2) == 0) &&
-                   (checkRes = ovc22_usesGUnitGrid2
+                   (checkRes = ovc22_canClearUnitCellFor
                                       (*(uint *)CONCAT22((uint *)xPtr,xSeg),
                                        *(uint *)CONCAT22((uint *)yPtr,(*(uint16_t *)((uint8_t *)&(xPtr) + 2))),(*(uint8_t *)((uint8_t *)&(yPtr) + 2))),
                    checkRes != 0)) {
@@ -2452,7 +2452,7 @@ uint __cdecl16far ovc22_usesRandBelow(byte partyIndex,uint16_t x,uint16_t y)
   if ((((GLeaderSheets[partyIndex])->flags5d & 2) == 0) ||
      (((GLeaderSheets[partyIndex])->flags5d & 4) == 0)) {
     if (*((char far *)GLeaderSheets[partyIndex] + 0x3f) == '\0') {
-      bldType = ovc22_usesGUnitGrid2(x,y,partyIndex);
+      bldType = ovc22_canClearUnitCellFor(x,y,partyIndex);
       if ((*(uint *)((uint8_t *)&BuildingTypes[bldType] + 19) & 0x20) == 0) {
         if (((GLeaderSheets[partyIndex])->flags5d & 2) == 0) {
           if ((int)(uint16_t)((GLeaderSheets[partyIndex])->gold) == 0 && (int)((GLeaderSheets[partyIndex])->gold >> 16) == 0) {
@@ -2481,7 +2481,7 @@ uint __cdecl16far ovc22_usesRandBelow(byte partyIndex,uint16_t x,uint16_t y)
       }
     }
     else {
-      bldType = ovc22_usesGUnitGrid(x,y);
+      bldType = ovc22_canClearUnitCell(x,y);
       if ((*(uint *)((uint8_t *)&BuildingTypes[bldType] + 19) & 2) == 0) {
         roll = ovr_randBelow(2,0);
         if (((roll & 0xff) == 0) && ((*(uint *)((uint8_t *)&BuildingTypes[bldType] + 19) & 0x20) != 0)) {

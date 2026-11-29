@@ -2013,7 +2013,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 22e3:0052	OVR09	ovr_copyProtectionCheck	Function	false
 22e3:0057	OVR09	ovr_init_grayscale_palette	Function	false
 22e3:005c	OVR09	ovr_init_computeMaxSquares	Function	false
-22e3:0061	OVR09	ovr_init_usesRandBelow2	Function	false
+22e3:0061	OVR09	ovr_init_seedRandomEdges	Function	false
 22e3:0066	OVR09	ovr_init_getMapFlags	Function	false
 22e3:006b	OVR09	ovr_init_rebuildAllDirectionFlags	Function	false
 22e3:0070	OVR09	ovr_ensure_tail_slash	Function	false
@@ -2076,7 +2076,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 22ff:00bb	OVR12	ovr_agnt_usesAgntCount4	Function	false
 22ff:00c5	OVR12	ovr_agnt_usesAgntCount5	Function	false
 230c:0020	OVR13	ovr_ovc13_drawTerrainPanel	Function	false
-230c:0025	OVR13	ovr_ovc13_usesBlitRects	Function	false
+230c:0025	OVR13	ovr_ovc13_drawCells	Function	false
 230c:002a	OVR13	ovr_ovc13_usesBlitLoadRleGfx2	Function	false
 230c:002f	OVR13	ovr_ovc13_usesBlitLoadRleGfx3	Function	false
 230c:0034	OVR13	ovr_ovc13_usesBlitRect	Function	false
@@ -2102,7 +2102,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 2315:007a	OVR14	ovr_attact_initEntity	Function	false
 2315:007f	OVR14	ovr_attact_reportEngagements	Function	false
 2315:0084	OVR14	ovr_attact_isBlocked	Function	false
-2315:00a2	OVR14	ovr_attact_usesAlignUp4	Function	false
+2315:00a2	OVR14	ovr_attact_updateSquareCount	Function	false
 2322:0020	OVR15	ovr_ovc15_spawnEntity	Function	false
 2322:0025	OVR15	ovr_ovc15_copyTextCapitalized	Function	false
 2322:002a	OVR15	ovr_ovc15_capitalize	Function	false
@@ -2184,7 +2184,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 2356:002f	OVR21	ovr_manage_settlementScreen	Function	false
 2356:0034	OVR21	ovr_manage_findFirstLeader	Function	false
 2356:0039	OVR21	ovr_manage_playerTitle	Function	false
-2356:003e	OVR21	ovr_manage_usesGLeaderCount	Function	false
+2356:003e	OVR21	ovr_manage_meanPopularity	Function	false
 2356:0043	OVR21	ovr_litoa10	Function	false
 2356:0048	OVR21	ovr_manage_openTalkWindow	Function	false
 2356:004d	OVR21	ovr_manage_mapPartySlots	Function	false
@@ -6209,7 +6209,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 3381:2787	OVC09_init.c	L_init_3381_2651_2787	Label	false
 3381:2807	OVC09_init.c	L_init_3381_2651_2807	Label	false
 3381:287f	OVC09_init.c	L_init_3381_2651_287F	Label	false
-3381:2883	OVC09_init.c	init_usesRandBelow2	Function	false
+3381:2883	OVC09_init.c	init_seedRandomEdges	Function	false
 3381:28b5	OVC09_init.c	L_init_3381_2883_28B5	Label	false
 3381:28f0	OVC09_init.c	L_init_3381_2883_28F0	Label	false
 3381:290d	OVC09_init.c	L_init_3381_2883_290D	Label	false
@@ -6916,7 +6916,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 3d16:08b9	OVC13	L_OVC13_3d16_0883_08B9	Label	false
 3d16:08ce	OVC13	L_OVC13_3d16_0883_08CE	Label	false
 3d16:08ec	OVC13	L_OVC13_3d16_0883_08EC	Label	false
-3d16:08ee	OVC13	ovc13_usesBlitRects	Function	false
+3d16:08ee	OVC13	ovc13_drawCells	Function	false
 3d16:0921	OVC13	L_OVC13_3d16_08ee_0921	Label	false
 3d16:092e	OVC13	L_OVC13_3d16_08ee_092E	Label	false
 3d16:093f	OVC13	L_OVC13_3d16_08ee_093F	Label	false
@@ -7126,7 +7126,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 3f0b:08f4	OVC14_attact.c	L_attact_3f0b_0894_08F4	Label	false
 3f0b:0932	OVC14_attact.c	L_attact_3f0b_0894_0932	Label	false
 3f0b:093d	OVC14_attact.c	L_attact_3f0b_0894_093D	Label	false
-3f0b:0941	OVC14_attact.c	attact_usesAlignUp4	Function	false
+3f0b:0941	OVC14_attact.c	attact_updateSquareCount	Function	false
 3f0b:0952	OVC14_attact.c	L_attact_3f0b_0941_0952	Label	false
 3f0b:0967	OVC14_attact.c	L_attact_3f0b_0941_0967	Label	false
 3f0b:0980	OVC14_attact.c	L_attact_3f0b_0941_0980	Label	false
@@ -7276,7 +7276,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 3f0b:1da1	OVC14_attact.c	L_attact_3f0b_1cfb_1DA1	Label	false
 3f0b:1dab	OVC14_attact.c	L_attact_3f0b_1cfb_1DAB	Label	false
 3f0b:1dad	OVC14_attact.c	L_attact_3f0b_1cfb_1DAD	Label	false
-3f0b:1db1	OVC14_attact.c	attact_usesAlignUp43	Function	false
+3f0b:1db1	OVC14_attact.c	attact_assignColumnTargets	Function	false
 3f0b:1df1	OVC14_attact.c	L_attact_3f0b_1db1_1DF1	Label	false
 3f0b:1e0d	OVC14_attact.c	L_attact_3f0b_1db1_1E0D	Label	false
 3f0b:1e13	OVC14_attact.c	L_attact_3f0b_1db1_1E13	Label	false
@@ -7581,7 +7581,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 4207:1d7a	OVC15	L_stshStoreSprite_1D7A	Label	false
 4207:1d7b	OVC15	L_stshStoreSprite_1D7B	Label	false
 4207:1d83	OVC15	L_stshStoreSprite_1D83	Label	false
-4207:1d87	OVC15	ovc15_usesStExit2	Function	false
+4207:1d87	OVC15	ovc15_ownsFullRow	Function	false
 4207:1db8	OVC15	L_OVC15_4207_1d87_1DB8	Label	false
 4207:1dcb	OVC15	L_OVC15_4207_1d87_1DCB	Label	false
 4207:1dd0	OVC15	L_OVC15_4207_1d87_1DD0	Label	false
@@ -7724,7 +7724,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 4207:2d58	OVC15	L_OVC15_4207_2c18_2D58	Label	false
 4207:2d6f	OVC15	L_OVC15_4207_2c18_2D6F	Label	false
 4207:2d71	OVC15	L_OVC15_4207_2c18_2D71	Label	false
-4207:2d75	OVC15	ovc15_usesRandBelow2	Function	false
+4207:2d75	OVC15	ovc15_pickBusyLeaderEntity	Function	false
 4207:2d96	OVC15	L_OVC15_4207_2d75_2D96	Label	false
 4207:2df2	OVC15	L_OVC15_4207_2d75_2DF2	Label	false
 4207:2e4b	OVC15	L_OVC15_4207_2d75_2E4B	Label	false
@@ -8623,7 +8623,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 4d05:041d	OVC21_manage.c	L_manage_4d05_03a4_041D	Label	false
 4d05:0447	OVC21_manage.c	L_manage_4d05_03a4_0447	Label	false
 4d05:044c	OVC21_manage.c	L_manage_4d05_03a4_044C	Label	false
-4d05:044e	OVC21_manage.c	manage_usesGLeaderCount	Function	false
+4d05:044e	OVC21_manage.c	manage_meanPopularity	Function	false
 4d05:045b	OVC21_manage.c	L_manage_4d05_044e_045B	Label	false
 4d05:04a4	OVC21_manage.c	L_manage_4d05_044e_04A4	Label	false
 4d05:04a5	OVC21_manage.c	L_manage_4d05_044e_04A5	Label	false
@@ -9092,7 +9092,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 5087:13f6	OVC22	L_OVC22_5087_056e_13F6	Label	false
 5087:140f	OVC22	L_OVC22_5087_056e_140F	Label	false
 5087:1440	OVC22	L_OVC22_5087_056e_1440	Label	false
-5087:1470	OVC22	ovc22_usesPlayerCount	Function	false
+5087:1470	OVC22	ovc22_allowedUnitCount	Function	false
 5087:14a6	OVC22	L_OVC22_5087_1470_14A6	Label	false
 5087:150b	OVC22	L_OVC22_5087_1470_150B	Label	false
 5087:1512	OVC22	L_OVC22_5087_1470_1512	Label	false
@@ -9105,7 +9105,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 5087:1633	OVC22	L_OVC22_5087_1532_1633	Label	false
 5087:166f	OVC22	L_OVC22_5087_1532_166F	Label	false
 5087:1671	OVC22	L_OVC22_5087_1532_1671	Label	false
-5087:1674	OVC22	ovc22_usesGUnits	Function	false
+5087:1674	OVC22	ovc22_createUnitRecords	Function	false
 5087:1683	OVC22	L_OVC22_5087_1674_1683	Label	false
 5087:16e2	OVC22	L_OVC22_5087_1674_16E2	Label	false
 5087:16e3	OVC22	L_OVC22_5087_1674_16E3	Label	false
@@ -9362,13 +9362,13 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 5087:3d11	OVC22	L_OVC22_5087_3c93_3D11	Label	false
 5087:3d1f	OVC22	L_OVC22_5087_3c93_3D1F	Label	false
 5087:3d21	OVC22	L_OVC22_5087_3c93_3D21	Label	false
-5087:3d25	OVC22	ovc22_usesGUnitGrid	Function	false
+5087:3d25	OVC22	ovc22_canClearUnitCell	Function	false
 5087:3d5b	OVC22	L_OVC22_5087_3d25_3D5B	Label	false
 5087:3d70	OVC22	L_OVC22_5087_3d25_3D70	Label	false
 5087:3da6	OVC22	L_OVC22_5087_3d25_3DA6	Label	false
 5087:3dc1	OVC22	L_OVC22_5087_3d25_3DC1	Label	false
 5087:3dc3	OVC22	L_OVC22_5087_3d25_3DC3	Label	false
-5087:3dc7	OVC22	ovc22_usesGUnitGrid2	Function	false
+5087:3dc7	OVC22	ovc22_canClearUnitCellFor	Function	false
 5087:3df2	OVC22	L_OVC22_5087_3dc7_3DF2	Label	false
 5087:3e1a	OVC22	caseD_d	Label	false
 5087:3e1e	OVC22	L_OVC22_5087_3dc7_3E1E	Label	false

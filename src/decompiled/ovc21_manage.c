@@ -283,7 +283,7 @@ void * __cdecl16far manage_playerTitle(char_sheet_t far *sheet,...)
 
 /* [R6] touches GLeaderCount */
 
-uint __cdecl16far manage_usesGLeaderCount(void)
+uint __cdecl16far manage_meanPopularity(void)
 
 {
   /* Re-derived: the mean popularity of the active leaders whose sheet +0x3f byte is clear,
@@ -600,7 +600,7 @@ void __cdecl16far manage_drawStatPanel(char_sheet_t far *sheet)
                     Font02.seg,0xde,0xde,0xe0);
       loByte = 0x7d;
       hiByte = 0;
-      leaderCount = manage_usesGLeaderCount();
+      leaderCount = manage_meanPopularity();
       labelText = ovr_stsprintf((char *)&msg,(char *)CONCAT22(0x4d8b,_SS),
                              (char *)CONCAT13((char)(leaderCount >> 8),CONCAT12((char)leaderCount,0x2410)));
       manage_blitLabelRight
@@ -1420,7 +1420,7 @@ void __cdecl16far manage_settlementScreen(byte partyIndex)
   byte n;
 
   ovr_stshAlloc();
-  popularity = manage_usesGLeaderCount();
+  popularity = manage_meanPopularity();
   ovr_ovc41_closeMenu();
   Seed_2000_d1da = GfxRndSeed;
   Seed_2000_d1d8 = GfxRndSeed2;

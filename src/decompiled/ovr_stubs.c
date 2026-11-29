@@ -114,7 +114,7 @@
 /* 22e3:0052 -> copyProtectionCheck */
 /* 22e3:0057 -> init_grayscale_palette */
 /* 22e3:005c -> init_computeMaxSquares */
-/* 22e3:0061 -> init_usesRandBelow2 */
+/* 22e3:0061 -> init_seedRandomEdges */
 /* 22e3:0066 -> init_getMapFlags */
 /* 22e3:006b -> init_rebuildAllDirectionFlags */
 /* 22e3:0070 -> ensure_tail_slash */
@@ -177,7 +177,7 @@
 /* 22ff:00bb -> agnt_usesAgntCount4 */
 /* 22ff:00c5 -> agnt_usesAgntCount5 */
 /* 230c:0020 -> ovc13_drawTerrainPanel */
-/* 230c:0025 -> ovc13_usesBlitRects */
+/* 230c:0025 -> ovc13_drawCells */
 /* 230c:002a -> ovc13_usesBlitLoadRleGfx2 */
 /* 230c:002f -> ovc13_usesBlitLoadRleGfx3 */
 /* 230c:0034 -> ovc13_usesBlitRect */
@@ -203,7 +203,7 @@
 /* 2315:007a -> attact_initEntity */
 /* 2315:007f -> attact_reportEngagements */
 /* 2315:0084 -> attact_isBlocked */
-/* 2315:00a2 -> attact_usesAlignUp4 */
+/* 2315:00a2 -> attact_updateSquareCount */
 /* 2322:0020 -> ovc15_spawnEntity */
 /* 2322:0025 -> ovc15_copyTextCapitalized */
 /* 2322:002a -> ovc15_capitalize */
@@ -285,7 +285,7 @@
 /* 2356:002f -> manage_settlementScreen */
 /* 2356:0034 -> manage_findFirstLeader */
 /* 2356:0039 -> manage_playerTitle */
-/* 2356:003e -> manage_usesGLeaderCount */
+/* 2356:003e -> manage_meanPopularity */
 /* 2356:0043 -> litoa10 */
 /* 2356:0048 -> manage_openTalkWindow */
 /* 2356:004d -> manage_mapPartySlots */

@@ -133,7 +133,7 @@ _DATA ends
     extrn _copyProtectionCheck:far
     extrn _init_grayscale_palette:far
     extrn _init_computeMaxSquares:far
-    extrn _init_usesRandBelow2:far
+    extrn _init_seedRandomEdges:far
     extrn _init_getMapFlags:far
     extrn _init_rebuildAllDirectionFlags:far
     extrn _ensure_tail_slash:far
@@ -196,7 +196,7 @@ _DATA ends
     extrn _agnt_usesAgntCount4:far
     extrn _agnt_usesAgntCount5:far
     extrn _ovc13_drawTerrainPanel:far
-    extrn _ovc13_usesBlitRects:far
+    extrn _ovc13_drawCells:far
     extrn _ovc13_usesBlitLoadRleGfx2:far
     extrn _ovc13_usesBlitLoadRleGfx3:far
     extrn _ovc13_usesBlitRect:far
@@ -222,7 +222,7 @@ _DATA ends
     extrn _attact_initEntity:far
     extrn _attact_reportEngagements:far
     extrn _attact_isBlocked:far
-    extrn _attact_usesAlignUp4:far
+    extrn _attact_updateSquareCount:far
     extrn _ovc15_spawnEntity:far
     extrn _ovc15_copyTextCapitalized:far
     extrn _ovc15_capitalize:far
@@ -304,7 +304,7 @@ _DATA ends
     extrn _manage_settlementScreen:far
     extrn _manage_findFirstLeader:far
     extrn _manage_playerTitle:far
-    extrn _manage_usesGLeaderCount:far
+    extrn _manage_meanPopularity:far
     extrn _litoa10:far
     extrn _manage_openTalkWindow:far
     extrn _manage_mapPartySlots:far
@@ -1054,10 +1054,10 @@ _ovr_init_computeMaxSquares proc far
     jmp _init_computeMaxSquares
 _ovr_init_computeMaxSquares endp
 
-    public _ovr_init_usesRandBelow2
-_ovr_init_usesRandBelow2 proc far
-    jmp _init_usesRandBelow2
-_ovr_init_usesRandBelow2 endp
+    public _ovr_init_seedRandomEdges
+_ovr_init_seedRandomEdges proc far
+    jmp _init_seedRandomEdges
+_ovr_init_seedRandomEdges endp
 
     public _ovr_init_getMapFlags
 _ovr_init_getMapFlags proc far
@@ -1369,10 +1369,10 @@ _ovr_ovc13_drawTerrainPanel proc far
     jmp _ovc13_drawTerrainPanel
 _ovr_ovc13_drawTerrainPanel endp
 
-    public _ovr_ovc13_usesBlitRects
-_ovr_ovc13_usesBlitRects proc far
-    jmp _ovc13_usesBlitRects
-_ovr_ovc13_usesBlitRects endp
+    public _ovr_ovc13_drawCells
+_ovr_ovc13_drawCells proc far
+    jmp _ovc13_drawCells
+_ovr_ovc13_drawCells endp
 
     public _ovr_ovc13_usesBlitLoadRleGfx2
 _ovr_ovc13_usesBlitLoadRleGfx2 proc far
@@ -1499,10 +1499,10 @@ _ovr_attact_isBlocked proc far
     jmp _attact_isBlocked
 _ovr_attact_isBlocked endp
 
-    public _ovr_attact_usesAlignUp4
-_ovr_attact_usesAlignUp4 proc far
-    jmp _attact_usesAlignUp4
-_ovr_attact_usesAlignUp4 endp
+    public _ovr_attact_updateSquareCount
+_ovr_attact_updateSquareCount proc far
+    jmp _attact_updateSquareCount
+_ovr_attact_updateSquareCount endp
 
     public _ovr_ovc15_spawnEntity
 _ovr_ovc15_spawnEntity proc far
@@ -1909,10 +1909,10 @@ _ovr_manage_playerTitle proc far
     jmp _manage_playerTitle
 _ovr_manage_playerTitle endp
 
-    public _ovr_manage_usesGLeaderCount
-_ovr_manage_usesGLeaderCount proc far
-    jmp _manage_usesGLeaderCount
-_ovr_manage_usesGLeaderCount endp
+    public _ovr_manage_meanPopularity
+_ovr_manage_meanPopularity proc far
+    jmp _manage_meanPopularity
+_ovr_manage_meanPopularity endp
 
     public _ovr_litoa10
 _ovr_litoa10 proc far

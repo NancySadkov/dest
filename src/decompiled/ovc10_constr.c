@@ -162,7 +162,7 @@ void __cdecl16far constr_usesGOngoingBattle(void)
 
 {
   if (GOngoingBattle == '\0') {
-    ovr_ovc13_usesBlitRects();
+    ovr_ovc13_drawCells();
   }
   else {
     ovr_ovc13_drawTerrainPanel();
@@ -239,7 +239,7 @@ void __cdecl16far constr_redrawBattleView(void)
     if (bVar1) goto L_constr_36ce_03a6_0489;
   }
   ovr_miceRestoreArea((brect_t *)(BlitRects + 3),0);
-  ovr_ovc13_usesBlitRects();
+  ovr_ovc13_drawCells();
   ovr_miceBlitRect((brect_t *)(BlitRects + 3),0);
   blitRect((brect_t *)(BlitRects + 3),0);
   ovr_miceUpdate();
@@ -509,7 +509,7 @@ void __cdecl16far constr_usesAgnt_clear(void)
   (*(uint8_t *)((uint8_t *)&(dst.seg) + 1)) = (char)((uint)_SS >> 8);
   F_SCOPY(far_from_u32((uint32_t)(0x24100745)),dst,6);
   if (GOngoingBattle == '\0') {
-    ovr_ovc13_usesBlitRects();
+    ovr_ovc13_drawCells();
     constr_usesSmoothPrev2();
     ovr_ovc23_textAdlibNone(diArg,siArg,(agnt_t far *)(*(uint16_t *)((uint8_t *)&(buf))));
     GGameState = 0x24;
@@ -1410,7 +1410,7 @@ void __cdecl16far constr_usesBlitGfxRect2(void)
     }
   }
   else {
-    ovr_ovc13_usesBlitRects();
+    ovr_ovc13_drawCells();
   }
   return;
 }

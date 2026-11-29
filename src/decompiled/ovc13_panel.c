@@ -364,7 +364,7 @@ void __cdecl16far ovc13_compute2(int x,int y,byte upperMask,byte lowerMask,uint1
 
 /* [R6] touches BlitRects, PanelGridX */
 
-void __cdecl16far ovc13_usesBlitRects(void)
+void __cdecl16far ovc13_drawCells(void)
 
 {
   byte cornerA;
@@ -1065,7 +1065,7 @@ void __cdecl16far ovc13_usesBlitRect(void)
   if (mouseIdle) {
     ovr_miceRestoreArea((brect_t *)(BlitRects + 3),0x2410);
   }
-  ovc13_usesBlitRects();
+  ovc13_drawCells();
   if (mouseIdle) {
     ovr_miceBlitRect((brect_t *)(BlitRects + 3),0x2410);
   }

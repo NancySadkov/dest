@@ -352,7 +352,7 @@ address	block	name	size	default
 22e3:0052	OVR09	ovr_copyProtectionCheck	5	false
 22e3:0057	OVR09	ovr_init_grayscale_palette	5	false
 22e3:005c	OVR09	ovr_init_computeMaxSquares	5	false
-22e3:0061	OVR09	ovr_init_usesRandBelow2	5	false
+22e3:0061	OVR09	ovr_init_seedRandomEdges	5	false
 22e3:0066	OVR09	ovr_init_getMapFlags	5	false
 22e3:006b	OVR09	ovr_init_rebuildAllDirectionFlags	5	false
 22e3:0070	OVR09	ovr_ensure_tail_slash	5	false
@@ -415,7 +415,7 @@ address	block	name	size	default
 22ff:00bb	OVR12	ovr_agnt_usesAgntCount4	5	false
 22ff:00c5	OVR12	ovr_agnt_usesAgntCount5	5	false
 230c:0020	OVR13	ovr_ovc13_drawTerrainPanel	5	false
-230c:0025	OVR13	ovr_ovc13_usesBlitRects	5	false
+230c:0025	OVR13	ovr_ovc13_drawCells	5	false
 230c:002a	OVR13	ovr_ovc13_usesBlitLoadRleGfx2	5	false
 230c:002f	OVR13	ovr_ovc13_usesBlitLoadRleGfx3	5	false
 230c:0034	OVR13	ovr_ovc13_usesBlitRect	5	false
@@ -441,7 +441,7 @@ address	block	name	size	default
 2315:007a	OVR14	ovr_attact_initEntity	5	false
 2315:007f	OVR14	ovr_attact_reportEngagements	5	false
 2315:0084	OVR14	ovr_attact_isBlocked	5	false
-2315:00a2	OVR14	ovr_attact_usesAlignUp4	5	false
+2315:00a2	OVR14	ovr_attact_updateSquareCount	5	false
 2322:0020	OVR15	ovr_ovc15_spawnEntity	5	false
 2322:0025	OVR15	ovr_ovc15_copyTextCapitalized	5	false
 2322:002a	OVR15	ovr_ovc15_capitalize	5	false
@@ -523,7 +523,7 @@ address	block	name	size	default
 2356:002f	OVR21	ovr_manage_settlementScreen	5	false
 2356:0034	OVR21	ovr_manage_findFirstLeader	5	false
 2356:0039	OVR21	ovr_manage_playerTitle	5	false
-2356:003e	OVR21	ovr_manage_usesGLeaderCount	5	false
+2356:003e	OVR21	ovr_manage_meanPopularity	5	false
 2356:0043	OVR21	ovr_litoa10	5	false
 2356:0048	OVR21	ovr_manage_openTalkWindow	5	false
 2356:004d	OVR21	ovr_manage_mapPartySlots	5	false
@@ -857,7 +857,7 @@ address	block	name	size	default
 3381:2452	OVC09_init.c	init_compute2	113	false
 3381:24c3	OVC09_init.c	init_usesRandBelow	398	false
 3381:2651	OVC09_init.c	init_flagCellEdges	562	false
-3381:2883	OVC09_init.c	init_usesRandBelow2	1203	false
+3381:2883	OVC09_init.c	init_seedRandomEdges	1203	false
 3381:2d36	OVC09_init.c	init_rebuildAllDirectionFlags	104	false
 3381:2d9e	OVC09_init.c	init_grayscale_palette	252	false
 3381:2e9a	OVC09_init.c	init_normalizeName	72	false
@@ -938,7 +938,7 @@ address	block	name	size	default
 3d16:0472	OVC13	ovc13_drawPanelEntities	560	false
 3d16:06a2	OVC13	ovc13_drawPanelLeaders	481	false
 3d16:0883	OVC13	ovc13_compute2	107	false
-3d16:08ee	OVC13	ovc13_usesBlitRects	820	false
+3d16:08ee	OVC13	ovc13_drawCells	820	false
 3d16:0c22	OVC13	ovc13_drawPanelCell	481	false
 3d16:0e03	OVC13	ovc13_usesScreenY2	578	false
 3d16:1045	OVC13	ovc13_unitPassesFilter	248	false
@@ -964,7 +964,7 @@ address	block	name	size	default
 3f0b:082f	OVC14_attact.c	attact_tickDelta	81	false
 3f0b:0880	OVC14_attact.c	attact_decrementCounter	20	false
 3f0b:0894	OVC14_attact.c	attact_usesAgntCount	173	false
-3f0b:0941	OVC14_attact.c	attact_usesAlignUp4	413	false
+3f0b:0941	OVC14_attact.c	attact_updateSquareCount	413	false
 3f0b:0ade	OVC14_attact.c	attact_initEntity	332	false
 3f0b:0c2a	OVC14_attact.c	attact_reportEngagements	221	false
 3f0b:1082	OVC14_attact.c	attact_usesAlignUp42	2172	false
@@ -972,7 +972,7 @@ address	block	name	size	default
 3f0b:1a2f	OVC14_attact.c	attact_textArena	461	false
 3f0b:1bfc	OVC14_attact.c	attact_textArena2	255	false
 3f0b:1cfb	OVC14_attact.c	attact_textArena3	182	false
-3f0b:1db1	OVC14_attact.c	attact_usesAlignUp43	118	false
+3f0b:1db1	OVC14_attact.c	attact_assignColumnTargets	118	false
 3f0b:21ef	OVC14_attact.c	attact_statPercent	99	false
 3f0b:2252	OVC14_attact.c	attact_compute2	177	false
 3f0b:2303	OVC14_attact.c	attact_compute3	168	false
@@ -1000,7 +1000,7 @@ address	block	name	size	default
 4207:1c16	OVC15	ovc15_copyTextCapitalized	99	false
 4207:1c79	OVC15	ovc15_capitalize	53	false
 4207:1cae	OVC15	stshStoreSprite	217	false
-4207:1d87	OVC15	ovc15_usesStExit2	468	false
+4207:1d87	OVC15	ovc15_ownsFullRow	468	false
 4207:1f5b	OVC15	ovc15_compute1	163	false
 4207:1ffe	OVC15	ovc15_usesRandBelow	771	false
 4207:2301	OVC15	ovc15_textArena	732	false
@@ -1012,7 +1012,7 @@ address	block	name	size	default
 4207:2a0e	OVC15	ovc15_selectRightmostAgent	171	false
 4207:2ab9	OVC15	ovc15_textArena4	351	false
 4207:2c18	OVC15	ovc15_textArena5	349	false
-4207:2d75	OVC15	ovc15_usesRandBelow2	515	false
+4207:2d75	OVC15	ovc15_pickBusyLeaderEntity	515	false
 4528:0000	OVC16_saveui.c	uiReadKey2	434	false
 4528:01b2	OVC16_saveui.c	saveui_startCrossBlit	329	false
 4528:02fb	OVC16_saveui.c	saveui_usesBlitLoadRleGfx2	265	false
@@ -1111,7 +1111,7 @@ address	block	name	size	default
 4d05:02f1	OVC21_manage.c	manage_compute3	79	false
 4d05:0340	OVC21_manage.c	manage_compute4	100	false
 4d05:03a4	OVC21_manage.c	manage_playerTitle	170	false
-4d05:044e	OVC21_manage.c	manage_usesGLeaderCount	120	false
+4d05:044e	OVC21_manage.c	manage_meanPopularity	120	false
 4d05:04c6	OVC21_manage.c	manage_blitLabelRight	83	false
 4d05:0519	OVC21_manage.c	manage_drawLabelEndingAt	85	false
 4d05:056e	OVC21_manage.c	manage_drawStatPanel	2061	false
@@ -1147,9 +1147,9 @@ address	block	name	size	default
 5087:0234	OVC22	ovc22_textPOPULATION	469	false
 5087:0411	OVC22	ovc22_seasonalIncome	349	false
 5087:056e	OVC22	ovc22_textRingProt	3168	false
-5087:1470	OVC22	ovc22_usesPlayerCount	194	false
+5087:1470	OVC22	ovc22_allowedUnitCount	194	false
 5087:1532	OVC22	ovc22_usesEntities	322	false
-5087:1674	OVC22	ovc22_usesGUnits	578	false
+5087:1674	OVC22	ovc22_createUnitRecords	578	false
 5087:18b6	OVC22	ovc22_usesLUDIV_at_	199	false
 5087:197d	OVC22	ovc22_compute3	20	false
 5087:1991	OVC22	ovc22_usesEntities2	304	false
@@ -1159,8 +1159,8 @@ address	block	name	size	default
 5087:1d7d	OVC22	upd_updateUnits	7406	false
 5087:3a6b	OVC22	ovc22_textArena2	552	false
 5087:3c93	OVC22	ovc22_usesAlignUp4	146	false
-5087:3d25	OVC22	ovc22_usesGUnitGrid	162	false
-5087:3dc7	OVC22	ovc22_usesGUnitGrid2	234	false
+5087:3d25	OVC22	ovc22_canClearUnitCell	162	false
+5087:3dc7	OVC22	ovc22_canClearUnitCellFor	234	false
 5087:3eb1	OVC22	ovc22_buildingTypeAt	138	false
 5087:3f3b	OVC22	ovc22_testMapFlags	82	false
 5087:3f8d	OVC22	ovc22_flagLine	288	false

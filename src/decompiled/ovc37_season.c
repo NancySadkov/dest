@@ -215,14 +215,14 @@ void __cdecl16far season_usesGPromotableCount(void)
 {
   byte firstLeader;         /* ovr_manage_findFirstLeader's index, or 0xff */
   byte difficulty;          /* season_usesDifficulty's value */
-  uint leaderCount;         /* ovr_manage_usesGLeaderCount's value */
+  uint leaderCount;         /* ovr_manage_meanPopularity's value */
   uint promotable;          /* season_usesGPromotableCount2's value */
   uint halflingOk;          /* season_textHalflingCastle's verdict */
   
   season_countPromotable();
   firstLeader = ovr_manage_findFirstLeader();
   if ((firstLeader != 0xff) && ((GLeaderSheets[firstLeader])->titleIndex < 9)) {
-    leaderCount = ovr_manage_usesGLeaderCount();
+    leaderCount = ovr_manage_meanPopularity();
     difficulty = season_usesDifficulty();
     if (difficulty <= leaderCount) {
       promotable = season_usesGPromotableCount2();

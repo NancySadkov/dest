@@ -468,7 +468,7 @@ void __cdecl16far ovc15_removeEntity(uint entityIndex)
   }
   EntityCount = EntityCount + -1;
   if ((aiValue == '\0') && ((x != 0 || (y != 0)))) {
-    ovr_attact_usesAlignUp4(x,y,partyIndex,0,partyIndex);
+    ovr_attact_updateSquareCount(x,y,partyIndex,0,partyIndex);
   }
   ovr_attact_reportEngagements();
   return;
@@ -530,7 +530,7 @@ ovc15_spawnEntity(uint16_t x,uint16_t y,uint16_t destX,uint16_t destY,byte ginde
   uint *flagsPtr;           /* (uint *)(&Entities[i].base.frames + 3) */
   uint16_t statWord;        /* the stat table's first word for the level */
   char levelGain;           /* ovr_ovc15_textView's level increment */
-  uint evictIdx;            /* ovc15_usesRandBelow2, the entity to evict */
+  uint evictIdx;            /* ovc15_pickBusyLeaderEntity, the entity to evict */
   uint newIdx;              /* EntityCount, the slot being filled */
   uint strengthVal;         /* AgntGs[gindex].strength before the modifier */
   uint alignRes;            /* ovc15_usesAlignUp4(destX,destY) */
@@ -546,13 +546,13 @@ ovc15_spawnEntity(uint16_t x,uint16_t y,uint16_t destX,uint16_t destY,byte ginde
     mapDirty = 1;
     if (PlayerIndex < 2) {
       if (0x21b < EntityCount) {
-        evictIdx = ovc15_usesRandBelow2();
+        evictIdx = ovc15_pickBusyLeaderEntity();
         ovc15_removeEntity(evictIdx);
         EntityCount = EntityCount - 1;
       }
     }
     else if (599 < EntityCount) {
-      evictIdx = ovc15_usesRandBelow2();
+      evictIdx = ovc15_pickBusyLeaderEntity();
       ovc15_removeEntity(evictIdx);
       EntityCount = EntityCount - 1;
     }
@@ -961,7 +961,7 @@ void __cdecl16far stshStoreSprite(spr_t far *spr,anm_t far *anms,uint16_t nanims
 
 /* [R4] calls ovr_stExit */
 
-uint16_t __cdecl16far ovc15_usesStExit2(byte agntIndex)
+uint16_t __cdecl16far ovc15_ownsFullRow(byte agntIndex)
 
 {
   /* Re-derived: 1 when a whole horizontal run of the agent-index grid (AgntArrayA or B
@@ -1224,7 +1224,7 @@ char * __cdecl16far ovc15_textArena(int owner,uint16_t arg2,uint16_t arg3)
   bool alignRes;           /* ovc15_cellWindowFlagged's result */
   bool frameFlag;          /* the low bit of the frame word: which sprite set to use */
   uint compute1Res;        /* ovr_ovc49_compute1(Agnts[i].x) */
-  uint stExitRes;         /* ovc15_usesStExit2's result */
+  uint stExitRes;         /* ovc15_ownsFullRow's result */
   uint16_t randPick;
   char *randPtr;           /* ovc15_usesRandBelow's result inside the agent scan */
   char *retPtr;            /* the value returned to the caller */
@@ -1246,7 +1246,7 @@ char * __cdecl16far ovc15_textArena(int owner,uint16_t arg2,uint16_t arg3)
         Agnts[agntIdx].visited = 1;
         if ((Agnts[agntIdx].animVariant != '\0') ||
            (compute1Res = ovr_ovc49_compute1(Agnts[agntIdx].x), (char)compute1Res == '\0')) {
-          stExitRes = ovc15_usesStExit2((byte)agntIdx);
+          stExitRes = ovc15_ownsFullRow((byte)agntIdx);
           if ((stExitRes & 0xff) != 0) {
             return (char *)((int)(uint32_t *)&_DATA + 1);
           }
@@ -1655,7 +1655,7 @@ bool __cdecl16far ovc15_textArena5(void)
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 /* [R4] calls ovr_randBelow */
 
-uint __cdecl16far ovc15_usesRandBelow2(void)
+uint __cdecl16far ovc15_pickBusyLeaderEntity(void)
 
 {
   /* Re-derived: pick a random entity belonging to the leader with the most units.  One

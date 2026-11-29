@@ -380,14 +380,14 @@ void __cdecl16far attact_refreshAgentState(void)
        SquareRecX at 0x086e (also 19 bytes, although the audit table calls it a word). */
     cmpResult = memcmp((char *)&SquareRecX,(char *)(uint16_t)0x9074,0x13);
     if (cmpResult == 0) {
-      attact_usesAlignUp43((uint16_t far *)MK_FP(_DS,0x9074));
+      attact_assignColumnTargets((uint16_t far *)MK_FP(_DS,0x9074));
       return;
     }
   }
   else {
     cmpResult = memcmp((char *)&SquareRecX,(char *)(uint16_t)0x9074,0x13);
     if (cmpResult == 0) {
-      attact_usesAlignUp43((uint16_t far *)MK_FP(_DS,0x9074));
+      attact_assignColumnTargets((uint16_t far *)MK_FP(_DS,0x9074));
       return;
     }
     if (SquareRecCount >= 300) {
@@ -401,7 +401,7 @@ void __cdecl16far attact_refreshAgentState(void)
   _fmemmove((void far *)&SquareRecs[SquareRecIndex],
             (void far *)MK_FP(_DS,0x9074),0x13);
   SquareRecIndex = SquareRecIndex + 1;
-  attact_usesAlignUp43((uint16_t far *)&SquareRecs[SquareRecIndex - 1]);
+  attact_assignColumnTargets((uint16_t far *)&SquareRecs[SquareRecIndex - 1]);
   return;
 }
 
@@ -483,7 +483,7 @@ int __cdecl16far attact_usesAgntCount(int ownerIndex)
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 /* [R4] calls ovr_alignUp4 */
 
-void __cdecl16far attact_usesAlignUp4(uint16_t x,uint16_t y,char partyIndex,uint32_t flags,uint16_t arg5)
+void __cdecl16far attact_updateSquareCount(uint16_t x,uint16_t y,char partyIndex,uint32_t flags,uint16_t arg5)
 
 {
   /* Re-derived: for the menu slot matching the party, finds the square record at the cell,
@@ -570,10 +570,10 @@ attact_initEntity(int entityIndex,uint16_t destX,uint16_t destY,uint16_t flagsOf
   ((entity_t *)entsBase)[entityIndex].base.destX = destX;
   (Entities)[entityIndex].base.destY = destY;
   if ((x != 0) || (y != 0)) {
-    attact_usesAlignUp4(x,y,*(char *)((int)&(Entities)[entityIndex].base.entity + 3),CONCAT22(flagsSeg,flagsOfs),0);
+    attact_updateSquareCount(x,y,*(char *)((int)&(Entities)[entityIndex].base.entity + 3),CONCAT22(flagsSeg,flagsOfs),0);
   }
   if ((destX != 0) || (destY != 0)) {
-    attact_usesAlignUp4(destX,destY,*(char *)((int)&(Entities)[entityIndex].base.entity + 3),CONCAT22(flagsSeg,flagsOfs),0);
+    attact_updateSquareCount(destX,destY,*(char *)((int)&(Entities)[entityIndex].base.entity + 3),CONCAT22(flagsSeg,flagsOfs),0);
   }
   return;
 }
@@ -1207,7 +1207,7 @@ bool __cdecl16far attact_textArena3(uint far *foundIndexOut, uint16_t partyIndex
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 /* [R4] calls ovr_alignUp4 */
 
-void __cdecl16far attact_usesAlignUp43(uint16_t far *value)
+void __cdecl16far attact_assignColumnTargets(uint16_t far *value)
 
 {
   /* Re-derived.  alignUp4(*value) is the target column; if that cell is blocked the free
