@@ -365,14 +365,14 @@ void __cdecl16far ovc23_textBuildThfres01Lbm(far_t dst)
         if (*(char *)(play_id + 0x90ec) == '\0') {
           recIdx = *(int *)(play_id * 2 + -0x6e25);
           height = ovc23_shadeCornerBR2(play_id,(uint)GRecords[recIdx].width);
-          ovc23_usesBlitGfxRect2
+          ovc23_drawBuildingFrame2
                     ((uint)bandOrigin[0] - height,recIdx,dst.ofs,(brect_t *)CONCAT22(diArg,dst.seg)
                      ,siArg);
           drew = true;
         }
         else if (play_id == 0xfffe) {
           height = ovc23_shadeCornerBR2(-2,(uint)GRecords[iRam0002d2d7].width);
-          ovc23_usesBlitGfxRect2
+          ovc23_drawBuildingFrame2
                     ((uint)bandOrigin[0] - height,recIdx,dst.ofs,(brect_t *)CONCAT22(diArg,dst.seg)
                      ,siArg);
           drew = true;
@@ -935,7 +935,7 @@ createConstructionRecordFar
 
 /* [R4] calls ovr_blitGfxRect */
 
-void __cdecl16far ovc23_usesBlitGfxRect(int x,int y,int recordIndex,brect_t *rect,uint16_t type)
+void __cdecl16far ovc23_drawBuildingFrame(int x,int y,int recordIndex,brect_t *rect,uint16_t type)
 
 {
   int y_00;
@@ -1079,7 +1079,7 @@ void __cdecl16far ovc23_usesBlitGfxRect(int x,int y,int recordIndex,brect_t *rec
 
 /* [R4] calls ovr_blitGfxRect */
 
-void __cdecl16far ovc23_usesBlitGfxRect2(int x,int y,int recordIndex,brect_t *rect,uint16_t type)
+void __cdecl16far ovc23_drawBuildingFrame2(int x,int y,int recordIndex,brect_t *rect,uint16_t type)
 
 {
   int y_00;
@@ -1219,9 +1219,9 @@ void __cdecl16far ovc23_usesBlitGfxRect2(int x,int y,int recordIndex,brect_t *re
   }
   else {
     rect_00 = (brect_t *)CONCAT22(diArg,(brect_t *)rect);
-    ovc23_usesBlitGfxRect(x + 10,y,recordIndex,rect_00,siArg);
+    ovc23_drawBuildingFrame(x + 10,y,recordIndex,rect_00,siArg);
     if (2 < recState) {
-      ovc23_usesBlitGfxRect
+      ovc23_drawBuildingFrame
                 (x + 10,y,recordIndex,
                  (brect_t *)CONCAT22((int)((ulong)rect_00 >> 0x10),(brect_t *)rect),siArg);
     }

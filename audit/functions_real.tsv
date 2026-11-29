@@ -1153,7 +1153,7 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 5087:18b6	ovc22_usesLUDIV_at_	199	199	1	1	0,0x9cb*1
 5087:197d	ovc22_compute3	20	20	0	0	
 5087:1991	ovc22_assignBuildBudget	304	304	2	2	0x148,0x48*1;near*1
-5087:1ac1	ovc22_usesEntities3	483	483	2	2	0x148,0x57*1;near*1
+5087:1ac1	ovc22_assignBuildBudget4	483	483	2	2	0x148,0x57*1;near*1
 5087:1ca4	ovc22_usesEntities4	166	166	0	0	
 5087:1d4a	ovc22_applyPercent	51	51	2	2	0,0x938*1;0,0x9cb*1
 5087:1d7d	upd_updateUnits	7406	7406	53	23	near*12;0x170,0x5c*10;0,0x2747*7;0x1a8,0x43*3
@@ -1170,7 +1170,7 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 5087:4975	ovc22_spawnLeaderUnit	1124	1124	8	4	0x178,0x2a*3;0x170,0x5c*2;near*2;0x1a0,0x2a*1
 5087:4dd9	ovc22_spawnForLeaders	612	612	15	4	near*8;0x170,0x5c*5;0x138,0x39*1;0x138,0x34*1
 5087:503d	ovc22_isOnScreenRow	209	209	0	0	
-5087:510e	ovc22_usesGOngoingBattle2	207	207	0	0	
+5087:510e	ovc22_isOnScreenRow2	207	207	0	0	
 55fe:0000	ovc23_textAdlibNone	1028	1149	7	6	0,0x2666*2;0x1a8,0x43*1;0x250,0x20*1;0x250,0x25*1
 55fe:0487	ovc23_tickRecordsAt	340	340	1	1	0x1a8,0x43*1
 55fe:05db	ovc23_isCursorAt	60	60	2	1	0x1a8,0x43*2
@@ -1186,8 +1186,8 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 55fe:1803	ovc23_removeRecord	75	75	2	2	0,0x26d7*1;near*1
 55fe:184e	createConstructionRecord	1593	1593	19	4	near*12;0x198,0x25*5;0,0x26d7*1;0,0x2666*1
 55fe:1e87	createConstructionRecordFar	34	34	1	1	near*1
-55fe:1ea9	ovc23_usesBlitGfxRect	1327	1327	13	1	0x118,0x34*13
-55fe:23d8	ovc23_usesBlitGfxRect2	1375	1375	15	2	0x118,0x34*13;near*2
+55fe:1ea9	ovc23_drawBuildingFrame	1327	1327	13	1	0x118,0x34*13
+55fe:23d8	ovc23_drawBuildingFrame2	1375	1375	15	2	0x118,0x34*13;near*2
 55fe:2937	ovc23_findRecordAt	107	107	0	0	
 55fe:29a2	ovc23_abandonConstruction	480	480	6	5	near*2;0x1a8,0x43*1;0x1a8,0x2f*1;0xf8,0x3e*1
 55fe:2b82	OVC23_55fe_29a2_entry	28	28	1	1	near*1
@@ -1213,14 +1213,14 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 5b66:038d	ovc25_fillColumn	419	419	5	2	0x1a8,0x43*4;near*1
 5b66:0530	ovc25_countAtColumn	498	498	5	2	near*3;0x1a8,0x43*2
 5b66:0722	ovc25_findUnitCell	237	237	1	1	0x158,0x6b*1
-5b66:080f	ovc25_usesEntityCount	78	78	0	0	
+5b66:080f	ovc25_clearEntityFlag	78	78	0	0	
 5b66:085d	ovc25_spyReportNotice	2256	2256	18	5	near*11;0x1a8,0x43*3;0x170,0x5c*2;0x170,0x7a*1
 5b66:112d	ovc25_hasBuildingNear	158	158	1	1	0x1a8,0x43*1
-5b66:11cb	ovc25_usesAlignUp46	275	275	3	1	0x1a8,0x43*3
+5b66:11cb	ovc25_countAtColumnExcluding	275	275	3	1	0x1a8,0x43*3
 5b66:12de	ovc25_clearEntityFlags	65	63	0	0	
 5b66:131f	ovc25_claimCell	840	838	6	4	0x1a8,0x43*3;0x170,0x5c*1;0x158,0x6b*1;near*1
 5b66:1667	ovc25_usesEntities	165	166	0	0	
-5b66:170e	ovc25_usesAlignUp48	21	19	0	0	
+5b66:170e	ovc25_claimNearestCell	21	19	0	0	
 5b66:1723	OVC25_5b66_131f_entry	24	24	0	0	
 5b66:173b	ovc25_attackingNotice	401	401	5	5	0x170,0x5c*1;0x140,0x20*1;0x160,0x25*1;0x170,0x7a*1
 5b66:18cc	ovc25_compute1	93	93	0	0	
@@ -1234,9 +1234,9 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 5ded:0404	ovc27_compute1	201	201	0	0	
 5ded:04cd	ovc27_rollAgainstStat	96	96	1	1	0x170,0x5c*1
 5ded:052d	ovc27_rollAgainstLevel	624	624	3	2	0,0x94f*2;0x170,0x5c*1
-5ded:079d	ovc27_usesRandBelow4	51	51	1	1	0x170,0x5c*1
+5ded:079d	ovc27_levelRoll	51	51	1	1	0x170,0x5c*1
 5ded:07d0	ovc27_compute2	400	400	7	1	near*7
-5ded:0960	ovc27_usesRandBelow5	165	165	3	3	0,0x2666*1;near*1;0x170,0x5c*1
+5ded:0960	ovc27_pickRandomTarget	165	165	3	3	0,0x2666*1;near*1;0x170,0x5c*1
 5ded:0a05	ovc27_spellNotice	701	701	13	10	0x170,0x5c*2;0x140,0x48*2;0x140,0x2f*2;0x148,0x43*1
 5ded:0cc2	ovc27_usesBlitGfxRect	784	784	6	4	near*2;0x118,0x34*2;0x170,0x25*1;0x230,0xa7*1
 5ded:0fd2	ovc27_spellHalfDamage	140	140	4	4	0x148,0x2f*1;0x160,0x25*1;0x170,0x7a*1;0xf8,0x39*1

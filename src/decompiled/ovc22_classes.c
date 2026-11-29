@@ -956,7 +956,7 @@ void __cdecl16far ovc22_assignBuildBudget(int entityIndex)
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 /* [R6] touches Entities */
 
-void __cdecl16far ovc22_usesEntities3(int entityIndex)
+void __cdecl16far ovc22_assignBuildBudget4(int entityIndex)
 
 {
   int far *budgetPtr;
@@ -1224,7 +1224,7 @@ void __cdecl16far upd_updateUnits(void)
             else if (((((bld_inst_t *)BldInstances + bldType)->ofs != 0 ||
                        *(int *)((int)&BldInstances[0].seg + (uint)bldType * 0xc) != 0) ||
                      (BuildingTypes[bldType].flags == '\x10')) &&
-                    (unitsSeg = ovc22_usesGOngoingBattle2
+                    (unitsSeg = ovc22_isOnScreenRow2
                                         (*(byte *)&units[unitIdx].x,*(byte *)&units[unitIdx].y),
                     (char)unitsSeg != '\0')) {
               found = 0x1;
@@ -1286,7 +1286,7 @@ void __cdecl16far upd_updateUnits(void)
                     else if (((((bld_inst_t *)BldInstances + bldType)->ofs != 0 ||
                                *(int *)((int)&BldInstances[0].seg + (uint)bldType * 0xc) != 0) ||
                              (BuildingTypes[bldType].flags == '\x10')) &&
-                            (unitsSeg = ovc22_usesGOngoingBattle2
+                            (unitsSeg = ovc22_isOnScreenRow2
                                                 (*(byte *)&units[unitIdx].x,
                                                  *(byte *)&units[unitIdx].y), (char)unitsSeg != '\0')
                             ) {
@@ -1836,7 +1836,7 @@ void __cdecl16far upd_updateUnits(void)
             }
           }
           ovc22_assignBuildBudget(idx);
-          ovc22_usesEntities3(idx);
+          ovc22_assignBuildBudget4(idx);
           ovc22_usesEntities4(idx);
         }
         budget = (uint)(Entities)[idx].base.animFrame -
@@ -2809,7 +2809,7 @@ uint16_t __cdecl16far ovc22_isOnScreenRow(byte x,byte y)
 
 /* [R6] touches GOngoingBattle, GfxRndSeed2 */
 
-uint16_t __cdecl16far ovc22_usesGOngoingBattle2(byte x,byte y)
+uint16_t __cdecl16far ovc22_isOnScreenRow2(byte x,byte y)
 
 {
   uint16_t retVal;          /* 0 or 1, the test's verdict */

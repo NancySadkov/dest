@@ -332,7 +332,7 @@ uint __cdecl16far ovc25_findUnitCell(int *x,uint *y)
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 /* [R6] touches EntityCount, Entities */
 
-void __cdecl16far ovc25_usesEntityCount(char partyIndex)
+void __cdecl16far ovc25_clearEntityFlag(char partyIndex)
 
 {
   byte *flagPtr;            /* &Entities[i] + 0x33, the flag byte cleared */
@@ -512,7 +512,7 @@ void __cdecl16far ovc25_spyReportNotice(void)
           }
         }
         else {
-          ovc25_usesEntityCount((byte)leaderIdx);
+          ovc25_clearEntityFlag((byte)leaderIdx);
           otherLeaderIdx = *((byte far *)GLeaderSheets[leaderIdx] + 0x49);
           if (0xe < (GLeaderSheets[leaderIdx])->unitsOnTile) {
             ovc25_usesAlignUp42((byte)leaderIdx,10,
@@ -540,7 +540,7 @@ void __cdecl16far ovc25_spyReportNotice(void)
         }
       }
       else {
-        ovc25_usesEntityCount((byte)leaderIdx);
+        ovc25_clearEntityFlag((byte)leaderIdx);
         if (9 < (GLeaderSheets[leaderIdx])->unitsOnTile) {
           entitiesSeg = (uint16_t)((ulong)Entities >> 0x10);
           ovc25_fillColumn((byte)leaderIdx,5,(Entities)[enemyIdx].base.x,
@@ -598,7 +598,7 @@ uint __cdecl16far ovc25_hasBuildingNear(uint16_t x,int y)
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 /* [R4] calls ovr_alignUp4 */
 
-int __cdecl16far ovc25_usesAlignUp46(uint16_t x,uint16_t y,char excluded,uint8_t *foundFlag)
+int __cdecl16far ovc25_countAtColumnExcluding(uint16_t x,uint16_t y,char excluded,uint8_t *foundFlag)
 
 {
   uint wantX;               /* alignUp4(x), the column being searched */
@@ -774,7 +774,7 @@ void ovc25_claimCell(void)
        (int)*(char *)(dirByte + 0x889);
   unitsRes = ovr_attact_canPlaceUnit(destX,destY);
   if ((char)unitsRes != '\0') {
-    result46 = ovc25_usesAlignUp46(destX,destY,
+    result46 = ovc25_countAtColumnExcluding(destX,destY,
                                 aiByte,
                                 (uint8_t *)CONCAT22(segArg,curSeg));
     candRec = result46;
@@ -798,7 +798,7 @@ void ovc25_claimCell(void)
     ovc25_claimCell();
     return;
   }
-  ovc25_usesAlignUp48();
+  ovc25_claimNearestCell();
   return;
 }
 
@@ -854,7 +854,7 @@ void ovc25_usesEntities(void)
 /* WARNING: Unknown calling convention -- yet parameter storage is locked */
 /* [R4] calls ovr_alignUp4 */
 
-void ovc25_usesAlignUp48(void)
+void ovc25_claimNearestCell(void)
 
 {
   uint alignedX;
@@ -883,10 +883,10 @@ void ovc25_usesAlignUp48(void)
          (int)*(char *)(dirByte + 0x889);
     unitsResult = ovr_attact_canPlaceUnit(destX,destY);
     if ((char)unitsResult == '\0') {
-      ovc25_usesAlignUp48();
+      ovc25_claimNearestCell();
       return;
     }
-    result46 = ovc25_usesAlignUp46(destX,destY,
+    result46 = ovc25_countAtColumnExcluding(destX,destY,
                                 aiByte,
                                 (uint8_t *)CONCAT22(arg00,curSeg));
     candRec = result46;

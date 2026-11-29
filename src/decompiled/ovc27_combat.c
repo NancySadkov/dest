@@ -400,7 +400,7 @@ uint __cdecl16far ovc27_rollAgainstLevel(agnt_t far *agnt,uint32_t reqRecord,int
 
 /* [R4] calls ovr_randBelow */
 
-int __cdecl16far ovc27_usesRandBelow4(byte level,byte threshold)
+int __cdecl16far ovc27_levelRoll(byte level,byte threshold)
 
 {
   uint16_t in_AX;
@@ -469,7 +469,7 @@ uint __cdecl16far ovc27_compute2(agnt_t far *agnt,int param,uint16_t arg3,uint16
       else {
         threshold = 4;
       }
-      result = ovc27_usesRandBelow4((((entity_t *)agnt->entity)->base).level,threshold);
+      result = ovc27_levelRoll((((entity_t *)agnt->entity)->base).level,threshold);
       if ((result & 0xff) == 0) {
         result = 0;
       }
@@ -485,7 +485,7 @@ uint __cdecl16far ovc27_compute2(agnt_t far *agnt,int param,uint16_t arg3,uint16
     }
   }
   else {
-    result = ovc27_usesRandBelow4((((entity_t *)agnt->entity)->base).level,1);
+    result = ovc27_levelRoll((((entity_t *)agnt->entity)->base).level,1);
     if ((result & 0xff) == 0) {
       result = 0;
     }
@@ -515,7 +515,7 @@ uint __cdecl16far ovc27_compute2(agnt_t far *agnt,int param,uint16_t arg3,uint16
 /* WARNING: Variable defined which should be unmapped: indexMap */
 /* [R4] calls ovr_randBelow */
 
-uint __cdecl16far ovc27_usesRandBelow5(agnt_t far *agnt)
+uint __cdecl16far ovc27_pickRandomTarget(agnt_t far *agnt)
 
 {
   uint in_AX;
@@ -567,7 +567,7 @@ uint __cdecl16far ovc27_spellNotice(int agntIndex)
   uint16_t textWidth;       /* 0x90, the notification width */
   uint16_t panRes;          /* ovr_audio_panFromX's result */
   uint16_t destXVal;        /* the destination x the spell frame puts the agent at */
-  uint spellRes;            /* ovc27_usesRandBelow5's result, the spell chosen */
+  uint spellRes;            /* ovc27_pickRandomTarget's result, the spell chosen */
   uint panRes2;             /* ovr_audio_panFromX's result for the cast sound */
   uint retVal;              /* the value every return path produces */
   int spellOfs;             /* spell * 0x21, an index into the spell table */
@@ -609,7 +609,7 @@ uint __cdecl16far ovc27_spellNotice(int agntIndex)
       return 0;
     }
     segTmp = segB;
-    spellRes = ovc27_usesRandBelow5((agnt_t far *)MK_FP(agntSeg,agnt));
+    spellRes = ovc27_pickRandomTarget((agnt_t far *)MK_FP(agntSeg,agnt));
     variant = (byte)spellRes;
     retVal = spellRes & 0xff;
     if (retVal == 0) {

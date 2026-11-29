@@ -9131,7 +9131,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 5087:1ab2	OVC22	L_OVC22_5087_1991_1AB2	Label	false
 5087:1ab5	OVC22	L_OVC22_5087_1991_1AB5	Label	false
 5087:1abe	OVC22	L_OVC22_5087_1991_1ABE	Label	false
-5087:1ac1	OVC22	ovc22_usesEntities3	Function	false
+5087:1ac1	OVC22	ovc22_assignBuildBudget4	Function	false
 5087:1ac7	OVC22	caseD_2	Label	false
 5087:1ae8	OVC22	L_OVC22_5087_1ac1_1AE8	Label	false
 5087:1b2d	OVC22	L_OVC22_5087_1ac1_1B2D	Label	false
@@ -9526,7 +9526,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 5087:5106	OVC22	L_OVC22_5087_503d_5106	Label	false
 5087:510a	OVC22	L_OVC22_5087_503d_510A	Label	false
 5087:510c	OVC22	L_OVC22_5087_503d_510C	Label	false
-5087:510e	OVC22	ovc22_usesGOngoingBattle2	Function	false
+5087:510e	OVC22	ovc22_isOnScreenRow2	Function	false
 5087:5143	OVC22	L_OVC22_5087_510e_5143	Label	false
 5087:514a	OVC22	L_OVC22_5087_510e_514A	Label	false
 5087:5171	OVC22	L_OVC22_5087_510e_5171	Label	false
@@ -9709,7 +9709,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 55fe:1e2f	OVC23	L_OVC23_55fe_184e_1E2F	Label	false
 55fe:1e83	OVC23	L_OVC23_55fe_184e_1E83	Label	false
 55fe:1e87	OVC23	createConstructionRecordFar	Function	false
-55fe:1ea9	OVC23	ovc23_usesBlitGfxRect	Function	false
+55fe:1ea9	OVC23	ovc23_drawBuildingFrame	Function	false
 55fe:1f22	OVC23	L_OVC23_55fe_1ea9_1F22	Label	false
 55fe:1f44	OVC23	L_OVC23_55fe_1ea9_1F44	Label	false
 55fe:1f92	OVC23	L_OVC23_55fe_1ea9_1F92	Label	false
@@ -9728,7 +9728,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 55fe:23c8	OVC23	L_OVC23_55fe_1ea9_23C8	Label	false
 55fe:23cb	OVC23	L_OVC23_55fe_1ea9_23CB	Label	false
 55fe:23d4	OVC23	L_OVC23_55fe_1ea9_23D4	Label	false
-55fe:23d8	OVC23	ovc23_usesBlitGfxRect2	Function	false
+55fe:23d8	OVC23	ovc23_drawBuildingFrame2	Function	false
 55fe:2423	OVC23	L_OVC23_55fe_23d8_2423	Label	false
 55fe:2446	OVC23	L_OVC23_55fe_23d8_2446	Label	false
 55fe:24b4	OVC23	L_OVC23_55fe_23d8_24B4	Label	false
@@ -10086,7 +10086,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 5b66:0800	OVC25	L_OVC25_5b66_0722_0800	Label	false
 5b66:0809	OVC25	L_OVC25_5b66_0722_0809	Label	false
 5b66:080b	OVC25	L_OVC25_5b66_0722_080B	Label	false
-5b66:080f	OVC25	ovc25_usesEntityCount	Function	false
+5b66:080f	OVC25	ovc25_clearEntityFlag	Function	false
 5b66:081a	OVC25	L_OVC25_5b66_080f_081A	Label	false
 5b66:084d	OVC25	L_OVC25_5b66_080f_084D	Label	false
 5b66:084e	OVC25	L_OVC25_5b66_080f_084E	Label	false
@@ -10146,7 +10146,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 5b66:11bf	OVC25	L_OVC25_5b66_112d_11BF	Label	false
 5b66:11c0	OVC25	L_OVC25_5b66_112d_11C0	Label	false
 5b66:11c7	OVC25	L_OVC25_5b66_112d_11C7	Label	false
-5b66:11cb	OVC25	ovc25_usesAlignUp46	Function	false
+5b66:11cb	OVC25	ovc25_countAtColumnExcluding	Function	false
 5b66:11f2	OVC25	L_OVC25_5b66_11cb_11F2	Label	false
 5b66:1252	OVC25	L_OVC25_5b66_11cb_1252	Label	false
 5b66:12c4	OVC25	L_OVC25_5b66_11cb_12C4	Label	false
@@ -10177,7 +10177,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 5b66:1654	OVC25	L_OVC25_5b66_131f_1654	Label	false
 5b66:1667	OVC25	ovc25_usesEntities	Function	false
 5b66:1678	OVC25	L_OVC25_5b66_1667_1678	Label	false
-5b66:170e	OVC25	ovc25_usesAlignUp48	Function	false
+5b66:170e	OVC25	ovc25_claimNearestCell	Function	false
 5b66:1723	OVC25	OVC25_5b66_131f_entry	Function	false
 5b66:1726	OVC25	L_OVC25_5b66_1723_1726	Label	false
 5b66:1737	OVC25	L_OVC25_5b66_1723_1737	Label	false
@@ -10321,7 +10321,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 5ded:0777	OVC27	L_OVC27_5ded_052d_0777	Label	false
 5ded:0798	OVC27	L_OVC27_5ded_052d_0798	Label	false
 5ded:079a	OVC27	L_OVC27_5ded_052d_079A	Label	false
-5ded:079d	OVC27	ovc27_usesRandBelow4	Function	false
+5ded:079d	OVC27	ovc27_levelRoll	Function	false
 5ded:07ac	OVC27	L_OVC27_5ded_079d_07AC	Label	false
 5ded:07c8	OVC27	L_OVC27_5ded_079d_07C8	Label	false
 5ded:07cc	OVC27	L_OVC27_5ded_079d_07CC	Label	false
@@ -10340,7 +10340,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 5ded:08e8	OVC27	L_OVC27_5ded_07d0_08E8	Label	false
 5ded:095b	OVC27	L_OVC27_5ded_07d0_095B	Label	false
 5ded:095d	OVC27	L_OVC27_5ded_07d0_095D	Label	false
-5ded:0960	OVC27	ovc27_usesRandBelow5	Function	false
+5ded:0960	OVC27	ovc27_pickRandomTarget	Function	false
 5ded:0975	OVC27	L_OVC27_5ded_0960_0975	Label	false
 5ded:0990	OVC27	L_OVC27_5ded_0960_0990	Label	false
 5ded:09d3	OVC27	L_OVC27_5ded_0960_09D3	Label	false
