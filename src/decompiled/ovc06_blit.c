@@ -563,7 +563,7 @@ void __cdecl16far gfxRlePrepare(far_t gfx,int x,int y,int *rectOfs,char scale,ch
     }
     spanW = (rectRight - (int)colCursor) + 1;
     if (0 < (int)spanW) {
-      dstPtr = (char *)((int)colCursor + dstRow * 0x140);
+  dstPtr = (char *)(dstRow * 0x140 + colCursor);
       srcPtr = (char *)rectOfs[4];
       bitMask = 1;
       if (scale == '\0') {

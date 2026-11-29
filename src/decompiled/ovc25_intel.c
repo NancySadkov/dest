@@ -699,19 +699,19 @@ void ovc25_claimCell(void)
   uint16_t segArg;         /* the segment handed to the trailing call */
   
   entSeg = (uint16_t)((ulong)Entities >> 0x10);
-  if (*(char *)((int)Entities + srcIdx * 0x37 + 0x19) != '\0') {
+  if (*((char *)&Entities[srcIdx] + 0x19) != '\0') {
     OVC25_5b66_131f_entry();
     return;
   }
-  *(undefined1 *)((int)Entities + srcIdx * 0x37 + 0x19) = 1;
+  *((undefined1 *)&Entities[srcIdx] + 0x19) = 1;
   classByte =
-       *(undefined1 *)((int)Entities + srcIdx * 0x37 + 0x1a);
+       *((undefined1 *)&Entities[srcIdx] + 0x1a);
   byteB =
-       *(undefined1 *)((int)Entities + srcIdx * 0x37 + 0xd);
+       *((undefined1 *)&Entities[srcIdx] + 0xd);
   aiByte =
        AgntGs[(uint)byteB].ai;
   entSeg = (uint16_t)((ulong)Entities >> 0x10);
-  if ((*(char *)((int)Entities + srcIdx * 0x37 + 0x18) != '\0') ||
+  if ((*((char *)&Entities[srcIdx] + 0x18) != '\0') ||
      (aiByte != '\0')) {
     if (aiByte == '\0') {
       OVC25_5b66_131f_entry();
@@ -723,7 +723,7 @@ void ovc25_claimCell(void)
       return;
     }
   }
-  targetX = ovr_alignUp4(*(int *)((int)Entities + srcIdx * 0x37),0,0);
+  targetX = ovr_alignUp4(*(int *)&Entities[srcIdx],0,0);
   destX = targetX;
   entSeg = (uint16_t)((ulong)Entities >> 0x10);
   if (((*(int *)(result46 + srcIdx * 0x37 + 8) == 0) &&

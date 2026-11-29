@@ -16,7 +16,7 @@ void __cdecl16far stshInitTxtFiles(char grab)
   undefined1 *entryBase;     /* the table the entries are written into */
   far_t dst;
   far_t far *stkEntry;      /* the caller's record pointer */
-  uint auStack_8a [67];
+  uint ptrList [67];      /* the (offsets, segments) list the entries are written to */
   uint8_t i;
   
   dst.seg = _SS;
@@ -31,7 +31,7 @@ void __cdecl16far stshInitTxtFiles(char grab)
     else {
       entryBase = &stk_ff74;
       pfVar1 = ovr_stshStoreFile_2(*(far_t far **)(entryBase + (uint)i * 4),
-                                   (char *)(ulong)auStack_8a[(uint)i * 2],
+                                   (char *)(ulong)ptrList[(uint)i * 2],
                                    (uint16_t)stkEntry);
       *(int *)((uint)i * 4 + -0x6c6e) = (int)entryBase;
       *(uint16_t *)((uint)i * 4 + -0x6c70) =(uint16_t)( pfVar1);
