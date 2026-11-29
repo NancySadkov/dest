@@ -138,20 +138,26 @@ def main():
     # The recovered CRT (crtl.c) is the program's own runtime, so it is linked by
     # default; --without-crtl reproduces the older, startup-only link.
     #
-    # Measured 2026-11-29, and worth knowing before retrying the split: crtl.c defines 127
-    # functions, 119 referenced from other modules, and it is a *linker segment*, not a semantic
-    # unit - Turbo C's runtime plus game code the linker placed there.  Splitting it into
-    # util.c (18 game helpers: audio, XMS/EMS block layer, stsh scan, rand8/srand8, IO-error
-    # handler) and rtc.c (20 compiler-helper symbols: LXMUL@/LDIV@/... that Ghidra spells
-    # LDIV_at_) makes the no-CRT link close with 0 undefined symbols, i.e. the toolchain CRT is
-    # sufficient - which is what AGENTS.md asks for.  But both links then produced an EXE that
-    # exits to DOS immediately (DS=PSP, CS=F000 idle) instead of reaching the first prompt, so
-    # the split was not landed: the original's entry point (`startx`) lives in the recovered CRT,
-    # and the toolchain startup that replaces it runs but the program returns early.  The working
-    # tree is preserved as tmp/refactor/{util.c,rtc.c} plus tmp/refactor_util_crt.patch.
-    if "--without-crtl" in sys.argv:
+    # Measured 2026-11-29: crtl.c defines 127 functions, 119 referenced from other modules, and it
+    # is a *linker segment*, not a semantic unit - Turbo C's runtime plus game code the linker
+    # placed there.  Split into util.c (18 game helpers: audio, XMS/EMS block layer, stsh scan,
+    # rand8/srand8, IO-error handler) and rtc.c (20 compiler-helper symbols Ghidra spells
+    # LDIV_at_ for Turbo C's LDIV@), the recovered CRT is not needed for the link: with it excluded
+    # the link closes with 0 undefined symbols, i.e. the toolchain CRT is sufficient.
+    #
+    # It is still not the default, and the measurements say why.  The library must match the
+    # startup's model: C0L (large startup) + CM.LIB (medium) linked but the image exited to DOS
+    # before main (DS=PSP 0749, CS=F000 idle); C0L + CL.LIB (TCLIB=CL.LIB) reaches main - the
+    # DGROUP marker proved it - and blocks in the same BIOS key read as the original (DS=DGROUP,
+    # CS=F000:CFA1).  But that result is layout-sensitive: deleting the 3-byte diagnostic marker
+    # from main made the identical configuration exit immediately again.  So the split exposes a
+    # latent startup bug (far-pointer tables and the hard-coded original-CRT segment in
+    # _exitbuf/_exitfopen/_exitopen are the prime suspects) rather than being blocked on the entry.
+    # Working tree: tmp/refactor/{util.c,rtc.c}; analysis: tmp/crtl_split_findings.md.
+    if "--with-crtl" not in sys.argv:
         objs = [o for o in objs if o.upper() != "CRTL.OBJ"]
-    print("objects:", len(objs), "(crtl excluded)" if "--without-crtl" in sys.argv else "")
+    print("objects:", len(objs),
+          "(with crtl)" if "--with-crtl" in sys.argv else "(crtl excluded)")
     bat = ["@echo off", "set PATH=D:\\BIN", "set LIB=D:\\LIB"]
     # TLINK syntax: <objs>,<exe>,<map>,<libs>  -- the comma after the last object
     # is what separates inputs from outputs
