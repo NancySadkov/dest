@@ -1423,7 +1423,7 @@ void __cdecl16far saveui_configureNewWorld(void)
       Difficulty = bStack_b;
       worldIndex = worldIdx;
       ovr_say((char *)"Resetting game...",0);
-      ovr_init_usesClearEntities();
+      ovr_init_resetGameState();
       ovr_say((char *)"New world complete.",0);
     }
   }

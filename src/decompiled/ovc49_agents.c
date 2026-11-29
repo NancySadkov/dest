@@ -401,7 +401,7 @@ void __cdecl16far ovc49_textLongerParalyzed(agnt_t far *agnt,byte param)
                 if ((((((agntG_t far *)agnt_00->gdata)->flags & 1) == 0) ||
                     ((((entity_t *)agnt_00->entity)->base).level < 2)) ||
                    ((rollOk = ovr_ovc27_rollAgainstStat(agnt_00,mode,mode,2), (char)rollOk == '\0' ||
-                    (ok = ovr_agnt_usesStrengthMax
+                    (ok = ovr_agnt_findPlacementCell
                                        (agnt_00,(byte *)CONCAT13((char)((uint)&agntIndex >> 8),
                                                                  CONCAT12((char)&agntIndex,agntSeg)
                                                                 )), ok == '\0')))) {

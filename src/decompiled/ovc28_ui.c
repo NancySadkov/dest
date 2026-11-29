@@ -612,7 +612,7 @@ uint16_t __cdecl16far ovc28_usesScreenMode(far_t entries,uint count)
     else {
       ovc28_textHalflingCastle();
       index = MouseX - 0xc >> 1;
-      ovr_ovc13_usesBlitLoadRleGfx2(index,MouseY - 7,'\x01');
+      ovr_ovc13_setGridOriginWindow(index,MouseY - 7,'\x01');
       result = 0xfe;
     }
   }

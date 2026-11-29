@@ -1174,7 +1174,7 @@ L_OVC15_4207_1ffe_2193:
         }
         agnt_00->visited = 0x1;
         _fmemmove((char far *)MK_FP(SEG_OF(Agnts),(char *)&Agnts[agntIndex].x),(char *)agnt,0x34);
-        ovr_agnt_usesAgntCount5(agntIndex + 1);
+        ovr_agnt_shiftGridIndices(agntIndex + 1);
         ovr_ovc49_fillGridCells((char)agntIndex + 1,(agnt_t far *)&Agnts[agntIndex].x,SEG_OF(Agnts),0);
         AgntCount = AgntCount + 1;
         for (agntLoop = 0; agntLoop < (int)(uint)AgntCount; agntLoop = agntLoop + 1) {

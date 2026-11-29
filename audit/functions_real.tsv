@@ -310,7 +310,7 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 22c4:003e	ovr_say	5	9	0	0	
 22c4:0048	ovr_resetTextBlitCycle	5	3	0	0	
 22c4:004d	ovr_inputUpdate	5	3	0	0	
-22c4:0052	ovr_font_usesMiceBlitRect	5	3	0	0	
+22c4:0052	ovr_font_waitMessage	5	3	0	0	
 22c4:0057	ovr_blitLabel	5	3	0	0	
 22c4:005c	ovr_drawTextAt	5	940	4	4	0x3fcd,0*1;near*1;0,0x2e*1;0x3fcd,3*1
 22cb:0020	ovr_grabLbm	5	3	0	0	
@@ -326,7 +326,7 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 22d3:0043	ovr_blit_gradientV	5	3	0	0	
 22d3:0048	ovr_blit_gradientLine	5	3	0	0	
 22d3:004d	ovr_gfxInitRand	5	3	0	0	
-22d3:0052	ovr_blit_usesBlitGfxN2	5	13	0	0	
+22d3:0052	ovr_blit_gradientBand	5	13	0	0	
 22d3:0061	ovr_blitGfxN	5	695	4	4	0x3fcd,0*1;near*1;0,0x2e*1;0x3fcd,3*1
 22da:0020	ovr_ovc07_fillTriangle	5	4	0	0	
 22da:0025	ovr_ovc07_clipFillRect	5	3	0	0	
@@ -343,7 +343,7 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 22de:0048	ovr_miceSaveArea	5	544	4	4	0x3fcd,0*1;near*1;0,0x2e*1;0x3fcd,3*1
 22e3:0025	ovr_init_game	5	3	0	0	
 22e3:002a	ovr_init_textFilename	5	3	0	0	
-22e3:002f	ovr_init_usesClearEntities	5	3	0	0	
+22e3:002f	ovr_init_resetGameState	5	3	0	0	
 22e3:0034	ovr_freeGameResources	5	4	0	0	
 22e3:0039	ovr_chpath	5	6	0	0	
 22e3:0043	ovr_init_drawMenuScreen	5	3	0	0	
@@ -361,7 +361,7 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 22e3:007f	ovr_init_cfg	5	4	0	0	
 22e3:0084	ovr_init_rebuildMapFlags	5	4	0	0	
 22e3:0089	ovr_init_initGUnits	5	4	0	0	
-22e3:008e	ovr_init_usesGMapCells	5	3	0	0	
+22e3:008e	ovr_init_cellsFilled	5	3	0	0	
 22e3:0093	ovr_clearEntities	5	3	0	0	
 22e3:0098	ovr_init_getMapCell	5	3	0	0	
 22e3:009d	ovr_init_setMapCell	5	14	0	0	
@@ -370,7 +370,7 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 22ef:0034	ovr_constr_redrawBattleView	5	4	0	0	
 22ef:0039	ovr_constr_flushDirtyRects	5	3	0	0	
 22ef:003e	ovr_blitRect	5	9	0	0	
-22ef:0048	ovr_constr_usesBlitRect4	5	4	0	0	
+22ef:0048	ovr_constr_drawBuildScreen	5	4	0	0	
 22ef:004d	ovr_constr_drawSquare	5	8	0	0	
 22ef:0057	ovr_constr_compute1	5	4	0	0	
 22ef:005c	ovr_constr_blitRowObjects	5	4	0	0	
@@ -402,7 +402,7 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 22ff:0061	ovr_agnt_acquireTarget	5	3	0	0	
 22ff:0066	ovr_agnt_compute13	5	3	0	0	
 22ff:006b	ovr_agnt_compute16_8	5	3	0	0	
-22ff:0070	ovr_agnt_usesStrengthMax	5	3	0	0	
+22ff:0070	ovr_agnt_findPlacementCell	5	3	0	0	
 22ff:0075	ovr_agnt_computeFrameExtents	5	4	0	0	
 22ff:007a	ovr_agnt_compute4	5	13	0	0	
 22ff:0089	ovr_agnt_sortByY	5	8	0	0	
@@ -412,11 +412,11 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 22ff:00a7	ovr_agnt_compute12	5	3	0	0	
 22ff:00ac	ovr_agnt_setAnimation	5	3	0	0	
 22ff:00b1	ovr_agnt_drawSpriteFrame	5	8	0	0	
-22ff:00bb	ovr_agnt_usesAgntCount4	5	9	0	0	
-22ff:00c5	ovr_agnt_usesAgntCount5	5	213	0	0	
+22ff:00bb	ovr_agnt_removeFromGrid	5	9	0	0	
+22ff:00c5	ovr_agnt_shiftGridIndices	5	213	0	0	
 230c:0020	ovr_ovc13_drawTerrainPanel	5	3	0	0	
 230c:0025	ovr_ovc13_drawCells	5	4	0	0	
-230c:002a	ovr_ovc13_usesBlitLoadRleGfx2	5	4	0	0	
+230c:002a	ovr_ovc13_setGridOriginWindow	5	4	0	0	
 230c:002f	ovr_ovc13_setGridOrigin	5	3	0	0	
 230c:0034	ovr_ovc13_usesBlitRect	5	3	0	0	
 230c:0039	ovr_ovc13_blitAnimFrame	5	18	0	0	
@@ -554,7 +554,7 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 236f:005c	ovr_ovc23_tickRecordsAt	5	3	0	0	
 236f:0061	ovr_ovc23_findClearColumn	5	3	0	0	
 236f:0066	ovr_ovc23_compute2	5	259	1	1	[bp+di]*1
-2379:0020	ovr_ovc24_usesAlignUp4	5	4	0	0	
+2379:0020	ovr_ovc24_flagSharedCells	5	4	0	0	
 2379:0025	ovr_ovc24_removeOtherEntities	5	3	0	0	
 2379:002a	ovr_ovc24_checkStrongholds	5	3	0	0	
 2379:002f	ovr_ovc24_textArena	5	18	1	1	[bp+di]*1
@@ -790,7 +790,7 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 302d:0634	blitLabel	182	182	1	1	near*1
 302d:06ea	font_textWidth	65	65	0	0	
 302d:072b	inputUpdate	224	224	6	5	0xf0,0x34*2;0x128,0x25*1;0xf0,0x20*1;0x158,0x34*1
-302d:080b	font_usesMiceBlitRect	228	228	8	6	0x140,0x43*2;0xf0,0x34*2;near*1;0x128,0x25*1
+302d:080b	font_waitMessage	228	228	8	6	0x140,0x43*2;0xf0,0x34*2;near*1;0x128,0x25*1
 302d:08ef	drawTextAt	262	262	5	5	0xe0,0x43*1;0x118,0x2a*1;near*1;0,0x2d9b*1
 302d:09f5	drawAnimTextAt	38	38	2	1	near*2
 302d:0a1b	say	21	21	1	1	near*1
@@ -816,7 +816,7 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 317e:0ebe	blit_compute1	191	191	0	0	
 317e:0f7d	blit_gradientLine	627	627	5	5	0x170,0x20*1;0x108,0x20*1;0x120,0x2f*1;[bp-4]*1
 317e:11f0	gfxInitRand	80	80	2	2	0,0x730*1;0x170,0x5c*1
-317e:1240	blit_usesBlitGfxN2	519	519	5	3	0x120,0x2f*2;near*2;0x120,0x2a*1
+317e:1240	blit_gradientBand	519	519	5	3	0x120,0x2f*2;near*2;0x120,0x2a*1
 32c9:0000	ovc07_swapWords	38	38	0	0	
 32c9:0026	ovc07_signum	30	30	0	0	
 32c9:0044	ovc07_fillTriangle	896	896	8	5	near*3;0xe0,0x9d*2;0xe0,0xa2*1;0,0x2747*1
@@ -845,11 +845,11 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 3381:1697	init_initGUnits	88	88	0	0	
 3381:16ef	init_buffers	249	249	9	3	0x170,0x43*6;near*2;0,0x2642*1
 3381:17e8	init_computeMaxSquares	1845	1845	9	4	0x108,0x20*4;0,0x2747*2;0xf0,0x7a*2;0,0x94f*1
-3381:1f1d	init_usesGMapCells	140	140	0	0	
+3381:1f1d	init_cellsFilled	140	140	0	0	
 3381:1fa9	clearEntities	17	17	0	0	
 3381:1fba	freeLeaderData	308	308	7	3	0x170,0x70*5;0x170,0x6b*1;0x128,0x39*1
 3381:20ee	freeGameResources	19	19	2	2	0x140,0x39*1;near*1
-3381:2101	init_usesClearEntities	573	573	13	9	near*4;0x170,0x5c*2;0x158,0x2a*1;0x1a8,0x20*1
+3381:2101	init_resetGameState	573	573	13	9	near*4;0x170,0x5c*2;0x158,0x2a*1;0x1a8,0x20*1
 3381:233e	init_getMapCell	60	60	0	0	
 3381:237a	init_setMapCell	59	59	0	0	
 3381:23b5	init_getMapFlags	68	68	0	0	
@@ -878,7 +878,7 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 36ce:0995	constr_drawPieceIcons	5151	5151	72	20	near*32;0x120,0x20*8;0,0x2747*7;0x118,0x34*5
 36ce:1db4	constr_flushDirtyRects	194	194	11	7	near*3;0x128,0x20*2;0x128,0x25*2;0x170,0x43*1
 36ce:1e76	constr_usesBlitRect3	134	134	8	7	near*2;0x170,0x43*1;0x100,0x25*1;0x128,0x20*1
-36ce:1efc	constr_usesBlitRect4	157	157	6	4	near*3;0x170,0x43*1;0x100,0x25*1;0x170,0x70*1
+36ce:1efc	constr_drawBuildScreen	157	157	6	4	near*3;0x170,0x43*1;0x100,0x25*1;0x170,0x70*1
 36ce:1f99	constr_drawTiles	4306	4306	65	11	near*35;0x120,0x20*12;0x118,0x34*6;0x118,0x43*3
 36ce:306b	constr_checkPlacement	263	263	0	0	
 36ce:3172	constr_placementQuality	624	624	4	1	0xe0,0x39*4
@@ -901,7 +901,7 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 3b1d:0079	agnt_compute3	62	62	1	1	0x270,0x2a*1
 3b1d:00b7	agnt_compute4	23	23	0	0	
 3b1d:00ce	agnt_computeFrameExtents	856	856	1	1	near*1
-3b1d:0426	agnt_usesStrengthMax	1304	1304	1	1	near*1
+3b1d:0426	agnt_findPlacementCell	1304	1304	1	1	near*1
 3b1d:093e	agnt_directionTo	277	277	2	1	0x120,0x2f*2
 3b1d:0a53	agnt_resetRecord	58	58	0	0	
 3b1d:0a8d	agnt_compute5	18	18	0	0	
@@ -918,8 +918,8 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 3b1d:1035	agnt_drawSpriteFrame	396	396	3	3	0x170,0x25*1;0x118,0x34*1;near*1
 3b1d:11c1	agnt_compute13	74	74	0	0	
 3b1d:120b	agnt_remapGridRefs	946	946	0	0	
-3b1d:15bd	agnt_usesAgntCount4	272	272	0	0	
-3b1d:16cd	agnt_usesAgntCount5	178	178	0	0	
+3b1d:15bd	agnt_removeFromGrid	272	272	0	0	
+3b1d:16cd	agnt_shiftGridIndices	178	178	0	0	
 3b1d:177f	agnt_sortByY	492	492	8	3	0,0x261e*4;0,0x26d7*2;near*2
 3b1d:196b	agnt_releaseEntity	117	117	0	0	
 3b1d:19e0	agnt_usesFmFreeAudio	248	248	9	6	0x170,0x70*2;0x140,0x39*2;0x118,0x20*2;0x160,0x98*1
@@ -945,7 +945,7 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 3d16:113d	ovc13_drawWindowEntities	544	544	4	2	near*2;0xe0,0x9d*2
 3d16:135d	ovc13_drawPanelHighlight	507	507	7	2	0xe0,0x9d*6;0x190,0x34*1
 3d16:1558	ovc13_drawTerrainPanel	1005	1005	18	9	near*5;0x138,0x57*4;0xe0,0x9d*2;0x120,0x25*2
-3d16:1945	ovc13_usesBlitLoadRleGfx2	188	188	3	3	0x118,0x2a*1;0x158,0x20*1;0x230,0x75*1
+3d16:1945	ovc13_setGridOriginWindow	188	188	3	3	0x118,0x2a*1;0x158,0x20*1;0x230,0x75*1
 3d16:1a01	ovc13_setGridOrigin	188	188	3	3	0x118,0x2a*1;0x158,0x20*1;0x230,0x75*1
 3d16:1abd	ovc13_usesBlitRect	126	126	5	5	0x128,0x20*1;near*1;0x128,0x25*1;0x138,0x3e*1
 3d16:1b3b	ovc13_drawHighlightedUnits	505	505	3	1	0xe0,0x9d*3
@@ -1197,7 +1197,7 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 55fe:2e4c	ovc23_drownUnitsAt	324	324	5	5	near*1;0x160,0x2a*1;0x170,0x7a*1;0xf8,0x39*1
 55fe:2f90	ovc23_countRecordsByKind	360	360	1	1	0,0x2666*1
 55fe:3450	alignUp4	14	14	0	0	
-5943:000e	ovc24_usesAlignUp4	392	392	2	1	near*2
+5943:000e	ovc24_flagSharedCells	392	392	2	1	near*2
 5943:0196	ovc24_adjustedLevel	216	216	2	2	0x148,0x48*1;0x1f0,0x48*1
 5943:026e	ovc24_textKill	2796	2796	39	15	near*8;0x170,0x5c*6;0x148,0x48*4;0,0x2666*3
 5943:0d5a	ovc24_removeOtherEntities	685	685	12	6	near*5;0x140,0x20*2;0x160,0x34*2;0x1a0,0x34*1

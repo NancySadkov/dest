@@ -12,7 +12,7 @@
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 /* [R4] calls alignUp4 */
 
-void __cdecl16far ovc24_usesAlignUp4(void)
+void __cdecl16far ovc24_flagSharedCells(void)
 
 {
   /* Re-derived.  Clears the shared-cell flag on every entity, then flags each pair of
@@ -632,7 +632,7 @@ L_OVC24_5943_112e_1255:
         (GLeaderSheets[leaderIndex])->active = 0;
         flagB = true;
         ovr_manage_mapPartySlots();
-        ovr_font_usesMiceBlitRect(0x5a);
+        ovr_font_waitMessage(0x5a);
         _fmemset(MK_FP(_SS, &flagMask), 0, 2);
         if (side == 0) {
           probeOfs = (uint)(GLeaderSheets[leaderIndex])->classStr * 0x95;
@@ -700,7 +700,7 @@ L_OVC24_5943_112e_15E7:
         CurMusicType = 0x54;
         ovr_play_sfx(84,0,0);
         ovr_uiNotify((char *)"You have defeated all enemies.",0x2410,0);
-        ovr_font_usesMiceBlitRect(messageDelayTicks << 4);
+        ovr_font_waitMessage(messageDelayTicks << 4);
         if (gameOver == '\0') {
           ovr_inputUpdate((ulong)messageDelayTicks << 4);
         }

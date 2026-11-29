@@ -310,7 +310,7 @@ address	block	name	size	default
 22c4:003e	OVR03	ovr_say	5	false
 22c4:0048	OVR03	ovr_resetTextBlitCycle	5	false
 22c4:004d	OVR03	ovr_inputUpdate	5	false
-22c4:0052	OVR03	ovr_font_usesMiceBlitRect	5	false
+22c4:0052	OVR03	ovr_font_waitMessage	5	false
 22c4:0057	OVR03	ovr_blitLabel	5	false
 22c4:005c	OVR03	ovr_drawTextAt	5	false
 22cb:0020	OVR04	ovr_grabLbm	5	false
@@ -326,7 +326,7 @@ address	block	name	size	default
 22d3:0043	OVR06	ovr_blit_gradientV	5	false
 22d3:0048	OVR06	ovr_blit_gradientLine	5	false
 22d3:004d	OVR06	ovr_gfxInitRand	5	false
-22d3:0052	OVR06	ovr_blit_usesBlitGfxN2	5	false
+22d3:0052	OVR06	ovr_blit_gradientBand	5	false
 22d3:0061	OVR06	ovr_blitGfxN	5	false
 22da:0020	OVR07	ovr_ovc07_fillTriangle	5	false
 22da:0025	OVR07	ovr_ovc07_clipFillRect	5	false
@@ -343,7 +343,7 @@ address	block	name	size	default
 22de:0048	OVR08	ovr_miceSaveArea	5	false
 22e3:0025	OVR09	ovr_init_game	5	false
 22e3:002a	OVR09	ovr_init_textFilename	5	false
-22e3:002f	OVR09	ovr_init_usesClearEntities	5	false
+22e3:002f	OVR09	ovr_init_resetGameState	5	false
 22e3:0034	OVR09	ovr_freeGameResources	5	false
 22e3:0039	OVR09	ovr_chpath	5	false
 22e3:0043	OVR09	ovr_init_drawMenuScreen	5	false
@@ -361,7 +361,7 @@ address	block	name	size	default
 22e3:007f	OVR09	ovr_init_cfg	5	false
 22e3:0084	OVR09	ovr_init_rebuildMapFlags	5	false
 22e3:0089	OVR09	ovr_init_initGUnits	5	false
-22e3:008e	OVR09	ovr_init_usesGMapCells	5	false
+22e3:008e	OVR09	ovr_init_cellsFilled	5	false
 22e3:0093	OVR09	ovr_clearEntities	5	false
 22e3:0098	OVR09	ovr_init_getMapCell	5	false
 22e3:009d	OVR09	ovr_init_setMapCell	5	false
@@ -370,7 +370,7 @@ address	block	name	size	default
 22ef:0034	OVR10	ovr_constr_redrawBattleView	5	false
 22ef:0039	OVR10	ovr_constr_flushDirtyRects	5	false
 22ef:003e	OVR10	ovr_blitRect	5	false
-22ef:0048	OVR10	ovr_constr_usesBlitRect4	5	false
+22ef:0048	OVR10	ovr_constr_drawBuildScreen	5	false
 22ef:004d	OVR10	ovr_constr_drawSquare	5	false
 22ef:0057	OVR10	ovr_constr_compute1	5	false
 22ef:005c	OVR10	ovr_constr_blitRowObjects	5	false
@@ -402,7 +402,7 @@ address	block	name	size	default
 22ff:0061	OVR12	ovr_agnt_acquireTarget	5	false
 22ff:0066	OVR12	ovr_agnt_compute13	5	false
 22ff:006b	OVR12	ovr_agnt_compute16_8	5	false
-22ff:0070	OVR12	ovr_agnt_usesStrengthMax	5	false
+22ff:0070	OVR12	ovr_agnt_findPlacementCell	5	false
 22ff:0075	OVR12	ovr_agnt_computeFrameExtents	5	false
 22ff:007a	OVR12	ovr_agnt_compute4	5	false
 22ff:0089	OVR12	ovr_agnt_sortByY	5	false
@@ -412,11 +412,11 @@ address	block	name	size	default
 22ff:00a7	OVR12	ovr_agnt_compute12	5	false
 22ff:00ac	OVR12	ovr_agnt_setAnimation	5	false
 22ff:00b1	OVR12	ovr_agnt_drawSpriteFrame	5	false
-22ff:00bb	OVR12	ovr_agnt_usesAgntCount4	5	false
-22ff:00c5	OVR12	ovr_agnt_usesAgntCount5	5	false
+22ff:00bb	OVR12	ovr_agnt_removeFromGrid	5	false
+22ff:00c5	OVR12	ovr_agnt_shiftGridIndices	5	false
 230c:0020	OVR13	ovr_ovc13_drawTerrainPanel	5	false
 230c:0025	OVR13	ovr_ovc13_drawCells	5	false
-230c:002a	OVR13	ovr_ovc13_usesBlitLoadRleGfx2	5	false
+230c:002a	OVR13	ovr_ovc13_setGridOriginWindow	5	false
 230c:002f	OVR13	ovr_ovc13_setGridOrigin	5	false
 230c:0034	OVR13	ovr_ovc13_usesBlitRect	5	false
 230c:0039	OVR13	ovr_ovc13_blitAnimFrame	5	false
@@ -554,7 +554,7 @@ address	block	name	size	default
 236f:005c	OVR23	ovr_ovc23_tickRecordsAt	5	false
 236f:0061	OVR23	ovr_ovc23_findClearColumn	5	false
 236f:0066	OVR23	ovr_ovc23_compute2	5	false
-2379:0020	OVR24	ovr_ovc24_usesAlignUp4	5	false
+2379:0020	OVR24	ovr_ovc24_flagSharedCells	5	false
 2379:0025	OVR24	ovr_ovc24_removeOtherEntities	5	false
 2379:002a	OVR24	ovr_ovc24_checkStrongholds	5	false
 2379:002f	OVR24	ovr_ovc24_textArena	5	false
@@ -790,7 +790,7 @@ address	block	name	size	default
 302d:0634	OVC03_font.c	blitLabel	182	false
 302d:06ea	OVC03_font.c	font_textWidth	65	false
 302d:072b	OVC03_font.c	inputUpdate	224	false
-302d:080b	OVC03_font.c	font_usesMiceBlitRect	228	false
+302d:080b	OVC03_font.c	font_waitMessage	228	false
 302d:08ef	OVC03_font.c	drawTextAt	262	false
 302d:09f5	OVC03_font.c	drawAnimTextAt	38	false
 302d:0a1b	OVC03_font.c	say	21	false
@@ -816,7 +816,7 @@ address	block	name	size	default
 317e:0ebe	OVC06_blit.c	blit_compute1	191	false
 317e:0f7d	OVC06_blit.c	blit_gradientLine	627	false
 317e:11f0	OVC06_blit.c	gfxInitRand	80	false
-317e:1240	OVC06_blit.c	blit_usesBlitGfxN2	519	false
+317e:1240	OVC06_blit.c	blit_gradientBand	519	false
 32c9:0000	OVC07	ovc07_swapWords	38	false
 32c9:0026	OVC07	ovc07_signum	30	false
 32c9:0044	OVC07	ovc07_fillTriangle	896	false
@@ -845,11 +845,11 @@ address	block	name	size	default
 3381:1697	OVC09_init.c	init_initGUnits	88	false
 3381:16ef	OVC09_init.c	init_buffers	249	false
 3381:17e8	OVC09_init.c	init_computeMaxSquares	1845	false
-3381:1f1d	OVC09_init.c	init_usesGMapCells	140	false
+3381:1f1d	OVC09_init.c	init_cellsFilled	140	false
 3381:1fa9	OVC09_init.c	clearEntities	17	false
 3381:1fba	OVC09_init.c	freeLeaderData	308	false
 3381:20ee	OVC09_init.c	freeGameResources	19	false
-3381:2101	OVC09_init.c	init_usesClearEntities	573	false
+3381:2101	OVC09_init.c	init_resetGameState	573	false
 3381:233e	OVC09_init.c	init_getMapCell	60	false
 3381:237a	OVC09_init.c	init_setMapCell	59	false
 3381:23b5	OVC09_init.c	init_getMapFlags	68	false
@@ -878,7 +878,7 @@ address	block	name	size	default
 36ce:0995	OVC10_constr.c	constr_drawPieceIcons	5151	false
 36ce:1db4	OVC10_constr.c	constr_flushDirtyRects	194	false
 36ce:1e76	OVC10_constr.c	constr_usesBlitRect3	134	false
-36ce:1efc	OVC10_constr.c	constr_usesBlitRect4	157	false
+36ce:1efc	OVC10_constr.c	constr_drawBuildScreen	157	false
 36ce:1f99	OVC10_constr.c	constr_drawTiles	4306	false
 36ce:306b	OVC10_constr.c	constr_checkPlacement	263	false
 36ce:3172	OVC10_constr.c	constr_placementQuality	624	false
@@ -901,7 +901,7 @@ address	block	name	size	default
 3b1d:0079	OVC12_agnt.c	agnt_compute3	62	false
 3b1d:00b7	OVC12_agnt.c	agnt_compute4	23	false
 3b1d:00ce	OVC12_agnt.c	agnt_computeFrameExtents	856	false
-3b1d:0426	OVC12_agnt.c	agnt_usesStrengthMax	1304	false
+3b1d:0426	OVC12_agnt.c	agnt_findPlacementCell	1304	false
 3b1d:093e	OVC12_agnt.c	agnt_directionTo	277	false
 3b1d:0a53	OVC12_agnt.c	agnt_resetRecord	58	false
 3b1d:0a8d	OVC12_agnt.c	agnt_compute5	18	false
@@ -918,8 +918,8 @@ address	block	name	size	default
 3b1d:1035	OVC12_agnt.c	agnt_drawSpriteFrame	396	false
 3b1d:11c1	OVC12_agnt.c	agnt_compute13	74	false
 3b1d:120b	OVC12_agnt.c	agnt_remapGridRefs	946	false
-3b1d:15bd	OVC12_agnt.c	agnt_usesAgntCount4	272	false
-3b1d:16cd	OVC12_agnt.c	agnt_usesAgntCount5	178	false
+3b1d:15bd	OVC12_agnt.c	agnt_removeFromGrid	272	false
+3b1d:16cd	OVC12_agnt.c	agnt_shiftGridIndices	178	false
 3b1d:177f	OVC12_agnt.c	agnt_sortByY	492	false
 3b1d:196b	OVC12_agnt.c	agnt_releaseEntity	117	false
 3b1d:19e0	OVC12_agnt.c	agnt_usesFmFreeAudio	248	false
@@ -945,7 +945,7 @@ address	block	name	size	default
 3d16:113d	OVC13	ovc13_drawWindowEntities	544	false
 3d16:135d	OVC13	ovc13_drawPanelHighlight	507	false
 3d16:1558	OVC13	ovc13_drawTerrainPanel	1005	false
-3d16:1945	OVC13	ovc13_usesBlitLoadRleGfx2	188	false
+3d16:1945	OVC13	ovc13_setGridOriginWindow	188	false
 3d16:1a01	OVC13	ovc13_setGridOrigin	188	false
 3d16:1abd	OVC13	ovc13_usesBlitRect	126	false
 3d16:1b3b	OVC13	ovc13_drawHighlightedUnits	505	false
@@ -1197,7 +1197,7 @@ address	block	name	size	default
 55fe:2e4c	OVC23	ovc23_drownUnitsAt	324	false
 55fe:2f90	OVC23	ovc23_countRecordsByKind	360	false
 55fe:3450	OVC23	alignUp4	14	false
-5943:000e	OVC24	ovc24_usesAlignUp4	392	false
+5943:000e	OVC24	ovc24_flagSharedCells	392	false
 5943:0196	OVC24	ovc24_adjustedLevel	216	false
 5943:026e	OVC24	ovc24_textKill	2796	false
 5943:0d5a	OVC24	ovc24_removeOtherEntities	685	false

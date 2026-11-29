@@ -1971,7 +1971,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 22c4:003e	OVR03	ovr_say	Function	false
 22c4:0048	OVR03	ovr_resetTextBlitCycle	Function	false
 22c4:004d	OVR03	ovr_inputUpdate	Function	false
-22c4:0052	OVR03	ovr_font_usesMiceBlitRect	Function	false
+22c4:0052	OVR03	ovr_font_waitMessage	Function	false
 22c4:0057	OVR03	ovr_blitLabel	Function	false
 22c4:005c	OVR03	ovr_drawTextAt	Function	false
 22cb:0020	OVR04	ovr_grabLbm	Function	false
@@ -1987,7 +1987,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 22d3:0043	OVR06	ovr_blit_gradientV	Function	false
 22d3:0048	OVR06	ovr_blit_gradientLine	Function	false
 22d3:004d	OVR06	ovr_gfxInitRand	Function	false
-22d3:0052	OVR06	ovr_blit_usesBlitGfxN2	Function	false
+22d3:0052	OVR06	ovr_blit_gradientBand	Function	false
 22d3:0061	OVR06	ovr_blitGfxN	Function	false
 22da:0020	OVR07	ovr_ovc07_fillTriangle	Function	false
 22da:0025	OVR07	ovr_ovc07_clipFillRect	Function	false
@@ -2004,7 +2004,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 22de:0048	OVR08	ovr_miceSaveArea	Function	false
 22e3:0025	OVR09	ovr_init_game	Function	false
 22e3:002a	OVR09	ovr_init_textFilename	Function	false
-22e3:002f	OVR09	ovr_init_usesClearEntities	Function	false
+22e3:002f	OVR09	ovr_init_resetGameState	Function	false
 22e3:0034	OVR09	ovr_freeGameResources	Function	false
 22e3:0039	OVR09	ovr_chpath	Function	false
 22e3:0043	OVR09	ovr_init_drawMenuScreen	Function	false
@@ -2022,7 +2022,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 22e3:007f	OVR09	ovr_init_cfg	Function	false
 22e3:0084	OVR09	ovr_init_rebuildMapFlags	Function	false
 22e3:0089	OVR09	ovr_init_initGUnits	Function	false
-22e3:008e	OVR09	ovr_init_usesGMapCells	Function	false
+22e3:008e	OVR09	ovr_init_cellsFilled	Function	false
 22e3:0093	OVR09	ovr_clearEntities	Function	false
 22e3:0098	OVR09	ovr_init_getMapCell	Function	false
 22e3:009d	OVR09	ovr_init_setMapCell	Function	false
@@ -2031,7 +2031,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 22ef:0034	OVR10	ovr_constr_redrawBattleView	Function	false
 22ef:0039	OVR10	ovr_constr_flushDirtyRects	Function	false
 22ef:003e	OVR10	ovr_blitRect	Function	false
-22ef:0048	OVR10	ovr_constr_usesBlitRect4	Function	false
+22ef:0048	OVR10	ovr_constr_drawBuildScreen	Function	false
 22ef:004d	OVR10	ovr_constr_drawSquare	Function	false
 22ef:0057	OVR10	ovr_constr_compute1	Function	false
 22ef:005c	OVR10	ovr_constr_blitRowObjects	Function	false
@@ -2063,7 +2063,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 22ff:0061	OVR12	ovr_agnt_acquireTarget	Function	false
 22ff:0066	OVR12	ovr_agnt_compute13	Function	false
 22ff:006b	OVR12	ovr_agnt_compute16_8	Function	false
-22ff:0070	OVR12	ovr_agnt_usesStrengthMax	Function	false
+22ff:0070	OVR12	ovr_agnt_findPlacementCell	Function	false
 22ff:0075	OVR12	ovr_agnt_computeFrameExtents	Function	false
 22ff:007a	OVR12	ovr_agnt_compute4	Function	false
 22ff:0089	OVR12	ovr_agnt_sortByY	Function	false
@@ -2073,11 +2073,11 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 22ff:00a7	OVR12	ovr_agnt_compute12	Function	false
 22ff:00ac	OVR12	ovr_agnt_setAnimation	Function	false
 22ff:00b1	OVR12	ovr_agnt_drawSpriteFrame	Function	false
-22ff:00bb	OVR12	ovr_agnt_usesAgntCount4	Function	false
-22ff:00c5	OVR12	ovr_agnt_usesAgntCount5	Function	false
+22ff:00bb	OVR12	ovr_agnt_removeFromGrid	Function	false
+22ff:00c5	OVR12	ovr_agnt_shiftGridIndices	Function	false
 230c:0020	OVR13	ovr_ovc13_drawTerrainPanel	Function	false
 230c:0025	OVR13	ovr_ovc13_drawCells	Function	false
-230c:002a	OVR13	ovr_ovc13_usesBlitLoadRleGfx2	Function	false
+230c:002a	OVR13	ovr_ovc13_setGridOriginWindow	Function	false
 230c:002f	OVR13	ovr_ovc13_setGridOrigin	Function	false
 230c:0034	OVR13	ovr_ovc13_usesBlitRect	Function	false
 230c:0039	OVR13	ovr_ovc13_blitAnimFrame	Function	false
@@ -2215,7 +2215,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 236f:005c	OVR23	ovr_ovc23_tickRecordsAt	Function	false
 236f:0061	OVR23	ovr_ovc23_findClearColumn	Function	false
 236f:0066	OVR23	ovr_ovc23_compute2	Function	false
-2379:0020	OVR24	ovr_ovc24_usesAlignUp4	Function	false
+2379:0020	OVR24	ovr_ovc24_flagSharedCells	Function	false
 2379:0025	OVR24	ovr_ovc24_removeOtherEntities	Function	false
 2379:002a	OVR24	ovr_ovc24_checkStrongholds	Function	false
 2379:002f	OVR24	ovr_ovc24_textArena	Function	false
@@ -5507,7 +5507,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 302d:07bb	OVC03_font.c	L_inputUpdate_07BB	Label	false
 302d:07e5	OVC03_font.c	L_inputUpdate_07E5	Label	false
 302d:07f9	OVC03_font.c	L_inputUpdate_07F9	Label	false
-302d:080b	OVC03_font.c	font_usesMiceBlitRect	Function	false
+302d:080b	OVC03_font.c	font_waitMessage	Function	false
 302d:0853	OVC03_font.c	L_font_302d_080b_0853	Label	false
 302d:0874	OVC03_font.c	L_font_302d_080b_0874	Label	false
 302d:087a	OVC03_font.c	L_font_302d_080b_087A	Label	false
@@ -5780,7 +5780,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 317e:11f0	OVC06_blit.c	gfxInitRand	Function	false
 317e:1221	OVC06_blit.c	L_gfxInitRand_1221	Label	false
 317e:1237	OVC06_blit.c	L_gfxInitRand_1237	Label	false
-317e:1240	OVC06_blit.c	blit_usesBlitGfxN2	Function	false
+317e:1240	OVC06_blit.c	blit_gradientBand	Function	false
 317e:12c9	OVC06_blit.c	L_blit_317e_1240_12C9	Label	false
 317e:12e5	OVC06_blit.c	L_blit_317e_1240_12E5	Label	false
 317e:1310	OVC06_blit.c	L_blit_317e_1240_1310	Label	false
@@ -6154,7 +6154,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 3381:1ef4	OVC09_init.c	L_init_3381_17e8_1EF4	Label	false
 3381:1efd	OVC09_init.c	L_init_3381_17e8_1EFD	Label	false
 3381:1f19	OVC09_init.c	L_init_3381_17e8_1F19	Label	false
-3381:1f1d	OVC09_init.c	init_usesGMapCells	Function	false
+3381:1f1d	OVC09_init.c	init_cellsFilled	Function	false
 3381:1fa3	OVC09_init.c	L_init_3381_1f1d_1FA3	Label	false
 3381:1fa5	OVC09_init.c	L_init_3381_1f1d_1FA5	Label	false
 3381:1fa9	OVC09_init.c	clearEntities	Function	false
@@ -6166,7 +6166,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 3381:206e	OVC09_init.c	L_init_3381_1fba_206E	Label	false
 3381:20d3	OVC09_init.c	L_init_3381_1fba_20D3	Label	false
 3381:20ee	OVC09_init.c	freeGameResources	Function	false
-3381:2101	OVC09_init.c	init_usesClearEntities	Function	false
+3381:2101	OVC09_init.c	init_resetGameState	Function	false
 3381:21d9	OVC09_init.c	L_init_3381_2101_21D9	Label	false
 3381:21e6	OVC09_init.c	L_init_3381_2101_21E6	Label	false
 3381:22c7	OVC09_init.c	L_init_3381_2101_22C7	Label	false
@@ -6404,7 +6404,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 36ce:1db0	OVC10_constr.c	L_constr_36ce_0995_1DB0	Label	false
 36ce:1db4	OVC10_constr.c	constr_flushDirtyRects	Function	false
 36ce:1e76	OVC10_constr.c	constr_usesBlitRect3	Function	false
-36ce:1efc	OVC10_constr.c	constr_usesBlitRect4	Function	false
+36ce:1efc	OVC10_constr.c	constr_drawBuildScreen	Function	false
 36ce:1f99	OVC10_constr.c	constr_drawTiles	Function	false
 36ce:1fc5	OVC10_constr.c	L_constr_36ce_1f99_1FC5	Label	false
 36ce:2029	OVC10_constr.c	L_constr_36ce_1f99_2029	Label	false
@@ -6631,7 +6631,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 3b1d:040b	OVC12_agnt.c	L_agnt_3b1d_00ce_040B	Label	false
 3b1d:0419	OVC12_agnt.c	L_agnt_3b1d_00ce_0419	Label	false
 3b1d:0422	OVC12_agnt.c	L_agnt_3b1d_00ce_0422	Label	false
-3b1d:0426	OVC12_agnt.c	agnt_usesStrengthMax	Function	false
+3b1d:0426	OVC12_agnt.c	agnt_findPlacementCell	Function	false
 3b1d:0468	OVC12_agnt.c	L_agnt_3b1d_0426_0468	Label	false
 3b1d:04b8	OVC12_agnt.c	L_agnt_3b1d_0426_04B8	Label	false
 3b1d:04c3	OVC12_agnt.c	L_agnt_3b1d_0426_04C3	Label	false
@@ -6773,7 +6773,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 3b1d:15a9	OVC12_agnt.c	L_agnt_3b1d_120b_15A9	Label	false
 3b1d:15ac	OVC12_agnt.c	L_agnt_3b1d_120b_15AC	Label	false
 3b1d:15b9	OVC12_agnt.c	L_agnt_3b1d_120b_15B9	Label	false
-3b1d:15bd	OVC12_agnt.c	agnt_usesAgntCount4	Function	false
+3b1d:15bd	OVC12_agnt.c	agnt_removeFromGrid	Function	false
 3b1d:15ca	OVC12_agnt.c	L_agnt_3b1d_15bd_15CA	Label	false
 3b1d:15cf	OVC12_agnt.c	L_agnt_3b1d_15bd_15CF	Label	false
 3b1d:1616	OVC12_agnt.c	L_agnt_3b1d_15bd_1616	Label	false
@@ -6784,7 +6784,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 3b1d:16c0	OVC12_agnt.c	L_agnt_3b1d_15bd_16C0	Label	false
 3b1d:16c1	OVC12_agnt.c	L_agnt_3b1d_15bd_16C1	Label	false
 3b1d:16c9	OVC12_agnt.c	L_agnt_3b1d_15bd_16C9	Label	false
-3b1d:16cd	OVC12_agnt.c	agnt_usesAgntCount5	Function	false
+3b1d:16cd	OVC12_agnt.c	agnt_shiftGridIndices	Function	false
 3b1d:16da	OVC12_agnt.c	L_agnt_3b1d_16cd_16DA	Label	false
 3b1d:16df	OVC12_agnt.c	L_agnt_3b1d_16cd_16DF	Label	false
 3b1d:1724	OVC12_agnt.c	L_agnt_3b1d_16cd_1724	Label	false
@@ -7005,7 +7005,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 3d16:17cd	OVC13	L_OVC13_3d16_1558_17CD	Label	false
 3d16:17d6	OVC13	L_OVC13_3d16_1558_17D6	Label	false
 3d16:1934	OVC13	L_OVC13_3d16_1558_1934	Label	false
-3d16:1945	OVC13	ovc13_usesBlitLoadRleGfx2	Function	false
+3d16:1945	OVC13	ovc13_setGridOriginWindow	Function	false
 3d16:1974	OVC13	L_OVC13_3d16_1945_1974	Label	false
 3d16:197c	OVC13	L_OVC13_3d16_1945_197C	Label	false
 3d16:1989	OVC13	L_OVC13_3d16_1945_1989	Label	false
@@ -9815,7 +9815,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 55fe:30ad	OVC23	L_OVC23_55fe_2f90_30AD	Label	false
 55fe:30f1	OVC23	L_OVC23_55fe_2f90_30F1	Label	false
 55fe:3450	OVC23	alignUp4	Function	false
-5943:000e	OVC24	ovc24_usesAlignUp4	Function	false
+5943:000e	OVC24	ovc24_flagSharedCells	Function	false
 5943:001a	OVC24	L_OVC24_5943_000e_000C	Label	false
 5943:0033	OVC24	L_OVC24_5943_000e_0025	Label	false
 5943:0044	OVC24	L_OVC24_5943_000e_0036	Label	false

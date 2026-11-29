@@ -329,7 +329,7 @@ ovc03_font	302d:050a	blitText	298	ok	ovc03_font.c	int __cdecl16far blitText(char
 ovc03_font	302d:0634	blitLabel	182	ok	ovc03_font.c	uint __cdecl16far blitLabel(char *text,uint8_t *widths,int16_t max_width,uint8_t term,...);
 ovc03_font	302d:06ea	font_textWidth	65	ok	ovc03_font.c	int __cdecl16far font_textWidth(char *text,char *font,...);
 ovc03_font	302d:072b	inputUpdate	224	ok	ovc03_font.c	uint16_t __cdecl16far inputUpdate(ulong msg_delay,...);
-ovc03_font	302d:080b	font_usesMiceBlitRect	228	ok	ovc03_font.c	uint __cdecl16far font_usesMiceBlitRect(byte msgDelay,...);
+ovc03_font	302d:080b	font_waitMessage	228	ok	ovc03_font.c	uint __cdecl16far font_waitMessage(byte msgDelay,...);
 ovc03_font	302d:08ef	drawTextAt	262	ok	ovc03_font.c	void __cdecl16far drawTextAt(char *txt,uint16_t dst,...);
 ovc03_font	302d:09f5	drawAnimTextAt	38	ok	ovc03_font.c	void __cdecl16far drawAnimTextAt(char *text,uint16_t dst);
 ovc03_font	302d:0a1b	say	21	ok	ovc03_font.c	void __cdecl16far say(char *msg,...);
@@ -356,7 +356,7 @@ ovc06_blit	317e:0db7	blit_gradientV	263	ok	ovc06_blit.c	void __cdecl16far blit_g
 ovc06_blit	317e:0ebe	blit_compute1	191	ok	ovc06_blit.c	void __cdecl16far blit_compute1(uint16_t dstSeg,int16_t y,int16_t x,far_t src,uint16_t imgWidth,uint16_t clipWidth,uint16_t mask,uint16_t dx,int16_t ySlope,int16_t yRemainder,int16_t yStep,int16_t yJump,int16_t clipTop,int16_t clipBottom);
 ovc06_blit	317e:0f7d	blit_gradientLine	627	ok	ovc06_blit.c	void __cdecl16far blit_gradientLine(far_t gfx,int x1,int y1,byte shade1,int x2,int y2,byte shade2,int *rectOfs,...);
 ovc06_blit	317e:11f0	gfxInitRand	80	ok	ovc06_blit.c	void __cdecl16far gfxInitRand(void);
-ovc06_blit	317e:1240	blit_usesBlitGfxN2	519	ok	ovc06_blit.c	void __cdecl16far blit_usesBlitGfxN2(far_t gfx,far_t gfx_00,int x1,int y1,byte shade1,int x2,int y2,byte shade2,brect_t *rect,uint16_t type,byte highlightLevel,...);
+ovc06_blit	317e:1240	blit_gradientBand	519	ok	ovc06_blit.c	void __cdecl16far blit_gradientBand(far_t gfx,far_t gfx_00,int x1,int y1,byte shade1,int x2,int y2,byte shade2,brect_t *rect,uint16_t type,byte highlightLevel,...);
 ovc07_gfxutil	32c9:0000	ovc07_swapWords	38	ok	ovc07_gfxutil.c	void __cdecl16far ovc07_swapWords(uint16_t *wordA,uint16_t *wordB);
 ovc07_gfxutil	32c9:0026	ovc07_signum	30	ok	ovc07_gfxutil.c	undefined2 __cdecl16far ovc07_signum(int value,...);
 ovc07_gfxutil	32c9:0044	ovc07_usesBiosReadKey	896	ok	ovc07_gfxutil.c	void __cdecl16far ovc07_usesBiosReadKey(int x1,int y1,int x2,int y2,int x3,int y3,uint16_t rectSeg,brect_t *rect,...);
@@ -385,11 +385,11 @@ ovc09_init	3381:08dc	init_textFilename	3507	ok	ovc09_init.c	stg_tmp_t * __cdecl1
 ovc09_init	3381:1697	init_initGUnits	88	ok	ovc09_init.c	void __cdecl16far init_initGUnits(void);
 ovc09_init	3381:16ef	init_buffers	249	ok	ovc09_init.c	void __cdecl16far init_buffers(void);
 ovc09_init	3381:17e8	init_computeMaxSquares	1845	ok	ovc09_init.c	void __cdecl16far init_computeMaxSquares(void);
-ovc09_init	3381:1f1d	init_usesGMapCells	140	ok	ovc09_init.c	uint __cdecl16far init_usesGMapCells(int x,int y,...);
+ovc09_init	3381:1f1d	init_cellsFilled	140	ok	ovc09_init.c	uint __cdecl16far init_cellsFilled(int x,int y,...);
 ovc09_init	3381:1fa9	clearEntities	17	ok	ovc09_init.c	void __cdecl16far clearEntities(void);
 ovc09_init	3381:1fba	freeLeaderData	308	ok	ovc09_init.c	void __cdecl16far freeLeaderData(void);
 ovc09_init	3381:20ee	freeGameResources	19	ok	ovc09_init.c	void __cdecl16far freeGameResources(void);
-ovc09_init	3381:2101	init_usesClearEntities	573	ok	ovc09_init.c	void __cdecl16far init_usesClearEntities(void);
+ovc09_init	3381:2101	init_resetGameState	573	ok	ovc09_init.c	void __cdecl16far init_resetGameState(void);
 ovc09_init	3381:233e	init_getMapCell	60	ok	ovc09_init.c	uint __cdecl16far init_getMapCell(int x,int y,...);
 ovc09_init	3381:237a	init_setMapCell	59	ok	ovc09_init.c	void __cdecl16far init_setMapCell(int x,int y,byte cell,...);
 ovc09_init	3381:23b5	init_getMapFlags	68	ok	ovc09_init.c	uint __cdecl16far init_getMapFlags(int x,int y,...);
@@ -418,7 +418,7 @@ ovc10_constr	36ce:08ee	constr_blitRowObjects	167	ok	ovc10_constr.c	void __cdecl1
 ovc10_constr	36ce:0995	constr_drawPieceIcons	5151	ok	ovc10_constr.c	void __cdecl16far constr_drawPieceIcons(void);
 ovc10_constr	36ce:1db4	constr_flushDirtyRects	194	ok	ovc10_constr.c	void __cdecl16far constr_flushDirtyRects(void);
 ovc10_constr	36ce:1e76	constr_usesBlitRect3	134	ok	ovc10_constr.c	void __cdecl16far constr_usesBlitRect3(void);
-ovc10_constr	36ce:1efc	constr_usesBlitRect4	157	ok	ovc10_constr.c	void __cdecl16far constr_usesBlitRect4(void);
+ovc10_constr	36ce:1efc	constr_drawBuildScreen	157	ok	ovc10_constr.c	void __cdecl16far constr_drawBuildScreen(void);
 ovc10_constr	36ce:1f99	constr_drawTiles	4306	ok	ovc10_constr.c	void __cdecl16far constr_drawTiles(void);
 ovc10_constr	36ce:306b	constr_usesGMapFlags	263	ok	ovc10_constr.c	uint __cdecl16far constr_usesGMapFlags(int x,int y,...);
 ovc10_constr	36ce:3172	constr_placementQuality	624	ok	ovc10_constr.c	uint __cdecl16far constr_placementQuality(int x,int y,...);
@@ -441,7 +441,7 @@ ovc12_agnt	3b1d:005e	agnt_clampX	27	ok	ovc12_agnt.c	int __cdecl16far agnt_clampX
 ovc12_agnt	3b1d:0079	agnt_compute3	62	ok	ovc12_agnt.c	undefined1 __cdecl16far agnt_compute3(agnt_t *agnt);
 ovc12_agnt	3b1d:00b7	agnt_compute4	23	ok	ovc12_agnt.c	bool __cdecl16far agnt_compute4(char *flag,...);
 ovc12_agnt	3b1d:00ce	agnt_computeFrameExtents	856	ok	ovc12_agnt.c	undefined1 __cdecl16far agnt_computeFrameExtents(agnt_t *agnt,uint8_t *result,...);
-ovc12_agnt	3b1d:0426	agnt_usesStrengthMax	1304	ok	ovc12_agnt.c	undefined1 __cdecl16far agnt_usesStrengthMax(agnt_t *agnt,byte *out,...);
+ovc12_agnt	3b1d:0426	agnt_findPlacementCell	1304	ok	ovc12_agnt.c	undefined1 __cdecl16far agnt_findPlacementCell(agnt_t *agnt,byte *out,...);
 ovc12_agnt	3b1d:093e	agnt_directionTo	277	ok	ovc12_agnt.c	bool __cdecl16far agnt_directionTo(agnt_t *agnt,uint16_t *xDir,uint16_t *yDir,uint16_t *distance,...);
 ovc12_agnt	3b1d:0a53	agnt_resetRecord	58	ok	ovc12_agnt.c	void __cdecl16far agnt_resetRecord(agnt_t *agnt,...);
 ovc12_agnt	3b1d:0a8d	agnt_compute5	18	ok	ovc12_agnt.c	void __cdecl16far agnt_compute5(agnt_t *agnt);
@@ -458,8 +458,8 @@ ovc12_agnt	3b1d:0d82	agnt_setAnimation	691	ok	ovc12_agnt.c	void __cdecl16far agn
 ovc12_agnt	3b1d:1035	agnt_drawSpriteFrame	396	ok	ovc12_agnt.c	void __cdecl16far agnt_drawSpriteFrame(byte index,brect_t *rect,uint16_t type,...);
 ovc12_agnt	3b1d:11c1	agnt_compute13	74	ok	ovc12_agnt.c	void __cdecl16far agnt_compute13(agnt_t *agnt,...);
 ovc12_agnt	3b1d:120b	agnt_remapGridRefs	946	ok	ovc12_agnt.c	void __cdecl16far agnt_remapGridRefs(uint fromIndex,int toIndex);
-ovc12_agnt	3b1d:15bd	agnt_usesAgntCount4	272	ok	ovc12_agnt.c	void __cdecl16far agnt_usesAgntCount4(uint agntIndex,...);
-ovc12_agnt	3b1d:16cd	agnt_usesAgntCount5	178	ok	ovc12_agnt.c	void __cdecl16far agnt_usesAgntCount5(int agntIndex,...);
+ovc12_agnt	3b1d:15bd	agnt_removeFromGrid	272	ok	ovc12_agnt.c	void __cdecl16far agnt_removeFromGrid(uint agntIndex,...);
+ovc12_agnt	3b1d:16cd	agnt_shiftGridIndices	178	ok	ovc12_agnt.c	void __cdecl16far agnt_shiftGridIndices(int agntIndex,...);
 ovc12_agnt	3b1d:177f	agnt_sortByY	492	ok	ovc12_agnt.c	uint __cdecl16far agnt_sortByY(int agntIndex,...);
 ovc12_agnt	3b1d:196b	agnt_releaseEntity	117	ok	ovc12_agnt.c	void __cdecl16far agnt_releaseEntity(entity_t *ptr,...);
 ovc12_agnt	3b1d:19e0	agnt_usesFmFreeAudio	248	ok	ovc12_agnt.c	void __cdecl16far agnt_usesFmFreeAudio(void);
@@ -485,7 +485,7 @@ ovc13_panel	3d16:1045	ovc13_unitPassesFilter	248	ok	ovc13_panel.c	int __cdecl16f
 ovc13_panel	3d16:113d	ovc13_drawWindowEntities	544	ok	ovc13_panel.c	void __cdecl16far ovc13_drawWindowEntities(void);
 ovc13_panel	3d16:135d	ovc13_drawPanelHighlight	507	ok	ovc13_panel.c	void __cdecl16far ovc13_drawPanelHighlight(void);
 ovc13_panel	3d16:1558	ovc13_drawTerrainPanel	1005	ok	ovc13_panel.c	void __cdecl16far ovc13_drawTerrainPanel(void);
-ovc13_panel	3d16:1945	ovc13_usesBlitLoadRleGfx2	188	ok	ovc13_panel.c	void __cdecl16far ovc13_usesBlitLoadRleGfx2(int x,int y,char force,...);
+ovc13_panel	3d16:1945	ovc13_setGridOriginWindow	188	ok	ovc13_panel.c	void __cdecl16far ovc13_setGridOriginWindow(int x,int y,char force,...);
 ovc13_panel	3d16:1a01	ovc13_setGridOrigin	188	ok	ovc13_panel.c	void __cdecl16far ovc13_setGridOrigin(int x,int y,char force,...);
 ovc13_panel	3d16:1abd	ovc13_usesBlitRect	126	ok	ovc13_panel.c	void __cdecl16far ovc13_usesBlitRect(void);
 ovc13_panel	3d16:1b3b	ovc13_drawHighlightedUnits	505	ok	ovc13_panel.c	void __cdecl16far ovc13_drawHighlightedUnits(void);
@@ -742,7 +742,7 @@ ovc23_bldrec	55fe:2e2b	ovc23_compute2	33	ok	ovc23_bldrec.c	int __cdecl16far ovc2
 ovc23_bldrec	55fe:2e4c	ovc23_drownUnitsAt	324	ok	ovc23_bldrec.c	void __cdecl16far ovc23_drownUnitsAt(uint16_t x,uint16_t y);
 ovc23_bldrec	55fe:2f90	ovc23_countRecordsByKind	360	ok	ovc23_bldrec.c	undefined2 __cdecl16far ovc23_countRecordsByKind(byte amount,byte partyIndex,int recordIndex);
 ovc23_bldrec	55fe:3450	alignUp4	14	ok	ovc23_bldrec.c	uint __cdecl16far alignUp4(int value,...);
-ovc24_entities	5943:000e	ovc24_usesAlignUp4	392	ok	ovc24_entities.c	void __cdecl16far ovc24_usesAlignUp4(void);
+ovc24_entities	5943:000e	ovc24_flagSharedCells	392	ok	ovc24_entities.c	void __cdecl16far ovc24_flagSharedCells(void);
 ovc24_entities	5943:0196	ovc24_adjustedLevel	216	ok	ovc24_entities.c	char __cdecl16far ovc24_adjustedLevel(int entityIndex);
 ovc24_entities	5943:026e	ovc24_textKill	2796	ok	ovc24_entities.c	void __cdecl16far ovc24_textKill(uint entityIndex);
 ovc24_entities	5943:0d5a	ovc24_removeOtherEntities	685	ok	ovc24_entities.c	void __cdecl16far ovc24_removeOtherEntities(uint8_t *reportedOut,...);

@@ -793,7 +793,7 @@ void __cdecl16far constr_drawPieceIcons(void)
                                  ((char *)0x28ed4 + bldIndex * 0xc);
                       gfx_00_00.seg = *(uint16_t *)((int)&BldInstances[0].seg + bldIndex * 0xc);
                       gfx_00_00.ofs = ((bld_inst_t *)BldInstances + bldIndex)->ofs;
-                      ovr_blit_usesBlitGfxN2
+                      ovr_blit_gradientBand
                                 (gfx,gfx_00_00,
                                  (*(int *)(&mapSquareLeftX[sq]) * (5 - step)) / 5 +
                                  (*(int *)(&mapSquareRightX[sq]) * step) / 5,
@@ -1041,7 +1041,7 @@ void __cdecl16far constr_usesBlitRect3(void)
 
 /* [R4] calls blitRect */
 
-void __cdecl16far constr_usesBlitRect4(void)
+void __cdecl16far constr_drawBuildScreen(void)
 
 {
   void *pvVar1;

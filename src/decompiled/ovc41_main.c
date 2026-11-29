@@ -212,7 +212,7 @@ void __cdecl16far ovc41_removeAgent(uint agntIndex,int notify,uint16_t arg3)
 
   ent = Agnts[agntIndex].entity;
   owner = Agnts[agntIndex].owner;
-  ovr_agnt_usesAgntCount4(agntIndex + 1);
+  ovr_agnt_removeFromGrid(agntIndex + 1);
   sharedOwner = false;
   for (i = 0; (int)i < (int)(uint)AgntCount; i = i + 1) {
     if ((i != agntIndex) && (Agnts[i].owner == owner)) {
@@ -888,7 +888,7 @@ void __cdecl16far ovc41_teardownGame(char playSound)
   if (DebugVerbose != false) {
     printf("%d \r",GGameState);
   }
-  ovr_constr_usesBlitRect4();
+  ovr_constr_drawBuildScreen();
   GGameState = 0xc;
   if (DebugVerbose != false) {
     printf("%d \r",GGameState);
@@ -1094,7 +1094,7 @@ void __cdecl16far ovc41_cannotSeeTerrainNotice(void)
   arenaRes = ovr_draw_textArena();
   if (arenaRes) {
     ovr_agnt_clear();
-    ovr_constr_usesBlitRect4();
+    ovr_constr_drawBuildScreen();
     if (GOngoingBattle != '\0') {
       ovr_stop_audio();
     }

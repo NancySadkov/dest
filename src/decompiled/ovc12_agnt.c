@@ -217,7 +217,7 @@ undefined1 __cdecl16far agnt_computeFrameExtents(agnt_t far *agnt,uint8_t *resul
 /* WARNING: Type propagation algorithm not settling */
 /* [R6] touches strengthMax, frameIndex */
 
-undefined1 __cdecl16far agnt_usesStrengthMax(agnt_t far *agnt,byte *out)
+undefined1 __cdecl16far agnt_findPlacementCell(agnt_t far *agnt,byte *out)
 
 {
   uint8_t factionId;
@@ -976,7 +976,7 @@ void __cdecl16far agnt_remapGridRefs(uint fromIndex,int toIndex)
 
 /* [R6] touches AgntCount */
 
-void __cdecl16far agnt_usesAgntCount4(uint agntIndex)
+void __cdecl16far agnt_removeFromGrid(uint agntIndex)
 
 {
   /* Re-derived: removes agntIndex from both agent-index arrays.  A cell greater than the
@@ -1019,7 +1019,7 @@ void __cdecl16far agnt_usesAgntCount4(uint agntIndex)
 
 /* [R6] touches AgntCount */
 
-void __cdecl16far agnt_usesAgntCount5(int agntIndex)
+void __cdecl16far agnt_shiftGridIndices(int agntIndex)
 
 {
   char *countPtr;

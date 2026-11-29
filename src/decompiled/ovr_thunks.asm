@@ -91,7 +91,7 @@ _DATA ends
     extrn _say:far
     extrn _resetTextBlitCycle:far
     extrn _inputUpdate:far
-    extrn _font_usesMiceBlitRect:far
+    extrn _font_waitMessage:far
     extrn _blitLabel:far
     extrn _drawTextAt:far
     extrn _grabLbm:far
@@ -107,7 +107,7 @@ _DATA ends
     extrn _blit_gradientV:far
     extrn _blit_gradientLine:far
     extrn _gfxInitRand:far
-    extrn _blit_usesBlitGfxN2:far
+    extrn _blit_gradientBand:far
     extrn _blitGfxN:far
     extrn _ovc07_fillTriangle:far
     extrn _ovc07_clipFillRect:far
@@ -124,7 +124,7 @@ _DATA ends
     extrn _miceSaveArea:far
     extrn _init_game:far
     extrn _init_textFilename:far
-    extrn _init_usesClearEntities:far
+    extrn _init_resetGameState:far
     extrn _freeGameResources:far
     extrn _chpath:far
     extrn _init_drawMenuScreen:far
@@ -142,7 +142,7 @@ _DATA ends
     extrn _init_cfg:far
     extrn _init_rebuildMapFlags:far
     extrn _init_initGUnits:far
-    extrn _init_usesGMapCells:far
+    extrn _init_cellsFilled:far
     extrn _clearEntities:far
     extrn _init_getMapCell:far
     extrn _init_setMapCell:far
@@ -151,7 +151,7 @@ _DATA ends
     extrn _constr_redrawBattleView:far
     extrn _constr_flushDirtyRects:far
     extrn _blitRect:far
-    extrn _constr_usesBlitRect4:far
+    extrn _constr_drawBuildScreen:far
     extrn _constr_drawSquare:far
     extrn _constr_compute1:far
     extrn _constr_blitRowObjects:far
@@ -183,7 +183,7 @@ _DATA ends
     extrn _agnt_acquireTarget:far
     extrn _agnt_compute13:far
     extrn _agnt_compute16:far
-    extrn _agnt_usesStrengthMax:far
+    extrn _agnt_findPlacementCell:far
     extrn _agnt_computeFrameExtents:far
     extrn _agnt_compute4:far
     extrn _agnt_sortByY:far
@@ -193,11 +193,11 @@ _DATA ends
     extrn _agnt_compute12:far
     extrn _agnt_setAnimation:far
     extrn _agnt_drawSpriteFrame:far
-    extrn _agnt_usesAgntCount4:far
-    extrn _agnt_usesAgntCount5:far
+    extrn _agnt_removeFromGrid:far
+    extrn _agnt_shiftGridIndices:far
     extrn _ovc13_drawTerrainPanel:far
     extrn _ovc13_drawCells:far
-    extrn _ovc13_usesBlitLoadRleGfx2:far
+    extrn _ovc13_setGridOriginWindow:far
     extrn _ovc13_setGridOrigin:far
     extrn _ovc13_usesBlitRect:far
     extrn _ovc13_blitAnimFrame:far
@@ -335,7 +335,7 @@ _DATA ends
     extrn _ovc23_tickRecordsAt:far
     extrn _ovc23_findClearColumn:far
     extrn _ovc23_compute2:far
-    extrn _ovc24_usesAlignUp4:far
+    extrn _ovc24_flagSharedCells:far
     extrn _ovc24_removeOtherEntities:far
     extrn _ovc24_checkStrongholds:far
     extrn _ovc24_textArena:far
@@ -844,10 +844,10 @@ _ovr_inputUpdate proc far
     jmp _inputUpdate
 _ovr_inputUpdate endp
 
-    public _ovr_font_usesMiceBlitRect
-_ovr_font_usesMiceBlitRect proc far
-    jmp _font_usesMiceBlitRect
-_ovr_font_usesMiceBlitRect endp
+    public _ovr_font_waitMessage
+_ovr_font_waitMessage proc far
+    jmp _font_waitMessage
+_ovr_font_waitMessage endp
 
     public _ovr_blitLabel
 _ovr_blitLabel proc far
@@ -924,10 +924,10 @@ _ovr_gfxInitRand proc far
     jmp _gfxInitRand
 _ovr_gfxInitRand endp
 
-    public _ovr_blit_usesBlitGfxN2
-_ovr_blit_usesBlitGfxN2 proc far
-    jmp _blit_usesBlitGfxN2
-_ovr_blit_usesBlitGfxN2 endp
+    public _ovr_blit_gradientBand
+_ovr_blit_gradientBand proc far
+    jmp _blit_gradientBand
+_ovr_blit_gradientBand endp
 
     public _ovr_blitGfxN
 _ovr_blitGfxN proc far
@@ -1009,10 +1009,10 @@ _ovr_init_textFilename proc far
     jmp _init_textFilename
 _ovr_init_textFilename endp
 
-    public _ovr_init_usesClearEntities
-_ovr_init_usesClearEntities proc far
-    jmp _init_usesClearEntities
-_ovr_init_usesClearEntities endp
+    public _ovr_init_resetGameState
+_ovr_init_resetGameState proc far
+    jmp _init_resetGameState
+_ovr_init_resetGameState endp
 
     public _ovr_freeGameResources
 _ovr_freeGameResources proc far
@@ -1099,10 +1099,10 @@ _ovr_init_initGUnits proc far
     jmp _init_initGUnits
 _ovr_init_initGUnits endp
 
-    public _ovr_init_usesGMapCells
-_ovr_init_usesGMapCells proc far
-    jmp _init_usesGMapCells
-_ovr_init_usesGMapCells endp
+    public _ovr_init_cellsFilled
+_ovr_init_cellsFilled proc far
+    jmp _init_cellsFilled
+_ovr_init_cellsFilled endp
 
     public _ovr_clearEntities
 _ovr_clearEntities proc far
@@ -1144,10 +1144,10 @@ _ovr_blitRect proc far
     jmp _blitRect
 _ovr_blitRect endp
 
-    public _ovr_constr_usesBlitRect4
-_ovr_constr_usesBlitRect4 proc far
-    jmp _constr_usesBlitRect4
-_ovr_constr_usesBlitRect4 endp
+    public _ovr_constr_drawBuildScreen
+_ovr_constr_drawBuildScreen proc far
+    jmp _constr_drawBuildScreen
+_ovr_constr_drawBuildScreen endp
 
     public _ovr_constr_drawSquare
 _ovr_constr_drawSquare proc far
@@ -1304,10 +1304,10 @@ _ovr_agnt_compute16 proc far
     jmp _agnt_compute16
 _ovr_agnt_compute16 endp
 
-    public _ovr_agnt_usesStrengthMax
-_ovr_agnt_usesStrengthMax proc far
-    jmp _agnt_usesStrengthMax
-_ovr_agnt_usesStrengthMax endp
+    public _ovr_agnt_findPlacementCell
+_ovr_agnt_findPlacementCell proc far
+    jmp _agnt_findPlacementCell
+_ovr_agnt_findPlacementCell endp
 
     public _ovr_agnt_computeFrameExtents
 _ovr_agnt_computeFrameExtents proc far
@@ -1354,15 +1354,15 @@ _ovr_agnt_drawSpriteFrame proc far
     jmp _agnt_drawSpriteFrame
 _ovr_agnt_drawSpriteFrame endp
 
-    public _ovr_agnt_usesAgntCount4
-_ovr_agnt_usesAgntCount4 proc far
-    jmp _agnt_usesAgntCount4
-_ovr_agnt_usesAgntCount4 endp
+    public _ovr_agnt_removeFromGrid
+_ovr_agnt_removeFromGrid proc far
+    jmp _agnt_removeFromGrid
+_ovr_agnt_removeFromGrid endp
 
-    public _ovr_agnt_usesAgntCount5
-_ovr_agnt_usesAgntCount5 proc far
-    jmp _agnt_usesAgntCount5
-_ovr_agnt_usesAgntCount5 endp
+    public _ovr_agnt_shiftGridIndices
+_ovr_agnt_shiftGridIndices proc far
+    jmp _agnt_shiftGridIndices
+_ovr_agnt_shiftGridIndices endp
 
     public _ovr_ovc13_drawTerrainPanel
 _ovr_ovc13_drawTerrainPanel proc far
@@ -1374,10 +1374,10 @@ _ovr_ovc13_drawCells proc far
     jmp _ovc13_drawCells
 _ovr_ovc13_drawCells endp
 
-    public _ovr_ovc13_usesBlitLoadRleGfx2
-_ovr_ovc13_usesBlitLoadRleGfx2 proc far
-    jmp _ovc13_usesBlitLoadRleGfx2
-_ovr_ovc13_usesBlitLoadRleGfx2 endp
+    public _ovr_ovc13_setGridOriginWindow
+_ovr_ovc13_setGridOriginWindow proc far
+    jmp _ovc13_setGridOriginWindow
+_ovr_ovc13_setGridOriginWindow endp
 
     public _ovr_ovc13_setGridOrigin
 _ovr_ovc13_setGridOrigin proc far
@@ -2064,10 +2064,10 @@ _ovr_ovc23_compute2 proc far
     jmp _ovc23_compute2
 _ovr_ovc23_compute2 endp
 
-    public _ovr_ovc24_usesAlignUp4
-_ovr_ovc24_usesAlignUp4 proc far
-    jmp _ovc24_usesAlignUp4
-_ovr_ovc24_usesAlignUp4 endp
+    public _ovr_ovc24_flagSharedCells
+_ovr_ovc24_flagSharedCells proc far
+    jmp _ovc24_flagSharedCells
+_ovr_ovc24_flagSharedCells endp
 
     public _ovr_ovc24_removeOtherEntities
 _ovr_ovc24_removeOtherEntities proc far

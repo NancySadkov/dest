@@ -72,7 +72,7 @@
 /* 22c4:003e -> say */
 /* 22c4:0048 -> resetTextBlitCycle */
 /* 22c4:004d -> inputUpdate */
-/* 22c4:0052 -> font_usesMiceBlitRect */
+/* 22c4:0052 -> font_waitMessage */
 /* 22c4:0057 -> blitLabel */
 /* 22c4:005c -> drawTextAt */
 /* 22cb:0020 -> grabLbm */
@@ -88,7 +88,7 @@
 /* 22d3:0043 -> blit_gradientV */
 /* 22d3:0048 -> blit_gradientLine */
 /* 22d3:004d -> gfxInitRand */
-/* 22d3:0052 -> blit_usesBlitGfxN2 */
+/* 22d3:0052 -> blit_gradientBand */
 /* 22d3:0061 -> blitGfxN */
 /* 22da:0020 -> ovc07_fillTriangle */
 /* 22da:0025 -> ovc07_clipFillRect */
@@ -105,7 +105,7 @@
 /* 22de:0048 -> miceSaveArea */
 /* 22e3:0025 -> init_game */
 /* 22e3:002a -> init_textFilename */
-/* 22e3:002f -> init_usesClearEntities */
+/* 22e3:002f -> init_resetGameState */
 /* 22e3:0034 -> freeGameResources */
 /* 22e3:0039 -> chpath */
 /* 22e3:0043 -> init_drawMenuScreen */
@@ -123,7 +123,7 @@
 /* 22e3:007f -> init_cfg */
 /* 22e3:0084 -> init_rebuildMapFlags */
 /* 22e3:0089 -> init_initGUnits */
-/* 22e3:008e -> init_usesGMapCells */
+/* 22e3:008e -> init_cellsFilled */
 /* 22e3:0093 -> clearEntities */
 /* 22e3:0098 -> init_getMapCell */
 /* 22e3:009d -> init_setMapCell */
@@ -132,7 +132,7 @@
 /* 22ef:0034 -> constr_redrawBattleView */
 /* 22ef:0039 -> constr_flushDirtyRects */
 /* 22ef:003e -> blitRect */
-/* 22ef:0048 -> constr_usesBlitRect4 */
+/* 22ef:0048 -> constr_drawBuildScreen */
 /* 22ef:004d -> constr_drawSquare */
 /* 22ef:0057 -> constr_compute1 */
 /* 22ef:005c -> constr_blitRowObjects */
@@ -164,7 +164,7 @@
 /* 22ff:0061 -> agnt_acquireTarget */
 /* 22ff:0066 -> agnt_compute13 */
 /* 22ff:006b -> agnt_compute16 */
-/* 22ff:0070 -> agnt_usesStrengthMax */
+/* 22ff:0070 -> agnt_findPlacementCell */
 /* 22ff:0075 -> agnt_computeFrameExtents */
 /* 22ff:007a -> agnt_compute4 */
 /* 22ff:0089 -> agnt_sortByY */
@@ -174,11 +174,11 @@
 /* 22ff:00a7 -> agnt_compute12 */
 /* 22ff:00ac -> agnt_setAnimation */
 /* 22ff:00b1 -> agnt_drawSpriteFrame */
-/* 22ff:00bb -> agnt_usesAgntCount4 */
-/* 22ff:00c5 -> agnt_usesAgntCount5 */
+/* 22ff:00bb -> agnt_removeFromGrid */
+/* 22ff:00c5 -> agnt_shiftGridIndices */
 /* 230c:0020 -> ovc13_drawTerrainPanel */
 /* 230c:0025 -> ovc13_drawCells */
-/* 230c:002a -> ovc13_usesBlitLoadRleGfx2 */
+/* 230c:002a -> ovc13_setGridOriginWindow */
 /* 230c:002f -> ovc13_setGridOrigin */
 /* 230c:0034 -> ovc13_usesBlitRect */
 /* 230c:0039 -> ovc13_blitAnimFrame */
@@ -316,7 +316,7 @@
 /* 236f:005c -> ovc23_tickRecordsAt */
 /* 236f:0061 -> ovc23_findClearColumn */
 /* 236f:0066 -> ovc23_compute2 */
-/* 2379:0020 -> ovc24_usesAlignUp4 */
+/* 2379:0020 -> ovc24_flagSharedCells */
 /* 2379:0025 -> ovc24_removeOtherEntities */
 /* 2379:002a -> ovc24_checkStrongholds */
 /* 2379:002f -> ovc24_textArena */

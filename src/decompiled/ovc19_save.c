@@ -309,7 +309,7 @@ uint __cdecl16far stLoad(int handle)
   }
   ovr_drawTextAt((char far *)"Load complete.",0xa000);
   SaveAuto = 1;
-  ovr_ovc24_usesAlignUp4();
+  ovr_ovc24_flagSharedCells();
   save_usesCalcSeasonPalette();
   return 1;
 

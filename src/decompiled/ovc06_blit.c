@@ -990,7 +990,7 @@ void __cdecl16far gfxInitRand(void)
 /* [R4] calls blitGfxN */
 
 void __cdecl16far
-blit_usesBlitGfxN2(far_t gfx,far_t gfx_00,int x1,int y1,byte shade1,int x2,int y2,byte shade2,brect_t *rect,uint16_t type,byte highlightLevel,uint16_t arg12,uint16_t arg13,uint16_t arg14,uint16_t arg15,uint16_t arg16,uint16_t arg17)
+blit_gradientBand(far_t gfx,far_t gfx_00,int x1,int y1,byte shade1,int x2,int y2,byte shade2,brect_t *rect,uint16_t type,byte highlightLevel,uint16_t arg12,uint16_t arg13,uint16_t arg14,uint16_t arg15,uint16_t arg16,uint16_t arg17)
 
 {
   /* Re-derived: two-edge gradient blit.  y1/y2 are shifted by shade*0x38>>4 before

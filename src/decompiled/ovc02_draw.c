@@ -1095,7 +1095,7 @@ void __cdecl16far draw_pauseMenu(void)
     }
   }
   else {
-    ovr_ovc13_usesBlitLoadRleGfx2(MouseX - 0xc >> 1,MouseY - 7,'\0');
+    ovr_ovc13_setGridOriginWindow(MouseX - 0xc >> 1,MouseY - 7,'\0');
   }
   return;
 }

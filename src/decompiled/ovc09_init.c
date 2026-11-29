@@ -931,7 +931,7 @@ void __cdecl16far init_computeMaxSquares(void)
 
 /* [R6] touches GMapCells */
 
-uint __cdecl16far init_usesGMapCells(int x,int y)
+uint __cdecl16far init_cellsFilled(int x,int y)
 
 {
   /* Re-derived (3381:1f1d): 0 when the cell at (x,y) or the two cells checked beside it are
@@ -1041,7 +1041,7 @@ void __cdecl16far freeGameResources(void)
 /* WARNING: Variable defined which should be unmapped: palette */
 /* [R4] calls clearEntities */
 
-void __cdecl16far init_usesClearEntities(void)
+void __cdecl16far init_resetGameState(void)
 
 {
   far_t handle;
@@ -1079,7 +1079,7 @@ void __cdecl16far init_usesClearEntities(void)
   init_textFilename();
   ovr_clearSquareRecords();
   clearEntities();
-  ovr_ovc24_usesAlignUp4();
+  ovr_ovc24_flagSharedCells();
   GfxRndSeed = 0x48;
   GfxRndSeed2 = 0x1e;
   SaveAuto = 1;

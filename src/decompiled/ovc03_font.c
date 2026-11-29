@@ -449,7 +449,7 @@ uint16_t __cdecl16far inputUpdate(ulong msg_delay)
 
 /* [R4] calls ovr_miceBlitRect */
 
-uint __cdecl16far font_usesMiceBlitRect(byte msgDelay)
+uint __cdecl16far font_waitMessage(byte msgDelay)
 
 {
   bool blitted;

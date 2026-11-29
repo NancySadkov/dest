@@ -494,7 +494,7 @@ uint16_t __cdecl16far run_demo(void)
   Difficulty = 0;
   worldIndex = 0;
   GameRunning = true;
-  ovr_init_usesClearEntities();
+  ovr_init_resetGameState();
   GameRunning = false;
   srand8(0xda);
   demoCenterX = 0x58;
