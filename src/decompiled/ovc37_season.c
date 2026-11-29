@@ -216,7 +216,7 @@ void __cdecl16far season_usesGPromotableCount(void)
   byte firstLeader;         /* ovr_manage_findFirstLeader's index, or 0xff */
   byte difficulty;          /* season_getDifficulty's value */
   uint leaderCount;         /* ovr_manage_meanPopularity's value */
-  uint promotable;          /* season_usesGPromotableCount2's value */
+  uint promotable;          /* season_promotableThreshold's value */
   uint halflingOk;          /* season_textHalflingCastle's verdict */
   
   season_countPromotable();
@@ -225,7 +225,7 @@ void __cdecl16far season_usesGPromotableCount(void)
     leaderCount = ovr_manage_meanPopularity();
     difficulty = season_getDifficulty();
     if (difficulty <= leaderCount) {
-      promotable = season_usesGPromotableCount2();
+      promotable = season_promotableThreshold();
       if (promotable <= GPromotableCount) {
         halflingOk = season_textHalflingCastle(0x1);
         if ((char)halflingOk != '\0') {
@@ -243,7 +243,7 @@ void __cdecl16far season_usesGPromotableCount(void)
 
 /* [R6] touches GPromotableCount */
 
-int __cdecl16far season_usesGPromotableCount2(void)
+int __cdecl16far season_promotableThreshold(void)
 
 {
   byte firstLeader;         /* ovr_manage_findFirstLeader's index, or 0xff */

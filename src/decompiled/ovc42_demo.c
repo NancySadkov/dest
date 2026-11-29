@@ -133,7 +133,7 @@ void __cdecl16far ovc42_endDemo(char exitCode,int paletteOfs,int paletteSeg)
     }
   }
   ovr_miceRestoreArea((brect_t *)(BlitRects + 1),0x10);
-  ovr_init_usesBlitGfxRect();
+  ovr_init_drawMenuScreen();
   GameRunning = false;
   gfx_01.seg = nwpanel2Cut1Seg;
   gfx_01.ofs = nwpanel2Cut1Ofs;
@@ -597,7 +597,7 @@ uint16_t __cdecl16far run_demo(void)
         ovr_fmFree();
         ovr_play_sfx(46,3,3);
         GameRunning = true;
-        ovr_init_usesBlitGfxRect();
+        ovr_init_drawMenuScreen();
         (*(uint8_t *)((uint8_t *)&(handle_00.seg))) = (char)Lbm_nwpanel1.seg;
         handle_00.ofs = Lbm_nwpanel1.ofs;
         (*(uint8_t *)((uint8_t *)&(handle_00.seg) + 1)) = (char)(Lbm_nwpanel1.seg >> 8);
@@ -614,7 +614,7 @@ uint16_t __cdecl16far run_demo(void)
             palette_03.ofs = (uint16_t)palette;
             (*(uint8_t *)((uint8_t *)&(palette_03.seg) + 1)) = ssHi;
             ovr_ovc40_fadePaletteToBlack(palette_03);
-            ovr_init_usesBlitGfxRect();
+            ovr_init_drawMenuScreen();
             ovr_ovc28_textHalflingCastle();
             AgntFlag1 = false;
             ovr_ovc41_teardownGame('\0');

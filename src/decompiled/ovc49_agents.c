@@ -113,7 +113,7 @@ undefined1 __cdecl16far ovc49_agentAtCell(agnt_t far *agnt,byte *out)
 
 /* [R6] touches frameIndex, AgntCount */
 
-undefined1 __cdecl16far ovc49_usesFrameIndex2(agnt_t far *agnt,byte *out)
+undefined1 __cdecl16far ovc49_agentAtCell2(agnt_t far *agnt,byte *out)
 
 {
   uint8_t faction;
@@ -215,7 +215,7 @@ undefined1 __cdecl16far ovc49_usesFrameIndex2(agnt_t far *agnt,byte *out)
 
 /* [R4] calls ovr_stExit */
 
-int __cdecl16far ovc49_usesStExit(agnt_t far *agnt,uint16_t arg2)
+int __cdecl16far ovc49_findFreeCell(agnt_t far *agnt,uint16_t arg2)
 
 {
   /* Re-derived: row = (agnt->y >> 1) clamped 0..7; the column bounds come from agnt->x +- the frame's
@@ -415,7 +415,7 @@ void __cdecl16far ovc49_textLongerParalyzed(agnt_t far *agnt,byte param)
                     if (((int)agnt_00->y < 0x15) &&
                        (rollOk = ovr_ovc27_rollAgainstStat(agnt_00,mode,mode,3), (char)rollOk != '\0')
                        ) {
-                      ok = ovc49_usesFrameIndex2(agnt,(byte *)CONCAT22(_SS,&agntIndex));
+                      ok = ovc49_agentAtCell2(agnt,(byte *)CONCAT22(_SS,&agntIndex));
                       if ((ok == '\0') || (0x14 < Agnts[agntIndex - 1].y)) {
                         if ((((((((agntG_t far *)agnt_00->gdata)->flags2 & 1) == 0) ||
                               (ok = ovr_agnt_computeFrameExtents
@@ -660,7 +660,7 @@ void __cdecl16far ovc49_textLongerParalyzed(agnt_t far *agnt,byte param)
                   (char)checkOk == '\0')) {
             if (((((int)agnt_00->y < 0x15) &&
                  (rollOk = ovr_ovc27_rollAgainstStat(agnt_00,mode,mode,3), (char)rollOk != '\0')) &&
-                (ok = ovc49_usesFrameIndex2(agnt,(byte *)CONCAT22(_SS,&agntIndex)),
+                (ok = ovc49_agentAtCell2(agnt,(byte *)CONCAT22(_SS,&agntIndex)),
                 ok != '\0')) && (Agnts[agntIndex - 1].y < 0x15)) {
               agnt_00->health = 0x2;
               agnt_00->targetY = 0;
@@ -1150,7 +1150,7 @@ void __cdecl16far ovc49_drawAgents(void)
   int sprEntryOfs;          /* sprite table ofs + frame * 4 */
   int recOfs;               /* the frame record's offset */
   int colIdx;               /* ovr_agnt_clampX's result, an index into columnScreenY */
-  int stExitRes;            /* ovc49_usesStExit's result */
+  int stExitRes;            /* ovc49_findFreeCell's result */
   int framesOfs;            /* Agnts[].frames low word */
   int screenX;              /* x + 0xc, stored as Agnts[].screenX */
   int prevRecOfs;           /* the previous agent's record offset */
@@ -1363,7 +1363,7 @@ void __cdecl16far ovc49_drawAgents(void)
                (activeRes = ovc49_agentIsActive((agnt_t far *)
                                              MK_FP(SEG_OF(Agnts), agentIndex * 0x34)),
                (activeRes & 0xff) != 0)))) {
-        stExitRes = ovc49_usesStExit((agnt_t far *)&Agnts[agentIndex].x,0x26);
+        stExitRes = ovc49_findFreeCell((agnt_t far *)&Agnts[agentIndex].x,0x26);
         if ((char)stExitRes != '\0') {
           Agnts[agentIndex].x = xSave;
           Agnts[agentIndex].y = savedY;
@@ -1554,7 +1554,7 @@ void __cdecl16far ovc49_drawAgents(void)
          ((Agnts[agentIndex].combatState == '\0' && (Agnts[agentIndex].animFrame == -1)))
          ) {
         if (Agnts[agentIndex].gindex == '\0') {
-          frameOk = ovc49_usesFrameIndex2
+          frameOk = ovc49_agentAtCell2
                             ((agnt_t far *)MK_FP(SEG_OF(Agnts), agentIndex * 0x34),
                              (byte *)CONCAT13(ssHi,CONCAT12(type,&agntIndex)));
           if (frameOk == '\0') {

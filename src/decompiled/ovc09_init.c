@@ -11,7 +11,7 @@
 
 /* [R4] calls ovr_blitGfxRect */
 
-void __cdecl16far init_usesBlitGfxRect(void)
+void __cdecl16far init_drawMenuScreen(void)
 
 {
   far_t gfx;

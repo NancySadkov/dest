@@ -371,7 +371,7 @@ ovc08_init2	3338:0388	init2_pollMouse	121	ok	ovc08_init2.c	byte __cdecl16far ini
 ovc08_init2	3338:0401	ovr_miceButton0PressStates_entry	20	ok	ovc08_init2.c	void __cdecl16far ovr_miceButton0PressStates_entry(void);
 ovc08_init2	3338:0415	init2_updateMouseButtons	41	ok	ovc08_init2.c	uint __cdecl16far init2_updateMouseButtons(void);
 ovc08_init2	3338:043e	clearMiceProcessed	16	ok	ovc08_init2.c	void __cdecl16far clearMiceProcessed(void);
-ovc09_init	3381:0000	init_usesBlitGfxRect	154	ok	ovc09_init.c	void __cdecl16far init_usesBlitGfxRect(void);
+ovc09_init	3381:0000	init_drawMenuScreen	154	ok	ovc09_init.c	void __cdecl16far init_drawMenuScreen(void);
 ovc09_init	3381:009a	append_name_to_path	100	ok	ovc09_init.c	char * __cdecl16far append_name_to_path(char *path,char *name);
 ovc09_init	3381:00fe	path_strip_tail_slash	52	ok	ovc09_init.c	char * __cdecl16far path_strip_tail_slash(char *s,...);
 ovc09_init	3381:0132	ensure_tail_slash	58	ok	ovc09_init.c	char * __cdecl16far ensure_tail_slash(char *s,...);
@@ -886,7 +886,7 @@ ovc37_season	67e7:004d	season_textHalflingCastle	541	ok	ovc37_season.c	uint __cd
 ovc37_season	67e7:026a	season_checkEndGame	160	ok	ovc37_season.c	uint __cdecl16far season_checkEndGame(byte leaderIndex,...);
 ovc37_season	67e7:030a	season_countPromotable	289	ok	ovc37_season.c	void __cdecl16far season_countPromotable(void);
 ovc37_season	67e7:042b	season_usesGPromotableCount	100	ok	ovc37_season.c	void __cdecl16far season_usesGPromotableCount(void);
-ovc37_season	67e7:048f	season_usesGPromotableCount2	86	ok	ovc37_season.c	int __cdecl16far season_usesGPromotableCount2(void);
+ovc37_season	67e7:048f	season_promotableThreshold	86	ok	ovc37_season.c	int __cdecl16far season_promotableThreshold(void);
 ovc37_season	67e7:04e5	season_getDifficulty	168	ok	ovc37_season.c	char __cdecl16far season_getDifficulty(void);
 ovc37_season	67e7:058d	calcSeasonPalette	433	ok	ovc37_season.c	uint16_t __cdecl16far calcSeasonPalette(uint8_t *srcOfs,uint16_t srcSeg,uint8_t *dstOfs,uint16_t dstSeg,...);
 ovc37_season	67e7:073e	updSeason	635	ok	ovc37_season.c	void __cdecl16far updSeason(void);
@@ -905,7 +905,7 @@ ovc39_archive	690b:0180	ovc39_textHalflingCastle	2450	ok	ovc39_archive.c	void __
 ovc40_palette	69c8:0000	ovc40_usesBlitLabel	286	ok	ovc40_palette.c	void __cdecl16far ovc40_usesBlitLabel(far_t text1,far_t text2,byte row,byte term);
 ovc40_palette	69c8:011e	ovc40_usesVgaSetPalette8bit	142	ok	ovc40_palette.c	void __cdecl16far ovc40_usesVgaSetPalette8bit(far_t palette,...);
 ovc40_palette	69c8:01ac	setSeasonPalette	142	ok	ovc40_palette.c	void __cdecl16far setSeasonPalette(far_t palette,...);
-ovc40_palette	69c8:023a	ovc40_usesStshLoadGfx	221	ok	ovc40_palette.c	stg_tmp_t * __cdecl16far ovc40_usesStshLoadGfx(byte backdropIndex);
+ovc40_palette	69c8:023a	ovc40_loadBackdropRecord	221	ok	ovc40_palette.c	stg_tmp_t * __cdecl16far ovc40_loadBackdropRecord(byte backdropIndex);
 ovc40_palette	69c8:0317	ovc40_loadSeasonPalette	92	ok	ovc40_palette.c	void __cdecl16far ovc40_loadSeasonPalette(char useVgaPalette,...);
 ovc40_palette	69c8:0373	ovc40_drawBackdrop	268	ok	ovc40_palette.c	void __cdecl16far ovc40_drawBackdrop(byte backdropIndex,int scrollOffset,brect_t *rect);
 ovc40_palette	69c8:047f	ovc40_flushInput	71	ok	ovc40_palette.c	void __cdecl16far ovc40_flushInput(void);
@@ -1011,8 +1011,8 @@ ovc48_assets2	81b9:0086	init_assets2	15870	ok	ovc48_assets2.c	void __cdecl16far 
 ovc48_assets2	81b9:3e84	grabBldLbm2	1389	ok	ovc48_assets2.c	void __cdecl16far grabBldLbm2(int16_t index,int16_t normal,int16_t ruin,...);
 ovc48_assets2	81b9:43f1	stshAllocBldStubs2	604	ok	ovc48_assets2.c	void __cdecl16far stshAllocBldStubs2(int16_t index,...);
 ovc49_agents	8699:0000	ovc49_agentAtCell	878	ok	ovc49_agents.c	undefined1 __cdecl16far ovc49_agentAtCell(agnt_t *agnt,byte *out);
-ovc49_agents	8699:036e	ovc49_usesFrameIndex2	878	ok	ovc49_agents.c	undefined1 __cdecl16far ovc49_usesFrameIndex2(agnt_t *agnt,byte *out);
-ovc49_agents	8699:06dc	ovc49_usesStExit	365	ok	ovc49_agents.c	int __cdecl16far ovc49_usesStExit(agnt_t *agnt,...);
+ovc49_agents	8699:036e	ovc49_agentAtCell2	878	ok	ovc49_agents.c	undefined1 __cdecl16far ovc49_agentAtCell2(agnt_t *agnt,byte *out);
+ovc49_agents	8699:06dc	ovc49_findFreeCell	365	ok	ovc49_agents.c	int __cdecl16far ovc49_findFreeCell(agnt_t *agnt,...);
 ovc49_agents	8699:0849	ovc49_compute1	43	ok	ovc49_agents.c	uint __cdecl16far ovc49_compute1(int x,...);
 ovc49_agents	8699:0874	ovc49_textLongerParalyzed	3741	ok	ovc49_agents.c	void __cdecl16far ovc49_textLongerParalyzed(agnt_t *agnt,byte param);
 ovc49_agents	8699:1711	ovc49_agentIsActive	66	ok	ovc49_agents.c	undefined2 __cdecl16far ovc49_agentIsActive(agnt_t *agnt);

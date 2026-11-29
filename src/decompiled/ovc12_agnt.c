@@ -79,7 +79,7 @@ undefined1 __cdecl16far agnt_compute3(agnt_t far *agnt)
   agnt_00 = (agnt_t far *)agnt;
   if (((((int)agnt_00->y < 0x15) || (agnt_00->moveState == 0x1)) && ((int)agnt->x < 0xd3)) &&
      (-1 < (int)agnt->x)) {
-    exitVal = ovr_ovc49_usesStExit(agnt_00,agntSeg);
+    exitVal = ovr_ovc49_findFreeCell(agnt_00,agntSeg);
     retVal = (undefined1)exitVal;
   }
   else {

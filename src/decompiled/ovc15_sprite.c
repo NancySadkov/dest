@@ -1155,7 +1155,7 @@ int __cdecl16far ovc15_tryRandomMove(agnt_t far *agnt,int xSide,char keepPos,cha
     }
     else {
 L_OVC15_4207_1ffe_2193:
-      exitRes = ovr_ovc49_usesStExit(agnt_00,agntSeg);
+      exitRes = ovr_ovc49_findFreeCell(agnt_00,agntSeg);
       retHi = (byte)((uint)exitRes >> 8);
       if ((char)exitRes == '\0') {
         if (agnt_00->y == 0x20) {

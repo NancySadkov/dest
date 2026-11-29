@@ -108,7 +108,7 @@
 /* 22e3:002f -> init_usesClearEntities */
 /* 22e3:0034 -> freeGameResources */
 /* 22e3:0039 -> chpath */
-/* 22e3:0043 -> init_usesBlitGfxRect */
+/* 22e3:0043 -> init_drawMenuScreen */
 /* 22e3:0048 -> path_strip_tail_slash */
 /* 22e3:004d -> freeLeaderData */
 /* 22e3:0052 -> copyProtectionCheck */
@@ -380,7 +380,7 @@
 /* 23bf:0020 -> ovc36_usesLDIV_at_ */
 /* 23c2:0020 -> season_checkEndGame */
 /* 23c2:0025 -> season_textHalflingCastle */
-/* 23c2:002a -> season_usesGPromotableCount2 */
+/* 23c2:002a -> season_promotableThreshold */
 /* 23c2:002f -> calcSeasonPalette */
 /* 23c2:0034 -> season_countPromotable */
 /* 23c2:0039 -> season_getDifficulty */
@@ -456,7 +456,7 @@
 /* 2404:002f -> stshInitTxtFiles */
 /* 2408:0020 -> ovc49_fillGridCells */
 /* 2408:0025 -> ovc49_body1 */
-/* 2408:002a -> ovc49_usesStExit */
+/* 2408:002a -> ovc49_findFreeCell */
 /* 2408:002f -> ovc49_compute1 */
 /* 2408:0039 -> ovc49_drawAgents */
 /* 240d:0020 -> ovc50_usesUiInputText */

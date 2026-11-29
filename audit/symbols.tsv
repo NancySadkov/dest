@@ -2007,7 +2007,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 22e3:002f	OVR09	ovr_init_usesClearEntities	Function	false
 22e3:0034	OVR09	ovr_freeGameResources	Function	false
 22e3:0039	OVR09	ovr_chpath	Function	false
-22e3:0043	OVR09	ovr_init_usesBlitGfxRect	Function	false
+22e3:0043	OVR09	ovr_init_drawMenuScreen	Function	false
 22e3:0048	OVR09	ovr_path_strip_tail_slash	Function	false
 22e3:004d	OVR09	ovr_freeLeaderData	Function	false
 22e3:0052	OVR09	ovr_copyProtectionCheck	Function	false
@@ -2279,7 +2279,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 23bf:0020	OVR36	ovr_ovc36_usesLDIV_at_	Function	false
 23c2:0020	OVR37	ovr_season_checkEndGame	Function	false
 23c2:0025	OVR37	ovr_season_textHalflingCastle	Function	false
-23c2:002a	OVR37	ovr_season_usesGPromotableCount2	Function	false
+23c2:002a	OVR37	ovr_season_promotableThreshold	Function	false
 23c2:002f	OVR37	ovr_calcSeasonPalette	Function	false
 23c2:0034	OVR37	ovr_season_countPromotable	Function	false
 23c2:0039	OVR37	ovr_season_getDifficulty	Function	false
@@ -2355,7 +2355,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 2404:002f	OVR48	ovr_stshInitTxtFiles	Function	false
 2408:0020	OVR49	ovr_ovc49_fillGridCells	Function	false
 2408:0025	OVR49	ovr_ovc49_body1	Function	false
-2408:002a	OVR49	ovr_ovc49_usesStExit	Function	false
+2408:002a	OVR49	ovr_ovc49_findFreeCell	Function	false
 2408:002f	OVR49	ovr_ovc49_compute1	Function	false
 2408:0039	OVR49	ovr_ovc49_drawAgents	Function	false
 240d:0020	OVR50	ovr_ovc50_usesUiInputText	Function	false
@@ -5901,7 +5901,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 3338:042b	OVC08_init2.c	L_init2_3338_0415_042B	Label	false
 3338:0436	OVC08_init2.c	L_init2_3338_0415_0436	Label	false
 3338:043e	OVC08_init2.c	clearMiceProcessed	Function	false
-3381:0000	OVC09_init.c	init_usesBlitGfxRect	Function	false
+3381:0000	OVC09_init.c	init_drawMenuScreen	Function	false
 3381:0098	OVC09_init.c	L_init_3381_0000_0098	Label	false
 3381:009a	OVC09_init.c	append_name_to_path	Function	false
 3381:00c4	OVC09_init.c	L_append_name_to_path_00C4	Label	false
@@ -11445,7 +11445,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 67e7:0427	OVC37_season.c	L_season_67e7_030a_0427	Label	false
 67e7:042b	OVC37_season.c	season_usesGPromotableCount	Function	false
 67e7:048d	OVC37_season.c	L_season_67e7_042b_048D	Label	false
-67e7:048f	OVC37_season.c	season_usesGPromotableCount2	Function	false
+67e7:048f	OVC37_season.c	season_promotableThreshold	Function	false
 67e7:04a7	OVC37_season.c	L_season_67e7_048f_04A7	Label	false
 67e7:04b2	OVC37_season.c	caseD_2	Label	false
 67e7:04d6	OVC37_season.c	L_season_67e7_048f_04D6	Label	false
@@ -11633,7 +11633,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 69c8:01fe	OVC40	L_setSeasonPalette_01FE	Label	false
 69c8:0219	OVC40	L_setSeasonPalette_0219	Label	false
 69c8:0231	OVC40	L_setSeasonPalette_0231	Label	false
-69c8:023a	OVC40	ovc40_usesStshLoadGfx	Function	false
+69c8:023a	OVC40	ovc40_loadBackdropRecord	Function	false
 69c8:02cd	OVC40	L_OVC40_69c8_023a_02CD	Label	false
 69c8:02f4	OVC40	L_OVC40_69c8_023a_02F4	Label	false
 69c8:0317	OVC40	ovc40_loadSeasonPalette	Function	false
@@ -13004,7 +13004,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 8699:0359	OVC49	L_OVC49_8699_0000_0359	Label	false
 8699:0361	OVC49	L_OVC49_8699_0000_0361	Label	false
 8699:036a	OVC49	L_OVC49_8699_0000_036A	Label	false
-8699:036e	OVC49	ovc49_usesFrameIndex2	Function	false
+8699:036e	OVC49	ovc49_agentAtCell2	Function	false
 8699:0392	OVC49	L_OVC49_8699_036e_0392	Label	false
 8699:03e2	OVC49	L_OVC49_8699_036e_03E2	Label	false
 8699:03ed	OVC49	L_OVC49_8699_036e_03ED	Label	false
@@ -13033,7 +13033,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 8699:06c7	OVC49	L_OVC49_8699_036e_06C7	Label	false
 8699:06cf	OVC49	L_OVC49_8699_036e_06CF	Label	false
 8699:06d8	OVC49	L_OVC49_8699_036e_06D8	Label	false
-8699:06dc	OVC49	ovc49_usesStExit	Function	false
+8699:06dc	OVC49	ovc49_findFreeCell	Function	false
 8699:0724	OVC49	L_OVC49_8699_06dc_0724	Label	false
 8699:072c	OVC49	L_OVC49_8699_06dc_072C	Label	false
 8699:0769	OVC49	L_OVC49_8699_06dc_0769	Label	false

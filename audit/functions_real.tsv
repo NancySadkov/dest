@@ -346,7 +346,7 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 22e3:002f	ovr_init_usesClearEntities	5	3	0	0	
 22e3:0034	ovr_freeGameResources	5	4	0	0	
 22e3:0039	ovr_chpath	5	6	0	0	
-22e3:0043	ovr_init_usesBlitGfxRect	5	3	0	0	
+22e3:0043	ovr_init_drawMenuScreen	5	3	0	0	
 22e3:0048	ovr_path_strip_tail_slash	5	3	0	0	
 22e3:004d	ovr_freeLeaderData	5	3	0	0	
 22e3:0052	ovr_copyProtectionCheck	5	3	0	0	
@@ -618,7 +618,7 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 23bf:0020	ovr_ovc36_usesLDIV_at_	5	458	1	1	near*1
 23c2:0020	ovr_season_checkEndGame	5	3	0	0	
 23c2:0025	ovr_season_textHalflingCastle	5	4	0	0	
-23c2:002a	ovr_season_usesGPromotableCount2	5	3	0	0	
+23c2:002a	ovr_season_promotableThreshold	5	3	0	0	
 23c2:002f	ovr_calcSeasonPalette	5	3	0	0	
 23c2:0034	ovr_season_countPromotable	5	3	0	0	
 23c2:0039	ovr_season_getDifficulty	5	13	0	0	
@@ -694,7 +694,7 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 2404:002f	ovr_stshInitTxtFiles	5	371	0	0	
 2408:0020	ovr_ovc49_fillGridCells	5	4	0	0	
 2408:0025	ovr_ovc49_body1	5	3	0	0	
-2408:002a	ovr_ovc49_usesStExit	5	1	0	0	
+2408:002a	ovr_ovc49_findFreeCell	5	1	0	0	
 2408:002f	ovr_ovc49_compute1	5	8	0	0	
 2408:0039	ovr_ovc49_drawAgents	5	297	0	0	
 240d:0020	ovr_ovc50_usesUiInputText	5	242	0	0	
@@ -831,7 +831,7 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 3338:0401	ovr_miceButton0PressStates_entry	20	20	1	1	0xe0,0x2a*1
 3338:0415	init2_updateMouseButtons	41	41	1	1	0xe0,0x2a*1
 3338:043e	clearMiceProcessed	16	16	0	0	
-3381:0000	init_usesBlitGfxRect	154	154	4	2	0x118,0x2a*3;0x118,0x34*1
+3381:0000	init_drawMenuScreen	154	154	4	2	0x118,0x2a*3;0x118,0x34*1
 3381:009a	append_name_to_path	100	100	3	3	0,0x2d31*1;0,0x2d9b*1;0,0x2cc2*1
 3381:00fe	path_strip_tail_slash	52	52	1	1	0,0x2d9b*1
 3381:0132	ensure_tail_slash	58	58	1	1	0,0x2d9b*1
@@ -1339,7 +1339,7 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 67e7:026a	season_checkEndGame	160	160	2	2	0x1d8,0x25*1;near*1
 67e7:030a	season_countPromotable	289	289	1	1	0x1a8,0x43*1
 67e7:042b	season_usesGPromotableCount	100	100	6	3	near*4;0x190,0x34*1;0x190,0x3e*1
-67e7:048f	season_usesGPromotableCount2	86	86	1	1	0x190,0x34*1
+67e7:048f	season_promotableThreshold	86	86	1	1	0x190,0x34*1
 67e7:04e5	season_getDifficulty	168	168	1	1	0x190,0x34*1
 67e7:058d	calcSeasonPalette	433	433	13	3	0,0x26d7*8;0,0x94f*4;0x170,0x20*1
 67e7:073e	updSeason	635	635	14	10	near*3;0x170,0x20*2;0xf8,0x39*2;0,0x94f*1
@@ -1358,7 +1358,7 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 69c8:0000	ovc40_drawLabelRow	286	286	4	3	0xf8,0x34*2;0x238,0x25*1;0xf8,0x57*1
 69c8:011e	ovc40_fadePaletteToBlack	142	142	1	1	0xe0,0x11f*1
 69c8:01ac	setSeasonPalette	142	142	1	1	0xe0,0x11f*1
-69c8:023a	ovc40_usesStshLoadGfx	221	221	7	2	0x170,0x20*4;0,0x26d7*3
+69c8:023a	ovc40_loadBackdropRecord	221	221	7	2	0x170,0x20*4;0,0x26d7*3
 69c8:0317	ovc40_loadSeasonPalette	92	92	4	3	near*2;0x170,0x20*1;0x210,0x2f*1
 69c8:0373	ovc40_drawBackdrop	268	268	6	3	0x118,0x2f*4;0x118,0x2a*1;0x138,0x3e*1
 69c8:047f	ovc40_flushInput	71	71	3	3	0xe0,0x61*1;0xf0,0x7a*1;0xe0,0x20*1
@@ -1463,8 +1463,8 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 81b9:3e84	grabBldLbm2	1389	1389	40	4	0x118,0x25*18;0x188,0x25*18;0x188,0x5c*2;0x188,0x66*2
 81b9:43f1	stshAllocBldStubs2	604	604	18	1	0x248,0x20*18
 8699:0000	ovc49_agentAtCell	878	878	1	1	0x148,0x7a*1
-8699:036e	ovc49_usesFrameIndex2	878	878	1	1	0x148,0x7a*1
-8699:06dc	ovc49_usesStExit	365	365	1	1	0x108,0x20*1
+8699:036e	ovc49_agentAtCell2	878	878	1	1	0x148,0x7a*1
+8699:06dc	ovc49_findFreeCell	365	365	1	1	0x108,0x20*1
 8699:0849	ovc49_compute1	43	43	0	0	
 8699:0874	ovc49_textLongerParalyzed	3741	3741	75	20	0x170,0x5c*24;near*8;0x148,0x75*5;0x1c0,0x39*4
 8699:1711	ovc49_agentIsActive	66	66	0	0	

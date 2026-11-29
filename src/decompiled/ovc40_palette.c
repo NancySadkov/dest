@@ -103,7 +103,7 @@ void __cdecl16far setSeasonPalette(far_t palette)
 }
 /* 69c8:023a */
 /* [R4] calls ovr_stshLoadGfx */
-stg_tmp_t * __cdecl16far ovc40_usesStshLoadGfx(byte backdropIndex)
+stg_tmp_t * __cdecl16far ovc40_loadBackdropRecord(byte backdropIndex)
 {
   far_t handle;
   far_t handle_00;
@@ -304,7 +304,7 @@ ovc40_showBackdropScreen
   char backKind;           /* 2 or -2, from backdropIndex */
   char waitTicks;          /* 0x77 ticks the wait loop counts down */
   char result;             /* the value the function returns */
-  stg_tmp_t *palRec;       /* the record ovc40_usesStshLoadGfx returns */
+  stg_tmp_t *palRec;       /* the record ovc40_loadBackdropRecord returns */
   uint16_t palSeg;         /* segment stored into palette.seg */
   void *stashMem;          /* the ovr_stshAlloc scratch block */
   uint16_t handleSeg;      /* segment stored into handle.seg */
@@ -364,7 +364,7 @@ ovc40_showBackdropScreen
   else {
     ovc40_drawBackdrop(backdropIndex,0,(brect_t *)CONCAT13(ssHi,CONCAT12(ssLo,&rect)));
   }
-  palRec = ovc40_usesStshLoadGfx(backdropIndex);
+  palRec = ovc40_loadBackdropRecord(backdropIndex);
   if (formatIndex == 4) {
     CurMusicType = 0x44;
   }
@@ -602,7 +602,7 @@ L_OVC40_69c8_04c6_0AF0:
   handle.ofs = (uint16_t)stashMem;
   (*(uint8_t *)((uint8_t *)&(handle.seg) + 1)) = (char)(handleSeg >> 8);
   ovr_stshFree(handle);
-  palRec = ovc40_usesStshLoadGfx(backdropIndex);
+  palRec = ovc40_loadBackdropRecord(backdropIndex);
   (*(uint8_t *)((uint8_t *)&(palette_00.seg))) = (char)timeStamp;
   palette_00.ofs = (uint16_t)palRec;
   (*(uint8_t *)((uint8_t *)&(palette_00.seg) + 1)) = (char)((uint)timeStamp >> 8);
@@ -610,7 +610,7 @@ L_OVC40_69c8_04c6_0AF0:
   ovc40_fadePaletteToBlack(palette_00);
   ovr_stop_audio();
   CurMusicType = 0xff;
-  ovr_init_usesBlitGfxRect();
+  ovr_init_drawMenuScreen();
   if (GameRunning == false) {
     ovc40_loadSeasonPalette('\x01');
   }

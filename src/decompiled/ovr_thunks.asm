@@ -127,7 +127,7 @@ _DATA ends
     extrn _init_usesClearEntities:far
     extrn _freeGameResources:far
     extrn _chpath:far
-    extrn _init_usesBlitGfxRect:far
+    extrn _init_drawMenuScreen:far
     extrn _path_strip_tail_slash:far
     extrn _freeLeaderData:far
     extrn _copyProtectionCheck:far
@@ -399,7 +399,7 @@ _DATA ends
     extrn _ovc36_usesLDIV_at_:far
     extrn _season_checkEndGame:far
     extrn _season_textHalflingCastle:far
-    extrn _season_usesGPromotableCount2:far
+    extrn _season_promotableThreshold:far
     extrn _calcSeasonPalette:far
     extrn _season_countPromotable:far
     extrn _season_getDifficulty:far
@@ -475,7 +475,7 @@ _DATA ends
     extrn _stshInitTxtFiles:far
     extrn _ovc49_fillGridCells:far
     extrn _ovc49_body1:far
-    extrn _ovc49_usesStExit:far
+    extrn _ovc49_findFreeCell:far
     extrn _ovc49_compute1:far
     extrn _ovc49_drawAgents:far
     extrn _ovc50_usesUiInputText:far
@@ -1024,10 +1024,10 @@ _ovr_chpath proc far
     jmp _chpath
 _ovr_chpath endp
 
-    public _ovr_init_usesBlitGfxRect
-_ovr_init_usesBlitGfxRect proc far
-    jmp _init_usesBlitGfxRect
-_ovr_init_usesBlitGfxRect endp
+    public _ovr_init_drawMenuScreen
+_ovr_init_drawMenuScreen proc far
+    jmp _init_drawMenuScreen
+_ovr_init_drawMenuScreen endp
 
     public _ovr_path_strip_tail_slash
 _ovr_path_strip_tail_slash proc far
@@ -2384,10 +2384,10 @@ _ovr_season_textHalflingCastle proc far
     jmp _season_textHalflingCastle
 _ovr_season_textHalflingCastle endp
 
-    public _ovr_season_usesGPromotableCount2
-_ovr_season_usesGPromotableCount2 proc far
-    jmp _season_usesGPromotableCount2
-_ovr_season_usesGPromotableCount2 endp
+    public _ovr_season_promotableThreshold
+_ovr_season_promotableThreshold proc far
+    jmp _season_promotableThreshold
+_ovr_season_promotableThreshold endp
 
     public _ovr_calcSeasonPalette
 _ovr_calcSeasonPalette proc far
@@ -2764,10 +2764,10 @@ _ovr_ovc49_body1 proc far
     jmp _ovc49_body1
 _ovr_ovc49_body1 endp
 
-    public _ovr_ovc49_usesStExit
-_ovr_ovc49_usesStExit proc far
-    jmp _ovc49_usesStExit
-_ovr_ovc49_usesStExit endp
+    public _ovr_ovc49_findFreeCell
+_ovr_ovc49_findFreeCell proc far
+    jmp _ovc49_findFreeCell
+_ovr_ovc49_findFreeCell endp
 
     public _ovr_ovc49_compute1
 _ovr_ovc49_compute1 proc far

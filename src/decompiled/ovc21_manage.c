@@ -628,7 +628,7 @@ void __cdecl16far manage_drawStatPanel(char_sheet_t far *sheet)
                  CONCAT11(hiByte,loByte));
       loByte = 0xdc;
       hiByte = 0;
-      promotableCount = ovr_season_usesGPromotableCount2();
+      promotableCount = ovr_season_promotableThreshold();
       labelText = ovr_stsprintf((char *)&msg,(char *)CONCAT22(0x4cd1,_SS),
                              (char *)CONCAT13((char)((uint)promotableCount >> 8),CONCAT12((char)promotableCount,0x2410))
                             );
