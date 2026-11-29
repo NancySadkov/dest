@@ -19,19 +19,35 @@ ring buffer is empty (`40:1A == 40:1C`), so `biosKeyAvail()` is right and `init_
 exits immediately; the text buffer still holds the DOSBox banner, so `clrscr()`/`printf` were
 never reached.
 
-**Which routine calls it is still open, and two earlier guesses are now disproven.** Marking the
-two error paths with DGROUP sentinels - `GBattleMode = 0xE1` on entry to `stExit`,
-`GOngoingBattle = 0x52` on entry to `stshRead` - and reading `688E:2F20` / `688E:2F21` after the
-block returned **0x00 for both**, with DS confirmed as 688E and the offsets re-read from
-REBUILT.MAP for that build. The sentinel technique is sound (it is how `main` was proven reached),
-so neither routine runs before the block. That also removes the hope that this was a plain error
-path: both of those *print before reading*, so a missing message would have been explained by a
-broken `printf`; with neither entered, the read comes from somewhere else entirely.
+**Which routine calls it is still open, and four guesses are now disproven.** Marking with DGROUP
+sentinels and reading them back after the block gave all negative:
 
-Remaining candidates, all of which read a key and could plausibly run before any output:
-`input_folder_name` (ovc31_config.c:202, the startup folder prompt), `gameProcessKey`
-(ovc02_draw.c:480), `blitLetter`, `sub_OVC04_0001`/`grabLbm`, `gfxRlePrepare`, `ovc07_signum`,
-`constr_drawPieceIcons`. Marking `input_folder_name` and `gameProcessKey` next would halve that.
+    stExit             GBattleMode    = 0xE1   -> read 0x00
+    stshRead           GOngoingBattle = 0x52   -> read 0x00
+    input_folder_name  musDrvExtra[0] = 0xE2   -> read 0x00
+    gameProcessKey     musDrvExtra[1] = 0xC7   -> read 0x00
+
+Two lessons from getting these wrong first time round, both now applied:
+
+  * the first pass used `GMenuFlag` and `GMenuItem`, i.e. menu state that startup may clear, so a
+    negative there proves nothing.  The reliable scratch is a byte nothing else writes - the
+    documented GUESS padding `musDrvExtra[0..3]` at DGROUP 0x0327.
+  * a negative is only meaningful if the marker is really in the image.  Checking the built EXE
+    for the `C6 06 27 03 E2` encoding found them (file offsets 0x40E69 and 0x115C6), so the two
+    negatives above are real rather than a silent build failure.
+
+With `stExit` eliminated, so is the "broken printf" explanation - it prints before it reads.
+
+One structural fact worth recording while walking the stack: scanning 200 bytes from SS:SP found
+exactly **one** return into our resident code segment (`0A3E:0047`, inside `main`, which starts at
+link-time `021B:000E`).  Turbo C uses near calls within a segment, so deeper resident frames leave
+bare offsets with no segment word to match on, and the overlay frames (`init_base`,
+`input_folder_name` are ovc31; `gameProcessKey` is ovc02) carry loader-assigned segments.  So the
+stack cannot be walked by looking for `0A3E`; it needs the frame map.
+
+Remaining candidates, all of which read a key and could run before any output: `blitLetter`
+(ovc03_font.c:249), `sub_OVC04_0001`/`grabLbm` (ovc04_lbm.c), `gfxRlePrepare` (ovc06_blit.c:700),
+`ovc07_signum` (ovc07_gfxutil.c:128), `constr_drawPieceIcons` (ovc10_constr.c:886).
 
 Usage: python scripts/fault_probe.py <orig|ours> [keys...]
 """
