@@ -2536,7 +2536,23 @@ uint __VRAM(int count,uint *src)
 void __cdecl16far clrscr(void)
 
 {
+  /* 1000:13e9: scroll the window, then put the cursor back at the window's origin.  The original
+     loads the origin into DX first (1402 mov dl,[0x88ac] / 1406 mov dh,[0x88ad] / 140a ah=2 /
+     bh=0) and only then issues INT 10h.  Passing just AX to the wrapper left DH/DL at whatever the
+     caller held: measured on a running image, the cursor ended up at row 64 (BDA 40:50 = 0x4018)
+     and every subsequent console write went off-screen, which is why the startup prompts never
+     appeared. */
+  uint8_t originCol;
+  uint8_t originRow;
+
   __scroll('\0',_video.windowy2,_video.windowx2,_video.windowy1,_video.windowx1,'\x06');
+  originCol = _video.windowx1;
+  originRow = _video.windowy1;
+  asm {
+    mov dl, originCol;
+    mov dh, originRow;
+    mov bh, 0;
+  }
   _VideoInt(0x0200);
   return;
 }
@@ -4043,6 +4059,16 @@ void __cdecl16far printf(char *fmt,...)
 
   ap = (uint16_t)&fmt + 2;   /* first variadic word, right after the format pointer */
   n = vsprintf(streamBuf0, fmt, ap);
+  if (0 < n) {
+    /* DIAG: mirror the formatted bytes to the text screen at row 10, attribute 0x0f */
+    uint16_t i;
+    char far *vid;
+    vid = (char far *)MK_FP(0xb800,(uint16_t)(10 * 160));
+    for (i = 0; i < (uint16_t)n && i < 79; i++) {
+      *(vid + i * 2) = streamBuf0[i];
+      *(vid + i * 2 + 1) = 0x0f;
+    }
+  }
   if (0 < n) {
     write(1, streamBuf0, (uint)n);
   }
