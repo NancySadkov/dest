@@ -379,7 +379,7 @@ char * __cdecl16far stats_formatThousands(char *text,uint32_t value)
     (*(uint16_t *)((uint8_t *)&(text))) = ovr_litoa10((char *)text,CONCAT22((uint16_t)value,(*(uint16_t *)((uint8_t *)&(text) + 2))),(*(uint16_t *)((uint8_t *)&(value) + 2)),0);
   }
   else {
-    lVar2 = LDIV_at_(value,1000);
+    lVar2 = ((long)(value) / (long)(1000));
     ovr_litoa10((char *)text,CONCAT22((int)lVar2,(*(uint16_t *)((uint8_t *)&(text) + 2))),(int)((ulong)lVar2 >> 0x10),0);
     textLen = strlen(text);
     ((char *)text)[textLen] = 'K';

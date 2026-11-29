@@ -1653,10 +1653,10 @@ char far * __cdecl16far litoa10(char far *buf,long n)
     negative = false;
   }
   dividend = CONCAT22(valueArg,(*(uint16_t *)((uint8_t *)&(n) + 2)));
-  digit = LMOD_at_(dividend,10);
+  digit = ((long)(dividend) % (long)(10));
   *(char *)CONCAT22((uint16_t)n,buf) = (char)digit + '0';
   buf[1] = '\0';
-  while (lVar4 = LDIV_at_(dividend,10), lVar4 != 0) {
+  while (lVar4 = ((long)(dividend) / (long)(10)), lVar4 != 0) {
     textLen = strlen((char *)CONCAT22((uint16_t)n,buf));
     if ((textLen & 3) == 3) {
       textLen = strlen((char *)CONCAT22((uint16_t)n,buf));
@@ -1667,8 +1667,8 @@ char far * __cdecl16far litoa10(char far *buf,long n)
     textLen = strlen((char *)CONCAT22((uint16_t)n,buf));
     _fmemmove((char far *)MK_FP((uint16_t)n,buf + 1),(char far *)MK_FP((uint16_t)n,buf),len + 1)
     ;
-    dividend = LDIV_at_(dividend,10);
-    lVar4 = LMOD_at_(dividend,10);
+    dividend = ((long)(dividend) / (long)(10));
+    lVar4 = ((long)(dividend) % (long)(10));
     *(char *)CONCAT22((uint16_t)n,buf) = (char)lVar4 + '0';
   }
   if (negative) {

@@ -154,10 +154,10 @@ def main():
     # latent startup bug (far-pointer tables and the hard-coded original-CRT segment in
     # _exitbuf/_exitfopen/_exitopen are the prime suspects) rather than being blocked on the entry.
     # Working tree: tmp/refactor/{util.c,rtc.c}; analysis: tmp/crtl_split_findings.md.
-    if "--with-crtl" not in sys.argv:
+    if "--without-crtl" in sys.argv:
         objs = [o for o in objs if o.upper() != "CRTL.OBJ"]
     print("objects:", len(objs),
-          "(with crtl)" if "--with-crtl" in sys.argv else "(crtl excluded)")
+          "(crtl excluded)" if "--without-crtl" in sys.argv else "(with crtl)")
     bat = ["@echo off", "set PATH=D:\\BIN", "set LIB=D:\\LIB"]
     # TLINK syntax: <objs>,<exe>,<map>,<libs>  -- the comma after the last object
     # is what separates inputs from outputs

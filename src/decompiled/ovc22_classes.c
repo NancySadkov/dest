@@ -889,7 +889,7 @@ void __cdecl16far ovc22_applyLevelStats(entity_t *entity)
          (lvlIdx != 0)); lvlIdx = lvlIdx - 1) {
   }
   divPair = (int *)((uint)classId * 0x94 + lvlIdx * 4);
-  LUDIV_at_(*divPair,divPair[1],0x1e,0);
+  ((uint32_t)CONCAT22(divPair[1], *divPair) / (uint32_t)CONCAT22(0, 0x1e));
   return;
 }
 
@@ -1056,7 +1056,7 @@ uint16_t __cdecl16far ovc22_applyPercent(uint16_t valueLo,uint16_t valueHi,int a
     divisorLo = 100;
     dividendLo = LXMUL_at_((long *)((int)&_Int0Vector[2].ofs + 1),a,
                            CONCAT22(arg0,bpArg));
-    modePack = LUDIV_at_((int)dividendLo,valueHi,divisorLo,(uint)a);
+    modePack = ((uint32_t)CONCAT22(valueHi, (int)dividendLo) / (uint32_t)CONCAT22((uint)a, divisorLo));
     valueLo = (uint16_t)modePack;
   }
   return valueLo;

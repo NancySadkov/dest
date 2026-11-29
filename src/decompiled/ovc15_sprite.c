@@ -612,8 +612,7 @@ ovc15_spawnEntity(uint16_t x,uint16_t y,uint16_t destX,uint16_t destY,byte ginde
       if ((AgntGs[(uint)gindex].flags2 & 0x2000) == 0) {
         lVar9 = 0x8000;
         randVal = rand();
-        lVar9 = LDIV_at_(CONCAT22(((int)randVal >> 0xf) << 1 | (uint)((int)randVal < 0),randVal << 1),
-                         lVar9);
+        lVar9 = ((long)(CONCAT22(((int)randVal >> 0xf) << 1 | (uint)((int)randVal < 0),randVal << 1)) / (long)(lVar9));
         if ((int)lVar9 == 0) {
           flagsPtr = (uint *)((int)&(Entities)[EntityCount].base.frames + 3);
           *flagsPtr = *flagsPtr | 1;
@@ -733,7 +732,7 @@ void __cdecl16far ovc15_spawnAgentFromUnit(int entityIndex,byte gindex,char part
          AgntGs[(uint)gindex].strength;
     lVar15 = 0x8000;
     randVal = rand();
-    lVar15 = LDIV_at_(CONCAT22(((int)randVal >> 0xf) << 1 | (uint)((int)randVal < 0),randVal << 1),lVar15)
+    lVar15 = ((long)(CONCAT22(((int)randVal >> 0xf) << 1 | (uint)((int)randVal < 0),randVal << 1)) / (long)(lVar15))
     ;
     if ((int)lVar15 == 0) {
       fieldFlags = (uint *)((int)&peVar6[entityIndex].base.frames + 3);

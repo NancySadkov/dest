@@ -271,7 +271,7 @@ uint16_t __cdecl16far attact_textAbnormalProgramTermination(uint16_t value,uint8
   dividendHi = 0;
   plVar1 = LXMUL_at_((long *)((char *)0x24151),
                      (ulong)argLo32 << 0x10,CONCAT22(arg00,bpArg));
-  lVar3 = LDIV_at_((long)CONCAT22(dividendHi,plVar1),CONCAT13(divisorHi,CONCAT12(divisorMid,divisorLo)));
+  lVar3 = ((long)((long)CONCAT22(dividendHi,plVar1)) / (long)(CONCAT13(divisorHi,CONCAT12(divisorMid,divisorLo))));
   return (uint16_t)lVar3;
 }
 
@@ -1339,7 +1339,7 @@ uint16_t __cdecl16far attact_statPercent(uint8_t menuIndex)
     prod = LXMUL_at_((long *)callResultTemp,
                        (ulong)CONCAT11(argHi,argLo) << 0x10,
                        CONCAT22(segArg,bpArg));
-    lVar4 = LDIV_at_((long)CONCAT22(dividendHi,prod),(long)CONCAT22(divisorHi,divisor));
+    lVar4 = ((long)((long)CONCAT22(dividendHi,prod)) / (long)((long)CONCAT22(divisorHi,divisor)));
     valHi = (undefined1)((ulong)lVar4 >> 8);
     valLo = (undefined1)lVar4;
   }
@@ -1799,7 +1799,7 @@ void __cdecl16far attact_drawAverageBar(void)
           divHi = wantHi + (*(uint16_t *)((uint8_t *)&(sum) + 2)) + (uint)CARRY2(haveHi,(uint)sum);
           numHi = 0;
           plVar2 = LXMUL_at_(plVar3,CONCAT22(mulHi,divHi),lVar8);
-          lVar7 = LDIV_at_((long)CONCAT22(numHi,plVar2),(long)CONCAT22(divHi,plVar3));
+          lVar7 = ((long)((long)CONCAT22(numHi,plVar2)) / (long)((long)CONCAT22(divHi,plVar3)));
           barLen = (int)lVar7 + 1;
         }
         else {
@@ -1819,7 +1819,7 @@ void __cdecl16far attact_drawAverageBar(void)
               divHi = wantHi + (*(uint16_t *)((uint8_t *)&(sum) + 2)) + (uint)CARRY2(longHi,(uint)sum);
               numHi = 0;
               plVar2 = LXMUL_at_(plVar3,CONCAT22(mulHi,divHi),lVar8);
-              lVar8 = LDIV_at_((long)CONCAT22(numHi,plVar2),(long)CONCAT22(divHi,plVar3));
+              lVar8 = ((long)((long)CONCAT22(numHi,plVar2)) / (long)((long)CONCAT22(divHi,plVar3)));
               lenB = (int)lVar8 + 1;
             }
             else {

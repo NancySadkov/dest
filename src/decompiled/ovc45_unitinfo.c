@@ -394,7 +394,7 @@ uint16_t __cdecl16far ovc45_scaleTenth(uint8_t partyIndex,uint16_t arg2,uint16_t
   dividendHi = GPopulationHi;
   plVar1 = LXMUL_at_((long *)((byte *)__C0_ASM_CopyRight + 6),(ulong)siArg << 0x10,
                      argPackLo);
-  lVar3 = LDIV_at_((long)CONCAT22(dividendHi,plVar1),CONCAT22(divisorHi,divisorLo));
+  lVar3 = ((long)((long)CONCAT22(dividendHi,plVar1)) / (long)(CONCAT22(divisorHi,divisorLo)));
   return (int)lVar3;
 }
 

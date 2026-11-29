@@ -332,7 +332,7 @@ ovc07_clipAndDrawLine(int ofs1,int row1,int ofs2,int row2,uint8_t colour,brect_t
             deltaHi = (int)plVar6 >> 0xf;
             yDiffSign = clipY1 - yDiffSign >> 0xf;
             plVar7 = LXMUL_at_(plVar6,CONCAT22(diArg,deltaHi),b);
-            lVar12 = LDIV_at_((long)CONCAT22(yDiffSign,plVar7),(long)CONCAT22(deltaHi,plVar6));
+            lVar12 = ((long)((long)CONCAT22(yDiffSign,plVar7)) / (long)((long)CONCAT22(deltaHi,plVar6)));
             ofs1 = ofs1 + (int)lVar12;
             row1 = clipY1;
           }
@@ -342,7 +342,7 @@ ovc07_clipAndDrawLine(int ofs1,int row1,int ofs2,int row2,uint8_t colour,brect_t
           deltaHi = (int)plVar6 >> 0xf;
           divHi = (int)clipX1 - ofs1 >> 0xf;
           plVar7 = LXMUL_at_(plVar6,CONCAT22(diArg,deltaHi),b);
-          lVar12 = LDIV_at_((long)CONCAT22(divHi,plVar7),(long)CONCAT22(deltaHi,plVar6));
+          lVar12 = ((long)((long)CONCAT22(divHi,plVar7)) / (long)((long)CONCAT22(deltaHi,plVar6)));
           ofs1 = (int)clipX1;
           row1 = curRow + (int)lVar12;
         }
@@ -352,7 +352,7 @@ ovc07_clipAndDrawLine(int ofs1,int row1,int ofs2,int row2,uint8_t colour,brect_t
         deltaHi = (int)plVar6 >> 0xf;
         yDiffSign = clipY0 - yDiffSign >> 0xf;
         plVar7 = LXMUL_at_(plVar6,CONCAT22(diArg,deltaHi),b);
-        lVar12 = LDIV_at_((long)CONCAT22(yDiffSign,plVar7),(long)CONCAT22(deltaHi,plVar6));
+        lVar12 = ((long)((long)CONCAT22(yDiffSign,plVar7)) / (long)((long)CONCAT22(deltaHi,plVar6)));
         ofs1 = (int)(ofs1 + (int)lVar12);
         row1 = clipY0;
       }
@@ -362,7 +362,7 @@ ovc07_clipAndDrawLine(int ofs1,int row1,int ofs2,int row2,uint8_t colour,brect_t
       deltaHi = (int)plVar6 >> 0xf;
       divHi = (int)clipX0 - ofs1 >> 0xf;
       plVar7 = LXMUL_at_(plVar6,CONCAT22(diArg,deltaHi),b);
-      lVar12 = LDIV_at_((long)CONCAT22(divHi,plVar7),(long)CONCAT22(deltaHi,plVar6));
+      lVar12 = ((long)((long)CONCAT22(divHi,plVar7)) / (long)((long)CONCAT22(deltaHi,plVar6)));
       ofs1 = (int)clipX0;
       row1 = curRow + (int)lVar12;
     }

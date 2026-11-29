@@ -537,7 +537,7 @@ uint16_t __cdecl16far stshDecVocSampleRate(uint8_t encfreq)
 {
   long lVar1;
   
-  lVar1 = LDIV_at_(1000000,(long)(int)(0x100 - (uint)encfreq));
+  lVar1 = ((long)(1000000) / (long)((long)(int)(0x100 - (uint)encfreq)));
   return (uint16_t)lVar1;
 }
 

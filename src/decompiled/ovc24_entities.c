@@ -222,13 +222,11 @@ void __cdecl16far ovc24_textKill(uint entityIndex)
   timerB2c = timerB2;
   timerB3c = timerB3;
   plVar8 = LXMUL_at_(plStack_18,CONCAT22(mulHi,timerHi),lVar29);
-  factionTimer[0] = LDIV_at_(CONCAT13((char)((uint)entitiesSeg >> 8),CONCAT12((char)entitiesSeg,plVar8)),
-                       CONCAT13(timerB3c,CONCAT12(timerB2c,CONCAT11(timerB1c,timerB0c))));
+  factionTimer[0] = ((long)(CONCAT13((char)((uint)entitiesSeg >> 8),CONCAT12((char)entitiesSeg,plVar8))) / (long)(CONCAT13(timerB3c,CONCAT12(timerB2c,CONCAT11(timerB1c,timerB0c)))));
   factionTimer[0] = factionTimer[0] + 0x14;
   entitiesSeg = 0;
   plVar8 = LXMUL_at_(plStack_18,CONCAT22(mulHi,timerHi),lVar29);
-  factionTimer[1] = LDIV_at_(CONCAT13((char)((uint)entitiesSeg >> 8),CONCAT12((char)entitiesSeg,plVar8)),
-                       CONCAT13(timerB3,CONCAT12(timerB2,CONCAT11(timerB1,timerB0))));
+  factionTimer[1] = ((long)(CONCAT13((char)((uint)entitiesSeg >> 8),CONCAT12((char)entitiesSeg,plVar8))) / (long)(CONCAT13(timerB3,CONCAT12(timerB2,CONCAT11(timerB1,timerB0)))));
   factionTimer[1] = factionTimer[1] + 0x14;
   randPick = ovr_randBelow((uint16_t)(long *)factionTimer[0],0);
   randPickB = ovr_randBelow((uint16_t)(long *)factionTimer[1],0);
@@ -754,7 +752,7 @@ void __cdecl16far ovc24_stepEntity(int entityIndex)
   randVal = rand();
   randSign = (int)randVal >> 0xf;
   plVar5 = LXLSH_at_((long *)CONCAT11(scaleHi,scaleLo),CONCAT22(siArg,packHi),shiftArg);
-  lVar7 = LDIV_at_((long)CONCAT22(randSign,plVar5),CONCAT22(packHi,CONCAT11(scaleHi,scaleLo)));
+  lVar7 = ((long)((long)CONCAT22(randSign,plVar5)) / (long)(CONCAT22(packHi,CONCAT11(scaleHi,scaleLo))));
   if ((int)lVar7 == 0) {
     entSeg = (uint16_t)((ulong)Entities >> 0x10);
     if (((AgntGs[(uint)(Entities)[entityIndex].base.gindex].flags & 0x2000) != 0

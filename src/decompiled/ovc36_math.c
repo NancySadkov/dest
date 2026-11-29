@@ -37,7 +37,7 @@ uint __cdecl16far ovc36_weightedRating(byte partyIndex)
     plVar7 = (long *)(GLeaderSheets[partyIndex])->population;
     numHi = 0;
     plVar1 = LXMUL_at_(plVar7,(ulong)mulArg << 0x10,lVar6);
-    lVar5 = LDIV_at_((long)CONCAT22(numHi,plVar1),(long)CONCAT22(divHi,plVar7));
+    lVar5 = ((long)((long)CONCAT22(numHi,plVar1)) / (long)((long)CONCAT22(divHi,plVar7)));
     result = (uint)lVar5;
     if (200 < result) {
       result = 200;
@@ -47,7 +47,7 @@ uint __cdecl16far ovc36_weightedRating(byte partyIndex)
     numHi = 0;
     plVar1 = LXMUL_at_(plVar7,(ulong)mulArg << 0x10,lVar6);
     longLo = (uint16_t)lVar6;
-    lVar6 = LDIV_at_((long)CONCAT22(numHi,plVar1),(long)CONCAT22(divHi,plVar7));
+    lVar6 = ((long)((long)CONCAT22(numHi,plVar1)) / (long)((long)CONCAT22(divHi,plVar7)));
     lVar5 = CONCAT22((uint)lVar6,longLo);
     if (200 < (uint)lVar6) {
       lVar5 = CONCAT22(200,longLo);
@@ -57,7 +57,7 @@ uint __cdecl16far ovc36_weightedRating(byte partyIndex)
     numHi = 0;
     plVar1 = LXMUL_at_(plVar7,(ulong)mulArg << 0x10,lVar5);
     dividendHi = (int)((ulong)lVar5 >> 0x10);
-    lVar6 = LDIV_at_((long)CONCAT22(numHi,plVar1),(long)CONCAT22(divHi,plVar7));
+    lVar6 = ((long)((long)CONCAT22(numHi,plVar1)) / (long)((long)CONCAT22(divHi,plVar7)));
     termC = (int)lVar6;
     if (termC < 0) {
       termC = 0;

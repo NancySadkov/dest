@@ -63,8 +63,7 @@ void __cdecl16far audio_scheduleAmbient(void)
         divisorHi = 0;
         divLo = 0x8000;
         randVal = rand();
-        lVar6 = LDIV_at_(CONCAT22(((int)randVal >> 0xf) << 1 | (uint)((int)randVal < 0),randVal << 1),
-                         CONCAT22(divisorHi,divLo));
+        lVar6 = ((long)(CONCAT22(((int)randVal >> 0xf) << 1 | (uint)((int)randVal < 0),randVal << 1)) / (long)(CONCAT22(divisorHi,divLo)));
         if ((int)lVar6 == 0) {
           SfxDeadline = (uint16_t)(0x0);
         }

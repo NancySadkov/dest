@@ -266,8 +266,6 @@ void startx(void)
   SaveVectors();
 
 
-
-
   pcVar4 = (char *)*(uint32_t *)&_env;
   uVar17 = (uint16_t)((ulong)pcVar4 >> 0x10);
   pcVar13 = (char *)pcVar4;
@@ -424,11 +422,7 @@ L_startx_0109:
   st_setupio();
 
 
-
-
   _c0crtinit();
-
-
 
 
   /* __setargv is not recovered yet, but main dereferences its argument vector
@@ -464,7 +458,6 @@ void __cdecl16far __cleanup(void)
 }
 
 
-
 /* 1000:0167 */
 
 void __cdecl16far __checknull(void)
@@ -474,15 +467,12 @@ void __cdecl16far __checknull(void)
 }
 
 
-
 /* 1000:0168 */
 
 /* WARNING: Unknown calling convention -- yet parameter storage is locked */
 
 /* _terminate: body supplied by the startup (C0.ASM defines the CRT terminate routine); the recovered copy would duplicate it. */
 void _terminate(void);
-
-
 
 
 /* 1000:0171 */
@@ -496,7 +486,6 @@ void ZeroDivision(void)
                     /* WARNING: Subroutine does not return */
   __exit(3);
 }
-
 
 
 /* 1000:017a */
@@ -536,7 +525,6 @@ void __cdecl16near SaveVectors(void)
 }
 
 
-
 /* 1000:01bd */
 
 void __cdecl16far __restorezero(void)
@@ -567,7 +555,6 @@ void __cdecl16far __restorezero(void)
   }
   return;
 }
-
 
 
 /* 1000:01ea */
@@ -624,7 +611,6 @@ void __cdecl16near StartExit(void)
 }
 
 
-
 /* 1000:0241 */
 
 void __cdecl16near ErrorDisplay(void)
@@ -640,7 +626,6 @@ void __cdecl16near ErrorDisplay(void)
 }
 
 
-
 /* 1000:0249 */
 
 /* WARNING: Unknown calling convention -- yet parameter storage is locked */
@@ -652,7 +637,6 @@ void _abort(void)
                     /* WARNING: Subroutine does not return */
   __exit(3);
 }
-
 
 
 /* 1000:026c */
@@ -668,7 +652,6 @@ bool __cdecl16far audio_init(uint16_t seg)
 }
 
 
-
 /* 1000:0295 */
 
 void __cdecl16far audio_done(uint16_t seg)
@@ -678,7 +661,6 @@ void __cdecl16far audio_done(uint16_t seg)
   func_0x00010268(0x1000);
   return;
 }
-
 
 
 /* 1000:02c9 */
@@ -711,7 +693,6 @@ uint32_t * __cdecl16far xms_init(uint32_t *retStorage)
   xms_handle = 0;
   return (uint32_t *)0x0;
 }
-
 
 
 /* 1000:032f */
@@ -752,7 +733,6 @@ xms_copyFromBlock(int dstLo,uint16_t dstHi,uint srcLo,int srcHi,uint countLo,int
 }
 
 
-
 /* 1000:03c2 */
 
 /* [R6] touches XmsHandle, XmsSrcLo */
@@ -788,7 +768,6 @@ xms_copyToBlock(uint dstLo,int dstHi,int srcLo,uint16_t srcHi,uint countLo,int c
 }
 
 
-
 /* 1000:044f */
 
 void __cdecl16far xmsFree(void)
@@ -799,7 +778,6 @@ void __cdecl16far xmsFree(void)
   }
   return;
 }
-
 
 
 /* 1000:0472 */
@@ -822,7 +800,6 @@ void __cdecl16far stshInit_scan(uint32_t handle)
   (*(code *)xms_driver.ofs)(0x1000);
   return;
 }
-
 
 
 /* 1000:04b3 */
@@ -897,7 +874,6 @@ uint32_t * __cdecl16far ems_init(uint32_t *retStorage)
   }
   return (uint32_t *)0x0;
 }
-
 
 
 /* 1000:0532 */
@@ -976,7 +952,6 @@ int __cdecl16far ems_init2(void)
 }
 
 
-
 /* 1000:05c5 */
 
 void __cdecl16far
@@ -1001,7 +976,6 @@ ems_memmove1(uint16_t dstOfs,uint16_t dstSeg,uint16_t srcEmsOfs,uint16_t srcEmsO
   (*pcVar1)();
   return;
 }
-
 
 
 /* 1000:0632 */
@@ -1030,7 +1004,6 @@ ems_memmove2(uint16_t dstEmsOfs,uint16_t dstEmsOfsHi,uint16_t srcOfs,uint16_t sr
 }
 
 
-
 /* 1000:069f */
 
 void __cdecl16far emsFree(void)
@@ -1047,7 +1020,6 @@ void __cdecl16far emsFree(void)
 }
 
 
-
 /* 1000:06c4 */
 
 void __cdecl16far ems_realloc(uint32_t handle)
@@ -1059,7 +1031,6 @@ void __cdecl16far ems_realloc(uint32_t handle)
   (*pcVar1)();
   return;
 }
-
 
 
 /* 1000:06f8 */
@@ -1089,7 +1060,6 @@ uint8_t __cdecl16far rand8(void)
 }
 
 
-
 /* 1000:0730 */
 
 void __cdecl16far srand8(uint32_t seed)
@@ -1110,7 +1080,6 @@ void __cdecl16far srand8(uint32_t seed)
   } while (i != 0);
   return;
 }
-
 
 
 /* 1000:0776 */
@@ -1147,8 +1116,6 @@ void __cdecl16far ioErrorHndlrInstall(void)
 }
 
 
-
-
 /* 1000:07a7 */
 
 /* WARNING: Unknown calling convention -- yet parameter storage is locked */
@@ -1178,7 +1145,6 @@ uint16_t ioErrorHndlr(void)
 }
 
 
-
 /* 1000:07e7 */
 
 /* Unintalls hardware error handler and returns an error if any */
@@ -1202,8 +1168,6 @@ uint16_t __cdecl16far ioErrorHndlrUninstall(void)
 }
 
 
-
-
 /* 1000:081a */
 
 /* WARNING: Unknown calling convention -- yet parameter storage is locked */
@@ -1220,7 +1184,6 @@ void __OverlayHalt(void)
 }
 
 
-
 /* 1000:0837 */
 
 void __cdecl16far __FAR_RETURN(void)
@@ -1228,7 +1191,6 @@ void __cdecl16far __FAR_RETURN(void)
 {
   return;
 }
-
 
 
 /* 1000:0838 */
@@ -1250,7 +1212,6 @@ bool __cdecl16far _atexit(uint16_t funcOfs,uint16_t funcSeg)
 }
 
 
-
 /* 1000:08a5 */
 
 void __cdecl16far ___exit_dummy(void)
@@ -1258,7 +1219,6 @@ void __cdecl16far ___exit_dummy(void)
 {
   return;
 }
-
 
 
 /* 1000:08a6 */
@@ -1287,7 +1247,6 @@ void ___exit(uint16_t status,uint16_t noTerminate,uint16_t skipCleanup)
 }
 
 
-
 /* 1000:08fd */
 
 void __cdecl16far exit(int status)
@@ -1298,7 +1257,6 @@ void __cdecl16far exit(int status)
 }
 
 
-
 /* 1000:090c */
 
 void __cdecl16far __exit(uint16_t status)
@@ -1307,7 +1265,6 @@ void __cdecl16far __exit(uint16_t status)
                     /* WARNING: Subroutine does not return */
   ___exit(status,0,1);
 }
-
 
 
 /* 1000:0938 */
@@ -1322,7 +1279,6 @@ long * __cdecl16far LXMUL_at_(long *retStorage,long a,long b)
   
   return (long *)(in_AX * in_BX);
 }
-
 
 
 /* 1000:094f */
@@ -1359,7 +1315,6 @@ void __cdecl16far F_SCOPY(far_t src,far_t dst,uint16_t n)
 }
 
 
-
 /* 1000:09a2 */
 /* setdisk - recovered from STRONG.EXE (1000:09a4).
 
@@ -1383,123 +1338,12 @@ void __cdecl16far F_SCOPY(far_t src,far_t dst,uint16_t n)
 /* WARNING: Removing unreachable block (ram,0x00010a49) */
 /* WARNING: Unknown calling convention -- yet parameter storage is locked */
 
-int N_LDIV_at_(uint dividendLo,uint dividendHi,uint divisorLo)
-
-{
-  ulong uVar1;
-  int iVar2;
-  uint uVar3;
-  uint uVar4;
-  bool bVar5;
-  bool bVar6;
-  uint in_stack_00000008;
-  
-  if ((in_stack_00000008 == 0) && ((dividendHi == 0 || (divisorLo == 0)))) {
-    dividendLo = (uint)(CONCAT22(dividendHi,dividendLo) / (ulong)divisorLo);
-  }
-  else {
-    bVar6 = (int)dividendHi < 0;
-    if (bVar6) {
-      bVar5 = dividendLo != 0;
-      dividendLo = -dividendLo;
-      dividendHi = -(uint)bVar5 - dividendHi;
-    }
-    if ((int)in_stack_00000008 < 0) {
-      bVar5 = divisorLo != 0;
-      divisorLo = -divisorLo;
-      in_stack_00000008 = -(uint)bVar5 - in_stack_00000008;
-      bVar6 = !bVar6;
-    }
-    iVar2 = 0x20;
-    uVar4 = 0;
-    uVar3 = 0;
-    do {
-      bVar5 = (int)dividendLo < 0;
-      dividendLo = dividendLo * 2;
-      uVar1 = (ulong)CONCAT12(bVar5,dividendHi) << 1;
-      dividendHi = (uint)uVar1 | (uint)bVar5;
-      bVar5 = (uVar1 & 0x10000) != 0;
-      uVar1 = (ulong)CONCAT12(bVar5,uVar3) << 1;
-      uVar3 = (uint)uVar1 | (uint)bVar5;
-      uVar4 = uVar4 << 1 | (uint)((uVar1 & 0x10000) != 0);
-      if ((in_stack_00000008 <= uVar4) && ((in_stack_00000008 < uVar4 || (divisorLo <= uVar3)))) {
-        bVar5 = uVar3 < divisorLo;
-        uVar3 = uVar3 - divisorLo;
-        uVar4 = (uVar4 - in_stack_00000008) - (uint)bVar5;
-        dividendLo = dividendLo + 1;
-      }
-      iVar2 = iVar2 + -1;
-    } while (iVar2 != 0);
-    if (bVar6) {
-      dividendLo = -dividendLo;
-    }
-  }
-  return dividendLo;
-}
-
-
 
 /* 1000:09c4 */
 
 /* WARNING: Removing unreachable block (ram,0x00010a6a) */
 /* WARNING: Removing unreachable block (ram,0x00010a37) */
 /* WARNING: Removing unreachable block (ram,0x00010a49) */
-
-long __stdcall16far LDIV_at_(long a,long b)
-
-{
-  ulong uVar1;
-  int iVar2;
-  int iVar3;
-  int iVar4;
-  uint uVar5;
-  uint uVar6;
-  bool bVar7;
-  bool bVar8;
-  
-  if (((*(uint16_t *)((uint8_t *)&(b) + 2)) == 0) && (((*(uint16_t *)((uint8_t *)&(a) + 2)) == 0 || ((int)b == 0)))) {
-    iVar2 = (int)((ulong)a / (b & 0xffffU));
-    iVar4 = 0;
-  }
-  else {
-    bVar8 = a < 0;
-    if (bVar8) {
-      a = CONCAT22(-(uint)((int)a != 0) - (*(uint16_t *)((uint8_t *)&(a) + 2)),-(int)a);
-    }
-    if (b < 0) {
-      b = CONCAT22(-(uint)((int)b != 0) - (*(uint16_t *)((uint8_t *)&(b) + 2)),-(int)b);
-      bVar8 = !bVar8;
-    }
-    iVar3 = 0x20;
-    uVar6 = 0;
-    uVar5 = 0;
-    do {
-      iVar4 = (int)a;
-      iVar2 = iVar4 * 2;
-      uVar1 = (ulong)CONCAT12(iVar4 < 0,(int)((ulong)a >> 0x10)) << 1;
-      iVar4 = (int)(uVar1 | iVar4 < 0);
-      bVar7 = (uVar1 & 0x10000) != 0;
-      uVar1 = (ulong)CONCAT12(bVar7,uVar5) << 1;
-      uVar5 = (uint)uVar1 | (uint)bVar7;
-      uVar6 = uVar6 << 1 | (uint)((uVar1 & 0x10000) != 0);
-      if ((ulong)b <= CONCAT22(uVar6,uVar5)) {
-        bVar7 = uVar5 < (uint)b;
-        uVar5 = uVar5 - (uint)b;
-        uVar6 = (uVar6 - (int)((ulong)b >> 0x10)) - (uint)bVar7;
-        iVar2 = iVar2 + 1;
-      }
-      a = CONCAT22(iVar4,iVar2);
-      iVar3 = iVar3 + -1;
-    } while (iVar3 != 0);
-    if (bVar8) {
-      bVar8 = iVar2 != 0;
-      iVar2 = -iVar2;
-      iVar4 = -(uint)bVar8 - iVar4;
-    }
-  }
-  return CONCAT22(iVar4,iVar2);
-}
-
 
 
 /* 1000:09c8 */
@@ -1513,45 +1357,6 @@ long __stdcall16far LDIV_at_(long a,long b)
 /* WARNING: Removing unreachable block (ram,0x00010a55) */
 /* WARNING: Unknown calling convention -- yet parameter storage is locked */
 
-int N_LUDIV_at_(uint dividendLo,uint dividendHi,uint divisorLo)
-
-{
-  ulong uVar1;
-  int iVar2;
-  uint uVar3;
-  uint uVar4;
-  bool bVar5;
-  uint in_stack_00000008;
-  
-  if ((in_stack_00000008 == 0) && ((dividendHi == 0 || (divisorLo == 0)))) {
-    dividendLo = (uint)(CONCAT22(dividendHi,dividendLo) / (ulong)divisorLo);
-  }
-  else {
-    iVar2 = 0x20;
-    uVar4 = 0;
-    uVar3 = 0;
-    do {
-      bVar5 = (int)dividendLo < 0;
-      dividendLo = dividendLo * 2;
-      uVar1 = (ulong)CONCAT12(bVar5,dividendHi) << 1;
-      dividendHi = (uint)uVar1 | (uint)bVar5;
-      bVar5 = (uVar1 & 0x10000) != 0;
-      uVar1 = (ulong)CONCAT12(bVar5,uVar3) << 1;
-      uVar3 = (uint)uVar1 | (uint)bVar5;
-      uVar4 = uVar4 << 1 | (uint)((uVar1 & 0x10000) != 0);
-      if ((in_stack_00000008 <= uVar4) && ((in_stack_00000008 < uVar4 || (divisorLo <= uVar3)))) {
-        bVar5 = uVar3 < divisorLo;
-        uVar3 = uVar3 - divisorLo;
-        uVar4 = (uVar4 - in_stack_00000008) - (uint)bVar5;
-        dividendLo = dividendLo + 1;
-      }
-      iVar2 = iVar2 + -1;
-    } while (iVar2 != 0);
-  }
-  return dividendLo;
-}
-
-
 
 /* 1000:09cb */
 
@@ -1563,177 +1368,15 @@ int N_LUDIV_at_(uint dividendLo,uint dividendHi,uint divisorLo)
 /* WARNING: Removing unreachable block (ram,0x00010a49) */
 /* WARNING: Removing unreachable block (ram,0x00010a55) */
 
-uint32_t __stdcall16far LUDIV_at_(int dividendLo,uint dividendHi,uint divisorLo,uint divisorHi)
-
-{
-  ulong uVar1;
-  int iVar2;
-  uint uVar3;
-  uint uVar4;
-  bool bVar5;
-  
-  if ((divisorHi == 0) && ((dividendHi == 0 || (divisorLo == 0)))) {
-    dividendLo = (int)(CONCAT22(dividendHi,dividendLo) / (ulong)divisorLo);
-    dividendHi = 0;
-  }
-  else {
-    iVar2 = 0x20;
-    uVar4 = 0;
-    uVar3 = 0;
-    do {
-      bVar5 = dividendLo < 0;
-      dividendLo = dividendLo * 2;
-      uVar1 = (ulong)CONCAT12(bVar5,dividendHi) << 1;
-      dividendHi = (uint)uVar1 | (uint)bVar5;
-      bVar5 = (uVar1 & 0x10000) != 0;
-      uVar1 = (ulong)CONCAT12(bVar5,uVar3) << 1;
-      uVar3 = (uint)uVar1 | (uint)bVar5;
-      uVar4 = uVar4 << 1 | (uint)((uVar1 & 0x10000) != 0);
-      if ((divisorHi <= uVar4) && ((divisorHi < uVar4 || (divisorLo <= uVar3)))) {
-        bVar5 = uVar3 < divisorLo;
-        uVar3 = uVar3 - divisorLo;
-        uVar4 = (uVar4 - divisorHi) - (uint)bVar5;
-        dividendLo = dividendLo + 1;
-      }
-      iVar2 = iVar2 + -1;
-    } while (iVar2 != 0);
-  }
-  return CONCAT22(dividendHi,dividendLo);
-}
-
-
 
 /* 1000:09d0 */
 
 /* WARNING: Unknown calling convention -- yet parameter storage is locked */
 
-uint N_LMOD_at_(uint dividendLo,uint dividendHi,uint divisorLo)
-
-{
-  ulong uVar1;
-  int iVar2;
-  uint uVar3;
-  uint uVar4;
-  uint uVar5;
-  bool bVar6;
-  uint in_stack_00000008;
-  
-  uVar4 = 2;
-  if ((in_stack_00000008 == 0) && ((dividendHi == 0 || (divisorLo == 0)))) {
-    dividendLo = (uint)(CONCAT22(dividendHi,dividendLo) % (ulong)divisorLo);
-  }
-  else {
-    if ((int)dividendHi < 0) {
-      bVar6 = dividendLo != 0;
-      dividendLo = -dividendLo;
-      dividendHi = -(uint)bVar6 - dividendHi;
-      uVar4 = 0xe;
-    }
-    if ((int)in_stack_00000008 < 0) {
-      bVar6 = divisorLo != 0;
-      divisorLo = -divisorLo;
-      in_stack_00000008 = -(uint)bVar6 - in_stack_00000008;
-      uVar4 = uVar4 ^ 4;
-    }
-    iVar2 = 0x20;
-    uVar5 = 0;
-    uVar3 = 0;
-    do {
-      bVar6 = (int)dividendLo < 0;
-      dividendLo = dividendLo * 2;
-      uVar1 = (ulong)CONCAT12(bVar6,dividendHi) << 1;
-      dividendHi = (uint)uVar1 | (uint)bVar6;
-      bVar6 = (uVar1 & 0x10000) != 0;
-      uVar1 = (ulong)CONCAT12(bVar6,uVar3) << 1;
-      uVar3 = (uint)uVar1 | (uint)bVar6;
-      uVar5 = uVar5 << 1 | (uint)((uVar1 & 0x10000) != 0);
-      if ((in_stack_00000008 <= uVar5) && ((in_stack_00000008 < uVar5 || (divisorLo <= uVar3)))) {
-        bVar6 = uVar3 < divisorLo;
-        uVar3 = uVar3 - divisorLo;
-        uVar5 = (uVar5 - in_stack_00000008) - (uint)bVar6;
-        dividendLo = dividendLo + 1;
-      }
-      iVar2 = iVar2 + -1;
-    } while (iVar2 != 0);
-    if ((uVar4 & 2) != 0) {
-      uVar4 = uVar4 >> 1;
-      dividendLo = uVar3;
-    }
-    if ((uVar4 & 4) != 0) {
-      dividendLo = -dividendLo;
-    }
-  }
-  return dividendLo;
-}
-
-
 
 /* 1000:09d3 */
 
 /* WARNING: Removing unreachable block (ram,0x00010a37) */
-
-long __stdcall16far LMOD_at_(long dividend,long divisor)
-
-{
-  ulong uVar1;
-  uint uVar2;
-  int iVar4;
-  uint uVar5;
-  uint uVar6;
-  uint uVar7;
-  uint uVar8;
-  bool bVar9;
-  int iVar3;
-  
-  uVar7 = 2;
-  if (((*(uint16_t *)((uint8_t *)&(divisor) + 2)) == 0) && (((*(uint16_t *)((uint8_t *)&(dividend) + 2)) == 0 || ((int)divisor == 0)))) {
-    uVar2 = (uint)((ulong)dividend % (divisor & 0xffffU));
-    uVar5 = 0;
-  }
-  else {
-    if (dividend < 0) {
-      dividend = CONCAT22(-(uint)((int)dividend != 0) - (*(uint16_t *)((uint8_t *)&(dividend) + 2)),-(int)dividend);
-      uVar7 = 0xe;
-    }
-    if (divisor < 0) {
-      divisor = CONCAT22(-(uint)((int)divisor != 0) - (*(uint16_t *)((uint8_t *)&(divisor) + 2)),-(int)divisor);
-      uVar7 = uVar7 ^ 4;
-    }
-    iVar4 = 0x20;
-    uVar8 = 0;
-    uVar6 = 0;
-    do {
-      iVar3 = (int)dividend;
-      uVar2 = iVar3 * 2;
-      uVar1 = (ulong)CONCAT12(iVar3 < 0,(int)((ulong)dividend >> 0x10)) << 1;
-      uVar5 = (uint)(uVar1 | iVar3 < 0);
-      bVar9 = (uVar1 & 0x10000) != 0;
-      uVar1 = (ulong)CONCAT12(bVar9,uVar6) << 1;
-      uVar6 = (uint)uVar1 | (uint)bVar9;
-      uVar8 = uVar8 << 1 | (uint)((uVar1 & 0x10000) != 0);
-      if ((ulong)divisor <= CONCAT22(uVar8,uVar6)) {
-        bVar9 = uVar6 < (uint)divisor;
-        uVar6 = uVar6 - (uint)divisor;
-        uVar8 = (uVar8 - (int)((ulong)divisor >> 0x10)) - (uint)bVar9;
-        uVar2 = uVar2 + 1;
-      }
-      dividend = CONCAT22(uVar5,uVar2);
-      iVar4 = iVar4 + -1;
-    } while (iVar4 != 0);
-    if ((uVar7 & 2) != 0) {
-      uVar7 = uVar7 >> 1;
-      uVar2 = uVar6;
-      uVar5 = uVar8;
-    }
-    if ((uVar7 & 4) != 0) {
-      bVar9 = uVar2 != 0;
-      uVar2 = -uVar2;
-      uVar5 = -(uint)bVar9 - uVar5;
-    }
-  }
-  return CONCAT22(uVar5,uVar2);
-}
-
 
 
 /* 1000:09d8 */
@@ -1743,48 +1386,6 @@ long __stdcall16far LMOD_at_(long dividend,long divisor)
 /* WARNING: Removing unreachable block (ram,0x00010a11) */
 /* WARNING: Removing unreachable block (ram,0x00010a15) */
 /* WARNING: Removing unreachable block (ram,0x00010a55) */
-
-uint32_t __cdecl16far N_LUMOD_at_(void)
-
-{
-  ulong uVar1;
-  int iVar2;
-  uint uVar3;
-  uint uVar4;
-  bool bVar5;
-  long dividendValue;
-  long divisorValue;
-  
-  if (((*(uint16_t *)((uint8_t *)&(divisorValue) + 2)) == 0) && (((*(uint16_t *)((uint8_t *)&(dividendValue) + 2)) == 0 || ((uint)divisorValue == 0)))) {
-    uVar3 = (uint)(CONCAT22((*(uint16_t *)((uint8_t *)&(dividendValue) + 2)),(int)dividendValue) % (ulong)(uint)divisorValue);
-    uVar4 = 0;
-  }
-  else {
-    iVar2 = 0x20;
-    uVar4 = 0;
-    uVar3 = 0;
-    do {
-      bVar5 = (int)dividendValue < 0;
-      (*(uint16_t *)((uint8_t *)&(dividendValue))) = (int)dividendValue * 2;
-      uVar1 = (ulong)CONCAT12(bVar5,(*(uint16_t *)((uint8_t *)&(dividendValue) + 2))) << 1;
-      (*(uint16_t *)((uint8_t *)&(dividendValue) + 2)) = (uint)uVar1 | (uint)bVar5;
-      bVar5 = (uVar1 & 0x10000) != 0;
-      uVar1 = (ulong)CONCAT12(bVar5,uVar3) << 1;
-      uVar3 = (uint)uVar1 | (uint)bVar5;
-      uVar4 = uVar4 << 1 | (uint)((uVar1 & 0x10000) != 0);
-      if (((*(uint16_t *)((uint8_t *)&(divisorValue) + 2)) <= uVar4) &&
-         (((*(uint16_t *)((uint8_t *)&(divisorValue) + 2)) < uVar4 || ((uint)divisorValue <= uVar3)))) {
-        bVar5 = uVar3 < (uint)divisorValue;
-        uVar3 = uVar3 - (uint)divisorValue;
-        uVar4 = (uVar4 - (*(uint16_t *)((uint8_t *)&(divisorValue) + 2))) - (uint)bVar5;
-        (*(uint16_t *)((uint8_t *)&(dividendValue))) = (int)dividendValue + 1;
-      }
-      iVar2 = iVar2 + -1;
-    } while (iVar2 != 0);
-  }
-  return CONCAT22(uVar4,uVar3);
-}
-
 
 
 /* 1000:0a6f */
@@ -1805,7 +1406,6 @@ int N_LXLSH_at_(void)
 }
 
 
-
 /* 1000:0a72 */
 
 long * __cdecl16far LXLSH_at_(long *retStorage,long i,byte s)
@@ -1819,7 +1419,6 @@ long * __cdecl16far LXLSH_at_(long *retStorage,long i,byte s)
   }
   return (long *)0x0;
 }
-
 
 
 /* 1000:0a90 */
@@ -1841,7 +1440,6 @@ uint N_LXRSH_at_(void)
 }
 
 
-
 /* 1000:0a93 */
 
 /* long shift right (unsigned) */
@@ -1858,7 +1456,6 @@ long * __cdecl16far LXRSH_at_(long *retStorage,long n,uint8_t cx)
   }
   return (long *)(in_DX >> (in_CL - 0x10 & 0x1f));
 }
-
 
 
 /* 1000:0ab0 */
@@ -1880,7 +1477,6 @@ uint N_LXURSH_at_(void)
 }
 
 
-
 /* 1000:0ab3 */
 
 uint32_t * __cdecl16far LXURSH_at_(uint32_t *retStorage,uint32_t val,uint8_t sh)
@@ -1895,7 +1491,6 @@ uint32_t * __cdecl16far LXURSH_at_(uint32_t *retStorage,uint32_t val,uint8_t sh)
   }
   return (uint32_t *)(in_DX >> (in_CL - 0x10 & 0x1f));
 }
-
 
 
 /* 1000:0ad1 */
@@ -1917,7 +1512,6 @@ uint N_PADD_at_(void)
   }
   return (byte)(in_AL + in_BL) & 0xf;
 }
-
 
 
 /* 1000:0ad4 */
@@ -1948,7 +1542,6 @@ far_t PADD_at_(far_t padBase,far_t padOfs)
 }
 
 
-
 /* 1000:0ae4 */
 
 byte __cdecl16far add1_at__at_(void)
@@ -1959,7 +1552,6 @@ byte __cdecl16far add1_at__at_(void)
   
   return in_AL + in_BL & 0xf;
 }
-
 
 
 /* 1000:0b00 */
@@ -1983,7 +1575,6 @@ uint N_PSUB_at_(void)
 }
 
 
-
 /* 1000:0b13 */
 
 byte __cdecl16far sub1_at__at_(void)
@@ -1994,7 +1585,6 @@ byte __cdecl16far sub1_at__at_(void)
   
   return in_AL - in_BL & 0xf;
 }
-
 
 
 /* 1000:0b31 */
@@ -2009,7 +1599,6 @@ int __cdecl16far N_PSBP_at_(void)
   
   return (in_DX * 0x10 + in_AX) - (in_BX + in_CX * 0x10);
 }
-
 
 
 /* 1000:0b59 */
@@ -2033,7 +1622,6 @@ ser_end:
 }
 
 
-
 /* 1000:0b92 */
 
 uint16_t __DOSerror(uint16_t dosErr)
@@ -2042,7 +1630,6 @@ uint16_t __DOSerror(uint16_t dosErr)
   __IOerror(dosErr);
   return dosErr;
 }
-
 
 
 /* 1000:0ba4 */
@@ -2067,7 +1654,6 @@ int __cdecl16far _isatty(int fd)
   }
   return dxv & 0x80;
 }
-
 
 
 /* 1000:0bb5 */
@@ -2134,7 +1720,6 @@ L__LONGTOA_0BFF:
 }
 
 
-
 /* 1000:0c37 */
 
 void __UTOA(uint16_t buf,uint16_t valueHi,uint16_t valueLo)
@@ -2143,7 +1728,6 @@ void __UTOA(uint16_t buf,uint16_t valueHi,uint16_t valueLo)
   __LONGTOA('a','\0',10,(char *)CONCAT22(valueHi,buf),(ulong)valueLo);
   return;
 }
-
 
 
 /* 1000:0c98 */
@@ -2169,7 +1753,6 @@ uint32_t __cdecl16near N_LXMUL_at_(void)
 }
 
 
-
 /* 1000:0caf */
 
 uint __cdecl16near N_PCMP_at_(void)
@@ -2181,7 +1764,6 @@ uint __cdecl16near N_PCMP_at_(void)
 }
 
 
-
 /* 1000:0cd0 */
 
 void __cdecl16far _srand(uint16_t s)
@@ -2191,7 +1773,6 @@ void __cdecl16far _srand(uint16_t s)
   (*(uint16_t *)((uint8_t *)&(rand_Seed))) = s;
   return;
 }
-
 
 
 /* 1000:0d36 */
@@ -2231,7 +1812,6 @@ void __cdecl16near st_setupio(void)
 }
 
 
-
 /* 1000:0dec */
 
 void __cdecl16far _tell(int fd)
@@ -2242,7 +1822,6 @@ void __cdecl16far _tell(int fd)
   lseek(fd,0x10000,unaff_BP);
   return;
 }
-
 
 
 /* 1000:0e74 */
@@ -2276,7 +1855,6 @@ void __vprinter_1000_0e74(void)
 }
 
 
-
 /* 1000:0e7b */
 
 /* WARNING: Unknown calling convention -- yet parameter storage is locked */
@@ -2307,7 +1885,6 @@ void __vprinter_1000_0e7b(void)
 }
 
 
-
 /* 1000:0e84 */
 
 void __cdecl16near __vprinter_1000_0e84(void)
@@ -2335,7 +1912,6 @@ void __cdecl16near __vprinter_1000_0e84(void)
 }
 
 
-
 /* 1000:0e8c */
 
 /* WARNING: Unknown calling convention -- yet parameter storage is locked */
@@ -2346,7 +1922,6 @@ void __vprinter(void)
   __vprinter_func_start();
   return;
 }
-
 
 
 /* 1000:0ea6 */
@@ -2370,7 +1945,6 @@ void __cdecl16near __vprinter_1000_0ea6(void)
   } while (*pcVar1 != '\0');
   return;
 }
-
 
 
 /* 1000:0eb3 */
@@ -2843,7 +2417,6 @@ uint32_t __VPTR(int row,int col)
 }
 
 
-
 /* 1000:136f */
 
 uint __VRAM(int count,uint *src)
@@ -2927,7 +2500,6 @@ uint __VRAM(int count,uint *src)
 }
 
 
-
 /* 1000:13e9 */
 
 void __cdecl16far clrscr(void)
@@ -2937,7 +2509,6 @@ void __cdecl16far clrscr(void)
   _VideoInt(0x0200);
   return;
 }
-
 
 
 /* 1000:1418 */
@@ -2961,7 +2532,6 @@ int16_t __cdecl16near _crtinit_system(char *s1,char *s2)
 }
 
 
-
 /* 1000:1445 */
 
 char __cdecl16near egainstalled(void)
@@ -2970,7 +2540,6 @@ char __cdecl16near egainstalled(void)
   /* AH=12h BL=10h: BL comes back 10h when an EGA is present. */
   return (char)((uint8_t)_VideoInt(0x1200) + 0xf0);
 }
-
 
 
 /* 1000:1453 */
@@ -3006,7 +2575,6 @@ uint16_t __cdecl16near _VideoInt(uint16_t axval)
 }
 
 
-
 /* 1000:14d7 */
 
 void __cdecl16near _c0crtinit(void)
@@ -3021,7 +2589,6 @@ void __cdecl16near _c0crtinit(void)
   _video.attribute = (uint8_t)(ax >> 8) & 0x7f;
   return;
 }
-
 
 
 /* 1000:14f4 */
@@ -3088,7 +2655,6 @@ L__crtinit_159A:
 }
 
 
-
 /* 1000:15cf */
 
 /* WARNING: Unknown calling convention */
@@ -3117,7 +2683,6 @@ void _FakRealCvt(void)
 }
 
 
-
 /* 1000:15d4 */
 
 /* WARNING: Unknown calling convention -- yet parameter storage is locked */
@@ -3134,7 +2699,6 @@ void _FakScanTod(void)
                     /* WARNING: Subroutine does not return */
   _abort();
 }
-
 
 
 /* 1000:15fa */
@@ -3172,7 +2736,6 @@ L_malloc_FreeLastBlock_1656:
   __brk(brkOfs,brkSeg);
   return;
 }
-
 
 
 /* 1000:165d */
@@ -3221,7 +2784,6 @@ void __cdecl16near malloc_FreeInnerBlock(void)
 }
 
 
-
 /* 1000:16b8 */
 
 /* WARNING: Unknown calling convention -- yet parameter storage is locked */
@@ -3253,7 +2815,6 @@ void malloc_JoinFreeBlocks(void)
 }
 
 
-
 /* 1000:16ce */
 
 void __cdecl16far malloc_PullFreeBlock(void)
@@ -3271,7 +2832,6 @@ void __cdecl16far malloc_PullFreeBlock(void)
   __farmalloc_rover = 0;
   return;
 }
-
 
 
 /* 1000:16f7 */
@@ -3299,7 +2859,6 @@ void __cdecl16near malloc_InsertFreeBlock(void)
 }
 
 
-
 /* 1000:1757 */
 
 uint16_t __cdecl16near malloc_CreateHeap(void)
@@ -3325,7 +2884,6 @@ uint16_t __cdecl16near malloc_CreateHeap(void)
   }
   return 0;
 }
-
 
 
 /* 1000:17bb */
@@ -3359,7 +2917,6 @@ uint16_t __cdecl16near malloc_ExtendHeap(void)
 }
 
 
-
 /* 1000:1815 */
 
 uint16_t __cdecl16near malloc_AllocatePartialBlock(void)
@@ -3376,7 +2933,6 @@ uint16_t __cdecl16near malloc_AllocatePartialBlock(void)
   *(int *)((int)(uint32_t *)&_DATA + 2) = iVar1;
   return 4;
 }
-
 
 
 /* 1000:18bf */
@@ -3484,7 +3040,6 @@ uint32_t __cdecl16near malloc_ShrinkBlock(void)
 }
 
 
-
 /* 1000:199f */
 far_t * __cdecl16far _realloc(uint16_t param_1,uint16_t param_2,far_t *param_3)
 
@@ -3554,7 +3109,6 @@ uint16_t _brk_normalize(uint16_t brkOfs,uint16_t brkSeg)
 }
 
 
-
 /* 1000:1b63 */
 
 uint __cdecl16far _farcoreleft(void)
@@ -3570,7 +3124,6 @@ uint __cdecl16far _farcoreleft(void)
   }
   return uStack_6 & 0xfff0;
 }
-
 
 
 /* 1000:1bb3 */
@@ -3604,7 +3157,6 @@ uint16_t __cdecl16far _gettext(int x1,int y1,int x2,int y2,int buf,uint16_t bufS
 }
 
 
-
 /* 1000:1c09 */
 
 uint16_t __cdecl16far _puttext(int x1,int y1,int x2,int y2,int buf,uint16_t bufSeg)
@@ -3621,7 +3173,6 @@ uint16_t __cdecl16far _puttext(int x1,int y1,int x2,int y2,int buf,uint16_t bufS
   }
   return 1;
 }
-
 
 
 /* 1000:1c4c */
@@ -3662,7 +3213,6 @@ uint16_t __cdecl16far _movetext(int x1,int y1,int x2,int y2,int dstX,int dstY)
 }
 
 
-
 /* 1000:1ced */
 
 uint16_t screenpos(uint vramOfs)
@@ -3673,7 +3223,6 @@ uint16_t screenpos(uint vramOfs)
   cVar1 = (char)((vramOfs >> 1) / (uint)_video.screenwidth);
   return CONCAT11(cVar1,(char)(vramOfs >> 1) - cVar1 * _video.screenwidth);
 }
-
 
 
 /* 1000:1d25 */
@@ -3699,7 +3248,6 @@ void __cdecl16near moveto(uint16_t *curPos,uint16_t *nextPos)
   *nextPos = uVar2;
   return;
 }
-
 
 
 /* 1000:1d59 */
@@ -3775,7 +3323,6 @@ void __SCREENIO(uint16_t width,uint16_t srcOfs,uint16_t srcSeg,uint16_t dstOfs,u
 }
 
 
-
 /* 1000:1e5f */
 
 uint16_t __VALIDATEXY(uint y2,uint x2,uint y1,uint x1)
@@ -3794,7 +3341,6 @@ uint16_t __VALIDATEXY(uint y2,uint x2,uint y1,uint x1)
 }
 
 
-
 /* 1000:1ea2 */
 
 void _zapline(int endCol,int startCol,uint16_t *dst)
@@ -3809,7 +3355,6 @@ void _zapline(int endCol,int startCol,uint16_t *dst)
   }
   return;
 }
-
 
 
 /* 1000:1ec4 */
@@ -3848,7 +3393,6 @@ void __scroll(uchar dir,uchar x1,uchar y1,uchar x2,uchar y2,uchar lines)
   }
   return;
 }
-
 
 
 /* 1000:2032 */
@@ -4020,7 +3564,6 @@ int __cdecl16near NextChar(void)
 }
 
 
-
 /* 1000:2157 */
 
 uint16_t __cdecl16far _setblock(uint16_t seg,uint16_t size)
@@ -4042,7 +3585,6 @@ uint16_t __cdecl16far _setblock(uint16_t seg,uint16_t size)
 }
 
 
-
 /* 1000:2173 */
 
 uint16_t __cdecl16near _wherexy(void)
@@ -4053,7 +3595,6 @@ uint16_t __cdecl16near _wherexy(void)
   _VideoInt(0x0200);
   return in_DX;
 }
-
 
 
 /* 1000:217d */
@@ -4068,7 +3609,6 @@ int __cdecl16far _wherex(void)
 }
 
 
-
 /* 1000:218c */
 
 int __cdecl16far _wherey(void)
@@ -4079,7 +3619,6 @@ int __cdecl16far _wherey(void)
   uVar1 = _wherexy();
   return ((uVar1 >> 8) - (uint)_video.windowy1) + 1;
 }
-
 
 
 /* 1000:219f */
@@ -4128,7 +3667,6 @@ L__atol_2204:
 }
 
 
-
 /* 1000:2214 */
 
 int16_t __cdecl16far _atoi(char *s)
@@ -4139,7 +3677,6 @@ int16_t __cdecl16far _atoi(char *s)
   uVar1 = _atol(s);
   return uVar1;
 }
-
 
 
 /* 1000:2243 */
@@ -4164,7 +3701,6 @@ int CreateFile(uint16_t mode)
 }
 
 
-
 /* 1000:2288 */
 
 int16_t __cdecl16far _creattemp(char *path,uint16_t attrib)
@@ -4177,7 +3713,6 @@ int16_t __cdecl16far _creattemp(char *path,uint16_t attrib)
 }
 
 
-
 /* 1000:22a3 */
 
 int16_t __cdecl16far _creatnew(char *path,uint16_t attrib)
@@ -4188,7 +3723,6 @@ int16_t __cdecl16far _creatnew(char *path,uint16_t attrib)
   iVar1 = CreateFile(_fmode | 4);
   return iVar1;
 }
-
 
 
 /* 1000:240e */
@@ -4291,7 +3825,6 @@ void * __cdecl16far __fmovmem(char *src,char *dst,word count)
 }
 
 
-
 /* 1000:2747 */
 
 void __cdecl16far st_printf(char *fmt,...)
@@ -4300,7 +3833,6 @@ void __cdecl16far st_printf(char *fmt,...)
   __vprinter();
   return;
 }
-
 
 
 /* 1000:2762 */
@@ -4318,7 +3850,6 @@ void __cdecl16far _fputc(char c,int *stream)
 }
 
 
-
 /* 1000:2911 */
 
 void __cdecl16far fputchar(uint16_t c)
@@ -4329,7 +3860,6 @@ void __cdecl16far fputchar(uint16_t c)
   fputc((byte)c,(int *)CONCAT22(unaff_BP,(char *)0x26510));
   return;
 }
-
 
 
 /* 1000:2925 */
@@ -4432,7 +3962,6 @@ uint16_t __cdecl16near __fputn(far_t stream,uint16_t count,far_t buf)
 }
 
 
-
 /* 1000:2b24 */
 static char streamBuf0[0x200];
 static char streamBuf1[0x200];
@@ -4490,7 +4019,6 @@ void __cdecl16far printf(char *fmt,...)
 }
 
 
-
 /* 1000:2c3f */
 
 uint16_t __cdecl16near sst_printf_strputn(char *dest,char *src,uint16_t n)
@@ -4507,7 +4035,6 @@ uint16_t __cdecl16near sst_printf_strputn(char *dest,char *src,uint16_t n)
 }
 
 
-
 /* 1000:2c7f */
 
 void __cdecl16far _sst_printf(char *buf,char *fmt,...)
@@ -4517,7 +4044,6 @@ void __cdecl16far _sst_printf(char *buf,char *fmt,...)
   __vprinter();
   return;
 }
-
 
 
 /* 1000:2ca1 */
@@ -4532,7 +4058,6 @@ int16_t __cdecl16far st_vsst_printf(char *buf,char *fmt,uint16_t ap)
   __vprinter();
   return (int16_t)ppcVar1;
 }
-
 
 
 /* 1000:2cc2 */
@@ -4579,5 +4104,4 @@ char * __cdecl16far __fstrncpy(char *dst,char *src,uint16_t n)
   }
   return (char *)dst;
 }
-
 

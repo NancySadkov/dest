@@ -1154,7 +1154,7 @@ void __cdecl16far constrct_payTrainCost(byte partyIndex,int entityIndex)
         trainCount = trainCount + 1;
       }
     }
-    lVar16 = LDIV_at_((ulong)(uint)(trainCost * 0xf),(long)trainCount);
+    lVar16 = ((long)((ulong)(uint)(trainCost * 0xf)) / (long)((long)trainCount));
     countHi = (uint16_t)((ulong)(lVar16 + 1) >> 0x10);
     costHi = countHi;
     plVar6 = LXMUL_at_(mulOperand,lVar17,mulRet);
@@ -1163,7 +1163,7 @@ void __cdecl16far constrct_payTrainCost(byte partyIndex,int entityIndex)
                         (char *)CONCAT22(plVar6,(char *)0x2410),costHi,count,countHi,
                         classCost);
     ovr_say(msg,0);
-    lVar17 = LDIV_at_((ulong)classCost,10);
+    lVar17 = ((long)((ulong)classCost) / (long)(10));
     recSeg = (uint16_t)((ulong)*(uint32_t *)((uint)entityIdx << 2) >> 0x10);
     entRecA = (int)*(uint32_t *)((uint)entityIdx << 2);
     costRemainder = classCost - (uint)lVar17;
