@@ -235,7 +235,7 @@ int16_t __cdecl16far ovc38_scan1(char far *s1,char far *s2)
 
 
 /* 68ac:03fc */
-void __cdecl16far ovc38_usesStshAlloc(void)
+void __cdecl16far ovc38_storeScoreEntry(void)
 
 {
   far_t entries;

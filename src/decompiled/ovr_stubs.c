@@ -321,7 +321,7 @@
 /* 2379:002a -> ovc24_checkStrongholds */
 /* 2379:002f -> ovc24_textArena */
 /* 2379:0043 -> alignUp4 */
-/* 237f:0020 -> ovc25_usesAlignUp44 */
+/* 237f:0020 -> ovc25_countAtColumn */
 /* 237f:0025 -> ovc25_spyReportNotice */
 /* 237f:002a -> ovc25_attackingNotice */
 /* 237f:002f -> ovc25_tickCountdown */
@@ -386,7 +386,7 @@
 /* 23c2:0039 -> season_getDifficulty */
 /* 23c2:0048 -> season_usesGPromotableCount */
 /* 23c2:004d -> updSeason */
-/* 23c8:0020 -> ovc38_usesStshAlloc */
+/* 23c8:0020 -> ovc38_storeScoreEntry */
 /* 23c8:0025 -> ovc38_showAchievements */
 /* 23cc:0020 -> ovc39_textHalflingCastle */
 /* 23d0:0020 -> ovc40_showBackdropScreen */

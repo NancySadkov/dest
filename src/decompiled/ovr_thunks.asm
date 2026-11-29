@@ -340,7 +340,7 @@ _DATA ends
     extrn _ovc24_checkStrongholds:far
     extrn _ovc24_textArena:far
     extrn _alignUp4:far
-    extrn _ovc25_usesAlignUp44:far
+    extrn _ovc25_countAtColumn:far
     extrn _ovc25_spyReportNotice:far
     extrn _ovc25_attackingNotice:far
     extrn _ovc25_tickCountdown:far
@@ -405,7 +405,7 @@ _DATA ends
     extrn _season_getDifficulty:far
     extrn _season_usesGPromotableCount:far
     extrn _updSeason:far
-    extrn _ovc38_usesStshAlloc:far
+    extrn _ovc38_storeScoreEntry:far
     extrn _ovc38_showAchievements:far
     extrn _ovc39_textHalflingCastle:far
     extrn _ovc40_showBackdropScreen:far
@@ -2089,10 +2089,10 @@ _ovr_alignUp4 proc far
     jmp _alignUp4
 _ovr_alignUp4 endp
 
-    public _ovr_ovc25_usesAlignUp44
-_ovr_ovc25_usesAlignUp44 proc far
-    jmp _ovc25_usesAlignUp44
-_ovr_ovc25_usesAlignUp44 endp
+    public _ovr_ovc25_countAtColumn
+_ovr_ovc25_countAtColumn proc far
+    jmp _ovc25_countAtColumn
+_ovr_ovc25_countAtColumn endp
 
     public _ovr_ovc25_spyReportNotice
 _ovr_ovc25_spyReportNotice proc far
@@ -2414,10 +2414,10 @@ _ovr_updSeason proc far
     jmp _updSeason
 _ovr_updSeason endp
 
-    public _ovr_ovc38_usesStshAlloc
-_ovr_ovc38_usesStshAlloc proc far
-    jmp _ovc38_usesStshAlloc
-_ovr_ovc38_usesStshAlloc endp
+    public _ovr_ovc38_storeScoreEntry
+_ovr_ovc38_storeScoreEntry proc far
+    jmp _ovc38_storeScoreEntry
+_ovr_ovc38_storeScoreEntry endp
 
     public _ovr_ovc38_showAchievements
 _ovr_ovc38_showAchievements proc far

@@ -233,7 +233,7 @@ bool __cdecl16far ovc23_isCursorAt(uint16_t x,int y)
 
 /* [R6] touches cornerBR, cornerBL */
 
-int __cdecl16far ovc23_usesCornerBR(int x,int bldType)
+int __cdecl16far ovc23_shadeCornerBR(int x,int bldType)
 
 {
   int smoothTL;
@@ -287,7 +287,7 @@ int __cdecl16far ovc23_usesCornerBR(int x,int bldType)
 
 /* [R6] touches cornerBR, cornerBL */
 
-int __cdecl16far ovc23_usesCornerBR2(int x,int step)
+int __cdecl16far ovc23_shadeCornerBR2(int x,int step)
 
 {
   int cornerSampleTL;
@@ -337,7 +337,7 @@ void __cdecl16far ovc23_textBuildThfres01Lbm(far_t dst)
   bool drew;                /* set when anything was drawn for this row */
   byte hlRes;               /* ovr_constr_setHighlightAtOffset's result */
   undefined1 extraout_AH;
-  int height;               /* ovc23_usesCornerBR/BR2's height for the frame */
+  int height;               /* ovc23_shadeCornerBR/BR2's height for the frame */
   uint16_t siArg;           /* the value the image leaves in SI */
   uint16_t diArg;           /* the value the image leaves in DI */
   uint16_t sq;              /* the square index along row 0 */
@@ -354,7 +354,7 @@ void __cdecl16far ovc23_textBuildThfres01Lbm(far_t dst)
       hlRes = ovr_constr_setHighlightAtOffset(play_id,0,0);
       sprIdx = CONCAT11(extraout_AH,hlRes);
       if (((char *)0x28048)[sprIdx * 3 + *(int *)(sq * 2)] != '\0') {
-        height = ovc23_usesCornerBR(play_id,sprIdx);
+        height = ovc23_shadeCornerBR(play_id,sprIdx);
         ovr_animAdvance(play_id,((char *)0x28048)
                                 [sprIdx * 3 + *(int *)(sq * 2)],*(uint16_t *)(&mapSquareLeftX[sq]),
                         (uint)bandOrigin[0] - height,dst);
@@ -364,14 +364,14 @@ void __cdecl16far ovc23_textBuildThfres01Lbm(far_t dst)
       if (*(int *)(play_id * 2 + -0x6e25) != -1) {
         if (*(char *)(play_id + 0x90ec) == '\0') {
           recIdx = *(int *)(play_id * 2 + -0x6e25);
-          height = ovc23_usesCornerBR2(play_id,(uint)GRecords[recIdx].width);
+          height = ovc23_shadeCornerBR2(play_id,(uint)GRecords[recIdx].width);
           ovc23_usesBlitGfxRect2
                     ((uint)bandOrigin[0] - height,recIdx,dst.ofs,(brect_t *)CONCAT22(diArg,dst.seg)
                      ,siArg);
           drew = true;
         }
         else if (play_id == 0xfffe) {
-          height = ovc23_usesCornerBR2(-2,(uint)GRecords[iRam0002d2d7].width);
+          height = ovc23_shadeCornerBR2(-2,(uint)GRecords[iRam0002d2d7].width);
           ovc23_usesBlitGfxRect2
                     ((uint)bandOrigin[0] - height,recIdx,dst.ofs,(brect_t *)CONCAT22(diArg,dst.seg)
                      ,siArg);
@@ -766,7 +766,7 @@ createConstructionRecord(byte bldType,int x,int y,uint8_t *outFlag,char partyInd
   int largeRes;             /* ovc23_isLargeBuilding's result */
   uint16_t battleRes;       /* ovr_ovc22_isOnScreenRow's result */
   uint16_t gridSegDead;     /* GUnitGrid's segment: stored, never read */
-  uint16_t expVal;          /* ovc23_usesGRecordCount3's result */
+  uint16_t expVal;          /* ovc23_countRecordsByKind's result */
   uint battleRes2;          /* the same call inside the record scan */
   uint bestAge;             /* the largest GameTick - tick found */
   uint bestIdx;             /* the record the scan settled on, or 0xffff */
@@ -860,7 +860,7 @@ createConstructionRecord(byte bldType,int x,int y,uint8_t *outFlag,char partyInd
     }
     *(int *)((uint8_t *)&GRecords[GRecordCount] + 0xf) = GameTick;
     *(uint16_t *)(&GRecords[GRecordCount]) = 0;
-    expVal = ovc23_usesGRecordCount3
+    expVal = ovc23_countRecordsByKind
                       (BuildingTypes[bldType].expinc,actorIdx,GRecordCount);
     *(undefined1 *)((uint8_t *)&GRecords[GRecordCount] + 0xc) = (char)expVal;
     if (*(char *)((uint8_t *)&GRecords[GRecordCount] + 0xc) == '\0') {
@@ -1529,7 +1529,7 @@ void __cdecl16far ovc23_drownUnitsAt(uint16_t x,uint16_t y)
 
 /* [R6] touches GRecordCount */
 
-byte __cdecl16far ovc23_usesGRecordCount3(byte amount,byte partyIndex,int recordIndex)
+byte __cdecl16far ovc23_countRecordsByKind(byte amount,byte partyIndex,int recordIndex)
 
 {
   /* 55fe:2f90 (file 0x4AD70), re-derived from the original:

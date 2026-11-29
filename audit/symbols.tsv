@@ -2220,7 +2220,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 2379:002a	OVR24	ovr_ovc24_checkStrongholds	Function	false
 2379:002f	OVR24	ovr_ovc24_textArena	Function	false
 2379:0043	OVR24	ovr_alignUp4	Function	false
-237f:0020	OVR25	ovr_ovc25_usesAlignUp44	Function	false
+237f:0020	OVR25	ovr_ovc25_countAtColumn	Function	false
 237f:0025	OVR25	ovr_ovc25_spyReportNotice	Function	false
 237f:002a	OVR25	ovr_ovc25_attackingNotice	Function	false
 237f:002f	OVR25	ovr_ovc25_tickCountdown	Function	false
@@ -2285,7 +2285,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 23c2:0039	OVR37	ovr_season_getDifficulty	Function	false
 23c2:0048	OVR37	ovr_season_usesGPromotableCount	Function	false
 23c2:004d	OVR37	ovr_updSeason	Function	false
-23c8:0020	OVR38	ovr_ovc38_usesStshAlloc	Function	false
+23c8:0020	OVR38	ovr_ovc38_storeScoreEntry	Function	false
 23c8:0025	OVR38	ovr_ovc38_showAchievements	Function	false
 23cc:0020	OVR39	ovr_ovc39_textHalflingCastle	Function	false
 23d0:0020	OVR40	ovr_ovc40_showBackdropScreen	Function	false
@@ -9145,7 +9145,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 5087:1ca4	OVC22	ovc22_usesEntities4	Function	false
 5087:1cc8	OVC22	L_OVC22_5087_1ca4_1CC8	Label	false
 5087:1d47	OVC22	L_OVC22_5087_1ca4_1D47	Label	false
-5087:1d4a	OVC22	ovc22_usesLUDIV_at_2	Function	false
+5087:1d4a	OVC22	ovc22_applyPercent	Function	false
 5087:1d5d	OVC22	L_OVC22_5087_1d4a_1D5D	Label	false
 5087:1d7a	OVC22	L_OVC22_5087_1d4a_1D7A	Label	false
 5087:1d7d	OVC22	upd_updateUnits	Function	false
@@ -9444,7 +9444,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 5087:4541	OVC22	L_OVC22_5087_416e_4541	Label	false
 5087:4564	OVC22	L_OVC22_5087_416e_4564	Label	false
 5087:4572	OVC22	L_OVC22_5087_416e_4572	Label	false
-5087:4576	OVC22	ovc22_usesRandBelow	Function	false
+5087:4576	OVC22	ovc22_pickBuildingType	Function	false
 5087:45bc	OVC22	L_OVC22_5087_4576_45BC	Label	false
 5087:45da	OVC22	L_OVC22_5087_4576_45DA	Label	false
 5087:4616	OVC22	L_OVC22_5087_4576_4616	Label	false
@@ -9578,7 +9578,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 55fe:05db	OVC23	ovc23_isCursorAt	Function	false
 55fe:0613	OVC23	L_OVC23_55fe_05db_0613	Label	false
 55fe:0615	OVC23	L_OVC23_55fe_05db_0615	Label	false
-55fe:0617	OVC23	ovc23_usesCornerBR	Function	false
+55fe:0617	OVC23	ovc23_shadeCornerBR	Function	false
 55fe:068d	OVC23	L_OVC23_55fe_0617_068D	Label	false
 55fe:06d6	OVC23	L_OVC23_55fe_0617_06D6	Label	false
 55fe:0706	OVC23	L_OVC23_55fe_0617_0706	Label	false
@@ -9587,7 +9587,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 55fe:0759	OVC23	L_OVC23_55fe_0617_0759	Label	false
 55fe:075e	OVC23	L_OVC23_55fe_0617_075E	Label	false
 55fe:0761	OVC23	L_OVC23_55fe_0617_0761	Label	false
-55fe:0768	OVC23	ovc23_usesCornerBR2	Function	false
+55fe:0768	OVC23	ovc23_shadeCornerBR2	Function	false
 55fe:07d6	OVC23	L_OVC23_55fe_0768_07D6	Label	false
 55fe:082b	OVC23	L_OVC23_55fe_0768_082B	Label	false
 55fe:0845	OVC23	L_OVC23_55fe_0768_0845	Label	false
@@ -9805,7 +9805,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 55fe:2f84	OVC23	L_OVC23_55fe_2e4c_2F84	Label	false
 55fe:2f85	OVC23	L_OVC23_55fe_2e4c_2F85	Label	false
 55fe:2f8c	OVC23	L_OVC23_55fe_2e4c_2F8C	Label	false
-55fe:2f90	OVC23	ovc23_usesGRecordCount3	Function	false
+55fe:2f90	OVC23	ovc23_countRecordsByKind	Function	false
 55fe:2fb8	OVC23	L_OVC23_55fe_2f90_2FB8	Label	false
 55fe:2fe9	OVC23	L_OVC23_55fe_2f90_2FE9	Label	false
 55fe:3002	OVC23	L_OVC23_55fe_2f90_3002	Label	false
@@ -9827,7 +9827,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 5943:0182	OVC24	L_OVC24_5943_000e_0174	Label	false
 5943:0183	OVC24	L_OVC24_5943_000e_0175	Label	false
 5943:0192	OVC24	L_OVC24_5943_000e_0184	Label	false
-5943:0196	OVC24	ovc24_usesEntities	Function	false
+5943:0196	OVC24	ovc24_adjustedLevel	Function	false
 5943:0268	OVC24	L_OVC24_5943_0196_025A	Label	false
 5943:026e	OVC24	ovc24_textKill	Function	false
 5943:02e9	OVC24	L_OVC24_5943_026e_02DB	Label	false
@@ -10055,7 +10055,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 5b66:0503	OVC25	L_OVC25_5b66_038d_0503	Label	false
 5b66:0504	OVC25	L_OVC25_5b66_038d_0504	Label	false
 5b66:052c	OVC25	L_OVC25_5b66_038d_052C	Label	false
-5b66:0530	OVC25	ovc25_usesAlignUp44	Function	false
+5b66:0530	OVC25	ovc25_countAtColumn	Function	false
 5b66:0544	OVC25	L_OVC25_5b66_0530_0544	Label	false
 5b66:054d	OVC25	L_OVC25_5b66_0530_054D	Label	false
 5b66:05b7	OVC25	L_OVC25_5b66_0530_05B7	Label	false
@@ -11536,7 +11536,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 68ac:03ed	OVC38	L_OVC38_68ac_0339_03ED	Label	false
 68ac:03f7	OVC38	L_OVC38_68ac_0339_03F7	Label	false
 68ac:03f9	OVC38	L_OVC38_68ac_0339_03F9	Label	false
-68ac:03fc	OVC38	ovc38_usesStshAlloc	Function	false
+68ac:03fc	OVC38	ovc38_storeScoreEntry	Function	false
 68ac:040f	OVC38	L_OVC38_68ac_03fc_040F	Label	false
 68ac:0420	OVC38	L_OVC38_68ac_03fc_0420	Label	false
 68ac:045f	OVC38	L_OVC38_68ac_03fc_045F	Label	false

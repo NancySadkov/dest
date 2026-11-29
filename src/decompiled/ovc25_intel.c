@@ -217,7 +217,7 @@ L_OVC25_5b66_038d_0482:
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 /* [R4] calls ovr_alignUp4 */
 
-void __cdecl16far ovc25_usesAlignUp44(char partyIndex,byte count,uint16_t destX,uint16_t destY)
+void __cdecl16far ovc25_countAtColumn(char partyIndex,byte count,uint16_t destX,uint16_t destY)
 
 {
   bool ok;
@@ -507,7 +507,7 @@ void __cdecl16far ovc25_spyReportNotice(void)
               if (0x3a < (int)spawnY) {
                 spawnY = 0x3a;
               }
-              ovc25_usesAlignUp44((char)leaderIdx,1,spawnX,spawnY);
+              ovc25_countAtColumn((char)leaderIdx,1,spawnX,spawnY);
             }
           }
         }

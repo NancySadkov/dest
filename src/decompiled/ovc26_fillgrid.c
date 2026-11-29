@@ -353,7 +353,7 @@ ovc26_usesRandBelow(int entityIndex,uint16_t outFlag,uint16_t outFlagSeg,uint16_
             flagPtr = (byte *)((uint8_t *)&(Entities)[entityIndex] + 0x33);
             *flagPtr = *flagPtr & 0xfa;
             packHi = (undefined1)((uint)(entityIndex * 0x37) >> 8);
-            ovr_ovc25_usesAlignUp44
+            ovr_ovc25_countAtColumn
                       (*(char *)((int)&(Entities)[entityIndex].base.entity + 3),1,destX,destY);
             result = CONCAT11(packHi,1);
           }

@@ -1040,7 +1040,7 @@ void __cdecl16far ovc22_usesEntities4(int entityIndex)
 
 /* [R4] calls LUDIV_at_ */
 
-uint16_t __cdecl16far ovc22_usesLUDIV_at_2(uint16_t valueLo,uint16_t valueHi,int applyPercent)
+uint16_t __cdecl16far ovc22_applyPercent(uint16_t valueLo,uint16_t valueHi,int applyPercent)
 
 {
   long *dividendLo;
@@ -1096,7 +1096,7 @@ void __cdecl16far upd_updateUnits(void)
   uint foodLow;             /* the sheet's +0x8a food word */
   uint oldAccLo2;           /* a second accumulator's previous low word */
   uint unitXAligned;        /* alignUp4 of the unit's x, for the message */
-  uint damage;              /* ovc22_usesLUDIV_at_2's result */
+  uint damage;              /* ovc22_applyPercent's result */
   char *msg;
   uint16_t index;
   uint16_t tableOfs;
@@ -1821,7 +1821,7 @@ void __cdecl16far upd_updateUnits(void)
               peVar20 = Entities + idx;
               valueLo = ovr_ovc15_textError((entity_t *)CONCAT22(DAT_2000_d190,peVar20),
                                             (agnt_t far *)(CONCAT12((carryBit & 1) != 0,plVar15) >> 1));
-              damage = ovc22_usesLUDIV_at_2
+              damage = ovc22_applyPercent
                                  ((uint16_t)valueLo,(uint16_t)peVar20,CONCAT11(packHi,packLo));
               unitsSeg = (uint16_t)((ulong)Entities >> 0x10);
               peVar22 = Entities;
@@ -2440,7 +2440,7 @@ ovc22_searchCellsAround(uint *xPtr,uint *yPtr,byte yOutOfs,byte yOutSeg,char par
 
 /* [R4] calls ovr_randBelow */
 
-uint __cdecl16far ovc22_usesRandBelow(byte partyIndex,uint16_t x,uint16_t y)
+uint __cdecl16far ovc22_pickBuildingType(byte partyIndex,uint16_t x,uint16_t y)
 
 {
   byte classStr;
@@ -2578,7 +2578,7 @@ void __cdecl16far ovc22_spawnLeaderUnit(byte partyIndex,uint16_t outFlag,uint16_
   uint32_t sheetPtr;
   uint16_t randPick;
   uint16_t searchStatus;   /* status byte returned by ovc22_searchCellsAround */
-  uint16_t bldPick;        /* BuildingTypes index returned by ovc22_usesRandBelow */
+  uint16_t bldPick;        /* BuildingTypes index returned by ovc22_pickBuildingType */
   int sheetOfs;
   int unitCount;
   char siArg;              /* value passed in SI; the image's register-passed trailing argument */
@@ -2653,7 +2653,7 @@ void __cdecl16far ovc22_spawnLeaderUnit(byte partyIndex,uint16_t outFlag,uint16_
     if ((searchStatus & 0xff) != 1) {
       return;
     }
-    bldPick = ovc22_usesRandBelow(partyIndex,x,y);
+    bldPick = ovc22_pickBuildingType(partyIndex,x,y);
     if (bldPick == 0) {
       x = (GLeaderSheets[partyIndex])->x;
       y = (GLeaderSheets[partyIndex])->y;

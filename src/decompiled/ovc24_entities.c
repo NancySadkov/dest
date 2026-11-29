@@ -58,7 +58,7 @@ void __cdecl16far ovc24_usesAlignUp4(void)
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 /* [R6] touches Entities */
 
-char __cdecl16far ovc24_usesEntities(int entityIndex)
+char __cdecl16far ovc24_adjustedLevel(int entityIndex)
 
 {
   byte rankBonus;
@@ -96,7 +96,7 @@ void __cdecl16far ovc24_textKill(uint entityIndex)
   int *timerHiSlot;         /* &factionTimer[agentAI] + 2, the high word */
   uint8_t *framePtr;        /* &Entities[i].base.animFrame */
   byte agentAI;
-  byte factionOf;           /* ovc24_usesEntities(entityIndex_00) */
+  byte factionOf;           /* ovc24_adjustedLevel(entityIndex_00) */
   byte candVal;             /* ovr_agnt_compute8's result, the best value so far */
   uint entX0;               /* alignUp4 of the first entity's x, the scan key */
   uint rollRes;             /* ovr_ovc27_rollToHitAgent's result */
@@ -155,7 +155,7 @@ void __cdecl16far ovc24_textKill(uint entityIndex)
     gindex = (Entities)[entityIndex_00].base.gindex;
     *(undefined1 *)((int)&(Entities)[entityIndex_00].base.entity + 2) = 1;
     agentAI = AgntGs[(uint)gindex].ai;
-    factionOf = ovc24_usesEntities(entityIndex_00);
+    factionOf = ovc24_adjustedLevel(entityIndex_00);
     dmgSum = (uint)factionOf * (uint)factionOf * (uint)(Entities)[entityIndex_00].base.animFrame
     ;
     timerSlot = (uint *)(&factionTimer[0] + agentAI);
@@ -683,7 +683,7 @@ L_OVC24_5943_112e_15E7:
         CurMusicType = 0x44;
         ovr_uiNotify((char *)"Your main stronghold has been destroyed. Game over.",0x2410,0);
         GGameInProgress = 1;
-        ovr_ovc38_usesStshAlloc();
+        ovr_ovc38_storeScoreEntry();
         ovr_miceRestoreArea((brect_t *)(BlitRects + 1),0x10);
         ovr_stats_drawStatsPanel();
         ovr_ovc38_showAchievements();
@@ -705,7 +705,7 @@ L_OVC24_5943_112e_15E7:
           ovr_inputUpdate((ulong)messageDelayTicks << 4);
         }
         else {
-          ovr_ovc38_usesStshAlloc();
+          ovr_ovc38_storeScoreEntry();
           ovr_miceRestoreArea((brect_t *)(BlitRects + 1),0x10);
           ovr_stats_drawStatsPanel();
           ovr_uiNotify((char *)"You may continue playing, but your score will not be recorded.",

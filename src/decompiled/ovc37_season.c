@@ -112,7 +112,7 @@ uint __cdecl16far season_textHalflingCastle(uint8_t formatIndex)
         ovr_stop_audio();
         CurMusicType = 0x54;
         ovr_play_sfx(84,0,0);
-        ovr_ovc38_usesStshAlloc();
+        ovr_ovc38_storeScoreEntry();
         ovr_miceRestoreArea((brect_t *)(BlitRects + 1),0);
         ovr_stats_drawStatsPanel();
         ovr_say((char *)"Your may continue playing, but your score will not be recorded.",0);

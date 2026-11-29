@@ -559,7 +559,7 @@ address	block	name	size	default
 2379:002a	OVR24	ovr_ovc24_checkStrongholds	5	false
 2379:002f	OVR24	ovr_ovc24_textArena	5	false
 2379:0043	OVR24	ovr_alignUp4	5	false
-237f:0020	OVR25	ovr_ovc25_usesAlignUp44	5	false
+237f:0020	OVR25	ovr_ovc25_countAtColumn	5	false
 237f:0025	OVR25	ovr_ovc25_spyReportNotice	5	false
 237f:002a	OVR25	ovr_ovc25_attackingNotice	5	false
 237f:002f	OVR25	ovr_ovc25_tickCountdown	5	false
@@ -624,7 +624,7 @@ address	block	name	size	default
 23c2:0039	OVR37	ovr_season_getDifficulty	5	false
 23c2:0048	OVR37	ovr_season_usesGPromotableCount	5	false
 23c2:004d	OVR37	ovr_updSeason	5	false
-23c8:0020	OVR38	ovr_ovc38_usesStshAlloc	5	false
+23c8:0020	OVR38	ovr_ovc38_storeScoreEntry	5	false
 23c8:0025	OVR38	ovr_ovc38_showAchievements	5	false
 23cc:0020	OVR39	ovr_ovc39_textHalflingCastle	5	false
 23d0:0020	OVR40	ovr_ovc40_showBackdropScreen	5	false
@@ -1155,7 +1155,7 @@ address	block	name	size	default
 5087:1991	OVC22	ovc22_assignBuildBudget	304	false
 5087:1ac1	OVC22	ovc22_usesEntities3	483	false
 5087:1ca4	OVC22	ovc22_usesEntities4	166	false
-5087:1d4a	OVC22	ovc22_usesLUDIV_at_2	51	false
+5087:1d4a	OVC22	ovc22_applyPercent	51	false
 5087:1d7d	OVC22	upd_updateUnits	7406	false
 5087:3a6b	OVC22	ovc22_textArena2	552	false
 5087:3c93	OVC22	ovc22_cellMatchesType	146	false
@@ -1166,7 +1166,7 @@ address	block	name	size	default
 5087:3f8d	OVC22	ovc22_flagLine	288	false
 5087:40ad	OVC22	ovc22_usesAlignUp42	193	false
 5087:416e	OVC22	ovc22_searchCellsAround	1032	false
-5087:4576	OVC22	ovc22_usesRandBelow	1023	false
+5087:4576	OVC22	ovc22_pickBuildingType	1023	false
 5087:4975	OVC22	ovc22_spawnLeaderUnit	1124	false
 5087:4dd9	OVC22	ovc22_spawnForLeaders	612	false
 5087:503d	OVC22	ovc22_isOnScreenRow	209	false
@@ -1174,8 +1174,8 @@ address	block	name	size	default
 55fe:0000	OVC23	ovc23_textAdlibNone	1028	false
 55fe:0487	OVC23	ovc23_tickRecordsAt	340	false
 55fe:05db	OVC23	ovc23_isCursorAt	60	false
-55fe:0617	OVC23	ovc23_usesCornerBR	337	false
-55fe:0768	OVC23	ovc23_usesCornerBR2	251	false
+55fe:0617	OVC23	ovc23_shadeCornerBR	337	false
+55fe:0768	OVC23	ovc23_shadeCornerBR2	251	false
 55fe:0863	OVC23	ovc23_textBuildThfres01Lbm	499	false
 55fe:0a56	OVC23	ovc23_isLargeBuilding	100	false
 55fe:0aba	OVC23	ovc23_setCursorFlag	59	false
@@ -1195,10 +1195,10 @@ address	block	name	size	default
 55fe:2da3	OVC23	ovc23_findClearColumn	136	false
 55fe:2e2b	OVC23	ovc23_compute2	33	false
 55fe:2e4c	OVC23	ovc23_drownUnitsAt	324	false
-55fe:2f90	OVC23	ovc23_usesGRecordCount3	360	false
+55fe:2f90	OVC23	ovc23_countRecordsByKind	360	false
 55fe:3450	OVC23	alignUp4	14	false
 5943:000e	OVC24	ovc24_usesAlignUp4	392	false
-5943:0196	OVC24	ovc24_usesEntities	216	false
+5943:0196	OVC24	ovc24_adjustedLevel	216	false
 5943:026e	OVC24	ovc24_textKill	2796	false
 5943:0d5a	OVC24	ovc24_removeOtherEntities	685	false
 5943:1007	OVC24	ovc24_unitAtLeader	295	false
@@ -1211,7 +1211,7 @@ address	block	name	size	default
 5b66:00ff	OVC25	ovc25_usesAlignUp42	398	false
 5b66:028d	OVC25	ovc25_textArena	256	false
 5b66:038d	OVC25	ovc25_fillColumn	419	false
-5b66:0530	OVC25	ovc25_usesAlignUp44	498	false
+5b66:0530	OVC25	ovc25_countAtColumn	498	false
 5b66:0722	OVC25	ovc25_findUnitCell	237	false
 5b66:080f	OVC25	ovc25_usesEntityCount	78	false
 5b66:085d	OVC25	ovc25_spyReportNotice	2256	false
@@ -1350,7 +1350,7 @@ address	block	name	size	default
 68ac:00fd	OVC38	ovc38_usesStshFree	75	false
 68ac:0148	OVC38	ovc38_showAchievements	497	false
 68ac:0339	OVC38	ovc38_scan1	195	false
-68ac:03fc	OVC38	ovc38_usesStshAlloc	403	false
+68ac:03fc	OVC38	ovc38_storeScoreEntry	403	false
 690b:0000	OVC39	ovc39_loadArchiveEntry	209	false
 690b:00d1	OVC39	ovc39_lordOrLady	64	false
 690b:0111	OVC39	ovc39_findBuildingAt	111	false

@@ -40,8 +40,8 @@ int ovc22_isonscreenrow() { return 0; }
 int ovc22_usesgongoingbattle2() { return 0; }
 int ovc22_createunitrecords() { return 0; }
 int ovc22_usesludiv_at_() { return 0; }
-int ovc22_usesludiv_at_2() { return 0; }
-int ovc22_usesrandbelow() { return 0; }
+int ovc22_applypercent() { return 0; }
+int ovc22_pickbuildingtype() { return 0; }
 int ovc22_spawnleaderunit() { return 0; }
 int upd_updateunits() { return 0; }
 int init_assets() { return 0; }
