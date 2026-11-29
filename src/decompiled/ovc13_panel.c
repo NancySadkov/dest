@@ -113,7 +113,7 @@ int __cdecl16far ovc13_cellAt(int x,int y)
 
 /* [R6] touches Seed_2000_d110, SCARRY2 */
 
-short __cdecl16far ovc13_usesSeedD1102(int x,int y)
+short __cdecl16far ovc13_cellFlagsAt(int x,int y)
 
 {
   short cellFlags;          /* the map cell's flag word under the cursor */
@@ -504,7 +504,7 @@ void __cdecl16far ovc13_drawPanelCell(int x,int y)
   cellTopLeft = ovc13_cellAt(x,y);
   cellBottomRight = ovc13_cellAt(x + 1,y + 1);
   cellTopRight = ovc13_cellAt(x + 1,y);
-  cellFlags = ovc13_usesSeedD1102(x,y);
+  cellFlags = ovc13_cellFlagsAt(x,y);
   flags = (byte)cellFlags;
   topRight = (uint8_t)cellTopRight;
   topLeft = (uint8_t)cellTopLeft;
@@ -1055,7 +1055,7 @@ void __cdecl16far ovc13_setGridOrigin(int x,int y,char force)
 
 /* [R4] calls ovr_blitRect */
 
-void __cdecl16far ovc13_usesBlitRect(void)
+void __cdecl16far ovc13_redrawPanelCells(void)
 
 {
   bool mouseIdle;

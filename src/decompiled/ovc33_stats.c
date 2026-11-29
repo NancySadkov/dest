@@ -1156,7 +1156,7 @@ undefined1 __cdecl16far stats_prevAgentByOwner(byte agntIndex)
 void __cdecl16far stats_compute5(byte agntIndex)
 
 {
-  ovr_ovc15_usesStExit(Agnts[agntIndex].owner);
+  ovr_ovc15_splitEntity(Agnts[agntIndex].owner);
   return;
 }
 

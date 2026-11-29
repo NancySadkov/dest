@@ -2079,13 +2079,13 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 230c:0025	OVR13	ovr_ovc13_drawCells	Function	false
 230c:002a	OVR13	ovr_ovc13_setGridOriginWindow	Function	false
 230c:002f	OVR13	ovr_ovc13_setGridOrigin	Function	false
-230c:0034	OVR13	ovr_ovc13_usesBlitRect	Function	false
+230c:0034	OVR13	ovr_ovc13_redrawPanelCells	Function	false
 230c:0039	OVR13	ovr_ovc13_blitAnimFrame	Function	false
 230c:004d	OVR13	ovr_ovc13_flashPalette	Function	false
 2315:0020	OVR14	ovr_attact_refreshAgentState	Function	false
 2315:0025	OVR14	ovr_attact_findSquareRecord	Function	false
 2315:002a	OVR14	ovr_clearSquareRecords	Function	false
-2315:002f	OVR14	ovr_attact_usesUpdSeason	Function	false
+2315:002f	OVR14	ovr_attact_startTurn	Function	false
 2315:0034	OVR14	ovr_attact_tickDelta	Function	false
 2315:0039	OVR14	ovr_attact_updateAttractEntry	Function	false
 2315:003e	OVR14	ovr_attact_statPercent	Function	false
@@ -2093,9 +2093,9 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 2315:0048	OVR14	ovr_attact_countPartyUnits	Function	false
 2315:004d	OVR14	ovr_attact_compute2	Function	false
 2315:0052	OVR14	ovr_attact_compute3_2	Function	false
-2315:0057	OVR14	ovr_attact_usesRandBelow	Function	false
+2315:0057	OVR14	ovr_attact_stepRandomDir	Function	false
 2315:005c	OVR14	ovr_attact_lookupSquareRecord	Function	false
-2315:0061	OVR14	ovr_attact_usesGMapFlags	Function	false
+2315:0061	OVR14	ovr_attact_twoCellsClear	Function	false
 2315:006b	OVR14	ovr_attact_canPlaceUnit	Function	false
 2315:0070	OVR14	ovr_attact_markCursorEntities	Function	false
 2315:0075	OVR14	ovr_attact_drawAverageBar	Function	false
@@ -2115,10 +2115,10 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 2322:004d	OVR15	ovr_ovc15_textView	Function	false
 2322:0052	OVR15	ovr_ovc15_textError	Function	false
 2322:0057	OVR15	ovr_ovc15_cellWindowFlagged	Function	false
-2322:0075	OVR15	ovr_ovc15_usesStExit	Function	false
+2322:0075	OVR15	ovr_ovc15_splitEntity	Function	false
 2322:007a	OVR15	ovr_ovc15_spawnAgentFromUnit	Function	false
 2322:0093	OVR15	ovr_agnt_clear	Function	false
-2322:0098	OVR15	ovr_ovc15_usesAgntIndex	Function	false
+2322:0098	OVR15	ovr_ovc15_refreshAgentGrid	Function	false
 232e:0020	OVR16	ovr_uiMainMenuLoop	Function	false
 232e:0025	OVR16	ovr_saveui_blitPanel	Function	false
 232e:002a	OVR16	ovr_uiMenu	Function	false
@@ -6864,7 +6864,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 3d16:01d3	OVC13	L_OVC13_3d16_01a4_01D3	Label	false
 3d16:01d7	OVC13	L_OVC13_3d16_01a4_01D7	Label	false
 3d16:01f7	OVC13	L_OVC13_3d16_01a4_01F7	Label	false
-3d16:01fb	OVC13	ovc13_usesSeedD1102	Function	false
+3d16:01fb	OVC13	ovc13_cellFlagsAt	Function	false
 3d16:022a	OVC13	L_OVC13_3d16_01fb_022A	Label	false
 3d16:022e	OVC13	L_OVC13_3d16_01fb_022E	Label	false
 3d16:0251	OVC13	L_OVC13_3d16_01fb_0251	Label	false
@@ -7019,7 +7019,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 3d16:1a4d	OVC13	L_OVC13_3d16_1a01_1A4D	Label	false
 3d16:1a6e	OVC13	L_OVC13_3d16_1a01_1A6E	Label	false
 3d16:1ab9	OVC13	L_OVC13_3d16_1a01_1AB9	Label	false
-3d16:1abd	OVC13	ovc13_usesBlitRect	Function	false
+3d16:1abd	OVC13	ovc13_redrawPanelCells	Function	false
 3d16:1af8	OVC13	L_OVC13_3d16_1abd_1AF8	Label	false
 3d16:1afc	OVC13	L_OVC13_3d16_1abd_1AFC	Label	false
 3d16:1b14	OVC13	L_OVC13_3d16_1abd_1B14	Label	false
@@ -7040,7 +7040,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 3d16:1d21	OVC13	L_OVC13_3d16_1b3b_1D21	Label	false
 3d16:1d30	OVC13	L_OVC13_3d16_1b3b_1D30	Label	false
 3d16:1e08	OVC13	caseD_2	Label	false
-3f0b:0000	OVC14_attact.c	attact_usesGMapFlags	Function	false
+3f0b:0000	OVC14_attact.c	attact_twoCellsClear	Function	false
 3f0b:0023	OVC14_attact.c	L_attact_3f0b_0000_0023	Label	false
 3f0b:0027	OVC14_attact.c	L_attact_3f0b_0000_0027	Label	false
 3f0b:004b	OVC14_attact.c	L_attact_3f0b_0000_004B	Label	false
@@ -7327,12 +7327,12 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 3f0b:23db	OVC14_attact.c	L_attact_3f0b_23ab_23DB	Label	false
 3f0b:23f9	OVC14_attact.c	L_attact_3f0b_23ab_23F9	Label	false
 3f0b:242c	OVC14_attact.c	L_attact_3f0b_23ab_242C	Label	false
-3f0b:2430	OVC14_attact.c	attact_usesRandBelow	Function	false
+3f0b:2430	OVC14_attact.c	attact_stepRandomDir	Function	false
 3f0b:246c	OVC14_attact.c	L_attact_3f0b_2430_246C	Label	false
 3f0b:24ae	OVC14_attact.c	L_attact_3f0b_2430_24AE	Label	false
 3f0b:24bf	OVC14_attact.c	L_attact_3f0b_2430_24BF	Label	false
 3f0b:251b	OVC14_attact.c	L_attact_3f0b_2430_251B	Label	false
-3f0b:251d	OVC14_attact.c	attact_usesUpdSeason	Function	false
+3f0b:251d	OVC14_attact.c	attact_startTurn	Function	false
 3f0b:255e	OVC14_attact.c	L_attact_3f0b_251d_255E	Label	false
 3f0b:257d	OVC14_attact.c	L_attact_3f0b_251d_257D	Label	false
 3f0b:25bc	OVC14_attact.c	L_attact_3f0b_251d_25BC	Label	false
@@ -7477,7 +7477,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 4207:0b88	OVC15	ovc15_clearVisited	Function	false
 4207:0b90	OVC15	L_OVC15_4207_0b88_0B90	Label	false
 4207:0ba5	OVC15	L_OVC15_4207_0b88_0BA5	Label	false
-4207:0bb7	OVC15	ovc15_usesAgntIndex	Function	false
+4207:0bb7	OVC15	ovc15_refreshAgentGrid	Function	false
 4207:0bd0	OVC15	L_OVC15_4207_0bb7_0BD0	Label	false
 4207:0c42	OVC15	L_OVC15_4207_0bb7_0C42	Label	false
 4207:0c45	OVC15	L_OVC15_4207_0bb7_0C45	Label	false
@@ -7560,7 +7560,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 4207:1a97	OVC15	L_OVC15_4207_16a5_1A97	Label	false
 4207:1a98	OVC15	L_OVC15_4207_16a5_1A98	Label	false
 4207:1aaa	OVC15	L_OVC15_4207_16a5_1AAA	Label	false
-4207:1aae	OVC15	ovc15_usesStExit	Function	false
+4207:1aae	OVC15	ovc15_splitEntity	Function	false
 4207:1ac8	OVC15	L_OVC15_4207_1aae_1AC8	Label	false
 4207:1ad3	OVC15	L_OVC15_4207_1aae_1AD3	Label	false
 4207:1b82	OVC15	L_OVC15_4207_1aae_1B82	Label	false
@@ -7759,7 +7759,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 4528:024f	OVC16_saveui.c	L_saveui_4528_01b2_024F	Label	false
 4528:02f9	OVC16_saveui.c	L_saveui_4528_01b2_02F9	Label	false
 4528:02fb	OVC16_saveui.c	saveui_drawRowPanel	Function	false
-4528:0404	OVC16_saveui.c	saveui_usesMouseMoved	Function	false
+4528:0404	OVC16_saveui.c	saveui_hitTestRow	Function	false
 4528:0456	OVC16_saveui.c	L_saveui_4528_0404_0456	Label	false
 4528:0458	OVC16_saveui.c	L_saveui_4528_0404_0458	Label	false
 4528:0462	OVC16_saveui.c	L_saveui_4528_0404_0462	Label	false
@@ -8296,7 +8296,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 48ac:107f	OVC18	L_OVC18_48ac_1022_107F	Label	false
 48ac:1080	OVC18	L_OVC18_48ac_1022_1080	Label	false
 48ac:108e	OVC18	L_OVC18_48ac_1022_108E	Label	false
-48ac:1092	OVC18	ovc18_usesAlignUp4	Function	false
+48ac:1092	OVC18	ovc18_canPlaceUnit	Function	false
 48ac:10aa	OVC18	L_OVC18_48ac_1092_10AA	Label	false
 48ac:10af	OVC18	L_OVC18_48ac_1092_10AF	Label	false
 48ac:113a	OVC18	L_OVC18_48ac_1092_113A	Label	false
@@ -8320,7 +8320,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 49fd:0012	OVC19_save.c	L_save_49fd_0000_0012	Label	false
 49fd:0030	OVC19_save.c	L_save_49fd_0000_0030	Label	false
 49fd:0032	OVC19_save.c	L_save_49fd_0000_0032	Label	false
-49fd:0035	OVC19_save.c	save_usesCalcSeasonPalette	Function	false
+49fd:0035	OVC19_save.c	save_rebuildAfterLoad	Function	false
 49fd:0044	OVC19_save.c	L_save_49fd_0035_0044	Label	false
 49fd:0077	OVC19_save.c	L_save_49fd_0035_0077	Label	false
 49fd:0078	OVC19_save.c	L_save_49fd_0035_0078	Label	false

@@ -807,7 +807,7 @@ ovc45_buildPlacementMessage
     if (!((BuildingTypes[bldType].kind == 2) ||
           (BuildingTypes[bldType].flags == 1) ||
           (BuildingTypes[bldType].flags == 2) ||
-          (ovr_attact_usesGMapFlags(x,(int)y) != 0))) {
+          (ovr_attact_twoCellsClear(x,(int)y) != 0))) {
       strcpy(bigBuf,"Buildings cannot be placed over water.");
       rejected = 1;
       goto menu;

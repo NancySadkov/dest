@@ -44,7 +44,7 @@ int __cdecl16far save_readBlock(int handle,void *buf,uint16_t bufSeg,uint count)
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 /* [R4] calls ovr_calcSeasonPalette */
 
-void __cdecl16far save_usesCalcSeasonPalette(void)
+void __cdecl16far save_rebuildAfterLoad(void)
 
 {
   /* Re-derived: resets any entity animation frame above 100 to 0xf and counts them; when none
@@ -310,7 +310,7 @@ uint __cdecl16far stLoad(int handle)
   ovr_drawTextAt((char far *)"Load complete.",0xa000);
   SaveAuto = 1;
   ovr_ovc24_flagSharedCells();
-  save_usesCalcSeasonPalette();
+  save_rebuildAfterLoad();
   return 1;
 
 failed:

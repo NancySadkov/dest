@@ -91,7 +91,7 @@ void __cdecl16far ovc18_showLeaderView(void)
       nameSeg = (uint16_t)SEG_OF(GLeaderSheets[PartyCount - 1]);
       nameOfs = (char *)far_ofs_u32(GLeaderSheets[PartyCount - 1]);
       savedNameOfs = nameOfs;
-      placeResult = ovc18_usesAlignUp4();
+      placeResult = ovc18_canPlaceUnit();
       if ((char)placeResult == '\0') {
         msg = ovr_fmVsprintf("View %s. (Cannot place)",(char *)CONCAT22(nameSeg,savedNameOfs));
         ovr_say(msg,nameOfs);
@@ -555,7 +555,7 @@ bool __cdecl16far ovc18_textArena(uint16_t x,uint16_t y)
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 /* [R4] calls ovr_alignUp4 */
 
-byte __cdecl16far ovc18_usesAlignUp4(void)
+byte __cdecl16far ovc18_canPlaceUnit(void)
 
 {
   /* Re-derived: 1 when the cursor may place a unit - not on an entity, not on a leader, and the

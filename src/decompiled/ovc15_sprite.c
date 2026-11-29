@@ -343,7 +343,7 @@ void __cdecl16far ovc15_clearVisited(void)
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 /* [R6] touches agntIndex, EntityCount */
 
-void __cdecl16far ovc15_usesAgntIndex(void)
+void __cdecl16far ovc15_refreshAgentGrid(void)
 
 {
   uint agntIndex;
@@ -810,7 +810,7 @@ void __cdecl16far ovc15_spawnAgentFromUnit(int entityIndex,byte gindex,char part
 
 
 /* 4207:1aae */
-void __cdecl16far ovc15_usesStExit(int entityIndex)
+void __cdecl16far ovc15_splitEntity(int entityIndex)
 
 {
   uint8_t *animFramePtr;

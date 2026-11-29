@@ -165,7 +165,7 @@ void __cdecl16far saveui_drawRowPanel(far_t textTable,int rowIndex,int itemOffse
 
 /* [R6] touches MouseMoved, MouseX */
 
-uint16_t __cdecl16far saveui_usesMouseMoved(far_t textTable,int rowLimit,int itemOffset)
+uint16_t __cdecl16far saveui_hitTestRow(far_t textTable,int rowLimit,int itemOffset)
 
 {
   uint16_t result;          /* the value every return path produces */
@@ -386,7 +386,7 @@ L_uiMenuSub_0903:
           if (key == 0xffff) {
             textTable.seg = _SS;
             textTable.ofs = (uint16_t)&dest;
-            mouseHit = saveui_usesMouseMoved(textTable,sz,0);
+            mouseHit = saveui_hitTestRow(textTable,sz,0);
             menuId = (byte)mouseHit;
             selIndex = menuId;
             if (menuId != 0xff) {

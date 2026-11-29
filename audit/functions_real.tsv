@@ -418,13 +418,13 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 230c:0025	ovr_ovc13_drawCells	5	4	0	0	
 230c:002a	ovr_ovc13_setGridOriginWindow	5	4	0	0	
 230c:002f	ovr_ovc13_setGridOrigin	5	3	0	0	
-230c:0034	ovr_ovc13_usesBlitRect	5	3	0	0	
+230c:0034	ovr_ovc13_redrawPanelCells	5	3	0	0	
 230c:0039	ovr_ovc13_blitAnimFrame	5	18	0	0	
 230c:004d	ovr_ovc13_flashPalette	5	125	0	0	
 2315:0020	ovr_attact_refreshAgentState	5	1	0	0	
 2315:0025	ovr_attact_findSquareRecord	5	3	0	0	
 2315:002a	ovr_clearSquareRecords	5	3	0	0	
-2315:002f	ovr_attact_usesUpdSeason	5	3	0	0	
+2315:002f	ovr_attact_startTurn	5	3	0	0	
 2315:0034	ovr_attact_tickDelta	5	4	0	0	
 2315:0039	ovr_attact_updateAttractEntry	5	1	0	0	
 2315:003e	ovr_attact_statPercent	5	4	0	0	
@@ -432,9 +432,9 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 2315:0048	ovr_attact_countPartyUnits	5	4	0	0	
 2315:004d	ovr_attact_compute2	5	4	0	0	
 2315:0052	ovr_attact_compute3_2	5	3	0	0	
-2315:0057	ovr_attact_usesRandBelow	5	3	0	0	
+2315:0057	ovr_attact_stepRandomDir	5	3	0	0	
 2315:005c	ovr_attact_lookupSquareRecord	5	3	0	0	
-2315:0061	ovr_attact_usesGMapFlags	5	8	0	0	
+2315:0061	ovr_attact_twoCellsClear	5	8	0	0	
 2315:006b	ovr_attact_canPlaceUnit	5	4	0	0	
 2315:0070	ovr_attact_markCursorEntities	5	3	0	0	
 2315:0075	ovr_attact_drawAverageBar	5	3	0	0	
@@ -454,10 +454,10 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 2322:004d	ovr_ovc15_textView	5	3	0	0	
 2322:0052	ovr_ovc15_textError	5	3	0	0	
 2322:0057	ovr_ovc15_cellWindowFlagged	5	28	0	0	
-2322:0075	ovr_ovc15_usesStExit	5	4	0	0	
+2322:0075	ovr_ovc15_splitEntity	5	4	0	0	
 2322:007a	ovr_ovc15_spawnAgentFromUnit	5	24	0	0	
 2322:0093	ovr_agnt_clear	5	3	0	0	
-2322:0098	ovr_ovc15_usesAgntIndex	5	7	0	0	
+2322:0098	ovr_ovc15_refreshAgentGrid	5	7	0	0	
 232e:0020	ovr_uiMainMenuLoop	5	3	0	0	
 232e:0025	ovr_saveui_blitPanel	5	3	0	0	
 232e:002a	ovr_uiMenu	5	3	0	0	
@@ -933,7 +933,7 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 3d16:005b	ovc13_flashPalette	299	299	10	6	0xe0,0x11a*3;0,0x94f*2;0x158,0x34*2;0x128,0x20*1
 3d16:0186	ovc13_readPixel	30	30	0	0	
 3d16:01a4	ovc13_cellAt	87	87	0	0	
-3d16:01fb	ovc13_usesSeedD1102	90	90	0	0	
+3d16:01fb	ovc13_cellFlagsAt	90	90	0	0	
 3d16:0255	ovc13_drawPanelEntitiesAll	541	541	4	2	near*2;0xe0,0x9d*2
 3d16:0472	ovc13_drawPanelEntities	560	560	4	2	near*2;0xe0,0x9d*2
 3d16:06a2	ovc13_drawPanelLeaders	481	481	7	2	0xe0,0x9d*6;0x190,0x34*1
@@ -947,9 +947,9 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 3d16:1558	ovc13_drawTerrainPanel	1005	1005	18	9	near*5;0x138,0x57*4;0xe0,0x9d*2;0x120,0x25*2
 3d16:1945	ovc13_setGridOriginWindow	188	188	3	3	0x118,0x2a*1;0x158,0x20*1;0x230,0x75*1
 3d16:1a01	ovc13_setGridOrigin	188	188	3	3	0x118,0x2a*1;0x158,0x20*1;0x230,0x75*1
-3d16:1abd	ovc13_usesBlitRect	126	126	5	5	0x128,0x20*1;near*1;0x128,0x25*1;0x138,0x3e*1
+3d16:1abd	ovc13_redrawPanelCells	126	126	5	5	0x128,0x20*1;near*1;0x128,0x25*1;0x138,0x3e*1
 3d16:1b3b	ovc13_drawHighlightedUnits	505	505	3	1	0xe0,0x9d*3
-3f0b:0000	attact_usesGMapFlags	126	126	0	0	
+3f0b:0000	attact_twoCellsClear	126	126	0	0	
 3f0b:007e	attact_cellHasFlags	90	90	0	0	
 3f0b:00d8	attact_isTerrainFlat	276	276	0	0	
 3f0b:01ec	attact_canPlaceUnit	145	145	2	1	near*2
@@ -977,8 +977,8 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 3f0b:2252	attact_compute2	177	177	0	0	
 3f0b:2303	attact_compute3	168	168	0	0	
 3f0b:23ab	attact_walkAligned	133	133	4	2	near*2;0x1a8,0x43*2
-3f0b:2430	attact_usesRandBelow	237	237	4	3	near*2;0x170,0x5c*1;0x1a0,0x66*1
-3f0b:251d	attact_usesUpdSeason	416	416	13	8	0,0x2747*5;0x210,0x4d*2;near*1;0x1b0,0x25*1
+3f0b:2430	attact_stepRandomDir	237	237	4	3	near*2;0x170,0x5c*1;0x1a0,0x66*1
+3f0b:251d	attact_startTurn	416	416	13	8	0,0x2747*5;0x210,0x4d*2;near*1;0x1b0,0x25*1
 3f0b:26bd	attact_markCursorEntities	190	190	3	3	0x1a0,0x34*1;near*1;0x160,0x3e*1
 3f0b:277b	attact_sumCursorStrength	368	368	1	1	0x1a0,0x34*1
 3f0b:28eb	attact_sumAgentStrength	172	172	0	0	
@@ -991,12 +991,12 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 4207:0b05	agnt_clear	80	80	2	1	0,0x2642*2
 4207:0b55	ovc15_fillGridColumn	51	51	0	0	
 4207:0b88	ovc15_clearVisited	47	47	0	0	
-4207:0bb7	ovc15_usesAgntIndex	608	608	4	2	near*3;0x230,0x4d*1
+4207:0bb7	ovc15_refreshAgentGrid	608	608	4	2	near*3;0x230,0x4d*1
 4207:0e17	ovc15_removeEntity	473	473	3	3	0,0x26d7*1;0x158,0xa2*1;0x158,0x7f*1
 4207:0ff0	ovc15_findEntityAt	179	179	2	1	0x1a8,0x43*2
 4207:10a3	ovc15_spawnEntity	1538	1538	13	7	near*7;0x108,0x20*1;0,0x2642*1;0x148,0x3e*1
 4207:16a5	ovc15_spawnAgentFromUnit	1033	1033	6	6	0,0xce1*1;0,0x9c4*1;0x158,0x7f*1;0x170,0x5c*1
-4207:1aae	ovc15_usesStExit	360	360	3	3	0x108,0x20*1;0,0x261e*1;0x158,0x7f*1
+4207:1aae	ovc15_splitEntity	360	360	3	3	0x108,0x20*1;0,0x261e*1;0x158,0x7f*1
 4207:1c16	ovc15_copyTextCapitalized	99	99	4	4	0,0x2d9b*1;0x170,0x48*1;0,0x2d31*1;0,0xe30*1
 4207:1c79	ovc15_capitalize	53	53	2	2	0,0x2d31*1;0,0xe30*1
 4207:1cae	stshStoreSprite	217	217	2	1	0x188,0x25*2
@@ -1016,7 +1016,7 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 4528:0000	uiReadKey2	434	434	16	10	0x128,0x20*3;0xf0,0x25*3;0xf8,0x48*3;0x128,0x34*1
 4528:01b2	saveui_startCrossBlit	329	329	5	5	0x170,0x70*1;0x118,0x20*1;0x118,0x2a*1;0xf0,0x2a*1
 4528:02fb	saveui_drawRowPanel	265	265	5	3	0x118,0x2a*2;0xf8,0x2f*2;0x1c8,0x48*1
-4528:0404	saveui_usesMouseMoved	303	303	1	1	near*1
+4528:0404	saveui_hitTestRow	303	303	1	1	near*1
 4528:0533	saveui_blitPanel	40	40	2	2	0x178,0x43*1;0x118,0x34*1
 4528:055b	saveui_blitRow	265	265	5	4	0x118,0x2f*2;0,0x94f*1;0xf8,0x2f*1;0xf8,0x2a*1
 4528:0664	saveui_blitEntries	162	162	2	2	0x118,0x2a*1;0xf8,0x2f*1
@@ -1069,9 +1069,9 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 48ac:05f2	ovc18_checkFortressPlacement	1538	1538	36	14	0x1f0,0x3e*7;0xf8,0x3e*7;0x138,0x2a*6;0x1a8,0x43*2
 48ac:0bf4	ovc18_placeRandomUnit	1070	1070	5	2	0x170,0x5c*4;0x138,0x61*1
 48ac:1022	ovc18_textArena	112	112	2	1	0x1a8,0x43*2
-48ac:1092	ovc18_usesAlignUp4	647	647	7	3	0x138,0x2a*4;0x1a8,0x43*2;0xf0,0x2f*1
+48ac:1092	ovc18_canPlaceUnit	647	647	7	3	0x138,0x2a*4;0x1a8,0x43*2;0xf0,0x2f*1
 49fd:0000	save_readBlock	53	53	1	1	0,0xd07*1
-49fd:0035	save_usesCalcSeasonPalette	421	421	10	8	0x1a0,0x43*3;0x108,0x20*1;0x158,0x7f*1;0x210,0x34*1
+49fd:0035	save_rebuildAfterLoad	421	421	10	8	0x1a0,0x43*3;0x108,0x20*1;0x158,0x7f*1;0x210,0x34*1
 49fd:01da	stLoad	1604	1604	61	7	near*52;0xf8,0x5c*3;0,0x2d01*2;0x140,0x2a*1
 49fd:081e	save_loadGameFile	69	69	4	4	0x170,0x4d*1;0x170,0x66*1;near*1;0,0x2225*1
 49fd:0863	save_loadArchiveGame	119	119	4	4	0x170,0x66*1;0,0xc57*1;near*1;0,0x2225*1

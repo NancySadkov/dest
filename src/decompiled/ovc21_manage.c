@@ -997,7 +997,7 @@ char_sheet_t * __cdecl16far chargen(void)
   (*(uint8_t *)((uint8_t *)&(dst.seg) + 1)) = (char)((uint)_SS >> 8);
   F_SCOPY(far_from_u32((uint32_t)(0x24104a16)),dst,8);
   ovr_fmFreeAudio(1);
-  ovr_ovc13_usesBlitRect();
+  ovr_ovc13_redrawPanelCells();
   sheet = ovr_stshAlloc(0xae);
   sheetSeg = in_DX;
   do {

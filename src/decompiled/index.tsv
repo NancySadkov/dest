@@ -473,7 +473,7 @@ ovc13_panel	3d16:0000	ovc13_blitAnimFrame	91	ok	ovc13_panel.c	void __cdecl16far 
 ovc13_panel	3d16:005b	ovc13_flashPalette	299	ok	ovc13_panel.c	void __cdecl16far ovc13_flashPalette(void);
 ovc13_panel	3d16:0186	ovc13_readPixel	30	ok	ovc13_panel.c	undefined2 __cdecl16far ovc13_readPixel(int16_t screenX,int16_t screenY,brect_t *surface);
 ovc13_panel	3d16:01a4	ovc13_cellAt	87	ok	ovc13_panel.c	int __cdecl16far ovc13_cellAt(int x,int y);
-ovc13_panel	3d16:01fb	ovc13_usesSeedD1102	90	ok	ovc13_panel.c	short __cdecl16far ovc13_usesSeedD1102(int x,int y);
+ovc13_panel	3d16:01fb	ovc13_cellFlagsAt	90	ok	ovc13_panel.c	short __cdecl16far ovc13_cellFlagsAt(int x,int y);
 ovc13_panel	3d16:0255	ovc13_drawPanelEntitiesAll	541	ok	ovc13_panel.c	void __cdecl16far ovc13_drawPanelEntitiesAll(void);
 ovc13_panel	3d16:0472	ovc13_drawPanelEntities	560	ok	ovc13_panel.c	void __cdecl16far ovc13_drawPanelEntities(void);
 ovc13_panel	3d16:06a2	ovc13_drawPanelLeaders	481	ok	ovc13_panel.c	void __cdecl16far ovc13_drawPanelLeaders(void);
@@ -487,9 +487,9 @@ ovc13_panel	3d16:135d	ovc13_drawPanelHighlight	507	ok	ovc13_panel.c	void __cdecl
 ovc13_panel	3d16:1558	ovc13_drawTerrainPanel	1005	ok	ovc13_panel.c	void __cdecl16far ovc13_drawTerrainPanel(void);
 ovc13_panel	3d16:1945	ovc13_setGridOriginWindow	188	ok	ovc13_panel.c	void __cdecl16far ovc13_setGridOriginWindow(int x,int y,char force,...);
 ovc13_panel	3d16:1a01	ovc13_setGridOrigin	188	ok	ovc13_panel.c	void __cdecl16far ovc13_setGridOrigin(int x,int y,char force,...);
-ovc13_panel	3d16:1abd	ovc13_usesBlitRect	126	ok	ovc13_panel.c	void __cdecl16far ovc13_usesBlitRect(void);
+ovc13_panel	3d16:1abd	ovc13_redrawPanelCells	126	ok	ovc13_panel.c	void __cdecl16far ovc13_redrawPanelCells(void);
 ovc13_panel	3d16:1b3b	ovc13_drawHighlightedUnits	505	ok	ovc13_panel.c	void __cdecl16far ovc13_drawHighlightedUnits(void);
-ovc14_attact	3f0b:0000	attact_usesGMapFlags	126	ok	ovc14_attact.c	uint __cdecl16far attact_usesGMapFlags(uint x,int y,...);
+ovc14_attact	3f0b:0000	attact_twoCellsClear	126	ok	ovc14_attact.c	uint __cdecl16far attact_twoCellsClear(uint x,int y,...);
 ovc14_attact	3f0b:007e	attact_cellHasFlags	90	ok	ovc14_attact.c	uint __cdecl16far attact_cellHasFlags(int x,int y);
 ovc14_attact	3f0b:00d8	attact_isTerrainFlat	276	ok	ovc14_attact.c	uint __cdecl16far attact_isTerrainFlat(int x,int y);
 ovc14_attact	3f0b:01ec	attact_canPlaceUnit	145	ok	ovc14_attact.c	undefined2 __cdecl16far attact_canPlaceUnit(int x,int y,...);
@@ -517,8 +517,8 @@ ovc14_attact	3f0b:21ef	attact_statPercent	99	ok	ovc14_attact.c	undefined2 __cdec
 ovc14_attact	3f0b:2252	attact_compute2	177	ok	ovc14_attact.c	void __cdecl16far attact_compute2(uint16_t menuIndex,far_t pctOut,far_t remainderOut,far_t partOut,...);
 ovc14_attact	3f0b:2303	attact_compute3	168	ok	ovc14_attact.c	void __cdecl16far attact_compute3(far_t table,uint16_t index,far_t pctOut,far_t remainderOut,far_t partOut);
 ovc14_attact	3f0b:23ab	attact_walkAligned	133	ok	ovc14_attact.c	uint __cdecl16far attact_walkAligned(int *xPtr,int y,uint8_t dir);
-ovc14_attact	3f0b:2430	attact_usesRandBelow	237	ok	ovc14_attact.c	void __cdecl16far attact_usesRandBelow(agnt_t *agnt,byte dir,...);
-ovc14_attact	3f0b:251d	attact_usesUpdSeason	416	ok	ovc14_attact.c	void __cdecl16far attact_usesUpdSeason(void);
+ovc14_attact	3f0b:2430	attact_stepRandomDir	237	ok	ovc14_attact.c	void __cdecl16far attact_stepRandomDir(agnt_t *agnt,byte dir,...);
+ovc14_attact	3f0b:251d	attact_startTurn	416	ok	ovc14_attact.c	void __cdecl16far attact_startTurn(void);
 ovc14_attact	3f0b:26bd	attact_markCursorEntities	190	ok	ovc14_attact.c	void __cdecl16far attact_markCursorEntities(void);
 ovc14_attact	3f0b:277b	attact_sumCursorStrength	368	ok	ovc14_attact.c	void __cdecl16far attact_sumCursorStrength(uint16_t *sum,uint16_t *enemySum);
 ovc14_attact	3f0b:28eb	attact_sumAgentStrength	172	ok	ovc14_attact.c	void __cdecl16far attact_sumAgentStrength(uint16_t *sum,uint16_t *enemySum);
@@ -531,12 +531,12 @@ ovc15_sprite	4207:047b	stshInitSprites	1674	ok	ovc15_sprite.c	void __cdecl16far 
 ovc15_sprite	4207:0b05	agnt_clear	80	ok	ovc15_sprite.c	void __cdecl16far agnt_clear(void);
 ovc15_sprite	4207:0b55	ovc15_fillGridColumn	51	ok	ovc15_sprite.c	void __cdecl16far ovc15_fillGridColumn(uint vramOfs,...);
 ovc15_sprite	4207:0b88	ovc15_clearVisited	47	ok	ovc15_sprite.c	void __cdecl16far ovc15_clearVisited(void);
-ovc15_sprite	4207:0bb7	ovc15_usesAgntIndex	608	ok	ovc15_sprite.c	void __cdecl16far ovc15_usesAgntIndex(void);
+ovc15_sprite	4207:0bb7	ovc15_refreshAgentGrid	608	ok	ovc15_sprite.c	void __cdecl16far ovc15_refreshAgentGrid(void);
 ovc15_sprite	4207:0e17	ovc15_removeEntity	473	ok	ovc15_sprite.c	void __cdecl16far ovc15_removeEntity(uint entityIndex,...);
 ovc15_sprite	4207:0ff0	ovc15_findEntityAt	179	ok	ovc15_sprite.c	uint __cdecl16far ovc15_findEntityAt(uint16_t x,uint16_t y);
 ovc15_sprite	4207:10a3	ovc15_usesLDIV_at_	1538	ok	ovc15_sprite.c	entity_t * __cdecl16far ovc15_usesLDIV_at_(uint16_t x,uint16_t y,uint16_t destX,uint16_t destY,byte gindex,uint8_t animFrame,byte partyIndex,...);
 ovc15_sprite	4207:16a5	ovc15_spawnAgentFromUnit	1033	ok	ovc15_sprite.c	void __cdecl16far ovc15_spawnAgentFromUnit(int entityIndex,byte gindex,char partySlot,...);
-ovc15_sprite	4207:1aae	ovc15_usesStExit	360	ok	ovc15_sprite.c	void __cdecl16far ovc15_usesStExit(int entityIndex,...);
+ovc15_sprite	4207:1aae	ovc15_splitEntity	360	ok	ovc15_sprite.c	void __cdecl16far ovc15_splitEntity(int entityIndex,...);
 ovc15_sprite	4207:1c16	ovc15_usesStshRealloc	99	ok	ovc15_sprite.c	uint8_t * __cdecl16far ovc15_usesStshRealloc(char *text,...);
 ovc15_sprite	4207:1c79	ovc15_capitalize	53	ok	ovc15_sprite.c	char * __cdecl16far ovc15_capitalize(char *text,...);
 ovc15_sprite	4207:1cae	stshStoreSprite	217	ok	ovc15_sprite.c	void __cdecl16far stshStoreSprite(spr_t *spr,anm_t *anms,int16_t nanims);
@@ -556,7 +556,7 @@ ovc15_sprite	4207:2d75	ovc15_pickBusyLeaderEntity	515	ok	ovc15_sprite.c	uint __c
 ovc16_saveui	4528:0000	uiReadKey2	434	ok	ovc16_saveui.c	uint16_t __cdecl16far uiReadKey2(void);
 ovc16_saveui	4528:01b2	saveui_startCrossBlit	329	ok	ovc16_saveui.c	void __cdecl16far saveui_startCrossBlit(void);
 ovc16_saveui	4528:02fb	saveui_drawRowPanel	265	ok	ovc16_saveui.c	void __cdecl16far saveui_drawRowPanel(far_t textTable,int rowIndex,int itemOffset);
-ovc16_saveui	4528:0404	saveui_usesMouseMoved	303	ok	ovc16_saveui.c	undefined2 __cdecl16far saveui_usesMouseMoved(far_t textTable,int rowLimit,int itemOffset);
+ovc16_saveui	4528:0404	saveui_hitTestRow	303	ok	ovc16_saveui.c	undefined2 __cdecl16far saveui_hitTestRow(far_t textTable,int rowLimit,int itemOffset);
 ovc16_saveui	4528:0533	saveui_blitPanel	40	ok	ovc16_saveui.c	void __cdecl16far saveui_blitPanel(void);
 ovc16_saveui	4528:055b	saveui_blitRow	265	ok	ovc16_saveui.c	void __cdecl16far saveui_blitRow(far_t gfx,char *text,byte *widths,uint *cursorX,int row);
 ovc16_saveui	4528:0664	saveui_blitEntries	162	ok	ovc16_saveui.c	void __cdecl16far saveui_blitEntries(far_t entries,int count);
@@ -609,9 +609,9 @@ ovc18_leaderview	48ac:0382	ovc18_textTypeLen	373	ok	ovc18_leaderview.c	char * __
 ovc18_leaderview	48ac:05f2	ovc18_checkFortressPlacement	1538	ok	ovc18_leaderview.c	void __cdecl16far ovc18_checkFortressPlacement(char strongholdKind,...);
 ovc18_leaderview	48ac:0bf4	ovc18_usesRandBelow	1070	ok	ovc18_leaderview.c	uint __cdecl16far ovc18_usesRandBelow(int x,int y,byte bldType,byte unitType,...);
 ovc18_leaderview	48ac:1022	ovc18_textArena	112	ok	ovc18_leaderview.c	bool __cdecl16far ovc18_textArena(uint16_t x,uint16_t y,...);
-ovc18_leaderview	48ac:1092	ovc18_usesAlignUp4	647	ok	ovc18_leaderview.c	uint __cdecl16far ovc18_usesAlignUp4(void);
+ovc18_leaderview	48ac:1092	ovc18_canPlaceUnit	647	ok	ovc18_leaderview.c	uint __cdecl16far ovc18_canPlaceUnit(void);
 ovc19_save	49fd:0000	save_readBlock	53	ok	ovc19_save.c	int __cdecl16far save_readBlock(int handle,void *buf,uint16_t bufSeg,uint count);
-ovc19_save	49fd:0035	save_usesCalcSeasonPalette	421	ok	ovc19_save.c	void __cdecl16far save_usesCalcSeasonPalette(void);
+ovc19_save	49fd:0035	save_rebuildAfterLoad	421	ok	ovc19_save.c	void __cdecl16far save_rebuildAfterLoad(void);
 ovc19_save	49fd:01da	stLoad	1604	ok	ovc19_save.c	uint __cdecl16far stLoad(int handle);
 ovc19_save	49fd:081e	save_loadGameFile	69	ok	ovc19_save.c	undefined1 __cdecl16far save_loadGameFile(void);
 ovc19_save	49fd:0863	save_loadArchiveGame	119	ok	ovc19_save.c	undefined1 __cdecl16far save_loadArchiveGame(void);

@@ -238,7 +238,7 @@ void __cdecl16far ovc41_removeAgent(uint agntIndex,int notify,uint16_t arg3)
      ((GfxRndSeed - 2U <= ent->base.x && (GfxRndSeed - 2U <= ent->base.x)))) {
     ent->base.destX = ent->base.targetX;
     ent->base.destY = ent->base.targetY;
-    ovr_attact_usesRandBelow((agnt_t far *)ent,(byte)ent->base.target,0,0);
+    ovr_attact_stepRandomDir((agnt_t far *)ent,(byte)ent->base.target,0,0);
   }
   return;
 }

@@ -11,7 +11,7 @@
 
 /* [R6] touches GMapFlags */
 
-uint __cdecl16far attact_usesGMapFlags(uint x,int y,uint16_t arg3)
+uint __cdecl16far attact_twoCellsClear(uint x,int y,uint16_t arg3)
 
 {
   uint bound;               /* x + 1, then y + 1, the range test */
@@ -1452,7 +1452,7 @@ uint __cdecl16far attact_walkAligned(int *xPtr,int y,uint8_t dir)
 
 
 /* 3f0b:2430 */
-void __cdecl16far attact_usesRandBelow(agnt_t far *agnt,byte dir,uint16_t arg3,uint16_t arg4)
+void __cdecl16far attact_stepRandomDir(agnt_t far *agnt,byte dir,uint16_t arg3,uint16_t arg4)
 
 {
   uint16_t randDir;
@@ -1495,7 +1495,7 @@ L_attact_3f0b_2430_24BF:
 
 /* [R4] calls ovr_updSeason */
 
-void __cdecl16far attact_usesUpdSeason(void)
+void __cdecl16far attact_startTurn(void)
 
 {
   bool bVar1;

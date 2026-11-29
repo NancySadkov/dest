@@ -259,7 +259,7 @@ void __cdecl16far ovc24_textKill(uint entityIndex)
       if (otherIdx != 0xffff) {
         if (candIdx == 0xffff) {
           gindex = (byte)((ulong)Entities >> 0x10);
-          ovr_attact_usesRandBelow
+          ovr_attact_stepRandomDir
                     (&Entities[otherIdx].base,gindex,gindex,Entities[otherIdx].base.target);
           ovr_attact_initEntity(otherIdx,0,0,0,0,0,0,0,0);
           entitiesSeg = (uint16_t)((ulong)Entities >> 0x10);

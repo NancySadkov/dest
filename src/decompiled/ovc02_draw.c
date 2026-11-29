@@ -425,7 +425,7 @@ void __cdecl16far draw_redrawAll(void)
       && ((elapsed = ovr_attact_tickDelta
                               ((ulong *)GDailyTimeCounter,CONCAT22(bpArg,(*(uint16_t *)((uint8_t *)&(GDailyTimeCounter) + 2))),0), in_DX != 0 ||
           ((char *)0x2415a < elapsed)))))) {
-    ovr_attact_usesUpdSeason();
+    ovr_attact_startTurn();
   }
   if (GGameInProgress == '\0') {
     GGameState = 4;

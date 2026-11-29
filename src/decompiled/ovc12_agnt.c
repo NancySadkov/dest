@@ -1172,7 +1172,7 @@ void __cdecl16far agnt_usesFmFreeAudio(void)
   GGameState = 0x29;
   audioSaveCut2Seg = in_DX;
   if (AgntFlag2 != false) {
-    ovr_ovc15_usesAgntIndex();
+    ovr_ovc15_refreshAgentGrid();
   }
   AgntFlag2 = false;
   GSavedBlitSeg = BlitRects[0].seg;

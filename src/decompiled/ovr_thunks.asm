@@ -199,13 +199,13 @@ _DATA ends
     extrn _ovc13_drawCells:far
     extrn _ovc13_setGridOriginWindow:far
     extrn _ovc13_setGridOrigin:far
-    extrn _ovc13_usesBlitRect:far
+    extrn _ovc13_redrawPanelCells:far
     extrn _ovc13_blitAnimFrame:far
     extrn _ovc13_flashPalette:far
     extrn _attact_refreshAgentState:far
     extrn _attact_findSquareRecord:far
     extrn _clearSquareRecords:far
-    extrn _attact_usesUpdSeason:far
+    extrn _attact_startTurn:far
     extrn _attact_tickDelta:far
     extrn _attact_updateAttractEntry:far
     extrn _attact_statPercent:far
@@ -213,9 +213,9 @@ _DATA ends
     extrn _attact_countPartyUnits:far
     extrn _attact_compute2:far
     extrn _attact_compute3:far
-    extrn _attact_usesRandBelow:far
+    extrn _attact_stepRandomDir:far
     extrn _attact_lookupSquareRecord:far
-    extrn _attact_usesGMapFlags:far
+    extrn _attact_twoCellsClear:far
     extrn _attact_canPlaceUnit:far
     extrn _attact_markCursorEntities:far
     extrn _attact_drawAverageBar:far
@@ -235,10 +235,10 @@ _DATA ends
     extrn _ovc15_textView:far
     extrn _ovc15_textError:far
     extrn _ovc15_cellWindowFlagged:far
-    extrn _ovc15_usesStExit:far
+    extrn _ovc15_splitEntity:far
     extrn _ovc15_spawnAgentFromUnit:far
     extrn _agnt_clear:far
-    extrn _ovc15_usesAgntIndex:far
+    extrn _ovc15_refreshAgentGrid:far
     extrn _uiMainMenuLoop:far
     extrn _saveui_blitPanel:far
     extrn _uiMenu:far
@@ -1384,10 +1384,10 @@ _ovr_ovc13_setGridOrigin proc far
     jmp _ovc13_setGridOrigin
 _ovr_ovc13_setGridOrigin endp
 
-    public _ovr_ovc13_usesBlitRect
-_ovr_ovc13_usesBlitRect proc far
-    jmp _ovc13_usesBlitRect
-_ovr_ovc13_usesBlitRect endp
+    public _ovr_ovc13_redrawPanelCells
+_ovr_ovc13_redrawPanelCells proc far
+    jmp _ovc13_redrawPanelCells
+_ovr_ovc13_redrawPanelCells endp
 
     public _ovr_ovc13_blitAnimFrame
 _ovr_ovc13_blitAnimFrame proc far
@@ -1414,10 +1414,10 @@ _ovr_clearSquareRecords proc far
     jmp _clearSquareRecords
 _ovr_clearSquareRecords endp
 
-    public _ovr_attact_usesUpdSeason
-_ovr_attact_usesUpdSeason proc far
-    jmp _attact_usesUpdSeason
-_ovr_attact_usesUpdSeason endp
+    public _ovr_attact_startTurn
+_ovr_attact_startTurn proc far
+    jmp _attact_startTurn
+_ovr_attact_startTurn endp
 
     public _ovr_attact_tickDelta
 _ovr_attact_tickDelta proc far
@@ -1454,20 +1454,20 @@ _ovr_attact_compute3 proc far
     jmp _attact_compute3
 _ovr_attact_compute3 endp
 
-    public _ovr_attact_usesRandBelow
-_ovr_attact_usesRandBelow proc far
-    jmp _attact_usesRandBelow
-_ovr_attact_usesRandBelow endp
+    public _ovr_attact_stepRandomDir
+_ovr_attact_stepRandomDir proc far
+    jmp _attact_stepRandomDir
+_ovr_attact_stepRandomDir endp
 
     public _ovr_attact_lookupSquareRecord
 _ovr_attact_lookupSquareRecord proc far
     jmp _attact_lookupSquareRecord
 _ovr_attact_lookupSquareRecord endp
 
-    public _ovr_attact_usesGMapFlags
-_ovr_attact_usesGMapFlags proc far
-    jmp _attact_usesGMapFlags
-_ovr_attact_usesGMapFlags endp
+    public _ovr_attact_twoCellsClear
+_ovr_attact_twoCellsClear proc far
+    jmp _attact_twoCellsClear
+_ovr_attact_twoCellsClear endp
 
     public _ovr_attact_canPlaceUnit
 _ovr_attact_canPlaceUnit proc far
@@ -1564,10 +1564,10 @@ _ovr_ovc15_cellWindowFlagged proc far
     jmp _ovc15_cellWindowFlagged
 _ovr_ovc15_cellWindowFlagged endp
 
-    public _ovr_ovc15_usesStExit
-_ovr_ovc15_usesStExit proc far
-    jmp _ovc15_usesStExit
-_ovr_ovc15_usesStExit endp
+    public _ovr_ovc15_splitEntity
+_ovr_ovc15_splitEntity proc far
+    jmp _ovc15_splitEntity
+_ovr_ovc15_splitEntity endp
 
     public _ovr_ovc15_spawnAgentFromUnit
 _ovr_ovc15_spawnAgentFromUnit proc far
@@ -1579,10 +1579,10 @@ _ovr_agnt_clear proc far
     jmp _agnt_clear
 _ovr_agnt_clear endp
 
-    public _ovr_ovc15_usesAgntIndex
-_ovr_ovc15_usesAgntIndex proc far
-    jmp _ovc15_usesAgntIndex
-_ovr_ovc15_usesAgntIndex endp
+    public _ovr_ovc15_refreshAgentGrid
+_ovr_ovc15_refreshAgentGrid proc far
+    jmp _ovc15_refreshAgentGrid
+_ovr_ovc15_refreshAgentGrid endp
 
     public _ovr_uiMainMenuLoop
 _ovr_uiMainMenuLoop proc far
