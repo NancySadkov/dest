@@ -84,188 +84,653 @@ uint16_t malloc_save_lo = 0x0000;
 uint16_t __setargv_SavedDS = 0x0000;
 
 /* Relocated: none of these exists in the original DGROUP, and in front of the game strings they pushed every string symbol ~1,700 bytes late. */
-char *StshNames[544] = { (void far *)(0x24100000UL + 0x2a7cUL), (void far *)(0x24100000UL + 0x2a87UL),
-     (void far *)(0x24100000UL + 0x2a93UL), (void far *)(0x24100000UL + 0x2aa0UL), (void far *)(0x24100000UL + 0x2aadUL),
-     (void far *)(0x24100000UL + 0x2abaUL), (void far *)(0x24100000UL + 0x2ac7UL), (void far *)(0x24100000UL + 0x2ad3UL),
-     (void far *)(0x24100000UL + 0x2ae4UL), (void far *)(0x24100000UL + 0x2af1UL), (void far *)(0x24100000UL + 0x2afbUL),
-     (void far *)(0x24100000UL + 0x2b08UL), (void far *)(0x24100000UL + 0x2b19UL), (void far *)(0x24100000UL + 0x2b22UL),
-     (void far *)(0x24100000UL + 0x2b2dUL), (void far *)(0x24100000UL + 0x2b3aUL), (void far *)(0x24100000UL + 0x2b47UL),
-     (void far *)(0x24100000UL + 0x2b56UL), (void far *)(0x24100000UL + 0x2b61UL), (void far *)(0x24100000UL + 0x2b6aUL),
-     (void far *)(0x24100000UL + 0x2b77UL), (void far *)(0x24100000UL + 0x2b84UL), (void far *)(0x24100000UL + 0x2b91UL),
-     (void far *)(0x24100000UL + 0x2b9eUL), (void far *)(0x24100000UL + 0x2ba8UL), (void far *)(0x24100000UL + 0x2bb5UL),
-     (void far *)(0x24100000UL + 0x2bbfUL), (void far *)(0x24100000UL + 0x2bcaUL), (void far *)(0x24100000UL + 0x2bd9UL),
-     (void far *)(0x24100000UL + 0x2be4UL), (void far *)(0x24100000UL + 0x2bf1UL), (void far *)(0x24100000UL + 0x2bfeUL),
-     (void far *)(0x24100000UL + 0x2c08UL), (void far *)(0x24100000UL + 0x2c15UL), (void far *)(0x24100000UL + 0x2c1eUL),
-     (void far *)(0x24100000UL + 0x2c28UL), (void far *)(0x24100000UL + 0x2c31UL), (void far *)(0x24100000UL + 0x2c40UL),
-     (void far *)(0x24100000UL + 0x2c49UL), (void far *)(0x24100000UL + 0x2c55UL), (void far *)(0x24100000UL + 0x2c60UL),
-     (void far *)(0x24100000UL + 0x2c6bUL), (void far *)(0x24100000UL + 0x2c75UL), (void far *)(0x24100000UL + 0x2c82UL),
-     (void far *)(0x24100000UL + 0x2c8fUL), (void far *)(0x24100000UL + 0x2c9cUL), (void far *)(0x24100000UL + 0x2ca6UL),
-     (void far *)(0x24100000UL + 0x2cb0UL), (void far *)(0x24100000UL + 0x2cbaUL), (void far *)(0x24100000UL + 0x2cc4UL),
-     (void far *)(0x24100000UL + 0x2cceUL), (void far *)(0x24100000UL + 0x2cdaUL), (void far *)(0x24100000UL + 0x2ce5UL),
-     (void far *)(0x24100000UL + 0x2cf6UL), (void far *)(0x24100000UL + 0x2d00UL), (void far *)(0x24100000UL + 0x2d0aUL),
-     (void far *)(0x24100000UL + 0x2d15UL), (void far *)(0x24100000UL + 0x2d28UL), (void far *)(0x24100000UL + 0x2d31UL),
-     (void far *)(0x24100000UL + 0x2d41UL), (void far *)(0x24100000UL + 0x2d4aUL), (void far *)(0x24100000UL + 0x2d59UL),
-     (void far *)(0x24100000UL + 0x2d64UL), (void far *)(0x24100000UL + 0x2d70UL), (void far *)(0x24100000UL + 0x2d7bUL),
-     (void far *)(0x24100000UL + 0x2d86UL), (void far *)(0x24100000UL + 0x2d91UL), (void far *)(0x24100000UL + 0x2d9cUL),
-     (void far *)(0x24100000UL + 0x2da8UL), (void far *)(0x24100000UL + 0x2db3UL), (void far *)(0x24100000UL + 0x2dbfUL),
-     (void far *)(0x24100000UL + 0x2dc7UL), (void far *)(0x24100000UL + 0x2dd1UL), (void far *)(0x24100000UL + 0x2ddbUL),
-     (void far *)(0x24100000UL + 0x2de8UL), (void far *)(0x24100000UL + 0x2df5UL), (void far *)(0x24100000UL + 0x2e02UL),
-     (void far *)(0x24100000UL + 0x2e0eUL), (void far *)(0x24100000UL + 0x2e1aUL), (void far *)(0x24100000UL + 0x2e27UL),
-     (void far *)(0x24100000UL + 0x2e31UL), (void far *)(0x24100000UL + 0x2e3cUL), (void far *)(0x24100000UL + 0x2e46UL),
-     (void far *)(0x24100000UL + 0x2e51UL), (void far *)(0x24100000UL + 0x2e5cUL), (void far *)(0x24100000UL + 0x2e68UL),
-     (void far *)(0x24100000UL + 0x2e71UL), (void far *)(0x24100000UL + 0x2e7aUL), (void far *)(0x24100000UL + 0x2e86UL),
-     (void far *)(0x24100000UL + 0x2e92UL), (void far *)(0x24100000UL + 0x2e9eUL), (void far *)(0x24100000UL + 0x2eaaUL),
-     (void far *)(0x24100000UL + 0x2eb6UL), (void far *)(0x24100000UL + 0x2bbfUL), (void far *)(0x24100000UL + 0x2ec2UL),
-     (void far *)(0x24100000UL + 0x2ecdUL), (void far *)(0x24100000UL + 0x2ed8UL), (void far *)(0x24100000UL + 0x2ee3UL),
-     (void far *)(0x24100000UL + 0x2ef0UL), (void far *)(0x24100000UL + 0x2efdUL), (void far *)(0x24100000UL + 0x2f0aUL),
-     (void far *)(0x24100000UL + 0x2f17UL), (void far *)(0x24100000UL + 0x2f24UL), (void far *)(0x24100000UL + 0x2f31UL),
-     (void far *)(0x24100000UL + 0x2f39UL), (void far *)(0x24100000UL + 0x2f44UL), (void far *)(0x24100000UL + 0x2f4eUL),
-     (void far *)(0x24100000UL + 0x2f59UL), (void far *)(0x24100000UL + 0x2f63UL), (void far *)(0x24100000UL + 0x2f6dUL),
-     (void far *)(0x24100000UL + 0x2f78UL), (void far *)(0x24100000UL + 0x2f83UL), (void far *)(0x24100000UL + 0x2f8dUL),
-     (void far *)(0x24100000UL + 0x2f97UL), (void far *)(0x24100000UL + 0x2fa0UL), (void far *)(0x24100000UL + 0x2faaUL),
-     (void far *)(0x24100000UL + 0x2fb4UL), (void far *)(0x24100000UL + 0x2fbeUL), (void far *)(0x24100000UL + 0x2fcbUL),
-     (void far *)(0x24100000UL + 0x2fd8UL), (void far *)(0x24100000UL + 0x2fe5UL), (void far *)(0x24100000UL + 0x2ff2UL),
-     (void far *)(0x24100000UL + 0x2fffUL), (void far *)(0x24100000UL + 0x300cUL), (void far *)(0x24100000UL + 0x3019UL),
-     (void far *)(0x24100000UL + 0x3026UL), (void far *)(0x24100000UL + 0x3037UL), (void far *)(0x24100000UL + 0x3042UL),
-     (void far *)(0x24100000UL + 0x304eUL), (void far *)(0x24100000UL + 0x305aUL), (void far *)(0x24100000UL + 0x3066UL),
-     (void far *)(0x24100000UL + 0x3071UL), (void far *)(0x24100000UL + 0x307cUL), (void far *)(0x24100000UL + 0x3087UL),
-     (void far *)(0x24100000UL + 0x3092UL), (void far *)(0x24100000UL + 0x309cUL), (void far *)(0x24100000UL + 0x30a6UL),
-     (void far *)(0x24100000UL + 0x30afUL), (void far *)(0x24100000UL + 0x30b8UL), (void far *)(0x24100000UL + 0x30c5UL),
-     (void far *)(0x24100000UL + 0x30d0UL), (void far *)(0x24100000UL + 0x30ddUL), (void far *)(0x24100000UL + 0x30ecUL),
-     (void far *)(0x24100000UL + 0x30fbUL), (void far *)(0x24100000UL + 0x310aUL), (void far *)(0x24100000UL + 0x3119UL),
-     (void far *)(0x24100000UL + 0x3128UL), (void far *)(0x24100000UL + 0x3137UL), (void far *)(0x24100000UL + 0x3146UL),
-     (void far *)(0x24100000UL + 0x3155UL), (void far *)(0x24100000UL + 0x3164UL), (void far *)(0x24100000UL + 0x3173UL),
-     (void far *)(0x24100000UL + 0x3182UL), (void far *)(0x24100000UL + 0x3191UL), (void far *)(0x24100000UL + 0x31a0UL),
-     (void far *)(0x24100000UL + 0x31afUL), (void far *)(0x24100000UL + 0x31beUL), (void far *)(0x24100000UL + 0x31d1UL),
-     (void far *)(0x24100000UL + 0x31e4UL), (void far *)(0x24100000UL + 0x31efUL), (void far *)(0x24100000UL + 0x31fcUL),
-     (void far *)(0x24100000UL + 0x3208UL), (void far *)(0x24100000UL + 0x3213UL), (void far *)(0x24100000UL + 0x3224UL),
-     (void far *)(0x24100000UL + 0x3230UL), (void far *)(0x24100000UL + 0x323fUL), (void far *)(0x24100000UL + 0x324eUL),
-     (void far *)(0x24100000UL + 0x325dUL), (void far *)(0x24100000UL + 0x326cUL), (void far *)(0x24100000UL + 0x327bUL),
-     (void far *)(0x24100000UL + 0x328aUL), (void far *)(0x24100000UL + 0x3299UL), (void far *)(0x24100000UL + 0x32a4UL),
-     (void far *)(0x24100000UL + 0x32b7UL), (void far *)(0x24100000UL + 0x32caUL), (void far *)(0x24100000UL + 0x32ddUL),
-     (void far *)(0x24100000UL + 0x32f0UL), (void far *)(0x24100000UL + 0x3303UL), (void far *)(0x24100000UL + 0x330fUL),
-     (void far *)(0x24100000UL + 0x331bUL), (void far *)(0x24100000UL + 0x3327UL), (void far *)(0x24100000UL + 0x3336UL),
-     (void far *)(0x24100000UL + 0x3345UL), (void far *)(0x24100000UL + 0x3354UL), (void far *)(0x24100000UL + 0x3363UL),
-     (void far *)(0x24100000UL + 0x3372UL), (void far *)(0x24100000UL + 0x3381UL), (void far *)(0x24100000UL + 0x3390UL),
-     (void far *)(0x24100000UL + 0x339fUL), (void far *)(0x24100000UL + 0x33aeUL), (void far *)(0x24100000UL + 0x33bdUL),
-     (void far *)(0x24100000UL + 0x33ccUL), (void far *)(0x24100000UL + 0x33dbUL), (void far *)(0x24100000UL + 0x33eaUL),
-     (void far *)(0x24100000UL + 0x33f9UL), (void far *)(0x24100000UL + 0x3408UL), (void far *)(0x24100000UL + 0x3417UL),
-     (void far *)(0x24100000UL + 0x3426UL), (void far *)(0x24100000UL + 0x3435UL), (void far *)(0x24100000UL + 0x3444UL),
-     (void far *)(0x24100000UL + 0x3453UL), (void far *)(0x24100000UL + 0x3462UL), (void far *)(0x24100000UL + 0x3471UL),
-     (void far *)(0x24100000UL + 0x3480UL), (void far *)(0x24100000UL + 0x348fUL), (void far *)(0x24100000UL + 0x3499UL),
-     (void far *)(0x24100000UL + 0x34a2UL), (void far *)(0x24100000UL + 0x34abUL), (void far *)(0x24100000UL + 0x34b4UL),
-     (void far *)(0x24100000UL + 0x34beUL), (void far *)(0x24100000UL + 0x34c7UL), (void far *)(0x24100000UL + 0x34d0UL),
-     (void far *)(0x24100000UL + 0x34d9UL), (void far *)(0x24100000UL + 0x34e3UL), (void far *)(0x24100000UL + 0x34edUL),
-     (void far *)(0x24100000UL + 0x34f8UL), (void far *)(0x24100000UL + 0x3503UL), (void far *)(0x24100000UL + 0x350dUL),
-     (void far *)(0x24100000UL + 0x3518UL), (void far *)(0x24100000UL + 0x3523UL), (void far *)(0x24100000UL + 0x3530UL),
-     (void far *)(0x24100000UL + 0x3542UL), (void far *)(0x24100000UL + 0x354fUL), (void far *)(0x24100000UL + 0x2bb9UL),
-     (void far *)(0x24100000UL + 0x2b8bUL), (void far *)(0x24100000UL + 0x355aUL), (void far *)(0x24100000UL + 0x3561UL),
-     (void far *)(0x24100000UL + 0x356cUL), (void far *)(0x24100000UL + 0x3572UL), (void far *)(0x24100000UL + 0x357cUL),
-     (void far *)(0x24100000UL + 0x3589UL), (void far *)(0x24100000UL + 0x3596UL), (void far *)(0x24100000UL + 0x359fUL),
-     (void far *)(0x24100000UL + 0x35a8UL), (void far *)(0x24100000UL + 0x35b1UL), (void far *)(0x24100000UL + 0x35b8UL),
-     (void far *)(0x24100000UL + 0x35bfUL), (void far *)(0x24100000UL + 0x35c6UL), (void far *)(0x24100000UL + 0x35cdUL),
-     (void far *)(0x24100000UL + 0x35d4UL), (void far *)(0x24100000UL + 0x35d4UL), (void far *)(0x24100000UL + 0x35d4UL),
-     (void far *)(0x24100000UL + 0x35d4UL), (void far *)(0x24100000UL + 0x35ddUL), (void far *)(0x24100000UL + 0x35e4UL),
-     (void far *)(0x24100000UL + 0x35f0UL), (void far *)(0x24100000UL + 0x35fcUL), (void far *)(0x24100000UL + 0x3608UL),
-     (void far *)(0x24100000UL + 0x3614UL), (void far *)(0x24100000UL + 0x361eUL), (void far *)(0x24100000UL + 0x35d4UL),
-     (void far *)(0x24100000UL + 0x35d4UL), (void far *)(0x24100000UL + 0x35d4UL), (void far *)(0x24100000UL + 0x362aUL),
-     (void far *)(0x24100000UL + 0x3631UL), (void far *)(0x24100000UL + 0x363aUL), (void far *)(0x24100000UL + 0x3641UL),
-     (void far *)(0x24100000UL + 0x35d4UL), (void far *)(0x24100000UL + 0x3648UL), (void far *)(0x24100000UL + 0x364fUL),
-     (void far *)(0x24100000UL + 0x35d4UL), (void far *)(0x24100000UL + 0x35d4UL), (void far *)(0x24100000UL + 0x3657UL),
-     (void far *)(0x24100000UL + 0x35d4UL), (void far *)(0x24100000UL + 0x35d4UL), (void far *)(0x24100000UL + 0x365fUL),
-     (void far *)(0x24100000UL + 0x3666UL), (void far *)(0x24100000UL + 0x366dUL), (void far *)(0x24100000UL + 0x3674UL),
-     (void far *)(0x24100000UL + 0x367fUL), (void far *)(0x24100000UL + 0x368aUL), (void far *)(0x24100000UL + 0x3695UL),
-     (void far *)(0x24100000UL + 0x36a1UL), (void far *)(0x24100000UL + 0x36abUL), (void far *)(0x24100000UL + 0x35d4UL),
-     (void far *)(0x24100000UL + 0x35d4UL), (void far *)(0x24100000UL + 0x35d4UL), (void far *)(0x24100000UL + 0x35d4UL),
-     (void far *)(0x24100000UL + 0x35d4UL), (void far *)(0x24100000UL + 0x36b5UL), (void far *)(0x24100000UL + 0x36bdUL),
-     (void far *)(0x24100000UL + 0x35d4UL), (void far *)(0x24100000UL + 0x35d4UL), (void far *)(0x24100000UL + 0x35d4UL),
-     (void far *)(0x24100000UL + 0x36c5UL), (void far *)(0x24100000UL + 0x36ccUL), (void far *)(0x24100000UL + 0x36d6UL),
-     (void far *)(0x24100000UL + 0x36e0UL), (void far *)(0x24100000UL + 0x36eaUL), (void far *)(0x24100000UL + 0x35d4UL),
-     (void far *)(0x24100000UL + 0x35d4UL), (void far *)(0x24100000UL + 0x35d4UL), (void far *)(0x24100000UL + 0x35d4UL),
-     (void far *)(0x24100000UL + 0x35d4UL), (void far *)(0x24100000UL + 0x35d4UL), (void far *)(0x24100000UL + 0x35d4UL),
-     (void far *)(0x24100000UL + 0x35d4UL), (void far *)(0x24100000UL + 0x36f3UL), (void far *)(0x24100000UL + 0x36feUL),
-     (void far *)(0x24100000UL + 0x3708UL), (void far *)(0x24100000UL + 0x3714UL), (void far *)(0x24100000UL + 0x3721UL),
-     (void far *)(0x24100000UL + 0x3733UL), (void far *)(0x24100000UL + 0x3744UL), (void far *)(0x24100000UL + 0x3756UL),
-     (void far *)(0x24100000UL + 0x2b40UL), (void far *)(0x24100000UL + 0x3767UL), (void far *)(0x24100000UL + 0x2b01UL),
-     (void far *)(0x24100000UL + 0x376eUL), (void far *)(0x24100000UL + 0x3781UL), (void far *)(0x24100000UL + 0x3794UL),
-     (void far *)(0x24100000UL + 0x37a1UL), (void far *)(0x24100000UL + 0x37aeUL), (void far *)(0x24100000UL + 0x37c1UL),
-     (void far *)(0x24100000UL + 0x37d4UL), (void far *)(0x24100000UL + 0x37e7UL), (void far *)(0x24100000UL + 0x37faUL),
-     (void far *)(0x24100000UL + 0x3807UL), (void far *)(0x24100000UL + 0x3814UL), (void far *)(0x24100000UL + 0x3827UL),
-     (void far *)(0x24100000UL + 0x383aUL), (void far *)(0x24100000UL + 0x384dUL), (void far *)(0x24100000UL + 0x3860UL),
-     (void far *)(0x24100000UL + 0x3871UL), (void far *)(0x24100000UL + 0x3882UL), (void far *)(0x24100000UL + 0x3893UL),
-     (void far *)(0x24100000UL + 0x389dUL), (void far *)(0x24100000UL + 0x389dUL), (void far *)(0x24100000UL + 0x38a8UL),
-     (void far *)(0x24100000UL + 0x38afUL), (void far *)(0x24100000UL + 0x38b6UL), (void far *)(0x24100000UL + 0x38bdUL),
-     (void far *)(0x24100000UL + 0x38c4UL), (void far *)(0x24100000UL + 0x38cbUL), (void far *)(0x24100000UL + 0x38d2UL),
-     (void far *)(0x24100000UL + 0x38daUL), (void far *)(0x24100000UL + 0x38e4UL), (void far *)(0x24100000UL + 0x35d4UL),
-     (void far *)(0x24100000UL + 0x38edUL), (void far *)(0x24100000UL + 0x38faUL), (void far *)(0x24100000UL + 0x3907UL),
-     (void far *)(0x24100000UL + 0x3914UL), (void far *)(0x24100000UL + 0x3921UL), (void far *)(0x24100000UL + 0x392eUL),
-     (void far *)(0x24100000UL + 0x393bUL), (void far *)(0x24100000UL + 0x3948UL), (void far *)(0x24100000UL + 0x3954UL),
-     (void far *)(0x24100000UL + 0x3960UL), (void far *)(0x24100000UL + 0x396cUL), (void far *)(0x24100000UL + 0x3979UL),
-     (void far *)(0x24100000UL + 0x3986UL), (void far *)(0x24100000UL + 0x3993UL), (void far *)(0x24100000UL + 0x399dUL),
-     (void far *)(0x24100000UL + 0x39a7UL), (void far *)(0x24100000UL + 0x39b1UL), (void far *)(0x24100000UL + 0x39beUL),
-     (void far *)(0x24100000UL + 0x39cbUL), (void far *)(0x24100000UL + 0x39d8UL), (void far *)(0x24100000UL + 0x39e4UL),
-     (void far *)(0x24100000UL + 0x39f0UL), (void far *)(0x24100000UL + 0x39fcUL), (void far *)(0x24100000UL + 0x3a07UL),
-     (void far *)(0x24100000UL + 0x3a12UL), (void far *)(0x24100000UL + 0x3a1dUL), (void far *)(0x24100000UL + 0x3a29UL),
-     (void far *)(0x24100000UL + 0x3a34UL), (void far *)(0x24100000UL + 0x3a3fUL), (void far *)(0x24100000UL + 0x3a4aUL),
-     (void far *)(0x24100000UL + 0x3a54UL), (void far *)(0x24100000UL + 0x3a5eUL), (void far *)(0x24100000UL + 0x3a68UL),
-     (void far *)(0x24100000UL + 0x3a74UL), (void far *)(0x24100000UL + 0x3a80UL), (void far *)(0x24100000UL + 0x3a8cUL),
-     (void far *)(0x24100000UL + 0x3a95UL), (void far *)(0x24100000UL + 0x3a9eUL), (void far *)(0x24100000UL + 0x3aa7UL),
-     (void far *)(0x24100000UL + 0x3ab2UL), (void far *)(0x24100000UL + 0x3abdUL), (void far *)(0x24100000UL + 0x3ac8UL),
-     (void far *)(0x24100000UL + 0x3ad2UL), (void far *)(0x24100000UL + 0x3adcUL), (void far *)(0x24100000UL + 0x3ae6UL),
-     (void far *)(0x24100000UL + 0x3af7UL), (void far *)(0x24100000UL + 0x3b08UL), (void far *)(0x24100000UL + 0x3b19UL),
-     (void far *)(0x24100000UL + 0x3b2bUL), (void far *)(0x24100000UL + 0x3b3cUL), (void far *)(0x24100000UL + 0x3b4fUL),
-     (void far *)(0x24100000UL + 0x3b5aUL), (void far *)(0x24100000UL + 0x3b6dUL), (void far *)(0x24100000UL + 0x3b80UL),
-     (void far *)(0x24100000UL + 0x3b93UL), (void far *)(0x24100000UL + 0x3ba6UL), (void far *)(0x24100000UL + 0x3bb9UL),
-     (void far *)(0x24100000UL + 0x3bc6UL), (void far *)(0x24100000UL + 0x3bd8UL), (void far *)(0x24100000UL + 0x3beaUL),
-     (void far *)(0x24100000UL + 0x3bfcUL), (void far *)(0x24100000UL + 0x3c0eUL), (void far *)(0x24100000UL + 0x3c20UL),
-     (void far *)(0x24100000UL + 0x3c32UL), (void far *)(0x24100000UL + 0x3c44UL), (void far *)(0x24100000UL + 0x3c56UL),
-     (void far *)(0x24100000UL + 0x3c68UL), (void far *)(0x24100000UL + 0x3c7aUL), (void far *)(0x24100000UL + 0x3c8cUL),
-     (void far *)(0x24100000UL + 0x3c9eUL), (void far *)(0x24100000UL + 0x3cb0UL), (void far *)(0x24100000UL + 0x3cc2UL),
-     (void far *)(0x24100000UL + 0x3cd4UL), (void far *)(0x24100000UL + 0x3ce6UL), (void far *)(0x24100000UL + 0x3cf3UL),
-     (void far *)(0x24100000UL + 0x3cfdUL), (void far *)(0x24100000UL + 0x3d07UL), (void far *)(0x24100000UL + 0x3d11UL),
-     (void far *)(0x24100000UL + 0x3d1bUL), (void far *)(0x24100000UL + 0x3d27UL), (void far *)(0x24100000UL + 0x3d33UL),
-     (void far *)(0x24100000UL + 0x3d40UL), (void far *)(0x24100000UL + 0x3d4dUL), (void far *)(0x24100000UL + 0x3d5aUL),
-     (void far *)(0x24100000UL + 0x3d67UL), (void far *)(0x24100000UL + 0x3d74UL), (void far *)(0x24100000UL + 0x3d87UL),
-     (void far *)(0x24100000UL + 0x3d99UL), (void far *)(0x24100000UL + 0x3dabUL), (void far *)(0x24100000UL + 0x3dbdUL),
-     (void far *)(0x24100000UL + 0x3dcfUL), (void far *)(0x24100000UL + 0x3de1UL), (void far *)(0x24100000UL + 0x3df3UL),
-     (void far *)(0x24100000UL + 0x3e05UL), (void far *)(0x24100000UL + 0x3e17UL), (void far *)(0x24100000UL + 0x3e29UL),
-     (void far *)(0x24100000UL + 0x3e3bUL), (void far *)(0x24100000UL + 0x3e4dUL), (void far *)(0x24100000UL + 0x3e5fUL),
-     (void far *)(0x24100000UL + 0x3e71UL), (void far *)(0x24100000UL + 0x3e7dUL), (void far *)(0x24100000UL + 0x3e89UL),
-     (void far *)(0x24100000UL + 0x3e95UL), (void far *)(0x24100000UL + 0x3ea8UL), (void far *)(0x24100000UL + 0x3ebbUL),
-     (void far *)(0x24100000UL + 0x3eceUL), (void far *)(0x24100000UL + 0x3edbUL), (void far *)(0x24100000UL + 0x3eeeUL),
-     (void far *)(0x24100000UL + 0x3effUL), (void far *)(0x24100000UL + 0x3f12UL), (void far *)(0x24100000UL + 0x3f25UL),
-     (void far *)(0x24100000UL + 0x3f38UL), (void far *)(0x24100000UL + 0x3f4bUL), (void far *)(0x24100000UL + 0x3f5eUL),
-     (void far *)(0x24100000UL + 0x3f70UL), (void far *)(0x24100000UL + 0x3f82UL), (void far *)(0x24100000UL + 0x3f94UL),
-     (void far *)(0x24100000UL + 0x3fa6UL), (void far *)(0x24100000UL + 0x3fb8UL), (void far *)(0x24100000UL + 0x3fcaUL),
-     (void far *)(0x24100000UL + 0x3fdcUL), (void far *)(0x24100000UL + 0x3feeUL), (void far *)(0x24100000UL + 0x4001UL),
-     (void far *)(0x24100000UL + 0x4014UL), (void far *)(0x24100000UL + 0x4026UL), (void far *)(0x24100000UL + 0x4039UL),
-     (void far *)(0x24100000UL + 0x404cUL), (void far *)(0x24100000UL + 0x3774UL), (void far *)(0x24100000UL + 0x3787UL),
-     (void far *)(0x24100000UL + 0x4059UL), (void far *)(0x24100000UL + 0x4066UL), (void far *)(0x24100000UL + 0x4073UL),
-     (void far *)(0x24100000UL + 0x4086UL), (void far *)(0x24100000UL + 0x4099UL), (void far *)(0x24100000UL + 0x40acUL),
-     (void far *)(0x24100000UL + 0x40bfUL), (void far *)(0x24100000UL + 0x40d2UL), (void far *)(0x24100000UL + 0x40e5UL),
-     (void far *)(0x24100000UL + 0x40f8UL), (void far *)(0x24100000UL + 0x410bUL), (void far *)(0x24100000UL + 0x411eUL),
-     (void far *)(0x24100000UL + 0x4131UL), (void far *)(0x24100000UL + 0x4144UL), (void far *)(0x24100000UL + 0x4157UL),
-     (void far *)(0x24100000UL + 0x416aUL), (void far *)(0x24100000UL + 0x417dUL), (void far *)(0x24100000UL + 0x4190UL),
-     (void far *)(0x24100000UL + 0x41a3UL), (void far *)(0x24100000UL + 0x41b6UL), (void far *)(0x24100000UL + 0x41c9UL),
-     (void far *)(0x24100000UL + 0x41dcUL), (void far *)(0x24100000UL + 0x41efUL), (void far *)(0x24100000UL + 0x4202UL),
-     (void far *)(0x24100000UL + 0x4215UL), (void far *)(0x24100000UL + 0x4228UL), (void far *)(0x24100000UL + 0x423bUL),
-     (void far *)(0x24100000UL + 0x424eUL), (void far *)(0x24100000UL + 0x4261UL), (void far *)(0x24100000UL + 0x4274UL),
-     (void far *)(0x24100000UL + 0x4287UL), (void far *)(0x24100000UL + 0x429aUL), (void far *)(0x24100000UL + 0x42adUL),
-     (void far *)(0x24100000UL + 0x42c0UL), (void far *)(0x24100000UL + 0x42d1UL), (void far *)(0x24100000UL + 0x42e2UL),
-     (void far *)(0x24100000UL + 0x42f3UL), (void far *)(0x24100000UL + 0x4304UL), (void far *)(0x24100000UL + 0x4315UL),
-     (void far *)(0x24100000UL + 0x4326UL), (void far *)(0x24100000UL + 0x4339UL), (void far *)(0x24100000UL + 0x434cUL),
-     (void far *)(0x24100000UL + 0x4359UL), (void far *)(0x24100000UL + 0x436cUL), (void far *)(0x24100000UL + 0x437fUL),
-     (void far *)(0x24100000UL + 0x4392UL), (void far *)(0x24100000UL + 0x43a5UL), (void far *)(0x24100000UL + 0x43b8UL),
-     (void far *)(0x24100000UL + 0x43cbUL), (void far *)(0x24100000UL + 0x43deUL), (void far *)(0x24100000UL + 0x43f1UL),
-     (void far *)(0x24100000UL + 0x4404UL), (void far *)(0x24100000UL + 0x4417UL), (void far *)(0x24100000UL + 0x442aUL),
-     (void far *)(0x24100000UL + 0x443dUL), (void far *)(0x24100000UL + 0x4450UL), (void far *)(0x24100000UL + 0x4463UL),
-     (void far *)(0x24100000UL + 0x4476UL), (void far *)(0x24100000UL + 0x4489UL), (void far *)(0x24100000UL + 0x449cUL),
-     (void far *)(0x24100000UL + 0x44afUL), (void far *)(0x24100000UL + 0x44c2UL), (void far *)(0x24100000UL + 0x44d5UL),
-     (void far *)(0x24100000UL + 0x44e8UL), (void far *)(0x24100000UL + 0x44fdUL), (void far *)(0x24100000UL + 0x4508UL),
-     (void far *)(0x24100000UL + 0x4513UL), (void far *)(0x24100000UL + 0x451eUL), (void far *)(0x24100000UL + 0x4529UL),
-     (void far *)(0x24100000UL + 0x4539UL), (void far *)(0x24100000UL + 0x454cUL), (void far *)(0x24100000UL + 0x455fUL),
-     (void far *)(0x24100000UL + 0x4569UL), (void far *)(0x24100000UL + 0x4574UL), (void far *)(0x24100000UL + 0x457fUL),
-     (void far *)(0x24100000UL + 0x458aUL), (void far *)(0x24100000UL + 0x4597UL) };
+static char stshNamePool[] =
+    "strong.dat\0"
+    "bigcomp.lbm\0"
+    "bighous1.lbm\0"
+    "bighous2.lbm\0"
+    "bighous3.lbm\0"
+    "bighous6.lbm\0"
+    "davfont.lbm\0"
+    "anim\\2rdrag0.lbm\0"
+    "gamfont1.lbm\0"
+    "mouse.lbm\0"
+    "nwpanel2.lbm\0"
+    "build\\rock01.lbm\0"
+    "star.lbm\0"
+    "trees2.lbm\0"
+    "triangls.lbm\0"
+    "nwpanel1.lbm\0"
+    "anim\\1fi1m.lbm\0"
+    "water1.lbm\0"
+    "ping.xmi\0"
+    "zound007.voc\0"
+    "zound011.voc\0"
+    "zound006.voc\0"
+    "zound001.voc\0"
+    "mages.lbm\0"
+    "zound005.voc\0"
+    "thud2.voc\0"
+    "csite1.lbm\0"
+    "anim\\1cl1m.lbm\0"
+    "skels1.lbm\0"
+    "bighous4.lbm\0"
+    "bighous5.lbm\0"
+    "wall2.lbm\0"
+    "thieves2.lbm\0"
+    "orcs.lbm\0"
+    "elves.lbm\0"
+    "bolt.lbm\0"
+    "anim\\2fi1m.lbm\0"
+    "fire.lbm\0"
+    "dwarves.lbm\0"
+    "halfls.lbm\0"
+    "crwlrs.lbm\0"
+    "aunts.lbm\0"
+    "castle01.lbm\0"
+    "castle02.lbm\0"
+    "castle03.lbm\0"
+    "keep1.lbm\0"
+    "keep2.lbm\0"
+    "keep3.lbm\0"
+    "keep4.lbm\0"
+    "keep5.lbm\0"
+    "harpies.lbm\0"
+    "bridge.lbm\0"
+    "build\\mine01.lbm\0"
+    "keep6.lbm\0"
+    "dlair.lbm\0"
+    "wolves.lbm\0"
+    "build\\cletem01.lbm\0"
+    "univ.lbm\0"
+    "anim\\nubats.lbm\0"
+    "mage.xmi\0"
+    "anim\\1fi1f.lbm\0"
+    "blasts.lbm\0"
+    "kobolds.lbm\0"
+    "house1.lbm\0"
+    "house2.lbm\0"
+    "house3.lbm\0"
+    "fallen.xmi\0"
+    "falloop.xmi\0"
+    "falop2.xmi\0"
+    "antkill.xmi\0"
+    "add.xmi\0"
+    "march.xmi\0"
+    "ants2.xmi\0"
+    "ant2loop.xmi\0"
+    "mageloop.xmi\0"
+    "magelop2.xmi\0"
+    "granary.lbm\0"
+    "ogolems.lbm\0"
+    "talkwin9.lbm\0"
+    "faces.lbm\0"
+    "frmlnd.lbm\0"
+    "toads.lbm\0"
+    "stone1.lbm\0"
+    "stone2.lbm\0"
+    "harpy01.lbm\0"
+    "hobs.lbm\0"
+    "gobs.lbm\0"
+    "stucco1.lbm\0"
+    "stucco2.lbm\0"
+    "wicker1.lbm\0"
+    "wicker2.lbm\0"
+    "thatch1.lbm\0"
+    "thatch2.lbm\0"
+    "csite2.lbm\0"
+    "csite3.lbm\0"
+    "csite4.lbm\0"
+    "bhouse01.lbm\0"
+    "bhouse02.lbm\0"
+    "bhouse03.lbm\0"
+    "bhouse05.lbm\0"
+    "bhouse04.lbm\0"
+    "bhouse06.lbm\0"
+    "bat.voc\0"
+    "dragon.voc\0"
+    "clank.voc\0"
+    "sword4.voc\0"
+    "foots.voc\0"
+    "clink.voc\0"
+    "crash1.voc\0"
+    "foots2.voc\0"
+    "walk2.voc\0"
+    "magic.voc\0"
+    "dies.voc\0"
+    "harpy.voc\0"
+    "arch1.lbm\0"
+    "arch2.lbm\0"
+    "western1.lbm\0"
+    "western2.lbm\0"
+    "castle04.lbm\0"
+    "castle05.lbm\0"
+    "castle06.lbm\0"
+    "castle07.lbm\0"
+    "castle08.lbm\0"
+    "castle09.lbm\0"
+    "anim\\2mansc0.lbm\0"
+    "scorps.lbm\0"
+    "panel01.lbm\0"
+    "wgolems.lbm\0"
+    "mouse03.lbm\0"
+    "brick1.lbm\0"
+    "brick2.lbm\0"
+    "brick3.lbm\0"
+    "brick4.lbm\0"
+    "ruin1.lbm\0"
+    "ruin2.lbm\0"
+    "frog.voc\0"
+    "pelf.lbm\0"
+    "talkwin8.lbm\0"
+    "butt01.lbm\0"
+    "davfont2.lbm\0"
+    "anim\\1el1m.lbm\0"
+    "anim\\1el1f.lbm\0"
+    "anim\\1el2m.lbm\0"
+    "anim\\1el2f.lbm\0"
+    "anim\\1el3m.lbm\0"
+    "anim\\1el3f.lbm\0"
+    "anim\\1ma1m.lbm\0"
+    "anim\\1ma1f.lbm\0"
+    "anim\\1ma2m.lbm\0"
+    "anim\\1ma2f.lbm\0"
+    "anim\\1ma3m.lbm\0"
+    "anim\\1ma3f.lbm\0"
+    "anim\\2ma1m.lbm\0"
+    "anim\\2ma2m.lbm\0"
+    "anim\\2ma3m.lbm\0"
+    "build\\gencas01.lbm\0"
+    "build\\gencas03.lbm\0"
+    "back03.lbm\0"
+    "midgrnd5.lbm\0"
+    "strong4.lbm\0"
+    "marble.lbm\0"
+    "anim\\2medus0.lbm\0"
+    "rattler.voc\0"
+    "anim\\1cl1f.lbm\0"
+    "anim\\1fi2f.lbm\0"
+    "anim\\1fi3f.lbm\0"
+    "anim\\1fi2m.lbm\0"
+    "anim\\1fi3m.lbm\0"
+    "anim\\2fi2m.lbm\0"
+    "anim\\2fi3m.lbm\0"
+    "pemage.lbm\0"
+    "build\\gentow01.lbm\0"
+    "build\\genmkt01.lbm\0"
+    "build\\gengra01.lbm\0"
+    "build\\gentow02.lbm\0"
+    "build\\gengra02.lbm\0"
+    "pfdwarf.lbm\0"
+    "pffight.lbm\0"
+    "button1.lbm\0"
+    "anim\\1th1m.lbm\0"
+    "anim\\1th1f.lbm\0"
+    "anim\\1th2m.lbm\0"
+    "anim\\1th2f.lbm\0"
+    "anim\\1th3m.lbm\0"
+    "anim\\1th3f.lbm\0"
+    "anim\\2th3m.lbm\0"
+    "anim\\2th1m.lbm\0"
+    "anim\\2th2m.lbm\0"
+    "anim\\1cl2m.lbm\0"
+    "anim\\1cl2f.lbm\0"
+    "anim\\1cl3m.lbm\0"
+    "anim\\1cl3f.lbm\0"
+    "anim\\2cl1m.lbm\0"
+    "anim\\2cl2m.lbm\0"
+    "anim\\2cl3m.lbm\0"
+    "anim\\1dw1m.lbm\0"
+    "anim\\1dw1f.lbm\0"
+    "anim\\1dw2m.lbm\0"
+    "anim\\1dw2f.lbm\0"
+    "anim\\1ha1m.lbm\0"
+    "anim\\1ha1f.lbm\0"
+    "anim\\1ha2m.lbm\0"
+    "anim\\1ha2f.lbm\0"
+    "cue13.xmi\0"
+    "cue2.xmi\0"
+    "cue3.xmi\0"
+    "cue4.xmi\0"
+    "cue5a.xmi\0"
+    "cue6.xmi\0"
+    "cue7.xmi\0"
+    "cue8.xmi\0"
+    "cue10.xmi\0"
+    "cue12.xmi\0"
+    "cue15a.xmi\0"
+    "cue15b.xmi\0"
+    "cuex1.xmi\0"
+    "cuex2b.xmi\0"
+    "theme2.xmi\0"
+    "pfhfight.lbm\0"
+    "portrait\\sp06.lbm\0"
+    "pfhthief.lbm\0"
+    "cleric.voc\0"
+    "6B.voc\0"
+    "poison.voc\0"
+    "8.voc\0"
+    "murm1.voc\0"
+    "magecast.voc\0"
+    "magecst2.voc\0"
+    "hit1.voc\0"
+    "hit2.voc\0"
+    "miss.voc\0"
+    "17.voc\0"
+    "18.voc\0"
+    "19.voc\0"
+    "20.voc\0"
+    "21.voc\0"
+    "zero.voc\0"
+    "22.voc\0"
+    "placeb1.xmi\0"
+    "placeb2.xmi\0"
+    "placeb3.xmi\0"
+    "placeb5.xmi\0"
+    "mine4.xmi\0"
+    "attack1.xmi\0"
+    "29.voc\0"
+    "wolf.voc\0"
+    "31.voc\0"
+    "32.voc\0"
+    "33.voc\0"
+    "33B.voc\0"
+    "35a.voc\0"
+    "37.voc\0"
+    "38.voc\0"
+    "39.voc\0"
+    "sword5.voc\0"
+    "spore2.voc\0"
+    "spore3.voc\0"
+    "phoenix.voc\0"
+    "troll.voc\0"
+    "fire4.voc\0"
+    "45A.voc\0"
+    "45B.voc\0"
+    "x1.voc\0"
+    "cue11.xmi\0"
+    "cue9b.xmi\0"
+    "cue16.xmi\0"
+    "gate.lbm\0"
+    "volume.xmi\0"
+    "cue9a.xmi\0"
+    "wintree.lbm\0"
+    "falltree.lbm\0"
+    "anim\\2wights0.lbm\0"
+    "anim\\2bdrag0.lbm\0"
+    "anim\\2bdragt0.lbm\0"
+    "anim\\2pworm0.lbm\0"
+    "l3.lbm\0"
+    "build\\figcas01.lbm\0"
+    "build\\figcas02.lbm\0"
+    "dwfcas03.lbm\0"
+    "dwfcas04.lbm\0"
+    "build\\figres01.lbm\0"
+    "build\\figres02.lbm\0"
+    "build\\dwfres01.lbm\0"
+    "build\\dwfres02.lbm\0"
+    "dwffrg01.lbm\0"
+    "dwffrg02.lbm\0"
+    "build\\hafcas01.lbm\0"
+    "build\\hafcas02.lbm\0"
+    "build\\hafhal01.lbm\0"
+    "build\\hafhal02.lbm\0"
+    "anim\\2sgian0.lbm\0"
+    "anim\\2troll0.lbm\0"
+    "anim\\2griff0.lbm\0"
+    "place.xmi\0"
+    "VOLUME.xmi\0"
+    "l4.lbm\0"
+    "l5.lbm\0"
+    "l6.lbm\0"
+    "l7.lbm\0"
+    "l8.lbm\0"
+    "l9.lbm\0"
+    "14a.xmi\0"
+    "cue5b.xmi\0"
+    "boos.voc\0"
+    "lightngn.voc\0"
+    "outdoor1.voc\0"
+    "outdoor2.voc\0"
+    "outdoor3.voc\0"
+    "unhappy1.voc\0"
+    "unhappy2.voc\0"
+    "unhappy3.voc\0"
+    "trn1out.voc\0"
+    "trn2out.voc\0"
+    "trn3out.voc\0"
+    "mine1out.voc\0"
+    "mine2out.voc\0"
+    "mine3out.voc\0"
+    "mark1.voc\0"
+    "mark2.voc\0"
+    "mark3.voc\0"
+    "forg3out.voc\0"
+    "forg2out.voc\0"
+    "forg1out.voc\0"
+    "saw1out.voc\0"
+    "saw2out.voc\0"
+    "saw3out.voc\0"
+    "crick1.voc\0"
+    "crick2.voc\0"
+    "crick3.voc\0"
+    "birdssp.voc\0"
+    "birds1.voc\0"
+    "birds2.voc\0"
+    "birds3.voc\0"
+    "howl1.voc\0"
+    "howl2.voc\0"
+    "howl3.voc\0"
+    "breeze1.voc\0"
+    "breeze2.voc\0"
+    "breeze3.voc\0"
+    "riv1.voc\0"
+    "riv2.voc\0"
+    "riv3.voc\0"
+    "brook1.voc\0"
+    "brook2.voc\0"
+    "brook3.voc\0"
+    "farm1.voc\0"
+    "farm2.voc\0"
+    "farm3.voc\0"
+    "anim\\2fgian0.lbm\0"
+    "anim\\2phoen0.lbm\0"
+    "anim\\2minot0.lbm\0"
+    "anim\\2cockas0.lbm\0"
+    "anim\\2vamps0.lbm\0"
+    "build\\geninn01.lbm\0"
+    "strong.fli\0"
+    "build\\hafres01.lbm\0"
+    "build\\cleres01.lbm\0"
+    "build\\cleres02.lbm\0"
+    "build\\magres01.lbm\0"
+    "build\\magres02.lbm\0"
+    "fighal01.lbm\0"
+    "portrait\\sp07.lbm\0"
+    "portrait\\sp08.lbm\0"
+    "portrait\\sp09.lbm\0"
+    "portrait\\sp10.lbm\0"
+    "portrait\\sp11.lbm\0"
+    "portrait\\sp12.lbm\0"
+    "portrait\\sp13.lbm\0"
+    "portrait\\sp14.lbm\0"
+    "portrait\\sp15.lbm\0"
+    "portrait\\sp16.lbm\0"
+    "portrait\\sp17.lbm\0"
+    "portrait\\sp18.lbm\0"
+    "portrait\\sp19.lbm\0"
+    "portrait\\sp20.lbm\0"
+    "portrait\\sp21.lbm\0"
+    "portrait\\sp22.lbm\0"
+    "demfont1.lbm\0"
+    "back2.lbm\0"
+    "frnt3.lbm\0"
+    "midl3.lbm\0"
+    "sky06.fli\0"
+    "storm01.lbm\0"
+    "ssilogo.lbm\0"
+    "thunshrt.voc\0"
+    "txtscrn6.lbm\0"
+    "winrefg1.lbm\0"
+    "winremg2.lbm\0"
+    "winrebg1.lbm\0"
+    "build\\elfres01.lbm\0"
+    "portrait\\sp23.lbm\0"
+    "portrait\\sp24.lbm\0"
+    "portrait\\sp25.lbm\0"
+    "portrait\\sp26.lbm\0"
+    "portrait\\sp27.lbm\0"
+    "portrait\\sp28.lbm\0"
+    "portrait\\sp29.lbm\0"
+    "portrait\\sp30.lbm\0"
+    "portrait\\sp31.lbm\0"
+    "portrait\\sp32.lbm\0"
+    "portrait\\sp33.lbm\0"
+    "portrait\\sp34.lbm\0"
+    "portrait\\sp35.lbm\0"
+    "captbg2.lbm\0"
+    "captmg3.lbm\0"
+    "captfg1.lbm\0"
+    "build\\gencas04.lbm\0"
+    "build\\gencas02.lbm\0"
+    "build\\hafres02.lbm\0"
+    "fighal02.lbm\0"
+    "build\\cletem02.lbm\0"
+    "anim\\2mndark.lbm\0"
+    "build\\elfres02.lbm\0"
+    "build\\thfgld01.lbm\0"
+    "build\\thfgld02.lbm\0"
+    "build\\thfres01.lbm\0"
+    "build\\thfres02.lbm\0"
+    "portrait\\sp36.lbm\0"
+    "portrait\\sp37.lbm\0"
+    "portrait\\sp38.lbm\0"
+    "portrait\\sp39.lbm\0"
+    "portrait\\sp40.lbm\0"
+    "portrait\\sp41.lbm\0"
+    "portrait\\sp42.lbm\0"
+    "portrait\\sp43.lbm\0"
+    "build\\magunv01.lbm\0"
+    "build\\magunv02.lbm\0"
+    "portrait\\sp00.lbm\0"
+    "build\\elfgar01.lbm\0"
+    "build\\elfgar02.lbm\0"
+    "garden03.lbm\0"
+    "magcas01.lbm\0"
+    "magcas02.lbm\0"
+    "build\\elfwood1.lbm\0"
+    "build\\elfwood2.lbm\0"
+    "build\\genbnk01.lbm\0"
+    "build\\genbnk02.lbm\0"
+    "build\\magjwl01.lbm\0"
+    "build\\magjwl02.lbm\0"
+    "build\\thfgls01.lbm\0"
+    "build\\thfgls02.lbm\0"
+    "build\\gencmp01.lbm\0"
+    "build\\gencmp02.lbm\0"
+    "build\\hafbak01.lbm\0"
+    "build\\hafbak02.lbm\0"
+    "build\\clescr01.lbm\0"
+    "build\\clescr02.lbm\0"
+    "build\\magmil01.lbm\0"
+    "build\\magmil02.lbm\0"
+    "build\\geninn02.lbm\0"
+    "build\\thfgam01.lbm\0"
+    "build\\gentrad1.lbm\0"
+    "build\\gentrad2.lbm\0"
+    "build\\elfarro1.lbm\0"
+    "build\\elfarro2.lbm\0"
+    "build\\clebath1.lbm\0"
+    "build\\clebath2.lbm\0"
+    "build\\dwfmas01.lbm\0"
+    "build\\dwfmas02.lbm\0"
+    "build\\genaren1.lbm\0"
+    "build\\genaren2.lbm\0"
+    "build\\thfgam02.lbm\0"
+    "build\\genoutp1.lbm\0"
+    "build\\genoutp2.lbm\0"
+    "build\\tree01.lbm\0"
+    "build\\tree02.lbm\0"
+    "build\\tree03.lbm\0"
+    "build\\tree04.lbm\0"
+    "build\\tree05.lbm\0"
+    "build\\tree06.lbm\0"
+    "build\\figfrg01.lbm\0"
+    "build\\figfrg02.lbm\0"
+    "hourgls4.lbm\0"
+    "build\\evlres01.lbm\0"
+    "build\\evlres02.lbm\0"
+    "build\\evlres03.lbm\0"
+    "build\\evlres04.lbm\0"
+    "build\\evlcas01.lbm\0"
+    "build\\evlcas02.lbm\0"
+    "build\\evlcas03.lbm\0"
+    "build\\evlcas04.lbm\0"
+    "build\\evlcas05.lbm\0"
+    "build\\evlcas06.lbm\0"
+    "build\\evlcas07.lbm\0"
+    "build\\evlcas08.lbm\0"
+    "build\\evlcas09.lbm\0"
+    "build\\evlcas10.lbm\0"
+    "build\\evlcas11.lbm\0"
+    "build\\evlcas12.lbm\0"
+    "build\\evlcas13.lbm\0"
+    "build\\evlcas14.lbm\0"
+    "build\\evltow01.lbm\0"
+    "build\\evltow02.lbm\0"
+    "build\\evlruin1.lbm\0"
+    "portrait\\phoenix.lbm\0"
+    "csite5.lbm\0"
+    "csite6.lbm\0"
+    "csite7.lbm\0"
+    "csite8.lbm\0"
+    "anim\\tmstrs.lbm\0"
+    "build\\genbazr1.lbm\0"
+    "build\\genbazr2.lbm\0"
+    "sky07.lbm\0"
+    "cred01.lbm\0"
+    "cred02.lbm\0"
+    "cred03.lbm\0"
+    "youlose1.lbm\0"
+    "button2.lbm\0";
+char *StshNames[544] = {
+    stshNamePool + 0x0000, stshNamePool + 0x000B, stshNamePool + 0x0017, stshNamePool + 0x0024,
+    stshNamePool + 0x0031, stshNamePool + 0x003E, stshNamePool + 0x004B, stshNamePool + 0x0057,
+    stshNamePool + 0x0068, stshNamePool + 0x0075, stshNamePool + 0x007F, stshNamePool + 0x008C,
+    stshNamePool + 0x009D, stshNamePool + 0x00A6, stshNamePool + 0x00B1, stshNamePool + 0x00BE,
+    stshNamePool + 0x00CB, stshNamePool + 0x00DA, stshNamePool + 0x00E5, stshNamePool + 0x00EE,
+    stshNamePool + 0x00FB, stshNamePool + 0x0108, stshNamePool + 0x0115, stshNamePool + 0x0122,
+    stshNamePool + 0x012C, stshNamePool + 0x0139, stshNamePool + 0x0143, stshNamePool + 0x014E,
+    stshNamePool + 0x015D, stshNamePool + 0x0168, stshNamePool + 0x0175, stshNamePool + 0x0182,
+    stshNamePool + 0x018C, stshNamePool + 0x0199, stshNamePool + 0x01A2, stshNamePool + 0x01AC,
+    stshNamePool + 0x01B5, stshNamePool + 0x01C4, stshNamePool + 0x01CD, stshNamePool + 0x01D9,
+    stshNamePool + 0x01E4, stshNamePool + 0x01EF, stshNamePool + 0x01F9, stshNamePool + 0x0206,
+    stshNamePool + 0x0213, stshNamePool + 0x0220, stshNamePool + 0x022A, stshNamePool + 0x0234,
+    stshNamePool + 0x023E, stshNamePool + 0x0248, stshNamePool + 0x0252, stshNamePool + 0x025E,
+    stshNamePool + 0x0269, stshNamePool + 0x027A, stshNamePool + 0x0284, stshNamePool + 0x028E,
+    stshNamePool + 0x0299, stshNamePool + 0x02AC, stshNamePool + 0x02B5, stshNamePool + 0x02C5,
+    stshNamePool + 0x02CE, stshNamePool + 0x02DD, stshNamePool + 0x02E8, stshNamePool + 0x02F4,
+    stshNamePool + 0x02FF, stshNamePool + 0x030A, stshNamePool + 0x0315, stshNamePool + 0x0320,
+    stshNamePool + 0x032C, stshNamePool + 0x0337, stshNamePool + 0x0343, stshNamePool + 0x034B,
+    stshNamePool + 0x0355, stshNamePool + 0x035F, stshNamePool + 0x036C, stshNamePool + 0x0379,
+    stshNamePool + 0x0386, stshNamePool + 0x0392, stshNamePool + 0x039E, stshNamePool + 0x03AB,
+    stshNamePool + 0x03B5, stshNamePool + 0x03C0, stshNamePool + 0x03CA, stshNamePool + 0x03D5,
+    stshNamePool + 0x03E0, stshNamePool + 0x03EC, stshNamePool + 0x03F5, stshNamePool + 0x03FE,
+    stshNamePool + 0x040A, stshNamePool + 0x0416, stshNamePool + 0x0422, stshNamePool + 0x042E,
+    stshNamePool + 0x043A, stshNamePool + 0x0143, stshNamePool + 0x0446, stshNamePool + 0x0451,
+    stshNamePool + 0x045C, stshNamePool + 0x0467, stshNamePool + 0x0474, stshNamePool + 0x0481,
+    stshNamePool + 0x048E, stshNamePool + 0x049B, stshNamePool + 0x04A8, stshNamePool + 0x04B5,
+    stshNamePool + 0x04BD, stshNamePool + 0x04C8, stshNamePool + 0x04D2, stshNamePool + 0x04DD,
+    stshNamePool + 0x04E7, stshNamePool + 0x04F1, stshNamePool + 0x04FC, stshNamePool + 0x0507,
+    stshNamePool + 0x0511, stshNamePool + 0x051B, stshNamePool + 0x0524, stshNamePool + 0x052E,
+    stshNamePool + 0x0538, stshNamePool + 0x0542, stshNamePool + 0x054F, stshNamePool + 0x055C,
+    stshNamePool + 0x0569, stshNamePool + 0x0576, stshNamePool + 0x0583, stshNamePool + 0x0590,
+    stshNamePool + 0x059D, stshNamePool + 0x05AA, stshNamePool + 0x05BB, stshNamePool + 0x05C6,
+    stshNamePool + 0x05D2, stshNamePool + 0x05DE, stshNamePool + 0x05EA, stshNamePool + 0x05F5,
+    stshNamePool + 0x0600, stshNamePool + 0x060B, stshNamePool + 0x0616, stshNamePool + 0x0620,
+    stshNamePool + 0x062A, stshNamePool + 0x0633, stshNamePool + 0x063C, stshNamePool + 0x0649,
+    stshNamePool + 0x0654, stshNamePool + 0x0661, stshNamePool + 0x0670, stshNamePool + 0x067F,
+    stshNamePool + 0x068E, stshNamePool + 0x069D, stshNamePool + 0x06AC, stshNamePool + 0x06BB,
+    stshNamePool + 0x06CA, stshNamePool + 0x06D9, stshNamePool + 0x06E8, stshNamePool + 0x06F7,
+    stshNamePool + 0x0706, stshNamePool + 0x0715, stshNamePool + 0x0724, stshNamePool + 0x0733,
+    stshNamePool + 0x0742, stshNamePool + 0x0755, stshNamePool + 0x0768, stshNamePool + 0x0773,
+    stshNamePool + 0x0780, stshNamePool + 0x078C, stshNamePool + 0x0797, stshNamePool + 0x07A8,
+    stshNamePool + 0x07B4, stshNamePool + 0x07C3, stshNamePool + 0x07D2, stshNamePool + 0x07E1,
+    stshNamePool + 0x07F0, stshNamePool + 0x07FF, stshNamePool + 0x080E, stshNamePool + 0x081D,
+    stshNamePool + 0x0828, stshNamePool + 0x083B, stshNamePool + 0x084E, stshNamePool + 0x0861,
+    stshNamePool + 0x0874, stshNamePool + 0x0887, stshNamePool + 0x0893, stshNamePool + 0x089F,
+    stshNamePool + 0x08AB, stshNamePool + 0x08BA, stshNamePool + 0x08C9, stshNamePool + 0x08D8,
+    stshNamePool + 0x08E7, stshNamePool + 0x08F6, stshNamePool + 0x0905, stshNamePool + 0x0914,
+    stshNamePool + 0x0923, stshNamePool + 0x0932, stshNamePool + 0x0941, stshNamePool + 0x0950,
+    stshNamePool + 0x095F, stshNamePool + 0x096E, stshNamePool + 0x097D, stshNamePool + 0x098C,
+    stshNamePool + 0x099B, stshNamePool + 0x09AA, stshNamePool + 0x09B9, stshNamePool + 0x09C8,
+    stshNamePool + 0x09D7, stshNamePool + 0x09E6, stshNamePool + 0x09F5, stshNamePool + 0x0A04,
+    stshNamePool + 0x0A13, stshNamePool + 0x0A1D, stshNamePool + 0x0A26, stshNamePool + 0x0A2F,
+    stshNamePool + 0x0A38, stshNamePool + 0x0A42, stshNamePool + 0x0A4B, stshNamePool + 0x0A54,
+    stshNamePool + 0x0A5D, stshNamePool + 0x0A67, stshNamePool + 0x0A71, stshNamePool + 0x0A7C,
+    stshNamePool + 0x0A87, stshNamePool + 0x0A91, stshNamePool + 0x0A9C, stshNamePool + 0x0AA7,
+    stshNamePool + 0x0AB4, stshNamePool + 0x0AC6, stshNamePool + 0x0AD3, stshNamePool + 0x013D,
+    stshNamePool + 0x010F, stshNamePool + 0x0ADE, stshNamePool + 0x0AE5, stshNamePool + 0x0AF0,
+    stshNamePool + 0x0AF6, stshNamePool + 0x0B00, stshNamePool + 0x0B0D, stshNamePool + 0x0B1A,
+    stshNamePool + 0x0B23, stshNamePool + 0x0B2C, stshNamePool + 0x0B35, stshNamePool + 0x0B3C,
+    stshNamePool + 0x0B43, stshNamePool + 0x0B4A, stshNamePool + 0x0B51, stshNamePool + 0x0B58,
+    stshNamePool + 0x0B58, stshNamePool + 0x0B58, stshNamePool + 0x0B58, stshNamePool + 0x0B61,
+    stshNamePool + 0x0B68, stshNamePool + 0x0B74, stshNamePool + 0x0B80, stshNamePool + 0x0B8C,
+    stshNamePool + 0x0B98, stshNamePool + 0x0BA2, stshNamePool + 0x0B58, stshNamePool + 0x0B58,
+    stshNamePool + 0x0B58, stshNamePool + 0x0BAE, stshNamePool + 0x0BB5, stshNamePool + 0x0BBE,
+    stshNamePool + 0x0BC5, stshNamePool + 0x0B58, stshNamePool + 0x0BCC, stshNamePool + 0x0BD3,
+    stshNamePool + 0x0B58, stshNamePool + 0x0B58, stshNamePool + 0x0BDB, stshNamePool + 0x0B58,
+    stshNamePool + 0x0B58, stshNamePool + 0x0BE3, stshNamePool + 0x0BEA, stshNamePool + 0x0BF1,
+    stshNamePool + 0x0BF8, stshNamePool + 0x0C03, stshNamePool + 0x0C0E, stshNamePool + 0x0C19,
+    stshNamePool + 0x0C25, stshNamePool + 0x0C2F, stshNamePool + 0x0B58, stshNamePool + 0x0B58,
+    stshNamePool + 0x0B58, stshNamePool + 0x0B58, stshNamePool + 0x0B58, stshNamePool + 0x0C39,
+    stshNamePool + 0x0C41, stshNamePool + 0x0B58, stshNamePool + 0x0B58, stshNamePool + 0x0B58,
+    stshNamePool + 0x0C49, stshNamePool + 0x0C50, stshNamePool + 0x0C5A, stshNamePool + 0x0C64,
+    stshNamePool + 0x0C6E, stshNamePool + 0x0B58, stshNamePool + 0x0B58, stshNamePool + 0x0B58,
+    stshNamePool + 0x0B58, stshNamePool + 0x0B58, stshNamePool + 0x0B58, stshNamePool + 0x0B58,
+    stshNamePool + 0x0B58, stshNamePool + 0x0C77, stshNamePool + 0x0C82, stshNamePool + 0x0C8C,
+    stshNamePool + 0x0C98, stshNamePool + 0x0CA5, stshNamePool + 0x0CB7, stshNamePool + 0x0CC8,
+    stshNamePool + 0x0CDA, stshNamePool + 0x00C4, stshNamePool + 0x0CEB, stshNamePool + 0x0085,
+    stshNamePool + 0x0CF2, stshNamePool + 0x0D05, stshNamePool + 0x0D18, stshNamePool + 0x0D25,
+    stshNamePool + 0x0D32, stshNamePool + 0x0D45, stshNamePool + 0x0D58, stshNamePool + 0x0D6B,
+    stshNamePool + 0x0D7E, stshNamePool + 0x0D8B, stshNamePool + 0x0D98, stshNamePool + 0x0DAB,
+    stshNamePool + 0x0DBE, stshNamePool + 0x0DD1, stshNamePool + 0x0DE4, stshNamePool + 0x0DF5,
+    stshNamePool + 0x0E06, stshNamePool + 0x0E17, stshNamePool + 0x0E21, stshNamePool + 0x0E21,
+    stshNamePool + 0x0E2C, stshNamePool + 0x0E33, stshNamePool + 0x0E3A, stshNamePool + 0x0E41,
+    stshNamePool + 0x0E48, stshNamePool + 0x0E4F, stshNamePool + 0x0E56, stshNamePool + 0x0E5E,
+    stshNamePool + 0x0E68, stshNamePool + 0x0B58, stshNamePool + 0x0E71, stshNamePool + 0x0E7E,
+    stshNamePool + 0x0E8B, stshNamePool + 0x0E98, stshNamePool + 0x0EA5, stshNamePool + 0x0EB2,
+    stshNamePool + 0x0EBF, stshNamePool + 0x0ECC, stshNamePool + 0x0ED8, stshNamePool + 0x0EE4,
+    stshNamePool + 0x0EF0, stshNamePool + 0x0EFD, stshNamePool + 0x0F0A, stshNamePool + 0x0F17,
+    stshNamePool + 0x0F21, stshNamePool + 0x0F2B, stshNamePool + 0x0F35, stshNamePool + 0x0F42,
+    stshNamePool + 0x0F4F, stshNamePool + 0x0F5C, stshNamePool + 0x0F68, stshNamePool + 0x0F74,
+    stshNamePool + 0x0F80, stshNamePool + 0x0F8B, stshNamePool + 0x0F96, stshNamePool + 0x0FA1,
+    stshNamePool + 0x0FAD, stshNamePool + 0x0FB8, stshNamePool + 0x0FC3, stshNamePool + 0x0FCE,
+    stshNamePool + 0x0FD8, stshNamePool + 0x0FE2, stshNamePool + 0x0FEC, stshNamePool + 0x0FF8,
+    stshNamePool + 0x1004, stshNamePool + 0x1010, stshNamePool + 0x1019, stshNamePool + 0x1022,
+    stshNamePool + 0x102B, stshNamePool + 0x1036, stshNamePool + 0x1041, stshNamePool + 0x104C,
+    stshNamePool + 0x1056, stshNamePool + 0x1060, stshNamePool + 0x106A, stshNamePool + 0x107B,
+    stshNamePool + 0x108C, stshNamePool + 0x109D, stshNamePool + 0x10AF, stshNamePool + 0x10C0,
+    stshNamePool + 0x10D3, stshNamePool + 0x10DE, stshNamePool + 0x10F1, stshNamePool + 0x1104,
+    stshNamePool + 0x1117, stshNamePool + 0x112A, stshNamePool + 0x113D, stshNamePool + 0x114A,
+    stshNamePool + 0x115C, stshNamePool + 0x116E, stshNamePool + 0x1180, stshNamePool + 0x1192,
+    stshNamePool + 0x11A4, stshNamePool + 0x11B6, stshNamePool + 0x11C8, stshNamePool + 0x11DA,
+    stshNamePool + 0x11EC, stshNamePool + 0x11FE, stshNamePool + 0x1210, stshNamePool + 0x1222,
+    stshNamePool + 0x1234, stshNamePool + 0x1246, stshNamePool + 0x1258, stshNamePool + 0x126A,
+    stshNamePool + 0x1277, stshNamePool + 0x1281, stshNamePool + 0x128B, stshNamePool + 0x1295,
+    stshNamePool + 0x129F, stshNamePool + 0x12AB, stshNamePool + 0x12B7, stshNamePool + 0x12C4,
+    stshNamePool + 0x12D1, stshNamePool + 0x12DE, stshNamePool + 0x12EB, stshNamePool + 0x12F8,
+    stshNamePool + 0x130B, stshNamePool + 0x131D, stshNamePool + 0x132F, stshNamePool + 0x1341,
+    stshNamePool + 0x1353, stshNamePool + 0x1365, stshNamePool + 0x1377, stshNamePool + 0x1389,
+    stshNamePool + 0x139B, stshNamePool + 0x13AD, stshNamePool + 0x13BF, stshNamePool + 0x13D1,
+    stshNamePool + 0x13E3, stshNamePool + 0x13F5, stshNamePool + 0x1401, stshNamePool + 0x140D,
+    stshNamePool + 0x1419, stshNamePool + 0x142C, stshNamePool + 0x143F, stshNamePool + 0x1452,
+    stshNamePool + 0x145F, stshNamePool + 0x1472, stshNamePool + 0x1483, stshNamePool + 0x1496,
+    stshNamePool + 0x14A9, stshNamePool + 0x14BC, stshNamePool + 0x14CF, stshNamePool + 0x14E2,
+    stshNamePool + 0x14F4, stshNamePool + 0x1506, stshNamePool + 0x1518, stshNamePool + 0x152A,
+    stshNamePool + 0x153C, stshNamePool + 0x154E, stshNamePool + 0x1560, stshNamePool + 0x1572,
+    stshNamePool + 0x1585, stshNamePool + 0x1598, stshNamePool + 0x15AA, stshNamePool + 0x15BD,
+    stshNamePool + 0x15D0, stshNamePool + 0x0CF8, stshNamePool + 0x0D0B, stshNamePool + 0x15DD,
+    stshNamePool + 0x15EA, stshNamePool + 0x15F7, stshNamePool + 0x160A, stshNamePool + 0x161D,
+    stshNamePool + 0x1630, stshNamePool + 0x1643, stshNamePool + 0x1656, stshNamePool + 0x1669,
+    stshNamePool + 0x167C, stshNamePool + 0x168F, stshNamePool + 0x16A2, stshNamePool + 0x16B5,
+    stshNamePool + 0x16C8, stshNamePool + 0x16DB, stshNamePool + 0x16EE, stshNamePool + 0x1701,
+    stshNamePool + 0x1714, stshNamePool + 0x1727, stshNamePool + 0x173A, stshNamePool + 0x174D,
+    stshNamePool + 0x1760, stshNamePool + 0x1773, stshNamePool + 0x1786, stshNamePool + 0x1799,
+    stshNamePool + 0x17AC, stshNamePool + 0x17BF, stshNamePool + 0x17D2, stshNamePool + 0x17E5,
+    stshNamePool + 0x17F8, stshNamePool + 0x180B, stshNamePool + 0x181E, stshNamePool + 0x1831,
+    stshNamePool + 0x1844, stshNamePool + 0x1855, stshNamePool + 0x1866, stshNamePool + 0x1877,
+    stshNamePool + 0x1888, stshNamePool + 0x1899, stshNamePool + 0x18AA, stshNamePool + 0x18BD,
+    stshNamePool + 0x18D0, stshNamePool + 0x18DD, stshNamePool + 0x18F0, stshNamePool + 0x1903,
+    stshNamePool + 0x1916, stshNamePool + 0x1929, stshNamePool + 0x193C, stshNamePool + 0x194F,
+    stshNamePool + 0x1962, stshNamePool + 0x1975, stshNamePool + 0x1988, stshNamePool + 0x199B,
+    stshNamePool + 0x19AE, stshNamePool + 0x19C1, stshNamePool + 0x19D4, stshNamePool + 0x19E7,
+    stshNamePool + 0x19FA, stshNamePool + 0x1A0D, stshNamePool + 0x1A20, stshNamePool + 0x1A33,
+    stshNamePool + 0x1A46, stshNamePool + 0x1A59, stshNamePool + 0x1A6C, stshNamePool + 0x1A81,
+    stshNamePool + 0x1A8C, stshNamePool + 0x1A97, stshNamePool + 0x1AA2, stshNamePool + 0x1AAD,
+    stshNamePool + 0x1ABD, stshNamePool + 0x1AD0, stshNamePool + 0x1AE3, stshNamePool + 0x1AED,
+    stshNamePool + 0x1AF8, stshNamePool + 0x1B03, stshNamePool + 0x1B0E, stshNamePool + 0x1B1B,
+};
 char_sheet_t far *GLeaderSheets[80] = { (void far *)(0x00000000UL + 0x0000UL), (void far *)(0x00000000UL + 0x0000UL),
      (void far *)(0x00000000UL + 0x0000UL), (void far *)(0x00000000UL + 0x0000UL), (void far *)(0x00000000UL + 0x0000UL),
      (void far *)(0x00000000UL + 0x0000UL), (void far *)(0x00000000UL + 0x0000UL), (void far *)(0x00000000UL + 0x0000UL),

@@ -265,8 +265,12 @@ void __cdecl16far stshInit(void)
     }
     *(uint16_t *)((uint8_t *)&StshSizes[file_id] + 2) = szhi;
     *(uint16_t *)(&StshSizes[file_id]) = szlo;
-    *(uint16_t *)((int)(long far *)StshPtrs + file_id * 4 + 2) = 0;
-    *(uint16_t *)((long far *)StshPtrs + file_id) = 0;
+    /* StshPtrs lives in its own data segment (map: 61C9:0AA0), so these two clears must be far.
+       The recovered form truncated the pointer with `(int)` and wrote at DS:0AA0+file_id*4,
+       i.e. it zeroed 0x880 bytes of DGROUP (0x0AA0..0x1320) instead of the stash pointer
+       array - a corruption that runs from the first iteration of the loop. */
+    *(uint16_t far *)((char far *)&StshPtrs[file_id] + 2) = 0;
+    *(uint16_t far *)((char far *)&StshPtrs[file_id]) = 0;
     (*(uint16_t *)((uint8_t *)&(flen) + 2)) = szhi;
   }
   (*(uint16_t *)((uint8_t *)&(FMXmsHandle))) =(uint16_t) xms_init(diArg);
