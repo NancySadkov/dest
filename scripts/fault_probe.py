@@ -42,6 +42,8 @@ def regs(h):
     for k in ("CS", "DS", "SS", "ES"):
         m = re.search(k + r"=([0-9A-Fa-f]{4})", r)
         out[k] = m.group(1) if m else "?"
+    m = re.search(r"ESP=([0-9A-Fa-f]{8})", r)
+    out["SP"] = m.group(1)[-4:] if m else "0000"
     m = re.search(r"EIP=([0-9A-Fa-f]{8})", r)
     out["IP"] = m.group(1)[-4:] if m else "?"
     return out
@@ -52,6 +54,22 @@ def show(tag, r, h):
           % (tag, r["CS"], r["IP"], r["DS"], r["SS"], h.cmd("ping").strip()[-9:]))
 
 
+def bios_buffer(h):
+    """Head and tail of the BIOS keyboard ring buffer: equal means empty."""
+    d = h.peek(0x41A, 4)
+    if not d or len(d) < 4:
+        return None
+    return d[0] | (d[1] << 8), d[2] | (d[3] << 8)
+
+
+def stack_words(h, r):
+    idx = int(r.get("SP", "0"), 16)
+    d = h.peek((int(r["SS"], 16) << 4) + idx, 24)
+    if not d:
+        return []
+    return [d[k] | (d[k + 1] << 8) for k in range(0, min(24, len(d)), 2)]
+
+
 p = subprocess.Popen([sys.executable, os.path.join(ROOT, "scripts", "fbov", "run_dosbox.py"),
                       "--conf", CONF, "--wait", "90", "--keep"],
                      stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)
@@ -60,6 +78,11 @@ try:
     h = Harn()
     time.sleep(7)
     show("before keys", regs(h), h)
+    bb = bios_buffer(h)
+    print("  BIOS keyboard buffer 40:1A=%s 40:1C=%s  (equal = empty)"
+          % (("%04x" % bb[0], "%04x" % bb[1]) if bb else ("?", "?")))
+    r0 = regs(h)
+    print("  stack top: %s" % " ".join("%04x" % w for w in stack_words(h, r0)))
     prev = None
     for k in KEYS:
         h.cmd("key " + k, resp_wait=0.5)
