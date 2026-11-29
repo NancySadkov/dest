@@ -27,12 +27,12 @@ uint32_t * __cdecl16far mkp(uint32_t *retStorage,uint16_t ofs,uint16_t seg,...)
 uint16_t __cdecl16far biosVideoCall(uint8_t operation,uint8_t argument)
 
 {
-  code *pcVar1;
-  uint16_t unaff_ES;
+  code *int10Ptr;           /* the INT 10h handler swi() returns */
+  uint16_t esArg;           /* the value the image leaves in ES */
   
-  pcVar1 = (code *)swi(0x10);
-  (*pcVar1)();
-  return unaff_ES;
+  int10Ptr = (code *)swi(0x10);
+  (*int10Ptr)();
+  return esArg;
 }
 
 

@@ -350,19 +350,19 @@ undefined1 __cdecl16far save_loadArchiveGame(void)
 
 {
   int handle;
-  uint16_t uVar1;
-  int unaff_SI;
+  uint16_t loadRes;         /* stLoad's result, its low byte returned */
+  int siArg;                /* the value the image leaves in SI */
   
   handle = StshHandles[0];
   if (StshHandles[0] < 0) {
     handle = ovr_open_wait_unlock_and_disk((char *)StshNames[0],0);
   }
-  lseek(handle,(ulong)*(uint *)((int)cred03Cut3Ofs + 3),unaff_SI);
-  uVar1 = stLoad(handle);
+  lseek(handle,(ulong)*(uint *)((int)cred03Cut3Ofs + 3),siArg);
+  loadRes = stLoad(handle);
   if (StshHandles[0] < 0) {
     close(handle);
   }
-  return (char)uVar1;
+  return (char)loadRes;
 }
 
 

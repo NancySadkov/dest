@@ -1137,9 +1137,9 @@ void __cdecl16far agnt_usesAgntCount6(entity_t *ptr,uint16_t arg2)
 void __cdecl16far agnt_usesFmFreeAudio(void)
 
 {
-  bool bVar1;
+  bool animating;           /* agnt_isAnimating's verdict */
   uint16_t in_DX;
-  int16_t unaff_BP;
+  int16_t bpArg;            /* the value the image leaves in BP */
   far_t src;
   far_t src_00;
   far_t handle;
@@ -1164,11 +1164,11 @@ void __cdecl16far agnt_usesFmFreeAudio(void)
   }
   src.seg = 0xc;
   src.ofs = BlitRects[0].seg;
-  audioSaveCut1Ofs = ovr_stshRleCut((far_t *)0x0,src,7,222,77,unaff_BP,0,0,0);
+  audioSaveCut1Ofs = ovr_stshRleCut((far_t *)0x0,src,7,222,77,bpArg,0,0,0);
   src_00.seg = 0xc;
   src_00.ofs = BlitRects[0].seg;
   audioSaveCut1Seg = in_DX;
-  audioSaveCut2Ofs = ovr_stshRleCut((far_t *)0x0,src_00,78,222,150,unaff_BP,0,0,0);
+  audioSaveCut2Ofs = ovr_stshRleCut((far_t *)0x0,src_00,78,222,150,bpArg,0,0,0);
   GGameState = 0x29;
   audioSaveCut2Seg = in_DX;
   if (AgntFlag2 != false) {
@@ -1178,8 +1178,8 @@ void __cdecl16far agnt_usesFmFreeAudio(void)
   GSavedBlitSeg = BlitRects[0].seg;
   GGameState = 0x2a;
   ovr_ovc49_drawAgents();
-  bVar1 = agnt_isAnimating();
-  if (bVar1) {
+  animating = agnt_isAnimating();
+  if (animating) {
     AnimActive = 1;
   }
   return;

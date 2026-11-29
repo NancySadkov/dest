@@ -48,10 +48,10 @@ void __cdecl16far ovc50_usesStshLoadGfx(byte gfxIndex)
   uint32_t gfxPtr;
   far_t handle;
   stg_tmp_t *widths;
-  char *pcVar3;
-  uint16_t unaff_SI;
+  char *textPtr;            /* the text handed to the blit */
+  uint16_t siArg;           /* the value the image leaves in SI */
   
-  pcVar3 = (char *)0x26510;
+  textPtr = (char *)0x26510;
   handle.seg = *(uint16_t *)((uint)gfxIndex * 4 + -0x6c6e);
   handle.ofs = *(uint16_t *)((uint)gfxIndex * 4 + -0x6c70);
   widths = ovr_stshLoadGfx(handle);
@@ -59,7 +59,7 @@ void __cdecl16far ovc50_usesStshLoadGfx(byte gfxIndex)
   gfxField = *(int *)((int)gfxPtr + 5);
   if (gfxField != 0) {
     widths->cmap[gfxField + -1] = 0x0;
-    ovc50_usesBlitText((char *)CONCAT22(unaff_SI,pcVar3),(uint16_t)widths);
+    ovc50_usesBlitText((char *)CONCAT22(siArg,textPtr),(uint16_t)widths);
   }
   return;
 }

@@ -740,8 +740,8 @@ uint32_t * __cdecl16far stshWrite(uint32_t *retStorage,uint8_t *data,long sz,uin
   DW sz_00;
   DW sz_01;
   far_t buf;
-  uint32_t *puVar1;
-  uint16_t unaff_BP;
+  uint32_t *allocRes;       /* stshAlloc_2's result */
+  uint16_t sizeHi;          /* the size's high word, from BP */
   
   if ((*(uint16_t *)((uint8_t *)&(data) + 2)) == (long *)0x0 && (uint16_t)sz == 0) {
                     /* WARNING: Subroutine does not return */
@@ -752,10 +752,10 @@ uint32_t * __cdecl16far stshWrite(uint32_t *retStorage,uint8_t *data,long sz,uin
   sz_00.hi = (uint16_t)sz;
   sz_00.lo = (uint16_t)(*(uint16_t *)((uint8_t *)&(data) + 2));
   stshWriteFile(StshFile,buf,sz_00,0,0);
-  sz_01.hi = unaff_BP;
+  sz_01.hi = sizeHi;
   sz_01.lo = (uint16_t)sz;
-  puVar1 = (uint32_t *)stshAlloc_2((long *)(*(uint16_t *)((uint8_t *)&(data) + 2)),sz_01)   /* hand fix: hidden return-storage pointer */;
-  return puVar1;
+  allocRes = (uint32_t *)stshAlloc_2((long *)(*(uint16_t *)((uint8_t *)&(data) + 2)),sz_01)   /* hand fix: hidden return-storage pointer */;
+  return allocRes;
 }
 
 
@@ -880,13 +880,13 @@ void __cdecl16far init_ui_gfxes(void)
   far_t hndl;
   far_t hndl_00;
   far_t hndl_01;
-  char *pcVar1;
+  char *palRes;             /* ovr_calcSeasonPalette's result */
   far_t far *pfVar2;
   void *pvVar3;
   uint16_t in_DX;
   uint16_t fontSeg;
   uint16_t i;
-  uint16_t unaff_DI;
+  uint16_t diArg;           /* the value the image leaves in DI */
   uint8_t palette;
   stg_tmp_t *gfxRec;
   stg_tmp_t *palRec;
@@ -896,8 +896,8 @@ void __cdecl16far init_ui_gfxes(void)
   handle.seg = Lbm_nwpanel1.seg;
   handle.ofs = Lbm_nwpanel1.ofs;
   palRec = ovr_stshLoadGfx(handle);
-  pcVar1 = (char *)ovr_calcSeasonPalette(palRec->cmap,in_DX,&palette,_SS,(char)&palette,0);
-  init_special_graphics((char *)CONCAT22(in_DX,pcVar1));
+  palRes = (char *)ovr_calcSeasonPalette(palRec->cmap,in_DX,&palette,_SS,(char)&palette,0);
+  init_special_graphics((char *)CONCAT22(in_DX,palRes));
   ovr_vgaSetPalette8bit(&palette,0);
   init_special_graphics((char *)CONCAT22(Lbm_nwpanel1.seg,Lbm_nwpanel1.ofs));
   handle_00.seg = specialColorsSeg;
@@ -917,7 +917,7 @@ void __cdecl16far init_ui_gfxes(void)
   gfx.ofs = (uint16_t)gamfont1Cut1Ofs;
   ovr_blitLoadRleGfx(gfx,far_from_u32((uint32_t)((ulong)in_DX << 0x10)),0);
   init_special_graphics((char *)CONCAT22(gamfont1Cut1Seg,gamfont1Cut1Ofs));
-  hndl.seg = unaff_DI;
+  hndl.seg = diArg;
   hndl.ofs = in_DX;
   Font03.ofs = (uint16_t)ovr_stshProcessFontSub((far_t far *)0x0,hndl,0);
   Font03.seg = fontSeg;
@@ -926,7 +926,7 @@ void __cdecl16far init_ui_gfxes(void)
   gfx_00.ofs = (uint16_t)davfontCut1Ofs;
   ovr_blitLoadRleGfx(gfx_00,far_from_u32((uint32_t)((ulong)in_DX << 0x10)),0);
   init_special_graphics((char *)CONCAT22(davfontCut1Seg,davfontCut1Ofs));
-  hndl_00.seg = unaff_DI;
+  hndl_00.seg = diArg;
   hndl_00.ofs = in_DX;
   Font02.ofs = (uint16_t)ovr_stshProcessFontSub((far_t far *)0x0,hndl_00,0);
   Font02.seg = fontSeg;
@@ -935,7 +935,7 @@ void __cdecl16far init_ui_gfxes(void)
   gfx_01.ofs = (uint16_t)davfont2Cut1Ofs;
   ovr_blitLoadRleGfx(gfx_01,far_from_u32((uint32_t)((ulong)in_DX << 0x10)),0);
   init_special_graphics((char *)CONCAT22(davfont2Cut1Seg,davfont2Cut1Ofs));
-  hndl_01.seg = unaff_DI;
+  hndl_01.seg = diArg;
   hndl_01.ofs = in_DX;
   pfVar2 = ovr_stshProcessFontSub((far_t far *)0x0,hndl_01,0);
   FontMain.ofs = (uint16_t)pfVar2;

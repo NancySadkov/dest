@@ -333,13 +333,13 @@ void __cdecl16far manage_blitLabelRight(char far *text,int x)
 void __cdecl16far manage_usesBlitLabel2(char far *text,int x,uint16_t colour)
 
 {
-  int iVar1;
-  undefined1 in_stack_0000000a;
+  int textW;                /* ovr_font_textWidth's result */
+  undefined1 argA;          /* the caller's trailing byte */
   
-  iVar1 = ovr_font_textWidth((char *)text,(char *)CONCAT22(Font02.ofs,(*(uint16_t *)((uint8_t *)&(text) + 2))),Font02.seg,0,0);
-  TextBlitX = x - iVar1;
+  textW = ovr_font_textWidth((char *)text,(char *)CONCAT22(Font02.ofs,(*(uint16_t *)((uint8_t *)&(text) + 2))),Font02.seg,0,0);
+  TextBlitX = x - textW;
   ovr_blitLabel((char *)text,(uint8_t *)CONCAT22(Font02.ofs,(*(uint16_t *)((uint8_t *)&(text) + 2))),Font02.seg,0xde,
-                CONCAT11(0x24,in_stack_0000000a));
+                CONCAT11(0x24,argA));
   return;
 }
 

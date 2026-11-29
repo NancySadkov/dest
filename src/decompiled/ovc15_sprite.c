@@ -891,15 +891,15 @@ uint8_t * __cdecl16far ovc15_usesStshRealloc(char *text,uint16_t arg2,uint16_t a
 char * __cdecl16far ovc15_capitalize(char *text)
 
 {
-  char cVar1;
-  uint16_t in_stack_00000006;
-  char *in_stack_00000008;
-  uint16_t in_stack_0000000a;
+  char upperCh;             /* the toupper'd first character */
+  uint16_t textSeg;         /* the segment of the local text */
+  char *srcOfs;             /* the source string's offset */
+  uint16_t srcSeg;          /* the source string's segment */
   
-  strcpy((char *)CONCAT22(in_stack_00000006,text),
-         (char *)CONCAT22(in_stack_0000000a,in_stack_00000008));
-  cVar1 = toupper((int)*text);
-  *text = cVar1;
+  strcpy((char *)CONCAT22(textSeg,text),
+         (char *)CONCAT22(srcSeg,srcOfs));
+  upperCh = toupper((int)*text);
+  *text = upperCh;
   return text;
 }
 
