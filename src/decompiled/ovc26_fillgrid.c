@@ -11,7 +11,7 @@
 
 /* [R6] touches FillGrid */
 
-void __cdecl16far ovc26_usesFillGrid(int x,int y,uint8_t ignoreBlocked)
+void __cdecl16far ovc26_floodFill(int x,int y,uint8_t ignoreBlocked)
 
 {
   int cellX;
@@ -162,7 +162,7 @@ uint __cdecl16far ovc26_nearestCursorCell(int entityIndex)
   }
   else {
     debugStaleTickCount = debugStaleTickCount + 1;
-    ovc26_usesFillGrid((peVar11->base).x,(peVar11->base).y,
+    ovc26_floodFill((peVar11->base).x,(peVar11->base).y,
                        AgntGs[(uint)(peVar11->base).gindex].ai);
     row = (peVar11->base).destX - ((peVar11->base).x - 0x50);
     if (row < 0) {

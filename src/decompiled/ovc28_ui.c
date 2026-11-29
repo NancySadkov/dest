@@ -232,7 +232,7 @@ void __cdecl16far toggle_pause(void)
 
 
 /* 6018:0456 */
-void __cdecl16far ovc28_usesBlitGfx10(far_t entries,int count)
+void __cdecl16far ovc28_drawMenuList(far_t entries,int count)
 
 {
   /* Re-derived: paints the full-screen backdrop, then lays out up to `count` entries of a
@@ -556,7 +556,7 @@ void __cdecl16far ovc28_startCrossBlit(void)
 
 /* [R6] touches ScreenMode, MouseMoved */
 
-uint16_t __cdecl16far ovc28_usesScreenMode(far_t entries,uint count)
+uint16_t __cdecl16far ovc28_hitTestMenu(far_t entries,uint count)
 
 {
   /* Re-derived: maps the mouse position onto a menu entry or the two top-bar buttons, returning
@@ -642,7 +642,7 @@ char * __cdecl16far uiInputText(far_t entries,uint16_t count,far_t hint,uint8_t 
       ovr_drawString((char *)hint.ofs,hint.seg,0);
     }
   }
-  ovc28_usesBlitGfx10(entries,count);
+  ovc28_drawMenuList(entries,count);
   GMenuItem = 1;
   while (((int)(uint)GMenuItem <= (int)count &&
          (entryPtr = (uint)GMenuItem * 4 + entries.ofs,
@@ -804,7 +804,7 @@ L_uiInputText_1348:
         return (char *)0x2400;
       }
       if (key == 0xffff) {
-        screenModeResult = ovc28_usesScreenMode(entries,count);
+        screenModeResult = ovc28_hitTestMenu(entries,count);
         if ((char)screenModeResult != -1) {
           ovc28_redrawPanel();
           GMenuFlag = 0;

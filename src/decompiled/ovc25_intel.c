@@ -59,7 +59,7 @@ ovc25_findFreeEntity(char partyIndex,uint16_t x,uint16_t y,uint16_t destX,uint16
 /* [R4] calls ovr_alignUp4 */
 
 uint16_t __cdecl16far
-ovc25_usesAlignUp42(char partyIndex,byte count,uint16_t destX,uint16_t destY,uint16_t x,uint16_t y)
+ovc25_placePartyAt(char partyIndex,byte count,uint16_t destX,uint16_t destY,uint16_t x,uint16_t y)
 
 {
   /* Re-derived: flags every entity of the party that stands at the destination cell, or is
@@ -515,7 +515,7 @@ void __cdecl16far ovc25_spyReportNotice(void)
           ovc25_clearEntityFlag((byte)leaderIdx);
           otherLeaderIdx = *((byte far *)GLeaderSheets[leaderIdx] + 0x49);
           if (0xe < (GLeaderSheets[leaderIdx])->unitsOnTile) {
-            ovc25_usesAlignUp42((byte)leaderIdx,10,
+            ovc25_placePartyAt((byte)leaderIdx,10,
                                 (GLeaderSheets[otherLeaderIdx])->x,
                                 (GLeaderSheets[otherLeaderIdx])->y,
                                 (GLeaderSheets[leaderIdx])->x,

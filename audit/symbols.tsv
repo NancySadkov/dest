@@ -10020,7 +10020,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 5b66:00e9	OVC25	L_OVC25_5b66_0000_00E9	Label	false
 5b66:00f8	OVC25	L_OVC25_5b66_0000_00F8	Label	false
 5b66:00fb	OVC25	L_OVC25_5b66_0000_00FB	Label	false
-5b66:00ff	OVC25	ovc25_usesAlignUp42	Function	false
+5b66:00ff	OVC25	ovc25_placePartyAt	Function	false
 5b66:010f	OVC25	L_OVC25_5b66_00ff_010F	Label	false
 5b66:012e	OVC25	L_OVC25_5b66_00ff_012E	Label	false
 5b66:0177	OVC25	L_OVC25_5b66_00ff_0177	Label	false
@@ -10207,7 +10207,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 5b66:1be6	OVC25	L_OVC25_5b66_1b48_1BE6	Label	false
 5b66:1d94	OVC25	SUB_5b66_1d94	Label	true
 5b66:1dda	OVC25	LAB_5b66_1dd8+2	Label	true
-5d45:0000	OVC26	ovc26_usesFillGrid	Function	false
+5d45:0000	OVC26	ovc26_floodFill	Function	false
 5d45:008f	OVC26	L_OVC26_5d45_0000_008F	Label	false
 5d45:0099	OVC26	L_OVC26_5d45_0000_0099	Label	false
 5d45:013a	OVC26	L_OVC26_5d45_0000_013A	Label	false
@@ -10275,7 +10275,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 5ded:019a	OVC27	L_OVC27_5ded_0000_019A	Label	false
 5ded:019d	OVC27	L_OVC27_5ded_0000_019D	Label	false
 5ded:01a8	OVC27	L_OVC27_5ded_0000_01A8	Label	false
-5ded:01ac	OVC27	ovc27_usesRandBelow	Function	false
+5ded:01ac	OVC27	ovc27_drawDitherLine	Function	false
 5ded:0213	OVC27	L_OVC27_5ded_01ac_0213	Label	false
 5ded:0227	OVC27	L_OVC27_5ded_01ac_0227	Label	false
 5ded:023d	OVC27	L_OVC27_5ded_01ac_023D	Label	false
@@ -10448,7 +10448,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 5ded:1bbe	OVC27	L_OVC27_5ded_14a8_1BBE	Label	false
 5ded:1bd6	OVC27	L_OVC27_5ded_14a8_1BD6	Label	false
 5ded:1be7	OVC27	emptyFunction	Function	false
-5ded:1beb	OVC27	ovc27_usesAgntCount	Function	false
+5ded:1beb	OVC27	ovc27_findMatchingAgent	Function	false
 5ded:1bf1	OVC27	L_OVC27_5ded_1beb_1BF1	Label	false
 5ded:1c72	OVC27	L_OVC27_5ded_1beb_1C72	Label	false
 5ded:1c78	OVC27	L_OVC27_5ded_1beb_1C78	Label	false
@@ -10533,7 +10533,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 6018:0449	OVC28	switchdataD_6000:05c9	Label	false
 6018:0450	OVC28	L_toggle_pause_0450	Label	false
 6018:0454	OVC28	L_toggle_pause_0454	Label	false
-6018:0456	OVC28	ovc28_usesBlitGfx10	Function	false
+6018:0456	OVC28	ovc28_drawMenuList	Function	false
 6018:048c	OVC28	L_OVC28_6018_0456_048C	Label	false
 6018:04a2	OVC28	L_OVC28_6018_0456_04A2	Label	false
 6018:04c6	OVC28	caseD_3	Label	false
@@ -10562,7 +10562,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 6018:0ba3	OVC28	L_OVC28_6018_0aef_0BA3	Label	false
 6018:0bca	OVC28	L_OVC28_6018_0aef_0BCA	Label	false
 6018:0c74	OVC28	L_OVC28_6018_0aef_0C74	Label	false
-6018:0c76	OVC28	ovc28_usesScreenMode	Function	false
+6018:0c76	OVC28	ovc28_hitTestMenu	Function	false
 6018:0c86	OVC28	caseD_3	Label	false
 6018:0cd3	OVC28	L_OVC28_6018_0c76_0CD3	Label	false
 6018:0cd5	OVC28	L_OVC28_6018_0c76_0CD5	Label	false

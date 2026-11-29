@@ -1208,7 +1208,7 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 5943:1bff	ovc24_intelUnitReport	748	748	10	6	near*3;0x170,0x4d*2;0xf8,0x39*2;0x250,0x25*1
 5943:1eeb	ovc24_textArena	148	148	2	1	near*2
 5b66:0000	ovc25_findFreeEntity	255	255	4	1	0x1a8,0x43*4
-5b66:00ff	ovc25_usesAlignUp42	398	398	5	2	0x1a8,0x43*4;near*1
+5b66:00ff	ovc25_placePartyAt	398	398	5	2	0x1a8,0x43*4;near*1
 5b66:028d	ovc25_textArena	256	256	2	1	0x1a8,0x43*2
 5b66:038d	ovc25_fillColumn	419	419	5	2	0x1a8,0x43*4;near*1
 5b66:0530	ovc25_countAtColumn	498	498	5	2	near*3;0x1a8,0x43*2
@@ -1226,11 +1226,11 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 5b66:18cc	ovc25_compute1	93	93	0	0	
 5b66:1929	ovc25_intelAttackingNotice	543	543	8	6	0x170,0x5c*3;near*1;0x140,0x20*1;0x160,0x25*1
 5b66:1b48	ovc25_tickCountdown	161	161	0	0	
-5d45:0000	ovc26_usesFillGrid	799	799	5	2	0x158,0x84*4;0,0x2666*1
+5d45:0000	ovc26_floodFill	799	799	5	2	0x158,0x84*4;0,0x2666*1
 5d45:031f	ovc26_nearestCursorCell	977	977	3	3	near*1;0x108,0x20*1;0,0x2666*1
 5d45:06f0	ovc26_randomStepToDest	807	807	7	6	0x120,0x2f*2;0x170,0x5c*1;0x250,0x25*1;0x1a0,0x2a*1
 5ded:0000	ovc27_intelAttackingNotice	428	428	2	2	0,0x94f*1;0x120,0x2f*1
-5ded:01ac	ovc27_usesRandBelow	600	600	7	3	0,0x94f*3;0x170,0x5c*3;0x120,0x2f*1
+5ded:01ac	ovc27_drawDitherLine	600	600	7	3	0,0x94f*3;0x170,0x5c*3;0x120,0x2f*1
 5ded:0404	ovc27_compute1	201	201	0	0	
 5ded:04cd	ovc27_rollAgainstStat	96	96	1	1	0x170,0x5c*1
 5ded:052d	ovc27_rollAgainstLevel	624	624	3	2	0,0x94f*2;0x170,0x5c*1
@@ -1244,7 +1244,7 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 5ded:10ea	ovc27_textTakesHalfDamage3	956	956	36	11	0x148,0x2f*7;near*6;0x160,0x25*4;0x170,0x7a*4
 5ded:14a8	ovc27_textTakesHalfDamage4	1855	1853	68	11	0x148,0x2f*12;near*10;0x140,0x48*7;0x140,0x2f*7
 5ded:1be7	emptyFunction	4	4	0	0	
-5ded:1beb	ovc27_usesAgntCount	169	169	1	1	near*1
+5ded:1beb	ovc27_findMatchingAgent	169	169	1	1	near*1
 5ded:1c94	ovc27_rollToHitEntity	250	250	2	2	0x190,0x5c*1;0x170,0x5c*1
 5ded:1d8e	ovc27_rollToHitAgent	297	297	2	2	0x190,0x5c*1;0x170,0x5c*1
 5ded:1eb7	ovc27_compute3	298	298	1	1	0x160,0x4d*1
@@ -1257,12 +1257,12 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 6018:01af	ovc28_drawButtons	162	162	4	2	0x118,0x34*3;0xf0,0x2f*1
 6018:0251	ovc28_textHalflingCastle	386	386	9	7	0x118,0x2a*2;near*2;0x178,0x43*1;0x118,0x2f*1
 6018:03d3	toggle_pause	131	131	5	3	0xf8,0x5c*3;0x160,0x57*1;near*1
-6018:0456	ovc28_usesBlitGfx10	478	478	9	5	0x250,0x39*3;0xf8,0x57*3;0x118,0x2f*1;0x118,0x2a*1
+6018:0456	ovc28_drawMenuList	478	478	9	5	0x250,0x39*3;0xf8,0x57*3;0x118,0x2f*1;0x118,0x2a*1
 6018:0634	ovc28_drawGold	479	479	14	4	0xf8,0x34*4;0xf8,0x2f*4;0x190,0x43*3;0x250,0x34*3
 6018:0813	ovc28_drawButton	665	665	15	5	0x250,0x39*6;0xf8,0x57*4;0x118,0x2a*2;0xf8,0x2f*2
 6018:0aac	ovc28_blitMenuEntry	67	67	1	1	near*1
 6018:0aef	ovc28_startCrossBlit	391	391	5	5	0x170,0x70*1;0x118,0x20*1;0x118,0x2a*1;0xf0,0x2a*1
-6018:0c76	ovc28_usesScreenMode	691	691	5	3	near*3;0x150,0x2a*1;0x150,0x2f*1
+6018:0c76	ovc28_hitTestMenu	691	691	5	3	near*3;0x150,0x2a*1;0x150,0x2f*1
 6018:0f29	uiInputText	1135	1135	13	6	near*8;0x1f0,0x2f*1;0xf8,0x5c*1;0x228,0x34*1
 6018:1398	ovc28_choosePagedEntry	399	399	2	1	near*2
 6018:1527	ovc28_compute2	39	39	1	1	near*1

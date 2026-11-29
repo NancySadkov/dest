@@ -753,7 +753,7 @@ ovc24_entities	5943:190b	ovc24_nearestToLeader	756	ok	ovc24_entities.c	void __cd
 ovc24_entities	5943:1bff	ovc24_intelUnitReport	748	ok	ovc24_entities.c	void __cdecl16far ovc24_intelUnitReport(int entityIndex);
 ovc24_entities	5943:1eeb	ovc24_textArena	148	ok	ovc24_entities.c	bool __cdecl16far ovc24_textArena(uint16_t x,uint y,char faction,...);
 ovc25_intel	5b66:0000	ovc25_findFreeEntity	255	ok	ovc25_intel.c	uint __cdecl16far ovc25_findFreeEntity(char partyIndex,uint16_t x,uint16_t y,uint16_t destX,uint16_t destY);
-ovc25_intel	5b66:00ff	ovc25_usesAlignUp42	398	ok	ovc25_intel.c	undefined2 __cdecl16far ovc25_usesAlignUp42(char partyIndex,byte count,uint16_t destX,uint16_t destY,uint16_t x,uint16_t y);
+ovc25_intel	5b66:00ff	ovc25_placePartyAt	398	ok	ovc25_intel.c	undefined2 __cdecl16far ovc25_placePartyAt(char partyIndex,byte count,uint16_t destX,uint16_t destY,uint16_t x,uint16_t y);
 ovc25_intel	5b66:028d	ovc25_textArena	256	ok	ovc25_intel.c	bool __cdecl16far ovc25_textArena(uint *foundIndexOut,char includeFlag8,uint16_t partyIndex,int x);
 ovc25_intel	5b66:038d	ovc25_fillColumn	419	ok	ovc25_intel.c	void __cdecl16far ovc25_fillColumn(char partyIndex,byte count,uint16_t destX,uint16_t destY,char setFlag8);
 ovc25_intel	5b66:0530	ovc25_countAtColumn	498	ok	ovc25_intel.c	void __cdecl16far ovc25_countAtColumn(char partyIndex,byte count,uint16_t destX,uint16_t destY,...);
@@ -772,11 +772,11 @@ ovc25_intel	5b66:18cc	ovc25_compute1	93	ok	ovc25_intel.c	int __cdecl16far ovc25_
 ovc25_intel	5b66:1929	ovc25_intelAttackingNotice	543	ok	ovc25_intel.c	void __cdecl16far ovc25_intelAttackingNotice(byte partyIndex);
 ovc25_intel	5b66:1b48	ovc25_tickCountdown	161	ok	ovc25_intel.c	void __cdecl16far ovc25_tickCountdown(int partyIndex,...);
 ovc25_intel	5b66:1d94	SUB_5b66_1d94	92	ok	ovc25_intel.c	void __cdecl16far SUB_5b66_1d94(int param_1,int param_2,char param_3);
-ovc26_fillgrid	5d45:0000	ovc26_usesFillGrid	799	ok	ovc26_fillgrid.c	void __cdecl16far ovc26_usesFillGrid(int x,int y,uint8_t ignoreBlocked);
+ovc26_fillgrid	5d45:0000	ovc26_floodFill	799	ok	ovc26_fillgrid.c	void __cdecl16far ovc26_floodFill(int x,int y,uint8_t ignoreBlocked);
 ovc26_fillgrid	5d45:031f	ovc26_nearestCursorCell	977	ok	ovc26_fillgrid.c	uint __cdecl16far ovc26_nearestCursorCell(int entityIndex,...);
 ovc26_fillgrid	5d45:06f0	ovc26_randomStepToDest	807	ok	ovc26_fillgrid.c	uint __cdecl16far ovc26_randomStepToDest(int entityIndex,uint16_t outFlag,uint16_t outFlagSeg,uint16_t flagsOfs,uint16_t flagsSeg,...);
 ovc27_combat	5ded:0000	ovc27_intelAttackingNotice	428	ok	ovc27_combat.c	void __cdecl16far ovc27_intelAttackingNotice(int x1,int y1,int x2,int y2,int *rectOfs);
-ovc27_combat	5ded:01ac	ovc27_usesRandBelow	600	ok	ovc27_combat.c	void __cdecl16far ovc27_usesRandBelow(int x1,int y1,int x2,int y2,brect_t *rect,byte rectSeg);
+ovc27_combat	5ded:01ac	ovc27_drawDitherLine	600	ok	ovc27_combat.c	void __cdecl16far ovc27_drawDitherLine(int x1,int y1,int x2,int y2,brect_t *rect,byte rectSeg);
 ovc27_combat	5ded:0404	ovc27_compute1	201	ok	ovc27_combat.c	uint __cdecl16far ovc27_compute1(agnt_t *agnt,int param,...);
 ovc27_combat	5ded:04cd	ovc27_rollAgainstStat	96	ok	ovc27_combat.c	int __cdecl16far ovc27_rollAgainstStat(agnt_t *agnt,byte mode,...);
 ovc27_combat	5ded:052d	ovc27_rollAgainstLevel	624	ok	ovc27_combat.c	uint __cdecl16far ovc27_rollAgainstLevel(agnt_t *agnt,uint32_t reqRecord,int agntIndex);
@@ -791,7 +791,7 @@ ovc27_combat	5ded:10ea	ovc27_textTakesHalfDamage3	841	ok	ovc27_combat.c	void __c
 ovc27_combat	5ded:1433	ovc27_textCharmed	117	ok	ovc27_combat.c	void __cdecl16far ovc27_textCharmed(void);
 ovc27_combat	5ded:14a8	ovc27_textTakesHalfDamage4	1855	ok	ovc27_combat.c	void ovc27_textTakesHalfDamage4(void);
 ovc27_combat	5ded:1be7	emptyFunction	4	ok	ovc27_combat.c	void __cdecl16far emptyFunction(void);
-ovc27_combat	5ded:1beb	ovc27_usesAgntCount	169	ok	ovc27_combat.c	int __cdecl16far ovc27_usesAgntCount(agnt_t *agnt,byte recIndex,byte maxLevel,int *cursor);
+ovc27_combat	5ded:1beb	ovc27_findMatchingAgent	169	ok	ovc27_combat.c	int __cdecl16far ovc27_findMatchingAgent(agnt_t *agnt,byte recIndex,byte maxLevel,int *cursor);
 ovc27_combat	5ded:1c94	ovc27_rollToHitEntity	250	ok	ovc27_combat.c	int __cdecl16far ovc27_rollToHitEntity(uint32_t agnt,byte column,...);
 ovc27_combat	5ded:1d8e	ovc27_rollToHitAgent	297	ok	ovc27_combat.c	int __cdecl16far ovc27_rollToHitAgent(uint32_t agnt,byte column,...);
 ovc27_combat	5ded:1eb7	ovc27_compute3	298	ok	ovc27_combat.c	undefined2 __cdecl16far ovc27_compute3(uint32_t view,char frames,...);
@@ -804,12 +804,12 @@ ovc28_ui	6018:0176	ovc28_blitButton	57	ok	ovc28_ui.c	void __cdecl16far ovc28_bli
 ovc28_ui	6018:01af	ovc28_drawButtons	162	ok	ovc28_ui.c	void __cdecl16far ovc28_drawButtons(void);
 ovc28_ui	6018:0251	ovc28_textHalflingCastle	386	ok	ovc28_ui.c	void __cdecl16far ovc28_textHalflingCastle(void);
 ovc28_ui	6018:03d3	toggle_pause	131	ok	ovc28_ui.c	void __cdecl16far toggle_pause(void);
-ovc28_ui	6018:0456	ovc28_usesBlitGfx10	478	ok	ovc28_ui.c	void __cdecl16far ovc28_usesBlitGfx10(far_t entries,int count);
+ovc28_ui	6018:0456	ovc28_drawMenuList	478	ok	ovc28_ui.c	void __cdecl16far ovc28_drawMenuList(far_t entries,int count);
 ovc28_ui	6018:0634	ovc28_drawGold	479	ok	ovc28_ui.c	void __cdecl16far ovc28_drawGold(byte partyIndex);
 ovc28_ui	6018:0813	ovc28_drawButton	665	ok	ovc28_ui.c	void __cdecl16far ovc28_drawButton(int x,int y,char *label);
 ovc28_ui	6018:0aac	ovc28_blitMenuEntry	67	ok	ovc28_ui.c	void __cdecl16far ovc28_blitMenuEntry(far_t entries,int index);
 ovc28_ui	6018:0aef	ovc28_startCrossBlit	391	ok	ovc28_ui.c	void __cdecl16far ovc28_startCrossBlit(void);
-ovc28_ui	6018:0c76	ovc28_usesScreenMode	691	ok	ovc28_ui.c	undefined2 __cdecl16far ovc28_usesScreenMode(far_t entries,uint count);
+ovc28_ui	6018:0c76	ovc28_hitTestMenu	691	ok	ovc28_ui.c	undefined2 __cdecl16far ovc28_hitTestMenu(far_t entries,uint count);
 ovc28_ui	6018:0f29	uiInputText	1135	ok	ovc28_ui.c	char * __cdecl16far uiInputText(far_t entries,uint16_t count,far_t hint,uint8_t flags,...);
 ovc28_ui	6018:1398	ovc28_choosePagedEntry	399	ok	ovc28_ui.c	char * __cdecl16far ovc28_choosePagedEntry(far_t entries,uint16_t count,far_t hint,uint8_t *pageOut,...);
 ovc28_ui	6018:1527	ovc28_compute2	39	ok	ovc28_ui.c	void __cdecl16far ovc28_compute2(far_t entries,uint16_t count,far_t hint,...);

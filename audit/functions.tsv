@@ -1208,7 +1208,7 @@ address	block	name	size	default
 5943:1bff	OVC24	ovc24_intelUnitReport	748	false
 5943:1eeb	OVC24	ovc24_textArena	148	false
 5b66:0000	OVC25	ovc25_findFreeEntity	255	false
-5b66:00ff	OVC25	ovc25_usesAlignUp42	398	false
+5b66:00ff	OVC25	ovc25_placePartyAt	398	false
 5b66:028d	OVC25	ovc25_textArena	256	false
 5b66:038d	OVC25	ovc25_fillColumn	419	false
 5b66:0530	OVC25	ovc25_countAtColumn	498	false
@@ -1226,11 +1226,11 @@ address	block	name	size	default
 5b66:18cc	OVC25	ovc25_compute1	93	false
 5b66:1929	OVC25	ovc25_intelAttackingNotice	543	false
 5b66:1b48	OVC25	ovc25_tickCountdown	161	false
-5d45:0000	OVC26	ovc26_usesFillGrid	799	false
+5d45:0000	OVC26	ovc26_floodFill	799	false
 5d45:031f	OVC26	ovc26_nearestCursorCell	977	false
 5d45:06f0	OVC26	ovc26_randomStepToDest	807	false
 5ded:0000	OVC27	ovc27_intelAttackingNotice	428	false
-5ded:01ac	OVC27	ovc27_usesRandBelow	600	false
+5ded:01ac	OVC27	ovc27_drawDitherLine	600	false
 5ded:0404	OVC27	ovc27_compute1	201	false
 5ded:04cd	OVC27	ovc27_rollAgainstStat	96	false
 5ded:052d	OVC27	ovc27_rollAgainstLevel	624	false
@@ -1244,7 +1244,7 @@ address	block	name	size	default
 5ded:10ea	OVC27	ovc27_textTakesHalfDamage3	956	false
 5ded:14a8	OVC27	ovc27_textTakesHalfDamage4	1855	false
 5ded:1be7	OVC27	emptyFunction	4	false
-5ded:1beb	OVC27	ovc27_usesAgntCount	169	false
+5ded:1beb	OVC27	ovc27_findMatchingAgent	169	false
 5ded:1c94	OVC27	ovc27_rollToHitEntity	250	false
 5ded:1d8e	OVC27	ovc27_rollToHitAgent	297	false
 5ded:1eb7	OVC27	ovc27_compute3	298	false
@@ -1257,12 +1257,12 @@ address	block	name	size	default
 6018:01af	OVC28	ovc28_drawButtons	162	false
 6018:0251	OVC28	ovc28_textHalflingCastle	386	false
 6018:03d3	OVC28	toggle_pause	131	false
-6018:0456	OVC28	ovc28_usesBlitGfx10	478	false
+6018:0456	OVC28	ovc28_drawMenuList	478	false
 6018:0634	OVC28	ovc28_drawGold	479	false
 6018:0813	OVC28	ovc28_drawButton	665	false
 6018:0aac	OVC28	ovc28_blitMenuEntry	67	false
 6018:0aef	OVC28	ovc28_startCrossBlit	391	false
-6018:0c76	OVC28	ovc28_usesScreenMode	691	false
+6018:0c76	OVC28	ovc28_hitTestMenu	691	false
 6018:0f29	OVC28	uiInputText	1135	false
 6018:1398	OVC28	ovc28_choosePagedEntry	399	false
 6018:1527	OVC28	ovc28_compute2	39	false

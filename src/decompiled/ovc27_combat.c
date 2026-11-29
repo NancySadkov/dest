@@ -97,7 +97,7 @@ void __cdecl16far ovc27_intelAttackingNotice(int x1,int y1,int x2,int y2,int *re
 
 /* [R4] calls ovr_randBelow */
 
-void __cdecl16far ovc27_usesRandBelow(int x1,int y1,int x2,int y2,brect_t *rect,byte rectSeg)
+void __cdecl16far ovc27_drawDitherLine(int x1,int y1,int x2,int y2,brect_t *rect,byte rectSeg)
 
 {
   /* Re-derived from 5ded:01ac (600 bytes).  Copies the three dither planes out of
@@ -754,7 +754,7 @@ void __cdecl16far ovc27_drawAimSprite(int agntIndex,brect_t *rect,uint16_t type)
           aimX = (int)Agnts[agnt->target].screenX + 8;
         }
         if (agnt->animFrame < 0xfb) {
-          ovc27_usesRandBelow(xPos,*(int far *)(state + 0x15) + agnt->screenY,aimX,
+          ovc27_drawDitherLine(xPos,*(int far *)(state + 0x15) + agnt->screenY,aimX,
                               (int)Agnts[agnt->target].screenY + -6,(brect_t *)CONCAT22(type,rect),
                               agnt->animFrame << 1);
         }
@@ -1154,7 +1154,7 @@ void __cdecl16far ovc27_textTakesHalfDamage3(agnt_t far *agnt,uint16_t agntIndex
         }
       }
       do {
-        victim = ovc27_usesAgntCount(agnt,0xe,(byte)budget,&prev);
+        victim = ovc27_findMatchingAgent(agnt,0xe,(byte)budget,&prev);
       } while (victim != (agnt_t far *)0 && prev == (int16_t)agntIndex);
       if (victim != (agnt_t far *)0) {
         budget = (uint16_t)(budget - victim->entity->base.level);
@@ -1174,7 +1174,7 @@ void __cdecl16far ovc27_textTakesHalfDamage3(agnt_t far *agnt,uint16_t agntIndex
 
 /* [R6] touches AgntCount */
 
-agnt_t far * __cdecl16far ovc27_usesAgntCount(agnt_t far *agnt,byte recIndex,byte maxLevel,int far *cursor)
+agnt_t far * __cdecl16far ovc27_findMatchingAgent(agnt_t far *agnt,byte recIndex,byte maxLevel,int far *cursor)
 
 {
   int foundIdx;
