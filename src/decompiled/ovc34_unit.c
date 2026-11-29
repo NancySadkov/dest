@@ -25,7 +25,7 @@ int __cdecl16far unit_usesGUnits(int unitIndex)
 
   units = GUnits;
   value = BuildingTypes[(uint)(units + unitIndex)->bldType].sight;
-  quality = ovr_constr_usesGMapFlags2(units[unitIndex].x,units[unitIndex].y);
+  quality = ovr_constr_placementQuality(units[unitIndex].x,units[unitIndex].y);
   if ((quality & 0xff) == 3) {
     value = value * 3 >> 1;
   }

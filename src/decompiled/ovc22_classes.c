@@ -164,7 +164,7 @@ char * __cdecl16far ovc22_textPOPULATION(byte bldType,byte partyIndex,agnt_t far
     return (char *)(uint)value;
   }
   if ((BuildingTypes[bldType].flags2 & 0x80) != 0) {
-    code = (uint8_t)ovr_constr_usesGMapFlags2(agnt);
+    code = (uint8_t)ovr_constr_placementQuality(agnt);
     switch ((uint16_t)(code - 1)) {
     case 0:
       value = (uint16_t)(value << 1);

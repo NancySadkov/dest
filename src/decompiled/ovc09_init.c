@@ -399,7 +399,7 @@ void __cdecl16far init_rebuildMapFlags(void)
    thunk table): this is the map builder, called from 3381:2101 during init.
 
    Verified against tmp/o09_08dc.txt, 1,290 instructions, 60 calls: 43 ovr_randBelow,
-   6 constr_checkPlacement, 2 constr_usesGMapFlags2, 2 _fsetmem, 6 near
+   6 constr_checkPlacement, 2 constr_placementQuality, 2 _fsetmem, 6 near
    (init_rebuildMapFlags x2, init_usesRandBelow2, init_getMapFlags x2, init_rebuildAllDirectionFlags).
    The three grids are three views of one 60x148 map: GMapCells signed bytes (stride 148),
    GMapFlags words, GUnitGrid words transposed (GUnitGrid[col][row], stride 60). */
@@ -668,7 +668,7 @@ void __cdecl16far init_textFilename(void)
       if (init_getMapFlags((int)row,(int)(col - 1)) != 0) {
         continue;
       }
-      if (constr_usesGMapFlags2((int)row,(int)col) != 2) {
+      if (constr_placementQuality((int)row,(int)col) != 2) {
         continue;
       }
       idx = (uint16_t)GUnitGrid[col - 1][row];
@@ -676,7 +676,7 @@ void __cdecl16far init_textFilename(void)
       if (BuildingTypes[bld].size >= 2) {
         continue;
       }
-      if (constr_usesGMapFlags2((int)row,(int)col) >= 3) {
+      if (constr_placementQuality((int)row,(int)col) >= 3) {
         continue;
       }
       GUnitGrid[col - 1][row] = (short)((uint16_t)ovr_randBelow(5) + 0x92);

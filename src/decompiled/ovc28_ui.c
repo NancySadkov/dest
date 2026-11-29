@@ -822,7 +822,7 @@ L_uiInputText_1348:
 /* [R4] calls uiInputText */
 
 char * __cdecl16far
-ovc28_usesUiInputText(far_t entries,uint16_t count,far_t hint,uint8_t *pageOut,uint16_t arg5,uint16_t arg6)
+ovc28_choosePagedEntry(far_t entries,uint16_t count,far_t hint,uint8_t *pageOut,uint16_t arg5,uint16_t arg6)
 
 {
   uint16_t entryWord;       /* the menu entry's offset word */
@@ -923,12 +923,12 @@ ovc28_usesUiInputText(far_t entries,uint16_t count,far_t hint,uint8_t *pageOut,u
 void __cdecl16far ovc28_compute2(far_t entries,uint16_t count,far_t hint,uint16_t arg4,uint16_t arg5)
 
 {
-  /* GUESS: the byte whose address is passed to ovc28_usesUiInputText and then
+  /* GUESS: the byte whose address is passed to ovc28_choosePagedEntry and then
      discarded; the callee takes it as an out-parameter, so it is a selection value. */
   uint8_t selected;
   
   selected = 0x0;
-  ovc28_usesUiInputText(entries,count,hint,&selected,0,0);
+  ovc28_choosePagedEntry(entries,count,hint,&selected,0,0);
   return;
 }
 

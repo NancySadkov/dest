@@ -2052,7 +2052,7 @@ void __cdecl16near manage_textAllProperty(uint16_t partyArg)
   int recOfs;              /* (row + sectBase) * 6 */
   char far *numText;
   uint8_t *sheetPtr;       /* the sheet the slot points at */
-  uint16_t inputCode;      /* ovc28_usesUiInputText's result */
+  uint16_t inputCode;      /* ovc28_choosePagedEntry's result */
   uint16_t textWidth;      /* 0x50 */
   char apMsg[80];
   char apNum[80];
@@ -2214,7 +2214,7 @@ L_menuTail:
   (*(uint8_t *)((uint8_t *)&(entries.seg))) = (char)_SS;
   entries.ofs = (uint16_t)apList;
   (*(uint8_t *)((uint8_t *)&(entries.seg) + 1)) = (char)((uint)_SS >> 8);
-  inputCode = ovr_ovc28_usesUiInputText(entries,0x23,(uint16_t)0,0,(uint8_t far *)&apFlag);
+  inputCode = ovr_ovc28_choosePagedEntry(entries,0x23,(uint16_t)0,0,(uint8_t far *)&apFlag);
   *(undefined1 *)((int)&apSel) = (char)inputCode;
   keyboardInputMode = 0;
   if (((apSel != '\0') && (apSel != '\x01')) &&
@@ -2351,7 +2351,7 @@ int owner;
   CurSfxType3 = 0x3c;
   entries.seg = (uint16_t)_SS;
   entries.ofs = bpArg - 0x142;
-  valueSeg = ovr_ovc28_usesUiInputText(entries,0x23,far_from_u32((uint32_t)(0x0)),0,0,0);
+  valueSeg = ovr_ovc28_choosePagedEntry(entries,0x23,far_from_u32((uint32_t)(0x0)),0,0,0);
   *(undefined1 *)(bpArg + -0x15) = (char)valueSeg;
   keyboardInputMode = 0;
   if (((*(char *)(bpArg + -0x15) != '\0') && (*(char *)(bpArg + -0x15) != '\x01')) &&
@@ -2377,7 +2377,7 @@ int owner;
 uint16_t __cdecl16far manage_usesCurSfxType32()
 
 {
-  uint16_t inputRes;        /* ovr_ovc28_usesUiInputText's result */
+  uint16_t inputRes;        /* ovr_ovc28_choosePagedEntry's result */
   int bpArg;
   int arg0;                 /* the caller's first argument */
   far_t entries;
@@ -2387,7 +2387,7 @@ uint16_t __cdecl16far manage_usesCurSfxType32()
   CurSfxType3 = 0x3c;
   entries.seg = _SS;
   entries.ofs = bpArg - 0x142;
-  inputRes = ovr_ovc28_usesUiInputText(entries,0x23,far_from_u32((uint32_t)(0x0)),(uint8_t *)(bpArg + -0x16),0,0);
+  inputRes = ovr_ovc28_choosePagedEntry(entries,0x23,far_from_u32((uint32_t)(0x0)),(uint8_t *)(bpArg + -0x16),0,0);
   *(undefined1 *)(bpArg + -0x15) = (char)inputRes;
   keyboardInputMode = 0;
   if (((*(char *)(bpArg + -0x15) != '\0') && (*(char *)(bpArg + -0x15) != '\x01')) &&
@@ -2636,7 +2636,7 @@ char * __cdecl16far manage_textTotalPopulation(byte charIndex)
     CurSfxType3 = 0x3c;
     list.ofs = (uint16_t)items;
     list.seg = _SS;
-    retVal = (uint16_t)ovr_ovc28_usesUiInputText(list,(uint16_t)itemCount,0,0,
+    retVal = (uint16_t)ovr_ovc28_choosePagedEntry(list,(uint16_t)itemCount,0,0,
                                                 (uint8_t far *)&result);
     sel = (uint8_t)retVal;
     keyboardInputMode = 0;

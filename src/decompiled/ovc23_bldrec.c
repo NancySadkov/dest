@@ -151,7 +151,7 @@ uint16_t __cdecl16far ovc23_textAdlibNone(void)
   }
   /* 0x03e5..0x0479: the map-flag class picks the cursor sound through the cs:0x47d table
      (0x400=0x80, 0x40d=0x83, 0x41a=GSeason?0x7a:0x76, 0x443=GSeason?0x7a:0x7d, 0x46c=0x7a). */
-  mapClass = (byte)ovr_constr_usesGMapFlags2(GfxRndSeed,GfxRndSeed2 + 1);
+  mapClass = (byte)ovr_constr_placementQuality(GfxRndSeed,GfxRndSeed2 + 1);
   switch ((uint16_t)mapClass) {
   case 0:
     CurSfxType3 = 0x80;

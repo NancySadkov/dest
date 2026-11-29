@@ -76,7 +76,7 @@ void __cdecl16far ovc26_usesFillGrid(int x,int y,uint8_t ignoreBlocked)
       cellY = curYQueue[queueIndex];
       curYQueue = savedCurY;
       if (((*(char *)((cellX + xOfs) * 0xa1 + (int)FillGrid + cellY + yOfs + -0xa1) == '\0') &&
-          (blockedFlag = ovr_attact_usesSCARRY2(cellX,cellY,3,ignoreBlocked,0,0), (blockedFlag & 0xff) == 0)) &&
+          (blockedFlag = ovr_attact_isBlocked(cellX,cellY,3,ignoreBlocked,0,0), (blockedFlag & 0xff) == 0)) &&
          (nextCount < 300)) {
         *(byte *)((cellX + xOfs) * 0xa1 + (int)FillGrid + cellY + yOfs + -0xa1) = depth;
         nextXQueue[nextCount] = cellX + -1;
@@ -84,7 +84,7 @@ void __cdecl16far ovc26_usesFillGrid(int x,int y,uint8_t ignoreBlocked)
         nextCount = nextCount + 1;
       }
       if (((*(char *)((cellX + xOfs) * 0xa1 + (int)FillGrid + cellY + yOfs + 0xa1) == '\0') &&
-          (blockedFlag = ovr_attact_usesSCARRY2(cellX,cellY,1,ignoreBlocked,0,0), (blockedFlag & 0xff) == 0)) &&
+          (blockedFlag = ovr_attact_isBlocked(cellX,cellY,1,ignoreBlocked,0,0), (blockedFlag & 0xff) == 0)) &&
          (nextCount < 300)) {
         *(byte *)((cellX + xOfs) * 0xa1 + (int)FillGrid + cellY + yOfs + 0xa1) = depth;
         nextXQueue[nextCount] = cellX + 1;
@@ -92,7 +92,7 @@ void __cdecl16far ovc26_usesFillGrid(int x,int y,uint8_t ignoreBlocked)
         nextCount = nextCount + 1;
       }
       if (((*(char *)((int)FillGrid + (cellX + xOfs) * 0xa1 + cellY + yOfs + -1) == '\0') &&
-          (blockedFlag = ovr_attact_usesSCARRY2(cellX,cellY,0,ignoreBlocked,0,0), (blockedFlag & 0xff) == 0)) &&
+          (blockedFlag = ovr_attact_isBlocked(cellX,cellY,0,ignoreBlocked,0,0), (blockedFlag & 0xff) == 0)) &&
          (nextCount < 300)) {
         *(byte *)((int)FillGrid + (cellX + xOfs) * 0xa1 + cellY + yOfs + -1) = depth;
         nextXQueue[nextCount] = cellX;
@@ -100,7 +100,7 @@ void __cdecl16far ovc26_usesFillGrid(int x,int y,uint8_t ignoreBlocked)
         nextCount = nextCount + 1;
       }
       if (((*(char *)((int)FillGrid + (cellX + xOfs) * 0xa1 + cellY + yOfs + 1) == '\0') &&
-          (blockedFlag = ovr_attact_usesSCARRY2(cellX,cellY,2,ignoreBlocked,0,0), (blockedFlag & 0xff) == 0)) &&
+          (blockedFlag = ovr_attact_isBlocked(cellX,cellY,2,ignoreBlocked,0,0), (blockedFlag & 0xff) == 0)) &&
          (nextCount < 300)) {
         *(byte *)((int)FillGrid + (cellX + xOfs) * 0xa1 + cellY + yOfs + 1) = depth;
         nextXQueue[nextCount] = cellX;

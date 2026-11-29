@@ -136,7 +136,7 @@
 /* 22ef:004d -> constr_usesScreenOriginY */
 /* 22ef:0057 -> constr_compute1 */
 /* 22ef:005c -> constr_blitRowObjects */
-/* 22ef:0061 -> constr_usesGMapFlags2 */
+/* 22ef:0061 -> constr_placementQuality */
 /* 22ef:0070 -> constr_sampleCorner */
 /* 22ef:0075 -> constr_setHighlightAtOffset */
 /* 22f8:0020 -> play_sfx */
@@ -202,7 +202,7 @@
 /* 2315:0075 -> attact_drawAverageBar */
 /* 2315:007a -> attact_initEntity */
 /* 2315:007f -> attact_usesGMapFlags3 */
-/* 2315:0084 -> attact_usesSCARRY2 */
+/* 2315:0084 -> attact_isBlocked */
 /* 2315:00a2 -> attact_usesAlignUp4 */
 /* 2322:0020 -> ovc15_spawnEntity */
 /* 2322:0025 -> ovc15_copyTextCapitalized */
@@ -344,7 +344,7 @@
 /* 2391:002f -> toggle_pause */
 /* 2391:0034 -> ovc28_usesBlitGfxRect2 */
 /* 2391:0039 -> ovc28_blitButton */
-/* 2391:003e -> ovc28_usesUiInputText */
+/* 2391:003e -> ovc28_choosePagedEntry */
 /* 2391:0048 -> ovc28_usesBDADailyTimeCounter */
 /* 2391:0052 -> update_pause_button */
 /* 2391:0057 -> ovc28_textHalflingCastle */

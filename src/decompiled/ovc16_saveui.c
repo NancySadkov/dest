@@ -1379,7 +1379,7 @@ void __cdecl16far saveui_configureNewWorld(void)
     saveui_blitPanel();
     if ((bStack_b != '\x05') && (bStack_b != '\0')) {
       if (bStack_b == '\x04') {
-        lowCount = saveui_usesBlitText((char *)&__C0_ASM_CopyRight[2],worldItems,arg0);
+        lowCount = saveui_readNumberPrompt((char *)&__C0_ASM_CopyRight[2],worldItems,arg0);
         saveui_blitPanel();
         if (lowCount < 0) {
           if (inputCancelled != '\0') {
@@ -1387,7 +1387,7 @@ void __cdecl16far saveui_configureNewWorld(void)
           }
           lowCount = 0;
         }
-        medCount = saveui_usesBlitText((char *)&__C0_ASM_CopyRight[2],worldItems,arg0);
+        medCount = saveui_readNumberPrompt((char *)&__C0_ASM_CopyRight[2],worldItems,arg0);
         saveui_blitPanel();
         if (medCount < 0) {
           if (inputCancelled != '\0') {
@@ -1395,7 +1395,7 @@ void __cdecl16far saveui_configureNewWorld(void)
           }
           medCount = 0;
         }
-        highCount = saveui_usesBlitText((char *)&__C0_ASM_CopyRight[2],worldItems,arg0);
+        highCount = saveui_readNumberPrompt((char *)&__C0_ASM_CopyRight[2],worldItems,arg0);
         saveui_blitPanel();
         if (highCount < 0) {
           if (inputCancelled != '\0') {
@@ -1403,7 +1403,7 @@ void __cdecl16far saveui_configureNewWorld(void)
           }
           highCount = 0;
         }
-        waveCount = saveui_usesBlitText((char *)&__C0_ASM_CopyRight[2],worldItems,arg0);
+        waveCount = saveui_readNumberPrompt((char *)&__C0_ASM_CopyRight[2],worldItems,arg0);
         saveui_blitPanel();
         if (waveCount < 0) {
           if (inputCancelled != '\0') {
@@ -1455,7 +1455,7 @@ int __cdecl16far saveui_parseNumber(char *str)
 
 
 /* 4528:1d55 */
-int __cdecl16far saveui_usesBlitText(char *prompt,int textSeg,int row)
+int __cdecl16far saveui_readNumberPrompt(char *prompt,int textSeg,int row)
 
 {
   far_t gfx;

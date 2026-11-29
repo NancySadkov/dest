@@ -92,7 +92,7 @@ uint16_t __cdecl16far ovc13_readPixel(int16_t screenX,int16_t screenY,brect_t *s
 
 /* [R6] touches Seed_2000_d110, SCARRY2 */
 
-int __cdecl16far ovc13_usesSeedD110(int x,int y)
+int __cdecl16far ovc13_cellAt(int x,int y)
 
 {
   int cellVal;              /* the map cell's value under the cursor */
@@ -139,7 +139,7 @@ void __cdecl16far ovc13_drawPanelEntitiesAll(void)
 
 {
   /* Re-derived: the unfiltered twin of ovc13_drawPanelEntities - every entity is considered,
-     with ovc13_usesEntities as an extra gate.  The exported `AgntGs[<stack slot>].ai` read used an
+     with ovc13_unitPassesFilter as an extra gate.  The exported `AgntGs[<stack slot>].ai` read used an
      uninitialised local; the identical expression later in the loop reads the entity's
      base.gindex, which is what it means. */
   int rowY;
@@ -167,7 +167,7 @@ void __cdecl16far ovc13_drawPanelEntitiesAll(void)
                (rowY <= PanelGridY + 0xf));
     usesResult = 0;
     if (firstPart) {
-      usesResult = ovc13_usesEntities(entityIndex);
+      usesResult = ovc13_unitPassesFilter(entityIndex);
     }
     if (firstPart && ((char)usesResult != '\0') && (PanelGridX <= entX) && inPanel) {
       rowY = (rowY - PanelGridY) * 3 + 7;
@@ -500,10 +500,10 @@ void __cdecl16far ovc13_drawPanelCell(int x,int y)
   rowY = (char)y * '\x03';
   xTimes2 = x * 2;
   x1 = xTimes2 + 0xc;
-  cellBottomLeft = ovc13_usesSeedD110(x,y + 1);
-  cellTopLeft = ovc13_usesSeedD110(x,y);
-  cellBottomRight = ovc13_usesSeedD110(x + 1,y + 1);
-  cellTopRight = ovc13_usesSeedD110(x + 1,y);
+  cellBottomLeft = ovc13_cellAt(x,y + 1);
+  cellTopLeft = ovc13_cellAt(x,y);
+  cellBottomRight = ovc13_cellAt(x + 1,y + 1);
+  cellTopRight = ovc13_cellAt(x + 1,y);
   cellFlags = ovc13_usesSeedD1102(x,y);
   flags = (byte)cellFlags;
   topRight = (uint8_t)cellTopRight;
@@ -615,7 +615,7 @@ void __cdecl16far ovc13_usesScreenY2(void)
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 /* [R6] touches Entities, L_OVC13_3d16_1045_10C4 */
 
-int __cdecl16far ovc13_usesEntities(int entityIndex)
+int __cdecl16far ovc13_unitPassesFilter(int entityIndex)
 
 {
   int result;               /* the value every return path produces */
@@ -658,7 +658,7 @@ L_OVC13_3d16_1045_10C4:
 
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 /* Draws the entities inside the Seed_2000_d110/d10e window onto the panel, filtered by
-   ovc13_usesEntities. */
+   ovc13_unitPassesFilter. */
 
 void __cdecl16far ovc13_drawWindowEntities(void)
 
@@ -694,7 +694,7 @@ void __cdecl16far ovc13_drawWindowEntities(void)
                 (((*(short (*) [60] [148])GMapFlags)[entY][entX] & 8U) != 0);
     usesResult = 0;
     if (firstPart) {
-      usesResult = ovc13_usesEntities(entityIndex);
+      usesResult = ovc13_unitPassesFilter(entityIndex);
     }
     inPanel = ((Seed_2000_d110 <= (int)entX) && (entX <= Seed_2000_d110 + 0x69U)) &&
               ((Seed_2000_d10e <= (int)entY1) && (entY1 <= Seed_2000_d10e + 0x2fU));

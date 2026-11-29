@@ -335,7 +335,7 @@ struct grec_t {
     word buildTimer; /* Compared with 20000 and reset to 3 (ovc23_placeBuilding). */
     word x; /* Left column of the record's span. */
     word y; /* Row of the record (compared with GfxRndSeed2). */
-    byte frameCount; /* Upper bound for frame: draw_usesPlay_sfx advances while frame + 1 < frameCount. */
+    byte frameCount; /* Upper bound for frame: draw_advanceRecordFrames advances while frame + 1 < frameCount. */
     byte width; /* Span width: x0 <= x <= x0+width-1. */
     byte reserved08; /* No reader or writer in the recovered code. */
     byte party; /* Party sheet index (*(undefined4 *)(party*4)). */
@@ -343,9 +343,9 @@ struct grec_t {
     byte countdown; /* Decremented by ovc23_tickRecordsAt. */
     byte reserved0c; /* No reader or writer in the recovered code. */
     byte kind; /* Tested with & 3; 1 is a construction record. */
-    byte state; /* 0/1/2 state byte: ovc23_tickRecordsAt sets 1 when countdown reaches zero, draw_usesPlay_sfx sets 2 after the last frame. */
+    byte state; /* 0/1/2 state byte: ovc23_tickRecordsAt sets 1 when countdown reaches zero, draw_advanceRecordFrames sets 2 after the last frame. */
     word tick; /* Assigned GameTick by ovc23_tickRecordsAt. */
-    byte frame; /* Animation frame, incremented by draw_usesPlay_sfx while it stays below frameCount. */
+    byte frame; /* Animation frame, incremented by draw_advanceRecordFrames while it stays below frameCount. */
 };
 
 typedef struct squarerec_t squarerec_t, *Psquarerec_t;

@@ -429,7 +429,7 @@ uint __cdecl16far ovc18_placeRandomUnit(int x,int y,byte bldType,byte unitType,u
   uint16_t *flagCell;       /* &GMapFlags[y][x] */
   uint unitIdx;            /* (randDraw & 0xff) + 0xf8, the unit slot chosen */
   uint col;                /* the grid column scanned for the evicted unit */
-  uint flagKind;           /* ovr_constr_usesGMapFlags2(x,y) */
+  uint flagKind;           /* ovr_constr_placementQuality(x,y) */
   uint16_t randDraw;
   short (*paasVar4) [148] [60];
   uint siArg;
@@ -503,7 +503,7 @@ uint __cdecl16far ovc18_placeRandomUnit(int x,int y,byte bldType,byte unitType,u
       (GUnits)[siArg].timer = 0;
     }
     else {
-      flagKind = ovr_constr_usesGMapFlags2(x,y);
+      flagKind = ovr_constr_placementQuality(x,y);
       if ((flagKind & 0xff) == 3) {
         randDraw = ovr_randBelow(0x28,0);
         (GUnits)[siArg].timer = (char)randDraw + 0x1e;

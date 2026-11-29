@@ -296,7 +296,7 @@ void __cdecl16far draw_usesBlitLoadRleGfx2(void)
 
 
 /* 2e25:05e9 */
-void __cdecl16far draw_usesPlay_sfx(void)
+void __cdecl16far draw_advanceRecordFrames(void)
 
 {
   char *framePtr;           /* &GRecords[rec].frame */
@@ -437,7 +437,7 @@ void __cdecl16far draw_usesPrintf(void)
     if (DebugVerbose != false) {
       printf("%d \r",GGameState);
     }
-    draw_usesPlay_sfx();
+    draw_advanceRecordFrames();
     GGameState = 8;
     if (DebugVerbose != false) {
       printf("%d \r",GGameState);

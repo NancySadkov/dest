@@ -1468,7 +1468,7 @@ uint __cdecl16far constr_checkPlacement(int x,int y)
 
 /* [R6] touches GMapFlags, GMapCells */
 
-uint __cdecl16far constr_usesGMapFlags2(int x,int y)
+uint __cdecl16far constr_placementQuality(int x,int y)
 
 {
   /* Re-derived (36ce:3172): 4x4 placement quality.  0 when the cell or any of its eight

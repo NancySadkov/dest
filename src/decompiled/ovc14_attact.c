@@ -149,7 +149,7 @@ uint16_t __cdecl16far attact_canPlaceUnit(int x,int y)
 
 /* [R6] touches SCARRY2, GMapFlags */
 
-uint __cdecl16far attact_usesSCARRY2(int x,int y,byte dir,char ignoreBlocked)
+uint __cdecl16far attact_isBlocked(int x,int y,byte dir,char ignoreBlocked)
 
 {
   /* Re-derived: bounds-checks the cell reached through the direction tables at +0x885 (dx)
@@ -185,7 +185,7 @@ uint __cdecl16far attact_usesSCARRY2(int x,int y,byte dir,char ignoreBlocked)
 
 /* [R6] touches SCARRY2, GMapFlags */
 
-uint __cdecl16far attact_usesSCARRY22(int x,int y,byte dir,char ignoreBlocked,char directionOnly)
+uint __cdecl16far attact_isBlockedDir(int x,int y,byte dir,char ignoreBlocked,char directionOnly)
 
 {
   int stepX;                /* the direction's x step, at dir+0x885 */
@@ -814,9 +814,9 @@ void __cdecl16far attact_usesAlignUp42(void)
                 (((peVar14->base).faction & 3) << 1) & 0xff03;
         (peVar14->base).target = (uint8_t)ownerByte;
         valHi = (undefined1)(ownerByte >> 8);
-        /* 0x1231: call 0x27d -> attact_usesSCARRY2(x, y, target, animByte).  The frame
+        /* 0x1231: call 0x27d -> attact_isBlocked(x, y, target, animByte).  The frame
            pushes four words, not the six the exported prototype used to declare. */
-        ok = (char)attact_usesSCARRY2((int)(peVar14->base).x,(int)(peVar14->base).y,
+        ok = (char)attact_isBlocked((int)(peVar14->base).x,(int)(peVar14->base).y,
                                      (byte)(peVar14->base).target,(char)animByte);
         if (ok == '\0') {
           (destEnt->base).x = (destEnt->base).x + (int)*(char *)((peVar14->base).target + 0x885)
@@ -839,9 +839,9 @@ void __cdecl16far attact_usesAlignUp42(void)
           segArg = 0x2337;
           coinFlip = ovr_randBelow(2,0);
           if ((char)coinFlip != '\0') {
-            /* 0x12e6: call 0x362 -> attact_usesSCARRY22(startX, startY, dir, animByte,
+            /* 0x12e6: call 0x362 -> attact_isBlockedDir(startX, startY, dir, animByte,
                flag4000); five words, matching its declaration. */
-            ok = (char)attact_usesSCARRY22((int)startX,(int)startY,
+            ok = (char)attact_isBlockedDir((int)startX,(int)startY,
                                           (char)('\x02' - (char)dxSign),
                                           (char)animByte,(char)flag4000);
             if (ok == '\0') {
@@ -852,7 +852,7 @@ void __cdecl16far attact_usesAlignUp42(void)
           }
         }
         if (dySign != 0) {
-          ok = (char)attact_usesSCARRY22((int)startX,(int)startY,
+          ok = (char)attact_isBlockedDir((int)startX,(int)startY,
                                         (char)((char)dySign + '\x01'),
                                         (char)animByte,(char)flag4000);
           if (ok == '\0') {
@@ -863,7 +863,7 @@ void __cdecl16far attact_usesAlignUp42(void)
           }
         }
         if (dxSign != 0) {
-          ok = (char)attact_usesSCARRY22((int)startX,(int)startY,
+          ok = (char)attact_isBlockedDir((int)startX,(int)startY,
                                         (char)('\x02' - (char)dxSign),
                                         (char)animByte,(char)flag4000);
           if (ok == '\0') {
@@ -892,7 +892,7 @@ void __cdecl16far attact_usesAlignUp42(void)
           (peVar14->base).target = (uint8_t)ownerByte;
           valHi = (undefined1)(ownerByte >> 8);
           /* 0x13dc: the same four-word form, from the entity's start cell. */
-          ok = (char)attact_usesSCARRY2((int)startX,(int)startY,
+          ok = (char)attact_isBlocked((int)startX,(int)startY,
                                        (byte)(peVar14->base).target,(char)animByte);
           if (ok == '\0') {
             (destEnt->base).x =

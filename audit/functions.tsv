@@ -374,7 +374,7 @@ address	block	name	size	default
 22ef:004d	OVR10	ovr_constr_usesScreenOriginY	5	false
 22ef:0057	OVR10	ovr_constr_compute1	5	false
 22ef:005c	OVR10	ovr_constr_blitRowObjects	5	false
-22ef:0061	OVR10	ovr_constr_usesGMapFlags2	5	false
+22ef:0061	OVR10	ovr_constr_placementQuality	5	false
 22ef:0070	OVR10	ovr_constr_sampleCorner	5	false
 22ef:0075	OVR10	ovr_constr_setHighlightAtOffset	5	false
 22f8:0020	OVR11	ovr_play_sfx	5	false
@@ -440,7 +440,7 @@ address	block	name	size	default
 2315:0075	OVR14	ovr_attact_drawAverageBar	5	false
 2315:007a	OVR14	ovr_attact_initEntity	5	false
 2315:007f	OVR14	ovr_attact_usesGMapFlags3	5	false
-2315:0084	OVR14	ovr_attact_usesSCARRY2	5	false
+2315:0084	OVR14	ovr_attact_isBlocked	5	false
 2315:00a2	OVR14	ovr_attact_usesAlignUp4	5	false
 2322:0020	OVR15	ovr_ovc15_spawnEntity	5	false
 2322:0025	OVR15	ovr_ovc15_copyTextCapitalized	5	false
@@ -582,7 +582,7 @@ address	block	name	size	default
 2391:002f	OVR28	ovr_toggle_pause	5	false
 2391:0034	OVR28	ovr_ovc28_usesBlitGfxRect2	5	false
 2391:0039	OVR28	ovr_ovc28_blitButton	5	false
-2391:003e	OVR28	ovr_ovc28_usesUiInputText	5	false
+2391:003e	OVR28	ovr_ovc28_choosePagedEntry	5	false
 2391:0048	OVR28	ovr_ovc28_usesBDADailyTimeCounter	5	false
 2391:0052	OVR28	ovr_update_pause_button	5	false
 2391:0057	OVR28	ovr_ovc28_textHalflingCastle	5	false
@@ -767,7 +767,7 @@ address	block	name	size	default
 2e25:025a	OVC02_draw.c	draw_textTalkwin9Lbm	515	false
 2e25:046b	OVC02_draw.c	draw_usesBlitLoadRleGfx	264	false
 2e25:0573	OVC02_draw.c	draw_usesBlitLoadRleGfx2	118	false
-2e25:05e9	OVC02_draw.c	draw_usesPlay_sfx	847	false
+2e25:05e9	OVC02_draw.c	draw_advanceRecordFrames	847	false
 2e25:0938	OVC02_draw.c	draw_usesPrintf	409	false
 2e25:0ad1	OVC02_draw.c	draw_usesResetTextBlitCycle	14	false
 2e25:0adf	OVC02_draw.c	gameProcessKey	598	false
@@ -881,7 +881,7 @@ address	block	name	size	default
 36ce:1efc	OVC10_constr.c	constr_usesBlitRect4	157	false
 36ce:1f99	OVC10_constr.c	constr_usesBlitGfxRect2	4306	false
 36ce:306b	OVC10_constr.c	constr_checkPlacement	263	false
-36ce:3172	OVC10_constr.c	constr_usesGMapFlags2	624	false
+36ce:3172	OVC10_constr.c	constr_placementQuality	624	false
 3a5b:0000	OVC11_audio.c	audio_usesLDIV_at_	623	false
 3a5b:026f	OVC11_audio.c	fmFreeAudio	191	false
 3a5b:032e	OVC11_audio.c	stop_audio	32	false
@@ -932,7 +932,7 @@ address	block	name	size	default
 3d16:0000	OVC13	ovc13_blitAnimFrame	91	false
 3d16:005b	OVC13	ovc13_usesMiceBlitRect	299	false
 3d16:0186	OVC13	ovc13_readPixel	30	false
-3d16:01a4	OVC13	ovc13_usesSeedD110	87	false
+3d16:01a4	OVC13	ovc13_cellAt	87	false
 3d16:01fb	OVC13	ovc13_usesSeedD1102	90	false
 3d16:0255	OVC13	ovc13_drawPanelEntitiesAll	541	false
 3d16:0472	OVC13	ovc13_drawPanelEntities	560	false
@@ -941,7 +941,7 @@ address	block	name	size	default
 3d16:08ee	OVC13	ovc13_usesBlitRects	820	false
 3d16:0c22	OVC13	ovc13_drawPanelCell	481	false
 3d16:0e03	OVC13	ovc13_usesScreenY2	578	false
-3d16:1045	OVC13	ovc13_usesEntities	248	false
+3d16:1045	OVC13	ovc13_unitPassesFilter	248	false
 3d16:113d	OVC13	ovc13_drawWindowEntities	544	false
 3d16:135d	OVC13	ovc13_drawPanelHighlight	507	false
 3d16:1558	OVC13	ovc13_drawTerrainPanel	1005	false
@@ -953,8 +953,8 @@ address	block	name	size	default
 3f0b:007e	OVC14_attact.c	attact_usesGMapFlags2	90	false
 3f0b:00d8	OVC14_attact.c	attact_isTerrainFlat	276	false
 3f0b:01ec	OVC14_attact.c	attact_canPlaceUnit	145	false
-3f0b:027d	OVC14_attact.c	attact_usesSCARRY2	229	false
-3f0b:0362	OVC14_attact.c	attact_usesSCARRY22	239	false
+3f0b:027d	OVC14_attact.c	attact_isBlocked	229	false
+3f0b:0362	OVC14_attact.c	attact_isBlockedDir	239	false
 3f0b:0451	OVC14_attact.c	attact_countPartyUnits	239	false
 3f0b:0540	OVC14_attact.c	attact_textAbnormalProgramTermination	58	false
 3f0b:057a	OVC14_attact.c	clearSquareRecords	11	false
@@ -1034,7 +1034,7 @@ address	block	name	size	default
 4528:14b1	OVC16_saveui.c	uiMainMenuLoop	332	false
 4528:1ae8	OVC16_saveui.c	saveui_configureNewWorld	551	false
 4528:1d0f	OVC16_saveui.c	saveui_parseNumber	70	false
-4528:1d55	OVC16_saveui.c	saveui_usesBlitText	588	false
+4528:1d55	OVC16_saveui.c	saveui_readNumberPrompt	588	false
 474a:0000	OVC17_stash.c	stshOpen	78	false
 474a:004e	OVC17_stash.c	stshClose	65	false
 474a:008f	OVC17_stash.c	stshRead	993	false
@@ -1264,7 +1264,7 @@ address	block	name	size	default
 6018:0aef	OVC28	ovc28_startCrossBlit	391	false
 6018:0c76	OVC28	ovc28_usesScreenMode	691	false
 6018:0f29	OVC28	uiInputText	1135	false
-6018:1398	OVC28	ovc28_usesUiInputText	399	false
+6018:1398	OVC28	ovc28_choosePagedEntry	399	false
 6018:1527	OVC28	ovc28_compute2	39	false
 6190:0000	OVC29_anim.c	animInitSeqs	57	false
 6190:0039	OVC29_anim.c	animAdvance	116	false

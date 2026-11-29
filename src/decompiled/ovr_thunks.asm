@@ -155,7 +155,7 @@ _DATA ends
     extrn _constr_usesScreenOriginY:far
     extrn _constr_compute1:far
     extrn _constr_blitRowObjects:far
-    extrn _constr_usesGMapFlags2:far
+    extrn _constr_placementQuality:far
     extrn _constr_sampleCorner:far
     extrn _constr_setHighlightAtOffset:far
     extrn _play_sfx:far
@@ -221,7 +221,7 @@ _DATA ends
     extrn _attact_drawAverageBar:far
     extrn _attact_initEntity:far
     extrn _attact_usesGMapFlags3:far
-    extrn _attact_usesSCARRY2:far
+    extrn _attact_isBlocked:far
     extrn _attact_usesAlignUp4:far
     extrn _ovc15_spawnEntity:far
     extrn _ovc15_copyTextCapitalized:far
@@ -363,7 +363,7 @@ _DATA ends
     extrn _toggle_pause:far
     extrn _ovc28_usesBlitGfxRect2:far
     extrn _ovc28_blitButton:far
-    extrn _ovc28_usesUiInputText:far
+    extrn _ovc28_choosePagedEntry:far
     extrn _ovc28_usesBDADailyTimeCounter:far
     extrn _update_pause_button:far
     extrn _ovc28_textHalflingCastle:far
@@ -1164,10 +1164,10 @@ _ovr_constr_blitRowObjects proc far
     jmp _constr_blitRowObjects
 _ovr_constr_blitRowObjects endp
 
-    public _ovr_constr_usesGMapFlags2
-_ovr_constr_usesGMapFlags2 proc far
-    jmp _constr_usesGMapFlags2
-_ovr_constr_usesGMapFlags2 endp
+    public _ovr_constr_placementQuality
+_ovr_constr_placementQuality proc far
+    jmp _constr_placementQuality
+_ovr_constr_placementQuality endp
 
     public _ovr_constr_sampleCorner
 _ovr_constr_sampleCorner proc far
@@ -1494,10 +1494,10 @@ _ovr_attact_usesGMapFlags3 proc far
     jmp _attact_usesGMapFlags3
 _ovr_attact_usesGMapFlags3 endp
 
-    public _ovr_attact_usesSCARRY2
-_ovr_attact_usesSCARRY2 proc far
-    jmp _attact_usesSCARRY2
-_ovr_attact_usesSCARRY2 endp
+    public _ovr_attact_isBlocked
+_ovr_attact_isBlocked proc far
+    jmp _attact_isBlocked
+_ovr_attact_isBlocked endp
 
     public _ovr_attact_usesAlignUp4
 _ovr_attact_usesAlignUp4 proc far
@@ -2204,10 +2204,10 @@ _ovr_ovc28_blitButton proc far
     jmp _ovc28_blitButton
 _ovr_ovc28_blitButton endp
 
-    public _ovr_ovc28_usesUiInputText
-_ovr_ovc28_usesUiInputText proc far
-    jmp _ovc28_usesUiInputText
-_ovr_ovc28_usesUiInputText endp
+    public _ovr_ovc28_choosePagedEntry
+_ovr_ovc28_choosePagedEntry proc far
+    jmp _ovc28_choosePagedEntry
+_ovr_ovc28_choosePagedEntry endp
 
     public _ovr_ovc28_usesBDADailyTimeCounte
 _ovr_ovc28_usesBDADailyTimeCounte proc far
