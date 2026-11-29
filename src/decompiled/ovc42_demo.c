@@ -1254,10 +1254,10 @@ void __cdecl16far ovc42_usesAgntCount(void)
       }
     }
   }
-  ovr_agnt_usesAlignToSeg();
-  ovr_agnt_usesAlignToSeg();
-  ovr_agnt_usesAlignToSeg();
-  ovr_agnt_usesAlignToSeg();
+  ovr_agnt_drawCursorFrame();
+  ovr_agnt_drawCursorFrame();
+  ovr_agnt_drawCursorFrame();
+  ovr_agnt_drawCursorFrame();
   return;
 }
 

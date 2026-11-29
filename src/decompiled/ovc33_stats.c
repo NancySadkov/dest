@@ -913,7 +913,7 @@ void __cdecl16far stats_unreadyNotice(byte agnt_id)
      that the export truncated through a `uint32_t` local and an `(int)` cast.  `entity` and `gdata`
      are far pointer fields, so the accesses below are direct.
 
-     The argument lists of ovc15_copyTextCapitalized / stsprintf / drawString / attact_usesEntities /
+     The argument lists of ovc15_copyTextCapitalized / stsprintf / drawString / attact_initEntity /
      stats_readyStatusText and the declared sizes of `text` and `msg` are kept exactly as exported:
      the frame is `sub sp,0xd0` with a far buffer at `SS:[bp-0xa8]`, so those buffers are larger than
      declared and their true extents are not established here. */
@@ -939,7 +939,7 @@ void __cdecl16far stats_unreadyNotice(byte agnt_id)
     *flagByte = *flagByte | 4;
     owner = Agnts[agnt_id].owner;
     textFar = (char *)CONCAT22(text,_SS);
-    ovr_attact_usesEntities(owner,0,0,(uint16_t)&unitFlags,(uint16_t)_SS,0,0,0,0);
+    ovr_attact_initEntity(owner,0,0,(uint16_t)&unitFlags,(uint16_t)_SS,0,0,0,0);
   }
   *flagByte = *flagByte & 0xfd;
   noCmap.ofs = 0;
@@ -1045,7 +1045,7 @@ void __cdecl16far stats_setAgentBase(byte agntIndex)
   widths = 0x2410;
   flagPtr = (byte *)((uint8_t *)&(Entities)[entityIndex] + 0x33);
   *flagPtr = *flagPtr & 0xfa;
-  ovr_attact_usesEntities(entityIndex,0,0,(uint16_t)&unitFlags,(uint16_t)_SS,0,0,0,0);
+  ovr_attact_initEntity(entityIndex,0,0,(uint16_t)&unitFlags,(uint16_t)_SS,0,0,0,0);
   ovr_alignUp4(GfxRndSeed,GfxRndSeed2,0);
   stashPtr = ovr_ovc15_copyTextCapitalized
                      ((char *)*(uint16_t *)(agntData + 0x24),*(uint16_t *)(agntData + 0x26),0,0,0,0,0,0);
@@ -1087,7 +1087,7 @@ void __cdecl16far stats_calledAwayNotice(byte agntIndex)
   widths = 0x2410;
   flagPtr = (byte *)((uint8_t *)&(Entities)[entityIndex] + 0x33);
   *flagPtr = *flagPtr & 0xfd;
-  ovr_attact_usesEntities(entityIndex,0,0,(uint16_t)&unitFlags,(uint16_t)_SS,0,0,0,0);
+  ovr_attact_initEntity(entityIndex,0,0,(uint16_t)&unitFlags,(uint16_t)_SS,0,0,0,0);
   nameBuf = ovr_ovc15_copyTextCapitalized
                      ((char *)*(uint16_t *)(agntData + 0x24),*(uint16_t *)(agntData + 0x26),0,0,0,0,0,0);
   text = ovr_stsprintf(msg,(char *)CONCAT22(0x644e,_SS),
@@ -1393,11 +1393,11 @@ L_stats_6386_1c9f_1ECD:
           agentIdx = agentIdx + 1;
           limit = (uint)AgntCount;
           if ((int)limit <= (int)agentIdx) {
-            ovr_agnt_usesAlignToSeg();
+            ovr_agnt_drawCursorFrame();
             result = (byte)limit;
-            ovr_agnt_usesAlignToSeg();
-            ovr_agnt_usesAlignToSeg();
-            ovr_agnt_usesAlignToSeg();
+            ovr_agnt_drawCursorFrame();
+            ovr_agnt_drawCursorFrame();
+            ovr_agnt_drawCursorFrame();
             return result;
           }
           limit = agentIdx;

@@ -1074,7 +1074,7 @@ uint __cdecl16far ovc49_body1(agnt_t far *agnt,uint16_t arg2)
     if ((agnt->gdata->flags3 & 4) != 0) {
       if (agnt->animFrame == 0xff) {
         *(uint8_t far *)MK_FP(0x280,0x7e2) = 1;
-        ovr_agnt_usesAnimFrame(agnt);
+        ovr_agnt_resetRecord(agnt);
       }
       else {
         agnt->health = 0;
@@ -1702,7 +1702,7 @@ void __cdecl16far ovc49_drawAgents(void)
     *pTarget = *pTarget + 1;
     if (Agnts[agentIndex].animFrame != -1) {
       if (Agnts[agentIndex].target == -1) {
-        ovr_agnt_usesAnimFrame((agnt_t far *)&Agnts[agentIndex].x,0x26);
+        ovr_agnt_resetRecord((agnt_t far *)&Agnts[agentIndex].x,0x26);
         animBranchCode = 7;
       }
       else if ((Agnts[agentIndex].variant == '\0') ||
@@ -1767,7 +1767,7 @@ void __cdecl16far ovc49_drawAgents(void)
           }
           else {
             animBranchCode = 8;
-            ovr_agnt_usesAnimFrame((agnt_t far *)&Agnts[agentIndex].x,0x26);
+            ovr_agnt_resetRecord((agnt_t far *)&Agnts[agentIndex].x,0x26);
           }
         }
         else {

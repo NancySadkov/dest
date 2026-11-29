@@ -40,7 +40,7 @@ uint16_t __cdecl16far uiReadKey2(void)
     }
     keyAvail = ovr_biosKeyAvail();
     if ((char)keyAvail != '\0') break;
-    miceResult = ovr_init2_usesCFGMice((uint16_t *)&MouseX,(uint16_t *)&MouseY,0x2410);
+    miceResult = ovr_init2_pollMouse((uint16_t *)&MouseX,(uint16_t *)&MouseY,0x2410);
     if (CONCAT11(extraout_AH,miceResult) == 0) {
       firstPass = true;
     }

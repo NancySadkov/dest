@@ -36,7 +36,7 @@ int ovc22_usesentities() { return 0; }
 int ovc22_usesentities2() { return 0; }
 int ovc22_usesentities3() { return 0; }
 int ovc22_usesentities4() { return 0; }
-int ovc22_usesgongoingbattle() { return 0; }
+int ovc22_isonscreenrow() { return 0; }
 int ovc22_usesgongoingbattle2() { return 0; }
 int ovc22_usesgunits() { return 0; }
 int ovc22_usesludiv_at_() { return 0; }

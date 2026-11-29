@@ -261,7 +261,7 @@ void __cdecl16far ovc24_textKill(uint entityIndex)
           gindex = (byte)((ulong)Entities >> 0x10);
           ovr_attact_usesRandBelow
                     (&Entities[otherIdx].base,gindex,gindex,Entities[otherIdx].base.target);
-          ovr_attact_usesEntities(otherIdx,0,0,0,0,0,0,0,0);
+          ovr_attact_initEntity(otherIdx,0,0,0,0,0,0,0,0);
           entitiesSeg = (uint16_t)((ulong)Entities >> 0x10);
           peVar15 = Entities;
           gindex = peVar15[otherIdx].base.gindex;

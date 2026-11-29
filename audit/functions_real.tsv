@@ -335,7 +335,7 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 22de:0020	ovr_miceRestoreArea	5	3	0	0	
 22de:0025	ovr_miceBlitRect	5	4	0	0	
 22de:002a	ovr_miceInit	5	4	0	0	
-22de:002f	ovr_init2_usesCFGMice	5	3	0	0	
+22de:002f	ovr_init2_pollMouse	5	3	0	0	
 22de:0034	ovr_ovr_miceButton0PressStates_entry	5	3	0	0	
 22de:0039	ovr_clearMiceProcessed	5	3	0	0	
 22de:003e	ovr_init2_updateMouseButtons	5	3	0	0	
@@ -387,11 +387,11 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 22f8:0043	ovr_ovr_midGetSequenceStatus_entry	5	3	0	0	
 22f8:0048	ovr_audio_panFromX	5	18	0	0	
 22f8:005c	ovr_musInit	5	108	0	0	
-22ff:0020	ovr_agnt_usesAlignToSeg	5	3	0	0	
+22ff:0020	ovr_agnt_drawCursorFrame	5	3	0	0	
 22ff:0025	ovr_agnt_usesFmFreeAudio	5	3	0	0	
 22ff:002a	ovr_agnt_usesAgntCount6	5	3	0	0	
 22ff:002f	ovr_agnt_statusText	5	3	0	0	
-22ff:0034	ovr_agnt_usesAnimFrame	5	4	0	0	
+22ff:0034	ovr_agnt_resetRecord	5	4	0	0	
 22ff:0039	ovr_agnt_clampX	5	4	0	0	
 22ff:003e	ovr_agnt_abilityModifier	5	4	0	0	
 22ff:0043	ovr_agnt_compute9	5	4	0	0	
@@ -438,7 +438,7 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 2315:006b	ovr_attact_usesGUnits	5	4	0	0	
 2315:0070	ovr_attact_usesEntityCount	5	3	0	0	
 2315:0075	ovr_attact_drawAverageBar	5	3	0	0	
-2315:007a	ovr_attact_usesEntities	5	3	0	0	
+2315:007a	ovr_attact_initEntity	5	3	0	0	
 2315:007f	ovr_attact_usesGMapFlags3	5	3	0	0	
 2315:0084	ovr_attact_usesSCARRY2	5	29	0	0	
 2315:00a2	ovr_attact_usesAlignUp4	5	205	0	0	
@@ -453,7 +453,7 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 2322:0048	ovr_allocSprSeqs	5	3	0	0	
 2322:004d	ovr_ovc15_textView	5	3	0	0	
 2322:0052	ovr_ovc15_textError	5	3	0	0	
-2322:0057	ovr_ovc15_usesAlignUp42	5	28	0	0	
+2322:0057	ovr_ovc15_cellWindowFlagged	5	28	0	0	
 2322:0075	ovr_ovc15_usesStExit	5	4	0	0	
 2322:007a	ovr_ovc15_usesLDIV_at_2	5	24	0	0	
 2322:0093	ovr_agnt_clear	5	3	0	0	
@@ -531,7 +531,7 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 2356:0057	ovr_manage_rollDice	5	3	0	0	
 2356:005c	ovr_manage_abilityModifier_2	5	83	0	0	
 2363:0020	ovr_ovc22_spawnForLeaders	5	1	0	0	
-2363:0025	ovr_ovc22_usesGOngoingBattle	5	3	0	0	
+2363:0025	ovr_ovc22_isOnScreenRow	5	3	0	0	
 2363:002a	ovr_upd_usesAlignUp4	5	3	0	0	
 2363:002f	ovr_ovc22_textRingProt	5	3	0	0	
 2363:0034	ovr_ovc22_compute3	5	3	0	0	
@@ -646,7 +646,7 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 23d5:0070	ovr_dbgPromoteEnemy	5	3	0	0	
 23d5:0075	ovr_ovc41_teardownGame	5	3	0	0	
 23d5:007a	ovr_ovc41_enterLeaderView	5	3	0	0	
-23d5:007f	ovr_ovc41_usesBiosKeyAvail	5	3	0	0	
+23d5:007f	ovr_ovc41_scrollBackdrop	5	3	0	0	
 23d5:0084	ovr_ovc41_cannotSeeTerrainNotice	5	4	0	0	
 23d5:0089	ovr_ovc41_closeMenu	5	1	0	0	
 23d5:008e	ovr_uiMainMenu	5	4	0	0	
@@ -827,7 +827,7 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 3338:0225	miceUpdate	49	49	1	1	0xe0,0x48*1
 3338:0256	miceBlitRect	244	244	4	3	near*2;0x18,0x372*1;0x18,0x2ec*1
 3338:034a	miceInit	62	62	3	3	0,0x2747*1;0x10,0x14b*1;0x108,0x20*1
-3338:0388	init2_usesCFGMice	121	121	2	2	0x140,0x3e*1;near*1
+3338:0388	init2_pollMouse	121	121	2	2	0x140,0x3e*1;near*1
 3338:0401	ovr_miceButton0PressStates_entry	20	20	1	1	0xe0,0x2a*1
 3338:0415	init2_updateMouseButtons	41	41	1	1	0xe0,0x2a*1
 3338:043e	clearMiceProcessed	16	16	0	0	
@@ -903,7 +903,7 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 3b1d:00ce	agnt_computeFrameExtents	856	856	1	1	near*1
 3b1d:0426	agnt_usesStrengthMax	1304	1304	1	1	near*1
 3b1d:093e	agnt_usesAgntCount2	277	277	2	1	0x120,0x2f*2
-3b1d:0a53	agnt_usesAnimFrame	58	58	0	0	
+3b1d:0a53	agnt_resetRecord	58	58	0	0	
 3b1d:0a8d	agnt_compute5	18	18	0	0	
 3b1d:0a9f	agnt_advanceAnimFrame	33	33	1	1	near*1
 3b1d:0ac0	agnt_statusText	350	350	7	1	0x170,0x7a*7
@@ -923,7 +923,7 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 3b1d:177f	agnt_usesAgntSaved	492	492	8	3	0,0x261e*4;0,0x26d7*2;near*2
 3b1d:196b	agnt_usesAgntCount6	117	117	0	0	
 3b1d:19e0	agnt_usesFmFreeAudio	248	248	9	6	0x170,0x70*2;0x140,0x39*2;0x118,0x20*2;0x160,0x98*1
-3b1d:1ad8	agnt_usesAlignToSeg	233	233	12	10	near*3;0,0x94f*1;0x170,0x43*1;0x100,0x25*1
+3b1d:1ad8	agnt_drawCursorFrame	233	233	12	10	near*3;0,0x94f*1;0x170,0x43*1;0x100,0x25*1
 3b1d:1bc1	agnt_compute14	52	52	0	0	
 3b1d:1bf5	agnt_compute15	49	49	1	1	near*1
 3b1d:1c26	agnt_acquireTarget	230	230	3	3	near*1;0x140,0x48*1;0x140,0x2f*1
@@ -965,7 +965,7 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 3f0b:0880	attact_decrementCounter	20	20	0	0	
 3f0b:0894	attact_usesAgntCount	173	173	0	0	
 3f0b:0941	attact_usesAlignUp4	413	413	5	2	0x1a8,0x43*4;0x230,0x2f*1
-3f0b:0ade	attact_usesEntities	332	332	2	1	near*2
+3f0b:0ade	attact_initEntity	332	332	2	1	near*2
 3f0b:0c2a	attact_usesGMapFlags3	221	1112	16	10	0x140,0x20*5;0x1a8,0x43*2;0x1a0,0x34*2;0xe0,0x93*1
 3f0b:1082	attact_usesAlignUp42	2172	2172	40	16	near*12;0x1a8,0x43*8;0,0x2747*5;0x120,0x2f*2
 3f0b:18fe	attact_updateAttractEntry	305	305	7	6	0xf8,0x5c*2;0xf8,0x48*1;0x1a0,0x61*1;near*1
@@ -1006,7 +1006,7 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 4207:2301	ovc15_textArena	732	732	11	6	near*4;0x170,0x5c*3;0x270,0x2f*1;0,0x26d7*1
 4207:25dd	ovc15_textView	211	211	2	2	0x190,0x57*1;0x148,0x3e*1
 4207:26bc	ovc15_textError	163	449	2	2	0,0x938*1;0,0x9c4*1
-4207:288b	ovc15_usesAlignUp42	111	111	1	1	0x1a8,0x43*1
+4207:288b	ovc15_cellWindowFlagged	111	111	1	1	0x1a8,0x43*1
 4207:28fa	ovc15_positionCrosshair	103	103	0	0	
 4207:2961	ovc15_selectLeftmostAgent	173	173	0	0	
 4207:2a0e	ovc15_selectRightmostAgent	171	171	0	0	
@@ -1113,8 +1113,8 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 4d05:03a4	manage_playerTitle	170	170	1	1	0,0x94f*1
 4d05:044e	manage_usesGLeaderCount	120	120	0	0	
 4d05:04c6	manage_blitLabelRight	83	83	2	2	0xf8,0x34*1;0xf8,0x57*1
-4d05:0519	manage_usesBlitLabel2	85	85	2	2	0xf8,0x34*1;0xf8,0x57*1
-4d05:056e	manage_usesLitoa10	2061	2061	70	10	near*35;0xf8,0x57*19;0x170,0x7a*8;0x170,0x4d*2
+4d05:0519	manage_drawLabelEndingAt	85	85	2	2	0xf8,0x34*1;0xf8,0x57*1
+4d05:056e	manage_drawStatPanel	2061	2061	70	10	near*35;0xf8,0x57*19;0x170,0x7a*8;0x170,0x4d*2
 4d05:0d7b	manage_statSelectable	67	67	0	0	
 4d05:0dbe	abilitiesDlg	727	727	12	5	near*4;0,0x94f*2;0,0x2642*2;0x1f0,0x2f*2
 4d05:1095	alignmentDlg	177	177	5	3	0x1f0,0x2f*2;0x1c8,0x20*2;0,0x94f*1
@@ -1169,7 +1169,7 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 5087:4576	ovc22_usesRandBelow	1023	1023	15	4	0x170,0x5c*11;near*2;0x200,0x2f*1;0x200,0x2a*1
 5087:4975	ovc22_spawnLeaderUnit	1124	1124	8	4	0x178,0x2a*3;0x170,0x5c*2;near*2;0x1a0,0x2a*1
 5087:4dd9	ovc22_spawnForLeaders	612	612	15	4	near*8;0x170,0x5c*5;0x138,0x39*1;0x138,0x34*1
-5087:503d	ovc22_usesGOngoingBattle	209	209	0	0	
+5087:503d	ovc22_isOnScreenRow	209	209	0	0	
 5087:510e	ovc22_usesGOngoingBattle2	207	207	0	0	
 55fe:0000	ovc23_textAdlibNone	1028	1149	7	6	0,0x2666*2;0x1a8,0x43*1;0x250,0x20*1;0x250,0x25*1
 55fe:0487	ovc23_tickRecordsAt	340	340	1	1	0x1a8,0x43*1
@@ -1387,7 +1387,7 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 6a8f:108a	dbgPromoteEnemy	328	328	3	3	0x170,0x7a*1;0xf8,0x3e*1;near*1
 6a8f:11d2	ovc41_teardownGame	846	846	30	18	0,0x2747*12;near*2;0xf0,0x39*1;0x140,0x2a*1
 6a8f:1520	ovc41_enterLeaderView	128	128	10	9	near*2;0x118,0x4d*1;0xf8,0x48*1;0x160,0x93*1
-6a8f:15a0	ovc41_usesBiosKeyAvail	237	663	21	6	0xf0,0x5c*8;0x158,0x20*8;0,0x2747*2;0x118,0x2a*1
+6a8f:15a0	ovc41_scrollBackdrop	237	663	21	6	0xf0,0x5c*8;0x158,0x20*8;0,0x2747*2;0x118,0x2a*1
 6a8f:1847	ovc41_cannotSeeTerrainNotice	127	127	8	7	0x140,0x2a*2;0x1c8,0x39*1;0xf0,0x2f*1;0xf8,0x3e*1
 6a8f:18c6	ovc41_closeMenu	214	214	4	4	0xf0,0x25*1;near*1;0xf0,0x5c*1;0xf0,0x61*1
 6a8f:199c	uiMainMenu	176	176	8	5	0x118,0x2a*4;0xf0,0x39*1;0x140,0x2a*1;0x168,0x20*1

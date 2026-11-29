@@ -305,7 +305,7 @@ void __cdecl16far draw_usesPlay_sfx(void)
   ulong *tickRes;           /* ovr_attact_tickDelta's result */
   uint nextFrame;           /* GRecords[rec].frame + 1 */
   uint16_t cursorRes;       /* ovr_ovc23_isCursorAt's result */
-  uint16_t battleRes;       /* ovr_ovc22_usesGOngoingBattle's result */
+  uint16_t battleRes;       /* ovr_ovc22_isOnScreenRow's result */
   uint prevTickHi;          /* the high word of prevTick */
   uint compute1Res;         /* ovr_ovc23_compute1's result */
   word count;
@@ -357,7 +357,7 @@ void __cdecl16far draw_usesPlay_sfx(void)
             ovr_play_sfx(80,0,0);
           }
           col = (byte)x;
-          battleRes = ovr_ovc22_usesGOngoingBattle(col,(byte)recY);
+          battleRes = ovr_ovc22_isOnScreenRow(col,(byte)recY);
           if ((char)battleRes != '\0') {
             outFlag = CONCAT11(1,(char)outFlag);
           }
@@ -403,7 +403,7 @@ void __cdecl16far draw_usesPlay_sfx(void)
 void __cdecl16far draw_usesPrintf(void)
 
 {
-  bool alignRes;            /* ovr_ovc15_usesAlignUp42's verdict */
+  bool alignRes;            /* ovr_ovc15_cellWindowFlagged's verdict */
   ulong *elapsed;           /* the tick delta the wait compares */
   int in_DX;
   uint16_t bpArg;           /* the value the image leaves in BP */
@@ -419,9 +419,9 @@ void __cdecl16far draw_usesPrintf(void)
   if (DebugVerbose != false) {
     printf("%d \r",GGameState);
   }
-  ovr_agnt_usesAlignToSeg();
+  ovr_agnt_drawCursorFrame();
   if ((timePassing != '\0') ||
-     (((GPaused == '\0' || ((alignRes = ovr_ovc15_usesAlignUp42(), alignRes && (GOngoingBattle == '\0'))))
+     (((GPaused == '\0' || ((alignRes = ovr_ovc15_cellWindowFlagged(), alignRes && (GOngoingBattle == '\0'))))
       && ((elapsed = ovr_attact_tickDelta
                               ((ulong *)GDailyTimeCounter,CONCAT22(bpArg,(*(uint16_t *)((uint8_t *)&(GDailyTimeCounter) + 2))),0), in_DX != 0 ||
           ((char *)0x2415a < elapsed)))))) {
@@ -596,7 +596,7 @@ uint16_t __cdecl16far draw_usesGameProcessKey(void)
     }
     keyAvail = ovr_biosKeyAvail();
     if ((char)keyAvail != '\0') break;
-    miceResult = ovr_init2_usesCFGMice((uint16_t *)&MouseX,(uint16_t *)&MouseY,0x2410);
+    miceResult = ovr_init2_pollMouse((uint16_t *)&MouseX,(uint16_t *)&MouseY,0x2410);
     if (CONCAT11(extraout_AH,miceResult) == 0) {
       firstPass = true;
     }
@@ -983,7 +983,7 @@ void __cdecl16far draw_usesToggle_pause(void)
             else if (choice == '\x02') {
               choice = '\x03';
             }
-            ovr_ovc41_usesBiosKeyAvail(choice,0);
+            ovr_ovc41_scrollBackdrop(choice,0);
             draw_textTalkwin9Lbm();
           }
           else if (((GMenuItem < 5) &&

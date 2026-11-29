@@ -385,7 +385,7 @@ void __cdecl16far ui_textDefineRegionCommand(byte menuIndex)
   do {
     type = SUB21(_SS,0);
     sheetLo = (undefined1)((uint)_SS >> 8);
-    mouseStatus = ovr_init2_usesCFGMice((uint16_t *)&mouseX,0,0);
+    mouseStatus = ovr_init2_pollMouse((uint16_t *)&mouseX,0,0);
   } while (CONCAT11(extraout_AH,mouseStatus) != 0);
   while (keyAvail = ovr_biosKeyAvail(), (char)keyAvail != '\0') {
     ovr_gameProcessKey();
@@ -437,7 +437,7 @@ void __cdecl16far ui_textDefineRegionCommand(byte menuIndex)
       ovr_miceUpdate();
     }
     if (input == 0x0) {
-      input = ovr_init2_usesCFGMice((uint16_t *)&mouseX,0,0);
+      input = ovr_init2_pollMouse((uint16_t *)&mouseX,0,0);
     }
     if (rightButtonLatch != '\0') goto L_ui_unit_order_6616_0689_1054;
     if ((mouseX != prevMouseX) || (mouseY != prevMouseY)) {
@@ -450,7 +450,7 @@ void __cdecl16far ui_textDefineRegionCommand(byte menuIndex)
   if ((((0xb < (int)curX) && ((int)curX < 0xdf)) && (6 < (int)curY)) &&
      ((int)curY < 0x97)) {
     do {
-      mouseStatus = ovr_init2_usesCFGMice((uint16_t *)&mouseX,0,0);
+      mouseStatus = ovr_init2_pollMouse((uint16_t *)&mouseX,0,0);
     } while (CONCAT11(extraout_AH_00,mouseStatus) != 0);
     xHi = (byte *)0xffff;
     yHi = (byte *)0xffff;
@@ -547,7 +547,7 @@ void __cdecl16far ui_textDefineRegionCommand(byte menuIndex)
       yHi = rowY;
       xHi = rowPtr;
       if (input == 0x0) {
-        input = ovr_init2_usesCFGMice((uint16_t *)&mouseX,0,0);
+        input = ovr_init2_pollMouse((uint16_t *)&mouseX,0,0);
       }
       if (rightButtonLatch != '\0') goto L_ui_unit_order_6616_0689_1054;
       if ((mouseX != prevMouseX) || (mouseY != prevMouseY)) {
@@ -758,7 +758,7 @@ unit_usesEntities(char state,int entityIndex,uint16_t unitFlags,uint16_t unitFla
 {
   /* Re-derived: clears the low three bits of the entity's +0x33 flags byte, then for state 3 sets
      bit 0 and for state 4 sets bit 1, copies the entity's x/y into targetX/targetY and clears bit
-     2; both then hand off to attact_usesEntities.  State 2 does nothing beyond the clear.  The
+     2; both then hand off to attact_initEntity.  State 2 does nothing beyond the clear.  The
      exported segment halves were dead. */
   byte *flagsPtr;
   uint16_t entY;
@@ -769,7 +769,7 @@ unit_usesEntities(char state,int entityIndex,uint16_t unitFlags,uint16_t unitFla
     if (state == '\x03') {
       flagsPtr = (byte *)((uint8_t *)&(Entities)[entityIndex] + 0x33);
       *flagsPtr = *flagsPtr | 1;
-      ovr_attact_usesEntities(entityIndex,0,0,unitFlags,unitFlagsSeg,0,0,0,0);
+      ovr_attact_initEntity(entityIndex,0,0,unitFlags,unitFlagsSeg,0,0,0,0);
     }
     else if (state == '\x04') {
       flagsPtr = (byte *)((uint8_t *)&(Entities)[entityIndex] + 0x33);
@@ -780,7 +780,7 @@ unit_usesEntities(char state,int entityIndex,uint16_t unitFlags,uint16_t unitFla
       (Entities)[entityIndex].base.targetY = entY;
       flagsPtr = (byte *)((uint8_t *)&(Entities)[entityIndex] + 0x33);
       *flagsPtr = *flagsPtr & 0xfa;
-      ovr_attact_usesEntities(entityIndex,0,0,unitFlags,unitFlagsSeg,0,0,0,0);
+      ovr_attact_initEntity(entityIndex,0,0,unitFlags,unitFlagsSeg,0,0,0,0);
     }
   }
   return;

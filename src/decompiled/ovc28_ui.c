@@ -51,12 +51,12 @@ void __cdecl16far ovc28_usesBlitLoadRleGfx(void)
 void __cdecl16far update_pause_button(void)
 
 {
-  bool alignRes;            /* ovr_ovc15_usesAlignUp42's verdict */
+  bool alignRes;            /* ovr_ovc15_cellWindowFlagged's verdict */
   far_t gfx;
   far_t gfx_00;
   
   TextBlitDstSeg = 0xa000;
-  if ((GPaused != '\0') && ((alignRes = ovr_ovc15_usesAlignUp42(), !alignRes || (GOngoingBattle != '\0')))
+  if ((GPaused != '\0') && ((alignRes = ovr_ovc15_cellWindowFlagged(), !alignRes || (GOngoingBattle != '\0')))
      ) {
     gfx_00.seg = butt01Cut2Seg;
     gfx_00.ofs = butt01Cut2Ofs;
@@ -207,9 +207,9 @@ void __cdecl16far ovc28_textHalflingCastle(void)
 void __cdecl16far toggle_pause(void)
 
 {
-  bool alignRes;            /* ovr_ovc15_usesAlignUp42's verdict */
+  bool alignRes;            /* ovr_ovc15_cellWindowFlagged's verdict */
   
-  alignRes = ovr_ovc15_usesAlignUp42();
+  alignRes = ovr_ovc15_cellWindowFlagged();
   if ((alignRes) && (GOngoingBattle == '\0')) {
     ovr_drawTextAt((char *)"Sorry, you may not pause during a battle.",0x2410,0xa000);
     GPaused = '\0';

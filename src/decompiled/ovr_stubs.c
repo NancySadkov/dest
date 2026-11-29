@@ -97,7 +97,7 @@
 /* 22de:0020 -> miceRestoreArea */
 /* 22de:0025 -> miceBlitRect */
 /* 22de:002a -> miceInit */
-/* 22de:002f -> init2_usesCFGMice */
+/* 22de:002f -> init2_pollMouse */
 /* 22de:0034 -> ovr_miceButton0PressStates_entry */
 /* 22de:0039 -> clearMiceProcessed */
 /* 22de:003e -> init2_updateMouseButtons */
@@ -149,11 +149,11 @@
 /* 22f8:0043 -> ovr_midGetSequenceStatus_entry */
 /* 22f8:0048 -> audio_panFromX */
 /* 22f8:005c -> musInit */
-/* 22ff:0020 -> agnt_usesAlignToSeg */
+/* 22ff:0020 -> agnt_drawCursorFrame */
 /* 22ff:0025 -> agnt_usesFmFreeAudio */
 /* 22ff:002a -> agnt_usesAgntCount6 */
 /* 22ff:002f -> agnt_statusText */
-/* 22ff:0034 -> agnt_usesAnimFrame */
+/* 22ff:0034 -> agnt_resetRecord */
 /* 22ff:0039 -> agnt_clampX */
 /* 22ff:003e -> agnt_abilityModifier */
 /* 22ff:0043 -> agnt_compute9 */
@@ -200,7 +200,7 @@
 /* 2315:006b -> attact_usesGUnits */
 /* 2315:0070 -> attact_usesEntityCount */
 /* 2315:0075 -> attact_drawAverageBar */
-/* 2315:007a -> attact_usesEntities */
+/* 2315:007a -> attact_initEntity */
 /* 2315:007f -> attact_usesGMapFlags3 */
 /* 2315:0084 -> attact_usesSCARRY2 */
 /* 2315:00a2 -> attact_usesAlignUp4 */
@@ -215,7 +215,7 @@
 /* 2322:0048 -> allocSprSeqs */
 /* 2322:004d -> ovc15_textView */
 /* 2322:0052 -> ovc15_textError */
-/* 2322:0057 -> ovc15_usesAlignUp42 */
+/* 2322:0057 -> ovc15_cellWindowFlagged */
 /* 2322:0075 -> ovc15_usesStExit */
 /* 2322:007a -> ovc15_usesLDIV_at_2 */
 /* 2322:0093 -> agnt_clear */
@@ -293,7 +293,7 @@
 /* 2356:0057 -> manage_rollDice */
 /* 2356:005c -> manage_abilityModifier */
 /* 2363:0020 -> ovc22_spawnForLeaders */
-/* 2363:0025 -> ovc22_usesGOngoingBattle */
+/* 2363:0025 -> ovc22_isOnScreenRow */
 /* 2363:002a -> upd_usesAlignUp4 */
 /* 2363:002f -> ovc22_textRingProt */
 /* 2363:0034 -> ovc22_compute3 */
@@ -408,7 +408,7 @@
 /* 23d5:0070 -> dbgPromoteEnemy */
 /* 23d5:0075 -> ovc41_teardownGame */
 /* 23d5:007a -> ovc41_enterLeaderView */
-/* 23d5:007f -> ovc41_usesBiosKeyAvail */
+/* 23d5:007f -> ovc41_scrollBackdrop */
 /* 23d5:0084 -> ovc41_cannotSeeTerrainNotice */
 /* 23d5:0089 -> ovc41_closeMenu */
 /* 23d5:008e -> uiMainMenu */

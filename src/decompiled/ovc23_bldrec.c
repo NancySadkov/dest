@@ -764,7 +764,7 @@ createConstructionRecord(byte bldType,int x,int y,uint8_t *outFlag,char partyInd
   byte *flagsPtr;           /* &GRecords[n] + 0xd */
   undefined1 bldSize;       /* BuildingTypes[bStack_5].size */
   int largeRes;             /* ovc23_isLargeBuilding's result */
-  uint16_t battleRes;       /* ovr_ovc22_usesGOngoingBattle's result */
+  uint16_t battleRes;       /* ovr_ovc22_isOnScreenRow's result */
   uint16_t gridSegDead;     /* GUnitGrid's segment: stored, never read */
   uint16_t expVal;          /* ovc23_usesGRecordCount3's result */
   uint battleRes2;          /* the same call inside the record scan */
@@ -790,7 +790,7 @@ createConstructionRecord(byte bldType,int x,int y,uint8_t *outFlag,char partyInd
   largeRes = ovc23_isLargeBuilding(x,y);
   if ((char)largeRes != '\0') {
     ovc23_placeBuilding(x + -1,y,0,actorIdx);
-    battleRes = ovr_ovc22_usesGOngoingBattle((byte)x - 1,(byte)y);
+    battleRes = ovr_ovc22_isOnScreenRow((byte)x - 1,(byte)y);
     if ((char)battleRes != '\0') {
       *outFlag = 1;
     }
@@ -798,7 +798,7 @@ createConstructionRecord(byte bldType,int x,int y,uint8_t *outFlag,char partyInd
   for (recIdx = 1; (int)recIdx < (int)(uint)BuildingTypes[bldType].size;
       recIdx = recIdx + 1) {
     ovc23_placeBuilding(x + recIdx,y,0,actorIdx);
-    battleRes = ovr_ovc22_usesGOngoingBattle((byte)x + (char)recIdx,(byte)y);
+    battleRes = ovr_ovc22_isOnScreenRow((byte)x + (char)recIdx,(byte)y);
     if ((char)battleRes != '\0') {
       *outFlag = 1;
     }
@@ -808,7 +808,7 @@ createConstructionRecord(byte bldType,int x,int y,uint8_t *outFlag,char partyInd
       bestAge = 0;
       bestIdx = 0xffff;
       for (recIdx = 0; recIdx < GRecordCount; recIdx = recIdx + 1) {
-        battleRes2 = ovr_ovc22_usesGOngoingBattle
+        battleRes2 = ovr_ovc22_isOnScreenRow
                           (GREC_FIELD(&GRecords[recIdx], x, 0),GREC_FIELD(&GRecords[recIdx], y, 0));
         if (((battleRes2 & 0xff) == 0) && (bestAge <= (uint)(GameTick - GRecords[recIdx].tick)))
         {
@@ -887,7 +887,7 @@ createConstructionRecord(byte bldType,int x,int y,uint8_t *outFlag,char partyInd
       *(undefined1 *)((uint8_t *)&GRecords[GRecordCount] + 7) = BuildingTypes[bldType].size;
       if (flagArg != '\0') {
         ovc23_placeBuilding(x,y,0,actorIdx);
-        battleRes = ovr_ovc22_usesGOngoingBattle((byte)x,(byte)y);
+        battleRes = ovr_ovc22_isOnScreenRow((byte)x,(byte)y);
         if ((char)battleRes != '\0') {
           *outFlag = 1;
         }
@@ -903,7 +903,7 @@ createConstructionRecord(byte bldType,int x,int y,uint8_t *outFlag,char partyInd
   }
   else {
     ovc23_placeBuilding(x,y,bldType,actorIdx);
-    battleRes = ovr_ovc22_usesGOngoingBattle((byte)x,(byte)y);
+    battleRes = ovr_ovc22_isOnScreenRow((byte)x,(byte)y);
     if ((char)battleRes != '\0') {
       *outFlag = 1;
     }

@@ -413,7 +413,7 @@ uint __cdecl16far ovc41_settleAgentCombat(agnt_t far *a,agnt_t far *b,uint16_t a
       agnt->combatState = 0x1;
       agnt->targetY = 0;
     }
-    ovr_agnt_usesAnimFrame(agnt);
+    ovr_agnt_resetRecord(agnt);
     ownerOfs = agnt->owner * 0x37;
     ofsHi = (byte)((uint)ownerOfs >> 8);
     ovr_ovc25_attackingNotice(*(byte *)((int)Entities + ownerOfs + 0x1a));
@@ -686,7 +686,7 @@ int __cdecl16far ovc41_turnUndeadNotice(agnt_t far *agnt)
                                              CONCAT12((char)allocPtr,0x2410)),(char)allocPtr,roll
                            );
     ovr_uiNotify(textPtr,roll,0);
-    ovr_agnt_usesAnimFrame(agnt);
+    ovr_agnt_resetRecord(agnt);
     return 1;
   }
   targetRank = Agnts[agnt->target].gdata->rank;
@@ -721,7 +721,7 @@ int __cdecl16far ovc41_turnUndeadNotice(agnt_t far *agnt)
           Agnts[i].combatState = 1;
           Agnts[i].targetY = 0;
           Agnts[i].timer = 5;
-          ovr_agnt_usesAnimFrame((agnt_t far *)&Agnts[i].x);
+          ovr_agnt_resetRecord((agnt_t far *)&Agnts[i].x);
         }
         else {
           ovc41_settleAgentCombat(agnt,(agnt_t far *)MK_FP(SEG_OF(Agnts),(agnt_t far *)&Agnts[i].x),0);
@@ -771,7 +771,7 @@ int __cdecl16far ovc41_turnUndeadNotice(agnt_t far *agnt)
     notifyValue = ovr_audio_panFromX(agnt,0);
     ovr_play_sfxU(0x3b,0,notifyValue,0,0);
   }
-  ovr_agnt_usesAnimFrame(agnt);
+  ovr_agnt_resetRecord(agnt);
   return 1;
 }
 
@@ -978,7 +978,7 @@ void __cdecl16far ovc41_enterLeaderView(void)
 
 
 /* 6a8f:15a0 */
-void __cdecl16far ovc41_usesBiosKeyAvail(uint8_t dir,uint16_t coarse)
+void __cdecl16far ovc41_scrollBackdrop(uint8_t dir,uint16_t coarse)
 
 {
   /* 6a8f:15a0, re-derived.  Scroll the leader-view backdrop: a coarse step (eight pixels, sixteen
@@ -1311,7 +1311,7 @@ undefined1 __cdecl16far ovc41_textParalyzed(agnt_t far *source,agnt_t far *victi
     agnt->timer = 0x6;
     agnt->combatState = 0x1;
     agnt->targetY = 0;
-    ovr_agnt_usesAnimFrame(agnt,victimSeg);
+    ovr_agnt_resetRecord(agnt,victimSeg);
     if (((agnt->animVariant == 0x0) && ((agnt->flags & 0x200) == 0)) &&
        ((((agntG_t far *)agnt_00->gdata)->flags & 0x40) != 0)) {
       savedSeg = (undefined1)GSavedBlitSeg;

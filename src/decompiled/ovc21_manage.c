@@ -330,7 +330,7 @@ void __cdecl16far manage_blitLabelRight(char far *text,int x)
 
 /* [R4] calls ovr_blitLabel */
 
-void __cdecl16far manage_usesBlitLabel2(char far *text,int x,uint16_t colour)
+void __cdecl16far manage_drawLabelEndingAt(char far *text,int x,uint16_t colour)
 
 {
   int textW;                /* ovr_font_textWidth's result */
@@ -349,7 +349,7 @@ void __cdecl16far manage_usesBlitLabel2(char far *text,int x,uint16_t colour)
 
 /* [R4] calls litoa10 */
 
-void __cdecl16far manage_usesLitoa10(char_sheet_t far *sheet)
+void __cdecl16far manage_drawStatPanel(char_sheet_t far *sheet)
 
 {
   char xOffset;
@@ -592,8 +592,8 @@ void __cdecl16far manage_usesLitoa10(char_sheet_t far *sheet)
     TextBlitY = TextBlitY + 0xf;
     if (((sheet_00->titleIndex != 0) && (firstLeader != 0xff)) &&
        (dsSegment = _DS, (GLeaderSheets[firstLeader])->titleIndex < 9)) {
-      manage_usesBlitLabel2("popularity",0x7d,0xe0);
-      manage_usesBlitLabel2("city blocks",0xdc,0xe0);
+      manage_drawLabelEndingAt("popularity",0x7d,0xe0);
+      manage_drawLabelEndingAt("city blocks",0xdc,0xe0);
       TextBlitY = TextBlitY + 10;
       TextBlitX = 0x11;
       ovr_blitLabel((char *)"Current",(uint8_t *)CONCAT22(Font02.ofs,(char *)0x26510),
@@ -780,7 +780,7 @@ uint16_t __cdecl16far abilitiesDlg(char_sheet_t *sheet)
       ((char_sheet_t *)sheet)->stats[statChoices[((uint)inputResult & 0xff) - 1]] =
            ((char_sheet_t *)sheet)->stats[statChoices[((uint)inputResult & 0xff) - 1]] - 2;
       manage_openTalkWindow();
-      manage_usesLitoa10(sheet);
+      manage_drawStatPanel(sheet);
     }
   }
   return 1;
@@ -1012,7 +1012,7 @@ char_sheet_t * __cdecl16far chargen(void)
         srand8(CONCAT13((char)(TimerSeed.hi >> 8),CONCAT12((char)TimerSeed.hi,TimerSeed.lo)));
         manage_openTalkWindow();
         manage_rollStats(sheet,(char)sheetSeg);
-        manage_usesLitoa10((char_sheet_t far *)
+        manage_drawStatPanel((char_sheet_t far *)
                            CONCAT13((char)(sheetSeg >> 8),CONCAT12((char)sheetSeg,sheet)));
         itemSegs[0] = 0x2410;
         menuItems = 0x4fce;
@@ -1104,7 +1104,7 @@ char_sheet_t * __cdecl16far chargen(void)
       }
       sheet->buildType[0] = 7;
       sheet->partySlot = 0xff;
-      manage_usesLitoa10((char_sheet_t far *)
+      manage_drawStatPanel((char_sheet_t far *)
                          CONCAT13((char)(sheetSeg >> 8),CONCAT12((char)sheetSeg,sheet)));
       dlgResult = abilitiesDlg((char_sheet_t *)
                            CONCAT13((char)(sheetSeg >> 8),CONCAT12((char)sheetSeg,sheet)));
@@ -1113,14 +1113,14 @@ char_sheet_t * __cdecl16far chargen(void)
                 ((char_sheet_t *)
                  CONCAT13((char)(sheetSeg >> 8),CONCAT12((char)sheetSeg,sheet)));
       while( true ) {
-        manage_usesLitoa10((char_sheet_t far *)
+        manage_drawStatPanel((char_sheet_t far *)
                            CONCAT13((char)(sheetSeg >> 8),CONCAT12((char)sheetSeg,sheet)));
         dlgResult = alignmentDlg((char_sheet_t *)
                              CONCAT13((char)(sheetSeg >> 8),CONCAT12((char)sheetSeg,sheet)));
         if ((dlgResult & 0xff) == 0) break;
 L_chargen_1661:
         manage_openTalkWindow();
-        manage_usesLitoa10((char_sheet_t far *)
+        manage_drawStatPanel((char_sheet_t far *)
                            CONCAT13((char)(sheetSeg >> 8),CONCAT12((char)sheetSeg,sheet)));
         genderPicked = uiPickGender((char_sheet_t *)
                              CONCAT13((char)(sheetSeg >> 8),CONCAT12((char)sheetSeg,sheet)));
@@ -1157,7 +1157,7 @@ L_chargen_1661:
               if (choice != 2) {
                 sheet->statMask = sheet->statMask | 2;
                 manage_openTalkWindow();
-                manage_usesLitoa10((char_sheet_t far *)
+                manage_drawStatPanel((char_sheet_t far *)
                                    CONCAT13((char)(sheetSeg >> 8),
                                             CONCAT12((char)sheetSeg,sheet)));
                 TimerSeed.lo = 0;
@@ -1301,7 +1301,7 @@ void __cdecl16far manage_textHalflingCastle(void)
     sheetSeg = (int)SEG_OF(GLeaderSheets[PartyCount - 1]);
     newLeader = (char_sheet_t *)far_ofs_u32(GLeaderSheets[PartyCount - 1]);
     widths = newLeader;
-    manage_usesLitoa10((char_sheet_t far *)
+    manage_drawStatPanel((char_sheet_t far *)
                        CONCAT13((char)((uint)sheetSeg >> 8),CONCAT12((char)sheetSeg,newLeader)));
   }
   sayText = ovr_fmVsprintf("Place %s here.",
@@ -1444,7 +1444,7 @@ void __cdecl16far manage_settlementScreen(byte partyIndex)
     ovr_stshAlloc();
     unitTypeFilter = 0xff;
     partyFilter = 0xff;
-    manage_usesLitoa10(sheet);
+    manage_drawStatPanel(sheet);
     found = manage_findFirstLeader();
 
     if (titleKept == 0) {
@@ -2125,10 +2125,10 @@ L_menuLoop:
   TextBlitY = TextBlitY + 0xc;
   TextBlitX = 0x11;
   ovr_blitLabel((char far *)"Buildings",(byte far *)MK_FP(Font02.seg,Font02.ofs),0xde,0xe0);
-  manage_usesBlitLabel2("Total",100,0xe0);
-  manage_usesBlitLabel2("Level 1",0x8c,0xe0);
-  manage_usesBlitLabel2("Level 2",0xb4,0xe0);
-  manage_usesBlitLabel2("Level 3",0xdc,0xe0);
+  manage_drawLabelEndingAt("Total",100,0xe0);
+  manage_drawLabelEndingAt("Level 1",0x8c,0xe0);
+  manage_drawLabelEndingAt("Level 2",0xb4,0xe0);
+  manage_drawLabelEndingAt("Level 3",0xdc,0xe0);
   TextBlitY = TextBlitY + 0xc;
   if (apSel == '\x04') {
     sectBase = 0x1a;
@@ -2252,8 +2252,8 @@ int owner;
   undefined1 segLo;        /* low byte of valueSeg */
   undefined1 segHi;        /* high byte of valueSeg */
   
-  manage_usesBlitLabel2((char *)CONCAT22(textSeg,textOfsArg),segLo,0xe0);
-  manage_usesBlitLabel2("Level 3",0xdc,0xe0);
+  manage_drawLabelEndingAt((char *)CONCAT22(textSeg,textOfsArg),segLo,0xe0);
+  manage_drawLabelEndingAt("Level 3",0xdc,0xe0);
   TextBlitY = TextBlitY + 0xc;
   if (*(char *)(bpArg + -0x15) == '\x04') {
     sectBase = 0x1a;

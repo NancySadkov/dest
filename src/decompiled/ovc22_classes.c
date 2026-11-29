@@ -799,7 +799,7 @@ void __cdecl16far ovc22_usesGUnits(int unitIndex,uint8_t *outFlag)
            else di++;
        bldType = GUnits[si].bldType
        if (BuildingTypes[bldType].flags2 & 4) return
-       if (ovc22_usesGOngoingBattle(x, y)) *outFlag = 1
+       if (ovc22_isOnScreenRow(x, y)) *outFlag = 1
        create(0, x,   y, ...)
        if (BuildingTypes[bldType].size >= 2) {
            create(0, x+1, y, ...)
@@ -831,7 +831,7 @@ void __cdecl16far ovc22_usesGUnits(int unitIndex,uint8_t *outFlag)
   }
   bldType = u->bldType;
   if ((BuildingTypes[bldType].flags2 & 4) == 0) {
-    if ((char)ovc22_usesGOngoingBattle(*(byte *)&u->x,*(byte *)&u->y) != '\0') {
+    if ((char)ovc22_isOnScreenRow(*(byte *)&u->x,*(byte *)&u->y) != '\0') {
       *(uint8_t *)CONCAT22((uint8_t *)outFlag,outFlagSeg) = 0x1;
     }
     ovr_createConstructionRecordFar
@@ -2780,7 +2780,7 @@ void __cdecl16far ovc22_spawnForLeaders(void)
 
 /* [R6] touches GOngoingBattle, GfxRndSeed2 */
 
-uint16_t __cdecl16far ovc22_usesGOngoingBattle(byte x,byte y)
+uint16_t __cdecl16far ovc22_isOnScreenRow(byte x,byte y)
 
 {
   uint16_t retVal;          /* 0 or 1, the test's verdict */

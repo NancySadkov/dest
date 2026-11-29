@@ -613,7 +613,7 @@ uint __cdecl16far ovc27_spellNotice(int agntIndex)
     variant = (byte)spellRes;
     retVal = spellRes & 0xff;
     if (retVal == 0) {
-      ovr_agnt_usesAnimFrame(agnt);
+      ovr_agnt_resetRecord(agnt);
       retVal = retVal & 0xff00;
     }
     else {

@@ -206,11 +206,11 @@ L_main_0780:
       }
     }
     else if (key == 0x4800) {
-      ovr_ovc41_usesBiosKeyAvail('\0',0);
+      ovr_ovc41_scrollBackdrop('\0',0);
     }
     else if (key < 0x4801) {
       if (key == 0x3920) {
-        if ((GOngoingBattle == '\0') && (battleFlag = ovr_ovc15_usesAlignUp42(), battleFlag)) {
+        if ((GOngoingBattle == '\0') && (battleFlag = ovr_ovc15_cellWindowFlagged(), battleFlag)) {
           ovr_drawTextAt((char *)"Sorry, you may not pass time during a battle.",0x2410,0xa000);
         }
         else {
@@ -265,25 +265,25 @@ L_main_0525:
         ovr_land_info(3);
       }
       else if (key == 0x4700) {
-        ovr_ovc41_usesBiosKeyAvail('\x03',1);
+        ovr_ovc41_scrollBackdrop('\x03',1);
       }
     }
     else {
       if (key == 0x4e2b) goto L_main_081F;
       if (key < 0x4e2c) {
         if (key == 0x4b00) {
-          ovr_ovc41_usesBiosKeyAvail('\x03',0);
+          ovr_ovc41_scrollBackdrop('\x03',0);
         }
         else if (key < 0x4b01) {
           if (key == 0x4900) {
-            ovr_ovc41_usesBiosKeyAvail('\0',1);
+            ovr_ovc41_scrollBackdrop('\0',1);
           }
           else if ((key == 0x492d) || (key == 0x4a2d)) goto L_main_07BF;
         }
         else {
           if ((key == 0x4b34) || (key == 0x4c35)) goto L_main_0532;
           if (key == 0x4d00) {
-            ovr_ovc41_usesBiosKeyAvail('\x01',0);
+            ovr_ovc41_scrollBackdrop('\x01',0);
           }
         }
       }
@@ -291,17 +291,17 @@ L_main_0525:
         if (key == 0x5032) goto L_main_0532;
         if (key < 0x5033) {
           if (key == 0x4f00) {
-            ovr_ovc41_usesBiosKeyAvail('\x01',1);
+            ovr_ovc41_scrollBackdrop('\x01',1);
           }
           else {
             if (key == 0x4f31) goto L_main_0532;
             if (key == 0x5000) {
-              ovr_ovc41_usesBiosKeyAvail('\x02',0);
+              ovr_ovc41_scrollBackdrop('\x02',0);
             }
           }
         }
         else if (key == 0x5100) {
-          ovr_ovc41_usesBiosKeyAvail('\x02',1);
+          ovr_ovc41_scrollBackdrop('\x02',1);
         }
         else if (key == 0x5133) goto L_main_0532;
       }

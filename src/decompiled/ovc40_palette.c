@@ -270,7 +270,7 @@ ovc40_usesAlignToSeg
   far_t handle;
   far_t palette_00;
   byte labelIdx;           /* label selector handed to ovc40_drawLabelRow */
-  byte mouseCfg;           /* result of ovr_init2_usesCFGMice */
+  byte mouseCfg;           /* result of ovr_init2_pollMouse */
   char *msgPtr;            /* the string ovr_stsprintf returns */
   uint16_t segTmp;         /* segment half of the far pointer being assembled */
   uint mouseButtons;       /* result of ovr_init2_updateMouseButtons */
@@ -576,7 +576,7 @@ ovc40_usesAlignToSeg
       do {
         do {
           ovr_audio_usesLDIV_at_();
-          mouseCfg = ovr_init2_usesCFGMice
+          mouseCfg = ovr_init2_pollMouse
                             ((uint16_t *)&clickX,(uint16_t *)
                              CONCAT13((char)((uint)&clickY >> 8),CONCAT12((char)&clickY,_SS)),0);
           if ((((CONCAT11(axHigh,mouseCfg) != 0) && (0x87 < clickX)) && (0xb9 < clickY)) &&

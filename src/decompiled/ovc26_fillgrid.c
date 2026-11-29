@@ -344,7 +344,7 @@ ovc26_usesRandBelow(int entityIndex,uint16_t outFlag,uint16_t outFlagSeg,uint16_
           if ((BuildingTypes[unitType].flags & 0xc) == 0) {
             ovr_createConstructionRecordFar
                       (bStack_7,entX + stepX,entY + (int)signPtr,(uint8_t *)CONCAT22(outFlagSeg,outFlag),AGNT_FIELD(&(Entities)[entityIndex], base.entity, 3),diArg,0,0,0);
-            ovr_attact_usesEntities
+            ovr_attact_initEntity
                       (entityIndex,entX + stepX,entY + (int)signPtr,flagsOfs,flagsSeg,0,0,0,0);
             (Entities)[entityIndex].base.targetX = entX + stepX;
             (Entities)[entityIndex].base.targetY = entY + (int)signPtr;

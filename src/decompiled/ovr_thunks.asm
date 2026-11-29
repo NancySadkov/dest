@@ -116,7 +116,7 @@ _DATA ends
     extrn _miceRestoreArea:far
     extrn _miceBlitRect:far
     extrn _miceInit:far
-    extrn _init2_usesCFGMice:far
+    extrn _init2_pollMouse:far
     extrn _ovr_miceButton0PressStates_entry:far
     extrn _clearMiceProcessed:far
     extrn _init2_updateMouseButtons:far
@@ -168,11 +168,11 @@ _DATA ends
     extrn _ovr_midGetSequenceStatus_entry:far
     extrn _audio_panFromX:far
     extrn _musInit:far
-    extrn _agnt_usesAlignToSeg:far
+    extrn _agnt_drawCursorFrame:far
     extrn _agnt_usesFmFreeAudio:far
     extrn _agnt_usesAgntCount6:far
     extrn _agnt_statusText:far
-    extrn _agnt_usesAnimFrame:far
+    extrn _agnt_resetRecord:far
     extrn _agnt_clampX:far
     extrn _agnt_abilityModifier:far
     extrn _agnt_compute9:far
@@ -219,7 +219,7 @@ _DATA ends
     extrn _attact_usesGUnits:far
     extrn _attact_usesEntityCount:far
     extrn _attact_drawAverageBar:far
-    extrn _attact_usesEntities:far
+    extrn _attact_initEntity:far
     extrn _attact_usesGMapFlags3:far
     extrn _attact_usesSCARRY2:far
     extrn _attact_usesAlignUp4:far
@@ -234,7 +234,7 @@ _DATA ends
     extrn _allocSprSeqs:far
     extrn _ovc15_textView:far
     extrn _ovc15_textError:far
-    extrn _ovc15_usesAlignUp42:far
+    extrn _ovc15_cellWindowFlagged:far
     extrn _ovc15_usesStExit:far
     extrn _ovc15_usesLDIV_at_2:far
     extrn _agnt_clear:far
@@ -312,7 +312,7 @@ _DATA ends
     extrn _manage_rollDice:far
     extrn _manage_abilityModifier:far
     extrn _ovc22_spawnForLeaders:far
-    extrn _ovc22_usesGOngoingBattle:far
+    extrn _ovc22_isOnScreenRow:far
     extrn _upd_usesAlignUp4:far
     extrn _ovc22_textRingProt:far
     extrn _ovc22_compute3:far
@@ -427,7 +427,7 @@ _DATA ends
     extrn _dbgPromoteEnemy:far
     extrn _ovc41_teardownGame:far
     extrn _ovc41_enterLeaderView:far
-    extrn _ovc41_usesBiosKeyAvail:far
+    extrn _ovc41_scrollBackdrop:far
     extrn _ovc41_cannotSeeTerrainNotice:far
     extrn _ovc41_closeMenu:far
     extrn _uiMainMenu:far
@@ -969,10 +969,10 @@ _ovr_miceInit proc far
     jmp _miceInit
 _ovr_miceInit endp
 
-    public _ovr_init2_usesCFGMice
-_ovr_init2_usesCFGMice proc far
-    jmp _init2_usesCFGMice
-_ovr_init2_usesCFGMice endp
+    public _ovr_init2_pollMouse
+_ovr_init2_pollMouse proc far
+    jmp _init2_pollMouse
+_ovr_init2_pollMouse endp
 
     public _ovr_ovr_miceButton0PressStates_e
 _ovr_ovr_miceButton0PressStates_e proc far
@@ -1229,10 +1229,10 @@ _ovr_musInit proc far
     jmp _musInit
 _ovr_musInit endp
 
-    public _ovr_agnt_usesAlignToSeg
-_ovr_agnt_usesAlignToSeg proc far
-    jmp _agnt_usesAlignToSeg
-_ovr_agnt_usesAlignToSeg endp
+    public _ovr_agnt_drawCursorFrame
+_ovr_agnt_drawCursorFrame proc far
+    jmp _agnt_drawCursorFrame
+_ovr_agnt_drawCursorFrame endp
 
     public _ovr_agnt_usesFmFreeAudio
 _ovr_agnt_usesFmFreeAudio proc far
@@ -1249,10 +1249,10 @@ _ovr_agnt_statusText proc far
     jmp _agnt_statusText
 _ovr_agnt_statusText endp
 
-    public _ovr_agnt_usesAnimFrame
-_ovr_agnt_usesAnimFrame proc far
-    jmp _agnt_usesAnimFrame
-_ovr_agnt_usesAnimFrame endp
+    public _ovr_agnt_resetRecord
+_ovr_agnt_resetRecord proc far
+    jmp _agnt_resetRecord
+_ovr_agnt_resetRecord endp
 
     public _ovr_agnt_clampX
 _ovr_agnt_clampX proc far
@@ -1484,10 +1484,10 @@ _ovr_attact_drawAverageBar proc far
     jmp _attact_drawAverageBar
 _ovr_attact_drawAverageBar endp
 
-    public _ovr_attact_usesEntities
-_ovr_attact_usesEntities proc far
-    jmp _attact_usesEntities
-_ovr_attact_usesEntities endp
+    public _ovr_attact_initEntity
+_ovr_attact_initEntity proc far
+    jmp _attact_initEntity
+_ovr_attact_initEntity endp
 
     public _ovr_attact_usesGMapFlags3
 _ovr_attact_usesGMapFlags3 proc far
@@ -1559,10 +1559,10 @@ _ovr_ovc15_textError proc far
     jmp _ovc15_textError
 _ovr_ovc15_textError endp
 
-    public _ovr_ovc15_usesAlignUp42
-_ovr_ovc15_usesAlignUp42 proc far
-    jmp _ovc15_usesAlignUp42
-_ovr_ovc15_usesAlignUp42 endp
+    public _ovr_ovc15_cellWindowFlagged
+_ovr_ovc15_cellWindowFlagged proc far
+    jmp _ovc15_cellWindowFlagged
+_ovr_ovc15_cellWindowFlagged endp
 
     public _ovr_ovc15_usesStExit
 _ovr_ovc15_usesStExit proc far
@@ -1949,10 +1949,10 @@ _ovr_ovc22_spawnForLeaders proc far
     jmp _ovc22_spawnForLeaders
 _ovr_ovc22_spawnForLeaders endp
 
-    public _ovr_ovc22_usesGOngoingBattle
-_ovr_ovc22_usesGOngoingBattle proc far
-    jmp _ovc22_usesGOngoingBattle
-_ovr_ovc22_usesGOngoingBattle endp
+    public _ovr_ovc22_isOnScreenRow
+_ovr_ovc22_isOnScreenRow proc far
+    jmp _ovc22_isOnScreenRow
+_ovr_ovc22_isOnScreenRow endp
 
     public _ovr_upd_usesAlignUp4
 _ovr_upd_usesAlignUp4 proc far
@@ -2524,10 +2524,10 @@ _ovr_ovc41_enterLeaderView proc far
     jmp _ovc41_enterLeaderView
 _ovr_ovc41_enterLeaderView endp
 
-    public _ovr_ovc41_usesBiosKeyAvail
-_ovr_ovc41_usesBiosKeyAvail proc far
-    jmp _ovc41_usesBiosKeyAvail
-_ovr_ovc41_usesBiosKeyAvail endp
+    public _ovr_ovc41_scrollBackdrop
+_ovr_ovc41_scrollBackdrop proc far
+    jmp _ovc41_scrollBackdrop
+_ovr_ovc41_scrollBackdrop endp
 
     public _ovr_ovc41_cannotSeeTerrainNotice
 _ovr_ovc41_cannotSeeTerrainNotice proc far

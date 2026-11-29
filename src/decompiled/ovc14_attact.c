@@ -354,7 +354,7 @@ void __cdecl16far attact_refreshAgentState(void)
   int recOfs;
   
   if (AgntFlag1) {
-    recomputed = ovr_ovc15_usesAlignUp42();
+    recomputed = ovr_ovc15_cellWindowFlagged();
     if (recomputed) {
       for (agntIdx = 0; agntIdx < (int)(uint)AgntCount; agntIdx = agntIdx + 1) {
         *(uint8_t far *)((uint8_t far *)&Agnts[agntIdx].entity->base.state + 1) =
@@ -550,7 +550,7 @@ void __cdecl16far attact_usesAlignUp4(uint16_t x,uint16_t y,char partyIndex,uint
 /* [R6] touches Entities, destX */
 
 void __cdecl16far
-attact_usesEntities(int entityIndex,uint16_t destX,uint16_t destY,uint16_t flagsOfs,uint16_t flagsSeg)
+attact_initEntity(int entityIndex,uint16_t destX,uint16_t destY,uint16_t flagsOfs,uint16_t flagsSeg)
 
 {
   uint16_t x;
@@ -618,7 +618,7 @@ void __stdcall16far attact_usesGMapFlags3(void)
                 0x1000 << (AgntGs[(uint)((entity_t far *)Entities)[entIdx].base.gindex].ai &
                            0x1f);
   }
-  soundChoice = ovr_ovc15_usesAlignUp42();
+  soundChoice = ovr_ovc15_cellWindowFlagged();
   sawGdataZero = 0;
   sawGdataOther = 0;
   for (entIdx = 0; entIdx < (int)(uint)EntityCount; entIdx = entIdx + 1) {
@@ -795,9 +795,9 @@ void __cdecl16far attact_usesAlignUp42(void)
     segArg = 0x2379;
     alignedX = ovr_alignUp4((destEnt->base).x,0,0);
     if ((alignedDest == alignedX) && ((peVar14->base).destY == (peVar14->base).y)) {
-      /* 0x1151: call 0xade -> attact_usesEntities(index, destX, destY, &zeroScratch).
+      /* 0x1151: call 0xade -> attact_initEntity(index, destX, destY, &zeroScratch).
          The frame pushes five words, not the nine the prototype used to declare. */
-      attact_usesEntities((int)index,(uint16_t)(peVar14->base).destX,
+      attact_initEntity((int)index,(uint16_t)(peVar14->base).destX,
                           (uint16_t)(peVar14->base).destY,
                           (uint16_t)&zeroScratch,(uint16_t)_SS);
     }
@@ -880,7 +880,7 @@ void __cdecl16far attact_usesAlignUp42(void)
              (AgntGs[(uint)(peVar14->base).gindex].ai ==
               '\0')) {
             /* 0x1471: the same five-word form, with the entity's requested target. */
-            attact_usesEntities((int)index,(uint16_t)(peVar14->base).targetX,
+            attact_initEntity((int)index,(uint16_t)(peVar14->base).targetX,
                                 (uint16_t)(peVar14->base).targetY,
                                 (uint16_t)&zeroScratch,(uint16_t)_SS);
           }

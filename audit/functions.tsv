@@ -335,7 +335,7 @@ address	block	name	size	default
 22de:0020	OVR08	ovr_miceRestoreArea	5	false
 22de:0025	OVR08	ovr_miceBlitRect	5	false
 22de:002a	OVR08	ovr_miceInit	5	false
-22de:002f	OVR08	ovr_init2_usesCFGMice	5	false
+22de:002f	OVR08	ovr_init2_pollMouse	5	false
 22de:0034	OVR08	ovr_ovr_miceButton0PressStates_entry	5	false
 22de:0039	OVR08	ovr_clearMiceProcessed	5	false
 22de:003e	OVR08	ovr_init2_updateMouseButtons	5	false
@@ -387,11 +387,11 @@ address	block	name	size	default
 22f8:0043	OVR11	ovr_ovr_midGetSequenceStatus_entry	5	false
 22f8:0048	OVR11	ovr_audio_panFromX	5	false
 22f8:005c	OVR11	ovr_musInit	5	false
-22ff:0020	OVR12	ovr_agnt_usesAlignToSeg	5	false
+22ff:0020	OVR12	ovr_agnt_drawCursorFrame	5	false
 22ff:0025	OVR12	ovr_agnt_usesFmFreeAudio	5	false
 22ff:002a	OVR12	ovr_agnt_usesAgntCount6	5	false
 22ff:002f	OVR12	ovr_agnt_statusText	5	false
-22ff:0034	OVR12	ovr_agnt_usesAnimFrame	5	false
+22ff:0034	OVR12	ovr_agnt_resetRecord	5	false
 22ff:0039	OVR12	ovr_agnt_clampX	5	false
 22ff:003e	OVR12	ovr_agnt_abilityModifier	5	false
 22ff:0043	OVR12	ovr_agnt_compute9	5	false
@@ -438,7 +438,7 @@ address	block	name	size	default
 2315:006b	OVR14	ovr_attact_usesGUnits	5	false
 2315:0070	OVR14	ovr_attact_usesEntityCount	5	false
 2315:0075	OVR14	ovr_attact_drawAverageBar	5	false
-2315:007a	OVR14	ovr_attact_usesEntities	5	false
+2315:007a	OVR14	ovr_attact_initEntity	5	false
 2315:007f	OVR14	ovr_attact_usesGMapFlags3	5	false
 2315:0084	OVR14	ovr_attact_usesSCARRY2	5	false
 2315:00a2	OVR14	ovr_attact_usesAlignUp4	5	false
@@ -453,7 +453,7 @@ address	block	name	size	default
 2322:0048	OVR15	ovr_allocSprSeqs	5	false
 2322:004d	OVR15	ovr_ovc15_textView	5	false
 2322:0052	OVR15	ovr_ovc15_textError	5	false
-2322:0057	OVR15	ovr_ovc15_usesAlignUp42	5	false
+2322:0057	OVR15	ovr_ovc15_cellWindowFlagged	5	false
 2322:0075	OVR15	ovr_ovc15_usesStExit	5	false
 2322:007a	OVR15	ovr_ovc15_usesLDIV_at_2	5	false
 2322:0093	OVR15	ovr_agnt_clear	5	false
@@ -531,7 +531,7 @@ address	block	name	size	default
 2356:0057	OVR21	ovr_manage_rollDice	5	false
 2356:005c	OVR21	ovr_manage_abilityModifier_2	5	false
 2363:0020	OVR22	ovr_ovc22_spawnForLeaders	5	false
-2363:0025	OVR22	ovr_ovc22_usesGOngoingBattle	5	false
+2363:0025	OVR22	ovr_ovc22_isOnScreenRow	5	false
 2363:002a	OVR22	ovr_upd_usesAlignUp4	5	false
 2363:002f	OVR22	ovr_ovc22_textRingProt	5	false
 2363:0034	OVR22	ovr_ovc22_compute3	5	false
@@ -646,7 +646,7 @@ address	block	name	size	default
 23d5:0070	OVR41	ovr_dbgPromoteEnemy	5	false
 23d5:0075	OVR41	ovr_ovc41_teardownGame	5	false
 23d5:007a	OVR41	ovr_ovc41_enterLeaderView	5	false
-23d5:007f	OVR41	ovr_ovc41_usesBiosKeyAvail	5	false
+23d5:007f	OVR41	ovr_ovc41_scrollBackdrop	5	false
 23d5:0084	OVR41	ovr_ovc41_cannotSeeTerrainNotice	5	false
 23d5:0089	OVR41	ovr_ovc41_closeMenu	5	false
 23d5:008e	OVR41	ovr_uiMainMenu	5	false
@@ -827,7 +827,7 @@ address	block	name	size	default
 3338:0225	OVC08_init2.c	miceUpdate	49	false
 3338:0256	OVC08_init2.c	miceBlitRect	244	false
 3338:034a	OVC08_init2.c	miceInit	62	false
-3338:0388	OVC08_init2.c	init2_usesCFGMice	121	false
+3338:0388	OVC08_init2.c	init2_pollMouse	121	false
 3338:0401	OVC08_init2.c	ovr_miceButton0PressStates_entry	20	false
 3338:0415	OVC08_init2.c	init2_updateMouseButtons	41	false
 3338:043e	OVC08_init2.c	clearMiceProcessed	16	false
@@ -903,7 +903,7 @@ address	block	name	size	default
 3b1d:00ce	OVC12_agnt.c	agnt_computeFrameExtents	856	false
 3b1d:0426	OVC12_agnt.c	agnt_usesStrengthMax	1304	false
 3b1d:093e	OVC12_agnt.c	agnt_usesAgntCount2	277	false
-3b1d:0a53	OVC12_agnt.c	agnt_usesAnimFrame	58	false
+3b1d:0a53	OVC12_agnt.c	agnt_resetRecord	58	false
 3b1d:0a8d	OVC12_agnt.c	agnt_compute5	18	false
 3b1d:0a9f	OVC12_agnt.c	agnt_advanceAnimFrame	33	false
 3b1d:0ac0	OVC12_agnt.c	agnt_statusText	350	false
@@ -923,7 +923,7 @@ address	block	name	size	default
 3b1d:177f	OVC12_agnt.c	agnt_usesAgntSaved	492	false
 3b1d:196b	OVC12_agnt.c	agnt_usesAgntCount6	117	false
 3b1d:19e0	OVC12_agnt.c	agnt_usesFmFreeAudio	248	false
-3b1d:1ad8	OVC12_agnt.c	agnt_usesAlignToSeg	233	false
+3b1d:1ad8	OVC12_agnt.c	agnt_drawCursorFrame	233	false
 3b1d:1bc1	OVC12_agnt.c	agnt_compute14	52	false
 3b1d:1bf5	OVC12_agnt.c	agnt_compute15	49	false
 3b1d:1c26	OVC12_agnt.c	agnt_acquireTarget	230	false
@@ -965,7 +965,7 @@ address	block	name	size	default
 3f0b:0880	OVC14_attact.c	attact_decrementCounter	20	false
 3f0b:0894	OVC14_attact.c	attact_usesAgntCount	173	false
 3f0b:0941	OVC14_attact.c	attact_usesAlignUp4	413	false
-3f0b:0ade	OVC14_attact.c	attact_usesEntities	332	false
+3f0b:0ade	OVC14_attact.c	attact_initEntity	332	false
 3f0b:0c2a	OVC14_attact.c	attact_usesGMapFlags3	221	false
 3f0b:1082	OVC14_attact.c	attact_usesAlignUp42	2172	false
 3f0b:18fe	OVC14_attact.c	attact_updateAttractEntry	305	false
@@ -1006,7 +1006,7 @@ address	block	name	size	default
 4207:2301	OVC15	ovc15_textArena	732	false
 4207:25dd	OVC15	ovc15_textView	211	false
 4207:26bc	OVC15	ovc15_textError	163	false
-4207:288b	OVC15	ovc15_usesAlignUp42	111	false
+4207:288b	OVC15	ovc15_cellWindowFlagged	111	false
 4207:28fa	OVC15	ovc15_positionCrosshair	103	false
 4207:2961	OVC15	ovc15_selectLeftmostAgent	173	false
 4207:2a0e	OVC15	ovc15_selectRightmostAgent	171	false
@@ -1113,8 +1113,8 @@ address	block	name	size	default
 4d05:03a4	OVC21_manage.c	manage_playerTitle	170	false
 4d05:044e	OVC21_manage.c	manage_usesGLeaderCount	120	false
 4d05:04c6	OVC21_manage.c	manage_blitLabelRight	83	false
-4d05:0519	OVC21_manage.c	manage_usesBlitLabel2	85	false
-4d05:056e	OVC21_manage.c	manage_usesLitoa10	2061	false
+4d05:0519	OVC21_manage.c	manage_drawLabelEndingAt	85	false
+4d05:056e	OVC21_manage.c	manage_drawStatPanel	2061	false
 4d05:0d7b	OVC21_manage.c	manage_statSelectable	67	false
 4d05:0dbe	OVC21_manage.c	abilitiesDlg	727	false
 4d05:1095	OVC21_manage.c	alignmentDlg	177	false
@@ -1169,7 +1169,7 @@ address	block	name	size	default
 5087:4576	OVC22	ovc22_usesRandBelow	1023	false
 5087:4975	OVC22	ovc22_spawnLeaderUnit	1124	false
 5087:4dd9	OVC22	ovc22_spawnForLeaders	612	false
-5087:503d	OVC22	ovc22_usesGOngoingBattle	209	false
+5087:503d	OVC22	ovc22_isOnScreenRow	209	false
 5087:510e	OVC22	ovc22_usesGOngoingBattle2	207	false
 55fe:0000	OVC23	ovc23_textAdlibNone	1028	false
 55fe:0487	OVC23	ovc23_tickRecordsAt	340	false
@@ -1387,7 +1387,7 @@ address	block	name	size	default
 6a8f:108a	OVC41	dbgPromoteEnemy	328	false
 6a8f:11d2	OVC41	ovc41_teardownGame	846	false
 6a8f:1520	OVC41	ovc41_enterLeaderView	128	false
-6a8f:15a0	OVC41	ovc41_usesBiosKeyAvail	237	false
+6a8f:15a0	OVC41	ovc41_scrollBackdrop	237	false
 6a8f:1847	OVC41	ovc41_cannotSeeTerrainNotice	127	false
 6a8f:18c6	OVC41	ovc41_closeMenu	214	false
 6a8f:199c	OVC41	uiMainMenu	176	false

@@ -1221,7 +1221,7 @@ L_OVC15_4207_1ffe_2193:
 char * __cdecl16far ovc15_textArena(int owner,uint16_t arg2,uint16_t arg3)
 
 {
-  bool alignRes;           /* ovc15_usesAlignUp42's result */
+  bool alignRes;           /* ovc15_cellWindowFlagged's result */
   bool frameFlag;          /* the low bit of the frame word: which sprite set to use */
   uint compute1Res;        /* ovr_ovc49_compute1(Agnts[i].x) */
   uint stExitRes;         /* ovc15_usesStExit2's result */
@@ -1271,7 +1271,7 @@ char * __cdecl16far ovc15_textArena(int owner,uint16_t arg2,uint16_t arg3)
          (agntG_t far *)MK_FP(SEG_OF(AgntGs),(agntG_t *)
                          &AgntGs[(uint)(peVar5->base).gindex]);
     (*(uint16_t *)((uint8_t *)&(agntCopy.entity))) =(uint16_t)( peVar5);
-    alignRes = ovc15_usesAlignUp42();
+    alignRes = ovc15_cellWindowFlagged();
     if (!alignRes) {
       *(undefined1 *)((int)&(peVar5->base).state + 1) = (char)(peVar5->base).flags32;
     }
@@ -1479,7 +1479,7 @@ long __cdecl16far ovc15_textError(agnt_t far *agnt,long value)
 
 /* [R4] calls ovr_alignUp4 */
 
-bool __cdecl16far ovc15_usesAlignUp42(void)
+bool __cdecl16far ovc15_cellWindowFlagged(void)
 
 {
   uint cellX;               /* alignUp4(GfxRndSeed), the cell column */

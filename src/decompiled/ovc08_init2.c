@@ -185,7 +185,7 @@ void __cdecl16far miceInit(void)
 
 /* [R6] touches CFG_Mice, MiceClick */
 
-byte __cdecl16far init2_usesCFGMice(uint16_t *mouseX,uint16_t *mouseY,uint16_t arg3)
+byte __cdecl16far init2_pollMouse(uint16_t *mouseX,uint16_t *mouseY,uint16_t arg3)
 
 {
   byte btnMask;             /* the button mask the function returns */
