@@ -55,6 +55,17 @@ b("8C06"); rv2 = len(code); b("0000")
 b("B81625")                       # mov ax,2516h
 b("BA"); rh = len(code); b("0000")
 b("CD21")                         # int 21h
+
+# ---- install the INT 33h mouse hook ------------------------------------------------------
+# draw_textProvidesMoreHousing tests miceButtonsStates() *before* the keyboard, so a prompt that
+# wants a click can never be satisfied by keys.  This answers the mouse functions the game asks
+# instead of driving a real pointer: AX=0 reports "installed, 1 button", AX=3 reports position
+# plus a left button held down, AX=5 reports a left press.  Fixed position (320,150), so the
+# click is deterministic and identical for both executables.
+b("B83325")                       # mov ax,2533h
+b("BA"); rmh = len(code); b("0000")     # mov dx,offset mhandler
+b("CD21")                         # int 21h
+
 b("E9"); rel8("residency", len(code), "rel16"); b("0000")   # jmp near
 
 # ---- handler ----------------------------------------------------------------------------
@@ -205,6 +216,34 @@ else:
 label("chain")
 b("2EFF2E"); rv3 = len(code); b("0000")
 
+# ---- INT 33h handler ---------------------------------------------------------------------
+label("mhandler")
+b("3D0000")                       # cmp ax,0
+b("74"); rel8("m_reset", len(code)); b("00")
+b("3D0300")                       # cmp ax,3
+b("74"); rel8("m_getpos", len(code)); b("00")
+b("3D0500")                       # cmp ax,5
+b("74"); rel8("m_getpress", len(code)); b("00")
+b("CF")                           # iret          (everything else: no-op)
+
+label("m_reset")
+b("B8FFFF")                       # mov ax,0FFFFh (a driver is present)
+b("BB0100")                       # mov bx,1      (one button)
+b("CF")                           # iret
+
+label("m_getpos")
+b("BB0100")                       # mov bx,1      (left button held)
+b("B94001")                       # mov cx,320
+b("BA9600")                       # mov dx,150
+b("CF")                           # iret
+
+label("m_getpress")
+b("B80100")                       # mov ax,1      (left button pressed)
+b("BB0100")                       # mov bx,1
+b("B94001")                       # mov cx,320
+b("BA9600")                       # mov dx,150
+b("CF")                           # iret
+
 # ---- resident data ----------------------------------------------------------------------
 label("vec")
 b("00000000")
@@ -249,6 +288,7 @@ put16(rh, labels["handler"])
 put16(rc, labels["counter"])
 put16(rc2, labels["counter"])
 put16(rv3, labels["vec"])
+put16(rmh, labels["mhandler"])
 put16(rn, labels["name"])
 put16(rk1, labels["savedIP"])
 put16(rk2, labels["savedCS"])
