@@ -21,6 +21,8 @@ import sys
 
 N = int(sys.argv[1]) if len(sys.argv) > 1 else 2
 OUT = sys.argv[2] if len(sys.argv) > 2 else "tmp/DUMPTSR.COM"
+# A DGROUP far-pointer slot whose target segment is dumped after DS:0, or None for DS:0 only.
+SLOT = int(sys.argv[3], 0) if len(sys.argv) > 3 else None
 
 BASE = 0x100
 code = bytearray()
@@ -80,6 +82,24 @@ b("B9FFFF")                       # mov cx,0FFFFh
 b("31D2")                         # xor dx,dx   -> DS:0
 b("B440")                         # mov ah,40h
 b("CD21")                         # int 21h
+
+# Optionally append a second 0FFFFh-byte block: the segment named by the far pointer held at
+# DGROUP:SLOT.  This is the same two-block layout scripts/dump_extra_segment.py uses (its output
+# is 131,070 bytes = 2 x 0FFFFh), which is what makes the pointer-reachable game state - the
+# GUnits table, Entities - comparable: that state lives outside DS:0, so a DS:0-only dump cannot
+# see it.  Each executable passes its own slot, because the two DGROUP layouts differ.
+if SLOT is not None:
+    b("A1"); rslot = len(code); b("0000")          # mov ax,[SLOT]      offset
+    b("8B16"); rslot2 = len(code); b("0000")       # mov dx,[SLOT+2]    segment
+    b("50")                                        # push ax
+    b("8EDA")                                      # mov ds,dx
+    b("89C2")                                      # mov dx,ax
+    b("B9FFFF")                                    # mov cx,0FFFFh
+    b("B440")                                      # mov ah,40h
+    b("CD21")                                      # int 21h
+    b("58")                                        # pop ax
+    b("8EDE")                                      # mov ds,si   (back to the caller's DGROUP)
+
 b("B43E")                         # mov ah,3Eh  close
 b("CD21")                         # int 21h
 b("5E")                           # pop si
@@ -129,6 +149,9 @@ put16(rc, labels["counter"])
 put16(rc2, labels["counter"])
 put16(rv3, labels["vec"])
 put16(rn, labels["name"])
+if SLOT is not None:
+    put16(rslot, SLOT)
+    put16(rslot2, SLOT + 2)
 
 for pos, _kind, target in patches:
     disp = labels[target] - (BASE + pos + 1)

@@ -11,6 +11,7 @@ Writes tmp/dgrun2_orig/DGR.BIN and tmp/dgrun2_ours/DGR.BIN, so scripts/compare_r
 """
 
 import importlib
+import io
 import os
 import shutil
 import subprocess
@@ -23,10 +24,25 @@ sys.path.insert(0, os.path.join(ROOT, "scripts"))
 tsr = importlib.import_module("make_dump_tsr")
 
 
-def build_tsr(n):
-    """Re-run make_dump_tsr with this N and return its image bytes."""
+def ours_slot():
+    """Our own GUnits DGROUP offset, from the link map (it moves when the layout changes)."""
+    import re
+    pat = re.compile(r"^\s*([0-9A-Fa-f]{4}):([0-9A-Fa-f]{4})\s+(?:\S+\s+)?(\S+)\s*$")
+    for line in io.open(os.path.join(ROOT, "tmp", "buildsrc", "REBUILT.MAP"),
+                        encoding="latin-1", errors="replace"):
+        m = pat.match(line.rstrip("\n"))
+        if m and m.group(3).upper() == "_GUNITS":
+            return int(m.group(2), 16)
+    raise SystemExit("_GUNITS not found in REBUILT.MAP")
+
+
+def build_tsr(n, slot=None):
+    """Re-run make_dump_tsr with this N (and optional DGROUP slot) and return its image bytes."""
     saved = sys.argv
-    sys.argv = ["make_dump_tsr.py", str(n), os.path.join(ROOT, "tmp", "DUMPTSR.COM")]
+    argv = ["make_dump_tsr.py", str(n), os.path.join(ROOT, "tmp", "DUMPTSR.COM")]
+    if slot is not None:
+        argv.append(hex(slot))
+    sys.argv = argv
     try:
         importlib.reload(tsr)
         return open(os.path.join(ROOT, "tmp", "DUMPTSR.COM"), "rb").read()
@@ -34,7 +50,7 @@ def build_tsr(n):
         sys.argv = saved
 
 
-def run(tag, exe_path):
+def run(tag, exe_path, slot=None):
     d = os.path.join(ROOT, "tmp", "dgrun2_" + tag)
     if os.path.isdir(d):
         shutil.rmtree(d)
@@ -44,7 +60,7 @@ def run(tag, exe_path):
         p = os.path.join(ROOT, "game", n)
         if os.path.exists(p):
             shutil.copyfile(p, os.path.join(d, n))
-    open(os.path.join(d, "KEY.COM"), "wb").write(build_tsr(N))
+    open(os.path.join(d, "KEY.COM"), "wb").write(build_tsr(N, slot))
     os.makedirs(os.path.join(d, "strong.sav"), exist_ok=True)
     open(os.path.join(d, "strong.sav", "game.cfg"), "wb").write(b"111")
     bat = ["@echo off", "c:", "cd \\", "KEY.COM", "STRONG.EXE", "echo DONE > DONE.FLG"]
@@ -63,7 +79,8 @@ def run(tag, exe_path):
     return data
 
 
-o = run("orig", os.path.join(ROOT, "game", "STRONG.EXE"))
-u = run("ours", os.path.join(ROOT, "tmp", "buildsrc", "REBUILT.EXE"))
+# The second block is the segment GUnits points at; each executable has its own slot.
+o = run("orig", os.path.join(ROOT, "game", "STRONG.EXE"), 0x8995)
+u = run("ours", os.path.join(ROOT, "tmp", "buildsrc", "REBUILT.EXE"), ours_slot())
 if not o or not u:
     raise SystemExit("a dump is missing - try a different N")
