@@ -17,7 +17,7 @@ void __cdecl16far audio_scheduleAmbient(void)
   uint randVal;             /* rand(), scaled into the jitter delay */
   uint16_t roll;
   ulong *deadline;          /* ovr_attact_tickDelta's result */
-  int in_DX;
+  int dxVal;              /* the value the image carries in DX */
   long lVar6;
   uint16_t sfxWord;         /* {roll low byte, sfxId}: the word play_sfx is given */
   uint16_t divLo;           /* 0x8000, the divisor's low word */
@@ -55,7 +55,7 @@ void __cdecl16far audio_scheduleAmbient(void)
       else if (CurSfxType3 == 0x76) {
         deadline = ovr_attact_tickDelta
                            (sfxTickLo,CONCAT13(0x76,CONCAT12(sfxHiByte,sfxTickHi)),0);
-        if ((in_DX == 0) && (deadline < SfxDeadline)) {
+        if ((dxVal == 0) && (deadline < SfxDeadline)) {
           return;
         }
         roll = ovr_randBelow(4,0);
@@ -245,12 +245,12 @@ uint __cdecl16far audio_isPlaying(void)
 uint __cdecl16far ovr_midGetSequenceStatus_entry(void)
 
 {
-  uint in_AX;
+  uint axVal;             /* the value the image carries in AX */
   
-  if ((MusRunning != '\0') && (ovr_midGetSequenceStatus(), in_AX == 1)) {
+  if ((MusRunning != '\0') && (ovr_midGetSequenceStatus(), axVal == 1)) {
     return 1;
   }
-  return in_AX & 0xff00;
+  return axVal & 0xff00;
 }
 
 

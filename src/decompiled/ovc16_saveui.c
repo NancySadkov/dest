@@ -81,7 +81,7 @@ void __cdecl16far saveui_startCrossBlit(void)
   far_t src;
   far_t gfx;
   uint unk;
-  uint16_t in_DX;
+  uint16_t dxVal;         /* the value the image carries in DX */
   int16_t bpArg;
   far_t handle;
   far_t dst;
@@ -96,7 +96,7 @@ void __cdecl16far saveui_startCrossBlit(void)
   else {
     CrossBlitX = 0x16;
     CrossBlitY = (uint)GMenuItem * 0xf + 0xb;
-    in_DX = 0x2410;
+    dxVal = 0x2410;
   }
   if (CrossBlitPtr.ofs != 0 || CrossBlitPtr.seg != 0) {
     handle.seg = CrossBlitPtr.seg;
@@ -113,7 +113,7 @@ void __cdecl16far saveui_startCrossBlit(void)
   (*(uint8_t *)((uint8_t *)&(gfx.seg))) = (char)CrossBlitGfx.seg;
   gfx.ofs = CrossBlitGfx.ofs;
   (*(uint8_t *)((uint8_t *)&(gfx.seg) + 1)) = (char)(CrossBlitGfx.seg >> 8);
-  CrossBlitPtr.seg = in_DX;
+  CrossBlitPtr.seg = dxVal;
   ovr_blitLoadRleGfx(gfx,dst,0);
   if (MouseMoved == 0) {
     unk = ovr_draw_compute3(CrossBlitX);
@@ -807,13 +807,13 @@ void __cdecl16far saveui_writeSavesList(far_t entries,uint count)
 {
   char *path;
   int handle;
-  uint16_t in_DX;
+  uint16_t dxVal;         /* the value the image carries in DX */
   uint16_t *entryPtr;       /* entries.ofs + i * 4, the entry's far pointer */
   uint i;                   /* 0 .. count, the entry being written */
   static char msg[64];   /* DGROUP-backed formatting buffer */
   
   path = ovr_fmVsprintf("%ssaves.txt",&GWorkDir);
-  handle = ovr_creat_wait_unlock_and_disk(path,in_DX);
+  handle = ovr_creat_wait_unlock_and_disk(path,dxVal);
   if (-1 < handle) {
     sprintf(msg,"%u");
     saveui_writeLine(handle,msg,_SS);

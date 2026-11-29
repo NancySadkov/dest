@@ -309,7 +309,7 @@ void __cdecl16far draw_advanceRecordFrames(void)
   uint prevTickHi;          /* the high word of prevTick */
   uint compute1Res;         /* ovr_ovc23_compute1's result */
   word count;
-  int in_DX;
+  int dxVal;              /* the value the image carries in DX */
   uint16_t siArg;
   uint rec;
   ulong prevTick;
@@ -319,7 +319,7 @@ void __cdecl16far draw_advanceRecordFrames(void)
   
   prevTick = CONCAT22(siArg,(*(uint16_t *)((uint8_t *)&(recordUpdateTick) + 2)));
   tickRes = ovr_attact_tickDelta((ulong *)recordUpdateTick,prevTick,0);
-  if ((in_DX != 0) || ((ulong *)((int)(uint32_t *)&_DATA + 1U) < tickRes)) {
+  if ((dxVal != 0) || ((ulong *)((int)(uint32_t *)&_DATA + 1U) < tickRes)) {
     (*(uint16_t *)((uint8_t *)&(recordUpdateTick) + 2)) = (uint16_t)*(uint16_t far *)((uint8_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs) +  2);
     (*(uint16_t *)((uint8_t *)&(recordUpdateTick))) = (uint16_t)*(ulong * far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs);
     outFlag = 0;
@@ -405,7 +405,7 @@ void __cdecl16far draw_redrawAll(void)
 {
   bool alignRes;            /* ovr_ovc15_cellWindowFlagged's verdict */
   ulong *elapsed;           /* the tick delta the wait compares */
-  int in_DX;
+  int dxVal;              /* the value the image carries in DX */
   uint16_t bpArg;           /* the value the image leaves in BP */
   
   MiceUnkState = 1;
@@ -423,7 +423,7 @@ void __cdecl16far draw_redrawAll(void)
   if ((timePassing != '\0') ||
      (((GPaused == '\0' || ((alignRes = ovr_ovc15_cellWindowFlagged(), alignRes && (GOngoingBattle == '\0'))))
       && ((elapsed = ovr_attact_tickDelta
-                              ((ulong *)GDailyTimeCounter,CONCAT22(bpArg,(*(uint16_t *)((uint8_t *)&(GDailyTimeCounter) + 2))),0), in_DX != 0 ||
+                              ((ulong *)GDailyTimeCounter,CONCAT22(bpArg,(*(uint16_t *)((uint8_t *)&(GDailyTimeCounter) + 2))),0), dxVal != 0 ||
           ((char *)0x2415a < elapsed)))))) {
     ovr_attact_startTurn();
   }

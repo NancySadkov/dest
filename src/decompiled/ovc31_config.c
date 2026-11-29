@@ -235,7 +235,7 @@ byte __cdecl16far init_strong_sav(void)
   int handle;
   uint16_t result;
   char *path;
-  uint16_t in_DX;
+  uint16_t dxVal;         /* the value the image carries in DX */
   char path_buffer [81];
   
   do {
@@ -272,7 +272,7 @@ l_made_new_strong_sav:
     printf("Path to write game data:\n");
     input_folder_name((char *)CONCAT22(_SS,path_buffer));
     path = ovr_path_strip_tail_slash(path_buffer,0);
-    ovr_chpath(path,in_DX);
+    ovr_chpath(path,dxVal);
   } while( true );
 }
 

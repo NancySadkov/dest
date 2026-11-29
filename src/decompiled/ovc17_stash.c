@@ -416,7 +416,7 @@ uint8_t * __cdecl16far stshRealloc(uint32_t oldblock,uint32_t nbytes)
   uint8_t newBlock;
   undefined1 extraout_AH;
   uint oomFlag;
-  int in_DX;
+  int dxVal;              /* the value the image carries in DX */
   int segWord;              /* the segment left in DX after each alloc attempt */
   uint32_t r;
   
@@ -433,14 +433,14 @@ uint8_t * __cdecl16far stshRealloc(uint32_t oldblock,uint32_t nbytes)
       if (HeapReady == '\0') {
         newBlock = farrealloc(oldblock,nbytes);
         (*(uint16_t *)((uint8_t *)&(r))) =(uint16_t) (long *)CONCAT11(extraout_AH,newBlock);
-        segWord = in_DX;
+        segWord = dxVal;
       }
       else {
         (*(uint16_t *)((uint8_t *)&(r))) = ovr_heapRealloc((long *)oldblock,CONCAT22((uint16_t)nbytes,(*(uint16_t *)((uint8_t *)&(oldblock) + 2))),
                                   CONCAT22((long *)r,(*(uint16_t *)((uint8_t *)&(nbytes) + 2))));
-        segWord = in_DX;
+        segWord = dxVal;
       }
-      in_DX = segWord;
+      dxVal = segWord;
       if (((long *)r == (long *)0x0 && segWord == 0) &&
          (oomFlag = fmOutOfMemory(nbytes), (oomFlag & 0xff) == 0)) {
         return (uint8_t *)0x0;
@@ -458,7 +458,7 @@ far_t * __cdecl16far fmMalloc(far_t *retStorage,uint32_t nbytes)
 {
   far_t *pfVar1;
   uint recovered;
-  int in_DX;
+  int dxVal;              /* the value the image carries in DX */
   int allocSeg;             /* the segment left in DX after each alloc attempt */
   ulong argPack;            /* the caller's packed argument */
   ulong allocPack;         /* the packed value the retry loop carries */
@@ -474,14 +474,14 @@ far_t * __cdecl16far fmMalloc(far_t *retStorage,uint32_t nbytes)
     mallocSeg = (uint16_t)(allocPack >> 0x10);
     if (HeapReady == '\0') {
       pfVar1 = farmalloc(retStorage,CONCAT22(mallocSeg,(int)nbytes));
-      allocSeg = in_DX;
+      allocSeg = dxVal;
     }
     else {
       pfVar1 = ovr_heapMalloc(retStorage,CONCAT22(mallocSeg,(int)nbytes));
-      allocSeg = in_DX;
+      allocSeg = dxVal;
     }
     allocPack = ZEXT24(pfVar1) << 0x10;
-    in_DX = allocSeg;
+    dxVal = allocSeg;
     if (pfVar1 == (far_t *)0x0 && allocSeg == 0) {
       allocPack = ZEXT24(pfVar1) << 0x10;
       recovered = fmMallocRecover();
@@ -674,7 +674,7 @@ fmReadIntoHimem(char *filename,uint16_t filenameSeg,int skipLo,int skipHi,char u
 {
   long *retStorage;
   long *plVar1;
-  uint in_DX;
+  uint dxVal;             /* the value the image carries in DX */
   uint diArg;               /* the value the image leaves in DI */
   bool borrow;              /* the skip subtracted out of the low word */
   bool carry;               /* the carry out of the destination offset add */
@@ -689,12 +689,12 @@ fmReadIntoHimem(char *filename,uint16_t filenameSeg,int skipLo,int skipHi,char u
   retStorage = (long *)open_wait_unlock_and_disk(filename,0);
   if (-1 < (int)retStorage) {
     plStack_a = filelength(retStorage,diArg);
-    remainHi = in_DX;
+    remainHi = dxVal;
     if (skipLo != 0 || skipHi != 0) {
       lseek((int)retStorage,(ulong)(uint)skipHi,diArg);
       borrow = plStack_a < (uint)skipLo;
       plStack_a = (long *)((int)plStack_a - skipLo);
-      remainHi = (in_DX - skipHi) - (uint)borrow;
+      remainHi = (dxVal - skipHi) - (uint)borrow;
     }
     if ((limitHi <= remainHi) && ((remainHi != limitHi || (limitLo < plStack_a)))) {
       remainHi = limitHi;

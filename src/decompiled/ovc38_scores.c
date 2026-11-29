@@ -18,14 +18,14 @@ void __cdecl16far ovc38_loadHighScores(far_t entries)
   int fileHnd;
   int entryIdx;
   uint16_t lineOfs;
-  uint16_t in_DX;
+  uint16_t dxVal;         /* the value the image carries in DX */
   uint16_t *entryPtr;
   int slotIdx;
   static char msg[64];   /* file path; DGROUP so the near buffer is valid */
   
   filename = ovr_stsprintf(msg,(char *)CONCAT22(0x6a89,_SS),(char *)MK_FP(0x2410, 0x8c6c),0x2410)
   ;
-  fileHnd = ovr_open_wait_unlock_and_disk(filename,in_DX);
+  fileHnd = ovr_open_wait_unlock_and_disk(filename,dxVal);
   if (fileHnd < 0) {
     for (entryIdx = 0; entryIdx < 6; entryIdx = entryIdx + 1) {
       entryPtr = (uint16_t *)(entries.ofs + entryIdx * 4);
@@ -37,7 +37,7 @@ void __cdecl16far ovc38_loadHighScores(far_t entries)
     for (slotIdx = 0; slotIdx < 6; slotIdx = slotIdx + 1) {
       lineOfs = ovr_saveui_readLine(fileHnd);
       entryPtr = (uint16_t *)(entries.ofs + slotIdx * 4);
-      entryPtr[1] = in_DX;
+      entryPtr[1] = dxVal;
       *entryPtr = lineOfs;
     }
     close(fileHnd);
@@ -56,14 +56,14 @@ void __cdecl16far ovc38_saveHighScores(far_t entries)
 {
   char *path;
   int handle;
-  uint16_t in_DX;
+  uint16_t dxVal;         /* the value the image carries in DX */
   int *entryPtr;
   uint16_t *entryWords;
   int idx;
   static char msg[64];   /* file path; DGROUP so the near buffer is valid */
   
   path = ovr_stsprintf(msg,(char *)CONCAT22(0x6a89,_SS),(char *)MK_FP(0x2410, 0x8c6c),0x2410);
-  handle = ovr_creat_wait_unlock_and_disk(path,in_DX);
+  handle = ovr_creat_wait_unlock_and_disk(path,dxVal);
   if (-1 < handle) {
     for (idx = 0; idx < 6; idx = idx + 1) {
       entryPtr = (int *)(entries.ofs + idx * 4);

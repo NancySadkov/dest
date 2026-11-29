@@ -192,7 +192,7 @@ void __cdecl16far init_cfg(void)
   int wroteCrlf1;
   int wroteIrq;
   int wroteCrlf2;
-  uint16_t in_DX;
+  uint16_t dxVal;         /* the value the image carries in DX */
   char lbuf [80];
   /* static: write() takes a near buffer (BC30 io.h, _FAR is empty for the
      medium model), so the two bytes it writes must live in DGROUP. */
@@ -210,7 +210,7 @@ void __cdecl16far init_cfg(void)
      segment. */
   sprintf(lbuf,(char *)GCfgFileName,(char *)&GWorkDir);
   cfgPath = (uint16_t)lbuf;
-  fh = ovr_open_wait_unlock_and_disk((char *)cfgPath,in_DX);
+  fh = ovr_open_wait_unlock_and_disk((char *)cfgPath,dxVal);
   if ((int)fh < 0) {
                     /* WARNING: Subroutine does not return */
     ovr_stExit(0x80);
@@ -272,7 +272,7 @@ void __cdecl16far init_cfg(void)
   if (needWrite) {
     sprintf(lbuf,(char *)GCfgFileName,(char *)&GWorkDir);
   path = (char *)lbuf;
-    writeHnd = ovr_creat_wait_unlock_and_disk(path,in_DX);
+    writeHnd = ovr_creat_wait_unlock_and_disk(path,dxVal);
     if (writeHnd < 0) {
                     /* WARNING: Subroutine does not return */
       ovr_stExit(0x83);

@@ -504,7 +504,7 @@ void __cdecl16far ovc28_startCrossBlit(void)
   far_t src;
   far_t gfx;
   uint unk;
-  uint16_t in_DX;
+  uint16_t dxVal;         /* the value the image carries in DX */
   int16_t bpArg;
   far_t handle;
   far_t dst;
@@ -519,11 +519,11 @@ void __cdecl16far ovc28_startCrossBlit(void)
   else if ((GMenuItem < 0x7f) || (menuBarShown == '\0')) {
     CrossBlitX = 0xe7;
     CrossBlitY = (uint)GMenuItem * 0xe + 0x2b;
-    in_DX = 0x2410;
+    dxVal = 0x2410;
   }
   else {
     CrossBlitX = (GMenuItem - 0xfc) * 0x44 + 10;
-    in_DX = 0x2410;
+    dxVal = 0x2410;
     CrossBlitY = 0xb0;
   }
   if (CrossBlitPtr.ofs != 0 || CrossBlitPtr.seg != 0) {
@@ -541,7 +541,7 @@ void __cdecl16far ovc28_startCrossBlit(void)
   (*(uint8_t *)((uint8_t *)&(gfx.seg))) = (char)CrossBlitGfx.seg;
   gfx.ofs = CrossBlitGfx.ofs;
   (*(uint8_t *)((uint8_t *)&(gfx.seg) + 1)) = (char)(CrossBlitGfx.seg >> 8);
-  CrossBlitPtr.seg = in_DX;
+  CrossBlitPtr.seg = dxVal;
   ovr_blitLoadRleGfx(gfx,dst,0);
   if (MouseMoved == 0) {
     unk = ovr_draw_compute3(CrossBlitX);

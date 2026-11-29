@@ -40,7 +40,7 @@ void __cdecl16far manage_mapPartySlots(void)
 void __cdecl16far manage_openTalkWindow(void)
 
 {
-  uint16_t in_DX;
+  uint16_t dxVal;         /* the value the image carries in DX */
   far_t gfx;
   far_t gfx_00;
   far_t gfx_01;
@@ -53,7 +53,7 @@ void __cdecl16far manage_openTalkWindow(void)
   handle.seg = talkwin9Cut5Seg;
   handle.ofs = talkwin9Cut5Ofs;
   palRec = ovr_stshLoadGfx(handle);
-  ovr_calcSeasonPalette(palRec->cmap,in_DX,&palette,_SS,0,0);
+  ovr_calcSeasonPalette(palRec->cmap,dxVal,&palette,_SS,0,0);
   ovr_driver_fillRect(0xc,7,0xde,0x96,0xec,0xa000,0,0,0,0,0);
   ovr_vgaSetPalette8bit(&palette,0);
   gfx.seg = talkwin9Cut1Seg;
@@ -1882,7 +1882,7 @@ uint16_t __cdecl16far sub_OVC21_manage_c_24B1()
   uint32_t unitPtr;
   uint16_t result;          /* manage_findUnitRecord' result */
   uint16_t unitsSegDead;    /* GUnits' segment, stored and never read */
-  uint in_AX;
+  uint axVal;             /* the value the image carries in AX */
   uint tallyPtr;
   unit_t *units;            /* a copy of GUnits */
   uint bpArg;
@@ -1891,7 +1891,7 @@ uint16_t __cdecl16far sub_OVC21_manage_c_24B1()
   uint recIdx;              /* 0 .. GRecordCount */
   
   do {
-    tallyPtr = in_AX;
+    tallyPtr = axVal;
     *(uint *)(tallyPtr + diArg) = bpArg;
     if (BuildingTypes[(bpArg & 0xff)].unitType == *(char *)(tallyPtr + 8)) {
       *(int *)(tallyPtr - 2) = *(int *)(tallyPtr - 2) + 1;
@@ -1942,7 +1942,7 @@ uint16_t __cdecl16far sub_OVC21_manage_c_24B1()
     } while ((units[siArg].unitType == 0xff) ||
             (unitPtr = *(uint32_t *)((uint)units[siArg].unitType << 2),
             *(char *)((int)unitPtr + 0x3f) != '\0'));
-    in_AX = CONCAT11((char)(siArg * 9 >> 8),(units + siArg)->bldType);
+    axVal = CONCAT11((char)(siArg * 9 >> 8),(units + siArg)->bldType);
     bpArg = tallyPtr;
   } while( true );
 }

@@ -772,7 +772,7 @@ far_t * __cdecl16far stshStoreFile_2(far_t *retStorage,char *filename,uint16_t f
   DW sz_00;
   long *retStorage2;
   far_t *pfVar1;
-  uint16_t in_DX;
+  uint16_t dxVal;         /* the value the image carries in DX */
   uint v;
   uint16_t diArg;           /* the value the image leaves in DI */
   uint16_t pbuf;
@@ -786,10 +786,10 @@ far_t * __cdecl16far stshStoreFile_2(far_t *retStorage,char *filename,uint16_t f
   if (-1 < (int)retStorage2) {
     plStack_c = filelength(retStorage2,diArg);
     len = (uint16_t)plStack_c;
-    lenHi = in_DX;
+    lenHi = dxVal;
     if ((*(uint8_t *)((uint8_t *)&(filename) + 2)) != '\0') {
       len = (int)plStack_c + 0xf;
-      lenHi = in_DX + ((long *)0xfff0 < plStack_c);
+      lenHi = dxVal + ((long *)0xfff0 < plStack_c);
     }
     sz_00.hi = diArg;
     sz_00.lo = lenHi;
@@ -1092,7 +1092,7 @@ void __cdecl16far grabBldLbm(int16_t file_normal,int16_t file_ruin,uint16_t inde
   far_t *pfVar1;
   cte_t *stored;
   uint16_t pg;
-  uint16_t in_DX;
+  uint16_t dxVal;         /* the value the image carries in DX */
   uint16_t ruinSeg;         /* DX from the first RLE conversion: the graphic's segment */
   uint16_t ruinSeg2;        /* DX from the second RLE conversion */
   int16_t diArg;
@@ -1162,7 +1162,7 @@ void __cdecl16far grabBldLbm(int16_t file_normal,int16_t file_ruin,uint16_t inde
   pfVar1 = ovr_stshRleType2((far_t *)(&tg->aptr)->ofs,0,0,299,64,26,-1);
   asm { mov segArg,dx };
   BldGfxNormal[8 + index * 3] = stsh_store(MK_FP(segArg,pfVar1));
-  stgFreeTmp(tg,in_DX);
+  stgFreeTmp(tg,dxVal);
   if (file_ruin != 0) {
     pg = (uint16_t)grabLbmTR(file_ruin);
     pixels_08.seg = 0;

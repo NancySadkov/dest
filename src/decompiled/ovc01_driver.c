@@ -73,11 +73,11 @@ uint16_t __cdecl16far miceButtonsStates(void)
 
 {
   code *int33Ptr;       /* the INT 33h handler swi() returns */
-  uint in_BX;
+  uint bxVal;             /* the value the image carries in BX */
   
   int33Ptr = (code *)swi(0x33);
   (*int33Ptr)();
-  return in_BX & 7;
+  return bxVal & 7;
 }
 
 

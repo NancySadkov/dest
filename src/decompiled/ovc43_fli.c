@@ -19,7 +19,7 @@ ovc43_walkSheetChain(uint32_t gindex,char_sheet_t *sheet,uint16_t sheetSeg)
   char_sheet_t *resultSheet;   /* what the loop returns when it stops */
   char_sheet_t *nextSheet;     /* the sheet the chain step found */
   char_sheet_t *allocSheet;    /* ovr_stshAlloc(0xae)'s result */
-  uint16_t in_CX;
+  uint16_t cxVal;         /* the value the image carries in CX */
   char_sheet_t *nameEnd;    /* sheet->nameText + 6; the bytes of this address also
                               feed the segment slots, as the compiler left it */
   uint opcode;              /* nameText[4] - 0xb, the record kind */
@@ -86,7 +86,7 @@ L_OVC30_619c_0339_03CE:
     break;
   case 5:
     statPtrB = (char *)(opcode * 2 + diArg + -0x1ba);
-    *statPtrB = *statPtrB + (char)in_CX;
+    *statPtrB = *statPtrB + (char)cxVal;
     newSheet = (char_sheet_t *)CONCAT22(sheetSeg,nameEnd);
   }
   _fmemset((void *)(ulong)(*(uint16_t *)((uint8_t *)&(newSheet) + 2)),0xae,siArg);

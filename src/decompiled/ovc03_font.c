@@ -32,7 +32,7 @@ far_t * __cdecl16far stshProcessFontSub(far_t *retStorage,far_t hndl,uint16_t ar
 
 {
   far_t *pfVar1;
-  uint16_t in_DX;
+  uint16_t dxVal;         /* the value the image carries in DX */
   int16_t line;
   uint16_t o;
   int16_t diArg;
@@ -66,12 +66,12 @@ far_t * __cdecl16far stshProcessFontSub(far_t *retStorage,far_t hndl,uint16_t ar
         FontSize.lo = dofs + 0x121;
         FontSize.hi = 0;
         pfVar1 = ovr_stshAlloc((ulong)FontSize.lo);
-        r = CONCAT22(in_DX,pfVar1);
+        r = CONCAT22(dxVal,pfVar1);
         *(undefined1 *)r = (undefined1)height;
         for (i = 0; i < 0x60; i = i + 1) {
           stshCopyFontChar((uint8_t *)
                            CONCAT22((int)&pfVar1[0x48].ofs + *(int *)(dchofs + i * 2) + 1,hndl.ofs),
-                           (uint8_t *)(ulong)CONCAT12(widths[i],in_DX),height,diArg);
+                           (uint8_t *)(ulong)CONCAT12(widths[i],dxVal),height,diArg);
           *(uint16_t *)((int)&pfVar1->ofs + i * 2 + 1) = *(uint16_t *)(dchofs + i * 2);
           *(uint8_t *)((int)&pfVar1[0x30].ofs + i + 1) = widths[i];
         }
@@ -103,7 +103,7 @@ far_t * __cdecl16far stshProcessFontSub(far_t *retStorage,far_t hndl,uint16_t ar
       }
       if (0x13f < m + 1) break;
       widths[i] = (uint8_t)j;
-      in_DX = (uint16_t)((ulong)((long)(int)j * (long)(int)height) >> 0x10);
+      dxVal = (uint16_t)((ulong)((long)(int)j * (long)(int)height) >> 0x10);
       dofs = dofs + (int)((long)(int)j * (long)(int)height);
       m = m + 2;
       o = o + 2;
@@ -128,10 +128,10 @@ far_t * __cdecl16far stshProcessFont(far_t *retStorage,int16_t file_id)
   far_t hndl;
   stg_tmp_t *lbm;
   far_t *font;
-  uint16_t in_DX;
+  uint16_t dxVal;         /* the value the image carries in DX */
   
   lbm = ovr_grabLbm((int16_t)retStorage,0,0);
-  if (lbm == (stg_tmp_t *)0x0 && in_DX == 0) {
+  if (lbm == (stg_tmp_t *)0x0 && dxVal == 0) {
                     /* WARNING: Subroutine does not return */
     ovr_stExit(6);
   }
@@ -141,7 +141,7 @@ far_t * __cdecl16far stshProcessFont(far_t *retStorage,int16_t file_id)
   handle.seg = (lbm->bptr).seg;
   handle.ofs = (&lbm->bptr)->ofs;
   ovr_stshFree(handle);
-  handle_00.seg = in_DX;
+  handle_00.seg = dxVal;
   handle_00.ofs = (uint16_t)lbm;
   ovr_stshFree(handle_00);
   return font;

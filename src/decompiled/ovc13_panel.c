@@ -36,7 +36,7 @@ void __cdecl16far ovc13_flashPalette(void)
   far_t dst;
   far_t dst_00;
   ulong *elapsed;           /* the tick delta since the flash started */
-  int in_DX;
+  int dxVal;              /* the value the image carries in DX */
   uint8_t *paletteOfs;
   uint8_t paletteSeg;
   uint16_t tickSeg;         /* the segment of the flash start tick */
@@ -51,7 +51,7 @@ void __cdecl16far ovc13_flashPalette(void)
   dst_00.ofs = (uint16_t)&rect;
   F_SCOPY(far_from_u32((uint32_t)(0x24100858)),dst_00,10);
   elapsed = ovr_attact_tickDelta(flashTickLo,CONCAT22(tickSeg,flashTickHi),0);
-  if ((in_DX == 0) && (elapsed <= (byte *)__C0_ASM_CopyRight + 4)) {
+  if ((dxVal == 0) && (elapsed <= (byte *)__C0_ASM_CopyRight + 4)) {
     paletteOfs = (uint8_t *)0x0;
   }
   else {

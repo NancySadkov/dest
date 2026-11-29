@@ -179,13 +179,13 @@ void __cdecl16far allocSprSeqs(void)
 void __cdecl16far stshInitSprites(bool grab)
 
 {
-  uint16_t in_AX;
+  uint16_t axVal;         /* the value the image carries in AX */
   far_t far *pfVar1;
   int labelOfs;
   int prtOfs;
   stg_tmp_t far *gfx;
   uint32_t *writeRes;       /* ovr_stshWrite's result */
-  uint16_t in_DX;
+  uint16_t dxVal;         /* the value the image carries in DX */
   uint16_t prtSeg;          /* the sprite segment stored for the palette */
   uint16_t dxSeg;           /* DX from ovr_stshAllocStub: the sprite's segment */
   uint8_t *palSrcPtr;       /* the palette source the grab writes through */
