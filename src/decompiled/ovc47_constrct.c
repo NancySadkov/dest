@@ -417,6 +417,7 @@ void constrct_buildInfoText(int x,byte far *flag,int entityIdx,int arg4,int arg5
   int n;
   int v16;
   int v18;
+  int incomeVal;             /* ovc22_seasonalIncome's result, which the image keeps in DI */
   int choice;
   uint16_t nounIdx;
   uint16_t repairCost;
@@ -498,13 +499,25 @@ void constrct_buildInfoText(int x,byte far *flag,int entityIdx,int arg4,int arg5
     else {
       /* ---- pass 2 preamble (0x0f16) ---- */
       if (GUnits[unitIdx].unitType != 0xff) {
-        /* GAP: `lcall 0x198,0x57` and `lcall 0x198,0x5c`, both (bld, unitType, x, y), 4 words each.
-           Neither pair resolves to a name in this module; they feed the two %d arguments below. */
-        v16 = 0;
+        /* The image pushes four words - GUnits[unitIdx].y, .x, .unitType, bldType - then
+           `lcall 0x198,0x57` / `0x198,0x5c`.  Window 0x198 is segment 2363 here (see
+           audit/overlay_segments.csv), so these are ovc22_textPOPULATION (0x57) and
+           ovc22_seasonalIncome (0x5c); both take (bldType, partyIndex, agnt) and the caller packs
+           x/y into the agnt parameter, the same idiom ovc22_createUnitRecords uses at 0x...:
+           `(agnt_t far *)MK_FP(GUnits[i].y, GUnits[i].x)`.  The population comes back in AX
+           ([bp-0x16], v16); the income is kept in DI by the image and has no reader in the
+           recovered pass-2 preamble, so it is stored in incomeVal to preserve the call. */
+        v16 = (int)(uint16_t)ovr_ovc22_textPOPULATION(
+                  bldType,GUnits[unitIdx].unitType,
+                  (agnt_t far *)MK_FP(GUnits[unitIdx].y,GUnits[unitIdx].x));
+        incomeVal = ovr_ovc22_seasonalIncome(
+                        bldType,GUnits[unitIdx].unitType,
+                        (agnt_t far *)MK_FP(GUnits[unitIdx].y,GUnits[unitIdx].x));
         v18 = bld->housing;
       }
       else {
         v16 = 0;
+        incomeVal = 0;
         v18 = 0;
       }
 
