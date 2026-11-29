@@ -143,11 +143,11 @@ uint32_t * __cdecl16far heapAlloc(uint32_t *retStorage,uint32_t nbytes)
   uint16_t siArg;
   uint16_t entry;
   long *diArg;
-  uint32_t in_stack_0000fff8;
-  uint8_t in_stack_0000fffc;
+  uint32_t shiftHi;         /* the high word of the value being shifted */
+  uint8_t shiftCount;       /* the shift count handed to LXRSH_at_ */
   
-  plVar2 = LXRSH_at_(diArg,CONCAT22((int)((ulong)in_stack_0000fff8 >> 0x10),siArg),
-                     in_stack_0000fffc);
+  plVar2 = LXRSH_at_(diArg,CONCAT22((int)((ulong)shiftHi >> 0x10),siArg),
+                     shiftCount);
   entry = 0;
   while( true ) {
     entry = heapValidate(entry);

@@ -439,7 +439,7 @@ void __cdecl16far drawAgntStats(agnt_t far *agnt,far_t cmap,uint16_t arg3)
   static char text[64];   /* DGROUP-backed formatting buffer */
   uint8_t line;
   uint8_t field_index;
-  byte bStack_4;
+  byte fieldOff;             /* the field index, or index + 4 */
   int8_t damage;
   
   fVar2 = cmap;
@@ -455,13 +455,13 @@ void __cdecl16far drawAgntStats(agnt_t far *agnt,far_t cmap,uint16_t arg3)
     printf("Exp %ld \r");
   }
   field_index = (*(uint *)((int)&(((entity_t *)agnt->entity)->base).frames + 3) & 1) != 0;
-  bStack_4 = field_index;
+  fieldOff = field_index;
   if (3 < (((entity_t *)agnt->entity)->base).level) {
-    bStack_4 = field_index + 4;
+    fieldOff = field_index + 4;
   }
                     /* WARNING: Load size is inaccurate */
   stats_drawPortrait((agntG_t *)CONCAT22(*(uint16_t *)((int)&agnt->gdata + 2),agnt->gdata),
-                     bStack_4,cmap.seg);
+                     fieldOff,cmap.seg);
   TextBlitY = 10;
   TextBlitX = 0x87;
   colourB = 0xe0;

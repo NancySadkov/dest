@@ -262,7 +262,7 @@ uint16_t __cdecl16far attact_textAbnormalProgramTermination(uint16_t value,uint8
   uint16_t divisorLo;
   undefined1 divisorMid;
   undefined1 divisorHi;
-  uint in_stack_0000fffc;
+  uint argLo32;              /* the low half of the 32-bit argument */
   
   callResultTemp = attact_countPartyUnits(partyIndex);
   divisorMid = 0;
@@ -270,7 +270,7 @@ uint16_t __cdecl16far attact_textAbnormalProgramTermination(uint16_t value,uint8
   divisorLo = 0x51;
   dividendHi = 0;
   plVar1 = LXMUL_at_((long *)((char *)0x24151),
-                     (ulong)in_stack_0000fffc << 0x10,CONCAT22(arg00,bpArg));
+                     (ulong)argLo32 << 0x10,CONCAT22(arg00,bpArg));
   lVar3 = LDIV_at_((long)CONCAT22(dividendHi,plVar1),CONCAT13(divisorHi,CONCAT12(divisorMid,divisorLo)));
   return (uint16_t)lVar3;
 }

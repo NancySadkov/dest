@@ -389,7 +389,7 @@ void __cdecl16far blitGfxN(far_t gfx,int16_t x,int16_t y,brect_t *dst,uint8_t ty
   uint16_t skip;
   uint row;
   code *unrleFn;
-  code *pcStack_4;
+  code *rowDecoder;          /* the row decoder, 0x22a6 */
   
   if ((gfx.ofs != 0 || gfx.seg != 0) && (type != 0x0)) {
     if (*(char *)MK_FP(gfx.seg, gfx.ofs) == '\0') {
@@ -422,7 +422,7 @@ void __cdecl16far blitGfxN(far_t gfx,int16_t x,int16_t y,brect_t *dst,uint8_t ty
         else {
           unrleFn = (code *)ovr_unrle;
         }
-        pcStack_4 = (code *)0x22a6;
+        rowDecoder = (code *)0x22a6;
         row = 0;
         while ((row < *(uint *)(gfx.ofs + 7) && ((uint)y <= dstH))) {
           (*unrleFn)();
