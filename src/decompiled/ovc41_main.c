@@ -788,21 +788,21 @@ void __cdecl16far ovc41_buildingNotice(char delta)
   char *msg;
   uint16_t unitsSeg;
   static char text[64];   /* DGROUP-backed formatting buffer */
-  byte bStack_3;
+  byte newType;              /* the building type after the delta */
   
   unitIdx = ((short (*) [148] [60])GUnitGrid)[-1][GfxRndSeed + 0x93][GfxRndSeed2];
   if (0xf7 < unitIdx) {
     unitsSeg = (uint16_t)((ulong)GUnits >> 0x10);
-    bStack_3 = (GUnits + unitIdx)->bldType + delta;
-    if (0xf7 < bStack_3) {
-      bStack_3 = 0;
+    newType = (GUnits + unitIdx)->bldType + delta;
+    if (0xf7 < newType) {
+      newType = 0;
     }
-    (GUnits + unitIdx)->bldType = bStack_3;
+    (GUnits + unitIdx)->bldType = newType;
     ovr_constr_flushDirtyRects();
     msg = ovr_stsprintf(text,(char *)CONCAT22(0x6f23,_SS),
-                        (char *)(ulong)CONCAT12(bStack_3,(char *)0x26510),
-                        BLD_WORD(&BuildingTypes[bStack_3], name, 0),
-                        BLD_WORD(&BuildingTypes[bStack_3], name, 2));
+                        (char *)(ulong)CONCAT12(newType,(char *)0x26510),
+                        BLD_WORD(&BuildingTypes[newType], name, 0),
+                        BLD_WORD(&BuildingTypes[newType], name, 2));
     asm { mov unitsSeg,dx };
     ovr_say(msg,unitsSeg);
   }

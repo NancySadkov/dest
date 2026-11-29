@@ -122,14 +122,14 @@ void __cdecl16far manage_rollStats(char_sheet_t *sheet,uint16_t arg2)
 {
   char diceRoll;
   uint16_t randIdx;
-  byte bStack_3;
+  byte statSlot;             /* 0 .. 6, the stat being rolled */
   
-  for (bStack_3 = 0; bStack_3 < 6; bStack_3 = bStack_3 + 1) {
+  for (statSlot = 0; statSlot < 6; statSlot = statSlot + 1) {
     diceRoll = manage_rollDice('\x03','\x06');
     randIdx = ovr_randBelow(4,0);
-    sheet->stats[bStack_3] = diceRoll + (char)randIdx;
-    if (0x11 < sheet->stats[bStack_3]) {
-      sheet->stats[bStack_3] = 0x12;
+    sheet->stats[statSlot] = diceRoll + (char)randIdx;
+    if (0x11 < sheet->stats[statSlot]) {
+      sheet->stats[statSlot] = 0x12;
     }
   }
   sheet->statMask = sheet->statMask | 0x20;

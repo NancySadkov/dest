@@ -762,7 +762,7 @@ createConstructionRecord(byte bldType,int x,int y,uint8_t *outFlag,char partyInd
 {
   int *xPtr;                /* &GRecords[n].x */
   byte *flagsPtr;           /* &GRecords[n] + 0xd */
-  undefined1 bldSize;       /* BuildingTypes[bStack_5].size */
+  undefined1 bldSize;       /* BuildingTypes[bldIdx].size */
   int largeRes;             /* ovc23_isLargeBuilding's result */
   uint16_t battleRes;       /* ovr_ovc22_isOnScreenRow's result */
   uint16_t gridSegDead;     /* GUnitGrid's segment: stored, never read */
@@ -776,8 +776,8 @@ createConstructionRecord(byte bldType,int x,int y,uint8_t *outFlag,char partyInd
   char flagArg;            /* the flag argument */
   agnt_t far *foundRec;    /* ovc23_findRecordAt's result, as an index */
   uint recIdx;              /* the loop counter, over building size and records */
-  byte bStack_5;
-  byte bStack_3;
+  byte bldIdx;               /* the BuildingTypes entry being queued */
+  byte buildTicks;           /* the record's build time, floored at 1 */
   
   outFlag = (undefined1 *)CONCAT13(outHi,CONCAT12(partyIndex,outFlag));
   for (recIdx = 0; (int)recIdx < (int)(uint)BuildingTypes[bldType].size;
@@ -842,21 +842,21 @@ createConstructionRecord(byte bldType,int x,int y,uint8_t *outFlag,char partyInd
     largeRes = ovc23_isLargeBuilding(x,y);
     gridSegDead = (uint16_t)((ulong)GUnitGrid >> 0x10);
     if ((char)largeRes == '\0') {
-      bStack_5 = (GUnits + (*(short (*) [148] [60])GUnitGrid)[x][y])->bldType;
+      bldIdx = (GUnits + (*(short (*) [148] [60])GUnitGrid)[x][y])->bldType;
     }
     else {
-      bStack_5 = (GUnits + ((short (*) [148] [60])GUnitGrid)[-1][x + 0x93][y])->bldType;
+      bldIdx = (GUnits + ((short (*) [148] [60])GUnitGrid)[-1][x + 0x93][y])->bldType;
     }
-    bStack_3 = BuildingTypes[bStack_5].buildTime;
-    bldSize = BuildingTypes[bStack_5].size;
-    if (bStack_3 == 0) {
-      bStack_3 = 1;
+    buildTicks = BuildingTypes[bldIdx].buildTime;
+    bldSize = BuildingTypes[bldIdx].size;
+    if (buildTicks == 0) {
+      buildTicks = 1;
     }
-    if (bStack_3 < BuildingTypes[bldType].minBuildTime) {
+    if (buildTicks < BuildingTypes[bldType].minBuildTime) {
       *(undefined1 *)((uint8_t *)&GRecords[GRecordCount] + 6) = BuildingTypes[bldType].minBuildTime;
     }
     else {
-      *(byte *)((uint8_t *)&GRecords[GRecordCount] + 6) = bStack_3;
+      *(byte *)((uint8_t *)&GRecords[GRecordCount] + 6) = buildTicks;
     }
     *(int *)((uint8_t *)&GRecords[GRecordCount] + 0xf) = GameTick;
     *(uint16_t *)(&GRecords[GRecordCount]) = 0;

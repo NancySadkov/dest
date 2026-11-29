@@ -89,18 +89,18 @@ uint16_t __cdecl16far ovc39_findBuildingAt(int x,uint16_t y)
 {
   byte unitType;            /* ovr_ovc45_getUnitType's type byte */
   short unitIdx;            /* ovr_ovc45_getUnitIndex's result */
-  byte bStack_4;
+  byte xBack;                /* 0 .. 3, how far left the cell is probed */
   
-  bStack_4 = 0;
+  xBack = 0;
   while( true ) {
-    if (3 < bStack_4) {
+    if (3 < xBack) {
       return 0;
     }
-    unitType = ovr_ovc45_getUnitType(x - (uint)bStack_4,y);
-    if ((unitType != 0) && (bStack_4 < BuildingTypes[unitType].size)) break;
-    bStack_4 = bStack_4 + 1;
+    unitType = ovr_ovc45_getUnitType(x - (uint)xBack,y);
+    if ((unitType != 0) && (xBack < BuildingTypes[unitType].size)) break;
+    xBack = xBack + 1;
   }
-  unitIdx = ovr_ovc45_getUnitIndex(x - (uint)bStack_4,y);
+  unitIdx = ovr_ovc45_getUnitIndex(x - (uint)xBack,y);
   return unitIdx;
 }
 

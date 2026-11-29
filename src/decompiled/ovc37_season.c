@@ -321,11 +321,11 @@ calcSeasonPalette(uint8_t *srcOfs,uint16_t srcSeg,uint8_t *dstOfs,uint16_t dstSe
   uint8_t seasonPalette;
   uint16_t retOfs;          /* the cut's offset, which the function returns */
   uint16_t cutSeg;          /* the season cut's l1Cut2Seg entry */
-  byte bStack_13;
+  byte palIdx;               /* 0 .. 0x2d, the palette entry darkened */
   uint8_t colorC;
   uint8_t colorB;
   uint8_t colorA;
-  stg_tmp_t *psStack_6;
+  stg_tmp_t *cutRec;         /* ovr_stshLoadGfx's record */
   uint16_t deadOfs;         /* a copy of cutOfs, never read */
   
   dst.seg = _SS;
@@ -346,9 +346,9 @@ calcSeasonPalette(uint8_t *srcOfs,uint16_t srcSeg,uint8_t *dstOfs,uint16_t dstSe
   handle.seg = cutSeg;
   handle.ofs = cutOfs;
   retOfs = cutOfs;
-  psStack_6 = ovr_stshLoadGfx(handle);
+  cutRec = ovr_stshLoadGfx(handle);
   deadOfs = cutOfs;
-  _fmemmove((char far *)MK_FP(dstSeg,dstOfs + 0x1e0),(char far *)MK_FP(cutOfs,psStack_6),0x90);
+  _fmemmove((char far *)MK_FP(dstSeg,dstOfs + 0x1e0),(char far *)MK_FP(cutOfs,cutRec),0x90);
   _fmemmove((char far *)MK_FP(dstSeg,dstOfs + 0x2d0),
             (char far *)MK_FP(_SS,&seasonPalette + (uint)GSeason * 0x2d),0x2d);
   if (GameRunning == false) {
@@ -358,8 +358,8 @@ calcSeasonPalette(uint8_t *srcOfs,uint16_t srcSeg,uint8_t *dstOfs,uint16_t dstSe
     _fmemmove((char far *)MK_FP(dstSeg,dstOfs + 0x2b5),(char far *)MK_FP(_SS,&colorB),3);
     _fmemmove((char far *)MK_FP(dstSeg,dstOfs + 0x2be),(char far *)MK_FP(_SS,&colorC),3);
   }
-  for (bStack_13 = 0; bStack_13 < 0x2d; bStack_13 = bStack_13 + 1) {
-    dstOfs[bStack_13 + 0x2d0] = (uint8_t)((int)(uint)dstOfs[bStack_13 + 0x2d0] >> 2);
+  for (palIdx = 0; palIdx < 0x2d; palIdx = palIdx + 1) {
+    dstOfs[palIdx + 0x2d0] = (uint8_t)((int)(uint)dstOfs[palIdx + 0x2d0] >> 2);
   }
   return retOfs;
 }
@@ -519,7 +519,7 @@ void __cdecl16far season_repairBuildings(byte rank)
   uint16_t unitsSeg;        /* GUnits' segment, overwritten before it is read */
   uint16_t suffix;          /* ovr_ovc41_pluralSuffix's result */
   static char text[64];   /* DGROUP-backed formatting buffer */
-  byte bStack_7;
+  byte slotIdx;             /* 0 .. GLeaderCount, the party slot */
   uint8_t promoteThreshold;
   byte abStack_4 [2];
   
@@ -527,16 +527,16 @@ void __cdecl16far season_repairBuildings(byte rank)
   promoteThreshold = (*(uint16_t *)((uint8_t *)&(PromoteThreshold)));
   count = 0;
   dst = (char *)(*(uint16_t *)((uint8_t *)&(PromoteThreshold)));
-  for (bStack_7 = 0; bStack_7 < GLeaderCount; bStack_7 = bStack_7 + 1) {
-    dst = (char *)((uint)bStack_7 << 2);
+  for (slotIdx = 0; slotIdx < GLeaderCount; slotIdx = slotIdx + 1) {
+    dst = (char *)((uint)slotIdx << 2);
     if ((&promoteThreshold)[rank] <= *(byte *)((int)*(uint32_t *)dst + 0xa5)) {
       for (unitIndex = 0xf8; unitIndex < GUnitCount; unitIndex = unitIndex + 1) {
         dst = (char *)0x26510;
         unitsSeg = (uint16_t)((ulong)GUnits >> 0x10);
-        if ((GUnits)[unitIndex].unitType == bStack_7) {
+        if ((GUnits)[unitIndex].unitType == slotIdx) {
           dst = (char *)0x26510;
           if ((GUnits)[unitIndex].level < 8) {
-            placeRes = season_unitInsideTerritory(unitIndex,bStack_7);
+            placeRes = season_unitInsideTerritory(unitIndex,slotIdx);
             if ((char)placeRes != '\0') {
               dst = (char *)0x26510;
               (GUnits)[unitIndex].level = 8;
