@@ -25,6 +25,10 @@ list_path = (sys.argv[sys.argv.index("--list") + 1]
              if "--list" in sys.argv else None)
 absent_path = (sys.argv[sys.argv.index("--list-absent") + 1]
                if "--list-absent" in sys.argv else None)
+# --pairs PATH writes the matched (original offset, name, our offset) triples, which is what
+# a per-delta explanation needs: --list writes the *unmatched* ones.
+pairs_path = (sys.argv[sys.argv.index("--pairs") + 1]
+              if "--pairs" in sys.argv else None)
 
 # ---- original DGROUP symbols -------------------------------------------------
 orig = []          # (address, name)
@@ -191,6 +195,12 @@ for off, name in orig:
 
 print("original DGROUP symbols: %d, matched in the rebuilt image: %d"
       % (len(orig), len(matched)))
+
+if pairs_path:
+    with io.open(pairs_path, "w", encoding="utf-8", newline="\n") as fh:
+        for off, name, oofs, seg in matched:
+            fh.write("%04x\t%s\t%04x\n" % (off, name, oofs))
+    print("matched pairs written to %s" % pairs_path)
 
 # ---- constant-delta runs -----------------------------------------------------
 if not matched:
