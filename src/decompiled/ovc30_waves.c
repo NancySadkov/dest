@@ -148,18 +148,18 @@ uint16_t __cdecl16far ovc30_usesRandBelow(byte band)
 undefined1 __cdecl16far ovc30_compute1(byte level)
 
 {
-  undefined1 uVar1;
+  undefined1 waveKind;      /* 0, 1 or 2, which wave band to draw */
   
   if (level < 5) {
-    uVar1 = 0;
+    waveKind = 0;
   }
   else if (level < 9) {
-    uVar1 = 1;
+    waveKind = 1;
   }
   else {
-    uVar1 = 2;
+    waveKind = 2;
   }
-  return uVar1;
+  return waveKind;
 }
 
 

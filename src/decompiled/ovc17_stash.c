@@ -929,34 +929,34 @@ undefined1 * __cdecl16far stash_loadFromStrongDat(far_t entry)
 stg_tmp_t * __cdecl16far stash_usesStExit(stg_tmp_t *gfxListOfs,uint16_t arg2,uint16_t arg3)
 
 {
-  uint uVar1;
-  uint16_t in_stack_00000006;
-  byte in_stack_00000008;
+  uint i;                   /* 0 .. countArg, the palette entry copied */
+  uint16_t listSeg;         /* the segment of the graphic list */
+  byte countArg;            /* how many palette entries to copy */
   far_t handle;
   
-  if (gfxListOfs == (stg_tmp_t *)0x0 && in_stack_00000006 == 0) {
+  if (gfxListOfs == (stg_tmp_t *)0x0 && listSeg == 0) {
                     /* WARNING: Subroutine does not return */
     ovr_stExit(0xb);
   }
   if (gfxListOfs->cmap[0] == 0x0) {
-    handle.seg = in_stack_00000006;
-    handle.ofs = (uint16_t)(gfxListOfs->cmap + (uint)in_stack_00000008 * 0x15);
+    handle.seg = listSeg;
+    handle.ofs = (uint16_t)(gfxListOfs->cmap + (uint)countArg * 0x15);
     gfxListOfs = stshLoadGfx(handle);
   }
   else {
-    uVar1 = 0;
+    i = 0;
     while( true ) {
-      if (in_stack_00000008 <= uVar1) break;
-      if (gfxListOfs == (stg_tmp_t *)0x0 && in_stack_00000006 == 0) {
+      if (countArg <= i) break;
+      if (gfxListOfs == (stg_tmp_t *)0x0 && listSeg == 0) {
                     /* WARNING: Subroutine does not return */
         ovr_stExit(0xb);
       }
-      uVar1 = uVar1 + 1;
+      i = i + 1;
       gfxListOfs = (stg_tmp_t *)
                     CONCAT22(*(uint16_t *)(gfxListOfs->cmap + 3),
                              *(stg_tmp_t **)(gfxListOfs->cmap + 1));
     }
-    if (gfxListOfs == (stg_tmp_t *)0x0 && in_stack_00000006 == 0) {
+    if (gfxListOfs == (stg_tmp_t *)0x0 && listSeg == 0) {
                     /* WARNING: Subroutine does not return */
       ovr_stExit(0xb);
     }

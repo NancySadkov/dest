@@ -1808,19 +1808,19 @@ manage_usesGUnitCount
   int valueA;              /* the first value summed */
   unit_t *units;           /* a copy of GUnits */
   uint unitIdx;            /* 0xf8..GUnitCount loop index */
-  int *in_stack_00000018;
-  int *in_stack_0000001c;
-  int *in_stack_00000020;
-  int iStack_4;
+  int *outA;                /* the caller's first out-parameter */
+  int *outB;                /* the caller's second out-parameter */
+  int *outC;                /* the caller's third out-parameter */
+  int moveCount;            /* moves that succeeded */
   
-  iStack_4 = 0;
+  moveCount = 0;
   *gucA = 0;
   *gucB = 0;
   *gucC = 0;
   *gucD = 0;
-  *in_stack_00000018 = 0;
-  *in_stack_0000001c = 0;
-  *in_stack_00000020 = 0;
+  *outA = 0;
+  *outB = 0;
+  *outC = 0;
   unitIdx = 0xf8;
   while( true ) {
     if (GUnitCount <= unitIdx) {
@@ -1830,28 +1830,28 @@ manage_usesGUnitCount
         {
           *gucD = *gucD + 1;
           if (BuildingTypes[bldType].resource == '\x01') {
-            *in_stack_00000018 = *in_stack_00000018 + 1;
+            *outA = *outA + 1;
           }
           else if (BuildingTypes[bldType].resource == '\x02') {
-            *in_stack_0000001c = *in_stack_0000001c + 1;
+            *outB = *outB + 1;
           }
           else if (BuildingTypes[bldType].resource == '\x03') {
-            *in_stack_00000020 = *in_stack_00000020 + 1;
+            *outC = *outC + 1;
           }
         }
       }
-      valueA = *in_stack_0000001c;
-      valueB = *in_stack_00000020;
-      *gucA = *gucA - *in_stack_0000001c;
-      *gucB = *gucB - *in_stack_00000020;
-      return iStack_4 - (valueA + valueB);
+      valueA = *outB;
+      valueB = *outC;
+      *gucA = *gucA - *outB;
+      *gucB = *gucB - *outC;
+      return moveCount - (valueA + valueB);
     }
     if (partyIndex != -1) break;
     units = GUnits;
     if (((units[unitIdx].unitType != 0xff) &&
         (GLeaderSheets[units[unitIdx].unitType]->faction == '\0')) &&
        (bldType = (units + unitIdx)->bldType, BuildingTypes[bldType].unitType == unitType)) {
-      iStack_4 = iStack_4 + 1;
+      moveCount = moveCount + 1;
       if (BuildingTypes[bldType].resource == '\x01') {
         *gucA = *gucA + 1;
       }

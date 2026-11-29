@@ -627,7 +627,8 @@ char * __cdecl16far uiInputText(far_t entries,uint16_t count,far_t hint,uint8_t 
 
 {
   int entryPtr;
-  uint uVar2;
+  uint menuCount;           /* GMenuItem as a count */
+  uint segConst;            /* 0x2410, the segment reported back */
   undefined1 segHi;
   uint16_t key;
   uint16_t screenModeResult;
@@ -648,12 +649,12 @@ char * __cdecl16far uiInputText(far_t entries,uint16_t count,far_t hint,uint8_t 
          *(int *)(entryPtr + -4) == 0 && *(int *)(entryPtr + -2) == 0))) {
     GMenuItem = GMenuItem + 1;
   }
-  uVar2 = (uint)GMenuItem;
-  if ((int)count < (int)uVar2) {
-    uVar2 = 0x2410;
+  menuCount = (uint)GMenuItem;
+  if ((int)count < (int)menuCount) {
+    segConst = 0x2410;
     GMenuItem = 0;
   }
-  segHi = (undefined1)(uVar2 >> 8);
+  segHi = (undefined1)(segConst >> 8);
   ovr_ovc40_flushInput();
   if (SfxPending != '\0') {
     ovr_play_sfx(CONCAT11(segHi,SfxPending),0,0);

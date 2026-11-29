@@ -850,25 +850,25 @@ void __cdecl16far drawAgntStats(agnt_t far *agnt,far_t cmap,uint16_t arg3)
 char * __cdecl16far stats_readyStatusText(byte agntIndex,char *text)
 
 {
-  uint8_t *puVar2;
+  uint8_t *nameBuf;         /* ovr_ovc15_usesStshRealloc's text buffer */
   char *msg;
   uint16_t agntSeg;
 
   if ((*(uint8_t far *)((uint8_t far *)&Agnts[agntIndex].entity->base.flags32 + 1) & 1) == 0) {
     agntSeg = SEG_OF(Agnts);
-    puVar2 = ovr_ovc15_usesStshRealloc
+    nameBuf = ovr_ovc15_usesStshRealloc
                        ((char *)far_ofs_u32(Agnts[agntIndex].gdata->name),
                         (uint16_t)SEG_OF(Agnts[agntIndex].gdata->name),0,0,0,0,0,0);
     msg = ovr_stsprintf(agntIndex,(char *)CONCAT22(0x638d,(char *)text),
-                           (char *)CONCAT22(puVar2,(char *)0x26510),agntSeg);
+                           (char *)CONCAT22(nameBuf,(char *)0x26510),agntSeg);
   }
   else {
     agntSeg = SEG_OF(Agnts);
-    puVar2 = ovr_ovc15_usesStshRealloc
+    nameBuf = ovr_ovc15_usesStshRealloc
                        ((char *)far_ofs_u32(Agnts[agntIndex].gdata->name),
                         (uint16_t)SEG_OF(Agnts[agntIndex].gdata->name),0,0,0,0,0,0);
     msg = ovr_stsprintf(agntIndex,(char *)CONCAT22(0x63a2,(char *)text),
-                           (char *)CONCAT22(puVar2,(char *)0x26510),agntSeg);
+                           (char *)CONCAT22(nameBuf,(char *)0x26510),agntSeg);
   }
   return msg;
 }

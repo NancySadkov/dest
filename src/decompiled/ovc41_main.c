@@ -253,22 +253,22 @@ uint16_t __cdecl16far ovc41_usesMenuItemEnabled(byte menuIndex,int gfxVariant)
 {
   byte itemFlag;
   uint32_t itemPtr;
-  uint16_t uVar3;
+  uint16_t itemStrOfs;      /* the item name's offset table entry */
   
   if (((uint8_t *)MenuItemEnabled)[menuIndex] == 0xff) {
-    uVar3 = 0x6e74;
+    itemStrOfs = 0x6e74;
   }
   else {
     itemPtr = *(uint32_t *)((uint)((uint8_t *)MenuItemEnabled)[menuIndex] << 2);
     itemFlag = *(byte *)((int)itemPtr + 0x2f);
     if (gfxVariant == 1) {
-      uVar3 = *(uint16_t *)((uint)itemFlag * 4 + 0x123);
+      itemStrOfs = *(uint16_t *)((uint)itemFlag * 4 + 0x123);
     }
     else {
-      uVar3 = *(uint16_t *)((uint)itemFlag * 4 + 0x107);
+      itemStrOfs = *(uint16_t *)((uint)itemFlag * 4 + 0x107);
     }
   }
-  return uVar3;
+  return itemStrOfs;
 }
 
 
@@ -1814,7 +1814,7 @@ void __cdecl16far ovc41_usesAgntCount3(void)
 int __cdecl16far ovc41_growthForLevel(agnt_t far *agnt,uint16_t arg2)
 
 {
-  int iVar1;
+  int growthVal;            /* the growth value for this level */
   far_t dst;
   uint8_t growthMap;
   byte level;
@@ -1825,18 +1825,18 @@ int __cdecl16far ovc41_growthForLevel(agnt_t far *agnt,uint16_t arg2)
   F_SCOPY(far_from_u32((uint32_t)(0x24106e48)),dst,44);
   gindex = agnt->gindex;
   if (AgntGs[(uint)gindex].shortName[3] == -1) {
-    iVar1 = AGNT_WORD(&AgntGs[(uint)gindex], shortName, 5);
+    growthVal = AGNT_WORD(&AgntGs[(uint)gindex], shortName, 5);
   }
   else {
     level = agnt->level;
     if (level < 0x16) {
-      iVar1 = *(int *)(&growthMap + (uint)level * 2);
+      growthVal = *(int *)(&growthMap + (uint)level * 2);
     }
     else {
-      iVar1 = (uint)level * 0xfa + -0xabe;
+      growthVal = (uint)level * 0xfa + -0xabe;
     }
   }
-  return iVar1;
+  return growthVal;
 }
 
 

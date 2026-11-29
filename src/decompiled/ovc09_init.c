@@ -302,8 +302,8 @@ void __cdecl16far init_cfg(void)
 void __cdecl16far init_game(void)
 
 {
-  int iVar1;
-  uint8_t unaff_BP;
+  int cmpRes;               /* strcmp's verdict on the switch name */
+  uint8_t bpArg;            /* the value the image leaves in BP */
   
   _OvrInitExt(0,0);
   _OvrInitEms(0,0,0);
@@ -314,12 +314,12 @@ void __cdecl16far init_game(void)
   srand8(CONCAT22(*(uint16_t far *)((uint8_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs) +  2),*(uint16_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs))
         );
   ovr_stshAlloc(0xfa0f);
-  iVar1 = strcmp((char *)CONCAT22(GExeArg.seg,GExeArg.ofs),"debug");
-  if (iVar1 == 0) {
+  cmpRes = strcmp((char *)CONCAT22(GExeArg.seg,GExeArg.ofs),"debug");
+  if (cmpRes == 0) {
     GDebug = true;
   }
-  iVar1 = strcmp((char *)CONCAT22(GExeArg.seg,GExeArg.ofs),"grab");
-  if (iVar1 == 0) {
+  cmpRes = strcmp((char *)CONCAT22(GExeArg.seg,GExeArg.ofs),"grab");
+  if (cmpRes == 0) {
     GDebug = true;
     ovr_init_assets();
   }
@@ -332,7 +332,7 @@ void __cdecl16far init_game(void)
   ovr_musInit();
   ovr_gfxInitRand();
   ovr_miceInit();
-  ovr_biosVideoCall(0x13,unaff_BP);
+  ovr_biosVideoCall(0x13,bpArg);
   init_grayscale_palette();
   ovr_init_ui_gfxes();
   init_buffers();

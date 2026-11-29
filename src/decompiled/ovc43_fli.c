@@ -137,19 +137,19 @@ code_r0x00061e64:
 void __cdecl16far ovc43_usesStExit(uint32_t gindex,uint16_t hnd,uint16_t sheetOfs,uint16_t sheetSeg)
 
 {
-  bool bVar1;
+  bool borrow;              /* the borrow out of the size subtraction */
   uint16_t remainingLo;
   int remainingHi;
-  int iStack_e;
+  int errCode;              /* the loader's status, -0xe06 on failure */
   
   ovr_stshRead();
-  if (iStack_e != -0xe06) {
+  if (errCode != -0xe06) {
                     /* WARNING: Subroutine does not return */
     ovr_stExit(0x46);
   }
-  bVar1 = remainingLo < 0x10;
+  borrow = remainingLo < 0x10;
   remainingLo = remainingLo - 0x10;
-  remainingHi = remainingHi - (uint)bVar1;
+  remainingHi = remainingHi - (uint)borrow;
   if (remainingLo != 0 || remainingHi != 0) {
     ovr_stshRead();
     ovc43_usesFmFreeAudio
