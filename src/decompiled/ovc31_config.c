@@ -191,7 +191,7 @@ byte __cdecl16far is_printable(char *buf,char c)
 void __cdecl16far input_folder_name(char *result)
 
 {
-  byte bVar1;
+  byte printable;           /* is_printable's verdict */
   uint16_t key;
   uint16_t len;
   uint8_t ascii;
@@ -212,7 +212,7 @@ void __cdecl16far input_folder_name(char *result)
       return;
     }
     if (((int)len < 0x41) &&
-       (bVar1 = is_printable((char *)result,(char)((ulong)result >> 0x10)), bVar1 != 0)) {
+       (printable = is_printable((char *)result,(char)((ulong)result >> 0x10)), printable != 0)) {
       printf("%c",(uint8_t)key);
       ascii = (uint8_t)key;
       ((char *)result)[len] = ascii;

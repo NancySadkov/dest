@@ -856,7 +856,7 @@ void __cdecl16far dbgPromoteEnemy(void)
 void __cdecl16far ovc41_usesAgnt_clear(char playSound)
 
 {
-  bool bVar1;
+  bool arenaRes;            /* ovr_draw_textArena's verdict */
   int menuIndex;
   
   ovr_draw_freeRingBuffers();
@@ -867,8 +867,8 @@ void __cdecl16far ovc41_usesAgnt_clear(char playSound)
   ovr_unit_usesAlignUp4();
   GOngoingBattle = GBattleMode;
   if (GBattleMode == '\0') {
-    bVar1 = ovr_draw_textArena();
-    if (!bVar1) {
+    arenaRes = ovr_draw_textArena();
+    if (!arenaRes) {
       GOngoingBattle = '\x01';
     }
   }
@@ -1086,13 +1086,13 @@ void __cdecl16far ovc41_usesBiosKeyAvail(uint8_t dir,uint16_t coarse)
 void __cdecl16far ovc41_cannotSeeTerrainNotice(void)
 
 {
-  bool bVar1;
+  bool arenaRes;            /* ovr_draw_textArena's verdict */
   
   GBattleMode = '\x01' - (GBattleMode != '\0');
   GOngoingBattle = GBattleMode;
   ovr_ovc28_blitButton();
-  bVar1 = ovr_draw_textArena();
-  if (bVar1) {
+  arenaRes = ovr_draw_textArena();
+  if (arenaRes) {
     ovr_agnt_clear();
     ovr_constr_usesBlitRect4();
     if (GOngoingBattle != '\0') {

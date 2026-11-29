@@ -11,15 +11,15 @@
 void __cdecl16far ovc28_usesBDADailyTimeCounter(int ticks)
 
 {
-  int iVar1;
+  int tickLeft;             /* the ticks remaining, decremented */
   
   do {
-    iVar1 = ticks + -1;
+    tickLeft = ticks + -1;
     if (ticks == 0) {
       return;
     }
     do {
-      ticks = iVar1;
+      ticks = tickLeft;
       if (*(int far *)((uint8_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs) +  2) != *(int far *)((uint8_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs) +  2)) break;
     } while (*(int far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs)   /* hand fix: the offset half is the address, not the far_t struct */ == *(int far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs)   /* hand fix: the offset half is the address, not the far_t struct */);
   } while( true );
@@ -51,12 +51,12 @@ void __cdecl16far ovc28_usesBlitLoadRleGfx(void)
 void __cdecl16far update_pause_button(void)
 
 {
-  bool bVar1;
+  bool alignRes;            /* ovr_ovc15_usesAlignUp42's verdict */
   far_t gfx;
   far_t gfx_00;
   
   TextBlitDstSeg = 0xa000;
-  if ((GPaused != '\0') && ((bVar1 = ovr_ovc15_usesAlignUp42(), !bVar1 || (GOngoingBattle != '\0')))
+  if ((GPaused != '\0') && ((alignRes = ovr_ovc15_usesAlignUp42(), !alignRes || (GOngoingBattle != '\0')))
      ) {
     gfx_00.seg = butt01Cut2Seg;
     gfx_00.ofs = butt01Cut2Ofs;
@@ -105,13 +105,13 @@ void __cdecl16far ovc28_blitButton(void)
 void __cdecl16far ovc28_usesBlitGfxRect2(void)
 
 {
-  bool bVar1;
+  bool arenaRes;            /* ovr_draw_textArena's verdict */
   far_t gfx;
   far_t gfx_00;
   far_t gfx_01;
   
-  bVar1 = ovr_draw_textArena();
-  if ((bVar1) && (GameRunning == false)) {
+  arenaRes = ovr_draw_textArena();
+  if ((arenaRes) && (GameRunning == false)) {
     if (GOngoingBattle == '\0') {
       gfx_00.seg = button1Cut1Seg;
       gfx_00.ofs = button1Cut1Ofs;
@@ -207,10 +207,10 @@ void __cdecl16far ovc28_textHalflingCastle(void)
 void __cdecl16far toggle_pause(void)
 
 {
-  bool bVar1;
+  bool alignRes;            /* ovr_ovc15_usesAlignUp42's verdict */
   
-  bVar1 = ovr_ovc15_usesAlignUp42();
-  if ((bVar1) && (GOngoingBattle == '\0')) {
+  alignRes = ovr_ovc15_usesAlignUp42();
+  if ((alignRes) && (GOngoingBattle == '\0')) {
     ovr_drawTextAt((char *)"Sorry, you may not pause during a battle.",0x2410,0xa000);
     GPaused = '\0';
   }

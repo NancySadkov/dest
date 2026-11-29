@@ -316,10 +316,10 @@ uint __cdecl16far manage_usesGLeaderCount(void)
 void __cdecl16far manage_blitLabelRight(char far *text,int x)
 
 {
-  int iVar1;
+  int textW;                /* ovr_font_textWidth's result */
   
-  iVar1 = ovr_font_textWidth((char *)text,(char *)CONCAT22(Font02.ofs,(*(uint16_t *)((uint8_t *)&(text) + 2))),Font02.seg,0,0);
-  TextBlitX = x - iVar1;
+  textW = ovr_font_textWidth((char *)text,(char *)CONCAT22(Font02.ofs,(*(uint16_t *)((uint8_t *)&(text) + 2))),Font02.seg,0,0);
+  TextBlitX = x - textW;
   ovr_blitLabel((char *)text,(uint8_t *)CONCAT22(Font02.ofs,(*(uint16_t *)((uint8_t *)&(text) + 2))),Font02.seg,0xde,0x50);
   return;
 }

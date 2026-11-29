@@ -118,10 +118,10 @@ uint16_t __cdecl16far heapValidate(int entry)
 void __cdecl16far heapFreeSub(uint16_t entry)
 
 {
-  uint16_t uVar1;
+  uint16_t validRes;        /* heapValidate's verdict */
   
-  uVar1 = heapValidate(entry);
-  if (uVar1 != 0) {
+  validRes = heapValidate(entry);
+  if (validRes != 0) {
     if (*(int *)((int)(uint32_t *)&_DATA + 2) == 0) {
       *(uint16_t *)((byte *)__C0_ASM_CopyRight + 4) = entry;
     }
