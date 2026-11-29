@@ -83,7 +83,7 @@ void __cdecl16far manage_blitTalkWindow(void)
   
   dst.seg = _SS;
   dst.ofs = (uint16_t)&rect;
-  F_SCOPY(far_from_u32((uint32_t)(0x2410493b)),dst,10);
+  memcpy((char *)(dst).ofs, (char *)(far_from_u32((uint32_t)(0x2410493b))).ofs, (10));
   gfx.seg = talkwin9Cut1Seg;
   gfx.ofs = talkwin9Cut1Ofs;
   ovr_blitGfxRect(gfx,0,0,(brect_t *)&rect,(uint8_t)_SS,true,0,0,0,0,0,0);
@@ -258,7 +258,7 @@ void * __cdecl16far manage_playerTitle(char_sheet_t far *sheet,...)
   
   dst.seg = _SS;
   dst.ofs = (uint16_t)&titlesMap;
-  F_SCOPY(far_from_u32((uint32_t)(0x241049a5)),dst,56);
+  memcpy((char *)(dst).ofs, (char *)(far_from_u32((uint32_t)(0x241049a5))).ofs, (56));
   if (sheet->cls == 0xff) {
     labelStr = (char *)0x28c75;
   }
@@ -695,11 +695,11 @@ uint16_t __cdecl16far abilitiesDlg(char_sheet_t *sheet)
   (*(uint8_t *)((uint8_t *)&(dst.seg))) = ssLo;
   dst.ofs = (uint16_t)&classStatMap1;
   (*(uint8_t *)((uint8_t *)&(dst.seg) + 1)) = ssHi;
-  F_SCOPY(far_from_u32((uint32_t)(0x241049dd)),dst,7);
+  memcpy((char *)(dst).ofs, (char *)(far_from_u32((uint32_t)(0x241049dd))).ofs, (7));
   (*(uint8_t *)((uint8_t *)&(dst_00.seg))) = ssLo;
   dst_00.ofs = (uint16_t)&classStatMap2;
   (*(uint8_t *)((uint8_t *)&(dst_00.seg) + 1)) = ssHi;
-  F_SCOPY(far_from_u32((uint32_t)(0x241049e4)),dst_00,7);
+  memcpy((char *)(dst_00).ofs, (char *)(far_from_u32((uint32_t)(0x241049e4))).ofs, (7));
   while( true ) {
     _fsetmem(MK_FP(_SS,&menuItems),0x10,0);
     entrySegs[0] = 0x2410;
@@ -804,7 +804,7 @@ uint16_t __cdecl16far alignmentDlg(char_sheet_t *sheet)
   (*(uint8_t *)((uint8_t *)&(dst.seg))) = (char)_SS;
   dst.ofs = (uint16_t)&inputBuf;
   (*(uint8_t *)((uint8_t *)&(dst.seg) + 1)) = (char)(_SS >> 8);
-  F_SCOPY(far_from_u32((uint32_t)(0x24104a03)),dst,8);
+  memcpy((char *)(dst).ofs, (char *)(far_from_u32((uint32_t)(0x24104a03))).ofs, (8));
   do {
     ovr_drawString((char *)"Select an alignment.",0x2410,0x10);
     inputResult = ovr_uiInputText(far_from_u32((uint32_t)(0x24104927)),3,far_from_u32((uint32_t)(0x0)),0x0,0);
@@ -911,7 +911,7 @@ void __cdecl16far manage_rollHitPoints(char_sheet_t *sheet)
 
   dst.seg = _SS;
   dst.ofs = (uint16_t)&classLimits;
-  F_SCOPY(far_from_u32((uint32_t)(0x24104a0b)),dst,7);
+  memcpy((char *)(dst).ofs, (char *)(far_from_u32((uint32_t)(0x24104a0b))).ofs, (7));
   total = 0;
   for (i = 0; sh = (char_sheet_t *)sheet, i < (int)(uint)sh->race; i = i + 1) {
     roll = ovr_randBelow((uint)(&classLimits)[sh->cls],0);
@@ -995,7 +995,7 @@ char_sheet_t * __cdecl16far chargen(void)
   (*(uint8_t *)((uint8_t *)&(dst.seg))) = (char)_SS;
   dst.ofs = (uint16_t)&keepDiscard;
   (*(uint8_t *)((uint8_t *)&(dst.seg) + 1)) = (char)((uint)_SS >> 8);
-  F_SCOPY(far_from_u32((uint32_t)(0x24104a16)),dst,8);
+  memcpy((char *)(dst).ofs, (char *)(far_from_u32((uint32_t)(0x24104a16))).ofs, (8));
   ovr_fmFreeAudio(1);
   ovr_ovc13_redrawPanelCells();
   sheet = ovr_stshAlloc(0xae);
@@ -1139,8 +1139,7 @@ L_chargen_1661:
               ;
             }
             ovr_drawString((char *)0x28c75,0x2410,0x10);
-            __fstrncpy((char *)CONCAT22(sheetSeg,sheet),(char *)CONCAT22(widSeg,inputText),
-                       0x27);
+            strncpy((char *)((char *)CONCAT22(sheetSeg,sheet)), (char *)((char *)CONCAT22(widSeg,inputText)), (0x27));
             (*(uint8_t *)((uint8_t *)&(handle.seg))) = (char)widSeg;
             handle.ofs = (uint16_t)inputText;
             (*(uint8_t *)((uint8_t *)&(handle.seg) + 1)) = (char)(widSeg >> 8);
@@ -1229,7 +1228,7 @@ void __cdecl16far manage_textHalflingCastle(void)
   (*(uint8_t *)((uint8_t *)&(dst.seg))) = (char)_SS;
   dst.ofs = (uint16_t)&inputBuf;
   (*(uint8_t *)((uint8_t *)&(dst.seg) + 1)) = (char)(_SS >> 8);
-  F_SCOPY(far_from_u32((uint32_t)(0x24104a1e)),dst,8);
+  memcpy((char *)(dst).ofs, (char *)(far_from_u32((uint32_t)(0x24104a1e))).ofs, (8));
   gfx.seg = FontHandle.seg;
   gfx.ofs = FontHandle.ofs;
   ovr_blitLoadRleGfx(gfx,far_from_u32((uint32_t)(0xa000c31d)),0);

@@ -319,15 +319,15 @@ ovc40_showBackdropScreen
   (*(uint8_t *)((uint8_t *)&(dst_00.seg))) = ssLo;
   dst_00.ofs = (uint16_t)&rankNames;
   (*(uint8_t *)((uint8_t *)&(dst_00.seg) + 1)) = ssHi;
-  F_SCOPY(far_from_u32((uint32_t)(0x24106b3a)),dst_00,60);
+  memcpy((char *)(dst_00).ofs, (char *)(far_from_u32((uint32_t)(0x24106b3a))).ofs, (60));
   (*(uint8_t *)((uint8_t *)&(dst_01.seg))) = ssLo;
   dst_01.ofs = (uint16_t)&groupNames;
   (*(uint8_t *)((uint8_t *)&(dst_01.seg) + 1)) = ssHi;
-  F_SCOPY(far_from_u32((uint32_t)(0x24106b76)),dst_01,16);
+  memcpy((char *)(dst_01).ofs, (char *)(far_from_u32((uint32_t)(0x24106b76))).ofs, (16));
   (*(uint8_t *)((uint8_t *)&(dst_02.seg))) = ssLo;
   dst_02.ofs = (uint16_t)&rect[0];
   (*(uint8_t *)((uint8_t *)&(dst_02.seg) + 1)) = ssHi;
-  F_SCOPY(far_from_u32((uint32_t)(0x24106b86)),dst_02,10);
+  memcpy((char *)(dst_02).ofs, (char *)(far_from_u32((uint32_t)(0x24106b86))).ofs, (10));
   result = '\0';
   ovr_stop_audio();
   ovc40_flushInput();

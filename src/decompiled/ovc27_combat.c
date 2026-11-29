@@ -37,7 +37,7 @@ void __cdecl16far ovc27_intelAttackingNotice(int x1,int y1,int x2,int y2,int *re
   x2Save = x2;
   dst.seg = _SS;
   dst.ofs = (uint16_t)&yOffset;
-  F_SCOPY(far_from_u32((uint32_t)(0x2410592a)),dst,32);
+  memcpy((char *)(dst).ofs, (char *)(far_from_u32((uint32_t)(0x2410592a))).ofs, (32));
   if (x2 < x1) {
     x2 = x1;
     x1 = x2Save;
@@ -127,13 +127,13 @@ void __cdecl16far ovc27_drawDitherLine(int x1,int y1,int x2,int y2,brect_t *rect
   savedX2 = x2;
   dstPlane.seg = _SS;
   dstPlane.ofs = (uint16_t)plane0;
-  F_SCOPY(far_from_u32((uint32_t)(0x2410594a)),dstPlane,32);
+  memcpy((char *)(dstPlane).ofs, (char *)(far_from_u32((uint32_t)(0x2410594a))).ofs, (32));
   dstPlane.seg = _SS;
   dstPlane.ofs = (uint16_t)plane1;
-  F_SCOPY(far_from_u32((uint32_t)(0x2410596a)),dstPlane,32);
+  memcpy((char *)(dstPlane).ofs, (char *)(far_from_u32((uint32_t)(0x2410596a))).ofs, (32));
   dstPlane.seg = _SS;
   dstPlane.ofs = (uint16_t)plane2;
-  F_SCOPY(far_from_u32((uint32_t)(0x2410598a)),dstPlane,32);
+  memcpy((char *)(dstPlane).ofs, (char *)(far_from_u32((uint32_t)(0x2410598a))).ofs, (32));
   if (x2 < x1) {
     x2 = x1;
     x1 = savedX2;
@@ -292,10 +292,10 @@ uint __cdecl16far ovc27_rollAgainstLevel(agnt_t far *agnt,uint32_t reqRecord,int
   
   dst.seg = _SS;
   dst.ofs = (uint16_t)&reqLevel1;
-  F_SCOPY(far_from_u32((uint32_t)(0x241059aa)),dst,10);
+  memcpy((char *)(dst).ofs, (char *)(far_from_u32((uint32_t)(0x241059aa))).ofs, (10));
   dst_00.seg = _SS;
   dst_00.ofs = (uint16_t)&reqLevel2;
-  F_SCOPY(far_from_u32((uint32_t)(0x241059b4)),dst_00,11);
+  memcpy((char *)(dst_00).ofs, (char *)(far_from_u32((uint32_t)(0x241059b4))).ofs, (11));
   reqFar = far_from_u32(reqRecord);
   rec = (uint8_t far *)MK_FP(reqFar.seg,reqFar.ofs);
   if (*(char far *)(rec + 8) == '\0') {

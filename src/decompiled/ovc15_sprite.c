@@ -1106,7 +1106,7 @@ int __cdecl16far ovc15_tryRandomMove(agnt_t far *agnt,int xSide,char keepPos,cha
   
   dst.seg = _SS;
   dst.ofs = (uint16_t)xOffsets;
-  F_SCOPY(far_from_u32((uint32_t)(0x24101d09)),dst,8);
+  memcpy((char *)(dst).ofs, (char *)(far_from_u32((uint32_t)(0x24101d09))).ofs, (8));
   agnt_00 = (agnt_t far *)agnt;
   agntSeg = (uint16_t)((ulong)agnt >> 0x10);
   if (keepPos == '\0') {

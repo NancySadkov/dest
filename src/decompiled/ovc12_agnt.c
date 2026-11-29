@@ -1203,7 +1203,7 @@ void __cdecl16far agnt_drawCursorFrame(void)
   
   dst.seg = _SS;
   dst.ofs = (uint16_t)&mouseRect;
-  F_SCOPY(far_from_u32((uint32_t)(0x241007ec)),dst,10);
+  memcpy((char *)(dst).ofs, (char *)(far_from_u32((uint32_t)(0x241007ec))).ofs, (10));
   constructionDirty = '\0';
   animating = agnt_isAnimating();
   if (animating) {

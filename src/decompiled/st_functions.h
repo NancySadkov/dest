@@ -172,6 +172,9 @@ char * __cdecl16far strcpy(char *dst,char *src);
 int __cdecl16far _fstricmp(char *str1,char *str2);
 size_t __cdecl16far strlen(char *str);
 char * __cdecl16far __fstrncpy(char *dst,char *src,uint16_t n);
+
+/* the library bounded copy now used in place of the recovered __fstrncpy */
+char * __cdecl16far strncpy(char *dst,char *src,uint16_t n);
 char * __cdecl16far _fstrstr(char *haystack,char *needle);
 uint16_t __cdecl16far __write(uint fd,char *bufOfs,uint16_t bufSeg,uint16_t count);
 int __cdecl16far write(int handle,void *buf,uint16_t len);

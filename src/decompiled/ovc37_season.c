@@ -330,16 +330,16 @@ calcSeasonPalette(uint8_t *srcOfs,uint16_t srcSeg,uint8_t *dstOfs,uint16_t dstSe
   
   dst.seg = _SS;
   dst.ofs = (uint16_t)&seasonPalette;
-  F_SCOPY(far_from_u32((uint32_t)(0x2410693b)),dst,135);
+  memcpy((char *)(dst).ofs, (char *)(far_from_u32((uint32_t)(0x2410693b))).ofs, (135));
   dst_00.seg = _SS;
   dst_00.ofs = (uint16_t)&colorA;
-  F_SCOPY(far_from_u32((uint32_t)(0x241069c2)),dst_00,3);
+  memcpy((char *)(dst_00).ofs, (char *)(far_from_u32((uint32_t)(0x241069c2))).ofs, (3));
   dst_01.seg = _SS;
   dst_01.ofs = (uint16_t)&colorB;
-  F_SCOPY(far_from_u32((uint32_t)(0x241069c5)),dst_01,3);
+  memcpy((char *)(dst_01).ofs, (char *)(far_from_u32((uint32_t)(0x241069c5))).ofs, (3));
   dst_02.seg = _SS;
   dst_02.ofs = (uint16_t)&colorC;
-  F_SCOPY(far_from_u32((uint32_t)(0x241069c8)),dst_02,3);
+  memcpy((char *)(dst_02).ofs, (char *)(far_from_u32((uint32_t)(0x241069c8))).ofs, (3));
   _fmemmove((char far *)MK_FP(dstSeg,dstOfs),(char far *)MK_FP(srcSeg,srcOfs),0x300);
   cutSeg = ((uint16_t *)&l1Cut2Seg)[((uint)seasonGroupBase + (uint)GSeason) * 2];
   cutOfs = ((uint16_t *)&l1Cut2Ofs)[((uint)seasonGroupBase + (uint)GSeason) * 2];
@@ -388,7 +388,7 @@ void __cdecl16far updSeason(void)
   
   dst.seg = (uint16_t)_SS;
   dst.ofs = (uint16_t)snames;
-  F_SCOPY(far_from_u32((uint32_t)(0x241069cb)),dst,12);
+  memcpy((char *)(dst).ofs, (char *)(far_from_u32((uint32_t)(0x241069cb))).ofs, (12));
   season = GSeason;
   GTimeLo = GTimeLo + 1;
   if (((GTimeHi != '\0') && (GSeason == 0x0)) && (GTimeLo < 0xf)) {

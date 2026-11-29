@@ -512,7 +512,7 @@ void __cdecl16far ovc41_placeTargetOf(int agntIndex)
   
   dst.seg = _SS;
   dst.ofs = (uint16_t)&xOfs;
-  F_SCOPY(far_from_u32((uint32_t)(0x24106e00)),dst,8);
+  memcpy((char *)(dst).ofs, (char *)(far_from_u32((uint32_t)(0x24106e00))).ofs, (8));
   targetIdx = (uint)Agnts[agntIndex].target;
   xDir = Agnts[agntIndex].targetY;
   if (2 < xDir) {
@@ -1822,7 +1822,7 @@ int __cdecl16far ovc41_growthForLevel(agnt_t far *agnt,uint16_t arg2)
   
   dst.seg = _SS;
   dst.ofs = (uint16_t)&growthMap;
-  F_SCOPY(far_from_u32((uint32_t)(0x24106e48)),dst,44);
+  memcpy((char *)(dst).ofs, (char *)(far_from_u32((uint32_t)(0x24106e48))).ofs, (44));
   gindex = agnt->gindex;
   if (AgntGs[(uint)gindex].shortName[3] == -1) {
     growthVal = AGNT_WORD(&AgntGs[(uint)gindex], shortName, 5);

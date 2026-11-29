@@ -235,7 +235,7 @@ void __cdecl16far saveui_blitRow(far_t gfx,char *text,byte *widths,uint *cursorX
   
   dst.seg = _SS;
   dst.ofs = (uint16_t)&rect;
-  F_SCOPY(far_from_u32((uint32_t)(0x241026ad)),dst,10);
+  memcpy((char *)(dst).ofs, (char *)(far_from_u32((uint32_t)(0x241026ad))).ofs, (10));
   rect = *(uint *)CONCAT22((byte *)widths,(*(uint16_t *)((uint8_t *)&(text) + 2)));
   textY = (*(uint16_t *)((uint8_t *)&(widths) + 2)) * 0xf + 0x1d;
   gfx_00.seg = gfx.ofs;
@@ -1038,12 +1038,12 @@ void __cdecl16far uiMainMenuLoop(void)
   dst.ofs = (uint16_t)&menu;
   src.seg = _DS;
   src.ofs = (uint16_t)&GMenuStrings;
-  F_SCOPY(src,dst,32);
+  memcpy((char *)(dst).ofs, (char *)(src).ofs, (32));
   dst_00.seg = _SS;
   dst_00.ofs = (uint16_t)yesno;
   src.seg = _DS;
   src.ofs = (uint16_t)&GYesNo;
-  F_SCOPY(src,dst_00,8);
+  memcpy((char *)(dst_00).ofs, (char *)(src).ofs, (8));
   ovr_say((char *)"Stronghold V 1.00",_DS);
   gfx.seg = GMenuGfxSeg;
   gfx.ofs = GMenuGfxOfs;
@@ -1344,13 +1344,13 @@ void __cdecl16far saveui_configureNewWorld(void)
   
   dst_00.seg = _SS;
   dst_00.ofs = (uint16_t)&dst;
-  F_SCOPY(far_from_u32((uint32_t)(0x241026e3)),dst_00,20);
+  memcpy((char *)(dst_00).ofs, (char *)(far_from_u32((uint32_t)(0x241026e3))).ofs, (20));
   dst_01.seg = _SS;
   dst_01.ofs = (uint16_t)&hostilityItems;
-  F_SCOPY(far_from_u32((uint32_t)(0x241026f7)),dst_01,20);
+  memcpy((char *)(dst_01).ofs, (char *)(far_from_u32((uint32_t)(0x241026f7))).ofs, (20));
   dst_02.seg = _SS;
   dst_02.ofs = (uint16_t)&worldItems;
-  F_SCOPY(far_from_u32((uint32_t)(0x2410270b)),dst_02,32);
+  memcpy((char *)(dst_02).ofs, (char *)(far_from_u32((uint32_t)(0x2410270b))).ofs, (32));
   worldBase = &worldItems;
   items.seg = _SS;
   items.ofs = (uint16_t)worldBase;

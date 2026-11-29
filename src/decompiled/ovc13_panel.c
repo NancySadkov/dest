@@ -46,10 +46,10 @@ void __cdecl16far ovc13_flashPalette(void)
   
   dst.seg = _SS;
   dst.ofs = (uint16_t)&stk_ffe2;
-  F_SCOPY(far_from_u32((uint32_t)(0x24100846)),dst,18);
+  memcpy((char *)(dst).ofs, (char *)(far_from_u32((uint32_t)(0x24100846))).ofs, (18));
   dst_00.seg = _SS;
   dst_00.ofs = (uint16_t)&rect;
-  F_SCOPY(far_from_u32((uint32_t)(0x24100858)),dst_00,10);
+  memcpy((char *)(dst_00).ofs, (char *)(far_from_u32((uint32_t)(0x24100858))).ofs, (10));
   elapsed = ovr_attact_tickDelta(flashTickLo,CONCAT22(tickSeg,flashTickHi),0);
   if ((dxVal == 0) && (elapsed <= (byte *)__C0_ASM_CopyRight + 4)) {
     paletteOfs = (uint8_t *)0x0;

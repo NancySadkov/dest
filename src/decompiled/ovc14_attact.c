@@ -1751,10 +1751,10 @@ void __cdecl16far attact_drawAverageBar(void)
   lVar8 = CONCAT22((uint16_t)((ulong)argWord >> 0x10),argLo);
   dst.seg = _SS;
   dst.ofs = (uint16_t)&rect2;
-  F_SCOPY(far_from_u32((uint32_t)(0x2410088d)),dst,10);
+  memcpy((char *)(dst).ofs, (char *)(far_from_u32((uint32_t)(0x2410088d))).ofs, (10));
   dst_00.seg = _SS;
   dst_00.ofs = (uint16_t)&rect;
-  F_SCOPY(far_from_u32((uint32_t)(0x24100897)),dst_00,10);
+  memcpy((char *)(dst_00).ofs, (char *)(far_from_u32((uint32_t)(0x24100897))).ofs, (10));
   if (GameRunning == false) {
     miceIdle = MiceNeedsUpdate == '\0';
     arenaResult = ovr_draw_textArena();
