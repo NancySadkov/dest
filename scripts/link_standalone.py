@@ -117,6 +117,14 @@ def add_missing_relocations(exe, mapf):
     return len(hits)
 
 
+# Runtime library: CM.LIB is the medium-model build, CL.LIB the large one.  The
+# original is large model (C0L startup, 20-byte FILE with far pointers), and the
+# library must match the objects' pointer model or its formatter silently writes
+# through far pointers into the wrong place (measured: vsprintf returned a length
+# and left the buffer empty with CM.LIB under -mm objects).
+LIBNAME = os.environ.get("TCLIB", "CM.LIB")
+
+
 def main():
     skip = set(a.upper() for a in sys.argv[1:] if a.startswith("--skip=") is False)
     objs = sorted(n for n in os.listdir(BUILDSRC) if n.lower().endswith(".obj"))
@@ -193,14 +201,14 @@ def main():
     # original's entry is startx (CRTL), not C0's _startup, so the linked EXE's
     # entry is moved to _STARTX below.
     rsp = ((os.environ.get("C0OBJ") or "D:\\LIB\\C0L.OBJ") + " " + " ".join(res) + " /o " + " ".join(ovl) +
-           " /m /s" + ",REBUILT.EXE,REBUILT.MAP,D:\\LIB\\OVERLAY.LIB D:\\LIB\\CM.LIB")
+           " /m /s" + ",REBUILT.EXE,REBUILT.MAP,D:\\LIB\\OVERLAY.LIB D:\\LIB\\" + LIBNAME + "")
     if not os.environ.get("WITH_OVERLAY"):
         # Ordinary (non-VROOMM) link - now the default.  With /o the generated
         # thunks bind to TLINK's resident STUBSEG copies, whose bodies are
         # INT 3Fh stubs; without a VROOMM manager that never returns, which is
         # exactly where the rebuild used to stop (doc/step6_entry.md).
         rsp = ((os.environ.get("C0OBJ") or "D:\\LIB\\C0L.OBJ") + " " + " ".join(res) + " " + " ".join(ovl) +
-               " /m /s" + ",REBUILT.EXE,REBUILT.MAP,D:\\LIB\\CM.LIB D:\\LIB\\EMU.LIB")
+               " /m /s" + ",REBUILT.EXE,REBUILT.MAP,D:\\LIB\\" + LIBNAME + " D:\\LIB\\EMU.LIB")
     with open(os.path.join(BUILDSRC, "LINK.RSP"), "w", encoding="ascii",
               newline="\r\n") as f:
         f.write(rsp + "\n")
