@@ -1328,8 +1328,8 @@ void __cdecl16far init_flagCellEdges(int x,int y)
 {
   /* Re-derived: sets bit 0x1 or 0x2 in the cell's map-flags word according to which of the
      three neighbouring GMapCells are empty; the cell's own 0x4 flag selects which pair is
-     tested against which neighbour.  The exported segment half and the paasVar2 /
-     paabVar3 cast aliases were dead. */
+     tested against which neighbour.  The exported segment half and the two cast
+     aliases were dead. */
   uint16_t *flagWord;
 
   if (((*(short (*) [60] [148])GMapFlags)[y][x] & 4U) == 0) {

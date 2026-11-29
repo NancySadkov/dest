@@ -1229,7 +1229,6 @@ byte __cdecl16far
 stats_agentActionMenu(byte agntIndex,byte gfxIndex,int16_t x,int16_t y,brect_t *rect,uint16_t type)
 
 {
-  uint32_t uVar1;
   far_t gfx;
   far_t entries_00;
   far_t gfx_00;
@@ -1254,7 +1253,6 @@ stats_agentActionMenu(byte agntIndex,byte gfxIndex,int16_t x,int16_t y,brect_t *
   int *classPair;          /* (class * 0x94) + level * 4, a two-word record */
   uint16_t *classPairW;     /* the same address, read as words */
   int ownerIdx;            /* Agnts[agntIndex].owner, an entity index */
-  uint16_t uVar15;
   uint16_t pairWord;       /* the word moved out of that record */
   undefined1 slotLo;       /* low byte of the alignUp4 result */
   undefined1 slotHi;       /* high byte of it */

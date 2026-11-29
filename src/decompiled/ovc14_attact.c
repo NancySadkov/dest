@@ -190,7 +190,7 @@ uint __cdecl16far attact_isBlockedDir(int x,int y,byte dir,char ignoreBlocked,ch
 {
   int stepX;                /* the direction's x step, at dir+0x885 */
   int stepY;                /* the direction's y step, at dir+0x889 */
-  int iVar1;                /* the last step read, whose sign reaches the tail return */
+  int lastStep;                /* the last step read, whose sign reaches the tail return */
   uint cellFlags;           /* the map cell's flag word, shifted by dir */
   
   stepX = (int)*(char *)(dir + 0x885);
@@ -208,7 +208,7 @@ uint __cdecl16far attact_isBlockedDir(int x,int y,byte dir,char ignoreBlocked,ch
       return (uint)((byte)cellFlags & 1);
     }
   }
-  return CONCAT11((char)((uint)iVar1 >> 8),1);
+  return CONCAT11((char)((uint)lastStep >> 8),1);
 }
 
 

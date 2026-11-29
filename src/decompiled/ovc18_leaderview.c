@@ -431,19 +431,19 @@ uint __cdecl16far ovc18_placeRandomUnit(int x,int y,byte bldType,byte unitType,u
   uint col;                /* the grid column scanned for the evicted unit */
   uint flagKind;           /* ovr_constr_placementQuality(x,y) */
   uint16_t randDraw;
-  short (*paasVar4) [148] [60];
+  short (*unitGrid) [148] [60];  /* GUnitGrid, the unit grid being cleared */
   uint siArg;
   uint16_t segDead;        /* a SEG_OF hoist, stored and never read */
   uint row;                 /* the grid row scanned for the evicted unit */
   
-  paasVar4 = (short (*) [148] [60])GUnitGrid;
+  unitGrid = (short (*) [148] [60])GUnitGrid;
   segDead = (uint16_t)((ulong)GUnitGrid >> 0x10);
   if (bldType == 0) {
-    if ((uint)(*paasVar4)[x][y] < 0xf8) {
-      (*paasVar4)[x][y] = 0;
+    if ((uint)(*unitGrid)[x][y] < 0xf8) {
+      (*unitGrid)[x][y] = 0;
     }
     else {
-      siArg = (*paasVar4)[x][y];
+      siArg = (*unitGrid)[x][y];
       (GUnits + siArg)->bldType = 0;
       (GUnits)[siArg].level = 8;
       (GUnits)[siArg].unitType = 0xff;
@@ -453,7 +453,7 @@ uint __cdecl16far ovc18_placeRandomUnit(int x,int y,byte bldType,byte unitType,u
     *flagCell = *flagCell & 0x3fff;
   }
   else {
-    if ((uint)(*paasVar4)[x][y] < 0xf8) {
+    if ((uint)(*unitGrid)[x][y] < 0xf8) {
       siArg = 0xf8;
       while ((siArg < GUnitCount && ((GUnits + siArg)->bldType != 0))) {
         siArg = siArg + 1;
@@ -487,7 +487,7 @@ uint __cdecl16far ovc18_placeRandomUnit(int x,int y,byte bldType,byte unitType,u
       }
     }
     else {
-      siArg = (*paasVar4)[x][y];
+      siArg = (*unitGrid)[x][y];
     }
     (GUnits + siArg)->bldType = bldType;
     (GUnits)[siArg].level = 8;
