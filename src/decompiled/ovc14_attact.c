@@ -14,14 +14,14 @@
 uint __cdecl16far attact_usesGMapFlags(uint x,int y,uint16_t arg3)
 
 {
-  uint in_AX;
+  uint bound;               /* x + 1, then y + 1, the range test */
   uint result;
   short *rowPtr;
   byte ptrHi;
   
-  if (((((int)x < 0) || (y < 0)) || (in_AX = x + 1, 0x93 < (int)in_AX)) ||
-     (in_AX = y + 1, 0x3b < (int)in_AX)) {
-    result = in_AX & 0xff00;
+  if (((((int)x < 0) || (y < 0)) || (bound = x + 1, 0x93 < (int)bound)) ||
+     (bound = y + 1, 0x3b < (int)bound)) {
+    result = bound & 0xff00;
   }
   else {
     if (((*(short (*) [60] [148])GMapFlags)[y][x] & 3U) == 0) {
@@ -50,14 +50,14 @@ uint __cdecl16far attact_usesGMapFlags(uint x,int y,uint16_t arg3)
 uint __cdecl16far attact_usesGMapFlags2(int x,int y)
 
 {
-  uint in_AX;
+  uint bound;               /* x + 1, then y + 1, the range test */
   uint result;
   short *rowPtr;
   byte ptrHi;
   
-  if ((((x < 0) || (y < 0)) || (in_AX = x + 1, 0x93 < (int)in_AX)) ||
-     (in_AX = y + 1, 0x3b < (int)in_AX)) {
-    result = in_AX & 0xff00;
+  if ((((x < 0) || (y < 0)) || (bound = x + 1, 0x93 < (int)bound)) ||
+     (bound = y + 1, 0x3b < (int)bound)) {
+    result = bound & 0xff00;
   }
   else {
     rowPtr = (*(short (*) [60] [148])GMapFlags)[y] + x;

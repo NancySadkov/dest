@@ -415,7 +415,7 @@ void __cdecl16far drawAgntStats(agnt_t far *agnt,far_t cmap,uint16_t arg3)
   int attrInt;             /* textAttr widened, passed to ovr_manage_compute1 */
   int growthValue;         /* result of ovr_ovc41_growthForLevel */
   far_t *text_00;
-  uint8_t *in_DX;
+  uint8_t *fontDataOfs;     /* the font data's offset half (0x2627a) */
   uint8_t *nameOfs;
   entity_t *peVar12;
   uint16_t colourC;        /* 0xe0, the attribute on the second pair of blits */
@@ -473,7 +473,7 @@ void __cdecl16far drawAgntStats(agnt_t far *agnt,far_t cmap,uint16_t arg3)
   fontOfs = Font02.ofs;
   textPtr = ovr_agnt_statusText(agnt,(char *)CONCAT13((char)((uint)&line >> 8),
                                                      CONCAT12((char)&line,cmap.ofs)),cmapByte);
-  ovr_blitLabel(textPtr,(uint8_t *)CONCAT22(fontOfs,in_DX),CONCAT11(fontHi,byteLo),colourA,byteLo,
+  ovr_blitLabel(textPtr,(uint8_t *)CONCAT22(fontOfs,fontDataOfs),CONCAT11(fontHi,byteLo),colourA,byteLo,
                 colourA,colourB);
   if ((GameRunning == false) && ((agnt->gdata->ai == 0 || (DebugVerbose != false)))) {
     TextBlitY = 0xb5;
@@ -548,7 +548,7 @@ void __cdecl16far drawAgntStats(agnt_t far *agnt,far_t cmap,uint16_t arg3)
   fontHi = (undefined1)(Font02.seg >> 8);
   fontOfs = Font02.ofs;
   textPtr = ovr_stsprintf((char *)&line);
-  ovr_blitLabel(textPtr,(uint8_t *)CONCAT22(fontOfs,in_DX),CONCAT11(fontHi,byteLo),colourA,byteLo,
+  ovr_blitLabel(textPtr,(uint8_t *)CONCAT22(fontOfs,fontDataOfs),CONCAT11(fontHi,byteLo),colourA,byteLo,
                 colourA,colourB);
   TextBlitY = 0x1b;
   TextBlitX = 0x87;
@@ -571,16 +571,16 @@ void __cdecl16far drawAgntStats(agnt_t far *agnt,far_t cmap,uint16_t arg3)
       textAttr = 'V';
       strRef = (uint16_t *)
                ((uint)*(byte *)((int)&(((entity_t *)agnt->entity)->base).entity + 3) * 4);
-      in_DX = (uint8_t *)((char *)0x2627a);
+      fontDataOfs = (uint8_t *)((char *)0x2627a);
       fontOfs = Font02.ofs;
       fontLowArg = fontSegLow;
       fontHighArg = fontSegHigh;
       textPtr = ovr_stsprintf(text,(char *)CONCAT22(0x62fe,_SS),
                              (char *)CONCAT22(*strRef,(char *)0x26510),strRef[1]);
       textPtr = (char *)ovr_ovc45_compute9((char *)&line,(char *)CONCAT22(textPtr,_SS),
-                                          (char *)CONCAT13(fontHi,CONCAT12(byteLo,in_DX)),
+                                          (char *)CONCAT13(fontHi,CONCAT12(byteLo,fontDataOfs)),
                                           CONCAT11(fontSegHigh,fontSegLow),textAttr,byteLo,fontSegLow,textAttr,colourB);
-      ovr_blitLabel(textPtr,(uint8_t *)CONCAT22(fontOfs,in_DX),CONCAT11(fontHighArg,fontLowArg),colourA,fontLowArg,
+      ovr_blitLabel(textPtr,(uint8_t *)CONCAT22(fontOfs,fontDataOfs),CONCAT11(fontHighArg,fontLowArg),colourA,fontLowArg,
                     colourA,colourC);
     }
     else {
@@ -590,16 +590,16 @@ void __cdecl16far drawAgntStats(agnt_t far *agnt,far_t cmap,uint16_t arg3)
       textAttr = 'V';
       strRef = (uint16_t *)
                ((uint)*(byte *)((int)&(((entity_t *)agnt->entity)->base).entity + 3) * 4);
-      in_DX = (uint8_t *)((char *)0x2627a);
+      fontDataOfs = (uint8_t *)((char *)0x2627a);
       fontOfs = Font02.ofs;
       fontLowArg = fontSegLow;
       fontHighArg = fontSegHigh;
       textPtr = ovr_stsprintf(text,(char *)CONCAT22(0x630a,_SS),
                              (char *)CONCAT22(*strRef,(char *)0x26510),strRef[1]);
       textPtr = (char *)ovr_ovc45_compute9((char *)&line,(char *)CONCAT22(textPtr,_SS),
-                                          (char *)CONCAT13(fontHi,CONCAT12(byteLo,in_DX)),
+                                          (char *)CONCAT13(fontHi,CONCAT12(byteLo,fontDataOfs)),
                                           CONCAT11(fontSegHigh,fontSegLow),textAttr,byteLo,fontSegLow,textAttr,colourB);
-      ovr_blitLabel(textPtr,(uint8_t *)CONCAT22(fontOfs,in_DX),CONCAT11(fontHighArg,fontLowArg),colourA,fontLowArg,
+      ovr_blitLabel(textPtr,(uint8_t *)CONCAT22(fontOfs,fontDataOfs),CONCAT11(fontHighArg,fontLowArg),colourA,fontLowArg,
                     colourA,colourC);
     }
   }
@@ -616,11 +616,11 @@ void __cdecl16far drawAgntStats(agnt_t far *agnt,far_t cmap,uint16_t arg3)
       value = stats_compute2(agnt);
       textPtr = ovr_manage_compute1((uint)value,0);
       fontSegLow = SUB21(textPtr,0);
-      nameOfs = in_DX;
+      nameOfs = fontDataOfs;
       statValue = stats_compute2(agnt);
       textPtr = ovr_stsprintf((char *)&line,(char *)CONCAT22(0x6323,_SS),
                              (char *)(ulong)CONCAT12(statValue,0x2410),0x10,statValue,fontSegLow,nameOfs);
-      ovr_blitLabel(textPtr,(uint8_t *)CONCAT22(fontOfs,in_DX),CONCAT11(fontHi,byteLo),colourA,byteLo,
+      ovr_blitLabel(textPtr,(uint8_t *)CONCAT22(fontOfs,fontDataOfs),CONCAT11(fontHi,byteLo),colourA,byteLo,
                     colourA,colourB);
     }
     else {
@@ -630,12 +630,12 @@ void __cdecl16far drawAgntStats(agnt_t far *agnt,far_t cmap,uint16_t arg3)
       attrInt = (int)textAttr;
       value = stats_compute2(agnt);
       textPtr = ovr_manage_compute1((uint)value,attrInt);
-      fontSegHigh = SUB21(in_DX,0);
+      fontSegHigh = SUB21(fontDataOfs,0);
       fontSegLow = SUB21(textPtr,0);
       statValue = stats_compute2(agnt);
       textPtr = ovr_stsprintf((char *)&line,(char *)CONCAT22(0x6313,_SS),
                              (char *)(ulong)CONCAT12(statValue,0x2410),statValue,fontSegLow,fontSegHigh);
-      ovr_blitLabel(textPtr,(uint8_t *)CONCAT22(fontOfs,in_DX),CONCAT11(fontHi,byteLo),colourA,byteLo);
+      ovr_blitLabel(textPtr,(uint8_t *)CONCAT22(fontOfs,fontDataOfs),CONCAT11(fontHi,byteLo),colourA,byteLo);
     }
   }
   if ((((agntG_t far *)agnt->gdata)->shortName[3] == -1) ||
@@ -1589,7 +1589,7 @@ void __cdecl16far stats_openCastlePanel(void)
 {
   far_t gfx;
   far_t gfx_00;
-  uint16_t in_DX;
+  uint16_t dxSeg;           /* the segment the image holds in DX at entry */
   int menuIndex;
   far_t ptr;
   far_t handle;
@@ -1605,15 +1605,15 @@ void __cdecl16far stats_openCastlePanel(void)
   
   MiceNeedsUpdate = 1;
   pvStack_6 = ovr_stshAlloc(0xfa0f);
-  ptr.seg = in_DX;
+  ptr.seg = dxSeg;
   ptr.ofs = (uint16_t)pvStack_6;
-  gfxSeg = in_DX;
+  gfxSeg = dxSeg;
   ovr_alignToSeg(ptr);
   rectY1 = 7;
   rectY2 = 0xc2;
   dst = 8;
   rectX2 = 0xe2;
-  ovr_driver_fillRect(8,7,0xe2,0xc2,0x0,in_DX,0,0,0,0,0);
+  ovr_driver_fillRect(8,7,0xe2,0xc2,0x0,dxSeg,0,0,0,0,0);
   gfx_00.seg = fullScreenGfxSeg;
   gfx_00.ofs = fullScreenGfxOfs;
   ovr_blitGfx10(gfx_00,0,0,(brect_t *)&dst,SUB21(_SS,0),0,0);
@@ -1623,7 +1623,7 @@ void __cdecl16far stats_openCastlePanel(void)
   handle.seg = Lbm_nwpanel1.seg;
   handle.ofs = Lbm_nwpanel1.ofs;
   palRec = ovr_stshLoadGfx(handle);
-  ovr_calcSeasonPalette(palRec->cmap,in_DX,&palette,_SS,0,0);
+  ovr_calcSeasonPalette(palRec->cmap,dxSeg,&palette,_SS,0,0);
   ovr_driver_fillRect(dst,rectY1,rectX2,rectY2,0x0,0xa000,0,0,0,0,0);
   ovr_vgaSetPalette8bit(&palette,0);
   ovr_blitRect((brect_t *)&dst,0);

@@ -825,7 +825,7 @@ undefined1 * __cdecl16far stash_loadFromStrongDat(far_t entry)
   bool wrote;               /* set when a record or a copy was written */
   far_t far *pfVar4;
   far_t far *pfVar5;
-  uint16_t in_DX;
+  uint16_t dxSeg;           /* the segment the image holds in DX at entry */
   uint16_t dstSeg;          /* the destination segment, from DX */
   uint16_t entrySeg8;       /* entry[+8]'s segment half */
   uint16_t ctSeg;           /* StshCtPtr2.seg */
@@ -837,10 +837,10 @@ undefined1 * __cdecl16far stash_loadFromStrongDat(far_t entry)
   undefined1 bkHiByte;      /* the high byte of the block pointer */
   
   entry.ofs = (uint16_t)ovr_mkp((uint32_t *)entry.ofs,entry.seg);
-  entry.seg = in_DX;
+  entry.seg = dxSeg;
   pfVar4 = (far_t far *)entry.ofs;
   if (*(char *)MK_FP(entry.seg, entry.ofs) == '\0') {
-    dstSeg = in_DX;
+    dstSeg = dxSeg;
     pfVar4 = fmMalloc((far_t *)*(uint16_t *)((int)&((far_t *)(entry.ofs + 4))->ofs + 1),
                       CONCAT13(bkHiByte,
                                CONCAT12(segHiByte,
@@ -888,7 +888,7 @@ undefined1 * __cdecl16far stash_loadFromStrongDat(far_t entry)
       }
       if (wrote) {
         pfVar5 = (far_t far *)ovr_mkp((uint32_t *)Stsh_2410_47f6.ofs,Stsh_2410_47f6.seg);
-        if ((dstSeg2 != in_DX) || (pfVar5 != (far_t far *)entry.ofs)) {
+        if ((dstSeg2 != dxSeg) || (pfVar5 != (far_t far *)entry.ofs)) {
           recWord0F = *(int *)((int)&((far_t far *)(entry.ofs + 0xc))->seg + 1);
           recWord0D = *(int *)((int)&((far_t far *)(entry.ofs + 0xc))->ofs + 1);
           entrySeg8 = *(uint16_t *)((int)&((far_t far *)(entry.ofs + 8))->seg + 1);
@@ -910,9 +910,9 @@ undefined1 * __cdecl16far stash_loadFromStrongDat(far_t entry)
           *(uint16_t *)((int)&((far_t far *)(entry.ofs + 0xc))->ofs + 1) = blkOfs;
           *(uint16_t *)((int)&((far_t far *)(entry.ofs + 8))->seg + 1) = 0;
           *(uint16_t *)((int)&((far_t far *)(entry.ofs + 8))->ofs + 1) = 0;
-          *(uint16_t far *)((uint8_t far *)MK_FP(Stsh_2410_47f6.seg, Stsh_2410_47f6.ofs) +  0xb) = in_DX;
+          *(uint16_t far *)((uint8_t far *)MK_FP(Stsh_2410_47f6.seg, Stsh_2410_47f6.ofs) +  0xb) = dxSeg;
           *(uint16_t far *)((uint8_t far *)MK_FP(Stsh_2410_47f6.seg, Stsh_2410_47f6.ofs) +  9) = entry.ofs;
-          Stsh_2410_47f6.seg = in_DX;
+          Stsh_2410_47f6.seg = dxSeg;
           Stsh_2410_47f6.ofs = entry.ofs;
         }
       }

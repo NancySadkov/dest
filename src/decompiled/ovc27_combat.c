@@ -199,7 +199,7 @@ void __cdecl16far ovc27_usesRandBelow(int x1,int y1,int x2,int y2,brect_t *rect,
 uint __cdecl16far ovc27_compute1(agnt_t far *agnt,int param,uint16_t arg3,uint16_t arg4)
 
 {
-  uint in_AX;
+  uint recOfs;              /* param * 0x34, the record's offset */
   byte ptrHi2;
   undefined1 ptrHi1;
   uint result;
@@ -213,8 +213,8 @@ uint __cdecl16far ovc27_compute1(agnt_t far *agnt,int param,uint16_t arg3,uint16
     return CONCAT11(ptrHi2,1);
   }
   if ((((agntG_t far *)agnt->gdata)->flags & 1) != 0) {
-    in_AX = param * 0x34;
-    ptrHi1 = (undefined1)(in_AX >> 8);
+    recOfs = param * 0x34;
+    ptrHi1 = (undefined1)(recOfs >> 8);
     if (((Agnts[param].gdata->flags & 4) != 0) &&
        (3 < (((entity_t *)agnt->entity)->base).level)) {
       return CONCAT11(ptrHi1,1);
@@ -224,12 +224,12 @@ uint __cdecl16far ovc27_compute1(agnt_t far *agnt,int param,uint16_t arg3,uint16
     }
   }
   if (((((agntG_t far *)agnt->gdata)->flags & 0x800) == 0) ||
-     (in_AX = param * 0x34,
+     (recOfs = param * 0x34,
      (Agnts[param].gdata->flags & 4) == 0)) {
-    result = in_AX & 0xff00;
+    result = recOfs & 0xff00;
   }
   else {
-    result = CONCAT11((char)(in_AX >> 8),1);
+    result = CONCAT11((char)(recOfs >> 8),1);
   }
   return result;
 }
@@ -790,10 +790,10 @@ void __cdecl16far ovc27_usesBlitGfxRect(int agntIndex,brect_t *rect,uint16_t typ
 uint __cdecl16far ovc27_spellHalfDamage(agnt_t far *agnt)
 
 {
-  uint in_AX;
+  uint axIn;                /* AX at entry, only its high byte survives */
   uint8_t *stashPtr;
   uint result;
-  uint16_t in_DX;
+  uint16_t dxVal;           /* DX at entry, passed through to the helpers */
   char *agntSegWord;
   char *statusText;
   char *notifyPtr;
@@ -808,14 +808,14 @@ uint __cdecl16far ovc27_spellHalfDamage(agnt_t far *agnt)
       (8 < (((entity_t *)agnt->entity)->base).level)))) {
     blitSeg = GSavedBlitSeg;
     statusText = ovr_agnt_statusText(agnt,(char *)CONCAT22(&text,agntSegWord),0);
-    stashPtr = ovr_ovc15_usesStshRealloc(statusText,in_DX,blitSeg,0,0,0,0,0);
+    stashPtr = ovr_ovc15_usesStshRealloc(statusText,dxVal,blitSeg,0,0,0,0,0);
     notifyPtr = ovr_stsprintf(msg,(char *)CONCAT22(0x5bbf,_SS),
-                           (char *)CONCAT22(stashPtr,(char *)0x26510),in_DX);
-    ovr_uiNotify(notifyPtr,in_DX,0);
+                           (char *)CONCAT22(stashPtr,(char *)0x26510),dxVal);
+    ovr_uiNotify(notifyPtr,dxVal,0);
     result = CONCAT11((char)((uint)notifyPtr >> 8),1);
   }
   else {
-    result = in_AX & 0xff00;
+    result = axIn & 0xff00;
   }
   return result;
 }
