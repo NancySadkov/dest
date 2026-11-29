@@ -16,15 +16,15 @@
 byte __cdecl16far ovc45_getUnitType(int x,int y)
 
 {
-  byte bVar1;
+  byte unitType;            /* the unit's type, or 0 off-map */
   
   if ((((x < 0x94) && (-1 < x)) && (y < 0x3c)) && (-1 < y)) {
-    bVar1 = (GUnits + (*(short (*) [148] [60])GUnitGrid)[x][y])->bldType;
+    unitType = (GUnits + (*(short (*) [148] [60])GUnitGrid)[x][y])->bldType;
   }
   else {
-    bVar1 = 0;
+    unitType = 0;
   }
-  return bVar1;
+  return unitType;
 }
 
 
@@ -38,15 +38,15 @@ byte __cdecl16far ovc45_getUnitType(int x,int y)
 short __cdecl16far ovc45_getUnitIndex(int x,int y)
 
 {
-  short sVar1;
+  short unitIdx;            /* the grid's unit index, or 0 off-map */
   
   if ((((x < 0x94) && (-1 < x)) && (y < 0x3c)) && (-1 < y)) {
-    sVar1 = (*(short (*) [148] [60])GUnitGrid)[x][y];
+    unitIdx = (*(short (*) [148] [60])GUnitGrid)[x][y];
   }
   else {
-    sVar1 = 0;
+    unitIdx = 0;
   }
-  return sVar1;
+  return unitIdx;
 }
 
 
@@ -409,15 +409,15 @@ uint16_t __cdecl16far ovc45_usesLDIV_at_(uint8_t partyIndex,uint16_t arg2,uint16
 int __cdecl16far ovc45_rankPercent(byte partyIndex)
 
 {
-  int iVar1;
+  int pctVal;               /* the rank as a percentage */
   
   if ((GLeaderSheets[partyIndex])->rank < 0xb) {
-    iVar1 = (GLeaderSheets[partyIndex])->rank * 10;
+    pctVal = (GLeaderSheets[partyIndex])->rank * 10;
   }
   else {
-    iVar1 = 100;
+    pctVal = 100;
   }
-  return iVar1;
+  return pctVal;
 }
 
 
@@ -1519,15 +1519,15 @@ uint8_t __cdecl16far ovc45_compute8(byte partyIndex)
 char * __cdecl16far ovc45_costOrIncomeLabel(int amount)
 
 {
-  char *pcVar1;
+  char *labelStr;           /* the cost or income label */
   
   if (amount < 1) {
-    pcVar1 = (char *)"Maintenance cost is";
+    labelStr = (char *)"Maintenance cost is";
   }
   else {
-    pcVar1 = (char *)"Income created is";
+    labelStr = (char *)"Income created is";
   }
-  return pcVar1;
+  return labelStr;
 }
 
 
