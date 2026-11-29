@@ -403,8 +403,56 @@ seen = {}
 same = differ = missing = 0
 renamed = 0
 startup = 0
+settled = 0
+settled_ptrs = 0
 diffs = []
 missing_list = []
+settled_list = []
+settled_ptr_list = []
+
+# ---- the settled string set -------------------------------------------------
+# 1,457 DGROUP string arrays were deliberately deleted: the code now uses the literal at
+# the call site instead of a named DGROUP buffer.  Such a symbol can never match
+# byte-for-byte, and a table of far pointers into those strings can never match either,
+# so both are counted in their own bucket instead of as a defect.  The buckets are
+# reported with their counts and their first entries, so a genuine regression (a
+# non-string symbol going missing, or a table pointing anywhere else) still shows up.
+CHAR_ARRAY = re.compile(r"char\s+[_0-9A-Za-z]+\[\d*\]")
+
+
+def is_settled_string(row):
+    """A DGROUP char array initialised from a C string literal (the settled deletion)."""
+    return (row["name"].startswith("s_")
+            or (bool(CHAR_ARRAY.search(row["decl"] or "")) and '"' in (row["init"] or "")))
+
+
+def is_text_at(off):
+    """True when the original DGROUP holds printable string data at ``off``."""
+    end = min(off + 40, len(IMG))
+    n = 0
+    while off + n < end:
+        b = IMG[off + n]
+        if b == 0:
+            break
+        if b < 0x20 or b > 0x7E:
+            return n >= 2
+        n += 1
+    return n >= 2
+
+
+def points_only_into_strings(want):
+    """True when every non-null far pointer in ``want`` targets deleted string data."""
+    if len(want) < 4 or len(want) % 4:
+        return False
+    for k in range(0, len(want), 4):
+        seg = int.from_bytes(want[k + 2:k + 4], "little")
+        ofs = int.from_bytes(want[k:k + 2], "little")
+        if seg == 0 and ofs == 0:
+            continue
+        if seg != 0x2410 or not is_text_at(ofs):
+            return False
+    return True
+
 
 by_bytes = {}
 for _n, _d in ours.items():
@@ -468,12 +516,19 @@ for row in rows:
             renamed += 1
             same += 1
             continue
+        if is_settled_string(row):
+            settled += 1
+            settled_list.append((off, name, length))
+            continue
         missing += 1
         missing_list.append((off, name, length))
         continue
     got = decl
     if got == want or got[:len(want)] == want:
         same += 1
+    elif points_only_into_strings(want):
+        settled_ptrs += 1
+        settled_ptr_list.append((off, name, length))
     else:
         differ += 1
         diffs.append((off, decl_name, length, want, got))
@@ -483,7 +538,11 @@ print("identical state:    %d" % same)
 print("DIFFERENT state:    %d" % differ)
 print("recovered (renamed):%d" % renamed)
 print("startup-owned:      %d" % startup)
+print("settled strings:    %d   (the deleted DGROUP string arrays)" % settled)
+print("settled ptr tables: %d   (far pointers into those strings)" % settled_ptrs)
 print("genuinely missing:  %d" % missing)
+print("accounted for:      %d of %d   (renamed is a subset of identical)"
+      % (same + differ + startup + settled + settled_ptrs + missing, len(rows)))
 if "--bytes" in sys.argv:
     for off, name, length, want, got in diffs:
         print("\n%04x %s len=%d (ours %d)" % (off, name, length, len(got)))
@@ -501,4 +560,11 @@ for off, name, length, want, got in diffs[:MAX]:
           % (off, name, length, want.hex()[:40], got.hex()[:40]))
 print("\nnot declared (first %d):" % MAX)
 for off, name, length in missing_list[:MAX]:
+    print("  %04x %-34s len=%d" % (off, name, length))
+print("\nsettled string arrays, not compared (first %d of %d):"
+      % (min(MAX, 5), settled))
+for off, name, length in settled_list[:min(MAX, 5)]:
+    print("  %04x %-34s len=%d" % (off, name, length))
+print("\nsettled pointer tables, not compared (all %d):" % settled_ptrs)
+for off, name, length in settled_ptr_list[:MAX]:
     print("  %04x %-34s len=%d" % (off, name, length))
