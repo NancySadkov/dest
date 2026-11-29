@@ -210,7 +210,7 @@ void __cdecl16far season_countPromotable(void)
 
 /* [R6] touches GPromotableCount */
 
-void __cdecl16far season_usesGPromotableCount(void)
+void __cdecl16far season_maybePromote(void)
 
 {
   byte firstLeader;         /* ovr_manage_findFirstLeader's index, or 0xff */

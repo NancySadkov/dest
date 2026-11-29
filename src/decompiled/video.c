@@ -66,7 +66,7 @@ int __cdecl16far video_findAgentAt(int x,int y)
 
 /* [R6] touches MiceUnkState, MouseX */
 
-uint8_t __cdecl16far video_usesMiceUnkState(void)
+uint8_t __cdecl16far video_toolbarHit(void)
 
 {
   uint8_t stateCode;
@@ -214,7 +214,7 @@ void __cdecl16far videoMiceEvent(uint16_t x,uint16_t y,uint16_t mask)
       if (199 < (int)MiceY) {
         MiceY = 199;
       }
-      shapeIdx = video_usesMiceUnkState();
+      shapeIdx = video_toolbarHit();
       if ((((MiceProcessed == '\0') || (MiceX != prevX)) || (MiceY != prevY)) ||
          (shapeIdx != MiceIndex)) {
         MiceFlag = 1;

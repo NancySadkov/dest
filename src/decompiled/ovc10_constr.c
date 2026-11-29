@@ -158,7 +158,7 @@ void __cdecl16far constr_recomputeSmoothPrev(void)
 
 /* [R6] touches GOngoingBattle */
 
-void __cdecl16far constr_usesGOngoingBattle(void)
+void __cdecl16far constr_redrawMap(void)
 
 {
   if (GOngoingBattle == '\0') {
@@ -956,7 +956,7 @@ void __cdecl16far constr_drawPieceIcons(void)
                    ,(char)segWord,fontOfsLo,fontSegLo,term,blitColour);
     }
     TextBlitDstSeg = savedDstSeg;
-    ovr_agnt_usesFmFreeAudio();
+    ovr_agnt_freeAudioCuts();
     GGameState = 0x27;
     if (DebugVerbose != false) {
       printf("x:%d y:%d  %x %x %x %x   %x %x %x %x    \r");
@@ -1011,7 +1011,7 @@ void __cdecl16far constr_flushDirtyRects(void)
 
 /* [R4] calls blitRect */
 
-void __cdecl16far constr_usesBlitRect3(void)
+void __cdecl16far constr_redrawTiles(void)
 
 {
   void *pvVar1;

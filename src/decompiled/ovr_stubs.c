@@ -150,7 +150,7 @@
 /* 22f8:0048 -> audio_panFromX */
 /* 22f8:005c -> musInit */
 /* 22ff:0020 -> agnt_drawCursorFrame */
-/* 22ff:0025 -> agnt_usesFmFreeAudio */
+/* 22ff:0025 -> agnt_freeAudioCuts */
 /* 22ff:002a -> agnt_releaseEntity */
 /* 22ff:002f -> agnt_statusText */
 /* 22ff:0034 -> agnt_resetRecord */
@@ -377,14 +377,14 @@
 /* 23ba:002a -> bldng_randomStrangeChar */
 /* 23ba:002f -> bldng_getClass */
 /* 23ba:0034 -> bldng_textArena */
-/* 23bf:0020 -> ovc36_usesLDIV_at_ */
+/* 23bf:0020 -> ovc36_weightedRating */
 /* 23c2:0020 -> season_checkEndGame */
 /* 23c2:0025 -> season_textHalflingCastle */
 /* 23c2:002a -> season_promotableThreshold */
 /* 23c2:002f -> calcSeasonPalette */
 /* 23c2:0034 -> season_countPromotable */
 /* 23c2:0039 -> season_getDifficulty */
-/* 23c2:0048 -> season_usesGPromotableCount */
+/* 23c2:0048 -> season_maybePromote */
 /* 23c2:004d -> updSeason */
 /* 23c8:0020 -> ovc38_storeScoreEntry */
 /* 23c8:0025 -> ovc38_showAchievements */
@@ -394,7 +394,7 @@
 /* 23d0:002a -> ovc40_fadePaletteToBlack */
 /* 23d0:002f -> ovc40_loadSeasonPalette */
 /* 23d0:0034 -> ovc40_flushInput */
-/* 23d5:0020 -> ovc41_usesPlay_sfxU */
+/* 23d5:0020 -> ovc41_flagAgents */
 /* 23d5:0025 -> ovc41_paralyzeNearbyAgents */
 /* 23d5:002a -> ovc41_usesXOfs */
 /* 23d5:002f -> ovc41_redrawMenuRow */
@@ -416,12 +416,12 @@
 /* 23d5:00a2 -> ovc41_textParalyzed */
 /* 23d5:00a7 -> ovc41_resolveSpecialAttack */
 /* 23d5:00ac -> ovc41_specialAttack */
-/* 23d5:00c0 -> ovc41_usesAgntCount3 */
+/* 23d5:00c0 -> ovc41_settleAgents */
 /* 23d5:00c5 -> OVC41_6a8f_01e7_entry */
 /* 23d5:00ca -> ovc41_growthForLevel */
 /* 23d5:00cf -> ovc41_advanceAnimFrame */
 /* 23e3:0020 -> run_demo */
-/* 23e3:0025 -> ovc42_usesBlitLabel */
+/* 23e3:0025 -> ovc42_drawCaption */
 /* 23e9:0020 -> ovc43_playArchiveFli */
 /* 23e9:0025 -> ovc43_playFli */
 /* 23ed:0020 -> stshAllocStub */
@@ -449,7 +449,7 @@
 /* 23f1:00a2 -> ovc45_costOrIncomeLabel */
 /* 23fd:0020 -> init_assets1 */
 /* 2400:0020 -> land_info */
-/* 2400:0025 -> constrct_usesGLeaderCount */
+/* 2400:0025 -> constrct_spawnUnits */
 /* 2404:0020 -> init_assets2 */
 /* 2404:0025 -> grabBldLbm2 */
 /* 2404:002a -> stshAllocBldStubs2 */
@@ -459,5 +459,5 @@
 /* 2408:002a -> ovc49_findFreeCell */
 /* 2408:002f -> ovc49_compute1 */
 /* 2408:0039 -> ovc49_drawAgents */
-/* 240d:0020 -> ovc50_usesUiInputText */
+/* 240d:0020 -> ovc50_runTextUi */
 /* 4d05:22dd -> EXT_FUN_8000_f2fa */

@@ -181,7 +181,7 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 138e:01a6	blitTillAlpha	37	37	0	0	
 13aa:000b	video_pointInButton	80	80	0	0	
 13aa:005b	video_findAgentAt	266	266	0	0	
-13aa:0165	video_usesMiceUnkState	257	257	2	1	near*2
+13aa:0165	video_toolbarHit	257	257	2	1	near*2
 13aa:0266	video_copyScreenTile	134	134	1	1	0,0x261e*1
 13aa:02ec	miceBlitAtSeg	134	134	1	1	0x38e,0x1a6*1
 13aa:0372	videoMiceEvent	544	544	4	1	near*4
@@ -388,7 +388,7 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 22f8:0048	ovr_audio_panFromX	5	18	0	0	
 22f8:005c	ovr_musInit	5	108	0	0	
 22ff:0020	ovr_agnt_drawCursorFrame	5	3	0	0	
-22ff:0025	ovr_agnt_usesFmFreeAudio	5	3	0	0	
+22ff:0025	ovr_agnt_freeAudioCuts	5	3	0	0	
 22ff:002a	ovr_agnt_releaseEntity	5	3	0	0	
 22ff:002f	ovr_agnt_statusText	5	3	0	0	
 22ff:0034	ovr_agnt_resetRecord	5	4	0	0	
@@ -615,14 +615,14 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 23ba:002a	ovr_bldng_randomStrangeChar	5	3	0	0	
 23ba:002f	ovr_bldng_getClass	5	3	0	0	
 23ba:0034	ovr_bldng_textArena	5	518	1	1	near*1
-23bf:0020	ovr_ovc36_usesLDIV_at_	5	458	1	1	near*1
+23bf:0020	ovr_ovc36_weightedRating	5	458	1	1	near*1
 23c2:0020	ovr_season_checkEndGame	5	3	0	0	
 23c2:0025	ovr_season_textHalflingCastle	5	4	0	0	
 23c2:002a	ovr_season_promotableThreshold	5	3	0	0	
 23c2:002f	ovr_calcSeasonPalette	5	3	0	0	
 23c2:0034	ovr_season_countPromotable	5	3	0	0	
 23c2:0039	ovr_season_getDifficulty	5	13	0	0	
-23c2:0048	ovr_season_usesGPromotableCount	5	3	0	0	
+23c2:0048	ovr_season_maybePromote	5	3	0	0	
 23c2:004d	ovr_updSeason	5	365	1	1	near*1
 23c8:0020	ovr_ovc38_storeScoreEntry	5	4	0	0	
 23c8:0025	ovr_ovc38_showAchievements	5	309	1	1	near*1
@@ -632,7 +632,7 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 23d0:002a	ovr_ovc40_fadePaletteToBlack	5	4	0	0	
 23d0:002f	ovr_ovc40_loadSeasonPalette	5	4	0	0	
 23d0:0034	ovr_ovc40_flushInput	5	166	0	0	
-23d5:0020	ovr_ovc41_usesPlay_sfxU	5	4	0	0	
+23d5:0020	ovr_ovc41_flagAgents	5	4	0	0	
 23d5:0025	ovr_ovc41_paralyzeNearbyAgents	5	4	0	0	
 23d5:002a	ovr_ovc41_usesXOfs	5	3	0	0	
 23d5:002f	ovr_ovc41_redrawMenuRow	5	3	0	0	
@@ -654,12 +654,12 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 23d5:00a2	ovr_ovc41_textParalyzed	5	3	0	0	
 23d5:00a7	ovr_ovc41_resolveSpecialAttack_2	5	3	0	0	
 23d5:00ac	ovr_ovc41_specialAttack	5	3	0	0	
-23d5:00c0	ovr_ovc41_usesAgntCount3	5	3	0	0	
+23d5:00c0	ovr_ovc41_settleAgents	5	3	0	0	
 23d5:00c5	ovr_OVC41_6a8f_01e7_entry	5	3	0	0	
 23d5:00ca	ovr_ovc41_growthForLevel	5	1	0	0	
 23d5:00cf	ovr_ovc41_advanceAnimFrame	5	963	1	1	near*1
 23e3:0020	ovr_run_demo	5	3	0	0	
-23e3:0025	ovr_ovc42_usesBlitLabel	5	909	1	1	near*1
+23e3:0025	ovr_ovc42_drawCaption	5	909	1	1	near*1
 23e9:0020	ovr_ovc43_playArchiveFli	5	3	0	0	
 23e9:0025	ovr_ovc43_playFli	5	813	1	1	near*1
 23ed:0020	ovr_stshAllocStub	5	3	0	0	
@@ -687,7 +687,7 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 23f1:00a2	ovr_ovc45_costOrIncomeLabel	5	560	0	0	
 23fd:0020	ovr_init_assets1	5	498	0	0	
 2400:0020	ovr_land_info	5	4	0	0	
-2400:0025	ovr_constrct_usesGLeaderCount	5	445	0	0	
+2400:0025	ovr_constrct_spawnUnits	5	445	0	0	
 2404:0020	ovr_init_assets2	5	3	0	0	
 2404:0025	ovr_grabBldLbm2	5	1	0	0	
 2404:002a	ovr_stshAllocBldStubs2	5	4	0	0	
@@ -697,7 +697,7 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 2408:002a	ovr_ovc49_findFreeCell	5	1	0	0	
 2408:002f	ovr_ovc49_compute1	5	8	0	0	
 2408:0039	ovr_ovc49_drawAgents	5	297	0	0	
-240d:0020	ovr_ovc50_usesUiInputText	5	242	0	0	
+240d:0020	ovr_ovc50_runTextUi	5	242	0	0	
 2d63:0000	mkp	22	22	0	0	
 2d63:0016	biosVideoCall	26	26	0	0	
 2d63:0030	biosReadKey	9	9	0	0	
@@ -762,7 +762,7 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 2e25:0098	draw_updateRowBar	242	242	7	5	near*2;0xe0,0xf2*2;0x158,0x48*1;0x1a0,0x61*1
 2e25:018a	draw_compute1	97	97	0	0	
 2e25:01eb	draw_compute2	44	44	0	0	
-2e25:0217	draw_usesCrossBlitX	46	46	0	0	
+2e25:0217	draw_setCrossBlitPos	46	46	0	0	
 2e25:0245	draw_compute3	21	21	0	0	
 2e25:025a	draw_textTalkwin9Lbm	515	515	8	6	near*3;0x170,0x70*1;0x158,0x3e*1;0x118,0x20*1
 2e25:046b	draw_crossBlitUnderMouse	264	264	4	3	0x118,0x2a*2;0x128,0x20*1;0x128,0x25*1
@@ -806,9 +806,9 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 317e:01b2	blitLoadRleGfx	135	135	3	3	0x170,0x20*1;0x108,0x20*1;0xe0,0x12e*1
 317e:0239	drawGfx	112	112	2	2	near*1;0xe0,0x110*1
 317e:02a9	blitGfx10	537	537	5	5	0x170,0x20*1;0x108,0x20*1;near*1;[bp-4]*1
-317e:04c2	blit_usesDrawGfx	506	506	5	5	0x170,0x20*1;0x108,0x20*1;near*1;0xe0,0x133*1
+317e:04c2	blit_clipBlitGfx	506	506	5	5	0x170,0x20*1;0x108,0x20*1;near*1;0xe0,0x133*1
 317e:06bc	blitGfxN	445	445	5	5	0x170,0x20*1;0x108,0x20*1;near*1;[bp-4]*1
-317e:0879	blit_usesRandBelow	65	65	1	1	0x170,0x5c*1
+317e:0879	blit_ditherFill	65	65	1	1	0x170,0x5c*1
 317e:08ba	copyGrayscalePalette	51	51	0	0	
 317e:08ed	gfxRlePrepare	773	773	8	6	[bp-4]*2;0xe0,0x13d*2;0x170,0x20*1;0x108,0x20*1
 317e:0bf2	blitGfxRect	453	453	9	4	near*6;0x170,0x20*1;0,0x2747*1;0xe0,0x57*1
@@ -867,7 +867,7 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 36ce:0101	constr_sampleCorner	88	88	1	1	near*1
 36ce:0159	constr_setHighlightAtOffset	227	227	0	0	
 36ce:023c	constr_recomputeSmoothPrev	180	180	5	1	near*5
-36ce:02f0	constr_usesGOngoingBattle	35	35	3	3	0x150,0x20*1;0x150,0x25*1;0x158,0x75*1
+36ce:02f0	constr_redrawMap	35	35	3	3	0x150,0x20*1;0x150,0x25*1;0x158,0x75*1
 36ce:0313	blitRect	50	50	1	1	0xe0,0x43*1
 36ce:0345	constr_blitRawToScreen	97	97	3	3	0x128,0x20*1;0xe0,0x43*1;0x128,0x25*1
 36ce:03a6	constr_redrawBattleView	249	249	15	11	0x128,0x20*2;0x128,0x25*2;near*2;0x128,0x43*2
@@ -877,7 +877,7 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 36ce:08ee	constr_blitRowObjects	167	167	2	2	near*1;0x118,0x34*1
 36ce:0995	constr_drawPieceIcons	5151	5151	72	20	near*32;0x120,0x20*8;0,0x2747*7;0x118,0x34*5
 36ce:1db4	constr_flushDirtyRects	194	194	11	7	near*3;0x128,0x20*2;0x128,0x25*2;0x170,0x43*1
-36ce:1e76	constr_usesBlitRect3	134	134	8	7	near*2;0x170,0x43*1;0x100,0x25*1;0x128,0x20*1
+36ce:1e76	constr_redrawTiles	134	134	8	7	near*2;0x170,0x43*1;0x100,0x25*1;0x128,0x20*1
 36ce:1efc	constr_drawBuildScreen	157	157	6	4	near*3;0x170,0x43*1;0x100,0x25*1;0x170,0x70*1
 36ce:1f99	constr_drawTiles	4306	4306	65	11	near*35;0x120,0x20*12;0x118,0x34*6;0x118,0x43*3
 36ce:306b	constr_checkPlacement	263	263	0	0	
@@ -922,7 +922,7 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 3b1d:16cd	agnt_shiftGridIndices	178	178	0	0	
 3b1d:177f	agnt_sortByY	492	492	8	3	0,0x261e*4;0,0x26d7*2;near*2
 3b1d:196b	agnt_releaseEntity	117	117	0	0	
-3b1d:19e0	agnt_usesFmFreeAudio	248	248	9	6	0x170,0x70*2;0x140,0x39*2;0x118,0x20*2;0x160,0x98*1
+3b1d:19e0	agnt_freeAudioCuts	248	248	9	6	0x170,0x70*2;0x140,0x39*2;0x118,0x20*2;0x160,0x98*1
 3b1d:1ad8	agnt_drawCursorFrame	233	233	12	10	near*3;0,0x94f*1;0x170,0x43*1;0x100,0x25*1
 3b1d:1bc1	agnt_compute14	52	52	0	0	
 3b1d:1bf5	agnt_compute15	49	49	1	1	near*1
@@ -1307,7 +1307,7 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 6386:065c	stats_formatThousands	113	113	4	3	0x190,0x43*2;0,0x9c4*1;0,0x2d9b*1
 6386:06cd	drawAgntStats	3050	3050	72	14	0xf8,0x57*25;near*17;0x170,0x7a*12;0x118,0x34*6
 6386:12b7	stats_readyStatusText	156	156	4	2	0x160,0x25*2;0x170,0x7a*2
-6386:1353	stats_usesEntityCount	78	78	0	0	
+6386:1353	stats_clearEntityFlag	78	78	0	0	
 6386:13a1	stats_unreadyNotice	465	465	9	4	near*5;0x170,0x7a*2;0x158,0x7a*1;0x160,0x25*1
 6386:1572	stats_isCursorUnitAtRest	304	304	4	1	0x1a8,0x43*4
 6386:16a2	stats_setAgentBase	405	405	7	6	near*2;0x1a0,0x66*1;0x158,0x7a*1;0x1a8,0x43*1
@@ -1316,7 +1316,7 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 6386:1a19	stats_prevAgentByOwner	130	130	0	0	
 6386:1a9b	stats_compute5	35	35	1	1	0x160,0x75*1
 6386:1abe	stats_openAgentDetail	481	481	5	4	near*2;0x190,0x48*1;0x140,0x34*1;0x140,0x20*1
-6386:1c9f	stats_usesAlignUp42	1618	1618	30	12	near*14;0x1a8,0x43*4;0x140,0x2a*2;0x220,0x20*2
+6386:1c9f	stats_agentActionMenu	1618	1618	30	12	near*14;0x1a8,0x43*4;0x140,0x2a*2;0x220,0x20*2
 6386:22fd	stats_selectAgentAt	48	48	2	2	0x18,0x5b*1;near*1
 6386:232d	stats_openCastlePanel	405	405	16	15	0xe0,0xf2*2;0x170,0x43*1;0x100,0x25*1;0x118,0x2f*1
 6386:24c2	drawString	263	263	5	5	0,0x261e*1;0x118,0x34*1;0xf8,0x2f*1;0,0x2d9b*1
@@ -1333,12 +1333,12 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 676c:03dd	bldng_selectBuildingType	463	463	8	3	near*6;0x170,0x7a*1;0x1c8,0x25*1
 676c:05ac	bldng_strangeChar	23	23	0	0	
 676c:05c3	bldng_randomStrangeChar	59	59	1	1	0x170,0x5c*1
-67d1:0000	ovc36_usesLDIV_at_	311	311	6	2	0,0x938*3;0,0x9c4*3
+67d1:0000	ovc36_weightedRating	311	311	6	2	0,0x938*3;0,0x9c4*3
 67e7:0000	season_textMainCastle	77	77	0	0	
 67e7:004d	season_textHalflingCastle	541	541	20	16	near*2;0x160,0x2a*2;0x228,0x20*2;0x140,0x2a*2
 67e7:026a	season_checkEndGame	160	160	2	2	0x1d8,0x25*1;near*1
 67e7:030a	season_countPromotable	289	289	1	1	0x1a8,0x43*1
-67e7:042b	season_usesGPromotableCount	100	100	6	3	near*4;0x190,0x34*1;0x190,0x3e*1
+67e7:042b	season_maybePromote	100	100	6	3	near*4;0x190,0x34*1;0x190,0x3e*1
 67e7:048f	season_promotableThreshold	86	86	1	1	0x190,0x34*1
 67e7:04e5	season_getDifficulty	168	168	1	1	0x190,0x34*1
 67e7:058d	calcSeasonPalette	433	433	13	3	0,0x26d7*8;0,0x94f*4;0x170,0x20*1
@@ -1376,7 +1376,7 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 6a8f:04c0	ovc41_unitStatusText	237	237	5	4	near*2;0x158,0x4d*1;0x170,0x7a*1;0xf8,0x5c*1
 6a8f:05ad	ovc41_usesDebugVerbose	146	146	0	0	
 6a8f:063f	ovc41_settleAgentCombat	304	304	4	3	near*2;0x148,0x34*1;0x1b0,0x2a*1
-6a8f:076f	ovc41_usesPlay_sfxU	152	152	4	4	near*1;0x140,0x48*1;0x140,0x2f*1;0x158,0x70*1
+6a8f:076f	ovc41_flagAgents	152	152	4	4	near*1;0x140,0x48*1;0x140,0x2f*1;0x158,0x70*1
 6a8f:0807	ovc41_paralyzeNearbyAgents	187	187	3	3	0x190,0x57*1;0x1c0,0x3e*1;near*1
 6a8f:08c2	ovc41_usesXOfs	387	387	1	1	0,0x94f*1
 6a8f:0a45	ovc41_compute6	98	98	1	1	0x148,0x4d*1
@@ -1398,21 +1398,21 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 6a8f:2084	ovc41_textOnlyPlaceSingle	438	575	15	9	0x190,0x57*5;near*2;0x148,0x2f*2;0,0x94f*1
 6a8f:22cb	ovc41_specialAttack	1714	1714	69	15	0x148,0x2f*15;0x160,0x25*9;0x170,0x7a*9;0xf8,0x39*9
 6a8f:297d	ovc41_resolveSpecialAttack	35	35	2	2	near*1;0x148,0x9d*1
-6a8f:29a0	ovc41_usesAgntCount3	74	74	1	1	near*1
+6a8f:29a0	ovc41_settleAgents	74	74	1	1	near*1
 6a8f:29ea	ovc41_growthForLevel	137	137	1	1	0,0x94f*1
 6d7a:0000	ovc42_textProvidesMoreHousing	155	155	4	4	0xe0,0x61*1;0xf0,0x7a*1;0x128,0x3e*1;0x158,0x34*1
 6d7a:009b	ovc42_waitForInput	245	245	6	5	0xf0,0x34*2;0x128,0x25*1;0xf0,0x3e*1;0x158,0x34*1
 6d7a:0190	ovc42_endDemo	283	283	12	10	0x228,0x2f*2;0x118,0x2a*2;near*1;0xf8,0x4d*1
-6d7a:02ab	ovc42_usesEntityCount	147	147	0	0	
+6d7a:02ab	ovc42_clearDemoEntities	147	147	0	0	
 6d7a:033e	ovc42_showAgentStats	436	436	6	5	0,0x2666*2;0xf0,0x39*1;0,0x261e*1;0x118,0x34*1
 6d7a:04f2	ovc42_populateArea	337	337	10	5	0x170,0x5c*4;0,0x94f*2;0x1a8,0x43*2;0x138,0x2a*1
 6d7a:0643	ovc42_stampFootprints	243	243	1	1	0x138,0x2a*1
 6d7a:0736	ovc42_copy1	89	89	1	1	0,0x26d7*1
 6d7a:078f	ovc42_drawTextRow	193	193	4	4	0,0x94f*1;0x118,0x2f*1;0x170,0x20*1;0xf8,0x57*1
-6d7a:0850	ovc42_usesBlitLabel	143	143	2	2	0x170,0x20*1;0xf8,0x57*1
+6d7a:0850	ovc42_drawCaption	143	143	2	2	0x170,0x20*1;0xf8,0x57*1
 6d7a:08df	run_demo	5702	5702	254	29	near*84;0x128,0x20*21;0x160,0x20*20;0x128,0x25*19
-6d7a:1f25	ovc42_usesAgntCount	324	324	4	1	0x148,0x20*4
-6fbe:0000	ovc43_usesFmFreeAudio	120	302	9	9	0xe0,0x70*1;0xe0,0x7a*1;0,0x26d7*1;0xe0,0x11a*1
+6d7a:1f25	ovc42_placeDemoAgents	324	324	4	1	0x148,0x20*4
+6fbe:0000	ovc43_walkSheetChain	120	302	9	9	0xe0,0x70*1;0xe0,0x7a*1;0,0x26d7*1;0xe0,0x11a*1
 6fbe:013a	ovc43_readSheetBlock	111	111	4	3	0x170,0x39*2;0x108,0x20*1;near*1
 6fbe:01a9	ovc43_playFliFrames	377	377	11	10	near*2;0x170,0x39*1;0x108,0x20*1;0x170,0x43*1
 6fbe:0322	ovc43_playArchiveFli	61	61	2	2	0x170,0x3e*1;near*1
@@ -1452,11 +1452,11 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 77eb:226e	ovc45_compute9	220	220	3	1	0xf8,0x34*3
 77eb:234a	ovc45_cellGeometryOk	285	285	0	0	
 7a57:0000	init_assets1	15626	8188	212	8	0x118,0x25*75;0x188,0x25*75;0x248,0x20*18;0x188,0x5c*17
-7e7c:0000	constrct_usesGLeaderCount	75	75	2	2	0x198,0x39*1;0x138,0x39*1
+7e7c:0000	constrct_spawnUnits	75	75	2	2	0x198,0x39*1;0x138,0x39*1
 7e7c:004b	land_info	2805	2805	52	25	0,0x2d31*8;0x170,0x4d*7;0x160,0x25*6;0x250,0x39*5
 7e7c:0b40	constrct_compute1	92	92	1	1	0x190,0x34*1
 7e7c:0b9c	constrct_buildInfoText	6106	8096	187	28	0x170,0x4d*44;0x160,0x25*41;0,0x2d31*32;0x250,0x84*9
-7e7c:2b4c	constrct_usesLDIV_at_	834	834	9	7	0x1a0,0x34*2;0,0x9c4*2;0,0x938*1;0x170,0x7a*1
+7e7c:2b4c	constrct_payTrainCost	834	834	9	7	0x1a0,0x34*2;0,0x9c4*2;0,0x938*1;0x170,0x7a*1
 7e7c:2e8e	constrct_unitFlagsClear	224	224	1	1	0x1a8,0x43*1
 81b9:0000	stshInitTxtFiles	134	134	3	3	0,0x94f*1;0x188,0x3e*1;0x248,0x20*1
 81b9:0086	init_assets2	15870	8192	247	11	0x188,0x25*68;0x118,0x25*48;0x248,0x20*47;0x188,0x66*22
@@ -1471,6 +1471,6 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 8699:1753	ovc49_fillGridCells	369	369	5	1	0,0x2666*5
 8699:18c4	ovc49_body1	150	1329	3	3	0x148,0x39*1;0x170,0x5c*1;0x148,0x34*1
 8699:1e09	ovc49_drawAgents	8643	8190	96	32	near*15;0,0x2747*8;0x170,0x5c*8;0x118,0x34*7
-8adb:0000	ovc50_usesBlitText	131	131	2	2	0xf8,0x2f*1;0,0x2d9b*1
-8adb:0083	ovc50_usesStshLoadGfx	110	110	2	2	0x170,0x20*1;near*1
-8adb:00f1	ovc50_usesUiInputText	111	111	4	4	0,0x94f*1;0x190,0x48*1;near*1;0x1c8,0x20*1
+8adb:0000	ovc50_blitWrappedText	131	131	2	2	0xf8,0x2f*1;0,0x2d9b*1
+8adb:0083	ovc50_loadTextGfx	110	110	2	2	0x170,0x20*1;near*1
+8adb:00f1	ovc50_runTextUi	111	111	4	4	0,0x94f*1;0x190,0x48*1;near*1;0x1c8,0x20*1

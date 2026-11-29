@@ -14,7 +14,7 @@ void __cdecl16far ovc40_drawLabelRow(far_t text1,far_t text2,byte row,byte term)
   TextBlitFlag = 1;
   TextBlitDstSeg = 0xa000;
   if (GameRunning) {
-    ovr_ovc42_usesBlitLabel((char *)text1.ofs,(byte)text1.seg,CONCAT11(0x24,row));
+    ovr_ovc42_drawCaption((char *)text1.ofs,(byte)text1.seg,CONCAT11(0x24,row));
   }
   else {
     TextBlitX = 0;

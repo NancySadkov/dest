@@ -169,7 +169,7 @@ _DATA ends
     extrn _audio_panFromX:far
     extrn _musInit:far
     extrn _agnt_drawCursorFrame:far
-    extrn _agnt_usesFmFreeAudio:far
+    extrn _agnt_freeAudioCuts:far
     extrn _agnt_releaseEntity:far
     extrn _agnt_statusText:far
     extrn _agnt_resetRecord:far
@@ -396,14 +396,14 @@ _DATA ends
     extrn _bldng_randomStrangeChar:far
     extrn _bldng_getClass:far
     extrn _bldng_textArena:far
-    extrn _ovc36_usesLDIV_at_:far
+    extrn _ovc36_weightedRating:far
     extrn _season_checkEndGame:far
     extrn _season_textHalflingCastle:far
     extrn _season_promotableThreshold:far
     extrn _calcSeasonPalette:far
     extrn _season_countPromotable:far
     extrn _season_getDifficulty:far
-    extrn _season_usesGPromotableCount:far
+    extrn _season_maybePromote:far
     extrn _updSeason:far
     extrn _ovc38_storeScoreEntry:far
     extrn _ovc38_showAchievements:far
@@ -413,7 +413,7 @@ _DATA ends
     extrn _ovc40_fadePaletteToBlack:far
     extrn _ovc40_loadSeasonPalette:far
     extrn _ovc40_flushInput:far
-    extrn _ovc41_usesPlay_sfxU:far
+    extrn _ovc41_flagAgents:far
     extrn _ovc41_paralyzeNearbyAgents:far
     extrn _ovc41_usesXOfs:far
     extrn _ovc41_redrawMenuRow:far
@@ -435,12 +435,12 @@ _DATA ends
     extrn _ovc41_textParalyzed:far
     extrn _ovc41_resolveSpecialAttack:far
     extrn _ovc41_specialAttack:far
-    extrn _ovc41_usesAgntCount3:far
+    extrn _ovc41_settleAgents:far
     extrn _OVC41_6a8f_01e7_entry:far
     extrn _ovc41_growthForLevel:far
     extrn _ovc41_advanceAnimFrame:far
     extrn _run_demo:far
-    extrn _ovc42_usesBlitLabel:far
+    extrn _ovc42_drawCaption:far
     extrn _ovc43_playArchiveFli:far
     extrn _ovc43_playFli:far
     extrn _stshAllocStub:far
@@ -468,7 +468,7 @@ _DATA ends
     extrn _ovc45_costOrIncomeLabel:far
     extrn _init_assets1:far
     extrn _land_info:far
-    extrn _constrct_usesGLeaderCount:far
+    extrn _constrct_spawnUnits:far
     extrn _init_assets2:far
     extrn _grabBldLbm2:far
     extrn _stshAllocBldStubs2:far
@@ -478,7 +478,7 @@ _DATA ends
     extrn _ovc49_findFreeCell:far
     extrn _ovc49_compute1:far
     extrn _ovc49_drawAgents:far
-    extrn _ovc50_usesUiInputText:far
+    extrn _ovc50_runTextUi:far
     extrn _EXT_FUN_8000_f2fa:far
 
 THUNKS_TEXT segment byte public 'CODE'
@@ -1234,10 +1234,10 @@ _ovr_agnt_drawCursorFrame proc far
     jmp _agnt_drawCursorFrame
 _ovr_agnt_drawCursorFrame endp
 
-    public _ovr_agnt_usesFmFreeAudio
-_ovr_agnt_usesFmFreeAudio proc far
-    jmp _agnt_usesFmFreeAudio
-_ovr_agnt_usesFmFreeAudio endp
+    public _ovr_agnt_freeAudioCuts
+_ovr_agnt_freeAudioCuts proc far
+    jmp _agnt_freeAudioCuts
+_ovr_agnt_freeAudioCuts endp
 
     public _ovr_agnt_releaseEntity
 _ovr_agnt_releaseEntity proc far
@@ -2369,10 +2369,10 @@ _ovr_bldng_textArena proc far
     jmp _bldng_textArena
 _ovr_bldng_textArena endp
 
-    public _ovr_ovc36_usesLDIV_at_
-_ovr_ovc36_usesLDIV_at_ proc far
-    jmp _ovc36_usesLDIV_at_
-_ovr_ovc36_usesLDIV_at_ endp
+    public _ovr_ovc36_weightedRating
+_ovr_ovc36_weightedRating proc far
+    jmp _ovc36_weightedRating
+_ovr_ovc36_weightedRating endp
 
     public _ovr_season_checkEndGame
 _ovr_season_checkEndGame proc far
@@ -2404,10 +2404,10 @@ _ovr_season_getDifficulty proc far
     jmp _season_getDifficulty
 _ovr_season_getDifficulty endp
 
-    public _ovr_season_usesGPromotableCount
-_ovr_season_usesGPromotableCount proc far
-    jmp _season_usesGPromotableCount
-_ovr_season_usesGPromotableCount endp
+    public _ovr_season_maybePromote
+_ovr_season_maybePromote proc far
+    jmp _season_maybePromote
+_ovr_season_maybePromote endp
 
     public _ovr_updSeason
 _ovr_updSeason proc far
@@ -2454,10 +2454,10 @@ _ovr_ovc40_flushInput proc far
     jmp _ovc40_flushInput
 _ovr_ovc40_flushInput endp
 
-    public _ovr_ovc41_usesPlay_sfxU
-_ovr_ovc41_usesPlay_sfxU proc far
-    jmp _ovc41_usesPlay_sfxU
-_ovr_ovc41_usesPlay_sfxU endp
+    public _ovr_ovc41_flagAgents
+_ovr_ovc41_flagAgents proc far
+    jmp _ovc41_flagAgents
+_ovr_ovc41_flagAgents endp
 
     public _ovr_ovc41_paralyzeNearbyAgents
 _ovr_ovc41_paralyzeNearbyAgents proc far
@@ -2564,10 +2564,10 @@ _ovr_ovc41_specialAttack proc far
     jmp _ovc41_specialAttack
 _ovr_ovc41_specialAttack endp
 
-    public _ovr_ovc41_usesAgntCount3
-_ovr_ovc41_usesAgntCount3 proc far
-    jmp _ovc41_usesAgntCount3
-_ovr_ovc41_usesAgntCount3 endp
+    public _ovr_ovc41_settleAgents
+_ovr_ovc41_settleAgents proc far
+    jmp _ovc41_settleAgents
+_ovr_ovc41_settleAgents endp
 
     public _ovr_OVC41_6a8f_01e7_entry
 _ovr_OVC41_6a8f_01e7_entry proc far
@@ -2589,10 +2589,10 @@ _ovr_run_demo proc far
     jmp _run_demo
 _ovr_run_demo endp
 
-    public _ovr_ovc42_usesBlitLabel
-_ovr_ovc42_usesBlitLabel proc far
-    jmp _ovc42_usesBlitLabel
-_ovr_ovc42_usesBlitLabel endp
+    public _ovr_ovc42_drawCaption
+_ovr_ovc42_drawCaption proc far
+    jmp _ovc42_drawCaption
+_ovr_ovc42_drawCaption endp
 
     public _ovr_ovc43_playArchiveFli
 _ovr_ovc43_playArchiveFli proc far
@@ -2729,10 +2729,10 @@ _ovr_land_info proc far
     jmp _land_info
 _ovr_land_info endp
 
-    public _ovr_constrct_usesGLeaderCount
-_ovr_constrct_usesGLeaderCount proc far
-    jmp _constrct_usesGLeaderCount
-_ovr_constrct_usesGLeaderCount endp
+    public _ovr_constrct_spawnUnits
+_ovr_constrct_spawnUnits proc far
+    jmp _constrct_spawnUnits
+_ovr_constrct_spawnUnits endp
 
     public _ovr_init_assets2
 _ovr_init_assets2 proc far
@@ -2779,10 +2779,10 @@ _ovr_ovc49_drawAgents proc far
     jmp _ovc49_drawAgents
 _ovr_ovc49_drawAgents endp
 
-    public _ovr_ovc50_usesUiInputText
-_ovr_ovc50_usesUiInputText proc far
-    jmp _ovc50_usesUiInputText
-_ovr_ovc50_usesUiInputText endp
+    public _ovr_ovc50_runTextUi
+_ovr_ovc50_runTextUi proc far
+    jmp _ovc50_runTextUi
+_ovr_ovc50_runTextUi endp
 
     public _ovr_EXT_FUN_8000_f2fa
 _ovr_EXT_FUN_8000_f2fa proc far

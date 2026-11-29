@@ -166,7 +166,7 @@ void __cdecl16far ovc42_endDemo(char exitCode,int paletteOfs,int paletteSeg)
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 /* [R6] touches EntityCount, Entities */
 
-void __cdecl16far ovc42_usesEntityCount(void)
+void __cdecl16far ovc42_clearDemoEntities(void)
 
 {
   uint entIdx;              /* 0 .. EntityCount */
@@ -400,7 +400,7 @@ void __cdecl16far ovc42_drawTextRow(char *text,byte row)
 
 
 /* 6d7a:0850 */
-void __cdecl16far ovc42_usesBlitLabel(char *text,byte row,uint16_t arg3)
+void __cdecl16far ovc42_drawCaption(char *text,byte row,uint16_t arg3)
 
 {
   stg_tmp_t *loadedGfx;     /* ovr_stshLoadGfx's record */
@@ -618,7 +618,7 @@ uint16_t __cdecl16far run_demo(void)
             ovr_ovc28_textHalflingCastle();
             AgntFlag1 = false;
             ovr_ovc41_teardownGame('\0');
-            ovc42_usesAgntCount();
+            ovc42_placeDemoAgents();
             ovc42_drawTextRow("A new land lies before you. Choose carefully",0);
             ovc42_drawTextRow("where you settle.",1);
             ovr_ovc40_loadSeasonPalette('\x01');
@@ -814,7 +814,7 @@ uint16_t __cdecl16far run_demo(void)
                                     if ((byte)mouseRes < 2) {
                                       ovr_ovc40_loadSeasonPalette('\0');
                                       ovr_miceRestoreArea((brect_t *)(BlitRects + 1),0x10);
-                                      ovc42_usesEntityCount();
+                                      ovc42_clearDemoEntities();
                                       GfxRndSeed = 0x58;
                                       GfxRndSeed2 = 0x24;
                                       AgntFlag1 = false;
@@ -1222,7 +1222,7 @@ uint16_t __cdecl16far run_demo(void)
 
 /* [R6] touches AgntCount */
 
-void __cdecl16far ovc42_usesAgntCount(void)
+void __cdecl16far ovc42_placeDemoAgents(void)
 
 {
   bool placedFirst;

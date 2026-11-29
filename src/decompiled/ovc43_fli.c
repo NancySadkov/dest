@@ -9,7 +9,7 @@
 
 /* 6fbe:0000 */
 char_sheet_t * __cdecl16far
-ovc43_usesFmFreeAudio(uint32_t gindex,char_sheet_t *sheet,uint16_t sheetSeg)
+ovc43_walkSheetChain(uint32_t gindex,char_sheet_t *sheet,uint16_t sheetSeg)
 
 {
   char *statPtrA;          /* &stat byte, from the level-scaled index */
@@ -152,7 +152,7 @@ void __cdecl16far ovc43_readSheetBlock(uint32_t gindex,uint16_t hnd,uint16_t she
   remainingHi = remainingHi - (uint)borrow;
   if (remainingLo != 0 || remainingHi != 0) {
     ovr_stshRead();
-    ovc43_usesFmFreeAudio
+    ovc43_walkSheetChain
               ((uint32_t)CONCAT22(_SS,&remainingLo),(char_sheet_t *)sheetOfs,sheetSeg);
   }
   return;

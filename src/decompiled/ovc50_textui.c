@@ -11,7 +11,7 @@
 
 /* [R4] calls ovr_blitText */
 
-void __cdecl16far ovc50_usesBlitText(char *text,uint16_t widths)
+void __cdecl16far ovc50_blitWrappedText(char *text,uint16_t widths)
 
 {
   uint blitRes;             /* ovr_blitText's byte count */
@@ -41,7 +41,7 @@ void __cdecl16far ovc50_usesBlitText(char *text,uint16_t widths)
 
 /* [R4] calls ovr_stshLoadGfx */
 
-void __cdecl16far ovc50_usesStshLoadGfx(byte gfxIndex)
+void __cdecl16far ovc50_loadTextGfx(byte gfxIndex)
 
 {
   int gfxField;
@@ -59,7 +59,7 @@ void __cdecl16far ovc50_usesStshLoadGfx(byte gfxIndex)
   gfxField = *(int *)((int)gfxPtr + 5);
   if (gfxField != 0) {
     widths->cmap[gfxField + -1] = 0x0;
-    ovc50_usesBlitText((char *)CONCAT22(siArg,textPtr),(uint16_t)widths);
+    ovc50_blitWrappedText((char *)CONCAT22(siArg,textPtr),(uint16_t)widths);
   }
   return;
 }
@@ -70,7 +70,7 @@ void __cdecl16far ovc50_usesStshLoadGfx(byte gfxIndex)
 
 /* [R4] calls ovr_uiInputText */
 
-void __cdecl16far ovc50_usesUiInputText(void)
+void __cdecl16far ovc50_runTextUi(void)
 
 {
   far_t dst;
@@ -88,7 +88,7 @@ void __cdecl16far ovc50_usesUiInputText(void)
   pageIdx = 0;
   do {
     ovr_manage_openTalkWindow();
-    ovc50_usesStshLoadGfx(pageIdx);
+    ovc50_loadTextGfx(pageIdx);
     entries.seg = _SS;
     entries.ofs = (uint16_t)&tabPtrs;
     inputResult = ovr_uiInputText(entries,9,far_from_u32((uint32_t)(0x0)),0x0,0);

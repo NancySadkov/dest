@@ -434,7 +434,7 @@ uint __cdecl16far ovc41_settleAgentCombat(agnt_t far *a,agnt_t far *b,uint16_t a
 
 /* [R4] calls ovr_play_sfxU */
 
-void __cdecl16far ovc41_usesPlay_sfxU(void)
+void __cdecl16far ovc41_flagAgents(void)
 
 {
   uint *flagsPtr;           /* &Agnts[i].flags, for the read-modify-write */
@@ -1792,7 +1792,7 @@ void __cdecl16far ovc41_resolveSpecialAttack(agnt_t far *agnt,uint16_t param)
 
 /* [R6] touches AgntCount */
 
-void __cdecl16far ovc41_usesAgntCount3(void)
+void __cdecl16far ovc41_settleAgents(void)
 
 {
   int agntIdx;              /* 0 .. AgntCount */

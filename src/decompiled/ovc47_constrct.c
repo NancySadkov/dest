@@ -11,7 +11,7 @@
 
 /* [R6] touches GLeaderCount */
 
-void __cdecl16far constrct_usesGLeaderCount(void)
+void __cdecl16far constrct_spawnUnits(void)
 
 {
   int i;                    /* 0 .. 10 */
@@ -914,7 +914,7 @@ void constrct_buildInfoText(int x,byte far *flag,int entityIdx,int arg4,int arg5
         }
         /* shared action tail (0x2451): a rodent-free demolish calls the next function in this module */
         if ((bld->flags2 & 4) != 0) {
-          constrct_usesLDIV_at_((byte)entityIdx,GUnits[unitIdx].unitType);
+          constrct_payTrainCost((byte)entityIdx,GUnits[unitIdx].unitType);
           /* 0x24bd: the demolish path also creates the record, before the flags2&0x400 pair below */
           ovr_createConstructionRecordFar(0,x,GfxRndSeed2,arg4,arg5,owner);
           *flag = 1;
@@ -1012,7 +1012,7 @@ void constrct_buildInfoText(int x,byte far *flag,int entityIdx,int arg4,int arg5
   } while (done == 0);
 }
 /* 7e7c:2b4c */
-void __cdecl16far constrct_usesLDIV_at_(byte partyIndex,int entityIndex)
+void __cdecl16far constrct_payTrainCost(byte partyIndex,int entityIndex)
 
 {
   undefined1 stk_ff60;   /* stack slot ff60 */

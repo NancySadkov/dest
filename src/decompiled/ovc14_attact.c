@@ -1526,7 +1526,7 @@ void __cdecl16far attact_startTurn(void)
         printf("%d \r",GGameState);
       }
       ovr_ovc22_spawnForLeaders();
-      ovr_season_usesGPromotableCount();
+      ovr_season_maybePromote();
       ovr_unit_markVisibility();
       ovr_updSeason();
     }

@@ -880,7 +880,7 @@ char * __cdecl16far stats_readyStatusText(byte agntIndex,char *text)
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 /* [R6] touches EntityCount, Entities */
 
-void __cdecl16far stats_usesEntityCount(char partyIndex)
+void __cdecl16far stats_clearEntityFlag(char partyIndex)
 
 {
   byte *flagBytePtr;       /* &Entities[i].base + 0x33, bit 2 cleared */
@@ -935,7 +935,7 @@ void __cdecl16far stats_unreadyNotice(byte agnt_id)
     *flagByte = *flagByte & 0xfb;
   }
   else {
-    stats_usesEntityCount(AGNT_FIELD(Agnts[agnt_id].entity, base.entity, 3));
+    stats_clearEntityFlag(AGNT_FIELD(Agnts[agnt_id].entity, base.entity, 3));
     *flagByte = *flagByte | 4;
     owner = Agnts[agnt_id].owner;
     textFar = (char *)CONCAT22(text,_SS);
@@ -1226,7 +1226,7 @@ void __cdecl16far stats_openAgentDetail(int agntIndex)
 /* [R4] calls ovr_alignUp4 */
 
 byte __cdecl16far
-stats_usesAlignUp42(byte agntIndex,byte gfxIndex,int16_t x,int16_t y,brect_t *rect,uint16_t type)
+stats_agentActionMenu(byte agntIndex,byte gfxIndex,int16_t x,int16_t y,brect_t *rect,uint16_t type)
 
 {
   uint32_t uVar1;
@@ -1520,7 +1520,7 @@ switchD_6000_58bf_caseD_5:
     else {
       if (choiceVal == 8) goto L_stats_6386_1c9f_20C5;
       if (choiceVal == 9) {
-        ovr_ovc50_usesUiInputText();
+        ovr_ovc50_runTextUi();
         flagB = '\x01';
       }
     }
@@ -1573,7 +1573,7 @@ bool __cdecl16far stats_selectAgentAt(uint16_t x,uint16_t y)
   
   agentIdx = video_findAgentAt(x,y);
   if (agentIdx != -1) {
-    stats_usesAlignUp42((byte)agentIdx,(byte)agentIdx,bpArg,arg00,arg02,x);
+    stats_agentActionMenu((byte)agentIdx,(byte)agentIdx,bpArg,arg00,arg02,x);
   }
   return agentIdx != -1;
 }

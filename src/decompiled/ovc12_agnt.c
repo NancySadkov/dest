@@ -1134,7 +1134,7 @@ void __cdecl16far agnt_releaseEntity(entity_t *ptr,uint16_t arg2)
 
 /* [R4] calls ovr_fmFreeAudio */
 
-void __cdecl16far agnt_usesFmFreeAudio(void)
+void __cdecl16far agnt_freeAudioCuts(void)
 
 {
   bool animating;           /* agnt_isAnimating's verdict */

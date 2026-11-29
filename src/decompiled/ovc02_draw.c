@@ -117,7 +117,7 @@ int __cdecl16far draw_compute2(int menuIndex)
 
 /* [R6] touches CrossBlitX, CrossBlitY */
 
-void __cdecl16far draw_usesCrossBlitX(void)
+void __cdecl16far draw_setCrossBlitPos(void)
 
 {
   CrossBlitX = (uint)crossAgentIndex * 0x34 + 0x26;
@@ -503,7 +503,7 @@ uint16_t __cdecl16far gameProcessKey(void)
       VideoFlag_2410_0167 = 0;
     }
     else if (key == 0x1500) {
-      ovr_ovc41_usesPlay_sfxU();
+      ovr_ovc41_flagAgents();
     }
     else if ((key == 0x1900) && (VideoFlag_2410_0167 == 0)) {
       VideoFlag_2410_0167 = 1;
@@ -531,7 +531,7 @@ uint16_t __cdecl16far gameProcessKey(void)
       ovr_say(msgPtr,sayAttr);
     }
     else if (key == 0x2400) {
-      ovr_constrct_usesGLeaderCount();
+      ovr_constrct_spawnUnits();
     }
     else if (key == 0x2500) {
       destroyLatchSide1 = 1;
@@ -543,7 +543,7 @@ uint16_t __cdecl16far gameProcessKey(void)
       ovr_say(msgPtr,sayAttr);
     }
     else if (key == 0x2c00) {
-      ovr_ovc41_usesAgntCount3();
+      ovr_ovc41_settleAgents();
     }
     else if (key == 0x2e00) {
       ovr_dbgPromoteEnemy();

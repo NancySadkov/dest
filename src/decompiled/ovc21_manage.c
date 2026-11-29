@@ -2374,7 +2374,7 @@ int owner;
 
 /* [R6] touches CurSfxType3, __C0_ASM_CopyRight */
 
-uint16_t __cdecl16far manage_usesCurSfxType32()
+uint16_t __cdecl16far manage_sfxTypeMenu()
 
 {
   uint16_t inputRes;        /* ovr_ovc28_choosePagedEntry's result */
