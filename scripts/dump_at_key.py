@@ -23,6 +23,9 @@ N = sys.argv[1] if len(sys.argv) > 1 else "2"
 # keyboard before reading it advances.  Both executables get the identical TSR, so the input
 # sequence stays scripted and the two runs stay comparable.
 PRESS = os.environ.get("TSR_PRESS", "0")
+# TSR_KEYSEQ=1 makes the TSR return a rotating key sequence instead of always Enter, so a loop
+# waiting for a key that is not Enter still receives one.
+KEYSEQ = os.environ.get("TSR_KEYSEQ", "0")
 
 sys.path.insert(0, os.path.join(ROOT, "scripts"))
 tsr = importlib.import_module("make_dump_tsr")
@@ -40,12 +43,12 @@ def ours_slot():
     raise SystemExit("_GUNITS not found in REBUILT.MAP")
 
 
-def build_tsr(n, slot=None, press=0):
+def build_tsr(n, slot=None, press=0, keyseq=0):
     """Re-run make_dump_tsr with this N (and optional DGROUP slot) and return its image bytes."""
     saved = sys.argv
     argv = ["make_dump_tsr.py", str(n), os.path.join(ROOT, "tmp", "DUMPTSR.COM")]
     if slot is not None:
-        argv.append(hex(slot)); argv.append(str(press))
+        argv.append(hex(slot)); argv.append(str(press)); argv.append(str(keyseq))
     sys.argv = argv
     try:
         importlib.reload(tsr)
@@ -64,7 +67,7 @@ def run(tag, exe_path, slot=None):
         p = os.path.join(ROOT, "game", n)
         if os.path.exists(p):
             shutil.copyfile(p, os.path.join(d, n))
-    open(os.path.join(d, "KEY.COM"), "wb").write(build_tsr(N, slot, PRESS))
+    open(os.path.join(d, "KEY.COM"), "wb").write(build_tsr(N, slot, PRESS, KEYSEQ))
     os.makedirs(os.path.join(d, "strong.sav"), exist_ok=True)
     open(os.path.join(d, "strong.sav", "game.cfg"), "wb").write(b"111")
     bat = ["@echo off", "c:", "cd \\", "KEY.COM", "STRONG.EXE", "echo DONE > DONE.FLG"]

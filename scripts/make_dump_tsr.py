@@ -26,6 +26,8 @@ SLOT = int(sys.argv[3], 0) if len(sys.argv) > 3 else None
 # PRESS=1 makes AH=01 report a key as waiting, so the game advances through a menu that polls
 # the keyboard before reading it.  Off by default: it changes what the game sees.
 PRESS = int(sys.argv[4], 0) if len(sys.argv) > 4 else 0
+# KEYSEQ=1 makes AH=00 return a rotating key sequence instead of always Enter.
+KEYSEQ = int(sys.argv[5], 0) if len(sys.argv) > 5 else 0
 
 BASE = 0x100
 code = bytearray()
@@ -170,6 +172,22 @@ label("nodump")
 b("B80D1C")                       # mov ax,1C0Dh        ENTER
 b("CF")                           # iret
 
+if KEYSEQ:
+    # Return a *sequence* of keys rather than always Enter, so a loop waiting for a key that is
+    # not Enter (a menu hotkey, an arrow) still gets one.  Deterministic and identical for both
+    # executables, so the differential input stays valid.  Reached from the dump path too, which
+    # falls through here.
+    b("53")                                        # push bx
+    b("2EA0"); rq1 = len(code); b("0000")          # mov al,cs:[keyIdx]
+    b("30E4")                                      # xor ah,ah
+    b("2407")                                      # and al,7      (8 entries)
+    b("89C3")                                      # mov bx,ax
+    b("D1E3")                                      # shl bx,1
+    b("2E8B87"); rq2 = len(code); b("0000")        # mov ax,cs:[bx+keyTable]
+    b("2EFE06"); rq3 = len(code); b("0000")        # inc byte ptr cs:[keyIdx]
+    b("5B")                                        # pop bx
+    b("CF")                                        # iret
+
 label("not00")
 b("80FC01")                       # cmp ah,1
 b("75"); rel8("chain", len(code)); b("00")
@@ -202,6 +220,11 @@ label("ringIdx")
 b("00")
 label("ring")
 b("00" * 64)
+label("keyIdx")
+b("00")
+label("keyTable")
+# Enter, Space, Up, Down, Left, Right, 'Y', 'N'  (BIOS AH=scan, AL=ascii)
+b("0D1C 2039 0048 0050 004B 004D 1559 314E".replace(" ", ""))
 label("counter")
 code.append(N)
 label("name")
@@ -238,6 +261,10 @@ put16(rr0, labels["ringIdx"])
 put16(rr1, labels["ring"])
 put16(rr2, labels["ring"] + 2)
 put16(rr3, labels["ringIdx"])
+if KEYSEQ:
+    put16(rq1, labels["keyIdx"])
+    put16(rq2, labels["keyTable"])
+    put16(rq3, labels["keyIdx"])
 if SLOT is not None:
     put16(rslot, SLOT)
     put16(rslot2, SLOT + 2)
