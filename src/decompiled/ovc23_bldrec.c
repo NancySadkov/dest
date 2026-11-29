@@ -594,7 +594,7 @@ void __cdecl16far ovc23_placeBuilding(int x,int y,byte bldType,uint8_t unitType)
   if ((BuildingTypes[cellBldType].flags2 & 4) != 0) {
     strongholdCheckPending = 1;
   }
-  newUnitIdx = ovr_ovc18_usesRandBelow(x,y,bldType,unitType,0,0);
+  newUnitIdx = ovr_ovc18_placeRandomUnit(x,y,bldType,unitType,0,0);
   if ((BuildingTypes[bldType].flags & 2) == 2) {
     ovc23_usesGfxRndSeed2(x,y);
   }

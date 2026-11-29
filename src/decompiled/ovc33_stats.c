@@ -1481,7 +1481,7 @@ switchD_6000_58bf_caseD_5:
       gfx_04.seg = trianglsCut5Seg;
       gfx_04.ofs = trianglsCut5Ofs;
       ovr_blitLoadRleGfx(gfx_04,far_from_u32((uint32_t)(0xa000e249)),0x49);
-      ovc41_usesGMenuItem();
+      ovc41_closeMenu();
       return result;
     case 5:
       goto switchD_6000_58bf_caseD_5;
@@ -1550,7 +1550,7 @@ L_stats_6386_1c9f_22C8:
     }
     result = Cancelled;
     stats_openCastlePanel();
-    ovr_ovc41_usesGMenuItem();
+    ovr_ovc41_closeMenu();
     return result;
   }
   goto L_stats_6386_1c9f_1E1D;

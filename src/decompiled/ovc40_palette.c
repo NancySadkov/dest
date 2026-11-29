@@ -615,7 +615,7 @@ L_OVC40_69c8_04c6_0AF0:
     ovc40_usesCalcSeasonPalette('\x01');
   }
   ovr_ovc28_textHalflingCastle();
-  ovr_ovc41_usesGMenuItem();
+  ovr_ovc41_closeMenu();
   ovr_miceBlitRect((brect_t *)(BlitRects + 1),0x10);
   return result;
 }

@@ -492,7 +492,7 @@ address	block	name	size	default
 2342:0025	OVR18	ovr_ovc18_checkFortressPlacement	5	false
 2342:002a	OVR18	ovr_ovc18_textTypeLen	5	false
 2342:002f	OVR18	ovr_ovc18_textArena	5	false
-2342:0034	OVR18	ovr_ovc18_usesRandBelow	5	false
+2342:0034	OVR18	ovr_ovc18_placeRandomUnit	5	false
 2342:0043	OVR18	ovr_ovc18_blitPanelIfNotRunning	5	false
 2347:0020	OVR19	ovr_save_loadGameFile	5	false
 2347:0025	OVR19	ovr_stSave	5	false
@@ -648,7 +648,7 @@ address	block	name	size	default
 23d5:007a	OVR41	ovr_ovc41_enterLeaderView	5	false
 23d5:007f	OVR41	ovr_ovc41_usesBiosKeyAvail	5	false
 23d5:0084	OVR41	ovr_ovc41_cannotSeeTerrainNotice	5	false
-23d5:0089	OVR41	ovr_ovc41_usesGMenuItem	5	false
+23d5:0089	OVR41	ovr_ovc41_closeMenu	5	false
 23d5:008e	OVR41	ovr_uiMainMenu	5	false
 23d5:0093	OVR41	ovr_ovc41_buildingNotice	5	false
 23d5:00a2	OVR41	ovr_ovc41_textParalyzed	5	false
@@ -1067,7 +1067,7 @@ address	block	name	size	default
 48ac:0251	OVC18	ovc18_spawnClassAgent	295	false
 48ac:0382	OVC18	ovc18_textTypeLen	373	false
 48ac:05f2	OVC18	ovc18_checkFortressPlacement	1538	false
-48ac:0bf4	OVC18	ovc18_usesRandBelow	1070	false
+48ac:0bf4	OVC18	ovc18_placeRandomUnit	1070	false
 48ac:1022	OVC18	ovc18_textArena	112	false
 48ac:1092	OVC18	ovc18_usesAlignUp4	647	false
 49fd:0000	OVC19_save.c	save_readBlock	53	false
@@ -1389,7 +1389,7 @@ address	block	name	size	default
 6a8f:1520	OVC41	ovc41_enterLeaderView	128	false
 6a8f:15a0	OVC41	ovc41_usesBiosKeyAvail	237	false
 6a8f:1847	OVC41	ovc41_cannotSeeTerrainNotice	127	false
-6a8f:18c6	OVC41	ovc41_usesGMenuItem	214	false
+6a8f:18c6	OVC41	ovc41_closeMenu	214	false
 6a8f:199c	OVC41	uiMainMenu	176	false
 6a8f:1a4c	OVC41	ovc41_initIndexPerms	85	false
 6a8f:1aa1	OVC41	ovc41_removeIndexPerm	319	false
@@ -1401,7 +1401,7 @@ address	block	name	size	default
 6a8f:29a0	OVC41	ovc41_usesAgntCount3	74	false
 6a8f:29ea	OVC41	ovc41_growthForLevel	137	false
 6d7a:0000	OVC42	ovc42_textProvidesMoreHousing	155	false
-6d7a:009b	OVC42	ovc42_usesMiceBlitRect	245	false
+6d7a:009b	OVC42	ovc42_waitForInput	245	false
 6d7a:0190	OVC42	ovc42_endDemo	283	false
 6d7a:02ab	OVC42	ovc42_usesEntityCount	147	false
 6d7a:033e	OVC42	ovc42_showAgentStats	436	false

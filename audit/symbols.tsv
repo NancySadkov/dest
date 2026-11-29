@@ -2153,7 +2153,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 2342:0025	OVR18	ovr_ovc18_checkFortressPlacement	Function	false
 2342:002a	OVR18	ovr_ovc18_textTypeLen	Function	false
 2342:002f	OVR18	ovr_ovc18_textArena	Function	false
-2342:0034	OVR18	ovr_ovc18_usesRandBelow	Function	false
+2342:0034	OVR18	ovr_ovc18_placeRandomUnit	Function	false
 2342:0043	OVR18	ovr_ovc18_blitPanelIfNotRunning	Function	false
 2347:0020	OVR19	ovr_save_loadGameFile	Function	false
 2347:0025	OVR19	ovr_stSave	Function	false
@@ -2309,7 +2309,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 23d5:007a	OVR41	ovr_ovc41_enterLeaderView	Function	false
 23d5:007f	OVR41	ovr_ovc41_usesBiosKeyAvail	Function	false
 23d5:0084	OVR41	ovr_ovc41_cannotSeeTerrainNotice	Function	false
-23d5:0089	OVR41	ovr_ovc41_usesGMenuItem	Function	false
+23d5:0089	OVR41	ovr_ovc41_closeMenu	Function	false
 23d5:008e	OVR41	ovr_uiMainMenu	Function	false
 23d5:0093	OVR41	ovr_ovc41_buildingNotice	Function	false
 23d5:00a2	OVR41	ovr_ovc41_textParalyzed	Function	false
@@ -8263,7 +8263,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 48ac:0b77	OVC18	L_OVC18_48ac_05f2_0B77	Label	false
 48ac:0b9d	OVC18	L_OVC18_48ac_05f2_0B9D	Label	false
 48ac:0bf0	OVC18	L_OVC18_48ac_05f2_0BF0	Label	false
-48ac:0bf4	OVC18	ovc18_usesRandBelow	Function	false
+48ac:0bf4	OVC18	ovc18_placeRandomUnit	Function	false
 48ac:0c05	OVC18	L_OVC18_48ac_0bf4_0C05	Label	false
 48ac:0c48	OVC18	L_OVC18_48ac_0bf4_0C48	Label	false
 48ac:0c4d	OVC18	L_OVC18_48ac_0bf4_0C4D	Label	false
@@ -11854,7 +11854,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 6a8f:18a3	OVC41	L_OVC41_6a8f_1847_18A3	Label	false
 6a8f:18bf	OVC41	L_OVC41_6a8f_1847_18BF	Label	false
 6a8f:18c4	OVC41	L_OVC41_6a8f_1847_18C4	Label	false
-6a8f:18c6	OVC41	ovc41_usesGMenuItem	Function	false
+6a8f:18c6	OVC41	ovc41_closeMenu	Function	false
 6a8f:1917	OVC41	L_OVC41_6a8f_18c6_1917	Label	false
 6a8f:1930	OVC41	L_OVC41_6a8f_18c6_1930	Label	false
 6a8f:193b	OVC41	L_OVC41_6a8f_18c6_193B	Label	false
@@ -11972,7 +11972,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 6d7a:0078	OVC42	L_OVC42_6d7a_0000_0078	Label	false
 6d7a:0092	OVC42	L_OVC42_6d7a_0000_0092	Label	false
 6d7a:0098	OVC42	L_OVC42_6d7a_0000_0098	Label	false
-6d7a:009b	OVC42	ovc42_usesMiceBlitRect	Function	false
+6d7a:009b	OVC42	ovc42_waitForInput	Function	false
 6d7a:00eb	OVC42	caseD_3	Label	false
 6d7a:00ec	OVC42	L_OVC42_6d7a_009b_00EC	Label	false
 6d7a:00f2	OVC42	L_OVC42_6d7a_009b_00F2	Label	false

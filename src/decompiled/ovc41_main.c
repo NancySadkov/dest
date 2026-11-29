@@ -1111,7 +1111,7 @@ void __cdecl16far ovc41_cannotSeeTerrainNotice(void)
 
 
 /* 6a8f:18c6 */
-void __cdecl16far ovc41_usesGMenuItem(void)
+void __cdecl16far ovc41_closeMenu(void)
 
 {
   ovr_draw_usesBlitLoadRleGfx2();
@@ -1166,7 +1166,7 @@ void __cdecl16far uiMainMenu(void)
   gfx_02.seg = trianglsCut5Seg;
   gfx_02.ofs = trianglsCut5Ofs;
   ovr_blitLoadRleGfx(gfx_02,far_from_u32((uint32_t)(0xa000e249)),0);
-  ovc41_usesGMenuItem();
+  ovc41_closeMenu();
   return;
 }
 

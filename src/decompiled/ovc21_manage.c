@@ -1202,7 +1202,7 @@ void __cdecl16far manage_showSettlementScreen(uint8_t partySlot)
   manage_settlementScreen(partySlot);
   if (Cancelled == '\0') {
     ovr_stats_openCastlePanel();
-    ovr_ovc41_usesGMenuItem();
+    ovr_ovc41_closeMenu();
   }
   return;
 }
@@ -1251,20 +1251,20 @@ void __cdecl16far manage_textHalflingCastle(void)
       }
       manage_settlementScreen((byte)leaderIdx);
       ovr_stats_openCastlePanel();
-      ovr_ovc41_usesGMenuItem();
+      ovr_ovc41_closeMenu();
       return;
     }
   }
   ovr_stats_drawStatsPanel();
   if (PartyCount == 0) {
     if (PartySize <= CurPartySlot) {
-      ovr_ovc41_usesGMenuItem();
+      ovr_ovc41_closeMenu();
       return;
     }
     newLeader = chargen();
     if (newLeader == (char_sheet_t *)0x0 && sheetSeg == 0) {
       ovr_stats_openCastlePanel();
-      ovr_ovc41_usesGMenuItem();
+      ovr_ovc41_closeMenu();
       return;
     }
     leaderIdx = 0;
@@ -1320,11 +1320,11 @@ void __cdecl16far manage_textHalflingCastle(void)
     else {
       ovr_ovc18_checkFortressPlacement('\x01');
     }
-    ovr_ovc41_usesGMenuItem();
+    ovr_ovc41_closeMenu();
   }
   else {
     ovr_stats_openCastlePanel();
-    ovr_ovc41_usesGMenuItem();
+    ovr_ovc41_closeMenu();
   }
   return;
 }
@@ -1396,7 +1396,7 @@ byte __cdecl16far manage_usesGLeaderCount3(byte partyIndex)
    chosen entry.  500 instructions, 14 overlay + 10 near calls (C 24, image 24).
 
    Overlay pairs are named from this module's own derived code and checked against their pushed-word
-   counts at every site: 0x150,0x34 = ovr_stshAlloc, 0x1f0,0x34 = ovr_ovc41_usesGMenuItem,
+   counts at every site: 0x150,0x34 = ovr_stshAlloc, 0x1f0,0x34 = ovr_ovc41_closeMenu,
    0x210,0x39 = ovr_season_usesDifficulty, 0x1c8,0x20 = ovr_uiInputText, 0x170,0x7a = ovr_stsprintf,
    0x160,0x2a = ovr_ovc15_capitalize, 0x140,0x2a = ovr_stop_audio.  `0x278,0x20` (Help) has no entry
    in audit/overlay_segments.csv and no same-module vote, so it stays a documented gap.
@@ -1421,7 +1421,7 @@ void __cdecl16far manage_settlementScreen(byte partyIndex)
 
   ovr_stshAlloc();
   popularity = manage_usesGLeaderCount();
-  ovr_ovc41_usesGMenuItem();
+  ovr_ovc41_closeMenu();
   Seed_2000_d1da = GfxRndSeed;
   Seed_2000_d1d8 = GfxRndSeed2;
   firstPass = 0;

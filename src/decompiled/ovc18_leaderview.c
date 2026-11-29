@@ -423,7 +423,7 @@ void __cdecl16far ovc18_checkFortressPlacement(char strongholdKind)
 
 /* [R4] calls ovr_randBelow */
 
-uint __cdecl16far ovc18_usesRandBelow(int x,int y,byte bldType,byte unitType,uint16_t arg5,uint16_t arg6)
+uint __cdecl16far ovc18_placeRandomUnit(int x,int y,byte bldType,byte unitType,uint16_t arg5,uint16_t arg6)
 
 {
   uint16_t *flagCell;       /* &GMapFlags[y][x] */

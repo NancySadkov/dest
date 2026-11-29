@@ -492,7 +492,7 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 2342:0025	ovr_ovc18_checkFortressPlacement	5	1	0	0	
 2342:002a	ovr_ovc18_textTypeLen	5	3	0	0	
 2342:002f	ovr_ovc18_textArena	5	3	0	0	
-2342:0034	ovr_ovc18_usesRandBelow	5	13	0	0	
+2342:0034	ovr_ovc18_placeRandomUnit	5	13	0	0	
 2342:0043	ovr_ovc18_blitPanelIfNotRunning	5	337	0	0	
 2347:0020	ovr_save_loadGameFile	5	4	0	0	
 2347:0025	ovr_stSave	5	3	0	0	
@@ -648,7 +648,7 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 23d5:007a	ovr_ovc41_enterLeaderView	5	3	0	0	
 23d5:007f	ovr_ovc41_usesBiosKeyAvail	5	3	0	0	
 23d5:0084	ovr_ovc41_cannotSeeTerrainNotice	5	4	0	0	
-23d5:0089	ovr_ovc41_usesGMenuItem	5	1	0	0	
+23d5:0089	ovr_ovc41_closeMenu	5	1	0	0	
 23d5:008e	ovr_uiMainMenu	5	4	0	0	
 23d5:0093	ovr_ovc41_buildingNotice	5	13	0	0	
 23d5:00a2	ovr_ovc41_textParalyzed	5	3	0	0	
@@ -1067,7 +1067,7 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 48ac:0251	ovc18_spawnClassAgent	295	295	4	2	0x160,0x20*3;0x170,0x5c*1
 48ac:0382	ovc18_textTypeLen	373	616	16	3	0x160,0x20*12;0x170,0x5c*3;near*1
 48ac:05f2	ovc18_checkFortressPlacement	1538	1538	36	14	0x1f0,0x3e*7;0xf8,0x3e*7;0x138,0x2a*6;0x1a8,0x43*2
-48ac:0bf4	ovc18_usesRandBelow	1070	1070	5	2	0x170,0x5c*4;0x138,0x61*1
+48ac:0bf4	ovc18_placeRandomUnit	1070	1070	5	2	0x170,0x5c*4;0x138,0x61*1
 48ac:1022	ovc18_textArena	112	112	2	1	0x1a8,0x43*2
 48ac:1092	ovc18_usesAlignUp4	647	647	7	3	0x138,0x2a*4;0x1a8,0x43*2;0xf0,0x2f*1
 49fd:0000	save_readBlock	53	53	1	1	0,0xd07*1
@@ -1389,7 +1389,7 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 6a8f:1520	ovc41_enterLeaderView	128	128	10	9	near*2;0x118,0x4d*1;0xf8,0x48*1;0x160,0x93*1
 6a8f:15a0	ovc41_usesBiosKeyAvail	237	663	21	6	0xf0,0x5c*8;0x158,0x20*8;0,0x2747*2;0x118,0x2a*1
 6a8f:1847	ovc41_cannotSeeTerrainNotice	127	127	8	7	0x140,0x2a*2;0x1c8,0x39*1;0xf0,0x2f*1;0xf8,0x3e*1
-6a8f:18c6	ovc41_usesGMenuItem	214	214	4	4	0xf0,0x25*1;near*1;0xf0,0x5c*1;0xf0,0x61*1
+6a8f:18c6	ovc41_closeMenu	214	214	4	4	0xf0,0x25*1;near*1;0xf0,0x5c*1;0xf0,0x61*1
 6a8f:199c	uiMainMenu	176	176	8	5	0x118,0x2a*4;0xf0,0x39*1;0x140,0x2a*1;0x168,0x20*1
 6a8f:1a4c	ovc41_initIndexPerms	85	85	4	1	0,0x261e*4
 6a8f:1aa1	ovc41_removeIndexPerm	319	319	0	0	
@@ -1401,7 +1401,7 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 6a8f:29a0	ovc41_usesAgntCount3	74	74	1	1	near*1
 6a8f:29ea	ovc41_growthForLevel	137	137	1	1	0,0x94f*1
 6d7a:0000	ovc42_textProvidesMoreHousing	155	155	4	4	0xe0,0x61*1;0xf0,0x7a*1;0x128,0x3e*1;0x158,0x34*1
-6d7a:009b	ovc42_usesMiceBlitRect	245	245	6	5	0xf0,0x34*2;0x128,0x25*1;0xf0,0x3e*1;0x158,0x34*1
+6d7a:009b	ovc42_waitForInput	245	245	6	5	0xf0,0x34*2;0x128,0x25*1;0xf0,0x3e*1;0x158,0x34*1
 6d7a:0190	ovc42_endDemo	283	283	12	10	0x228,0x2f*2;0x118,0x2a*2;near*1;0xf8,0x4d*1
 6d7a:02ab	ovc42_usesEntityCount	147	147	0	0	
 6d7a:033e	ovc42_showAgentStats	436	436	6	5	0,0x2666*2;0xf0,0x39*1;0,0x261e*1;0x118,0x34*1

@@ -254,7 +254,7 @@
 /* 2342:0025 -> ovc18_checkFortressPlacement */
 /* 2342:002a -> ovc18_textTypeLen */
 /* 2342:002f -> ovc18_textArena */
-/* 2342:0034 -> ovc18_usesRandBelow */
+/* 2342:0034 -> ovc18_placeRandomUnit */
 /* 2342:0043 -> ovc18_blitPanelIfNotRunning */
 /* 2347:0020 -> save_loadGameFile */
 /* 2347:0025 -> stSave */
@@ -410,7 +410,7 @@
 /* 23d5:007a -> ovc41_enterLeaderView */
 /* 23d5:007f -> ovc41_usesBiosKeyAvail */
 /* 23d5:0084 -> ovc41_cannotSeeTerrainNotice */
-/* 23d5:0089 -> ovc41_usesGMenuItem */
+/* 23d5:0089 -> ovc41_closeMenu */
 /* 23d5:008e -> uiMainMenu */
 /* 23d5:0093 -> ovc41_buildingNotice */
 /* 23d5:00a2 -> ovc41_textParalyzed */

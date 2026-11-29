@@ -273,7 +273,7 @@ _DATA ends
     extrn _ovc18_checkFortressPlacement:far
     extrn _ovc18_textTypeLen:far
     extrn _ovc18_textArena:far
-    extrn _ovc18_usesRandBelow:far
+    extrn _ovc18_placeRandomUnit:far
     extrn _ovc18_blitPanelIfNotRunning:far
     extrn _save_loadGameFile:far
     extrn _stSave:far
@@ -429,7 +429,7 @@ _DATA ends
     extrn _ovc41_enterLeaderView:far
     extrn _ovc41_usesBiosKeyAvail:far
     extrn _ovc41_cannotSeeTerrainNotice:far
-    extrn _ovc41_usesGMenuItem:far
+    extrn _ovc41_closeMenu:far
     extrn _uiMainMenu:far
     extrn _ovc41_buildingNotice:far
     extrn _ovc41_textParalyzed:far
@@ -1754,10 +1754,10 @@ _ovr_ovc18_textArena proc far
     jmp _ovc18_textArena
 _ovr_ovc18_textArena endp
 
-    public _ovr_ovc18_usesRandBelow
-_ovr_ovc18_usesRandBelow proc far
-    jmp _ovc18_usesRandBelow
-_ovr_ovc18_usesRandBelow endp
+    public _ovr_ovc18_placeRandomUnit
+_ovr_ovc18_placeRandomUnit proc far
+    jmp _ovc18_placeRandomUnit
+_ovr_ovc18_placeRandomUnit endp
 
     public _ovr_ovc18_blitPanelIfNotRunning
 _ovr_ovc18_blitPanelIfNotRunning proc far
@@ -2534,10 +2534,10 @@ _ovr_ovc41_cannotSeeTerrainNotice proc far
     jmp _ovc41_cannotSeeTerrainNotice
 _ovr_ovc41_cannotSeeTerrainNotice endp
 
-    public _ovr_ovc41_usesGMenuItem
-_ovr_ovc41_usesGMenuItem proc far
-    jmp _ovc41_usesGMenuItem
-_ovr_ovc41_usesGMenuItem endp
+    public _ovr_ovc41_closeMenu
+_ovr_ovc41_closeMenu proc far
+    jmp _ovc41_closeMenu
+_ovr_ovc41_closeMenu endp
 
     public _ovr_uiMainMenu
 _ovr_uiMainMenu proc far

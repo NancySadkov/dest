@@ -713,7 +713,7 @@ L_OVC24_5943_112e_15E7:
           ovr_ovc38_showAchievements();
           ovr_clearMiceProcessed();
           ovr_ovc28_textHalflingCastle();
-          ovr_ovc41_usesGMenuItem();
+          ovr_ovc41_closeMenu();
           ovr_miceBlitRect((brect_t *)(BlitRects + 1),0x10);
         }
         CurMusicType = 0xff;

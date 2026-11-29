@@ -118,7 +118,7 @@ uint __cdecl16far season_textHalflingCastle(uint8_t formatIndex)
         ovr_say((char *)"Your may continue playing, but your score will not be recorded.",0);
         ovr_ovc38_showAchievements();
         ovr_ovc28_textHalflingCastle();
-        ovr_ovc41_usesGMenuItem();
+        ovr_ovc41_closeMenu();
         ovr_miceBlitRect((brect_t *)(BlitRects + 1),0);
         ovr_stop_audio();
         retHi = 0x24;
