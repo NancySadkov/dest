@@ -749,7 +749,7 @@ stg_tmp_t * __cdecl16far stshLoadGfx(far_t handle)
   uint16_t ctOfs;           /* StshCtPtr2.ofs */
   stg_tmp_t *newHead;       /* ovr_mkp's result for the new head */
   far_t *pfVar4;
-  uint16_t in_DX;
+  uint16_t dxSeg;           /* the segment the image holds in DX at entry */
   uint16_t hSeg;            /* handle's new segment, from DX */
   uint16_t prevB;           /* cmap[+0xb], the previous block's high word */
   uint16_t headOfs;         /* Stsh_2410_47f6.ofs */
@@ -757,12 +757,12 @@ stg_tmp_t * __cdecl16far stshLoadGfx(far_t handle)
   uint16_t prevD;           /* cmap[+0xd], the previous block's link word */
   
   handle.ofs = (uint16_t)ovr_mkp((uint32_t *)handle.ofs,handle.seg,argOfs);
-  handle.seg = in_DX;
+  handle.seg = dxSeg;
   if (*(char *)MK_FP(handle.seg, handle.ofs) == '\0') {
-    hSeg = in_DX;
+    hSeg = dxSeg;
     newHead = (stg_tmp_t *)
              ovr_mkp((uint32_t *)Stsh_2410_47f6.ofs,Stsh_2410_47f6.seg,argOfs);
-    if ((hSeg != in_DX) || (newHead != (stg_tmp_t *)handle.ofs)) {
+    if ((hSeg != dxSeg) || (newHead != (stg_tmp_t *)handle.ofs)) {
       nextNext = *(int *)(((stg_tmp_t *)handle.ofs)->cmap + 0xf);
       prevD = *(uint16_t *)(((stg_tmp_t *)handle.ofs)->cmap + 0xd);
       prevB = *(uint16_t *)(((stg_tmp_t *)handle.ofs)->cmap + 0xb);
@@ -786,11 +786,11 @@ stg_tmp_t * __cdecl16far stshLoadGfx(far_t handle)
       (((stg_tmp_t *)handle.ofs)->cmap + 0xb)[1] = 0x0;
       (((stg_tmp_t *)handle.ofs)->cmap + 9)[0] = 0x0;
       (((stg_tmp_t *)handle.ofs)->cmap + 9)[1] = 0x0;
-      *(uint16_t far *)((uint8_t far *)MK_FP(Stsh_2410_47f6.seg, Stsh_2410_47f6.ofs) +  0xb) = in_DX;
+      *(uint16_t far *)((uint8_t far *)MK_FP(Stsh_2410_47f6.seg, Stsh_2410_47f6.ofs) +  0xb) = dxSeg;
       *(uint16_t far *)((uint8_t far *)MK_FP(Stsh_2410_47f6.seg, Stsh_2410_47f6.ofs) +  9) = handle.ofs;
-      Stsh_2410_47f6.seg = in_DX;
+      Stsh_2410_47f6.seg = dxSeg;
       Stsh_2410_47f6.ofs = handle.ofs;
-      hSeg = in_DX;
+      hSeg = dxSeg;
     }
     if (*(int *)(((stg_tmp_t *)handle.ofs)->cmap + 0x11) == 0 &&
         *(int *)(((stg_tmp_t *)handle.ofs)->cmap + 0x13) == 0) {

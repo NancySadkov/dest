@@ -883,7 +883,7 @@ void __cdecl16far init_ui_gfxes(void)
   char *palRes;             /* ovr_calcSeasonPalette's result */
   far_t far *pfVar2;
   void *pvVar3;
-  uint16_t in_DX;
+  uint16_t dxSeg;           /* the segment the image holds in DX at entry */
   uint16_t fontSeg;
   uint16_t i;
   uint16_t diArg;           /* the value the image leaves in DI */
@@ -896,61 +896,61 @@ void __cdecl16far init_ui_gfxes(void)
   handle.seg = Lbm_nwpanel1.seg;
   handle.ofs = Lbm_nwpanel1.ofs;
   palRec = ovr_stshLoadGfx(handle);
-  palRes = (char *)ovr_calcSeasonPalette(palRec->cmap,in_DX,&palette,_SS,(char)&palette,0);
-  init_special_graphics((char *)CONCAT22(in_DX,palRes));
+  palRes = (char *)ovr_calcSeasonPalette(palRec->cmap,dxSeg,&palette,_SS,(char)&palette,0);
+  init_special_graphics((char *)CONCAT22(dxSeg,palRes));
   ovr_vgaSetPalette8bit(&palette,0);
   init_special_graphics((char *)CONCAT22(Lbm_nwpanel1.seg,Lbm_nwpanel1.ofs));
   handle_00.seg = specialColorsSeg;
   handle_00.ofs = (uint16_t)specialColorsOfs;
   gfxRec = ovr_stshLoadGfx(handle_00);
-  memcpy((char *)SpecialColors,(char *)CONCAT13((char)(in_DX >> 8),CONCAT12((char)in_DX,gfxRec)),
+  memcpy((char *)SpecialColors,(char *)CONCAT13((char)(dxSeg >> 8),CONCAT12((char)dxSeg,gfxRec)),
          8);
   init_special_graphics((char *)CONCAT22(specialColorsSeg,specialColorsOfs));
   pvStack_6 = ovr_stshAlloc(0xfa0f);
-  ptr.seg = in_DX;
+  ptr.seg = dxSeg;
   ptr.ofs = (uint16_t)pvStack_6;
-  gfxSeg = in_DX;
+  gfxSeg = dxSeg;
   ovr_alignToSeg(ptr);
-  fontSeg = in_DX;
-  ovr_driver_fillRect(0,0,0x13f,199,0x0,in_DX,0,0,0,0,0);
+  fontSeg = dxSeg;
+  ovr_driver_fillRect(0,0,0x13f,199,0x0,dxSeg,0,0,0,0,0);
   gfx.seg = gamfont1Cut1Seg;
   gfx.ofs = (uint16_t)gamfont1Cut1Ofs;
-  ovr_blitLoadRleGfx(gfx,far_from_u32((uint32_t)((ulong)in_DX << 0x10)),0);
+  ovr_blitLoadRleGfx(gfx,far_from_u32((uint32_t)((ulong)dxSeg << 0x10)),0);
   init_special_graphics((char *)CONCAT22(gamfont1Cut1Seg,gamfont1Cut1Ofs));
   hndl.seg = diArg;
-  hndl.ofs = in_DX;
+  hndl.ofs = dxSeg;
   Font03.ofs = (uint16_t)ovr_stshProcessFontSub((far_t far *)0x0,hndl,0);
   Font03.seg = fontSeg;
-  ovr_driver_fillRect(0,0,0x13f,199,0x0,in_DX,0,0,0,0,0);
+  ovr_driver_fillRect(0,0,0x13f,199,0x0,dxSeg,0,0,0,0,0);
   gfx_00.seg = davfontCut1Seg;
   gfx_00.ofs = (uint16_t)davfontCut1Ofs;
-  ovr_blitLoadRleGfx(gfx_00,far_from_u32((uint32_t)((ulong)in_DX << 0x10)),0);
+  ovr_blitLoadRleGfx(gfx_00,far_from_u32((uint32_t)((ulong)dxSeg << 0x10)),0);
   init_special_graphics((char *)CONCAT22(davfontCut1Seg,davfontCut1Ofs));
   hndl_00.seg = diArg;
-  hndl_00.ofs = in_DX;
+  hndl_00.ofs = dxSeg;
   Font02.ofs = (uint16_t)ovr_stshProcessFontSub((far_t far *)0x0,hndl_00,0);
   Font02.seg = fontSeg;
-  ovr_driver_fillRect(0,0,0x13f,199,0x0,in_DX,0,0,0,0,0);
+  ovr_driver_fillRect(0,0,0x13f,199,0x0,dxSeg,0,0,0,0,0);
   gfx_01.seg = davfont2Cut1Seg;
   gfx_01.ofs = (uint16_t)davfont2Cut1Ofs;
-  ovr_blitLoadRleGfx(gfx_01,far_from_u32((uint32_t)((ulong)in_DX << 0x10)),0);
+  ovr_blitLoadRleGfx(gfx_01,far_from_u32((uint32_t)((ulong)dxSeg << 0x10)),0);
   init_special_graphics((char *)CONCAT22(davfont2Cut1Seg,davfont2Cut1Ofs));
   hndl_01.seg = diArg;
-  hndl_01.ofs = in_DX;
+  hndl_01.ofs = dxSeg;
   pfVar2 = ovr_stshProcessFontSub((far_t far *)0x0,hndl_01,0);
   FontMain.ofs = (uint16_t)pfVar2;
   FontMain.seg = fontSeg;
   Font01.ofs = (uint16_t)pfVar2;
   Font01.seg = fontSeg;
   for (i = 0; (int)i < 4; i = i + 1) {
-    ovr_driver_fillRect(0,0,0x11,0x11,0x0,in_DX,0,0,0,0,0);
+    ovr_driver_fillRect(0,0,0x11,0x11,0x0,dxSeg,0,0,0,0,0);
     gfx_02.seg = *(uint16_t *)((int)&MiceCursors[0].seg + i * 4);
     gfx_02.ofs = ((far_t far *)MiceCursors + i)->ofs;
-    ovr_blitLoadRleGfx(gfx_02,far_from_u32((uint32_t)((ulong)in_DX << 0x10)),0);
+    ovr_blitLoadRleGfx(gfx_02,far_from_u32((uint32_t)((ulong)dxSeg << 0x10)),0);
     init_special_graphics
               ((char *)CONCAT22(*(uint16_t *)((int)&MiceCursors[0].seg + i * 4),
                                 (char *)((far_t far *)MiceCursors + i)->ofs));
-    video_copyScreenTile(in_DX,0,0);
+    video_copyScreenTile(dxSeg,0,0);
     pvVar3 = ovr_stshAlloc(0x121);
     *(uint16_t *)((int)&MicePtrs.seg + i * 4) =(uint16_t)( pfVar2);
     ((far_t far *)&MicePtrs + i)->ofs = (uint16_t)pvVar3;
@@ -969,29 +969,29 @@ void __cdecl16far stshLoadAudioDrivers(bool grab)
 
 {
   far_t far *pfVar1;
-  uint16_t in_DX;
+  uint16_t dxSeg;           /* the segment the image holds in DX at entry */
   far_t far *pfVar2;
   far_t far *bpArg;
   
   if (grab) {
     midpakAd.ofs = (uint16_t)stshStoreFile_2((far_t *)"midpak.ad",(char *)0x2410,(uint16_t)bpArg)
     ;
-    midpakAd.seg = in_DX;
+    midpakAd.seg = dxSeg;
     cmidpakComOfs =(uint16_t)( stshStoreFile_2((far_t *)"cmidpak.com",(char *)MK_FP(0x2410, 0x1),(uint16_t)bpArg));
-    cmidpakComSeg = in_DX;
+    cmidpakComSeg = dxSeg;
     ibmsndComOfs =(uint16_t)( stshStoreFile_2((far_t *)"ibmsnd.com",(char *)MK_FP(0x2410, 0x1),(uint16_t)bpArg));
-    ibmsndComSeg = in_DX;
+    ibmsndComSeg = dxSeg;
     sblasterComOfs =(uint16_t)( stshStoreFile_2((far_t *)"sblaster.com",(char *)MK_FP(0x2410, 0x1),(uint16_t)bpArg));
     audioPlaceholder2.seg = 0;
     audioPlaceholder2.ofs = 0;
-    sblasterComSeg = in_DX;
+    sblasterComSeg = dxSeg;
     fibmbakComOfs =(uint16_t)( stshStoreFile_2((far_t *)"fibmbak.com",(char *)MK_FP(0x2410, 0x1),(uint16_t)bpArg));
-    fibmbakComSeg = in_DX;
+    fibmbakComSeg = dxSeg;
     pfVar1 = stshStoreFile_2((far_t *)"sbpro.com",(char *)MK_FP(0x2410, 0x1),(uint16_t)bpArg);
     sbproComOfs =(uint16_t)( pfVar1);
-    sbproComSeg = in_DX;
+    sbproComSeg = dxSeg;
     sbproComCopyOfs =(uint16_t)( pfVar1);
-    sbproComCopySeg = in_DX;
+    sbproComCopySeg = dxSeg;
     paudioComOfs =(uint16_t)( stshStoreFile_2((far_t *)"paudio.com",(char *)MK_FP(0x2410, 0x1),(uint16_t)bpArg));
     sblasterComCopySeg = sblasterComSeg;
     sblasterComCopyOfs = sblasterComOfs;
@@ -1028,22 +1028,22 @@ void __cdecl16far stshLoadAudioDrivers(bool grab)
   }
   else {
     midpakAd.ofs = (uint16_t)ovr_stshAllocStub();
-    midpakAd.seg = in_DX;
+    midpakAd.seg = dxSeg;
     cmidpakComOfs = ovr_stshAllocStub();
-    cmidpakComSeg = in_DX;
+    cmidpakComSeg = dxSeg;
     ibmsndComOfs = ovr_stshAllocStub();
-    ibmsndComSeg = in_DX;
+    ibmsndComSeg = dxSeg;
     sblasterComOfs = ovr_stshAllocStub();
     audioPlaceholder2.seg = 0;
     audioPlaceholder2.ofs = 0;
-    sblasterComSeg = in_DX;
+    sblasterComSeg = dxSeg;
     fibmbakComOfs = ovr_stshAllocStub();
-    fibmbakComSeg = in_DX;
+    fibmbakComSeg = dxSeg;
     pfVar1 = ovr_stshAllocStub();
     sbproComOfs =(uint16_t)( pfVar1);
-    sbproComSeg = in_DX;
+    sbproComSeg = dxSeg;
     sbproComCopyOfs =(uint16_t)( pfVar1);
-    sbproComCopySeg = in_DX;
+    sbproComCopySeg = dxSeg;
     paudioComOfs = ovr_stshAllocStub();
     sblasterComCopySeg = sblasterComSeg;
     sblasterComCopyOfs = sblasterComOfs;

@@ -359,7 +359,7 @@ void __cdecl16far manage_usesLitoa10(char_sheet_t far *sheet)
   uint16_t diffValue;
   uint16_t dsSegment;
   uint leaderCount;
-  uint8_t *in_DX;
+  uint8_t *dxOfs;           /* the offset half the image holds in DX at entry */
   int signWord;
   char_sheet_t *sheet_00;
   int statIndex;
@@ -407,7 +407,7 @@ void __cdecl16far manage_usesLitoa10(char_sheet_t far *sheet)
     loByte = (undefined1)Font02.ofs;
     hiByte = (undefined1)(Font02.ofs >> 8);
     textPtr = manage_playerTitle(sheet_00,sheetWord,loByte,(char)Font02.seg);
-    textWidth = ovr_font_textWidth(textPtr,(char *)CONCAT13(hiByte,CONCAT12(loByte,in_DX)),0,0,0);
+    textWidth = ovr_font_textWidth(textPtr,(char *)CONCAT13(hiByte,CONCAT12(loByte,dxOfs)),0,0,0);
     loByte = 0x50;
     attr = 0xde;
     xOffset = (char)(0x7d - textWidth);
@@ -415,10 +415,10 @@ void __cdecl16far manage_usesLitoa10(char_sheet_t far *sheet)
     fontSegment = Font02.seg;
     titleResult = ovr_ovc45_compute9((char *)&msg,(char *)CONCAT22(sheet_00,_SS),
                                (char *)CONCAT22(Font02.ofs,sheetWord),Font02.seg,xOffset,xOffset,3);
-    titleWord = manage_playerTitle(sheet_00,sheetWord,(char)titleResult,in_DX);
+    titleWord = manage_playerTitle(sheet_00,sheetWord,(char)titleResult,dxOfs);
     textPtr = ovr_stsprintf(textBuf,(char *)CONCAT22(0x4cd4,_SS),
-                           (char *)CONCAT22(titleWord,(char *)0x26510),in_DX);
-    ovr_blitLabel(textPtr,(uint8_t *)CONCAT22(fontOfs,in_DX),fontSegment,attr,attr,loByte);
+                           (char *)CONCAT22(titleWord,(char *)0x26510),dxOfs);
+    ovr_blitLabel(textPtr,(uint8_t *)CONCAT22(fontOfs,dxOfs),fontSegment,attr,attr,loByte);
   }
   if ((statMask & 4) != 0) {
     loByte = 0x50;
@@ -430,18 +430,18 @@ void __cdecl16far manage_usesLitoa10(char_sheet_t far *sheet)
                                                     (uint)sheet_00->alignment * 4),
                                                    (char *)((far_t *)GAlignmentsNames +
                                                            sheet_00->alignment)->ofs));
-    ovr_blitLabel(textPtr,(uint8_t *)CONCAT22(fontOfs,in_DX),fontSegment,attr,attr,loByte);
+    ovr_blitLabel(textPtr,(uint8_t *)CONCAT22(fontOfs,dxOfs),fontSegment,attr,attr,loByte);
   }
   if ((statMask & 1) != 0) {
     loByte = 0x50;
     attr = 0xde;
     classOfs = (uint)sheet_00->cls * 4;
-    in_DX = (uint8_t *)((char *)0x26510);
+    dxOfs = (uint8_t *)((char *)0x26510);
     fontOfs = Font02.ofs;
     fontSegment = Font02.seg;
     textPtr = ovr_fmVsprintf("%s",(char *)CONCAT22(*(uint16_t *)(classOfs + 0xed),
                                                   (char *)*(uint16_t *)(classOfs + 0xeb)));
-    ovr_blitLabel(textPtr,(uint8_t *)CONCAT22(fontOfs,in_DX),fontSegment,attr,attr,loByte);
+    ovr_blitLabel(textPtr,(uint8_t *)CONCAT22(fontOfs,dxOfs),fontSegment,attr,attr,loByte);
   }
   TextBlitY = TextBlitY + 10;
   if (((statMask & 0x40) != 0) || (DebugVerbose != false)) {
@@ -454,7 +454,7 @@ void __cdecl16far manage_usesLitoa10(char_sheet_t far *sheet)
                            (char *)CONCAT13((char)((uint)sheet_00->population >> 8),
                                             CONCAT12((char)sheet_00->population,0x2410)));
     manage_blitLabelRight
-              ((char *)CONCAT13((char)((uint)in_DX >> 8),CONCAT12((char)in_DX,textPtr)),
+              ((char *)CONCAT13((char)((uint)dxOfs >> 8),CONCAT12((char)dxOfs,textPtr)),
                CONCAT11(hiByte,loByte));
     TextBlitX = 0x82;
     ovr_ovc22_textRingProt(sheet_00->charIndex);
@@ -464,7 +464,7 @@ void __cdecl16far manage_usesLitoa10(char_sheet_t far *sheet)
     hiByte = 0;
     textPtr = litoa10(textBuf,(long)CONCAT22(sheet_00->foodProd,_SS));
     manage_blitLabelRight
-              ((char *)CONCAT13((char)((uint)in_DX >> 8),CONCAT12((char)in_DX,textPtr)),
+              ((char *)CONCAT13((char)((uint)dxOfs >> 8),CONCAT12((char)dxOfs,textPtr)),
                CONCAT11(hiByte,loByte));
     TextBlitY = TextBlitY + 10;
     TextBlitX = 0x82;
@@ -474,7 +474,7 @@ void __cdecl16far manage_usesLitoa10(char_sheet_t far *sheet)
     hiByte = 0;
     textPtr = litoa10(textBuf,(long)CONCAT22((int)sheet_00->foodStored,_SS));
     manage_blitLabelRight
-              ((char *)CONCAT13((char)((uint)in_DX >> 8),CONCAT12((char)in_DX,textPtr)),
+              ((char *)CONCAT13((char)((uint)dxOfs >> 8),CONCAT12((char)dxOfs,textPtr)),
                CONCAT11(hiByte,loByte));
     TextBlitY = TextBlitY + 10;
     TextBlitX = 0x37;
@@ -486,7 +486,7 @@ void __cdecl16far manage_usesLitoa10(char_sheet_t far *sheet)
                            (char *)CONCAT13((char)((uint)sheet_00->housing >> 8),
                                             CONCAT12((char)sheet_00->housing,0x2410)));
     manage_blitLabelRight
-              ((char *)CONCAT13((char)((uint)in_DX >> 8),CONCAT12((char)in_DX,textPtr)),
+              ((char *)CONCAT13((char)((uint)dxOfs >> 8),CONCAT12((char)dxOfs,textPtr)),
                CONCAT11(hiByte,loByte));
     TextBlitX = 0x82;
     ovr_blitLabel((char *)"Food storage",(uint8_t *)CONCAT22(Font02.ofs,(char *)0x26510),
@@ -495,7 +495,7 @@ void __cdecl16far manage_usesLitoa10(char_sheet_t far *sheet)
     hiByte = 0;
     textPtr = litoa10(textBuf,(long)CONCAT22((int)sheet_00->foodStorage,_SS));
     manage_blitLabelRight
-              ((char *)CONCAT13((char)((uint)in_DX >> 8),CONCAT12((char)in_DX,textPtr)),
+              ((char *)CONCAT13((char)((uint)dxOfs >> 8),CONCAT12((char)dxOfs,textPtr)),
                CONCAT11(hiByte,loByte));
     TextBlitY = TextBlitY + 0xf;
     if (sheet_00->maxTrade != 0) {
