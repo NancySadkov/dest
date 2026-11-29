@@ -783,7 +783,7 @@ uint __cdecl16far saveui_readSavesList(int entries,uint16_t entriesSeg)
   if (-1 < fd) {
     linePtr = (char *)saveui_readLine(fd);
     lineSeg = dxSeg;
-    entryCount = _atol((char *)CONCAT22(dxSeg,linePtr));
+    entryCount = atol((char *)CONCAT22(dxSeg,linePtr));
     handle.seg = dxSeg;
     handle.ofs = (uint16_t)linePtr;
     ovr_stshFree(handle);

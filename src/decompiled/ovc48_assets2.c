@@ -59,9 +59,9 @@ void __cdecl16far init_assets2(bool grab)
   uint16_t retSeg;          /* stsh_store's DX: the segment of what it stored */
   uint16_t apSeg;           /* lbmTmp->aptr.seg */
   uint16_t rleSeg;
-  uint8_t *tmpSeg;
+  uint16_t tmpSeg;
   uint8_t *segArg2;
-  uint8_t *segArg;
+  uint16_t segArg;           /* a segment value: `asm { mov segArg,dx }` stores DX in it */
   int i;
   far_t far *diArg;
   far_t pixels_01;
@@ -319,7 +319,7 @@ void __cdecl16far init_assets2(bool grab)
     pfVar2 = ovr_stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,0,299,64,26,-1);
     asm { mov retSeg,dx };
     BldGfxNormal[0x2ce] = stsh_store(MK_FP((uint16_t)(char)retSeg,pfVar2));
-    segArg = (uint8_t *)((int)&BuildingTypes[0x9f].income + 1);
+    segArg = (uint16_t)((int)&BuildingTypes[0x9f].income + 1);
     ovr_stgFreeTmp(lbmTmp);
   }
   else {
@@ -340,7 +340,7 @@ void __cdecl16far init_assets2(bool grab)
     BldGfxNormal[0x2d1].ofs = (uint16_t)ovr_stshAllocStub();
     BldGfxNormal[0x2d1].seg = retSeg;
     BldGfxNormal[0x2ce].ofs = (uint16_t)ovr_stshAllocStub();
-    segArg = (uint8_t *)((int)&BuildingTypes[0x9f].income + 1);
+    segArg = (uint16_t)((int)&BuildingTypes[0x9f].income + 1);
     BldGfxNormal[0x2ce].seg = rleSeg;
   }
   ovr_stshStubifyCopy1to0(0xef);
@@ -488,7 +488,7 @@ void __cdecl16far init_assets2(bool grab)
       stored = ovr_stshStoreFile((uint8_t *)pfVar2,(char)i14Hi);
       *(uint16_t *)((int)&CrossBlitGfx.seg + i * 4) = i14Hi;
       ((far_t far *)&CrossBlitGfx + i)->ofs = (uint16_t)stored;
-      segArg = (uint8_t *)((ulong)((long)i * 0xe) >> 0x10);
+      segArg = (uint16_t)((ulong)((long)i * 0xe) >> 0x10);
       pixels.seg = (uint16_t)((long)i * 0xe);
       pixels.ofs = (lbmTmp->aptr).seg;
       pfVar2 = ovr_stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,16,i * 0xe + 0xd,24,6,4);
@@ -589,7 +589,7 @@ void __cdecl16far init_assets2(bool grab)
     lbmTmp = ovr_grabLbm(94,0,0);
     segArg = (uint16_t)(tmpSeg);
     for (i = 0; i < 3; i = i + 1) {
-      segArg = (uint8_t *)((ulong)((long)i * 0x3d) >> 0x10);
+      segArg = (uint16_t)((ulong)((long)i * 0x3d) >> 0x10);
       pixels_17.seg = 0;
       pixels_17.ofs = (lbmTmp->aptr).seg;
       pfVar2 = ovr_stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,(int)((long)i * 0x3d) + 0x11,104,i * 0x3d + 0x49,0,-60);
@@ -598,7 +598,7 @@ void __cdecl16far init_assets2(bool grab)
       ((uint16_t *)&csite2Ofs)[i * 2] = (uint16_t)(stored);
     }
     for (i = 0; i < 3; i = i + 1) {
-      segArg = (uint8_t *)((ulong)((long)i * 0x3d) >> 0x10);
+      segArg = (uint16_t)((ulong)((long)i * 0x3d) >> 0x10);
       pixels_18.seg = 0x6d;
       pixels_18.ofs = (lbmTmp->aptr).seg;
       pfVar2 = ovr_stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,(int)((long)i * 0x3d) + 0x11,213,i * 0x3d + 0x49,0,-60);
@@ -607,7 +607,7 @@ void __cdecl16far init_assets2(bool grab)
       ((uint16_t *)&csite2_3Ofs)[i * 2] = (uint16_t)(stored);
     }
     for (i = 0; i < 3; i = i + 1) {
-      segArg = (uint8_t *)((ulong)((long)i * 0x3d) >> 0x10);
+      segArg = (uint16_t)((ulong)((long)i * 0x3d) >> 0x10);
       pixels_19.seg = 0xd7;
       pixels_19.ofs = (lbmTmp->aptr).seg;
       pfVar2 = ovr_stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,(int)((long)i * 0x3d) + 0x11,319,i * 0x3d + 0x49,0,-60);
@@ -619,7 +619,7 @@ void __cdecl16far init_assets2(bool grab)
     lbmTmp = ovr_grabLbm(95,0,0);
     tmpSeg = (uint16_t)(segArg);
     for (i = 0; i < 3; i = i + 1) {
-      tmpSeg = (uint8_t *)((ulong)((long)i * 0x3d) >> 0x10);
+      tmpSeg = (uint16_t)((ulong)((long)i * 0x3d) >> 0x10);
       pixels_20.seg = 0;
       pixels_20.ofs = (lbmTmp->aptr).seg;
       pfVar2 = ovr_stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,(int)((long)i * 0x3d) + 0x11,104,i * 0x3d + 0x49,0,-60);
@@ -628,7 +628,7 @@ void __cdecl16far init_assets2(bool grab)
       ((uint16_t *)&csite3Ofs)[i * 2] = (uint16_t)(stored);
     }
     for (i = 0; i < 3; i = i + 1) {
-      tmpSeg = (uint8_t *)((ulong)((long)i * 0x3d) >> 0x10);
+      tmpSeg = (uint16_t)((ulong)((long)i * 0x3d) >> 0x10);
       pixels_21.seg = 0x6d;
       pixels_21.ofs = (lbmTmp->aptr).seg;
       pfVar2 = ovr_stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,(int)((long)i * 0x3d) + 0x11,213,i * 0x3d + 0x49,0,-60);
@@ -640,7 +640,7 @@ void __cdecl16far init_assets2(bool grab)
     lbmTmp = ovr_grabLbm(96,0,0);
     segArg = (uint16_t)(tmpSeg);
     for (i = 0; i < 3; i = i + 1) {
-      segArg = (uint8_t *)((ulong)((long)i * 0x3d) >> 0x10);
+      segArg = (uint16_t)((ulong)((long)i * 0x3d) >> 0x10);
       pixels_22.seg = 0;
       pixels_22.ofs = (lbmTmp->aptr).seg;
       pfVar2 = ovr_stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,(int)((long)i * 0x3d) + 0x11,104,i * 0x3d + 0x49,0,-60);
@@ -649,7 +649,7 @@ void __cdecl16far init_assets2(bool grab)
       ((uint16_t *)&csite4Ofs)[i * 2] = (uint16_t)(stored);
     }
     for (i = 0; i < 3; i = i + 1) {
-      segArg = (uint8_t *)((ulong)((long)i * 0x3d) >> 0x10);
+      segArg = (uint16_t)((ulong)((long)i * 0x3d) >> 0x10);
       pixels_23.seg = 0x6d;
       pixels_23.ofs = (lbmTmp->aptr).seg;
       pfVar2 = ovr_stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,(int)((long)i * 0x3d) + 0x11,213,i * 0x3d + 0x49,0,-60);
@@ -658,7 +658,7 @@ void __cdecl16far init_assets2(bool grab)
       ((uint16_t *)&csite4_3Ofs)[i * 2] = (uint16_t)(stored);
     }
     for (i = 0; i < 3; i = i + 1) {
-      segArg = (uint8_t *)((ulong)((long)i * 0x3d) >> 0x10);
+      segArg = (uint16_t)((ulong)((long)i * 0x3d) >> 0x10);
       pixels_24.seg = 0xd7;
       pixels_24.ofs = (lbmTmp->aptr).seg;
       pfVar2 = ovr_stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,(int)((long)i * 0x3d) + 0x11,319,i * 0x3d + 0x49,0,-60);
@@ -670,7 +670,7 @@ void __cdecl16far init_assets2(bool grab)
     lbmTmp = ovr_grabLbm(531,0,0);
     tmpSeg = (uint16_t)(segArg);
     for (i = 0; i < 3; i = i + 1) {
-      tmpSeg = (uint8_t *)((ulong)((long)i * 0x3d) >> 0x10);
+      tmpSeg = (uint16_t)((ulong)((long)i * 0x3d) >> 0x10);
       pixels_25.seg = 1;
       pixels_25.ofs = (lbmTmp->aptr).seg;
       pfVar2 = ovr_stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,(int)((long)i * 0x3d) + 0x11,103,i * 0x3d + 0x49,-4,-60);
@@ -679,7 +679,7 @@ void __cdecl16far init_assets2(bool grab)
       ((uint16_t *)&csite5Ofs)[i * 2] = (uint16_t)(stored);
     }
     for (i = 0; i < 3; i = i + 1) {
-      tmpSeg = (uint8_t *)((ulong)((long)i * 0x3d) >> 0x10);
+      tmpSeg = (uint16_t)((ulong)((long)i * 0x3d) >> 0x10);
       pixels_26.seg = 0x68;
       pixels_26.ofs = (lbmTmp->aptr).seg;
       pfVar2 = ovr_stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,(int)((long)i * 0x3d) + 0x11,206,i * 0x3d + 0x49,-4,-60);
@@ -688,7 +688,7 @@ void __cdecl16far init_assets2(bool grab)
       ((uint16_t *)&csite5_3Ofs)[i * 2] = (uint16_t)(stored);
     }
     for (i = 0; i < 3; i = i + 1) {
-      tmpSeg = (uint8_t *)((ulong)((long)i * 0x3d) >> 0x10);
+      tmpSeg = (uint16_t)((ulong)((long)i * 0x3d) >> 0x10);
       pixels_27.seg = 0xd1;
       pixels_27.ofs = (lbmTmp->aptr).seg;
       pfVar2 = ovr_stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,(int)((long)i * 0x3d) + 0x11,311,i * 0x3d + 0x49,-4,-60);
@@ -700,7 +700,7 @@ void __cdecl16far init_assets2(bool grab)
     lbmTmp = ovr_grabLbm(532,0,0);
     segArg = (uint16_t)(tmpSeg);
     for (i = 0; i < 3; i = i + 1) {
-      segArg = (uint8_t *)((ulong)((long)i * 0x3d) >> 0x10);
+      segArg = (uint16_t)((ulong)((long)i * 0x3d) >> 0x10);
       pixels_28.seg = 1;
       pixels_28.ofs = (lbmTmp->aptr).seg;
       pfVar2 = ovr_stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,(int)((long)i * 0x3d) + 0x11,103,i * 0x3d + 0x49,-4,-60);
@@ -709,7 +709,7 @@ void __cdecl16far init_assets2(bool grab)
       ((uint16_t *)&csite6Ofs)[i * 2] = (uint16_t)(stored);
     }
     for (i = 0; i < 3; i = i + 1) {
-      segArg = (uint8_t *)((ulong)((long)i * 0x3d) >> 0x10);
+      segArg = (uint16_t)((ulong)((long)i * 0x3d) >> 0x10);
       pixels_29.seg = 0x68;
       pixels_29.ofs = (lbmTmp->aptr).seg;
       pfVar2 = ovr_stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,(int)((long)i * 0x3d) + 0x11,206,i * 0x3d + 0x49,-4,-60);
@@ -718,7 +718,7 @@ void __cdecl16far init_assets2(bool grab)
       ((uint16_t *)&csite6_3Ofs)[i * 2] = (uint16_t)(stored);
     }
     for (i = 0; i < 3; i = i + 1) {
-      segArg = (uint8_t *)((ulong)((long)i * 0x3d) >> 0x10);
+      segArg = (uint16_t)((ulong)((long)i * 0x3d) >> 0x10);
       pixels_30.seg = 0xd1;
       pixels_30.ofs = (lbmTmp->aptr).seg;
       pfVar2 = ovr_stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,(int)((long)i * 0x3d) + 0x11,311,i * 0x3d + 0x49,-4,-60);
@@ -730,7 +730,7 @@ void __cdecl16far init_assets2(bool grab)
     lbmTmp = ovr_grabLbm(533,0,0);
     tmpSeg = (uint16_t)(segArg);
     for (i = 0; i < 3; i = i + 1) {
-      tmpSeg = (uint8_t *)((ulong)((long)i * 0x3d) >> 0x10);
+      tmpSeg = (uint16_t)((ulong)((long)i * 0x3d) >> 0x10);
       pixels_31.seg = 1;
       pixels_31.ofs = (lbmTmp->aptr).seg;
       pfVar2 = ovr_stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,(int)((long)i * 0x3d) + 0x11,103,i * 0x3d + 0x49,-4,-60);
@@ -739,7 +739,7 @@ void __cdecl16far init_assets2(bool grab)
       ((uint16_t *)&csite7Ofs)[i * 2] = (uint16_t)(stored);
     }
     for (i = 0; i < 3; i = i + 1) {
-      tmpSeg = (uint8_t *)((ulong)((long)i * 0x3d) >> 0x10);
+      tmpSeg = (uint16_t)((ulong)((long)i * 0x3d) >> 0x10);
       pixels_32.seg = 0x68;
       pixels_32.ofs = (lbmTmp->aptr).seg;
       pfVar2 = ovr_stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,(int)((long)i * 0x3d) + 0x11,206,i * 0x3d + 0x49,-4,-60);
@@ -748,7 +748,7 @@ void __cdecl16far init_assets2(bool grab)
       ((uint16_t *)&csite7_3Ofs)[i * 2] = (uint16_t)(stored);
     }
     for (i = 0; i < 3; i = i + 1) {
-      tmpSeg = (uint8_t *)((ulong)((long)i * 0x3d) >> 0x10);
+      tmpSeg = (uint16_t)((ulong)((long)i * 0x3d) >> 0x10);
       pixels_33.seg = 0xd1;
       pixels_33.ofs = (lbmTmp->aptr).seg;
       pfVar2 = ovr_stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,(int)((long)i * 0x3d) + 0x11,311,i * 0x3d + 0x49,-4,-60);
@@ -782,7 +782,7 @@ void __cdecl16far init_assets2(bool grab)
     lbmFar = (stg_tmp_t *)CONCAT22(segArg2,lbmTmp);
     segArg = (uint16_t)(segArg2);
     for (i = 0; i < 7; i = i + 1) {
-      segArg = (uint8_t *)((ulong)((long)i * 0x1b) >> 0x10);
+      segArg = (uint16_t)((ulong)((long)i * 0x1b) >> 0x10);
       pixels_36.seg = 6;
       pixels_36.ofs = (lbmTmp->aptr).seg;
       pfVar2 = ovr_stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,(int)((long)i * 0x1b) + 8,33,i * 0x1b + 0x13,0,0);
@@ -791,7 +791,7 @@ void __cdecl16far init_assets2(bool grab)
       ((uint16_t *)&tmstrsSprites6Ofs)[i * 2] = (uint16_t)(stored);
     }
     for (i = 0; i < 7; i = i + 1) {
-      segArg = (uint8_t *)((ulong)((long)i * 0x1b) >> 0x10);
+      segArg = (uint16_t)((ulong)((long)i * 0x1b) >> 0x10);
       pixels_37.seg = 0x23;
       pixels_37.ofs = (lbmTmp->aptr).seg;
       pfVar2 = ovr_stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,(int)((long)i * 0x1b) + 8,62,i * 0x1b + 0x13,0,0);
@@ -800,7 +800,7 @@ void __cdecl16far init_assets2(bool grab)
       ((uint16_t *)&tmstrsSprites9Ofs)[i * 2] = (uint16_t)(stored);
     }
     for (i = 0; i < 7; i = i + 1) {
-      segArg = (uint8_t *)((ulong)((long)i * 0x1b) >> 0x10);
+      segArg = (uint16_t)((ulong)((long)i * 0x1b) >> 0x10);
       pixels_38.seg = 0x4c;
       pixels_38.ofs = (lbmTmp->aptr).seg;
       pfVar2 = ovr_stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,(int)((long)i * 0x1b) + 8,88,i * 0x1b + 0x13,0,0);
@@ -809,7 +809,7 @@ void __cdecl16far init_assets2(bool grab)
       ((uint16_t *)&tmstrsSprites5Ofs)[i * 2] = (uint16_t)(stored);
     }
     for (i = 0; i < 7; i = i + 1) {
-      segArg = (uint8_t *)((ulong)((long)i * 0x1b) >> 0x10);
+      segArg = (uint16_t)((ulong)((long)i * 0x1b) >> 0x10);
       pixels_39.seg = 0x66;
       pixels_39.ofs = (lbmTmp->aptr).seg;
       pfVar2 = ovr_stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,(int)((long)i * 0x1b) + 8,114,i * 0x1b + 0x13,0,0);
@@ -818,7 +818,7 @@ void __cdecl16far init_assets2(bool grab)
       ((uint16_t *)&tmstrsSprites6Ofs)[i * 2] = (uint16_t)(stored);
     }
     for (i = 0; i < 3; i = i + 1) {
-      segArg = (uint8_t *)((ulong)((long)i * 0x1b) >> 0x10);
+      segArg = (uint16_t)((ulong)((long)i * 0x1b) >> 0x10);
       pixels_40.seg = 0x80;
       pixels_40.ofs = (lbmTmp->aptr).seg;
       pfVar2 = ovr_stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,(int)((long)i * 0x1b) + 8,140,i * 0x1b + 0x13,0,0);
@@ -827,7 +827,7 @@ void __cdecl16far init_assets2(bool grab)
       ((uint16_t *)&tmstrsSprites7Ofs)[i * 2] = (uint16_t)(stored);
     }
     for (i = 0; i < 7; i = i + 1) {
-      segArg = (uint8_t *)((ulong)((long)i * 0x1b) >> 0x10);
+      segArg = (uint16_t)((ulong)((long)i * 0x1b) >> 0x10);
       pixels_41.seg = 0x9a;
       pixels_41.ofs = (lbmTmp->aptr).seg;
       pfVar2 = ovr_stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,(int)((long)i * 0x1b) + 8,163,i * 0x1b + 0x13,0,0);
@@ -836,7 +836,7 @@ void __cdecl16far init_assets2(bool grab)
       ((uint16_t *)&tmstrsSprites4Ofs)[i * 2] = (uint16_t)(stored);
     }
     for (i = 0; i < 7; i = i + 1) {
-      segArg = (uint8_t *)((ulong)((long)i * 0x1b) >> 0x10);
+      segArg = (uint16_t)((ulong)((long)i * 0x1b) >> 0x10);
       pixels_42.seg = 0xb8;
       pixels_42.ofs = (lbmTmp->aptr).seg;
       pfVar2 = ovr_stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,(int)((long)i * 0x1b) + 8,185,i * 0x1b + 0x13,0,0);
@@ -845,7 +845,7 @@ void __cdecl16far init_assets2(bool grab)
       ((uint16_t *)&tmstrsSprites3Ofs)[i * 2] = (uint16_t)(stored);
     }
     for (i = 0; i < 7; i = i + 1) {
-      segArg = (uint8_t *)((ulong)((long)i * 0x1b) >> 0x10);
+      segArg = (uint16_t)((ulong)((long)i * 0x1b) >> 0x10);
       pixels_43.seg = 0xcf;
       pixels_43.ofs = (lbmTmp->aptr).seg;
       pfVar2 = ovr_stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,(int)((long)i * 0x1b) + 8,223,i * 0x1b + 0x13,0,0);
@@ -859,7 +859,7 @@ void __cdecl16far init_assets2(bool grab)
     anim_tmstrsCut1Ofs = ovr_stshStoreFile((uint8_t *)pfVar2,(char)segArg);
     anim_tmstrsCut1Seg = (uint16_t)(segArg);
     for (i = 0; i < 5; i = i + 1) {
-      segArg = (uint8_t *)((ulong)((long)i * 0x1b) >> 0x10);
+      segArg = (uint16_t)((ulong)((long)i * 0x1b) >> 0x10);
       pixels_45.seg = 0x10b;
       pixels_45.ofs = (lbmTmp->aptr).seg;
       pfVar2 = ovr_stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,(int)((long)i * 0x1b) + 8,286,i * 0x1b + 0x13,0,0);
@@ -933,7 +933,7 @@ void __cdecl16far init_assets2(bool grab)
   while( true ) {
     if (3 < i) break;
     if (grab) {
-      segArg = (uint8_t *)((ulong)((long)i * 0x16) >> 0x10);
+      segArg = (uint16_t)((ulong)((long)i * 0x16) >> 0x10);
       pixels_00.seg = (uint16_t)((long)i * 0x16);
       pixels_00.ofs = (lbmFar->aptr).seg;
       pfVar2 = ovr_stshRleType2((far_t far *)(&lbmFar->aptr)->ofs,0,0,i * 0x16 + 0x15,14,11,7);

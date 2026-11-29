@@ -2246,7 +2246,8 @@ L__vprinter_func_start_104E:
       else {
         *(int *)(unaff_BP + 4) = *(int *)(unaff_BP + 4) + 10;
       }
-      ovr__FakRealCvt();
+      /* ovr__FakRealCvt() has no thunk any more: it is only reachable from the %f
+         arm of this formatter, which the toolchain CRT replaces. */
       puVar19 = (uint *)(unaff_BP + -0x45);
       goto L__vprinter_func_start_11AA;
     case '\x10':

@@ -278,7 +278,7 @@ ovc40_showBackdropScreen
   uint16_t dxIn;           /* DX on entry, used as a graphic's segment */
   uint8_t *format1Tab;     /* the 4-byte entry table format1 indexes */
   uint8_t *format2Tab;     /* the same for format2 */
-  int *timeStamp;          /* BDA_DailyTimeCounter's value, used as a timestamp */
+  int timeStamp;           /* BDA_DailyTimeCounter's value, used as a timestamp */
   int scrollOffset;
   undefined1 ofsLo;        /* low byte of msgPtr, stored as the offset */
   undefined1 ofsHi;        /* high byte of msgPtr */

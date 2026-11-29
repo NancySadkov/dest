@@ -1167,7 +1167,7 @@ void __cdecl16far grabBldLbm(int16_t file_normal,int16_t file_ruin,uint16_t inde
     pg = (uint16_t)grabLbmTR(file_ruin);
     pixels_08.seg = 0;
     pixels_08.ofs = *(uint *)(pg + 0x302);
-    (*(uint16_t *)((uint8_t *)&(p))) = ovr_stshRleType2((far_t *)*(uint16_t *)(pg + 0x300),0,130,99,194,26,-1);
+    (*(uint16_t *)((uint8_t *)&(p))) = (uint16_t)ovr_stshRleType2((far_t *)MK_FP(_DS,(uint16_t)(*(uint16_t *)(pg + 0x300))),0,130,99,194,26,-1);
     asm { mov ruinSeg,dx };
     (*(uint16_t *)((uint8_t *)&(p) + 2)) = ruinSeg;
     BldGfxRuin[index * 3] = stsh_store(MK_FP(ruinSeg,(far_t *)p));
