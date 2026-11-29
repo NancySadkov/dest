@@ -317,7 +317,7 @@ void __cdecl16far ui_textDefineRegionCommand(byte menuIndex)
   uint16_t entitiesSeg;  /* (uint16_t)((ulong)Entities >> 16) */
   uint16_t suffix;       /* ovr_ovc41_pluralSuffix result */
   undefined1 extraout_AH_00;
-  byte *idxPtr;            /* (pbStack_20 - 9) / 3 + Seed_2000_d10e */
+  byte *idxPtr;            /* (rowY - 9) / 3 + Seed_2000_d10e */
   uint16_t segTmp;         /* segment argument, 0x2410 at the first call */
   byte *namePtrB;          /* the same computation driven by rowPtr */
   byte *namePtr;           /* computed pointer into Seed_2000_d110 */
@@ -338,24 +338,24 @@ void __cdecl16far ui_textDefineRegionCommand(byte menuIndex)
   uint i;
   uint8_t cursorY;
   uint8_t cursorX;
-  byte *pbStack_34;
-  byte *pbStack_32;
+  byte *prevCursorY;        /* the cursor y seen last pass */
+  byte *prevCursorX;        /* the cursor x seen last pass */
   uint8_t mouseY;
   uint8_t mouseX;
-  byte *pbStack_2c;
-  byte *pbStack_2a;
-  byte *pbStack_28;
-  byte *pbStack_26;
-  byte *pbStack_24;
-  byte *pbStack_22;
-  byte *pbStack_20;
-  byte *pbStack_1e;
-  byte *pbStack_1c;
+  byte *prevMouseY;         /* the mouse y seen last pass */
+  byte *prevMouseX;         /* the mouse x seen last pass */
+  byte *yHi;                /* high y bound; before that, the last row */
+  byte *xHi;                /* high x bound; before that, the last row pointer */
+  byte *yLo;                /* the window's low y bound */
+  byte *xLo;                /* the window's low x bound */
+  byte *rowY;               /* the row the cursor maps to */
+  byte *curY;               /* the cursor's y this pass */
+  byte *curX;               /* the cursor's x this pass */
   far_t far *pfStack_1a;
   uint16_t gfxSeg2;
   uint8_t saveArea;
   uint16_t frameSeg;        /* 0xa000, then the current graphic's segment */
-  byte *pbStack_c;
+  byte *spareBound;         /* a copy of one window bound, never read */
   int matchCount;
   uint16_t gfxSeg;
   void *pvStack_6;
@@ -401,12 +401,12 @@ void __cdecl16far ui_textDefineRegionCommand(byte menuIndex)
   ptr.ofs = (uint16_t)pvStack_6;
   gfxSeg3 = segTmp;
   ovr_alignToSeg(ptr);
-  pbStack_2a = mouseX;
-  pbStack_2c = mouseY;
+  prevMouseX = mouseX;
+  prevMouseY = mouseY;
   cursorX = (uint8_t)((GfxRndSeed - Seed_2000_d110) * 2 + 7);   /* hand fix: cursorX is a uint8_t cursor coordinate, not a pointer */
   cursorY = (uint8_t)((GfxRndSeed2 - Seed_2000_d10e) * 3 + 8);   /* hand fix: cursorY is a uint8_t cursor coordinate, not a pointer */
-  pbStack_32 = (byte *)0xffff;
-  pbStack_34 = (byte *)0xffff;
+  prevCursorX = (byte *)0xffff;
+  prevCursorY = (byte *)0xffff;
   input = 0x0;
   rightButtonLatch = '\0';
   gfxSeg = segTmp;
@@ -416,11 +416,11 @@ void __cdecl16far ui_textDefineRegionCommand(byte menuIndex)
                        (uint16_t *)CONCAT13(sheetLo,CONCAT12(type,&cursorY)),
                        (uint8_t *)CONCAT22(_SS,&input));
     if ((char)keyPressed != '\0') goto L_ui_unit_order_6616_0689_1054;
-    if ((cursorX != pbStack_32) || (cursorY != pbStack_34)) {
-      pbStack_32 = cursorX;
-      pbStack_1c = cursorX;
-      pbStack_34 = cursorY;
-      pbStack_1e = cursorY;
+    if ((cursorX != prevCursorX) || (cursorY != prevCursorY)) {
+      prevCursorX = cursorX;
+      curX = cursorX;
+      prevCursorY = cursorY;
+      curY = cursorY;
       frameSeg = gfxSeg;
       (*(uint8_t *)((uint8_t *)&(gfx_00.seg))) = (char)gfxSeg2;
       gfx_00.ofs = (uint16_t)pfStack_1a;
@@ -440,33 +440,33 @@ void __cdecl16far ui_textDefineRegionCommand(byte menuIndex)
       input = ovr_init2_usesCFGMice((uint16_t *)&mouseX,0,0);
     }
     if (rightButtonLatch != '\0') goto L_ui_unit_order_6616_0689_1054;
-    if ((mouseX != pbStack_2a) || (mouseY != pbStack_2c)) {
-      pbStack_2a = mouseX;
-      pbStack_1c = mouseX;
-      pbStack_2c = mouseY;
-      pbStack_1e = mouseY;
+    if ((mouseX != prevMouseX) || (mouseY != prevMouseY)) {
+      prevMouseX = mouseX;
+      curX = mouseX;
+      prevMouseY = mouseY;
+      curY = mouseY;
     }
   } while (input == 0x0);
-  if ((((0xb < (int)pbStack_1c) && ((int)pbStack_1c < 0xdf)) && (6 < (int)pbStack_1e)) &&
-     ((int)pbStack_1e < 0x97)) {
+  if ((((0xb < (int)curX) && ((int)curX < 0xdf)) && (6 < (int)curY)) &&
+     ((int)curY < 0x97)) {
     do {
       mouseStatus = ovr_init2_usesCFGMice((uint16_t *)&mouseX,0,0);
     } while (CONCAT11(extraout_AH_00,mouseStatus) != 0);
-    pbStack_26 = (byte *)0xffff;
-    pbStack_28 = (byte *)0xffff;
-    pbStack_20 = pbStack_1e;
+    xHi = (byte *)0xffff;
+    yHi = (byte *)0xffff;
+    rowY = curY;
     input = 0x0;
-    rowPtr = pbStack_1c;
+    rowPtr = curX;
     do {
       keyPressed = keyprocessor_usesBiosKeyAvail
                         ((uint16_t *)CONCAT22(_SS,&cursorX),
                          (uint16_t *)CONCAT13(sheetLo,CONCAT12(type,&cursorY)),
                          (uint8_t *)CONCAT22(_SS,&input));
       if ((char)keyPressed != '\0') goto L_ui_unit_order_6616_0689_1054;
-      if ((cursorX != pbStack_32) || (cursorY != pbStack_34)) {
-        pbStack_32 = cursorX;
-        pbStack_34 = cursorY;
-        pbStack_20 = cursorY;
+      if ((cursorX != prevCursorX) || (cursorY != prevCursorY)) {
+        prevCursorX = cursorX;
+        prevCursorY = cursorY;
+        rowY = cursorY;
         rowPtr = cursorX;
       }
       if ((int)rowPtr < 0xc) {
@@ -475,13 +475,13 @@ void __cdecl16far ui_textDefineRegionCommand(byte menuIndex)
       if (0xde < (int)rowPtr) {
         rowPtr = (byte *)0xde;
       }
-      if ((int)pbStack_20 < 7) {
-        pbStack_20 = (byte *)__C0_ASM_CopyRight + 3;
+      if ((int)rowY < 7) {
+        rowY = (byte *)__C0_ASM_CopyRight + 3;
       }
-      if (0x96 < (int)pbStack_20) {
-        pbStack_20 = (byte *)((char *)0x96);
+      if (0x96 < (int)rowY) {
+        rowY = (byte *)((char *)0x96);
       }
-      if ((pbStack_26 != rowPtr) || (pbStack_28 != pbStack_20)) {
+      if ((xHi != rowPtr) || (yHi != rowY)) {
         frameSeg = gfxSeg;
         (*(uint8_t *)((uint8_t *)&(gfx_01.seg))) = (char)gfxSeg2;
         gfx_01.ofs = (uint16_t)pfStack_1a;
@@ -490,41 +490,41 @@ void __cdecl16far ui_textDefineRegionCommand(byte menuIndex)
         dst_00.ofs = 0x8cc;
         ovr_blitLoadRleGfx(gfx_01,dst_00,0xcc);
         ptrLo = SUB21(rowPtr,0);
-        ovr_driver_drawLine(pbStack_1c,(int)pbStack_1e,rowPtr,(int)pbStack_1e,0xff,ptrLo,
-                            (char)pbStack_1e,0xff,gfxSeg);
-        ovr_driver_drawLine(pbStack_1c,(int)pbStack_1e,pbStack_1c,(int)pbStack_20,0xff,
-                            (char)pbStack_1c,(char)pbStack_20,0xff,gfxSeg);
-        ovr_driver_drawLine(rowPtr,(int)pbStack_1e,rowPtr,(int)pbStack_20,0xff,ptrLo,
-                            (char)pbStack_20,0xff,gfxSeg);
-        ovr_driver_drawLine(pbStack_1c,(int)pbStack_20,rowPtr,(int)pbStack_20,0xff,ptrLo,
-                            (char)pbStack_20,0xff,gfxSeg);
+        ovr_driver_drawLine(curX,(int)curY,rowPtr,(int)curY,0xff,ptrLo,
+                            (char)curY,0xff,gfxSeg);
+        ovr_driver_drawLine(curX,(int)curY,curX,(int)rowY,0xff,
+                            (char)curX,(char)rowY,0xff,gfxSeg);
+        ovr_driver_drawLine(rowPtr,(int)curY,rowPtr,(int)rowY,0xff,ptrLo,
+                            (char)rowY,0xff,gfxSeg);
+        ovr_driver_drawLine(curX,(int)rowY,rowPtr,(int)rowY,0xff,ptrLo,
+                            (char)rowY,0xff,gfxSeg);
         ovr_miceBlitRect((brect_t *)&saveArea,0);
         ovr_blitRect((brect_t *)&saveArea,0);
         ovr_miceUpdate();
-        idxPtr = (byte *)((int)(pbStack_20 + -9) / 3 + Seed_2000_d10e);
+        idxPtr = (byte *)((int)(rowY + -9) / 3 + Seed_2000_d10e);
         namePtrB = (byte *)(Seed_2000_d110 + ((uint)(rowPtr + -0xc) >> 1) + 2 & 0xfffc);
-        pbStack_24 = (byte *)((int)(pbStack_1e + -9) / 3 + Seed_2000_d10e);
-        pbStack_22 = (byte *)(Seed_2000_d110 + ((uint)(pbStack_1c + -0xc) >> 1) + 2 & 0xfffc);
-        pbStack_26 = namePtrB;
-        if ((int)namePtrB < (int)pbStack_22) {
-          pbStack_26 = pbStack_22;
-          pbStack_22 = namePtrB;
-          pbStack_c = namePtrB;
+        yLo = (byte *)((int)(curY + -9) / 3 + Seed_2000_d10e);
+        xLo = (byte *)(Seed_2000_d110 + ((uint)(curX + -0xc) >> 1) + 2 & 0xfffc);
+        xHi = namePtrB;
+        if ((int)namePtrB < (int)xLo) {
+          xHi = xLo;
+          xLo = namePtrB;
+          spareBound = namePtrB;
         }
-        pbStack_28 = idxPtr;
-        if ((int)idxPtr < (int)pbStack_24) {
-          pbStack_28 = pbStack_24;
-          pbStack_24 = idxPtr;
-          pbStack_c = idxPtr;
+        yHi = idxPtr;
+        if ((int)idxPtr < (int)yLo) {
+          yHi = yLo;
+          yLo = idxPtr;
+          spareBound = idxPtr;
         }
         matchCount = 0;
         for (entityIdx = 0; entityIdx < EntityCount; entityIdx = entityIdx + 1) {
           entitiesSeg = (uint16_t)((ulong)Entities >> 0x10);
           if ((((AGNT_FIELD(&(Entities)[entityIdx], base.entity, 3) == partyIdx) &&
-               (pbStack_22 <= (byte *)*(uint *)((entity_t far *)Entities + entityIdx))) &&
-              ((byte *)*(uint *)((entity_t far *)Entities + entityIdx) <= pbStack_26)) &&
-             ((pbStack_24 <= (byte *)((entity_t far *)Entities)[entityIdx].base.y &&
-              ((byte *)((entity_t far *)Entities)[entityIdx].base.y <= pbStack_28)))) {
+               (xLo <= (byte *)*(uint *)((entity_t far *)Entities + entityIdx))) &&
+              ((byte *)*(uint *)((entity_t far *)Entities + entityIdx) <= xHi)) &&
+             ((yLo <= (byte *)((entity_t far *)Entities)[entityIdx].base.y &&
+              ((byte *)((entity_t far *)Entities)[entityIdx].base.y <= yHi)))) {
             matchCount = matchCount + 1;
           }
         }
@@ -544,39 +544,39 @@ void __cdecl16far ui_textDefineRegionCommand(byte menuIndex)
                                *(uint16_t *)((uint)sheetByte * 4 + 0x141),suffix,ptrLo);
         ovr_uiNotify(textPtr,segTmp,(char)segTmp);
       }
-      pbStack_28 = pbStack_20;
-      pbStack_26 = rowPtr;
+      yHi = rowY;
+      xHi = rowPtr;
       if (input == 0x0) {
         input = ovr_init2_usesCFGMice((uint16_t *)&mouseX,0,0);
       }
       if (rightButtonLatch != '\0') goto L_ui_unit_order_6616_0689_1054;
-      if ((mouseX != pbStack_2a) || (mouseY != pbStack_2c)) {
-        pbStack_2a = mouseX;
-        pbStack_2c = mouseY;
-        pbStack_20 = mouseY;
+      if ((mouseX != prevMouseX) || (mouseY != prevMouseY)) {
+        prevMouseX = mouseX;
+        prevMouseY = mouseY;
+        rowY = mouseY;
         rowPtr = mouseX;
       }
     } while (input == 0x0);
     ovr_miceRestoreArea((brect_t *)(BlitRects + 1),0x2410);
-    if ((((0xb < (int)rowPtr) && ((int)rowPtr < 0xdf)) && (6 < (int)pbStack_20)) &&
-       ((int)pbStack_20 < 0x97)) {
-      idxPtr = (byte *)((int)(pbStack_20 + -9) / 3 + Seed_2000_d10e);
+    if ((((0xb < (int)rowPtr) && ((int)rowPtr < 0xdf)) && (6 < (int)rowY)) &&
+       ((int)rowY < 0x97)) {
+      idxPtr = (byte *)((int)(rowY + -9) / 3 + Seed_2000_d10e);
       namePtrB = (byte *)(Seed_2000_d110 + ((uint)(rowPtr + -0xc) >> 1) + 2 & 0xfffc);
-      rowPtr = (byte *)((int)(pbStack_1e + -9) / 3 + Seed_2000_d10e);
-      namePtr = (byte *)(Seed_2000_d110 + ((uint)(pbStack_1c + -0xc) >> 1) + 2 & 0xfffc);
-      pbStack_26 = namePtrB;
-      pbStack_22 = namePtr;
+      rowPtr = (byte *)((int)(curY + -9) / 3 + Seed_2000_d10e);
+      namePtr = (byte *)(Seed_2000_d110 + ((uint)(curX + -0xc) >> 1) + 2 & 0xfffc);
+      xHi = namePtrB;
+      xLo = namePtr;
       if ((int)namePtrB < (int)namePtr) {
-        pbStack_26 = namePtr;
-        pbStack_22 = namePtrB;
-        pbStack_c = namePtr;
+        xHi = namePtr;
+        xLo = namePtrB;
+        spareBound = namePtr;
       }
-      pbStack_28 = idxPtr;
-      pbStack_24 = rowPtr;
+      yHi = idxPtr;
+      yLo = rowPtr;
       if ((int)idxPtr < (int)rowPtr) {
-        pbStack_28 = rowPtr;
-        pbStack_24 = idxPtr;
-        pbStack_c = rowPtr;
+        yHi = rowPtr;
+        yLo = idxPtr;
+        spareBound = rowPtr;
       }
       _fmemset(MK_FP(_SS, &unitFlags), 0, 5);
       matchCount = 0;
@@ -585,13 +585,13 @@ void __cdecl16far ui_textDefineRegionCommand(byte menuIndex)
         entitiesSeg = (uint16_t)((ulong)Entities >> 0x10);
         if (((AGNT_FIELD(&(Entities)[entityIdx], base.entity, 3) == partyIdx) &&
             (namePtr = (byte *)((char *)0x2410),
-            pbStack_22 <= (byte *)*(uint *)((entity_t far *)Entities + entityIdx))) &&
+            xLo <= (byte *)*(uint *)((entity_t far *)Entities + entityIdx))) &&
            ((namePtr = (byte *)((char *)0x2410),
-            (byte *)*(uint *)((entity_t far *)Entities + entityIdx) <= pbStack_26 &&
+            (byte *)*(uint *)((entity_t far *)Entities + entityIdx) <= xHi &&
             ((namePtr = (byte *)((char *)0x2410),
-             pbStack_24 <= (byte *)((entity_t far *)Entities)[entityIdx].base.y &&
+             yLo <= (byte *)((entity_t far *)Entities)[entityIdx].base.y &&
              (namePtr = (byte *)((char *)0x2410),
-             (byte *)((entity_t far *)Entities)[entityIdx].base.y <= pbStack_28)))))) {
+             (byte *)((entity_t far *)Entities)[entityIdx].base.y <= yHi)))))) {
           if (input < 2) {
             namePtr = (byte *)((char *)0x2410);
             unit_usesAlignUp42(menuIndex,*(uint16_t *)((entity_t far *)Entities + entityIdx),
