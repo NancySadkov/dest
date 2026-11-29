@@ -216,7 +216,7 @@ void __cdecl16far constr_blitRawToScreen(brect_t far *rect)
 void __cdecl16far constr_redrawBattleView(void)
 
 {
-  bool bVar1;
+  bool arenaOk;              /* ovr_draw_textArena's verdict */
   void *pvVar2;
   uint16_t dxSeg;           /* the segment the image holds in DX at entry */
   far_t ptr;
@@ -235,8 +235,8 @@ void __cdecl16far constr_redrawBattleView(void)
     BlitRects[0].seg = 0xa000;
   }
   if (GOngoingBattle != '\0') {
-    bVar1 = ovr_draw_textArena();
-    if (bVar1) goto L_constr_36ce_03a6_0489;
+    arenaOk = ovr_draw_textArena();
+    if (arenaOk) goto L_constr_36ce_03a6_0489;
   }
   ovr_miceRestoreArea((brect_t *)(BlitRects + 3),0);
   ovr_ovc13_drawCells();

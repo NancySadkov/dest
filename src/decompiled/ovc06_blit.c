@@ -459,12 +459,12 @@ void __cdecl16far blitGfxN(far_t gfx,int16_t x,int16_t y,brect_t *dst,uint8_t ty
 void __cdecl16far blit_ditherFill(byte far *buf, uint16_t count, byte value, byte chance)
 
 {
-  uint16_t uVar1;
+  uint16_t chanceRoll;       /* ovr_randBelow(0x100), compared with chance */
   
   while (count != 0) {
     if (*buf != 0) {
-      uVar1 = ovr_randBelow(0x100,0);
-      if (chance < (byte)uVar1) {
+      chanceRoll = ovr_randBelow(0x100,0);
+      if (chance < (byte)chanceRoll) {
         *buf = 0;
       }
       else {
@@ -504,7 +504,7 @@ void __cdecl16far gfxRlePrepare(far_t gfx,int x,int y,int *rectOfs,char scale,ch
   int rowBytes;            /* bytes the row decoder consumed */
   uint16_t gfxSegIn;       /* DX on entry: the loaded graphic's segment */
   uint bitMask;            /* rotated 1, 2, 4 ... 0x8000 per row */
-  uint16_t uVar4;
+  uint16_t rectSeg;          /* the segment half of the rectangle */
   uint16_t ovlSeg;         /* overlay segment selector for the calls */
   undefined1 ptrHighByte;  /* high byte of the split rectOfs pointer */
   uint8_t arg16;
@@ -538,7 +538,7 @@ void __cdecl16far gfxRlePrepare(far_t gfx,int x,int y,int *rectOfs,char scale,ch
       ovr_stExit(0x1a);
     }
     rectLeft = *rectOfs;
-    uVar4 = (uint16_t)((ulong)rectOfs >> 0x10);
+    rectSeg = (uint16_t)((ulong)rectOfs >> 0x10);
     rectTop = rectOfs[1];
     rectRight = rectOfs[2];
     rectBottom = rectOfs[3];

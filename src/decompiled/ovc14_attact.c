@@ -716,7 +716,7 @@ void __cdecl16far attact_advanceWorld(void)
   undefined1 valHi;
   uint16_t coinFlip;
   uint alignedEntX;
-  char *pcVar12;
+  char *arenaRes;            /* ovr_ovc15_textArena's result */
   entity_t *peVar14;
   uint16_t index;
   uint16_t segArg;
@@ -965,8 +965,8 @@ L_attact_3f0b_1082_1477:
                   targetSrc = (peVar14->base).target - 2;
                 }
                 segArg = 0x2322;
-                pcVar12 = ovr_ovc15_textArena(index,targetSrc,0);
-                if (((uint)pcVar12 & 0xff) == 0) break;
+                arenaRes = ovr_ovc15_textArena(index,targetSrc,0);
+                if (((uint)arenaRes & 0xff) == 0) break;
               }
             }
             else {
@@ -1498,7 +1498,7 @@ L_attact_3f0b_2430_24BF:
 void __cdecl16far attact_startTurn(void)
 
 {
-  bool bVar1;
+  bool tickCarry;            /* the carry out of the tick addition */
   
   GWantsExit2 = 1;
   GameTick = GameTick + 1;
@@ -1546,9 +1546,9 @@ void __cdecl16far attact_startTurn(void)
         printf("%d \r",GGameState);
       }
     }
-    bVar1 = 0xfffe < tickCountLo;
+    tickCarry = 0xfffe < tickCountLo;
     tickCountLo = tickCountLo + 1;
-    tickCountHi = tickCountHi + (uint)bVar1;
+    tickCountHi = tickCountHi + (uint)tickCarry;
     (*(uint16_t *)((uint8_t *)&(GDailyTimeCounter) + 2)) = *(uint16_t far *)((uint8_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs) +  2);
     (*(uint16_t *)((uint8_t *)&(GDailyTimeCounter))) = *(uint16_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs);
   }

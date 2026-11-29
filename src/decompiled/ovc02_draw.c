@@ -472,7 +472,7 @@ uint16_t __cdecl16far gameProcessKey(void)
 
 {
   uint16_t key;
-  uint16_t uVar1;
+  uint16_t rollVal;          /* ovr_randBelow(2,0), handed to the castle text */
   char *msgPtr;
   undefined1 sayAttr;       /* the attribute handed to ovr_say */
   static char msg[64];   /* DGROUP-backed formatting buffer */
@@ -508,8 +508,8 @@ uint16_t __cdecl16far gameProcessKey(void)
     else if ((key == 0x1900) && (VideoFlag_2410_0167 == 0)) {
       VideoFlag_2410_0167 = 1;
       ovr_miceBlitRect((brect_t *)(BlitRects + 1),0x10);
-      uVar1 = ovr_randBelow(2,0);
-      ovr_season_textHalflingCastle((uint8_t)uVar1);
+      rollVal = ovr_randBelow(2,0);
+      ovr_season_textHalflingCastle((uint8_t)rollVal);
       ovr_miceRestoreArea((brect_t *)(BlitRects + 1),0x10);
       VideoFlag_2410_0167 = 0;
     }
@@ -643,7 +643,7 @@ void __cdecl16far draw_menuRowPanel(int menuIndex)
 {
   int row1;
   byte y1;
-  int iVar1;
+  int rowOfs;                /* draw_compute1's result, the row's offset */
   uint8_t *ofs2;
   uint y1_00;
   byte y2;
@@ -657,8 +657,8 @@ void __cdecl16far draw_menuRowPanel(int menuIndex)
     gfx.seg = panel01Cut1Seg;
     gfx.ofs = panel01Cut1Ofs;
     ovr_blitLoadRleGfx(gfx,dst,0);
-    iVar1 = draw_compute1(menuIndex);
-    ofs2 = (uint8_t *)(iVar1 + 2);
+    rowOfs = draw_compute1(menuIndex);
+    ofs2 = (uint8_t *)(rowOfs + 2);
     y1_00 = draw_compute2(menuIndex);
     y1 = (byte)row1;
     y2 = (byte)y1_00;

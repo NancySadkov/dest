@@ -126,7 +126,7 @@ void __cdecl16far
 lbm_combine_bitplanes(far_t src,far_t dst,uint16_t npixels,uint8_t nplanes,uint16_t plane_sz,uint16_t arg6)
 
 {
-  byte *pbVar1;
+  byte *pxPtr;              /* the destination pixel */
   uint8_t pixel;
   uint8_t bits;
   uint8_t mask;
@@ -150,9 +150,9 @@ lbm_combine_bitplanes(far_t src,far_t dst,uint16_t npixels,uint8_t nplanes,uint1
       bits = bits << 1 | (char)bits < '\0';
       ps = ps + plane_sz;
     } while (bits != (byte)('\x01' << (nplanes & 7) | 1U >> 8 - (nplanes & 7)));
-    pbVar1 = (byte *)d;
+    pxPtr = (byte *)d;
     d = d + 1;
-    *pbVar1 = pixel;
+    *pxPtr = pixel;
     bit0 = mask & 1;
     mask = mask >> 1 | mask << 7;
     if ((bool)bit0) {

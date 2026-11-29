@@ -169,7 +169,8 @@ uint16_t __cdecl16far saveui_hitTestRow(far_t textTable,int rowLimit,int itemOff
 
 {
   uint16_t result;          /* the value every return path produces */
-  uint uVar2;
+  uint sentinelHi;          /* four writers (0x2410, row end, row base, 0); only the high
+                               byte is read, for the 0x??ff sentinel return */
   uint rowIndex;
   int *itemPtr;             /* the menu row's far pointer, tested for null */
   char menuItem;
@@ -179,13 +180,13 @@ uint16_t __cdecl16far saveui_hitTestRow(far_t textTable,int rowLimit,int itemOff
     result = 0;
   }
   else {
-    uVar2 = 0x2410;
-    if ((((MouseMoved == 0) && ((uVar2 = 0x2410, 0x15 < MouseX && (uVar2 = 0x2410, MouseX < 0x26))))
-        && (uVar2 = 0x2410, 0x19 < MouseY)) && (uVar2 = rowLimit * 0xf + 0x19, MouseY <= uVar2)) {
+    sentinelHi = 0x2410;
+    if ((((MouseMoved == 0) && ((sentinelHi = 0x2410, 0x15 < MouseX && (sentinelHi = 0x2410, MouseX < 0x26))))
+        && (sentinelHi = 0x2410, 0x19 < MouseY)) && (sentinelHi = rowLimit * 0xf + 0x19, MouseY <= sentinelHi)) {
       rowIndex = (MouseY - 0x1a) / 0xf;
-      uVar2 = rowIndex * 0xf + 0x1a;
-      if ((MouseY - uVar2 < 0xf) &&
-         (itemPtr = (int *)(textTable.ofs + (rowIndex + itemOffset) * 4), uVar2 = 0,
+      sentinelHi = rowIndex * 0xf + 0x1a;
+      if ((MouseY - sentinelHi < 0xf) &&
+         (itemPtr = (int *)(textTable.ofs + (rowIndex + itemOffset) * 4), sentinelHi = 0,
          *itemPtr != 0 || itemPtr[1] != 0)) {
         saveui_drawRowPanel(textTable,rowIndex,itemOffset);
         menuItem = (char)rowIndex;
@@ -193,7 +194,7 @@ uint16_t __cdecl16far saveui_hitTestRow(far_t textTable,int rowLimit,int itemOff
         return CONCAT11(0x24,menuItem + '\x01');
       }
     }
-    result = CONCAT11((char)(uVar2 >> 8),0xff);
+    result = CONCAT11((char)(sentinelHi >> 8),0xff);
   }
   return result;
 }

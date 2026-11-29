@@ -369,7 +369,7 @@ void __cdecl16far stshFree(far_t handle)
 void * __cdecl16far stshAlloc(uint32_t nbytes)
 
 {
-  uint uVar1;
+  uint oomRes;               /* fmOutOfMemory's result */
   uint16_t ofs_00;
   uint32_t r;
   uint16_t ofs;
@@ -399,7 +399,7 @@ void * __cdecl16far stshAlloc(uint32_t nbytes)
         ofs_00 = (*(uint16_t *)((uint8_t *)&(r) + 2));
       }
       (*(uint16_t *)((uint8_t *)&(r) + 2)) = ofs_00;
-      if ((ofs == 0 && ofs_00 == 0) && (uVar1 = fmOutOfMemory(nbytes), (uVar1 & 0xff) == 0)) {
+      if ((ofs == 0 && ofs_00 == 0) && (oomRes = fmOutOfMemory(nbytes), (oomRes & 0xff) == 0)) {
         return (void *)0x0;
       }
     } while (ofs == 0 && ofs_00 == 0);
