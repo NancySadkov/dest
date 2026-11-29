@@ -333,7 +333,7 @@ void __cdecl16far ovc49_textLongerParalyzed(agnt_t far *agnt,byte param)
   int recOfs;
   uint16_t randChance;
   uint16_t panVal;
-  uint16_t in_DX;
+  uint16_t dxVal;           /* DX at entry, passed through to the helpers */
   agnt_t far *agnt_00;
   uint16_t *agntSeg;
   byte mode;
@@ -354,12 +354,12 @@ void __cdecl16far ovc49_textLongerParalyzed(agnt_t far *agnt,byte param)
       blitSeg = GSavedBlitSeg;
       textPtr = ovr_agnt_statusText(agnt_00,(char *)CONCAT13((char)((uint)&text >> 8),
                                                             CONCAT12((char)&text,agntSeg)),0);
-      stashOfs = ovr_ovc15_usesStshRealloc(textPtr,(char)in_DX,blitSeg,0,0,0,0,0);
+      stashOfs = ovr_ovc15_usesStshRealloc(textPtr,(char)dxVal,blitSeg,0,0,0,0,0);
       textPtr = ovr_stsprintf(msg,(char *)CONCAT22(0x8436,_SS),
                              (char *)CONCAT13((char)((uint)stashOfs >> 8),
                                               CONCAT12((char)stashOfs,0x2410)),(char)stashOfs,
-                             (char)in_DX);
-      ovr_uiNotify(textPtr,in_DX,(char)in_DX);
+                             (char)dxVal);
+      ovr_uiNotify(textPtr,dxVal,(char)dxVal);
       ovr_ovc41_advanceAnimFrame(agnt_00,agntSeg);
       ovr_attact_usesLDIV_at_2();
     }
@@ -371,12 +371,12 @@ void __cdecl16far ovc49_textLongerParalyzed(agnt_t far *agnt,byte param)
       blitSeg = GSavedBlitSeg;
       textPtr = ovr_agnt_statusText(agnt_00,(char *)CONCAT13((char)((uint)&text >> 8),
                                                             CONCAT12((char)&text,agntSeg)),0);
-      stashOfs = ovr_ovc15_usesStshRealloc(textPtr,(char)in_DX,blitSeg,0,0,0,0,0);
+      stashOfs = ovr_ovc15_usesStshRealloc(textPtr,(char)dxVal,blitSeg,0,0,0,0,0);
       textPtr = ovr_stsprintf(msg,(char *)CONCAT22(0x8451,_SS),
                              (char *)CONCAT13((char)((uint)stashOfs >> 8),
                                               CONCAT12((char)stashOfs,0x2410)),(char)stashOfs,
-                             (char)in_DX);
-      ovr_uiNotify(textPtr,in_DX,(char)in_DX);
+                             (char)dxVal);
+      ovr_uiNotify(textPtr,dxVal,(char)dxVal);
       *(undefined1 *)&agnt_00->state = 0;
       ovr_agnt_compute13(agnt_00,agntSeg);
       ovr_attact_usesLDIV_at_2();

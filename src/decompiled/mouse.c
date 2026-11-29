@@ -16,9 +16,9 @@ miceHandler(uint16_t mask,uint16_t buttons,uint16_t x,uint16_t y,uint16_t dx,uin
 
 {
   undefined1 stk_fff0;   /* stack slot fff0 */
-  uint in_AX;
-  uint16_t in_CX;
-  uint16_t in_DX;
+  uint axIn;                /* AX at entry, the button state */
+  uint16_t cxIn;            /* CX at entry, copied to the BIOS data area */
+  uint16_t dxIn;            /* DX at entry, copied to the BIOS data area */
   
                     /* Mask bits:
                         0 call if mouse moves
@@ -29,7 +29,7 @@ miceHandler(uint16_t mask,uint16_t buttons,uint16_t x,uint16_t y,uint16_t dx,uin
                         5 call if middle button pressed (Mouse Systems/Logitech/Genius mouse)
                         6 call if middle button released (Mouse Systems/Logitech/Genius mouse)
                         7-15 unused */
-  if ((in_AX & 3) != 0) {
+  if ((axIn & 3) != 0) {
                     /* WARNING: Read-only address (ram,0x00010104) is written */
                     /* WARNING: Read-only address (ram,0x00010106) is written */
                     /* WARNING: Read-only address (ram,0x000100fe) is written */
@@ -41,9 +41,9 @@ miceHandler(uint16_t mask,uint16_t buttons,uint16_t x,uint16_t y,uint16_t dx,uin
     uRam000100f6 = 0x3a17;
     uRam00010104 = _SS;
     puRam00010106 = &stk_fff0;
-    uRam000100fa = in_CX;
-    uRam000100fc = in_DX;
-    uRam000100fe = in_AX;
+    uRam000100fa = cxIn;
+    uRam000100fc = dxIn;
+    uRam000100fe = axIn;
     videoMiceEvent(uRam000000fa,uRam000000fc,uRam000000fe);
   }
   return;

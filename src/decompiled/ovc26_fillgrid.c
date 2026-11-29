@@ -292,7 +292,7 @@ ovc26_usesRandBelow(int entityIndex,uint16_t outFlag,uint16_t outFlagSeg,uint16_
   int entitiesOfs;          /* (int)Entities, the base the body reads through */
   int stepX;                /* ovr_ovc07_signum(destX - x): -1, 0 or 1 */
   char diArg;
-  short *psStack_c;
+  short *signPtr;           /* ovr_ovc07_signum's result, the row delta */
   byte bStack_7;
   
   entitiesOfs = (int)Entities;
@@ -308,20 +308,20 @@ ovc26_usesRandBelow(int entityIndex,uint16_t outFlag,uint16_t outFlagSeg,uint16_
         destX = ((entity_t *)entitiesOfs)[entityIndex].base.destX;
         destY = ((entity_t *)entitiesOfs)[entityIndex].base.destY;
         stepX = ovr_ovc07_signum(((entity_t *)stepX)[entityIndex].base.destX - entX);
-        psStack_c = (short *)ovr_ovc07_signum((Entities)[entityIndex].base.destY -
+        signPtr = (short *)ovr_ovc07_signum((Entities)[entityIndex].base.destY -
                                               entY);
-        mapPtr = psStack_c;
+        mapPtr = signPtr;
         if ((stepX != 0) &&
            (mapPtr = (*(short (*) [60] [148])GMapFlags)[entY] + entX + stepX,
            (mapPtr[0x94] & 3U) == 0)) {
           stepX = 0;
         }
-        if ((psStack_c != (short *)0x0) &&
-           (mapPtr = (*(short (*) [60] [148])GMapFlags)[entY + (int)psStack_c] + entX,
+        if ((signPtr != (short *)0x0) &&
+           (mapPtr = (*(short (*) [60] [148])GMapFlags)[entY + (int)signPtr] + entX,
            (mapPtr[0x94] & 3U) == 0)) {
-          psStack_c = (short *)0x0;
+          signPtr = (short *)0x0;
         }
-        if ((stepX == 0) && (psStack_c == (short *)0x0)) {
+        if ((stepX == 0) && (signPtr == (short *)0x0)) {
           result = (uint)mapPtr & 0xff00;
         }
         else {
@@ -331,7 +331,7 @@ ovc26_usesRandBelow(int entityIndex,uint16_t outFlag,uint16_t outFlagSeg,uint16_
               stepX = 0;
             }
             else {
-              psStack_c = (short *)0x0;
+              signPtr = (short *)0x0;
             }
           }
           if (stepX == 0) {
@@ -340,14 +340,14 @@ ovc26_usesRandBelow(int entityIndex,uint16_t outFlag,uint16_t outFlagSeg,uint16_
           else {
             bStack_7 = 0xa0;
           }
-          unitType = ovr_ovc45_getUnitType(entX + stepX,entY + (int)psStack_c);
+          unitType = ovr_ovc45_getUnitType(entX + stepX,entY + (int)signPtr);
           if ((BuildingTypes[unitType].flags & 0xc) == 0) {
             ovr_createConstructionRecordFar
-                      (bStack_7,entX + stepX,entY + (int)psStack_c,(uint8_t *)CONCAT22(outFlagSeg,outFlag),AGNT_FIELD(&(Entities)[entityIndex], base.entity, 3),diArg,0,0,0);
+                      (bStack_7,entX + stepX,entY + (int)signPtr,(uint8_t *)CONCAT22(outFlagSeg,outFlag),AGNT_FIELD(&(Entities)[entityIndex], base.entity, 3),diArg,0,0,0);
             ovr_attact_usesEntities
-                      (entityIndex,entX + stepX,entY + (int)psStack_c,flagsOfs,flagsSeg,0,0,0,0);
+                      (entityIndex,entX + stepX,entY + (int)signPtr,flagsOfs,flagsSeg,0,0,0,0);
             (Entities)[entityIndex].base.targetX = entX + stepX;
-            (Entities)[entityIndex].base.targetY = entY + (int)psStack_c;
+            (Entities)[entityIndex].base.targetY = entY + (int)signPtr;
             flagPtr = (byte *)((uint8_t *)&(Entities)[entityIndex] + 0x33);
             *flagPtr = *flagPtr | 2;
             flagPtr = (byte *)((uint8_t *)&(Entities)[entityIndex] + 0x33);

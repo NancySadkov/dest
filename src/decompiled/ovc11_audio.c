@@ -526,7 +526,7 @@ void __cdecl16far musInit(void)
   bool installed;           /* whether the driver reports itself installed */
   undefined1 extraout_AH;
   undefined1 extraout_AH_00;
-  uint8_t *in_DX;
+  uint8_t *drvSegPtr;        /* the driver record's segment half from DX */
   int recOfs;
   int sizeArg;              /* the driver's reported size, from SI */
   uint16_t recSeg;
@@ -546,12 +546,12 @@ void __cdecl16far musInit(void)
     if (((uint16_t *)&musDriver0Ofs)[sizeArg * 2] != 0 ||
         ((uint16_t *)&musDriver0Seg)[sizeArg * 2] != 0) {
       MidGfxOfs = ovr_stshLoadGfx(cmidpakComOfs);
-      MidGfxSeg = (uint16_t)in_DX;   /* hand fix: segment is 16-bit */
+      MidGfxSeg = (uint16_t)drvSegPtr;   /* hand fix: segment is 16-bit */
       MIDHandle.ofs =
            audio_usesAlignToSeg
-                     ((uint8_t *)CONCAT22(*(uint16_t *)((char *)cmidpakComOfs + 5),in_DX),
+                     ((uint8_t *)CONCAT22(*(uint16_t *)((char *)cmidpakComOfs + 5),drvSegPtr),
                       *(uint16_t *)((char *)cmidpakComOfs + 7),size);
-      MIDHandle.seg = (uint16_t)in_DX;
+      MIDHandle.seg = (uint16_t)drvSegPtr;
       ovr_ovc20_compute1(cmidpakComOfs,cmidpakComSeg);
       handle.seg = ((uint16_t *)&musDriver0Seg)[sizeArg * 2];
       handle.ofs = ((uint16_t *)&musDriver0Ofs)[sizeArg * 2];
@@ -559,17 +559,17 @@ void __cdecl16far musInit(void)
       recSeg = (uint16_t)
               ((ulong)*(uint32_t *)((uint16_t *)&musDriver0Ofs + sizeArg * 2) >> 0x10);
       recOfs = (int)*(uint32_t *)((uint16_t *)&musDriver0Ofs + sizeArg * 2);
-      MusGfxSeg = (uint16_t)in_DX;   /* hand fix: segment is 16-bit */
+      MusGfxSeg = (uint16_t)drvSegPtr;   /* hand fix: segment is 16-bit */
       MusHandle_07ca = audio_usesAlignToSeg
-                            ((uint8_t *)CONCAT22(*(uint16_t *)(recOfs + 5),in_DX),
+                            ((uint8_t *)CONCAT22(*(uint16_t *)(recOfs + 5),drvSegPtr),
                              *(uint16_t *)(recOfs + 7),size);
-      MusHandleSeg_07cc = (uint16_t)in_DX;   /* hand fix: segment is 16-bit */
+      MusHandleSeg_07cc = (uint16_t)drvSegPtr;   /* hand fix: segment is 16-bit */
       ovr_ovc20_compute1((char *)((uint16_t *)&musDriver0Ofs)[sizeArg * 2],
                          ((uint16_t *)&musDriver0Seg)[sizeArg * 2]);
       handle_00.seg = midpakAd.seg;
       handle_00.ofs = midpakAd.ofs;
       MusDrvOfs = ovr_stshLoadGfx(handle_00);
-      MusDrvSeg = (uint16_t)in_DX;   /* hand fix: segment is 16-bit */
+      MusDrvSeg = (uint16_t)drvSegPtr;   /* hand fix: segment is 16-bit */
       ovr_ovc20_compute1((char *)midpakAd.ofs,midpakAd.seg);
       installed = audio_init(MIDHandle.seg);
       if (CONCAT11(extraout_AH_00,installed) == 0) {

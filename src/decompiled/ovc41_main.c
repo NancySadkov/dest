@@ -1280,7 +1280,7 @@ undefined1 __cdecl16far ovc41_textParalyzed(agnt_t far *source,agnt_t far *victi
   uint16_t stashSeg;
   uint16_t sfxPan;
   uint16_t roll;
-  uint16_t in_DX;
+  uint16_t dxVal;           /* DX at entry, passed through to the helpers */
   agnt_t far *agnt;
   agnt_t far *agnt_00;
   char *victimSegWord;
@@ -1318,12 +1318,12 @@ undefined1 __cdecl16far ovc41_textParalyzed(agnt_t far *source,agnt_t far *victi
       textPtr = ovr_agnt_statusText(agnt_00,(char *)CONCAT13((char)((uint)&victimName >> 8),
                                                             CONCAT12((char)&victimName,sourceSeg)),0);
       textLo = SUB21(textPtr,0);
-      stashSeg = in_DX;
+      stashSeg = dxVal;
       textPtr = ovr_agnt_statusText(agnt,(char *)CONCAT22(&sourceName,victimSegWord),0);
-      stashOfs = ovr_ovc15_usesStshRealloc(textPtr,in_DX,textLo,stashSeg,savedSeg,0,0,0);
+      stashOfs = ovr_ovc15_usesStshRealloc(textPtr,dxVal,textLo,stashSeg,savedSeg,0,0,0);
       textPtr = ovr_stsprintf(msg,(char *)CONCAT22(0x6f63,_SS),
-                             (char *)CONCAT22(stashOfs,(char *)0x26510),in_DX);
-      ovr_uiNotify(textPtr,in_DX,0);
+                             (char *)CONCAT22(stashOfs,(char *)0x26510),dxVal);
+      ovr_uiNotify(textPtr,dxVal,0);
       sfxPan = ovr_audio_panFromX(agnt,victimSeg);
       ovr_play_sfxU(3,0,sfxPan,(char)sfxPan,0);
       OVC41_6a8f_01e7_entry(agnt,victimSeg);
@@ -1338,12 +1338,12 @@ undefined1 __cdecl16far ovc41_textParalyzed(agnt_t far *source,agnt_t far *victi
       textPtr = ovr_agnt_statusText(agnt_00,(char *)CONCAT13((char)((uint)&victimName >> 8),
                                                             CONCAT12((char)&victimName,sourceSeg)),0);
       textLo = SUB21(textPtr,0);
-      stashSeg = in_DX;
+      stashSeg = dxVal;
       textPtr = ovr_agnt_statusText(agnt,(char *)CONCAT22(&sourceName,victimSegWord),0);
-      stashOfs = ovr_ovc15_usesStshRealloc(textPtr,in_DX,textLo,stashSeg,savedSeg,0,0,0);
+      stashOfs = ovr_ovc15_usesStshRealloc(textPtr,dxVal,textLo,stashSeg,savedSeg,0,0,0);
       textPtr = ovr_stsprintf(msg,(char *)CONCAT22(0x6f7a,_SS),
-                             (char *)CONCAT22(stashOfs,(char *)0x26510),in_DX);
-      ovr_uiNotify(textPtr,in_DX,0);
+                             (char *)CONCAT22(stashOfs,(char *)0x26510),dxVal);
+      ovr_uiNotify(textPtr,dxVal,0);
       agnt->flags = agnt->flags | 0x800;
       sfxPan = ovr_audio_panFromX(agnt,victimSeg);
       ovr_play_sfxU(0x1b,0,sfxPan,(char)sfxPan,0);
@@ -1396,11 +1396,11 @@ undefined1 __cdecl16far ovc41_textParalyzed(agnt_t far *source,agnt_t far *victi
       blitSegLo = (undefined1)GSavedBlitSeg;
       statusText = ovr_agnt_statusText(agnt,(char *)CONCAT13((char)((uint)&sourceName >> 8),
                                                          CONCAT12((char)&sourceName,victimSegWord)),0);
-      stashOfs = ovr_ovc15_usesStshRealloc(statusText,in_DX,blitSegLo,0,0,0,0,0);
+      stashOfs = ovr_ovc15_usesStshRealloc(statusText,dxVal,blitSegLo,0,0,0,0,0);
       notifyText = ovr_stsprintf(msg,(char *)CONCAT22(0x6f8e,_SS),
                              (char *)CONCAT13((char)((uint)stashOfs >> 8),
-                                              CONCAT12((char)stashOfs,0x2410)),(char)stashOfs,in_DX);
-      ovr_uiNotify(notifyText,in_DX,0);
+                                              CONCAT12((char)stashOfs,0x2410)),(char)stashOfs,dxVal);
+      ovr_uiNotify(notifyText,dxVal,0);
       agnt_00->faction = agnt_00->gdata->ai;
       ovc41_advanceAnimFrame(agnt_00,(char)((ulong)source >> 0x10));
       ovr_attact_usesLDIV_at_2();

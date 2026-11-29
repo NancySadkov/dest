@@ -1605,13 +1605,13 @@ void __cdecl16far copyProtectionCheck(void)
   uint16_t fontOfs;         /* Font03.ofs, the text font's offset */
   char *msgPtr;             /* ovr_stsprintf's result, handed to blitText */
   char *bufPtr;             /* ovr_stshAlloc(2), the answer buffer */
-  byte *in_DX;
+  byte *dxOfs;               /* the offset half the image holds in DX at entry */
   uint16_t fontSeg;         /* Font03.seg */
   uint8_t colour;           /* 0xde, the text colour */
   far_t handle;
   static char msg[64];   /* DGROUP-backed formatting buffer */
   uint16_t input;
-  byte *pbStack_a;
+  byte *dxSpare;             /* a copy of dxOfs, never read */
   char *bufW;               /* the answer buffer as a far pointer */
   uint8_t attempts;
   uint8_t codes;
@@ -1640,7 +1640,7 @@ void __cdecl16far copyProtectionCheck(void)
       fontSeg = Font03.seg;
       msgPtr = ovr_stsprintf(msg,(char *)CONCAT22(0x6cd,_SS),
                              (char *)(ulong)CONCAT12(*(undefined1 *)(codes + 0x51a),0x2410));
-      ovr_blitText(msgPtr,(byte *)CONCAT22(fontOfs,in_DX),fontSeg,colour);
+      ovr_blitText(msgPtr,(byte *)CONCAT22(fontOfs,dxOfs),fontSeg,colour);
       TextBlitX = 0x16;
       TextBlitY = 0x43;
       colour = 0xde;
@@ -1648,20 +1648,20 @@ void __cdecl16far copyProtectionCheck(void)
       fontSeg = Font03.seg;
       msgPtr = ovr_stsprintf(msg,(char *)CONCAT22(0x6ed,_SS),
                              (char *)(ulong)CONCAT12(*(undefined1 *)(codes + 0x533),0x2410));
-      ovr_blitText(msgPtr,(byte *)CONCAT22(fontOfs,in_DX),fontSeg,colour);
+      ovr_blitText(msgPtr,(byte *)CONCAT22(fontOfs,dxOfs),fontSeg,colour);
       TextBlitX = 0x16;
       TextBlitY = 0x57;
       ovr_blitText((char *)(char *)"Enter the first word.",
                    (byte *)CONCAT22(Font03.ofs,(char *)0x26510),Font03.seg,0xde);
-      pbStack_a = (byte *)0x0;
+      dxSpare = (byte *)0x0;
       input = 0;
       bufPtr = ovr_stshAlloc(2);
-      bufW = (char *)CONCAT22(in_DX,bufPtr);
+      bufW = (char *)CONCAT22(dxOfs,bufPtr);
       *bufW = *(char *)*(uint32_t *)((uint)codes * 4 + 0x54c);
       bufPtr[1] = '\0';
-      input = (uint16_t)ovr_uiReadString((char *)0x0,0,6,bufPtr,(uint16_t)in_DX,0);
-      pbStack_a = in_DX;
-      init_normalizeName((uint32_t)CONCAT22(in_DX,input));
+      input = (uint16_t)ovr_uiReadString((char *)0x0,0,6,bufPtr,(uint16_t)dxOfs,0);
+      dxSpare = dxOfs;
+      init_normalizeName((uint32_t)CONCAT22(dxOfs,input));
       if (UserWantsExit != '\0') {
         if (SaveAuto != '\0') {
           ovr_stSave();
@@ -1669,13 +1669,13 @@ void __cdecl16far copyProtectionCheck(void)
                     /* WARNING: Subroutine does not return */
         ovr_stExit(0);
       }
-      if (input != 0 || pbStack_a != (byte *)0x0) break;
+      if (input != 0 || dxSpare != (byte *)0x0) break;
       attempts = attempts + 0x1;
     }
-    _fstricmp((char *)CONCAT22(pbStack_a,input),
+    _fstricmp((char *)CONCAT22(dxSpare,input),
               (char *)CONCAT22(*(uint16_t *)((uint)codes * 4 + 0x54e),
                                (char *)*(uint16_t *)((uint)codes * 4 + 0x54c)));
-    handle.seg = (uint16_t)pbStack_a;
+    handle.seg = (uint16_t)dxSpare;
     handle.ofs = input;
     ovr_stshFree(handle);
     ovr_saveui_blitPanel();
