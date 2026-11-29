@@ -213,7 +213,7 @@ void __cdecl16far constr_blitRawToScreen(brect_t far *rect)
 
 /* [R4] calls blitRect */
 
-void __cdecl16far constr_usesBlitRect(void)
+void __cdecl16far constr_redrawBattleView(void)
 
 {
   bool bVar1;
@@ -360,9 +360,9 @@ void __cdecl16far constr_usesScreenOriginY(uint16_t rect,uint16_t type,uint16_t 
       }
       mapRes = constr_checkPlacement(col + GfxRndSeed,GfxRndSeed2);
       if ((char)mapRes != '\0') {
-        ovr_ovc07_usesLDIV_at_
+        ovr_ovc07_clipAndDrawLine
                   (*(int *)(&mapSquareLeftX[sq]),ScreenOriginY[0] - smoothL,*(int *)(&mapSquareRightX[sq]),ScreenOriginY[0] - smoothR,(char)fillColor + 0xfe,(brect_t *)rect,0);
-        ovr_ovc07_usesLDIV_at_
+        ovr_ovc07_clipAndDrawLine
                   (*(int *)(&mapSquareLeftX[sq]),(ScreenOriginY[0] - smoothL) + 1,*(int *)(&mapSquareRightX[sq]),(ScreenOriginY[0] - smoothR) + 1,(char)fillColor + 0xff,(brect_t *)rect,0);
       }
     }
@@ -1377,7 +1377,7 @@ void __cdecl16far constr_usesBlitGfxRect2(void)
         }
         mapFlagRes = constr_checkPlacement(column + GfxRndSeed,GfxRndSeed2);
         if ((char)mapFlagRes != '\0') {
-          ovr_ovc07_usesLDIV_at_
+          ovr_ovc07_clipAndDrawLine
                     (((uint16_t *)SquareLeftX)[sq],RowScreenY[0] - smoothLeft,((uint16_t *)SquareRightX)[sq],RowScreenY[0] - smoothRight,(char)fillColor + 0xff,(brect_t *)(BlitRects + 3),0);
         }
       }

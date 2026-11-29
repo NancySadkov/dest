@@ -8,7 +8,7 @@
 
 
 /* 3a5b:0000 */
-void __cdecl16far audio_usesLDIV_at_(void)
+void __cdecl16far audio_scheduleAmbient(void)
 
 {
   bool soundPlaying;

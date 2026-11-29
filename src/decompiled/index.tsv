@@ -305,10 +305,10 @@ ovc02_draw	2e25:0217	draw_usesCrossBlitX	46	ok	ovc02_draw.c	void __cdecl16far dr
 ovc02_draw	2e25:0245	draw_compute3	21	ok	ovc02_draw.c	uint __cdecl16far draw_compute3(int x,...);
 ovc02_draw	2e25:025a	draw_textTalkwin9Lbm	515	ok	ovc02_draw.c	void __cdecl16far draw_textTalkwin9Lbm(void);
 ovc02_draw	2e25:046b	draw_usesBlitLoadRleGfx	264	ok	ovc02_draw.c	void __cdecl16far draw_usesBlitLoadRleGfx(void);
-ovc02_draw	2e25:0573	draw_usesBlitLoadRleGfx2	118	ok	ovc02_draw.c	void __cdecl16far draw_usesBlitLoadRleGfx2(void);
+ovc02_draw	2e25:0573	draw_flushCrossBlit	118	ok	ovc02_draw.c	void __cdecl16far draw_flushCrossBlit(void);
 ovc02_draw	2e25:05e9	draw_advanceRecordFrames	847	ok	ovc02_draw.c	void __cdecl16far draw_advanceRecordFrames(void);
 ovc02_draw	2e25:0938	draw_usesPrintf	409	ok	ovc02_draw.c	void __cdecl16far draw_usesPrintf(void);
-ovc02_draw	2e25:0ad1	draw_usesResetTextBlitCycle	14	ok	ovc02_draw.c	void __cdecl16far draw_usesResetTextBlitCycle(void);
+ovc02_draw	2e25:0ad1	draw_resetTextCycle	14	ok	ovc02_draw.c	void __cdecl16far draw_resetTextCycle(void);
 ovc02_draw	2e25:0adf	gameProcessKey	598	ok	ovc02_draw.c	uint16_t __cdecl16far gameProcessKey(void);
 ovc02_draw	2e25:0d35	draw_usesGameProcessKey	456	ok	ovc02_draw.c	uint16_t __cdecl16far draw_usesGameProcessKey(void);
 ovc02_draw	2e25:0efd	draw_usesBlitLoadRleGfx3	458	ok	ovc02_draw.c	void __cdecl16far draw_usesBlitLoadRleGfx3(int menuIndex,...);
@@ -361,7 +361,7 @@ ovc07_gfxutil	32c9:0000	ovc07_swapWords	38	ok	ovc07_gfxutil.c	void __cdecl16far 
 ovc07_gfxutil	32c9:0026	ovc07_signum	30	ok	ovc07_gfxutil.c	undefined2 __cdecl16far ovc07_signum(int value,...);
 ovc07_gfxutil	32c9:0044	ovc07_usesBiosReadKey	896	ok	ovc07_gfxutil.c	void __cdecl16far ovc07_usesBiosReadKey(int x1,int y1,int x2,int y2,int x3,int y3,uint16_t rectSeg,brect_t *rect,...);
 ovc07_gfxutil	32c9:03c4	ovc07_usesFillRect	162	ok	ovc07_gfxutil.c	void __cdecl16far ovc07_usesFillRect(int x1,int y1,int x2,int y2,uint16_t colour,brect_t *rect,...);
-ovc07_gfxutil	32c9:0466	ovc07_usesLDIV_at_	610	ok	ovc07_gfxutil.c	void __cdecl16far ovc07_usesLDIV_at_(int ofs1,int row1,int ofs2,int row2,uint8_t colour,brect_t *rect,...);
+ovc07_gfxutil	32c9:0466	ovc07_clipAndDrawLine	610	ok	ovc07_gfxutil.c	void __cdecl16far ovc07_clipAndDrawLine(int ofs1,int row1,int ofs2,int row2,uint8_t colour,brect_t *rect,...);
 ovc08_init2	3338:0000	miceRestoreArea	254	ok	ovc08_init2.c	void __cdecl16far miceRestoreArea(brect_t *br,...);
 ovc08_init2	3338:00fe	miceSaveArea	295	ok	ovc08_init2.c	void __cdecl16far miceSaveArea(uint x,uint y,brect_t *br,...);
 ovc08_init2	3338:0225	miceUpdate	49	ok	ovc08_init2.c	void __cdecl16far miceUpdate(void);
@@ -410,7 +410,7 @@ ovc10_constr	36ce:023c	constr_usesSmoothPrev2	180	ok	ovc10_constr.c	void __cdecl
 ovc10_constr	36ce:02f0	constr_usesGOngoingBattle	35	ok	ovc10_constr.c	void __cdecl16far constr_usesGOngoingBattle(void);
 ovc10_constr	36ce:0313	blitRect	50	ok	ovc10_constr.c	void __cdecl16far blitRect(brect_t *br,...);
 ovc10_constr	36ce:0345	constr_blitRawToScreen	97	ok	ovc10_constr.c	void __cdecl16far constr_blitRawToScreen(brect_t *rect);
-ovc10_constr	36ce:03a6	constr_usesBlitRect	249	ok	ovc10_constr.c	void __cdecl16far constr_usesBlitRect(void);
+ovc10_constr	36ce:03a6	constr_redrawBattleView	249	ok	ovc10_constr.c	void __cdecl16far constr_redrawBattleView(void);
 ovc10_constr	36ce:049f	constr_compute1	37	ok	ovc10_constr.c	undefined2 __cdecl16far constr_compute1(uint8_t cornerA,uint8_t cornerB,uint8_t cornerC,byte flags,byte bit,...);
 ovc10_constr	36ce:04c4	constr_compute2	37	ok	ovc10_constr.c	undefined2 __cdecl16far constr_compute2(uint8_t cornerA,uint8_t cornerB,uint8_t cornerC,byte flags,byte bit);
 ovc10_constr	36ce:04e9	constr_usesScreenOriginY	1029	ok	ovc10_constr.c	void __cdecl16far constr_usesScreenOriginY(uint16_t rect,uint16_t type,...);
@@ -422,7 +422,7 @@ ovc10_constr	36ce:1efc	constr_usesBlitRect4	157	ok	ovc10_constr.c	void __cdecl16
 ovc10_constr	36ce:1f99	constr_usesBlitGfxRect2	4306	ok	ovc10_constr.c	void __cdecl16far constr_usesBlitGfxRect2(void);
 ovc10_constr	36ce:306b	constr_usesGMapFlags	263	ok	ovc10_constr.c	uint __cdecl16far constr_usesGMapFlags(int x,int y,...);
 ovc10_constr	36ce:3172	constr_placementQuality	624	ok	ovc10_constr.c	uint __cdecl16far constr_placementQuality(int x,int y,...);
-ovc11_audio	3a5b:0000	audio_usesLDIV_at_	623	ok	ovc11_audio.c	void __cdecl16far audio_usesLDIV_at_(void);
+ovc11_audio	3a5b:0000	audio_scheduleAmbient	623	ok	ovc11_audio.c	void __cdecl16far audio_scheduleAmbient(void);
 ovc11_audio	3a5b:026f	fmFreeAudio	191	ok	ovc11_audio.c	bool __cdecl16far fmFreeAudio(uint16_t force,...);
 ovc11_audio	3a5b:032e	stop_audio	32	ok	ovc11_audio.c	void __cdecl16far stop_audio(void);
 ovc11_audio	3a5b:034e	audio_isPlaying	48	ok	ovc11_audio.c	uint __cdecl16far audio_isPlaying(void);
@@ -499,14 +499,14 @@ ovc14_attact	3f0b:0451	attact_countPartyUnits	239	ok	ovc14_attact.c	int __cdecl1
 ovc14_attact	3f0b:0540	attact_textAbnormalProgramTermination	58	ok	ovc14_attact.c	uint16_t __cdecl16far attact_textAbnormalProgramTermination(uint16_t value,uint8_t partyIndex,...);
 ovc14_attact	3f0b:057a	clearSquareRecords	11	ok	ovc14_attact.c	void __cdecl16far clearSquareRecords(void);
 ovc14_attact	3f0b:0585	attact_usesSquareRecCount	90	ok	ovc14_attact.c	int __cdecl16far attact_usesSquareRecCount(int x,int y,...);
-ovc14_attact	3f0b:05df	attact_usesSquareRecCount2	166	ok	ovc14_attact.c	void __cdecl16far attact_usesSquareRecCount2(void);
+ovc14_attact	3f0b:05df	attact_findSquareRecord	166	ok	ovc14_attact.c	void __cdecl16far attact_findSquareRecord(void);
 ovc14_attact	3f0b:0685	attact_usesAgntFlag1	426	ok	ovc14_attact.c	void __cdecl16far attact_usesAgntFlag1(void);
 ovc14_attact	3f0b:082f	attact_usesBDADailyTimeCounter	81	ok	ovc14_attact.c	ulong * __cdecl16far attact_usesBDADailyTimeCounter(ulong *__return_storage_ptr__,ulong prevTick,...);
 ovc14_attact	3f0b:0880	attact_decrementCounter	20	ok	ovc14_attact.c	void __cdecl16far attact_decrementCounter(char *counter);
 ovc14_attact	3f0b:0894	attact_usesAgntCount	173	ok	ovc14_attact.c	int __cdecl16far attact_usesAgntCount(int ownerIndex);
 ovc14_attact	3f0b:0941	attact_usesAlignUp4	413	ok	ovc14_attact.c	void __cdecl16far attact_usesAlignUp4(uint16_t x,uint16_t y,char partyIndex,uint32_t flags,...);
 ovc14_attact	3f0b:0ade	attact_initEntity	332	ok	ovc14_attact.c	void __cdecl16far attact_initEntity(int entityIndex,uint16_t destX,uint16_t destY,uint16_t flagsOfs,uint16_t flagsSeg,...);
-ovc14_attact	3f0b:0c2a	attact_usesGMapFlags3	221	ok	ovc14_attact.c	void __stdcall16far attact_usesGMapFlags3(void);
+ovc14_attact	3f0b:0c2a	attact_reportEngagements	221	ok	ovc14_attact.c	void __stdcall16far attact_reportEngagements(void);
 ovc14_attact	3f0b:1082	attact_usesAlignUp42	2172	ok	ovc14_attact.c	void __cdecl16far attact_usesAlignUp42(void);
 ovc14_attact	3f0b:18fe	attact_updateAttractEntry	305	ok	ovc14_attact.c	void __cdecl16far attact_updateAttractEntry(int itemIndex,int force,...);
 ovc14_attact	3f0b:1a2f	attact_textArena	461	ok	ovc14_attact.c	bool __cdecl16far attact_textArena(uint16_t *foundIndexOut,int mode,uint8_t partyIndex,uint16_t x,uint16_t y);
@@ -671,7 +671,7 @@ ovc21_manage	4d05:1bee	manage_settlementScreen	1052	fail	ovc21_manage.c	Exceptio
 
 ovc21_manage	4d05:217a	litoa10	312	ok	ovc21_manage.c	char * __cdecl16far litoa10(char *buf,long n,...);
 ovc21_manage	4d05:22b3	manage_4d05_22cf_entry	28	ok	ovc21_manage.c	void __cdecl16far manage_4d05_22cf_entry(void);
-ovc21_manage	4d05:22cf	manage_usesEntities	155	ok	ovc21_manage.c	void manage_usesEntities(void);
+ovc21_manage	4d05:22cf	manage_countEntitiesInRange	155	ok	ovc21_manage.c	void manage_countEntitiesInRange(void);
 ovc21_manage	4d05:2371	manage_usesEntities2	81	ok	ovc21_manage.c	void __cdecl16far manage_usesEntities2(void);
 ovc21_manage	4d05:23c2	sub_OVC21_manage_c_23C2	58	ok	ovc21_manage.c	void __cdecl16far sub_OVC21_manage_c_23C2(void);
 ovc21_manage	4d05:23fc	manage_usesGUnitCount	75	ok	ovc21_manage.c	int __cdecl16far manage_usesGUnitCount(char partyIndex,char unitType,int *resource1Count,int *resource2Count,int *resource3Count,int *recordCount);

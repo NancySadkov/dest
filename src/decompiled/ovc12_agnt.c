@@ -1234,7 +1234,7 @@ void __cdecl16far agnt_drawCursorFrame(void)
     handle.ofs = (uint16_t)tempScreenOfs;
     ovr_stshFree(handle);
     if (constructionDirty != '\0') {
-      ovr_constr_usesBlitRect();
+      ovr_constr_redrawBattleView();
     }
   }
   return;

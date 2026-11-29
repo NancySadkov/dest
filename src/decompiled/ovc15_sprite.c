@@ -470,7 +470,7 @@ void __cdecl16far ovc15_removeEntity(uint entityIndex)
   if ((aiValue == '\0') && ((x != 0 || (y != 0)))) {
     ovr_attact_usesAlignUp4(x,y,partyIndex,0,partyIndex);
   }
-  ovr_attact_usesGMapFlags3();
+  ovr_attact_reportEngagements();
   return;
 }
 
@@ -671,7 +671,7 @@ ovc15_spawnEntity(uint16_t x,uint16_t y,uint16_t destX,uint16_t destY,byte ginde
     }
     newIdx = EntityCount;
     EntityCount = EntityCount + 1;
-    ovr_attact_usesGMapFlags3();
+    ovr_attact_reportEngagements();
     if (AgntFlag1 != false) {
       entSeg = (uint16_t)((ulong)Entities >> 0x10);
       peVar7 = Entities;
@@ -739,7 +739,7 @@ void __cdecl16far ovc15_usesLDIV_at_2(int entityIndex,byte gindex,char partySlot
       fieldFlags = (uint *)((int)&peVar6[entityIndex].base.frames + 3);
       *fieldFlags = *fieldFlags | 1;
     }
-    ovr_attact_usesGMapFlags3();
+    ovr_attact_reportEngagements();
     if (AgntFlag1 != false) {
       peVar9 = Entities;
       if (((GfxRndSeed - 2U <= ((peVar9 + entityIndex)->base).x) &&
@@ -831,7 +831,7 @@ void __cdecl16far ovc15_usesStExit(int entityIndex)
       newIndex = EntityCount;
       remaining = (uint)(Entities)[EntityCount].base.animFrame;
       EntityCount = EntityCount + 1;
-      ovr_attact_usesGMapFlags3();
+      ovr_attact_reportEngagements();
       if (AgntFlag1 != false) {
         toggle = '\0';
         agntIdx = 0;

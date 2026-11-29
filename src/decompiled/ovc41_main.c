@@ -893,7 +893,7 @@ void __cdecl16far ovc41_teardownGame(char playSound)
   if (DebugVerbose != false) {
     printf("%d \r",GGameState);
   }
-  ovr_attact_usesSquareRecCount2();
+  ovr_attact_findSquareRecord();
   GGameState = 0xd;
   if (DebugVerbose != false) {
     printf("%d \r",GGameState);
@@ -959,7 +959,7 @@ void __cdecl16far ovc41_enterLeaderView(void)
   ovr_gfxInitRand();
   ovr_resetTextBlitCycle();
   ovr_agnt_clear();
-  ovr_attact_usesSquareRecCount2();
+  ovr_attact_findSquareRecord();
   TextBlitDstSeg = 0xa000;
   for (menuIndex = 0; menuIndex < 5; menuIndex = menuIndex + 1) {
     ovr_draw_usesBlitLoadRleGfx3(menuIndex);
@@ -1114,7 +1114,7 @@ void __cdecl16far ovc41_cannotSeeTerrainNotice(void)
 void __cdecl16far ovc41_closeMenu(void)
 
 {
-  ovr_draw_usesBlitLoadRleGfx2();
+  ovr_draw_flushCrossBlit();
   GMenuItem = savedMenuItem;
   MenuMode = MenuModeSaved;
   ovc41_teardownGame('\0');

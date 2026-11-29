@@ -68,7 +68,7 @@ _DATA ends
     extrn _driver_scan1:far
     extrn _masked_memcpy:far
     extrn _draw_usesBlitLoadRleGfx:far
-    extrn _draw_usesBlitLoadRleGfx2:far
+    extrn _draw_flushCrossBlit:far
     extrn _draw_compute3:far
     extrn _draw_textArena:far
     extrn _draw_textProvidesMoreHousing:far
@@ -111,7 +111,7 @@ _DATA ends
     extrn _blitGfxN:far
     extrn _ovc07_fillTriangle:far
     extrn _ovc07_usesFillRect:far
-    extrn _ovc07_usesLDIV_at_:far
+    extrn _ovc07_clipAndDrawLine:far
     extrn _ovc07_signum:far
     extrn _miceRestoreArea:far
     extrn _miceBlitRect:far
@@ -148,7 +148,7 @@ _DATA ends
     extrn _init_setMapCell:far
     extrn _init_usesRandBelow:far
     extrn _constr_checkPlacement:far
-    extrn _constr_usesBlitRect:far
+    extrn _constr_redrawBattleView:far
     extrn _constr_flushDirtyRects:far
     extrn _blitRect:far
     extrn _constr_usesBlitRect4:far
@@ -164,7 +164,7 @@ _DATA ends
     extrn _play_sfxU:far
     extrn _audio_isPlaying:far
     extrn _fmFreeAudio:far
-    extrn _audio_usesLDIV_at_:far
+    extrn _audio_scheduleAmbient:far
     extrn _ovr_midGetSequenceStatus_entry:far
     extrn _audio_panFromX:far
     extrn _musInit:far
@@ -203,7 +203,7 @@ _DATA ends
     extrn _ovc13_blitAnimFrame:far
     extrn _ovc13_usesMiceBlitRect:far
     extrn _attact_refreshAgentState:far
-    extrn _attact_usesSquareRecCount2:far
+    extrn _attact_findSquareRecord:far
     extrn _clearSquareRecords:far
     extrn _attact_usesUpdSeason:far
     extrn _attact_tickDelta:far
@@ -220,7 +220,7 @@ _DATA ends
     extrn _attact_usesEntityCount:far
     extrn _attact_drawAverageBar:far
     extrn _attact_initEntity:far
-    extrn _attact_usesGMapFlags3:far
+    extrn _attact_reportEngagements:far
     extrn _attact_isBlocked:far
     extrn _attact_usesAlignUp4:far
     extrn _ovc15_spawnEntity:far
@@ -729,10 +729,10 @@ _ovr_draw_usesBlitLoadRleGfx proc far
     jmp _draw_usesBlitLoadRleGfx
 _ovr_draw_usesBlitLoadRleGfx endp
 
-    public _ovr_draw_usesBlitLoadRleGfx2
-_ovr_draw_usesBlitLoadRleGfx2 proc far
-    jmp _draw_usesBlitLoadRleGfx2
-_ovr_draw_usesBlitLoadRleGfx2 endp
+    public _ovr_draw_flushCrossBlit
+_ovr_draw_flushCrossBlit proc far
+    jmp _draw_flushCrossBlit
+_ovr_draw_flushCrossBlit endp
 
     public _ovr_draw_compute3
 _ovr_draw_compute3 proc far
@@ -944,10 +944,10 @@ _ovr_ovc07_usesFillRect proc far
     jmp _ovc07_usesFillRect
 _ovr_ovc07_usesFillRect endp
 
-    public _ovr_ovc07_usesLDIV_at_
-_ovr_ovc07_usesLDIV_at_ proc far
-    jmp _ovc07_usesLDIV_at_
-_ovr_ovc07_usesLDIV_at_ endp
+    public _ovr_ovc07_clipAndDrawLine
+_ovr_ovc07_clipAndDrawLine proc far
+    jmp _ovc07_clipAndDrawLine
+_ovr_ovc07_clipAndDrawLine endp
 
     public _ovr_ovc07_signum
 _ovr_ovc07_signum proc far
@@ -1129,10 +1129,10 @@ _ovr_constr_checkPlacement proc far
     jmp _constr_checkPlacement
 _ovr_constr_checkPlacement endp
 
-    public _ovr_constr_usesBlitRect
-_ovr_constr_usesBlitRect proc far
-    jmp _constr_usesBlitRect
-_ovr_constr_usesBlitRect endp
+    public _ovr_constr_redrawBattleView
+_ovr_constr_redrawBattleView proc far
+    jmp _constr_redrawBattleView
+_ovr_constr_redrawBattleView endp
 
     public _ovr_constr_flushDirtyRects
 _ovr_constr_flushDirtyRects proc far
@@ -1209,10 +1209,10 @@ _ovr_fmFreeAudio proc far
     jmp _fmFreeAudio
 _ovr_fmFreeAudio endp
 
-    public _ovr_audio_usesLDIV_at_
-_ovr_audio_usesLDIV_at_ proc far
-    jmp _audio_usesLDIV_at_
-_ovr_audio_usesLDIV_at_ endp
+    public _ovr_audio_scheduleAmbient
+_ovr_audio_scheduleAmbient proc far
+    jmp _audio_scheduleAmbient
+_ovr_audio_scheduleAmbient endp
 
     public _ovr_ovr_midGetSequenceStatus_ent
 _ovr_ovr_midGetSequenceStatus_ent proc far
@@ -1404,10 +1404,10 @@ _ovr_attact_refreshAgentState proc far
     jmp _attact_refreshAgentState
 _ovr_attact_refreshAgentState endp
 
-    public _ovr_attact_usesSquareRecCount2
-_ovr_attact_usesSquareRecCount2 proc far
-    jmp _attact_usesSquareRecCount2
-_ovr_attact_usesSquareRecCount2 endp
+    public _ovr_attact_findSquareRecord
+_ovr_attact_findSquareRecord proc far
+    jmp _attact_findSquareRecord
+_ovr_attact_findSquareRecord endp
 
     public _ovr_clearSquareRecords
 _ovr_clearSquareRecords proc far
@@ -1489,10 +1489,10 @@ _ovr_attact_initEntity proc far
     jmp _attact_initEntity
 _ovr_attact_initEntity endp
 
-    public _ovr_attact_usesGMapFlags3
-_ovr_attact_usesGMapFlags3 proc far
-    jmp _attact_usesGMapFlags3
-_ovr_attact_usesGMapFlags3 endp
+    public _ovr_attact_reportEngagements
+_ovr_attact_reportEngagements proc far
+    jmp _attact_reportEngagements
+_ovr_attact_reportEngagements endp
 
     public _ovr_attact_isBlocked
 _ovr_attact_isBlocked proc far

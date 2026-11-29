@@ -96,7 +96,7 @@ void __cdecl16far ovc30_nextWave(byte flags)
       ovr_inputUpdate((ulong)((uint)MessageDelay * 2 + 0x36));
     }
     if ((flags & 2) == 0) {
-      ovr_constr_usesBlitRect();
+      ovr_constr_redrawBattleView();
     }
   }
   return;

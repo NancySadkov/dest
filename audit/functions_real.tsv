@@ -287,7 +287,7 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 22a6:0138	ovr_driver_scan1	5	4	0	0	
 22a6:013d	ovr_masked_memcpy	5	153	0	0	
 22bb:0020	ovr_draw_usesBlitLoadRleGfx	5	3	0	0	
-22bb:0025	ovr_draw_usesBlitLoadRleGfx2	5	3	0	0	
+22bb:0025	ovr_draw_flushCrossBlit	5	3	0	0	
 22bb:002a	ovr_draw_compute3	5	4	0	0	
 22bb:002f	ovr_draw_textArena	5	3	0	0	
 22bb:0034	ovr_draw_textProvidesMoreHousing	5	3	0	0	
@@ -330,7 +330,7 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 22d3:0061	ovr_blitGfxN	5	695	4	4	0x3fcd,0*1;near*1;0,0x2e*1;0x3fcd,3*1
 22da:0020	ovr_ovc07_fillTriangle	5	4	0	0	
 22da:0025	ovr_ovc07_usesFillRect	5	3	0	0	
-22da:002a	ovr_ovc07_usesLDIV_at_	5	3	0	0	
+22da:002a	ovr_ovc07_clipAndDrawLine	5	3	0	0	
 22da:002f	ovr_ovc07_signum	5	633	4	4	0x3fcd,0*1;near*1;0,0x2e*1;0x3fcd,3*1
 22de:0020	ovr_miceRestoreArea	5	3	0	0	
 22de:0025	ovr_miceBlitRect	5	4	0	0	
@@ -367,7 +367,7 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 22e3:009d	ovr_init_setMapCell	5	14	0	0	
 22e3:00ac	ovr_init_usesRandBelow	5	364	2	2	0,0x2e*1;0x3fcd,3*1
 22ef:002a	ovr_constr_checkPlacement	5	8	0	0	
-22ef:0034	ovr_constr_usesBlitRect	5	4	0	0	
+22ef:0034	ovr_constr_redrawBattleView	5	4	0	0	
 22ef:0039	ovr_constr_flushDirtyRects	5	3	0	0	
 22ef:003e	ovr_blitRect	5	9	0	0	
 22ef:0048	ovr_constr_usesBlitRect4	5	4	0	0	
@@ -383,7 +383,7 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 22f8:002f	ovr_play_sfxU	5	1	0	0	
 22f8:0034	ovr_audio_isPlaying	5	4	0	0	
 22f8:0039	ovr_fmFreeAudio	5	4	0	0	
-22f8:003e	ovr_audio_usesLDIV_at_	5	3	0	0	
+22f8:003e	ovr_audio_scheduleAmbient	5	3	0	0	
 22f8:0043	ovr_ovr_midGetSequenceStatus_entry	5	3	0	0	
 22f8:0048	ovr_audio_panFromX	5	18	0	0	
 22f8:005c	ovr_musInit	5	108	0	0	
@@ -422,7 +422,7 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 230c:0039	ovr_ovc13_blitAnimFrame	5	18	0	0	
 230c:004d	ovr_ovc13_usesMiceBlitRect	5	125	0	0	
 2315:0020	ovr_attact_refreshAgentState	5	1	0	0	
-2315:0025	ovr_attact_usesSquareRecCount2	5	3	0	0	
+2315:0025	ovr_attact_findSquareRecord	5	3	0	0	
 2315:002a	ovr_clearSquareRecords	5	3	0	0	
 2315:002f	ovr_attact_usesUpdSeason	5	3	0	0	
 2315:0034	ovr_attact_tickDelta	5	4	0	0	
@@ -439,7 +439,7 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 2315:0070	ovr_attact_usesEntityCount	5	3	0	0	
 2315:0075	ovr_attact_drawAverageBar	5	3	0	0	
 2315:007a	ovr_attact_initEntity	5	3	0	0	
-2315:007f	ovr_attact_usesGMapFlags3	5	3	0	0	
+2315:007f	ovr_attact_reportEngagements	5	3	0	0	
 2315:0084	ovr_attact_isBlocked	5	29	0	0	
 2315:00a2	ovr_attact_usesAlignUp4	5	205	0	0	
 2322:0020	ovr_ovc15_spawnEntity	5	3	0	0	
@@ -766,10 +766,10 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 2e25:0245	draw_compute3	21	21	0	0	
 2e25:025a	draw_textTalkwin9Lbm	515	515	8	6	near*3;0x170,0x70*1;0x158,0x3e*1;0x118,0x20*1
 2e25:046b	draw_usesBlitLoadRleGfx	264	264	4	3	0x118,0x2a*2;0x128,0x20*1;0x128,0x25*1
-2e25:0573	draw_usesBlitLoadRleGfx2	118	118	2	2	0x118,0x2a*1;0x170,0x70*1
+2e25:0573	draw_flushCrossBlit	118	118	2	2	0x118,0x2a*1;0x170,0x70*1
 2e25:05e9	draw_advanceRecordFrames	847	847	9	9	0x158,0x34*1;0x1a0,0x34*1;0x140,0x20*1;0x198,0x25*1
 2e25:0938	draw_usesPrintf	409	409	13	8	0,0x2747*5;near*2;0x148,0x20*1;0x160,0x57*1
-2e25:0ad1	draw_usesResetTextBlitCycle	14	14	2	2	near*1;0xf8,0x48*1
+2e25:0ad1	draw_resetTextCycle	14	14	2	2	near*1;0xf8,0x48*1
 2e25:0adf	gameProcessKey	598	598	22	16	0x140,0x2a*2;0x128,0x25*2;0x128,0x20*2;0x230,0x93*2
 2e25:0d35	draw_usesGameProcessKey	456	456	16	6	near*6;0x128,0x20*3;0,0x2747*3;0xe0,0x61*2
 2e25:0efd	draw_usesBlitLoadRleGfx3	458	458	11	5	near*3;0xe0,0xa2*3;0xe0,0x101*3;0x118,0x2a*1
@@ -821,7 +821,7 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 32c9:0026	ovc07_signum	30	30	0	0	
 32c9:0044	ovc07_fillTriangle	896	896	8	5	near*3;0xe0,0x9d*2;0xe0,0xa2*1;0,0x2747*1
 32c9:03c4	ovc07_usesFillRect	162	162	1	1	0xe0,0xf2*1
-32c9:0466	ovc07_usesLDIV_at_	610	610	9	3	0,0x938*4;0,0x9c4*4;0xe0,0x101*1
+32c9:0466	ovc07_clipAndDrawLine	610	610	9	3	0,0x938*4;0,0x9c4*4;0xe0,0x101*1
 3338:0000	miceRestoreArea	254	254	1	1	0x18,0x2ec*1
 3338:00fe	miceSaveArea	295	295	1	1	0,0x261e*1
 3338:0225	miceUpdate	49	49	1	1	0xe0,0x48*1
@@ -870,7 +870,7 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 36ce:02f0	constr_usesGOngoingBattle	35	35	3	3	0x150,0x20*1;0x150,0x25*1;0x158,0x75*1
 36ce:0313	blitRect	50	50	1	1	0xe0,0x43*1
 36ce:0345	constr_blitRawToScreen	97	97	3	3	0x128,0x20*1;0xe0,0x43*1;0x128,0x25*1
-36ce:03a6	constr_usesBlitRect	249	249	15	11	0x128,0x20*2;0x128,0x25*2;near*2;0x128,0x43*2
+36ce:03a6	constr_redrawBattleView	249	249	15	11	0x128,0x20*2;0x128,0x25*2;near*2;0x128,0x43*2
 36ce:049f	constr_compute1	37	37	1	1	0xe0,0x3e*1
 36ce:04c4	constr_compute2	37	37	1	1	0xe0,0x39*1
 36ce:04e9	constr_usesScreenOriginY	1029	1029	20	5	near*12;0x120,0x20*4;0x120,0x2a*2;0x118,0x43*1
@@ -882,7 +882,7 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 36ce:1f99	constr_usesBlitGfxRect2	4306	4306	65	11	near*35;0x120,0x20*12;0x118,0x34*6;0x118,0x43*3
 36ce:306b	constr_checkPlacement	263	263	0	0	
 36ce:3172	constr_placementQuality	624	624	4	1	0xe0,0x39*4
-3a5b:0000	audio_usesLDIV_at_	623	623	24	6	0x170,0x5c*15;near*5;0xe0,0xbb*1;0x158,0x34*1
+3a5b:0000	audio_scheduleAmbient	623	623	24	6	0x170,0x5c*15;near*5;0xe0,0xbb*1;0x158,0x34*1
 3a5b:026f	fmFreeAudio	191	191	8	5	0xe0,0xbb*2;0x170,0x70*2;0xe0,0xb1*2;0xe0,0xe3*1
 3a5b:032e	stop_audio	32	32	1	1	near*1
 3a5b:034e	audio_isPlaying	48	48	2	2	0xe0,0xbb*1;0xe0,0xb1*1
@@ -959,14 +959,14 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 3f0b:0540	attact_textAbnormalProgramTermination	58	58	3	3	near*1;0,0x938*1;0,0x9c4*1
 3f0b:057a	clearSquareRecords	11	11	0	0	
 3f0b:0585	attact_usesSquareRecCount	90	90	0	0	
-3f0b:05df	attact_usesSquareRecCount2	166	166	2	1	0,0x261e*2
+3f0b:05df	attact_findSquareRecord	166	166	2	1	0,0x261e*2
 3f0b:0685	attact_refreshAgentState	426	426	9	5	near*3;0,0x25f6*2;0,0x26d7*2;0x160,0x57*1
 3f0b:082f	attact_tickDelta	81	81	0	0	
 3f0b:0880	attact_decrementCounter	20	20	0	0	
 3f0b:0894	attact_usesAgntCount	173	173	0	0	
 3f0b:0941	attact_usesAlignUp4	413	413	5	2	0x1a8,0x43*4;0x230,0x2f*1
 3f0b:0ade	attact_initEntity	332	332	2	1	near*2
-3f0b:0c2a	attact_usesGMapFlags3	221	1112	16	10	0x140,0x20*5;0x1a8,0x43*2;0x1a0,0x34*2;0xe0,0x93*1
+3f0b:0c2a	attact_reportEngagements	221	1112	16	10	0x140,0x20*5;0x1a8,0x43*2;0x1a0,0x34*2;0xe0,0x93*1
 3f0b:1082	attact_usesAlignUp42	2172	2172	40	16	near*12;0x1a8,0x43*8;0,0x2747*5;0x120,0x2f*2
 3f0b:18fe	attact_updateAttractEntry	305	305	7	6	0xf8,0x5c*2;0xf8,0x48*1;0x1a0,0x61*1;near*1
 3f0b:1a2f	attact_textArena	461	461	3	1	0x1a8,0x43*3
@@ -1130,7 +1130,7 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 4d05:1bee	manage_settlementScreen	1052	1402	24	9	near*10;0x170,0x7a*4;0x150,0x34*3;0x160,0x2a*2
 4d05:217a	litoa10	313	313	11	4	0,0x2d9b*4;0,0x26d7*3;0,0x9d3*2;0,0x9c4*2
 4d05:22b3	manage_4d05_22cf_entry	28	26	0	0	
-4d05:22cf	manage_usesEntities	160	161	0	0	
+4d05:22cf	manage_countEntitiesInRange	160	161	0	0	
 4d05:2371	manage_usesEntities2	139	139	0	0	
 4d05:23fc	manage_usesGUnitCount	75	325	0	0	
 4d05:2543	manage_findUnitRecord	687	435	0	0	

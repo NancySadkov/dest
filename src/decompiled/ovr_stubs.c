@@ -49,7 +49,7 @@
 /* 22a6:0138 -> driver_scan1 */
 /* 22a6:013d -> masked_memcpy */
 /* 22bb:0020 -> draw_usesBlitLoadRleGfx */
-/* 22bb:0025 -> draw_usesBlitLoadRleGfx2 */
+/* 22bb:0025 -> draw_flushCrossBlit */
 /* 22bb:002a -> draw_compute3 */
 /* 22bb:002f -> draw_textArena */
 /* 22bb:0034 -> draw_textProvidesMoreHousing */
@@ -92,7 +92,7 @@
 /* 22d3:0061 -> blitGfxN */
 /* 22da:0020 -> ovc07_fillTriangle */
 /* 22da:0025 -> ovc07_usesFillRect */
-/* 22da:002a -> ovc07_usesLDIV_at_ */
+/* 22da:002a -> ovc07_clipAndDrawLine */
 /* 22da:002f -> ovc07_signum */
 /* 22de:0020 -> miceRestoreArea */
 /* 22de:0025 -> miceBlitRect */
@@ -129,7 +129,7 @@
 /* 22e3:009d -> init_setMapCell */
 /* 22e3:00ac -> init_usesRandBelow */
 /* 22ef:002a -> constr_checkPlacement */
-/* 22ef:0034 -> constr_usesBlitRect */
+/* 22ef:0034 -> constr_redrawBattleView */
 /* 22ef:0039 -> constr_flushDirtyRects */
 /* 22ef:003e -> blitRect */
 /* 22ef:0048 -> constr_usesBlitRect4 */
@@ -145,7 +145,7 @@
 /* 22f8:002f -> play_sfxU */
 /* 22f8:0034 -> audio_isPlaying */
 /* 22f8:0039 -> fmFreeAudio */
-/* 22f8:003e -> audio_usesLDIV_at_ */
+/* 22f8:003e -> audio_scheduleAmbient */
 /* 22f8:0043 -> ovr_midGetSequenceStatus_entry */
 /* 22f8:0048 -> audio_panFromX */
 /* 22f8:005c -> musInit */
@@ -184,7 +184,7 @@
 /* 230c:0039 -> ovc13_blitAnimFrame */
 /* 230c:004d -> ovc13_usesMiceBlitRect */
 /* 2315:0020 -> attact_refreshAgentState */
-/* 2315:0025 -> attact_usesSquareRecCount2 */
+/* 2315:0025 -> attact_findSquareRecord */
 /* 2315:002a -> clearSquareRecords */
 /* 2315:002f -> attact_usesUpdSeason */
 /* 2315:0034 -> attact_tickDelta */
@@ -201,7 +201,7 @@
 /* 2315:0070 -> attact_usesEntityCount */
 /* 2315:0075 -> attact_drawAverageBar */
 /* 2315:007a -> attact_initEntity */
-/* 2315:007f -> attact_usesGMapFlags3 */
+/* 2315:007f -> attact_reportEngagements */
 /* 2315:0084 -> attact_isBlocked */
 /* 2315:00a2 -> attact_usesAlignUp4 */
 /* 2322:0020 -> ovc15_spawnEntity */

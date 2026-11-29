@@ -543,7 +543,7 @@ ovc40_showBackdropScreen
         break;
       }
       do {
-        ovr_audio_usesLDIV_at_();
+        ovr_audio_scheduleAmbient();
         if (*(int far *)((uint8_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs) +  2) != tickMark) break;
       } while (*(int far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs)   /* hand fix: the offset half is the address, not the far_t struct */ == waitStart);
       tickMark = *(int far *)((uint8_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs) +  2);
@@ -575,7 +575,7 @@ ovc40_showBackdropScreen
       ovr_miceBlitRect((brect_t *)(BlitRects + 1),0x10);
       do {
         do {
-          ovr_audio_usesLDIV_at_();
+          ovr_audio_scheduleAmbient();
           mouseCfg = ovr_init2_pollMouse
                             ((uint16_t *)&clickX,(uint16_t *)
                              CONCAT13((char)((uint)&clickY >> 8),CONCAT12((char)&clickY,_SS)),0);

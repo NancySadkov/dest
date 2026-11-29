@@ -2766,7 +2766,7 @@ void __cdecl16far ovc22_spawnForLeaders(void)
     }
   }
   if (outFlag == 0x0) {
-    ovr_constr_usesBlitRect();
+    ovr_constr_redrawBattleView();
   }
   else {
     ovr_constr_flushDirtyRects();

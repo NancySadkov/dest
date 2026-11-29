@@ -252,7 +252,7 @@ void __cdecl16far ovc07_usesFillRect(int x1, int y1, int x2, int y2, uint16_t co
 /* [R4] calls LDIV_at_ */
 
 void __cdecl16far
-ovc07_usesLDIV_at_(int ofs1,int row1,int ofs2,int row2,uint8_t colour,brect_t *rect,uint16_t arg7)
+ovc07_clipAndDrawLine(int ofs1,int row1,int ofs2,int row2,uint8_t colour,brect_t *rect,uint16_t arg7)
 
 {
   uint8_t *clipX0;          /* rect->x, the left clip edge */

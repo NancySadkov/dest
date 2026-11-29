@@ -316,7 +316,7 @@ int __cdecl16far attact_usesSquareRecCount(int x,int y)
 
 /* [R6] touches SquareRecCount, SquareRecX */
 
-void __cdecl16far attact_usesSquareRecCount2(void)
+void __cdecl16far attact_findSquareRecord(void)
 
 {
   uint recIdx;              /* 0 .. SquareRecCount, the record being matched */
@@ -585,7 +585,7 @@ attact_initEntity(int entityIndex,uint16_t destX,uint16_t destY,uint16_t flagsOf
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 /* [R6] touches GMapFlags, EntityCount */
 
-void __stdcall16far attact_usesGMapFlags3(void)
+void __stdcall16far attact_reportEngagements(void)
 
 {
   /* Re-derived from 3f0b:0c2a (1112 bytes, sub sp,0x5c).  Clears the 0x3000 bits, stamps
@@ -753,8 +753,8 @@ void __cdecl16far attact_usesAlignUp42(void)
         segArg = 0x1000;
         printf("%d %d %d  \r",GGameState,debugEmptyCellCount,debugStaleTickCount);
       }
-      /* 0x17cc: call 0xc2a - attact_usesGMapFlags3, no arguments. */
-      attact_usesGMapFlags3();
+      /* 0x17cc: call 0xc2a - attact_reportEngagements, no arguments. */
+      attact_reportEngagements();
       GGameState = 0x3d;
       if (DebugVerbose != false) {
         printf("%d %d %d  \r",GGameState,debugEmptyCellCount,debugStaleTickCount);
@@ -769,11 +769,11 @@ void __cdecl16far attact_usesAlignUp42(void)
       GGameState = 0x1f;
       if (reported != 0x0) {
         segArg = 0x22ef;
-        ovr_constr_usesBlitRect();
+        ovr_constr_redrawBattleView();
         GGameState = 0x13;
       }
-      /* 0x1873: call 0x5df - attact_usesSquareRecCount2, no arguments. */
-      attact_usesSquareRecCount2();
+      /* 0x1873: call 0x5df - attact_findSquareRecord, no arguments. */
+      attact_findSquareRecord();
       GGameState = 0x1d;
       for (reportIdx = 0; (int)reportIdx < 5; reportIdx = reportIdx + 1) {
         if ((&reportedUnits)[reportIdx] != 0x0) {

@@ -78,7 +78,7 @@ void __cdecl16far save_usesCalcSeasonPalette(void)
                                         (GUnits)[unitIdx].y + 1);
       }
     }
-    ovr_attact_usesGMapFlags3();
+    ovr_attact_reportEngagements();
     ovr_season_countPromotable();
     handle.seg = Lbm_nwpanel1.seg;
     handle.ofs = Lbm_nwpanel1.ofs;

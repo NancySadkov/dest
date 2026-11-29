@@ -994,7 +994,7 @@ blit_usesBlitGfxN2(far_t gfx,far_t gfx_00,int x1,int y1,byte shade1,int x2,int y
 
 {
   /* Re-derived: two-edge gradient blit.  y1/y2 are shifted by shade*0x38>>4 before
-     ovc07_usesLDIV_at_ decides whether the band is drawn; after the optional endpoint
+     ovc07_clipAndDrawLine decides whether the band is drawn; after the optional endpoint
      swap the span becomes (y2-y1)/4 bands, the shade walks with one DDA and x with
      another, and each band picks gfx or gfx_00 from (byte at x1<<2) & 7 against
      highlightLevel. */
@@ -1022,7 +1022,7 @@ blit_usesBlitGfxN2(far_t gfx,far_t gfx_00,int x1,int y1,byte shade1,int x2,int y
   savedShade = shade1;
   y1adj = y1 + ((int)((uint)shade1 * 0x38) >> 4);
   y2 = y2 + ((int)((uint)shade2 * 0x38) >> 4);
-  ovr_ovc07_usesLDIV_at_(x1,y1adj,x2,y2,0x35,rect,type);
+  ovr_ovc07_clipAndDrawLine(x1,y1adj,x2,y2,0x35,rect,type);
   y1 = y1adj;
   if (y2 < y1adj) {
     x2 = x1;

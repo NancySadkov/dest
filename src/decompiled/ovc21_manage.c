@@ -1696,7 +1696,7 @@ void __cdecl16far manage_4d05_22cf_entry(byte charIndex,uint16_t minLevel,uint16
   *units = 0;
   *population = 0;
   if (EntityCount != 0) {
-    manage_usesEntities();
+    manage_countEntitiesInRange();
   }
   return;
 }
@@ -1709,7 +1709,7 @@ void __cdecl16far manage_4d05_22cf_entry(byte charIndex,uint16_t minLevel,uint16
 /* WARNING: Unknown calling convention -- yet parameter storage is locked */
 /* [R6] touches Entities, GMenuStrings */
 
-void manage_usesEntities(void)
+void manage_countEntitiesInRange(void)
 
 {
   char in_CL;
@@ -1731,7 +1731,7 @@ void manage_usesEntities(void)
   if (EntityCount <= siArg + 1U) {
     return;
   }
-  manage_usesEntities();
+  manage_countEntitiesInRange();
   return;
 }
 
@@ -1758,7 +1758,7 @@ void __cdecl16far manage_usesEntities2(void)
          (uint)(Entities)[siArg].base.animFrame;
   }
   if (siArg + 1U < EntityCount) {
-    manage_usesEntities();
+    manage_countEntitiesInRange();
     return;
   }
   return;
@@ -1785,7 +1785,7 @@ uint16_t __cdecl16far sub_OVC21_manage_c_23C2()
          (uint)(Entities)[siArg].base.animFrame;
   }
   if (siArg + 1U < EntityCount) {
-    manage_usesEntities();
+    manage_countEntitiesInRange();
     return;
   }
   return;

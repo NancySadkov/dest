@@ -46,7 +46,7 @@ void __cdecl16far draw_updateRowBar(uint value,int dstSeg)
   
   if (GMenuItem < 5) {
     if (dstSeg == -0x6000) {
-      draw_usesBlitLoadRleGfx2();
+      draw_flushCrossBlit();
     }
     partyUnits = ovr_attact_countPartyUnits(GMenuItem);
     clearCol = ovr_ovc23_findClearColumn(GfxRndSeed,GfxRndSeed2);
@@ -270,7 +270,7 @@ void __cdecl16far draw_usesBlitLoadRleGfx(void)
 
 /* [R4] calls ovr_blitLoadRleGfx */
 
-void __cdecl16far draw_usesBlitLoadRleGfx2(void)
+void __cdecl16far draw_flushCrossBlit(void)
 
 {
   far_t gfx;
@@ -456,10 +456,10 @@ void __cdecl16far draw_usesPrintf(void)
 
 /* [R4] calls ovr_resetTextBlitCycle */
 
-void __cdecl16far draw_usesResetTextBlitCycle(void)
+void __cdecl16far draw_resetTextCycle(void)
 
 {
-  draw_usesBlitLoadRleGfx2();
+  draw_flushCrossBlit();
   ovr_resetTextBlitCycle();
   return;
 }
@@ -590,7 +590,7 @@ uint16_t __cdecl16far draw_usesGameProcessKey(void)
       draw_usesPrintf();
       if (GGameInProgress != '\0') {
         ovr_miceRestoreArea((brect_t *)(BlitRects + 1),0x2410);
-        draw_usesResetTextBlitCycle();
+        draw_resetTextCycle();
         return 0;
       }
     }
@@ -606,7 +606,7 @@ uint16_t __cdecl16far draw_usesGameProcessKey(void)
       }
       ovr_miceRestoreArea((brect_t *)(BlitRects + 1),0x2410);
       MouseBkgPixel = *(undefined1 *)(MouseY * 0x140 + MouseX);
-      draw_usesResetTextBlitCycle();
+      draw_resetTextCycle();
       GGameState = 0x36;
       if (DebugVerbose != false) {
         printf("%d \r",GGameState);
@@ -619,7 +619,7 @@ uint16_t __cdecl16far draw_usesGameProcessKey(void)
     printf("%d \r",GGameState);
   }
   ovr_miceRestoreArea((brect_t *)(BlitRects + 1),0x2410);
-  draw_usesResetTextBlitCycle();
+  draw_resetTextCycle();
   key = gameProcessKey();
   while (drainKey = ovr_biosKeyAvail(), (char)drainKey != '\0') {
     key = gameProcessKey();
@@ -1127,7 +1127,7 @@ bool __cdecl16far draw_textProvidesMoreHousing(void)
           return true;
         }
       }
-      ovr_audio_usesLDIV_at_();
+      ovr_audio_scheduleAmbient();
       result = 0;
     }
     else {

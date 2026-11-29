@@ -287,7 +287,7 @@ address	block	name	size	default
 22a6:0138	OVR01	ovr_driver_scan1	5	false
 22a6:013d	OVR01	ovr_masked_memcpy	5	false
 22bb:0020	OVR02	ovr_draw_usesBlitLoadRleGfx	5	false
-22bb:0025	OVR02	ovr_draw_usesBlitLoadRleGfx2	5	false
+22bb:0025	OVR02	ovr_draw_flushCrossBlit	5	false
 22bb:002a	OVR02	ovr_draw_compute3	5	false
 22bb:002f	OVR02	ovr_draw_textArena	5	false
 22bb:0034	OVR02	ovr_draw_textProvidesMoreHousing	5	false
@@ -330,7 +330,7 @@ address	block	name	size	default
 22d3:0061	OVR06	ovr_blitGfxN	5	false
 22da:0020	OVR07	ovr_ovc07_fillTriangle	5	false
 22da:0025	OVR07	ovr_ovc07_usesFillRect	5	false
-22da:002a	OVR07	ovr_ovc07_usesLDIV_at_	5	false
+22da:002a	OVR07	ovr_ovc07_clipAndDrawLine	5	false
 22da:002f	OVR07	ovr_ovc07_signum	5	false
 22de:0020	OVR08	ovr_miceRestoreArea	5	false
 22de:0025	OVR08	ovr_miceBlitRect	5	false
@@ -367,7 +367,7 @@ address	block	name	size	default
 22e3:009d	OVR09	ovr_init_setMapCell	5	false
 22e3:00ac	OVR09	ovr_init_usesRandBelow	5	false
 22ef:002a	OVR10	ovr_constr_checkPlacement	5	false
-22ef:0034	OVR10	ovr_constr_usesBlitRect	5	false
+22ef:0034	OVR10	ovr_constr_redrawBattleView	5	false
 22ef:0039	OVR10	ovr_constr_flushDirtyRects	5	false
 22ef:003e	OVR10	ovr_blitRect	5	false
 22ef:0048	OVR10	ovr_constr_usesBlitRect4	5	false
@@ -383,7 +383,7 @@ address	block	name	size	default
 22f8:002f	OVR11	ovr_play_sfxU	5	false
 22f8:0034	OVR11	ovr_audio_isPlaying	5	false
 22f8:0039	OVR11	ovr_fmFreeAudio	5	false
-22f8:003e	OVR11	ovr_audio_usesLDIV_at_	5	false
+22f8:003e	OVR11	ovr_audio_scheduleAmbient	5	false
 22f8:0043	OVR11	ovr_ovr_midGetSequenceStatus_entry	5	false
 22f8:0048	OVR11	ovr_audio_panFromX	5	false
 22f8:005c	OVR11	ovr_musInit	5	false
@@ -422,7 +422,7 @@ address	block	name	size	default
 230c:0039	OVR13	ovr_ovc13_blitAnimFrame	5	false
 230c:004d	OVR13	ovr_ovc13_usesMiceBlitRect	5	false
 2315:0020	OVR14	ovr_attact_refreshAgentState	5	false
-2315:0025	OVR14	ovr_attact_usesSquareRecCount2	5	false
+2315:0025	OVR14	ovr_attact_findSquareRecord	5	false
 2315:002a	OVR14	ovr_clearSquareRecords	5	false
 2315:002f	OVR14	ovr_attact_usesUpdSeason	5	false
 2315:0034	OVR14	ovr_attact_tickDelta	5	false
@@ -439,7 +439,7 @@ address	block	name	size	default
 2315:0070	OVR14	ovr_attact_usesEntityCount	5	false
 2315:0075	OVR14	ovr_attact_drawAverageBar	5	false
 2315:007a	OVR14	ovr_attact_initEntity	5	false
-2315:007f	OVR14	ovr_attact_usesGMapFlags3	5	false
+2315:007f	OVR14	ovr_attact_reportEngagements	5	false
 2315:0084	OVR14	ovr_attact_isBlocked	5	false
 2315:00a2	OVR14	ovr_attact_usesAlignUp4	5	false
 2322:0020	OVR15	ovr_ovc15_spawnEntity	5	false
@@ -766,10 +766,10 @@ address	block	name	size	default
 2e25:0245	OVC02_draw.c	draw_compute3	21	false
 2e25:025a	OVC02_draw.c	draw_textTalkwin9Lbm	515	false
 2e25:046b	OVC02_draw.c	draw_usesBlitLoadRleGfx	264	false
-2e25:0573	OVC02_draw.c	draw_usesBlitLoadRleGfx2	118	false
+2e25:0573	OVC02_draw.c	draw_flushCrossBlit	118	false
 2e25:05e9	OVC02_draw.c	draw_advanceRecordFrames	847	false
 2e25:0938	OVC02_draw.c	draw_usesPrintf	409	false
-2e25:0ad1	OVC02_draw.c	draw_usesResetTextBlitCycle	14	false
+2e25:0ad1	OVC02_draw.c	draw_resetTextCycle	14	false
 2e25:0adf	OVC02_draw.c	gameProcessKey	598	false
 2e25:0d35	OVC02_draw.c	draw_usesGameProcessKey	456	false
 2e25:0efd	OVC02_draw.c	draw_usesBlitLoadRleGfx3	458	false
@@ -821,7 +821,7 @@ address	block	name	size	default
 32c9:0026	OVC07	ovc07_signum	30	false
 32c9:0044	OVC07	ovc07_fillTriangle	896	false
 32c9:03c4	OVC07	ovc07_usesFillRect	162	false
-32c9:0466	OVC07	ovc07_usesLDIV_at_	610	false
+32c9:0466	OVC07	ovc07_clipAndDrawLine	610	false
 3338:0000	OVC08_init2.c	miceRestoreArea	254	false
 3338:00fe	OVC08_init2.c	miceSaveArea	295	false
 3338:0225	OVC08_init2.c	miceUpdate	49	false
@@ -870,7 +870,7 @@ address	block	name	size	default
 36ce:02f0	OVC10_constr.c	constr_usesGOngoingBattle	35	false
 36ce:0313	OVC10_constr.c	blitRect	50	false
 36ce:0345	OVC10_constr.c	constr_blitRawToScreen	97	false
-36ce:03a6	OVC10_constr.c	constr_usesBlitRect	249	false
+36ce:03a6	OVC10_constr.c	constr_redrawBattleView	249	false
 36ce:049f	OVC10_constr.c	constr_compute1	37	false
 36ce:04c4	OVC10_constr.c	constr_compute2	37	false
 36ce:04e9	OVC10_constr.c	constr_usesScreenOriginY	1029	false
@@ -882,7 +882,7 @@ address	block	name	size	default
 36ce:1f99	OVC10_constr.c	constr_usesBlitGfxRect2	4306	false
 36ce:306b	OVC10_constr.c	constr_checkPlacement	263	false
 36ce:3172	OVC10_constr.c	constr_placementQuality	624	false
-3a5b:0000	OVC11_audio.c	audio_usesLDIV_at_	623	false
+3a5b:0000	OVC11_audio.c	audio_scheduleAmbient	623	false
 3a5b:026f	OVC11_audio.c	fmFreeAudio	191	false
 3a5b:032e	OVC11_audio.c	stop_audio	32	false
 3a5b:034e	OVC11_audio.c	audio_isPlaying	48	false
@@ -959,14 +959,14 @@ address	block	name	size	default
 3f0b:0540	OVC14_attact.c	attact_textAbnormalProgramTermination	58	false
 3f0b:057a	OVC14_attact.c	clearSquareRecords	11	false
 3f0b:0585	OVC14_attact.c	attact_usesSquareRecCount	90	false
-3f0b:05df	OVC14_attact.c	attact_usesSquareRecCount2	166	false
+3f0b:05df	OVC14_attact.c	attact_findSquareRecord	166	false
 3f0b:0685	OVC14_attact.c	attact_refreshAgentState	426	false
 3f0b:082f	OVC14_attact.c	attact_tickDelta	81	false
 3f0b:0880	OVC14_attact.c	attact_decrementCounter	20	false
 3f0b:0894	OVC14_attact.c	attact_usesAgntCount	173	false
 3f0b:0941	OVC14_attact.c	attact_usesAlignUp4	413	false
 3f0b:0ade	OVC14_attact.c	attact_initEntity	332	false
-3f0b:0c2a	OVC14_attact.c	attact_usesGMapFlags3	221	false
+3f0b:0c2a	OVC14_attact.c	attact_reportEngagements	221	false
 3f0b:1082	OVC14_attact.c	attact_usesAlignUp42	2172	false
 3f0b:18fe	OVC14_attact.c	attact_updateAttractEntry	305	false
 3f0b:1a2f	OVC14_attact.c	attact_textArena	461	false
@@ -1130,7 +1130,7 @@ address	block	name	size	default
 4d05:1bee	OVC21_manage.c	manage_settlementScreen	1052	false
 4d05:217a	OVC21_manage.c	litoa10	313	false
 4d05:22b3	OVC21_manage.c	manage_4d05_22cf_entry	28	false
-4d05:22cf	OVC21_manage.c	manage_usesEntities	160	false
+4d05:22cf	OVC21_manage.c	manage_countEntitiesInRange	160	false
 4d05:2371	OVC21_manage.c	manage_usesEntities2	139	false
 4d05:23fc	OVC21_manage.c	manage_usesGUnitCount	75	false
 4d05:2543	OVC21_manage.c	manage_findUnitRecord	687	false

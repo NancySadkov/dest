@@ -50,20 +50,20 @@ uint16_t __cdecl16far uiReadKey2(void)
       }
       ovr_miceRestoreArea((brect_t *)(BlitRects + 1),0x2410);
       MouseBkgPixel = *(undefined1 *)(MouseY * 0x140 + MouseX);
-      ovr_draw_usesBlitLoadRleGfx2();
+      ovr_draw_flushCrossBlit();
       ovr_resetTextBlitCycle();
       return 0xffff;
     }
     if (rightButtonLatch != '\0') {
       ovr_miceRestoreArea((brect_t *)(BlitRects + 1),0x2410);
       MouseBkgPixel = *(undefined1 *)(MouseY * 0x140 + MouseX);
-      ovr_draw_usesBlitLoadRleGfx2();
+      ovr_draw_flushCrossBlit();
       ovr_resetTextBlitCycle();
       return 0xfffe;
     }
   }
   ovr_miceRestoreArea((brect_t *)(BlitRects + 1),0x2410);
-  ovr_draw_usesBlitLoadRleGfx2();
+  ovr_draw_flushCrossBlit();
   ovr_resetTextBlitCycle();
   key = ovr_gameProcessKey();
   return key;

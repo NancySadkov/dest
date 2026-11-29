@@ -192,7 +192,7 @@ byte __cdecl16far init2_pollMouse(uint16_t *mouseX,uint16_t *mouseY,uint16_t arg
   uint btnRes;              /* init2_updateMouseButtons' result */
   uint16_t dstSegArg;       /* the segment of the caller's mouse pair */
   
-  ovr_audio_usesLDIV_at_();
+  ovr_audio_scheduleAmbient();
   if (CFG_Mice == 0) {
     btnMask = 0;
   }
