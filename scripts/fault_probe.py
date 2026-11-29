@@ -17,10 +17,21 @@ The original blocks at the sound prompt: it prints `Sound (1. PC Speaker ...)` a
 The rebuild blocks in a **blocking** `biosReadKey` before any console output: the BIOS keyboard
 ring buffer is empty (`40:1A == 40:1C`), so `biosKeyAvail()` is right and `init_base`'s drain loop
 exits immediately; the text buffer still holds the DOSBox banner, so `clrscr()`/`printf` were
-never reached.  None of `init_base`'s pre-output section (`init_check_mem`, `getcwd`,
-`init_strong_sav`) calls `biosReadKey`, so the read comes from an error path above it - `stExit`
-(ovc05_error.c:20) or `stshRead` (ovc17_stash.c:225) are the two that read a key without having
-printed.  Marking those the same way `main` was marked is the next measurement.
+never reached.
+
+**Which routine calls it is still open, and two earlier guesses are now disproven.** Marking the
+two error paths with DGROUP sentinels - `GBattleMode = 0xE1` on entry to `stExit`,
+`GOngoingBattle = 0x52` on entry to `stshRead` - and reading `688E:2F20` / `688E:2F21` after the
+block returned **0x00 for both**, with DS confirmed as 688E and the offsets re-read from
+REBUILT.MAP for that build. The sentinel technique is sound (it is how `main` was proven reached),
+so neither routine runs before the block. That also removes the hope that this was a plain error
+path: both of those *print before reading*, so a missing message would have been explained by a
+broken `printf`; with neither entered, the read comes from somewhere else entirely.
+
+Remaining candidates, all of which read a key and could plausibly run before any output:
+`input_folder_name` (ovc31_config.c:202, the startup folder prompt), `gameProcessKey`
+(ovc02_draw.c:480), `blitLetter`, `sub_OVC04_0001`/`grabLbm`, `gfxRlePrepare`, `ovc07_signum`,
+`constr_drawPieceIcons`. Marking `input_folder_name` and `gameProcessKey` next would halve that.
 
 Usage: python scripts/fault_probe.py <orig|ours> [keys...]
 """
