@@ -384,7 +384,7 @@ agnt_directionTo(agnt_t far *agnt,uint16_t *xDir,uint16_t *yDir,uint16_t *distan
 
 /* [R6] touches animFrame */
 
-void __cdecl16far agnt_resetRecord(agnt_t far *agnt,...)
+void __cdecl16far agnt_resetRecord(agnt_t far *agnt, ...)
 
 {
   

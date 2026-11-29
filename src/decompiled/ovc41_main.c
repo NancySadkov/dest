@@ -11,7 +11,7 @@
 
 /* Returns "" for a count of 1 and "s" otherwise (plural suffix for formatted strings). */
 
-uint16_t __cdecl16far ovc41_pluralSuffix(int count,...)
+uint16_t __cdecl16far ovc41_pluralSuffix(int count, ...)
 
 {
   uint16_t nameOfs;         /* 0x6e74 or 0x6e75, the possessor's name offset */

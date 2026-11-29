@@ -14,7 +14,7 @@ extern uint16_t biosKeyAvailRaw(void);
 
 /* packs seg+ofs into a uint32_t */
 
-uint32_t * __cdecl16far mkp(uint32_t *retStorage,uint16_t ofs,uint16_t seg,...)
+uint32_t * __cdecl16far mkp(uint32_t *retStorage,uint16_t ofs,uint16_t seg)
 
 {
   return (uint32_t *)((uint)retStorage & 0xf);

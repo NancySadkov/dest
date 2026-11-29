@@ -1269,6 +1269,36 @@ void __cdecl16far __exit(uint16_t status)
 
 /* 1000:0938 */
 
+/* long multiply primitive.  Real ABI, read from the 23 bytes at 1000:0938:
+
+       0938 push si / 0939 xchg si,ax / 093a xchg dx,ax / 093b test ax,ax / 093d je
+       093f mul bx / 0941 jcxz / 0943 xchg cx,ax / 0944 mul si / 0946 add ax,cx
+       0948 xchg si,ax / 0949 mul bx / 094b add dx,si / 094d pop si / 094e retf
+
+   i.e. DX:AX * CX:BX -> DX:AX, arguments and result in registers, nothing on the stack.  The
+   recovered `LXMUL_at_(long *retStorage, long a, long b)` therefore does NOT describe the callee,
+   and its body (`return (long *)(in_AX * in_BX);`) is meaningless.  Turbo C emits this call for
+   any 32-bit multiplication, so the 27 call sites in the tree are compiler-generated expressions
+   that have to be read out of the original's register setup, not mechanically rewritten.
+
+   Worked example, the first site in ovc07_clipAndDrawLine (32c9:0586):
+
+       056e mov ax,[bp+0xa] / 0571 sub ax,si / 0573 cdq / 0574 push dx / 0575 push ax
+       0576 mov ax,[bp+0xc] / 0579 sub ax,di / 057b cdq / 057c push ax
+       057d mov ax,[bp-4]  / 0580 sub ax,si / 0582 push dx / 0583 cdq
+       0584 pop cx / 0585 pop bx / 0586 lcall LXMUL@ / 058b push dx / 058c push ax
+       058d lcall LDIV@ / 0592 mov dx,di / 0594 add dx,ax / 0596 mov di,dx
+
+   so the source expression is
+
+       di += (int)((long)(slotA - si) / ((long)(slotB - di) * (long)(slotC - si)));
+
+   with LDIV@ taking TWO 32-bit stack arguments (arg1 numerator, arg2 divisor) and CX selecting
+   modulo (`LDIV@` is `xor cx,cx; jmp 09de`, `LMOD@` sets cx=1).  Mapping slotA/slotB/slotC and
+   si/di onto the C names requires the function's endpoint-swap map, which is why the rewrite is
+   per-function work rather than a text substitution.
+ */
+
 /* long multiply routine  */
 
 long * __cdecl16far LXMUL_at_(long *retStorage,long a,long b)
@@ -1313,6 +1343,18 @@ long * __cdecl16far LXMUL_at_(long *retStorage,long a,long b)
 
 
 /* 1000:09c4 */
+
+/* long divide primitive: `xor cx,cx; jmp 09de`.  The shared routine at 09de reads
+
+       09e5 mov ax,[bp+0xa] / 09e8 mov dx,[bp+0xc]    ; arg1 = numerator
+       09eb mov bx,[bp+0xe] / 09ee mov cx,[bp+0x10]   ; arg2 = divisor
+       09f1 or cx,cx / 09f5 or dx,dx / 09f9 or bx,bx  ; divisor == 0 -> overflow
+
+   so it is `arg1 / arg2` with `mov di,cx` carrying the modulo flag.  Callers push the numerator
+   first and the divisor second; a site that pushes the product of a LXMUL@ is therefore dividing
+   BY that product, which is the opposite of what the recovered C expression says.
+ */
+
 
 /* WARNING: Removing unreachable block (ram,0x00010a6a) */
 /* WARNING: Removing unreachable block (ram,0x00010a37) */
