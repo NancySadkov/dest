@@ -228,9 +228,11 @@ void __cdecl16far land_info(byte tileOffset)
                        entityIndex,(uint)textMsg & 0xff,foundFlag);
           }
           else {
-            /* The image pushes five arguments; the Ghidra text had collapsed them into three. */
+            /* The image pushes seven argument words; the Ghidra text had collapsed them into
+               three.  The last one is GfxRndSeed2 (es:[0x899d] at 0x0b0b). */
             constrct_buildInfoText((int)(char)tileOffset,
-                                   (byte far *)MK_FP(_SS,(uint16_t)&outFlag),entityIndex,0,0);
+                                   (byte far *)MK_FP(_SS,(uint16_t)&outFlag),entityIndex,0,0,
+                                   GfxRndSeed2);
           }
         }
         else {
@@ -405,7 +407,26 @@ int __cdecl16far constrct_compute1(void)
 
    GAP markers: the two unnameable calls in the pass-2 preamble (198,0057 / 198,005c), the pass-2 arms
    whose per-arm varargs are not yet transcribed, and the menu build/dispatch 0x2000..0x2af0. */
-void constrct_buildInfoText(int x,byte far *flag,int entityIdx,int arg4,int arg5)
+/* Far, and six parameters covering seven argument words - recovered from the image's only
+   caller (7e7c:0b02..0b21) and from the callee's own frame.
+
+   0b02  mov al,[bp-0x20] ; push ax        -> arg7, the last pushed
+   0b05  push es:[0x899d]                  -> arg6 = GfxRndSeed2 (DGROUP 0x899d: GUnits is at
+                                              0x8995, so 0x8999 GUnitCount, 0x899b GBattleMode,
+                                              0x899c GOngoingBattle, 0x899d GfxRndSeed2)
+   0b10  push [bp-0x18]                    -> arg5
+   0b13  push [bp-0x1e]                    -> arg4
+   0b16  push ss ; lea ax,[bp-0x1c] ; push -> arg2/arg3 = the far pointer `flag`
+   0b1b  mov al,[bp+6] ; push ax           -> arg1 = x
+   0b20  push cs ; call 0xb9c
+
+   Seven words, and the epilogue at 0x2b38 is `pop di; pop si; leave; retf`, so this is a far
+   function: arg1 sits at [bp+6], not [bp+4].  Declaring it without __cdecl16far (as it was)
+   compiled it as a near function and shifted every parameter by one word - `x` read the
+   return segment, `flag` read x.  The body's highest parameter reference, [bp+0x12] at
+   0x22e0, is arg7's word. */
+void __cdecl16far constrct_buildInfoText(int x,byte far *flag,int entityIdx,int arg4,int arg5,
+                                         int arg6)
 
 {
   bldtp_t far *bld;
@@ -419,6 +440,7 @@ void constrct_buildInfoText(int x,byte far *flag,int entityIdx,int arg4,int arg5
   int v18;
   int incomeVal;             /* ovc22_seasonalIncome's result, which the image keeps in DI */
   int choice;
+  char retry;                /* ovc45_textChoosePartyBuild's result in case 4 */
   uint16_t nounIdx;
   uint16_t repairCost;
   uint16_t upgradeCost;
@@ -934,10 +956,12 @@ void constrct_buildInfoText(int x,byte far *flag,int entityIdx,int arg4,int arg5
             choice = 1;
           }
           else {
+            /* The image pushes the plain building name here, not the capitalised copy:
+               0x2417/0x241c push es:[bx+0x110] (name.seg) and es:[bx+0x10e] (name.ofs)
+               directly into the formatter at 0x2425, with no lcall 0x160,0x25 beforehand.
+               That was the one surplus ovc15_copyTextCapitalized in this function. */
             res = ovr_fmVsprintf((char far *)"Get rid of %s permanently. Are you sure?",
-                                 (uint16_t)ovr_ovc15_copyTextCapitalized(
-                                     (char far *)MK_FP((uint16_t)((uint32_t)bld->name >> 16),
-                                                       (uint16_t)bld->name)));
+                                 (uint16_t)bld->name);
             /* the second prompt variant has its own list call (image 0x2436) */
             choice = (int)ovr_ovc28_compute2(&list[n],2,res);
           }
@@ -1043,6 +1067,24 @@ void constrct_buildInfoText(int x,byte far *flag,int entityIdx,int arg4,int arg5
         ovr_ovc45_payFromGold(owner,0,0);
         ovr_inputUpdate(MessageDelay);
         *flag = 1;
+        break;
+      case 4:
+        /* ---- re-choose party/build (0x2ab4) ----
+           The dispatch at 0x2360 is `mov al,[bp-0x19]; mov ah,0; mov bx,ax; cmp bx,7; jbe ok;
+           jmp 0xbe8; ok: shl bx,1; jmp word ptr cs:[bx+0x2b3c]`, and the table at 0x2b3c has
+           eight entries: 0 -> 0x2b38 (return), 1 -> 0x2376, 2 -> 0x278b, 3 -> 0x291e,
+           4 -> 0x2ab4, 5 -> 0x2b38, 6 -> 0x2aee, 7 -> 0x2b23.  Entry 4 is this block, which is
+           why no branch targets 0x2ab4 - it is only reachable through that indirect jump.
+           The body pushes ss, &entityIdx, arg5 and arg4, i.e.
+           ovc45_textChoosePartyBuild(arg4, arg5, &entityIdx, _SS); a result of 0xff leaves the
+           routine, otherwise the party is re-read from the (possibly updated) entityIdx and the
+           loop restarts at 0x0be8, the top of the do-body. */
+        retry = (char)ovr_ovc45_textChoosePartyBuild((uint16_t)arg4,(uint16_t)arg5,
+                                                     &entityIdx,(uint16_t)_SS);
+        if (retry == -1) {
+          return;
+        }
+        owner = ((byte far *)&Entities[entityIdx])[0x1a];
         break;
       case 6:
         /* ---- new owner (0x2aee) ---- */

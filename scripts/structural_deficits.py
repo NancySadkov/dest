@@ -121,7 +121,10 @@ for path in sorted(glob.glob(os.path.join(ROOT, "src", "decompiled", "*.c"))):
             continue
         code = EXE[IMG + (seg - 0x1000) * 16 + ofs:IMG + (seg - 0x1000) * 16 + nxt]
         ic = sum(1 for ins in MD.disasm(code, 0) if ins.mnemonic in ("call", "lcall"))
-        if ic - n >= MIN:
+        # A deficit is missing code, which is what this report exists to find.  A surplus is a
+        # body that calls more often than the image - also a defect, and one that a
+        # deficits-only filter silently hides (it can mask a missing call against an extra one).
+        if ic - n >= MIN or ("--all" in sys.argv and n - ic >= MIN):
             rows.append((n - ic, base, tag, n, ic, nxt - ofs))
 
 rows.sort()

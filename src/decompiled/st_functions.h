@@ -1014,7 +1014,8 @@ void __cdecl16far ovc50_blitWrappedText(char *text,uint16_t widths);
 void __cdecl16far ovc50_loadTextGfx(byte gfxIndex);
 void __cdecl16far ovc50_runTextUi(void);
 void manage_settlementScreen(byte partyIndex);
-void constrct_buildInfoText(int x,byte far *flag,int entityIdx,int arg4,int arg5);
+void __cdecl16far constrct_buildInfoText(int x,byte far *flag,int entityIdx,int arg4,int arg5,
+                                         int arg6);
 undefined ovr__FakRealCvt();
 undefined ovr_miceButtonsStates();
 undefined ovr_mkp();
