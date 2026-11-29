@@ -137,6 +137,18 @@ def main():
     # CRT object and lets the library provide those symbols.
     # The recovered CRT (crtl.c) is the program's own runtime, so it is linked by
     # default; --without-crtl reproduces the older, startup-only link.
+    #
+    # Measured 2026-11-29, and worth knowing before retrying the split: crtl.c defines 127
+    # functions, 119 referenced from other modules, and it is a *linker segment*, not a semantic
+    # unit - Turbo C's runtime plus game code the linker placed there.  Splitting it into
+    # util.c (18 game helpers: audio, XMS/EMS block layer, stsh scan, rand8/srand8, IO-error
+    # handler) and rtc.c (20 compiler-helper symbols: LXMUL@/LDIV@/... that Ghidra spells
+    # LDIV_at_) makes the no-CRT link close with 0 undefined symbols, i.e. the toolchain CRT is
+    # sufficient - which is what AGENTS.md asks for.  But both links then produced an EXE that
+    # exits to DOS immediately (DS=PSP, CS=F000 idle) instead of reaching the first prompt, so
+    # the split was not landed: the original's entry point (`startx`) lives in the recovered CRT,
+    # and the toolchain startup that replaces it runs but the program returns early.  The working
+    # tree is preserved as tmp/refactor/{util.c,rtc.c} plus tmp/refactor_util_crt.patch.
     if "--without-crtl" in sys.argv:
         objs = [o for o in objs if o.upper() != "CRTL.OBJ"]
     print("objects:", len(objs), "(crtl excluded)" if "--without-crtl" in sys.argv else "")
