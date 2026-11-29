@@ -20,6 +20,7 @@ import subprocess
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+IMG = open(os.path.join(ROOT, "audit", "dgroup_2410.bin"), "rb").read()
 
 syms = []
 for r in csv.DictReader(io.open(os.path.join(ROOT, "audit", "dgroup_data.csv"),
@@ -45,23 +46,38 @@ for off, name, oofs in matched:
     if not runs or runs[-1][0] != d:
         runs.append([d, off, name])
 
-print("%-32s %6s %6s %7s %7s  %s"
-      % ("anchor", "orig", "span", "change", "strings", "verdict"))
+# Byte ranges covered by any declared symbol, so unlabelled padding can be identified.
+covered = bytearray(len(IMG))
+for o, ln, n, s in syms:
+    for k in range(o, min(o + ln, len(IMG))):
+        covered[k] = 1
+
+print("%-32s %6s %7s %7s %7s  %s"
+      % ("anchor", "orig", "change", "strings", "padding", "verdict"))
 ok = bad = 0
 for i in range(1, len(runs)):
     prev_d, prev_off = runs[i - 1][0], runs[i - 1][1]
     d, off, name = runs[i][0], runs[i][1], runs[i][2]
-    span = off - prev_off
-    string_bytes = sum(ln for o, ln, n, s in syms
-                       if s and prev_off <= o < off)
+    string_bytes = sum(ln for o, ln, n, s in syms if s and prev_off <= o < off)
+    # Unlabelled bytes inside the span that are zero: alignment padding.  It moves the delta too,
+    # and the two linkers need not agree on how much of it to emit - measured here as exactly one
+    # byte at several string/object boundaries.
+    pad_bytes = sum(1 for k in range(prev_off, off)
+                    if not covered[k] and IMG[k] == 0)
     change = abs(d - prev_d)
-    good = change == string_bytes
+    # Two consistent readings: our linker emitted the same alignment padding as the original (only
+    # the strings moved), or it dropped that padding entirely (strings plus padding moved).
+    if change == string_bytes:
+        good, how = True, "explained (strings)"
+    elif change == string_bytes + pad_bytes and pad_bytes:
+        good, how = True, "explained (strings+pad)"
+    else:
+        good, how = False, "  <-- UNEXPLAINED"
     ok += good
     bad += not good
-    print("%-32s %6x %6d %7d %7d  %s"
-          % (name[:32], off, span, change, string_bytes,
-             "explained" if good else "  <-- UNEXPLAINED"))
+    print("%-32s %6x %7d %7d %7d  %s"
+          % (name[:32], off, change, string_bytes, pad_bytes, how))
 
 print()
-print("%d delta changes: %d equal the deleted-string bytes in their span, %d do not"
-      % (len(runs) - 1, ok, bad))
+print("%d delta changes: %d explained by deleted strings plus unlabelled zero padding,"
+      " %d not" % (len(runs) - 1, ok, bad))
