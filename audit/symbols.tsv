@@ -2050,7 +2050,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 22f8:005c	OVR11	ovr_musInit	Function	false
 22ff:0020	OVR12	ovr_agnt_drawCursorFrame	Function	false
 22ff:0025	OVR12	ovr_agnt_usesFmFreeAudio	Function	false
-22ff:002a	OVR12	ovr_agnt_usesAgntCount6	Function	false
+22ff:002a	OVR12	ovr_agnt_releaseEntity	Function	false
 22ff:002f	OVR12	ovr_agnt_statusText	Function	false
 22ff:0034	OVR12	ovr_agnt_resetRecord	Function	false
 22ff:0039	OVR12	ovr_agnt_clampX	Function	false
@@ -2066,12 +2066,12 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 22ff:0070	OVR12	ovr_agnt_usesStrengthMax	Function	false
 22ff:0075	OVR12	ovr_agnt_computeFrameExtents	Function	false
 22ff:007a	OVR12	ovr_agnt_compute4	Function	false
-22ff:0089	OVR12	ovr_agnt_usesAgntSaved	Function	false
-22ff:0093	OVR12	ovr_agnt_usesAgntCount2	Function	false
+22ff:0089	OVR12	ovr_agnt_sortByY	Function	false
+22ff:0093	OVR12	ovr_agnt_directionTo	Function	false
 22ff:009d	OVR12	ovr_agnt_advanceAnimFrame	Function	false
-22ff:00a2	OVR12	ovr_agnt_usesAnimFrame2	Function	false
+22ff:00a2	OVR12	ovr_agnt_canAct	Function	false
 22ff:00a7	OVR12	ovr_agnt_compute12	Function	false
-22ff:00ac	OVR12	ovr_agnt_usesStExit	Function	false
+22ff:00ac	OVR12	ovr_agnt_setAnimation	Function	false
 22ff:00b1	OVR12	ovr_agnt_drawSpriteFrame	Function	false
 22ff:00bb	OVR12	ovr_agnt_usesAgntCount4	Function	false
 22ff:00c5	OVR12	ovr_agnt_usesAgntCount5	Function	false
@@ -2225,8 +2225,8 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 237f:002a	OVR25	ovr_ovc25_attackingNotice	Function	false
 237f:002f	OVR25	ovr_ovc25_tickCountdown	Function	false
 237f:0034	OVR25	ovr_ovc25_compute1	Function	false
-2386:0020	OVR26	ovr_ovc26_usesStExit	Function	false
-2386:0025	OVR26	ovr_ovc26_usesRandBelow	Function	false
+2386:0020	OVR26	ovr_ovc26_nearestCursorCell	Function	false
+2386:0025	OVR26	ovr_ovc26_randomStepToDest	Function	false
 2389:0020	OVR27	ovr_ovc27_spellNotice	Function	false
 2389:0025	OVR27	ovr_ovc27_drawAimSprite	Function	false
 2389:002a	OVR27	ovr_ovc27_textTakesHalfDamage3	Function	false
@@ -6666,7 +6666,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 3b1d:0929	OVC12_agnt.c	L_agnt_3b1d_0426_0929	Label	false
 3b1d:0931	OVC12_agnt.c	L_agnt_3b1d_0426_0931	Label	false
 3b1d:093a	OVC12_agnt.c	L_agnt_3b1d_0426_093A	Label	false
-3b1d:093e	OVC12_agnt.c	agnt_usesAgntCount2	Function	false
+3b1d:093e	OVC12_agnt.c	agnt_directionTo	Function	false
 3b1d:095f	OVC12_agnt.c	L_agnt_3b1d_093e_095F	Label	false
 3b1d:097d	OVC12_agnt.c	L_agnt_3b1d_093e_097D	Label	false
 3b1d:0a31	OVC12_agnt.c	L_agnt_3b1d_093e_0A31	Label	false
@@ -6703,7 +6703,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 3b1d:0ceb	OVC12_agnt.c	L_agnt_3b1d_0cc6_0CEB	Label	false
 3b1d:0cef	OVC12_agnt.c	agnt_compute11	Function	false
 3b1d:0d18	OVC12_agnt.c	L_agnt_3b1d_0cef_0D18	Label	false
-3b1d:0d1c	OVC12_agnt.c	agnt_usesAnimFrame2	Function	false
+3b1d:0d1c	OVC12_agnt.c	agnt_canAct	Function	false
 3b1d:0d2d	OVC12_agnt.c	L_agnt_3b1d_0d1c_0D2D	Label	false
 3b1d:0d3b	OVC12_agnt.c	L_agnt_3b1d_0d1c_0D3B	Label	false
 3b1d:0d49	OVC12_agnt.c	L_agnt_3b1d_0d1c_0D49	Label	false
@@ -6712,7 +6712,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 3b1d:0d6e	OVC12_agnt.c	L_agnt_3b1d_0d4d_0D6E	Label	false
 3b1d:0d7e	OVC12_agnt.c	L_agnt_3b1d_0d4d_0D7E	Label	false
 3b1d:0d80	OVC12_agnt.c	L_agnt_3b1d_0d4d_0D80	Label	false
-3b1d:0d82	OVC12_agnt.c	agnt_usesStExit	Function	false
+3b1d:0d82	OVC12_agnt.c	agnt_setAnimation	Function	false
 3b1d:0de3	OVC12_agnt.c	L_agnt_3b1d_0d82_0DE3	Label	false
 3b1d:0e59	OVC12_agnt.c	L_agnt_3b1d_0d82_0E59	Label	false
 3b1d:0e75	OVC12_agnt.c	L_agnt_3b1d_0d82_0E75	Label	false
@@ -6793,7 +6793,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 3b1d:1772	OVC12_agnt.c	L_agnt_3b1d_16cd_1772	Label	false
 3b1d:1773	OVC12_agnt.c	L_agnt_3b1d_16cd_1773	Label	false
 3b1d:177b	OVC12_agnt.c	L_agnt_3b1d_16cd_177B	Label	false
-3b1d:177f	OVC12_agnt.c	agnt_usesAgntSaved	Function	false
+3b1d:177f	OVC12_agnt.c	agnt_sortByY	Function	false
 3b1d:1791	OVC12_agnt.c	L_agnt_3b1d_177f_1791	Label	false
 3b1d:17c4	OVC12_agnt.c	L_agnt_3b1d_177f_17C4	Label	false
 3b1d:17cb	OVC12_agnt.c	L_agnt_3b1d_177f_17CB	Label	false
@@ -6807,7 +6807,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 3b1d:18f0	OVC12_agnt.c	L_agnt_3b1d_177f_18F0	Label	false
 3b1d:1965	OVC12_agnt.c	L_agnt_3b1d_177f_1965	Label	false
 3b1d:1967	OVC12_agnt.c	L_agnt_3b1d_177f_1967	Label	false
-3b1d:196b	OVC12_agnt.c	agnt_usesAgntCount6	Function	false
+3b1d:196b	OVC12_agnt.c	agnt_releaseEntity	Function	false
 3b1d:1973	OVC12_agnt.c	L_agnt_3b1d_196b_1973	Label	false
 3b1d:19bf	OVC12_agnt.c	L_agnt_3b1d_196b_19BF	Label	false
 3b1d:19d3	OVC12_agnt.c	L_agnt_3b1d_196b_19D3	Label	false
@@ -7322,7 +7322,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 3f0b:2359	OVC14_attact.c	L_attact_3f0b_2303_2359	Label	false
 3f0b:2394	OVC14_attact.c	switchdataD_4000:1444	Label	false
 3f0b:23a8	OVC14_attact.c	L_attact_3f0b_2303_23A8	Label	false
-3f0b:23ab	OVC14_attact.c	attact_usesAlignUp44	Function	false
+3f0b:23ab	OVC14_attact.c	attact_walkAligned	Function	false
 3f0b:23d5	OVC14_attact.c	L_attact_3f0b_23ab_23D5	Label	false
 3f0b:23db	OVC14_attact.c	L_attact_3f0b_23ab_23DB	Label	false
 3f0b:23f9	OVC14_attact.c	L_attact_3f0b_23ab_23F9	Label	false
@@ -10218,7 +10218,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 5d45:02c0	OVC26	L_OVC26_5d45_0000_02C0	Label	false
 5d45:0312	OVC26	L_OVC26_5d45_0000_0312	Label	false
 5d45:031b	OVC26	L_OVC26_5d45_0000_031B	Label	false
-5d45:031f	OVC26	ovc26_usesStExit	Function	false
+5d45:031f	OVC26	ovc26_nearestCursorCell	Function	false
 5d45:036c	OVC26	L_OVC26_5d45_031f_036C	Label	false
 5d45:03bb	OVC26	L_OVC26_5d45_031f_03BB	Label	false
 5d45:03c4	OVC26	L_OVC26_5d45_031f_03C4	Label	false
@@ -10247,7 +10247,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 5d45:06b0	OVC26	L_OVC26_5d45_031f_06B0	Label	false
 5d45:06dc	OVC26	L_OVC26_5d45_031f_06DC	Label	false
 5d45:06ec	OVC26	L_OVC26_5d45_031f_06EC	Label	false
-5d45:06f0	OVC26	ovc26_usesRandBelow	Function	false
+5d45:06f0	OVC26	ovc26_randomStepToDest	Function	false
 5d45:0730	OVC26	L_OVC26_5d45_06f0_0730	Label	false
 5d45:0763	OVC26	L_OVC26_5d45_06f0_0763	Label	false
 5d45:0782	OVC26	L_OVC26_5d45_06f0_0782	Label	false

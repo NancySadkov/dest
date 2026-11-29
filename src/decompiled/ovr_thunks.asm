@@ -170,7 +170,7 @@ _DATA ends
     extrn _musInit:far
     extrn _agnt_drawCursorFrame:far
     extrn _agnt_usesFmFreeAudio:far
-    extrn _agnt_usesAgntCount6:far
+    extrn _agnt_releaseEntity:far
     extrn _agnt_statusText:far
     extrn _agnt_resetRecord:far
     extrn _agnt_clampX:far
@@ -186,12 +186,12 @@ _DATA ends
     extrn _agnt_usesStrengthMax:far
     extrn _agnt_computeFrameExtents:far
     extrn _agnt_compute4:far
-    extrn _agnt_usesAgntSaved:far
-    extrn _agnt_usesAgntCount2:far
+    extrn _agnt_sortByY:far
+    extrn _agnt_directionTo:far
     extrn _agnt_advanceAnimFrame:far
-    extrn _agnt_usesAnimFrame2:far
+    extrn _agnt_canAct:far
     extrn _agnt_compute12:far
-    extrn _agnt_usesStExit:far
+    extrn _agnt_setAnimation:far
     extrn _agnt_drawSpriteFrame:far
     extrn _agnt_usesAgntCount4:far
     extrn _agnt_usesAgntCount5:far
@@ -345,8 +345,8 @@ _DATA ends
     extrn _ovc25_attackingNotice:far
     extrn _ovc25_tickCountdown:far
     extrn _ovc25_compute1:far
-    extrn _ovc26_usesStExit:far
-    extrn _ovc26_usesRandBelow:far
+    extrn _ovc26_nearestCursorCell:far
+    extrn _ovc26_randomStepToDest:far
     extrn _ovc27_spellNotice:far
     extrn _ovc27_drawAimSprite:far
     extrn _ovc27_textTakesHalfDamage3:far
@@ -1239,10 +1239,10 @@ _ovr_agnt_usesFmFreeAudio proc far
     jmp _agnt_usesFmFreeAudio
 _ovr_agnt_usesFmFreeAudio endp
 
-    public _ovr_agnt_usesAgntCount6
-_ovr_agnt_usesAgntCount6 proc far
-    jmp _agnt_usesAgntCount6
-_ovr_agnt_usesAgntCount6 endp
+    public _ovr_agnt_releaseEntity
+_ovr_agnt_releaseEntity proc far
+    jmp _agnt_releaseEntity
+_ovr_agnt_releaseEntity endp
 
     public _ovr_agnt_statusText
 _ovr_agnt_statusText proc far
@@ -1319,35 +1319,35 @@ _ovr_agnt_compute4 proc far
     jmp _agnt_compute4
 _ovr_agnt_compute4 endp
 
-    public _ovr_agnt_usesAgntSaved
-_ovr_agnt_usesAgntSaved proc far
-    jmp _agnt_usesAgntSaved
-_ovr_agnt_usesAgntSaved endp
+    public _ovr_agnt_sortByY
+_ovr_agnt_sortByY proc far
+    jmp _agnt_sortByY
+_ovr_agnt_sortByY endp
 
-    public _ovr_agnt_usesAgntCount2
-_ovr_agnt_usesAgntCount2 proc far
-    jmp _agnt_usesAgntCount2
-_ovr_agnt_usesAgntCount2 endp
+    public _ovr_agnt_directionTo
+_ovr_agnt_directionTo proc far
+    jmp _agnt_directionTo
+_ovr_agnt_directionTo endp
 
     public _ovr_agnt_advanceAnimFrame
 _ovr_agnt_advanceAnimFrame proc far
     jmp _agnt_advanceAnimFrame
 _ovr_agnt_advanceAnimFrame endp
 
-    public _ovr_agnt_usesAnimFrame2
-_ovr_agnt_usesAnimFrame2 proc far
-    jmp _agnt_usesAnimFrame2
-_ovr_agnt_usesAnimFrame2 endp
+    public _ovr_agnt_canAct
+_ovr_agnt_canAct proc far
+    jmp _agnt_canAct
+_ovr_agnt_canAct endp
 
     public _ovr_agnt_compute12
 _ovr_agnt_compute12 proc far
     jmp _agnt_compute12
 _ovr_agnt_compute12 endp
 
-    public _ovr_agnt_usesStExit
-_ovr_agnt_usesStExit proc far
-    jmp _agnt_usesStExit
-_ovr_agnt_usesStExit endp
+    public _ovr_agnt_setAnimation
+_ovr_agnt_setAnimation proc far
+    jmp _agnt_setAnimation
+_ovr_agnt_setAnimation endp
 
     public _ovr_agnt_drawSpriteFrame
 _ovr_agnt_drawSpriteFrame proc far
@@ -2114,15 +2114,15 @@ _ovr_ovc25_compute1 proc far
     jmp _ovc25_compute1
 _ovr_ovc25_compute1 endp
 
-    public _ovr_ovc26_usesStExit
-_ovr_ovc26_usesStExit proc far
-    jmp _ovc26_usesStExit
-_ovr_ovc26_usesStExit endp
+    public _ovr_ovc26_nearestCursorCell
+_ovr_ovc26_nearestCursorCell proc far
+    jmp _ovc26_nearestCursorCell
+_ovr_ovc26_nearestCursorCell endp
 
-    public _ovr_ovc26_usesRandBelow
-_ovr_ovc26_usesRandBelow proc far
-    jmp _ovc26_usesRandBelow
-_ovr_ovc26_usesRandBelow endp
+    public _ovr_ovc26_randomStepToDest
+_ovr_ovc26_randomStepToDest proc far
+    jmp _ovc26_randomStepToDest
+_ovr_ovc26_randomStepToDest endp
 
     public _ovr_ovc27_spellNotice
 _ovr_ovc27_spellNotice proc far

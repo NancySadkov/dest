@@ -125,7 +125,7 @@ void __cdecl16far ovc26_usesFillGrid(int x,int y,uint8_t ignoreBlocked)
 
 
 /* 5d45:031f */
-uint __cdecl16far ovc26_usesStExit(int entityIndex)
+uint __cdecl16far ovc26_nearestCursorCell(int entityIndex)
 
 {
   byte *flagByte;
@@ -275,7 +275,7 @@ uint __cdecl16far ovc26_usesStExit(int entityIndex)
 /* [R4] calls ovr_randBelow */
 
 uint __cdecl16far
-ovc26_usesRandBelow(int entityIndex,uint16_t outFlag,uint16_t outFlagSeg,uint16_t flagsOfs,uint16_t flagsSeg)
+ovc26_randomStepToDest(int entityIndex,uint16_t outFlag,uint16_t outFlagSeg,uint16_t flagsOfs,uint16_t flagsSeg)
 
 {
   byte *flagPtr;            /* &Entities[i] + 0x33, the flags byte */

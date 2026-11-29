@@ -872,9 +872,9 @@ void __cdecl16far attact_usesAlignUp42(void)
             goto L_attact_3f0b_1082_1477;
           }
         }
-        stExitResult = ovr_ovc26_usesStExit(index);
+        stExitResult = ovr_ovc26_nearestCursorCell(index);
         if ((char)stExitResult == '\0') {
-          randResult = ovr_ovc26_usesRandBelow
+          randResult = ovr_ovc26_randomStepToDest
                             (index,(uint16_t)&reported,_SS,(uint16_t)&reportedUnits,_SS);
           if (((randResult & 0xff) == 0) &&
              (AgntGs[(uint)(peVar14->base).gindex].ai ==
@@ -973,7 +973,7 @@ L_attact_3f0b_1082_1477:
               rowsLeft = (char)((ulong)((peVar14->base).animFrame + 0xf) / 0x10);
               while (rowsLeft != '\0') {
                 segArg = 0x22ff;
-                ovr_agnt_usesAgntCount6(Entities + index,DAT_2000_d190);
+                ovr_agnt_releaseEntity(Entities + index,DAT_2000_d190);
                 rowsLeft = rowsLeft + -1;
               }
             }
@@ -1415,7 +1415,7 @@ attact_compute3(far_t table,uint16_t index,far_t pctOut,far_t remainderOut,far_t
 
 /* [R4] calls ovr_alignUp4 */
 
-uint __cdecl16far attact_usesAlignUp44(int *xPtr,int y,uint8_t dir)
+uint __cdecl16far attact_walkAligned(int *xPtr,int y,uint8_t dir)
 
 {
   uint result;              /* the value every return path produces */
@@ -1470,7 +1470,7 @@ void __cdecl16far attact_usesRandBelow(agnt_t far *agnt,byte dir,uint16_t arg3,u
     arg08 = (byte)randDir;
     do {
       agntX = agnt->x;
-      blockedFlag = attact_usesAlignUp44((int *)CONCAT22(_SS,&agntX),agnt->y,arg08);
+      blockedFlag = attact_walkAligned((int *)CONCAT22(_SS,&agntX),agnt->y,arg08);
       if ((blockedFlag & 0xff) == 0) goto L_attact_3f0b_2430_24BF;
       arg08 = arg08 + 1 & 3;
     } while (arg08 != (byte)randDir);

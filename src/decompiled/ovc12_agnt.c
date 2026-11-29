@@ -340,7 +340,7 @@ undefined1 __cdecl16far agnt_usesStrengthMax(agnt_t far *agnt,byte *out)
 /* [R6] touches AgntCount */
 
 bool __cdecl16far
-agnt_usesAgntCount2(agnt_t far *agnt,uint16_t *xDir,uint16_t *yDir,uint16_t *distance)
+agnt_directionTo(agnt_t far *agnt,uint16_t *xDir,uint16_t *yDir,uint16_t *distance)
 
 {
   /* Re-derived from 3b1d:093e.  All four parameters are far pointers read directly by the
@@ -632,7 +632,7 @@ byte __cdecl16far agnt_compute11(agnt_t far *agnt,uint16_t arg2)
 
 /* [R6] touches animFrame */
 
-undefined1 __cdecl16far agnt_usesAnimFrame2(agnt_t far *agnt,uint16_t arg2)
+undefined1 __cdecl16far agnt_canAct(agnt_t far *agnt,uint16_t arg2)
 
 {
   undefined1 result;        /* 1 when the agent may act */
@@ -688,7 +688,7 @@ uint __cdecl16far agnt_compute12(agnt_t far *a,agnt_t far *b,uint16_t arg3,uint1
 
 /* [R4] calls ovr_stExit */
 
-void __cdecl16far agnt_usesStExit(agnt_t far *agnt, anm_t far *anim, stg_tmp_t *sprite, uint16_t arg4, uint16_t arg5, uint16_t arg6, uint16_t arg7)
+void __cdecl16far agnt_setAnimation(agnt_t far *agnt, anm_t far *anim, stg_tmp_t *sprite, uint16_t arg4, uint16_t arg5, uint16_t arg6, uint16_t arg7)
 
 {
   int frameSeg;
@@ -1049,7 +1049,7 @@ void __cdecl16far agnt_usesAgntCount5(int agntIndex)
 
 /* [R6] touches agntSaved, AgntCount */
 
-uint __cdecl16far agnt_usesAgntSaved(int agntIndex)
+uint __cdecl16far agnt_sortByY(int agntIndex)
 
 {
   byte copyHiB;
@@ -1111,7 +1111,7 @@ uint __cdecl16far agnt_usesAgntSaved(int agntIndex)
 
 /* [R6] touches AgntCount */
 
-void __cdecl16far agnt_usesAgntCount6(entity_t *ptr,uint16_t arg2)
+void __cdecl16far agnt_releaseEntity(entity_t *ptr,uint16_t arg2)
 
 {
   uint16_t i;

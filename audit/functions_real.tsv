@@ -389,7 +389,7 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 22f8:005c	ovr_musInit	5	108	0	0	
 22ff:0020	ovr_agnt_drawCursorFrame	5	3	0	0	
 22ff:0025	ovr_agnt_usesFmFreeAudio	5	3	0	0	
-22ff:002a	ovr_agnt_usesAgntCount6	5	3	0	0	
+22ff:002a	ovr_agnt_releaseEntity	5	3	0	0	
 22ff:002f	ovr_agnt_statusText	5	3	0	0	
 22ff:0034	ovr_agnt_resetRecord	5	4	0	0	
 22ff:0039	ovr_agnt_clampX	5	4	0	0	
@@ -405,12 +405,12 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 22ff:0070	ovr_agnt_usesStrengthMax	5	3	0	0	
 22ff:0075	ovr_agnt_computeFrameExtents	5	4	0	0	
 22ff:007a	ovr_agnt_compute4	5	13	0	0	
-22ff:0089	ovr_agnt_usesAgntSaved	5	8	0	0	
-22ff:0093	ovr_agnt_usesAgntCount2	5	8	0	0	
+22ff:0089	ovr_agnt_sortByY	5	8	0	0	
+22ff:0093	ovr_agnt_directionTo	5	8	0	0	
 22ff:009d	ovr_agnt_advanceAnimFrame	5	4	0	0	
-22ff:00a2	ovr_agnt_usesAnimFrame2	5	3	0	0	
+22ff:00a2	ovr_agnt_canAct	5	3	0	0	
 22ff:00a7	ovr_agnt_compute12	5	3	0	0	
-22ff:00ac	ovr_agnt_usesStExit	5	3	0	0	
+22ff:00ac	ovr_agnt_setAnimation	5	3	0	0	
 22ff:00b1	ovr_agnt_drawSpriteFrame	5	8	0	0	
 22ff:00bb	ovr_agnt_usesAgntCount4	5	9	0	0	
 22ff:00c5	ovr_agnt_usesAgntCount5	5	213	0	0	
@@ -564,8 +564,8 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 237f:002a	ovr_ovc25_attackingNotice	5	3	0	0	
 237f:002f	ovr_ovc25_tickCountdown	5	4	0	0	
 237f:0034	ovr_ovc25_compute1	5	53	0	0	
-2386:0020	ovr_ovc26_usesStExit	5	4	0	0	
-2386:0025	ovr_ovc26_usesRandBelow	5	1	0	0	
+2386:0020	ovr_ovc26_nearestCursorCell	5	4	0	0	
+2386:0025	ovr_ovc26_randomStepToDest	5	1	0	0	
 2389:0020	ovr_ovc27_spellNotice	5	3	0	0	
 2389:0025	ovr_ovc27_drawAimSprite	5	3	0	0	
 2389:002a	ovr_ovc27_textTakesHalfDamage3	5	1	0	0	
@@ -902,7 +902,7 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 3b1d:00b7	agnt_compute4	23	23	0	0	
 3b1d:00ce	agnt_computeFrameExtents	856	856	1	1	near*1
 3b1d:0426	agnt_usesStrengthMax	1304	1304	1	1	near*1
-3b1d:093e	agnt_usesAgntCount2	277	277	2	1	0x120,0x2f*2
+3b1d:093e	agnt_directionTo	277	277	2	1	0x120,0x2f*2
 3b1d:0a53	agnt_resetRecord	58	58	0	0	
 3b1d:0a8d	agnt_compute5	18	18	0	0	
 3b1d:0a9f	agnt_advanceAnimFrame	33	33	1	1	near*1
@@ -912,16 +912,16 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 3b1d:0c9f	agnt_compute9	39	39	0	0	
 3b1d:0cc6	agnt_compute10	41	41	0	0	
 3b1d:0cef	agnt_compute11	45	45	0	0	
-3b1d:0d1c	agnt_usesAnimFrame2	49	49	0	0	
+3b1d:0d1c	agnt_canAct	49	49	0	0	
 3b1d:0d4d	agnt_compute12	53	53	0	0	
-3b1d:0d82	agnt_usesStExit	691	691	7	3	near*4;0x230,0xa7*2;0x108,0x20*1
+3b1d:0d82	agnt_setAnimation	691	691	7	3	near*4;0x230,0xa7*2;0x108,0x20*1
 3b1d:1035	agnt_drawSpriteFrame	396	396	3	3	0x170,0x25*1;0x118,0x34*1;near*1
 3b1d:11c1	agnt_compute13	74	74	0	0	
 3b1d:120b	agnt_remapGridRefs	946	946	0	0	
 3b1d:15bd	agnt_usesAgntCount4	272	272	0	0	
 3b1d:16cd	agnt_usesAgntCount5	178	178	0	0	
-3b1d:177f	agnt_usesAgntSaved	492	492	8	3	0,0x261e*4;0,0x26d7*2;near*2
-3b1d:196b	agnt_usesAgntCount6	117	117	0	0	
+3b1d:177f	agnt_sortByY	492	492	8	3	0,0x261e*4;0,0x26d7*2;near*2
+3b1d:196b	agnt_releaseEntity	117	117	0	0	
 3b1d:19e0	agnt_usesFmFreeAudio	248	248	9	6	0x170,0x70*2;0x140,0x39*2;0x118,0x20*2;0x160,0x98*1
 3b1d:1ad8	agnt_drawCursorFrame	233	233	12	10	near*3;0,0x94f*1;0x170,0x43*1;0x100,0x25*1
 3b1d:1bc1	agnt_compute14	52	52	0	0	
@@ -976,7 +976,7 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 3f0b:21ef	attact_statPercent	99	99	3	3	near*1;0,0x938*1;0,0x9c4*1
 3f0b:2252	attact_compute2	177	177	0	0	
 3f0b:2303	attact_compute3	168	168	0	0	
-3f0b:23ab	attact_usesAlignUp44	133	133	4	2	near*2;0x1a8,0x43*2
+3f0b:23ab	attact_walkAligned	133	133	4	2	near*2;0x1a8,0x43*2
 3f0b:2430	attact_usesRandBelow	237	237	4	3	near*2;0x170,0x5c*1;0x1a0,0x66*1
 3f0b:251d	attact_usesUpdSeason	416	416	13	8	0,0x2747*5;0x210,0x4d*2;near*1;0x1b0,0x25*1
 3f0b:26bd	attact_markCursorEntities	190	190	3	3	0x1a0,0x34*1;near*1;0x160,0x3e*1
@@ -1227,8 +1227,8 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 5b66:1929	ovc25_intelAttackingNotice	543	543	8	6	0x170,0x5c*3;near*1;0x140,0x20*1;0x160,0x25*1
 5b66:1b48	ovc25_tickCountdown	161	161	0	0	
 5d45:0000	ovc26_usesFillGrid	799	799	5	2	0x158,0x84*4;0,0x2666*1
-5d45:031f	ovc26_usesStExit	977	977	3	3	near*1;0x108,0x20*1;0,0x2666*1
-5d45:06f0	ovc26_usesRandBelow	807	807	7	6	0x120,0x2f*2;0x170,0x5c*1;0x250,0x25*1;0x1a0,0x2a*1
+5d45:031f	ovc26_nearestCursorCell	977	977	3	3	near*1;0x108,0x20*1;0,0x2666*1
+5d45:06f0	ovc26_randomStepToDest	807	807	7	6	0x120,0x2f*2;0x170,0x5c*1;0x250,0x25*1;0x1a0,0x2a*1
 5ded:0000	ovc27_intelAttackingNotice	428	428	2	2	0,0x94f*1;0x120,0x2f*1
 5ded:01ac	ovc27_usesRandBelow	600	600	7	3	0,0x94f*3;0x170,0x5c*3;0x120,0x2f*1
 5ded:0404	ovc27_compute1	201	201	0	0	

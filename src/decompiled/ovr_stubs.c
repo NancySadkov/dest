@@ -151,7 +151,7 @@
 /* 22f8:005c -> musInit */
 /* 22ff:0020 -> agnt_drawCursorFrame */
 /* 22ff:0025 -> agnt_usesFmFreeAudio */
-/* 22ff:002a -> agnt_usesAgntCount6 */
+/* 22ff:002a -> agnt_releaseEntity */
 /* 22ff:002f -> agnt_statusText */
 /* 22ff:0034 -> agnt_resetRecord */
 /* 22ff:0039 -> agnt_clampX */
@@ -167,12 +167,12 @@
 /* 22ff:0070 -> agnt_usesStrengthMax */
 /* 22ff:0075 -> agnt_computeFrameExtents */
 /* 22ff:007a -> agnt_compute4 */
-/* 22ff:0089 -> agnt_usesAgntSaved */
-/* 22ff:0093 -> agnt_usesAgntCount2 */
+/* 22ff:0089 -> agnt_sortByY */
+/* 22ff:0093 -> agnt_directionTo */
 /* 22ff:009d -> agnt_advanceAnimFrame */
-/* 22ff:00a2 -> agnt_usesAnimFrame2 */
+/* 22ff:00a2 -> agnt_canAct */
 /* 22ff:00a7 -> agnt_compute12 */
-/* 22ff:00ac -> agnt_usesStExit */
+/* 22ff:00ac -> agnt_setAnimation */
 /* 22ff:00b1 -> agnt_drawSpriteFrame */
 /* 22ff:00bb -> agnt_usesAgntCount4 */
 /* 22ff:00c5 -> agnt_usesAgntCount5 */
@@ -326,8 +326,8 @@
 /* 237f:002a -> ovc25_attackingNotice */
 /* 237f:002f -> ovc25_tickCountdown */
 /* 237f:0034 -> ovc25_compute1 */
-/* 2386:0020 -> ovc26_usesStExit */
-/* 2386:0025 -> ovc26_usesRandBelow */
+/* 2386:0020 -> ovc26_nearestCursorCell */
+/* 2386:0025 -> ovc26_randomStepToDest */
 /* 2389:0020 -> ovc27_spellNotice */
 /* 2389:0025 -> ovc27_drawAimSprite */
 /* 2389:002a -> ovc27_textTakesHalfDamage3 */

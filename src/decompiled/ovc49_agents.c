@@ -388,9 +388,9 @@ void __cdecl16far ovc49_textLongerParalyzed(agnt_t far *agnt,byte param)
         if ((char)activeOk == '\0') {
           mode = (byte)((ulong)agnt >> 0x10);
           if ((agnt_00->animVariant == 0x0) ||
-             (ok = ovr_agnt_usesAnimFrame2(agnt_00,agntSeg), ok == '\0')) {
+             (ok = ovr_agnt_canAct(agnt_00,agntSeg), ok == '\0')) {
             if ((((agnt_00->animVariant == 0x0) &&
-                 (ok = ovr_agnt_usesAnimFrame2(agnt_00,agntSeg), ok != '\0')) &&
+                 (ok = ovr_agnt_canAct(agnt_00,agntSeg), ok != '\0')) &&
                 (agnt_00->moveState == 0x0)) && (agnt_00->animFrame == 0xff)) {
               if ((((((agntG_t far *)agnt_00->gdata)->flags & 1) == 0) ||
                   (rollOk = ovr_ovc27_rollAgainstStat(agnt_00,mode,mode,2), (char)rollOk == '\0')) ||
@@ -541,7 +541,7 @@ void __cdecl16far ovc49_textLongerParalyzed(agnt_t far *agnt,byte param)
                           }
                         }
                         else {
-                          countOk = ovr_agnt_usesAgntCount2
+                          countOk = ovr_agnt_directionTo
                                             (agnt_00,(uint16_t *)CONCAT22(&dx,agntSeg),
                                              (uint16_t *)CONCAT22(&dirY,_SS));
                           if (countOk) {
@@ -683,7 +683,7 @@ void __cdecl16far ovc49_textLongerParalyzed(agnt_t far *agnt,byte param)
                 if (((('\0' < (char)agnt_00->targetX) && (0xaa < (int)agnt->x)) ||
                     (((char)agnt_00->targetX < '\0' && ((int)agnt->x < 0x34)))) &&
                    (roll = ovr_randBelow(8,0), (roll & 0xff) == 0)) {
-                  countOk = ovr_agnt_usesAgntCount2
+                  countOk = ovr_agnt_directionTo
                                     (agnt_00,(uint16_t *)CONCAT22(&dx,agntSeg),
                                      (uint16_t *)CONCAT22(&dirY,_SS));
                   if (countOk) {
@@ -1136,7 +1136,7 @@ void __cdecl16far ovc49_drawAgents(void)
   uint16_t sprOfs;          /* the sprite entry's offset half */
   uint16_t xSave;           /* the agent's x, held across the move attempts */
   uint16_t moveActiveRes;   /* ovc49_agentIsActive's verdict in the move block */
-  uint16_t savedRes;        /* ovr_agnt_usesAgntSaved's verdict */
+  uint16_t savedRes;        /* ovr_agnt_sortByY's verdict */
   uint16_t framesSeg;       /* Agnts[].frames high word */
   uint16_t agntsSeg;        /* SEG_OF(Agnts) for stgFar, then a pointer high word */
   uint16_t ptrHi;           /* the high word of a 32-bit pointer */
@@ -1421,7 +1421,7 @@ void __cdecl16far ovc49_drawAgents(void)
     }
     ovc49_fillGridCells((byte)agentIndex + 1,(agnt_t far *)&Agnts[agentIndex].x,
                         (char)(agnt_t far *)&Agnts[agentIndex].x,0x26);
-    if ((moved) && (savedRes = ovr_agnt_usesAgntSaved(agentIndex), (char)savedRes != '\0')) {
+    if ((moved) && (savedRes = ovr_agnt_sortByY(agentIndex), (char)savedRes != '\0')) {
       agentIndex = agentIndex + -1;
     }
   }
@@ -1771,7 +1771,7 @@ void __cdecl16far ovc49_drawAgents(void)
           }
         }
         else {
-          ovr_agnt_usesStExit((agnt_t far *)&Agnts[agentIndex].x,
+          ovr_agnt_setAnimation((agnt_t far *)&Agnts[agentIndex].x,
                               (anm_t *)CONCAT22(recOfs,(anm_t *)((int)&AgntAnms[0x75].halfWidth + 1)
                                                ),
                               (stg_tmp_t *)
