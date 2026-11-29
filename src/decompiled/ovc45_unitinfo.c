@@ -381,21 +381,18 @@ uint __cdecl16far ovc45_compute1(byte bldType,int x,int y)
 uint16_t __cdecl16far ovc45_scaleTenth(uint8_t partyIndex,uint16_t arg2,uint16_t arg3)
 
 {
-  long *plVar1;
-  uint16_t dividendHi;
-  uint siArg;
-  long lVar3;
-  uint16_t divisorLo;
-  uint16_t divisorHi;
-  long argPackLo;            /* the low half of the caller's packed argument */
-  
-  divisorHi = 0;
-  divisorLo = 10;
-  dividendHi = GPopulationHi;
-  plVar1 = LXMUL_at_((long *)((byte *)__C0_ASM_CopyRight + 6),(ulong)siArg << 0x10,
-                     argPackLo);
-  lVar3 = ((long)((long)CONCAT22(dividendHi,plVar1)) / (long)(CONCAT22(divisorHi,divisorLo)));
-  return (int)lVar3;
+  /* Recovered from 77eb:0904.  The count is the sheet's word at +0x87 clamped to 10 (091f..0940);
+     0945 pushes 10 as the divisor, 0952 loads GPopulationHi:GPopulationLo, 095b multiplies and
+     0962 divides by 10 with the signed LDIV@. */
+  uint16_t tenths;
+  long population;
+
+  tenths = *(uint16_t *)((char *)(GLeaderSheets[partyIndex]) + 0x87);
+  if (10 < tenths) {
+    tenths = 10;
+  }
+  population = (long)CONCAT22(GPopulationHi,GPopulationLo);
+  return (uint16_t)((population * (long)tenths) / 10L);
 }
 
 
