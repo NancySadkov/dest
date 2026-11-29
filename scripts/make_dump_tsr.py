@@ -69,11 +69,39 @@ b("8B4604")                       # mov ax,[bp+4]        caller IP
 b("2EA3"); rk1 = len(code); b("0000")   # mov cs:[savedIP],ax
 b("8B4606")                       # mov ax,[bp+6]        caller CS
 b("2EA3"); rk2 = len(code); b("0000")   # mov cs:[savedCS],ax
+# biosReadKey is `push bp / mov bp,sp / xor ah,ah / int 16h / pop bp / retf`, so the word above
+# FLAGS ([bp+10]) is its saved BP.  The far return address of *its caller* is one frame higher:
+# [bp+12] = IP, [bp+14] = CS.
+b("8B460C")                       # mov ax,[bp+0Ch]
+b("2EA3"); rk6 = len(code); b("0000")   # mov cs:[savedRet],ax
+b("8B460E")                       # mov ax,[bp+0Eh]
+b("2EA3"); rk7 = len(code); b("0000")   # mov cs:[savedRetCS],ax
 b("5D")                           # pop bp
 b("58")                           # pop ax
 
 b("80FC00")                       # cmp ah,0
-b("75"); rel8("not00", len(code)); b("00")
+b("0F85"); rel8("not00", len(code), "rel16"); b("0000")   # jne near
+
+# Record this read's CS:IP in a ring, so one run yields the *sequence* of callers rather than a
+# single address.  A blocking loop shows up as a repeating pattern; the outermost entry is the
+# routine that actually waits.  Ring slot = (ringIdx & 0x0F) * 4.
+b("50")                           # push ax
+b("53")                           # push bx
+b("57")                           # push di
+b("2EA0"); rr0 = len(code); b("0000")     # mov al,cs:[ringIdx]
+b("25 0F 00")                     # and ax,000Fh    (AH is already 0: we are past `cmp ah,0`)
+b("D1E0")                         # shl ax,1
+b("D1E0")                         # shl ax,1   -> *4
+b("89C7")                         # mov di,ax
+b("2EA1"); rk4 = len(code); b("0000")     # mov ax,cs:[savedIP]
+b("2E8985"); rr1 = len(code); b("0000")   # mov cs:[di+ring],ax
+b("2EA1"); rk5 = len(code); b("0000")     # mov ax,cs:[savedCS]
+b("2E8985"); rr2 = len(code); b("0000")   # mov cs:[di+ring+2],ax
+b("5F")                           # pop di
+b("5B")                           # pop bx
+b("58")                           # pop ax
+b("2EFE06"); rr3 = len(code); b("0000")   # inc byte ptr cs:[ringIdx]
+
 b("2EA0"); rc = len(code); b("0000")     # mov al,cs:[counter]
 b("84C0")                         # test al,al
 b("74"); rel8("nodump", len(code)); b("00")
@@ -122,7 +150,7 @@ if SLOT is not None:
 b("0E")                           # push cs
 b("1F")                           # pop ds      -> our own segment
 b("BA"); rk3 = len(code); b("0000")     # mov dx,offset savedIP
-b("B90400")                       # mov cx,4     (IP then CS)
+b("B94900")                       # mov cx,73
 b("B440")                         # mov ah,40h
 b("CD21")                         # int 21h
 b("8EDE")                         # mov ds,si   (back to the caller's DGROUP)
@@ -166,6 +194,14 @@ label("savedIP")
 b("0000")
 label("savedCS")
 b("0000")
+label("savedRet")
+b("0000")
+label("savedRetCS")
+b("0000")
+label("ringIdx")
+b("00")
+label("ring")
+b("00" * 64)
 label("counter")
 code.append(N)
 label("name")
@@ -194,6 +230,14 @@ put16(rn, labels["name"])
 put16(rk1, labels["savedIP"])
 put16(rk2, labels["savedCS"])
 put16(rk3, labels["savedIP"])
+put16(rk4, labels["savedIP"])
+put16(rk5, labels["savedCS"])
+put16(rk6, labels["savedRet"])
+put16(rk7, labels["savedRetCS"])
+put16(rr0, labels["ringIdx"])
+put16(rr1, labels["ring"])
+put16(rr2, labels["ring"] + 2)
+put16(rr3, labels["ringIdx"])
 if SLOT is not None:
     put16(rslot, SLOT)
     put16(rslot2, SLOT + 2)
