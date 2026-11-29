@@ -13,7 +13,7 @@
 /* [R4] calls ovr_alignUp4 */
 
 uint __cdecl16far
-ovc25_usesAlignUp4(char partyIndex,uint16_t x,uint16_t y,uint16_t destX,uint16_t destY)
+ovc25_findFreeEntity(char partyIndex,uint16_t x,uint16_t y,uint16_t destX,uint16_t destY)
 
 {
   /* Re-derived: the first entity of the given party that is either standing at (x,y) or whose
@@ -79,7 +79,7 @@ ovc25_usesAlignUp42(char partyIndex,byte count,uint16_t destX,uint16_t destY,uin
       if (count != 0) {
         for (placed = 0;
              (placed < (int)(uint)count &&
-              (entIdx = ovc25_usesAlignUp4(partyIndex,x,y,destX,destY), -1 < (int)entIdx));
+              (entIdx = ovc25_findFreeEntity(partyIndex,x,y,destX,destY), -1 < (int)entIdx));
              placed = placed + 1) {
           (Entities)[entIdx].base.state = 0;
           (Entities)[entIdx].base.destX = destX;

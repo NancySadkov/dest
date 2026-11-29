@@ -857,7 +857,7 @@ void __cdecl16far ovc22_createUnitRecords(int unitIndex,uint8_t *outFlag)
 
 /* [R4] calls LUDIV_at_ */
 
-void __cdecl16far ovc22_usesLUDIV_at_(entity_t *entity)
+void __cdecl16far ovc22_applyLevelStats(entity_t *entity)
 
 {
   char_sheet_t far *sheet;
@@ -1010,7 +1010,7 @@ void __cdecl16far ovc22_assignBuildBudget4(int entityIndex)
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 /* [R6] touches Entities */
 
-void __cdecl16far ovc22_usesEntities4(int entityIndex)
+void __cdecl16far ovc22_releasePartySlot(int entityIndex)
 
 {
   /* Re-derived: while the entity has a party and its frames word has no bit 2, decrements
@@ -1812,7 +1812,7 @@ void __cdecl16far upd_updateUnits(void)
                 *(byte *)((int)*(uint32_t *)((uint)leaderIdx << 2) + 0x53))) {
               packLo = (undefined1)promoteValue;
               packHi = (undefined1)((uint)promoteValue >> 8);
-              ovc22_usesLUDIV_at_((entity_t *)
+              ovc22_applyLevelStats((entity_t *)
                                   CONCAT13((char)((ulong)Entities >> 0x18),
                                            CONCAT12((char)((ulong)Entities >> 0x10),
                                                     Entities + idx)));
@@ -1837,7 +1837,7 @@ void __cdecl16far upd_updateUnits(void)
           }
           ovc22_assignBuildBudget(idx);
           ovc22_assignBuildBudget4(idx);
-          ovc22_usesEntities4(idx);
+          ovc22_releasePartySlot(idx);
         }
         budget = (uint)(Entities)[idx].base.animFrame -
                     (uint)*(byte *)((int)*(uint32_t *)((uint)leaderIdx << 2) + 0xa4);
@@ -2219,7 +2219,7 @@ uint16_t __cdecl16far ovc22_flagLine(char skipCheck,int x1,int y1,int x2,int y2)
 /* [R4] calls ovr_alignUp4 */
 
 uint16_t __cdecl16far
-ovc22_usesAlignUp42(uint16_t *xOut,uint16_t *yOut,uint8_t classIndex,uint16_t blockedFlags)
+ovc22_findRecordForClass(uint16_t *xOut,uint16_t *yOut,uint8_t classIndex,uint16_t blockedFlags)
 
 {
   /* Re-derived: the first construction record of the given class whose five map-flag words
@@ -2287,7 +2287,7 @@ ovc22_searchCellsAround(uint *xPtr,uint *yPtr,byte yOutOfs,byte yOutSeg,char par
   checkRes = ovc22_cellMatchesType(*(uint *)CONCAT22((uint *)xPtr,xSeg),
                              *(uint *)CONCAT22((uint *)yPtr,(*(uint16_t *)((uint8_t *)&(xPtr) + 2))),(*(uint8_t *)((uint8_t *)&(yPtr) + 2)),mask);
   if ((char)checkRes == '\0') {
-    alignRes = ovc22_usesAlignUp42((uint16_t *)CONCAT22((uint *)xPtr,xSeg),
+    alignRes = ovc22_findRecordForClass((uint16_t *)CONCAT22((uint *)xPtr,xSeg),
                                 (uint16_t *)CONCAT22((uint *)yPtr,(*(uint16_t *)((uint8_t *)&(xPtr) + 2))),(*(uint8_t *)((uint8_t *)&(yPtr) + 2)),mask);
     if ((char)alignRes == '\0') {
       for (radius = 1; radius < 0x94; radius = radius + 1) {

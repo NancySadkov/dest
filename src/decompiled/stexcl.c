@@ -35,11 +35,11 @@ int ovc22_textringprot() { return 0; }
 int ovc22_advanceentityframe() { return 0; }
 int ovc22_assignbuildbudget() { return 0; }
 int ovc22_assignbuildbudget4() { return 0; }
-int ovc22_usesentities4() { return 0; }
+int ovc22_releasepartyslot() { return 0; }
 int ovc22_isonscreenrow() { return 0; }
 int ovc22_isonscreenrow2() { return 0; }
 int ovc22_createunitrecords() { return 0; }
-int ovc22_usesludiv_at_() { return 0; }
+int ovc22_applylevelstats() { return 0; }
 int ovc22_applypercent() { return 0; }
 int ovc22_pickbuildingtype() { return 0; }
 int ovc22_spawnleaderunit() { return 0; }

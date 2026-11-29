@@ -290,7 +290,7 @@ void __cdecl16far ovc24_textKill(uint entityIndex)
           ovr_ovc25_attackingNotice
                     (*(byte *)((int)&(Entities)[candIdx].base.entity + 3));
           if ((Entities)[candIdx].base.animFrame != 0x0) {
-            ovc24_usesLDIV_at_(candIdx);
+            ovc24_stepEntity(candIdx);
             entitiesSeg = (uint16_t)((ulong)Entities >> 0x10);
             peVar15 = Entities;
             if (((AgntGs[(uint)peVar15[otherIdx].base.gindex].flags2 & 4) != 0) &&
@@ -665,7 +665,7 @@ L_OVC24_5943_112e_1255:
             }
           }
         }
-        ovc24_usesGLeaderCount((byte)leaderIndex);
+        ovc24_nearestToLeader((byte)leaderIndex);
       }
 L_OVC24_5943_112e_15E7:
     }
@@ -731,7 +731,7 @@ L_OVC24_5943_112e_15E7:
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 /* [R4] calls LDIV_at_ */
 
-void __cdecl16far ovc24_usesLDIV_at_(int entityIndex)
+void __cdecl16far ovc24_stepEntity(int entityIndex)
 
 {
   byte stepVal;
@@ -777,7 +777,7 @@ void __cdecl16far ovc24_usesLDIV_at_(int entityIndex)
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 /* [R6] touches GLeaderCount, EntityCount */
 
-void __cdecl16far ovc24_usesGLeaderCount(byte leaderIndex)
+void __cdecl16far ovc24_nearestToLeader(byte leaderIndex)
 
 {
   uint dist;

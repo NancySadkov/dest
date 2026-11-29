@@ -1150,11 +1150,11 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 5087:1470	ovc22_allowedUnitCount	194	194	0	0	
 5087:1532	ovc22_advanceEntityFrame	322	322	0	0	
 5087:1674	ovc22_createUnitRecords	578	578	5	2	0x1a0,0x2a*4;near*1
-5087:18b6	ovc22_usesLUDIV_at_	199	199	1	1	0,0x9cb*1
+5087:18b6	ovc22_applyLevelStats	199	199	1	1	0,0x9cb*1
 5087:197d	ovc22_compute3	20	20	0	0	
 5087:1991	ovc22_assignBuildBudget	304	304	2	2	0x148,0x48*1;near*1
 5087:1ac1	ovc22_assignBuildBudget4	483	483	2	2	0x148,0x57*1;near*1
-5087:1ca4	ovc22_usesEntities4	166	166	0	0	
+5087:1ca4	ovc22_releasePartySlot	166	166	0	0	
 5087:1d4a	ovc22_applyPercent	51	51	2	2	0,0x938*1;0,0x9cb*1
 5087:1d7d	upd_updateUnits	7406	7406	53	23	near*12;0x170,0x5c*10;0,0x2747*7;0x1a8,0x43*3
 5087:3a6b	ovc22_textArena2	552	552	1	1	near*1
@@ -1164,7 +1164,7 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 5087:3eb1	ovc22_buildingTypeAt	138	138	1	1	0x1a0,0x39*1
 5087:3f3b	ovc22_testMapFlags	82	82	1	1	near*1
 5087:3f8d	ovc22_flagLine	288	288	2	1	0x120,0x2f*2
-5087:40ad	ovc22_usesAlignUp42	193	193	1	1	0x1a8,0x43*1
+5087:40ad	ovc22_findRecordForClass	193	193	1	1	0x1a8,0x43*1
 5087:416e	ovc22_searchCellsAround	1032	1032	18	1	near*18
 5087:4576	ovc22_pickBuildingType	1023	1023	15	4	0x170,0x5c*11;near*2;0x200,0x2f*1;0x200,0x2a*1
 5087:4975	ovc22_spawnLeaderUnit	1124	1124	8	4	0x178,0x2a*3;0x170,0x5c*2;near*2;0x1a0,0x2a*1
@@ -1203,11 +1203,11 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 5943:0d5a	ovc24_removeOtherEntities	685	685	12	6	near*5;0x140,0x20*2;0x160,0x34*2;0x1a0,0x34*1
 5943:1007	ovc24_unitAtLeader	295	295	1	1	0x190,0x34*1
 5943:112e	ovc24_checkStrongholds	1775	1775	51	23	near*6;0xf8,0x39*5;0x140,0x2a*4;0x140,0x20*4
-5943:181d	ovc24_usesLDIV_at_	238	238	5	5	0,0xce1*1;0,0xa72*1;0,0x9c4*1;0x148,0x48*1
-5943:190b	ovc24_usesGLeaderCount	756	756	0	0	
+5943:181d	ovc24_stepEntity	238	238	5	5	0,0xce1*1;0,0xa72*1;0,0x9c4*1;0x148,0x48*1
+5943:190b	ovc24_nearestToLeader	756	756	0	0	
 5943:1bff	ovc24_intelUnitReport	748	748	10	6	near*3;0x170,0x4d*2;0xf8,0x39*2;0x250,0x25*1
 5943:1eeb	ovc24_textArena	148	148	2	1	near*2
-5b66:0000	ovc25_usesAlignUp4	255	255	4	1	0x1a8,0x43*4
+5b66:0000	ovc25_findFreeEntity	255	255	4	1	0x1a8,0x43*4
 5b66:00ff	ovc25_usesAlignUp42	398	398	5	2	0x1a8,0x43*4;near*1
 5b66:028d	ovc25_textArena	256	256	2	1	0x1a8,0x43*2
 5b66:038d	ovc25_fillColumn	419	419	5	2	0x1a8,0x43*4;near*1
