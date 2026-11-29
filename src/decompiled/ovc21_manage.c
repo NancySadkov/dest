@@ -1712,11 +1712,11 @@ void __cdecl16far manage_4d05_22cf_entry(byte charIndex,uint16_t minLevel,uint16
 void manage_countEntitiesInRange(void)
 
 {
-  char in_CL;
+  char clParty;              /* the party index the image carries in CL */
   int bpArg;
   int siArg;
   
-  if (in_CL != -1) {
+  if (clParty != -1) {
     manage_countEntitiesInRange2();
     return;
   }
@@ -1745,11 +1745,11 @@ void manage_countEntitiesInRange(void)
 void __cdecl16far manage_countEntitiesInRange2(void)
 
 {
-  char in_CL;
+  char clParty;              /* the party index the image carries in CL */
   int bpArg;
   int siArg;
   
-  if (((AGNT_FIELD(&(Entities)[siArg], base.entity, 3) == in_CL) &&
+  if (((AGNT_FIELD(&(Entities)[siArg], base.entity, 3) == clParty) &&
       (*(byte *)(bpArg + 8) <= (Entities)[siArg].base.level)) &&
      ((Entities)[siArg].base.level <= *(byte *)(bpArg + 10))) {
     *(int *)*(uint32_t *)(bpArg + 0xc) = *(int *)*(uint32_t *)(bpArg + 0xc) + 1;
@@ -1775,10 +1775,10 @@ uint16_t __cdecl16far sub_OVC21_manage_c_23C2()
 {
   int bpArg;
   int siArg;
-  bool in_CF;
-  bool in_ZF;
+  bool cfFlag;               /* the carry the image carries in CF */
+  bool zfFlag;               /* the zero flag the image carries in ZF */
   
-  if (in_CF || in_ZF) {
+  if (cfFlag || zfFlag) {
     *(int *)*(uint32_t *)(bpArg + 0xc) = *(int *)*(uint32_t *)(bpArg + 0xc) + 1;
     *(int *)*(uint32_t *)(bpArg + 0x10) =
          *(int *)*(uint32_t *)(bpArg + 0x10) +
