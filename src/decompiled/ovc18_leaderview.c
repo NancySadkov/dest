@@ -432,7 +432,7 @@ uint __cdecl16far ovc18_usesRandBelow(int x,int y,byte bldType,byte unitType,uin
   uint flagKind;           /* ovr_constr_usesGMapFlags2(x,y) */
   uint16_t randDraw;
   short (*paasVar4) [148] [60];
-  uint unaff_SI;
+  uint siArg;
   uint16_t segDead;        /* a SEG_OF hoist, stored and never read */
   uint row;                 /* the grid row scanned for the evicted unit */
   
@@ -443,10 +443,10 @@ uint __cdecl16far ovc18_usesRandBelow(int x,int y,byte bldType,byte unitType,uin
       (*paasVar4)[x][y] = 0;
     }
     else {
-      unaff_SI = (*paasVar4)[x][y];
-      (GUnits + unaff_SI)->bldType = 0;
-      (GUnits)[unaff_SI].level = 8;
-      (GUnits)[unaff_SI].unitType = 0xff;
+      siArg = (*paasVar4)[x][y];
+      (GUnits + siArg)->bldType = 0;
+      (GUnits)[siArg].level = 8;
+      (GUnits)[siArg].unitType = 0xff;
       (*(short (*) [148] [60])GUnitGrid)[x][y] = 0;
     }
     flagCell = (uint16_t *)((*(short (*) [60] [148])GMapFlags)[y] + x);
@@ -454,31 +454,31 @@ uint __cdecl16far ovc18_usesRandBelow(int x,int y,byte bldType,byte unitType,uin
   }
   else {
     if ((uint)(*paasVar4)[x][y] < 0xf8) {
-      unaff_SI = 0xf8;
-      while ((unaff_SI < GUnitCount && ((GUnits + unaff_SI)->bldType != 0))) {
-        unaff_SI = unaff_SI + 1;
+      siArg = 0xf8;
+      while ((siArg < GUnitCount && ((GUnits + siArg)->bldType != 0))) {
+        siArg = siArg + 1;
       }
-      if (GUnitCount <= unaff_SI) {
+      if (GUnitCount <= siArg) {
         if (GUnitCount + 1 < 0x4b0) {
           GUnitCount = GUnitCount + 1;
         }
         else {
           randDraw = ovr_randBelow(0x3b8,0);
           unitIdx = (randDraw & 0xff) + 0xf8;
-          unaff_SI = unitIdx;
+          siArg = unitIdx;
           do {
-            if ((((*(uint *)((uint8_t *)&BuildingTypes[unaff_SI] + 19) & 0xa0) != 0) ||
-                (*(char *)((uint8_t *)&BuildingTypes[unaff_SI] + 37) == '\0')) ||
-               (*(char *)((uint8_t *)&BuildingTypes[unaff_SI] + 37) == '\a')) break;
-            unaff_SI = unaff_SI + 1;
-            if (0x4af < unaff_SI) {
-              unaff_SI = 0xf8;
+            if ((((*(uint *)((uint8_t *)&BuildingTypes[siArg] + 19) & 0xa0) != 0) ||
+                (*(char *)((uint8_t *)&BuildingTypes[siArg] + 37) == '\0')) ||
+               (*(char *)((uint8_t *)&BuildingTypes[siArg] + 37) == '\a')) break;
+            siArg = siArg + 1;
+            if (0x4af < siArg) {
+              siArg = 0xf8;
             }
-          } while (unitIdx != unaff_SI);
+          } while (unitIdx != siArg);
           for (row = 0; row < 0x94; row = row + 1) {
             for (col = 0; col < 0x3c; col = col + 1) {
               segDead = (uint16_t)((ulong)GUnitGrid >> 0x10);
-              if ((*(short (*) [148] [60])GUnitGrid)[row][col] == unaff_SI) {
+              if ((*(short (*) [148] [60])GUnitGrid)[row][col] == siArg) {
                 (*(short (*) [148] [60])GUnitGrid)[row][col] = 0;
               }
             }
@@ -487,38 +487,38 @@ uint __cdecl16far ovc18_usesRandBelow(int x,int y,byte bldType,byte unitType,uin
       }
     }
     else {
-      unaff_SI = (*paasVar4)[x][y];
+      siArg = (*paasVar4)[x][y];
     }
-    (GUnits + unaff_SI)->bldType = bldType;
-    (GUnits)[unaff_SI].level = 8;
-    (GUnits)[unaff_SI].unitType = unitType;
-    (GUnits)[unaff_SI].x = x;
-    (GUnits)[unaff_SI].y = y;
-    (*(short (*) [148] [60])GUnitGrid)[x][y] = unaff_SI;
+    (GUnits + siArg)->bldType = bldType;
+    (GUnits)[siArg].level = 8;
+    (GUnits)[siArg].unitType = unitType;
+    (GUnits)[siArg].x = x;
+    (GUnits)[siArg].y = y;
+    (*(short (*) [148] [60])GUnitGrid)[x][y] = siArg;
     segDead = (uint16_t)((ulong)GMapFlags >> 0x10);
     (*(short (*) [60] [148])GMapFlags)[y][x] =
          (*(short (*) [60] [148])GMapFlags)[y][x] & 0x3fffU |
          (uint)BuildingTypes[bldType].flags << 0xe;
     if ((BuildingTypes[bldType].flags2 & 0x40) == 0) {
-      (GUnits)[unaff_SI].timer = 0;
+      (GUnits)[siArg].timer = 0;
     }
     else {
       flagKind = ovr_constr_usesGMapFlags2(x,y);
       if ((flagKind & 0xff) == 3) {
         randDraw = ovr_randBelow(0x28,0);
-        (GUnits)[unaff_SI].timer = (char)randDraw + 0x1e;
+        (GUnits)[siArg].timer = (char)randDraw + 0x1e;
       }
       else if ((flagKind & 0xff) == 4) {
         randDraw = ovr_randBelow(0x50,0);
-        (GUnits)[unaff_SI].timer = (char)randDraw + 0x3c;
+        (GUnits)[siArg].timer = (char)randDraw + 0x3c;
       }
       else {
         randDraw = ovr_randBelow(0x14,0);
-        (GUnits)[unaff_SI].timer = (char)randDraw + 0xf;
+        (GUnits)[siArg].timer = (char)randDraw + 0xf;
       }
     }
   }
-  return unaff_SI;
+  return siArg;
 }
 
 

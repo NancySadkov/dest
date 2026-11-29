@@ -1418,10 +1418,10 @@ ovc27_usesPlay_sfxU(uint16_t ptrOfs,uint16_t ptrSeg,agnt_t far *agnt,uint8_t fra
 void switchD_6000_3cd8__caseD_0_3(void)
 
 {
-  int unaff_BP;
-  int unaff_SI;
+  int bpArg;
+  int siArg;
   
-  *(char *)(unaff_BP + unaff_SI) = *(char *)(unaff_BP + unaff_SI) + '\x01';
+  *(char *)(bpArg + siArg) = *(char *)(bpArg + siArg) + '\x01';
   do {
                     /* WARNING: Do nothing block with infinite loop */
   } while( true );

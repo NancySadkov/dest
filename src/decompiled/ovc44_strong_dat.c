@@ -135,8 +135,8 @@ void __cdecl16far getcache(bool updateFile)
   uint16_t rleSeg2;
   uint16_t lbmSeg;         /* the DX half ovr_grabLbmTR returns */
   uint16_t *seqSlot;       /* AnimSeqPtr[k].ofs + cc * 4, a {ofs, seg} slot */
-  uint16_t unaff_SI;
-  long *unaff_DI;
+  uint16_t siArg;
+  long *diArg;
   int rowOff;              /* cc * 0x17 + 0x1b / 0x16, an offset into the RLE record table */
   int idx;                 /* the 0..3 and 0..2 loop indices */
   int cnt;                 /* the 0x92 counter the tail walks */
@@ -363,8 +363,8 @@ void __cdecl16far getcache(bool updateFile)
   StshCtOfs.lo = 0;
   if (updateFile == false) {
     StshFile = ovr_open_wait_unlock_and_disk((char *)"strong.dat",0x10);
-    read(StshFile,(void *)&__C0_ASM_CopyRight,(uint)unaff_DI);
-    lseek(StshFile,(ulong)StshCtOfs.hi,(int)unaff_DI);
+    read(StshFile,(void *)&__C0_ASM_CopyRight,(uint)diArg);
+    lseek(StshFile,(ulong)StshCtOfs.hi,(int)diArg);
     dst.seg = StshCtPtr.seg;
     dst.ofs = StshCtPtr.ofs;
     {
@@ -392,19 +392,19 @@ void __cdecl16far getcache(bool updateFile)
     src.seg = 0;
     src.ofs = (lbmTmp->aptr).seg;
     (*(uint16_t *)((uint8_t *)&(tg) + 2)) = rleSeg;
-    pfVar1 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src,0,10,15,(int16_t)unaff_DI,10,0xf,0);
+    pfVar1 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src,0,10,15,(int16_t)diArg,10,0xf,0);
     MiceCursors[0] = stsh_store(MK_FP((uint16_t)(char)(*(uint16_t *)((uint8_t *)&(tg) + 2)),pfVar1));
     src_00.seg = 0x4d;
     src_00.ofs = (lbmTmp->aptr).seg;
-    pfVar1 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_00,11,93,27,(int16_t)unaff_DI,0x5d,0x1b,0);
+    pfVar1 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_00,11,93,27,(int16_t)diArg,0x5d,0x1b,0);
     MiceCursors[1] = stsh_store(MK_FP((uint16_t)(char)(*(uint16_t *)((uint8_t *)&(tg) + 2)),pfVar1));
     src_01.seg = 0x60;
     src_01.ofs = (lbmTmp->aptr).seg;
-    pfVar1 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_01,55,109,62,(int16_t)unaff_DI,0x6d,0x3e,0);
+    pfVar1 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_01,55,109,62,(int16_t)diArg,0x6d,0x3e,0);
     MiceCursors[2] = stsh_store(MK_FP((uint16_t)(char)(*(uint16_t *)((uint8_t *)&(tg) + 2)),pfVar1));
     src_02.seg = 0x9f;
     src_02.ofs = (lbmTmp->aptr).seg;
-    pfVar1 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_02,22,171,32,(int16_t)unaff_DI,0xab,0x20,0);
+    pfVar1 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_02,22,171,32,(int16_t)diArg,0xab,0x20,0);
     MiceCursors[3] = stsh_store(MK_FP((uint16_t)(char)(*(uint16_t *)((uint8_t *)&(tg) + 2)),pfVar1));
     ovr_stgFreeTmp(lbmTmp);
     resId = 0x4c;
@@ -432,7 +432,7 @@ void __cdecl16far getcache(bool updateFile)
       else {
         src_03.seg = ii;
         src_03.ofs = (((stg_tmp_t *)tg)->aptr).seg;
-        pfVar1 = ovr_stshRleCut((far_t far *)(&((stg_tmp_t *)tg)->aptr)->ofs,src_03,jj,ii + 0x32,jj + 0x2a,(int16_t)unaff_DI,(char)(ii + 0x32),(char)(jj + 0x2a),0);
+        pfVar1 = ovr_stshRleCut((far_t far *)(&((stg_tmp_t *)tg)->aptr)->ofs,src_03,jj,ii + 0x32,jj + 0x2a,(int16_t)diArg,(char)(ii + 0x32),(char)(jj + 0x2a),0);
         resId = 0x4c;
         stored = ovr_stshStoreFile((uint8_t *)pfVar1,(char)segArg);
         *(uint16_t *)((int)&LbmBigcomp50x42.seg + cc * 4) = segArg;
@@ -463,7 +463,7 @@ void __cdecl16far getcache(bool updateFile)
       segArg = (uint16_t)((ulong)((long)(int)cc * 0x17) >> 0x10);
       src_04.seg = (int)((long)(int)cc * 0x17) + 6;
       src_04.ofs = (((stg_tmp_t *)tg)->aptr).seg;
-      pfVar1 = ovr_stshRleCut((far_t far *)(&((stg_tmp_t *)tg)->aptr)->ofs,src_04,21,rowOff,62,(int16_t)unaff_DI,(char)rowOff,0x3e,0);
+      pfVar1 = ovr_stshRleCut((far_t far *)(&((stg_tmp_t *)tg)->aptr)->ofs,src_04,21,rowOff,62,(int16_t)diArg,(char)rowOff,0x3e,0);
       resId = 0x4c;
       stored = ovr_stshStoreFile((uint8_t *)pfVar1,(char)segArg);
       *(uint16_t *)((int)&timeOfDayGfx[0].seg + cc * 4) = segArg;
@@ -487,7 +487,7 @@ void __cdecl16far getcache(bool updateFile)
       segArg = (uint16_t)((ulong)((long)(int)cc * 0x17) >> 0x10);
       src_05.seg = (int)((long)(int)cc * 0x17) + 9;
       src_05.ofs = (((stg_tmp_t *)tg)->aptr).seg;
-      pfVar1 = ovr_stshRleCut((far_t far *)(&((stg_tmp_t *)tg)->aptr)->ofs,src_05,72,rowOff,75,(int16_t)unaff_DI,(char)rowOff,0x4b,0);
+      pfVar1 = ovr_stshRleCut((far_t far *)(&((stg_tmp_t *)tg)->aptr)->ofs,src_05,72,rowOff,75,(int16_t)diArg,(char)rowOff,0x4b,0);
       resId = 0x4c;
       stored = ovr_stshStoreFile((uint8_t *)pfVar1,(char)segArg);
       ((uint16_t *)&blitFrameSeg)[cc * 2] = segArg;
@@ -523,27 +523,27 @@ void __cdecl16far getcache(bool updateFile)
     src_06.seg = 0x28;
     src_06.ofs = (lbmTmp->aptr).seg;
     rleSeg2 = rleSeg;
-    pfVar1 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_06,173,50,179,(int16_t)unaff_DI,0x32,0xb3,0);
+    pfVar1 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_06,173,50,179,(int16_t)diArg,0x32,0xb3,0);
     BldGfxNormal[4] = stsh_store(MK_FP((uint16_t)(char)rleSeg2,pfVar1));
     src_07.seg = 0x8c;
     src_07.ofs = (lbmTmp->aptr).seg;
-    pfVar1 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_07,108,150,114,(int16_t)unaff_DI,0x96,0x72,0);
+    pfVar1 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_07,108,150,114,(int16_t)diArg,0x96,0x72,0);
     BldGfxNormal[7] = stsh_store(MK_FP((uint16_t)(char)rleSeg2,pfVar1));
     src_08.seg = 0xf0;
     src_08.ofs = (lbmTmp->aptr).seg;
-    pfVar1 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_08,43,252,49,(int16_t)unaff_DI,0xfc,0x31,0);
+    pfVar1 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_08,43,252,49,(int16_t)diArg,0xfc,0x31,0);
     BldGfxNormal[10] = stsh_store(MK_FP((uint16_t)(char)rleSeg2,pfVar1));
     src_09.seg = 0x28;
     src_09.ofs = (lbmTmp->aptr).seg;
-    pfVar1 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_09,108,50,114,(int16_t)unaff_DI,0x32,0x72,0);
+    pfVar1 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_09,108,50,114,(int16_t)diArg,0x32,0x72,0);
     BldGfxRuin[4] = stsh_store(MK_FP((uint16_t)(char)rleSeg2,pfVar1));
     src_10.seg = 0x8c;
     src_10.ofs = (lbmTmp->aptr).seg;
-    pfVar1 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_10,173,150,179,(int16_t)unaff_DI,0x96,0xb3,0);
+    pfVar1 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_10,173,150,179,(int16_t)diArg,0x96,0xb3,0);
     BldGfxRuin[7] = stsh_store(MK_FP((uint16_t)(char)rleSeg2,pfVar1));
     src_11.seg = 0xf0;
     src_11.ofs = (lbmTmp->aptr).seg;
-    pfVar1 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_11,108,252,114,(int16_t)unaff_DI,0xfc,0x72,0);
+    pfVar1 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_11,108,252,114,(int16_t)diArg,0xfc,0x72,0);
     BldGfxRuin[10] = stsh_store(MK_FP((uint16_t)(char)rleSeg2,pfVar1));
     ovr_stgFreeTmp(lbmTmp);
     lbmTmp = ovr_grabLbmTR(387);
@@ -2208,15 +2208,15 @@ void __cdecl16far getcache(bool updateFile)
     src_12.seg = 0;
     src_12.ofs = (((stg_tmp_t *)tg)->aptr).seg;
     rleSeg2 = rleSeg;
-    pfVar1 = ovr_stshRleCut((far_t far *)(&((stg_tmp_t *)tg)->aptr)->ofs,src_12,18,200,33,(int16_t)unaff_DI,200,0x21,0);
+    pfVar1 = ovr_stshRleCut((far_t far *)(&((stg_tmp_t *)tg)->aptr)->ofs,src_12,18,200,33,(int16_t)diArg,200,0x21,0);
     BldGfxNormal[0x1c5] = stsh_store(MK_FP((uint16_t)(char)rleSeg2,pfVar1));
     src_13.seg = 0x83;
     src_13.ofs = (((stg_tmp_t *)tg)->aptr).seg;
-    pfVar1 = ovr_stshRleCut((far_t far *)(&((stg_tmp_t *)tg)->aptr)->ofs,src_13,74,179,130,(int16_t)unaff_DI,0xb3,0x82,0);
+    pfVar1 = ovr_stshRleCut((far_t far *)(&((stg_tmp_t *)tg)->aptr)->ofs,src_13,74,179,130,(int16_t)diArg,0xb3,0x82,0);
     BldGfxNormal[0x1c6] = stsh_store(MK_FP((uint16_t)(char)rleSeg3,pfVar1));
     src_14.seg = 0x1f;
     src_14.ofs = (((stg_tmp_t *)tg)->aptr).seg;
-    pfVar1 = ovr_stshRleCut((far_t far *)(&((stg_tmp_t *)tg)->aptr)->ofs,src_14,49,79,55,(int16_t)unaff_DI,0x4f,0x37,0);
+    pfVar1 = ovr_stshRleCut((far_t far *)(&((stg_tmp_t *)tg)->aptr)->ofs,src_14,49,79,55,(int16_t)diArg,0x4f,0x37,0);
     resId = 0x4c;
     stored = ovr_stshStoreFile((uint8_t *)pfVar1,(char)rleSeg2);
     BldGfxNormal[0x1c7].seg = rleSeg2;
@@ -2238,15 +2238,15 @@ void __cdecl16far getcache(bool updateFile)
     src_15.seg = 0;
     src_15.ofs = (((stg_tmp_t *)tg)->aptr).seg;
     rleSeg = BldGfxNormal[0x1c7].ofs;
-    pfVar1 = ovr_stshRleCut((far_t far *)(&((stg_tmp_t *)tg)->aptr)->ofs,src_15,49,200,65,(int16_t)unaff_DI,200,0x41,0);
+    pfVar1 = ovr_stshRleCut((far_t far *)(&((stg_tmp_t *)tg)->aptr)->ofs,src_15,49,200,65,(int16_t)diArg,200,0x41,0);
     BldGfxNormal[0x1ce] = stsh_store(MK_FP((uint16_t)(char)rleSeg,pfVar1));
     src_16.seg = 0x1f;
     src_16.ofs = (((stg_tmp_t *)tg)->aptr).seg;
-    pfVar1 = ovr_stshRleCut((far_t far *)(&((stg_tmp_t *)tg)->aptr)->ofs,src_16,74,79,130,(int16_t)unaff_DI,0x4f,0x82,0);
+    pfVar1 = ovr_stshRleCut((far_t far *)(&((stg_tmp_t *)tg)->aptr)->ofs,src_16,74,79,130,(int16_t)diArg,0x4f,0x82,0);
     BldGfxNormal[0x1cf] = stsh_store(MK_FP((uint16_t)(char)rleSeg2,pfVar1));
     src_17.seg = 0x83;
     src_17.ofs = (((stg_tmp_t *)tg)->aptr).seg;
-    pfVar1 = ovr_stshRleCut((far_t far *)(&((stg_tmp_t *)tg)->aptr)->ofs,src_17,49,179,55,(int16_t)unaff_DI,0xb3,0x37,0);
+    pfVar1 = ovr_stshRleCut((far_t far *)(&((stg_tmp_t *)tg)->aptr)->ofs,src_17,49,179,55,(int16_t)diArg,0xb3,0x37,0);
     resId = 0x4c;
     stored = ovr_stshStoreFile((uint8_t *)pfVar1,(char)rleSeg);
     BldGfxNormal[0x1d0].seg = rleSeg;
@@ -2267,13 +2267,13 @@ void __cdecl16far getcache(bool updateFile)
     src_18.seg = 0;
     src_18.ofs = (((stg_tmp_t *)tg)->aptr).seg;
     rleSeg = BldGfxNormal[0x1d0].ofs;
-    pfVar1 = ovr_stshRleCut((far_t far *)(&((stg_tmp_t *)tg)->aptr)->ofs,src_18,1,200,17,(int16_t)unaff_DI,200,0x11,0);
+    pfVar1 = ovr_stshRleCut((far_t far *)(&((stg_tmp_t *)tg)->aptr)->ofs,src_18,1,200,17,(int16_t)diArg,200,0x11,0);
     BldGfxNormal[0x1d7] = stsh_store(MK_FP((uint16_t)(char)rleSeg,pfVar1));
     src_19.seg = 0xe7;
     src_19.ofs = (((stg_tmp_t *)tg)->aptr).seg;
     rleSeg2 = BldGfxNormal[0x1d2].seg;
     BldGfxNormal[0x1d8] = BldGfxNormal[0x1d2];
-    pfVar1 = ovr_stshRleCut((far_t far *)(&((stg_tmp_t *)tg)->aptr)->ofs,src_19,49,279,55,(int16_t)unaff_DI,0x17,0x37,0);
+    pfVar1 = ovr_stshRleCut((far_t far *)(&((stg_tmp_t *)tg)->aptr)->ofs,src_19,49,279,55,(int16_t)diArg,0x17,0x37,0);
     resId = 0x4c;
     stored = ovr_stshStoreFile((uint8_t *)pfVar1,(char)rleSeg2);
     BldGfxNormal[0x1d9].seg = rleSeg2;
@@ -2309,15 +2309,15 @@ void __cdecl16far getcache(bool updateFile)
     src_20.seg = 0x83;
     src_20.ofs = (lbmTmp->aptr).seg;
     rleSeg2 = rleSeg;
-    pfVar1 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_20,49,219,65,(int16_t)unaff_DI,0xdb,0x41,0);
+    pfVar1 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_20,49,219,65,(int16_t)diArg,0xdb,0x41,0);
     BldGfxNormal[0x1e0] = stsh_store(MK_FP((uint16_t)(char)rleSeg2,pfVar1));
     src_21.seg = 0x83;
     src_21.ofs = (lbmTmp->aptr).seg;
-    pfVar1 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_21,74,179,130,(int16_t)unaff_DI,0xb3,0x82,0);
+    pfVar1 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_21,74,179,130,(int16_t)diArg,0xb3,0x82,0);
     BldGfxNormal[0x1e1] = stsh_store(MK_FP((uint16_t)(char)rleSeg3,pfVar1));
     src_22.seg = 0x83;
     src_22.ofs = (lbmTmp->aptr).seg;
-    pfVar1 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_22,59,179,65,(int16_t)unaff_DI,0xb3,0x41,0);
+    pfVar1 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_22,59,179,65,(int16_t)diArg,0xb3,0x41,0);
     BldGfxNormal[0x1e2] = stsh_store(MK_FP((uint16_t)(char)rleSeg2,pfVar1));
     ovr_stgFreeTmp(lbmTmp);
     (*(uint16_t *)((uint8_t *)&(tg) + 2)) = BldGfxNormal[0x1e2].seg;
@@ -2332,35 +2332,35 @@ void __cdecl16far getcache(bool updateFile)
     src_23.seg = 0;
     src_23.ofs = (((stg_tmp_t *)tg)->aptr).seg;
     rleSeg = (*(uint16_t *)((uint8_t *)&(tg) + 2));
-    pfVar1 = ovr_stshRleCut((far_t far *)(&((stg_tmp_t *)tg)->aptr)->ofs,src_23,51,200,65,(int16_t)unaff_DI,200,0x41,0);
+    pfVar1 = ovr_stshRleCut((far_t far *)(&((stg_tmp_t *)tg)->aptr)->ofs,src_23,51,200,65,(int16_t)diArg,200,0x41,0);
     BldGfxNormal[0x1e6] = stsh_store(MK_FP((uint16_t)(char)rleSeg,pfVar1));
     src_24.seg = 0x1f;
     src_24.ofs = (((stg_tmp_t *)tg)->aptr).seg;
-    pfVar1 = ovr_stshRleCut((far_t far *)(&((stg_tmp_t *)tg)->aptr)->ofs,src_24,74,79,130,(int16_t)unaff_DI,0x4f,0x82,0);
+    pfVar1 = ovr_stshRleCut((far_t far *)(&((stg_tmp_t *)tg)->aptr)->ofs,src_24,74,79,130,(int16_t)diArg,0x4f,0x82,0);
     BldGfxNormal[0x1e7] = stsh_store(MK_FP((uint16_t)(char)rleSeg2,pfVar1));
     src_25.seg = 0;
     src_25.ofs = (((stg_tmp_t *)tg)->aptr).seg;
-    pfVar1 = ovr_stshRleCut((far_t far *)(&((stg_tmp_t *)tg)->aptr)->ofs,src_25,51,48,57,(int16_t)unaff_DI,0x30,0x39,0);
+    pfVar1 = ovr_stshRleCut((far_t far *)(&((stg_tmp_t *)tg)->aptr)->ofs,src_25,51,48,57,(int16_t)diArg,0x30,0x39,0);
     BldGfxNormal[0x1e8] = stsh_store(MK_FP((uint16_t)(char)rleSeg,pfVar1));
     src_26.seg = 0;
     src_26.ofs = (((stg_tmp_t *)tg)->aptr).seg;
-    pfVar1 = ovr_stshRleCut((far_t far *)(&((stg_tmp_t *)tg)->aptr)->ofs,src_26,14,200,28,(int16_t)unaff_DI,200,0x1c,0);
+    pfVar1 = ovr_stshRleCut((far_t far *)(&((stg_tmp_t *)tg)->aptr)->ofs,src_26,14,200,28,(int16_t)diArg,200,0x1c,0);
     BldGfxNormal[0x1ec] = stsh_store(MK_FP((uint16_t)(char)rleSeg2,pfVar1));
     src_27.seg = 0x83;
     src_27.ofs = (((stg_tmp_t *)tg)->aptr).seg;
-    pfVar1 = ovr_stshRleCut((far_t far *)(&((stg_tmp_t *)tg)->aptr)->ofs,src_27,74,179,130,(int16_t)unaff_DI,0xb3,0x82,0);
+    pfVar1 = ovr_stshRleCut((far_t far *)(&((stg_tmp_t *)tg)->aptr)->ofs,src_27,74,179,130,(int16_t)diArg,0xb3,0x82,0);
     BldGfxNormal[0x1ed] = stsh_store(MK_FP((uint16_t)(char)rleSeg,pfVar1));
     src_28.seg = 0;
     src_28.ofs = (((stg_tmp_t *)tg)->aptr).seg;
-    pfVar1 = ovr_stshRleCut((far_t far *)(&((stg_tmp_t *)tg)->aptr)->ofs,src_28,14,48,20,(int16_t)unaff_DI,0x30,0x14,0);
+    pfVar1 = ovr_stshRleCut((far_t far *)(&((stg_tmp_t *)tg)->aptr)->ofs,src_28,14,48,20,(int16_t)diArg,0x30,0x14,0);
     BldGfxNormal[0x1ee] = stsh_store(MK_FP((uint16_t)(char)rleSeg2,pfVar1));
     src_29.seg = 0;
     src_29.ofs = (((stg_tmp_t *)tg)->aptr).seg;
-    pfVar1 = ovr_stshRleCut((far_t far *)(&((stg_tmp_t *)tg)->aptr)->ofs,src_29,168,200,195,(int16_t)unaff_DI,200,0xc3,0);
+    pfVar1 = ovr_stshRleCut((far_t far *)(&((stg_tmp_t *)tg)->aptr)->ofs,src_29,168,200,195,(int16_t)diArg,200,0xc3,0);
     BldGfxNormal[0x1f2] = stsh_store(MK_FP((uint16_t)(char)rleSeg,pfVar1));
     src_30.seg = 0xe7;
     src_30.ofs = (((stg_tmp_t *)tg)->aptr).seg;
-    pfVar1 = ovr_stshRleCut((far_t far *)(&((stg_tmp_t *)tg)->aptr)->ofs,src_30,74,279,130,(int16_t)unaff_DI,0x17,0x82,0);
+    pfVar1 = ovr_stshRleCut((far_t far *)(&((stg_tmp_t *)tg)->aptr)->ofs,src_30,74,279,130,(int16_t)diArg,0x17,0x82,0);
     BldGfxNormal[499] = stsh_store(MK_FP((uint16_t)(char)rleSeg2,pfVar1));
     pixels_x00194.seg = 0;
     pixels_x00194.ofs = (((stg_tmp_t *)tg)->aptr).seg;
@@ -2438,14 +2438,14 @@ void __cdecl16far getcache(bool updateFile)
   ovr_init_assets2(updateFile);
   if (updateFile != false) {
     segArg = 0;
-    plVar6 = LXMUL_at_(unaff_DI,CONCAT22((stg_tmp_t *)tg,unaff_SI),CONCAT22(jj,(*(uint16_t *)((uint8_t *)&(tg) + 2))));
+    plVar6 = LXMUL_at_(diArg,CONCAT22((stg_tmp_t *)tg,siArg),CONCAT22(jj,(*(uint16_t *)((uint8_t *)&(tg) + 2))));
     buf.seg = StshCtPtr.seg;
     buf.ofs = StshCtPtr.ofs;
     (*(uint8_t *)((uint8_t *)&(sz.hi))) = (char)segArg;
     sz.lo = (uint16_t)plVar6;
     (*(uint8_t *)((uint8_t *)&(sz.hi) + 1)) = (char)((uint)segArg >> 8);
     ovr_stshWriteFile(StshFile,buf,sz,(char)plVar6,0);
-    lseek(StshFile,0,(int)unaff_DI);
+    lseek(StshFile,0,(int)diArg);
     write(StshFile,&StshCtOfs,4);
     close(StshFile);
     if (StshCount != 0xd93) {
@@ -2487,8 +2487,8 @@ void __cdecl16far stshInitPtrs(void)
   uint16_t const1000;       /* 0x1000, used as a segment and as an offset */
   uint16_t const1000b;      /* the same constant in the second half of the body */
   uint16_t headOfs;         /* Stsh_2410_47f6.ofs */
-  uint16_t unaff_BP;
-  uint16_t unaff_SI;
+  uint16_t bpArg;
+  uint16_t siArg;
   uint i;                  /* 1 .. StshCount-2 slot index */
   uint16_t ctSegDead2;      /* StshCtPtr.seg, overwritten before any read */
   uint16_t const1000c;      /* 0x1000, same role in the second block */
@@ -2515,7 +2515,7 @@ void __cdecl16far stshInitPtrs(void)
   *(uint16_t *)(ctOfs2 + 0xd) = 0;
   retStorage2 =
        (long *)((char *)0x6ffe);
-  fVar5.seg = unaff_SI;
+  fVar5.seg = siArg;
   fVar5.ofs = 0x6ffe;
   padOfs08.seg = in_stack_0000fffc;
   padOfs08.ofs = (uint16_t)in_stack_0000fffa;
@@ -2527,23 +2527,23 @@ void __cdecl16far stshInitPtrs(void)
   *(uint16_t *)(ctOfs1 + 0xb) = padSeg1;
   *(uint16_t *)(ctOfs1 + 9) = (uint16_t)recPtr;   /* hand fix: 2-byte half */
   for (i = 1; i < StshCount - 1; i = i + 1) {
-    LXMUL_at_(retStorage2,CONCAT22(in_stack_0000fffa,unaff_SI),
-              CONCAT22(unaff_BP,in_stack_0000fffc));
+    LXMUL_at_(retStorage2,CONCAT22(in_stack_0000fffa,siArg),
+              CONCAT22(bpArg,in_stack_0000fffc));
     retStorage = (long *)((int)&AgntAnms[0x38].halfWidth + 1);
     padBase05.seg = (uint16_t)retStorage2;
     padBase05.ofs = 0x1000;
     padOfs06.seg = (uint16_t)in_stack_0000fffa;
-    padOfs06.ofs = unaff_SI;
+    padOfs06.ofs = siArg;
     fVar5 = PADD_at_(padBase05,padOfs06);
     in_stack_0000fffc = fVar5.seg;
     in_stack_0000fffa =
          ovr_mkp((uint32_t *)fVar5.ofs,in_stack_0000fffc,(uint16_t)retStorage);
-    LXMUL_at_(retStorage,(long)CONCAT22(unaff_SI,retStorage2),
+    LXMUL_at_(retStorage,(long)CONCAT22(siArg,retStorage2),
               (long)CONCAT22(in_stack_0000fffc,in_stack_0000fffa));
     const1000 = 0x1000;
     padBase03.seg = (uint16_t)retStorage;
     padBase03.ofs = 0x1000;
-    padOfs04.seg = unaff_SI;
+    padOfs04.seg = siArg;
     padOfs04.ofs = (uint16_t)retStorage2;
     PADD_at_(padBase03,padOfs04);
     plVar6 = (long *)((int)&AgntAnms[0x38].halfWidth + 1);
@@ -2557,14 +2557,14 @@ void __cdecl16far stshInitPtrs(void)
     *(uint16_t *)((int)in_stack_0000fffa + 0xb) = padSeg2;
     *(uint16_t *)((int)in_stack_0000fffa + 9) = (uint16_t)recPtr;
     LXMUL_at_(plVar6,CONCAT22(retStorage,const1000),
-              (long)CONCAT22(unaff_SI,retStorage2));
+              (long)CONCAT22(siArg,retStorage2));
     padBase.seg = (uint16_t)plVar6;
     padBase.ofs = 0x1000;
     padOfs00.seg = (uint16_t)retStorage;
     padOfs00.ofs = const1000;
     PADD_at_(padBase,padOfs00);
     retStorage2 = (long *)((int)&AgntAnms[0x38].halfWidth + 1);
-    padBase07.seg = unaff_SI;
+    padBase07.seg = siArg;
     padBase07.ofs = 0x1000;
     padOfs.seg = const1000;
     padOfs.ofs = (uint16_t)plVar6;
@@ -2574,18 +2574,18 @@ void __cdecl16far stshInitPtrs(void)
     *(uint16_t *)((int)in_stack_0000fffa + 0xf) = padSeg3;
     *(uint16_t *)((int)in_stack_0000fffa + 0xd) = (uint16_t)recPtr;
   }
-  LXMUL_at_(retStorage2,CONCAT22(in_stack_0000fffa,unaff_SI),
-            CONCAT22(unaff_BP,in_stack_0000fffc));
+  LXMUL_at_(retStorage2,CONCAT22(in_stack_0000fffa,siArg),
+            CONCAT22(bpArg,in_stack_0000fffc));
   const1000c = 0x1000;
   padBase06.seg = (uint16_t)retStorage2;
   padBase06.ofs = 0x1000;
   padOfs07.seg = (uint16_t)in_stack_0000fffa;
-  padOfs07.ofs = unaff_SI;
+  padOfs07.ofs = siArg;
   PADD_at_(padBase06,padOfs07);
   plVar6 = (long *)((int)&AgntAnms[0x38].halfWidth + 1);
   padBase04.seg = const1000c;
   padBase04.ofs = 0x1000;
-  padOfs05.seg = unaff_SI;
+  padOfs05.seg = siArg;
   padOfs05.ofs = (uint16_t)retStorage2;
   fVar5 = PADD_at_(padBase04,padOfs05);
   padSeg4 = fVar5.seg;
@@ -2594,7 +2594,7 @@ void __cdecl16far stshInitPtrs(void)
   Stsh_2410_47f6.ofs = (uint16_t)recPtr;
   *(uint16_t *)((int)recPtr + 0xb) = 0;
   *(uint16_t *)((int)recPtr + 9) = 0;
-  LXMUL_at_(plVar6,CONCAT22(retStorage2,const1000c),CONCAT22(in_stack_0000fffa,unaff_SI));
+  LXMUL_at_(plVar6,CONCAT22(retStorage2,const1000c),CONCAT22(in_stack_0000fffa,siArg));
   const1000d = 0x1000;
   padBase02.seg = (uint16_t)plVar6;
   padBase02.ofs = 0x1000;

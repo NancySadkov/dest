@@ -82,7 +82,7 @@ void __cdecl16far saveui_startCrossBlit(void)
   far_t gfx;
   uint unk;
   uint16_t in_DX;
-  int16_t unaff_BP;
+  int16_t bpArg;
   far_t handle;
   far_t dst;
   
@@ -107,7 +107,7 @@ void __cdecl16far saveui_startCrossBlit(void)
   src.ofs = CrossBlitX;
   CrossBlitPtr.ofs =
        (uint16_t)
-       ovr_stshRleCut((far_t *)0x0,src,CrossBlitY,CrossBlitX + 0xd,CrossBlitY + 9,unaff_BP,(char)CrossBlitY,0,0);
+       ovr_stshRleCut((far_t *)0x0,src,CrossBlitY,CrossBlitX + 0xd,CrossBlitY + 9,bpArg,(char)CrossBlitY,0,0);
   dst.seg = 0xa000;
   dst.ofs = CrossBlitX + CrossBlitY * 0x140;
   (*(uint8_t *)((uint8_t *)&(gfx.seg))) = (char)CrossBlitGfx.seg;

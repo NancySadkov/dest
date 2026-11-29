@@ -70,7 +70,7 @@ uint __cdecl16far stshRead(void)
   uint endHi;              /* wantHi + StshPtrs[res] + carry */
   uint stshOfs;            /* StshPtrs[0]'s offset half */
   uint16_t seg;
-  uint16_t unaff_SI;
+  uint16_t siArg;
   uint32_t *dstSeg;
   bool carry;
   int resIndex;
@@ -92,7 +92,7 @@ uint __cdecl16far stshRead(void)
   uint16_t chunkHi;
   
   wantTotal = wantLo;
-  srcPtr = CONCAT22(dstOfs,unaff_SI);
+  srcPtr = CONCAT22(dstOfs,siArg);
   resHi = *(uint *)((int)(long far *)StshPtrs + resIndex * 4 + 2);
   sizeHi2 = *(uint *)((uint8_t *)&StshSizes[resIndex] + 2);
   if ((resHi < sizeHi2) ||
@@ -318,17 +318,17 @@ void __cdecl16far stshInit(void)
 void __cdecl16far stshSeek(uint16_t fid,long ofs)
 
 {
-  int unaff_SI;
+  int siArg;
   
   if (fid == 0) {
     if (CONCAT22((*(uint16_t *)((uint8_t *)&(FMEmsHandle) + 2)) + (*(uint16_t *)((uint8_t *)&(FMXmsHandle) + 2)) +
                  (uint)CARRY2((uint)FMEmsHandle,(uint)FMXmsHandle),
                  (uint)FMEmsHandle + (uint)FMXmsHandle) <= (ulong)ofs) {
-      lseek(StshHandles[0],(ulong)(*(uint16_t *)((uint8_t *)&(ofs) + 2)),unaff_SI);
+      lseek(StshHandles[0],(ulong)(*(uint16_t *)((uint8_t *)&(ofs) + 2)),siArg);
     }
   }
   else {
-    lseek(*(int *)((char *)0x2420 + fid * 2),(ulong)(*(uint16_t *)((uint8_t *)&(ofs) + 2)),unaff_SI);
+    lseek(*(int *)((char *)0x2420 + fid * 2),(ulong)(*(uint16_t *)((uint8_t *)&(ofs) + 2)),siArg);
   }
   *(uint *)((int)&AgntAnms[0x53].maxDx + 1 + fid * 4) = (*(uint16_t *)((uint8_t *)&(ofs) + 2));
   *(uint16_t *)((int)&AgntAnms[0x53].y + 1 + fid * 4) = (uint16_t)ofs;
@@ -587,7 +587,7 @@ uint32_t * __cdecl16far stshFilesize(uint32_t *retStorage,uint16_t file_id)
   long *retStorage2;
   long *plVar1;
   uint16_t in_DX;
-  int unaff_DI;
+  int diArg;
   
   if ((*(int *)((int)retStorage * 4 + 0xaa2) == 0x7fff) &&
      (*(int *)((int)retStorage * 4 + 0xaa0) == -1)) {
@@ -595,7 +595,7 @@ uint32_t * __cdecl16far stshFilesize(uint32_t *retStorage,uint16_t file_id)
          (long *)open_wait_unlock_and_disk
                            ((char *)*(uint16_t *)((int)retStorage * 4),
                             ((uint16_t *)((int)retStorage * 4))[1]);
-    plVar1 = filelength(retStorage2,unaff_DI);
+    plVar1 = filelength(retStorage2,diArg);
     *(uint16_t *)((int)retStorage * 4 + 0xaa2) = in_DX;
     *(uint16_t *)((int)retStorage * 4 + 0xaa0) = (uint16_t)plVar1;
     close((int)retStorage2);

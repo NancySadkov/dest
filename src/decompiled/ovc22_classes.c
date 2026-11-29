@@ -1044,7 +1044,7 @@ uint16_t __cdecl16far ovc22_usesLUDIV_at_2(uint16_t valueLo,uint16_t valueHi,int
 
 {
   long *dividendLo;
-  uint16_t unaff_BP;
+  uint16_t bpArg;
   uint siArg;               /* the value the image leaves in SI */
   uint32_t modePack;        /* the packed mode selector */
   uint16_t arg0;            /* the caller's first argument */
@@ -1055,7 +1055,7 @@ uint16_t __cdecl16far ovc22_usesLUDIV_at_2(uint16_t valueLo,uint16_t valueHi,int
     a = (ulong)siArg << 0x10;
     divisorLo = 100;
     dividendLo = LXMUL_at_((long *)((int)&_Int0Vector[2].ofs + 1),a,
-                           CONCAT22(arg0,unaff_BP));
+                           CONCAT22(arg0,bpArg));
     modePack = LUDIV_at_((int)dividendLo,valueHi,divisorLo,(uint)a);
     valueLo = (uint16_t)modePack;
   }
@@ -1116,8 +1116,8 @@ void __cdecl16far upd_usesAlignUp4(void)
   int otherWord;            /* that leader's +0x80 / +0x8c word */
   int addHi;                /* the high half of the transferAmount amount */
   entity_t *peVar22;
-  uint16_t unaff_SI;
-  uint16_t unaff_DI;
+  uint16_t siArg;
+  uint16_t diArg;
   uint oldAccLo;           /* an accumulator's previous low word (12 sites) */
   uint sheetWord62;         /* the sheet's +0x62 counter word (3 sites) */
   uint goldWord58;          /* the sheet's +0x58 gold high word (2 sites) */
@@ -1175,7 +1175,7 @@ void __cdecl16far upd_usesAlignUp4(void)
   byte firstLeader;
   uint sheetAA;
   
-  a = CONCAT22(unaff_SI,unaff_DI);
+  a = CONCAT22(siArg,diArg);
   if (!GameRunning) {
     unitDied = '\0';
     found = 0x0;

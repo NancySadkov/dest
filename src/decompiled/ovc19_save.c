@@ -102,7 +102,7 @@ void __cdecl16far save_usesCalcSeasonPalette(void)
    sheets are allocated 0xae bytes each and read, the 10-byte preview block and the header are
    read again, and the header is compared with the saved one so a truncated file is rejected.
 
-   The previous body passed `unaff_DI`/`unaff_SI` as the segment and count of every call, i.e.
+   The previous body passed the DI/SI residue as the segment and count of every call, i.e.
    garbage, and declared the 0x28-byte header as a single byte.  Every argument below is taken from
    the image; the two module-data segments (0x58 for the square records, 0x88 for the record list)
    have no symbol in the tree and are marked as such. */
@@ -406,7 +406,7 @@ int __cdecl16far save_writeBlock(int handle,void *buf,uint16_t bufSeg,uint16_t c
    order as the reads, and the saved header is written both first and last so a half-written file
    is detectable.  On any write failure the file is closed and unlinked.
 
-   The previous body passed `unaff_DI`/`unaff_SI` as the segment and count of every call; the
+   The previous body passed the DI/SI residue as the segment and count of every call; the
    arguments below are taken from the image (`push count / push bufSeg / push bufOfs / push handle /
    push cs / call 0x8da`).  The two module-data segments (0x58 square records, 0x88 record list) and
    the unnamed 10-byte DGROUP block at 0x92bc are marked GUESS, as in stLoad. */

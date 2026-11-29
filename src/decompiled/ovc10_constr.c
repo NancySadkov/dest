@@ -468,9 +468,9 @@ void __cdecl16far constr_usesAgnt_clear(void)
   int interpBase;           /* ScreenOriginY[0] - cornerBLval */
   char *text;
   uint16_t segWord;         /* a segment half (the far pointer's, or 0x2410) */
-  uint16_t unaff_SI;
+  uint16_t siArg;
   int row;
-  uint unaff_DI;
+  uint diArg;
   uint16_t sq;
   undefined1 rowLo;         /* (undefined1)row, the row byte handed to the callees */
   undefined1 fontOfsLo;     /* (undefined1)Font02.ofs */
@@ -511,7 +511,7 @@ void __cdecl16far constr_usesAgnt_clear(void)
   if (GOngoingBattle == '\0') {
     ovr_ovc13_usesBlitRects();
     constr_usesSmoothPrev2();
-    ovr_ovc23_textAdlibNone(unaff_DI,unaff_SI,(agnt_t far *)(*(uint16_t *)((uint8_t *)&(buf))));
+    ovr_ovc23_textAdlibNone(diArg,siArg,(agnt_t far *)(*(uint16_t *)((uint8_t *)&(buf))));
     GGameState = 0x24;
     if (DebugVerbose != false) {
       printf("%d \r",GGameState);

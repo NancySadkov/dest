@@ -415,17 +415,17 @@ uint16_t __cdecl16far audio_usesAlignToSeg(uint8_t *ofs,uint16_t seg,int size)
 {
   far_t ptr;
   uint16_t alignedSeg;
-  char *in_stack_00000004;
+  char *arg04;
   
-  if (((uint)in_stack_00000004 & 0xf) == 0) {
+  if (((uint)arg04 & 0xf) == 0) {
     ptr.seg = (uint16_t)(uint8_t *)ofs;
-    ptr.ofs = (uint16_t)in_stack_00000004;
+    ptr.ofs = (uint16_t)arg04;
     alignedSeg = ovr_alignToSeg(ptr);
   }
   else {
-    _fmemmove((char *)((ulong)CONCAT22((uint8_t *)ofs + 1,in_stack_00000004) & 0xfffffff0),
-              (char far *)MK_FP((uint8_t *)ofs,in_stack_00000004),(*(uint16_t *)((uint8_t *)&(ofs) + 2)) - 0xf);
-    alignedSeg = ovr_alignToSeg(far_from_u32((uint32_t)((ulong)CONCAT22((uint8_t *)ofs + 1,in_stack_00000004) &
+    _fmemmove((char *)((ulong)CONCAT22((uint8_t *)ofs + 1,arg04) & 0xfffffff0),
+              (char far *)MK_FP((uint8_t *)ofs,arg04),(*(uint16_t *)((uint8_t *)&(ofs) + 2)) - 0xf);
+    alignedSeg = ovr_alignToSeg(far_from_u32((uint32_t)((ulong)CONCAT22((uint8_t *)ofs + 1,arg04) &
                                   0xfffffff0)));
   }
   return alignedSeg;

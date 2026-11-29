@@ -140,13 +140,13 @@ uint32_t * __cdecl16far heapAlloc(uint32_t *retStorage,uint32_t nbytes)
 {
   long *plVar1;
   long *plVar2;
-  uint16_t unaff_SI;
+  uint16_t siArg;
   uint16_t entry;
-  long *unaff_DI;
+  long *diArg;
   uint32_t in_stack_0000fff8;
   uint8_t in_stack_0000fffc;
   
-  plVar2 = LXRSH_at_(unaff_DI,CONCAT22((int)((ulong)in_stack_0000fff8 >> 0x10),unaff_SI),
+  plVar2 = LXRSH_at_(diArg,CONCAT22((int)((ulong)in_stack_0000fff8 >> 0x10),siArg),
                      in_stack_0000fffc);
   entry = 0;
   while( true ) {
@@ -185,15 +185,15 @@ long * __cdecl16far heapRealloc(long *retStorage,long block,long nbytes)
   long *plVar4;
   int blockSize;            /* the block's size, from the header word */
   int borrowBase;           /* zero, so the expression at the resize becomes a borrow */
-  uint16_t unaff_SI;
+  uint16_t siArg;
   uint16_t entry;
-  long *unaff_DI;
+  long *diArg;
   uint32_t packHi;          /* the high word of the packed argument */
   long lVar6;
   uint8_t shiftCount;       /* the shift count handed to LXRSH_at_ */
   byte s;
   
-  lVar6 = CONCAT22((int)((ulong)packHi >> 0x10),unaff_SI);
+  lVar6 = CONCAT22((int)((ulong)packHi >> 0x10),siArg);
   ptr.seg = (uint16_t)block;
   ptr.ofs = (uint16_t)retStorage;
   isBad = heapIsBadPtr(ptr);
@@ -201,7 +201,7 @@ long * __cdecl16far heapRealloc(long *retStorage,long block,long nbytes)
     retStorage = (long *)0x0;
   }
   else {
-    plVar3 = LXRSH_at_(unaff_DI,lVar6,shiftCount);
+    plVar3 = LXRSH_at_(diArg,lVar6,shiftCount);
     plVar4 = (long *)*(uint *)0x0;
     if (plVar3 != plVar4) {
       if (plVar3 < plVar4) {
@@ -258,12 +258,12 @@ long * __cdecl16far heapRealloc(long *retStorage,long block,long nbytes)
             heapFreeSub(entry);
           }
           borrowBase = 0;
-          plVar4 = LXLSH_at_(unaff_DI,lVar6,s);
+          plVar4 = LXLSH_at_(diArg,lVar6,s);
           heapMemmove((byte *)__C0_ASM_CopyRight,entry,
                       (uint8_t *)CONCAT22((uint16_t)block,retStorage),
                       (uint16_t)(plVar4 + -1),
                       borrowBase + -1 + (uint)((long *)((int)(uint32_t *)&_DATA + 3U) < plVar4),
-                      (int)unaff_DI);
+                      (int)diArg);
           blockPtr.seg = (uint16_t)block;
           blockPtr.ofs = (uint16_t)retStorage;
           heapFree(blockPtr);

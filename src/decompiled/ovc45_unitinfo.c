@@ -383,7 +383,7 @@ uint16_t __cdecl16far ovc45_usesLDIV_at_(uint8_t partyIndex,uint16_t arg2,uint16
 {
   long *plVar1;
   uint16_t dividendHi;
-  uint unaff_SI;
+  uint siArg;
   long lVar3;
   uint16_t divisorLo;
   uint16_t divisorHi;
@@ -392,7 +392,7 @@ uint16_t __cdecl16far ovc45_usesLDIV_at_(uint8_t partyIndex,uint16_t arg2,uint16
   divisorHi = 0;
   divisorLo = 10;
   dividendHi = GPopulationHi;
-  plVar1 = LXMUL_at_((long *)((byte *)__C0_ASM_CopyRight + 6),(ulong)unaff_SI << 0x10,
+  plVar1 = LXMUL_at_((long *)((byte *)__C0_ASM_CopyRight + 6),(ulong)siArg << 0x10,
                      in_stack_0000fffa);
   lVar3 = LDIV_at_((long)CONCAT22(dividendHi,plVar1),CONCAT22(divisorHi,divisorLo));
   return (int)lVar3;

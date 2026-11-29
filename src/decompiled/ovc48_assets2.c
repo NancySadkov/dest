@@ -63,7 +63,7 @@ void __cdecl16far init_assets2(bool grab)
   uint8_t *segArg2;
   uint8_t *segArg;
   int i;
-  far_t far *unaff_DI;
+  far_t far *diArg;
   far_t pixels_01;
   far_t pixels_02;
   far_t pixels_03;
@@ -361,7 +361,7 @@ void __cdecl16far init_assets2(bool grab)
     src_00.seg = 0xef;
     src_00.ofs = (lbmTmp->aptr).seg;
     nwpanel2Cut1Seg =(uint16_t)( tmpSeg);
-    pfVar2 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_00,7,308,54,(int16_t)unaff_DI,0x36,0,0);
+    pfVar2 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_00,7,308,54,(int16_t)diArg,0x36,0,0);
     GMenuGfxOfs = ovr_stshStoreFile((uint8_t *)pfVar2,(char)tmpSeg);
     GMenuGfxSeg =(uint16_t)( tmpSeg);
     ovr_stgFreeTmp(lbmTmp);
@@ -378,39 +378,39 @@ void __cdecl16far init_assets2(bool grab)
     SpecialColors[7] = *(uint8_t *)((lbmTmp->aptr).ofs + 0x936e);
     segArg2 = (uint8_t *)((char *)0x26510);
     specialColorsOfs =(uint16_t)(
-         (far_t far *)ovr_stshWrite((uint32_t *)SpecialColors,ZEXT24(unaff_DI) << 0x10));
+         (far_t far *)ovr_stshWrite((uint32_t *)SpecialColors,ZEXT24(diArg) << 0x10));
     src_01.seg = 0xea;
     src_01.ofs = (lbmTmp->aptr).seg;
     specialColorsSeg =(uint16_t)( segArg2);
-    pfVar2 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_01,64,314,120,(int16_t)unaff_DI,0x78,0,0);
+    pfVar2 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_01,64,314,120,(int16_t)diArg,0x78,0,0);
     trianglsCut1Ofs = ovr_stshStoreFile((uint8_t *)pfVar2,(char)segArg2);
     src_02.seg = 0xd0;
     src_02.ofs = (lbmTmp->aptr).seg;
     trianglsCut1Seg =(uint16_t)( segArg2);
-    pfVar2 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_02,158,228,176,(int16_t)unaff_DI,0xb0,0,0)
+    pfVar2 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_02,158,228,176,(int16_t)diArg,0xb0,0,0)
     ;
     trianglsCut2Ofs = ovr_stshStoreFile((uint8_t *)pfVar2,(char)segArg2);
     src_03.seg = 0xb3;
     src_03.ofs = (lbmTmp->aptr).seg;
     trianglsCut2Seg =(uint16_t)( segArg2);
-    pfVar2 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_03,180,198,196,(int16_t)unaff_DI,0xc4,0,0)
+    pfVar2 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_03,180,198,196,(int16_t)diArg,0xc4,0,0)
     ;
     trianglsCut3Ofs = ovr_stshStoreFile((uint8_t *)pfVar2,(char)segArg2);
     src_04.seg = 0xcf;
     src_04.ofs = (lbmTmp->aptr).seg;
     trianglsCut3Seg =(uint16_t)( segArg2);
-    pfVar2 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_04,180,226,196,(int16_t)unaff_DI,0xc4,0,0)
+    pfVar2 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_04,180,226,196,(int16_t)diArg,0xc4,0,0)
     ;
     trianglsCut4Ofs = ovr_stshStoreFile((uint8_t *)pfVar2,(char)segArg2);
     src_05.seg = 0x26;
     src_05.ofs = (lbmTmp->aptr).seg;
     trianglsCut4Seg =(uint16_t)( segArg2);
-    pfVar2 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_05,181,57,196,(int16_t)unaff_DI,0xc4,0,0);
+    pfVar2 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_05,181,57,196,(int16_t)diArg,0xc4,0,0);
     trianglsCut5Ofs = ovr_stshStoreFile((uint8_t *)pfVar2,(char)segArg2);
     src_06.seg = 9;
     src_06.ofs = (lbmTmp->aptr).seg;
     trianglsCut5Seg =(uint16_t)( segArg2);
-    pfVar2 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_06,181,24,196,(int16_t)unaff_DI,0xc4,0,0);
+    pfVar2 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_06,181,24,196,(int16_t)diArg,0xc4,0,0);
     trianglsCut6Ofs = ovr_stshStoreFile((uint8_t *)pfVar2,(char)segArg2);
     trianglsCut6Seg =(uint16_t)( segArg2);
     ovr_stgFreeTmp(lbmTmp);
@@ -418,19 +418,19 @@ void __cdecl16far init_assets2(bool grab)
     src_07.seg = 0xf5;
     src_07.ofs = (lbmTmp->aptr).seg;
     segArg = (uint16_t)(segArg2);
-    pfVar2 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_07,116,267,128,(int16_t)unaff_DI,0x80,0,0)
+    pfVar2 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_07,116,267,128,(int16_t)diArg,0x80,0,0)
     ;
     panel01Cut1Ofs = ovr_stshStoreFile((uint8_t *)pfVar2,(char)segArg);
     src_08.seg = 0x124;
     src_08.ofs = (lbmTmp->aptr).seg;
     panel01Cut1Seg =(uint16_t)( segArg);
-    pfVar2 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_08,114,314,133,(int16_t)unaff_DI,0x85,0,0)
+    pfVar2 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_08,114,314,133,(int16_t)diArg,0x85,0,0)
     ;
     panel01Cut2Ofs = ovr_stshStoreFile((uint8_t *)pfVar2,(char)segArg);
     src_09.seg = 0xdd;
     src_09.ofs = (lbmTmp->aptr).seg;
     panel01Cut2Seg =(uint16_t)( segArg);
-    pfVar2 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_09,157,228,198,(int16_t)unaff_DI,0xc6,0,0)
+    pfVar2 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_09,157,228,198,(int16_t)diArg,0xc6,0,0)
     ;
     panel01Cut3Ofs = ovr_stshStoreFile((uint8_t *)pfVar2,(char)segArg);
     panel01Cut3Seg =(uint16_t)( segArg);
@@ -439,40 +439,40 @@ void __cdecl16far init_assets2(bool grab)
     tmpSeg = (uint16_t)(segArg);
     Lbm_nwpanel1.ofs =
          (uint16_t)
-         ovr_stshWrite((uint32_t *)lbmTmp,ZEXT24(unaff_DI) << 0x10);
+         ovr_stshWrite((uint32_t *)lbmTmp,ZEXT24(diArg) << 0x10);
     src_10.seg = 0xe6;
     src_10.ofs = (lbmTmp->aptr).seg;
     Lbm_nwpanel1.seg = (uint16_t)tmpSeg;
-    pfVar2 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_10,57,314,113,(int16_t)unaff_DI,0x71,0,0);
+    pfVar2 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_10,57,314,113,(int16_t)diArg,0x71,0,0);
     nwpanel1Cut1Ofs = ovr_stshStoreFile((uint8_t *)pfVar2,(char)tmpSeg);
     src_11.seg = 0;
     src_11.ofs = (lbmTmp->aptr).seg;
     nwpanel1Cut1Seg =(uint16_t)( tmpSeg);
-    pfVar2 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_11,0,319,199,(int16_t)unaff_DI,199,0,0);
+    pfVar2 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_11,0,319,199,(int16_t)diArg,199,0,0);
     fullScreenGfxOfs = ovr_stshStoreFile((uint8_t *)pfVar2,(char)tmpSeg);
     src_12.seg = 0x1d;
     src_12.ofs = (lbmTmp->aptr).seg;
     fullScreenGfxSeg =(uint16_t)( tmpSeg);
-    pfVar2 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_12,156,207,199,(int16_t)unaff_DI,199,0,0);
+    pfVar2 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_12,156,207,199,(int16_t)diArg,199,0,0);
     FontHandle = stsh_store(MK_FP((uint16_t)(char)tmpSeg,pfVar2));
     src_13.seg = 9;
     src_13.ofs = (lbmTmp->aptr).seg;
-    pfVar2 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_13,181,28,196,(int16_t)unaff_DI,0xc4,0,0);
+    pfVar2 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_13,181,28,196,(int16_t)diArg,0xc4,0,0);
     nwpanel1Cut2Ofs = ovr_stshStoreFile((uint8_t *)pfVar2,(char)tmpSeg);
     src_14.seg = 0xdf;
     src_14.ofs = (lbmTmp->aptr).seg;
     nwpanel1Cut2Seg =(uint16_t)( tmpSeg);
-    pfVar2 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_14,8,237,50,(int16_t)unaff_DI,0x32,0,0);
+    pfVar2 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_14,8,237,50,(int16_t)diArg,0x32,0,0);
     nwpanel1Cut3Ofs = ovr_stshStoreFile((uint8_t *)pfVar2,(char)tmpSeg);
     src_15.seg = 6;
     src_15.ofs = (lbmTmp->aptr).seg;
     nwpanel1Cut3Seg =(uint16_t)( tmpSeg);
-    pfVar2 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_15,156,28,171,(int16_t)unaff_DI,0xab,0,0);
+    pfVar2 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_15,156,28,171,(int16_t)diArg,0xab,0,0);
     nwpanel1Cut4Ofs = ovr_stshStoreFile((uint8_t *)pfVar2,(char)tmpSeg);
     src_16.seg = 0xd0;
     src_16.ofs = (lbmTmp->aptr).seg;
     nwpanel1Cut4Seg =(uint16_t)( tmpSeg);
-    pfVar2 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_16,157,229,198,(int16_t)unaff_DI,0xc6,0,0)
+    pfVar2 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_16,157,229,198,(int16_t)diArg,0xc6,0,0)
     ;
     nwpanel1Cut5Ofs = ovr_stshStoreFile((uint8_t *)pfVar2,(char)tmpSeg);
     nwpanel1Cut5Seg =(uint16_t)( tmpSeg);
@@ -484,7 +484,7 @@ void __cdecl16far init_assets2(bool grab)
       i14Hi = (uint16_t)((ulong)((long)i * 0xe) >> 0x10);
       src.seg = (uint16_t)((long)i * 0xe);
       src.ofs = (lbmTmp->aptr).seg;
-      pfVar2 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src,46,i * 0xe + 0xd,55,(int16_t)unaff_DI,0x37,0,0);
+      pfVar2 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src,46,i * 0xe + 0xd,55,(int16_t)diArg,0x37,0,0);
       stored = ovr_stshStoreFile((uint8_t *)pfVar2,(char)i14Hi);
       *(uint16_t *)((int)&CrossBlitGfx.seg + i * 4) = i14Hi;
       ((far_t far *)&CrossBlitGfx + i)->ofs = (uint16_t)stored;
@@ -955,7 +955,7 @@ void __cdecl16far init_assets2(bool grab)
     src_17.seg = 0;
     src_17.ofs = (lbmTmp->aptr).seg;
     tmpSeg = (uint16_t)(segArg);
-    pfVar2 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_17,0,319,199,(int16_t)unaff_DI,199,0,0);
+    pfVar2 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_17,0,319,199,(int16_t)diArg,199,0,0);
     gamfont1Cut1Ofs = ovr_stshStoreFile((uint8_t *)pfVar2,(char)tmpSeg);
     gamfont1Cut1Seg = (uint16_t)(tmpSeg);
     ovr_stgFreeTmp(lbmTmp);
@@ -963,7 +963,7 @@ void __cdecl16far init_assets2(bool grab)
     src_18.seg = 0;
     src_18.ofs = (lbmTmp->aptr).seg;
     segArg = (uint16_t)(tmpSeg);
-    pfVar2 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_18,0,319,199,(int16_t)unaff_DI,199,0,0);
+    pfVar2 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_18,0,319,199,(int16_t)diArg,199,0,0);
     davfontCut1Ofs = ovr_stshStoreFile((uint8_t *)pfVar2,(char)segArg);
     davfontCut1Seg = (uint16_t)(segArg);
     ovr_stgFreeTmp(lbmTmp);
@@ -971,7 +971,7 @@ void __cdecl16far init_assets2(bool grab)
     src_19.seg = 0;
     src_19.ofs = (lbmTmp->aptr).seg;
     tmpSeg = (uint16_t)(segArg);
-    pfVar2 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_19,0,319,27,(int16_t)unaff_DI,0x1b,0,0);
+    pfVar2 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_19,0,319,27,(int16_t)diArg,0x1b,0,0);
     davfont2Cut1Ofs = ovr_stshStoreFile((uint8_t *)pfVar2,(char)tmpSeg);
     davfont2Cut1Seg = (uint16_t)(tmpSeg);
     ovr_stgFreeTmp(lbmTmp);
@@ -979,12 +979,12 @@ void __cdecl16far init_assets2(bool grab)
     FontSize.hi = 0;
     FontSize.lo = 0;
     apSeg = (lbmTmp->aptr).seg;
-    hndl.seg = (uint16_t)unaff_DI;
+    hndl.seg = (uint16_t)diArg;
     hndl.ofs = apSeg;
     segArg = (uint16_t)(tmpSeg);
     pfVar2 = ovr_stshProcessFontSub((far_t far *)(&lbmTmp->aptr)->ofs,hndl,(char)apSeg);
     demfont1FontOfs =(uint16_t)(
-         (far_t far *)ovr_stshWrite((uint32_t *)pfVar2,CONCAT22(unaff_DI,FontSize.hi)));
+         (far_t far *)ovr_stshWrite((uint32_t *)pfVar2,CONCAT22(diArg,FontSize.hi)));
     demfont1FontSeg = (uint16_t)(segArg);
     ovr_stgFreeTmp(lbmTmp);
     lbmTmp = ovr_grabLbm(78,0,0);
@@ -1011,49 +1011,49 @@ void __cdecl16far init_assets2(bool grab)
     talkwin9Cut4Ofs = ovr_stshStoreFile((uint8_t *)pfVar2,(char)tmpSeg);
     talkwin9Cut4Seg = (uint16_t)(tmpSeg);
     talkwin9Cut5Ofs =(uint16_t)(
-         (far_t far *)ovr_stshWrite((uint32_t *)lbmTmp,ZEXT24(unaff_DI) << 0x10));
+         (far_t far *)ovr_stshWrite((uint32_t *)lbmTmp,ZEXT24(diArg) << 0x10));
     talkwin9Cut5Seg = (uint16_t)(tmpSeg);
     ovr_stgFreeTmp(lbmTmp);
     lbmTmp = ovr_grabLbm(543,0,0);
     src_20.seg = 8;
     src_20.ofs = (lbmTmp->aptr).seg;
     segArg = (uint16_t)(tmpSeg);
-    pfVar2 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_20,5,16,10,(int16_t)unaff_DI,10,0,0);
+    pfVar2 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_20,5,16,10,(int16_t)diArg,10,0,0);
     LbxButton2 = stsh_store(MK_FP((uint16_t)(char)segArg,pfVar2));
     ovr_stgFreeTmp(lbmTmp);
     lbmTmp = ovr_grabLbm(139,0,0);
     src_21.seg = 0x10;
     src_21.ofs = (lbmTmp->aptr).seg;
     tmpSeg = (uint16_t)(segArg);
-    pfVar2 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_21,121,57,131,(int16_t)unaff_DI,0x83,0,0);
+    pfVar2 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_21,121,57,131,(int16_t)diArg,0x83,0,0);
     butt01Cut1Ofs = ovr_stshStoreFile((uint8_t *)pfVar2,(char)tmpSeg);
     src_22.seg = 0x10;
     src_22.ofs = (lbmTmp->aptr).seg;
     butt01Cut1Seg = (uint16_t)(tmpSeg);
-    pfVar2 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_22,134,57,144,(int16_t)unaff_DI,0x90,0,0);
+    pfVar2 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_22,134,57,144,(int16_t)diArg,0x90,0,0);
     butt01Cut2Ofs = ovr_stshStoreFile((uint8_t *)pfVar2,(char)tmpSeg);
     src_23.seg = 0xea;
     src_23.ofs = (lbmTmp->aptr).seg;
     butt01Cut2Seg = (uint16_t)(tmpSeg);
-    pfVar2 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_23,121,300,131,(int16_t)unaff_DI,0x83,0,0)
+    pfVar2 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_23,121,300,131,(int16_t)diArg,0x83,0,0)
     ;
     butt01Cut3Ofs = ovr_stshStoreFile((uint8_t *)pfVar2,(char)tmpSeg);
     src_24.seg = 0xea;
     src_24.ofs = (lbmTmp->aptr).seg;
     butt01Cut3Seg = (uint16_t)(tmpSeg);
-    pfVar2 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_24,134,300,144,(int16_t)unaff_DI,0x90,0,0)
+    pfVar2 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_24,134,300,144,(int16_t)diArg,0x90,0,0)
     ;
     butt01Cut4Ofs = ovr_stshStoreFile((uint8_t *)pfVar2,(char)tmpSeg);
     src_25.seg = 0x99;
     src_25.ofs = (lbmTmp->aptr).seg;
     butt01Cut4Seg = (uint16_t)(tmpSeg);
-    pfVar2 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_25,121,230,131,(int16_t)unaff_DI,0x83,0,0)
+    pfVar2 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_25,121,230,131,(int16_t)diArg,0x83,0,0)
     ;
     butt01Cut5Ofs = ovr_stshStoreFile((uint8_t *)pfVar2,(char)tmpSeg);
     src_26.seg = 0x99;
     src_26.ofs = (lbmTmp->aptr).seg;
     butt01Cut5Seg = (uint16_t)(tmpSeg);
-    pfVar2 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_26,134,230,144,(int16_t)unaff_DI,0x90,0,0)
+    pfVar2 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_26,134,230,144,(int16_t)diArg,0x90,0,0)
     ;
     butt01Cut6Ofs = ovr_stshStoreFile((uint8_t *)pfVar2,(char)tmpSeg);
     butt01Cut6Seg = (uint16_t)(tmpSeg);
@@ -1062,28 +1062,28 @@ void __cdecl16far init_assets2(bool grab)
     src_27.seg = 0x5e;
     src_27.ofs = (lbmTmp->aptr).seg;
     segArg = (uint16_t)(tmpSeg);
-    pfVar2 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_27,47,108,89,(int16_t)unaff_DI,0x59,0,0);
+    pfVar2 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_27,47,108,89,(int16_t)diArg,0x59,0,0);
     button1Cut1Ofs = ovr_stshStoreFile((uint8_t *)pfVar2,(char)segArg);
     src_28.seg = 0x72;
     src_28.ofs = (lbmTmp->aptr).seg;
     button1Cut1Seg = (uint16_t)(segArg);
-    pfVar2 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_28,47,128,89,(int16_t)unaff_DI,0x59,0,0);
+    pfVar2 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_28,47,128,89,(int16_t)diArg,0x59,0,0);
     button1Cut2Ofs = ovr_stshStoreFile((uint8_t *)pfVar2,(char)segArg);
     src_29.seg = 0xdf;
     src_29.ofs = (lbmTmp->aptr).seg;
     button1Cut2Seg = (uint16_t)(segArg);
-    pfVar2 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_29,8,237,50,(int16_t)unaff_DI,0x32,0,0);
+    pfVar2 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_29,8,237,50,(int16_t)diArg,0x32,0,0);
     button1Cut3Ofs = ovr_stshStoreFile((uint8_t *)pfVar2,(char)segArg);
     button1Cut3Seg = (uint16_t)(segArg);
     ovr_stgFreeTmp(lbmTmp);
     lbmTmp = ovr_grabLbm(158,0,0);
     tmpSeg = (uint16_t)(segArg);
     back03Cut1Ofs =(uint16_t)(
-         (far_t far *)ovr_stshWrite((uint32_t *)lbmTmp,ZEXT24(unaff_DI) << 0x10));
+         (far_t far *)ovr_stshWrite((uint32_t *)lbmTmp,ZEXT24(diArg) << 0x10));
     src_30.seg = 0;
     src_30.ofs = (lbmTmp->aptr).seg;
     back03Cut1Seg = (uint16_t)(tmpSeg);
-    pfVar2 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_30,0,319,80,(int16_t)unaff_DI,0x50,0,0);
+    pfVar2 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_30,0,319,80,(int16_t)diArg,0x50,0,0);
     back03Cut2Ofs = ovr_stshStoreFile((uint8_t *)pfVar2,(char)tmpSeg);
     back03Cut2Seg = (uint16_t)(tmpSeg);
     ovr_stgFreeTmp(lbmTmp);
@@ -1091,7 +1091,7 @@ void __cdecl16far init_assets2(bool grab)
     src_31.seg = 0;
     src_31.ofs = (lbmTmp->aptr).seg;
     segArg = (uint16_t)(tmpSeg);
-    pfVar2 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_31,0,219,143,(int16_t)unaff_DI,0x8f,0,0);
+    pfVar2 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_31,0,219,143,(int16_t)diArg,0x8f,0,0);
     midgrnd5Cut1Ofs = ovr_stshStoreFile((uint8_t *)pfVar2,(char)segArg);
     midgrnd5Cut1Seg = (uint16_t)(segArg);
     ovr_stgFreeTmp(lbmTmp);
@@ -1099,7 +1099,7 @@ void __cdecl16far init_assets2(bool grab)
     src_32.seg = 0;
     src_32.ofs = (lbmTmp->aptr).seg;
     tmpSeg = (uint16_t)(segArg);
-    pfVar2 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_32,0,219,143,(int16_t)unaff_DI,0x8f,0,0);
+    pfVar2 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_32,0,219,143,(int16_t)diArg,0x8f,0,0);
     midgrnd5Cut2Ofs = ovr_stshStoreFile((uint8_t *)pfVar2,(char)tmpSeg);
     midgrnd5Cut2Seg = (uint16_t)(tmpSeg);
     ovr_stgFreeTmp(lbmTmp);
@@ -1107,7 +1107,7 @@ void __cdecl16far init_assets2(bool grab)
     src_33.seg = 0;
     src_33.ofs = (lbmTmp->aptr).seg;
     segArg = (uint16_t)(tmpSeg);
-    pfVar2 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_33,0,279,143,(int16_t)unaff_DI,0x8f,0,0);
+    pfVar2 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_33,0,279,143,(int16_t)diArg,0x8f,0,0);
     strong4Cut1Ofs = ovr_stshStoreFile((uint8_t *)pfVar2,(char)segArg);
     strong4Cut1Seg = (uint16_t)(segArg);
     ovr_stgFreeTmp(lbmTmp);
@@ -1115,32 +1115,32 @@ void __cdecl16far init_assets2(bool grab)
     src_34.seg = 0;
     src_34.ofs = (lbmTmp->aptr).seg;
     tmpSeg = (uint16_t)(segArg);
-    pfVar2 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_34,0,279,143,(int16_t)unaff_DI,0x8f,0,0);
+    pfVar2 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_34,0,279,143,(int16_t)diArg,0x8f,0,0);
     strong4Cut2Ofs = ovr_stshStoreFile((uint8_t *)pfVar2,(char)tmpSeg);
     strong4Cut2Seg = (uint16_t)(tmpSeg);
     ovr_stgFreeTmp(lbmTmp);
     lbmTmp = ovr_grabLbm(161,0,0);
     segArg = (uint16_t)(tmpSeg);
     marbleCut1Ofs =(uint16_t)(
-         (far_t far *)ovr_stshWrite((uint32_t *)lbmTmp,ZEXT24(unaff_DI) << 0x10));
+         (far_t far *)ovr_stshWrite((uint32_t *)lbmTmp,ZEXT24(diArg) << 0x10));
     src_35.seg = 0;
     src_35.ofs = (lbmTmp->aptr).seg;
     marbleCut1Seg = (uint16_t)(segArg);
-    pfVar2 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_35,144,319,199,(int16_t)unaff_DI,199,0,0);
+    pfVar2 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_35,144,319,199,(int16_t)diArg,199,0,0);
     marbleCut2Ofs = ovr_stshStoreFile((uint8_t *)pfVar2,(char)segArg);
     src_36.seg = 0;
     src_36.ofs = (lbmTmp->aptr).seg;
     marbleCut2Seg = (uint16_t)(segArg);
-    pfVar2 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_36,0,47,10,(int16_t)unaff_DI,10,0,0);
+    pfVar2 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_36,0,47,10,(int16_t)diArg,10,0,0);
     far_t_2000_d3e4 = stsh_store(MK_FP((uint16_t)(char)segArg,pfVar2));
     ovr_stgFreeTmp(lbmTmp);
     lbmTmp = ovr_grabLbm(412,0,0);
     tmpSeg = (uint16_t)(segArg);
-    back2Cut1Ofs =(uint16_t)( (far_t far *)ovr_stshWrite((uint32_t *)lbmTmp,ZEXT24(unaff_DI) << 0x10));
+    back2Cut1Ofs =(uint16_t)( (far_t far *)ovr_stshWrite((uint32_t *)lbmTmp,ZEXT24(diArg) << 0x10));
     src_37.seg = 0;
     src_37.ofs = (lbmTmp->aptr).seg;
     back2Cut1Seg = (uint16_t)(tmpSeg);
-    pfVar2 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_37,0,319,80,(int16_t)unaff_DI,0x50,0,0);
+    pfVar2 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_37,0,319,80,(int16_t)diArg,0x50,0,0);
     back2Cut2Ofs = ovr_stshStoreFile((uint8_t *)pfVar2,(char)tmpSeg);
     back2Cut2Seg = (uint16_t)(tmpSeg);
     ovr_stgFreeTmp(lbmTmp);
@@ -1148,7 +1148,7 @@ void __cdecl16far init_assets2(bool grab)
     src_38.seg = 0;
     src_38.ofs = (lbmTmp->aptr).seg;
     segArg = (uint16_t)(tmpSeg);
-    pfVar2 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_38,0,219,143,(int16_t)unaff_DI,0x8f,0,0);
+    pfVar2 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_38,0,219,143,(int16_t)diArg,0x8f,0,0);
     midl3Cut1Ofs = ovr_stshStoreFile((uint8_t *)pfVar2,(char)segArg);
     midl3Cut1Seg = (uint16_t)(segArg);
     ovr_stgFreeTmp(lbmTmp);
@@ -1156,7 +1156,7 @@ void __cdecl16far init_assets2(bool grab)
     src_39.seg = 0;
     src_39.ofs = (lbmTmp->aptr).seg;
     tmpSeg = (uint16_t)(segArg);
-    pfVar2 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_39,0,219,143,(int16_t)unaff_DI,0x8f,0,0);
+    pfVar2 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_39,0,219,143,(int16_t)diArg,0x8f,0,0);
     midl3Cut2Ofs = ovr_stshStoreFile((uint8_t *)pfVar2,(char)tmpSeg);
     midl3Cut2Seg = (uint16_t)(tmpSeg);
     ovr_stgFreeTmp(lbmTmp);
@@ -1164,7 +1164,7 @@ void __cdecl16far init_assets2(bool grab)
     src_40.seg = 0;
     src_40.ofs = (lbmTmp->aptr).seg;
     segArg = (uint16_t)(tmpSeg);
-    pfVar2 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_40,0,279,143,(int16_t)unaff_DI,0x8f,0,0);
+    pfVar2 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_40,0,279,143,(int16_t)diArg,0x8f,0,0);
     frnt3Cut1Ofs = ovr_stshStoreFile((uint8_t *)pfVar2,(char)segArg);
     frnt3Cut1Seg = (uint16_t)(segArg);
     ovr_stgFreeTmp(lbmTmp);
@@ -1172,18 +1172,18 @@ void __cdecl16far init_assets2(bool grab)
     src_41.seg = 0;
     src_41.ofs = (lbmTmp->aptr).seg;
     tmpSeg = (uint16_t)(segArg);
-    pfVar2 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_41,0,279,143,(int16_t)unaff_DI,0x8f,0,0);
+    pfVar2 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_41,0,279,143,(int16_t)diArg,0x8f,0,0);
     frnt3Cut2Ofs = ovr_stshStoreFile((uint8_t *)pfVar2,(char)tmpSeg);
     frnt3Cut2Seg = (uint16_t)(tmpSeg);
     ovr_stgFreeTmp(lbmTmp);
     lbmTmp = ovr_grabLbm(422,0,0);
     segArg = (uint16_t)(tmpSeg);
     winrebg1Cut1Ofs =(uint16_t)(
-         (far_t far *)ovr_stshWrite((uint32_t *)lbmTmp,ZEXT24(unaff_DI) << 0x10));
+         (far_t far *)ovr_stshWrite((uint32_t *)lbmTmp,ZEXT24(diArg) << 0x10));
     src_42.seg = 0;
     src_42.ofs = (lbmTmp->aptr).seg;
     winrebg1Cut1Seg = (uint16_t)(segArg);
-    pfVar2 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_42,0,319,113,(int16_t)unaff_DI,0x71,0,0);
+    pfVar2 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_42,0,319,113,(int16_t)diArg,0x71,0,0);
     winrebg1Cut2Ofs = ovr_stshStoreFile((uint8_t *)pfVar2,(char)segArg);
     winrebg1Cut2Seg = (uint16_t)(segArg);
     ovr_stgFreeTmp(lbmTmp);
@@ -1191,7 +1191,7 @@ void __cdecl16far init_assets2(bool grab)
     src_43.seg = 0;
     src_43.ofs = (lbmTmp->aptr).seg;
     tmpSeg = (uint16_t)(segArg);
-    pfVar2 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_43,0,219,143,(int16_t)unaff_DI,0x8f,0,0);
+    pfVar2 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_43,0,219,143,(int16_t)diArg,0x8f,0,0);
     winremg2Cut1Ofs = ovr_stshStoreFile((uint8_t *)pfVar2,(char)tmpSeg);
     winremg2Cut1Seg = (uint16_t)(tmpSeg);
     ovr_stgFreeTmp(lbmTmp);
@@ -1199,7 +1199,7 @@ void __cdecl16far init_assets2(bool grab)
     src_44.seg = 0;
     src_44.ofs = (lbmTmp->aptr).seg;
     segArg = (uint16_t)(tmpSeg);
-    pfVar2 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_44,0,219,143,(int16_t)unaff_DI,0x8f,0,0);
+    pfVar2 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_44,0,219,143,(int16_t)diArg,0x8f,0,0);
     winremg2Cut2Ofs = ovr_stshStoreFile((uint8_t *)pfVar2,(char)segArg);
     winremg2Cut2Seg = (uint16_t)(segArg);
     ovr_stgFreeTmp(lbmTmp);
@@ -1207,7 +1207,7 @@ void __cdecl16far init_assets2(bool grab)
     src_45.seg = 0;
     src_45.ofs = (lbmTmp->aptr).seg;
     tmpSeg = (uint16_t)(segArg);
-    pfVar2 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_45,0,279,143,(int16_t)unaff_DI,0x8f,0,0);
+    pfVar2 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_45,0,279,143,(int16_t)diArg,0x8f,0,0);
     winrefg1Cut1Ofs = ovr_stshStoreFile((uint8_t *)pfVar2,(char)tmpSeg);
     winrefg1Cut1Seg = (uint16_t)(tmpSeg);
     ovr_stgFreeTmp(lbmTmp);
@@ -1215,18 +1215,18 @@ void __cdecl16far init_assets2(bool grab)
     src_46.seg = 0;
     src_46.ofs = (lbmTmp->aptr).seg;
     segArg = (uint16_t)(tmpSeg);
-    pfVar2 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_46,0,279,143,(int16_t)unaff_DI,0x8f,0,0);
+    pfVar2 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_46,0,279,143,(int16_t)diArg,0x8f,0,0);
     winrefg1Cut2Ofs = ovr_stshStoreFile((uint8_t *)pfVar2,(char)segArg);
     winrefg1Cut2Seg = (uint16_t)(segArg);
     ovr_stgFreeTmp(lbmTmp);
     lbmTmp = ovr_grabLbm(437,0,0);
     tmpSeg = (uint16_t)(segArg);
     captbg2Cut1Ofs =(uint16_t)(
-         (far_t far *)ovr_stshWrite((uint32_t *)lbmTmp,ZEXT24(unaff_DI) << 0x10));
+         (far_t far *)ovr_stshWrite((uint32_t *)lbmTmp,ZEXT24(diArg) << 0x10));
     src_47.seg = 0;
     src_47.ofs = (lbmTmp->aptr).seg;
     captbg2Cut1Seg = (uint16_t)(tmpSeg);
-    pfVar2 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_47,0,319,113,(int16_t)unaff_DI,0x71,0,0);
+    pfVar2 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_47,0,319,113,(int16_t)diArg,0x71,0,0);
     captbg2Cut2Ofs = ovr_stshStoreFile((uint8_t *)pfVar2,(char)tmpSeg);
     captbg2Cut2Seg = (uint16_t)(tmpSeg);
     ovr_stgFreeTmp(lbmTmp);
@@ -1234,7 +1234,7 @@ void __cdecl16far init_assets2(bool grab)
     src_48.seg = 0;
     src_48.ofs = (lbmTmp->aptr).seg;
     segArg = (uint16_t)(tmpSeg);
-    pfVar2 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_48,0,219,143,(int16_t)unaff_DI,0x8f,0,0);
+    pfVar2 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_48,0,219,143,(int16_t)diArg,0x8f,0,0);
     captmg3Cut1Ofs = ovr_stshStoreFile((uint8_t *)pfVar2,(char)segArg);
     captmg3Cut1Seg = (uint16_t)(segArg);
     ovr_stgFreeTmp(lbmTmp);
@@ -1242,7 +1242,7 @@ void __cdecl16far init_assets2(bool grab)
     src_49.seg = 0;
     src_49.ofs = (lbmTmp->aptr).seg;
     tmpSeg = (uint16_t)(segArg);
-    pfVar2 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_49,0,219,143,(int16_t)unaff_DI,0x8f,0,0);
+    pfVar2 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_49,0,219,143,(int16_t)diArg,0x8f,0,0);
     captmg3Cut2Ofs = ovr_stshStoreFile((uint8_t *)pfVar2,(char)tmpSeg);
     captmg3Cut2Seg = (uint16_t)(tmpSeg);
     ovr_stgFreeTmp(lbmTmp);
@@ -1250,7 +1250,7 @@ void __cdecl16far init_assets2(bool grab)
     src_50.seg = 0;
     src_50.ofs = (lbmTmp->aptr).seg;
     segArg2 = (uint16_t)(tmpSeg);
-    pfVar2 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_50,0,279,143,(int16_t)unaff_DI,0x8f,0,0);
+    pfVar2 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_50,0,279,143,(int16_t)diArg,0x8f,0,0);
     captfg1Cut1Ofs = ovr_stshStoreFile((uint8_t *)pfVar2,(char)segArg2);
     captfg1Cut1Seg = (uint16_t)(segArg2);
     ovr_stgFreeTmp(lbmTmp);
@@ -1258,7 +1258,7 @@ void __cdecl16far init_assets2(bool grab)
     src_51.seg = 0;
     src_51.ofs = (lbmTmp->aptr).seg;
     segArg = (uint16_t)(segArg2);
-    pfVar2 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_51,0,279,143,(int16_t)unaff_DI,0x8f,0,0);
+    pfVar2 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_51,0,279,143,(int16_t)diArg,0x8f,0,0);
     captfg1Cut2Ofs = ovr_stshStoreFile((uint8_t *)pfVar2,(char)segArg);
     captfg1Cut2Seg = (uint16_t)(segArg);
     ovr_stgFreeTmp(lbmTmp);
@@ -1267,10 +1267,10 @@ void __cdecl16far init_assets2(bool grab)
     ovr_stshUniqueColorsRemap(lbmTmp);
     src_52.seg = 0;
     src_52.ofs = (lbmTmp->aptr).seg;
-    pfVar2 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_52,0,319,59,(int16_t)unaff_DI,0x3b,0,0);
+    pfVar2 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_52,0,319,59,(int16_t)diArg,0x3b,0,0);
     l1Cut1Ofs = ovr_stshStoreFile((uint8_t *)pfVar2,(char)tmpSeg);
     l1Cut1Seg = (uint16_t)(tmpSeg);
-    l1Cut2Ofs =(uint16_t)( (far_t far *)ovr_stshWrite((uint32_t *)(lbmTmp->cmap + 0x1e0),ZEXT24(unaff_DI) << 0x10));
+    l1Cut2Ofs =(uint16_t)( (far_t far *)ovr_stshWrite((uint32_t *)(lbmTmp->cmap + 0x1e0),ZEXT24(diArg) << 0x10));
     l1Cut2Seg = (uint16_t)(tmpSeg);
     ovr_stgFreeTmp(lbmTmp);
     lbmTmp = ovr_grabLbm(305,320,0);
@@ -1278,7 +1278,7 @@ void __cdecl16far init_assets2(bool grab)
     ovr_stshUniqueColorsRemap(lbmTmp);
     src_53.seg = 0;
     src_53.ofs = (lbmTmp->aptr).seg;
-    pfVar2 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_53,0,319,59,(int16_t)unaff_DI,0x3b,0,0);
+    pfVar2 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_53,0,319,59,(int16_t)diArg,0x3b,0,0);
     l1Cut3Ofs = ovr_stshStoreFile((uint8_t *)pfVar2,(char)segArg);
     l1Cut3Seg = (uint16_t)(segArg);
     ovr_stgFreeTmp(lbmTmp);
@@ -1287,10 +1287,10 @@ void __cdecl16far init_assets2(bool grab)
     ovr_stshUniqueColorsRemap(lbmTmp);
     src_54.seg = 0;
     src_54.ofs = (lbmTmp->aptr).seg;
-    pfVar2 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_54,0,319,59,(int16_t)unaff_DI,0x3b,0,0);
+    pfVar2 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_54,0,319,59,(int16_t)diArg,0x3b,0,0);
     l4Cut1Ofs = ovr_stshStoreFile((uint8_t *)pfVar2,(char)tmpSeg);
     l4Cut1Seg = (uint16_t)(tmpSeg);
-    l4Cut2Ofs =(uint16_t)( (far_t far *)ovr_stshWrite((uint32_t *)(lbmTmp->cmap + 0x1e0),ZEXT24(unaff_DI) << 0x10));
+    l4Cut2Ofs =(uint16_t)( (far_t far *)ovr_stshWrite((uint32_t *)(lbmTmp->cmap + 0x1e0),ZEXT24(diArg) << 0x10));
     l4Cut2Seg = (uint16_t)(tmpSeg);
     ovr_stgFreeTmp(lbmTmp);
     lbmTmp = ovr_grabLbm(328,320,0);
@@ -1298,7 +1298,7 @@ void __cdecl16far init_assets2(bool grab)
     ovr_stshUniqueColorsRemap(lbmTmp);
     src_55.seg = 0;
     src_55.ofs = (lbmTmp->aptr).seg;
-    pfVar2 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_55,0,319,59,(int16_t)unaff_DI,0x3b,0,0);
+    pfVar2 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_55,0,319,59,(int16_t)diArg,0x3b,0,0);
     l4Cut3Ofs = ovr_stshStoreFile((uint8_t *)pfVar2,(char)segArg2);
     l4Cut3Seg = (uint16_t)(segArg2);
     ovr_stgFreeTmp(lbmTmp);
@@ -1307,10 +1307,10 @@ void __cdecl16far init_assets2(bool grab)
     ovr_stshUniqueColorsRemap(lbmTmp);
     src_56.seg = 0;
     src_56.ofs = (lbmTmp->aptr).seg;
-    pfVar2 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_56,0,319,59,(int16_t)unaff_DI,0x3b,0,0);
+    pfVar2 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_56,0,319,59,(int16_t)diArg,0x3b,0,0);
     l7Cut1Ofs = ovr_stshStoreFile((uint8_t *)pfVar2,(char)segArg);
     l7Cut1Seg = (uint16_t)(segArg);
-    l7Cut2Ofs =(uint16_t)( (far_t far *)ovr_stshWrite((uint32_t *)(lbmTmp->cmap + 0x1e0),ZEXT24(unaff_DI) << 0x10));
+    l7Cut2Ofs =(uint16_t)( (far_t far *)ovr_stshWrite((uint32_t *)(lbmTmp->cmap + 0x1e0),ZEXT24(diArg) << 0x10));
     l7Cut2Seg = (uint16_t)(segArg);
     ovr_stgFreeTmp(lbmTmp);
     lbmTmp = ovr_grabLbm(331,320,0);
@@ -1318,7 +1318,7 @@ void __cdecl16far init_assets2(bool grab)
     ovr_stshUniqueColorsRemap(lbmTmp);
     src_57.seg = 0;
     src_57.ofs = (lbmTmp->aptr).seg;
-    pfVar2 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_57,0,319,59,(int16_t)unaff_DI,0x3b,0,0);
+    pfVar2 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_57,0,319,59,(int16_t)diArg,0x3b,0,0);
     l7Cut3Ofs = ovr_stshStoreFile((uint8_t *)pfVar2,(char)tmpSeg);
     l7Cut3Seg = (uint16_t)(tmpSeg);
     ovr_stgFreeTmp(lbmTmp);
@@ -1327,10 +1327,10 @@ void __cdecl16far init_assets2(bool grab)
     ovr_stshUniqueColorsRemap(lbmTmp);
     src_58.seg = 0;
     src_58.ofs = (lbmTmp->aptr).seg;
-    pfVar2 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_58,0,319,59,(int16_t)unaff_DI,0x3b,0,0);
+    pfVar2 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_58,0,319,59,(int16_t)diArg,0x3b,0,0);
     l2Cut1Ofs = ovr_stshStoreFile((uint8_t *)pfVar2,(char)segArg);
     l2Cut1Seg = (uint16_t)(segArg);
-    l2Cut2Ofs =(uint16_t)( (far_t far *)ovr_stshWrite((uint32_t *)(lbmTmp->cmap + 0x1e0),ZEXT24(unaff_DI) << 0x10));
+    l2Cut2Ofs =(uint16_t)( (far_t far *)ovr_stshWrite((uint32_t *)(lbmTmp->cmap + 0x1e0),ZEXT24(diArg) << 0x10));
     l2Cut2Seg = (uint16_t)(segArg);
     ovr_stgFreeTmp(lbmTmp);
     lbmTmp = ovr_grabLbm(307,320,0);
@@ -1338,7 +1338,7 @@ void __cdecl16far init_assets2(bool grab)
     ovr_stshUniqueColorsRemap(lbmTmp);
     src_59.seg = 0;
     src_59.ofs = (lbmTmp->aptr).seg;
-    pfVar2 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_59,0,319,59,(int16_t)unaff_DI,0x3b,0,0);
+    pfVar2 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_59,0,319,59,(int16_t)diArg,0x3b,0,0);
     l2Cut3Ofs = ovr_stshStoreFile((uint8_t *)pfVar2,(char)segArg2);
     l2Cut3Seg = (uint16_t)(segArg2);
     ovr_stgFreeTmp(lbmTmp);
@@ -1347,10 +1347,10 @@ void __cdecl16far init_assets2(bool grab)
     ovr_stshUniqueColorsRemap(lbmTmp);
     src_60.seg = 0;
     src_60.ofs = (lbmTmp->aptr).seg;
-    pfVar2 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_60,0,319,59,(int16_t)unaff_DI,0x3b,0,0);
+    pfVar2 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_60,0,319,59,(int16_t)diArg,0x3b,0,0);
     l5Cut1Ofs = ovr_stshStoreFile((uint8_t *)pfVar2,(char)tmpSeg);
     l5Cut1Seg = (uint16_t)(tmpSeg);
-    l5Cut2Ofs =(uint16_t)( (far_t far *)ovr_stshWrite((uint32_t *)(lbmTmp->cmap + 0x1e0),ZEXT24(unaff_DI) << 0x10));
+    l5Cut2Ofs =(uint16_t)( (far_t far *)ovr_stshWrite((uint32_t *)(lbmTmp->cmap + 0x1e0),ZEXT24(diArg) << 0x10));
     l5Cut2Seg = (uint16_t)(tmpSeg);
     ovr_stgFreeTmp(lbmTmp);
     lbmTmp = ovr_grabLbm(329,320,0);
@@ -1358,7 +1358,7 @@ void __cdecl16far init_assets2(bool grab)
     ovr_stshUniqueColorsRemap(lbmTmp);
     src_61.seg = 0;
     src_61.ofs = (lbmTmp->aptr).seg;
-    pfVar2 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_61,0,319,59,(int16_t)unaff_DI,0x3b,0,0);
+    pfVar2 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_61,0,319,59,(int16_t)diArg,0x3b,0,0);
     l5Cut3Ofs = ovr_stshStoreFile((uint8_t *)pfVar2,(char)segArg);
     l5Cut3Seg = (uint16_t)(segArg);
     ovr_stgFreeTmp(lbmTmp);
@@ -1367,10 +1367,10 @@ void __cdecl16far init_assets2(bool grab)
     ovr_stshUniqueColorsRemap(lbmTmp);
     src_62.seg = 0;
     src_62.ofs = (lbmTmp->aptr).seg;
-    pfVar2 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_62,0,319,59,(int16_t)unaff_DI,0x3b,0,0);
+    pfVar2 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_62,0,319,59,(int16_t)diArg,0x3b,0,0);
     l8Cut1Ofs = ovr_stshStoreFile((uint8_t *)pfVar2,(char)tmpSeg);
     l8Cut1Seg = (uint16_t)(tmpSeg);
-    l8Cut2Ofs =(uint16_t)( (far_t far *)ovr_stshWrite((uint32_t *)(lbmTmp->cmap + 0x1e0),ZEXT24(unaff_DI) << 0x10));
+    l8Cut2Ofs =(uint16_t)( (far_t far *)ovr_stshWrite((uint32_t *)(lbmTmp->cmap + 0x1e0),ZEXT24(diArg) << 0x10));
     l8Cut2Seg = (uint16_t)(tmpSeg);
     ovr_stgFreeTmp(lbmTmp);
     lbmTmp = ovr_grabLbm(332,320,0);
@@ -1378,7 +1378,7 @@ void __cdecl16far init_assets2(bool grab)
     ovr_stshUniqueColorsRemap(lbmTmp);
     src_63.seg = 0;
     src_63.ofs = (lbmTmp->aptr).seg;
-    pfVar2 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_63,0,319,59,(int16_t)unaff_DI,0x3b,0,0);
+    pfVar2 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_63,0,319,59,(int16_t)diArg,0x3b,0,0);
     l8Cut3Ofs = ovr_stshStoreFile((uint8_t *)pfVar2,(char)segArg);
     l8Cut3Seg = (uint16_t)(segArg);
     ovr_stgFreeTmp(lbmTmp);
@@ -1387,10 +1387,10 @@ void __cdecl16far init_assets2(bool grab)
     ovr_stshUniqueColorsRemap(lbmTmp);
     src_64.seg = 0;
     src_64.ofs = (lbmTmp->aptr).seg;
-    pfVar2 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_64,0,319,59,(int16_t)unaff_DI,0x3b,0,0);
+    pfVar2 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_64,0,319,59,(int16_t)diArg,0x3b,0,0);
     l3Cut1Ofs = ovr_stshStoreFile((uint8_t *)pfVar2,(char)tmpSeg);
     l3Cut1Seg = (uint16_t)(tmpSeg);
-    l3Cut2Ofs =(uint16_t)( (far_t far *)ovr_stshWrite((uint32_t *)(lbmTmp->cmap + 0x1e0),ZEXT24(unaff_DI) << 0x10));
+    l3Cut2Ofs =(uint16_t)( (far_t far *)ovr_stshWrite((uint32_t *)(lbmTmp->cmap + 0x1e0),ZEXT24(diArg) << 0x10));
     l3Cut2Seg = (uint16_t)(tmpSeg);
     ovr_stgFreeTmp(lbmTmp);
     lbmTmp = ovr_grabLbm(306,320,0);
@@ -1398,7 +1398,7 @@ void __cdecl16far init_assets2(bool grab)
     ovr_stshUniqueColorsRemap(lbmTmp);
     src_65.seg = 0;
     src_65.ofs = (lbmTmp->aptr).seg;
-    pfVar2 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_65,0,319,59,(int16_t)unaff_DI,0x3b,0,0);
+    pfVar2 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_65,0,319,59,(int16_t)diArg,0x3b,0,0);
     l3Cut3Ofs = ovr_stshStoreFile((uint8_t *)pfVar2,(char)segArg);
     l3Cut3Seg = (uint16_t)(segArg);
     ovr_stgFreeTmp(lbmTmp);
@@ -1407,10 +1407,10 @@ void __cdecl16far init_assets2(bool grab)
     ovr_stshUniqueColorsRemap(lbmTmp);
     src_66.seg = 0;
     src_66.ofs = (lbmTmp->aptr).seg;
-    pfVar2 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_66,0,319,59,(int16_t)unaff_DI,0x3b,0,0);
+    pfVar2 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_66,0,319,59,(int16_t)diArg,0x3b,0,0);
     l6Cut1Ofs = ovr_stshStoreFile((uint8_t *)pfVar2,(char)tmpSeg);
     l6Cut1Seg = (uint16_t)(tmpSeg);
-    l6Cut2Ofs =(uint16_t)( (far_t far *)ovr_stshWrite((uint32_t *)(lbmTmp->cmap + 0x1e0),ZEXT24(unaff_DI) << 0x10));
+    l6Cut2Ofs =(uint16_t)( (far_t far *)ovr_stshWrite((uint32_t *)(lbmTmp->cmap + 0x1e0),ZEXT24(diArg) << 0x10));
     l6Cut2Seg = (uint16_t)(tmpSeg);
     ovr_stgFreeTmp(lbmTmp);
     lbmTmp = ovr_grabLbm(330,320,0);
@@ -1418,7 +1418,7 @@ void __cdecl16far init_assets2(bool grab)
     ovr_stshUniqueColorsRemap(lbmTmp);
     src_67.seg = 0;
     src_67.ofs = (lbmTmp->aptr).seg;
-    pfVar2 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_67,0,319,59,(int16_t)unaff_DI,0x3b,0,0);
+    pfVar2 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_67,0,319,59,(int16_t)diArg,0x3b,0,0);
     l6Cut3Ofs = ovr_stshStoreFile((uint8_t *)pfVar2,(char)segArg);
     l6Cut3Seg = (uint16_t)(segArg);
     ovr_stgFreeTmp(lbmTmp);
@@ -1427,10 +1427,10 @@ void __cdecl16far init_assets2(bool grab)
     ovr_stshUniqueColorsRemap(lbmTmp);
     src_68.seg = 0;
     src_68.ofs = (lbmTmp->aptr).seg;
-    pfVar2 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_68,0,319,59,(int16_t)unaff_DI,0x3b,0,0);
+    pfVar2 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_68,0,319,59,(int16_t)diArg,0x3b,0,0);
     l9Cut1Ofs = ovr_stshStoreFile((uint8_t *)pfVar2,(char)tmpSeg);
     l9Cut1Seg = (uint16_t)(tmpSeg);
-    l9Cut2Ofs =(uint16_t)( (far_t far *)ovr_stshWrite((uint32_t *)(lbmTmp->cmap + 0x1e0),ZEXT24(unaff_DI) << 0x10));
+    l9Cut2Ofs =(uint16_t)( (far_t far *)ovr_stshWrite((uint32_t *)(lbmTmp->cmap + 0x1e0),ZEXT24(diArg) << 0x10));
     l9Cut2Seg = (uint16_t)(tmpSeg);
     ovr_stgFreeTmp(lbmTmp);
     lbmTmp = ovr_grabLbm(333,320,0);
@@ -1438,7 +1438,7 @@ void __cdecl16far init_assets2(bool grab)
     ovr_stshUniqueColorsRemap(lbmTmp);
     src_69.seg = 0;
     src_69.ofs = (lbmTmp->aptr).seg;
-    pfVar2 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_69,0,319,59,(int16_t)unaff_DI,0x3b,0,0);
+    pfVar2 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_69,0,319,59,(int16_t)diArg,0x3b,0,0);
     l9Cut3Ofs = ovr_stshStoreFile((uint8_t *)pfVar2,(char)segArg);
     l9Cut3Seg = (uint16_t)(segArg);
     ovr_stgFreeTmp(lbmTmp);
@@ -1597,66 +1597,66 @@ void __cdecl16far init_assets2(bool grab)
   stshInitTxtFiles(grab);
   if (grab) {
     sky06FliOfs = ovr_stshStoreFile_2((far_t far *)(char *)StshNames[0x19f],
-                                      (char *)(ulong)(*(uint16_t *)((uint8_t *)&(StshNames[0x19f]) + 2)),(uint16_t)unaff_DI);
+                                      (char *)(ulong)(*(uint16_t *)((uint8_t *)&(StshNames[0x19f]) + 2)),(uint16_t)diArg);
     sky06FliSeg = (uint16_t)(segArg);
-    l9Cut4Ofs = ovr_stshStoreFile_2((far_t far *)"bolt12.fli",(char *)0x2410,(uint16_t)unaff_DI);
+    l9Cut4Ofs = ovr_stshStoreFile_2((far_t far *)"bolt12.fli",(char *)0x2410,(uint16_t)diArg);
     l9Cut4Seg = (uint16_t)(segArg);
     lbmTmp = ovr_grabLbm(417,0,0);
     tmpSeg = (uint16_t)(segArg);
     ssilogoCut1Ofs =(uint16_t)(
-         (far_t far *)ovr_stshWrite((uint32_t *)lbmTmp,ZEXT24(unaff_DI) << 0x10));
+         (far_t far *)ovr_stshWrite((uint32_t *)lbmTmp,ZEXT24(diArg) << 0x10));
     src_70.seg = 0;
     src_70.ofs = (lbmTmp->aptr).seg;
     ssilogoCut1Seg = (uint16_t)(tmpSeg);
-    pfVar2 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_70,0,319,199,(int16_t)unaff_DI,199,0,0);
+    pfVar2 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_70,0,319,199,(int16_t)diArg,199,0,0);
     ssilogoCut2Ofs = ovr_stshStoreFile((uint8_t *)pfVar2,(char)tmpSeg);
     ssilogoCut2Seg = (uint16_t)(tmpSeg);
     ovr_stgFreeTmp(lbmTmp);
     lbmTmp = ovr_grabLbm(542,0,0);
     segArg = (uint16_t)(tmpSeg);
     youlose1Cut1Ofs =(uint16_t)(
-         (far_t far *)ovr_stshWrite((uint32_t *)lbmTmp,ZEXT24(unaff_DI) << 0x10));
+         (far_t far *)ovr_stshWrite((uint32_t *)lbmTmp,ZEXT24(diArg) << 0x10));
     src_71.seg = 0;
     src_71.ofs = (lbmTmp->aptr).seg;
     youlose1Cut1Seg = (uint16_t)(segArg);
-    pfVar2 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_71,0,319,144,(int16_t)unaff_DI,0x90,0,0);
+    pfVar2 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_71,0,319,144,(int16_t)diArg,0x90,0,0);
     youlose1Cut2Ofs = ovr_stshStoreFile((uint8_t *)pfVar2,(char)segArg);
     youlose1Cut2Seg = (uint16_t)(segArg);
     ovr_stgFreeTmp(lbmTmp);
     lbmTmp = ovr_grabLbm(539,0,0);
     tmpSeg = (uint16_t)(segArg);
     cred01Cut1Ofs =(uint16_t)(
-         (far_t far *)ovr_stshWrite((uint32_t *)lbmTmp,ZEXT24(unaff_DI) << 0x10));
+         (far_t far *)ovr_stshWrite((uint32_t *)lbmTmp,ZEXT24(diArg) << 0x10));
     src_72.seg = 0;
     src_72.ofs = (lbmTmp->aptr).seg;
     cred01Cut1Seg = (uint16_t)(tmpSeg);
-    pfVar2 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_72,0,319,199,(int16_t)unaff_DI,199,0,0);
+    pfVar2 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_72,0,319,199,(int16_t)diArg,199,0,0);
     cred01Cut2Ofs = ovr_stshStoreFile((uint8_t *)pfVar2,(char)tmpSeg);
     cred01Cut2Seg = (uint16_t)(tmpSeg);
     ovr_stgFreeTmp(lbmTmp);
     lbmTmp = ovr_grabLbm(540,0,0);
     segArg = (uint16_t)(tmpSeg);
     cred02Cut1Ofs =(uint16_t)(
-         (far_t far *)ovr_stshWrite((uint32_t *)lbmTmp,ZEXT24(unaff_DI) << 0x10));
+         (far_t far *)ovr_stshWrite((uint32_t *)lbmTmp,ZEXT24(diArg) << 0x10));
     src_73.seg = 0;
     src_73.ofs = (lbmTmp->aptr).seg;
     cred02Cut1Seg = (uint16_t)(segArg);
-    pfVar2 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_73,0,319,199,(int16_t)unaff_DI,199,0,0);
+    pfVar2 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_73,0,319,199,(int16_t)diArg,199,0,0);
     cred02Cut2Ofs = ovr_stshStoreFile((uint8_t *)pfVar2,(char)segArg);
     cred02Cut2Seg = (uint16_t)(segArg);
     ovr_stgFreeTmp(lbmTmp);
     lbmTmp = ovr_grabLbm(541,0,0);
     tmpSeg = (uint16_t)(segArg);
     cred03Cut1Ofs =(uint16_t)(
-         (far_t far *)ovr_stshWrite((uint32_t *)lbmTmp,ZEXT24(unaff_DI) << 0x10));
+         (far_t far *)ovr_stshWrite((uint32_t *)lbmTmp,ZEXT24(diArg) << 0x10));
     src_74.seg = 0;
     src_74.ofs = (lbmTmp->aptr).seg;
     cred03Cut1Seg = (uint16_t)(tmpSeg);
-    pfVar2 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_74,0,319,199,(int16_t)unaff_DI,199,0,0);
+    pfVar2 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_74,0,319,199,(int16_t)diArg,199,0,0);
     cred03Cut2Ofs = ovr_stshStoreFile((uint8_t *)pfVar2,(char)tmpSeg);
     cred03Cut2Seg = (uint16_t)(tmpSeg);
     ovr_stgFreeTmp(lbmTmp);
-    cred03Cut3Ofs = ovr_stshStoreFile_2((far_t far *)"save.999",(char *)0x2410,(uint16_t)unaff_DI);
+    cred03Cut3Ofs = ovr_stshStoreFile_2((far_t far *)"save.999",(char *)0x2410,(uint16_t)diArg);
     cred03Cut3Seg = (uint16_t)(tmpSeg);
   }
   else {
@@ -1761,7 +1761,7 @@ void __cdecl16far stshAllocBldStubs2(int16_t index)
 {
   far_t *pfVar1;
   uint16_t segArg;
-  far_t *unaff_SI;
+  far_t *siArg;
   
   pfVar1 = ovr_stshAllocStub();
   asm { mov segArg,dx };

@@ -821,7 +821,7 @@ void ovc25_usesEntities(void)
   uint destX;                /* shared frame: the destination x */
   uint srcIdx;               /* shared frame: the scan index */
   uint candRec;              /* shared frame: the record the direction found */
-  int unaff_DI;
+  int diArg;
   uint16_t curSeg = _SS;
   
   candRec = in_AX;
@@ -829,12 +829,12 @@ void ovc25_usesEntities(void)
     OVC25_5b66_131f_entry();
     return;
   }
-  (Entities)[unaff_DI].base.destX = destX;
-  (Entities)[unaff_DI].base.destY = destY;
+  (Entities)[diArg].base.destX = destX;
+  (Entities)[diArg].base.destY = destY;
   if ((aiByte == '\0') && (flagByte == '\0')) {
-    (Entities)[unaff_DI].base.targetX = destX;
-    (Entities)[unaff_DI].base.targetY = destY;
-    AGNT_FIELD(&(Entities)[unaff_DI], base.flags32, 1) = 2;
+    (Entities)[diArg].base.targetX = destX;
+    (Entities)[diArg].base.targetY = destY;
+    AGNT_FIELD(&(Entities)[diArg], base.flags32, 1) = 2;
     OVC25_5b66_131f_entry();
     return;
   }
@@ -869,17 +869,17 @@ void ovc25_usesAlignUp48(void)
   byte dirCopy;             /* shared frame: the direction tried before */
   char aiByte;              /* shared frame: the AI byte */
   char flagByte;            /* shared frame: a second flag */
-  int unaff_DI;
+  int diArg;
   uint16_t curSeg = _SS;
-  uint16_t in_stack_00000000;
+  uint16_t arg00;
   
   dirByte = dirByte + 1U & 3;
   if (dirByte != dirCopy) {
-    alignedX = ovr_alignUp4((Entities)[unaff_DI].base.x +
+    alignedX = ovr_alignUp4((Entities)[diArg].base.x +
                          *(char *)(dirByte + 0x885) * 4,0,0);
     destX = alignedX;
     destY =
-         (Entities)[unaff_DI].base.y +
+         (Entities)[diArg].base.y +
          (int)*(char *)(dirByte + 0x889);
     unitsResult = ovr_attact_usesGUnits(destX,destY);
     if ((char)unitsResult == '\0') {
@@ -888,18 +888,18 @@ void ovc25_usesAlignUp48(void)
     }
     result46 = ovc25_usesAlignUp46(destX,destY,
                                 aiByte,
-                                (uint8_t *)CONCAT22(in_stack_00000000,curSeg));
+                                (uint8_t *)CONCAT22(arg00,curSeg));
     candRec = result46;
     if (seenCount <= candRec) {
       OVC25_5b66_131f_entry();
       return;
     }
-    (Entities)[unaff_DI].base.destX = destX;
-    (Entities)[unaff_DI].base.destY = destY;
+    (Entities)[diArg].base.destX = destX;
+    (Entities)[diArg].base.destY = destY;
     if ((aiByte == '\0') && (flagByte == '\0')) {
-      (Entities)[unaff_DI].base.targetX = destX;
-      (Entities)[unaff_DI].base.targetY = destY;
-      AGNT_FIELD(&(Entities)[unaff_DI], base.flags32, 1) = 2;
+      (Entities)[diArg].base.targetX = destX;
+      (Entities)[diArg].base.targetY = destY;
+      AGNT_FIELD(&(Entities)[diArg], base.flags32, 1) = 2;
       OVC25_5b66_131f_entry();
       return;
     }

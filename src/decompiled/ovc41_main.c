@@ -170,10 +170,10 @@ void __cdecl16far ovc41_markAgentDead(agnt_t far *agnt)
 void __cdecl16far OVC41_6a8f_01e7_entry(agnt_t far *agnt,uint16_t arg2)
 
 {
-  uint16_t in_stack_00000006;
+  uint16_t arg06;
   
   if ((agnt->flags & 0xae4) == 0) {
-    ovc41_markAgentDead((agnt_t far *)CONCAT22(in_stack_00000006,agnt));
+    ovc41_markAgentDead((agnt_t far *)CONCAT22(arg06,agnt));
   }
   return;
 }

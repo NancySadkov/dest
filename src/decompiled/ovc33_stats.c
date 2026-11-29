@@ -225,7 +225,7 @@ agntGetWeaponName(char *dst,uint8_t atype,bool magical,uint8_t field_index,int32
   uint16_t tofs;
   uint16_t srcSeg;         /* segment half of the source packed string */
   char *dstSeg;            /* segment half of the destination ([bp+4]) */
-  undefined1 in_stack_0000000f;
+  undefined1 arg0F;
   
   if (*(int *)((int)&AgntGs[0].wpn_name + (uint)(*(uint8_t *)((uint8_t *)&(dst) + 2)) * 0x95) == 0 &&
       *(int *)((int)&AgntGs[0].wpn_name + 2 + (uint)(*(uint8_t *)((uint8_t *)&(dst) + 2)) * 0x95) == 0) {
@@ -237,7 +237,7 @@ agntGetWeaponName(char *dst,uint8_t atype,bool magical,uint8_t field_index,int32
     }
   }
   else {
-    fieldPtr = *(uint32_t *)(CONCAT11(in_stack_0000000f,field_index) + 0x1d);
+    fieldPtr = *(uint32_t *)(CONCAT11(arg0F,field_index) + 0x1d);
     if ((*(uint *)((int)fieldPtr + 0x40) & 0x4000) == 0) {
       tofs = (uint)(*(uint8_t *)((uint8_t *)&(dst) + 2)) * 0x95;
       agntCopyNthField((uint8_t)dstSeg,
@@ -1567,13 +1567,13 @@ bool __cdecl16far stats_selectAgentAt(uint16_t x,uint16_t y)
 
 {
   int agentIdx;
-  int16_t unaff_BP;
-  int16_t in_stack_00000000;
-  brect_t *in_stack_00000002;
+  int16_t bpArg;
+  int16_t arg00;
+  brect_t *arg02;
   
   agentIdx = video_findAgentAt(x,y);
   if (agentIdx != -1) {
-    stats_usesAlignUp42((byte)agentIdx,(byte)agentIdx,unaff_BP,in_stack_00000000,in_stack_00000002,x);
+    stats_usesAlignUp42((byte)agentIdx,(byte)agentIdx,bpArg,arg00,arg02,x);
   }
   return agentIdx != -1;
 }

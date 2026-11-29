@@ -1713,22 +1713,22 @@ void manage_usesEntities(void)
 
 {
   char in_CL;
-  int unaff_BP;
-  int unaff_SI;
+  int bpArg;
+  int siArg;
   
   if (in_CL != -1) {
     manage_usesEntities2();
     return;
   }
-  if (((AgntGs[(uint)(Entities)[unaff_SI].base.gindex].ai == '\0') &&
-      (*(byte *)(unaff_BP + 8) <= (Entities)[unaff_SI].base.level)) &&
-     ((Entities)[unaff_SI].base.level <= *(byte *)(unaff_BP + 10))) {
-    *(int *)*(uint32_t *)(unaff_BP + 0xc) = *(int *)*(uint32_t *)(unaff_BP + 0xc) + 1;
-    *(int *)*(uint32_t *)(unaff_BP + 0x10) =
-         *(int *)*(uint32_t *)(unaff_BP + 0x10) +
-         (uint)(Entities)[unaff_SI].base.animFrame;
+  if (((AgntGs[(uint)(Entities)[siArg].base.gindex].ai == '\0') &&
+      (*(byte *)(bpArg + 8) <= (Entities)[siArg].base.level)) &&
+     ((Entities)[siArg].base.level <= *(byte *)(bpArg + 10))) {
+    *(int *)*(uint32_t *)(bpArg + 0xc) = *(int *)*(uint32_t *)(bpArg + 0xc) + 1;
+    *(int *)*(uint32_t *)(bpArg + 0x10) =
+         *(int *)*(uint32_t *)(bpArg + 0x10) +
+         (uint)(Entities)[siArg].base.animFrame;
   }
-  if (EntityCount <= unaff_SI + 1U) {
+  if (EntityCount <= siArg + 1U) {
     return;
   }
   manage_usesEntities();
@@ -1746,18 +1746,18 @@ void __cdecl16far manage_usesEntities2(void)
 
 {
   char in_CL;
-  int unaff_BP;
-  int unaff_SI;
+  int bpArg;
+  int siArg;
   
-  if (((AGNT_FIELD(&(Entities)[unaff_SI], base.entity, 3) == in_CL) &&
-      (*(byte *)(unaff_BP + 8) <= (Entities)[unaff_SI].base.level)) &&
-     ((Entities)[unaff_SI].base.level <= *(byte *)(unaff_BP + 10))) {
-    *(int *)*(uint32_t *)(unaff_BP + 0xc) = *(int *)*(uint32_t *)(unaff_BP + 0xc) + 1;
-    *(int *)*(uint32_t *)(unaff_BP + 0x10) =
-         *(int *)*(uint32_t *)(unaff_BP + 0x10) +
-         (uint)(Entities)[unaff_SI].base.animFrame;
+  if (((AGNT_FIELD(&(Entities)[siArg], base.entity, 3) == in_CL) &&
+      (*(byte *)(bpArg + 8) <= (Entities)[siArg].base.level)) &&
+     ((Entities)[siArg].base.level <= *(byte *)(bpArg + 10))) {
+    *(int *)*(uint32_t *)(bpArg + 0xc) = *(int *)*(uint32_t *)(bpArg + 0xc) + 1;
+    *(int *)*(uint32_t *)(bpArg + 0x10) =
+         *(int *)*(uint32_t *)(bpArg + 0x10) +
+         (uint)(Entities)[siArg].base.animFrame;
   }
-  if (unaff_SI + 1U < EntityCount) {
+  if (siArg + 1U < EntityCount) {
     manage_usesEntities();
     return;
   }
@@ -1773,18 +1773,18 @@ void __cdecl16far manage_usesEntities2(void)
 uint16_t __cdecl16far sub_OVC21_manage_c_23C2()
 
 {
-  int unaff_BP;
-  int unaff_SI;
+  int bpArg;
+  int siArg;
   bool in_CF;
   bool in_ZF;
   
   if (in_CF || in_ZF) {
-    *(int *)*(uint32_t *)(unaff_BP + 0xc) = *(int *)*(uint32_t *)(unaff_BP + 0xc) + 1;
-    *(int *)*(uint32_t *)(unaff_BP + 0x10) =
-         *(int *)*(uint32_t *)(unaff_BP + 0x10) +
-         (uint)(Entities)[unaff_SI].base.animFrame;
+    *(int *)*(uint32_t *)(bpArg + 0xc) = *(int *)*(uint32_t *)(bpArg + 0xc) + 1;
+    *(int *)*(uint32_t *)(bpArg + 0x10) =
+         *(int *)*(uint32_t *)(bpArg + 0x10) +
+         (uint)(Entities)[siArg].base.animFrame;
   }
-  if (unaff_SI + 1U < EntityCount) {
+  if (siArg + 1U < EntityCount) {
     manage_usesEntities();
     return;
   }
@@ -1885,29 +1885,29 @@ uint16_t __cdecl16far sub_OVC21_manage_c_24B1()
   uint in_AX;
   uint tallyPtr;
   unit_t *units;            /* a copy of GUnits */
-  uint unaff_BP;
-  uint unaff_SI;
-  int unaff_DI;
+  uint bpArg;
+  uint siArg;
+  int diArg;
   uint recIdx;              /* 0 .. GRecordCount */
   
   do {
     tallyPtr = in_AX;
-    *(uint *)(tallyPtr + unaff_DI) = unaff_BP;
-    if (BuildingTypes[(unaff_BP & 0xff)].unitType == *(char *)(tallyPtr + 8)) {
+    *(uint *)(tallyPtr + diArg) = bpArg;
+    if (BuildingTypes[(bpArg & 0xff)].unitType == *(char *)(tallyPtr + 8)) {
       *(int *)(tallyPtr - 2) = *(int *)(tallyPtr - 2) + 1;
-      if (BuildingTypes[(unaff_BP & 0xff)].resource == '\x01') {
+      if (BuildingTypes[(bpArg & 0xff)].resource == '\x01') {
         *(int *)*(uint32_t *)(tallyPtr + 10) = *(int *)*(uint32_t *)(tallyPtr + 10) + 1;
       }
-      else if (BuildingTypes[(unaff_BP & 0xff)].resource == '\x02') {
+      else if (BuildingTypes[(bpArg & 0xff)].resource == '\x02') {
         *(int *)*(uint32_t *)(tallyPtr + 0xe) = *(int *)*(uint32_t *)(tallyPtr + 0xe) + 1;
       }
-      else if (BuildingTypes[(unaff_BP & 0xff)].resource == '\x03') {
+      else if (BuildingTypes[(bpArg & 0xff)].resource == '\x03') {
         *(int *)*(uint32_t *)(tallyPtr + 0x12) = *(int *)*(uint32_t *)(tallyPtr + 0x12) + 1;
       }
     }
     do {
-      unaff_SI = unaff_SI + 1;
-      if (GUnitCount <= unaff_SI) {
+      siArg = siArg + 1;
+      if (GUnitCount <= siArg) {
         for (recIdx = 0; recIdx < GRecordCount; recIdx = recIdx + 1) {
           if ((GRecords[recIdx].party == *(char *)(tallyPtr + 6)) &&
              (bldTypeVal = GRecords[recIdx].reserved08,
@@ -1939,11 +1939,11 @@ uint16_t __cdecl16far sub_OVC21_manage_c_24B1()
       }
       unitsSegDead = (uint16_t)((ulong)GUnits >> 0x10);
       units = GUnits;
-    } while ((units[unaff_SI].unitType == 0xff) ||
-            (unitPtr = *(uint32_t *)((uint)units[unaff_SI].unitType << 2),
+    } while ((units[siArg].unitType == 0xff) ||
+            (unitPtr = *(uint32_t *)((uint)units[siArg].unitType << 2),
             *(char *)((int)unitPtr + 0x3f) != '\0'));
-    in_AX = CONCAT11((char)(unaff_SI * 9 >> 8),(units + unaff_SI)->bldType);
-    unaff_BP = tallyPtr;
+    in_AX = CONCAT11((char)(siArg * 9 >> 8),(units + siArg)->bldType);
+    bpArg = tallyPtr;
   } while( true );
 }
 
@@ -1959,72 +1959,72 @@ uint16_t __cdecl16far manage_usesGUnits(void)
   byte bldType;            /* the unit's building type, fetched repeatedly */
   uint32_t sheetRef;       /* the leader sheet a unit type points at */
   unit_t *units;           /* a copy of GUnits */
-  int unaff_BP;
-  uint unaff_SI;
+  int bpArg;
+  uint siArg;
   uint rec;                /* GRecords index */
   uint16_t unitsSeg;       /* segment half of GUnits */
   uint16_t retVal;         /* the value the tail call returns */
   
   unitsSeg = (uint16_t)((ulong)GUnits >> 0x10);
-  if (((GUnits)[unaff_SI].unitType == *(byte *)(unaff_BP + 6)) &&
-     (bldType = (GUnits + unaff_SI)->bldType,
-     BuildingTypes[bldType].unitType == *(char *)(unaff_BP + 8))) {
-    *(int *)(unaff_BP + -2) = *(int *)(unaff_BP + -2) + 1;
+  if (((GUnits)[siArg].unitType == *(byte *)(bpArg + 6)) &&
+     (bldType = (GUnits + siArg)->bldType,
+     BuildingTypes[bldType].unitType == *(char *)(bpArg + 8))) {
+    *(int *)(bpArg + -2) = *(int *)(bpArg + -2) + 1;
     if (BuildingTypes[bldType].resource == '\x01') {
-      *(int *)*(uint32_t *)(unaff_BP + 10) = *(int *)*(uint32_t *)(unaff_BP + 10) + 1;
+      *(int *)*(uint32_t *)(bpArg + 10) = *(int *)*(uint32_t *)(bpArg + 10) + 1;
     }
     else if (BuildingTypes[bldType].resource == '\x02') {
-      *(int *)*(uint32_t *)(unaff_BP + 0xe) = *(int *)*(uint32_t *)(unaff_BP + 0xe) + 1;
+      *(int *)*(uint32_t *)(bpArg + 0xe) = *(int *)*(uint32_t *)(bpArg + 0xe) + 1;
     }
     else if (BuildingTypes[bldType].resource == '\x03') {
-      *(int *)*(uint32_t *)(unaff_BP + 0x12) = *(int *)*(uint32_t *)(unaff_BP + 0x12) + 1;
+      *(int *)*(uint32_t *)(bpArg + 0x12) = *(int *)*(uint32_t *)(bpArg + 0x12) + 1;
     }
   }
   while( true ) {
-    unaff_SI = unaff_SI + 1;
-    if (GUnitCount <= unaff_SI) {
+    siArg = siArg + 1;
+    if (GUnitCount <= siArg) {
       for (rec = 0; rec < GRecordCount; rec = rec + 1) {
-        if ((GRecords[rec].party == *(char *)(unaff_BP + 6)) &&
+        if ((GRecords[rec].party == *(char *)(bpArg + 6)) &&
            (bldType = GRecords[rec].reserved08,
-           BuildingTypes[bldType].unitType == *(char *)(unaff_BP + 8))) {
-          *(int *)*(uint32_t *)(unaff_BP + 0x16) = *(int *)*(uint32_t *)(unaff_BP + 0x16) + 1;
+           BuildingTypes[bldType].unitType == *(char *)(bpArg + 8))) {
+          *(int *)*(uint32_t *)(bpArg + 0x16) = *(int *)*(uint32_t *)(bpArg + 0x16) + 1;
           if (BuildingTypes[bldType].resource == '\x01') {
-            *(int *)*(uint32_t *)(unaff_BP + 0x1a) = *(int *)*(uint32_t *)(unaff_BP + 0x1a) + 1;
+            *(int *)*(uint32_t *)(bpArg + 0x1a) = *(int *)*(uint32_t *)(bpArg + 0x1a) + 1;
           }
           else if (BuildingTypes[bldType].resource == '\x02') {
-            *(int *)*(uint32_t *)(unaff_BP + 0x1e) = *(int *)*(uint32_t *)(unaff_BP + 0x1e) + 1;
+            *(int *)*(uint32_t *)(bpArg + 0x1e) = *(int *)*(uint32_t *)(bpArg + 0x1e) + 1;
           }
           else if (BuildingTypes[bldType].resource == '\x03') {
-            *(int *)*(uint32_t *)(unaff_BP + 0x22) = *(int *)*(uint32_t *)(unaff_BP + 0x22) + 1;
+            *(int *)*(uint32_t *)(bpArg + 0x22) = *(int *)*(uint32_t *)(bpArg + 0x22) + 1;
           }
         }
       }
-      *(int *)(unaff_BP + -2) =
-           *(int *)(unaff_BP + -2) -
-           (*(int *)*(uint32_t *)(unaff_BP + 0x1e) + *(int *)*(uint32_t *)(unaff_BP + 0x22));
-      *(int *)*(uint32_t *)(unaff_BP + 10) =
-           *(int *)*(uint32_t *)(unaff_BP + 10) - *(int *)*(uint32_t *)(unaff_BP + 0x1e);
-      *(int *)*(uint32_t *)(unaff_BP + 0xe) =
-           *(int *)*(uint32_t *)(unaff_BP + 0xe) - *(int *)*(uint32_t *)(unaff_BP + 0x22);
-      return *(uint16_t *)(unaff_BP + -2);
+      *(int *)(bpArg + -2) =
+           *(int *)(bpArg + -2) -
+           (*(int *)*(uint32_t *)(bpArg + 0x1e) + *(int *)*(uint32_t *)(bpArg + 0x22));
+      *(int *)*(uint32_t *)(bpArg + 10) =
+           *(int *)*(uint32_t *)(bpArg + 10) - *(int *)*(uint32_t *)(bpArg + 0x1e);
+      *(int *)*(uint32_t *)(bpArg + 0xe) =
+           *(int *)*(uint32_t *)(bpArg + 0xe) - *(int *)*(uint32_t *)(bpArg + 0x22);
+      return *(uint16_t *)(bpArg + -2);
     }
-    if (*(char *)(unaff_BP + 6) != -1) break;
+    if (*(char *)(bpArg + 6) != -1) break;
     unitsSeg = (uint16_t)((ulong)GUnits >> 0x10);
     units = GUnits;
-    if (((units[unaff_SI].unitType != 0xff) &&
-        (sheetRef = *(uint32_t *)((uint)units[unaff_SI].unitType << 2),
+    if (((units[siArg].unitType != 0xff) &&
+        (sheetRef = *(uint32_t *)((uint)units[siArg].unitType << 2),
         *(char *)((int)sheetRef + 0x3f) == '\0')) &&
-       (bldType = (units + unaff_SI)->bldType,
-       BuildingTypes[bldType].unitType == *(char *)(unaff_BP + 8))) {
-      *(int *)(unaff_BP + -2) = *(int *)(unaff_BP + -2) + 1;
+       (bldType = (units + siArg)->bldType,
+       BuildingTypes[bldType].unitType == *(char *)(bpArg + 8))) {
+      *(int *)(bpArg + -2) = *(int *)(bpArg + -2) + 1;
       if (BuildingTypes[bldType].resource == '\x01') {
-        *(int *)*(uint32_t *)(unaff_BP + 10) = *(int *)*(uint32_t *)(unaff_BP + 10) + 1;
+        *(int *)*(uint32_t *)(bpArg + 10) = *(int *)*(uint32_t *)(bpArg + 10) + 1;
       }
       else if (BuildingTypes[bldType].resource == '\x02') {
-        *(int *)*(uint32_t *)(unaff_BP + 0xe) = *(int *)*(uint32_t *)(unaff_BP + 0xe) + 1;
+        *(int *)*(uint32_t *)(bpArg + 0xe) = *(int *)*(uint32_t *)(bpArg + 0xe) + 1;
       }
       else if (BuildingTypes[bldType].resource == '\x03') {
-        *(int *)*(uint32_t *)(unaff_BP + 0x12) = *(int *)*(uint32_t *)(unaff_BP + 0x12) + 1;
+        *(int *)*(uint32_t *)(bpArg + 0x12) = *(int *)*(uint32_t *)(bpArg + 0x12) + 1;
       }
     }
   }
@@ -2245,7 +2245,7 @@ int owner;
   int iVar2;
   char *numText;           /* litoa10 / ovr_stsprintf's result */
   uint16_t valueSeg;       /* the segment half of the formatted value */
-  int unaff_BP;
+  int bpArg;
   int row;                 /* the 0..0xc row of the section being scanned */
   int sectBase;            /* 0x1a, 0xd or 0: the section's first row */
   char *textOfsArg;        /* the text offset passed on the stack */
@@ -2255,10 +2255,10 @@ int owner;
   manage_usesBlitLabel2((char *)CONCAT22(textSeg,textOfsArg),segLo,0xe0);
   manage_usesBlitLabel2("Level 3",0xdc,0xe0);
   TextBlitY = TextBlitY + 0xc;
-  if (*(char *)(unaff_BP + -0x15) == '\x04') {
+  if (*(char *)(bpArg + -0x15) == '\x04') {
     sectBase = 0x1a;
   }
-  else if (*(char *)(unaff_BP + -0x15) == '\x03') {
+  else if (*(char *)(bpArg + -0x15) == '\x03') {
     sectBase = 0xd;
   }
   else {
@@ -2276,24 +2276,24 @@ int owner;
       lVar1 = (long)(row + sectBase) * 6;
       valueSeg = (uint16_t)((ulong)lVar1 >> 0x10);
       iVar2 = manage_usesGUnitCount
-                        (*(char *)(unaff_BP + 6),(&((unk01_t *)GStructures)->type)[(int)lVar1],
-                         (int *)CONCAT22(_SS,(int *)(unaff_BP + -6)),
-                         (int *)CONCAT22(_SS,(int *)(unaff_BP + -8)),
-                         (int *)CONCAT22(_SS,(int *)(unaff_BP + -10)),
-                         (int *)CONCAT22(_SS,(int *)(unaff_BP + -0xc)),
+                        (*(char *)(bpArg + 6),(&((unk01_t *)GStructures)->type)[(int)lVar1],
+                         (int *)CONCAT22(_SS,(int *)(bpArg + -6)),
+                         (int *)CONCAT22(_SS,(int *)(bpArg + -8)),
+                         (int *)CONCAT22(_SS,(int *)(bpArg + -10)),
+                         (int *)CONCAT22(_SS,(int *)(bpArg + -0xc)),
                          (int far *)0,(int far *)0,(int far *)0);
-      *(int *)((char *)init_textFilename + unaff_BP) = iVar2;
-      if (*(int *)(unaff_BP + -0xc) == 0) {
-        numText = litoa10((char *)(unaff_BP + -0x66),(long)CONCAT22(*(uint16_t *)((char *)init_textFilename + unaff_BP),
+      *(int *)((char *)init_textFilename + bpArg) = iVar2;
+      if (*(int *)(bpArg + -0xc) == 0) {
+        numText = litoa10((char *)(bpArg + -0x66),(long)CONCAT22(*(uint16_t *)((char *)init_textFilename + bpArg),
                                         _SS));
         segLo = (undefined1)valueSeg;
         segHi = (undefined1)((uint)valueSeg >> 8);
         manage_blitLabelRight((char *)CONCAT13(segHi,CONCAT12(segLo,numText)),100);
       }
       else {
-        numText = ovr_stsprintf((char *)(unaff_BP + -0xb6),(char *)CONCAT22(0x52e5,_SS),
+        numText = ovr_stsprintf((char *)(bpArg + -0xb6),(char *)CONCAT22(0x52e5,_SS),
                                (char *)CONCAT22(*(uint16_t *)
-                                                 ((char *)init_textFilename + unaff_BP),
+                                                 ((char *)init_textFilename + bpArg),
                                                 (char *)0x26510));
         segLo = (undefined1)valueSeg;
         segHi = (undefined1)((uint)valueSeg >> 8);
@@ -2302,43 +2302,43 @@ int owner;
       lVar1 = (long)(row + sectBase) * 6;
       valueSeg = (uint16_t)((ulong)lVar1 >> 0x10);
       if (*(char *)((int)&GStructures[0].pad + (int)lVar1) != '\0') {
-        if (*(int *)(unaff_BP + -0xe) == 0) {
-          numText = litoa10((char *)(unaff_BP + -0x66),(long)CONCAT22(*(uint16_t *)(unaff_BP + -6),_SS));
+        if (*(int *)(bpArg + -0xe) == 0) {
+          numText = litoa10((char *)(bpArg + -0x66),(long)CONCAT22(*(uint16_t *)(bpArg + -6),_SS));
           segLo = (undefined1)valueSeg;
           segHi = (undefined1)((uint)valueSeg >> 8);
           manage_blitLabelRight((char *)CONCAT13(segHi,CONCAT12(segLo,numText)),0x8c);
         }
         else {
-          numText = ovr_stsprintf((char *)(unaff_BP + -0xb6),(char *)CONCAT22(0x52e5,_SS),
-                                 (char *)CONCAT22(*(uint16_t *)(unaff_BP + -6),
+          numText = ovr_stsprintf((char *)(bpArg + -0xb6),(char *)CONCAT22(0x52e5,_SS),
+                                 (char *)CONCAT22(*(uint16_t *)(bpArg + -6),
                                                   (char *)0x26510));
           segLo = (undefined1)valueSeg;
           segHi = (undefined1)((uint)valueSeg >> 8);
           manage_blitLabelRight((char *)CONCAT13(segHi,CONCAT12(segLo,numText)),0x8c);
         }
-        if (*(int *)(unaff_BP + -0x10) == 0) {
-          numText = litoa10((char *)(unaff_BP + -0x66),(long)CONCAT22(*(uint16_t *)(unaff_BP + -8),_SS));
+        if (*(int *)(bpArg + -0x10) == 0) {
+          numText = litoa10((char *)(bpArg + -0x66),(long)CONCAT22(*(uint16_t *)(bpArg + -8),_SS));
           segLo = (undefined1)valueSeg;
           segHi = (undefined1)((uint)valueSeg >> 8);
           manage_blitLabelRight((char *)CONCAT13(segHi,CONCAT12(segLo,numText)),0xb4);
         }
         else {
-          numText = ovr_stsprintf((char *)(unaff_BP + -0xb6),(char *)CONCAT22(0x52e5,_SS),
-                                 (char *)CONCAT22(*(uint16_t *)(unaff_BP + -8),
+          numText = ovr_stsprintf((char *)(bpArg + -0xb6),(char *)CONCAT22(0x52e5,_SS),
+                                 (char *)CONCAT22(*(uint16_t *)(bpArg + -8),
                                                   (char *)0x26510));
           segLo = (undefined1)valueSeg;
           segHi = (undefined1)((uint)valueSeg >> 8);
           manage_blitLabelRight((char *)CONCAT13(segHi,CONCAT12(segLo,numText)),0xb4);
         }
-        if (*(int *)(unaff_BP + -0x12) == 0) {
-          numText = litoa10((char *)(unaff_BP + -0x66),(long)CONCAT22(*(uint16_t *)(unaff_BP + -10),_SS));
+        if (*(int *)(bpArg + -0x12) == 0) {
+          numText = litoa10((char *)(bpArg + -0x66),(long)CONCAT22(*(uint16_t *)(bpArg + -10),_SS));
           segLo = (undefined1)valueSeg;
           segHi = (undefined1)((uint)valueSeg >> 8);
           manage_blitLabelRight((char *)CONCAT13(segHi,CONCAT12(segLo,numText)),0xdc);
         }
         else {
-          numText = ovr_stsprintf((char *)(unaff_BP + -0xb6),(char *)CONCAT22(0x52e5,_SS),
-                                 (char *)CONCAT22(*(uint16_t *)(unaff_BP + -10),
+          numText = ovr_stsprintf((char *)(bpArg + -0xb6),(char *)CONCAT22(0x52e5,_SS),
+                                 (char *)CONCAT22(*(uint16_t *)(bpArg + -10),
                                                   (char *)0x26510));
           segLo = (undefined1)valueSeg;
           segHi = (undefined1)((uint)valueSeg >> 8);
@@ -2350,19 +2350,19 @@ int owner;
   }
   CurSfxType3 = 0x3c;
   entries.seg = (uint16_t)_SS;
-  entries.ofs = unaff_BP - 0x142;
+  entries.ofs = bpArg - 0x142;
   valueSeg = ovr_ovc28_usesUiInputText(entries,0x23,far_from_u32((uint32_t)(0x0)),0,0,0);
-  *(undefined1 *)(unaff_BP + -0x15) = (char)valueSeg;
+  *(undefined1 *)(bpArg + -0x15) = (char)valueSeg;
   keyboardInputMode = 0;
-  if (((*(char *)(unaff_BP + -0x15) != '\0') && (*(char *)(unaff_BP + -0x15) != '\x01')) &&
-     (*(char *)(unaff_BP + -0x15) != -2)) {
+  if (((*(char *)(bpArg + -0x15) != '\0') && (*(char *)(bpArg + -0x15) != '\x01')) &&
+     (*(char *)(bpArg + -0x15) != -2)) {
     manage_textAllProperty(0);   /* GUESS: the duplicate fragment below has no frame argument to forward */
     return;
   }
-  if ((ScreenMode == '\0') && (*(char *)(unaff_BP + -0x15) != -2)) {
+  if ((ScreenMode == '\0') && (*(char *)(bpArg + -0x15) != -2)) {
     manage_openTalkWindow();
   }
-  if (*(char *)(unaff_BP + -0x15) == -2) {
+  if (*(char *)(bpArg + -0x15) == -2) {
     Cancelled = 1;
   }
   return;
@@ -2378,27 +2378,27 @@ uint16_t __cdecl16far manage_usesCurSfxType32()
 
 {
   uint16_t inputRes;        /* ovr_ovc28_usesUiInputText's result */
-  int unaff_BP;
+  int bpArg;
   int arg0;                 /* the caller's first argument */
   far_t entries;
   
-  manage_highlightStructures(*(uint8_t *)(unaff_BP + 6),arg0);
+  manage_highlightStructures(*(uint8_t *)(bpArg + 6),arg0);
   keyboardInputMode = 1;
   CurSfxType3 = 0x3c;
   entries.seg = _SS;
-  entries.ofs = unaff_BP - 0x142;
-  inputRes = ovr_ovc28_usesUiInputText(entries,0x23,far_from_u32((uint32_t)(0x0)),(uint8_t *)(unaff_BP + -0x16),0,0);
-  *(undefined1 *)(unaff_BP + -0x15) = (char)inputRes;
+  entries.ofs = bpArg - 0x142;
+  inputRes = ovr_ovc28_usesUiInputText(entries,0x23,far_from_u32((uint32_t)(0x0)),(uint8_t *)(bpArg + -0x16),0,0);
+  *(undefined1 *)(bpArg + -0x15) = (char)inputRes;
   keyboardInputMode = 0;
-  if (((*(char *)(unaff_BP + -0x15) != '\0') && (*(char *)(unaff_BP + -0x15) != '\x01')) &&
-     (*(char *)(unaff_BP + -0x15) != -2)) {
+  if (((*(char *)(bpArg + -0x15) != '\0') && (*(char *)(bpArg + -0x15) != '\x01')) &&
+     (*(char *)(bpArg + -0x15) != -2)) {
     manage_textAllProperty(0);   /* GUESS: the duplicate fragment below has no frame argument to forward */
     return;
   }
-  if ((ScreenMode == '\0') && (*(char *)(unaff_BP + -0x15) != -2)) {
+  if ((ScreenMode == '\0') && (*(char *)(bpArg + -0x15) != -2)) {
     manage_openTalkWindow();
   }
-  if (*(char *)(unaff_BP + -0x15) == -2) {
+  if (*(char *)(bpArg + -0x15) == -2) {
     Cancelled = 1;
   }
   return;

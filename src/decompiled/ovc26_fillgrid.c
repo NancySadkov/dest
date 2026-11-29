@@ -291,7 +291,7 @@ ovc26_usesRandBelow(int entityIndex,uint16_t outFlag,uint16_t outFlagSeg,uint16_
   undefined1 packHi;        /* the high byte of the packed return */
   int entitiesOfs;          /* (int)Entities, the base the body reads through */
   int stepX;                /* ovr_ovc07_signum(destX - x): -1, 0 or 1 */
-  char unaff_DI;
+  char diArg;
   short *psStack_c;
   byte bStack_7;
   
@@ -343,7 +343,7 @@ ovc26_usesRandBelow(int entityIndex,uint16_t outFlag,uint16_t outFlagSeg,uint16_
           unitType = ovr_ovc45_getUnitType(entX + stepX,entY + (int)psStack_c);
           if ((BuildingTypes[unitType].flags & 0xc) == 0) {
             ovr_createConstructionRecordFar
-                      (bStack_7,entX + stepX,entY + (int)psStack_c,(uint8_t *)CONCAT22(outFlagSeg,outFlag),AGNT_FIELD(&(Entities)[entityIndex], base.entity, 3),unaff_DI,0,0,0);
+                      (bStack_7,entX + stepX,entY + (int)psStack_c,(uint8_t *)CONCAT22(outFlagSeg,outFlag),AGNT_FIELD(&(Entities)[entityIndex], base.entity, 3),diArg,0,0,0);
             ovr_attact_usesEntities
                       (entityIndex,entX + stepX,entY + (int)psStack_c,flagsOfs,flagsSeg,0,0,0,0);
             (Entities)[entityIndex].base.targetX = entX + stepX;

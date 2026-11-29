@@ -121,14 +121,14 @@ stg_tmp_t * __cdecl16far grabLbmTR(int16_t file_id)
 void __cdecl16far stgFreeTmp(stg_tmp_t *tg,uint16_t arg2)
 
 {
-  uint16_t in_stack_00000006;
+  uint16_t arg06;
   far_t handle;
   far_t handle_00;
   
   handle.seg = (tg->bptr).seg;
   handle.ofs = (&tg->bptr)->ofs;
   ovr_stshFree(handle);
-  handle_00.seg = in_stack_00000006;
+  handle_00.seg = arg06;
   handle_00.ofs = (uint16_t)tg;
   ovr_stshFree(handle_00);
   return;
@@ -280,14 +280,14 @@ void __cdecl16far stshWriteFile(int fhandle,far_t buf,DW sz,uint16_t arg4,uint16
   uint16_t remaining;
   uint16_t bufSeg;
   uint16_t wrsz;
-  uint16_t unaff_DI;
+  uint16_t diArg;
   uint32_t pbuf;
   
   do {
     if ((0 < (int)sz.hi) || ((wrsz = sz.lo, -1 < (long)CONCAT22(sz.hi, sz.lo) && (0xbfff < sz.lo)))) {
       wrsz = 0xc000;
     }
-    (*(uint16_t *)((uint8_t *)&(pbuf))) = ovr_mkp((uint32_t *)buf.ofs,buf.seg,unaff_DI);
+    (*(uint16_t *)((uint8_t *)&(pbuf))) = ovr_mkp((uint32_t *)buf.ofs,buf.seg,diArg);
     bufSeg = (*(uint16_t *)((uint8_t *)&(pbuf) + 2));
     write(fhandle,(uint32_t *)CONCAT22((*(uint16_t *)((uint8_t *)&(pbuf) + 2)),(uint32_t *)pbuf),wrsz);
     buf.seg = (*(uint16_t *)((uint8_t *)&(pbuf) + 2));
@@ -391,7 +391,7 @@ undefined1 * __cdecl16far ovc20_allocBlock(far_t buf,DW sz)
 {
   far_t padOfs;
   uint32_t *newRec;         /* the record ovr_mkp builds and this returns */
-  uint16_t unaff_BP;
+  uint16_t bpArg;
   bool carry;               /* the carry out of StshCtOfs.lo + the size */
   far_t fVar3;
   long mulHi;               /* the multiply's other operand */
@@ -402,11 +402,11 @@ undefined1 * __cdecl16far ovc20_allocBlock(far_t buf,DW sz)
   
   if (StshCount < 0xd93) {
     StshCount = StshCount + 1;
-    LXMUL_at_(mulPtr,CONCAT22(unaff_BP,mulLo),mulHi);
+    LXMUL_at_(mulPtr,CONCAT22(bpArg,mulLo),mulHi);
     const1000 = 0x1000;
     fVar3.seg = (uint16_t)mulPtr;
     fVar3.ofs = 0x1000;
-    padOfs.seg = unaff_BP;
+    padOfs.seg = bpArg;
     padOfs.ofs = mulLo;
     fVar3 = PADD_at_(fVar3,padOfs);
     fVar3.seg = fVar3.seg;
@@ -444,7 +444,7 @@ cte_t * __cdecl16far stshStoreFile(uint8_t *data,uint16_t arg2)
   uint16_t ctOfsLo;
   uint16_t sizeLo;
   cte_t *newRec;            /* the record ovr_mkp builds and this returns */
-  uint16_t unaff_BP;
+  uint16_t bpArg;
   bool carry;
   far_t fVar4;
   uint16_t recSeg;          /* the new record's segment, from the caller's stack */
@@ -483,7 +483,7 @@ cte_t * __cdecl16far stshStoreFile(uint8_t *data,uint16_t arg2)
   sizeLo = sz.lo;
   if (StshCount < 0xd93) {
     StshCount = StshCount + 1;
-    LXMUL_at_((long *)sz.lo,CONCAT22(szHi,sz.hi),CONCAT22(unaff_BP,mulLo));
+    LXMUL_at_((long *)sz.lo,CONCAT22(szHi,sz.hi),CONCAT22(bpArg,mulLo));
     DStack_c.lo = 0x1000;
     fVar4.seg = szHi;
     fVar4.ofs = sz.hi;
@@ -572,9 +572,9 @@ void __cdecl16far stshInitAudioAssets(char grab)
   int handleSeg;            /* 0x1703, the stored handle's segment */
   uint16_t *namePtr;        /* the name table entry for entry i */
   uint sumHi;
-  uint16_t unaff_SI;
+  uint16_t siArg;
   uint16_t i;
-  far_t far *unaff_DI;
+  far_t far *diArg;
   uint16_t entrySeg;
   bool carry;
   uint8_t blkSize;
@@ -609,7 +609,7 @@ void __cdecl16far stshInitAudioAssets(char grab)
     }
     else {
       if (*(int *)(&AudioHandles[i]) == 0) {
-        fileSizePtr = ovr_stshFilesize((uint32_t *)*(uint16_t *)(i * 2),(uint16_t)unaff_DI);
+        fileSizePtr = ovr_stshFilesize((uint32_t *)*(uint16_t *)(i * 2),(uint16_t)diArg);
         sizeLowA = (int)fileSizePtr + 0xd;
         sizeHighA = in_DX + (uint)((uint32_t *)0xfff2 < fileSizePtr);
         pvVar5 = ovr_stshAlloc(CONCAT13((char)((uint)sizeHighA >> 8),CONCAT12((char)sizeHighA,sizeLowA)));
@@ -643,7 +643,7 @@ void __cdecl16far stshInitAudioAssets(char grab)
         zeroA = 0;
         zeroB = 0;
         blkSize = voc.blksz[0];
-        plVar2 = LXLSH_at_((long *)0x0,CONCAT22(unaff_DI,(uint)voc.blksz[0]),(byte)unaff_SI);
+        plVar2 = LXLSH_at_((long *)0x0,CONCAT22(diArg,(uint)voc.blksz[0]),(byte)siArg);
         sumLo = CONCAT11(blkSizeHi,blkSize) + (int)plVar2;
         blkLen = sumLo - 2;
         sumHi = (zeroA + zeroB + (uint)CARRY2(CONCAT11(blkSizeHi,blkSize),(uint)plVar2) +
@@ -691,7 +691,7 @@ long * __cdecl16far stshAlloc_2(long *retStorage,DW sz)
 {
   far_t padOfs;
   uint32_t *newRec;         /* the record ovr_mkp builds and this returns */
-  uint16_t unaff_BP;
+  uint16_t bpArg;
   bool carry;               /* the carry out of StshCtOfs.lo + the size */
   far_t fVar3;
   long mulHi;               /* the multiply's other operand */
@@ -702,11 +702,11 @@ long * __cdecl16far stshAlloc_2(long *retStorage,DW sz)
   
   if (StshCount < 0xd93) {
     StshCount = StshCount + 1;
-    LXMUL_at_(mulPtr,CONCAT22(unaff_BP,mulLo),mulHi);
+    LXMUL_at_(mulPtr,CONCAT22(bpArg,mulLo),mulHi);
     const1000 = 0x1000;
     fVar3.seg = (uint16_t)mulPtr;
     fVar3.ofs = 0x1000;
-    padOfs.seg = unaff_BP;
+    padOfs.seg = bpArg;
     padOfs.ofs = mulLo;
     fVar3 = PADD_at_(fVar3,padOfs);
     fVar3.seg = fVar3.seg;
@@ -971,59 +971,59 @@ void __cdecl16far stshLoadAudioDrivers(bool grab)
   far_t far *pfVar1;
   uint16_t in_DX;
   far_t far *pfVar2;
-  far_t far *unaff_BP;
+  far_t far *bpArg;
   
   if (grab) {
-    midpakAd.ofs = (uint16_t)stshStoreFile_2((far_t *)"midpak.ad",(char *)0x2410,(uint16_t)unaff_BP)
+    midpakAd.ofs = (uint16_t)stshStoreFile_2((far_t *)"midpak.ad",(char *)0x2410,(uint16_t)bpArg)
     ;
     midpakAd.seg = in_DX;
-    cmidpakComOfs =(uint16_t)( stshStoreFile_2((far_t *)"cmidpak.com",(char *)MK_FP(0x2410, 0x1),(uint16_t)unaff_BP));
+    cmidpakComOfs =(uint16_t)( stshStoreFile_2((far_t *)"cmidpak.com",(char *)MK_FP(0x2410, 0x1),(uint16_t)bpArg));
     cmidpakComSeg = in_DX;
-    ibmsndComOfs =(uint16_t)( stshStoreFile_2((far_t *)"ibmsnd.com",(char *)MK_FP(0x2410, 0x1),(uint16_t)unaff_BP));
+    ibmsndComOfs =(uint16_t)( stshStoreFile_2((far_t *)"ibmsnd.com",(char *)MK_FP(0x2410, 0x1),(uint16_t)bpArg));
     ibmsndComSeg = in_DX;
-    sblasterComOfs =(uint16_t)( stshStoreFile_2((far_t *)"sblaster.com",(char *)MK_FP(0x2410, 0x1),(uint16_t)unaff_BP));
+    sblasterComOfs =(uint16_t)( stshStoreFile_2((far_t *)"sblaster.com",(char *)MK_FP(0x2410, 0x1),(uint16_t)bpArg));
     audioPlaceholder2.seg = 0;
     audioPlaceholder2.ofs = 0;
     sblasterComSeg = in_DX;
-    fibmbakComOfs =(uint16_t)( stshStoreFile_2((far_t *)"fibmbak.com",(char *)MK_FP(0x2410, 0x1),(uint16_t)unaff_BP));
+    fibmbakComOfs =(uint16_t)( stshStoreFile_2((far_t *)"fibmbak.com",(char *)MK_FP(0x2410, 0x1),(uint16_t)bpArg));
     fibmbakComSeg = in_DX;
-    pfVar1 = stshStoreFile_2((far_t *)"sbpro.com",(char *)MK_FP(0x2410, 0x1),(uint16_t)unaff_BP);
+    pfVar1 = stshStoreFile_2((far_t *)"sbpro.com",(char *)MK_FP(0x2410, 0x1),(uint16_t)bpArg);
     sbproComOfs =(uint16_t)( pfVar1);
     sbproComSeg = in_DX;
     sbproComCopyOfs =(uint16_t)( pfVar1);
     sbproComCopySeg = in_DX;
-    paudioComOfs =(uint16_t)( stshStoreFile_2((far_t *)"paudio.com",(char *)MK_FP(0x2410, 0x1),(uint16_t)unaff_BP));
+    paudioComOfs =(uint16_t)( stshStoreFile_2((far_t *)"paudio.com",(char *)MK_FP(0x2410, 0x1),(uint16_t)bpArg));
     sblasterComCopySeg = sblasterComSeg;
     sblasterComCopyOfs = sblasterComOfs;
     pfVar2 = sblasterComOfs;
     paudioComSeg =(uint16_t)( pfVar1);
-    adlibComOfs =(uint16_t)( stshStoreFile_2((far_t *)"adlib.com",(char *)MK_FP(0x2410, 0x1),(uint16_t)unaff_BP));
+    adlibComOfs =(uint16_t)( stshStoreFile_2((far_t *)"adlib.com",(char *)MK_FP(0x2410, 0x1),(uint16_t)bpArg));
     adlibComSeg =(uint16_t)( pfVar2);
-    adlibgComOfs =(uint16_t)( stshStoreFile_2((far_t *)"adlibg.com",(char *)MK_FP(0x2410, 0x1),(uint16_t)unaff_BP));
+    adlibgComOfs =(uint16_t)( stshStoreFile_2((far_t *)"adlibg.com",(char *)MK_FP(0x2410, 0x1),(uint16_t)bpArg));
     audioPlaceholder3.seg = 0;
     audioPlaceholder3.ofs = 0;
     musDriver0Seg = 0;
     musDriver0Ofs = 0;
     adlibgComSeg =(uint16_t)( pfVar2);
-    sbfmAdvOfs =(uint16_t)( stshStoreFile_2((far_t *)"sbfm.adv",(char *)MK_FP(0x2410, 0x1),(uint16_t)unaff_BP));
+    sbfmAdvOfs =(uint16_t)( stshStoreFile_2((far_t *)"sbfm.adv",(char *)MK_FP(0x2410, 0x1),(uint16_t)bpArg));
     audioPlaceholder0.seg = 0;
     audioPlaceholder0.ofs = 0;
     audioPlaceholder1.seg = 0;
     audioPlaceholder1.ofs = 0;
     sbfmAdvSeg =(uint16_t)( pfVar2);
-    sbp2fmAdvOfs =(uint16_t)( stshStoreFile_2((far_t *)"sbp2fm.adv",(char *)MK_FP(0x2410, 0x1),(uint16_t)unaff_BP));
+    sbp2fmAdvOfs =(uint16_t)( stshStoreFile_2((far_t *)"sbp2fm.adv",(char *)MK_FP(0x2410, 0x1),(uint16_t)bpArg));
     sbp2fmAdvSeg =(uint16_t)( pfVar2);
-    sbp1fmAdvOfs =(uint16_t)( stshStoreFile_2((far_t *)"sbp1fm.adv",(char *)MK_FP(0x2410, 0x1),(uint16_t)unaff_BP));
+    sbp1fmAdvOfs =(uint16_t)( stshStoreFile_2((far_t *)"sbp1fm.adv",(char *)MK_FP(0x2410, 0x1),(uint16_t)bpArg));
     sbp1fmAdvSeg =(uint16_t)( pfVar2);
-    pasfmAdvOfs =(uint16_t)( stshStoreFile_2((far_t *)"pasfm.adv",(char *)MK_FP(0x2410, 0x1),(uint16_t)unaff_BP));
+    pasfmAdvOfs =(uint16_t)( stshStoreFile_2((far_t *)"pasfm.adv",(char *)MK_FP(0x2410, 0x1),(uint16_t)bpArg));
     pasfmAdvSeg =(uint16_t)( pfVar2);
-    pasoplAdvOfs =(uint16_t)( stshStoreFile_2((far_t *)"pasopl.adv",(char *)MK_FP(0x2410, 0x1),(uint16_t)unaff_BP));
+    pasoplAdvOfs =(uint16_t)( stshStoreFile_2((far_t *)"pasopl.adv",(char *)MK_FP(0x2410, 0x1),(uint16_t)bpArg));
     pasoplAdvSeg =(uint16_t)( pfVar2);
-    adlibAdvOfs =(uint16_t)( stshStoreFile_2((far_t *)"adlib.adv",(char *)MK_FP(0x2410, 0x1),(uint16_t)unaff_BP));
+    adlibAdvOfs =(uint16_t)( stshStoreFile_2((far_t *)"adlib.adv",(char *)MK_FP(0x2410, 0x1),(uint16_t)bpArg));
     adlibAdvSeg =(uint16_t)( pfVar2);
-    adlibgAdvOfs =(uint16_t)( stshStoreFile_2((far_t *)"adlibg.adv",(char *)MK_FP(0x2410, 0x1),(uint16_t)unaff_BP));
+    adlibgAdvOfs =(uint16_t)( stshStoreFile_2((far_t *)"adlibg.adv",(char *)MK_FP(0x2410, 0x1),(uint16_t)bpArg));
     adlibgAdvSeg =(uint16_t)( pfVar2);
-    mt32mpuAdvOfs =(uint16_t)( stshStoreFile_2((far_t *)"mt32mpu.adv",(char *)MK_FP(0x2410, 0x1),(uint16_t)unaff_BP));
+    mt32mpuAdvOfs =(uint16_t)( stshStoreFile_2((far_t *)"mt32mpu.adv",(char *)MK_FP(0x2410, 0x1),(uint16_t)bpArg));
     mt32mpuAdvSeg =(uint16_t)( pfVar2);
   }
   else {
@@ -1095,7 +1095,7 @@ void __cdecl16far grabBldLbm(int16_t file_normal,int16_t file_ruin,uint16_t inde
   uint16_t in_DX;
   uint16_t ruinSeg;         /* DX from the first RLE conversion: the graphic's segment */
   uint16_t ruinSeg2;        /* DX from the second RLE conversion */
-  int16_t unaff_DI;
+  int16_t diArg;
   uint32_t p;
   far_t pixels;
   far_t pixels_00;

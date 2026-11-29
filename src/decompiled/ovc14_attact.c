@@ -256,9 +256,9 @@ uint16_t __cdecl16far attact_textAbnormalProgramTermination(uint16_t value,uint8
 {
   long *plVar1;
   uint16_t dividendHi;
-  uint16_t unaff_BP;
+  uint16_t bpArg;
   long lVar3;
-  uint16_t in_stack_00000000;
+  uint16_t arg00;
   uint16_t divisorLo;
   undefined1 divisorMid;
   undefined1 divisorHi;
@@ -270,7 +270,7 @@ uint16_t __cdecl16far attact_textAbnormalProgramTermination(uint16_t value,uint8
   divisorLo = 0x51;
   dividendHi = 0;
   plVar1 = LXMUL_at_((long *)((char *)0x24151),
-                     (ulong)in_stack_0000fffc << 0x10,CONCAT22(in_stack_00000000,unaff_BP));
+                     (ulong)in_stack_0000fffc << 0x10,CONCAT22(arg00,bpArg));
   lVar3 = LDIV_at_((long)CONCAT22(dividendHi,plVar1),CONCAT13(divisorHi,CONCAT12(divisorMid,divisorLo)));
   return (uint16_t)lVar3;
 }
@@ -1318,7 +1318,7 @@ uint16_t __cdecl16far attact_usesLDIV_at_(uint8_t menuIndex)
   long *prod;               /* the product LXMUL_at_ returns */
   undefined1 valHi;           /* the upper byte of the value returned */
   uint16_t dividendHi;
-  uint16_t unaff_BP;
+  uint16_t bpArg;
   long lVar4;
   uint16_t segArg;          /* the segment half of the caller's far pointer */
   long *divisor;            /* the divisor handed to LDIV_at_ */
@@ -1338,7 +1338,7 @@ uint16_t __cdecl16far attact_usesLDIV_at_(uint8_t menuIndex)
     divisor = (long *)callResultTemp;
     prod = LXMUL_at_((long *)callResultTemp,
                        (ulong)CONCAT11(argHi,argLo) << 0x10,
-                       CONCAT22(segArg,unaff_BP));
+                       CONCAT22(segArg,bpArg));
     lVar4 = LDIV_at_((long)CONCAT22(dividendHi,prod),(long)CONCAT22(divisorHi,divisor));
     valHi = (undefined1)((ulong)lVar4 >> 8);
     valLo = (undefined1)lVar4;
@@ -1459,30 +1459,30 @@ void __cdecl16far attact_usesRandBelow(agnt_t far *agnt,byte dir,uint16_t arg3,u
   uint blockedFlag;
   int newX;
   undefined1 uStack0007;
-  byte in_stack_00000008;
+  byte arg08;
   uint16_t agntX;   /* hand fix: [BP-6] is a WORD copy of agnt->x (3f0b:246f) */
   uint16_t startY;
   int startX;
   
   agnt = (int *)CONCAT13(uStack0007,CONCAT12(dir,agnt));
-  if (in_stack_00000008 == 0xff) {
+  if (arg08 == 0xff) {
     randDir = ovr_randBelow(4,AgntGs[(uint)agnt->gindex].ai);
-    in_stack_00000008 = (byte)randDir;
+    arg08 = (byte)randDir;
     do {
       agntX = agnt->x;
-      blockedFlag = attact_usesAlignUp44((int *)CONCAT22(_SS,&agntX),agnt->y,in_stack_00000008);
+      blockedFlag = attact_usesAlignUp44((int *)CONCAT22(_SS,&agntX),agnt->y,arg08);
       if ((blockedFlag & 0xff) == 0) goto L_attact_3f0b_2430_24BF;
-      in_stack_00000008 = in_stack_00000008 + 1 & 3;
-    } while (in_stack_00000008 != (byte)randDir);
+      arg08 = arg08 + 1 & 3;
+    } while (arg08 != (byte)randDir);
   }
   else {
     agntX = agnt->x;
-    in_stack_00000008 = in_stack_00000008 ^ 2;
+    arg08 = arg08 ^ 2;
 L_attact_3f0b_2430_24BF:
     startX = agnt->x;
     startY = agnt->y;
-    agnt->y = agnt->y + (int)*(char *)(in_stack_00000008 + 0x889);
-    newX = ovr_ovc23_compute2(agntX + *(char *)(in_stack_00000008 + 0x885),agnt->y);
+    agnt->y = agnt->y + (int)*(char *)(arg08 + 0x889);
+    newX = ovr_ovc23_compute2(agntX + *(char *)(arg08 + 0x885),agnt->y);
     agnt->x = newX;
     func_0x0004fcda(0x236f);
     constructionDirty = 1;

@@ -112,7 +112,7 @@ void __cdecl16far ovc38_showAchievements(void)
 {
   /* Re-derived: loads and displays the high-score table.  The allocated block's segment came
      from an `in_DX` pseudo-register; it is the ST_SEG of the stshAlloc result, the same idiom
-     used elsewhere in the tree.  unaff_DI and uVar4 were declared/assigned but never read. */
+     used elsewhere in the tree.  The DI residue and one temporary were declared/assigned but never read. */
   far_t entries;
   int *itemPtr;
   int nameLen;

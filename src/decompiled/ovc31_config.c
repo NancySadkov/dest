@@ -163,17 +163,17 @@ byte __cdecl16far is_printable(char *buf,char c)
 
 {
   uint8_t r;
-  char in_stack_00000008;
+  char arg08;
   
-  if ((((((((((byte *)_ctype + 1)[in_stack_00000008] & 0xe) == 0) && (in_stack_00000008 != ':')) &&
-         (in_stack_00000008 != '.')) && ((in_stack_00000008 != '\\' && (in_stack_00000008 != '}'))))
-       && (((in_stack_00000008 != '!' && ((in_stack_00000008 != '@' && (in_stack_00000008 != '#'))))
-           && (in_stack_00000008 != '$')))) &&
-      ((((in_stack_00000008 != '%' && (in_stack_00000008 != '^')) && (in_stack_00000008 != '&')) &&
-       (((in_stack_00000008 != '(' && (in_stack_00000008 != ')')) &&
-        ((in_stack_00000008 != '-' && ((in_stack_00000008 != '_' && (in_stack_00000008 != '{')))))))
-       ))) && ((in_stack_00000008 != '}' &&
-               ((in_stack_00000008 != '~' && (in_stack_00000008 != '`')))))) {
+  if ((((((((((byte *)_ctype + 1)[arg08] & 0xe) == 0) && (arg08 != ':')) &&
+         (arg08 != '.')) && ((arg08 != '\\' && (arg08 != '}'))))
+       && (((arg08 != '!' && ((arg08 != '@' && (arg08 != '#'))))
+           && (arg08 != '$')))) &&
+      ((((arg08 != '%' && (arg08 != '^')) && (arg08 != '&')) &&
+       (((arg08 != '(' && (arg08 != ')')) &&
+        ((arg08 != '-' && ((arg08 != '_' && (arg08 != '{')))))))
+       ))) && ((arg08 != '}' &&
+               ((arg08 != '~' && (arg08 != '`')))))) {
     r = 0;
   }
   else {
@@ -287,13 +287,13 @@ void __cdecl16far init_base(void)
   uint8_t vdaMode;
   bool cfgWritten;
   uint16_t key;
-  size_t unaff_SI;
+  size_t siArg;
   uint8_t sfx;
   uint8_t mus;
   uint8_t irq;
   
   init_check_mem();
-  getcwd((char *)MK_FP(0x2410, 0x50),unaff_SI);
+  getcwd((char *)MK_FP(0x2410, 0x50),siArg);
   haveConfig = init_strong_sav();
   if (haveConfig != 0) {
     while (key = ovr_biosKeyAvail(), (char)key != '\0') {

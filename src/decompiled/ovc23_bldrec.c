@@ -738,7 +738,7 @@ void __cdecl16far ovc23_placeBuilding(int x,int y,byte bldType,uint8_t unitType)
 void __cdecl16far ovc23_removeRecord(int recordIndex)
 
 {
-  agnt_t far *in_stack_00000000;
+  agnt_t far *arg00;
   
   if (recordIndex + 1U < GRecordCount) {
     _fmemmove((char *)CONCAT22(_DS,(char *)&GREC_FIELD(&GRecords[recordIndex], buildTimer, 0)),
@@ -944,7 +944,7 @@ void __cdecl16far ovc23_usesBlitGfxRect(int x,int y,int recordIndex,brect_t *rec
   uint buildTimer;
   int x_00;
   uint animPhase;
-  int in_stack_00000004;
+  int arg04;
   far_t gfx;
   far_t gfx_00;
   far_t gfx_01;
@@ -972,7 +972,7 @@ void __cdecl16far ovc23_usesBlitGfxRect(int x,int y,int recordIndex,brect_t *rec
   if (frame < spanCount) {
     spanCount = frame + 1;
   }
-  x_00 = in_stack_00000004 + -1;
+  x_00 = arg04 + -1;
   curY = x + spanCount * -0x26 + -0x32;
   spanLeft = spanCount;
   while (spanLeft = spanLeft - 1, -1 < (int)spanLeft) {
@@ -993,7 +993,7 @@ void __cdecl16far ovc23_usesBlitGfxRect(int x,int y,int recordIndex,brect_t *rec
           animPhase = (buildTimer + GfxRndSeed2) % 0xe;
           gfx_01.seg = ((uint16_t *)&tmstrsSprites6Seg)[animPhase * 2];
           gfx_01.ofs = ((uint16_t *)&tmstrsSprites6Ofs)[animPhase * 2];
-          ovr_blitGfxRect(gfx_01,in_stack_00000004 + 0xe,curY + 0x8b,(brect_t *)recordIndex,typeByte,true,1,0,0,0,0,0);
+          ovr_blitGfxRect(gfx_01,arg04 + 0xe,curY + 0x8b,(brect_t *)recordIndex,typeByte,true,1,0,0,0,0,0);
         }
         gfx_02.seg = gfxSeg;
         gfx_02.ofs = gfxOfs;
@@ -1017,27 +1017,27 @@ void __cdecl16far ovc23_usesBlitGfxRect(int x,int y,int recordIndex,brect_t *rec
         animPhase = (buildTimer + 5) % 7;
         gfx_05.seg = ((uint16_t *)&tmstrsSprites3Seg)[animPhase * 2];
         gfx_05.ofs = ((uint16_t *)&tmstrsSprites3Ofs)[animPhase * 2];
-        ovr_blitGfxRect(gfx_05,in_stack_00000004 + 9,curY + 0x62,(brect_t *)recordIndex,typeByte,true,0,0,0,0,0,0);
+        ovr_blitGfxRect(gfx_05,arg04 + 9,curY + 0x62,(brect_t *)recordIndex,typeByte,true,0,0,0,0,0,0);
         gfx_06.seg = ((uint16_t *)&tmstrsSprites3Seg)[(buildTimer % 7) * 2];
         gfx_06.ofs = ((uint16_t *)&tmstrsSprites3Ofs)[(buildTimer % 7) * 2];
-        ovr_blitGfxRect(gfx_06,in_stack_00000004 + 0xd,curY + 0x62,(brect_t *)recordIndex,typeByte,true,0,0,0,0,0,0);
+        ovr_blitGfxRect(gfx_06,arg04 + 0xd,curY + 0x62,(brect_t *)recordIndex,typeByte,true,0,0,0,0,0,0);
         animPhase = (buildTimer + 2) % 7;
         gfx_07.seg = ((uint16_t *)&tmstrsSprites3Seg)[animPhase * 2];
         gfx_07.ofs = ((uint16_t *)&tmstrsSprites3Ofs)[animPhase * 2];
-        ovr_blitGfxRect(gfx_07,in_stack_00000004 + 0x31,curY + 0x62,(brect_t *)recordIndex,typeByte,true,0,0,0,0,0,0);
+        ovr_blitGfxRect(gfx_07,arg04 + 0x31,curY + 0x62,(brect_t *)recordIndex,typeByte,true,0,0,0,0,0,0);
         animPhase = buildTimer + 3 & 7;
         gfx_08.seg = ((uint16_t *)&tmstrsSprites2Seg)[animPhase * 2];
         gfx_08.ofs = ((uint16_t *)&tmstrsSprites2Ofs)[animPhase * 2];
-        ovr_blitGfxRect(gfx_08,in_stack_00000004 + 0x45,curY + 0x62,(brect_t *)recordIndex,typeByte,true,0,0,0,0,0,0);
+        ovr_blitGfxRect(gfx_08,arg04 + 0x45,curY + 0x62,(brect_t *)recordIndex,typeByte,true,0,0,0,0,0,0);
         gfx_09.seg = ((uint16_t *)&tmstrsSprites2Seg)[(buildTimer & 7) * 2];
         gfx_09.ofs = ((uint16_t *)&tmstrsSprites2Ofs)[(buildTimer & 7) * 2];
-        ovr_blitGfxRect(gfx_09,in_stack_00000004 + 0x3b,curY + 0x62,(brect_t *)recordIndex,typeByte,true,0,0,0,0,0,0);
+        ovr_blitGfxRect(gfx_09,arg04 + 0x3b,curY + 0x62,(brect_t *)recordIndex,typeByte,true,0,0,0,0,0,0);
         gfx_10.seg = ((uint16_t *)&tmstrsSprites1Seg)[(buildTimer % 5) * 2];
         gfx_10.ofs = ((uint16_t *)&tmstrsSprites1Ofs)[(buildTimer % 5) * 2];
-        ovr_blitGfxRect(gfx_10,in_stack_00000004 + 0x27,curY + 0x62,(brect_t *)recordIndex,typeByte,true,0,0,0,0,0,0);
+        ovr_blitGfxRect(gfx_10,arg04 + 0x27,curY + 0x62,(brect_t *)recordIndex,typeByte,true,0,0,0,0,0,0);
         gfx_11.seg = ((uint16_t *)&tmstrsSprites1Seg)[(buildTimer % 5) * 2];
         gfx_11.ofs = ((uint16_t *)&tmstrsSprites1Ofs)[(buildTimer % 5) * 2];
-        ovr_blitGfxRect(gfx_11,in_stack_00000004 + 0x3f,curY + 0x62,(brect_t *)recordIndex,typeByte,true,0,0,0,0,0,0);
+        ovr_blitGfxRect(gfx_11,arg04 + 0x3f,curY + 0x62,(brect_t *)recordIndex,typeByte,true,0,0,0,0,0,0);
         curY = y_00;
       }
       else {

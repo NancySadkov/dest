@@ -310,14 +310,14 @@ void __cdecl16far draw_usesPlay_sfx(void)
   uint compute1Res;         /* ovr_ovc23_compute1's result */
   word count;
   int in_DX;
-  uint16_t unaff_SI;
+  uint16_t siArg;
   uint rec;
   ulong prevTick;
   uint16_t outFlag;
   agnt_t far *recY;         /* GRecords[rec].y, the row handed to the callees */
   byte col;
   
-  prevTick = CONCAT22(unaff_SI,(*(uint16_t *)((uint8_t *)&(recordUpdateTick) + 2)));
+  prevTick = CONCAT22(siArg,(*(uint16_t *)((uint8_t *)&(recordUpdateTick) + 2)));
   tickRes = ovr_attact_usesBDADailyTimeCounter((ulong *)recordUpdateTick,prevTick,0);
   if ((in_DX != 0) || ((ulong *)((int)(uint32_t *)&_DATA + 1U) < tickRes)) {
     (*(uint16_t *)((uint8_t *)&(recordUpdateTick) + 2)) = (uint16_t)*(uint16_t far *)((uint8_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs) +  2);

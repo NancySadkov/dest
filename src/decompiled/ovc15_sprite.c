@@ -16,11 +16,11 @@ spr_t far * __cdecl16far stshRleAnims(uint8_t far *src,anm_t far *anms,uint16_t 
   uint16_t row;
   int *entryPtr;            /* &dst + animIdx * 4, the entry's far pointer */
   uint16_t i;
-  uint16_t unaff_DI;
+  uint16_t diArg;
   uint16_t count;
   far_t dst;
   frm_t *frm;
-  far_t far *in_stack_00000004;
+  far_t far *arg04;
   uint32_t prev_next;
   frm_t *pfStack_20;
   uint16_t xx;
@@ -39,7 +39,7 @@ spr_t far * __cdecl16far stshRleAnims(uint8_t far *src,anm_t far *anms,uint16_t 
   }
   dst.seg = (uint16_t)((spr_t far *)StshSprites + StshSprIndex);
   StshSprIndex = StshSprIndex + 1;
-  dst.ofs = (uint16_t)ovr_mkp((uint32_t *)dst.seg,(*(uint16_t *)((uint8_t *)&(StshSprites) + 2)),unaff_DI);
+  dst.ofs = (uint16_t)ovr_mkp((uint32_t *)dst.seg,(*(uint16_t *)((uint8_t *)&(StshSprites) + 2)),diArg);
   _fsetmem(MK_FP(dst.seg,dst.ofs),0xb0,0);
   i = 0;
   while ((i < (*(uint16_t *)((uint8_t *)&(anms) + 2)) && (*(char *)((*(uint16_t *)((uint8_t *)&(src) + 2)) + i * 0x1e + 0x1b) != '\0'))) {
@@ -62,7 +62,7 @@ spr_t far * __cdecl16far stshRleAnims(uint8_t far *src,anm_t far *anms,uint16_t 
     while( true ) {
       (*(uint16_t *)((uint8_t *)&(frm) + 2)) = (uint16_t)((ulong)((long)(int)i * 0x1e) >> 0x10);
       if (*(byte *)((*(uint16_t *)((uint8_t *)&(src) + 2)) + (int)((long)(int)i * 0x1e) + 0x1b) <= j) break;
-      (*(uint16_t *)((uint8_t *)&(frm))) =(uint16_t)( (frm_t *)ovr_stshRleSub(in_stack_00000004,(uint8_t *)src,sx,sy,ex,ey,21));
+      (*(uint16_t *)((uint8_t *)&(frm))) =(uint16_t)( (frm_t *)ovr_stshRleSub(arg04,(uint8_t *)src,sx,sy,ex,ey,21));
       pfStack_20 = (frm_t *)CONCAT22((*(uint16_t *)((uint8_t *)&(frm) + 2)),(frm_t *)frm);
       ((frm_t *)frm)->type2 = 2;
       ((frm_t *)frm)->x = *(int16_t *)((*(uint16_t *)((uint8_t *)&(src) + 2)) + i * 0x1e + 0xb);
@@ -83,7 +83,7 @@ spr_t far * __cdecl16far stshRleAnims(uint8_t far *src,anm_t far *anms,uint16_t 
                     /* WARNING: Subroutine does not return */
               ovr_stExit(9);
             }
-            if (*(char *)((int)&in_stack_00000004[ey * 0x50 + 0x50].ofs + xx) == -2) {
+            if (*(char *)((int)&arg04[ey * 0x50 + 0x50].ofs + xx) == -2) {
               if (count == 0) {
                 sxx = xx;
               }
@@ -97,7 +97,7 @@ spr_t far * __cdecl16far stshRleAnims(uint8_t far *src,anm_t far *anms,uint16_t 
           p_ow = CONCAT22((*(uint16_t *)((uint8_t *)&(frm) + 2)),&((frm_t *)frm)->ow);
         }
         else {
-          for (xx = sx; *(char *)((int)&in_stack_00000004[ey * 0x50 + 0x50].ofs + xx) != -2;
+          for (xx = sx; *(char *)((int)&arg04[ey * 0x50 + 0x50].ofs + xx) != -2;
               xx = xx + 1) {
             if (ex + row < xx) {
                     /* WARNING: Subroutine does not return */

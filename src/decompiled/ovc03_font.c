@@ -12,13 +12,13 @@
 void __cdecl16far stshCopyFontChar(uint8_t *src,uint8_t *dst,int16_t width,int16_t count)
 
 {
-  char *in_stack_00000004;
+  char *arg04;
   
   while (width != 0) {
     _fmemmove((char far *)MK_FP((uint8_t *)dst,(*(uint16_t *)((uint8_t *)&(src) + 2))),
-           (char far *)MK_FP((uint8_t *)src,in_stack_00000004),(*(uint16_t *)((uint8_t *)&(dst) + 2)));
+           (char far *)MK_FP((uint8_t *)src,arg04),(*(uint16_t *)((uint8_t *)&(dst) + 2)));
     src = (uint8_t *)CONCAT22((*(uint16_t *)((uint8_t *)&(src) + 2)) + (*(uint16_t *)((uint8_t *)&(dst) + 2)),(uint8_t *)src);
-    in_stack_00000004 = in_stack_00000004 + 0x140;
+    arg04 = arg04 + 0x140;
     width = width + -1;
   }
   return;
@@ -35,7 +35,7 @@ far_t * __cdecl16far stshProcessFontSub(far_t *retStorage,far_t hndl,uint16_t ar
   uint16_t in_DX;
   int16_t line;
   uint16_t o;
-  int16_t unaff_DI;
+  int16_t diArg;
   uint16_t m;
   uint8_t widths [96];
   uint8_t dchofs [192];
@@ -71,7 +71,7 @@ far_t * __cdecl16far stshProcessFontSub(far_t *retStorage,far_t hndl,uint16_t ar
         for (i = 0; i < 0x60; i = i + 1) {
           stshCopyFontChar((uint8_t *)
                            CONCAT22((int)&pfVar1[0x48].ofs + *(int *)(dchofs + i * 2) + 1,hndl.ofs),
-                           (uint8_t *)(ulong)CONCAT12(widths[i],in_DX),height,unaff_DI);
+                           (uint8_t *)(ulong)CONCAT12(widths[i],in_DX),height,diArg);
           *(uint16_t *)((int)&pfVar1->ofs + i * 2 + 1) = *(uint16_t *)(dchofs + i * 2);
           *(uint8_t *)((int)&pfVar1[0x30].ofs + i + 1) = widths[i];
         }
@@ -548,10 +548,10 @@ void __cdecl16far drawTextAt(char *txt,uint16_t dst,uint16_t arg3)
 void __cdecl16far drawAnimTextAt(char *text,uint16_t dst)
 
 {
-  char *in_stack_00000004;
+  char *arg04;
   
   inputUpdate((ulong)MessageDelay << 1);
-  drawTextAt(in_stack_00000004,(uint16_t)(char *)text,0);
+  drawTextAt(arg04,(uint16_t)(char *)text,0);
   return;
 }
 
@@ -562,9 +562,9 @@ void __cdecl16far drawAnimTextAt(char *text,uint16_t dst)
 void __cdecl16far say(char *msg,uint16_t arg2)
 
 {
-  uint16_t unaff_BP;
+  uint16_t bpArg;
   
-  drawAnimTextAt((char *)CONCAT22(0xa000,msg),unaff_BP);
+  drawAnimTextAt((char *)CONCAT22(0xa000,msg),bpArg);
   return;
 }
 

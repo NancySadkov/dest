@@ -507,8 +507,8 @@ void __cdecl16far gfxRlePrepare(far_t gfx,int x,int y,int *rectOfs,char scale,ch
   uint16_t uVar4;
   uint16_t ovlSeg;         /* overlay segment selector for the calls */
   undefined1 ptrHighByte;  /* high byte of the split rectOfs pointer */
-  uint8_t in_stack_00000016;
-  byte in_stack_00000018;
+  uint8_t arg16;
+  byte arg18;
   uint8_t skip;
   int srcOfs;              /* source data offset, advanced by rowBytes */
   uint16_t gfxSeg;
@@ -613,8 +613,8 @@ void __cdecl16far gfxRlePrepare(far_t gfx,int x,int y,int *rectOfs,char scale,ch
               buf.seg = _SS;
               buf.ofs = (uint16_t)(&skip + clipLeft);
               ovr_driver_scan1(buf,*(int *)(gfx.ofs + 10) - clipLeft,flip,
-                               in_stack_00000016,far_from_u32((uint32_t)(0x15290000)),(uint)in_stack_00000018);
-              in_stack_00000018 = in_stack_00000018 + (*(char *)(gfx.ofs + 10) - (char)clipLeft);
+                               arg16,far_from_u32((uint32_t)(0x15290000)),(uint)arg18);
+              arg18 = arg18 + (*(char *)(gfx.ofs + 10) - (char)clipLeft);
               ovlSeg = 0x22a6;
               ovr_masked_memcpy(dstPtr,(char *)CONCAT22(&skip,srcPtr),_SS,clipLeft,
                                 *(int *)(gfx.ofs + 10),spanW,
@@ -652,7 +652,7 @@ blitGfxRect(far_t gfx,int16_t x,int16_t y,brect_t *dst,uint8_t type,bool mirror,
   far_t gfx_02;
   far_t gfx_03;
   uint16_t in_DX;
-  bool in_stack_00000012;
+  bool typeArg;
   
   if (gfx.ofs != 0 || gfx.seg != 0) {
     if (*(char *)MK_FP(gfx.seg, gfx.ofs) == '\0') {
@@ -664,11 +664,11 @@ blitGfxRect(far_t gfx,int16_t x,int16_t y,brect_t *dst,uint8_t type,bool mirror,
         blitGfx10(gfx,x,y,dst,(bool)type,0,0);
       }
       else {
-        blitGfxN(gfx,x,y,(brect_t *)CONCAT22(type,dst),mirror,in_stack_00000012);
+        blitGfxN(gfx,x,y,(brect_t *)CONCAT22(type,dst),mirror,typeArg);
       }
     }
     else if (*(char *)MK_FP(gfx.seg, gfx.ofs) == '\x02') {
-      if (in_stack_00000012 == false) {
+      if (typeArg == false) {
         if (mirror == true) {
           gfx_02.seg = gfx.seg;
           gfx_02.ofs = gfx.ofs + 5;
@@ -692,7 +692,7 @@ blitGfxRect(far_t gfx,int16_t x,int16_t y,brect_t *dst,uint8_t type,bool mirror,
         gfx_01.ofs = gfx.ofs + 5;
         blitGfxN(gfx_01,x - ((uint)mirror * ((*(int *)(gfx.ofs + 10) + -1) - *(int *)(gfx.ofs + 1))
                             >> 4),y - ((int)((uint)mirror * *(int *)(gfx.ofs + 3)) >> 4),
-                 (brect_t *)CONCAT22(type,dst),mirror,in_stack_00000012);
+                 (brect_t *)CONCAT22(type,dst),mirror,typeArg);
       }
     }
     else {

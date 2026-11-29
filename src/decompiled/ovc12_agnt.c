@@ -421,10 +421,10 @@ void __cdecl16far agnt_compute5(agnt_t far *agnt)
 void __cdecl16far agnt_advanceAnimFrame(agnt_t far *agnt,uint16_t arg2)
 
 {
-  uint16_t in_stack_00000006;
+  uint16_t arg06;
   
   if ((((agntG_t far *)agnt->gdata)->flags3 & 4) == 0) {
-    agnt_usesAnimFrame(agnt,in_stack_00000006);
+    agnt_usesAnimFrame(agnt,arg06);
   }
   return;
 }
