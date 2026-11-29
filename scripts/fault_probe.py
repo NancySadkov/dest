@@ -36,18 +36,28 @@ The stack nails the callee: `[SS:13CE] ip=0921 cs=0ACB`, and with the measured l
 `_BIOSREADKEYRAW` sits at `02A8:091D` - so `0x0921` is exactly the instruction after its `int 16h`.
 The block is `biosReadKeyRaw`, reached through `biosReadKey` (ovc01_driver.c:48).
 
-**Which caller is still open, but the candidate set is now closed.** Twelve sites were marked with
-scratch sentinels and read back after the block; all twelve were zero:
+**Root cause found: the rebuild's CRT prints nothing at all.**
 
-    stExit, stshRead, input_folder_name, gameProcessKey, blitLetter, gfxRlePrepare,
-    ovc07_signum, sub_OVC04_0001, grabLbm, constr_drawPieceIcons,
-    stshStoreFile's DebugVerbose path, init_base's "use previous configuration" prompt
+Marking `init_base`'s five blocking reads with distinct scratch sentinels named the site in one run:
 
-`ovr.asm` has only two `int 16h` instructions (BIOSKEYAVAILRAW at 02A8:0910 and BIOSREADKEYRAW at
-02A8:091D) and crtl.c/ovl.c have none, so the caller is one of the remaining `init_base` read sites
-(lines 327, 385, 405, 426, 462) - the ones after the *sound* prompt.  Those would have printed
-first, which means the unanswered question is now why that text is invisible rather than which
-routine reads a key.
+    musDrvExtra[0] = 0x31   -> set          (ovc31_config.c:329, the PC-speaker IRQ prompt read)
+    musDrvExtra[1..3], s_personWordPtrs_tail[0]   -> all unset
+
+So the control flow is *correct*.  The rebuild runs `clrscr()` and both prompt printfs at lines
+321-323 and then blocks at the read on 329, exactly as the original does.  The prompt strings are
+right too - st_globals5.c holds them byte for byte:
+
+    s_Sound__1__PC_Spe_2410_5f00  "Sound (1. PC Speaker  2. Sound Blaster  3. Pro Audio Spectrum\n"
+    s_4__Adlib_5__Rola_2410_5f3f  "      4. Adlib       5. Roland       6. Off):"
+
+The output is what is missing.  Running the rebuild with stdout redirected gives a **0-byte**
+OUT.TXT, and nothing reaches 0xB8000 either, so `printf` emits nothing through any channel.  The
+defect is therefore in the recovered CRT's console-write path, not in the game code, and it explains
+every blank screen in this investigation.
+
+Next: read the CRT's `printf`/console writer in crtl.c and compare it with how the original writes -
+the original is console-direct, since its own OUT.TXT stays empty under redirection while the prompt
+still appears on screen.
 
 Usage: python scripts/fault_probe.py <orig|ours> [keys...]
 """
