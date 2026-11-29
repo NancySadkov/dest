@@ -82,11 +82,11 @@ stshRleType2(far_t *retStorage,far_t pixels,int16_t sx,int16_t sy,int16_t ex,int
 
 {
   far_t far *pfVar1;
-  uint16_t in_DX;
+  uint16_t dxSeg;         /* the segment the image holds in DX at entry */
   far_t far *blkPtr;   /* hand fix: assigned a far_t pointer and used as blkPtr->ofs */
   
   pfVar1 = stshRleSub(retStorage,(uint8_t *)pixels.ofs,pixels.seg,sx,sy,ex,15);
-  blkPtr = (far_t far *)CONCAT22(in_DX,pfVar1);
+  blkPtr = (far_t far *)CONCAT22(dxSeg,pfVar1);
   *(int16_t *)((int)&pfVar1->ofs + 1) = ey;
   *(int16_t *)((int)&pfVar1->seg + 1) = ox;
   *(undefined1 *)&blkPtr->ofs = 2;
@@ -100,14 +100,14 @@ void __cdecl16far blitLoadRleGfx(far_t gfx,far_t dst,uint16_t arg3)
 
 {
   uint16_t consumed;
-  uint16_t in_DX;
+  uint16_t dxSeg;         /* the segment the image holds in DX at entry */
   uint16_t height;
   uint16_t src_ofs;
   
   if (gfx.ofs != 0 || gfx.seg != 0) {
     if (*(char *)MK_FP(gfx.seg, gfx.ofs) == '\0') {
       gfx.ofs = (uint16_t)ovr_stshLoadGfx(gfx);
-      gfx.seg = in_DX;
+      gfx.seg = dxSeg;
     }
     if (*(char *)MK_FP(gfx.seg, gfx.ofs) != '\x01') {
                     /* WARNING: Subroutine does not return */
@@ -281,7 +281,7 @@ void __cdecl16far blit_clipBlitGfx(far_t gfx, int x, int y, brect_t far *rect)
   far_t dst;
   far_t dst_00;
   int rowLen;
-  uint16_t in_DX;
+  uint16_t dxSeg;         /* the segment the image holds in DX at entry */
   brect_t *rectP;
   int row;
   far_t src;
@@ -305,7 +305,7 @@ void __cdecl16far blit_clipBlitGfx(far_t gfx, int x, int y, brect_t far *rect)
   if (gfx.ofs != 0 || gfx.seg != 0) {
     if (*(char *)MK_FP(gfx.seg, gfx.ofs) == '\0') {
       gfx.ofs = (uint16_t)ovr_stshLoadGfx(gfx);
-      gfx.seg = in_DX;
+      gfx.seg = dxSeg;
     }
     if (*(char *)MK_FP(gfx.seg, gfx.ofs) != '\x01') {
                     /* WARNING: Subroutine does not return */
@@ -380,7 +380,7 @@ void __cdecl16far blitGfxN(far_t gfx,int16_t x,int16_t y,brect_t *dst,uint8_t ty
   uint dstH;
   char *dstSeg;
   uint mask;
-  uint16_t in_DX;
+  uint16_t dxSeg;         /* the segment the image holds in DX at entry */
   uint bitMask;
   char buf [320];
   uint16_t pdst;
@@ -394,7 +394,7 @@ void __cdecl16far blitGfxN(far_t gfx,int16_t x,int16_t y,brect_t *dst,uint8_t ty
   if ((gfx.ofs != 0 || gfx.seg != 0) && (type != 0x0)) {
     if (*(char *)MK_FP(gfx.seg, gfx.ofs) == '\0') {
       gfx.ofs = (uint16_t)ovr_stshLoadGfx(gfx);
-      gfx.seg = in_DX;
+      gfx.seg = dxSeg;
     }
     if (*(char *)MK_FP(gfx.seg, gfx.ofs) != '\x01') {
                     /* WARNING: Subroutine does not return */
@@ -651,13 +651,13 @@ blitGfxRect(far_t gfx,int16_t x,int16_t y,brect_t *dst,uint8_t type,bool mirror,
   far_t gfx_01;
   far_t gfx_02;
   far_t gfx_03;
-  uint16_t in_DX;
+  uint16_t dxSeg;         /* the segment the image holds in DX at entry */
   bool typeArg;
   
   if (gfx.ofs != 0 || gfx.seg != 0) {
     if (*(char *)MK_FP(gfx.seg, gfx.ofs) == '\0') {
       gfx.ofs = (uint16_t)ovr_stshLoadGfx(gfx);
-      gfx.seg = in_DX;
+      gfx.seg = dxSeg;
     }
     if (*(char *)MK_FP(gfx.seg, gfx.ofs) == '\x01') {
       if (mirror == true) {

@@ -129,7 +129,7 @@ void __cdecl16far getcache(bool updateFile)
   int row3;                /* the 0..2 index of the tail loop */
   stg_tmp_t far *lbmTmp;
   long *plVar6;
-  uint16_t in_DX;
+  uint16_t dxSeg;         /* the segment the image holds in DX at entry */
   uint16_t rleSeg;
   uint16_t segArg;
   uint16_t rleSeg2;
@@ -351,9 +351,9 @@ void __cdecl16far getcache(bool updateFile)
   ovr_animInitSeqs();
   StshCtPtrCopy.ofs = (uint16_t)ovr_stshAlloc(0x11d0f);
   StshCount = 0;
-  StshCtPtrCopy.seg = in_DX;
+  StshCtPtrCopy.seg = dxSeg;
   StshCtPtr.ofs = StshCtPtrCopy.ofs;
-  StshCtPtr.seg = in_DX;
+  StshCtPtr.seg = dxSeg;
   ovr_allocSprSeqs();
   ovr_initStshTables();
   _fsetmem(BldGfxNormal,0xba0,0);

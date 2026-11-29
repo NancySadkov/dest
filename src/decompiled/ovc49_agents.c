@@ -299,11 +299,11 @@ int __cdecl16far ovc49_findFreeCell(agnt_t far *agnt,uint16_t arg2)
 uint __cdecl16far ovc49_compute1(int x)
 
 {
-  uint in_AX;
+  uint axHi;              /* the high byte the image holds in AX at entry */
   uint retVal;              /* the value every return path produces */
   
   if ((x < 0) || (0xd2 < x)) {
-    retVal = in_AX & 0xff00;
+    retVal = axHi & 0xff00;
   }
   else {
     retVal = (uint)(*(int *)(x * 2) == 0);

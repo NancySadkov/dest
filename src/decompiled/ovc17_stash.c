@@ -586,7 +586,7 @@ uint32_t * __cdecl16far stshFilesize(uint32_t *retStorage,uint16_t file_id)
 {
   long *retStorage2;
   long *plVar1;
-  uint16_t in_DX;
+  uint16_t dxSeg;         /* the segment the image holds in DX at entry */
   int diArg;
   
   if ((*(int *)((int)retStorage * 4 + 0xaa2) == 0x7fff) &&
@@ -596,7 +596,7 @@ uint32_t * __cdecl16far stshFilesize(uint32_t *retStorage,uint16_t file_id)
                            ((char *)*(uint16_t *)((int)retStorage * 4),
                             ((uint16_t *)((int)retStorage * 4))[1]);
     plVar1 = filelength(retStorage2,diArg);
-    *(uint16_t *)((int)retStorage * 4 + 0xaa2) = in_DX;
+    *(uint16_t *)((int)retStorage * 4 + 0xaa2) = dxSeg;
     *(uint16_t *)((int)retStorage * 4 + 0xaa0) = (uint16_t)plVar1;
     close((int)retStorage2);
   }

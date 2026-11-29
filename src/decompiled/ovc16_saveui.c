@@ -769,7 +769,7 @@ uint __cdecl16far saveui_readSavesList(int entries,uint16_t entriesSeg)
   char *linePtr;
   int fd;
   uint16_t lineOfs;
-  uint16_t in_DX;
+  uint16_t dxSeg;         /* the segment the image holds in DX at entry */
   uint16_t lineSeg;
   uint16_t *entryPtr;
   uint entryIdx;
@@ -781,9 +781,9 @@ uint __cdecl16far saveui_readSavesList(int entries,uint16_t entriesSeg)
   fd = ovr_open_wait_unlock_and_disk(path,0);
   if (-1 < fd) {
     linePtr = (char *)saveui_readLine(fd);
-    lineSeg = in_DX;
-    entryCount = _atol((char *)CONCAT22(in_DX,linePtr));
-    handle.seg = in_DX;
+    lineSeg = dxSeg;
+    entryCount = _atol((char *)CONCAT22(dxSeg,linePtr));
+    handle.seg = dxSeg;
     handle.ofs = (uint16_t)linePtr;
     ovr_stshFree(handle);
     for (entryIdx = 0; entryIdx < entryCount; entryIdx = entryIdx + 1) {

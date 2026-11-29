@@ -1138,7 +1138,7 @@ void __cdecl16far agnt_freeAudioCuts(void)
 
 {
   bool animating;           /* agnt_isAnimating's verdict */
-  uint16_t in_DX;
+  uint16_t dxSeg;         /* the segment the image holds in DX at entry */
   int16_t bpArg;            /* the value the image leaves in BP */
   far_t src;
   far_t src_00;
@@ -1167,10 +1167,10 @@ void __cdecl16far agnt_freeAudioCuts(void)
   audioSaveCut1Ofs = ovr_stshRleCut((far_t *)0x0,src,7,222,77,bpArg,0,0,0);
   src_00.seg = 0xc;
   src_00.ofs = BlitRects[0].seg;
-  audioSaveCut1Seg = in_DX;
+  audioSaveCut1Seg = dxSeg;
   audioSaveCut2Ofs = ovr_stshRleCut((far_t *)0x0,src_00,78,222,150,bpArg,0,0,0);
   GGameState = 0x29;
-  audioSaveCut2Seg = in_DX;
+  audioSaveCut2Seg = dxSeg;
   if (AgntFlag2 != false) {
     ovr_ovc15_refreshAgentGrid();
   }
@@ -1195,7 +1195,7 @@ void __cdecl16far agnt_drawCursorFrame(void)
 
 {
   bool animating;
-  uint16_t in_DX;
+  uint16_t dxSeg;         /* the segment the image holds in DX at entry */
   far_t dst;
   far_t ptr;
   far_t handle;
@@ -1219,7 +1219,7 @@ void __cdecl16far agnt_drawCursorFrame(void)
     tempScreenOfs = ptr.ofs;
     tempScreenSeg = ptr.seg;
     ovr_alignToSeg(ptr);
-    GSavedBlitSeg = in_DX;
+    GSavedBlitSeg = dxSeg;
     animating = agnt_isAnimating();
     if (!animating) {
       AnimActive = '\0';
@@ -1298,7 +1298,7 @@ int __cdecl16far agnt_compute15(byte rank,uint8_t level)
 uint __cdecl16far agnt_acquireTarget(agnt_t far *agnt,char *agntIndex,uint16_t arg3)
 
 {
-  uint in_AX;
+  uint axHi;              /* the high byte the image holds in AX at entry */
   uint result;               /* the value every return path produces */
   int rankOk;               /* agnt_compute15's verdict on the rank test */
   uint16_t unk;
@@ -1322,7 +1322,7 @@ uint __cdecl16far agnt_acquireTarget(agnt_t far *agnt,char *agntIndex,uint16_t a
     result = 0;
   }
   else {
-    result = in_AX & 0xff00;
+    result = axHi & 0xff00;
   }
   return result;
 }

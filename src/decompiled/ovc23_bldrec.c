@@ -922,10 +922,10 @@ createConstructionRecordFar
           (byte bldType,int x,int y,uint8_t *outFlag,byte outFlagSeg,char partyIndex,uint16_t arg7,uint16_t arg8,uint16_t arg9)
 
 {
-  uint16_t in_AX;
+  uint16_t axHi;          /* the high byte the image holds in AX at entry */
   
   createConstructionRecord
-            (bldType,x,y,(uint8_t *)outFlag,(char)((ulong)outFlag >> 0x10),CONCAT11((char)((uint)in_AX >> 8),outFlagSeg),1,0,0,0);
+            (bldType,x,y,(uint8_t *)outFlag,(char)((ulong)outFlag >> 0x10),CONCAT11((char)((uint)axHi >> 8),outFlagSeg),1,0,0,0);
   return;
 }
 

@@ -813,7 +813,7 @@ void ovc25_claimCell(void)
 void ovc25_claimFromNeighbour(void)
 
 {
-  uint16_t in_AX;
+  uint16_t axSeg;         /* the segment the image holds in AX at entry */
   uint seenCount;          /* shared frame: how many entities matched */
   char flagByte;            /* shared frame: a second flag */
   char aiByte;              /* shared frame: the AI byte */
@@ -824,7 +824,7 @@ void ovc25_claimFromNeighbour(void)
   int diArg;
   uint16_t curSeg = _SS;
   
-  candRec = in_AX;
+  candRec = axSeg;
   if (seenCount <= candRec) {
     OVC25_5b66_131f_entry();
     return;

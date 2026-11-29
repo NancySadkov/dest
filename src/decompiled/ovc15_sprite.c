@@ -869,13 +869,13 @@ uint8_t * __cdecl16far ovc15_copyTextCapitalized(char *text,uint16_t arg2,uint16
   size_t textLen;           /* strlen of the input text */
   byte *bufPtr;             /* ovr_stshRealloc's buffer */
   byte *result;             /* upperTextOfs, which the function returns */
-  uint16_t in_DX;
+  uint16_t dxSeg;         /* the segment the image holds in DX at entry */
   uint16_t textSeg;         /* the segment of the input text */
   
   textLen = strlen((char *)CONCAT22(textSeg,text));
   bufPtr = ovr_stshRealloc((uint32_t)upperTextOfs,(ulong)(textLen + 1));
-  upperTextOfs = (byte *)CONCAT22(in_DX,bufPtr);
-  strcpy((char *)CONCAT22(in_DX,bufPtr),(char *)CONCAT22(textSeg,text));
+  upperTextOfs = (byte *)CONCAT22(dxSeg,bufPtr);
+  strcpy((char *)CONCAT22(dxSeg,bufPtr),(char *)CONCAT22(textSeg,text));
   upperCh = toupper((int)(char)*upperTextOfs);
   *upperTextOfs = upperCh;
   result = upperTextOfs;

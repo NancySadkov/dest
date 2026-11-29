@@ -14,7 +14,7 @@ void __cdecl16far init_assets1(bool grab)
 {
   stg_tmp_t far *lbmTmp;
   far_t *rleRec;
-  uint16_t in_DX;
+  uint16_t dxSeg;         /* the segment the image holds in DX at entry */
   uint16_t rleSeg;
   uint16_t rleSeg2;
   uint16_t rleSeg3;
@@ -528,7 +528,7 @@ void __cdecl16far init_assets1(bool grab)
     ovr_stshStubifyBld(0xb1);
     ovr_stshStubifyBld(0xb4);
     BldGfxNormal[0x225].ofs = (uint16_t)ovr_stshAllocStub();
-    BldGfxNormal[0x225].seg = in_DX;
+    BldGfxNormal[0x225].seg = dxSeg;
     BldGfxNormal[0x226].ofs = (uint16_t)ovr_stshAllocStub();
     BldGfxNormal[0x226].seg = rleSeg;
     BldGfxNormal[0x227].ofs = (uint16_t)ovr_stshAllocStub();

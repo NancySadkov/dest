@@ -1122,14 +1122,14 @@ void __cdecl16far init_resetGameState(void)
 uint __cdecl16far init_getMapCell(int x,int y,uint16_t arg3)
 
 {
-  uint in_AX;
+  uint axHi;              /* the high byte the image holds in AX at entry */
   uint retVal;              /* the packed value every return path produces */
   
   if ((((x < 0x94) && (-1 < x)) && (y < 0x3c)) && (-1 < y)) {
     retVal = CONCAT11((char)((uint)(y * 0x94) >> 8),(*(byte (*) [59] [148])GMapCells)[y][x]);
   }
   else {
-    retVal = in_AX & 0xff00;
+    retVal = axHi & 0xff00;
   }
   return retVal;
 }
@@ -1158,7 +1158,7 @@ void __cdecl16far init_setMapCell(int x,int y,byte cell)
 uint __cdecl16far init_getMapFlags(int x,int y)
 
 {
-  uint in_AX;
+  uint axHi;              /* the high byte the image holds in AX at entry */
   uint retVal;              /* the packed value every return path produces */
   
   if ((((x < 0x94) && (-1 < x)) && (y < 0x3c)) && (-1 < y)) {
@@ -1166,7 +1166,7 @@ uint __cdecl16far init_getMapFlags(int x,int y)
             0xff03;
   }
   else {
-    retVal = in_AX & 0xff00;
+    retVal = axHi & 0xff00;
   }
   return retVal;
 }
@@ -1537,7 +1537,7 @@ void __cdecl16far init_grayscale_palette(void)
 {
   stg_tmp_t *loadedGfx;     /* the palette source ovr_stshLoadGfx returns */
   uint16_t max_c;
-  uint16_t in_DX;
+  uint16_t dxSeg;         /* the segment the image holds in DX at entry */
   uint16_t i;
   far_t dst;
   far_t handle;
@@ -1549,7 +1549,7 @@ void __cdecl16far init_grayscale_palette(void)
   F_SCOPY(far_from_u32((uint32_t)(0x2410050e)),dst,11);
   if (GrayscalePalette.ofs == 0 && GrayscalePalette.seg == 0) {
     GrayscalePalette.ofs = (uint16_t)ovr_stshAlloc(0x100);
-    GrayscalePalette.seg = in_DX;
+    GrayscalePalette.seg = dxSeg;
   }
   handle.seg = Lbm_nwpanel1.seg;
   handle.ofs = Lbm_nwpanel1.ofs;

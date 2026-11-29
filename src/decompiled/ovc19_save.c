@@ -14,7 +14,7 @@
 int __cdecl16far save_readBlock(int handle,void *buf,uint16_t bufSeg,uint count)
 
 {
-  uint16_t in_AX;
+  uint16_t axHi;          /* the high byte the image holds in AX at entry */
   int result;               /* the value every return path produces */
   int readCount;            /* read's return, compared with the requested segment */
   byte segByte;             /* the high byte of readCount */
@@ -22,7 +22,7 @@ int __cdecl16far save_readBlock(int handle,void *buf,uint16_t bufSeg,uint count)
   int handleArg;            /* the file handle, read from the stack */
   
   if ((*(uint16_t *)((uint8_t *)&(buf) + 2)) == 0) {
-    result = CONCAT11((char)((uint)in_AX >> 8),1);
+    result = CONCAT11((char)((uint)axHi >> 8),1);
   }
   else {
     readCount = read(handleArg,buf,siArg);
@@ -374,14 +374,14 @@ undefined1 __cdecl16far save_loadArchiveGame(void)
 int __cdecl16far save_writeBlock(int handle,void *buf,uint16_t bufSeg,uint16_t count)
 
 {
-  uint16_t in_AX;
+  uint16_t axHi;          /* the high byte the image holds in AX at entry */
   int retVal;               /* the value every return path produces */
   uint16_t written;
   byte writtenHi;
   int handleArg;            /* the file handle, read from the stack */
   
   if ((*(uint16_t *)((uint8_t *)&(buf) + 2)) == 0) {
-    retVal = CONCAT11((char)((uint)in_AX >> 8),1);
+    retVal = CONCAT11((char)((uint)axHi >> 8),1);
   }
   else {
     written = write(handleArg,(void *)CONCAT22((void *)buf,handle),(*(uint16_t *)((uint8_t *)&(buf) + 2)));

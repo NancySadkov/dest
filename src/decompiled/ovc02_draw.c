@@ -736,7 +736,7 @@ void __cdecl16far draw_toolbarLabels(void)
   void *blitBuf;
   uint16_t *menuEntry;
   char *text;
-  uint16_t in_DX;
+  uint16_t dxSeg;         /* the segment the image holds in DX at entry */
   uint16_t segWord;
   byte *textOfs;
   uint16_t seg;
@@ -750,9 +750,9 @@ void __cdecl16far draw_toolbarLabels(void)
   
   if (!GameRunning) {
     blitBuf = ovr_stshAlloc(0xfa0f);
-    ptr.seg = in_DX;
+    ptr.seg = dxSeg;
     ptr.ofs = (uint16_t)blitBuf;
-    segWord = in_DX;
+    segWord = dxSeg;
     ovr_alignToSeg(ptr);
     dst.seg = segWord;
     dst.ofs = 0x4826;
@@ -806,7 +806,7 @@ void __cdecl16far draw_toolbarLabels(void)
     }
     ovr_blitRaw(0xe6,0x39,0x13a,0x71,TextBlitDstSeg,0xa000);
     TextBlitDstSeg = 0xa000;
-    handle.seg = in_DX;
+    handle.seg = dxSeg;
     handle.ofs = (uint16_t)blitBuf;
     ovr_stshFree(handle);
   }

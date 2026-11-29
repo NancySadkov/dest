@@ -385,7 +385,7 @@ void __cdecl16far ovc41_debugDumpGrids(void)
 uint __cdecl16far ovc41_settleAgentCombat(agnt_t far *a,agnt_t far *b,uint16_t arg3)
 
 {
-  uint in_AX;
+  uint axHi;              /* the high byte the image holds in AX at entry */
   uint retVal;              /* the packed value every return path produces */
   int ownerOfs;
   byte ofsHi;
@@ -393,7 +393,7 @@ uint __cdecl16far ovc41_settleAgentCombat(agnt_t far *a,agnt_t far *b,uint16_t a
   
   agnt = (agnt_t far *)b;
   if (agnt->combatState == 0x2) {
-    retVal = in_AX & 0xff00;
+    retVal = axHi & 0xff00;
   }
   else {
     if ((a != (agnt_t far *)0x0) && (((agnt_t far *)a)->gdata->ai == ((agnt_t far *)a)->faction)) {

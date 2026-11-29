@@ -403,12 +403,12 @@ uint __cdecl16far ovc27_rollAgainstLevel(agnt_t far *agnt,uint32_t reqRecord,int
 int __cdecl16far ovc27_levelRoll(byte level,byte threshold)
 
 {
-  uint16_t in_AX;
+  uint16_t axHi;          /* the high byte the image holds in AX at entry */
   byte ahByte;              /* the caller's AH, kept for the two returns */
   int result;               /* the value every return path produces */
   uint16_t randVal;
   
-  ahByte = (byte)((uint)in_AX >> 8);
+  ahByte = (byte)((uint)axHi >> 8);
   if (level < threshold) {
     result = (uint)ahByte << 8;
   }
@@ -518,7 +518,7 @@ uint __cdecl16far ovc27_compute2(agnt_t far *agnt,int param,uint16_t arg3,uint16
 uint __cdecl16far ovc27_pickRandomTarget(agnt_t far *agnt)
 
 {
-  uint in_AX;
+  uint axHi;              /* the high byte the image holds in AX at entry */
   uint result;
   uint16_t rollResult;
   uint16_t pick;
@@ -527,7 +527,7 @@ uint __cdecl16far ovc27_pickRandomTarget(agnt_t far *agnt)
   byte count;
   
   if (((agnt_t far *)agnt)->target == 0xff) {
-    result = in_AX & 0xff00;
+    result = axHi & 0xff00;
   }
   else {
     _fmemset(MK_FP(_SS, &indexMap), 0, 0xf);

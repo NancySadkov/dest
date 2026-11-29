@@ -977,7 +977,7 @@ char_sheet_t * __cdecl16far chargen(void)
   int entryPos;
   int nameOfs;
   uint dlgResult;
-  uint in_DX;
+  uint dxSeg;             /* the segment the image holds in DX at entry */
   uint16_t widths;
   int entryIdx;
   char itemHotkeys [11];
@@ -999,7 +999,7 @@ char_sheet_t * __cdecl16far chargen(void)
   ovr_fmFreeAudio(1);
   ovr_ovc13_redrawPanelCells();
   sheet = ovr_stshAlloc(0xae);
-  sheetSeg = in_DX;
+  sheetSeg = dxSeg;
   do {
     while( true ) {
       _fmemset(MK_FP(sheetSeg, (uint16_t)sheet), 0, 0xae);

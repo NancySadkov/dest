@@ -263,7 +263,7 @@ constr_compute1(uint8_t cornerA,uint8_t cornerB,uint8_t cornerC,byte flags,byte 
 
 {
   char cornerRes;           /* ovr_driver_compute1's verdict */
-  uint16_t in_AX;
+  uint16_t axHi;          /* the high byte the image holds in AX at entry */
   uint16_t retVal;          /* the packed value every return path produces */
   undefined1 extraout_AH;
   
@@ -272,7 +272,7 @@ constr_compute1(uint8_t cornerA,uint8_t cornerB,uint8_t cornerC,byte flags,byte 
     retVal = CONCAT11(extraout_AH,cornerRes);
   }
   else {
-    retVal = CONCAT11((char)((uint)in_AX >> 8),0xe2);
+    retVal = CONCAT11((char)((uint)axHi >> 8),0xe2);
   }
   return retVal;
 }
@@ -288,7 +288,7 @@ constr_compute2(uint8_t cornerA,uint8_t cornerB,uint8_t cornerC,byte flags,byte 
 
 {
   char cornerRes;           /* ovr_driver_compute2's verdict */
-  uint16_t in_AX;
+  uint16_t axHi;          /* the high byte the image holds in AX at entry */
   uint16_t retVal;          /* the packed value every return path produces */
   undefined1 extraout_AH;
   
@@ -297,7 +297,7 @@ constr_compute2(uint8_t cornerA,uint8_t cornerB,uint8_t cornerC,byte flags,byte 
     retVal = CONCAT11(extraout_AH,cornerRes);
   }
   else {
-    retVal = CONCAT11((char)((uint)in_AX >> 8),0xe2);
+    retVal = CONCAT11((char)((uint)axHi >> 8),0xe2);
   }
   return retVal;
 }
@@ -981,12 +981,12 @@ void __cdecl16far constr_flushDirtyRects(void)
 
 {
   void *pvVar1;
-  uint16_t in_DX;
+  uint16_t dxSeg;         /* the segment the image holds in DX at entry */
   far_t ptr;
   far_t handle;
   
   pvVar1 = ovr_stshAlloc(0xfa0f);
-  ptr.seg = in_DX;
+  ptr.seg = dxSeg;
   ptr.ofs = (uint16_t)pvVar1;
   ovr_alignToSeg(ptr);
   ovr_miceRestoreArea((brect_t *)BlitRects,0);
@@ -999,7 +999,7 @@ void __cdecl16far constr_flushDirtyRects(void)
   blitRect((brect_t *)(BlitRects + 3),0);
   BlitRects[3].seg = 0xa000;
   BlitRects[0].seg = 0xa000;
-  handle.seg = in_DX;
+  handle.seg = dxSeg;
   handle.ofs = (uint16_t)pvVar1;
   ovr_stshFree(handle);
   return;
@@ -1015,12 +1015,12 @@ void __cdecl16far constr_redrawTiles(void)
 
 {
   void *pvVar1;
-  uint16_t in_DX;
+  uint16_t dxSeg;         /* the segment the image holds in DX at entry */
   far_t ptr;
   far_t handle;
   
   pvVar1 = ovr_stshAlloc(0xfa0f);
-  ptr.seg = in_DX;
+  ptr.seg = dxSeg;
   ptr.ofs = (uint16_t)pvVar1;
   ovr_alignToSeg(ptr);
   ovr_miceRestoreArea((brect_t *)(BlitRects + 3),0);
@@ -1029,7 +1029,7 @@ void __cdecl16far constr_redrawTiles(void)
   blitRect((brect_t *)(BlitRects + 3),0);
   ovr_miceUpdate();
   BlitRects[3].seg = 0xa000;
-  handle.seg = in_DX;
+  handle.seg = dxSeg;
   handle.ofs = (uint16_t)pvVar1;
   ovr_stshFree(handle);
   return;
@@ -1045,12 +1045,12 @@ void __cdecl16far constr_drawBuildScreen(void)
 
 {
   void *pvVar1;
-  uint16_t in_DX;
+  uint16_t dxSeg;         /* the segment the image holds in DX at entry */
   far_t ptr;
   far_t handle;
   
   pvVar1 = ovr_stshAlloc(0xfa0f);
-  ptr.seg = in_DX;
+  ptr.seg = dxSeg;
   ptr.ofs = (uint16_t)pvVar1;
   ovr_alignToSeg(ptr);
   GGameState = 0x22;
@@ -1060,7 +1060,7 @@ void __cdecl16far constr_drawBuildScreen(void)
   blitRect((brect_t *)(BlitRects + 3),0);
   BlitRects[3].seg = 0xa000;
   BlitRects[0].seg = 0xa000;
-  handle.seg = in_DX;
+  handle.seg = dxSeg;
   handle.ofs = (uint16_t)pvVar1;
   ovr_stshFree(handle);
   return;

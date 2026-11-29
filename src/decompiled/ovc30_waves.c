@@ -172,7 +172,7 @@ uint __cdecl16far ovc30_createLeader(byte gindex,uint16_t x,uint16_t y)
   uint newIdx;
   uint16_t genderRoll;
   far_t far *ringText;
-  uint in_DX;
+  uint dxSeg;             /* the segment the image holds in DX at entry */
   byte partyIndex;
   uint count;
   char_sheet_t *sheet;
@@ -197,10 +197,10 @@ uint __cdecl16far ovc30_createLeader(byte gindex,uint16_t x,uint16_t y)
     sheet = ovr_stshAlloc(0xae);
     count = (uint)GLeaderCount;
     newIdx = (uint)GLeaderCount;
-    ((uint16_t *)(newIdx * 4))[1] = in_DX;
+    ((uint16_t *)(newIdx * 4))[1] = dxSeg;
     *(uint16_t *)(newIdx * 4) = (uint16_t)sheet;   /* hand fix: store of the far pointer's offset half */
     GLeaderCount = GLeaderCount + 1;
-    sheetSeg = in_DX;
+    sheetSeg = dxSeg;
   }
   _fmemset(MK_FP(sheetSeg, (uint16_t)sheet), 0, 0xae);
   partyIndex = (byte)count;

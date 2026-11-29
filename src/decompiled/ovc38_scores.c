@@ -242,7 +242,7 @@ void __cdecl16far ovc38_storeScoreEntry(void)
   int16_t scanResult;
   size_t nameLen;
   void *nameBlk;
-  uint16_t in_DX;
+  uint16_t dxSeg;         /* the segment the image holds in DX at entry */
   uint16_t slotWord;
   int slotIdx;
   uint16_t far *slotPtr;
@@ -257,7 +257,7 @@ void __cdecl16far ovc38_storeScoreEntry(void)
   
   if ((GHighScoreSaved == '\0') && (leaderIdx = ovr_manage_findFirstLeader(), leaderIdx != 0xff)) {
     pvStack_8 = ovr_stshAlloc(0x18);
-    blkSeg = in_DX;
+    blkSeg = dxSeg;
     blk = (uint8_t far *)MK_FP(blkSeg,(uint16_t)pvStack_8);
     entries.seg = blkSeg;
     entries.ofs = (uint16_t)pvStack_8;
