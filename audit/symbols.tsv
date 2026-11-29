@@ -1984,8 +1984,8 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 22d3:0034	OVR06	ovr_blitGfxRect	Function	false
 22d3:0039	OVR06	ovr_stshRleSub	Function	false
 22d3:003e	OVR06	ovr_gfxRlePrepare	Function	false
-22d3:0043	OVR06	ovr_blit_usesBlitGfxN	Function	false
-22d3:0048	OVR06	ovr_blit_usesStExit	Function	false
+22d3:0043	OVR06	ovr_blit_gradientV	Function	false
+22d3:0048	OVR06	ovr_blit_gradientLine	Function	false
 22d3:004d	OVR06	ovr_gfxInitRand	Function	false
 22d3:0052	OVR06	ovr_blit_usesBlitGfxN2	Function	false
 22d3:0061	OVR06	ovr_blitGfxN	Function	false
@@ -2269,7 +2269,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 23ac:0034	OVR33	ovr_stats_drawStatsPanel	Function	false
 23ac:003e	OVR33	ovr_stats_openCastlePanel	Function	false
 23ac:0048	OVR33	ovr_stats_compute4	Function	false
-23b6:0020	OVR34	ovr_unit_usesAlignUp4	Function	false
+23b6:0020	OVR34	ovr_unit_markVisibility	Function	false
 23b6:0025	OVR34	ovr_ui_textDefineRegionCommand	Function	false
 23b6:002a	OVR34	ovr_unit_usesGUnits	Function	false
 23ba:0025	OVR35	ovr_bldng_strangeChar	Function	false
@@ -2288,7 +2288,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 23c8:0020	OVR38	ovr_ovc38_usesStshAlloc	Function	false
 23c8:0025	OVR38	ovr_ovc38_showAchievements	Function	false
 23cc:0020	OVR39	ovr_ovc39_textHalflingCastle	Function	false
-23d0:0020	OVR40	ovr_ovc40_usesAlignToSeg	Function	false
+23d0:0020	OVR40	ovr_ovc40_showBackdropScreen	Function	false
 23d0:0025	OVR40	ovr_setSeasonPalette	Function	false
 23d0:002a	OVR40	ovr_ovc40_fadePaletteToBlack	Function	false
 23d0:002f	OVR40	ovr_ovc40_loadSeasonPalette	Function	false
@@ -5738,7 +5738,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 317e:0d21	OVC06_blit.c	L_blitGfxRect_0D21	Label	false
 317e:0d62	OVC06_blit.c	L_blitGfxRect_0D62	Label	false
 317e:0db3	OVC06_blit.c	L_blitGfxRect_0DB3	Label	false
-317e:0db7	OVC06_blit.c	blit_usesBlitGfxN	Function	false
+317e:0db7	OVC06_blit.c	blit_gradientV	Function	false
 317e:0df2	OVC06_blit.c	L_blit_317e_0db7_0DF2	Label	false
 317e:0e0f	OVC06_blit.c	L_blit_317e_0db7_0E0F	Label	false
 317e:0e3c	OVC06_blit.c	L_blit_317e_0db7_0E3C	Label	false
@@ -5754,7 +5754,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 317e:0f6b	OVC06_blit.c	L_blit_317e_0ebe_0F6B	Label	false
 317e:0f6e	OVC06_blit.c	L_blit_317e_0ebe_0F6E	Label	false
 317e:0f79	OVC06_blit.c	L_blit_317e_0ebe_0F79	Label	false
-317e:0f7d	OVC06_blit.c	blit_usesStExit	Function	false
+317e:0f7d	OVC06_blit.c	blit_gradientLine	Function	false
 317e:0fc6	OVC06_blit.c	L_blit_317e_0f7d_0FC6	Label	false
 317e:0fd1	OVC06_blit.c	L_blit_317e_0f7d_0FD1	Label	false
 317e:0fdd	OVC06_blit.c	L_blit_317e_0f7d_0FDD	Label	false
@@ -10042,7 +10042,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 5b66:037d	OVC25	L_OVC25_5b66_028d_037D	Label	false
 5b66:0387	OVC25	L_OVC25_5b66_028d_0387	Label	false
 5b66:0389	OVC25	L_OVC25_5b66_028d_0389	Label	false
-5b66:038d	OVC25	ovc25_usesAlignUp43	Function	false
+5b66:038d	OVC25	ovc25_fillColumn	Function	false
 5b66:03a1	OVC25	L_OVC25_5b66_038d_03A1	Label	false
 5b66:03ab	OVC25	L_OVC25_5b66_038d_03AB	Label	false
 5b66:03cb	OVC25	L_OVC25_5b66_038d_03CB	Label	false
@@ -11189,7 +11189,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 6616:0092	OVC34_unit.c	L_unit_6616_0000_0092	Label	false
 6616:0094	OVC34_unit.c	L_unit_6616_0000_0094	Label	false
 6616:00d2	OVC34_unit.c	L_unit_6616_0000_00D2	Label	false
-6616:00d8	OVC34_unit.c	unit_usesAlignUp4	Function	false
+6616:00d8	OVC34_unit.c	unit_markVisibility	Function	false
 6616:00ec	OVC34_unit.c	L_unit_6616_00d8_00EC	Label	false
 6616:011b	OVC34_unit.c	L_unit_6616_00d8_011B	Label	false
 6616:0155	OVC34_unit.c	L_unit_6616_00d8_0155	Label	false
@@ -11644,7 +11644,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 69c8:0485	OVC40	L_OVC40_69c8_047f_0485	Label	false
 69c8:049b	OVC40	L_OVC40_69c8_047f_049B	Label	false
 69c8:04a8	OVC40	L_OVC40_69c8_047f_04A8	Label	false
-69c8:04c6	OVC40	ovc40_usesAlignToSeg	Function	false
+69c8:04c6	OVC40	ovc40_showBackdropScreen	Function	false
 69c8:055b	OVC40	L_OVC40_69c8_04c6_055B	Label	false
 69c8:05a0	OVC40	L_OVC40_69c8_04c6_05A0	Label	false
 69c8:05a4	OVC40	L_OVC40_69c8_04c6_05A4	Label	false
@@ -12975,7 +12975,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 81b9:3e80	OVC48	L_init_assets2_3E80	Label	false
 81b9:3e84	OVC48	grabBldLbm2	Function	false
 81b9:43f1	OVC48	stshAllocBldStubs2	Function	false
-8699:0000	OVC49	ovc49_usesFrameIndex	Function	false
+8699:0000	OVC49	ovc49_agentAtCell	Function	false
 8699:0024	OVC49	L_OVC49_8699_0000_0024	Label	false
 8699:0074	OVC49	L_OVC49_8699_0000_0074	Label	false
 8699:007f	OVC49	L_OVC49_8699_0000_007F	Label	false

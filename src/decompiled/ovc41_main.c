@@ -864,7 +864,7 @@ void __cdecl16far ovc41_teardownGame(char playSound)
   if (((playSound != '\0') && (CFG_Sfx != '1')) && (CFG_Sfx != '4')) {
     ovr_play_sfx(6,0,0);
   }
-  ovr_unit_usesAlignUp4();
+  ovr_unit_markVisibility();
   GOngoingBattle = GBattleMode;
   if (GBattleMode == '\0') {
     arenaRes = ovr_draw_textArena();

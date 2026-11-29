@@ -466,7 +466,7 @@ uint16_t __cdecl16far run_demo(void)
   far_t palette_17;
   byte immediateFlag;       /* 0x10, a timeout that is always satisfied by the < 2 test */
   byte fliRes;              /* ovr_ovc43_playFli's result */
-  byte alignRes;            /* ovr_ovc40_usesAlignToSeg's result */
+  byte alignRes;            /* ovr_ovc40_showBackdropScreen's result */
   char *textPtr;
   uint16_t nameSeg;         /* the segment of a 4-byte name record (strcpy source) */
   uint16_t mouseRes;        /* ovc42_waitForInput's result, tested < 2 */
@@ -861,7 +861,7 @@ uint16_t __cdecl16far run_demo(void)
                                               palette_11.ofs = (uint16_t)palette;
                                               (*(uint8_t *)((uint8_t *)&(palette_11.seg) + 1)) = ssHi;
                                               ovr_ovc40_fadePaletteToBlack(palette_11);
-                                              alignRes = ovr_ovc40_usesAlignToSeg
+                                              alignRes = ovr_ovc40_showBackdropScreen
                                                                 ('\x04',(char *)0x7174,0x2410,
                                                                  (char *)0x7174,
                                                                  0x2410,2,0x74,0x10,0x74,0x10);

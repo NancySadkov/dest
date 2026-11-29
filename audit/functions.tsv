@@ -323,8 +323,8 @@ address	block	name	size	default
 22d3:0034	OVR06	ovr_blitGfxRect	5	false
 22d3:0039	OVR06	ovr_stshRleSub	5	false
 22d3:003e	OVR06	ovr_gfxRlePrepare	5	false
-22d3:0043	OVR06	ovr_blit_usesBlitGfxN	5	false
-22d3:0048	OVR06	ovr_blit_usesStExit	5	false
+22d3:0043	OVR06	ovr_blit_gradientV	5	false
+22d3:0048	OVR06	ovr_blit_gradientLine	5	false
 22d3:004d	OVR06	ovr_gfxInitRand	5	false
 22d3:0052	OVR06	ovr_blit_usesBlitGfxN2	5	false
 22d3:0061	OVR06	ovr_blitGfxN	5	false
@@ -608,7 +608,7 @@ address	block	name	size	default
 23ac:0034	OVR33	ovr_stats_drawStatsPanel	5	false
 23ac:003e	OVR33	ovr_stats_openCastlePanel	5	false
 23ac:0048	OVR33	ovr_stats_compute4	5	false
-23b6:0020	OVR34	ovr_unit_usesAlignUp4	5	false
+23b6:0020	OVR34	ovr_unit_markVisibility	5	false
 23b6:0025	OVR34	ovr_ui_textDefineRegionCommand	5	false
 23b6:002a	OVR34	ovr_unit_usesGUnits	5	false
 23ba:0025	OVR35	ovr_bldng_strangeChar	5	false
@@ -627,7 +627,7 @@ address	block	name	size	default
 23c8:0020	OVR38	ovr_ovc38_usesStshAlloc	5	false
 23c8:0025	OVR38	ovr_ovc38_showAchievements	5	false
 23cc:0020	OVR39	ovr_ovc39_textHalflingCastle	5	false
-23d0:0020	OVR40	ovr_ovc40_usesAlignToSeg	5	false
+23d0:0020	OVR40	ovr_ovc40_showBackdropScreen	5	false
 23d0:0025	OVR40	ovr_setSeasonPalette	5	false
 23d0:002a	OVR40	ovr_ovc40_fadePaletteToBlack	5	false
 23d0:002f	OVR40	ovr_ovc40_loadSeasonPalette	5	false
@@ -812,9 +812,9 @@ address	block	name	size	default
 317e:08ba	OVC06_blit.c	copyGrayscalePalette	51	false
 317e:08ed	OVC06_blit.c	gfxRlePrepare	773	false
 317e:0bf2	OVC06_blit.c	blitGfxRect	453	false
-317e:0db7	OVC06_blit.c	blit_usesBlitGfxN	263	false
+317e:0db7	OVC06_blit.c	blit_gradientV	263	false
 317e:0ebe	OVC06_blit.c	blit_compute1	191	false
-317e:0f7d	OVC06_blit.c	blit_usesStExit	627	false
+317e:0f7d	OVC06_blit.c	blit_gradientLine	627	false
 317e:11f0	OVC06_blit.c	gfxInitRand	80	false
 317e:1240	OVC06_blit.c	blit_usesBlitGfxN2	519	false
 32c9:0000	OVC07	ovc07_swapWords	38	false
@@ -1210,7 +1210,7 @@ address	block	name	size	default
 5b66:0000	OVC25	ovc25_usesAlignUp4	255	false
 5b66:00ff	OVC25	ovc25_usesAlignUp42	398	false
 5b66:028d	OVC25	ovc25_textArena	256	false
-5b66:038d	OVC25	ovc25_usesAlignUp43	419	false
+5b66:038d	OVC25	ovc25_fillColumn	419	false
 5b66:0530	OVC25	ovc25_usesAlignUp44	498	false
 5b66:0722	OVC25	ovc25_findUnitCell	237	false
 5b66:080f	OVC25	ovc25_usesEntityCount	78	false
@@ -1321,7 +1321,7 @@ address	block	name	size	default
 6386:232d	OVC33_stats.c	stats_openCastlePanel	405	false
 6386:24c2	OVC33_stats.c	drawString	263	false
 6616:0000	OVC34_unit.c	unit_usesGUnits	216	false
-6616:00d8	OVC34_unit.c	unit_usesAlignUp4	741	false
+6616:00d8	OVC34_unit.c	unit_markVisibility	741	false
 6616:03bd	OVC34_unit.c	keyprocessor_usesBiosKeyAvail	716	false
 6616:0689	OVC34_unit.c	ui_textDefineRegionCommand	2636	false
 6616:10d5	OVC34_unit.c	unit_usesAlignUp42	505	false
@@ -1362,7 +1362,7 @@ address	block	name	size	default
 69c8:0317	OVC40	ovc40_loadSeasonPalette	92	false
 69c8:0373	OVC40	ovc40_drawBackdrop	268	false
 69c8:047f	OVC40	ovc40_flushInput	71	false
-69c8:04c6	OVC40	ovc40_usesAlignToSeg	1717	false
+69c8:04c6	OVC40	ovc40_showBackdropScreen	1717	false
 6a8f:0000	OVC41	ovc41_pluralSuffix	23	false
 6a8f:0017	OVC41	ovc41_compute2	23	false
 6a8f:002e	OVC41	ovc41_compute3	317	false
@@ -1462,7 +1462,7 @@ address	block	name	size	default
 81b9:0086	OVC48	init_assets2	15870	false
 81b9:3e84	OVC48	grabBldLbm2	1389	false
 81b9:43f1	OVC48	stshAllocBldStubs2	604	false
-8699:0000	OVC49	ovc49_usesFrameIndex	878	false
+8699:0000	OVC49	ovc49_agentAtCell	878	false
 8699:036e	OVC49	ovc49_usesFrameIndex2	878	false
 8699:06dc	OVC49	ovc49_usesStExit	365	false
 8699:0849	OVC49	ovc49_compute1	43	false

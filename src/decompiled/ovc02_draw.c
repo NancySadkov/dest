@@ -497,7 +497,7 @@ uint16_t __cdecl16far gameProcessKey(void)
     else if ((key == 0x1300) && (VideoFlag_2410_0167 == 0)) {
       VideoFlag_2410_0167 = 1;
       ovr_miceBlitRect((brect_t *)(BlitRects + 1),0x10);
-      ovr_ovc40_usesAlignToSeg
+      ovr_ovc40_showBackdropScreen
                 ('\0',(char *)"WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",0x2410,(char *)"Archduchess",0x2410,0,0,0,0,0);
       ovr_miceRestoreArea((brect_t *)(BlitRects + 1),0x10);
       VideoFlag_2410_0167 = 0;

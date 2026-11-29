@@ -1881,7 +1881,7 @@ void __cdecl16far upd_updateUnits(void)
     }
     EntityScanPos = idx;
     mapDirty = 1;
-    ovr_unit_usesAlignUp4();
+    ovr_unit_markVisibility();
     GGameState = 0x44;
     if (DebugVerbose != false) {
       printf("%d \r",GGameState);

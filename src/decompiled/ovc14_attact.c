@@ -1527,7 +1527,7 @@ void __cdecl16far attact_usesUpdSeason(void)
       }
       ovr_ovc22_spawnForLeaders();
       ovr_season_usesGPromotableCount();
-      ovr_unit_usesAlignUp4();
+      ovr_unit_markVisibility();
       ovr_updSeason();
     }
     if (GTimeHi != '\0') {

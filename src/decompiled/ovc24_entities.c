@@ -636,7 +636,7 @@ L_OVC24_5943_112e_1255:
         _fmemset(MK_FP(_SS, &flagMask), 0, 2);
         if (side == 0) {
           probeOfs = (uint)(GLeaderSheets[leaderIndex])->classStr * 0x95;
-          ovr_ovc40_usesAlignToSeg
+          ovr_ovc40_showBackdropScreen
                     ('\x01',(char *)*(uint16_t *)((int)&worldMenuLabels[0].seg + 1 + probeOfs),*(uint16_t *)((int)&worldMenuLabels[1].ofs + 1 + probeOfs),(char *)0x0,0,4,0,0,0,0);
         }
         else {
@@ -655,12 +655,12 @@ L_OVC24_5943_112e_1255:
             }
             if (gameOver == '\0') {
               probeOfs = (uint)(GLeaderSheets[leaderIndex])->classStr * 0x95;
-              ovr_ovc40_usesAlignToSeg
+              ovr_ovc40_showBackdropScreen
                         ('\x03',(char *)*(uint16_t *)((int)&worldMenuLabels[0].seg + 1 + probeOfs),*(uint16_t *)((int)&worldMenuLabels[1].ofs + 1 + probeOfs),(char *)0x0,0,6,0,0,0,0);
             }
             else {
               probeOfs = (uint)(GLeaderSheets[leaderIndex])->classStr * 0x95;
-              ovr_ovc40_usesAlignToSeg
+              ovr_ovc40_showBackdropScreen
                         ('\x02',(char *)*(uint16_t *)((int)&worldMenuLabels[0].seg + 1 + probeOfs),*(uint16_t *)((int)&worldMenuLabels[1].ofs + 1 + probeOfs),(char *)0x0,0,5,0,0,0,0);
             }
           }

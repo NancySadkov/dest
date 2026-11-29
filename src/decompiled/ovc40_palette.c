@@ -224,7 +224,7 @@ void __cdecl16far ovc40_flushInput(void)
 }
 /* 69c8:04c6 */
 char __cdecl16far
-ovc40_usesAlignToSeg
+ovc40_showBackdropScreen
           (char backdropIndex,char *capTextOfs,uint16_t capTextSeg,char *textOfs,uint16_t textSeg,byte formatIndex,uint16_t arg7,uint16_t arg8,uint16_t arg9,uint16_t arg10)
 {
   char waitTmp;            /* the countdown value before it is stored */

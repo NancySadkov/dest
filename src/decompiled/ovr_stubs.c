@@ -85,8 +85,8 @@
 /* 22d3:0034 -> blitGfxRect */
 /* 22d3:0039 -> stshRleSub */
 /* 22d3:003e -> gfxRlePrepare */
-/* 22d3:0043 -> blit_usesBlitGfxN */
-/* 22d3:0048 -> blit_usesStExit */
+/* 22d3:0043 -> blit_gradientV */
+/* 22d3:0048 -> blit_gradientLine */
 /* 22d3:004d -> gfxInitRand */
 /* 22d3:0052 -> blit_usesBlitGfxN2 */
 /* 22d3:0061 -> blitGfxN */
@@ -370,7 +370,7 @@
 /* 23ac:0034 -> stats_drawStatsPanel */
 /* 23ac:003e -> stats_openCastlePanel */
 /* 23ac:0048 -> stats_compute4 */
-/* 23b6:0020 -> unit_usesAlignUp4 */
+/* 23b6:0020 -> unit_markVisibility */
 /* 23b6:0025 -> ui_textDefineRegionCommand */
 /* 23b6:002a -> unit_usesGUnits */
 /* 23ba:0025 -> bldng_strangeChar */
@@ -389,7 +389,7 @@
 /* 23c8:0020 -> ovc38_usesStshAlloc */
 /* 23c8:0025 -> ovc38_showAchievements */
 /* 23cc:0020 -> ovc39_textHalflingCastle */
-/* 23d0:0020 -> ovc40_usesAlignToSeg */
+/* 23d0:0020 -> ovc40_showBackdropScreen */
 /* 23d0:0025 -> setSeasonPalette */
 /* 23d0:002a -> ovc40_fadePaletteToBlack */
 /* 23d0:002f -> ovc40_loadSeasonPalette */

@@ -96,7 +96,7 @@ uint __cdecl16far season_textHalflingCastle(uint8_t formatIndex)
         packed = (ulong)CONCAT12(formatIndex,_SS);
         textPtr = &text;
         capText = ovr_ovc15_capitalize(text2);
-        ovr_ovc40_usesAlignToSeg
+        ovr_ovc40_showBackdropScreen
                   ('\0',capText,(uint16_t)capTextSeg,(char *)textPtr,(uint16_t)packed,(byte)(packed >> 0x10),0,0,0,0);
         retHi = extraout_AH_01;
       }
@@ -104,7 +104,7 @@ uint __cdecl16far season_textHalflingCastle(uint8_t formatIndex)
         packed = (ulong)CONCAT12(formatIndex,_SS);
         textPtr = &text;
         capText = ovr_ovc15_capitalize(text2);
-        ovr_ovc40_usesAlignToSeg
+        ovr_ovc40_showBackdropScreen
                   ('\x02',capText,(uint16_t)capTextSeg,(char *)textPtr,(uint16_t)packed,(byte)(packed >> 0x10),0,0,0,0);
         retHi = extraout_AH_00;
       }

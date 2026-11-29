@@ -323,8 +323,8 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 22d3:0034	ovr_blitGfxRect	5	3	0	0	
 22d3:0039	ovr_stshRleSub	5	3	0	0	
 22d3:003e	ovr_gfxRlePrepare	5	4	0	0	
-22d3:0043	ovr_blit_usesBlitGfxN	5	3	0	0	
-22d3:0048	ovr_blit_usesStExit	5	3	0	0	
+22d3:0043	ovr_blit_gradientV	5	3	0	0	
+22d3:0048	ovr_blit_gradientLine	5	3	0	0	
 22d3:004d	ovr_gfxInitRand	5	3	0	0	
 22d3:0052	ovr_blit_usesBlitGfxN2	5	13	0	0	
 22d3:0061	ovr_blitGfxN	5	695	4	4	0x3fcd,0*1;near*1;0,0x2e*1;0x3fcd,3*1
@@ -608,7 +608,7 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 23ac:0034	ovr_stats_drawStatsPanel	5	8	0	0	
 23ac:003e	ovr_stats_openCastlePanel	5	9	0	0	
 23ac:0048	ovr_stats_compute4	5	722	1	1	near*1
-23b6:0020	ovr_unit_usesAlignUp4	5	3	0	0	
+23b6:0020	ovr_unit_markVisibility	5	3	0	0	
 23b6:0025	ovr_ui_textDefineRegionCommand	5	1	0	0	
 23b6:002a	ovr_unit_usesGUnits	5	592	1	1	near*1
 23ba:0025	ovr_bldng_strangeChar	5	3	0	0	
@@ -627,7 +627,7 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 23c8:0020	ovr_ovc38_usesStshAlloc	5	4	0	0	
 23c8:0025	ovr_ovc38_showAchievements	5	309	1	1	near*1
 23cc:0020	ovr_ovc39_textHalflingCastle	5	250	1	1	near*1
-23d0:0020	ovr_ovc40_usesAlignToSeg	5	3	0	0	
+23d0:0020	ovr_ovc40_showBackdropScreen	5	3	0	0	
 23d0:0025	ovr_setSeasonPalette	5	4	0	0	
 23d0:002a	ovr_ovc40_fadePaletteToBlack	5	4	0	0	
 23d0:002f	ovr_ovc40_loadSeasonPalette	5	4	0	0	
@@ -812,9 +812,9 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 317e:08ba	copyGrayscalePalette	51	51	0	0	
 317e:08ed	gfxRlePrepare	773	773	8	6	[bp-4]*2;0xe0,0x13d*2;0x170,0x20*1;0x108,0x20*1
 317e:0bf2	blitGfxRect	453	453	9	4	near*6;0x170,0x20*1;0,0x2747*1;0xe0,0x57*1
-317e:0db7	blit_usesBlitGfxN	263	263	2	2	0x120,0x2f*1;near*1
+317e:0db7	blit_gradientV	263	263	2	2	0x120,0x2f*1;near*1
 317e:0ebe	blit_compute1	191	191	0	0	
-317e:0f7d	blit_usesStExit	627	627	5	5	0x170,0x20*1;0x108,0x20*1;0x120,0x2f*1;[bp-4]*1
+317e:0f7d	blit_gradientLine	627	627	5	5	0x170,0x20*1;0x108,0x20*1;0x120,0x2f*1;[bp-4]*1
 317e:11f0	gfxInitRand	80	80	2	2	0,0x730*1;0x170,0x5c*1
 317e:1240	blit_usesBlitGfxN2	519	519	5	3	0x120,0x2f*2;near*2;0x120,0x2a*1
 32c9:0000	ovc07_swapWords	38	38	0	0	
@@ -1210,7 +1210,7 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 5b66:0000	ovc25_usesAlignUp4	255	255	4	1	0x1a8,0x43*4
 5b66:00ff	ovc25_usesAlignUp42	398	398	5	2	0x1a8,0x43*4;near*1
 5b66:028d	ovc25_textArena	256	256	2	1	0x1a8,0x43*2
-5b66:038d	ovc25_usesAlignUp43	419	419	5	2	0x1a8,0x43*4;near*1
+5b66:038d	ovc25_fillColumn	419	419	5	2	0x1a8,0x43*4;near*1
 5b66:0530	ovc25_usesAlignUp44	498	498	5	2	near*3;0x1a8,0x43*2
 5b66:0722	ovc25_findUnitCell	237	237	1	1	0x158,0x6b*1
 5b66:080f	ovc25_usesEntityCount	78	78	0	0	
@@ -1321,7 +1321,7 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 6386:232d	stats_openCastlePanel	405	405	16	15	0xe0,0xf2*2;0x170,0x43*1;0x100,0x25*1;0x118,0x2f*1
 6386:24c2	drawString	263	263	5	5	0,0x261e*1;0x118,0x34*1;0xf8,0x2f*1;0,0x2d9b*1
 6616:0000	unit_usesGUnits	216	216	1	1	0x138,0x61*1
-6616:00d8	unit_usesAlignUp4	741	741	8	4	0x1a8,0x43*4;0xe0,0x8e*2;0xe0,0x93*1;near*1
+6616:00d8	unit_markVisibility	741	741	8	4	0x1a8,0x43*4;0xe0,0x8e*2;0xe0,0x93*1;near*1
 6616:03bd	keyprocessor_usesBiosKeyAvail	716	716	5	3	0xe0,0x61*2;0xf0,0x7a*2;0x150,0x4d*1
 6616:0689	ui_textDefineRegionCommand	2636	2636	64	26	0x170,0x7a*6;0xf8,0x3e*6;0x128,0x25*5;0x230,0x39*5
 6616:10d5	unit_usesAlignUp42	505	505	9	4	0,0x261e*3;0x1a8,0x43*2;0,0x25f6*2;0,0x26d7*2
@@ -1362,7 +1362,7 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 69c8:0317	ovc40_loadSeasonPalette	92	92	4	3	near*2;0x170,0x20*1;0x210,0x2f*1
 69c8:0373	ovc40_drawBackdrop	268	268	6	3	0x118,0x2f*4;0x118,0x2a*1;0x138,0x3e*1
 69c8:047f	ovc40_flushInput	71	71	3	3	0xe0,0x61*1;0xf0,0x7a*1;0xe0,0x20*1
-69c8:04c6	ovc40_usesAlignToSeg	1717	1717	70	25	near*29;0x170,0x7a*6;0x118,0x2a*4;0,0x94f*3
+69c8:04c6	ovc40_showBackdropScreen	1717	1717	70	25	near*29;0x170,0x7a*6;0x118,0x2a*4;0,0x94f*3
 6a8f:0000	ovc41_pluralSuffix	23	23	0	0	
 6a8f:0017	ovc41_compute2	23	23	0	0	
 6a8f:002e	ovc41_compute3	317	317	1	1	0x160,0x4d*1
@@ -1462,7 +1462,7 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 81b9:0086	init_assets2	15870	8192	247	11	0x188,0x25*68;0x118,0x25*48;0x248,0x20*47;0x188,0x66*22
 81b9:3e84	grabBldLbm2	1389	1389	40	4	0x118,0x25*18;0x188,0x25*18;0x188,0x5c*2;0x188,0x66*2
 81b9:43f1	stshAllocBldStubs2	604	604	18	1	0x248,0x20*18
-8699:0000	ovc49_usesFrameIndex	878	878	1	1	0x148,0x7a*1
+8699:0000	ovc49_agentAtCell	878	878	1	1	0x148,0x7a*1
 8699:036e	ovc49_usesFrameIndex2	878	878	1	1	0x148,0x7a*1
 8699:06dc	ovc49_usesStExit	365	365	1	1	0x108,0x20*1
 8699:0849	ovc49_compute1	43	43	0	0	

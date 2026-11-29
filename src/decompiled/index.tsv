@@ -352,9 +352,9 @@ ovc06_blit	317e:0879	blit_usesRandBelow	65	ok	ovc06_blit.c	void __cdecl16far bli
 ovc06_blit	317e:08ba	copyGrayscalePalette	51	ok	ovc06_blit.c	void __cdecl16far copyGrayscalePalette(uint8_t *dst,int count);
 ovc06_blit	317e:08ed	gfxRlePrepare	773	ok	ovc06_blit.c	void __cdecl16far gfxRlePrepare(far_t gfx,int x,int y,int *rectOfs,char scale,char flip,...);
 ovc06_blit	317e:0bf2	blitGfxRect	453	ok	ovc06_blit.c	void __cdecl16far blitGfxRect(far_t gfx,int16_t x,int16_t y,brect_t *dst,uint8_t type,bool mirror,...);
-ovc06_blit	317e:0db7	blit_usesBlitGfxN	263	ok	ovc06_blit.c	void __cdecl16far blit_usesBlitGfxN(far_t gfx,int16_t x,int y,byte shade1,int y2,byte shade2,brect_t *rect,uint16_t type,...);
+ovc06_blit	317e:0db7	blit_gradientV	263	ok	ovc06_blit.c	void __cdecl16far blit_gradientV(far_t gfx,int16_t x,int y,byte shade1,int y2,byte shade2,brect_t *rect,uint16_t type,...);
 ovc06_blit	317e:0ebe	blit_compute1	191	ok	ovc06_blit.c	void __cdecl16far blit_compute1(uint16_t dstSeg,int16_t y,int16_t x,far_t src,uint16_t imgWidth,uint16_t clipWidth,uint16_t mask,uint16_t dx,int16_t ySlope,int16_t yRemainder,int16_t yStep,int16_t yJump,int16_t clipTop,int16_t clipBottom);
-ovc06_blit	317e:0f7d	blit_usesStExit	627	ok	ovc06_blit.c	void __cdecl16far blit_usesStExit(far_t gfx,int x1,int y1,byte shade1,int x2,int y2,byte shade2,int *rectOfs,...);
+ovc06_blit	317e:0f7d	blit_gradientLine	627	ok	ovc06_blit.c	void __cdecl16far blit_gradientLine(far_t gfx,int x1,int y1,byte shade1,int x2,int y2,byte shade2,int *rectOfs,...);
 ovc06_blit	317e:11f0	gfxInitRand	80	ok	ovc06_blit.c	void __cdecl16far gfxInitRand(void);
 ovc06_blit	317e:1240	blit_usesBlitGfxN2	519	ok	ovc06_blit.c	void __cdecl16far blit_usesBlitGfxN2(far_t gfx,far_t gfx_00,int x1,int y1,byte shade1,int x2,int y2,byte shade2,brect_t *rect,uint16_t type,byte highlightLevel,...);
 ovc07_gfxutil	32c9:0000	ovc07_swapWords	38	ok	ovc07_gfxutil.c	void __cdecl16far ovc07_swapWords(uint16_t *wordA,uint16_t *wordB);
@@ -755,7 +755,7 @@ ovc24_entities	5943:1eeb	ovc24_textArena	148	ok	ovc24_entities.c	bool __cdecl16f
 ovc25_intel	5b66:0000	ovc25_usesAlignUp4	255	ok	ovc25_intel.c	uint __cdecl16far ovc25_usesAlignUp4(char partyIndex,uint16_t x,uint16_t y,uint16_t destX,uint16_t destY);
 ovc25_intel	5b66:00ff	ovc25_usesAlignUp42	398	ok	ovc25_intel.c	undefined2 __cdecl16far ovc25_usesAlignUp42(char partyIndex,byte count,uint16_t destX,uint16_t destY,uint16_t x,uint16_t y);
 ovc25_intel	5b66:028d	ovc25_textArena	256	ok	ovc25_intel.c	bool __cdecl16far ovc25_textArena(uint *foundIndexOut,char includeFlag8,uint16_t partyIndex,int x);
-ovc25_intel	5b66:038d	ovc25_usesAlignUp43	419	ok	ovc25_intel.c	void __cdecl16far ovc25_usesAlignUp43(char partyIndex,byte count,uint16_t destX,uint16_t destY,char setFlag8);
+ovc25_intel	5b66:038d	ovc25_fillColumn	419	ok	ovc25_intel.c	void __cdecl16far ovc25_fillColumn(char partyIndex,byte count,uint16_t destX,uint16_t destY,char setFlag8);
 ovc25_intel	5b66:0530	ovc25_usesAlignUp44	498	ok	ovc25_intel.c	void __cdecl16far ovc25_usesAlignUp44(char partyIndex,byte count,uint16_t destX,uint16_t destY,...);
 ovc25_intel	5b66:0722	ovc25_findUnitCell	237	ok	ovc25_intel.c	uint __cdecl16far ovc25_findUnitCell(int *x,uint *y);
 ovc25_intel	5b66:080f	ovc25_usesEntityCount	78	ok	ovc25_intel.c	void __cdecl16far ovc25_usesEntityCount(char partyIndex);
@@ -868,7 +868,7 @@ ovc33_stats	6386:22fd	stats_selectAgentAt	48	ok	ovc33_stats.c	bool __cdecl16far 
 ovc33_stats	6386:232d	stats_openCastlePanel	405	ok	ovc33_stats.c	void __cdecl16far stats_openCastlePanel(void);
 ovc33_stats	6386:24c2	drawString	263	ok	ovc33_stats.c	void __cdecl16far drawString(char *text,uint16_t widths,...);
 ovc34_unit	6616:0000	unit_usesGUnits	216	ok	ovc34_unit.c	int __cdecl16far unit_usesGUnits(int unitIndex,...);
-ovc34_unit	6616:00d8	unit_usesAlignUp4	741	ok	ovc34_unit.c	void __cdecl16far unit_usesAlignUp4(void);
+ovc34_unit	6616:00d8	unit_markVisibility	741	ok	ovc34_unit.c	void __cdecl16far unit_markVisibility(void);
 ovc34_unit	6616:03bd	keyprocessor_usesBiosKeyAvail	716	ok	ovc34_unit.c	uint __cdecl16far keyprocessor_usesBiosKeyAvail(uint16_t *cursorX,uint16_t *cursorY,uint8_t *input);
 ovc34_unit	6616:0689	ui_textDefineRegionCommand	2636	ok	ovc34_unit.c	void __cdecl16far ui_textDefineRegionCommand(byte menuIndex,...);
 ovc34_unit	6616:10d5	unit_usesAlignUp42	505	ok	ovc34_unit.c	void __cdecl16far unit_usesAlignUp42(byte menuIndex,uint16_t x,int y);
@@ -909,7 +909,7 @@ ovc40_palette	69c8:023a	ovc40_usesStshLoadGfx	221	ok	ovc40_palette.c	stg_tmp_t *
 ovc40_palette	69c8:0317	ovc40_loadSeasonPalette	92	ok	ovc40_palette.c	void __cdecl16far ovc40_loadSeasonPalette(char useVgaPalette,...);
 ovc40_palette	69c8:0373	ovc40_drawBackdrop	268	ok	ovc40_palette.c	void __cdecl16far ovc40_drawBackdrop(byte backdropIndex,int scrollOffset,brect_t *rect);
 ovc40_palette	69c8:047f	ovc40_flushInput	71	ok	ovc40_palette.c	void __cdecl16far ovc40_flushInput(void);
-ovc40_palette	69c8:04c6	ovc40_usesAlignToSeg	1717	ok	ovc40_palette.c	char __cdecl16far ovc40_usesAlignToSeg(char backdropIndex,char *capTextOfs,uint16_t capTextSeg,char *textOfs,uint16_t textSeg,byte formatIndex,...);
+ovc40_palette	69c8:04c6	ovc40_showBackdropScreen	1717	ok	ovc40_palette.c	char __cdecl16far ovc40_showBackdropScreen(char backdropIndex,char *capTextOfs,uint16_t capTextSeg,char *textOfs,uint16_t textSeg,byte formatIndex,...);
 ovc41_main	6a8f:0000	ovc41_pluralSuffix	23	ok	ovc41_main.c	undefined2 __cdecl16far ovc41_pluralSuffix(int count,...);
 ovc41_main	6a8f:0017	ovc41_compute2	23	ok	ovc41_main.c	undefined2 __cdecl16far ovc41_compute2(int count);
 ovc41_main	6a8f:002e	ovc41_compute3	317	ok	ovc41_main.c	void __cdecl16far ovc41_compute3(uint32_t view,...);
@@ -1010,7 +1010,7 @@ ovc48_assets2	81b9:0000	stshInitTxtFiles	134	ok	ovc48_assets2.c	void __cdecl16fa
 ovc48_assets2	81b9:0086	init_assets2	15870	ok	ovc48_assets2.c	void __cdecl16far init_assets2(bool grab,...);
 ovc48_assets2	81b9:3e84	grabBldLbm2	1389	ok	ovc48_assets2.c	void __cdecl16far grabBldLbm2(int16_t index,int16_t normal,int16_t ruin,...);
 ovc48_assets2	81b9:43f1	stshAllocBldStubs2	604	ok	ovc48_assets2.c	void __cdecl16far stshAllocBldStubs2(int16_t index,...);
-ovc49_agents	8699:0000	ovc49_usesFrameIndex	878	ok	ovc49_agents.c	undefined1 __cdecl16far ovc49_usesFrameIndex(agnt_t *agnt,byte *out);
+ovc49_agents	8699:0000	ovc49_agentAtCell	878	ok	ovc49_agents.c	undefined1 __cdecl16far ovc49_agentAtCell(agnt_t *agnt,byte *out);
 ovc49_agents	8699:036e	ovc49_usesFrameIndex2	878	ok	ovc49_agents.c	undefined1 __cdecl16far ovc49_usesFrameIndex2(agnt_t *agnt,byte *out);
 ovc49_agents	8699:06dc	ovc49_usesStExit	365	ok	ovc49_agents.c	int __cdecl16far ovc49_usesStExit(agnt_t *agnt,...);
 ovc49_agents	8699:0849	ovc49_compute1	43	ok	ovc49_agents.c	uint __cdecl16far ovc49_compute1(int x,...);

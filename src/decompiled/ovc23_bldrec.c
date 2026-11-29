@@ -723,7 +723,7 @@ void __cdecl16far ovc23_placeBuilding(int x,int y,byte bldType,uint8_t unitType)
   }
   if ((BuildingTypes[bldType].sight != 0) || (BuildingTypes[cellBldType].sight != 0))
   {
-    ovr_unit_usesAlignUp4();
+    ovr_unit_markVisibility();
   }
   return;
 }

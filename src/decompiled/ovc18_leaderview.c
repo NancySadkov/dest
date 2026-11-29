@@ -403,7 +403,7 @@ void __cdecl16far ovc18_checkFortressPlacement(char strongholdKind)
     PartyCount = 0;
     ovr_manage_mapPartySlots();
     ovr_stats_openCastlePanel();
-    ovr_unit_usesAlignUp4();
+    ovr_unit_markVisibility();
     ovr_say((char *)0x286cd,0x10);
     if (PlayerIndex == '\0') {
       ovr_ovc30_nextWave(2);

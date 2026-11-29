@@ -157,7 +157,7 @@ bool __cdecl16far ovc25_textArena(uint *foundIndexOut,char includeFlag8,uint16_t
 /* [R4] calls ovr_alignUp4 */
 
 void __cdecl16far
-ovc25_usesAlignUp43(char partyIndex,byte count,uint16_t destX,uint16_t destY,char setFlag8)
+ovc25_fillColumn(char partyIndex,byte count,uint16_t destX,uint16_t destY,char setFlag8)
 
 {
   byte *flagPtr;            /* &Entities[i] + 0x33, the flags byte */
@@ -479,7 +479,7 @@ void __cdecl16far ovc25_spyReportNotice(void)
         if ((*((char far *)GLeaderSheets[leaderIdx] + 0x49) == -1) ||
            (((GLeaderSheets[leaderIdx])->flags5d & 1) == 0)) {
           if ((GLeaderSheets[leaderIdx])->unitsOnTile < 10) {
-            ovc25_usesAlignUp43((byte)leaderIdx,10,
+            ovc25_fillColumn((byte)leaderIdx,10,
                                 (GLeaderSheets[leaderIdx])->x,
                                 (GLeaderSheets[leaderIdx])->y,'\0');
             (GLeaderSheets[leaderIdx])->reportState = 0;
@@ -533,7 +533,7 @@ void __cdecl16far ovc25_spyReportNotice(void)
               ovr_uiNotify(msg,randPick,0);
             }
           }
-          ovc25_usesAlignUp43((byte)leaderIdx,0xf,
+          ovc25_fillColumn((byte)leaderIdx,0xf,
                               (GLeaderSheets[leaderIdx])->x,
                               (GLeaderSheets[leaderIdx])->y,'\0');
           (GLeaderSheets[leaderIdx])->reportState = 2;
@@ -543,10 +543,10 @@ void __cdecl16far ovc25_spyReportNotice(void)
         ovc25_usesEntityCount((byte)leaderIdx);
         if (9 < (GLeaderSheets[leaderIdx])->unitsOnTile) {
           entitiesSeg = (uint16_t)((ulong)Entities >> 0x10);
-          ovc25_usesAlignUp43((byte)leaderIdx,5,(Entities)[enemyIdx].base.x,
+          ovc25_fillColumn((byte)leaderIdx,5,(Entities)[enemyIdx].base.x,
                               (Entities)[enemyIdx].base.y,'\x01');
         }
-        ovc25_usesAlignUp43((byte)leaderIdx,10,
+        ovc25_fillColumn((byte)leaderIdx,10,
                             (GLeaderSheets[leaderIdx])->x,
                             (GLeaderSheets[leaderIdx])->y,'\0');
         (GLeaderSheets[leaderIdx])->reportState = 1;

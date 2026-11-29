@@ -104,8 +104,8 @@ _DATA ends
     extrn _blitGfxRect:far
     extrn _stshRleSub:far
     extrn _gfxRlePrepare:far
-    extrn _blit_usesBlitGfxN:far
-    extrn _blit_usesStExit:far
+    extrn _blit_gradientV:far
+    extrn _blit_gradientLine:far
     extrn _gfxInitRand:far
     extrn _blit_usesBlitGfxN2:far
     extrn _blitGfxN:far
@@ -389,7 +389,7 @@ _DATA ends
     extrn _stats_drawStatsPanel:far
     extrn _stats_openCastlePanel:far
     extrn _stats_compute4:far
-    extrn _unit_usesAlignUp4:far
+    extrn _unit_markVisibility:far
     extrn _ui_textDefineRegionCommand:far
     extrn _unit_usesGUnits:far
     extrn _bldng_strangeChar:far
@@ -408,7 +408,7 @@ _DATA ends
     extrn _ovc38_usesStshAlloc:far
     extrn _ovc38_showAchievements:far
     extrn _ovc39_textHalflingCastle:far
-    extrn _ovc40_usesAlignToSeg:far
+    extrn _ovc40_showBackdropScreen:far
     extrn _setSeasonPalette:far
     extrn _ovc40_fadePaletteToBlack:far
     extrn _ovc40_loadSeasonPalette:far
@@ -909,15 +909,15 @@ _ovr_gfxRlePrepare proc far
     jmp _gfxRlePrepare
 _ovr_gfxRlePrepare endp
 
-    public _ovr_blit_usesBlitGfxN
-_ovr_blit_usesBlitGfxN proc far
-    jmp _blit_usesBlitGfxN
-_ovr_blit_usesBlitGfxN endp
+    public _ovr_blit_gradientV
+_ovr_blit_gradientV proc far
+    jmp _blit_gradientV
+_ovr_blit_gradientV endp
 
-    public _ovr_blit_usesStExit
-_ovr_blit_usesStExit proc far
-    jmp _blit_usesStExit
-_ovr_blit_usesStExit endp
+    public _ovr_blit_gradientLine
+_ovr_blit_gradientLine proc far
+    jmp _blit_gradientLine
+_ovr_blit_gradientLine endp
 
     public _ovr_gfxInitRand
 _ovr_gfxInitRand proc far
@@ -2334,10 +2334,10 @@ _ovr_stats_compute4 proc far
     jmp _stats_compute4
 _ovr_stats_compute4 endp
 
-    public _ovr_unit_usesAlignUp4
-_ovr_unit_usesAlignUp4 proc far
-    jmp _unit_usesAlignUp4
-_ovr_unit_usesAlignUp4 endp
+    public _ovr_unit_markVisibility
+_ovr_unit_markVisibility proc far
+    jmp _unit_markVisibility
+_ovr_unit_markVisibility endp
 
     public _ovr_ui_textDefineRegionCommand
 _ovr_ui_textDefineRegionCommand proc far
@@ -2429,10 +2429,10 @@ _ovr_ovc39_textHalflingCastle proc far
     jmp _ovc39_textHalflingCastle
 _ovr_ovc39_textHalflingCastle endp
 
-    public _ovr_ovc40_usesAlignToSeg
-_ovr_ovc40_usesAlignToSeg proc far
-    jmp _ovc40_usesAlignToSeg
-_ovr_ovc40_usesAlignToSeg endp
+    public _ovr_ovc40_showBackdropScreen
+_ovr_ovc40_showBackdropScreen proc far
+    jmp _ovc40_showBackdropScreen
+_ovr_ovc40_showBackdropScreen endp
 
     public _ovr_setSeasonPalette
 _ovr_setSeasonPalette proc far

@@ -48,7 +48,7 @@ int __cdecl16far unit_usesGUnits(int unitIndex)
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 /* [R4] calls ovr_alignUp4 */
 
-void __cdecl16far unit_usesAlignUp4(void)
+void __cdecl16far unit_markVisibility(void)
 
 {
   byte gunitType;

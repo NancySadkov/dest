@@ -11,7 +11,7 @@
 
 /* [R6] touches frameIndex, AgntCount */
 
-undefined1 __cdecl16far ovc49_usesFrameIndex(agnt_t far *agnt,byte *out)
+undefined1 __cdecl16far ovc49_agentAtCell(agnt_t far *agnt,byte *out)
 
 {
   uint8_t faction;
@@ -407,7 +407,7 @@ void __cdecl16far ovc49_textLongerParalyzed(agnt_t far *agnt,byte param)
                                                                 )), ok == '\0')))) {
                   if (((((((agntG_t far *)agnt_00->gdata)->flags & 0x400) == 0) ||
                        (0x14 < (int)agnt_00->y)) ||
-                      (ok = ovc49_usesFrameIndex(agnt,(byte *)CONCAT22(_SS,&agntIndex)),
+                      (ok = ovc49_agentAtCell(agnt,(byte *)CONCAT22(_SS,&agntIndex)),
                       ok == '\0')) ||
                      ((0x14 < Agnts[agntIndex - 1].y ||
                       (checkOk = ovr_ovc27_compute2(agnt_00,(int)agntSeg,mode,agntIndex - 1),
@@ -488,7 +488,7 @@ void __cdecl16far ovc49_textLongerParalyzed(agnt_t far *agnt,byte param)
                               (roll = ovr_randBelow(8,0), (roll & 0xff) == 0)) &&
                              ((((agntG_t far *)agnt_00->gdata)->flags2 & 0x40) != 0)) &&
                             (((agnt_00->health != 0x5 &&
-                              (ok = ovc49_usesFrameIndex
+                              (ok = ovc49_agentAtCell
                                                  (agnt,(byte *)CONCAT22(_SS,&agntIndex)),
                               ok != '\0')) &&
                              ((Agnts[agntIndex - 1].gdata->flags2 & 0x80) != 0)))) {
@@ -501,7 +501,7 @@ void __cdecl16far ovc49_textLongerParalyzed(agnt_t far *agnt,byte param)
                     else if ((((int)agnt_00->y < 0x15) &&
                              ((((agntG_t far *)agnt_00->gdata)->flags2 & 0x100) != 0)) &&
                             ((agnt_00->health != 0x6 &&
-                             ((((ok = ovc49_usesFrameIndex
+                             ((((ok = ovc49_agentAtCell
                                                    (agnt,(byte *)CONCAT22(_SS,&agntIndex)),
                                 ok != '\0' &&
                                 (recOfs = (uint)agntIndex * 0x34 + -0x34, slotByte = (undefined1)recOfs,
@@ -654,7 +654,7 @@ void __cdecl16far ovc49_textLongerParalyzed(agnt_t far *agnt,byte param)
           }
           else if (((((((agntG_t far *)agnt_00->gdata)->flags & 0x400) == 0) ||
                     ((0x14 < (int)agnt_00->y ||
-                     (ok = ovc49_usesFrameIndex(agnt,(byte *)CONCAT22(_SS,&agntIndex)),
+                     (ok = ovc49_agentAtCell(agnt,(byte *)CONCAT22(_SS,&agntIndex)),
                      ok == '\0')))) || (0x14 < Agnts[agntIndex - 1].y)) ||
                   (checkOk = ovr_ovc27_compute2(agnt_00,(int)agntSeg,mode,agntIndex - 1),
                   (char)checkOk == '\0')) {
@@ -1571,7 +1571,7 @@ void __cdecl16far ovc49_drawAgents(void)
           }
         }
         else if (Agnts[agentIndex].gindex == '\x01') {
-          frameOk = ovc49_usesFrameIndex
+          frameOk = ovc49_agentAtCell
                             ((agnt_t far *)MK_FP(SEG_OF(Agnts), agentIndex * 0x34),
                              (byte *)CONCAT13(ssHi,CONCAT12(type,&agntIndex)));
           if ((frameOk == '\0') ||
