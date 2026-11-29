@@ -36,28 +36,39 @@ The stack nails the callee: `[SS:13CE] ip=0921 cs=0ACB`, and with the measured l
 `_BIOSREADKEYRAW` sits at `02A8:091D` - so `0x0921` is exactly the instruction after its `int 16h`.
 The block is `biosReadKeyRaw`, reached through `biosReadKey` (ovc01_driver.c:48).
 
-**Root cause found: the rebuild's CRT prints nothing at all.**
+**The rebuild's console output never appears - but the write is accepted, so it is not the write.**
 
-Marking `init_base`'s five blocking reads with distinct scratch sentinels named the site in one run:
+Instrumenting `printf` (crtl.c:4478, our own implementation) with scratch-byte markers settles what
+happens:
 
-    musDrvExtra[0] = 0x31   -> set          (ovc31_config.c:329, the PC-speaker IRQ prompt read)
-    musDrvExtra[1..3], s_personWordPtrs_tail[0]   -> all unset
+    musDrvExtra[1] = 0x77            printf was entered
+    musDrvExtra[2] = 0x21            the int 21h / library write is reached
+    musDrvExtra[3] = 0x30            the write returned 48 = the formatted length
 
-So the control flow is *correct*.  The rebuild runs `clrscr()` and both prompt printfs at lines
-321-323 and then blocks at the read on 329, exactly as the original does.  The prompt strings are
-right too - st_globals5.c holds them byte for byte:
+So `vsprintf` formats 48 bytes (the "4. Adlib ... Off):" line) and the DOS write accepts all 48.
+Nothing lands in video memory: scanning every text page (`B8000..BFFFF`, chars and attributes) for
+the text finds none of it. A BIOS teletype (`int 10h ah=0Eh`) issued as the first statement of
+`main` also leaves no mark, and the original's own prompt is console-direct (its `OUT.TXT` stays
+empty under redirection while the prompt still appears on screen).
 
-    s_Sound__1__PC_Spe_2410_5f00  "Sound (1. PC Speaker  2. Sound Blaster  3. Pro Audio Spectrum\n"
-    s_4__Adlib_5__Rola_2410_5f3f  "      4. Adlib       5. Roland       6. Off):"
+Two earlier claims of mine are corrected here, because both were wrong:
 
-The output is what is missing.  Running the rebuild with stdout redirected gives a **0-byte**
-OUT.TXT, and nothing reaches 0xB8000 either, so `printf` emits nothing through any channel.  The
-defect is therefore in the recovered CRT's console-write path, not in the game code, and it explains
-every blank screen in this investigation.
+  * "the BDA at 0040:0000 is zeroed" - a peek bug: I added 0x400 twice and read 40:0449 instead of
+    40:0049.  The BDA is intact: 40:49=03 (mode 3), 40:4A=50 (80 columns), 40:63=D4.
+  * "the rebuild jumped into empty ROM at F000:CFA6" - also a bad peek.  `IVT[0x16] = F000:CFA0` and
+    that address holds `FB FE 38 2D 00 CF ...`, real BIOS code, with `F000:FFF0` returning the reset
+    vector in the same run.
 
-Next: read the CRT's `printf`/console writer in crtl.c and compare it with how the original writes -
-the original is console-direct, since its own OUT.TXT stays empty under redirection while the prompt
-still appears on screen.
+**The actual step-6 blocker is a termination, not a wait.** With the first prompt answered (key `1`),
+the rebuild leaves its DGROUP and never reaches the marker after `init_game`:
+
+    before key   DS=6890, musDrvExtra[0] = 0x01   (main entered, init_game not returned)
+    after  key   DS=FFFF (HEAD build) / DS=C28E (instrumented build), DGROUP reused
+
+Verified on both the HEAD build (449,018 bytes, DS=FFFF) and an instrumented one (DS=C28E), so the
+termination is pre-existing and not caused by any diagnostic.  The marker after `init_game` (0x02)
+is never set, so the process dies *inside* `init_game` when the first key arrives - which is why
+`GUnits` is never populated and the unit-table comparison cannot run.
 
 Usage: python scripts/fault_probe.py <orig|ours> [keys...]
 """
