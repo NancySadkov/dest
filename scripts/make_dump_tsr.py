@@ -23,6 +23,9 @@ N = int(sys.argv[1]) if len(sys.argv) > 1 else 2
 OUT = sys.argv[2] if len(sys.argv) > 2 else "tmp/DUMPTSR.COM"
 # A DGROUP far-pointer slot whose target segment is dumped after DS:0, or None for DS:0 only.
 SLOT = int(sys.argv[3], 0) if len(sys.argv) > 3 else None
+# PRESS=1 makes AH=01 report a key as waiting, so the game advances through a menu that polls
+# the keyboard before reading it.  Off by default: it changes what the game sees.
+PRESS = int(sys.argv[4], 0) if len(sys.argv) > 4 else 0
 
 BASE = 0x100
 code = bytearray()
@@ -109,14 +112,25 @@ b("5B")                           # pop bx
 b("58")                           # pop ax
 
 label("nodump")
-b("B80D0D")                       # mov ax,0D0Dh        ENTER
+# ENTER as the BIOS reports it: AL=0Dh (CR) and AH=1Ch (the Enter scan code).  This was 0D0Dh,
+# whose wrong scan code meant draw_textProvidesMoreHousing never accepted it - it tests for
+# 1C0Dh or 11Bh - so the demo could never be exited and the game never got past its intro.
+b("B80D1C")                       # mov ax,1C0Dh        ENTER
 b("CF")                           # iret
 
 label("not00")
 b("80FC01")                       # cmp ah,1
 b("75"); rel8("chain", len(code)); b("00")
-b("31C0")                         # xor ax,ax           no key waiting (ZF=1)
-b("CF")                           # iret
+if PRESS:
+    # Report a key as waiting, so a game that polls AH=01 before reading AH=00 makes progress.
+    # ZF must be clear ("key available"); `mov ax,imm` does not touch flags and `cmp ah,1` left
+    # ZF=1, hence the explicit `or ax,ax` - AX is 1C0Dh, the Enter scan code and ASCII.
+    b("B80D1C")                   # mov ax,1C0Dh       ENTER (AH=scan 1Ch, AL=0Dh)
+    b("0BC0")                     # or ax,ax           ZF=0 -> key available
+    b("CF")                       # iret
+else:
+    b("31C0")                     # xor ax,ax           no key waiting (ZF=1)
+    b("CF")                       # iret
 
 label("chain")
 b("2EFF2E"); rv3 = len(code); b("0000")
