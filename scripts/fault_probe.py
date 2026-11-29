@@ -19,35 +19,34 @@ ring buffer is empty (`40:1A == 40:1C`), so `biosKeyAvail()` is right and `init_
 exits immediately; the text buffer still holds the DOSBox banner, so `clrscr()`/`printf` were
 never reached.
 
-**Which routine calls it is still open, and four guesses are now disproven.** Marking with DGROUP
-sentinels and reading them back after the block gave all negative:
+**CORRECTION - it is not a keyboard wait at all; the rebuild has jumped into empty ROM.**
 
-    stExit             GBattleMode    = 0xE1   -> read 0x00
-    stshRead           GOngoingBattle = 0x52   -> read 0x00
-    input_folder_name  musDrvExtra[0] = 0xE2   -> read 0x00
-    gameProcessKey     musDrvExtra[1] = 0xC7   -> read 0x00
+The `CS=F000:CFA6..CFB2` I had been reading as "the BIOS int 16h idle loop" is not code. Reading the
+ROM through the channel and disassembling it shows the region is zeros:
 
-Two lessons from getting these wrong first time round, both now applied:
+    F000:cfa0  sti
+    F000:cfa2  add byte ptr [bx + si], al     <- 00 00
+    ...                                          (the whole rest of the range)
 
-  * the first pass used `GMenuFlag` and `GMenuItem`, i.e. menu state that startup may clear, so a
-    negative there proves nothing.  The reliable scratch is a byte nothing else writes - the
-    documented GUESS padding `musDrvExtra[0..3]` at DGROUP 0x0327.
-  * a negative is only meaningful if the marker is really in the image.  Checking the built EXE
-    for the `C6 06 27 03 E2` encoding found them (file offsets 0x40E69 and 0x115C6), so the two
-    negatives above are real rather than a silent build failure.
+The IP walk I observed (CFA6, CFA7, CFA8, CFAB, ... CFB2) is the CPU executing consecutive `00 00`
+opcodes, two bytes at a time, through empty ROM. So the rebuild performs a wild far call/jump whose
+target is `F000:CFA6` and spins there. That is a crash, not an input wait, and it explains every
+symptom at once: no console output, keys having no effect, and the process never returning to DOS.
 
-With `stExit` eliminated, so is the "broken printf" explanation - it prints before it reads.
+This invalidates the whole "blocking biosReadKey" line of reasoning, including the ten call sites
+eliminated with sentinels - those negatves are still correct measurements, they were just aimed at
+the wrong question.
 
-One structural fact worth recording while walking the stack: scanning 200 bytes from SS:SP found
-exactly **one** return into our resident code segment (`0A3E:0047`, inside `main`, which starts at
-link-time `021B:000E`).  Turbo C uses near calls within a segment, so deeper resident frames leave
-bare offsets with no segment word to match on, and the overlay frames (`init_base`,
-`input_folder_name` are ovc31; `gameProcessKey` is ovc02) carry loader-assigned segments.  So the
-stack cannot be walked by looking for `0A3E`; it needs the frame map.
+The sentinel work is not wasted, though, and two of its results stand on their own: the method is
+sound (scratch byte plus verifying the `C6 06` encoding is in the built image), and the negative
+for `stExit`/`stshRead`/`input_folder_name`/`gameProcessKey`/`blitLetter`/`gfxRlePrepare`/
+`ovc07_signum`/`sub_OVC04_0001`/`grabLbm`/`constr_drawPieceIcons` says none of those error paths was
+entered - consistent with a call through a bad pointer rather than a game-visible error.
 
-Remaining candidates, all of which read a key and could run before any output: `blitLetter`
-(ovc03_font.c:249), `sub_OVC04_0001`/`grabLbm` (ovc04_lbm.c), `gfxRlePrepare` (ovc06_blit.c:700),
-`ovc07_signum` (ovc07_gfxutil.c:128), `constr_drawPieceIcons` (ovc10_constr.c:886).
+Next: find the far call whose target is `F000:CFA6`. The stack holds the caller; the useful probe is
+to read `SS:SP` at the spin and look for a `CS:IP` pair with segment near `F000`, then map the offset
+into whichever image is loaded there - or, more directly, watch the last valid `CS:IP` before the jump
+by sampling at ~50 ms intervals through the channel.
 
 Usage: python scripts/fault_probe.py <orig|ours> [keys...]
 """
