@@ -674,14 +674,14 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 23f1:0048	ovr_ovc45_findEntityAt	5	3	0	0	
 23f1:004d	ovr_ovc45_textChoosePartyBuild	5	18	0	0	
 23f1:0061	ovr_ovc45_rankPercent	5	3	0	0	
-23f1:0066	ovr_ovc45_usesGPopulationLo	5	3	0	0	
+23f1:0066	ovr_ovc45_payFromGold	5	3	0	0	
 23f1:006b	ovr_ovc45_compute4	5	8	0	0	
 23f1:0075	ovr_ovc45_buildPlacementMessage	5	8	0	0	
 23f1:007f	ovr_ovc45_textDone	5	4	0	0	
 23f1:0084	ovr_ovc45_compute6	5	3	0	0	
 23f1:0089	ovr_ovc45_textDone2	5	3	0	0	
-23f1:008e	ovr_ovc45_usesGfxRndSeed2	5	3	1	1	near*1
-23f1:0093	ovr_ovc45_usesGMapFlags4	5	4	0	0	
+23f1:008e	ovr_ovc45_unitTypeBelow	5	3	1	1	near*1
+23f1:0093	ovr_ovc45_cellFlagState	5	4	0	0	
 23f1:0098	ovr_ovc45_compute7	5	3	0	0	
 23f1:009d	ovr_ovc45_compute8	5	3	0	0	
 23f1:00a2	ovr_ovc45_costOrIncomeLabel	5	560	0	0	
@@ -963,7 +963,7 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 3f0b:0685	attact_refreshAgentState	426	426	9	5	near*3;0,0x25f6*2;0,0x26d7*2;0x160,0x57*1
 3f0b:082f	attact_tickDelta	81	81	0	0	
 3f0b:0880	attact_decrementCounter	20	20	0	0	
-3f0b:0894	attact_usesAgntCount	173	173	0	0	
+3f0b:0894	attact_spareUnitSlots	173	173	0	0	
 3f0b:0941	attact_updateSquareCount	413	413	5	2	0x1a8,0x43*4;0x230,0x2f*1
 3f0b:0ade	attact_initEntity	332	332	2	1	near*2
 3f0b:0c2a	attact_reportEngagements	221	1112	16	10	0x140,0x20*5;0x1a8,0x43*2;0x1a0,0x34*2;0xe0,0x93*1
@@ -980,8 +980,8 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 3f0b:2430	attact_usesRandBelow	237	237	4	3	near*2;0x170,0x5c*1;0x1a0,0x66*1
 3f0b:251d	attact_usesUpdSeason	416	416	13	8	0,0x2747*5;0x210,0x4d*2;near*1;0x1b0,0x25*1
 3f0b:26bd	attact_markCursorEntities	190	190	3	3	0x1a0,0x34*1;near*1;0x160,0x3e*1
-3f0b:277b	attact_usesEntityCount2	368	368	1	1	0x1a0,0x34*1
-3f0b:28eb	attact_usesAgntCount2	172	172	0	0	
+3f0b:277b	attact_sumCursorStrength	368	368	1	1	0x1a0,0x34*1
+3f0b:28eb	attact_sumAgentStrength	172	172	0	0	
 3f0b:2997	attact_drawTimeOfDay	114	114	2	2	0x118,0x2a*1;0x150,0x39*1
 3f0b:2a09	attact_drawAverageBar	658	658	23	9	0x128,0x20*4;near*4;0x128,0x25*4;0,0x94f*2
 4207:0000	stshRleAnims	940	940	7	4	0x108,0x20*4;0xe0,0x25*1;0,0x2642*1;0x118,0x39*1
@@ -1424,7 +1424,7 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 6ffe:733c	stshInitPtrs	521	521	21	3	0,0xad4*10;0xe0,0x25*6;0,0x938*5
 77eb:0121	ovc45_getUnitType	88	88	0	0	
 77eb:0179	ovc45_getUnitIndex	66	66	0	0	
-77eb:01bb	ovc45_usesAlignUp4	262	262	1	1	0x1a8,0x43*1
+77eb:01bb	ovc45_findLowestSlot	262	262	1	1	0x1a8,0x43*1
 77eb:02c1	ovc45_findEntityAt	535	535	2	1	0x1a8,0x43*2
 77eb:04d8	ovc45_textChoosePartyBuild	427	427	5	5	0x1a8,0x43*1;near*1;0x198,0x3e*1;0x170,0x4d*1
 77eb:0683	ovc45_cellFlagged	133	133	1	1	near*1
@@ -1434,23 +1434,23 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 77eb:0904	ovc45_scaleTenth	114	114	2	2	0,0x938*1;0,0x9c4*1
 77eb:0976	ovc45_rankPercent	75	75	0	0	
 77eb:09c1	ovc45_compute3	65	65	1	1	near*1
-77eb:0a02	ovc45_usesGPopulationLo	232	232	1	1	near*1
+77eb:0a02	ovc45_payFromGold	232	232	1	1	near*1
 77eb:0aea	ovc45_compute4	215	215	6	3	near*4;0x138,0x2a*1;0x1a0,0x39*1
 77eb:0bc1	ovc45_compute5	117	117	1	1	0x190,0x34*1
 77eb:0c36	ovc45_textArena2	299	299	0	0	
 77eb:0d61	ovc45_buildPlacementMessage	1752	2375	58	19	near*17;0,0x2cc2*10;0x170,0x7a*9;0x160,0x25*2
-77eb:16b2	ovc45_usesRandBelow	162	162	3	1	0x170,0x5c*3
+77eb:16b2	ovc45_randomForClass	162	162	3	1	0x170,0x5c*3
 77eb:1754	ovc45_textDone	1102	1102	26	11	0x1a0,0x2a*5;0x140,0x20*4;0xf8,0x3e*4;near*3
 77eb:1ba2	ovc45_compute6	17	17	0	0	
 77eb:1bb3	ovc45_textDone2	1333	1333	20	14	near*3;0x170,0x4d*2;0x140,0x20*2;0xf8,0x3e*2
-77eb:20e8	ovc45_usesGfxRndSeed2	114	114	1	1	near*1
-77eb:215a	ovc45_usesGMapFlags4	121	121	0	0	
+77eb:20e8	ovc45_unitTypeBelow	114	114	1	1	near*1
+77eb:215a	ovc45_cellFlagState	121	121	0	0	
 77eb:21d3	ovc45_compute7	30	30	0	0	
 77eb:21f1	ovc45_showLandInfo	53	53	2	2	0x18,0xb*1;0x260,0x20*1
 77eb:2226	ovc45_compute8	49	49	0	0	
 77eb:2257	ovc45_costOrIncomeLabel	23	23	0	0	
 77eb:226e	ovc45_compute9	220	220	3	1	0xf8,0x34*3
-77eb:234a	ovc45_usesGMapFlags5	285	285	0	0	
+77eb:234a	ovc45_cellGeometryOk	285	285	0	0	
 7a57:0000	init_assets1	15626	8188	212	8	0x118,0x25*75;0x188,0x25*75;0x248,0x20*18;0x188,0x5c*17
 7e7c:0000	constrct_usesGLeaderCount	75	75	2	2	0x198,0x39*1;0x138,0x39*1
 7e7c:004b	land_info	2805	2805	52	25	0,0x2d31*8;0x170,0x4d*7;0x160,0x25*6;0x250,0x39*5

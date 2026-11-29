@@ -105,7 +105,7 @@ void __cdecl16far land_info(byte tileOffset)
   tileIdx = 0xff;
   unitType = 0xff;
   tileX = (GfxRndSeed + (int)(char)tileOffset) - 2;
-  tileVal = ovr_ovc45_usesGfxRndSeed2((int *)&tileX);
+  tileVal = ovr_ovc45_unitTypeBelow((int *)&tileX);
   bldType = (byte)tileVal;
   unitIdx = ovr_ovc45_getUnitIndex(tileX,GfxRndSeed2);
   gUnitsSeg = (uint16_t)((ulong)GUnits >> 0x10);
@@ -141,7 +141,7 @@ void __cdecl16far land_info(byte tileOffset)
         units = GUnits;
         if (units[unitIdx].unitType == 0xff) {
           if (bldType == 0) {
-            mapFlag = ovr_ovc45_usesGMapFlags4(tileX,GfxRndSeed2);
+            mapFlag = ovr_ovc45_cellFlagState(tileX,GfxRndSeed2);
             tileClass = (char)mapFlag;
           }
           else {
@@ -433,7 +433,7 @@ void constrct_buildInfoText(int x,byte far *flag,int entityIdx,int arg4,int arg5
   done = 0;
   n = 0;
   x = (int)(GfxRndSeed + x - 2);
-  bldType = (byte)ovr_ovc45_usesGfxRndSeed2((void far *)MK_FP(_SS,(uint16_t)&x));
+  bldType = (byte)ovr_ovc45_unitTypeBelow((void far *)MK_FP(_SS,(uint16_t)&x));
   unitIdx = (int)ovr_ovc45_getUnitIndex(GfxRndSeed2,x);
 
   do {
@@ -974,7 +974,7 @@ void constrct_buildInfoText(int x,byte far *flag,int entityIdx,int arg4,int arg5
                                  (char far *)MK_FP((uint16_t)((uint32_t)bld->name >> 16),
                                                    (uint16_t)bld->name)));
         ovr_say(res);
-        ovr_ovc45_usesGPopulationLo(owner,0,0);
+        ovr_ovc45_payFromGold(owner,0,0);
         ovr_inputUpdate(MessageDelay);
         break;
       case 3:
@@ -994,7 +994,7 @@ void constrct_buildInfoText(int x,byte far *flag,int entityIdx,int arg4,int arg5
                                                    (uint16_t)bld->name)));
         ovr_say(res);
         (void)ovr_createConstructionRecord(owner,unitIdx,0);
-        ovr_ovc45_usesGPopulationLo(owner,0,0);
+        ovr_ovc45_payFromGold(owner,0,0);
         ovr_inputUpdate(MessageDelay);
         *flag = 1;
         break;

@@ -58,7 +58,7 @@ short __cdecl16far ovc45_getUnitIndex(int x,int y)
 
 /* 77eb:01bb */
 
-uint __cdecl16far ovc45_usesAlignUp4(int slotMin,int x,uint16_t y,uint *entityIndexOut)
+uint __cdecl16far ovc45_findLowestSlot(int slotMin,int x,uint16_t y,uint *entityIndexOut)
 
 {
   uint alignedX;           /* alignUp4 of the entity's x */
@@ -198,7 +198,7 @@ uint16_t __cdecl16far ovc45_textChoosePartyBuild(uint16_t x,uint16_t y,int *enti
   entityIndex = *entityIndexPtr;
   slotMin = 0xffff;
   for (count = 0; (int)count < 10; count = count + 1) {
-    slotMin = ovc45_usesAlignUp4(slotMin,x_00,y,(uint *)CONCAT22(diArg,_SS));
+    slotMin = ovc45_findLowestSlot(slotMin,x_00,y,(uint *)CONCAT22(diArg,_SS));
     if (slotMin == 0xffff) break;
     *(int *)(&foundEntities + count * 2) = entityIndex;
     sheetWord = *(uint16_t *)(slotMin * 4);
@@ -449,7 +449,7 @@ int __cdecl16far ovc45_compute3(byte partyIndex)
 
 /* 77eb:0a02 */
 
-void __cdecl16far ovc45_usesGPopulationLo(byte partyIndex,uint goldLo,int goldHi)
+void __cdecl16far ovc45_payFromGold(byte partyIndex,uint goldLo,int goldHi)
 
 {
   /* Re-derived.  The party sheet keeps a 32-bit gold value at +0x56 (low) and +0x58
@@ -799,7 +799,7 @@ ovc45_buildPlacementMessage
     }
 
   land:
-    if (ovc45_usesGMapFlags5((char)BuildingTypes[bldType].flags,x,(int)y) != 0) {
+    if (ovc45_cellGeometryOk((char)BuildingTypes[bldType].flags,x,(int)y) != 0) {
       strcat(bigBuf," Walls must be near land.");
       rejected = 1;
       goto menu;
@@ -904,7 +904,7 @@ ovc45_buildPlacementMessage
       else {
         ovr_play_sfx(0x4f,0);
       }
-      ovc45_usesGPopulationLo(party,(uint)BuildingTypes[bldType].cost,0);
+      ovc45_payFromGold(party,(uint)BuildingTypes[bldType].cost,0);
       /* GAP 0x1649: lcall 0x200,0x2a(sheet->buildType) -> the record type. */
       recType = (uint16_t)bldType;
       ovr_createConstructionRecordFar(recType,(int)x,(int)y,(uint8_t far *)codes,party);
@@ -944,7 +944,7 @@ ovc45_buildPlacementMessage
 
 /* 77eb:16b2 */
 
-uint __cdecl16far ovc45_usesRandBelow(int entityIndex)
+uint __cdecl16far ovc45_randomForClass(int entityIndex)
 
 {
   char entityClass;
@@ -1012,7 +1012,7 @@ ovc45_textDone(char foundFlag,byte bldType,int entityIndex,uint16_t x,uint16_t o
   uint8_t *namePtr;         /* ovr_ovc15_copyTextCapitalized's assembled name */
   uint8_t *menuBase;        /* &menuItems, the menu's far offset */
   uint8_t *labelBase;       /* &menuLabel, the label buffer's far offset */
-  uint randRes;            /* ovc45_usesRandBelow(entityIndex) */
+  uint randRes;            /* ovc45_randomForClass(entityIndex) */
   uint16_t randPick;       /* ovr_randBelow(0x10) */
   uint16_t dsSeg;           /* _DS, the segment of the static building name */
   uint16_t nameSeg;         /* BuildingTypes[bldType].name's segment half */
@@ -1093,7 +1093,7 @@ ovc45_textDone(char foundFlag,byte bldType,int entityIndex,uint16_t x,uint16_t o
       menuCode = acStack_d[(uint)menuBase & 0xff];
     }
     if (menuCode == '\x01') {
-      randRes = ovc45_usesRandBelow(entityIndex);
+      randRes = ovc45_randomForClass(entityIndex);
       if ((randRes & 0xff) == 0) {
         ovr_play_sfx(47,0,0);
         ovr_say((char *)"No minerals were found.",0x10);
@@ -1381,7 +1381,7 @@ ovc45_textDone2(char foundFlag,byte bldType,int entityIndex,uint16_t x,uint16_t 
 
 /* 77eb:20e8 */
 
-uint __cdecl16far ovc45_usesGfxRndSeed2(int far *x)
+uint __cdecl16far ovc45_unitTypeBelow(int far *x)
 
 {
   byte bldSize;
@@ -1421,7 +1421,7 @@ uint __cdecl16far ovc45_usesGfxRndSeed2(int far *x)
 
 /* 77eb:215a */
 
-int __cdecl16far ovc45_usesGMapFlags4(int x,int y)
+int __cdecl16far ovc45_cellFlagState(int x,int y)
 
 {
   int axIn;                /* AX across the bounds tests, as the image uses it */
@@ -1584,7 +1584,7 @@ int __cdecl16far ovc45_compute9(char *dest,char *src,char *font,uint maxWidth,ch
 
 /* 77eb:234a */
 
-uint __cdecl16far ovc45_usesGMapFlags5(char mode,uint x,int y)
+uint __cdecl16far ovc45_cellGeometryOk(char mode,uint x,int y)
 
 {
   /* Re-derived: 1 when the cell passes its mode's geometry test, 0 otherwise.  mode 1 tests the

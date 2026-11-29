@@ -447,7 +447,7 @@ void __cdecl16far attact_decrementCounter(char far *counter)
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 /* [R6] touches AgntCount, Entities */
 
-int __cdecl16far attact_usesAgntCount(int ownerIndex)
+int __cdecl16far attact_spareUnitSlots(int ownerIndex)
 
 {
   /* Re-derived: how many spare unit slots the owner has left - the entity's animation frame
@@ -957,7 +957,7 @@ L_attact_3f0b_1082_1477:
         if (startNearSeed || destNearSeed) {
           if (startNearSeed) {
             if (destNearSeed) {
-              for (rowsLeft = (char)attact_usesAgntCount(index); rowsLeft != '\0'; rowsLeft = rowsLeft + -1) {
+              for (rowsLeft = (char)attact_spareUnitSlots(index); rowsLeft != '\0'; rowsLeft = rowsLeft + -1) {
                 if (((peVar14->base).target & 1) == 0) {
                   targetSrc = 0;
                 }
@@ -1601,7 +1601,7 @@ void __cdecl16far attact_markCursorEntities(void)
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 /* [R6] touches EntityCount, Entities */
 
-void __cdecl16far attact_usesEntityCount2(uint16_t *sum,uint16_t *enemySum)
+void __cdecl16far attact_sumCursorStrength(uint16_t *sum,uint16_t *enemySum)
 
 {
   /* Re-derived: accumulates animFrame*level*level per entity into two 32-bit sums, split
@@ -1650,7 +1650,7 @@ void __cdecl16far attact_usesEntityCount2(uint16_t *sum,uint16_t *enemySum)
 
 /* [R6] touches AgntCount */
 
-void __cdecl16far attact_usesAgntCount2(uint16_t *sum,uint16_t *enemySum)
+void __cdecl16far attact_sumAgentStrength(uint16_t *sum,uint16_t *enemySum)
 
 {
   /* Re-derived: accumulates the strength of every agent whose flags has none of 0xae4 set
@@ -1759,7 +1759,7 @@ void __cdecl16far attact_drawAverageBar(void)
     miceIdle = MiceNeedsUpdate == '\0';
     arenaResult = ovr_draw_textArena();
     if (arenaResult) {
-      attact_usesEntityCount2
+      attact_sumCursorStrength
                 ((uint16_t *)CONCAT22(_SS,&sum),(uint16_t *)CONCAT22(_SS,&stk_ffe0));
       if (((uint)sum == 0 && (*(uint16_t *)((uint8_t *)&(sum) + 2)) == 0) ||
          ((uint16_t)((ulong)lVar8 >> 0x10) == 0 && wantHi == 0)) {
@@ -1806,7 +1806,7 @@ void __cdecl16far attact_drawAverageBar(void)
           barLen = 0x26;
         }
         if (AgntFlag1 != false) {
-          attact_usesAgntCount2
+          attact_sumAgentStrength
                     ((uint16_t *)CONCAT22(_SS,&sum),(uint16_t *)CONCAT22(_SS,&stk_ffe0)
                     );
           longHi = (uint)((ulong)lVar8 >> 0x10);

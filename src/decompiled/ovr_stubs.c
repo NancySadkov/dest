@@ -436,14 +436,14 @@
 /* 23f1:0048 -> ovc45_findEntityAt */
 /* 23f1:004d -> ovc45_textChoosePartyBuild */
 /* 23f1:0061 -> ovc45_rankPercent */
-/* 23f1:0066 -> ovc45_usesGPopulationLo */
+/* 23f1:0066 -> ovc45_payFromGold */
 /* 23f1:006b -> ovc45_compute4 */
 /* 23f1:0075 -> ovc45_buildPlacementMessage */
 /* 23f1:007f -> ovc45_textDone */
 /* 23f1:0084 -> ovc45_compute6 */
 /* 23f1:0089 -> ovc45_textDone2 */
-/* 23f1:008e -> ovc45_usesGfxRndSeed2 */
-/* 23f1:0093 -> ovc45_usesGMapFlags4 */
+/* 23f1:008e -> ovc45_unitTypeBelow */
+/* 23f1:0093 -> ovc45_cellFlagState */
 /* 23f1:0098 -> ovc45_compute7 */
 /* 23f1:009d -> ovc45_compute8 */
 /* 23f1:00a2 -> ovc45_costOrIncomeLabel */

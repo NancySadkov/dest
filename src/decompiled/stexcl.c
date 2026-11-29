@@ -16,9 +16,9 @@ int ovc45_showlandinfo() { return 0; }
 int ovc45_textchoosepartybuild() { return 0; }
 int ovc45_textdone() { return 0; }
 int ovc45_textdone2() { return 0; }
-int ovc45_usesgfxrndseed2() { return 0; }
-int ovc45_usesgmapflags4() { return 0; }
-int ovc45_usesgpopulationlo() { return 0; }
+int ovc45_unittypebelow() { return 0; }
+int ovc45_cellflagstate() { return 0; }
+int ovc45_payfromgold() { return 0; }
 int ovc45_scaletenth() { return 0; }
 int ovc49_body1() { return 0; }
 int ovc49_compute1() { return 0; }

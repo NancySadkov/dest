@@ -455,14 +455,14 @@ _DATA ends
     extrn _ovc45_findEntityAt:far
     extrn _ovc45_textChoosePartyBuild:far
     extrn _ovc45_rankPercent:far
-    extrn _ovc45_usesGPopulationLo:far
+    extrn _ovc45_payFromGold:far
     extrn _ovc45_compute4:far
     extrn _ovc45_buildPlacementMessage:far
     extrn _ovc45_textDone:far
     extrn _ovc45_compute6:far
     extrn _ovc45_textDone2:far
-    extrn _ovc45_usesGfxRndSeed2:far
-    extrn _ovc45_usesGMapFlags4:far
+    extrn _ovc45_unitTypeBelow:far
+    extrn _ovc45_cellFlagState:far
     extrn _ovc45_compute7:far
     extrn _ovc45_compute8:far
     extrn _ovc45_costOrIncomeLabel:far
@@ -2664,10 +2664,10 @@ _ovr_ovc45_rankPercent proc far
     jmp _ovc45_rankPercent
 _ovr_ovc45_rankPercent endp
 
-    public _ovr_ovc45_usesGPopulationLo
-_ovr_ovc45_usesGPopulationLo proc far
-    jmp _ovc45_usesGPopulationLo
-_ovr_ovc45_usesGPopulationLo endp
+    public _ovr_ovc45_payFromGold
+_ovr_ovc45_payFromGold proc far
+    jmp _ovc45_payFromGold
+_ovr_ovc45_payFromGold endp
 
     public _ovr_ovc45_compute4
 _ovr_ovc45_compute4 proc far
@@ -2694,15 +2694,15 @@ _ovr_ovc45_textDone2 proc far
     jmp _ovc45_textDone2
 _ovr_ovc45_textDone2 endp
 
-    public _ovr_ovc45_usesGfxRndSeed2
-_ovr_ovc45_usesGfxRndSeed2 proc far
-    jmp _ovc45_usesGfxRndSeed2
-_ovr_ovc45_usesGfxRndSeed2 endp
+    public _ovr_ovc45_unitTypeBelow
+_ovr_ovc45_unitTypeBelow proc far
+    jmp _ovc45_unitTypeBelow
+_ovr_ovc45_unitTypeBelow endp
 
-    public _ovr_ovc45_usesGMapFlags4
-_ovr_ovc45_usesGMapFlags4 proc far
-    jmp _ovc45_usesGMapFlags4
-_ovr_ovc45_usesGMapFlags4 endp
+    public _ovr_ovc45_cellFlagState
+_ovr_ovc45_cellFlagState proc far
+    jmp _ovc45_cellFlagState
+_ovr_ovc45_cellFlagState endp
 
     public _ovr_ovc45_compute7
 _ovr_ovc45_compute7 proc far
