@@ -243,6 +243,9 @@ CRT_OWNED = re.compile(
     r"__Init|__CleanUp|CtrlBreak|_osmajor|_osminor|_version|__argc|__argv|"
     r"__stklen|__brkbuf|brk_normalize_xsize|__setargv)", re.I)
 
+TSV = "--tsv" in sys.argv
+records = []
+
 for off, name, oofs in matched:
     ln = length.get((off, name))
     if ln is None:
@@ -255,16 +258,28 @@ for off, name, oofs in matched:
     b = ours_img[oofs:oofs + ln]
     if a == b:
         same += 1
+        status = "same"
     elif symbol_matches(a, b):
         same += 1
         semantic += 1
+        status = "same-normalised"
     else:
         differ += 1
+        status = "crt-owned" if CRT_OWNED.match(name) else "DIFFERENT"
         if CRT_OWNED.match(name):
             crt_owned += 1
             crt_list.append((off, name, oofs, ln, a, b))
         elif len(diffs) < 20:
             diffs.append((off, name, oofs, ln, a, b))
+    records.append((name, off, oofs, status))
+
+if TSV:
+    print("name\toff\tofsoff\tstatus")
+    for name, off, oofs, status in records:
+        print("%s\t%04x\t%04x\t%s" % (name, off, oofs, status))
+    print("# same=%d differ=%d crt_owned=%d skipped=%d"
+          % (same, differ, crt_owned, skipped))
+    raise SystemExit(0)
 
 print("runtime DGROUP comparison (paths from RUNTIME_ORIG/RUNTIME_OURS; default: main entry)")
 print("  original dump: %d bytes, rebuilt dump: %d bytes"
