@@ -72,11 +72,11 @@ uint16_t __cdecl16far biosKeyAvail(void)
 uint16_t __cdecl16far miceButtonsStates(void)
 
 {
-  code *pcVar1;
+  code *int33Ptr;       /* the INT 33h handler swi() returns */
   uint in_BX;
   
-  pcVar1 = (code *)swi(0x33);
-  (*pcVar1)();
+  int33Ptr = (code *)swi(0x33);
+  (*int33Ptr)();
   return in_BX & 7;
 }
 
@@ -239,10 +239,10 @@ char __cdecl16far driver_compute2(char cornerA,byte cornerB,char cornerC)
 void __cdecl16far miceDisableHandler(void)
 
 {
-  code *pcVar1;
+  code *int33Ptr;       /* the INT 33h handler swi() returns */
   
-  pcVar1 = (code *)swi(0x33);
-  (*pcVar1)();
+  int33Ptr = (code *)swi(0x33);
+  (*int33Ptr)();
   return;
 }
 
@@ -268,10 +268,10 @@ uint16_t __cdecl16far miceButton0PressStates(void)
 void __cdecl16far miceSetPosition(uint16_t col,uint16_t row)
 
 {
-  code *pcVar1;
+  code *int33Ptr;       /* the INT 33h handler swi() returns */
   
-  pcVar1 = (code *)swi(0x33);
-  (*pcVar1)(0x2410);
+  int33Ptr = (code *)swi(0x33);
+  (*int33Ptr)(0x2410);
   return;
 }
 
@@ -992,10 +992,10 @@ bool __cdecl16far digSoundPlaying(void)
 void __cdecl16far digPlayPreformatedSound(void)
 
 {
-  code *pcVar1;
+  code *int66Ptr;       /* the INT 66h handler swi() returns */
   
-  pcVar1 = (code *)swi(0x66);
-  (*pcVar1)();
+  int66Ptr = (code *)swi(0x66);
+  (*int66Ptr)();
   return;
 }
 
@@ -1006,10 +1006,10 @@ void __cdecl16far digPlayPreformatedSound(void)
 void __cdecl16far digPlayPreformatedData(void)
 
 {
-  code *pcVar1;
+  code *int66Ptr;       /* the INT 66h handler swi() returns */
   
-  pcVar1 = (code *)swi(0x66);
-  (*pcVar1)();
+  int66Ptr = (code *)swi(0x66);
+  (*int66Ptr)();
   return;
 }
 
@@ -1020,10 +1020,10 @@ void __cdecl16far digPlayPreformatedData(void)
 void __cdecl16far digStopCurrentSound(void)
 
 {
-  code *pcVar1;
+  code *int66Ptr;       /* the INT 66h handler swi() returns */
   
-  pcVar1 = (code *)swi(0x66);
-  (*pcVar1)();
+  int66Ptr = (code *)swi(0x66);
+  (*int66Ptr)();
   return;
 }
 
@@ -1034,10 +1034,10 @@ void __cdecl16far digStopCurrentSound(void)
 void __cdecl16far digPreformatSound(void)
 
 {
-  code *pcVar1;
+  code *int66Ptr;       /* the INT 66h handler swi() returns */
   
-  pcVar1 = (code *)swi(0x66);
-  (*pcVar1)(0x2410);
+  int66Ptr = (code *)swi(0x66);
+  (*int66Ptr)(0x2410);
   return;
 }
 
@@ -1083,10 +1083,10 @@ return_false:
 void __cdecl16far midPlaySequence(uint16_t sequence)
 
 {
-  code *pcVar1;
+  code *int66Ptr;       /* the INT 66h handler swi() returns */
   
-  pcVar1 = (code *)swi(0x66);
-  (*pcVar1)();
+  int66Ptr = (code *)swi(0x66);
+  (*int66Ptr)();
   return;
 }
 
@@ -1097,10 +1097,10 @@ void __cdecl16far midPlaySequence(uint16_t sequence)
 void __cdecl16far midSegueSequence(void)
 
 {
-  code *pcVar1;
+  code *int66Ptr;       /* the INT 66h handler swi() returns */
   
-  pcVar1 = (code *)swi(0x66);
-  (*pcVar1)();
+  int66Ptr = (code *)swi(0x66);
+  (*int66Ptr)();
   return;
 }
 
@@ -1111,10 +1111,10 @@ void __cdecl16far midSegueSequence(void)
 void __cdecl16far midRegisterXMIDI(void)
 
 {
-  code *pcVar1;
+  code *int66Ptr;       /* the INT 66h handler swi() returns */
   
-  pcVar1 = (code *)swi(0x66);
-  (*pcVar1)();
+  int66Ptr = (code *)swi(0x66);
+  (*int66Ptr)();
   return;
 }
 
@@ -1125,10 +1125,10 @@ void __cdecl16far midRegisterXMIDI(void)
 void __cdecl16far midMidiStop(void)
 
 {
-  code *pcVar1;
+  code *int66Ptr;       /* the INT 66h handler swi() returns */
   
-  pcVar1 = (code *)swi(0x66);
-  (*pcVar1)();
+  int66Ptr = (code *)swi(0x66);
+  (*int66Ptr)();
   return;
 }
 
@@ -1139,10 +1139,10 @@ void __cdecl16far midMidiStop(void)
 void __cdecl16far midGetSequenceStatus(void)
 
 {
-  code *pcVar1;
+  code *int66Ptr;       /* the INT 66h handler swi() returns */
   
-  pcVar1 = (code *)swi(0x66);
-  (*pcVar1)();
+  int66Ptr = (code *)swi(0x66);
+  (*int66Ptr)();
   return;
 }
 
@@ -1173,10 +1173,10 @@ bool __cdecl16far midIsLoaded(void)
 void __cdecl16far midLoadDriver(void)
 
 {
-  code *pcVar1;
+  code *int66Ptr;       /* the INT 66h handler swi() returns */
   
-  pcVar1 = (code *)swi(0x66);
-  (*pcVar1)();
+  int66Ptr = (code *)swi(0x66);
+  (*int66Ptr)();
   return;
 }
 
@@ -1187,10 +1187,10 @@ void __cdecl16far midLoadDriver(void)
 void __cdecl16far digSetSterioPanning(void)
 
 {
-  code *pcVar1;
+  code *int66Ptr;       /* the INT 66h handler swi() returns */
   
-  pcVar1 = (code *)swi(0x66);
-  (*pcVar1)();
+  int66Ptr = (code *)swi(0x66);
+  (*int66Ptr)();
   return;
 }
 
@@ -1201,10 +1201,10 @@ void __cdecl16far digSetSterioPanning(void)
 void __cdecl16far midSetRelativeValue(void)
 
 {
-  code *pcVar1;
+  code *int66Ptr;       /* the INT 66h handler swi() returns */
   
-  pcVar1 = (code *)swi(0x66);
-  (*pcVar1)();
+  int66Ptr = (code *)swi(0x66);
+  (*int66Ptr)();
   return;
 }
 

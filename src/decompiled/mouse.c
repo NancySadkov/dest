@@ -56,22 +56,22 @@ miceHandler(uint16_t mask,uint16_t buttons,uint16_t x,uint16_t y,uint16_t dx,uin
 bool __cdecl16far miceInitDriver(void)
 
 {
-  code *mouseSwi;
+  code *int33Ptr;       /* the INT 33h handler swi() returns */
   int resetResult;
   
                     /* WARNING: Read-only address (ram,0x00010102) is written */
   uRam00010102 = 0x2410;
-  mouseSwi = (code *)swi(0x33);
-  resetResult = (*mouseSwi)();
+  int33Ptr = (code *)swi(0x33);
+  resetResult = (*int33Ptr)();
   if (resetResult == -1) {
-    mouseSwi = (code *)swi(0x33);
-    (*mouseSwi)();
-    mouseSwi = (code *)swi(0x33);
-    (*mouseSwi)();
-    mouseSwi = (code *)swi(0x33);
-    (*mouseSwi)();
-    mouseSwi = (code *)swi(0x33);
-    (*mouseSwi)();
+    int33Ptr = (code *)swi(0x33);
+    (*int33Ptr)();
+    int33Ptr = (code *)swi(0x33);
+    (*int33Ptr)();
+    int33Ptr = (code *)swi(0x33);
+    (*int33Ptr)();
+    int33Ptr = (code *)swi(0x33);
+    (*int33Ptr)();
     return false;
   }
   return true;
