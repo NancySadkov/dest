@@ -554,7 +554,7 @@ char * __cdecl16far uiReadString(char *textOfs,int textSeg,int row,char *gfxOfs,
   undefined1 bufTail;       /* the byte written after the text, at bufTail[i] */
   int argA;                 /* the extra argument every blit call carries */
   uint8_t cursorX;
-  byte bStack_5;
+  byte lenCur;               /* the text's current length, edited in place */
   uint16_t keyCode;
   
   blitBufPtr = (uint16_t)CONCAT22(text,row);
@@ -572,7 +572,7 @@ char * __cdecl16far uiReadString(char *textOfs,int textSeg,int row,char *gfxOfs,
     strcpy((char *)CONCAT22(_SS,&text),(char *)CONCAT22(gfxSeg,gfxOfs));
   }
   textLen = strlen((char *)CONCAT22(_SS,&text));
-  bStack_5 = (byte)textLen;
+  lenCur = (byte)textLen;
   rowSegHi = (uint16_t)((ulong)((long)row * 0xf) >> 0x10);
   pfVar2 = ovr_stshRleCut((far_t far *)0x0,far_from_u32((uint32_t)(0x16a000)),(int)((long)row * 0xf) + 0x1d,222,row * 0xf + 0x29,(int16_t)ey,0xde,0,0);
   TextBlitX = 0x2a;
@@ -595,16 +595,16 @@ L_uiReadString_0DC9:
   do {
     while( true ) {
       while ((((keyCode = uiReadKey2(), 0x1f < (keyCode & 0xff) && ((keyCode & 0xff) < 0x7f)) &&
-              (bStack_5 < 0x4f)) && ((keyCode & 0xff) != 0x40))) {
-        (&text)[bStack_5] = (uint8_t)keyCode;
-        (&bufTail)[bStack_5] = 0;
+              (lenCur < 0x4f)) && ((keyCode & 0xff) != 0x40))) {
+        (&text)[lenCur] = (uint8_t)keyCode;
+        (&bufTail)[lenCur] = 0;
         textW = ovr_font_textWidth((char *)&text,(char *)CONCAT13((char)(Font03.ofs >> 8),
                                                     CONCAT12((char)Font03.ofs,_SS)),(char)Font03.ofs,Font03.seg,0);
         underscoreW = ovr_font_textWidth((char *)"_",(char *)CONCAT22(Font03.ofs,(char *)0x26510),(char)Font03.seg,0,0);
         if (textW + underscoreW + 0x2aU < 0xe0) {
-          bStack_5 = bStack_5 + 1;
+          lenCur = lenCur + 1;
         }
-        (&text)[bStack_5] = 0x0;
+        (&text)[lenCur] = 0x0;
         gfx_00.seg = (uint16_t)&text;
         gfx_00.ofs = rowSegHi;
         saveui_blitRow
@@ -613,9 +613,9 @@ L_uiReadString_0DC9:
       }
       if (keyCode != 0x4b00) break;
 L_uiReadString_0ECE:
-      if (bStack_5 != 0) {
-        bStack_5 = bStack_5 - 1;
-        (&text)[bStack_5] = 0x0;
+      if (lenCur != 0) {
+        lenCur = lenCur - 1;
+        (&text)[lenCur] = 0x0;
         gfx_01.seg = (uint16_t)&text;
         gfx_01.ofs = rowSegHi;
         saveui_blitRow
@@ -667,7 +667,7 @@ L_uiReadString_0FF7:
         handle_01.ofs = (uint16_t)pfVar2;
         ovr_stshFree(handle_01);
         GMenuFlag = 0;
-        if (bStack_5 == 0) {
+        if (lenCur == 0) {
           if (gfxOfs != (char *)0x0 || gfxSeg != 0) {
             handle_02.seg = gfxSeg;
             handle_02.ofs = (uint16_t)gfxOfs;
@@ -678,7 +678,7 @@ L_uiReadString_0FF7:
         else {
           textPtr = &text;
           bufSeg = 0;
-          bufPtr = ovr_stshRealloc((uint32_t)CONCAT22(gfxSeg,gfxOfs),(ulong)(bStack_5 + 1));
+          bufPtr = ovr_stshRealloc((uint32_t)CONCAT22(gfxSeg,gfxOfs),(ulong)(lenCur + 1));
           result = strcpy((char *)CONCAT22(bufSeg,bufPtr),(char *)CONCAT22(_SS,textPtr));
         }
         return result;
@@ -1335,7 +1335,7 @@ void __cdecl16far saveui_configureNewWorld(void)
   uint16_t auStack_26 [3];
   uint8_t dst;
   char worldIdx;
-  byte bStack_b;
+  byte selIdx;               /* the selector taken from worldBase */
   int lowCount;             /* the low-intelligence count */
   int medCount;             /* the medium-intelligence count */
   int highCount;            /* the high-intelligence count */
@@ -1354,31 +1354,31 @@ void __cdecl16far saveui_configureNewWorld(void)
   items.seg = _SS;
   items.ofs = (uint16_t)worldBase;
   uiMenu((char far *)"Which new world:",items,0);
-  bStack_b = (byte)worldBase;
+  selIdx = (byte)worldBase;
   saveui_blitPanel();
-  if ((bStack_b != 8) && (bStack_b != 0)) {
-    if (bStack_b == 7) {
+  if ((selIdx != 8) && (selIdx != 0)) {
+    if (selIdx == 7) {
       SeedHi = *(uint16_t far *)((uint8_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs) +  2);
       GSeed = *(uint16_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs);
     }
     else {
-      if (bStack_b == 1) {
+      if (selIdx == 1) {
         ovr_save_loadArchiveGame();
         return;
       }
-      SeedHi = auStack_26[(uint)bStack_b * 2];
-      GSeed = *(uint16_t *)(&seedTable + (uint)bStack_b * 4);
+      SeedHi = auStack_26[(uint)selIdx * 2];
+      GSeed = *(uint16_t *)(&seedTable + (uint)selIdx * 4);
     }
     srand8(CONCAT22(SeedHi,GSeed));
-    worldIdx = bStack_b - 1;
+    worldIdx = selIdx - 1;
     hostilityBase = &hostilityItems;
     items_00.seg = _SS;
     items_00.ofs = (uint16_t)hostilityBase;
     uiMenu((char far *)"Hostility level:",items_00,0);
-    bStack_b = (byte)hostilityBase;
+    selIdx = (byte)hostilityBase;
     saveui_blitPanel();
-    if ((bStack_b != '\x05') && (bStack_b != '\0')) {
-      if (bStack_b == '\x04') {
+    if ((selIdx != '\x05') && (selIdx != '\0')) {
+      if (selIdx == '\x04') {
         lowCount = saveui_readNumberPrompt((char *)&__C0_ASM_CopyRight[2],worldItems,arg0);
         saveui_blitPanel();
         if (lowCount < 0) {
@@ -1420,7 +1420,7 @@ void __cdecl16far saveui_configureNewWorld(void)
         highIntelEnemies[0] = (uint8_t)highCount;
         secondWaveSize[0] = (uint8_t)waveCount;
       }
-      Difficulty = bStack_b;
+      Difficulty = selIdx;
       worldIndex = worldIdx;
       ovr_say((char *)"Resetting game...",0);
       ovr_init_resetGameState();
@@ -1476,7 +1476,7 @@ int __cdecl16far saveui_readNumberPrompt(char *prompt,int textSeg,int row)
   undefined1 bufTail;       /* the byte written after the text, at bufTail[i] */
   int argA;                 /* the extra argument every blit call carries */
   uint8_t cursorX;
-  byte bStack_5;
+  byte digitCount;           /* digits accepted so far (0 or 1) */
   uint16_t keyCode;
   
   blitBufPtr = (uint16_t)CONCAT22(text,siArg);
@@ -1487,7 +1487,7 @@ int __cdecl16far saveui_readNumberPrompt(char *prompt,int textSeg,int row)
     ovr_blitText(promptOfs,(byte *)CONCAT22(Font03.ofs,(char *)prompt),Font03.seg,0xde,0xde,
                  7);
   }
-  bStack_5 = 0;
+  digitCount = 0;
   ey = (uint)blitBufPtr;
   blitBufPtr = (uint3)(uint)blitBufPtr;
   rowOfs = (uint16_t)((ulong)((long)(*(uint16_t *)((uint8_t *)&(prompt) + 2)) * 0xf) >> 0x10);
@@ -1505,16 +1505,16 @@ L_saveui_4528_1d55_1E1D:
   do {
     while( true ) {
       while ((keyCode = uiReadKey2(), (((byte *)_ctype + 1)[keyCode & 0xff] & 2) != 0 &&
-             (bStack_5 < 2))) {
-        (&text)[bStack_5] = (uint8_t)keyCode;
-        (&bufTail)[bStack_5] = 0;
+             (digitCount < 2))) {
+        (&text)[digitCount] = (uint8_t)keyCode;
+        (&bufTail)[digitCount] = 0;
         textWidth = ovr_font_textWidth((char *)&text,(char *)CONCAT13((char)(Font03.ofs >> 8),
                                                     CONCAT12((char)Font03.ofs,_SS)),(char)Font03.ofs,Font03.seg,0);
         underscoreW = ovr_font_textWidth((char *)"_",(char *)CONCAT22(Font03.ofs,(char *)0x26510),(char)Font03.seg,0,0);
         if (textWidth + underscoreW + 0x2aU < 0xe0) {
-          bStack_5 = bStack_5 + 1;
+          digitCount = digitCount + 1;
         }
-        (&text)[bStack_5] = 0x0;
+        (&text)[digitCount] = 0x0;
         gfx_00.seg = (uint16_t)&text;
         gfx_00.ofs = rowOfs;
         saveui_blitRow
@@ -1523,9 +1523,9 @@ L_saveui_4528_1d55_1E1D:
       }
       if (keyCode != 0x4b00) break;
 L_saveui_4528_1d55_1F0C:
-      if (bStack_5 != 0) {
-        bStack_5 = bStack_5 - 1;
-        (&text)[bStack_5] = 0x0;
+      if (digitCount != 0) {
+        digitCount = digitCount - 1;
+        (&text)[digitCount] = 0x0;
         gfx_01.seg = (uint16_t)&text;
         gfx_01.ofs = rowOfs;
         saveui_blitRow
@@ -1553,7 +1553,7 @@ L_saveui_4528_1d55_1F59:
       handle.seg = rowOfs;
       handle.ofs = (uint16_t)pfVar1;
       ovr_stshFree(handle);
-      if (bStack_5 == 0) {
+      if (digitCount == 0) {
         result = -1;
       }
       else {

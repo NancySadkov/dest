@@ -1276,8 +1276,8 @@ stats_agentActionMenu(byte agntIndex,byte gfxIndex,int16_t x,int16_t y,brect_t *
   undefined1 menuCode4;    /* 6 */
   char flagB;              /* the other */
   char flagA;              /* one of the two loop flags */
-  byte bStack_4;
-  byte bStack_3;
+  byte choiceRes;            /* the menu answer, later a loop guard */
+  byte classIdx;             /* the agent's class byte */
   
   if (AgntCount <= agntIndex) {
     return AgntCount;
@@ -1294,13 +1294,13 @@ stats_agentActionMenu(byte agntIndex,byte gfxIndex,int16_t x,int16_t y,brect_t *
   CurMusicType = 0xff;
 L_stats_6386_1c9f_1E1D:
   for (; GCharLevelsInc != '\0'; GCharLevelsInc = GCharLevelsInc + -1) {
-    bStack_3 = Agnts[agntIndex].gdata->shortName[3];
-    if (bStack_3 == 0xff) {
-      bStack_3 = 0;
+    classIdx = Agnts[agntIndex].gdata->shortName[3];
+    if (classIdx == 0xff) {
+      classIdx = 0;
     }
-    classPair = (int *)((uint)bStack_3 * 0x94 + (uint)Agnts[agntIndex].entity->base.level * 4);
+    classPair = (int *)((uint)classIdx * 0x94 + (uint)Agnts[agntIndex].entity->base.level * 4);
     if (*classPair != 0 || classPair[1] != 0) {
-      classPairW = (uint16_t *)((uint)bStack_3 * 0x94 + (uint)Agnts[agntIndex].entity->base.level * 4);
+      classPairW = (uint16_t *)((uint)classIdx * 0x94 + (uint)Agnts[agntIndex].entity->base.level * 4);
       pairWord = *classPairW;
       /* 0149: entity + 0x12 takes table[0];  014D: entity + 0x10 takes table[1]. */
       *(uint16_t far *)((uint8_t far *)&Agnts[agntIndex].entity->base.frameIndex) = pairWord;
@@ -1366,15 +1366,15 @@ L_stats_6386_1c9f_1ECD:
   entries_00.seg = _SS;
   entries_00.ofs = (uint16_t)&menu0Ofs;
   choice = ovr_uiInputText(entries_00,5,far_from_u32((uint32_t)(0x0)),0x0,0);
-  bStack_4 = (byte)choice;
+  choiceRes = (byte)choice;
   menuBarShown = 0;
-  if ((bStack_4 != 0) && (bStack_4 < 10)) {
+  if ((choiceRes != 0) && (choiceRes < 10)) {
     tablePtr = &permTable;
-    bStack_4 = tablePtr[(uint)choice & 0xff];
+    choiceRes = tablePtr[(uint)choice & 0xff];
   }
   flagA = '\0';
   flagB = '\0';
-  choiceVal = (uint)bStack_4;
+  choiceVal = (uint)choiceRes;
   if (choiceVal == 6) {
     flagB = '\x01';
     flagA = '\x01';
@@ -1388,7 +1388,7 @@ L_stats_6386_1c9f_1ECD:
       Agnts[5].x = 0x2b;
       Agnts[5].y = 2;
       do {
-        bStack_3 = 1;
+        classIdx = 1;
         while( true ) {
           agentIdx = agentIdx + 1;
           limit = (uint)AgntCount;
@@ -1426,17 +1426,17 @@ switchD_6000_58bf_caseD_5:
                ((ulong)*(uint32_t *)((undefined *)&GfxFramePtrs + (uint)gfxIndex * 4) >> 0x10);
       gfxPair = (uint16_t *)
                 ((int)*(uint32_t *)((undefined *)&GfxFramePtrs + (uint)gfxIndex * 4) +
-                (uint)bStack_3 * 4);
+                (uint)classIdx * 4);
       gfx.seg = gfxPair[1];
       gfx.ofs = *gfxPair;
       ovr_blitGfxRect(gfx,x,y,rect,(uint8_t)type,true,(uint8_t)type,0,0,0,0,0);
-      (*(uint8_t *)((uint8_t *)&(AnimSeqPtr[0].seg))) = bStack_3 + 1;
+      (*(uint8_t *)((uint8_t *)&(AnimSeqPtr[0].seg))) = classIdx + 1;
       GAnimPlaying = 1;
-      return bStack_3 + 1;
+      return classIdx + 1;
     case 3:
       slotLo = 0x10;
       slotHi = 0x24;
-      bStack_3 = '\0';
+      classIdx = '\0';
       do {
         moreHousing = ovr_draw_textProvidesMoreHousing();
       } while (moreHousing);
@@ -1449,18 +1449,18 @@ switchD_6000_58bf_caseD_5:
           InputEventTime.lo = timeNow;
           ovr_draw_redrawAll();
         }
-        bStack_4 = ovr_draw_textProvidesMoreHousing();
-        if ((bool)bStack_4) break;
+        choiceRes = ovr_draw_textProvidesMoreHousing();
+        if ((bool)choiceRes) break;
         counterPtr = ovr_attact_tickDelta
                            ((ulong *)TextBlitCycle,
                             CONCAT13(slotHi,CONCAT12(slotLo,(*(uint16_t *)((uint8_t *)&(TextBlitCycle) + 2)))),
                             (char)(*(uint16_t *)((uint8_t *)&(TextBlitCycle) + 2)));
         if ((timeNow != 0) || ((ulong *)(uint)agntIndex <= counterPtr)) break;
       }
-      if (bStack_3 != '\0') {
+      if (classIdx != '\0') {
         ovr_miceRestoreArea((brect_t *)(BlitRects + 1),0x10);
       }
-      return bStack_4;
+      return choiceRes;
     case 4:
       in(tablePtr);
       ovr_draw_freeRingBuffers();

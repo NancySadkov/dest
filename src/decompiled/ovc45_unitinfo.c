@@ -1224,8 +1224,8 @@ ovc45_textDone2(char foundFlag,byte bldType,int entityIndex,uint16_t x,uint16_t 
   uint incomeRes;           /* ovr_ovc22_seasonalIncome's result */
   char *popText;             /* ovr_ovc22_textPOPULATION's text */
   uint savedExpinc;         /* expinc held across createConstructionRecord */
-  byte bStack_11;
-  byte bStack_10;
+  byte bldIndex;             /* the BuildingTypes entry being consulted */
+  byte partyIdx;             /* the party the entity belongs to */
   char partyRes;            /* (char)ovc45_textChoosePartyBuild's result */
   char doneFlag;            /* set when the menu should close */
   uint8_t menuActions;
@@ -1294,28 +1294,28 @@ ovc45_textDone2(char foundFlag,byte bldType,int entityIndex,uint16_t x,uint16_t 
       ovr_play_sfx(86,0,0);
       if (BuildingTypes[bldType].resource == '\0') {
         if (AgntGs[(uint)(Entities)[entityIndex].base.gindex].shortName[3] == '\x05') {
-          bStack_11 = bldType + 0x18;
+          bldIndex = bldType + 0x18;
         }
         else {
-          bStack_11 = bldType + 6;
+          bldIndex = bldType + 6;
         }
       }
       else {
-        bStack_11 = bldType;
+        bldIndex = bldType;
       }
-      savedExpinc = (uint)BuildingTypes[bStack_11].expinc;
-      BuildingTypes[bStack_11].expinc = 1;
+      savedExpinc = (uint)BuildingTypes[bldIndex].expinc;
+      BuildingTypes[bldIndex].expinc = 1;
       ovr_createConstructionRecord
-                (bStack_11,agnt,GfxRndSeed2,(uint8_t *)outFlag,(char)outFlagSeg,(char)agnt,
+                (bldIndex,agnt,GfxRndSeed2,(uint8_t *)outFlag,(char)outFlagSeg,(char)agnt,
                  (char)outFlag,(char)outFlagSeg,
                  CONCAT11((char)((uint)(entityIndex * 0x37) >> 8),
                           AGNT_FIELD(&(Entities)[entityIndex], base.entity, 3)),0);
-      BuildingTypes[bStack_11].expinc = (undefined1)savedExpinc;
+      BuildingTypes[bldIndex].expinc = (undefined1)savedExpinc;
       actorIdx = AGNT_FIELD(&(Entities)[entityIndex], base.entity, 3);
-      popText = ovr_ovc22_textPOPULATION(bStack_11,actorIdx,(agnt_t far *)agnt,actorIdx,(char)GfxRndSeed2);
+      popText = ovr_ovc22_textPOPULATION(bldIndex,actorIdx,(agnt_t far *)agnt,actorIdx,(char)GfxRndSeed2);
       maxWidth = 0x10;
       partyIndex = *(char *)((int)&(Entities)[entityIndex].base.entity + 3);
-      incomeRes = ovr_ovc22_seasonalIncome(bStack_11,partyIndex,partyIndex,agnt,(char)GfxRndSeed2);
+      incomeRes = ovr_ovc22_seasonalIncome(bldIndex,partyIndex,partyIndex,agnt,(char)GfxRndSeed2);
       ovc45_compute6((uint16_t)popText);
       msgPtr = ovr_fmVsprintf("Forest claimed. This forest creates %d gold of income and feeds %d %s."
                               ,(char *)CONCAT13((char)((uint)popText >> 8),
@@ -1331,27 +1331,27 @@ ovc45_textDone2(char foundFlag,byte bldType,int entityIndex,uint16_t x,uint16_t 
                 (0,agnt,GfxRndSeed2,(uint8_t *)CONCAT22(outFlagSeg,outFlag),actorIdx,(char)diArg,
                  (char)GfxRndSeed2,(char)outFlag,actorIdx);
       doneFlag = '\x01';
-      bStack_10 = AGNT_FIELD(&(Entities)[entityIndex], base.entity, 3);
-      ptrSeg = (uint16_t)((ulong)*(uint32_t *)((uint)bStack_10 << 2) >> 0x10);
-      entRec1 = (int)*(uint32_t *)((uint)bStack_10 << 2);
+      partyIdx = AGNT_FIELD(&(Entities)[entityIndex], base.entity, 3);
+      ptrSeg = (uint16_t)((ulong)*(uint32_t *)((uint)partyIdx << 2) >> 0x10);
+      entRec1 = (int)*(uint32_t *)((uint)partyIdx << 2);
       goldLoPtr = (uint *)(entRec1 + 0x56);
       amountLo = *goldLoPtr;
       *goldLoPtr = *goldLoPtr + costTenth;
       goldHiPtr = (int *)(entRec1 + 0x58);
       *goldHiPtr = *goldHiPtr + (uint)CARRY2(amountLo,costTenth);
-      ptrSeg = (uint16_t)((ulong)*(uint32_t *)((uint)bStack_10 << 2) >> 0x10);
-      sheetOfs = (int)*(uint32_t *)((uint)bStack_10 << 2);
+      ptrSeg = (uint16_t)((ulong)*(uint32_t *)((uint)partyIdx << 2) >> 0x10);
+      sheetOfs = (int)*(uint32_t *)((uint)partyIdx << 2);
       goldHi1 = *(int *)(sheetOfs + 0x58);
       amountLo = *(uint *)(sheetOfs + 0x56);
-      ptrSeg = (uint16_t)((ulong)*(uint32_t *)((uint)bStack_10 << 2) >> 0x10);
-      entRec2 = (int)*(uint32_t *)((uint)bStack_10 << 2);
+      ptrSeg = (uint16_t)((ulong)*(uint32_t *)((uint)partyIdx << 2) >> 0x10);
+      entRec2 = (int)*(uint32_t *)((uint)partyIdx << 2);
       sheetOfs = *(int *)(entRec2 + 0x8c);
       if ((sheetOfs <= goldHi1) && ((sheetOfs < goldHi1 || (*(uint *)(entRec2 + 0x8a) < amountLo)))) {
-        ptrSeg = (uint16_t)((ulong)*(uint32_t *)((uint)bStack_10 << 2) >> 0x10);
-        entRec1 = (int)*(uint32_t *)((uint)bStack_10 << 2);
+        ptrSeg = (uint16_t)((ulong)*(uint32_t *)((uint)partyIdx << 2) >> 0x10);
+        entRec1 = (int)*(uint32_t *)((uint)partyIdx << 2);
         amountLo = *(uint *)(entRec1 + 0x8a);
-        segDead = (uint16_t)((ulong)*(uint32_t *)((uint)bStack_10 << 2) >> 0x10);
-        sheetOfs = (int)*(uint32_t *)((uint)bStack_10 << 2);
+        segDead = (uint16_t)((ulong)*(uint32_t *)((uint)partyIdx << 2) >> 0x10);
+        sheetOfs = (int)*(uint32_t *)((uint)partyIdx << 2);
         *(uint16_t *)(sheetOfs + 0x58) = *(uint16_t *)(entRec1 + 0x8c);
         *(uint *)(sheetOfs + 0x56) = amountLo;
       }
