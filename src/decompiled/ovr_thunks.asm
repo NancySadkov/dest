@@ -216,7 +216,7 @@ _DATA ends
     extrn _attact_usesRandBelow:far
     extrn _attact_usesSquareRecCount:far
     extrn _attact_usesGMapFlags:far
-    extrn _attact_usesGUnits:far
+    extrn _attact_canPlaceUnit:far
     extrn _attact_usesEntityCount:far
     extrn _attact_drawAverageBar:far
     extrn _attact_initEntity:far
@@ -1469,10 +1469,10 @@ _ovr_attact_usesGMapFlags proc far
     jmp _attact_usesGMapFlags
 _ovr_attact_usesGMapFlags endp
 
-    public _ovr_attact_usesGUnits
-_ovr_attact_usesGUnits proc far
-    jmp _attact_usesGUnits
-_ovr_attact_usesGUnits endp
+    public _ovr_attact_canPlaceUnit
+_ovr_attact_canPlaceUnit proc far
+    jmp _attact_canPlaceUnit
+_ovr_attact_canPlaceUnit endp
 
     public _ovr_attact_usesEntityCount
 _ovr_attact_usesEntityCount proc far

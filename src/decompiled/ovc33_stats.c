@@ -409,7 +409,7 @@ void __cdecl16far drawAgntStats(agnt_t far *agnt,far_t cmap,uint16_t arg3)
   undefined1 cmapByte;      /* low byte of the cmap far pointer */
   char statValue;          /* result of stats_compute2(agnt) */
   char *textPtr;
-  uint slotProbe;          /* result of stats_usesAlignUp4(agnt->owner) */
+  uint slotProbe;          /* result of stats_isCursorUnitAtRest(agnt->owner) */
   int *namePairPtr;        /* (low, high) pair at shortName[3]*0x94 */
   uint16_t *strRef;
   int attrInt;             /* textAttr widened, passed to ovr_manage_compute1 */
@@ -498,7 +498,7 @@ void __cdecl16far drawAgntStats(agnt_t far *agnt,far_t cmap,uint16_t arg3)
                   Font01.seg,0xde,(char)Font01.seg,0xde,0xe0);
     TextBlitY = 0xb5;
     TextBlitX = 0x57;
-    slotProbe = stats_usesAlignUp4(agnt->owner);
+    slotProbe = stats_isCursorUnitAtRest(agnt->owner);
     if ((char)slotProbe == '\0') {
       (*(uint8_t *)((uint8_t *)&(gfx_01.seg))) = (char)butt01Cut3Seg;
       gfx_01.ofs = butt01Cut3Ofs;
@@ -519,7 +519,7 @@ void __cdecl16far drawAgntStats(agnt_t far *agnt,far_t cmap,uint16_t arg3)
                   FontMain.seg,0xde,(char)FontMain.seg,0xde,0xe0);
     TextBlitY = 0xb5;
     TextBlitX = 0x9b;
-    slotProbe = stats_usesAlignUp4(agnt->owner);
+    slotProbe = stats_isCursorUnitAtRest(agnt->owner);
     if (((slotProbe & 0xff) == 0) &&
        ((*(byte *)((int)&(((entity_t *)agnt->entity)->base).flags32 + 1) & 1) == 0)) {
       (*(uint8_t *)((uint8_t *)&(gfx_02.seg))) = (char)butt01Cut4Seg;
@@ -972,7 +972,7 @@ void __cdecl16far stats_unreadyNotice(byte agnt_id)
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 /* [R4] calls ovr_alignUp4 */
 
-uint __cdecl16far stats_usesAlignUp4(int entityIndex)
+uint __cdecl16far stats_isCursorUnitAtRest(int entityIndex)
 
 {
   /* Re-derived: 1 when the entity is the cursor's own unit at rest - flags32 bit 2 set, x
@@ -1243,7 +1243,7 @@ stats_usesAlignUp42(byte agntIndex,byte gfxIndex,int16_t x,int16_t y,brect_t *re
 
   uint choiceVal;          /* the ovr_uiInputText answer the switch tests */
   uint agentIdx;           /* the agent index the move case walks */
-  uint slotProbe;          /* stats_usesAlignUp4(owner), tested immediately */
+  uint slotProbe;          /* stats_isCursorUnitAtRest(owner), tested immediately */
   uint aligned;            /* alignUp4 of a coordinate, compared with the cursor */
   char *choice;            /* ovr_uiInputText's answer */
   ulong *counterPtr;       /* ovr_attact_tickDelta's result */
@@ -1527,7 +1527,7 @@ switchD_6000_58bf_caseD_5:
   }
   else if (choiceVal == 0xfd) {
 L_stats_6386_1c9f_20C5:
-    slotProbe = stats_usesAlignUp4(Agnts[agntIndex].owner);
+    slotProbe = stats_isCursorUnitAtRest(Agnts[agntIndex].owner);
     if ((slotProbe & 0xff) == 0) {
       stats_setAgentBase(agntIndex);
     }
@@ -1536,7 +1536,7 @@ L_stats_6386_1c9f_20C5:
     if ((*(uint8_t far *)((uint8_t far *)&Agnts[agntIndex].entity->base.flags32 + 1) & 1) != 0) {
       stats_unreadyNotice(agntIndex);
     }
-    slotProbe = stats_usesAlignUp4(Agnts[agntIndex].owner);
+    slotProbe = stats_isCursorUnitAtRest(Agnts[agntIndex].owner);
     if ((char)slotProbe != '\0') {
       stats_calledAwayNotice(agntIndex);
     }

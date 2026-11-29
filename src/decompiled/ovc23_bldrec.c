@@ -419,7 +419,7 @@ int __cdecl16far ovc23_isLargeBuilding(int x,int y)
 
 /* [R6] touches GfxRndSeed2, GfxRndSeed */
 
-void __cdecl16far ovc23_usesGfxRndSeed2(int x,int y)
+void __cdecl16far ovc23_setCursorFlag(int x,int y)
 
 {
   if (((GfxRndSeed2 == y) && (GfxRndSeed + -2 <= x)) && (x <= GfxRndSeed + 1)) {
@@ -443,13 +443,13 @@ uint __cdecl16far ovc23_usesAlignUp43(int x,int y,byte dir)
 {
   /* Re-derived from 55fe:0af5 (482 bytes; retf at 0x0cd6, 4-entry table at 0x0cd7).  Returns 1
      when the neighbouring unit cell in `dir` holds a placed building whose BuildingTypes flag
-     byte at +0x11e has that direction's bit, 0 otherwise; the opening attact_usesGUnits test
+     byte at +0x11e has that direction's bit, 0 otherwise; the opening attact_canPlaceUnit test
      returns 1 immediately when the stepped cell is empty.  Cases 2 and 3 address the same cell
      (GUnitGrid[x][y]); that is what the instructions do, so it is kept as decoded. */
   uint idx;
   byte bldType;
 
-  if ((char)ovr_attact_usesGUnits(x + *(char *)(dir + 0x885),
+  if ((char)ovr_attact_canPlaceUnit(x + *(char *)(dir + 0x885),
                                   y + *(char *)(dir + 0x889)) == '\0') {
     return 1;
   }
@@ -500,7 +500,7 @@ bool __cdecl16far ovc23_textConstructionAbandoned(int x,int y,byte dir)
   byte bldType;
   uint idx;
 
-  if ((char)ovr_attact_usesGUnits(x + *(char *)(dir + 0x885),
+  if ((char)ovr_attact_canPlaceUnit(x + *(char *)(dir + 0x885),
                                  y + *(char *)(dir + 0x889)) == '\0') {
     return false;
   }
@@ -596,7 +596,7 @@ void __cdecl16far ovc23_placeBuilding(int x,int y,byte bldType,uint8_t unitType)
   }
   newUnitIdx = ovr_ovc18_placeRandomUnit(x,y,bldType,unitType,0,0);
   if ((BuildingTypes[bldType].flags & 2) == 2) {
-    ovc23_usesGfxRndSeed2(x,y);
+    ovc23_setCursorFlag(x,y);
   }
   if (((BuildingTypes[bldType].flags & 0xf) != 0) ||
      ((BuildingTypes[cellBldType].flags & 0xf) != 0)) {
@@ -669,14 +669,14 @@ void __cdecl16far ovc23_placeBuilding(int x,int y,byte bldType,uint8_t unitType)
     ovc23_rebuildDirectionFlags(x,y + 1);
   }
   if (BuildingTypes[cellBldType].kind == '\x02') {
-    ovc23_usesGfxRndSeed2(x,y);
+    ovc23_setCursorFlag(x,y);
     if (((GUnits)[unitIdx].flags & 4) != 0) {
       ovc23_drownUnitsAt(x,y);
     }
     if (BuildingTypes[cellBldType].flags == '\x04') {
       cellType = ovr_ovc45_getUnitType(x + -1,y);
       if ((cellType == 0) && (((GUnits)[unitIdx].flags & 8) != 0)) {
-        ovc23_usesGfxRndSeed2(x + -1,y);
+        ovc23_setCursorFlag(x + -1,y);
         ovc23_drownUnitsAt(x - 1,y);
         ovc23_rebuildDirectionFlags(x + -1,y + -1);
         ovc23_rebuildDirectionFlags(x + -1,y + 1);
@@ -685,7 +685,7 @@ void __cdecl16far ovc23_placeBuilding(int x,int y,byte bldType,uint8_t unitType)
       cellType = ovr_ovc45_getUnitType(x + 1,y);
       if ((cellType == 0) && (((GUnits)[unitIdx].flags & 0x10) != 0))
       {
-        ovc23_usesGfxRndSeed2(x + 1,y);
+        ovc23_setCursorFlag(x + 1,y);
         ovc23_drownUnitsAt(x + 1,y);
         ovc23_rebuildDirectionFlags(x + 1,y + -1);
         ovc23_rebuildDirectionFlags(x + 1,y + 1);
@@ -695,7 +695,7 @@ void __cdecl16far ovc23_placeBuilding(int x,int y,byte bldType,uint8_t unitType)
     else if (BuildingTypes[cellBldType].flags == '\b') {
       cellType = ovr_ovc45_getUnitType(x,y + -1);
       if ((cellType == 0) && (((GUnits)[unitIdx].flags & 8) != 0)) {
-        ovc23_usesGfxRndSeed2(x,y + -1);
+        ovc23_setCursorFlag(x,y + -1);
         ovc23_drownUnitsAt(x,y - 1);
         ovc23_rebuildDirectionFlags(x + -1,y + -1);
         ovc23_rebuildDirectionFlags(x + 1,y + -1);
@@ -704,7 +704,7 @@ void __cdecl16far ovc23_placeBuilding(int x,int y,byte bldType,uint8_t unitType)
       cellType = ovr_ovc45_getUnitType(x,y + 1);
       if ((cellType == 0) && (((GUnits)[unitIdx].flags & 0x10) != 0))
       {
-        ovc23_usesGfxRndSeed2(x,y + 1);
+        ovc23_setCursorFlag(x,y + 1);
         ovc23_drownUnitsAt(x,y + 1);
         ovc23_rebuildDirectionFlags(x + -1,y + 1);
         ovc23_rebuildDirectionFlags(x + 1,y + 1);

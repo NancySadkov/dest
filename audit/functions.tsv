@@ -435,7 +435,7 @@ address	block	name	size	default
 2315:0057	OVR14	ovr_attact_usesRandBelow	5	false
 2315:005c	OVR14	ovr_attact_usesSquareRecCount	5	false
 2315:0061	OVR14	ovr_attact_usesGMapFlags	5	false
-2315:006b	OVR14	ovr_attact_usesGUnits	5	false
+2315:006b	OVR14	ovr_attact_canPlaceUnit	5	false
 2315:0070	OVR14	ovr_attact_usesEntityCount	5	false
 2315:0075	OVR14	ovr_attact_drawAverageBar	5	false
 2315:007a	OVR14	ovr_attact_initEntity	5	false
@@ -952,7 +952,7 @@ address	block	name	size	default
 3f0b:0000	OVC14_attact.c	attact_usesGMapFlags	126	false
 3f0b:007e	OVC14_attact.c	attact_usesGMapFlags2	90	false
 3f0b:00d8	OVC14_attact.c	attact_isTerrainFlat	276	false
-3f0b:01ec	OVC14_attact.c	attact_usesGUnits	145	false
+3f0b:01ec	OVC14_attact.c	attact_canPlaceUnit	145	false
 3f0b:027d	OVC14_attact.c	attact_usesSCARRY2	229	false
 3f0b:0362	OVC14_attact.c	attact_usesSCARRY22	239	false
 3f0b:0451	OVC14_attact.c	attact_countPartyUnits	239	false
@@ -1018,7 +1018,7 @@ address	block	name	size	default
 4528:02fb	OVC16_saveui.c	saveui_usesBlitLoadRleGfx2	265	false
 4528:0404	OVC16_saveui.c	saveui_usesMouseMoved	303	false
 4528:0533	OVC16_saveui.c	saveui_blitPanel	40	false
-4528:055b	OVC16_saveui.c	saveui_usesBlitGfx10	265	false
+4528:055b	OVC16_saveui.c	saveui_blitRow	265	false
 4528:0664	OVC16_saveui.c	saveui_usesBlitLoadRleGfx3	162	false
 4528:0706	OVC16_saveui.c	uiMenuSub	1426	false
 4528:0c98	OVC16_saveui.c	uiReadString	1040	false
@@ -1029,7 +1029,7 @@ address	block	name	size	default
 4528:120d	OVC16_saveui.c	saveui_writeSavesList	123	false
 4528:1288	OVC16_saveui.c	saveui_freeLines	123	false
 4528:1303	OVC16_saveui.c	saveui_configureMessageDelay	210	false
-4528:144e	OVC16_saveui.c	saveui_usesBlitLoadRleGfx4	34	false
+4528:144e	OVC16_saveui.c	saveui_drawFontHandle	34	false
 4528:1470	OVC16_saveui.c	saveui_drawCancel	65	false
 4528:14b1	OVC16_saveui.c	uiMainMenuLoop	332	false
 4528:1ae8	OVC16_saveui.c	saveui_configureNewWorld	551	false
@@ -1178,7 +1178,7 @@ address	block	name	size	default
 55fe:0768	OVC23	ovc23_usesCornerBR2	251	false
 55fe:0863	OVC23	ovc23_textBuildThfres01Lbm	499	false
 55fe:0a56	OVC23	ovc23_isLargeBuilding	100	false
-55fe:0aba	OVC23	ovc23_usesGfxRndSeed2	59	false
+55fe:0aba	OVC23	ovc23_setCursorFlag	59	false
 55fe:0af5	OVC23	ovc23_usesAlignUp43	107	false
 55fe:0cdf	OVC23	ovc23_textConstructionAbandoned	107	false
 55fe:0f39	OVC23	ovc23_rebuildDirectionFlags	204	false
@@ -1309,7 +1309,7 @@ address	block	name	size	default
 6386:12b7	OVC33_stats.c	stats_readyStatusText	156	false
 6386:1353	OVC33_stats.c	stats_usesEntityCount	78	false
 6386:13a1	OVC33_stats.c	stats_unreadyNotice	465	false
-6386:1572	OVC33_stats.c	stats_usesAlignUp4	304	false
+6386:1572	OVC33_stats.c	stats_isCursorUnitAtRest	304	false
 6386:16a2	OVC33_stats.c	stats_setAgentBase	405	false
 6386:1837	OVC33_stats.c	stats_calledAwayNotice	352	false
 6386:1997	OVC33_stats.c	stats_nextAgentByOwner	130	false
@@ -1427,8 +1427,8 @@ address	block	name	size	default
 77eb:01bb	OVC45	ovc45_usesAlignUp4	262	false
 77eb:02c1	OVC45	ovc45_findEntityAt	535	false
 77eb:04d8	OVC45	ovc45_textChoosePartyBuild	427	false
-77eb:0683	OVC45	ovc45_usesGMapFlags	133	false
-77eb:0708	OVC45	ovc45_usesGMapFlags2	58	false
+77eb:0683	OVC45	ovc45_cellFlagged	133	false
+77eb:0708	OVC45	ovc45_cellFullyFlagged	58	false
 77eb:0742	OVC45	ovc45_cellBelowBlocked	54	false
 77eb:0778	OVC45	ovc45_compute1	396	false
 77eb:0904	OVC45	ovc45_usesLDIV_at_	114	false

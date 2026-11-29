@@ -248,7 +248,7 @@ uint16_t __cdecl16far ovc45_textChoosePartyBuild(uint16_t x,uint16_t y,int *enti
 
 /* 77eb:0683 */
 
-uint8_t __cdecl16far ovc45_usesGMapFlags(int x,int y)
+uint8_t __cdecl16far ovc45_cellFlagged(int x,int y)
 
 {
   /* 77eb:0683, re-derived.  The map word for (x,y) is the word at
@@ -276,7 +276,7 @@ uint8_t __cdecl16far ovc45_usesGMapFlags(int x,int y)
 
 /* 77eb:0708 */
 
-bool __cdecl16far ovc45_usesGMapFlags2(int x,int y)
+bool __cdecl16far ovc45_cellFullyFlagged(int x,int y)
 
 {
   return ((*(short (*) [60] [148])GMapFlags)[y + 1][x] & 3U) == 3;
@@ -323,14 +323,14 @@ uint __cdecl16far ovc45_compute1(byte bldType,int x,int y)
   uint mapRes;
 
   if ((BuildingTypes[bldType].flags2 & 0x10) != 0) {
-    mapRes = ovc45_usesGMapFlags(x,y + 1);
-    if ((((mapRes & 0xff) == 0) && (mapRes = ovc45_usesGMapFlags(x,y), (mapRes & 0xff) == 0)) &&
-       (mapRes = ovc45_usesGMapFlags(x,y + -1), (mapRes & 0xff) == 0)) {
+    mapRes = ovc45_cellFlagged(x,y + 1);
+    if ((((mapRes & 0xff) == 0) && (mapRes = ovc45_cellFlagged(x,y), (mapRes & 0xff) == 0)) &&
+       (mapRes = ovc45_cellFlagged(x,y + -1), (mapRes & 0xff) == 0)) {
       return 0;
     }
-    flag = ovc45_usesGMapFlags2(x,y + 1);
-    if (((flag) && (flag = ovc45_usesGMapFlags2(x,y), flag)) &&
-       (flag = ovc45_usesGMapFlags2(x,y + -1), flag)) {
+    flag = ovc45_cellFullyFlagged(x,y + 1);
+    if (((flag) && (flag = ovc45_cellFullyFlagged(x,y), flag)) &&
+       (flag = ovc45_cellFullyFlagged(x,y + -1), flag)) {
       return 0;
     }
     mapRes = ovc45_cellBelowBlocked(x,y + 1);
@@ -343,14 +343,14 @@ uint __cdecl16far ovc45_compute1(byte bldType,int x,int y)
      segment, so the image's `bldType * 0x27 + 0x121` IS BuildingTypes[bldType].flags2
      (0x10e + 0x13).  The former raw-offset form dereferenced DS:0x121 + bldType*0x27 instead. */
   if ((BuildingTypes[bldType].flags2 & 8) != 0) {
-    mapRes = ovc45_usesGMapFlags(x,y);
-    if ((((mapRes & 0xff) == 0) && (mapRes = ovc45_usesGMapFlags(x + -1,y), (mapRes & 0xff) == 0)) &&
-       (mapRes = ovc45_usesGMapFlags(x + 1,y), (mapRes & 0xff) == 0)) {
+    mapRes = ovc45_cellFlagged(x,y);
+    if ((((mapRes & 0xff) == 0) && (mapRes = ovc45_cellFlagged(x + -1,y), (mapRes & 0xff) == 0)) &&
+       (mapRes = ovc45_cellFlagged(x + 1,y), (mapRes & 0xff) == 0)) {
       return 0;
     }
-    flag = ovc45_usesGMapFlags2(x,y);
-    if (((flag) && (flag = ovc45_usesGMapFlags2(x + -1,y), flag)) &&
-       (flag = ovc45_usesGMapFlags2(x + 1,y), flag)) {
+    flag = ovc45_cellFullyFlagged(x,y);
+    if (((flag) && (flag = ovc45_cellFullyFlagged(x + -1,y), flag)) &&
+       (flag = ovc45_cellFullyFlagged(x + 1,y), flag)) {
       return 0;
     }
     mapRes = ovc45_cellBelowBlocked(x,y);

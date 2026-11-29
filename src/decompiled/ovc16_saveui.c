@@ -222,7 +222,7 @@ void __cdecl16far saveui_blitPanel(void)
 
 /* [R4] calls ovr_blitGfx10 */
 
-void __cdecl16far saveui_usesBlitGfx10(far_t gfx,char *text,byte *widths,uint *cursorX,int row)
+void __cdecl16far saveui_blitRow(far_t gfx,char *text,byte *widths,uint *cursorX,int row)
 
 {
   far_t gfx_00;
@@ -580,7 +580,7 @@ char * __cdecl16far uiReadString(char *textOfs,int textSeg,int row,char *gfxOfs,
   cursorX = 0;
   gfx.seg = (uint16_t)&text;
   gfx.ofs = rowSegHi;
-  saveui_usesBlitGfx10
+  saveui_blitRow
             (gfx,(char *)CONCAT22(&cursorX,_SS),(byte *)CONCAT22(row,_SS),(uint *)blitBufPtr,
              argA);
   rowOfs = row * 0x12c0 + 0x2096;
@@ -607,7 +607,7 @@ L_uiReadString_0DC9:
         (&text)[bStack_5] = 0x0;
         gfx_00.seg = (uint16_t)&text;
         gfx_00.ofs = rowSegHi;
-        saveui_usesBlitGfx10
+        saveui_blitRow
                   (gfx_00,(char *)CONCAT22(&cursorX,_SS),(byte *)CONCAT22(row,_SS),
                    (uint *)blitBufPtr,argA);
       }
@@ -618,7 +618,7 @@ L_uiReadString_0ECE:
         (&text)[bStack_5] = 0x0;
         gfx_01.seg = (uint16_t)&text;
         gfx_01.ofs = rowSegHi;
-        saveui_usesBlitGfx10
+        saveui_blitRow
                   (gfx_01,(char *)CONCAT22(&cursorX,_SS),(byte *)CONCAT22(row,_SS),
                    (uint *)blitBufPtr,argA);
       }
@@ -943,7 +943,7 @@ char * __cdecl16far saveui_configureMessageDelay(void)
 
 /* [R4] calls ovr_blitLoadRleGfx */
 
-void __cdecl16far saveui_usesBlitLoadRleGfx4(void)
+void __cdecl16far saveui_drawFontHandle(void)
 
 {
   far_t gfx;
@@ -963,7 +963,7 @@ void __cdecl16far saveui_usesBlitLoadRleGfx4(void)
 void __cdecl16far saveui_drawCancel(void)
 
 {
-  saveui_usesBlitLoadRleGfx4();
+  saveui_drawFontHandle();
   TextBlitX = 0x1d;
   TextBlitY = 0xb7;
   ovr_blitText((char *)"Cancel",(byte *)CONCAT22(Font03.ofs,(char *)0x26510),Font03.seg,
@@ -1135,7 +1135,7 @@ void __cdecl16far uiMainMenuLoop(void)
         items_01.seg = savesSeg;
         items_01.ofs = far_ofs_u32(entries_05);
         uiMenu((char far *)"Save Game:",items_01,saveCount);
-        saveui_usesBlitLoadRleGfx4();
+        saveui_drawFontHandle();
         if (slotNo != 0) {
           cmpResult = strcmp((char *)CONCAT22(saves[(uint)slotNo - 1].seg,
                                           (char *)saves[(uint)slotNo - 1].ofs),
@@ -1147,7 +1147,7 @@ void __cdecl16far uiMainMenuLoop(void)
             ;
             saves[(uint)slotNo - 1].seg = segCopy;
             saves[(uint)slotNo - 1].ofs =(uint16_t)( entryName);
-            saveui_usesBlitLoadRleGfx4();
+            saveui_drawFontHandle();
           }
           else {
             saveui_blitPanel();
@@ -1155,7 +1155,7 @@ void __cdecl16far uiMainMenuLoop(void)
             entryName = uiReadString((char *)"Name for this save:  (Esc to cancel)",_DS,0,(char *)saves[(uint)slotNo - 1].ofs,saves[(uint)slotNo - 1].seg,0);
             saves[(uint)slotNo - 1].seg = segCopy;
             saves[(uint)slotNo - 1].ofs =(uint16_t)( entryName);
-            saveui_usesBlitLoadRleGfx4();
+            saveui_drawFontHandle();
           }
           if ((saves[(uint)slotNo - 1].ofs != 0 ||
                saves[(uint)slotNo - 1].seg != 0) &&
@@ -1212,7 +1212,7 @@ void __cdecl16far uiMainMenuLoop(void)
         items_02.seg = savesSeg;
         items_02.ofs = far_ofs_u32(entries_05);
         uiMenu((char far *)"Load Game:",items_02,saveCount);
-        saveui_usesBlitLoadRleGfx4();
+        saveui_drawFontHandle();
         if (hasLast != '\0') {
           changed = false;
           if ((SaveAuto == '\0') || (GWantsExit2 == '\0')) {
@@ -1248,7 +1248,7 @@ void __cdecl16far uiMainMenuLoop(void)
         items_04.seg = savesSeg;
         items_04.ofs = far_ofs_u32(entries_05);
         uiMenu((char far *)"Delete Game:",items_04,saveCount);
-        saveui_usesBlitLoadRleGfx4();
+        saveui_drawFontHandle();
         if (slotNo != 0) {
           saveui_blitPanel();
           menuCount = 2;
@@ -1497,7 +1497,7 @@ int __cdecl16far saveui_usesBlitText(char *prompt,int textSeg,int row)
   cursorX = 0;
   gfx.seg = (uint16_t)&text;
   gfx.ofs = rowOfs;
-  saveui_usesBlitGfx10
+  saveui_blitRow
             (gfx,(char *)CONCAT22(&cursorX,_SS),(byte *)CONCAT22((*(uint16_t *)((uint8_t *)&(prompt) + 2)),_SS),
              (uint *)blitBufPtr,argA);
   ovr_ovc40_flushInput();
@@ -1517,7 +1517,7 @@ L_saveui_4528_1d55_1E1D:
         (&text)[bStack_5] = 0x0;
         gfx_00.seg = (uint16_t)&text;
         gfx_00.ofs = rowOfs;
-        saveui_usesBlitGfx10
+        saveui_blitRow
                   (gfx_00,(char *)CONCAT22(&cursorX,_SS),
                    (byte *)CONCAT22((*(uint16_t *)((uint8_t *)&(prompt) + 2)),_SS),(uint *)blitBufPtr,argA);
       }
@@ -1528,7 +1528,7 @@ L_saveui_4528_1d55_1F0C:
         (&text)[bStack_5] = 0x0;
         gfx_01.seg = (uint16_t)&text;
         gfx_01.ofs = rowOfs;
-        saveui_usesBlitGfx10
+        saveui_blitRow
                   (gfx_01,(char *)CONCAT22(&cursorX,_SS),
                    (byte *)CONCAT22((*(uint16_t *)((uint8_t *)&(prompt) + 2)),_SS),(uint *)blitBufPtr,argA);
       }

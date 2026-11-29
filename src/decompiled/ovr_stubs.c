@@ -197,7 +197,7 @@
 /* 2315:0057 -> attact_usesRandBelow */
 /* 2315:005c -> attact_usesSquareRecCount */
 /* 2315:0061 -> attact_usesGMapFlags */
-/* 2315:006b -> attact_usesGUnits */
+/* 2315:006b -> attact_canPlaceUnit */
 /* 2315:0070 -> attact_usesEntityCount */
 /* 2315:0075 -> attact_drawAverageBar */
 /* 2315:007a -> attact_initEntity */

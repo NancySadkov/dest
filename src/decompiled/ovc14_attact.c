@@ -117,7 +117,7 @@ uint __cdecl16far attact_isTerrainFlat(int x,int y)
 
 /* [R6] touches GUnits, GUnitGrid */
 
-uint16_t __cdecl16far attact_usesGUnits(int x,int y)
+uint16_t __cdecl16far attact_canPlaceUnit(int x,int y)
 
 {
   uint mapFlags;            /* attact_usesGMapFlags2's result */

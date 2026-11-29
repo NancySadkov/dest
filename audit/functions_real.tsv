@@ -435,7 +435,7 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 2315:0057	ovr_attact_usesRandBelow	5	3	0	0	
 2315:005c	ovr_attact_usesSquareRecCount	5	3	0	0	
 2315:0061	ovr_attact_usesGMapFlags	5	8	0	0	
-2315:006b	ovr_attact_usesGUnits	5	4	0	0	
+2315:006b	ovr_attact_canPlaceUnit	5	4	0	0	
 2315:0070	ovr_attact_usesEntityCount	5	3	0	0	
 2315:0075	ovr_attact_drawAverageBar	5	3	0	0	
 2315:007a	ovr_attact_initEntity	5	3	0	0	
@@ -952,7 +952,7 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 3f0b:0000	attact_usesGMapFlags	126	126	0	0	
 3f0b:007e	attact_usesGMapFlags2	90	90	0	0	
 3f0b:00d8	attact_isTerrainFlat	276	276	0	0	
-3f0b:01ec	attact_usesGUnits	145	145	2	1	near*2
+3f0b:01ec	attact_canPlaceUnit	145	145	2	1	near*2
 3f0b:027d	attact_usesSCARRY2	229	229	0	0	
 3f0b:0362	attact_usesSCARRY22	239	239	0	0	
 3f0b:0451	attact_countPartyUnits	239	239	0	0	
@@ -1018,7 +1018,7 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 4528:02fb	saveui_usesBlitLoadRleGfx2	265	265	5	3	0x118,0x2a*2;0xf8,0x2f*2;0x1c8,0x48*1
 4528:0404	saveui_usesMouseMoved	303	303	1	1	near*1
 4528:0533	saveui_blitPanel	40	40	2	2	0x178,0x43*1;0x118,0x34*1
-4528:055b	saveui_usesBlitGfx10	265	265	5	4	0x118,0x2f*2;0,0x94f*1;0xf8,0x2f*1;0xf8,0x2a*1
+4528:055b	saveui_blitRow	265	265	5	4	0x118,0x2f*2;0,0x94f*1;0xf8,0x2f*1;0xf8,0x2a*1
 4528:0664	saveui_usesBlitLoadRleGfx3	162	162	2	2	0x118,0x2a*1;0xf8,0x2f*1
 4528:0706	uiMenuSub	1426	1426	24	4	near*16;0xf8,0x2f*4;0,0x2642*3;0x228,0x34*1
 4528:0c98	uiReadString	1040	1040	20	10	0x170,0x70*6;near*4;0,0x2d31*2;0xf8,0x34*2
@@ -1029,7 +1029,7 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 4528:120d	saveui_writeSavesList	123	123	6	5	near*2;0x170,0x4d*1;0x170,0x61*1;0,0x2c7f*1
 4528:1288	saveui_freeLines	123	123	2	2	0,0x2d01*1;0x170,0x70*1
 4528:1303	saveui_configureMessageDelay	210	321	9	4	0xf8,0x3e*3;0xf8,0x48*2;near*2;0x170,0x4d*2
-4528:144e	saveui_usesBlitLoadRleGfx4	34	34	1	1	0x118,0x2a*1
+4528:144e	saveui_drawFontHandle	34	34	1	1	0x118,0x2a*1
 4528:1470	saveui_drawCancel	65	65	2	2	near*1;0xf8,0x2f*1
 4528:14b1	uiMainMenuLoop	332	1573	69	17	near*46;0,0x2d01*3;0x170,0x70*3;0,0x94f*2
 4528:1ae8	saveui_configureNewWorld	551	551	21	6	near*12;0,0x94f*3;0xf8,0x3e*3;0x180,0x2f*1
@@ -1178,7 +1178,7 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 55fe:0768	ovc23_usesCornerBR2	251	251	8	1	0x138,0x70*8
 55fe:0863	ovc23_textBuildThfres01Lbm	499	499	8	4	near*5;0x138,0x75*1;0x1d0,0x25*1;0x138,0x4d*1
 55fe:0a56	ovc23_isLargeBuilding	100	100	0	0	
-55fe:0aba	ovc23_usesGfxRndSeed2	59	59	0	0	
+55fe:0aba	ovc23_setCursorFlag	59	59	0	0	
 55fe:0af5	ovc23_usesAlignUp43	107	482	1	1	0x158,0x6b*1
 55fe:0cdf	ovc23_textConstructionAbandoned	107	594	1	1	0x158,0x6b*1
 55fe:0f39	ovc23_rebuildDirectionFlags	204	204	2	1	near*2
@@ -1309,7 +1309,7 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 6386:12b7	stats_readyStatusText	156	156	4	2	0x160,0x25*2;0x170,0x7a*2
 6386:1353	stats_usesEntityCount	78	78	0	0	
 6386:13a1	stats_unreadyNotice	465	465	9	4	near*5;0x170,0x7a*2;0x158,0x7a*1;0x160,0x25*1
-6386:1572	stats_usesAlignUp4	304	304	4	1	0x1a8,0x43*4
+6386:1572	stats_isCursorUnitAtRest	304	304	4	1	0x1a8,0x43*4
 6386:16a2	stats_setAgentBase	405	405	7	6	near*2;0x1a0,0x66*1;0x158,0x7a*1;0x1a8,0x43*1
 6386:1837	stats_calledAwayNotice	352	352	6	5	near*2;0x1a0,0x66*1;0x158,0x7a*1;0x160,0x25*1
 6386:1997	stats_nextAgentByOwner	130	130	0	0	
@@ -1427,8 +1427,8 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 77eb:01bb	ovc45_usesAlignUp4	262	262	1	1	0x1a8,0x43*1
 77eb:02c1	ovc45_findEntityAt	535	535	2	1	0x1a8,0x43*2
 77eb:04d8	ovc45_textChoosePartyBuild	427	427	5	5	0x1a8,0x43*1;near*1;0x198,0x3e*1;0x170,0x4d*1
-77eb:0683	ovc45_usesGMapFlags	133	133	1	1	near*1
-77eb:0708	ovc45_usesGMapFlags2	58	58	0	0	
+77eb:0683	ovc45_cellFlagged	133	133	1	1	near*1
+77eb:0708	ovc45_cellFullyFlagged	58	58	0	0	
 77eb:0742	ovc45_cellBelowBlocked	54	54	0	0	
 77eb:0778	ovc45_compute1	396	396	18	1	near*18
 77eb:0904	ovc45_usesLDIV_at_	114	114	2	2	0,0x938*1;0,0x9c4*1

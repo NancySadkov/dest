@@ -271,7 +271,7 @@ void __cdecl16far ovc25_usesAlignUp44(char partyIndex,byte count,uint16_t destX,
 
 /* 5b66:0722 */
 
-/* Searches square rings out to 99 cells for a cell occupied by a unit (attact_usesGUnits), writing
+/* Searches square rings out to 99 cells for a cell occupied by a unit (attact_canPlaceUnit), writing
    the found coordinates through the two pointers. */
 
 uint __cdecl16far ovc25_findUnitCell(int *x,uint *y)
@@ -306,7 +306,7 @@ uint __cdecl16far ovc25_findUnitCell(int *x,uint *y)
         while ((0x7f < stepY || ((dx != 0 && ((char)stepY < '\x02'))))) {
           stepX = -1;
           while ((stepX < '\0' || ((dy != 0 && (stepX < '\x02'))))) {
-            found = ovr_attact_usesGUnits(baseX + dx * (int)stepX,
+            found = ovr_attact_canPlaceUnit(baseX + dx * (int)stepX,
                                           baseY + dy * (int)stepX);
             if ((char)found != '\0') {
               *x = baseX + dx * (int)stepX;
@@ -694,7 +694,7 @@ void ovc25_usesAlignUp47(void)
   uint entIdx;             /* the entity scan index */
   uint alignedX2;          /* the chosen entity's aligned x */
   uint16_t entSeg;         /* SEG_OF(Entities) */
-  uint16_t unitsRes;       /* ovr_attact_usesGUnits' result */
+  uint16_t unitsRes;       /* ovr_attact_canPlaceUnit' result */
   uint16_t curSeg = _SS;
   uint16_t segArg;         /* the segment handed to the trailing call */
   
@@ -772,7 +772,7 @@ void ovc25_usesAlignUp47(void)
   destY =
        (Entities)[candIdx].base.y +
        (int)*(char *)(dirByte + 0x889);
-  unitsRes = ovr_attact_usesGUnits(destX,destY);
+  unitsRes = ovr_attact_canPlaceUnit(destX,destY);
   if ((char)unitsRes != '\0') {
     result46 = ovc25_usesAlignUp46(destX,destY,
                                 aiByte,
@@ -881,7 +881,7 @@ void ovc25_usesAlignUp48(void)
     destY =
          (Entities)[diArg].base.y +
          (int)*(char *)(dirByte + 0x889);
-    unitsResult = ovr_attact_usesGUnits(destX,destY);
+    unitsResult = ovr_attact_canPlaceUnit(destX,destY);
     if ((char)unitsResult == '\0') {
       ovc25_usesAlignUp48();
       return;

@@ -2096,7 +2096,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 2315:0057	OVR14	ovr_attact_usesRandBelow	Function	false
 2315:005c	OVR14	ovr_attact_usesSquareRecCount	Function	false
 2315:0061	OVR14	ovr_attact_usesGMapFlags	Function	false
-2315:006b	OVR14	ovr_attact_usesGUnits	Function	false
+2315:006b	OVR14	ovr_attact_canPlaceUnit	Function	false
 2315:0070	OVR14	ovr_attact_usesEntityCount	Function	false
 2315:0075	OVR14	ovr_attact_drawAverageBar	Function	false
 2315:007a	OVR14	ovr_attact_initEntity	Function	false
@@ -7060,7 +7060,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 3f0b:01d4	OVC14_attact.c	L_attact_3f0b_00d8_01D4	Label	false
 3f0b:01e6	OVC14_attact.c	L_attact_3f0b_00d8_01E6	Label	false
 3f0b:01e8	OVC14_attact.c	L_attact_3f0b_00d8_01E8	Label	false
-3f0b:01ec	OVC14_attact.c	attact_usesGUnits	Function	false
+3f0b:01ec	OVC14_attact.c	attact_canPlaceUnit	Function	false
 3f0b:020d	OVC14_attact.c	L_attact_3f0b_01ec_020D	Label	false
 3f0b:0220	OVC14_attact.c	L_attact_3f0b_01ec_0220	Label	false
 3f0b:0277	OVC14_attact.c	L_attact_3f0b_01ec_0277	Label	false
@@ -7770,7 +7770,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 4528:052e	OVC16_saveui.c	L_saveui_4528_0404_052E	Label	false
 4528:0530	OVC16_saveui.c	L_saveui_4528_0404_0530	Label	false
 4528:0533	OVC16_saveui.c	saveui_blitPanel	Function	false
-4528:055b	OVC16_saveui.c	saveui_usesBlitGfx10	Function	false
+4528:055b	OVC16_saveui.c	saveui_blitRow	Function	false
 4528:0637	OVC16_saveui.c	L_saveui_4528_055b_0637	Label	false
 4528:0664	OVC16_saveui.c	saveui_usesBlitLoadRleGfx3	Function	false
 4528:0671	OVC16_saveui.c	L_saveui_4528_0664_0671	Label	false
@@ -7906,7 +7906,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 4528:13c2	OVC16_saveui.c	switchD	Label	false
 4528:1436	OVC16_saveui.c	L_saveui_4528_1303_1436	Label	false
 4528:1442	OVC16_saveui.c	L_saveui_4528_1303_1442	Label	false
-4528:144e	OVC16_saveui.c	saveui_usesBlitLoadRleGfx4	Function	false
+4528:144e	OVC16_saveui.c	saveui_drawFontHandle	Function	false
 4528:1470	OVC16_saveui.c	saveui_drawCancel	Function	false
 4528:14b1	OVC16_saveui.c	uiMainMenuLoop	Function	false
 4528:1532	OVC16_saveui.c	L_uiMainMenuLoop_1532	Label	false
@@ -9611,7 +9611,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 55fe:0a56	OVC23	ovc23_isLargeBuilding	Function	false
 55fe:0ab6	OVC23	L_OVC23_55fe_0a56_0AB6	Label	false
 55fe:0ab8	OVC23	L_OVC23_55fe_0a56_0AB8	Label	false
-55fe:0aba	OVC23	ovc23_usesGfxRndSeed2	Function	false
+55fe:0aba	OVC23	ovc23_setCursorFlag	Function	false
 55fe:0af2	OVC23	L_OVC23_55fe_0aba_0AF2	Label	false
 55fe:0af5	OVC23	ovc23_usesAlignUp43	Function	false
 55fe:0b44	OVC23	L_OVC23_55fe_0af5_0B44	Label	false
@@ -11097,7 +11097,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 6386:1486	OVC33_stats.c	L_stats_6386_13a1_1486	Label	false
 6386:1542	OVC33_stats.c	L_stats_6386_13a1_1542	Label	false
 6386:1570	OVC33_stats.c	L_stats_6386_13a1_1570	Label	false
-6386:1572	OVC33_stats.c	stats_usesAlignUp4	Function	false
+6386:1572	OVC33_stats.c	stats_isCursorUnitAtRest	Function	false
 6386:159c	OVC33_stats.c	L_stats_6386_1572_159C	Label	false
 6386:15d7	OVC33_stats.c	L_stats_6386_1572_15D7	Label	false
 6386:15ff	OVC33_stats.c	L_stats_6386_1572_15FF	Label	false
@@ -12386,11 +12386,11 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 77eb:0595	OVC45	L_OVC45_77eb_04d8_0595	Label	false
 77eb:0618	OVC45	L_OVC45_77eb_04d8_0618	Label	false
 77eb:067f	OVC45	L_OVC45_77eb_04d8_067F	Label	false
-77eb:0683	OVC45	ovc45_usesGMapFlags	Function	false
+77eb:0683	OVC45	ovc45_cellFlagged	Function	false
 77eb:06be	OVC45	L_OVC45_77eb_0683_06BE	Label	false
 77eb:0702	OVC45	L_OVC45_77eb_0683_0702	Label	false
 77eb:0704	OVC45	L_OVC45_77eb_0683_0704	Label	false
-77eb:0708	OVC45	ovc45_usesGMapFlags2	Function	false
+77eb:0708	OVC45	ovc45_cellFullyFlagged	Function	false
 77eb:073e	OVC45	L_OVC45_77eb_0708_073E	Label	false
 77eb:0740	OVC45	L_OVC45_77eb_0708_0740	Label	false
 77eb:0742	OVC45	ovc45_cellBelowBlocked	Function	false
