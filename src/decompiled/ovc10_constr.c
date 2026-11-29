@@ -167,7 +167,7 @@ void __cdecl16far constr_usesGOngoingBattle(void)
   else {
     ovr_ovc13_usesAlignUp4();
   }
-  ovr_attact_usesLDIV_at_2();
+  ovr_attact_drawAverageBar();
   return;
 }
 
@@ -248,7 +248,7 @@ L_constr_36ce_03a6_0489:
   handle.seg = dxSeg;
   handle.ofs = (uint16_t)pvVar2;
   ovr_stshFree(handle);
-  ovr_attact_usesLDIV_at_2();
+  ovr_attact_drawAverageBar();
   return;
 }
 
@@ -961,12 +961,12 @@ void __cdecl16far constr_usesAgnt_clear(void)
     if (DebugVerbose != false) {
       printf("x:%d y:%d  %x %x %x %x   %x %x %x %x    \r");
     }
-    ovr_attact_usesLDIV_at_2();
+    ovr_attact_drawAverageBar();
   }
   else {
     constr_usesBlitGfxRect2();
     ovr_ovc13_usesAlignUp4();
-    ovr_attact_usesLDIV_at_2();
+    ovr_attact_drawAverageBar();
   }
   return;
 }

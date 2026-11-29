@@ -383,7 +383,7 @@ void __cdecl16far ovc18_checkFortressPlacement(char strongholdKind)
                 (0x89,GfxRndSeed - 2,GfxRndSeed2,(uint8_t *)CONCAT22(_SS,&scratchByte),
                  PartyCount - 1,partyIndex,(char)GfxRndSeed2,(char)&scratchByte,PartyCount - 1);
       ovc18_textTypeLen(PartyCount - 1,GfxRndSeed,GfxRndSeed2,0x0);
-      ovr_ovc22_usesRandBelow2(PartyCount - 1,(uint16_t)&scratchByte);
+      ovr_ovc22_spawnLeaderUnit(PartyCount - 1,(uint16_t)&scratchByte);
     }
     else {
       lastPartyPtr = *(uint32_t *)((uint)PartyCount * 4 + -4);
@@ -397,7 +397,7 @@ void __cdecl16far ovc18_checkFortressPlacement(char strongholdKind)
       ovc18_textTypeLen(PartyCount - 1,GfxRndSeed,GfxRndSeed2,0x0);
     }
     if (2 < Difficulty) {
-      ovr_ovc22_usesRandBelow2(PartyCount - 1,(uint16_t)&scratchByte);
+      ovr_ovc22_spawnLeaderUnit(PartyCount - 1,(uint16_t)&scratchByte);
     }
     ovr_ovc22_textRingProt(PartyCount - 1);
     PartyCount = 0;

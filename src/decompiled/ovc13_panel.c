@@ -1004,7 +1004,7 @@ void __cdecl16far ovc13_usesBlitLoadRleGfx2(int x,int y,char force)
     AgntFlag1 = false;
     GfxRndSeed2 = cellY;
     GfxRndSeed = cellX;
-    ovr_ovc41_usesAgnt_clear('\x01');
+    ovr_ovc41_teardownGame('\x01');
   }
   return;
 }
@@ -1044,7 +1044,7 @@ void __cdecl16far ovc13_usesBlitLoadRleGfx3(int x,int y,char force)
     AgntFlag1 = false;
     GfxRndSeed2 = cellY;
     GfxRndSeed = cellX;
-    ovr_ovc41_usesAgnt_clear('\x01');
+    ovr_ovc41_teardownGame('\x01');
   }
   return;
 }

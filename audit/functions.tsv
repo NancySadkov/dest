@@ -437,7 +437,7 @@ address	block	name	size	default
 2315:0061	OVR14	ovr_attact_usesGMapFlags	5	false
 2315:006b	OVR14	ovr_attact_usesGUnits	5	false
 2315:0070	OVR14	ovr_attact_usesEntityCount	5	false
-2315:0075	OVR14	ovr_attact_usesLDIV_at_2	5	false
+2315:0075	OVR14	ovr_attact_drawAverageBar	5	false
 2315:007a	OVR14	ovr_attact_usesEntities	5	false
 2315:007f	OVR14	ovr_attact_usesGMapFlags3	5	false
 2315:0084	OVR14	ovr_attact_usesSCARRY2	5	false
@@ -535,7 +535,7 @@ address	block	name	size	default
 2363:002a	OVR22	ovr_upd_usesAlignUp4	5	false
 2363:002f	OVR22	ovr_ovc22_textRingProt	5	false
 2363:0034	OVR22	ovr_ovc22_compute3	5	false
-2363:0039	OVR22	ovr_ovc22_usesRandBelow2	5	false
+2363:0039	OVR22	ovr_ovc22_spawnLeaderUnit	5	false
 2363:003e	OVR22	ovr_ovc22_className	5	false
 2363:0057	OVR22	ovr_ovc22_textPOPULATION	5	false
 2363:005c	OVR22	ovr_ovc22_seasonalIncome	5	false
@@ -611,8 +611,8 @@ address	block	name	size	default
 23b6:0020	OVR34	ovr_unit_usesAlignUp4	5	false
 23b6:0025	OVR34	ovr_ui_textDefineRegionCommand	5	false
 23b6:002a	OVR34	ovr_unit_usesGUnits	5	false
-23ba:0025	OVR35	ovr_bldng_usesGStrangeTable	5	false
-23ba:002a	OVR35	ovr_bldng_usesRandBelow	5	false
+23ba:0025	OVR35	ovr_bldng_strangeChar	5	false
+23ba:002a	OVR35	ovr_bldng_randomStrangeChar	5	false
 23ba:002f	OVR35	ovr_bldng_getClass	5	false
 23ba:0034	OVR35	ovr_bldng_textArena	5	false
 23bf:0020	OVR36	ovr_ovc36_usesLDIV_at_	5	false
@@ -630,7 +630,7 @@ address	block	name	size	default
 23d0:0020	OVR40	ovr_ovc40_usesAlignToSeg	5	false
 23d0:0025	OVR40	ovr_setSeasonPalette	5	false
 23d0:002a	OVR40	ovr_ovc40_fadePaletteToBlack	5	false
-23d0:002f	OVR40	ovr_ovc40_usesCalcSeasonPalette	5	false
+23d0:002f	OVR40	ovr_ovc40_loadSeasonPalette	5	false
 23d0:0034	OVR40	ovr_ovc40_flushInput	5	false
 23d5:0020	OVR41	ovr_ovc41_usesPlay_sfxU	5	false
 23d5:0025	OVR41	ovr_ovc41_paralyzeNearbyAgents	5	false
@@ -644,7 +644,7 @@ address	block	name	size	default
 23d5:0061	OVR41	ovr_ovc41_usesDebugVerbose	5	false
 23d5:0066	OVR41	ovr_ovc41_settleAgentCombat	5	false
 23d5:0070	OVR41	ovr_dbgPromoteEnemy	5	false
-23d5:0075	OVR41	ovr_ovc41_usesAgnt_clear	5	false
+23d5:0075	OVR41	ovr_ovc41_teardownGame	5	false
 23d5:007a	OVR41	ovr_ovc41_enterLeaderView	5	false
 23d5:007f	OVR41	ovr_ovc41_usesBiosKeyAvail	5	false
 23d5:0084	OVR41	ovr_ovc41_cannotSeeTerrainNotice	5	false
@@ -856,7 +856,7 @@ address	block	name	size	default
 3381:23f9	OVC09_init.c	init_sumMapCells2x2	89	false
 3381:2452	OVC09_init.c	init_compute2	113	false
 3381:24c3	OVC09_init.c	init_usesRandBelow	398	false
-3381:2651	OVC09_init.c	init_usesGMapFlags3	562	false
+3381:2651	OVC09_init.c	init_flagCellEdges	562	false
 3381:2883	OVC09_init.c	init_usesRandBelow2	1203	false
 3381:2d36	OVC09_init.c	init_rebuildAllDirectionFlags	104	false
 3381:2d9e	OVC09_init.c	init_grayscale_palette	252	false
@@ -983,7 +983,7 @@ address	block	name	size	default
 3f0b:277b	OVC14_attact.c	attact_usesEntityCount2	368	false
 3f0b:28eb	OVC14_attact.c	attact_usesAgntCount2	172	false
 3f0b:2997	OVC14_attact.c	attact_usesBlitLoadRleGfx	114	false
-3f0b:2a09	OVC14_attact.c	attact_usesLDIV_at_2	658	false
+3f0b:2a09	OVC14_attact.c	attact_drawAverageBar	658	false
 4207:0000	OVC15	stshRleAnims	940	false
 4207:03ac	OVC15	stshSprite	182	false
 4207:0462	OVC15	allocSprSeqs	25	false
@@ -1167,7 +1167,7 @@ address	block	name	size	default
 5087:40ad	OVC22	ovc22_usesAlignUp42	193	false
 5087:416e	OVC22	ovc22_searchCellsAround	1032	false
 5087:4576	OVC22	ovc22_usesRandBelow	1023	false
-5087:4975	OVC22	ovc22_usesRandBelow2	1124	false
+5087:4975	OVC22	ovc22_spawnLeaderUnit	1124	false
 5087:4dd9	OVC22	ovc22_spawnForLeaders	612	false
 5087:503d	OVC22	ovc22_usesGOngoingBattle	209	false
 5087:510e	OVC22	ovc22_usesGOngoingBattle2	207	false
@@ -1331,8 +1331,8 @@ address	block	name	size	default
 676c:01b0	OVC35_bldng.c	bldng_buildMenuEntries	483	false
 676c:0393	OVC35_bldng.c	bldng_compute2	74	false
 676c:03dd	OVC35_bldng.c	bldng_selectBuildingType	463	false
-676c:05ac	OVC35_bldng.c	bldng_usesGStrangeTable	23	false
-676c:05c3	OVC35_bldng.c	bldng_usesRandBelow	59	false
+676c:05ac	OVC35_bldng.c	bldng_strangeChar	23	false
+676c:05c3	OVC35_bldng.c	bldng_randomStrangeChar	59	false
 67d1:0000	OVC36	ovc36_usesLDIV_at_	311	false
 67e7:0000	OVC37_season.c	season_textMainCastle	77	false
 67e7:004d	OVC37_season.c	season_textHalflingCastle	541	false
@@ -1359,7 +1359,7 @@ address	block	name	size	default
 69c8:011e	OVC40	ovc40_fadePaletteToBlack	142	false
 69c8:01ac	OVC40	setSeasonPalette	142	false
 69c8:023a	OVC40	ovc40_usesStshLoadGfx	221	false
-69c8:0317	OVC40	ovc40_usesCalcSeasonPalette	92	false
+69c8:0317	OVC40	ovc40_loadSeasonPalette	92	false
 69c8:0373	OVC40	ovc40_usesBlitGfx10	268	false
 69c8:047f	OVC40	ovc40_flushInput	71	false
 69c8:04c6	OVC40	ovc40_usesAlignToSeg	1717	false
@@ -1385,7 +1385,7 @@ address	block	name	size	default
 6a8f:0b39	OVC41	ovc41_turnUndeadNotice	1160	false
 6a8f:0fc1	OVC41	ovc41_buildingNotice	201	false
 6a8f:108a	OVC41	dbgPromoteEnemy	328	false
-6a8f:11d2	OVC41	ovc41_usesAgnt_clear	846	false
+6a8f:11d2	OVC41	ovc41_teardownGame	846	false
 6a8f:1520	OVC41	ovc41_enterLeaderView	128	false
 6a8f:15a0	OVC41	ovc41_usesBiosKeyAvail	237	false
 6a8f:1847	OVC41	ovc41_cannotSeeTerrainNotice	127	false

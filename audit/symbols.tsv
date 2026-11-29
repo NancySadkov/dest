@@ -2098,7 +2098,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 2315:0061	OVR14	ovr_attact_usesGMapFlags	Function	false
 2315:006b	OVR14	ovr_attact_usesGUnits	Function	false
 2315:0070	OVR14	ovr_attact_usesEntityCount	Function	false
-2315:0075	OVR14	ovr_attact_usesLDIV_at_2	Function	false
+2315:0075	OVR14	ovr_attact_drawAverageBar	Function	false
 2315:007a	OVR14	ovr_attact_usesEntities	Function	false
 2315:007f	OVR14	ovr_attact_usesGMapFlags3	Function	false
 2315:0084	OVR14	ovr_attact_usesSCARRY2	Function	false
@@ -2196,7 +2196,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 2363:002a	OVR22	ovr_upd_usesAlignUp4	Function	false
 2363:002f	OVR22	ovr_ovc22_textRingProt	Function	false
 2363:0034	OVR22	ovr_ovc22_compute3	Function	false
-2363:0039	OVR22	ovr_ovc22_usesRandBelow2	Function	false
+2363:0039	OVR22	ovr_ovc22_spawnLeaderUnit	Function	false
 2363:003e	OVR22	ovr_ovc22_className	Function	false
 2363:0057	OVR22	ovr_ovc22_textPOPULATION	Function	false
 2363:005c	OVR22	ovr_ovc22_seasonalIncome	Function	false
@@ -2272,8 +2272,8 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 23b6:0020	OVR34	ovr_unit_usesAlignUp4	Function	false
 23b6:0025	OVR34	ovr_ui_textDefineRegionCommand	Function	false
 23b6:002a	OVR34	ovr_unit_usesGUnits	Function	false
-23ba:0025	OVR35	ovr_bldng_usesGStrangeTable	Function	false
-23ba:002a	OVR35	ovr_bldng_usesRandBelow	Function	false
+23ba:0025	OVR35	ovr_bldng_strangeChar	Function	false
+23ba:002a	OVR35	ovr_bldng_randomStrangeChar	Function	false
 23ba:002f	OVR35	ovr_bldng_getClass	Function	false
 23ba:0034	OVR35	ovr_bldng_textArena	Function	false
 23bf:0020	OVR36	ovr_ovc36_usesLDIV_at_	Function	false
@@ -2291,7 +2291,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 23d0:0020	OVR40	ovr_ovc40_usesAlignToSeg	Function	false
 23d0:0025	OVR40	ovr_setSeasonPalette	Function	false
 23d0:002a	OVR40	ovr_ovc40_fadePaletteToBlack	Function	false
-23d0:002f	OVR40	ovr_ovc40_usesCalcSeasonPalette	Function	false
+23d0:002f	OVR40	ovr_ovc40_loadSeasonPalette	Function	false
 23d0:0034	OVR40	ovr_ovc40_flushInput	Function	false
 23d5:0020	OVR41	ovr_ovc41_usesPlay_sfxU	Function	false
 23d5:0025	OVR41	ovr_ovc41_paralyzeNearbyAgents	Function	false
@@ -2305,7 +2305,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 23d5:0061	OVR41	ovr_ovc41_usesDebugVerbose	Function	false
 23d5:0066	OVR41	ovr_ovc41_settleAgentCombat	Function	false
 23d5:0070	OVR41	ovr_dbgPromoteEnemy	Function	false
-23d5:0075	OVR41	ovr_ovc41_usesAgnt_clear	Function	false
+23d5:0075	OVR41	ovr_ovc41_teardownGame	Function	false
 23d5:007a	OVR41	ovr_ovc41_enterLeaderView	Function	false
 23d5:007f	OVR41	ovr_ovc41_usesBiosKeyAvail	Function	false
 23d5:0084	OVR41	ovr_ovc41_cannotSeeTerrainNotice	Function	false
@@ -6200,7 +6200,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 3381:2616	OVC09_init.c	L_init_3381_24c3_2616	Label	false
 3381:2644	OVC09_init.c	L_init_3381_24c3_2644	Label	false
 3381:264a	OVC09_init.c	L_init_3381_24c3_264A	Label	false
-3381:2651	OVC09_init.c	init_usesGMapFlags3	Function	false
+3381:2651	OVC09_init.c	init_flagCellEdges	Function	false
 3381:267f	OVC09_init.c	L_init_3381_2651_267F	Label	false
 3381:26f7	OVC09_init.c	L_init_3381_2651_26F7	Label	false
 3381:271e	OVC09_init.c	L_init_3381_2651_271E	Label	false
@@ -7370,7 +7370,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 3f0b:29bd	OVC14_attact.c	L_attact_3f0b_2997_29BD	Label	false
 3f0b:29c7	OVC14_attact.c	L_attact_3f0b_2997_29C7	Label	false
 3f0b:29cf	OVC14_attact.c	L_attact_3f0b_2997_29CF	Label	false
-3f0b:2a09	OVC14_attact.c	attact_usesLDIV_at_2	Function	false
+3f0b:2a09	OVC14_attact.c	attact_drawAverageBar	Function	false
 3f0b:2a26	OVC14_attact.c	switchdataD_4000:1ad6	Label	false
 3f0b:2a43	OVC14_attact.c	L_attact_3f0b_2a09_2A43	Label	false
 3f0b:2a58	OVC14_attact.c	L_attact_3f0b_2a09_2A58	Label	false
@@ -9468,7 +9468,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 5087:496b	OVC22	L_OVC22_5087_4576_496B	Label	false
 5087:496f	OVC22	L_OVC22_5087_4576_496F	Label	false
 5087:4971	OVC22	L_OVC22_5087_4576_4971	Label	false
-5087:4975	OVC22	ovc22_usesRandBelow2	Function	false
+5087:4975	OVC22	ovc22_spawnLeaderUnit	Function	false
 5087:49a4	OVC22	caseD_4	Label	false
 5087:49a7	OVC22	L_OVC22_5087_4975_49A7	Label	false
 5087:4a04	OVC22	L_OVC22_5087_4975_4A04	Label	false
@@ -11402,8 +11402,8 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 676c:04ff	OVC35_bldng.c	L_bldng_676c_03dd_04FF	Label	false
 676c:054f	OVC35_bldng.c	caseD_3	Label	false
 676c:05a8	OVC35_bldng.c	L_OVC35_bldng_c_05A8	Label	false
-676c:05ac	OVC35_bldng.c	bldng_usesGStrangeTable	Function	false
-676c:05c3	OVC35_bldng.c	bldng_usesRandBelow	Function	false
+676c:05ac	OVC35_bldng.c	bldng_strangeChar	Function	false
+676c:05c3	OVC35_bldng.c	bldng_randomStrangeChar	Function	false
 67d1:0000	OVC36	ovc36_usesLDIV_at_	Function	false
 67d1:0028	OVC36	L_OVC36_67d1_0000_0028	Label	false
 67d1:0078	OVC36	L_OVC36_67d1_0000_0078	Label	false
@@ -11636,7 +11636,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 69c8:023a	OVC40	ovc40_usesStshLoadGfx	Function	false
 69c8:02cd	OVC40	L_OVC40_69c8_023a_02CD	Label	false
 69c8:02f4	OVC40	L_OVC40_69c8_023a_02F4	Label	false
-69c8:0317	OVC40	ovc40_usesCalcSeasonPalette	Function	false
+69c8:0317	OVC40	ovc40_loadSeasonPalette	Function	false
 69c8:0364	OVC40	L_OVC40_69c8_0317_0364	Label	false
 69c8:0371	OVC40	L_OVC40_69c8_0317_0371	Label	false
 69c8:0373	OVC40	ovc40_usesBlitGfx10	Function	false
@@ -11815,7 +11815,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 6a8f:119f	OVC41	L_dbgPromoteEnemy_119F	Label	false
 6a8f:11a0	OVC41	L_dbgPromoteEnemy_11A0	Label	false
 6a8f:11af	OVC41	L_dbgPromoteEnemy_11AF	Label	false
-6a8f:11d2	OVC41	ovc41_usesAgnt_clear	Function	false
+6a8f:11d2	OVC41	ovc41_teardownGame	Function	false
 6a8f:11fa	OVC41	caseD_1	Label	false
 6a8f:120c	OVC41	L_OVC41_6a8f_11d2_120C	Label	false
 6a8f:1248	OVC41	L_OVC41_6a8f_11d2_1248	Label	false

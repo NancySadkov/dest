@@ -199,7 +199,7 @@
 /* 2315:0061 -> attact_usesGMapFlags */
 /* 2315:006b -> attact_usesGUnits */
 /* 2315:0070 -> attact_usesEntityCount */
-/* 2315:0075 -> attact_usesLDIV_at_2 */
+/* 2315:0075 -> attact_drawAverageBar */
 /* 2315:007a -> attact_usesEntities */
 /* 2315:007f -> attact_usesGMapFlags3 */
 /* 2315:0084 -> attact_usesSCARRY2 */
@@ -297,7 +297,7 @@
 /* 2363:002a -> upd_usesAlignUp4 */
 /* 2363:002f -> ovc22_textRingProt */
 /* 2363:0034 -> ovc22_compute3 */
-/* 2363:0039 -> ovc22_usesRandBelow2 */
+/* 2363:0039 -> ovc22_spawnLeaderUnit */
 /* 2363:003e -> ovc22_className */
 /* 2363:0057 -> ovc22_textPOPULATION */
 /* 2363:005c -> ovc22_seasonalIncome */
@@ -373,8 +373,8 @@
 /* 23b6:0020 -> unit_usesAlignUp4 */
 /* 23b6:0025 -> ui_textDefineRegionCommand */
 /* 23b6:002a -> unit_usesGUnits */
-/* 23ba:0025 -> bldng_usesGStrangeTable */
-/* 23ba:002a -> bldng_usesRandBelow */
+/* 23ba:0025 -> bldng_strangeChar */
+/* 23ba:002a -> bldng_randomStrangeChar */
 /* 23ba:002f -> bldng_getClass */
 /* 23ba:0034 -> bldng_textArena */
 /* 23bf:0020 -> ovc36_usesLDIV_at_ */
@@ -392,7 +392,7 @@
 /* 23d0:0020 -> ovc40_usesAlignToSeg */
 /* 23d0:0025 -> setSeasonPalette */
 /* 23d0:002a -> ovc40_fadePaletteToBlack */
-/* 23d0:002f -> ovc40_usesCalcSeasonPalette */
+/* 23d0:002f -> ovc40_loadSeasonPalette */
 /* 23d0:0034 -> ovc40_flushInput */
 /* 23d5:0020 -> ovc41_usesPlay_sfxU */
 /* 23d5:0025 -> ovc41_paralyzeNearbyAgents */
@@ -406,7 +406,7 @@
 /* 23d5:0061 -> ovc41_usesDebugVerbose */
 /* 23d5:0066 -> ovc41_settleAgentCombat */
 /* 23d5:0070 -> dbgPromoteEnemy */
-/* 23d5:0075 -> ovc41_usesAgnt_clear */
+/* 23d5:0075 -> ovc41_teardownGame */
 /* 23d5:007a -> ovc41_enterLeaderView */
 /* 23d5:007f -> ovc41_usesBiosKeyAvail */
 /* 23d5:0084 -> ovc41_cannotSeeTerrainNotice */

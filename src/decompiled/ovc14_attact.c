@@ -1720,7 +1720,7 @@ void __cdecl16far attact_usesBlitLoadRleGfx(void)
 
 /* [R4] calls LDIV_at_ */
 
-void __cdecl16far attact_usesLDIV_at_2(void)
+void __cdecl16far attact_drawAverageBar(void)
 
 {
   undefined1 stk_ffe0;   /* stack slot ffe0 */

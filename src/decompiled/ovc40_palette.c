@@ -145,7 +145,7 @@ stg_tmp_t * __cdecl16far ovc40_usesStshLoadGfx(byte backdropIndex)
 }
 /* 69c8:0317 */
 /* [R4] calls ovr_calcSeasonPalette */
-void __cdecl16far ovc40_usesCalcSeasonPalette(char useVgaPalette)
+void __cdecl16far ovc40_loadSeasonPalette(char useVgaPalette)
 {
   uint16_t inDX;           /* DX on entry, used as the palette segment */
   far_t handle;
@@ -340,7 +340,7 @@ ovc40_usesAlignToSeg
   handleSeg = dxIn;
   ovr_alignToSeg(ptr);
   if (GameRunning == false) {
-    ovc40_usesCalcSeasonPalette('\0');
+    ovc40_loadSeasonPalette('\0');
   }
   MiceNeedsUpdate = 1;
   ovr_driver_fillRect(0,0,0x13f,199,0xec,0xa000,0x3f,0xec,0,0,0);
@@ -612,7 +612,7 @@ L_OVC40_69c8_04c6_0AF0:
   CurMusicType = 0xff;
   ovr_init_usesBlitGfxRect();
   if (GameRunning == false) {
-    ovc40_usesCalcSeasonPalette('\x01');
+    ovc40_loadSeasonPalette('\x01');
   }
   ovr_ovc28_textHalflingCastle();
   ovr_ovc41_closeMenu();

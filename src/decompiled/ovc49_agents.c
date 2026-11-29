@@ -361,7 +361,7 @@ void __cdecl16far ovc49_textLongerParalyzed(agnt_t far *agnt,byte param)
                              (char)dxVal);
       ovr_uiNotify(textPtr,dxVal,(char)dxVal);
       ovr_ovc41_advanceAnimFrame(agnt_00,agntSeg);
-      ovr_attact_usesLDIV_at_2();
+      ovr_attact_drawAverageBar();
     }
     if (((agnt_00->flags & 0x100) != 0) &&
        ((roll = ovr_randBelow(0x40,0), (roll & 0xff) == 0 ||
@@ -379,7 +379,7 @@ void __cdecl16far ovc49_textLongerParalyzed(agnt_t far *agnt,byte param)
       ovr_uiNotify(textPtr,dxVal,(char)dxVal);
       *(undefined1 *)&agnt_00->state = 0;
       ovr_agnt_compute13(agnt_00,agntSeg);
-      ovr_attact_usesLDIV_at_2();
+      ovr_attact_drawAverageBar();
     }
     if ((agnt_00->flags & 0xbc0) == 0) {
       if (((*(char *)((int)&agnt_00->targetX + 1) < '\0') || ((int)agnt_00->y < 0x15)) ||

@@ -421,7 +421,7 @@ void __cdecl16far updSeason(void)
     ovr_ovc40_fadePaletteToBlack(palette_00);
     ovr_miceRestoreArea((brect_t *)(BlitRects + 1),0);
     GSeason = season;
-    ovr_ovc41_usesAgnt_clear('\0');
+    ovr_ovc41_teardownGame('\0');
     ovr_miceBlitRect((brect_t *)(BlitRects + 1),0);
     if ((season == 0x0) && (GTimeLo == 0xf)) {
       ovr_uiNotify((char *)"The season has changed to summer.",0x2410,0);

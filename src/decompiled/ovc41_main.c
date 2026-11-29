@@ -843,7 +843,7 @@ void __cdecl16far dbgPromoteEnemy(void)
   }
   TextBlitFlag = 0;
   AgntFlag1 = false;
-  ovc41_usesAgnt_clear('\x01');
+  ovc41_teardownGame('\x01');
   return;
 }
 
@@ -853,7 +853,7 @@ void __cdecl16far dbgPromoteEnemy(void)
 
 /* [R4] calls ovr_agnt_clear */
 
-void __cdecl16far ovc41_usesAgnt_clear(char playSound)
+void __cdecl16far ovc41_teardownGame(char playSound)
 
 {
   bool arenaRes;            /* ovr_draw_textArena's verdict */
@@ -987,7 +987,7 @@ void __cdecl16far ovc41_usesBiosKeyAvail(uint8_t dir,uint16_t coarse)
      would leave the valid range returns immediately, without the tail.  Each step sets
      bigcompFrame to 0/2/4/6 (left/up/right/down) and redraws the toolbar labels and the agent flag
      view.  The tail emits the pending text, clears TextBlitFlag/AgntFlag1 and re-enters the main
-     loop by way of GGameState 0x33 -> ovc41_usesAgnt_clear(1) -> 0x35. */
+     loop by way of GGameState 0x33 -> ovc41_teardownGame(1) -> 0x35. */
   ovr_blitLoadRleGfx(FontHandle,0xc31d,0xa000);
   if (coarse != 0 && dir <= 3) {
     switch (dir) {
@@ -1070,7 +1070,7 @@ void __cdecl16far ovc41_usesBiosKeyAvail(uint8_t dir,uint16_t coarse)
   if (DebugVerbose != false) {
     printf("%d \r",GGameState);
   }
-  ovc41_usesAgnt_clear(1);
+  ovc41_teardownGame(1);
   GGameState = 0x35;
   if (DebugVerbose != false) {
     printf("%d \r",GGameState);
@@ -1117,7 +1117,7 @@ void __cdecl16far ovc41_closeMenu(void)
   ovr_draw_usesBlitLoadRleGfx2();
   GMenuItem = savedMenuItem;
   MenuMode = MenuModeSaved;
-  ovc41_usesAgnt_clear('\0');
+  ovc41_teardownGame('\0');
   if (5 < GMenuItem) {
     GMenuItem = 5;
   }
@@ -1328,7 +1328,7 @@ undefined1 __cdecl16far ovc41_textParalyzed(agnt_t far *source,agnt_t far *victi
       ovr_play_sfxU(3,0,sfxPan,(char)sfxPan,0);
       OVC41_6a8f_01e7_entry(agnt,victimSeg);
       agnt->flags = agnt->flags | 0x200;
-      ovr_attact_usesLDIV_at_2();
+      ovr_attact_drawAverageBar();
       return resolved;
     }
     if (((agnt->animVariant == 0x0) && ((agnt->flags & 0x800) == 0)) &&
@@ -1348,7 +1348,7 @@ undefined1 __cdecl16far ovc41_textParalyzed(agnt_t far *source,agnt_t far *victi
       sfxPan = ovr_audio_panFromX(agnt,victimSeg);
       ovr_play_sfxU(0x1b,0,sfxPan,(char)sfxPan,0);
       OVC41_6a8f_01e7_entry(agnt,victimSeg);
-      ovr_attact_usesLDIV_at_2();
+      ovr_attact_drawAverageBar();
       return resolved;
     }
     agnt->strength = agnt->strength - (char)strength;
@@ -1403,7 +1403,7 @@ undefined1 __cdecl16far ovc41_textParalyzed(agnt_t far *source,agnt_t far *victi
       ovr_uiNotify(notifyText,dxVal,0);
       agnt_00->faction = agnt_00->gdata->ai;
       ovc41_advanceAnimFrame(agnt_00,(char)((ulong)source >> 0x10));
-      ovr_attact_usesLDIV_at_2();
+      ovr_attact_drawAverageBar();
     }
   }
   else {
@@ -1418,7 +1418,7 @@ undefined1 __cdecl16far ovc41_textParalyzed(agnt_t far *source,agnt_t far *victi
     ovc41_settleAgentCombat(source,victim,0);
     resolved = 1;
   }
-  ovr_attact_usesLDIV_at_2();
+  ovr_attact_drawAverageBar();
   return resolved;
 }
 

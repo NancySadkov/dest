@@ -123,7 +123,7 @@ void __cdecl16far ovc42_endDemo(char exitCode,int paletteOfs,int paletteSeg)
   }
   if (exitCode != '\x02') {
     if (paletteOfs == 0 && paletteSeg == 0) {
-      ovr_ovc40_usesCalcSeasonPalette('\0');
+      ovr_ovc40_loadSeasonPalette('\0');
     }
     else {
       (*(uint8_t *)((uint8_t *)&(palette.seg))) = (char)paletteSeg;
@@ -154,7 +154,7 @@ void __cdecl16far ovc42_endDemo(char exitCode,int paletteOfs,int paletteSeg)
   CurSfxType3 = 0xff;
   ovr_stop_audio();
   if (exitCode != '\0') {
-    ovr_ovc40_usesCalcSeasonPalette('\x01');
+    ovr_ovc40_loadSeasonPalette('\x01');
   }
   return;
 }
@@ -617,32 +617,32 @@ uint16_t __cdecl16far run_demo(void)
             ovr_init_usesBlitGfxRect();
             ovr_ovc28_textHalflingCastle();
             AgntFlag1 = false;
-            ovr_ovc41_usesAgnt_clear('\0');
+            ovr_ovc41_teardownGame('\0');
             ovc42_usesAgntCount();
             ovc42_drawTextRow("A new land lies before you. Choose carefully",0);
             ovc42_drawTextRow("where you settle.",1);
-            ovr_ovc40_usesCalcSeasonPalette('\x01');
+            ovr_ovc40_loadSeasonPalette('\x01');
             ovr_miceBlitRect((brect_t *)(BlitRects + 1),0x10);
             mouseRes = ovc42_waitForInput(0x32);
             if ((byte)mouseRes < 2) {
               ovr_miceRestoreArea((brect_t *)(BlitRects + 1),0x10);
               GfxRndSeed = GfxRndSeed + 4;
               AgntFlag1 = false;
-              ovr_ovc41_usesAgnt_clear('\0');
+              ovr_ovc41_teardownGame('\0');
               ovr_miceBlitRect((brect_t *)(BlitRects + 1),0x10);
               mouseRes = ovc42_waitForInput(0x32);
               if ((byte)mouseRes < 2) {
                 ovr_miceRestoreArea((brect_t *)(BlitRects + 1),0x10);
                 GfxRndSeed = GfxRndSeed + 4;
                 AgntFlag1 = false;
-                ovr_ovc41_usesAgnt_clear('\0');
+                ovr_ovc41_teardownGame('\0');
                 ovr_miceBlitRect((brect_t *)(BlitRects + 1),0x10);
                 mouseRes = ovc42_waitForInput(0x32);
                 if ((byte)mouseRes < 2) {
                   ovr_miceRestoreArea((brect_t *)(BlitRects + 1),0x10);
                   GfxRndSeed = GfxRndSeed + 4;
                   AgntFlag1 = false;
-                  ovr_ovc41_usesAgnt_clear('\0');
+                  ovr_ovc41_teardownGame('\0');
                   ovc42_drawTextRow("Your goal: Create a thriving community.",0);
                   ovc42_drawTextRow("Balance building, money, and food production",1);
                   ovc42_drawTextRow("to keep your people happy.",2);
@@ -652,12 +652,12 @@ uint16_t __cdecl16far run_demo(void)
                     ovr_miceRestoreArea((brect_t *)(BlitRects + 1),0x10);
                     GfxRndSeed = GfxRndSeed + 4;
                     AgntFlag1 = false;
-                    ovr_ovc41_usesAgnt_clear('\0');
+                    ovr_ovc41_teardownGame('\0');
                     ovr_miceBlitRect((brect_t *)(BlitRects + 1),0x10);
                     mouseRes = ovc42_waitForInput(0x4b);
                     if ((byte)mouseRes < 2) {
                       ovr_miceRestoreArea((brect_t *)(BlitRects + 1),0x10);
-                      ovr_ovc40_usesCalcSeasonPalette('\0');
+                      ovr_ovc40_loadSeasonPalette('\0');
                       ovc42_drawTextRow("Your world will be filled with a full range",0);
                       ovc42_drawTextRow("of official D&D@ game characters.",1);
                       (*(uint8_t *)((uint8_t *)&(cmap.seg))) = ssLo;
@@ -803,26 +803,26 @@ uint16_t __cdecl16far run_demo(void)
                                               (GfxRndSeed + 1,GfxRndSeed2,GfxRndSeed,GfxRndSeed2,5,
                                                0x1,1,(char)GfxRndSeed,(char)GfxRndSeed2,5,1);
                                     AgntFlag1 = false;
-                                    ovr_ovc41_usesAgnt_clear('\0');
+                                    ovr_ovc41_teardownGame('\0');
                                     ovc42_drawTextRow("Force and fury meet magic spells as battles",
                                                       0);
                                     ovc42_drawTextRow(
                                                   "play out in the courtyards of mighty castles.",1)
                                     ;
-                                    ovr_ovc40_usesCalcSeasonPalette('\x01');
+                                    ovr_ovc40_loadSeasonPalette('\x01');
                                     mouseRes = ovc42_waitForInput(0xa0);
                                     if ((byte)mouseRes < 2) {
-                                      ovr_ovc40_usesCalcSeasonPalette('\0');
+                                      ovr_ovc40_loadSeasonPalette('\0');
                                       ovr_miceRestoreArea((brect_t *)(BlitRects + 1),0x10);
                                       ovc42_usesEntityCount();
                                       GfxRndSeed = 0x58;
                                       GfxRndSeed2 = 0x24;
                                       AgntFlag1 = false;
-                                      ovr_ovc41_usesAgnt_clear('\0');
+                                      ovr_ovc41_teardownGame('\0');
                                       ovc42_drawTextRow("Your people will fight bravely and work",0)
                                       ;
                                       ovc42_drawTextRow("hard. Your city will grow...",1);
-                                      ovr_ovc40_usesCalcSeasonPalette('\x01');
+                                      ovr_ovc40_loadSeasonPalette('\x01');
                                       ovr_miceBlitRect((brect_t *)(BlitRects + 1),0x10);
                                       mouseRes = ovc42_waitForInput(0x32);
                                       if ((byte)mouseRes < 2) {
@@ -830,7 +830,7 @@ uint16_t __cdecl16far run_demo(void)
                                         ovc42_usesGfxRndSeed();
                                         ovc42_drawTextRow("and grow...",2);
                                         AgntFlag1 = false;
-                                        ovr_ovc41_usesAgnt_clear('\0');
+                                        ovr_ovc41_teardownGame('\0');
                                         ovr_miceBlitRect((brect_t *)(BlitRects + 1),0x10);
                                         mouseRes = ovc42_waitForInput(0x32);
                                         if ((byte)mouseRes < 2) {
@@ -838,12 +838,12 @@ uint16_t __cdecl16far run_demo(void)
                                           ovc42_usesGfxRndSeed();
                                           ovc42_drawTextRow("                     and grow...",2);
                                           AgntFlag1 = false;
-                                          ovr_ovc41_usesAgnt_clear('\0');
+                                          ovr_ovc41_teardownGame('\0');
                                           ovr_miceBlitRect((brect_t *)(BlitRects + 1),0x10);
                                           mouseRes = ovc42_waitForInput(100);
                                           if ((byte)mouseRes < 2) {
                                             ovr_miceRestoreArea((brect_t *)(BlitRects + 1),0x10);
-                                            ovr_ovc40_usesCalcSeasonPalette('\0');
+                                            ovr_ovc40_loadSeasonPalette('\0');
                                             ovc42_drawTextRow("But beware the evil Mindark, whose",0
                                                              );
                                             ovc42_drawTextRow(
@@ -888,8 +888,8 @@ uint16_t __cdecl16far run_demo(void)
                                                           (GfxRndSeed - 2,GfxRndSeed2 - 2,0x8b,
                                                            colorD,(char)(GfxRndSeed2 - 2),0x8b);
                                                 AgntFlag1 = false;
-                                                ovr_ovc41_usesAgnt_clear('\0');
-                                                ovr_ovc40_usesCalcSeasonPalette('\x01');
+                                                ovr_ovc41_teardownGame('\0');
+                                                ovr_ovc40_loadSeasonPalette('\x01');
                                                 ovc42_drawTextRow(
                                                   "If you lead with wisdom and cunning...",0);
                                                 ovr_miceBlitRect((brect_t *)(BlitRects + 1),0x10);
@@ -897,7 +897,7 @@ uint16_t __cdecl16far run_demo(void)
                                                 if ((byte)mouseRes < 2) {
                                                   GfxRndSeed2 = GfxRndSeed2 - 1;
                                                   AgntFlag1 = false;
-                                                  ovr_ovc41_usesAgnt_clear('\0');
+                                                  ovr_ovc41_teardownGame('\0');
                                                   ovr_miceRestoreArea((brect_t *)(BlitRects + 1),
                                                                       0x10);
                                                   ovc42_drawTextRow(
@@ -907,7 +907,7 @@ uint16_t __cdecl16far run_demo(void)
                                                   if ((byte)mouseRes < 2) {
                                                     GfxRndSeed2 = GfxRndSeed2 - 1;
                                                     AgntFlag1 = false;
-                                                    ovr_ovc41_usesAgnt_clear('\0');
+                                                    ovr_ovc41_teardownGame('\0');
                                                     ovr_miceRestoreArea((brect_t *)(BlitRects + 1),
                                                                         0x10);
                                                     ovc42_drawTextRow(
@@ -917,7 +917,7 @@ uint16_t __cdecl16far run_demo(void)
                                                   if ((byte)mouseRes < 2) {
                                                     ovr_miceRestoreArea((brect_t *)(BlitRects + 1),
                                                                         0x10);
-                                                    ovr_ovc40_usesCalcSeasonPalette('\0');
+                                                    ovr_ovc40_loadSeasonPalette('\0');
                                                     ovr_driver_fillRect(0,0,0x13f,199,0x0,0xa000,0,
                                                                         0x3f,199,0,0);
                                                     ovr_freeLeaderData();

@@ -1323,7 +1323,7 @@ init_usesRandBelow(int16_t x,int16_t y,uint8_t dir,uint8_t *lastDir,uint8_t *sam
 
 /* [R6] touches GMapFlags, GMapCells */
 
-void __cdecl16far init_usesGMapFlags3(int x,int y)
+void __cdecl16far init_flagCellEdges(int x,int y)
 
 {
   /* Re-derived: sets bit 0x1 or 0x2 in the cell's map-flags word according to which of the
@@ -1439,11 +1439,11 @@ void __cdecl16far init_usesRandBelow2(void)
     init_setMapCell(x,y + 1,minCell);
     init_setMapCell(x + 1,y + 1,minCell);
     if (minCell == 0) {
-      init_usesGMapFlags3(x,randVal & 0xff);
-      init_usesGMapFlags3(x - 1,randVal & 0xff);
-      init_usesGMapFlags3(x + 1,randVal & 0xff);
-      init_usesGMapFlags3(x,y - 1);
-      init_usesGMapFlags3(x,y + 1);
+      init_flagCellEdges(x,randVal & 0xff);
+      init_flagCellEdges(x - 1,randVal & 0xff);
+      init_flagCellEdges(x + 1,randVal & 0xff);
+      init_flagCellEdges(x,y - 1);
+      init_flagCellEdges(x,y + 1);
     }
     lastDir = 0x0;
     sameDirCount = 0x0;
@@ -1486,11 +1486,11 @@ void __cdecl16far init_usesRandBelow2(void)
       init_setMapCell(x + (dirTable[(uint)dir * 2] & 1),
                       y + ((int)(uint)dirTable[(uint)dir * 2] >> 1),minCell);
       if (minCell == 0) {
-        init_usesGMapFlags3(x,y);
-        init_usesGMapFlags3(x - 1,y);
-        init_usesGMapFlags3(x + 1,y);
-        init_usesGMapFlags3(x,y - 1);
-        init_usesGMapFlags3(x,y + 1);
+        init_flagCellEdges(x,y);
+        init_flagCellEdges(x - 1,y);
+        init_flagCellEdges(x + 1,y);
+        init_flagCellEdges(x,y - 1);
+        init_flagCellEdges(x,y + 1);
       }
       x = x + (int)*(char *)(dir + 0x885);
       prevDir = dir;

@@ -117,10 +117,10 @@ bldng_buildMenuEntries(uint32_t bldTypes,far_t entries,int count,uint8_t partyIn
 
   bldTypesOfs = (int)bldTypes;
   for (i = 0; count + -1 > i; i = i + 1) {
-    tableIdx = bldng_usesGStrangeTable(*(byte *)(bldTypesOfs + i * 2));
+    tableIdx = bldng_strangeChar(*(byte *)(bldTypesOfs + i * 2));
     minKey = BuildingTypes[(tableIdx & 0xff)].cost;
     for (j = i + 1; j < count; j = j + 1) {
-      tableIdx = bldng_usesGStrangeTable(*(byte *)(bldTypesOfs + j * 2));
+      tableIdx = bldng_strangeChar(*(byte *)(bldTypesOfs + j * 2));
       sortKey = BuildingTypes[(tableIdx & 0xff)].cost;
       if (sortKey < minKey) {
         swapTypes = *(uint16_t *)(bldTypesOfs + j * 2);
@@ -129,13 +129,13 @@ bldng_buildMenuEntries(uint32_t bldTypes,far_t entries,int count,uint8_t partyIn
         swapEntry = *(far_t *)(entries.ofs + j * 4);
         *(far_t *)(entries.ofs + j * 4) = *(far_t *)(entries.ofs + i * 4);
         *(far_t *)(entries.ofs + i * 4) = swapEntry;
-        tableIdx = bldng_usesGStrangeTable(*(byte *)(bldTypesOfs + i * 2));
+        tableIdx = bldng_strangeChar(*(byte *)(bldTypesOfs + i * 2));
         minKey = BuildingTypes[(tableIdx & 0xff)].cost;
       }
     }
   }
   for (i = 0; i < count; i = i + 1) {
-    tableIdx = bldng_usesGStrangeTable(*(byte *)(bldTypesOfs + i * 2));
+    tableIdx = bldng_strangeChar(*(byte *)(bldTypesOfs + i * 2));
     sortKey = BuildingTypes[(tableIdx & 0xff)].cost;
     entryPair = (uint16_t *)(entries.ofs + i * 4);
     entryOfs = *entryPair;
@@ -146,7 +146,7 @@ setUnavailable:
       *entryPtr = 0x25;
     }
     else {
-      tableIdx = bldng_usesGStrangeTable(*(byte *)(bldTypesOfs + i * 2));
+      tableIdx = bldng_strangeChar(*(byte *)(bldTypesOfs + i * 2));
       if (!bldng_textArena((byte)tableIdx,partyIndex)) goto setUnavailable;
       *entryPtr = 0x40;
     }
@@ -166,7 +166,7 @@ int __cdecl16far bldng_compute2(uint8_t buildType,char leader)
   int retVal;               /* the packed value every return path produces */
   byte extraout_AH;
   
-  tableVal = bldng_usesGStrangeTable(buildType);
+  tableVal = bldng_strangeChar(buildType);
   /* 0x133 with a 0x27 stride is BuildingTypes[k].unitType (base 0x10e + 0x25). */
   if (BuildingTypes[tableVal & 0xff].unitType == '\x17') {
     leaderIdx = ovr_manage_findFirstLeader();
@@ -194,7 +194,7 @@ void bldng_selectBuildingType(byte partyIndex)
   far_t entries;
   far_t entries_00;
   far_t hint;
-  uint typeVal;             /* bldng_usesGStrangeTable's result in the scan */
+  uint typeVal;             /* bldng_strangeChar's result in the scan */
   uint classVal;            /* the leader's own class, after the scan */
   uint16_t allowed;         /* bldng_compute2's verdict for this building type */
   uint16_t widthWord;       /* (class * 0x27 + 0x10e), the building's name word */
@@ -221,9 +221,9 @@ void bldng_selectBuildingType(byte partyIndex)
   buildIdx = 7;
   while( true ) {
     if (0x30 < buildIdx) break;
-    typeVal = bldng_usesGStrangeTable((byte)buildIdx);
+    typeVal = bldng_strangeChar((byte)buildIdx);
     if ((BuildingTypes[(typeVal & 0xff)].type & bitMask) != 0) {
-      typeVal = bldng_usesGStrangeTable((byte)buildIdx);
+      typeVal = bldng_strangeChar((byte)buildIdx);
       if ((uint8_t)((uint)BuildingTypes[typeVal & 0xff].halfWidth >> 8) == 0) {
         allowed = bldng_compute2((uint8_t)buildIdx,leaderIdx);
         if ((char)allowed != '\0') {
@@ -241,7 +241,7 @@ void bldng_selectBuildingType(byte partyIndex)
   entries_00.ofs = (uint16_t)&menuEntries;
   bldng_buildMenuEntries
             ((uint32_t)CONCAT22(_SS,&buildTypes),entries_00,count,leaderIdx);
-  classVal = bldng_usesGStrangeTable
+  classVal = bldng_strangeChar
                     ((GLeaderSheets[leaderIdx])->buildType[0]);
   recOfs = (classVal & 0xff) * 0x27;
   widthWord = *(uint16_t *)(recOfs + 0x10e);
@@ -269,7 +269,7 @@ void bldng_selectBuildingType(byte partyIndex)
 
 /* [R6] touches GStrangeTable */
 
-uint16_t __cdecl16far bldng_usesGStrangeTable(byte typeIndex)
+uint16_t __cdecl16far bldng_strangeChar(byte typeIndex)
 
 {
   return CONCAT11((char)((uint)typeIndex * 4 >> 8),
@@ -279,7 +279,7 @@ uint16_t __cdecl16far bldng_usesGStrangeTable(byte typeIndex)
 
 
 /* 676c:05c3 */
-uint16_t __cdecl16far bldng_usesRandBelow(byte typeIndex)
+uint16_t __cdecl16far bldng_randomStrangeChar(byte typeIndex)
 
 {
   uint16_t randVal;

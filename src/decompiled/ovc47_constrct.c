@@ -21,7 +21,7 @@ void __cdecl16far constrct_usesGLeaderCount(void)
   outFlag = 0x0;
   for (bStack_3 = 0; bStack_3 < GLeaderCount; bStack_3 = bStack_3 + 1) {
     for (i = 0; i < 10; i = i + 1) {
-      ovr_ovc22_usesRandBelow2(bStack_3,(uint16_t)&outFlag,_SS);
+      ovr_ovc22_spawnLeaderUnit(bStack_3,(uint16_t)&outFlag,_SS);
     }
   }
   if (outFlag != 0x0) {

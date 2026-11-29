@@ -218,7 +218,7 @@ _DATA ends
     extrn _attact_usesGMapFlags:far
     extrn _attact_usesGUnits:far
     extrn _attact_usesEntityCount:far
-    extrn _attact_usesLDIV_at_2:far
+    extrn _attact_drawAverageBar:far
     extrn _attact_usesEntities:far
     extrn _attact_usesGMapFlags3:far
     extrn _attact_usesSCARRY2:far
@@ -316,7 +316,7 @@ _DATA ends
     extrn _upd_usesAlignUp4:far
     extrn _ovc22_textRingProt:far
     extrn _ovc22_compute3:far
-    extrn _ovc22_usesRandBelow2:far
+    extrn _ovc22_spawnLeaderUnit:far
     extrn _ovc22_className:far
     extrn _ovc22_textPOPULATION:far
     extrn _ovc22_seasonalIncome:far
@@ -392,8 +392,8 @@ _DATA ends
     extrn _unit_usesAlignUp4:far
     extrn _ui_textDefineRegionCommand:far
     extrn _unit_usesGUnits:far
-    extrn _bldng_usesGStrangeTable:far
-    extrn _bldng_usesRandBelow:far
+    extrn _bldng_strangeChar:far
+    extrn _bldng_randomStrangeChar:far
     extrn _bldng_getClass:far
     extrn _bldng_textArena:far
     extrn _ovc36_usesLDIV_at_:far
@@ -411,7 +411,7 @@ _DATA ends
     extrn _ovc40_usesAlignToSeg:far
     extrn _setSeasonPalette:far
     extrn _ovc40_fadePaletteToBlack:far
-    extrn _ovc40_usesCalcSeasonPalette:far
+    extrn _ovc40_loadSeasonPalette:far
     extrn _ovc40_flushInput:far
     extrn _ovc41_usesPlay_sfxU:far
     extrn _ovc41_paralyzeNearbyAgents:far
@@ -425,7 +425,7 @@ _DATA ends
     extrn _ovc41_usesDebugVerbose:far
     extrn _ovc41_settleAgentCombat:far
     extrn _dbgPromoteEnemy:far
-    extrn _ovc41_usesAgnt_clear:far
+    extrn _ovc41_teardownGame:far
     extrn _ovc41_enterLeaderView:far
     extrn _ovc41_usesBiosKeyAvail:far
     extrn _ovc41_cannotSeeTerrainNotice:far
@@ -1479,10 +1479,10 @@ _ovr_attact_usesEntityCount proc far
     jmp _attact_usesEntityCount
 _ovr_attact_usesEntityCount endp
 
-    public _ovr_attact_usesLDIV_at_2
-_ovr_attact_usesLDIV_at_2 proc far
-    jmp _attact_usesLDIV_at_2
-_ovr_attact_usesLDIV_at_2 endp
+    public _ovr_attact_drawAverageBar
+_ovr_attact_drawAverageBar proc far
+    jmp _attact_drawAverageBar
+_ovr_attact_drawAverageBar endp
 
     public _ovr_attact_usesEntities
 _ovr_attact_usesEntities proc far
@@ -1969,10 +1969,10 @@ _ovr_ovc22_compute3 proc far
     jmp _ovc22_compute3
 _ovr_ovc22_compute3 endp
 
-    public _ovr_ovc22_usesRandBelow2
-_ovr_ovc22_usesRandBelow2 proc far
-    jmp _ovc22_usesRandBelow2
-_ovr_ovc22_usesRandBelow2 endp
+    public _ovr_ovc22_spawnLeaderUnit
+_ovr_ovc22_spawnLeaderUnit proc far
+    jmp _ovc22_spawnLeaderUnit
+_ovr_ovc22_spawnLeaderUnit endp
 
     public _ovr_ovc22_className
 _ovr_ovc22_className proc far
@@ -2349,15 +2349,15 @@ _ovr_unit_usesGUnits proc far
     jmp _unit_usesGUnits
 _ovr_unit_usesGUnits endp
 
-    public _ovr_bldng_usesGStrangeTable
-_ovr_bldng_usesGStrangeTable proc far
-    jmp _bldng_usesGStrangeTable
-_ovr_bldng_usesGStrangeTable endp
+    public _ovr_bldng_strangeChar
+_ovr_bldng_strangeChar proc far
+    jmp _bldng_strangeChar
+_ovr_bldng_strangeChar endp
 
-    public _ovr_bldng_usesRandBelow
-_ovr_bldng_usesRandBelow proc far
-    jmp _bldng_usesRandBelow
-_ovr_bldng_usesRandBelow endp
+    public _ovr_bldng_randomStrangeChar
+_ovr_bldng_randomStrangeChar proc far
+    jmp _bldng_randomStrangeChar
+_ovr_bldng_randomStrangeChar endp
 
     public _ovr_bldng_getClass
 _ovr_bldng_getClass proc far
@@ -2444,10 +2444,10 @@ _ovr_ovc40_fadePaletteToBlack proc far
     jmp _ovc40_fadePaletteToBlack
 _ovr_ovc40_fadePaletteToBlack endp
 
-    public _ovr_ovc40_usesCalcSeasonPalette
-_ovr_ovc40_usesCalcSeasonPalette proc far
-    jmp _ovc40_usesCalcSeasonPalette
-_ovr_ovc40_usesCalcSeasonPalette endp
+    public _ovr_ovc40_loadSeasonPalette
+_ovr_ovc40_loadSeasonPalette proc far
+    jmp _ovc40_loadSeasonPalette
+_ovr_ovc40_loadSeasonPalette endp
 
     public _ovr_ovc40_flushInput
 _ovr_ovc40_flushInput proc far
@@ -2514,10 +2514,10 @@ _ovr_dbgPromoteEnemy proc far
     jmp _dbgPromoteEnemy
 _ovr_dbgPromoteEnemy endp
 
-    public _ovr_ovc41_usesAgnt_clear
-_ovr_ovc41_usesAgnt_clear proc far
-    jmp _ovc41_usesAgnt_clear
-_ovr_ovc41_usesAgnt_clear endp
+    public _ovr_ovc41_teardownGame
+_ovr_ovc41_teardownGame proc far
+    jmp _ovc41_teardownGame
+_ovr_ovc41_teardownGame endp
 
     public _ovr_ovc41_enterLeaderView
 _ovr_ovc41_enterLeaderView proc far

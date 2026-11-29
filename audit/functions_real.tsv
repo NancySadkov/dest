@@ -437,7 +437,7 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 2315:0061	ovr_attact_usesGMapFlags	5	8	0	0	
 2315:006b	ovr_attact_usesGUnits	5	4	0	0	
 2315:0070	ovr_attact_usesEntityCount	5	3	0	0	
-2315:0075	ovr_attact_usesLDIV_at_2	5	3	0	0	
+2315:0075	ovr_attact_drawAverageBar	5	3	0	0	
 2315:007a	ovr_attact_usesEntities	5	3	0	0	
 2315:007f	ovr_attact_usesGMapFlags3	5	3	0	0	
 2315:0084	ovr_attact_usesSCARRY2	5	29	0	0	
@@ -535,7 +535,7 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 2363:002a	ovr_upd_usesAlignUp4	5	3	0	0	
 2363:002f	ovr_ovc22_textRingProt	5	3	0	0	
 2363:0034	ovr_ovc22_compute3	5	3	0	0	
-2363:0039	ovr_ovc22_usesRandBelow2	5	3	0	0	
+2363:0039	ovr_ovc22_spawnLeaderUnit	5	3	0	0	
 2363:003e	ovr_ovc22_className	5	23	0	0	
 2363:0057	ovr_ovc22_textPOPULATION	5	3	0	0	
 2363:005c	ovr_ovc22_seasonalIncome	5	56	0	0	
@@ -611,8 +611,8 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 23b6:0020	ovr_unit_usesAlignUp4	5	3	0	0	
 23b6:0025	ovr_ui_textDefineRegionCommand	5	1	0	0	
 23b6:002a	ovr_unit_usesGUnits	5	592	1	1	near*1
-23ba:0025	ovr_bldng_usesGStrangeTable	5	3	0	0	
-23ba:002a	ovr_bldng_usesRandBelow	5	3	0	0	
+23ba:0025	ovr_bldng_strangeChar	5	3	0	0	
+23ba:002a	ovr_bldng_randomStrangeChar	5	3	0	0	
 23ba:002f	ovr_bldng_getClass	5	3	0	0	
 23ba:0034	ovr_bldng_textArena	5	518	1	1	near*1
 23bf:0020	ovr_ovc36_usesLDIV_at_	5	458	1	1	near*1
@@ -630,7 +630,7 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 23d0:0020	ovr_ovc40_usesAlignToSeg	5	3	0	0	
 23d0:0025	ovr_setSeasonPalette	5	4	0	0	
 23d0:002a	ovr_ovc40_fadePaletteToBlack	5	4	0	0	
-23d0:002f	ovr_ovc40_usesCalcSeasonPalette	5	4	0	0	
+23d0:002f	ovr_ovc40_loadSeasonPalette	5	4	0	0	
 23d0:0034	ovr_ovc40_flushInput	5	166	0	0	
 23d5:0020	ovr_ovc41_usesPlay_sfxU	5	4	0	0	
 23d5:0025	ovr_ovc41_paralyzeNearbyAgents	5	4	0	0	
@@ -644,7 +644,7 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 23d5:0061	ovr_ovc41_usesDebugVerbose	5	3	0	0	
 23d5:0066	ovr_ovc41_settleAgentCombat	5	8	0	0	
 23d5:0070	ovr_dbgPromoteEnemy	5	3	0	0	
-23d5:0075	ovr_ovc41_usesAgnt_clear	5	3	0	0	
+23d5:0075	ovr_ovc41_teardownGame	5	3	0	0	
 23d5:007a	ovr_ovc41_enterLeaderView	5	3	0	0	
 23d5:007f	ovr_ovc41_usesBiosKeyAvail	5	3	0	0	
 23d5:0084	ovr_ovc41_cannotSeeTerrainNotice	5	4	0	0	
@@ -856,7 +856,7 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 3381:23f9	init_sumMapCells2x2	89	89	4	1	near*4
 3381:2452	init_compute2	113	113	1	1	near*1
 3381:24c3	init_usesRandBelow	398	398	4	2	near*3;0x170,0x5c*1
-3381:2651	init_usesGMapFlags3	562	562	0	0	
+3381:2651	init_flagCellEdges	562	562	0	0	
 3381:2883	init_usesRandBelow2	1203	1203	28	3	near*23;0x170,0x5c*3;0,0x94f*2
 3381:2d36	init_rebuildAllDirectionFlags	104	104	1	1	0x1a0,0x48*1
 3381:2d9e	init_grayscale_palette	252	252	3	3	0,0x94f*1;0x170,0x43*1;0x170,0x20*1
@@ -983,7 +983,7 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 3f0b:277b	attact_usesEntityCount2	368	368	1	1	0x1a0,0x34*1
 3f0b:28eb	attact_usesAgntCount2	172	172	0	0	
 3f0b:2997	attact_usesBlitLoadRleGfx	114	114	2	2	0x118,0x2a*1;0x150,0x39*1
-3f0b:2a09	attact_usesLDIV_at_2	658	658	23	9	0x128,0x20*4;near*4;0x128,0x25*4;0,0x94f*2
+3f0b:2a09	attact_drawAverageBar	658	658	23	9	0x128,0x20*4;near*4;0x128,0x25*4;0,0x94f*2
 4207:0000	stshRleAnims	940	940	7	4	0x108,0x20*4;0xe0,0x25*1;0,0x2642*1;0x118,0x39*1
 4207:03ac	stshSprite	182	182	7	5	near*2;0x170,0x70*2;0x188,0x8e*1;0x100,0x20*1
 4207:0462	allocSprSeqs	25	25	1	1	0x170,0x43*1
@@ -1167,7 +1167,7 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 5087:40ad	ovc22_usesAlignUp42	193	193	1	1	0x1a8,0x43*1
 5087:416e	ovc22_searchCellsAround	1032	1032	18	1	near*18
 5087:4576	ovc22_usesRandBelow	1023	1023	15	4	0x170,0x5c*11;near*2;0x200,0x2f*1;0x200,0x2a*1
-5087:4975	ovc22_usesRandBelow2	1124	1124	8	4	0x178,0x2a*3;0x170,0x5c*2;near*2;0x1a0,0x2a*1
+5087:4975	ovc22_spawnLeaderUnit	1124	1124	8	4	0x178,0x2a*3;0x170,0x5c*2;near*2;0x1a0,0x2a*1
 5087:4dd9	ovc22_spawnForLeaders	612	612	15	4	near*8;0x170,0x5c*5;0x138,0x39*1;0x138,0x34*1
 5087:503d	ovc22_usesGOngoingBattle	209	209	0	0	
 5087:510e	ovc22_usesGOngoingBattle2	207	207	0	0	
@@ -1331,8 +1331,8 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 676c:01b0	bldng_buildMenuEntries	483	483	7	2	near*6;0x250,0x2f*1
 676c:0393	bldng_compute2	74	74	2	2	near*1;0x190,0x34*1
 676c:03dd	bldng_selectBuildingType	463	463	8	3	near*6;0x170,0x7a*1;0x1c8,0x25*1
-676c:05ac	bldng_usesGStrangeTable	23	23	0	0	
-676c:05c3	bldng_usesRandBelow	59	59	1	1	0x170,0x5c*1
+676c:05ac	bldng_strangeChar	23	23	0	0	
+676c:05c3	bldng_randomStrangeChar	59	59	1	1	0x170,0x5c*1
 67d1:0000	ovc36_usesLDIV_at_	311	311	6	2	0,0x938*3;0,0x9c4*3
 67e7:0000	season_textMainCastle	77	77	0	0	
 67e7:004d	season_textHalflingCastle	541	541	20	16	near*2;0x160,0x2a*2;0x228,0x20*2;0x140,0x2a*2
@@ -1359,7 +1359,7 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 69c8:011e	ovc40_fadePaletteToBlack	142	142	1	1	0xe0,0x11f*1
 69c8:01ac	setSeasonPalette	142	142	1	1	0xe0,0x11f*1
 69c8:023a	ovc40_usesStshLoadGfx	221	221	7	2	0x170,0x20*4;0,0x26d7*3
-69c8:0317	ovc40_usesCalcSeasonPalette	92	92	4	3	near*2;0x170,0x20*1;0x210,0x2f*1
+69c8:0317	ovc40_loadSeasonPalette	92	92	4	3	near*2;0x170,0x20*1;0x210,0x2f*1
 69c8:0373	ovc40_usesBlitGfx10	268	268	6	3	0x118,0x2f*4;0x118,0x2a*1;0x138,0x3e*1
 69c8:047f	ovc40_flushInput	71	71	3	3	0xe0,0x61*1;0xf0,0x7a*1;0xe0,0x20*1
 69c8:04c6	ovc40_usesAlignToSeg	1717	1717	70	25	near*29;0x170,0x7a*6;0x118,0x2a*4;0,0x94f*3
@@ -1385,7 +1385,7 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 6a8f:0b39	ovc41_turnUndeadNotice	1160	1160	27	9	near*5;0x148,0x2f*4;0x160,0x25*4;0x170,0x7a*4
 6a8f:0fc1	ovc41_buildingNotice	201	201	3	3	0x138,0x39*1;0x170,0x7a*1;0xf8,0x3e*1
 6a8f:108a	dbgPromoteEnemy	328	328	3	3	0x170,0x7a*1;0xf8,0x3e*1;near*1
-6a8f:11d2	ovc41_usesAgnt_clear	846	846	30	18	0,0x2747*12;near*2;0xf0,0x39*1;0x140,0x2a*1
+6a8f:11d2	ovc41_teardownGame	846	846	30	18	0,0x2747*12;near*2;0xf0,0x39*1;0x140,0x2a*1
 6a8f:1520	ovc41_enterLeaderView	128	128	10	9	near*2;0x118,0x4d*1;0xf8,0x48*1;0x160,0x93*1
 6a8f:15a0	ovc41_usesBiosKeyAvail	237	663	21	6	0xf0,0x5c*8;0x158,0x20*8;0,0x2747*2;0x118,0x2a*1
 6a8f:1847	ovc41_cannotSeeTerrainNotice	127	127	8	7	0x140,0x2a*2;0x1c8,0x39*1;0xf0,0x2f*1;0xf8,0x3e*1

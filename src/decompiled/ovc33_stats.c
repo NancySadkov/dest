@@ -1634,7 +1634,7 @@ void __cdecl16far stats_openCastlePanel(void)
     ovr_draw_menuRowBar(menuIndex,0xa000);
   }
   mapViewActive = 0xff;
-  ovr_attact_usesLDIV_at_2();
+  ovr_attact_drawAverageBar();
   handle_00.seg = gfxSeg;
   handle_00.ofs = (uint16_t)pvStack_6;
   ovr_stshFree(handle_00);

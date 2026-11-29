@@ -2465,7 +2465,7 @@ uint __cdecl16far ovc22_usesRandBelow(byte partyIndex,uint16_t x,uint16_t y)
             }
             else {
               classId = ovr_bldng_getClass(partyIndex);
-              bldType = ovr_bldng_usesRandBelow((byte)classId);
+              bldType = ovr_bldng_randomStrangeChar((byte)classId);
               bldType = bldType & 0xff;
               goldHi = (int)((GLeaderSheets[partyIndex])->gold >> 16);
               if ((goldHi < 0) ||
@@ -2568,7 +2568,7 @@ uint __cdecl16far ovc22_usesRandBelow(byte partyIndex,uint16_t x,uint16_t y)
 
 /* [R4] calls ovr_randBelow */
 
-void __cdecl16far ovc22_usesRandBelow2(byte partyIndex,uint16_t outFlag,uint16_t outFlagSeg)
+void __cdecl16far ovc22_spawnLeaderUnit(byte partyIndex,uint16_t outFlag,uint16_t outFlagSeg)
 
 {
   uint *goldLoPtr;
@@ -2707,7 +2707,7 @@ void __cdecl16far ovc22_usesRandBelow2(byte partyIndex,uint16_t outFlag,uint16_t
 
 /* 5087:4dd9 */
 
-/* Runs the per-leader random spawn chance and spawns through ovc22_usesRandBelow2. */
+/* Runs the per-leader random spawn chance and spawns through ovc22_spawnLeaderUnit. */
 
 void __cdecl16far ovc22_spawnForLeaders(void)
 
@@ -2726,41 +2726,41 @@ void __cdecl16far ovc22_spawnForLeaders(void)
         ((GLeaderSheets[leader])->population <=
          (GLeaderSheets[leader])->housing)))) {
       if (EntityCount < 0x21c) {
-        ovc22_usesRandBelow2((byte)leader,(uint16_t)&outFlag,_SS);
+        ovc22_spawnLeaderUnit((byte)leader,(uint16_t)&outFlag,_SS);
       }
       else if (*((char far *)GLeaderSheets[leader] + 0x3f) == '\0') {
         if ((GLeaderSheets[leader])->unitCount < 0x23) {
-          ovc22_usesRandBelow2((byte)leader,(uint16_t)&outFlag,_SS);
+          ovc22_spawnLeaderUnit((byte)leader,(uint16_t)&outFlag,_SS);
         }
         else if ((GLeaderSheets[leader])->unitCount < 0x4b) {
           randPick = ovr_randBelow(8,0);
           if ((randPick & 0xff) == 0) {
-            ovc22_usesRandBelow2((byte)leader,(uint16_t)&outFlag,_SS);
+            ovc22_spawnLeaderUnit((byte)leader,(uint16_t)&outFlag,_SS);
           }
         }
         else {
           randPick = ovr_randBelow(0x10,0);
           if ((randPick & 0xff) == 0) {
-            ovc22_usesRandBelow2((byte)leader,(uint16_t)&outFlag,_SS);
+            ovc22_spawnLeaderUnit((byte)leader,(uint16_t)&outFlag,_SS);
           }
         }
       }
       else if ((GLeaderSheets[leader])->unitsOnTile == 0) {
-        ovc22_usesRandBelow2((byte)leader,(uint16_t)&outFlag,_SS);
+        ovc22_spawnLeaderUnit((byte)leader,(uint16_t)&outFlag,_SS);
       }
       else if ((GLeaderSheets[leader])->unitCount < 0x19) {
-        ovc22_usesRandBelow2((byte)leader,(uint16_t)&outFlag,_SS);
+        ovc22_spawnLeaderUnit((byte)leader,(uint16_t)&outFlag,_SS);
       }
       else if ((GLeaderSheets[leader])->unitCount < 0x32) {
         randPick = ovr_randBelow(8,0);
         if ((randPick & 0xff) == 0) {
-          ovc22_usesRandBelow2((byte)leader,(uint16_t)&outFlag,_SS);
+          ovc22_spawnLeaderUnit((byte)leader,(uint16_t)&outFlag,_SS);
         }
       }
       else {
         randPick = ovr_randBelow(0x10,0);
         if ((randPick & 0xff) == 0) {
-          ovc22_usesRandBelow2((byte)leader,(uint16_t)&outFlag,_SS);
+          ovc22_spawnLeaderUnit((byte)leader,(uint16_t)&outFlag,_SS);
         }
       }
     }
