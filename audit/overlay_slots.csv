@@ -1,0 +1,3 @@
+window,offset,static_seg,code_seg,payload,callee,arity,evidence
+01f8,002A,23B6,6616,0000,ovr_unit_buildingValue,1,"0x18e1 pushes one word (the GUnits index) and add sp,2 pops it; the returned word feeds the two %d values of the unitType==2 arm. Only reachable candidate with that arity: 2342 is ovc18_textTypeLen (4 args), 2379 is ovc24_checkStrongholds (0)."
+01a8,002A,2379,5943,112E,ovr_ovc24_checkStrongholds,0,"0x2780 pushes nothing and has no add sp. Only reachable candidate with that arity: 2342 is ovc18_textTypeLen (4 args). The site is gated on BuildingTypes[..].flags2 bit 2 and the function returns immediately after."

@@ -22,6 +22,7 @@ audit, not a guess about the code.
 Usage: python scripts/call_inventory.py <seg>:<ofs> <module.c>
 """
 
+import csv
 import io
 import os
 import re
@@ -52,10 +53,25 @@ for s in starts:
     starts[s] = sorted(starts[s])
 
 windows = {}
+resolved = {}
 for line in io.open(os.path.join(ROOT, "audit", "overlay_segments.csv"), encoding="latin-1"):
     f = line.rstrip("\n").split("\t")
     if len(f) >= 2 and re.match(r"^[0-9a-fA-F]{2,4}$", f[0]):
-        windows[int(f[0], 16)] = [int(x, 16) for x in f[1].split(",") if x]
+        w = int(f[0], 16)
+        windows[w] = [int(x, 16) for x in f[1].split(",") if x]
+        # a row marked resolved lists the resident segment first: the rest are the other
+        # modules that happen to have an entry at the offsets the caller uses.
+        resolved[w] = len(f) >= 4 and f[3].strip().lower() == "yes"
+
+# Per-(window, offset) resolutions: a window normally holds whichever overlay is resident, and
+# audit/overlay_segments.csv can only list the candidates.  Where the arity of the call, the
+# caller's own fixup targets and the module's slot table leave exactly one module, the pair is
+# recorded here with its evidence.
+slot_names = {}
+_ods = os.path.join(ROOT, "audit", "overlay_slots.csv")
+if os.path.exists(_ods):
+    for r in csv.DictReader(io.open(_ods, encoding="latin-1")):
+        slot_names[(int(r["window"], 16), int(r["offset"], 16))] = r["callee"]
 
 b = io.open(os.path.join(ROOT, "game", "STRONG.EXE"), "rb").read()
 img = struct.unpack("<H", b[8:10])[0] * 16
@@ -78,11 +94,15 @@ for ins in md.disasm(code, OFS):
         tofs = int(m.group(2), 16)
         if tseg == 0:
             label = names.get((0x1000, tofs), "resident:%04x" % tofs)
+        elif (tseg, tofs) in slot_names:
+            label = slot_names[(tseg, tofs)]
         elif (tseg, tofs) in names:
             label = names[(tseg, tofs)]
         else:
             cands = [s for s in windows.get(tseg, []) if (s, tofs) in names]
-            if len(cands) == 1:
+            if resolved.get(tseg) and cands:
+                label = names[(cands[0], tofs)]
+            elif len(cands) == 1:
                 label = names[(cands[0], tofs)]
             elif cands:
                 amb += 1

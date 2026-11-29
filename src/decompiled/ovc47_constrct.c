@@ -445,12 +445,11 @@ void constrct_buildInfoText(int x,byte far *flag,int entityIdx,int arg4,int arg5
 
     if (done == 0) {
       /* ---- pass 1: ownership only (leaves 1-3), decoded exactly ---- */
-      /* Three image call sites in this function still have no body counterpart; the detailed
-         reason (they are `int 3Fh` overlay-dispatch slots whose 3-byte payload the audit does
-         not decode) is recorded at the 0x2780 site in case 1.  In short: 0x18e4 takes the GUnits
-         index, 0x18f2 is the same callee doubled - they are the two `%d` values of the
-         unitType == 2 arm, which is why that arm still passes `0,0` - and 0x2780 takes no
-         arguments, discards its result and is gated on flags2 bit 2. */
+      /* Three image call sites in this function were the last to be closed: 0x18e4/0x18f2
+         (ovr_unit_buildingValue, the two %d values of the unitType == 2 arm) and 0x2780
+         (ovr_ovc24_checkStrongholds, gated on flags2 bit 2).  Their overlay windows resolve
+         through audit/overlay_slots.csv, which records the `int 3Fh` payload of each slot; the
+         reasoning is repeated at each site. */
       if (GUnits[unitIdx].unitType == 0xff) {
         /* leaf 3: the owner's sheet is rendered once, at y = 0x55 */
         res = ovr_fmVsprintf((char far *)"%s: Active party is %s the %s.",
@@ -675,11 +674,23 @@ void constrct_buildInfoText(int x,byte far *flag,int entityIdx,int arg4,int arg5
         strcpy(outBuf,res);
       }
       else if (bld->unitType == 2) {
+        /* 0x18e1..0x192e: `push [bp-0x24]` then `lcall 0x1f8,0x2a` with `add sp,2` - one word
+           of arguments, the GUnits index - and the result is `shl ax,1`; then the same call
+           again for the n/s value; then `mov ax,di / neg ax`, so the first %d is -incomeVal
+           (di is the ovc22_seasonalIncome result, written once at 0x0fe1 and zeroed at
+           0x1005).  Window 0x1f8 resolves to 23B6 per audit/overlay_slots.csv: its slot 0x2a
+           is `int 3Fh` with payload 0000, i.e. 6616:0000 = unit_buildingValue(int
+           unitIndex) - one word of arguments, which is the only reachable candidate with that
+           arity.  Turbo C evaluates the arguments right to left, so the doubled call is the
+           first one in the image order. */
         res = ovr_fmVsprintf(
                   (char far *)"%s: Costs %d gold of income and provides visibility of %d squares n/s, %d squares e/w.",
                   (uint16_t)ovr_ovc15_copyTextCapitalized(
                       (char far *)MK_FP((uint16_t)((uint32_t)bld->name >> 16),
-                                        (uint16_t)bld->name)),bld->cost,0,0);
+                                        (uint16_t)bld->name)),
+                  (uint16_t)-incomeVal,
+                  (uint16_t)ovr_unit_buildingValue(unitIdx),
+                  (uint16_t)(2 * ovr_unit_buildingValue(unitIdx)));
         strcpy(outBuf,res);
       }
       else if (bld->unitType == 5) {
@@ -984,26 +995,15 @@ void constrct_buildInfoText(int x,byte far *flag,int entityIdx,int arg4,int arg5
           ovr_say(res);
           ovr_inputUpdate(MessageDelay);
         }
-        /* GAP: `lcall 0x1a8,0x2a` at 0x2780, and `lcall 0x1f8,0x2a` at 0x18e4/0x18f2 in the
-           unitType == 2 arm.  The earlier note here called the target "a 3-byte stub of the
-           wrong module"; that was the wrong model.  The slots are not `jmp far` thunks at all:
-           ovl.c installs the overlay dispatcher at vector 0x3F (`uRam00000064 = 0x3f;
-           uRam00000066 = 0x2272`), and every candidate slot is `int 3Fh` plus a 3-byte payload:
-
-             2342:002a  cd 3f 82 03 00
-             2379:002a  cd 3f 2e 11 00
-             23b6:002a  cd 3f 00 00 00
-
-           So the callee is whatever the payload resolves to, and the audit's names for these
-           slots (`ovr_ovc18_textTypeLen`, `ovr_ovc24_checkStrongholds`, `ovr_unit_buildingValue`)
-           come from co-residency heuristics, not from decoding that payload.  Narrowing the
-           window by this module's own fixup targets leaves 2342/2379/23b6 for 0x1f8 and
-           2342/2379 for 0x1a8 - which does not reduce to one either.  The call shapes are
-           known (0x18e4 takes the GUnits index and returns a word that the arm uses as
-           "%d squares n/s", 0x18f2 the same callee doubled for "e/w"; 0x2780 takes no
-           arguments, discards its result and is gated on BuildingTypes[..].flags2 bit 2,
-           the word at struct offset 0x13), but naming the callee needs the payload decoded,
-           so the calls stay out rather than being attributed to a guessed slot. */
+        /* 0x2774/0x2780: `test word ptr es:[bx+0x121], 4` - BuildingTypes[..].flags2 bit 2, the
+           word at struct offset 0x13 - then `lcall 0x1a8,0x2a` with no arguments pushed and no
+           `add sp`, and the function returns immediately afterwards.  Window 0x1a8 resolves to
+           2379 per audit/overlay_slots.csv: its slot 0x2a is `int 3Fh` with payload 112E, i.e.
+           5943:112E = ovc24_checkStrongholds(void) - the only reachable candidate with that
+           arity (2342 is ovc18_textTypeLen, four arguments). */
+        if ((bld->flags2 & 4) != 0) {
+          ovr_ovc24_checkStrongholds();
+        }
         return;
       case 2:
         /* ---- repair (0x278b..0x291e) ---- */
