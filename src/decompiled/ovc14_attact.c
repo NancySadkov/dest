@@ -696,7 +696,7 @@ void __stdcall16far attact_reportEngagements(void)
 
 
 /* 3f0b:1082 */
-void __cdecl16far attact_usesAlignUp42(void)
+void __cdecl16far attact_advanceWorld(void)
 
 {
   uint16_t *yPtr;
@@ -1507,7 +1507,7 @@ void __cdecl16far attact_startTurn(void)
     printf("%d \r",GGameState);
   }
   timePassing = 0;
-  attact_usesAlignUp42();
+  attact_advanceWorld();
   if (GGameInProgress == '\0') {
     spyReportTimer = spyReportTimer + 1;
     if (9 < spyReportTimer) {
@@ -1579,7 +1579,7 @@ void __cdecl16far attact_markCursorEntities(void)
     cursorHit = ovr_ovc23_isCursorAt
                       ((Entities)[owner].base.x,(Entities)[owner].base.y,0);
     if ((char)cursorHit != '\0') {
-      for (remaining = manage_usesLitoa103(0x236f,owner); remaining != 0; remaining = remaining + -1) {
+      for (remaining = manage_formatNumber(0x236f,owner); remaining != 0; remaining = remaining + -1) {
         if (((Entities)[owner].base.target & 1) == 0) {
           targetCode = 0;
         }

@@ -598,7 +598,7 @@ void __cdecl16far ui_textDefineRegionCommand(byte menuIndex)
                                ((entity_t far *)Entities)[entityIdx].base.y);
           }
           else {
-            unit_usesEntities(input,entityIdx,(uint16_t)&unitFlags,(uint16_t)_SS);
+            unit_setEntityState(input,entityIdx,(uint16_t)&unitFlags,(uint16_t)_SS);
           }
           matchCount = matchCount + 1;
         }
@@ -753,7 +753,7 @@ L_unit_6616_10d5_1152:
 /* [R6] touches Entities, targetX */
 
 void __cdecl16far
-unit_usesEntities(char state,int entityIndex,uint16_t unitFlags,uint16_t unitFlagsSeg)
+unit_setEntityState(char state,int entityIndex,uint16_t unitFlags,uint16_t unitFlagsSeg)
 
 {
   /* Re-derived: clears the low three bits of the entity's +0x33 flags byte, then for state 3 sets

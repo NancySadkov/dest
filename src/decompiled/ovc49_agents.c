@@ -1318,7 +1318,7 @@ void __cdecl16far ovc49_drawAgents(void)
     Agnts[agentIndex].screenY = scrY;
     if ((Agnts[agentIndex].health == '\x05') && (Agnts[agentIndex].target != -1))
     {
-      ovr_ovc41_usesXOfs(agentIndex);
+      ovr_ovc41_placeTargetOf(agentIndex);
     }
     activeRes2 = ovc49_agentIsActive((agnt_t far *)MK_FP(SEG_OF(Agnts), agentIndex * 0x34));
     if ((((char)activeRes2 == '\0') || (Agnts[agentIndex].y < 0)) ||
@@ -1865,7 +1865,7 @@ L_OVC49_8699_1e09_3CF7:
     do {
       entScan = entScan - 1;
       if ((int)entScan < 0) {
-        ovr_ovc41_usesDebugVerbose();
+        ovr_ovc41_debugDumpGrids();
         return;
       }
       ptrHi = (uint16_t)((ulong)Entities >> 0x10);

@@ -179,10 +179,10 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 1000:02c7	1000_TEXT_crtl	XmsDstHi	Label	false
 1000:02c9	1000_TEXT_crtl	xms_init	Function	false
 1000:0322	1000_TEXT_crtl	L_xms_init_0322	Label	false
-1000:032f	1000_TEXT_crtl	xms_usesXmsHandle	Function	false
+1000:032f	1000_TEXT_crtl	xms_copyFromBlock	Function	false
 1000:03ac	1000_TEXT_crtl	L_xms_1000_032f_03AC	Label	false
 1000:03bc	1000_TEXT_crtl	L_xms_1000_032f_03BC	Label	false
-1000:03c2	1000_TEXT_crtl	xms_usesXmsHandle2	Function	false
+1000:03c2	1000_TEXT_crtl	xms_copyToBlock	Function	false
 1000:0439	1000_TEXT_crtl	L_xms_1000_03c2_0439	Label	false
 1000:044f	1000_TEXT_crtl	xmsFree	Function	false
 1000:046d	1000_TEXT_crtl	L_xmsFree_046D	Label	false
@@ -2295,14 +2295,14 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 23d0:0034	OVR40	ovr_ovc40_flushInput	Function	false
 23d5:0020	OVR41	ovr_ovc41_flagAgents	Function	false
 23d5:0025	OVR41	ovr_ovc41_paralyzeNearbyAgents	Function	false
-23d5:002a	OVR41	ovr_ovc41_usesXOfs	Function	false
+23d5:002a	OVR41	ovr_ovc41_placeTargetOf	Function	false
 23d5:002f	OVR41	ovr_ovc41_redrawMenuRow	Function	false
 23d5:0034	OVR41	ovr_ovc41_compute3	Function	false
 23d5:0039	OVR41	ovr_ovc41_pluralSuffix	Function	false
 23d5:0043	OVR41	ovr_ovc41_compute4	Function	false
 23d5:004d	OVR41	ovr_ovc41_removeAgent	Function	false
 23d5:005c	OVR41	ovr_ovc41_unitStatusText	Function	false
-23d5:0061	OVR41	ovr_ovc41_usesDebugVerbose	Function	false
+23d5:0061	OVR41	ovr_ovc41_debugDumpGrids	Function	false
 23d5:0066	OVR41	ovr_ovc41_settleAgentCombat	Function	false
 23d5:0070	OVR41	ovr_dbgPromoteEnemy	Function	false
 23d5:0075	OVR41	ovr_ovc41_teardownGame	Function	false
@@ -7167,7 +7167,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 3f0b:104a	OVC14_attact.c	L_uiMainMenuLoop_104A	Label	false
 3f0b:104c	OVC14_attact.c	caseD_4	Label	false
 3f0b:1079	OVC14_attact.c	L_uiMainMenuLoop_1079	Label	false
-3f0b:1082	OVC14_attact.c	attact_usesAlignUp42	Function	false
+3f0b:1082	OVC14_attact.c	attact_advanceWorld	Function	false
 3f0b:10da	OVC14_attact.c	L_attact_3f0b_1082_10DA	Label	false
 3f0b:10eb	OVC14_attact.c	L_attact_3f0b_1082_10EB	Label	false
 3f0b:1157	OVC14_attact.c	L_attact_3f0b_1082_1157	Label	false
@@ -8810,12 +8810,12 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 4d05:230a	OVC21_manage.c	L_manage_4d05_22cf_230A	Label	false
 4d05:2329	OVC21_manage.c	L_manage_4d05_22cf_2329	Label	false
 4d05:2348	OVC21_manage.c	L_manage_4d05_22cf_2348	Label	false
-4d05:2371	OVC21_manage.c	manage_usesEntities2	Function	false
+4d05:2371	OVC21_manage.c	manage_countEntitiesInRange2	Function	false
 4d05:23c2	OVC21_manage.c	sub_OVC21_manage_c_23C2	Label	false
 4d05:23e9	OVC21_manage.c	L_manage_4d05_2371_23E9	Label	false
 4d05:23ea	OVC21_manage.c	L_manage_4d05_2371_23EA	Label	false
 4d05:23f9	OVC21_manage.c	L_manage_4d05_2371_23F9	Label	false
-4d05:23fc	OVC21_manage.c	manage_usesGUnitCount	Function	false
+4d05:23fc	OVC21_manage.c	manage_structureStat	Function	false
 4d05:2447	OVC21_manage.c	L_manage_4d05_2543_2447	Label	false
 4d05:2450	OVC21_manage.c	L_manage_4d05_2543_2450	Label	false
 4d05:246d	OVC21_manage.c	L_manage_4d05_2543_246D	Label	false
@@ -8855,7 +8855,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 4d05:280a	OVC21_manage.c	L_manage_4d05_277a_280A	Label	false
 4d05:2890	OVC21_manage.c	L_manage_4d05_277a_2890	Label	false
 4d05:28e0	OVC21_manage.c	manage_usesLitoa102	Label	false
-4d05:28f4	OVC21_manage.c	manage_usesLitoa103	Label	false
+4d05:28f4	OVC21_manage.c	manage_formatNumber	Label	false
 4d05:2921	OVC21_manage.c	L_manage_4d05_28f4_2921	Label	false
 4d05:292c	OVC21_manage.c	L_manage_4d05_28f4_292C	Label	false
 4d05:292e	OVC21_manage.c	L_manage_4d05_28f4_292E	Label	false
@@ -10175,7 +10175,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 5b66:15c1	OVC25	L_OVC25_5b66_131f_15C1	Label	false
 5b66:15d4	OVC25	L_OVC25_5b66_131f_15D4	Label	false
 5b66:1654	OVC25	L_OVC25_5b66_131f_1654	Label	false
-5b66:1667	OVC25	ovc25_usesEntities	Function	false
+5b66:1667	OVC25	ovc25_claimFromNeighbour	Function	false
 5b66:1678	OVC25	L_OVC25_5b66_1667_1678	Label	false
 5b66:170e	OVC25	ovc25_claimNearestCell	Function	false
 5b66:1723	OVC25	OVC25_5b66_131f_entry	Function	false
@@ -11348,7 +11348,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 6616:1270	OVC34_unit.c	L_unit_6616_10d5_1270	Label	false
 6616:1293	OVC34_unit.c	L_unit_6616_10d5_1293	Label	false
 6616:12ca	OVC34_unit.c	L_unit_6616_10d5_12CA	Label	false
-6616:12ce	OVC34_unit.c	unit_usesEntities	Function	false
+6616:12ce	OVC34_unit.c	unit_setEntityState	Function	false
 6616:12f9	OVC34_unit.c	L_unit_6616_12ce_12F9	Label	false
 6616:132d	OVC34_unit.c	L_unit_6616_12ce_132D	Label	false
 6616:1336	OVC34_unit.c	L_unit_6616_12ce_1336	Label	false
@@ -11712,7 +11712,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 6a8f:034e	OVC41	L_OVC41_6a8f_0256_034E	Label	false
 6a8f:0398	OVC41	L_OVC41_6a8f_0256_0398	Label	false
 6a8f:041e	OVC41	L_OVC41_6a8f_0256_041E	Label	false
-6a8f:0422	OVC41	ovc41_usesMenuItemEnabled	Function	false
+6a8f:0422	OVC41	ovc41_itemNameOfs	Function	false
 6a8f:0445	OVC41	L_OVC41_6a8f_0422_0445	Label	false
 6a8f:048e	OVC41	L_OVC41_6a8f_0422_048E	Label	false
 6a8f:04a7	OVC41	L_OVC41_6a8f_0422_04A7	Label	false
@@ -11725,7 +11725,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 6a8f:0512	OVC41	L_OVC41_6a8f_04c0_0512	Label	false
 6a8f:0513	OVC41	L_OVC41_6a8f_04c0_0513	Label	false
 6a8f:05a9	OVC41	L_OVC41_6a8f_04c0_05A9	Label	false
-6a8f:05ad	OVC41	ovc41_usesDebugVerbose	Function	false
+6a8f:05ad	OVC41	ovc41_debugDumpGrids	Function	false
 6a8f:05c5	OVC41	L_OVC41_6a8f_05ad_05C5	Label	false
 6a8f:05c9	OVC41	L_OVC41_6a8f_05ad_05C9	Label	false
 6a8f:05f2	OVC41	L_OVC41_6a8f_05ad_05F2	Label	false
@@ -11756,7 +11756,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 6a8f:08ab	OVC41	L_OVC41_6a8f_0807_08AB	Label	false
 6a8f:08ac	OVC41	L_OVC41_6a8f_0807_08AC	Label	false
 6a8f:08be	OVC41	L_OVC41_6a8f_0807_08BE	Label	false
-6a8f:08c2	OVC41	ovc41_usesXOfs	Function	false
+6a8f:08c2	OVC41	ovc41_placeTargetOf	Function	false
 6a8f:0916	OVC41	L_OVC41_6a8f_08c2_0916	Label	false
 6a8f:0965	OVC41	L_OVC41_6a8f_08c2_0965	Label	false
 6a8f:099a	OVC41	L_OVC41_6a8f_08c2_099A	Label	false

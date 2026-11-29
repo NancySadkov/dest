@@ -1717,7 +1717,7 @@ void manage_countEntitiesInRange(void)
   int siArg;
   
   if (in_CL != -1) {
-    manage_usesEntities2();
+    manage_countEntitiesInRange2();
     return;
   }
   if (((AgntGs[(uint)(Entities)[siArg].base.gindex].ai == '\0') &&
@@ -1742,7 +1742,7 @@ void manage_countEntitiesInRange(void)
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 /* [R6] touches Entities, animFrame */
 
-void __cdecl16far manage_usesEntities2(void)
+void __cdecl16far manage_countEntitiesInRange2(void)
 
 {
   char in_CL;
@@ -1798,7 +1798,7 @@ uint16_t __cdecl16far sub_OVC21_manage_c_23C2()
 /* [R6] touches GUnitCount, GRecordCount */
 
 int __cdecl16far
-manage_usesGUnitCount
+manage_structureStat
           (char partyIndex,char unitType,int far *gucA,int far *gucB,int far *gucC
           ,int far *gucD,int far *gucE,int far *gucF,int far *gucG)
 
@@ -2048,7 +2048,7 @@ void __cdecl16near manage_textAllProperty(uint16_t partyArg)
   far_t entries;
   uint16_t *sheetSlot;     /* &GLeaderSheets[partyArg] as a word pair */
   void *pvVar3;
-  int statValue;           /* manage_usesGUnitCount's result */
+  int statValue;           /* manage_structureStat's result */
   int recOfs;              /* (row + sectBase) * 6 */
   char far *numText;
   uint8_t *sheetPtr;       /* the sheet the slot points at */
@@ -2146,7 +2146,7 @@ L_menuLoop:
       TextBlitX = 0x11;
       recOfs = (row + sectBase) * 6;
   ovr_blitLabel((char far *)MK_FP(GStructures[row + sectBase].name.seg,GStructures[row + sectBase].name.ofs),(byte far *)MK_FP(Font02.seg,Font02.ofs),0xde,0xe0);
-  statValue = manage_usesGUnitCount(partyArg,GStructures[row + sectBase].type,(int far *)&apLvl1Value,(int far *)&apLvl2Value,(int far *)&apUnitTotal,(int far *)&apLvl3Value,(int far *)&apLvl1Shown,(int far *)&apLvl2Shown,(int far *)&apLvl3Shown);
+  statValue = manage_structureStat(partyArg,GStructures[row + sectBase].type,(int far *)&apLvl1Value,(int far *)&apLvl2Value,(int far *)&apUnitTotal,(int far *)&apLvl3Value,(int far *)&apLvl1Shown,(int far *)&apLvl2Shown,(int far *)&apLvl3Shown);
       apUnitCount = (uint16_t)statValue;
       apUnitTotal = statValue;
       if (apLvl3Value == 0) {
@@ -2235,7 +2235,7 @@ L_menuTail:
 
 /* [R4] calls litoa10 */
 
-uint16_t __cdecl16far manage_usesLitoa103(textSeg,owner)
+uint16_t __cdecl16far manage_formatNumber(textSeg,owner)
 uint16_t textSeg;
 int owner;
 
@@ -2275,7 +2275,7 @@ int owner;
                     Font02.seg,0xde);
       lVar1 = (long)(row + sectBase) * 6;
       valueSeg = (uint16_t)((ulong)lVar1 >> 0x10);
-      nameOfs = manage_usesGUnitCount
+      nameOfs = manage_structureStat
                         (*(char *)(bpArg + 6),(&((unk01_t *)GStructures)->type)[(int)lVar1],
                          (int *)CONCAT22(_SS,(int *)(bpArg + -6)),
                          (int *)CONCAT22(_SS,(int *)(bpArg + -8)),

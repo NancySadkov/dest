@@ -12,8 +12,8 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 1000:026c	audio_init	41	41	1	1	cs:[0x264]*1
 1000:0295	audio_done	28	28	1	1	cs:[0x268]*1
 1000:02c9	xms_init	102	89	2	1	cs:[0x2b1]*2
-1000:032f	xms_usesXmsHandle	147	147	2	1	cs:[0x2b1]*2
-1000:03c2	xms_usesXmsHandle2	141	141	2	1	cs:[0x2b1]*2
+1000:032f	xms_copyFromBlock	147	147	2	1	cs:[0x2b1]*2
+1000:03c2	xms_copyToBlock	141	141	2	1	cs:[0x2b1]*2
 1000:044f	xmsFree	35	35	1	1	cs:[0x2b1]*1
 1000:0472	stshInit_scan	54	54	1	1	cs:[0x2b1]*1
 1000:04b3	ems_init	127	127	0	0	
@@ -634,14 +634,14 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 23d0:0034	ovr_ovc40_flushInput	5	166	0	0	
 23d5:0020	ovr_ovc41_flagAgents	5	4	0	0	
 23d5:0025	ovr_ovc41_paralyzeNearbyAgents	5	4	0	0	
-23d5:002a	ovr_ovc41_usesXOfs	5	3	0	0	
+23d5:002a	ovr_ovc41_placeTargetOf	5	3	0	0	
 23d5:002f	ovr_ovc41_redrawMenuRow	5	3	0	0	
 23d5:0034	ovr_ovc41_compute3	5	3	0	0	
 23d5:0039	ovr_ovc41_pluralSuffix	5	9	0	0	
 23d5:0043	ovr_ovc41_compute4	5	8	0	0	
 23d5:004d	ovr_ovc41_removeAgent	5	13	0	0	
 23d5:005c	ovr_ovc41_unitStatusText	5	3	0	0	
-23d5:0061	ovr_ovc41_usesDebugVerbose	5	3	0	0	
+23d5:0061	ovr_ovc41_debugDumpGrids	5	3	0	0	
 23d5:0066	ovr_ovc41_settleAgentCombat	5	8	0	0	
 23d5:0070	ovr_dbgPromoteEnemy	5	3	0	0	
 23d5:0075	ovr_ovc41_teardownGame	5	3	0	0	
@@ -967,7 +967,7 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 3f0b:0941	attact_updateSquareCount	413	413	5	2	0x1a8,0x43*4;0x230,0x2f*1
 3f0b:0ade	attact_initEntity	332	332	2	1	near*2
 3f0b:0c2a	attact_reportEngagements	221	1112	16	10	0x140,0x20*5;0x1a8,0x43*2;0x1a0,0x34*2;0xe0,0x93*1
-3f0b:1082	attact_usesAlignUp42	2172	2172	40	16	near*12;0x1a8,0x43*8;0,0x2747*5;0x120,0x2f*2
+3f0b:1082	attact_advanceWorld	2172	2172	40	16	near*12;0x1a8,0x43*8;0,0x2747*5;0x120,0x2f*2
 3f0b:18fe	attact_updateAttractEntry	305	305	7	6	0xf8,0x5c*2;0xf8,0x48*1;0x1a0,0x61*1;near*1
 3f0b:1a2f	attact_textArena	461	461	3	1	0x1a8,0x43*3
 3f0b:1bfc	attact_textArena2	255	255	3	1	0x1a8,0x43*3
@@ -1131,8 +1131,8 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 4d05:217a	litoa10	313	313	11	4	0,0x2d9b*4;0,0x26d7*3;0,0x9d3*2;0,0x9c4*2
 4d05:22b3	manage_4d05_22cf_entry	28	26	0	0	
 4d05:22cf	manage_countEntitiesInRange	160	161	0	0	
-4d05:2371	manage_usesEntities2	139	139	0	0	
-4d05:23fc	manage_usesGUnitCount	75	325	0	0	
+4d05:2371	manage_countEntitiesInRange2	139	139	0	0	
+4d05:23fc	manage_structureStat	75	325	0	0	
 4d05:2543	manage_findUnitRecord	687	435	0	0	
 4d05:26f6	manage_textAllProperty	132	129	2	2	0,0x94f*1;near*1
 4d05:277a	manage_textAllProperty2	911	910	30	5	near*19;0x170,0x7a*5;0xf8,0x57*4;0x118,0x34*1
@@ -1219,7 +1219,7 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 5b66:11cb	ovc25_countAtColumnExcluding	275	275	3	1	0x1a8,0x43*3
 5b66:12de	ovc25_clearEntityFlags	65	63	0	0	
 5b66:131f	ovc25_claimCell	840	838	6	4	0x1a8,0x43*3;0x170,0x5c*1;0x158,0x6b*1;near*1
-5b66:1667	ovc25_usesEntities	165	166	0	0	
+5b66:1667	ovc25_claimFromNeighbour	165	166	0	0	
 5b66:170e	ovc25_claimNearestCell	21	19	0	0	
 5b66:1723	OVC25_5b66_131f_entry	24	24	0	0	
 5b66:173b	ovc25_attackingNotice	401	401	5	5	0x170,0x5c*1;0x140,0x20*1;0x160,0x25*1;0x170,0x7a*1
@@ -1325,7 +1325,7 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 6616:03bd	keyprocessor_handleCursorKeys	716	716	5	3	0xe0,0x61*2;0xf0,0x7a*2;0x150,0x4d*1
 6616:0689	ui_textDefineRegionCommand	2636	2636	64	26	0x170,0x7a*6;0xf8,0x3e*6;0x128,0x25*5;0x230,0x39*5
 6616:10d5	unit_deleteSquareAt	505	505	9	4	0,0x261e*3;0x1a8,0x43*2;0,0x25f6*2;0,0x26d7*2
-6616:12ce	unit_usesEntities	277	277	2	1	0x158,0x7a*2
+6616:12ce	unit_setEntityState	277	277	2	1	0x158,0x7a*2
 676c:0000	bldng_getClass	61	61	0	0	
 676c:003d	bldng_textArena	371	371	1	1	0x190,0x34*1
 676c:01b0	bldng_buildMenuEntries	483	483	7	2	near*6;0x250,0x2f*1
@@ -1371,14 +1371,14 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 6a8f:0229	OVC41_6a8f_01e7_entry	29	29	1	1	near*1
 6a8f:0246	ovc41_advanceAnimFrame	16	16	0	0	
 6a8f:0256	ovc41_removeAgent	460	460	3	3	0x148,0xbb*1;0,0x26d7*1;0x158,0x57*1
-6a8f:0422	ovc41_usesMenuItemEnabled	135	135	0	0	
+6a8f:0422	ovc41_itemNameOfs	135	135	0	0	
 6a8f:04a9	ovc41_isAre	23	23	0	0	
 6a8f:04c0	ovc41_unitStatusText	237	237	5	4	near*2;0x158,0x4d*1;0x170,0x7a*1;0xf8,0x5c*1
-6a8f:05ad	ovc41_usesDebugVerbose	146	146	0	0	
+6a8f:05ad	ovc41_debugDumpGrids	146	146	0	0	
 6a8f:063f	ovc41_settleAgentCombat	304	304	4	3	near*2;0x148,0x34*1;0x1b0,0x2a*1
 6a8f:076f	ovc41_flagAgents	152	152	4	4	near*1;0x140,0x48*1;0x140,0x2f*1;0x158,0x70*1
 6a8f:0807	ovc41_paralyzeNearbyAgents	187	187	3	3	0x190,0x57*1;0x1c0,0x3e*1;near*1
-6a8f:08c2	ovc41_usesXOfs	387	387	1	1	0,0x94f*1
+6a8f:08c2	ovc41_placeTargetOf	387	387	1	1	0,0x94f*1
 6a8f:0a45	ovc41_compute6	98	98	1	1	0x148,0x4d*1
 6a8f:0aa7	ovc41_rollStatDice	99	99	4	2	0x190,0x57*3;0x148,0x4d*1
 6a8f:0b0a	ovc41_compute8	47	47	1	1	0x148,0x4d*1

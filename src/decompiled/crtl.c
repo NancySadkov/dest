@@ -693,7 +693,7 @@ uint32_t * __cdecl16far xms_init(uint32_t *retStorage)
 /* [R6] touches XmsHandle, XmsSrcLo */
 
 void __cdecl16far
-xms_usesXmsHandle(int dstLo,uint16_t dstHi,uint srcLo,int srcHi,uint countLo,int countHi)
+xms_copyFromBlock(int dstLo,uint16_t dstHi,uint srcLo,int srcHi,uint countLo,int countHi)
 
 {
   bool bVar1;
@@ -732,7 +732,7 @@ xms_usesXmsHandle(int dstLo,uint16_t dstHi,uint srcLo,int srcHi,uint countLo,int
 /* [R6] touches XmsHandle, XmsSrcLo */
 
 void __cdecl16far
-xms_usesXmsHandle2(uint dstLo,int dstHi,int srcLo,uint16_t srcHi,uint countLo,int countHi)
+xms_copyToBlock(uint dstLo,int dstHi,int srcLo,uint16_t srcHi,uint countLo,int countHi)
 
 {
   bool bVar1;

@@ -248,7 +248,7 @@ void __cdecl16far ovc41_removeAgent(uint agntIndex,int notify,uint16_t arg3)
 
 /* [R6] touches MenuItemEnabled */
 
-uint16_t __cdecl16far ovc41_usesMenuItemEnabled(byte menuIndex,int gfxVariant)
+uint16_t __cdecl16far ovc41_itemNameOfs(byte menuIndex,int gfxVariant)
 
 {
   byte itemFlag;
@@ -353,7 +353,7 @@ void __cdecl16far ovc41_unitStatusText(byte menuIndex)
 
 /* [R6] touches DebugVerbose */
 
-void __cdecl16far ovc41_usesDebugVerbose(void)
+void __cdecl16far ovc41_debugDumpGrids(void)
 
 {
   int col;
@@ -502,7 +502,7 @@ void __cdecl16far ovc41_paralyzeNearbyAgents(int agntIndex)
 
 /* [R6] touches xOfs */
 
-void __cdecl16far ovc41_usesXOfs(int agntIndex)
+void __cdecl16far ovc41_placeTargetOf(int agntIndex)
 
 {
   uint targetIdx;

@@ -810,7 +810,7 @@ void ovc25_claimCell(void)
 /* WARNING: Unknown calling convention -- yet parameter storage is locked */
 /* [R6] touches Entities, destX */
 
-void ovc25_usesEntities(void)
+void ovc25_claimFromNeighbour(void)
 
 {
   uint16_t in_AX;

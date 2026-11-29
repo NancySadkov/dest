@@ -396,14 +396,14 @@
 /* 23d0:0034 -> ovc40_flushInput */
 /* 23d5:0020 -> ovc41_flagAgents */
 /* 23d5:0025 -> ovc41_paralyzeNearbyAgents */
-/* 23d5:002a -> ovc41_usesXOfs */
+/* 23d5:002a -> ovc41_placeTargetOf */
 /* 23d5:002f -> ovc41_redrawMenuRow */
 /* 23d5:0034 -> ovc41_compute3 */
 /* 23d5:0039 -> ovc41_pluralSuffix */
 /* 23d5:0043 -> ovc41_compute4 */
 /* 23d5:004d -> ovc41_removeAgent */
 /* 23d5:005c -> ovc41_unitStatusText */
-/* 23d5:0061 -> ovc41_usesDebugVerbose */
+/* 23d5:0061 -> ovc41_debugDumpGrids */
 /* 23d5:0066 -> ovc41_settleAgentCombat */
 /* 23d5:0070 -> dbgPromoteEnemy */
 /* 23d5:0075 -> ovc41_teardownGame */

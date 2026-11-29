@@ -415,14 +415,14 @@ _DATA ends
     extrn _ovc40_flushInput:far
     extrn _ovc41_flagAgents:far
     extrn _ovc41_paralyzeNearbyAgents:far
-    extrn _ovc41_usesXOfs:far
+    extrn _ovc41_placeTargetOf:far
     extrn _ovc41_redrawMenuRow:far
     extrn _ovc41_compute3:far
     extrn _ovc41_pluralSuffix:far
     extrn _ovc41_compute4:far
     extrn _ovc41_removeAgent:far
     extrn _ovc41_unitStatusText:far
-    extrn _ovc41_usesDebugVerbose:far
+    extrn _ovc41_debugDumpGrids:far
     extrn _ovc41_settleAgentCombat:far
     extrn _dbgPromoteEnemy:far
     extrn _ovc41_teardownGame:far
@@ -2464,10 +2464,10 @@ _ovr_ovc41_paralyzeNearbyAgents proc far
     jmp _ovc41_paralyzeNearbyAgents
 _ovr_ovc41_paralyzeNearbyAgents endp
 
-    public _ovr_ovc41_usesXOfs
-_ovr_ovc41_usesXOfs proc far
-    jmp _ovc41_usesXOfs
-_ovr_ovc41_usesXOfs endp
+    public _ovr_ovc41_placeTargetOf
+_ovr_ovc41_placeTargetOf proc far
+    jmp _ovc41_placeTargetOf
+_ovr_ovc41_placeTargetOf endp
 
     public _ovr_ovc41_redrawMenuRow
 _ovr_ovc41_redrawMenuRow proc far
@@ -2499,10 +2499,10 @@ _ovr_ovc41_unitStatusText proc far
     jmp _ovc41_unitStatusText
 _ovr_ovc41_unitStatusText endp
 
-    public _ovr_ovc41_usesDebugVerbose
-_ovr_ovc41_usesDebugVerbose proc far
-    jmp _ovc41_usesDebugVerbose
-_ovr_ovc41_usesDebugVerbose endp
+    public _ovr_ovc41_debugDumpGrids
+_ovr_ovc41_debugDumpGrids proc far
+    jmp _ovc41_debugDumpGrids
+_ovr_ovc41_debugDumpGrids endp
 
     public _ovr_ovc41_settleAgentCombat
 _ovr_ovc41_settleAgentCombat proc far

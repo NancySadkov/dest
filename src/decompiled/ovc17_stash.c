@@ -58,7 +58,7 @@ uint __cdecl16far stshRead(void)
   uint sizeLo;             /* StshSizes[res]'s low word, the byte count */
   uint boundHi;            /* (FMXmsHandle - StshPtrs[0]) high word, clamped */
   uint boundHi2;           /* the same bound after the subtract */
-  uint lenLo;              /* wantLo, handed to xms_usesXmsHandle */
+  uint lenLo;              /* wantLo, handed to xms_copyFromBlock */
   uint usedHi;             /* (FMXmsHandle + FMEmsHandle + ...) high word */
   uint usedHi2;            /* its value with the remaining budget added */
   uint usedHi3;            /* the same total before the final compare */
@@ -139,7 +139,7 @@ uint __cdecl16far stshRead(void)
         countLo = chunkLo;
         chunkHiArg = chunkHi;
         mkpRes = ovr_mkp(dstHi,(uint16_t)dstLo,(uint)StshPtrs[0]);
-        xms_usesXmsHandle((int)mkpRes,lenLo,stshOfs,srcHi,countLo,chunkHiArg);
+        xms_copyFromBlock((int)mkpRes,lenLo,stshOfs,srcHi,countLo,chunkHiArg);
         carry = CARRY2((uint)StshPtrs[0],chunkLo);
         (*(uint16_t *)((uint8_t *)&(StshPtrs[0]))) = (uint)StshPtrs[0] + chunkLo;
         (*(uint16_t *)((uint8_t *)&(StshPtrs[0]) + 2)) = (*(uint16_t *)((uint8_t *)&(StshPtrs[0]) + 2)) + chunkHi + (uint)carry;
@@ -719,7 +719,7 @@ fmReadIntoHimem(char *filename,uint16_t filenameSeg,int skipLo,int skipHi,char u
       ;
       if ((plVar1 == (long *)0x0) || (plVar1 == (long *)0xffff)) break;
       if (useEms == '\0') {
-        xms_usesXmsHandle2(dstOfs,dstSeg,(int)pvStack_6,(uint16_t)plStack_4,(uint)plVar1,0);
+        xms_copyToBlock(dstOfs,dstSeg,(int)pvStack_6,(uint16_t)plStack_4,(uint)plVar1,0);
       }
       else {
         ems_memmove2(dstOfs,dstSeg,(uint16_t)pvStack_6,(uint16_t)plStack_4,(uint16_t)plVar1,0);
