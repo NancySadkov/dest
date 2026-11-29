@@ -73,7 +73,7 @@ _DATA ends
     extrn _draw_textArena:far
     extrn _draw_textProvidesMoreHousing:far
     extrn _draw_freeRingBuffers:far
-    extrn _draw_usesPrintf:far
+    extrn _draw_redrawAll:far
     extrn _draw_updateRowBar:far
     extrn _draw_menuRowBar:far
     extrn _draw_usesGameProcessKey:far
@@ -236,7 +236,7 @@ _DATA ends
     extrn _ovc15_textError:far
     extrn _ovc15_cellWindowFlagged:far
     extrn _ovc15_usesStExit:far
-    extrn _ovc15_usesLDIV_at_2:far
+    extrn _ovc15_spawnAgentFromUnit:far
     extrn _agnt_clear:far
     extrn _ovc15_usesAgntIndex:far
     extrn _uiMainMenuLoop:far
@@ -416,7 +416,7 @@ _DATA ends
     extrn _ovc41_usesPlay_sfxU:far
     extrn _ovc41_paralyzeNearbyAgents:far
     extrn _ovc41_usesXOfs:far
-    extrn _ovc41_usesMiceBlitRect:far
+    extrn _ovc41_redrawMenuRow:far
     extrn _ovc41_compute3:far
     extrn _ovc41_pluralSuffix:far
     extrn _ovc41_compute4:far
@@ -754,10 +754,10 @@ _ovr_draw_freeRingBuffers proc far
     jmp _draw_freeRingBuffers
 _ovr_draw_freeRingBuffers endp
 
-    public _ovr_draw_usesPrintf
-_ovr_draw_usesPrintf proc far
-    jmp _draw_usesPrintf
-_ovr_draw_usesPrintf endp
+    public _ovr_draw_redrawAll
+_ovr_draw_redrawAll proc far
+    jmp _draw_redrawAll
+_ovr_draw_redrawAll endp
 
     public _ovr_draw_updateRowBar
 _ovr_draw_updateRowBar proc far
@@ -1569,10 +1569,10 @@ _ovr_ovc15_usesStExit proc far
     jmp _ovc15_usesStExit
 _ovr_ovc15_usesStExit endp
 
-    public _ovr_ovc15_usesLDIV_at_2
-_ovr_ovc15_usesLDIV_at_2 proc far
-    jmp _ovc15_usesLDIV_at_2
-_ovr_ovc15_usesLDIV_at_2 endp
+    public _ovr_ovc15_spawnAgentFromUnit
+_ovr_ovc15_spawnAgentFromUnit proc far
+    jmp _ovc15_spawnAgentFromUnit
+_ovr_ovc15_spawnAgentFromUnit endp
 
     public _ovr_agnt_clear
 _ovr_agnt_clear proc far
@@ -2469,10 +2469,10 @@ _ovr_ovc41_usesXOfs proc far
     jmp _ovc41_usesXOfs
 _ovr_ovc41_usesXOfs endp
 
-    public _ovr_ovc41_usesMiceBlitRect
-_ovr_ovc41_usesMiceBlitRect proc far
-    jmp _ovc41_usesMiceBlitRect
-_ovr_ovc41_usesMiceBlitRect endp
+    public _ovr_ovc41_redrawMenuRow
+_ovr_ovc41_redrawMenuRow proc far
+    jmp _ovc41_redrawMenuRow
+_ovr_ovc41_redrawMenuRow endp
 
     public _ovr_ovc41_compute3
 _ovr_ovc41_compute3 proc far

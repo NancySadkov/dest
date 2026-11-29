@@ -128,7 +128,7 @@ void __cdecl16far saveui_startCrossBlit(void)
 
 /* [R4] calls ovr_blitLoadRleGfx */
 
-void __cdecl16far saveui_usesBlitLoadRleGfx2(far_t textTable,int rowIndex,int itemOffset)
+void __cdecl16far saveui_drawRowPanel(far_t textTable,int rowIndex,int itemOffset)
 
 {
   far_t gfx;
@@ -187,7 +187,7 @@ uint16_t __cdecl16far saveui_usesMouseMoved(far_t textTable,int rowLimit,int ite
       if ((MouseY - uVar2 < 0xf) &&
          (itemPtr = (int *)(textTable.ofs + (rowIndex + itemOffset) * 4), uVar2 = 0,
          *itemPtr != 0 || itemPtr[1] != 0)) {
-        saveui_usesBlitLoadRleGfx2(textTable,rowIndex,itemOffset);
+        saveui_drawRowPanel(textTable,rowIndex,itemOffset);
         menuItem = (char)rowIndex;
         GMenuItem = menuItem + '\x01';
         return CONCAT11(0x24,menuItem + '\x01');
@@ -395,7 +395,7 @@ L_uiMenuSub_0B46:
               if (GMenuItem != 0) {
                 textTable_00.seg = _SS;
                 textTable_00.ofs = (uint16_t)&dest;
-                saveui_usesBlitLoadRleGfx2(textTable_00,GMenuItem - 1,0);
+                saveui_drawRowPanel(textTable_00,GMenuItem - 1,0);
               }
               if (((int)nitems < 9) || (GMenuItem != 8)) {
                 GMenuFlag = 0;

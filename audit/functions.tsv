@@ -292,7 +292,7 @@ address	block	name	size	default
 22bb:002f	OVR02	ovr_draw_textArena	5	false
 22bb:0034	OVR02	ovr_draw_textProvidesMoreHousing	5	false
 22bb:0039	OVR02	ovr_draw_freeRingBuffers	5	false
-22bb:003e	OVR02	ovr_draw_usesPrintf	5	false
+22bb:003e	OVR02	ovr_draw_redrawAll	5	false
 22bb:0043	OVR02	ovr_draw_updateRowBar	5	false
 22bb:0048	OVR02	ovr_draw_menuRowBar	5	false
 22bb:0052	OVR02	ovr_draw_usesGameProcessKey	5	false
@@ -455,7 +455,7 @@ address	block	name	size	default
 2322:0052	OVR15	ovr_ovc15_textError	5	false
 2322:0057	OVR15	ovr_ovc15_cellWindowFlagged	5	false
 2322:0075	OVR15	ovr_ovc15_usesStExit	5	false
-2322:007a	OVR15	ovr_ovc15_usesLDIV_at_2	5	false
+2322:007a	OVR15	ovr_ovc15_spawnAgentFromUnit	5	false
 2322:0093	OVR15	ovr_agnt_clear	5	false
 2322:0098	OVR15	ovr_ovc15_usesAgntIndex	5	false
 232e:0020	OVR16	ovr_uiMainMenuLoop	5	false
@@ -635,7 +635,7 @@ address	block	name	size	default
 23d5:0020	OVR41	ovr_ovc41_usesPlay_sfxU	5	false
 23d5:0025	OVR41	ovr_ovc41_paralyzeNearbyAgents	5	false
 23d5:002a	OVR41	ovr_ovc41_usesXOfs	5	false
-23d5:002f	OVR41	ovr_ovc41_usesMiceBlitRect	5	false
+23d5:002f	OVR41	ovr_ovc41_redrawMenuRow	5	false
 23d5:0034	OVR41	ovr_ovc41_compute3	5	false
 23d5:0039	OVR41	ovr_ovc41_pluralSuffix	5	false
 23d5:0043	OVR41	ovr_ovc41_compute4	5	false
@@ -768,7 +768,7 @@ address	block	name	size	default
 2e25:046b	OVC02_draw.c	draw_crossBlitUnderMouse	264	false
 2e25:0573	OVC02_draw.c	draw_flushCrossBlit	118	false
 2e25:05e9	OVC02_draw.c	draw_advanceRecordFrames	847	false
-2e25:0938	OVC02_draw.c	draw_usesPrintf	409	false
+2e25:0938	OVC02_draw.c	draw_redrawAll	409	false
 2e25:0ad1	OVC02_draw.c	draw_resetTextCycle	14	false
 2e25:0adf	OVC02_draw.c	gameProcessKey	598	false
 2e25:0d35	OVC02_draw.c	draw_usesGameProcessKey	456	false
@@ -940,7 +940,7 @@ address	block	name	size	default
 3d16:0883	OVC13	ovc13_compute2	107	false
 3d16:08ee	OVC13	ovc13_drawCells	820	false
 3d16:0c22	OVC13	ovc13_drawPanelCell	481	false
-3d16:0e03	OVC13	ovc13_usesScreenY2	578	false
+3d16:0e03	OVC13	ovc13_drawWindowBars	578	false
 3d16:1045	OVC13	ovc13_unitPassesFilter	248	false
 3d16:113d	OVC13	ovc13_drawWindowEntities	544	false
 3d16:135d	OVC13	ovc13_drawPanelHighlight	507	false
@@ -982,7 +982,7 @@ address	block	name	size	default
 3f0b:26bd	OVC14_attact.c	attact_usesEntityCount	190	false
 3f0b:277b	OVC14_attact.c	attact_usesEntityCount2	368	false
 3f0b:28eb	OVC14_attact.c	attact_usesAgntCount2	172	false
-3f0b:2997	OVC14_attact.c	attact_usesBlitLoadRleGfx	114	false
+3f0b:2997	OVC14_attact.c	attact_drawTimeOfDay	114	false
 3f0b:2a09	OVC14_attact.c	attact_drawAverageBar	658	false
 4207:0000	OVC15	stshRleAnims	940	false
 4207:03ac	OVC15	stshSprite	182	false
@@ -993,9 +993,9 @@ address	block	name	size	default
 4207:0b88	OVC15	ovc15_clearVisited	47	false
 4207:0bb7	OVC15	ovc15_usesAgntIndex	608	false
 4207:0e17	OVC15	ovc15_removeEntity	473	false
-4207:0ff0	OVC15	ovc15_usesAlignUp4	179	false
+4207:0ff0	OVC15	ovc15_findEntityAt	179	false
 4207:10a3	OVC15	ovc15_spawnEntity	1538	false
-4207:16a5	OVC15	ovc15_usesLDIV_at_2	1033	false
+4207:16a5	OVC15	ovc15_spawnAgentFromUnit	1033	false
 4207:1aae	OVC15	ovc15_usesStExit	360	false
 4207:1c16	OVC15	ovc15_copyTextCapitalized	99	false
 4207:1c79	OVC15	ovc15_capitalize	53	false
@@ -1015,7 +1015,7 @@ address	block	name	size	default
 4207:2d75	OVC15	ovc15_pickBusyLeaderEntity	515	false
 4528:0000	OVC16_saveui.c	uiReadKey2	434	false
 4528:01b2	OVC16_saveui.c	saveui_startCrossBlit	329	false
-4528:02fb	OVC16_saveui.c	saveui_usesBlitLoadRleGfx2	265	false
+4528:02fb	OVC16_saveui.c	saveui_drawRowPanel	265	false
 4528:0404	OVC16_saveui.c	saveui_usesMouseMoved	303	false
 4528:0533	OVC16_saveui.c	saveui_blitPanel	40	false
 4528:055b	OVC16_saveui.c	saveui_blitRow	265	false
@@ -1148,11 +1148,11 @@ address	block	name	size	default
 5087:0411	OVC22	ovc22_seasonalIncome	349	false
 5087:056e	OVC22	ovc22_textRingProt	3168	false
 5087:1470	OVC22	ovc22_allowedUnitCount	194	false
-5087:1532	OVC22	ovc22_usesEntities	322	false
+5087:1532	OVC22	ovc22_advanceEntityFrame	322	false
 5087:1674	OVC22	ovc22_createUnitRecords	578	false
 5087:18b6	OVC22	ovc22_usesLUDIV_at_	199	false
 5087:197d	OVC22	ovc22_compute3	20	false
-5087:1991	OVC22	ovc22_usesEntities2	304	false
+5087:1991	OVC22	ovc22_assignBuildBudget	304	false
 5087:1ac1	OVC22	ovc22_usesEntities3	483	false
 5087:1ca4	OVC22	ovc22_usesEntities4	166	false
 5087:1d4a	OVC22	ovc22_usesLUDIV_at_2	51	false
@@ -1393,7 +1393,7 @@ address	block	name	size	default
 6a8f:199c	OVC41	uiMainMenu	176	false
 6a8f:1a4c	OVC41	ovc41_initIndexPerms	85	false
 6a8f:1aa1	OVC41	ovc41_removeIndexPerm	319	false
-6a8f:1be0	OVC41	ovc41_usesMiceBlitRect	148	false
+6a8f:1be0	OVC41	ovc41_redrawMenuRow	148	false
 6a8f:1c74	OVC41	ovc41_textParalyzed	1040	false
 6a8f:2084	OVC41	ovc41_textOnlyPlaceSingle	438	false
 6a8f:22cb	OVC41	ovc41_specialAttack	1714	false

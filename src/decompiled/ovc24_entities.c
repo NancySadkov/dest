@@ -864,7 +864,7 @@ void __cdecl16far ovc24_intelUnitReport(int entityIndex)
      whose flags2 has 0x100 (or an agent whose AgntGs flags has bit 0 and level above 5); if one is
      found, clear bit 0 of the entity's frames word, report it and stop.  Otherwise roll 0x28 and,
      on a hit, scan for an entity whose AgntGs flags2 has bit 4, report the blast-spore variant and
-     apply ovc15_usesLDIV_at_2 to it.  Names only: every expression is the export's. */
+     apply ovc15_spawnAgentFromUnit to it.  Names only: every expression is the export's. */
   uint *framesWordPtr;
   bool found;
   byte bldType;
@@ -936,7 +936,7 @@ void __cdecl16far ovc24_intelUnitReport(int entityIndex)
                                                            )));
         asm { mov msgSeg,dx };
         ovr_uiNotify(msg,msgSeg,0);
-        ovr_ovc15_usesLDIV_at_2
+        ovr_ovc15_spawnAgentFromUnit
                   (entityIndex,(Entities)[sporeIdx].base.gindex,
                    *(char *)((int)&(Entities)[sporeIdx].base.entity + 3));
       }

@@ -86,7 +86,7 @@ uint16_t __cdecl16far ovc42_waitForInput(byte timeoutTicks)
       InputEventTime.hi = *(uint16_t far *)((uint8_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs) +  2);
       tickLo = *(uint16_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs)   /* hand fix: the offset half is the address, not the far_t struct */;
       InputEventTime.lo = tickLo;
-      ovr_draw_usesPrintf();
+      ovr_draw_redrawAll();
     }
     housingFlag = ovr_draw_textProvidesMoreHousing();
     prevTick = (ulong)CONCAT11(resultHi,housingFlag) << 0x10;

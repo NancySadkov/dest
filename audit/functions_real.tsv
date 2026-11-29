@@ -292,7 +292,7 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 22bb:002f	ovr_draw_textArena	5	3	0	0	
 22bb:0034	ovr_draw_textProvidesMoreHousing	5	3	0	0	
 22bb:0039	ovr_draw_freeRingBuffers	5	1	0	0	
-22bb:003e	ovr_draw_usesPrintf	5	3	0	0	
+22bb:003e	ovr_draw_redrawAll	5	3	0	0	
 22bb:0043	ovr_draw_updateRowBar	5	4	0	0	
 22bb:0048	ovr_draw_menuRowBar	5	8	0	0	
 22bb:0052	ovr_draw_usesGameProcessKey	5	3	0	0	
@@ -455,7 +455,7 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 2322:0052	ovr_ovc15_textError	5	3	0	0	
 2322:0057	ovr_ovc15_cellWindowFlagged	5	28	0	0	
 2322:0075	ovr_ovc15_usesStExit	5	4	0	0	
-2322:007a	ovr_ovc15_usesLDIV_at_2	5	24	0	0	
+2322:007a	ovr_ovc15_spawnAgentFromUnit	5	24	0	0	
 2322:0093	ovr_agnt_clear	5	3	0	0	
 2322:0098	ovr_ovc15_usesAgntIndex	5	7	0	0	
 232e:0020	ovr_uiMainMenuLoop	5	3	0	0	
@@ -635,7 +635,7 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 23d5:0020	ovr_ovc41_usesPlay_sfxU	5	4	0	0	
 23d5:0025	ovr_ovc41_paralyzeNearbyAgents	5	4	0	0	
 23d5:002a	ovr_ovc41_usesXOfs	5	3	0	0	
-23d5:002f	ovr_ovc41_usesMiceBlitRect	5	3	0	0	
+23d5:002f	ovr_ovc41_redrawMenuRow	5	3	0	0	
 23d5:0034	ovr_ovc41_compute3	5	3	0	0	
 23d5:0039	ovr_ovc41_pluralSuffix	5	9	0	0	
 23d5:0043	ovr_ovc41_compute4	5	8	0	0	
@@ -768,7 +768,7 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 2e25:046b	draw_crossBlitUnderMouse	264	264	4	3	0x118,0x2a*2;0x128,0x20*1;0x128,0x25*1
 2e25:0573	draw_flushCrossBlit	118	118	2	2	0x118,0x2a*1;0x170,0x70*1
 2e25:05e9	draw_advanceRecordFrames	847	847	9	9	0x158,0x34*1;0x1a0,0x34*1;0x140,0x20*1;0x198,0x25*1
-2e25:0938	draw_usesPrintf	409	409	13	8	0,0x2747*5;near*2;0x148,0x20*1;0x160,0x57*1
+2e25:0938	draw_redrawAll	409	409	13	8	0,0x2747*5;near*2;0x148,0x20*1;0x160,0x57*1
 2e25:0ad1	draw_resetTextCycle	14	14	2	2	near*1;0xf8,0x48*1
 2e25:0adf	gameProcessKey	598	598	22	16	0x140,0x2a*2;0x128,0x25*2;0x128,0x20*2;0x230,0x93*2
 2e25:0d35	draw_usesGameProcessKey	456	456	16	6	near*6;0x128,0x20*3;0,0x2747*3;0xe0,0x61*2
@@ -940,7 +940,7 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 3d16:0883	ovc13_compute2	107	107	0	0	
 3d16:08ee	ovc13_drawCells	820	820	13	6	0x138,0x57*4;near*3;0xe0,0x9d*2;0x120,0x25*2
 3d16:0c22	ovc13_drawPanelCell	481	481	17	3	0xe0,0x9d*8;near*5;0x138,0x57*4
-3d16:0e03	ovc13_usesScreenY2	578	578	4	2	near*2;0xe0,0x9d*2
+3d16:0e03	ovc13_drawWindowBars	578	578	4	2	near*2;0xe0,0x9d*2
 3d16:1045	ovc13_unitPassesFilter	248	248	0	0	
 3d16:113d	ovc13_drawWindowEntities	544	544	4	2	near*2;0xe0,0x9d*2
 3d16:135d	ovc13_drawPanelHighlight	507	507	7	2	0xe0,0x9d*6;0x190,0x34*1
@@ -982,7 +982,7 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 3f0b:26bd	attact_usesEntityCount	190	190	3	3	0x1a0,0x34*1;near*1;0x160,0x3e*1
 3f0b:277b	attact_usesEntityCount2	368	368	1	1	0x1a0,0x34*1
 3f0b:28eb	attact_usesAgntCount2	172	172	0	0	
-3f0b:2997	attact_usesBlitLoadRleGfx	114	114	2	2	0x118,0x2a*1;0x150,0x39*1
+3f0b:2997	attact_drawTimeOfDay	114	114	2	2	0x118,0x2a*1;0x150,0x39*1
 3f0b:2a09	attact_drawAverageBar	658	658	23	9	0x128,0x20*4;near*4;0x128,0x25*4;0,0x94f*2
 4207:0000	stshRleAnims	940	940	7	4	0x108,0x20*4;0xe0,0x25*1;0,0x2642*1;0x118,0x39*1
 4207:03ac	stshSprite	182	182	7	5	near*2;0x170,0x70*2;0x188,0x8e*1;0x100,0x20*1
@@ -993,9 +993,9 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 4207:0b88	ovc15_clearVisited	47	47	0	0	
 4207:0bb7	ovc15_usesAgntIndex	608	608	4	2	near*3;0x230,0x4d*1
 4207:0e17	ovc15_removeEntity	473	473	3	3	0,0x26d7*1;0x158,0xa2*1;0x158,0x7f*1
-4207:0ff0	ovc15_usesAlignUp4	179	179	2	1	0x1a8,0x43*2
+4207:0ff0	ovc15_findEntityAt	179	179	2	1	0x1a8,0x43*2
 4207:10a3	ovc15_spawnEntity	1538	1538	13	7	near*7;0x108,0x20*1;0,0x2642*1;0x148,0x3e*1
-4207:16a5	ovc15_usesLDIV_at_2	1033	1033	6	6	0,0xce1*1;0,0x9c4*1;0x158,0x7f*1;0x170,0x5c*1
+4207:16a5	ovc15_spawnAgentFromUnit	1033	1033	6	6	0,0xce1*1;0,0x9c4*1;0x158,0x7f*1;0x170,0x5c*1
 4207:1aae	ovc15_usesStExit	360	360	3	3	0x108,0x20*1;0,0x261e*1;0x158,0x7f*1
 4207:1c16	ovc15_copyTextCapitalized	99	99	4	4	0,0x2d9b*1;0x170,0x48*1;0,0x2d31*1;0,0xe30*1
 4207:1c79	ovc15_capitalize	53	53	2	2	0,0x2d31*1;0,0xe30*1
@@ -1015,7 +1015,7 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 4207:2d75	ovc15_pickBusyLeaderEntity	515	515	5	2	0x170,0x5c*3;0x1a0,0x34*2
 4528:0000	uiReadKey2	434	434	16	10	0x128,0x20*3;0xf0,0x25*3;0xf8,0x48*3;0x128,0x34*1
 4528:01b2	saveui_startCrossBlit	329	329	5	5	0x170,0x70*1;0x118,0x20*1;0x118,0x2a*1;0xf0,0x2a*1
-4528:02fb	saveui_usesBlitLoadRleGfx2	265	265	5	3	0x118,0x2a*2;0xf8,0x2f*2;0x1c8,0x48*1
+4528:02fb	saveui_drawRowPanel	265	265	5	3	0x118,0x2a*2;0xf8,0x2f*2;0x1c8,0x48*1
 4528:0404	saveui_usesMouseMoved	303	303	1	1	near*1
 4528:0533	saveui_blitPanel	40	40	2	2	0x178,0x43*1;0x118,0x34*1
 4528:055b	saveui_blitRow	265	265	5	4	0x118,0x2f*2;0,0x94f*1;0xf8,0x2f*1;0xf8,0x2a*1
@@ -1148,11 +1148,11 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 5087:0411	ovc22_seasonalIncome	349	349	2	1	near*2
 5087:056e	ovc22_textRingProt	3168	3798	11	4	0,0x2666*6;near*3;0x1a8,0x43*1;0x208,0x20*1
 5087:1470	ovc22_allowedUnitCount	194	194	0	0	
-5087:1532	ovc22_usesEntities	322	322	0	0	
+5087:1532	ovc22_advanceEntityFrame	322	322	0	0	
 5087:1674	ovc22_createUnitRecords	578	578	5	2	0x1a0,0x2a*4;near*1
 5087:18b6	ovc22_usesLUDIV_at_	199	199	1	1	0,0x9cb*1
 5087:197d	ovc22_compute3	20	20	0	0	
-5087:1991	ovc22_usesEntities2	304	304	2	2	0x148,0x48*1;near*1
+5087:1991	ovc22_assignBuildBudget	304	304	2	2	0x148,0x48*1;near*1
 5087:1ac1	ovc22_usesEntities3	483	483	2	2	0x148,0x57*1;near*1
 5087:1ca4	ovc22_usesEntities4	166	166	0	0	
 5087:1d4a	ovc22_usesLUDIV_at_2	51	51	2	2	0,0x938*1;0,0x9cb*1
@@ -1393,7 +1393,7 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 6a8f:199c	uiMainMenu	176	176	8	5	0x118,0x2a*4;0xf0,0x39*1;0x140,0x2a*1;0x168,0x20*1
 6a8f:1a4c	ovc41_initIndexPerms	85	85	4	1	0,0x261e*4
 6a8f:1aa1	ovc41_removeIndexPerm	319	319	0	0	
-6a8f:1be0	ovc41_usesMiceBlitRect	148	148	4	4	0x128,0x20*1;0xf0,0x43*1;0xf0,0x48*1;0x128,0x25*1
+6a8f:1be0	ovc41_redrawMenuRow	148	148	4	4	0x128,0x20*1;0xf0,0x43*1;0xf0,0x48*1;0x128,0x25*1
 6a8f:1c74	ovc41_textParalyzed	1040	1040	45	12	0x140,0x48*7;0x140,0x2f*7;0x148,0x2f*5;near*4
 6a8f:2084	ovc41_textOnlyPlaceSingle	438	575	15	9	0x190,0x57*5;near*2;0x148,0x2f*2;0,0x94f*1
 6a8f:22cb	ovc41_specialAttack	1714	1714	69	15	0x148,0x2f*15;0x160,0x25*9;0x170,0x7a*9;0xf8,0x39*9

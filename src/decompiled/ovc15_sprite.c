@@ -480,7 +480,7 @@ void __cdecl16far ovc15_removeEntity(uint entityIndex)
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 /* [R4] calls ovr_alignUp4 */
 
-uint __cdecl16far ovc15_usesAlignUp4(uint16_t x,uint16_t y)
+uint __cdecl16far ovc15_findEntityAt(uint16_t x,uint16_t y)
 
 {
   /* Re-derived: the first entity whose target cell is alignUp4(x)/y with flags byte bit 1
@@ -533,7 +533,7 @@ ovc15_spawnEntity(uint16_t x,uint16_t y,uint16_t destX,uint16_t destY,byte ginde
   uint evictIdx;            /* ovc15_pickBusyLeaderEntity, the entity to evict */
   uint newIdx;              /* EntityCount, the slot being filled */
   uint strengthVal;         /* AgntGs[gindex].strength before the modifier */
-  uint alignRes;            /* ovc15_usesAlignUp4(destX,destY) */
+  uint alignRes;            /* ovc15_findEntityAt(destX,destY) */
   uint randVal;             /* rand(), scaled into the 0..0x8000 roll */
   int recOfs;               /* level * 4, or class * 0x94 + level * 4 */
   entity_t *peVar7;
@@ -600,7 +600,7 @@ ovc15_spawnEntity(uint16_t x,uint16_t y,uint16_t destX,uint16_t destY,byte ginde
       *(undefined1 *)&(Entities)[EntityCount].base.flags32 = (undefined1)finalStrength;
     }
     if (AgntGs[(uint)gindex].ai == '\0') {
-      alignRes = ovc15_usesAlignUp4(destX,destY);
+      alignRes = ovc15_findEntityAt(destX,destY);
       if ((alignRes & 0xff) == 0) {
         *(undefined1 *)((int)&(Entities)[EntityCount].base.flags32 + 1) = 2;
       }
@@ -694,7 +694,7 @@ ovc15_spawnEntity(uint16_t x,uint16_t y,uint16_t destX,uint16_t destY,byte ginde
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 /* [R4] calls LDIV_at_ */
 
-void __cdecl16far ovc15_usesLDIV_at_2(int entityIndex,byte gindex,char partySlot)
+void __cdecl16far ovc15_spawnAgentFromUnit(int entityIndex,byte gindex,char partySlot)
 
 {
   uint8_t *frameBytes;

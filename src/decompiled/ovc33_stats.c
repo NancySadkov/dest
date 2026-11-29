@@ -1447,7 +1447,7 @@ switchD_6000_58bf_caseD_5:
           InputEventTime.hi = *(uint16_t far *)((uint8_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs) +  2);
           timeNow = *(uint16_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs);
           InputEventTime.lo = timeNow;
-          ovr_draw_usesPrintf();
+          ovr_draw_redrawAll();
         }
         bStack_4 = ovr_draw_textProvidesMoreHousing();
         if ((bool)bStack_4) break;

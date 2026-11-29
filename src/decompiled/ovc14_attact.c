@@ -529,7 +529,7 @@ void __cdecl16far attact_updateSquareCount(uint16_t x,uint16_t y,char partyIndex
           seedAligned = ovr_alignUp4(GfxRndSeed,0,0);
           if ((seedAligned == alignedX) && (GfxRndSeed2 == y)) {
             if (flags == 0) {
-              ovr_ovc41_usesMiceBlitRect((uint)slot);
+              ovr_ovc41_redrawMenuRow((uint)slot);
             }
             else {
               *(undefined1 *)((int)flags + (uint)slot) = 1;
@@ -777,7 +777,7 @@ void __cdecl16far attact_usesAlignUp42(void)
       GGameState = 0x1d;
       for (reportIdx = 0; (int)reportIdx < 5; reportIdx = reportIdx + 1) {
         if ((&reportedUnits)[reportIdx] != 0x0) {
-          ovr_ovc41_usesMiceBlitRect(reportIdx);
+          ovr_ovc41_redrawMenuRow(reportIdx);
         }
       }
       GGameState = 0xd;
@@ -1691,7 +1691,7 @@ void __cdecl16far attact_usesAgntCount2(uint16_t *sum,uint16_t *enemySum)
 
 /* [R4] calls ovr_blitLoadRleGfx */
 
-void __cdecl16far attact_usesBlitLoadRleGfx(void)
+void __cdecl16far attact_drawTimeOfDay(void)
 
 {
   int frameIdx;             /* the time-of-day frame index, 0 .. 11 */
@@ -1766,7 +1766,7 @@ void __cdecl16far attact_drawAverageBar(void)
         if (miceIdle != '\0') {
           ovr_miceRestoreArea((brect_t *)&rect,0);
         }
-        attact_usesBlitLoadRleGfx();
+        attact_drawTimeOfDay();
         if (miceIdle != '\0') {
           ovr_miceBlitRect((brect_t *)&rect,0);
         }
@@ -1843,7 +1843,7 @@ void __cdecl16far attact_drawAverageBar(void)
       if (miceIdle != '\0') {
         ovr_miceRestoreArea((brect_t *)&rect,0);
       }
-      attact_usesBlitLoadRleGfx();
+      attact_drawTimeOfDay();
       if (miceIdle != '\0') {
         ovr_miceBlitRect((brect_t *)&rect,0);
       }

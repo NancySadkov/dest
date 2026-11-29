@@ -538,7 +538,7 @@ void __cdecl16far ovc13_drawPanelCell(int x,int y)
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 /* [R6] touches screenY, EntityCount */
 
-void __cdecl16far ovc13_usesScreenY2(void)
+void __cdecl16far ovc13_drawWindowBars(void)
 
 {
   /* Re-derived: the window counterpart of ovc13_drawPanelEntities - the same state-coloured
@@ -663,7 +663,7 @@ L_OVC13_3d16_1045_10C4:
 void __cdecl16far ovc13_drawWindowEntities(void)
 
 {
-  /* Re-derived: the window twin of ovc13_usesScreenY2 - the same state-coloured bar (0xef
+  /* Re-derived: the window twin of ovc13_drawWindowBars - the same state-coloured bar (0xef
      present, 0xeb moving, 0xee flag bit, 0xff/0xea own/other AI when the pixel underneath is not
      already one of those) plus a 0xec bar one pixel to its right, inside the
      Seed_2000_d110/d10e window and using BlitRects[0].  The exported `AgntGs[<stack slot>].ai` read
@@ -949,7 +949,7 @@ void __cdecl16far ovc13_drawTerrainPanel(void)
   ovr_driver_fillSpan(spanX,spanX + 9,(char)spanH + 4,0xe0,&((brect_t *)BlitRects)->x,0x2410);
   ovr_ovc07_clipFillRect(spanX,spanH,spanX,spanH + 4,0xe0,(brect_t *)BlitRects,0x2410);
   ovr_ovc07_clipFillRect(spanX + 9,spanH,spanX + 9,spanH + 4,0xe0,(brect_t *)BlitRects,0x2410);
-  ovc13_usesScreenY2();
+  ovc13_drawWindowBars();
   savedDstSeg = TextBlitDstSeg;
   rowCellPtr = (byte *)((char *)0x26510);
   TextBlitDstSeg = BlitRects[0].seg;

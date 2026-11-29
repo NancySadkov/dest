@@ -54,7 +54,7 @@
 /* 22bb:002f -> draw_textArena */
 /* 22bb:0034 -> draw_textProvidesMoreHousing */
 /* 22bb:0039 -> draw_freeRingBuffers */
-/* 22bb:003e -> draw_usesPrintf */
+/* 22bb:003e -> draw_redrawAll */
 /* 22bb:0043 -> draw_updateRowBar */
 /* 22bb:0048 -> draw_menuRowBar */
 /* 22bb:0052 -> draw_usesGameProcessKey */
@@ -217,7 +217,7 @@
 /* 2322:0052 -> ovc15_textError */
 /* 2322:0057 -> ovc15_cellWindowFlagged */
 /* 2322:0075 -> ovc15_usesStExit */
-/* 2322:007a -> ovc15_usesLDIV_at_2 */
+/* 2322:007a -> ovc15_spawnAgentFromUnit */
 /* 2322:0093 -> agnt_clear */
 /* 2322:0098 -> ovc15_usesAgntIndex */
 /* 232e:0020 -> uiMainMenuLoop */
@@ -397,7 +397,7 @@
 /* 23d5:0020 -> ovc41_usesPlay_sfxU */
 /* 23d5:0025 -> ovc41_paralyzeNearbyAgents */
 /* 23d5:002a -> ovc41_usesXOfs */
-/* 23d5:002f -> ovc41_usesMiceBlitRect */
+/* 23d5:002f -> ovc41_redrawMenuRow */
 /* 23d5:0034 -> ovc41_compute3 */
 /* 23d5:0039 -> ovc41_pluralSuffix */
 /* 23d5:0043 -> ovc41_compute4 */

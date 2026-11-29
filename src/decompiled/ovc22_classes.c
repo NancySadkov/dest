@@ -730,7 +730,7 @@ uint16_t __cdecl16far ovc22_allowedUnitCount(byte partyIndex)
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 /* [R6] touches Entities, animFrame */
 
-uint __cdecl16far ovc22_usesEntities(int entityIndex)
+uint __cdecl16far ovc22_advanceEntityFrame(int entityIndex)
 
 {
   /* 5087:1532 (file 0x43BA2), re-derived from the original:
@@ -915,7 +915,7 @@ char __cdecl16far ovc22_compute3(char direction)
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 /* [R6] touches Entities */
 
-void __cdecl16far ovc22_usesEntities2(int entityIndex)
+void __cdecl16far ovc22_assignBuildBudget(int entityIndex)
 
 {
   int *budgetPtr;
@@ -1129,7 +1129,7 @@ void __cdecl16far upd_updateUnits(void)
   int incomeVal;           /* a building's signed income (1235..1238) */
   uint bldByteOfs;         /* bldType * 0x27 (1251..1255) */
   uint accLo2;             /* the accumulator's low word (1274..1277) */
-  byte entStatus;           /* ovc22_usesEntities(idx)'s status byte (1773) */
+  byte entStatus;           /* ovc22_advanceEntityFrame(idx)'s status byte (1773) */
   byte carryBit;            /* the carry out of the LXMUL result (1788/1792) */
   uint healthWord;          /* the entity's health word (1797..1801) */
   uint leaderIdxB;   /* the 0..GLeaderCount loop at 3529 only */
@@ -1801,7 +1801,7 @@ void __cdecl16far upd_updateUnits(void)
             }
           }
         }
-        if ((successFlag) && (entStatus = ovc22_usesEntities(idx), (entStatus & 0xff) == 0)) {
+        if ((successFlag) && (entStatus = ovc22_advanceEntityFrame(idx), (entStatus & 0xff) == 0)) {
           unitLost = true;
         }
         if (unitLost) {
@@ -1835,7 +1835,7 @@ void __cdecl16far upd_updateUnits(void)
                                                    Entities + idx)));
             }
           }
-          ovc22_usesEntities2(idx);
+          ovc22_assignBuildBudget(idx);
           ovc22_usesEntities3(idx);
           ovc22_usesEntities4(idx);
         }

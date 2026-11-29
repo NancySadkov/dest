@@ -1244,7 +1244,7 @@ void __cdecl16far ovc41_removeIndexPerm(uint removedIndex)
 
 /* [R4] calls ovr_miceBlitRect */
 
-void __cdecl16far ovc41_usesMiceBlitRect(uint menuIndex)
+void __cdecl16far ovc41_redrawMenuRow(uint menuIndex)
 
 {
   bool needUpdate;          /* whether the mouse needs a refresh */

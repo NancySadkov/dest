@@ -400,7 +400,7 @@ void __cdecl16far draw_advanceRecordFrames(void)
 
 /* [R4] calls printf */
 
-void __cdecl16far draw_usesPrintf(void)
+void __cdecl16far draw_redrawAll(void)
 
 {
   bool alignRes;            /* ovr_ovc15_cellWindowFlagged's verdict */
@@ -587,7 +587,7 @@ uint16_t __cdecl16far draw_usesGameProcessKey(void)
        (*(int far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs) != lastCounterLo)) {
       lastCounterHi = *(int far *)((uint8_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs) +  2);
       lastCounterLo = *(int far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs);
-      draw_usesPrintf();
+      draw_redrawAll();
       if (GGameInProgress != '\0') {
         ovr_miceRestoreArea((brect_t *)(BlitRects + 1),0x2410);
         draw_resetTextCycle();

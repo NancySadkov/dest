@@ -32,8 +32,8 @@ int ovc22_seasonalincome() { return 0; }
 int ovc22_spawnforleaders() { return 0; }
 int ovc22_textpopulation() { return 0; }
 int ovc22_textringprot() { return 0; }
-int ovc22_usesentities() { return 0; }
-int ovc22_usesentities2() { return 0; }
+int ovc22_advanceentityframe() { return 0; }
+int ovc22_assignbuildbudget() { return 0; }
 int ovc22_usesentities3() { return 0; }
 int ovc22_usesentities4() { return 0; }
 int ovc22_isonscreenrow() { return 0; }
