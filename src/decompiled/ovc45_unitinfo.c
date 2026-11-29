@@ -1024,7 +1024,7 @@ ovc45_textDone(char foundFlag,byte bldType,int entityIndex,uint16_t x,uint16_t o
   undefined1 ssLo;          /* SUB21(_SS,0), the low byte of _SS */
   undefined1 ssHi;         /* high byte of _SS */
   uint8_t menuItems;
-  uint16_t auStack_28e [19];
+  uint16_t menuEntries [19];  /* (seg, ofs) pairs of the action menu */
   uint8_t msg;
   uint8_t text;
   char loopState;          /* (char)choiceRes, -1 ends the loop */
@@ -1034,31 +1034,31 @@ ovc45_textDone(char foundFlag,byte bldType,int entityIndex,uint16_t x,uint16_t o
   uint16_t dgroupSeg;      /* 0x2410, the DATA segment argument */
   uint16_t fmtOfs;         /* 0x77ba, a DGROUP format string */
   char attr;               /* 0x10, the attribute passed with it */
-  char acStack_d [11];
+  char menuActions [11];     /* the action code of each menu entry */
   
   x_00 = x;
-  auStack_28e[0] = 0x2410;
+  menuEntries[0] = 0x2410;
   menuItems = 0x7706;
-  acStack_d[1] = 1;
+  menuActions[1] = 1;
   if (BLD_WORD(&BuildingTypes[bldType], action, 0) == 0 && BLD_WORD(&BuildingTypes[bldType], action, 2) == 0) {
-    auStack_28e[2] = 0x2410;
-    auStack_28e[1] = 0x770f;
+    menuEntries[2] = 0x2410;
+    menuEntries[1] = 0x770f;
   }
   else {
-    auStack_28e[2] = BLD_WORD(&BuildingTypes[bldType], action, 2);
-    auStack_28e[1] = BLD_WORD(&BuildingTypes[bldType], action, 0);
+    menuEntries[2] = BLD_WORD(&BuildingTypes[bldType], action, 2);
+    menuEntries[1] = BLD_WORD(&BuildingTypes[bldType], action, 0);
   }
-  acStack_d[2] = 2;
+  menuActions[2] = 2;
   menuIdx = 2;
   if (foundFlag != '\0') {
-    auStack_28e[4] = 0x2410;
-    auStack_28e[3] = 0x7716;
-    acStack_d[3] = 3;
+    menuEntries[4] = 0x2410;
+    menuEntries[3] = 0x7716;
+    menuActions[3] = 3;
     menuIdx = 3;
   }
-  auStack_28e[menuIdx * 2] = 0x2410;   /* hand fix: segment-half array; this function already stores 0x2410 in auStack_28e[0],[2],[4] */
+  menuEntries[menuIdx * 2] = 0x2410;   /* hand fix: segment-half array; this function already stores 0x2410 in menuEntries[0],[2],[4] */
   *(char **)(&menuItems + menuIdx * 4) = (char *)"Done";
-  acStack_d[menuIdx + 1] = '\x04';
+  menuActions[menuIdx + 1] = '\x04';
   didSpend = '\0';
   do {
     widthArg = 0x10;
@@ -1090,7 +1090,7 @@ ovc45_textDone(char foundFlag,byte bldType,int entityIndex,uint16_t x,uint16_t o
     menuCode = (char)menuBase;
     goldPartyIndex = 0xff;
     if (menuCode != '\0') {
-      menuCode = acStack_d[(uint)menuBase & 0xff];
+      menuCode = menuActions[(uint)menuBase & 0xff];
     }
     if (menuCode == '\x01') {
       randRes = ovc45_randomForClass(entityIndex);
@@ -1135,7 +1135,7 @@ ovc45_textDone(char foundFlag,byte bldType,int entityIndex,uint16_t x,uint16_t o
       dgroupSeg = 0x2410;
       menuLabel = 0x770f;
       attr = '\x10';
-      acStack_d[0] = '$';
+      menuActions[0] = '$';
       fmtOfs = 0x77ba;
       nameSeg = BLD_WORD(&BuildingTypes[bldType], name, 2);
       msgPtr = ovr_fmVsprintf("Remove %s permanently. Are you sure?",
@@ -1217,7 +1217,7 @@ ovc45_textDone2(char foundFlag,byte bldType,int entityIndex,uint16_t x,uint16_t 
   undefined1 msgWidth;     /* 0x7a, the width handed to usesStshRealloc */
   undefined1 ssHiByte;     /* (undefined1)(_SS >> 8), the high byte of _SS */
   uint8_t menuLabels;
-  uint16_t auStack_290 [19];
+  uint16_t menuEntries [19];  /* (seg, ofs) pairs of the action menu */
   uint8_t msg;
   uint8_t text;
   uint costTenth;           /* BuildingTypes[bldType].cost / 10 */
@@ -1228,33 +1228,33 @@ ovc45_textDone2(char foundFlag,byte bldType,int entityIndex,uint16_t x,uint16_t 
   byte partyIdx;             /* the party the entity belongs to */
   char partyRes;            /* (char)ovc45_textChoosePartyBuild's result */
   char doneFlag;            /* set when the menu should close */
-  uint8_t menuActions;
-  undefined1 auStack_c [10];
+  uint8_t menuPicked;        /* the menu answer the switch tests */
+  undefined1 actionCodes [10];  /* the action code of each entry */
   
   agnt = x;
   costTenth = BuildingTypes[bldType].cost / 10;
-  auStack_290[0] = 0x2410;
+  menuEntries[0] = 0x2410;
   menuLabels = 0x77f0;
-  auStack_c[0] = 1;
+  actionCodes[0] = 1;
   if (BLD_WORD(&BuildingTypes[bldType], action, 0) == 0 && BLD_WORD(&BuildingTypes[bldType], action, 2) == 0) {
-    auStack_290[2] = 0x2410;
-    auStack_290[1] = 0x77f6;
+    menuEntries[2] = 0x2410;
+    menuEntries[1] = 0x77f6;
   }
   else {
-    auStack_290[2] = BLD_WORD(&BuildingTypes[bldType], action, 2);
-    auStack_290[1] = BLD_WORD(&BuildingTypes[bldType], action, 0);
+    menuEntries[2] = BLD_WORD(&BuildingTypes[bldType], action, 2);
+    menuEntries[1] = BLD_WORD(&BuildingTypes[bldType], action, 0);
   }
-  auStack_c[1] = 2;
+  actionCodes[1] = 2;
   menuIdx = 2;
   if (foundFlag != '\0') {
-    auStack_290[4] = 0x2410;
-    auStack_290[3] = 0x7716;
-    auStack_c[2] = 3;
+    menuEntries[4] = 0x2410;
+    menuEntries[3] = 0x7716;
+    actionCodes[2] = 3;
     menuIdx = 3;
   }
-  auStack_290[menuIdx * 2] = 0x2410;   /* hand fix: segment-half array, same value as the sibling stores in this function */
+  menuEntries[menuIdx * 2] = 0x2410;   /* hand fix: segment-half array, same value as the sibling stores in this function */
   *(char **)(&menuLabels + menuIdx * 4) = (char *)"Done";
-  auStack_c[menuIdx] = 4;
+  actionCodes[menuIdx] = 4;
   doneFlag = '\0';
   do {
     maxWidth = 0x10;
@@ -1285,12 +1285,12 @@ ovc45_textDone2(char foundFlag,byte bldType,int entityIndex,uint16_t x,uint16_t 
     hint.ofs = (uint16_t)&msg;
     (*(uint8_t *)((uint8_t *)&(hint.seg) + 1)) = ssHiByte;
     ovr_ovc28_compute2(entries,menuIdx + 1U,hint,(char)(menuIdx + 1U),0);
-    menuActions = (uint8_t)namePtr;
+    menuPicked = (uint8_t)namePtr;
     goldPartyIndex = 0xff;
     if ((uint8_t)namePtr != 0x0) {
-      menuActions = auStack_c[((uint)namePtr & 0xff) - 1];
+      menuPicked = actionCodes[((uint)namePtr & 0xff) - 1];
     }
-    if (menuActions == 0x1) {
+    if (menuPicked == 0x1) {
       ovr_play_sfx(86,0,0);
       if (BuildingTypes[bldType].resource == '\0') {
         if (AgntGs[(uint)(Entities)[entityIndex].base.gindex].shortName[3] == '\x05') {
@@ -1324,7 +1324,7 @@ ovc45_textDone2(char foundFlag,byte bldType,int entityIndex,uint16_t x,uint16_t 
       ovr_inputUpdate((ulong)MessageDelay << 1);
       doneFlag = '\x01';
     }
-    else if (menuActions == 0x2) {
+    else if (menuPicked == 0x2) {
       ovr_play_sfx(48,0,0);
       actorIdx = AGNT_FIELD(&(Entities)[entityIndex], base.entity, 3);
       ovr_createConstructionRecordFar
@@ -1360,14 +1360,14 @@ ovc45_textDone2(char foundFlag,byte bldType,int entityIndex,uint16_t x,uint16_t 
       ovr_say(msgPtr,maxWidth);
       ovr_inputUpdate((ulong)MessageDelay << 1);
     }
-    else if (menuActions == 0x3) {
+    else if (menuPicked == 0x3) {
       ptrSeg = ovc45_textChoosePartyBuild(agnt,GfxRndSeed2,&entityIndex,(char)GfxRndSeed2);
       partyRes = (char)ptrSeg;
       if (partyRes == -1) {
         doneFlag = '\x01';
       }
     }
-    else if ((menuActions == 0x4) || (menuActions == 0x0)) {
+    else if ((menuPicked == 0x4) || (menuPicked == 0x0)) {
       doneFlag = '\x01';
     }
   } while (doneFlag == '\0');

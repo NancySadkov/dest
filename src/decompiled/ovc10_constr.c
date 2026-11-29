@@ -494,7 +494,7 @@ void __cdecl16far constr_drawPieceIcons(void)
   int cornerBRval;
   int cornerBLval;
   uint8_t shades;
-  byte abStack_17 [5];
+  byte rowEdge [5];          /* per-row edge value handed to the walkers */
   int seedOffset;
   uint shadeBias;
   int bldIndex;
@@ -734,8 +734,8 @@ void __cdecl16far constr_drawPieceIcons(void)
                            (char)((uint)*(uint16_t *)
                                          ((char *)0x28ed2 + sqRight) >> 8);
                       ovr_blitGfxRect(gfx_10,squareX,avgDy,(brect_t *)BlitRects,0x10,
-                                      (bool)abStack_17[row + -1],(char)squareX,(char)avgDy,0x40
-                                      ,0x10,abStack_17[row + -1],0);
+                                      (bool)rowEdge[row + -1],(char)squareX,(char)avgDy,0x40
+                                      ,0x10,rowEdge[row + -1],0);
                     }
                     else {
                       sqRight = (uint)*(byte *)(row + 0x728) - avgDy;
@@ -746,8 +746,8 @@ void __cdecl16far constr_drawPieceIcons(void)
                       gfx_09.ofs = *(uint16_t *)(bldOfs + 0x4230);
                       (*(uint8_t *)((uint8_t *)&(gfx_09.seg) + 1)) = (char)((uint)segWord >> 8);
                       ovr_blitGfxRect(gfx_09,squareX,sqRight,(brect_t *)BlitRects,0x10,
-                                      (bool)abStack_17[row + -1],(char)squareX,(char)sqRight,0x40,
-                                      0x10,abStack_17[row + -1],0);
+                                      (bool)rowEdge[row + -1],(char)squareX,(char)sqRight,0x40,
+                                      0x10,rowEdge[row + -1],0);
                       if (1 < HighlightLevel) {
                         sqRight = bldIndex * 0xc + *(int *)(sq * 2) * 4;
                         gfx_00.seg = *(uint16_t *)
@@ -756,8 +756,8 @@ void __cdecl16far constr_drawPieceIcons(void)
                                       ((char *)0x28ed0 + sqRight);
                         ovr_gfxRlePrepare(gfx_00,*(int *)(&mapSquareLeftX[sq]),
                                           (uint)*(byte *)(row + 0x728) - avgDy,
-                                          &((brect_t *)BlitRects)->x,'\x10',abStack_17[row + -1],
-                                          0x40,0x10,abStack_17[row + -1],0,0,
+                                          &((brect_t *)BlitRects)->x,'\x10',rowEdge[row + -1],
+                                          0x40,0x10,rowEdge[row + -1],0,0,
                                           (char)(HighlightLevel * 0xff >> 3),0);
                       }
                     }
@@ -775,8 +775,8 @@ void __cdecl16far constr_drawPieceIcons(void)
                          (char)((uint)*(uint16_t *)
                                        ((char *)0x28ed2 + sqRight) >> 8);
                     ovr_blitGfxRect(gfx_08,squareX,avgDy,(brect_t *)BlitRects,0x10,
-                                    (bool)abStack_17[row + -1],(char)squareX,(char)avgDy,0x40,
-                                    0x10,abStack_17[row + -1],0);
+                                    (bool)rowEdge[row + -1],(char)squareX,(char)avgDy,0x40,
+                                    0x10,rowEdge[row + -1],0);
                   }
                 }
                 else {
@@ -800,9 +800,9 @@ void __cdecl16far constr_drawPieceIcons(void)
                                  (int)(((uint)*(byte *)(row + 0x728) - smoothTL) *
                                       (5 - step)) / 5 +
                                  (int)(((uint)*(byte *)(row + 0x728) - smoothTR) * step) / 5
-                                 ,abStack_17[row + -1],blendY,sqRight,abStack_17[row],
+                                 ,rowEdge[row + -1],blendY,sqRight,rowEdge[row],
                                  (brect_t *)BlitRects,0x2410,(byte)HighlightLevel,
-                                 abStack_17[row + -1],(char)blendY,(char)sqRight,abStack_17[row],
+                                 rowEdge[row + -1],(char)blendY,(char)sqRight,rowEdge[row],
                                  0x40,0x10);
                     }
                   }
@@ -817,9 +817,9 @@ void __cdecl16far constr_drawPieceIcons(void)
                       gfx_04.ofs = *(uint16_t *)
                                     ((char *)0x28ed4 + bldIndex * 0xc);
                       ovr_blit_gradientV
-                                (gfx_04,squareX,topLeftEdge,abStack_17[row + -1],sqRight,abStack_17[row]
+                                (gfx_04,squareX,topLeftEdge,rowEdge[row + -1],sqRight,rowEdge[row]
                                  ,(brect_t *)BlitRects,0x2410,(char)squareX,(char)topLeftEdge,
-                                 abStack_17[row + -1],(char)sqRight,abStack_17[row],0x40,0x10);
+                                 rowEdge[row + -1],(char)sqRight,rowEdge[row],0x40,0x10);
                     }
                     else {
                       leftEdgeX = ((uint16_t *)ScreenOriginX)[row] - smoothBL;
@@ -830,9 +830,9 @@ void __cdecl16far constr_drawPieceIcons(void)
                                     ((char *)0x28ed0 + bldIndex * 0xc);
                       ovr_blit_gradientLine(gfx_01,*(int *)(&mapSquareLeftX[sq]),
                                           ((uint16_t *)ScreenOriginY)[row] - smoothTL,
-                                          abStack_17[row + -1],sqRight,leftEdgeX,abStack_17[row],
-                                          &((brect_t *)BlitRects)->x,abStack_17[row + -1],
-                                          (char)sqRight,(char)leftEdgeX,abStack_17[row],0x40,0x10,0);
+                                          rowEdge[row + -1],sqRight,leftEdgeX,rowEdge[row],
+                                          &((brect_t *)BlitRects)->x,rowEdge[row + -1],
+                                          (char)sqRight,(char)leftEdgeX,rowEdge[row],0x40,0x10,0);
                     }
                   }
                   if ((*(byte *)((uint8_t *)&BuildingTypes[bldIndex] + 16) & 8) != 0) {
@@ -845,9 +845,9 @@ void __cdecl16far constr_drawPieceIcons(void)
                       gfx_05.ofs = *(uint16_t *)
                                     ((char *)0x28ed4 + bldIndex * 0xc);
                       ovr_blit_gradientV
-                                (gfx_05,squareX,topRightEdge,abStack_17[row + -1],sqRight,abStack_17[row]
+                                (gfx_05,squareX,topRightEdge,rowEdge[row + -1],sqRight,rowEdge[row]
                                  ,(brect_t *)BlitRects,0x2410,(char)squareX,(char)topRightEdge,
-                                 abStack_17[row + -1],(char)sqRight,abStack_17[row],0x40,0x10);
+                                 rowEdge[row + -1],(char)sqRight,rowEdge[row],0x40,0x10);
                     }
                     else {
                       rightEdgeX = ((uint16_t *)ScreenOriginX)[row] - smoothBR;
@@ -858,9 +858,9 @@ void __cdecl16far constr_drawPieceIcons(void)
                                     ((char *)0x28ed0 + bldIndex * 0xc);
                       ovr_blit_gradientLine(gfx_02,*(int *)(&mapSquareRightX[sq]),
                                           ((uint16_t *)ScreenOriginY)[row] - smoothTR,
-                                          abStack_17[row + -1],sqRight,rightEdgeX,abStack_17[row],
-                                          &((brect_t *)BlitRects)->x,abStack_17[row + -1],
-                                          (char)sqRight,(char)rightEdgeX,abStack_17[row],0x40,0x10,0);
+                                          rowEdge[row + -1],sqRight,rightEdgeX,rowEdge[row],
+                                          &((brect_t *)BlitRects)->x,rowEdge[row + -1],
+                                          (char)sqRight,(char)rightEdgeX,rowEdge[row],0x40,0x10,0);
                     }
                   }
                   if (((*(byte *)((uint8_t *)&BuildingTypes[bldIndex] + 16) & 4) != 0) ||
@@ -873,9 +873,9 @@ void __cdecl16far constr_drawPieceIcons(void)
                                   ((char *)0x28ed0 + bldIndex * 0xc);
                     ovr_blit_gradientLine(gfx_03,*(int *)(&mapSquareLeftX[sq]),
                                         ((uint16_t *)ScreenOriginY)[row] - smoothTL,
-                                        abStack_17[row + -1],sqRight,bottomEdgeY,abStack_17[row + -1],
-                                        &((brect_t *)BlitRects)->x,abStack_17[row + -1],
-                                        (char)sqRight,(char)bottomEdgeY,abStack_17[row + -1],0x40,0x10,0)
+                                        rowEdge[row + -1],sqRight,bottomEdgeY,rowEdge[row + -1],
+                                        &((brect_t *)BlitRects)->x,rowEdge[row + -1],
+                                        (char)sqRight,(char)bottomEdgeY,rowEdge[row + -1],0x40,0x10,0)
                     ;
                   }
                 }
