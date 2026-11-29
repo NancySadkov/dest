@@ -394,7 +394,7 @@ uint16_t __cdecl16far inputUpdate(ulong msg_delay)
 {
   bool debugFlag;
   bool housing;
-  ulong *elapsed;           /* ovr_attact_usesBDADailyTimeCounter's result */
+  ulong *elapsed;           /* ovr_attact_tickDelta's result */
   uint16_t tickNow;         /* the BDA tick counter */
   bool mouseDirty;
   ulong segPack;            /* the segment half, packed with 0x2410 and masked */
@@ -431,7 +431,7 @@ uint16_t __cdecl16far inputUpdate(ulong msg_delay)
     packHi = (uint16_t)(CONCAT13(housing,(int3)lVar6) >> 0x10);
     if (housing) break;
     tickArg = CONCAT22(packHi,(*(uint16_t *)((uint8_t *)&(TextBlitCycle) + 2)));
-    elapsed = ovr_attact_usesBDADailyTimeCounter((ulong *)TextBlitCycle,tickArg,0);
+    elapsed = ovr_attact_tickDelta((ulong *)TextBlitCycle,tickArg,0);
     packHi = (uint16_t)(tickArg >> 0x10);
   } while ((tickNow < (*(uint16_t *)((uint8_t *)&(msg_delay) + 2))) ||
           ((tickNow == (*(uint16_t *)((uint8_t *)&(msg_delay) + 2)) && (elapsed < (ulong *)msg_delay))));

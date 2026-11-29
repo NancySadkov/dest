@@ -16,7 +16,7 @@ void __cdecl16far audio_usesLDIV_at_(void)
   uint playing;             /* audio_isPlaying's result */
   uint randVal;             /* rand(), scaled into the jitter delay */
   uint16_t roll;
-  ulong *deadline;          /* ovr_attact_usesBDADailyTimeCounter's result */
+  ulong *deadline;          /* ovr_attact_tickDelta's result */
   int in_DX;
   long lVar6;
   uint16_t sfxWord;         /* {roll low byte, sfxId}: the word play_sfx is given */
@@ -53,7 +53,7 @@ void __cdecl16far audio_usesLDIV_at_(void)
         sfxWord = CONCAT11((char)(roll >> 8),sfxId);
       }
       else if (CurSfxType3 == 0x76) {
-        deadline = ovr_attact_usesBDADailyTimeCounter
+        deadline = ovr_attact_tickDelta
                            (sfxTickLo,CONCAT13(0x76,CONCAT12(sfxHiByte,sfxTickHi)),0);
         if ((in_DX == 0) && (deadline < SfxDeadline)) {
           return;

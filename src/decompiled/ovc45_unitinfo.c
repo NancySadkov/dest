@@ -521,7 +521,7 @@ uint __cdecl16far ovc45_compute4(int x,uint16_t y,uint16_t arg3)
   byte extraout_AH;
   byte sizeHi;
   
-  flagVal = ovr_constr_usesGMapFlags(x,y,0);
+  flagVal = ovr_constr_checkPlacement(x,y,0);
   if ((flagVal & 0xff) == 0) {
     result = 0;
   }
@@ -812,7 +812,7 @@ ovc45_buildPlacementMessage
       rejected = 1;
       goto menu;
     }
-    if ((ovr_constr_usesGMapFlags(x,(int)y) == 0) &&
+    if ((ovr_constr_checkPlacement(x,(int)y) == 0) &&
         ((BuildingTypes[bldType].flags2 & 0x20) == 0) &&
         (BuildingTypes[bldType].flags == 0)) {
       strcpy(bigBuf,"This location is unsuitable for buildings.");
@@ -833,7 +833,7 @@ ovc45_buildPlacementMessage
 
   menu:
     if (!rejected) {
-      if ((ovr_constr_usesGMapFlags(x,(int)y) != 0) ||
+      if ((ovr_constr_checkPlacement(x,(int)y) != 0) ||
           ((BuildingTypes[bldType].flags2 & 0x20) != 0) ||
           (BuildingTypes[bldType].flags != 0)) {
         menu[count].seg = _DS;

@@ -7,7 +7,7 @@
 #include "recovered.h"
 /* 69c8:0000 */
 /* [R4] calls ovr_blitLabel */
-void __cdecl16far ovc40_usesBlitLabel(far_t text1,far_t text2,byte row,byte term)
+void __cdecl16far ovc40_drawLabelRow(far_t text1,far_t text2,byte row,byte term)
 {
   int textWidth2;
   
@@ -38,7 +38,7 @@ void __cdecl16far ovc40_usesBlitLabel(far_t text1,far_t text2,byte row,byte term
   return;
 }
 /* 69c8:011e */
-void __cdecl16far ovc40_usesVgaSetPalette8bit(far_t palette)
+void __cdecl16far ovc40_fadePaletteToBlack(far_t palette)
 {
   /* Re-derived: the mirror fade, from the full palette down to black, stopping once the factor
      goes below zero.  Same 768-byte buffer fix as setSeasonPalette. */
@@ -161,7 +161,7 @@ void __cdecl16far ovc40_usesCalcSeasonPalette(char useVgaPalette)
   if (useVgaPalette == '\0') {
     palette_00.seg = _SS;
     palette_00.ofs = (uint16_t)&pal;
-    ovc40_usesVgaSetPalette8bit(palette_00);
+    ovc40_fadePaletteToBlack(palette_00);
   }
   else {
     palette.seg = _SS;
@@ -269,7 +269,7 @@ ovc40_usesAlignToSeg
   far_t palette;
   far_t handle;
   far_t palette_00;
-  byte labelIdx;           /* label selector handed to ovc40_usesBlitLabel */
+  byte labelIdx;           /* label selector handed to ovc40_drawLabelRow */
   byte mouseCfg;           /* result of ovr_init2_usesCFGMice */
   char *msgPtr;            /* the string ovr_stsprintf returns */
   uint16_t segTmp;         /* segment half of the far pointer being assembled */
@@ -384,29 +384,29 @@ ovc40_usesAlignToSeg
     /* 0x0676: both pointers are rankNames[4]. */
     text1_00 = rankNames[4];
     text2_00 = rankNames[4];
-    ovc40_usesBlitLabel(text1_00,text2_00,0,0xf2);
+    ovc40_drawLabelRow(text1_00,text2_00,0,0xf2);
     /* 0x068e: both are rankNames[5]. */
     text1_01 = rankNames[5];
     text2_01 = rankNames[5];
-    ovc40_usesBlitLabel(text1_01,text2_01,1,0xf2);
+    ovc40_drawLabelRow(text1_01,text2_01,1,0xf2);
     /* 0x06a6: text1 is rankNames[14], text2 rankNames[5]. */
     text1_02 = rankNames[14];
     text2_02 = rankNames[5];
-    ovc40_usesBlitLabel(text1_02,text2_02,2,0xf2);
+    ovc40_drawLabelRow(text1_02,text2_02,2,0xf2);
   }
   else if (formatIndex == 3) {
     /* 0x06c7: both are rankNames[6]. */
     text1_03 = rankNames[6];
     text2_03 = rankNames[6];
-    ovc40_usesBlitLabel(text1_03,text2_03,0,0xf2);
+    ovc40_drawLabelRow(text1_03,text2_03,0,0xf2);
     /* 0x06df: both are rankNames[7]. */
     text1_04 = rankNames[7];
     text2_04 = rankNames[7];
-    ovc40_usesBlitLabel(text1_04,text2_04,1,0xf2);
+    ovc40_drawLabelRow(text1_04,text2_04,1,0xf2);
     /* 0x06f7: both are rankNames[8]. */
     text1_05 = rankNames[8];
     text2_05 = rankNames[8];
-    ovc40_usesBlitLabel(text1_05,text2_05,2,0xf2);
+    ovc40_drawLabelRow(text1_05,text2_05,2,0xf2);
   }
   else if ((formatIndex == 4) || (formatIndex == 6)) {
     ovr_ovc15_capitalize((char *)&text1);
@@ -422,7 +422,7 @@ ovc40_usesAlignToSeg
     (*(uint8_t *)((uint8_t *)&(text2_06.ofs) + 1)) = ofsHi;
     (*(uint8_t *)((uint8_t *)&(text2_06.ofs))) = ofsLo;
     text2_06.seg = segTmp;
-    ovc40_usesBlitLabel(text1_06,text2_06,labelIdx,blitColour);
+    ovc40_drawLabelRow(text1_06,text2_06,labelIdx,blitColour);
   }
   else if (formatIndex == 5) {
     ovr_ovc15_capitalize((char *)&text1);
@@ -438,17 +438,17 @@ ovc40_usesAlignToSeg
     (*(uint8_t *)((uint8_t *)&(text2_07.ofs) + 1)) = ofsHi;
     (*(uint8_t *)((uint8_t *)&(text2_07.ofs))) = ofsLo;
     text2_07.seg = segTmp;
-    ovc40_usesBlitLabel(text1_07,text2_07,labelIdx,blitColour);
+    ovc40_drawLabelRow(text1_07,text2_07,labelIdx,blitColour);
     /* 0x07a5: rankNames[13] against a null second pointer. */
     text1_08 = rankNames[13];
-    ovc40_usesBlitLabel(text1_08,far_from_u32((uint32_t)(0x0)),1,0xf2);
+    ovc40_drawLabelRow(text1_08,far_from_u32((uint32_t)(0x0)),1,0xf2);
   }
   else {
     /* 0x08fa: row 0, both pointers rankNames[9].  (The earlier note said entry 11; that is the
        call at 0x092a, which is row 2 and belongs to text1_11.) */
     text1_09 = rankNames[9];
     text2_08 = rankNames[9];
-    ovc40_usesBlitLabel(text1_09,text2_08,0,0xf2);
+    ovc40_drawLabelRow(text1_09,text2_08,0,0xf2);
     blitColour = 0xf2;
     labelIdx = 1;
     msgPtr = ovr_stsprintf((char *)&text1,(char far *)MK_FP(groupNames[1].seg,groupNames[1].ofs),
@@ -463,7 +463,7 @@ ovc40_usesAlignToSeg
     /* 0x0912: row 1, both pointers rankNames[10]. */
     text1_10 = rankNames[10];
     text2_09 = rankNames[10];
-    ovc40_usesBlitLabel(text1_10,text2_09,labelIdx,blitColour);
+    ovc40_drawLabelRow(text1_10,text2_09,labelIdx,blitColour);
     blitColour = 0xf2;
     labelIdx = 2;
     format1Tab = &format1;
@@ -482,7 +482,7 @@ ovc40_usesAlignToSeg
     /* 0x092a: row 2, both pointers rankNames[11]. */
     text1_11 = rankNames[11];
     text2_10 = rankNames[11];
-    ovc40_usesBlitLabel(text1_11,text2_10,labelIdx,blitColour);
+    ovc40_drawLabelRow(text1_11,text2_10,labelIdx,blitColour);
   }
   ovc40_flushInput();
   ovr_ovr_miceButton0PressStates_entry();
@@ -513,17 +513,17 @@ ovc40_usesAlignToSeg
         text1_12.ofs = cap1Ofs;
         text2_11.seg = cap1Seg;
         text2_11.ofs = cap1Ofs;
-        ovc40_usesBlitLabel(text1_12,text2_11,0,0xf2);
+        ovc40_drawLabelRow(text1_12,text2_11,0,0xf2);
         text1_13.seg = cap2Seg;
         text1_13.ofs = cap2Ofs;
         text2_12.seg = cap2Seg;
         text2_12.ofs = cap2Ofs;
-        ovc40_usesBlitLabel(text1_13,text2_12,1,0xf2);
+        ovc40_drawLabelRow(text1_13,text2_12,1,0xf2);
         text1_14.seg = cap3Seg;
         text1_14.ofs = cap3Ofs;
         text2_13.seg = cap3Seg;
         text2_13.ofs = cap3Ofs;
-        ovc40_usesBlitLabel(text1_14,text2_13,2,0xf2);
+        ovc40_drawLabelRow(text1_14,text2_13,2,0xf2);
       }
       ovc40_usesBlitGfx10(backdropIndex,scrollOffset,
                           (brect_t *)CONCAT13(ssHi,CONCAT12(ssLo,&rect)));
@@ -607,7 +607,7 @@ L_OVC40_69c8_04c6_0AF0:
   palette_00.ofs = (uint16_t)palRec;
   (*(uint8_t *)((uint8_t *)&(palette_00.seg) + 1)) = (char)((uint)timeStamp >> 8);
   palSeg = timeStamp;
-  ovc40_usesVgaSetPalette8bit(palette_00);
+  ovc40_fadePaletteToBlack(palette_00);
   ovr_stop_audio();
   CurMusicType = 0xff;
   ovr_init_usesBlitGfxRect();

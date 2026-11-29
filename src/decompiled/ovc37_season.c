@@ -418,7 +418,7 @@ void __cdecl16far updSeason(void)
     calcSeasonPalette(gfxRec->cmap,(uint16_t)seasonNames,palette,(uint16_t)_SS,0,0);
     palette_00.seg = (uint16_t)_SS;
     palette_00.ofs = (uint16_t)palette;
-    ovr_ovc40_usesVgaSetPalette8bit(palette_00);
+    ovr_ovc40_fadePaletteToBlack(palette_00);
     ovr_miceRestoreArea((brect_t *)(BlitRects + 1),0);
     GSeason = season;
     ovr_ovc41_usesAgnt_clear('\0');

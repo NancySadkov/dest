@@ -1246,7 +1246,7 @@ stats_usesAlignUp42(byte agntIndex,byte gfxIndex,int16_t x,int16_t y,brect_t *re
   uint slotProbe;          /* stats_usesAlignUp4(owner), tested immediately */
   uint aligned;            /* alignUp4 of a coordinate, compared with the cursor */
   char *choice;            /* ovr_uiInputText's answer */
-  ulong *counterPtr;       /* ovr_attact_usesBDADailyTimeCounter's result */
+  ulong *counterPtr;       /* ovr_attact_tickDelta's result */
   uint limit;              /* 5 while leading, then AgntCount */
   uint8_t *tablePtr;        /* the byte table the answer indexes */
   uint16_t timeNow;        /* BDA_DailyTimeCounter, compared with InputEventTime */
@@ -1286,7 +1286,7 @@ stats_usesAlignUp42(byte agntIndex,byte gfxIndex,int16_t x,int16_t y,brect_t *re
   gfx_00.ofs = FontHandle.ofs;
   ovr_blitLoadRleGfx(FontHandle,far_from_u32((uint32_t)(0xa000c31d)));
   Cancelled = 0;
-  ovr_attact_usesAgntFlag1();
+  ovr_attact_refreshAgentState();
   ovr_draw_freeRingBuffers();
   ovr_stop_audio();
   savedMenuItem = GMenuItem;
@@ -1451,7 +1451,7 @@ switchD_6000_58bf_caseD_5:
         }
         bStack_4 = ovr_draw_textProvidesMoreHousing();
         if ((bool)bStack_4) break;
-        counterPtr = ovr_attact_usesBDADailyTimeCounter
+        counterPtr = ovr_attact_tickDelta
                            ((ulong *)TextBlitCycle,
                             CONCAT13(slotHi,CONCAT12(slotLo,(*(uint16_t *)((uint8_t *)&(TextBlitCycle) + 2)))),
                             (char)(*(uint16_t *)((uint8_t *)&(TextBlitCycle) + 2)));

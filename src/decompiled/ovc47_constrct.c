@@ -92,7 +92,7 @@ void __cdecl16far land_info(byte tileOffset)
   uint16_t tableSeg;
   
   gfxOfs = far_t_2410_78e4.ofs;
-  ovr_attact_usesAgntFlag1();
+  ovr_attact_refreshAgentState();
   savedMenuItem = GMenuItem;
   outFlag = 0x0;
   ovr_ovc18_blitPanelIfNotRunning();

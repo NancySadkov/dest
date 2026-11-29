@@ -90,7 +90,7 @@
 /* 22d3:004d -> gfxInitRand */
 /* 22d3:0052 -> blit_usesBlitGfxN2 */
 /* 22d3:0061 -> blitGfxN */
-/* 22da:0020 -> ovc07_usesBiosReadKey */
+/* 22da:0020 -> ovc07_fillTriangle */
 /* 22da:0025 -> ovc07_usesFillRect */
 /* 22da:002a -> ovc07_usesLDIV_at_ */
 /* 22da:002f -> ovc07_signum */
@@ -128,7 +128,7 @@
 /* 22e3:0098 -> init_getMapCell */
 /* 22e3:009d -> init_setMapCell */
 /* 22e3:00ac -> init_usesRandBelow */
-/* 22ef:002a -> constr_usesGMapFlags */
+/* 22ef:002a -> constr_checkPlacement */
 /* 22ef:0034 -> constr_usesBlitRect */
 /* 22ef:0039 -> constr_flushDirtyRects */
 /* 22ef:003e -> blitRect */
@@ -183,11 +183,11 @@
 /* 230c:0034 -> ovc13_usesBlitRect */
 /* 230c:0039 -> ovc13_blitAnimFrame */
 /* 230c:004d -> ovc13_usesMiceBlitRect */
-/* 2315:0020 -> attact_usesAgntFlag1 */
+/* 2315:0020 -> attact_refreshAgentState */
 /* 2315:0025 -> attact_usesSquareRecCount2 */
 /* 2315:002a -> clearSquareRecords */
 /* 2315:002f -> attact_usesUpdSeason */
-/* 2315:0034 -> attact_usesBDADailyTimeCounter */
+/* 2315:0034 -> attact_tickDelta */
 /* 2315:0039 -> attact_updateAttractEntry */
 /* 2315:003e -> attact_usesLDIV_at_ */
 /* 2315:0043 -> attact_textAbnormalProgramTermination */
@@ -391,7 +391,7 @@
 /* 23cc:0020 -> ovc39_textHalflingCastle */
 /* 23d0:0020 -> ovc40_usesAlignToSeg */
 /* 23d0:0025 -> setSeasonPalette */
-/* 23d0:002a -> ovc40_usesVgaSetPalette8bit */
+/* 23d0:002a -> ovc40_fadePaletteToBlack */
 /* 23d0:002f -> ovc40_usesCalcSeasonPalette */
 /* 23d0:0034 -> ovc40_flushInput */
 /* 23d5:0020 -> ovc41_usesPlay_sfxU */

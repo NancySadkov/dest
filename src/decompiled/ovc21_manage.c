@@ -1192,7 +1192,7 @@ L_chargen_17B2:
 void __cdecl16far manage_showSettlementScreen(uint8_t partySlot)
 
 {
-  ovr_attact_usesAgntFlag1();
+  ovr_attact_refreshAgentState();
   ovr_draw_freeRingBuffers();
   ovr_stop_audio();
   CurMusicType = 0xff;
@@ -1233,7 +1233,7 @@ void __cdecl16far manage_textHalflingCastle(void)
   gfx.seg = FontHandle.seg;
   gfx.ofs = FontHandle.ofs;
   ovr_blitLoadRleGfx(gfx,far_from_u32((uint32_t)(0xa000c31d)),0);
-  ovr_attact_usesAgntFlag1();
+  ovr_attact_refreshAgentState();
   ovr_draw_freeRingBuffers();
   ovr_stop_audio();
   CurMusicType = 0xff;

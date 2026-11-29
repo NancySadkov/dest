@@ -344,9 +344,9 @@ byte __cdecl16far ovc30_textDivideError(byte gindex,int frames,char mode,byte pe
         }
       } while ((rejected) && (retries < 100));
     }
-    mapOk = ovr_constr_usesGMapFlags(spawnX - 1,spawnY,0);
+    mapOk = ovr_constr_checkPlacement(spawnX - 1,spawnY,0);
     if ((((char)mapOk == '\0') ||
-        (mapOk = ovr_constr_usesGMapFlags(spawnX,spawnY,0), (char)mapOk == '\0')) ||
+        (mapOk = ovr_constr_checkPlacement(spawnX,spawnY,0), (char)mapOk == '\0')) ||
        (inArena = ovr_ovc18_textArena(spawnX,spawnY), inArena)) {
       tries = tries + 1;
       if (500 < tries) {

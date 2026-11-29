@@ -50,7 +50,7 @@ void __cdecl16far ovc13_usesMiceBlitRect(void)
   dst_00.seg = _SS;
   dst_00.ofs = (uint16_t)&rect;
   F_SCOPY(far_from_u32((uint32_t)(0x24100858)),dst_00,10);
-  elapsed = ovr_attact_usesBDADailyTimeCounter(flashTickLo,CONCAT22(tickSeg,flashTickHi),0);
+  elapsed = ovr_attact_tickDelta(flashTickLo,CONCAT22(tickSeg,flashTickHi),0);
   if ((in_DX == 0) && (elapsed <= (byte *)__C0_ASM_CopyRight + 4)) {
     paletteOfs = (uint8_t *)0x0;
   }
@@ -65,7 +65,7 @@ void __cdecl16far ovc13_usesMiceBlitRect(void)
     ovr_vgaSetPalette(paletteOfs,paletteSeg,0xeb,1);
   }
   if ((((noAnimBlit == 0x0) && (GPaused == '\0')) && (mapViewActive == '\x01')) &&
-     ((elapsed = ovr_attact_usesBDADailyTimeCounter
+     ((elapsed = ovr_attact_tickDelta
                           (blitFrameTickLo,CONCAT22(tickSeg,blitFrameTickHi),0),
       paletteOfs != (uint8_t *)0x0 || ((ulong *)((int)(uint32_t *)&_DATA + 3U) < elapsed)))) {
     ovr_miceRestoreArea((brect_t *)&rect,0);
@@ -1000,7 +1000,7 @@ void __cdecl16far ovc13_usesBlitLoadRleGfx2(int x,int y,char force)
     gfx.seg = FontHandle.seg;
     gfx.ofs = FontHandle.ofs;
     ovr_blitLoadRleGfx(gfx,far_from_u32((uint32_t)(0xa000c31d)),0);
-    ovr_attact_usesAgntFlag1();
+    ovr_attact_refreshAgentState();
     AgntFlag1 = false;
     GfxRndSeed2 = cellY;
     GfxRndSeed = cellX;
@@ -1040,7 +1040,7 @@ void __cdecl16far ovc13_usesBlitLoadRleGfx3(int x,int y,char force)
     gfx.seg = FontHandle.seg;
     gfx.ofs = FontHandle.ofs;
     ovr_blitLoadRleGfx(gfx,far_from_u32((uint32_t)(0xa000c31d)),0);
-    ovr_attact_usesAgntFlag1();
+    ovr_attact_refreshAgentState();
     AgntFlag1 = false;
     GfxRndSeed2 = cellY;
     GfxRndSeed = cellX;

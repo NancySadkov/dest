@@ -55,7 +55,7 @@ uint16_t __cdecl16far ovc07_signum(int value)
 /* [R4] calls ovr_biosReadKey */
 
 void __cdecl16far
-ovc07_usesBiosReadKey(int x1,int y1,int x2,int y2,int x3,int y3,uint16_t rectSeg,brect_t *rect,uint16_t arg9,uint16_t arg10,uint16_t arg11,uint16_t arg12,uint16_t arg13,uint16_t arg14)
+ovc07_fillTriangle(int x1,int y1,int x2,int y2,int x3,int y3,uint16_t rectSeg,brect_t *rect,uint16_t arg9,uint16_t arg10,uint16_t arg11,uint16_t arg12,uint16_t arg13,uint16_t arg14)
 
 {
   /* 32c9:0044, re-derived.  Triangle rasteriser.  When the triangle is not wholly

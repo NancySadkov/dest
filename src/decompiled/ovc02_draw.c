@@ -302,7 +302,7 @@ void __cdecl16far draw_usesPlay_sfx(void)
   char *framePtr;           /* &GRecords[rec].frame */
   char recState;            /* GRecords[rec].state */
   uint16_t x;
-  ulong *tickRes;           /* ovr_attact_usesBDADailyTimeCounter's result */
+  ulong *tickRes;           /* ovr_attact_tickDelta's result */
   uint nextFrame;           /* GRecords[rec].frame + 1 */
   uint16_t cursorRes;       /* ovr_ovc23_isCursorAt's result */
   uint16_t battleRes;       /* ovr_ovc22_usesGOngoingBattle's result */
@@ -318,7 +318,7 @@ void __cdecl16far draw_usesPlay_sfx(void)
   byte col;
   
   prevTick = CONCAT22(siArg,(*(uint16_t *)((uint8_t *)&(recordUpdateTick) + 2)));
-  tickRes = ovr_attact_usesBDADailyTimeCounter((ulong *)recordUpdateTick,prevTick,0);
+  tickRes = ovr_attact_tickDelta((ulong *)recordUpdateTick,prevTick,0);
   if ((in_DX != 0) || ((ulong *)((int)(uint32_t *)&_DATA + 1U) < tickRes)) {
     (*(uint16_t *)((uint8_t *)&(recordUpdateTick) + 2)) = (uint16_t)*(uint16_t far *)((uint8_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs) +  2);
     (*(uint16_t *)((uint8_t *)&(recordUpdateTick))) = (uint16_t)*(ulong * far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs);
@@ -422,7 +422,7 @@ void __cdecl16far draw_usesPrintf(void)
   ovr_agnt_usesAlignToSeg();
   if ((timePassing != '\0') ||
      (((GPaused == '\0' || ((alignRes = ovr_ovc15_usesAlignUp42(), alignRes && (GOngoingBattle == '\0'))))
-      && ((elapsed = ovr_attact_usesBDADailyTimeCounter
+      && ((elapsed = ovr_attact_tickDelta
                               ((ulong *)GDailyTimeCounter,CONCAT22(bpArg,(*(uint16_t *)((uint8_t *)&(GDailyTimeCounter) + 2))),0), in_DX != 0 ||
           ((char *)0x2415a < elapsed)))))) {
     ovr_attact_usesUpdSeason();
@@ -1080,7 +1080,7 @@ void __cdecl16far draw_usesToggle_pause(void)
         }
       }
       else {
-        ovr_attact_usesAgntFlag1();
+        ovr_attact_refreshAgentState();
         ovr_uiMainMenu();
       }
     }

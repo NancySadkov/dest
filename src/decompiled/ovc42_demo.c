@@ -47,7 +47,7 @@ char * __cdecl16far ovc42_textProvidesMoreHousing(uint32_t timeoutTicks)
       return (char *)0x2401;
     }
     prevTick = CONCAT22(tickHi,tickLo);
-    elapsed = ovr_attact_usesBDADailyTimeCounter(retStorage,prevTick,0);
+    elapsed = ovr_attact_tickDelta(retStorage,prevTick,0);
   } while ((prevPtr < (*(uint16_t *)((uint8_t *)&(timeoutTicks) + 2))) ||
           ((prevPtr == (*(uint16_t *)((uint8_t *)&(timeoutTicks) + 2)) && (elapsed < (ulong *)timeoutTicks))));
   return (char *)((uint)elapsed & 0xff00);
@@ -92,7 +92,7 @@ uint16_t __cdecl16far ovc42_usesMiceBlitRect(byte timeoutTicks)
     prevTick = (ulong)CONCAT11(resultHi,housingFlag) << 0x10;
     if (housingFlag) break;
     prevTick = CONCAT22(CONCAT11(resultHi,housingFlag),(*(uint16_t *)((uint8_t *)&(TextBlitCycle) + 2)));
-    elapsed = ovr_attact_usesBDADailyTimeCounter((ulong *)TextBlitCycle,prevTick,0);
+    elapsed = ovr_attact_tickDelta((ulong *)TextBlitCycle,prevTick,0);
     if ((tickLo != 0) || ((ulong *)(uint)timeoutTicks <= elapsed)) break;
   }
   resultHi = (undefined1)((uint)elapsed >> 8);
@@ -129,7 +129,7 @@ void __cdecl16far ovc42_endDemo(char exitCode,int paletteOfs,int paletteSeg)
       (*(uint8_t *)((uint8_t *)&(palette.seg))) = (char)paletteSeg;
       palette.ofs = paletteOfs;
       (*(uint8_t *)((uint8_t *)&(palette.seg) + 1)) = (char)((uint)paletteSeg >> 8);
-      ovr_ovc40_usesVgaSetPalette8bit(palette);
+      ovr_ovc40_fadePaletteToBlack(palette);
     }
   }
   ovr_miceRestoreArea((brect_t *)(BlitRects + 1),0x10);
@@ -287,7 +287,7 @@ void __cdecl16far ovc42_populateArea(byte partyIndex)
           if (alignedX == alignedX48) goto L_OVC42_6d7a_04f2_0627;
         }
         if ((((GfxRndSeed2 != y) || ((int)x < GfxRndSeed + -1)) || (GfxRndSeed + 1 < (int)x)) &&
-           (mapOk = ovr_constr_usesGMapFlags(x,y,0), (char)mapOk != '\0')) {
+           (mapOk = ovr_constr_checkPlacement(x,y,0), (char)mapOk != '\0')) {
           randPick = ovr_randBelow(0xe,0);
           (*(short (*) [148] [60])GUnitGrid)[x][y] = (uint)(&unitTypeMap)[randPick & 0xff];
           randPick = ovr_randBelow(5,0);
@@ -328,7 +328,7 @@ void __cdecl16far ovc42_usesGfxRndSeed(void)
     for (dy = -0x14; dy < 3; dy = dy + 1) {
       x = GfxRndSeed + dx;
       y = GfxRndSeed2 + dy;
-      ok = ovr_constr_usesGMapFlags(x,y,0);
+      ok = ovr_constr_checkPlacement(x,y,0);
       if ((char)ok != '\0') {
         bldType = (GUnits + (*(short (*) [148] [60])GUnitGrid)[x][y])->bldType;
         if (BLD_FIELD(&BuildingTypes[bldType], halfWidth, 0) != '\0') {
@@ -571,7 +571,7 @@ uint16_t __cdecl16far run_demo(void)
       (*(uint8_t *)((uint8_t *)&(palette_00.seg))) = ssLo;
       palette_00.ofs = (uint16_t)palette;
       (*(uint8_t *)((uint8_t *)&(palette_00.seg) + 1)) = ssHi;
-      ovr_ovc40_usesVgaSetPalette8bit(palette_00);
+      ovr_ovc40_fadePaletteToBlack(palette_00);
       (*(uint8_t *)((uint8_t *)&(handle.seg))) = (char)ssilogoCut1Seg;
       handle.ofs = ssilogoCut1Ofs;
       (*(uint8_t *)((uint8_t *)&(handle.seg) + 1)) = (char)((uint)ssilogoCut1Seg >> 8);
@@ -593,7 +593,7 @@ uint16_t __cdecl16far run_demo(void)
         (*(uint8_t *)((uint8_t *)&(palette_02.seg))) = ssLo;
         palette_02.ofs = (uint16_t)palette;
         (*(uint8_t *)((uint8_t *)&(palette_02.seg) + 1)) = ssHi;
-        ovr_ovc40_usesVgaSetPalette8bit(palette_02);
+        ovr_ovc40_fadePaletteToBlack(palette_02);
         ovr_fmFree();
         ovr_play_sfx(46,3,3);
         GameRunning = true;
@@ -613,7 +613,7 @@ uint16_t __cdecl16far run_demo(void)
             (*(uint8_t *)((uint8_t *)&(palette_03.seg))) = ssLo;
             palette_03.ofs = (uint16_t)palette;
             (*(uint8_t *)((uint8_t *)&(palette_03.seg) + 1)) = ssHi;
-            ovr_ovc40_usesVgaSetPalette8bit(palette_03);
+            ovr_ovc40_fadePaletteToBlack(palette_03);
             ovr_init_usesBlitGfxRect();
             ovr_ovc28_textHalflingCastle();
             AgntFlag1 = false;
@@ -674,7 +674,7 @@ uint16_t __cdecl16far run_demo(void)
                         (*(uint8_t *)((uint8_t *)&(palette_04.seg))) = ssLo;
                         palette_04.ofs = (uint16_t)palette;
                         (*(uint8_t *)((uint8_t *)&(palette_04.seg) + 1)) = ssHi;
-                        ovr_ovc40_usesVgaSetPalette8bit(palette_04);
+                        ovr_ovc40_fadePaletteToBlack(palette_04);
                         (*(uint8_t *)((uint8_t *)&(cmap_00.seg))) = ssLo;
                         cmap_00.ofs = (uint16_t)palette;
                         (*(uint8_t *)((uint8_t *)&(cmap_00.seg) + 1)) = ssHi;
@@ -688,7 +688,7 @@ uint16_t __cdecl16far run_demo(void)
                           (*(uint8_t *)((uint8_t *)&(palette_05.seg))) = ssLo;
                           palette_05.ofs = (uint16_t)palette;
                           (*(uint8_t *)((uint8_t *)&(palette_05.seg) + 1)) = ssHi;
-                          ovr_ovc40_usesVgaSetPalette8bit(palette_05);
+                          ovr_ovc40_fadePaletteToBlack(palette_05);
                           (*(uint8_t *)((uint8_t *)&(cmap_01.seg))) = ssLo;
                           cmap_01.ofs = (uint16_t)palette;
                           (*(uint8_t *)((uint8_t *)&(cmap_01.seg) + 1)) = ssHi;
@@ -702,7 +702,7 @@ uint16_t __cdecl16far run_demo(void)
                             (*(uint8_t *)((uint8_t *)&(palette_06.seg))) = ssLo;
                             palette_06.ofs = (uint16_t)palette;
                             (*(uint8_t *)((uint8_t *)&(palette_06.seg) + 1)) = ssHi;
-                            ovr_ovc40_usesVgaSetPalette8bit(palette_06);
+                            ovr_ovc40_fadePaletteToBlack(palette_06);
                             (*(uint8_t *)((uint8_t *)&(cmap_02.seg))) = ssLo;
                             cmap_02.ofs = (uint16_t)palette;
                             (*(uint8_t *)((uint8_t *)&(cmap_02.seg) + 1)) = ssHi;
@@ -716,7 +716,7 @@ uint16_t __cdecl16far run_demo(void)
                               (*(uint8_t *)((uint8_t *)&(palette_07.seg))) = ssLo;
                               palette_07.ofs = (uint16_t)palette;
                               (*(uint8_t *)((uint8_t *)&(palette_07.seg) + 1)) = ssHi;
-                              ovr_ovc40_usesVgaSetPalette8bit(palette_07);
+                              ovr_ovc40_fadePaletteToBlack(palette_07);
                               ovc42_drawTextRow("You are not alone in this pristine land.",0);
                               ovc42_drawTextRow("Official D&D@ game monsters will fight to",1);
                               ovc42_drawTextRow("destroy your city.",2);
@@ -733,7 +733,7 @@ uint16_t __cdecl16far run_demo(void)
                                 (*(uint8_t *)((uint8_t *)&(palette_08.seg))) = ssLo;
                                 palette_08.ofs = (uint16_t)palette;
                                 (*(uint8_t *)((uint8_t *)&(palette_08.seg) + 1)) = ssHi;
-                                ovr_ovc40_usesVgaSetPalette8bit(palette_08);
+                                ovr_ovc40_fadePaletteToBlack(palette_08);
                                 (*(uint8_t *)((uint8_t *)&(cmap_04.seg))) = ssLo;
                                 cmap_04.ofs = (uint16_t)palette;
                                 (*(uint8_t *)((uint8_t *)&(cmap_04.seg) + 1)) = ssHi;
@@ -747,7 +747,7 @@ uint16_t __cdecl16far run_demo(void)
                                   (*(uint8_t *)((uint8_t *)&(palette_09.seg))) = ssLo;
                                   palette_09.ofs = (uint16_t)palette;
                                   (*(uint8_t *)((uint8_t *)&(palette_09.seg) + 1)) = ssHi;
-                                  ovr_ovc40_usesVgaSetPalette8bit(palette_09);
+                                  ovr_ovc40_fadePaletteToBlack(palette_09);
                                   (*(uint8_t *)((uint8_t *)&(cmap_05.seg))) = ssLo;
                                   cmap_05.ofs = (uint16_t)palette;
                                   (*(uint8_t *)((uint8_t *)&(cmap_05.seg) + 1)) = ssHi;
@@ -762,7 +762,7 @@ uint16_t __cdecl16far run_demo(void)
                                     (*(uint8_t *)((uint8_t *)&(palette_10.seg))) = ssLo;
                                     palette_10.ofs = (uint16_t)palette;
                                     (*(uint8_t *)((uint8_t *)&(palette_10.seg) + 1)) = ssHi;
-                                    ovr_ovc40_usesVgaSetPalette8bit(palette_10);
+                                    ovr_ovc40_fadePaletteToBlack(palette_10);
                                     ovr_ovc28_textHalflingCastle();
                                     GfxRndSeed = 0x68;
                                     GfxRndSeed2 = 0x10;
@@ -860,7 +860,7 @@ uint16_t __cdecl16far run_demo(void)
                                               (*(uint8_t *)((uint8_t *)&(palette_11.seg))) = ssLo;
                                               palette_11.ofs = (uint16_t)palette;
                                               (*(uint8_t *)((uint8_t *)&(palette_11.seg) + 1)) = ssHi;
-                                              ovr_ovc40_usesVgaSetPalette8bit(palette_11);
+                                              ovr_ovc40_fadePaletteToBlack(palette_11);
                                               alignRes = ovr_ovc40_usesAlignToSeg
                                                                 ('\x04',(char *)0x7174,0x2410,
                                                                  (char *)0x7174,
@@ -939,7 +939,7 @@ uint16_t __cdecl16far run_demo(void)
                                                         (*(uint8_t *)((uint8_t *)&(palette_12.seg))) = ssLo;
                                                         palette_12.ofs = (uint16_t)palette;
                                                         (*(uint8_t *)((uint8_t *)&(palette_12.seg) + 1)) = ssHi;
-                                                        ovr_ovc40_usesVgaSetPalette8bit(palette_12);
+                                                        ovr_ovc40_fadePaletteToBlack(palette_12);
                                                         (*(uint8_t *)((uint8_t *)&(handle_01.seg))) = (char)cred01Cut1Seg;
                                                         handle_01.ofs = cred01Cut1Ofs;
                                                         (*(uint8_t *)((uint8_t *)&(handle_01.seg) + 1)) =
@@ -972,7 +972,7 @@ uint16_t __cdecl16far run_demo(void)
                                                     (*(uint8_t *)((uint8_t *)&(palette_14.seg))) = ssLo;
                                                     palette_14.ofs = (uint16_t)palette;
                                                     (*(uint8_t *)((uint8_t *)&(palette_14.seg) + 1)) = ssHi;
-                                                    ovr_ovc40_usesVgaSetPalette8bit(palette_14);
+                                                    ovr_ovc40_fadePaletteToBlack(palette_14);
                                                     (*(uint8_t *)((uint8_t *)&(handle_02.seg))) = (char)cred02Cut1Seg;
                                                     handle_02.ofs = cred02Cut1Ofs;
                                                     (*(uint8_t *)((uint8_t *)&(handle_02.seg) + 1)) =
@@ -1005,7 +1005,7 @@ uint16_t __cdecl16far run_demo(void)
                                                     (*(uint8_t *)((uint8_t *)&(palette_16.seg))) = ssLo;
                                                     palette_16.ofs = (uint16_t)palette;
                                                     (*(uint8_t *)((uint8_t *)&(palette_16.seg) + 1)) = ssHi;
-                                                    ovr_ovc40_usesVgaSetPalette8bit(palette_16);
+                                                    ovr_ovc40_fadePaletteToBlack(palette_16);
                                                     (*(uint8_t *)((uint8_t *)&(handle_03.seg))) = (char)cred03Cut1Seg;
                                                     handle_03.ofs = cred03Cut1Ofs;
                                                     (*(uint8_t *)((uint8_t *)&(handle_03.seg) + 1)) =

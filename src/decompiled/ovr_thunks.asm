@@ -109,7 +109,7 @@ _DATA ends
     extrn _gfxInitRand:far
     extrn _blit_usesBlitGfxN2:far
     extrn _blitGfxN:far
-    extrn _ovc07_usesBiosReadKey:far
+    extrn _ovc07_fillTriangle:far
     extrn _ovc07_usesFillRect:far
     extrn _ovc07_usesLDIV_at_:far
     extrn _ovc07_signum:far
@@ -147,7 +147,7 @@ _DATA ends
     extrn _init_getMapCell:far
     extrn _init_setMapCell:far
     extrn _init_usesRandBelow:far
-    extrn _constr_usesGMapFlags:far
+    extrn _constr_checkPlacement:far
     extrn _constr_usesBlitRect:far
     extrn _constr_flushDirtyRects:far
     extrn _blitRect:far
@@ -202,11 +202,11 @@ _DATA ends
     extrn _ovc13_usesBlitRect:far
     extrn _ovc13_blitAnimFrame:far
     extrn _ovc13_usesMiceBlitRect:far
-    extrn _attact_usesAgntFlag1:far
+    extrn _attact_refreshAgentState:far
     extrn _attact_usesSquareRecCount2:far
     extrn _clearSquareRecords:far
     extrn _attact_usesUpdSeason:far
-    extrn _attact_usesBDADailyTimeCounter:far
+    extrn _attact_tickDelta:far
     extrn _attact_updateAttractEntry:far
     extrn _attact_usesLDIV_at_:far
     extrn _attact_textAbnormalProgramTermin:far
@@ -410,7 +410,7 @@ _DATA ends
     extrn _ovc39_textHalflingCastle:far
     extrn _ovc40_usesAlignToSeg:far
     extrn _setSeasonPalette:far
-    extrn _ovc40_usesVgaSetPalette8bit:far
+    extrn _ovc40_fadePaletteToBlack:far
     extrn _ovc40_usesCalcSeasonPalette:far
     extrn _ovc40_flushInput:far
     extrn _ovc41_usesPlay_sfxU:far
@@ -934,10 +934,10 @@ _ovr_blitGfxN proc far
     jmp _blitGfxN
 _ovr_blitGfxN endp
 
-    public _ovr_ovc07_usesBiosReadKey
-_ovr_ovc07_usesBiosReadKey proc far
-    jmp _ovc07_usesBiosReadKey
-_ovr_ovc07_usesBiosReadKey endp
+    public _ovr_ovc07_fillTriangle
+_ovr_ovc07_fillTriangle proc far
+    jmp _ovc07_fillTriangle
+_ovr_ovc07_fillTriangle endp
 
     public _ovr_ovc07_usesFillRect
 _ovr_ovc07_usesFillRect proc far
@@ -1124,10 +1124,10 @@ _ovr_init_usesRandBelow proc far
     jmp _init_usesRandBelow
 _ovr_init_usesRandBelow endp
 
-    public _ovr_constr_usesGMapFlags
-_ovr_constr_usesGMapFlags proc far
-    jmp _constr_usesGMapFlags
-_ovr_constr_usesGMapFlags endp
+    public _ovr_constr_checkPlacement
+_ovr_constr_checkPlacement proc far
+    jmp _constr_checkPlacement
+_ovr_constr_checkPlacement endp
 
     public _ovr_constr_usesBlitRect
 _ovr_constr_usesBlitRect proc far
@@ -1399,10 +1399,10 @@ _ovr_ovc13_usesMiceBlitRect proc far
     jmp _ovc13_usesMiceBlitRect
 _ovr_ovc13_usesMiceBlitRect endp
 
-    public _ovr_attact_usesAgntFlag1
-_ovr_attact_usesAgntFlag1 proc far
-    jmp _attact_usesAgntFlag1
-_ovr_attact_usesAgntFlag1 endp
+    public _ovr_attact_refreshAgentState
+_ovr_attact_refreshAgentState proc far
+    jmp _attact_refreshAgentState
+_ovr_attact_refreshAgentState endp
 
     public _ovr_attact_usesSquareRecCount2
 _ovr_attact_usesSquareRecCount2 proc far
@@ -1419,10 +1419,10 @@ _ovr_attact_usesUpdSeason proc far
     jmp _attact_usesUpdSeason
 _ovr_attact_usesUpdSeason endp
 
-    public _ovr_attact_usesBDADailyTimeCount
-_ovr_attact_usesBDADailyTimeCount proc far
-    jmp _attact_usesBDADailyTimeCounter
-_ovr_attact_usesBDADailyTimeCount endp
+    public _ovr_attact_tickDelta
+_ovr_attact_tickDelta proc far
+    jmp _attact_tickDelta
+_ovr_attact_tickDelta endp
 
     public _ovr_attact_updateAttractEntry
 _ovr_attact_updateAttractEntry proc far
@@ -2439,10 +2439,10 @@ _ovr_setSeasonPalette proc far
     jmp _setSeasonPalette
 _ovr_setSeasonPalette endp
 
-    public _ovr_ovc40_usesVgaSetPalette8bit
-_ovr_ovc40_usesVgaSetPalette8bit proc far
-    jmp _ovc40_usesVgaSetPalette8bit
-_ovr_ovc40_usesVgaSetPalette8bit endp
+    public _ovr_ovc40_fadePaletteToBlack
+_ovr_ovc40_fadePaletteToBlack proc far
+    jmp _ovc40_fadePaletteToBlack
+_ovr_ovc40_fadePaletteToBlack endp
 
     public _ovr_ovc40_usesCalcSeasonPalette
 _ovr_ovc40_usesCalcSeasonPalette proc far

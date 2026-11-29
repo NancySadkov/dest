@@ -169,7 +169,7 @@ ovc43_playFliFrames(uint16_t handle,uint16_t paletteOfs,uint16_t paletteSeg,byte
   uint16_t keyAvail;       /* ovr_biosKeyAvail's result */
   uint16_t keyCode;        /* ovr_gameProcessKey's result */
   uint mouseRes;            /* ovr_init2_updateMouseButtons' result */
-  ulong *elapsed;           /* ovr_attact_usesBDADailyTimeCounter's result */
+  ulong *elapsed;           /* ovr_attact_tickDelta's result */
   ulong *tickPtr;           /* the BDA daily tick counter */
   uint16_t diArg;           /* the value the image leaves in DI */
   uint frameIdx;            /* the frame being played */
@@ -213,7 +213,7 @@ ovc43_playFliFrames(uint16_t handle,uint16_t paletteOfs,uint16_t paletteSeg,byte
         exitCode = '\x02';
       }
       if (exitCode != '\0') goto L_OVC43_6fbe_01a9_02C7;
-      elapsed = ovr_attact_usesBDADailyTimeCounter(curTick,CONCAT22(diArg,tickHi),0);
+      elapsed = ovr_attact_tickDelta(curTick,CONCAT22(diArg,tickHi),0);
     } while ((tickPtr == (ulong *)0x0) && (tickPtr = (ulong *)0x0, elapsed < (ulong *)(uint)delayTicks)
             );
     tickHi = *(uint16_t far *)((uint8_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs) +  2);

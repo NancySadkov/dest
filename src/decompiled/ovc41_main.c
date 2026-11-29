@@ -995,7 +995,7 @@ void __cdecl16far ovc41_usesBiosKeyAvail(uint8_t dir,uint16_t coarse)
       if (8 < GfxRndSeed2) {
         bigcompFrame = 0;
         ovr_draw_toolbarLabels();
-        ovr_attact_usesAgntFlag1();
+        ovr_attact_refreshAgentState();
         GfxRndSeed2 = GfxRndSeed2 - 8;
         dir = 0xff;
       }
@@ -1004,7 +1004,7 @@ void __cdecl16far ovc41_usesBiosKeyAvail(uint8_t dir,uint16_t coarse)
       if ((int16_t)(GfxRndSeed + 0x11) < 0x94) {
         bigcompFrame = 2;
         ovr_draw_toolbarLabels();
-        ovr_attact_usesAgntFlag1();
+        ovr_attact_refreshAgentState();
         GfxRndSeed = GfxRndSeed + 0x10;
         dir = 0xff;
       }
@@ -1013,7 +1013,7 @@ void __cdecl16far ovc41_usesBiosKeyAvail(uint8_t dir,uint16_t coarse)
       if ((int16_t)(GfxRndSeed2 + 8) <= 0x39) {
         bigcompFrame = 4;
         ovr_draw_toolbarLabels();
-        ovr_attact_usesAgntFlag1();
+        ovr_attact_refreshAgentState();
         GfxRndSeed2 = GfxRndSeed2 + 8;
         dir = 0xff;
       }
@@ -1022,7 +1022,7 @@ void __cdecl16far ovc41_usesBiosKeyAvail(uint8_t dir,uint16_t coarse)
       if ((int16_t)(GfxRndSeed + 0xffef) >= 0) {
         bigcompFrame = 6;
         ovr_draw_toolbarLabels();
-        ovr_attact_usesAgntFlag1();
+        ovr_attact_refreshAgentState();
         GfxRndSeed = GfxRndSeed - 0x10;
         dir = 0xff;
       }
@@ -1035,28 +1035,28 @@ void __cdecl16far ovc41_usesBiosKeyAvail(uint8_t dir,uint16_t coarse)
       if (GfxRndSeed2 == 0) return;
       bigcompFrame = 0;
       ovr_draw_toolbarLabels();
-      ovr_attact_usesAgntFlag1();
+      ovr_attact_refreshAgentState();
       GfxRndSeed2--;
       break;
     case 1:
       if (0x94 <= (int16_t)(GfxRndSeed + 5)) return;
       bigcompFrame = 2;
       ovr_draw_toolbarLabels();
-      ovr_attact_usesAgntFlag1();
+      ovr_attact_refreshAgentState();
       GfxRndSeed = GfxRndSeed + 4;
       break;
     case 2:
       if (0x39 < (int16_t)(GfxRndSeed2 + 1)) return;
       bigcompFrame = 4;
       ovr_draw_toolbarLabels();
-      ovr_attact_usesAgntFlag1();
+      ovr_attact_refreshAgentState();
       GfxRndSeed2++;
       break;
     case 3:
       if ((int16_t)GfxRndSeed < 6) return;
       bigcompFrame = 6;
       ovr_draw_toolbarLabels();
-      ovr_attact_usesAgntFlag1();
+      ovr_attact_refreshAgentState();
       GfxRndSeed = GfxRndSeed - 4;
       break;
     }

@@ -251,7 +251,7 @@ L_main_07BF:
       else if (key < 0x4101) {
         if (key == 0x3b00) {
 L_main_0525:
-          ovr_attact_usesAgntFlag1();
+          ovr_attact_refreshAgentState();
           ovr_uiMainMenu();
         }
         else if (key == 0x3f00) {

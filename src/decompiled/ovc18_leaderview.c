@@ -301,13 +301,13 @@ void __cdecl16far ovc18_checkFortressPlacement(char strongholdKind)
     }
   }
   if (strongholdKind == '\x02') {
-    entityIndex = ovr_constr_usesGMapFlags(GfxRndSeed - 2,GfxRndSeed2,(char)GfxRndSeed2);
+    entityIndex = ovr_constr_checkPlacement(GfxRndSeed - 2,GfxRndSeed2,(char)GfxRndSeed2);
     if ((((entityIndex & 0xff) == 0) ||
-        (entityIndex = ovr_constr_usesGMapFlags(GfxRndSeed - 1,GfxRndSeed2,(char)GfxRndSeed2),
+        (entityIndex = ovr_constr_checkPlacement(GfxRndSeed - 1,GfxRndSeed2,(char)GfxRndSeed2),
         (entityIndex & 0xff) == 0)) ||
-       ((entityIndex = ovr_constr_usesGMapFlags(GfxRndSeed,GfxRndSeed2,(char)GfxRndSeed2),
+       ((entityIndex = ovr_constr_checkPlacement(GfxRndSeed,GfxRndSeed2,(char)GfxRndSeed2),
         (entityIndex & 0xff) == 0 ||
-        (entityIndex = ovr_constr_usesGMapFlags(GfxRndSeed + 1,GfxRndSeed2,(char)GfxRndSeed2),
+        (entityIndex = ovr_constr_checkPlacement(GfxRndSeed + 1,GfxRndSeed2,(char)GfxRndSeed2),
         (entityIndex & 0xff) == 0)))) {
       ovr_stats_openCastlePanel();
       bufPtr = &stk_ffea;
@@ -326,9 +326,9 @@ void __cdecl16far ovc18_checkFortressPlacement(char strongholdKind)
     }
   }
   else {
-    entityIndex = ovr_constr_usesGMapFlags(GfxRndSeed - 1,GfxRndSeed2,(char)GfxRndSeed2);
+    entityIndex = ovr_constr_checkPlacement(GfxRndSeed - 1,GfxRndSeed2,(char)GfxRndSeed2);
     if (((entityIndex & 0xff) == 0) ||
-       (entityIndex = ovr_constr_usesGMapFlags(GfxRndSeed,GfxRndSeed2,(char)GfxRndSeed2),
+       (entityIndex = ovr_constr_checkPlacement(GfxRndSeed,GfxRndSeed2,(char)GfxRndSeed2),
        (entityIndex & 0xff) == 0)) {
       ovr_stats_openCastlePanel();
       bufPtr = &stk_ffea;
@@ -596,20 +596,20 @@ byte __cdecl16far ovc18_usesAlignUp4(void)
       return 0;
     }
   }
-  ok = ovr_constr_usesGMapFlags(GfxRndSeed + -1,GfxRndSeed2,0);
+  ok = ovr_constr_checkPlacement(GfxRndSeed + -1,GfxRndSeed2,0);
   blocked = ((ok & 0xff) == 0);
   if (blocked == false) {
-    ok = ovr_constr_usesGMapFlags(GfxRndSeed,GfxRndSeed2,0);
+    ok = ovr_constr_checkPlacement(GfxRndSeed,GfxRndSeed2,0);
     blocked = ((ok & 0xff) == 0);
   }
   if (blocked) {
     return 0;
   }
   if (CurPartySlot == 1) {
-    ok = ovr_constr_usesGMapFlags(GfxRndSeed + -2,GfxRndSeed2,0);
+    ok = ovr_constr_checkPlacement(GfxRndSeed + -2,GfxRndSeed2,0);
     blocked = ((ok & 0xff) == 0);
     if (blocked == false) {
-      ok = ovr_constr_usesGMapFlags(GfxRndSeed + 1,GfxRndSeed2,0);
+      ok = ovr_constr_checkPlacement(GfxRndSeed + 1,GfxRndSeed2,0);
       blocked = ((ok & 0xff) == 0);
     }
     if (blocked) {

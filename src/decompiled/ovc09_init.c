@@ -399,7 +399,7 @@ void __cdecl16far init_rebuildMapFlags(void)
    thunk table): this is the map builder, called from 3381:2101 during init.
 
    Verified against tmp/o09_08dc.txt, 1,290 instructions, 60 calls: 43 ovr_randBelow,
-   6 constr_usesGMapFlags, 2 constr_usesGMapFlags2, 2 _fsetmem, 6 near
+   6 constr_checkPlacement, 2 constr_usesGMapFlags2, 2 _fsetmem, 6 near
    (init_rebuildMapFlags x2, init_usesRandBelow2, init_getMapFlags x2, init_rebuildAllDirectionFlags).
    The three grids are three views of one 60x148 map: GMapCells signed bytes (stride 148),
    GMapFlags words, GUnitGrid words transposed (GUnitGrid[col][row], stride 60). */
@@ -559,14 +559,14 @@ void __cdecl16far init_textFilename(void)
 
       if (h > 0x6a) {
         r = (uint16_t)ovr_randBelow(4);
-        if ((r == 2 || r == 3) && constr_usesGMapFlags((int)row,(int)col) != 0) {
+        if ((r == 2 || r == 3) && constr_checkPlacement((int)row,(int)col) != 0) {
           GUnitGrid[col][row] = (short)((uint16_t)ovr_randBelow(9) + 0x67);
         }
       }
       else if (h > 0x55) {
         r = (uint16_t)ovr_randBelow(4);
         if (r == 1) {
-          if (constr_usesGMapFlags((int)row,(int)col) != 0) {
+          if (constr_checkPlacement((int)row,(int)col) != 0) {
             if ((uint16_t)ovr_randBelow(2) == 0) {
               GUnitGrid[col][row] = (short)((uint16_t)ovr_randBelow(6) + 0x3d);
             }
@@ -576,7 +576,7 @@ void __cdecl16far init_textFilename(void)
           }
         }
         else if (r == 3) {
-          if (constr_usesGMapFlags((int)row,(int)col) != 0) {
+          if (constr_checkPlacement((int)row,(int)col) != 0) {
             GUnitGrid[col][row] = (short)((uint16_t)ovr_randBelow(9) + 0x67);
           }
         }
@@ -585,7 +585,7 @@ void __cdecl16far init_textFilename(void)
         /* 0x113e..0x1180: three tests in sequence - randBelow(4) == 3, the placement check,
            then randBelow(2) != 0.  The third test was missing from this body. */
         if (((uint16_t)ovr_randBelow(4) == 3) &&
-            (constr_usesGMapFlags((int)row,(int)col) != 0) &&
+            (constr_checkPlacement((int)row,(int)col) != 0) &&
             ((uint16_t)ovr_randBelow(2) != 0)) {
           GUnitGrid[col][row] = (short)((uint16_t)ovr_randBelow(9) + 0x67);
         }
@@ -595,7 +595,7 @@ void __cdecl16far init_textFilename(void)
         if (r == 1) {
           GUnitGrid[col][row] = (short)((uint16_t)ovr_randBelow(6) + 0x3d);
         }
-        else if (r == 3 && constr_usesGMapFlags((int)row,(int)col) != 0) {
+        else if (r == 3 && constr_checkPlacement((int)row,(int)col) != 0) {
           GUnitGrid[col][row] = (short)((uint16_t)ovr_randBelow(9) + 0x67);
         }
       }
@@ -612,7 +612,7 @@ void __cdecl16far init_textFilename(void)
         }
         /* 0x12df: r == 3 tests the placement first, then a randBelow(2) == 0 gate, and only then
            draws the tile; the gate was missing from this body. */
-        else if ((r == 3) && (constr_usesGMapFlags((int)row,(int)col) != 0) &&
+        else if ((r == 3) && (constr_checkPlacement((int)row,(int)col) != 0) &&
                  ((uint16_t)ovr_randBelow(2) == 0)) {
           GUnitGrid[col][row] = (short)((uint16_t)ovr_randBelow(9) + 0x67);
         }

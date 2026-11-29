@@ -345,7 +345,7 @@ void __cdecl16far attact_usesSquareRecCount2(void)
 
 /* [R6] touches AgntFlag1, AgntCount */
 
-void __cdecl16far attact_usesAgntFlag1(void)
+void __cdecl16far attact_refreshAgentState(void)
 
 {
   bool recomputed;
@@ -409,7 +409,7 @@ void __cdecl16far attact_usesAgntFlag1(void)
 
 /* 3f0b:082f */
 ulong * __cdecl16far
-attact_usesBDADailyTimeCounter(ulong *retStorage,ulong prevTick,uint16_t arg3)
+attact_tickDelta(ulong *retStorage,ulong prevTick,uint16_t arg3)
 
 {
   uint tickNow;             /* the current BDA tick */
@@ -734,8 +734,8 @@ void __cdecl16far attact_usesAlignUp42(void)
   byte defByte;
   undefined1 flag4000;
   
-  /* 0x108b: call 0x685 - attact_usesAgntFlag1, no arguments. */
-  attact_usesAgntFlag1();
+  /* 0x108b: call 0x685 - attact_refreshAgentState, no arguments. */
+  attact_refreshAgentState();
   reported = 0x0;
   _fmemset(MK_FP(_SS, &zeroScratch), 0, 5);
   GGameState = 0x3f;

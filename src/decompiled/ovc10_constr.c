@@ -317,7 +317,7 @@ void __cdecl16far constr_usesScreenOriginY(uint16_t rect,uint16_t type,uint16_t 
   uint cellFlags;           /* constr_getFlagsAtOffset's word */
   uint leftRes;             /* the left column's constr_compute2 result */
   uint rightRes;            /* the right column's constr_compute2 result */
-  uint mapRes;              /* constr_usesGMapFlags' verdict */
+  uint mapRes;              /* constr_checkPlacement' verdict */
   undefined1 extraout_AH;
   uint16_t sq;
   uint16_t col;
@@ -343,22 +343,22 @@ void __cdecl16far constr_usesScreenOriginY(uint16_t rect,uint16_t type,uint16_t 
       if ((cellFlags & 4) == 0) {
         fillColor = constr_compute2(cell,cellNext,(uint8_t)cellR2,flags,2);
         fillColor = fillColor & 0xff;
-        ovr_ovc07_usesBiosReadKey
+        ovr_ovc07_fillTriangle
                   (*(int *)(&mapSquareLeftX[sq]),ScreenOriginY[0] - smoothL,*(int *)(&mapSquareRightX[sq]),ScreenOriginY[0] - smoothR,*(int *)(&mapSquareRightX[sq]),0x96,fillColor,(brect_t *)CONCAT22(type,rect),0,0,0,0,0,0);
         leftRes = constr_compute2((uint8_t)cellL2,(uint8_t)cellR2,cell,flags,1);
-        ovr_ovc07_usesBiosReadKey
+        ovr_ovc07_fillTriangle
                   (*(int *)(&mapSquareLeftX[sq]),ScreenOriginY[0] - smoothL,*(int *)(&mapSquareLeftX[sq]),0x96,*(int *)(&mapSquareRightX[sq]),0x96,leftRes & 0xff,(brect_t *)CONCAT22(type,rect),0,0,0,0,0,0);
       }
       else {
         fillColor = constr_compute2(cell,cellNext,(uint8_t)cellL2,flags,1);
         fillColor = fillColor & 0xff;
-        ovr_ovc07_usesBiosReadKey
+        ovr_ovc07_fillTriangle
                   (*(int *)(&mapSquareLeftX[sq]),ScreenOriginY[0] - smoothL,*(int *)(&mapSquareRightX[sq]),ScreenOriginY[0] - smoothR,*(int *)(&mapSquareLeftX[sq]),0x96,fillColor,(brect_t *)CONCAT22(type,rect),0,0,0,0,0,0);
         rightRes = constr_compute2((uint8_t)cellL2,(uint8_t)cellR2,cellNext,flags,2);
-        ovr_ovc07_usesBiosReadKey
+        ovr_ovc07_fillTriangle
                   (*(int *)(&mapSquareRightX[sq]),ScreenOriginY[0] - smoothR,*(int *)(&mapSquareLeftX[sq]),0x96,*(int *)(&mapSquareRightX[sq]),0x96,rightRes & 0xff,(brect_t *)CONCAT22(type,rect),0,0,0,0,0,0);
       }
-      mapRes = constr_usesGMapFlags(col + GfxRndSeed,GfxRndSeed2);
+      mapRes = constr_checkPlacement(col + GfxRndSeed,GfxRndSeed2);
       if ((char)mapRes != '\0') {
         ovr_ovc07_usesLDIV_at_
                   (*(int *)(&mapSquareLeftX[sq]),ScreenOriginY[0] - smoothL,*(int *)(&mapSquareRightX[sq]),ScreenOriginY[0] - smoothR,(char)fillColor + 0xfe,(brect_t *)rect,0);
@@ -565,7 +565,7 @@ void __cdecl16far constr_usesAgnt_clear(void)
             sqRight = *(int *)(&mapSquareRightX[sq]);
             topY = ((uint16_t *)ScreenOriginY)[row] - smoothTL;
             sqLeftX = *(int *)(&mapSquareLeftX[sq]);
-            ovr_ovc07_usesBiosReadKey
+            ovr_ovc07_fillTriangle
                       (*(int *)((int)&AgntAnms[0x5d].sx + 1 + sq * 2),
                        ((uint16_t *)ScreenOriginX)[row] - smoothBL,sqLeftX,topY,sqRight,scrY,
                        shadeVal & 0xff,BlitRects,(char)sqLeftX,(char)topY,(char)sqRight,(char)scrY,
@@ -576,7 +576,7 @@ void __cdecl16far constr_usesAgnt_clear(void)
             sqRight = *(int *)(&mapSquareRightX[sq]);
             brX = ((uint16_t *)ScreenOriginX)[row] - smoothBR;
             sqBottomY = *(int *)(&mapSquareBottomY[sq]);
-            ovr_ovc07_usesBiosReadKey
+            ovr_ovc07_fillTriangle
                       (*(int *)((int)&AgntAnms[0x5d].sx + 1 + sq * 2),
                        ((uint16_t *)ScreenOriginX)[row] - smoothBL,sqBottomY,brX,sqRight,scrY,
                        shadeVal & 0xff,BlitRects,(char)sqBottomY,(char)brX,(char)sqRight,(char)scrY,
@@ -589,7 +589,7 @@ void __cdecl16far constr_usesAgnt_clear(void)
             sqRight = *(int *)(&mapSquareRightX[sq]);
             brX = ((uint16_t *)ScreenOriginX)[row] - smoothBR;
             sqBottomY = *(int *)(&mapSquareBottomY[sq]);
-            ovr_ovc07_usesBiosReadKey
+            ovr_ovc07_fillTriangle
                       (*(int *)((int)&AgntAnms[0x5d].sx + 1 + sq * 2),
                        ((uint16_t *)ScreenOriginX)[row] - smoothBL,sqBottomY,brX,sqRight,scrY,
                        shadeVal & 0xff,BlitRects,(char)sqBottomY,(char)brX,(char)sqRight,(char)scrY,
@@ -600,7 +600,7 @@ void __cdecl16far constr_usesAgnt_clear(void)
             sqRight = *(int *)(&mapSquareRightX[sq]);
             topY = ((uint16_t *)ScreenOriginY)[row] - smoothTL;
             sqLeftX = *(int *)(&mapSquareLeftX[sq]);
-            ovr_ovc07_usesBiosReadKey
+            ovr_ovc07_fillTriangle
                       (*(int *)((int)&AgntAnms[0x5d].sx + 1 + sq * 2),
                        ((uint16_t *)ScreenOriginX)[row] - smoothBL,sqLeftX,topY,sqRight,scrY,
                        shadeVal & 0xff,BlitRects,(char)sqLeftX,(char)topY,(char)sqRight,(char)scrY,
@@ -613,7 +613,7 @@ void __cdecl16far constr_usesAgnt_clear(void)
           sqRight = *(int *)(&mapSquareLeftX[sq]);
           brX = ((uint16_t *)ScreenOriginX)[row] - smoothBR;
           sqBottomY = *(int *)(&mapSquareBottomY[sq]);
-          ovr_ovc07_usesBiosReadKey
+          ovr_ovc07_fillTriangle
                     (*(int *)((int)&AgntAnms[0x5d].sx + 1 + sq * 2),
                      ((uint16_t *)ScreenOriginX)[row] - smoothBL,sqBottomY,brX,sqRight,scrY,
                      shadeVal & 0xff,BlitRects,(char)sqBottomY,(char)brX,(char)sqRight,(char)scrY,
@@ -623,7 +623,7 @@ void __cdecl16far constr_usesAgnt_clear(void)
           sqRight = *(int *)(&mapSquareRightX[sq]);
           topY = ((uint16_t *)ScreenOriginY)[row] - smoothTL;
           sqLeftX = *(int *)(&mapSquareLeftX[sq]);
-          ovr_ovc07_usesBiosReadKey
+          ovr_ovc07_fillTriangle
                     (*(int *)(&mapSquareBottomY[sq]),((uint16_t *)ScreenOriginX)[row] - smoothBR,
                      sqLeftX,topY,sqRight,scrY,shadeVal & 0xff,BlitRects,(char)sqLeftX,(char)topY,
                      (char)sqRight,(char)scrY,(char)shadeVal,0x40);
@@ -634,7 +634,7 @@ void __cdecl16far constr_usesAgnt_clear(void)
           sqRight = *(int *)(&mapSquareRightX[sq]);
           topY = ((uint16_t *)ScreenOriginY)[row] - smoothTL;
           sqLeftX = *(int *)(&mapSquareLeftX[sq]);
-          ovr_ovc07_usesBiosReadKey
+          ovr_ovc07_fillTriangle
                     (*(int *)(&mapSquareBottomY[sq]),((uint16_t *)ScreenOriginX)[row] - smoothBR,
                      sqLeftX,topY,sqRight,scrY,shadeVal & 0xff,BlitRects,(char)sqLeftX,(char)topY,
                      (char)sqRight,(char)scrY,(char)shadeVal,0x40);
@@ -643,7 +643,7 @@ void __cdecl16far constr_usesAgnt_clear(void)
           sqRight = *(int *)(&mapSquareLeftX[sq]);
           brX = ((uint16_t *)ScreenOriginX)[row] - smoothBR;
           sqBottomY = *(int *)(&mapSquareBottomY[sq]);
-          ovr_ovc07_usesBiosReadKey
+          ovr_ovc07_fillTriangle
                     (*(int *)((int)&AgntAnms[0x5d].sx + 1 + sq * 2),
                      ((uint16_t *)ScreenOriginX)[row] - smoothBL,sqBottomY,brX,sqRight,scrY,
                      shadeVal & 0xff,BlitRects,(char)sqBottomY,(char)brX,(char)sqRight,(char)scrY,
@@ -1170,39 +1170,39 @@ void __cdecl16far constr_usesBlitGfxRect2(void)
             packed = CONCAT22(1,tileFlags) & 0xffff00ff;
             packWord = (ulong)CONCAT12(cornerBL,cornerTR) & 0xffff00ff;
             piece = constr_compute1(cornerTL,(uint8_t)packWord,(uint8_t)(packWord >> 0x10),(byte)packed,(byte)(packed >> 0x10),0,0,0);
-            ovr_ovc07_usesBiosReadKey
+            ovr_ovc07_fillTriangle
                       (((uint16_t *)SquareTopY)[sq],((uint16_t *)RowScreenX)[dy] - smoothBL,((uint16_t *)SquareLeftX)[sq],((uint16_t *)RowScreenY)[dy] - smoothTL,((uint16_t *)SquareRightX)[sq],((uint16_t *)RowScreenY)[dy] - smoothTR,piece & 0xff,BlitRects + 3,(char)((uint16_t *)SquareLeftX)[sq],0,0,0,0,0);
             piece = constr_compute1(cornerBL,cornerBR,cornerTR,flagsLo,2,0,0,0);
-            ovr_ovc07_usesBiosReadKey
+            ovr_ovc07_fillTriangle
                       (((uint16_t *)SquareTopY)[sq],((uint16_t *)RowScreenX)[dy] - smoothBL,((uint16_t *)SquareBottomY)[sq],((uint16_t *)RowScreenX)[dy] - smoothBR,((uint16_t *)SquareRightX)[sq],((uint16_t *)RowScreenY)[dy] - smoothTR,piece & 0xff,BlitRects + 3,(char)((uint16_t *)SquareBottomY)[sq],0,0,0,0,0);
           }
           else {
             packWord = CONCAT22(2,piece) & 0xffff00ff;
             piece = constr_compute1(cornerBL,cornerBR,(uint8_t)cornerTR,(byte)packWord,(byte)(packWord >> 0x10),0,0,0);
-            ovr_ovc07_usesBiosReadKey
+            ovr_ovc07_fillTriangle
                       (((uint16_t *)SquareTopY)[sq],((uint16_t *)RowScreenX)[dy] - smoothBL,((uint16_t *)SquareBottomY)[sq],((uint16_t *)RowScreenX)[dy] - smoothBR,((uint16_t *)SquareRightX)[sq],((uint16_t *)RowScreenY)[dy] - smoothTR,piece & 0xff,BlitRects + 3,(char)((uint16_t *)SquareBottomY)[sq],0,0,0,0,0);
             piece = constr_compute1(cornerTL,cornerTR,cornerBL,flagsLo,1,0,0,0);
-            ovr_ovc07_usesBiosReadKey
+            ovr_ovc07_fillTriangle
                       (((uint16_t *)SquareTopY)[sq],((uint16_t *)RowScreenX)[dy] - smoothBL,((uint16_t *)SquareLeftX)[sq],((uint16_t *)RowScreenY)[dy] - smoothTL,((uint16_t *)SquareRightX)[sq],((uint16_t *)RowScreenY)[dy] - smoothTR,piece & 0xff,BlitRects + 3,(char)((uint16_t *)SquareLeftX)[sq],0,0,0,0,0);
           }
         }
         else if ((int)column < 0) {
           packWord = CONCAT22(1,piece) & 0xffff00ff;
           piece = constr_compute1(cornerBL,cornerBR,cornerTL,(byte)packWord,(byte)(packWord >> 0x10),0,0,0);
-          ovr_ovc07_usesBiosReadKey
+          ovr_ovc07_fillTriangle
                     (((uint16_t *)SquareTopY)[sq],((uint16_t *)RowScreenX)[dy] - smoothBL,((uint16_t *)SquareBottomY)[sq],((uint16_t *)RowScreenX)[dy] - smoothBR,((uint16_t *)SquareLeftX)[sq],((uint16_t *)RowScreenY)[dy] - smoothTL,piece & 0xff,BlitRects + 3,(char)((uint16_t *)SquareBottomY)[sq],0,0,0,0,0);
           piece = constr_compute1(cornerTL,cornerTR,cornerBR,flagsLo,2,0,0,0);
-          ovr_ovc07_usesBiosReadKey
+          ovr_ovc07_fillTriangle
                     (((uint16_t *)SquareBottomY)[sq],((uint16_t *)RowScreenX)[dy] - smoothBR,((uint16_t *)SquareLeftX)[sq],((uint16_t *)RowScreenY)[dy] - smoothTL,((uint16_t *)SquareRightX)[sq],((uint16_t *)RowScreenY)[dy] - smoothTR,piece & 0xff,BlitRects + 3,(char)((uint16_t *)SquareLeftX)[sq],0,0,0,0,0);
         }
         else {
           packed = CONCAT22(2,piece) & 0xffff00ff;
           packWord = (ulong)CONCAT12(cornerBR,cornerTR) & 0xffff00ff;
           piece = constr_compute1(cornerTL,(uint8_t)packWord,(uint8_t)(packWord >> 0x10),(byte)packed,(byte)(packed >> 0x10),0,0,0);
-          ovr_ovc07_usesBiosReadKey
+          ovr_ovc07_fillTriangle
                     (((uint16_t *)SquareBottomY)[sq],((uint16_t *)RowScreenX)[dy] - smoothBR,((uint16_t *)SquareLeftX)[sq],((uint16_t *)RowScreenY)[dy] - smoothTL,((uint16_t *)SquareRightX)[sq],((uint16_t *)RowScreenY)[dy] - smoothTR,piece & 0xff,BlitRects + 3,(char)((uint16_t *)SquareLeftX)[sq],0,0,0,0,0);
           piece = constr_compute1(cornerBL,cornerBR,cornerTL,flagsLo,1,0,0,0);
-          ovr_ovc07_usesBiosReadKey
+          ovr_ovc07_fillTriangle
                     (((uint16_t *)SquareTopY)[sq],((uint16_t *)RowScreenX)[dy] - smoothBL,((uint16_t *)SquareBottomY)[sq],((uint16_t *)RowScreenX)[dy] - smoothBR,((uint16_t *)SquareLeftX)[sq],((uint16_t *)RowScreenY)[dy] - smoothTL,piece & 0xff,BlitRects + 3,(char)((uint16_t *)SquareBottomY)[sq],0,0,0,0,0);
         }
       }
@@ -1360,22 +1360,22 @@ void __cdecl16far constr_usesBlitGfxRect2(void)
         if ((tileFlags & 4) == 0) {
           fillColor = constr_compute2(cornerBL,cornerBR,cornerTR,flagsLo,2);
           fillColor = fillColor & 0xff;
-          ovr_ovc07_usesBiosReadKey
+          ovr_ovc07_fillTriangle
                     (((uint16_t *)SquareLeftX)[sq],RowScreenY[0] - smoothLeft,((uint16_t *)SquareRightX)[sq],RowScreenY[0] - smoothRight,((uint16_t *)SquareRightX)[sq],0x36,fillColor,BlitRects + 3,(char)((uint16_t *)SquareRightX)[sq],0,0,0,0,0);
           fillPiece = constr_compute2(cornerTL,cornerTR,cornerBL,flagsLo,1);
-          ovr_ovc07_usesBiosReadKey
+          ovr_ovc07_fillTriangle
                     (((uint16_t *)SquareLeftX)[sq],RowScreenY[0] - smoothLeft,((uint16_t *)SquareLeftX)[sq],0x36,((uint16_t *)SquareRightX)[sq],0x36,fillPiece & 0xff,BlitRects + 3,(char)((uint16_t *)SquareLeftX)[sq],0,0,0,0,0);
         }
         else {
           fillColor = constr_compute2(cornerBL,cornerBR,cornerTL,flagsLo,1);
           fillColor = fillColor & 0xff;
-          ovr_ovc07_usesBiosReadKey
+          ovr_ovc07_fillTriangle
                     (((uint16_t *)SquareLeftX)[sq],RowScreenY[0] - smoothLeft,((uint16_t *)SquareRightX)[sq],RowScreenY[0] - smoothRight,((uint16_t *)SquareLeftX)[sq],0x36,fillColor,BlitRects + 3,(char)((uint16_t *)SquareRightX)[sq],0,0,0,0,0);
           fillPiece = constr_compute2(cornerTL,cornerTR,cornerBR,flagsLo,2);
-          ovr_ovc07_usesBiosReadKey
+          ovr_ovc07_fillTriangle
                     (((uint16_t *)SquareRightX)[sq],RowScreenY[0] - smoothRight,((uint16_t *)SquareLeftX)[sq],0x36,((uint16_t *)SquareRightX)[sq],0x36,fillPiece & 0xff,BlitRects + 3,(char)((uint16_t *)SquareLeftX)[sq],0,0,0,0,0);
         }
-        mapFlagRes = constr_usesGMapFlags(column + GfxRndSeed,GfxRndSeed2);
+        mapFlagRes = constr_checkPlacement(column + GfxRndSeed,GfxRndSeed2);
         if ((char)mapFlagRes != '\0') {
           ovr_ovc07_usesLDIV_at_
                     (((uint16_t *)SquareLeftX)[sq],RowScreenY[0] - smoothLeft,((uint16_t *)SquareRightX)[sq],RowScreenY[0] - smoothRight,(char)fillColor + 0xff,(brect_t *)(BlitRects + 3),0);
@@ -1421,7 +1421,7 @@ void __cdecl16far constr_usesBlitGfxRect2(void)
 
 /* [R6] touches GMapFlags, GMapCells */
 
-uint __cdecl16far constr_usesGMapFlags(int x,int y)
+uint __cdecl16far constr_checkPlacement(int x,int y)
 
 {
   /* Re-derived: validates a 2x1 placement cell.  Returns 1 only when in bounds, both
