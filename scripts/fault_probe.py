@@ -1,18 +1,26 @@
 """Watch an image go from "waiting for a key" to wherever it goes, via the emulator channel.
 
-The rebuild runs (it never returns to DOS) and its DGROUP is at the runtime segment the link map
-predicts, relocated: the map's link-time 606B appears as 688E.  It blocks in the BIOS keyboard wait
-(CS=F000:CFA1, the int 16h idle loop) exactly like the original.  What differs is what happens
-when the key arrives:
+**Is the rebuild's `main` reached?  Yes, and the load delta explains why it looked otherwise.**
+`_MAIN` is at link-time `021B:000E` in REBUILT.MAP and DGROUP at `606B`; at run time DGROUP reads
+`688E`, so the load delta is `+0x823` and code runs at `021B + 0x823 = 0A3E`.  Setting
+`GGameState = 0x1234` as the first statement of `main` and reading `688E:2F13` back returned
+`0x1234`, so execution reaches `main` and `DS=688E` really is our DGROUP.  An earlier attempt that
+poked `MK_FP(0xB800,0) = 'Z'` and then read `B800:0000` found the DOSBox banner instead - a false
+negative from the video page, not evidence that `main` was unreachable.  Probe DGROUP, not video.
 
-    original   waits at F000:CFA1  ->  key 1  ->  mode 320x400, game running
-    rebuild    waits at F000:CFA1  ->  key 1  ->  CS=0000 IP=0005 DS=FFFF
+With the delta applied, the stack's far return `0a3e:0047` maps to link-time `021B:0047`, i.e.
+inside `main` (which starts at `000E`), so the block is downstream of a call made from `main` and
+`main`'s own return address is still on the stack - consistent with the call chain
+`main -> init_game -> ... -> biosReadKey`.
 
-CS=0000 IP=0005 is inside the interrupt vector table, the signature of an exception whose vector
-is null - an `int 0` (divide overflow) that jumps to a 0000:0000 handler and executes the IVT bytes,
-or an indirect call through a null far pointer. That is a real difference to chase, and this script
-is how to chase it: it reports the register set at every transition, so the last valid CS:IP before
-the fault is visible.
+The original blocks at the sound prompt: it prints `Sound (1. PC Speaker ...)` and waits.
+The rebuild blocks in a **blocking** `biosReadKey` before any console output: the BIOS keyboard
+ring buffer is empty (`40:1A == 40:1C`), so `biosKeyAvail()` is right and `init_base`'s drain loop
+exits immediately; the text buffer still holds the DOSBox banner, so `clrscr()`/`printf` were
+never reached.  None of `init_base`'s pre-output section (`init_check_mem`, `getcwd`,
+`init_strong_sav`) calls `biosReadKey`, so the read comes from an error path above it - `stExit`
+(ovc05_error.c:20) or `stshRead` (ovc17_stash.c:225) are the two that read a key without having
+printed.  Marking those the same way `main` was marked is the next measurement.
 
 Usage: python scripts/fault_probe.py <orig|ours> [keys...]
 """
