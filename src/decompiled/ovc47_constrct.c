@@ -445,23 +445,12 @@ void constrct_buildInfoText(int x,byte far *flag,int entityIdx,int arg4,int arg5
 
     if (done == 0) {
       /* ---- pass 1: ownership only (leaves 1-3), decoded exactly ---- */
-      /* Three image call sites in this function still have no body counterpart because the
-         audit cannot name their overlay yet - audit/overlay_segments.csv rows 01f8 and 01a8
-         are marked `resolved = no`, and unlike row 0198 (which resolved because one segment
-         had entries at all three offsets the image uses) each of these windows is used at a
-         single offset, 0x2a, so there is nothing to discriminate on.  Their shapes are known:
-
-           18e4  `push [bp-0x24]; lcall 0x1f8,0x2a`  - one word argument, the GUnits index,
-                 its result is shifted left by one for the 18f2 site; both feed the two `%d`
-                 arguments of the unitType == 2 arm ("visibility of %d squares n/s,
-                 %d squares e/w"), which is why that arm still passes `0,0`.
-           18f2  `push [bp-0x24]; lcall 0x1f8,0x2a`  - the same callee, doubled.
-           2780  `lcall 0x1a8,0x2a`  - no arguments, reached only when the BuildingTypes word
-                 at struct offset 0x13 has bit 2 set (`test word ptr es:[bx+0x121], 4`), and
-                 the function returns immediately afterwards.
-
-         Naming them needs the overlay loader's residency for this call site, which the audit
-         tables do not record. */
+      /* Three image call sites in this function still have no body counterpart; the detailed
+         reason (they are `int 3Fh` overlay-dispatch slots whose 3-byte payload the audit does
+         not decode) is recorded at the 0x2780 site in case 1.  In short: 0x18e4 takes the GUnits
+         index, 0x18f2 is the same callee doubled - they are the two `%d` values of the
+         unitType == 2 arm, which is why that arm still passes `0,0` - and 0x2780 takes no
+         arguments, discards its result and is gated on flags2 bit 2. */
       if (GUnits[unitIdx].unitType == 0xff) {
         /* leaf 3: the owner's sheet is rendered once, at y = 0x55 */
         res = ovr_fmVsprintf((char far *)"%s: Active party is %s the %s.",
@@ -553,14 +542,15 @@ void constrct_buildInfoText(int x,byte far *flag,int entityIdx,int arg4,int arg5
                     (uint16_t)ovr_ovc15_copyTextCapitalized(
                         (char far *)MK_FP((uint16_t)((uint32_t)bld->name >> 16),
                                           (uint16_t)bld->name)),bld->cost);
+          strcpy(outBuf,res);
         }
         else {
           res = ovr_fmVsprintf((char far *)"%s: Costs %d gold of income. Forges +%d weapons.",
                                (uint16_t)ovr_ovc15_copyTextCapitalized(
                                    (char far *)MK_FP((uint16_t)((uint32_t)bld->name >> 16),
                                                      (uint16_t)bld->name)),bld->cost,0);
+          strcpy(outBuf,res);
         }
-        strcpy(outBuf,res);
       }
       else if (bld->unitType == 0x1d) {
         if (bld->resource == 1) {
@@ -568,6 +558,7 @@ void constrct_buildInfoText(int x,byte far *flag,int entityIdx,int arg4,int arg5
                                (uint16_t)ovr_ovc15_copyTextCapitalized(
                                    (char far *)MK_FP((uint16_t)((uint32_t)bld->name >> 16),
                                                      (uint16_t)bld->name)),bld->cost);
+          strcpy(outBuf,res);
         }
         else {
           res = ovr_fmVsprintf(
@@ -575,8 +566,8 @@ void constrct_buildInfoText(int x,byte far *flag,int entityIdx,int arg4,int arg5
                     (uint16_t)ovr_ovc15_copyTextCapitalized(
                         (char far *)MK_FP((uint16_t)((uint32_t)bld->name >> 16),
                                           (uint16_t)bld->name)),bld->cost,0);
+          strcpy(outBuf,res);
         }
-        strcpy(outBuf,res);
       }
       else if (bld->unitType == 0xd) {
         if (bld->resource == 1) {
@@ -584,6 +575,7 @@ void constrct_buildInfoText(int x,byte far *flag,int entityIdx,int arg4,int arg5
                                (uint16_t)ovr_ovc15_copyTextCapitalized(
                                    (char far *)MK_FP((uint16_t)((uint32_t)bld->name >> 16),
                                                      (uint16_t)bld->name)),bld->cost);
+          strcpy(outBuf,res);
         }
         else {
           res = ovr_fmVsprintf(
@@ -591,8 +583,8 @@ void constrct_buildInfoText(int x,byte far *flag,int entityIdx,int arg4,int arg5
                     (uint16_t)ovr_ovc15_copyTextCapitalized(
                         (char far *)MK_FP((uint16_t)((uint32_t)bld->name >> 16),
                                           (uint16_t)bld->name)),bld->cost,0);
+          strcpy(outBuf,res);
         }
-        strcpy(outBuf,res);
       }
       else if (bld->unitType == 0xe) {
         /* GUESS: the trailing %d is an unproven field; the frame carries one extra word. */
@@ -992,8 +984,26 @@ void constrct_buildInfoText(int x,byte far *flag,int entityIdx,int arg4,int arg5
           ovr_say(res);
           ovr_inputUpdate(MessageDelay);
         }
-        /* GAP: `lcall 0x1a8,0x2a` at 0x2780 - the pair has no same-module vote and the co-residency
-           anchor maps it to ovc24_checkStrongholds, a 3-byte stub of the wrong module. */
+        /* GAP: `lcall 0x1a8,0x2a` at 0x2780, and `lcall 0x1f8,0x2a` at 0x18e4/0x18f2 in the
+           unitType == 2 arm.  The earlier note here called the target "a 3-byte stub of the
+           wrong module"; that was the wrong model.  The slots are not `jmp far` thunks at all:
+           ovl.c installs the overlay dispatcher at vector 0x3F (`uRam00000064 = 0x3f;
+           uRam00000066 = 0x2272`), and every candidate slot is `int 3Fh` plus a 3-byte payload:
+
+             2342:002a  cd 3f 82 03 00
+             2379:002a  cd 3f 2e 11 00
+             23b6:002a  cd 3f 00 00 00
+
+           So the callee is whatever the payload resolves to, and the audit's names for these
+           slots (`ovr_ovc18_textTypeLen`, `ovr_ovc24_checkStrongholds`, `ovr_unit_buildingValue`)
+           come from co-residency heuristics, not from decoding that payload.  Narrowing the
+           window by this module's own fixup targets leaves 2342/2379/23b6 for 0x1f8 and
+           2342/2379 for 0x1a8 - which does not reduce to one either.  The call shapes are
+           known (0x18e4 takes the GUnits index and returns a word that the arm uses as
+           "%d squares n/s", 0x18f2 the same callee doubled for "e/w"; 0x2780 takes no
+           arguments, discards its result and is gated on BuildingTypes[..].flags2 bit 2,
+           the word at struct offset 0x13), but naming the callee needs the payload decoded,
+           so the calls stay out rather than being attributed to a guessed slot. */
         return;
       case 2:
         /* ---- repair (0x278b..0x291e) ---- */
