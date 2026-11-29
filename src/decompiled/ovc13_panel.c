@@ -139,7 +139,7 @@ void __cdecl16far ovc13_drawPanelEntitiesAll(void)
 
 {
   /* Re-derived: the unfiltered twin of ovc13_drawPanelEntities - every entity is considered,
-     with ovc13_usesEntities as an extra gate.  The exported `AgntGs[iStack_c].ai` read used an
+     with ovc13_usesEntities as an extra gate.  The exported `AgntGs[<stack slot>].ai` read used an
      uninitialised local; the identical expression later in the loop reads the entity's
      base.gindex, which is what it means. */
   int rowY;
@@ -666,7 +666,7 @@ void __cdecl16far ovc13_drawWindowEntities(void)
   /* Re-derived: the window twin of ovc13_usesScreenY2 - the same state-coloured bar (0xef
      present, 0xeb moving, 0xee flag bit, 0xff/0xea own/other AI when the pixel underneath is not
      already one of those) plus a 0xec bar one pixel to its right, inside the
-     Seed_2000_d110/d10e window and using BlitRects[0].  The exported `AgntGs[iStack_c].ai` read
+     Seed_2000_d110/d10e window and using BlitRects[0].  The exported `AgntGs[<stack slot>].ai` read
      used an uninitialised local; the identical expression later in the loop reads the entity's
      base.gindex, which is what it means. */
   uint entX;

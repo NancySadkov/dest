@@ -562,7 +562,7 @@ uint16_t __cdecl16far ovc28_usesScreenMode(far_t entries,uint count)
   /* Re-derived: maps the mouse position onto a menu entry or the two top-bar buttons, returning
      0 when nothing was hit, 0xff / 0xfe for the bar, or the item index.  Every exit writes only AL
      - the exported CONCAT11(0x24, ...) high byte was stale AH (the only AH write is `mov ah,0`;
-     the div instructions can leave a quotient there) and the single caller reads (char)uVar4. */
+     the div instructions can leave a quotient there) and the single caller reads its low byte. */
   uint16_t result;
   uint index;
   int *entryPtr;

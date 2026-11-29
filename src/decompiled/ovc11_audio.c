@@ -219,8 +219,8 @@ uint __cdecl16far audio_isPlaying(void)
        return 0
 
      with `mov al,1` at 0x2C711/0x2C726 and `mov al,0` at 0x2C72A.  The exported
-     `extraout_AH` / `in_AX` pseudo-registers were stale-High-byte artifacts, and the
-     `in_AX == 1` test after the second call was testing that stale value instead of
+     `extraout_AH` / `AX` pseudo-registers were stale-High-byte artifacts, and the
+     `AX == 1` test after the second call was testing that stale value instead of
      `midGetSequenceStatus()`'s own return (the original compares `ax` right after the
      lcall, 0x2C721). */
   if (SfxRunning != '\0') {

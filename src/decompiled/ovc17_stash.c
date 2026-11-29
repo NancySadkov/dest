@@ -417,7 +417,7 @@ uint8_t * __cdecl16far stshRealloc(uint32_t oldblock,uint32_t nbytes)
   undefined1 extraout_AH;
   uint oomFlag;
   int in_DX;
-  int segWord;              /* the segment in_DX after each alloc attempt */
+  int segWord;              /* the segment left in DX after each alloc attempt */
   uint32_t r;
   
   if (oldblock == 0) {
@@ -459,7 +459,7 @@ far_t * __cdecl16far fmMalloc(far_t *retStorage,uint32_t nbytes)
   far_t *pfVar1;
   uint recovered;
   int in_DX;
-  int allocSeg;             /* the segment in_DX after each alloc attempt */
+  int allocSeg;             /* the segment left in DX after each alloc attempt */
   ulong argPack;            /* the caller's packed argument */
   ulong allocPack;         /* the packed value the retry loop carries */
   uint16_t mallocSeg;

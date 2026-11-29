@@ -316,7 +316,7 @@ void __cdecl16far ovc42_usesGfxRndSeed(void)
 {
   /* Re-derived: walks a 21 x 23 window around the cursor and, for every cell whose construction
      flags are set, replaces the stored unit index by bldType + the building's halfWidth.  The
-     exported uVar4 segment half was dead. */
+     exported segment half was dead. */
   byte bldType;
   int dx;
   int dy;

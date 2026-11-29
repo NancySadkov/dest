@@ -100,7 +100,7 @@ bldng_buildMenuEntries(uint32_t bldTypes,far_t entries,int count,uint8_t partyIn
      parallel entries array) by BuildingTypes[usesGStrangeTable(bldTypes[i])].word at
      +0x125 ascending; then each entry's first byte is set to 0x40 when the party can
      afford it and 0x25 otherwise.  bldTypesOfs / entries.ofs are loop invariants and are
-     hoisted out of the loops; the two dead segment copies (uVar14, uVar15) and the
+     hoisted out of the loops; the two dead segment copies and the
      constant-pointer comparison helper are gone. */
   int bldTypesOfs;
   uint tableIdx;

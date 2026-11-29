@@ -759,7 +759,7 @@ unit_usesEntities(char state,int entityIndex,uint16_t unitFlags,uint16_t unitFla
   /* Re-derived: clears the low three bits of the entity's +0x33 flags byte, then for state 3 sets
      bit 0 and for state 4 sets bit 1, copies the entity's x/y into targetX/targetY and clears bit
      2; both then hand off to attact_usesEntities.  State 2 does nothing beyond the clear.  The
-     exported uVar3/uVar4 segment halves were dead. */
+     exported segment halves were dead. */
   byte *flagsPtr;
   uint16_t entY;
 

@@ -1427,8 +1427,8 @@ uint __cdecl16far constr_usesGMapFlags(int x,int y)
   /* Re-derived: validates a 2x1 placement cell.  Returns 1 only when in bounds, both
      map-flag words have their low two bits clear, and the two GMapCells heights differ by
      less than 9; otherwise sets placementStatus (2 out of bounds, 1 blocked) and returns 0.
-     The exported `in_AX & 0xff00` / `CONCAT11(bVar4,1)` returns were stale-AH artifacts:
-     bVar4 is (byte)((max-min) >> 8) with max-min in 0..255, i.e. provably 0. */
+     The exported `AH & 0xff00` / `CONCAT11(<high byte>,1)` returns were stale-AH artifacts:
+     the high byte is (byte)((max-min) >> 8) with max-min in 0..255, i.e. provably 0. */
   short *flagPtr;
   int cellA;
   int cellB;
@@ -1475,7 +1475,7 @@ uint __cdecl16far constr_usesGMapFlags2(int x,int y)
      neighbours has the low two map-flag bits set, 1 when one of the two mask tests below is
      set, otherwise 2/3/4 by how far the two computed edge values are from 0xfa/0xf5.  Every
      return site writes only AL and the function contains no `mov ah`, so the exported
-     CONCAT11(uVar3,...) high bytes and extraout_AH locals were noise. */
+     the CONCAT11 high bytes and extraout_AH locals were noise. */
   short (*flags) [60] [148];
   uint cellFlags;
   uint neighbourFlags;

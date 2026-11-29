@@ -551,7 +551,7 @@ void __cdecl16far stshInitAudioAssets(char grab)
   long *plVar2;
   uint16_t freq;
   uint32_t *fileSizePtr;    /* ovr_stshFilesize's result */
-  int sizeHighA;            /* in_DX + (0xfff2 < fileSizePtr) */
+  int sizeHighA;            /* DX + (0xfff2 < fileSizePtr) */
   int readA;                /* ovr_stshRead's result */
   int zeroA;                /* the low word initialiser for the .voc size sum */
   int sizeLowB;             /* sumLo + 0xb */
@@ -562,7 +562,7 @@ void __cdecl16far stshInitAudioAssets(char grab)
   uint sumLo;
   uint blkLen;              /* the .voc block length being stored */
   int in_DX;
-  int deadSeg;              /* in_DX, overwritten before any read */
+  int deadSeg;              /* the DX residue, overwritten before any read */
   int sizeLowA;             /* (int)fileSizePtr + 0xd, the .xmi allocation size */
   int readB;                /* ovr_stshRead's result for the .xmi */
   int zeroB;                /* the high word initialiser for the .voc size sum */

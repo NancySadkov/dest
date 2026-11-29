@@ -99,7 +99,7 @@ ovc45_findEntityAt(uint16_t x,uint16_t y,uint *foundIndex,uint8_t *foundFlagOut,
   /* Re-derived from 77eb:02c1.  Both out-parameters are far pointers read directly by the
      original, so the exported CONCAT22/CONCAT13 constructions - which mixed one parameter's
      offset with another's segment - reduce to *foundIndex and *foundFlagOut.  The
-     in_stack_00000010 comparisons were the segment half of foundFlagOut and are really the
+     the stack-slot comparisons were the segment half of foundFlagOut and are really the
      5th argument `foundFlag`.  x is reassigned by alignUp4 (`mov word ptr [bp+6], ax`). */
   uint alignedX;
   uint entAlignedX;
@@ -456,7 +456,7 @@ void __cdecl16far ovc45_usesGPopulationLo(byte partyIndex,uint goldLo,int goldHi
      (high).  When the sheet cannot cover goldLo/goldHi the sheet is zeroed and the
      remainder is taken from the population counters instead, split between the
      ovc45_usesLDIV_at_ result and the shortfall by comparing both halves.  The dead
-     segment half (uVar8) is gone; the export's iVar5 carried two roles (party offset,
+     segment half is gone; the export's first temporary carried two roles (party offset,
      then _DS) and is split into partyOfs / dsValue. */
   uint *goldLoPtr;
   int *goldHiPtr;
@@ -611,7 +611,7 @@ bool __cdecl16far ovc45_textArena2(byte bldType)
 {
   /* Re-derived: true when a unit of the queried building type exists among the placed units
      or among the construction records, counting only entries whose leader sheet +0x3f byte is
-     clear.  The segment half uVar4 was dead. */
+     clear.  The segment half was dead. */
   byte unitType;
   uint32_t sheetRef;
   uint idx;

@@ -561,7 +561,7 @@ byte __cdecl16far ovc18_usesAlignUp4(void)
   /* Re-derived: 1 when the cursor may place a unit - not on an entity, not on a leader, and the
      two cells to the left free; additionally the cells two-left and one-right when CurPartySlot
      is 1, and no active leader further than 0x1e away when it is above 1.  The exported
-     `return uVar5 & 0xff00` in the leader branch was stale AH: ip 0x0110 is `mov al,0`. */
+     `return <high byte> & 0xff00` in the leader branch was stale AH: ip 0x0110 is `mov al,0`. */
   bool inArena;
   bool blocked;
   uint entAlignedX;

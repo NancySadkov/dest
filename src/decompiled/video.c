@@ -38,7 +38,7 @@ int __cdecl16far video_findAgentAt(int x,int y)
 {
   /* Re-derived: the first agent whose frame rectangle contains (x,y), else -1.  The frame
      entry is a far pointer pair and only its offset half is read here, so the exporter's
-     unused `AGNT_WORD(..., frames, 2)` word and the `piVar4[1]` segment are gone. */
+     unused `AGNT_WORD(..., frames, 2)` word and the `[1]` segment are gone. */
   int agentIdx;
   int frameOfs;
   int *framePtr;

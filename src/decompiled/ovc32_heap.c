@@ -37,7 +37,7 @@ heapMemmove(uint8_t *dstOfs,uint16_t dstSeg,uint8_t *srcOfs,uint16_t srcSeg,uint
   uint32_t *dstPtr;         /* ovr_mkp's result for the destination */
   uint32_t *srcPtr;         /* ovr_mkp's result for the source */
   uint16_t in_DX;
-  uint16_t dstSegTmp;       /* in_DX, the destination segment */
+  uint16_t dstSegTmp;       /* DX, the destination segment */
   uint16_t srcSegTmp;       /* a copy of it for the source side */
   uint16_t siArg;           /* the value the image leaves in SI */
   uint count;

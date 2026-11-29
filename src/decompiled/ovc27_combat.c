@@ -1372,7 +1372,7 @@ ovc27_usesPlay_sfxU(uint16_t ptrOfs,uint16_t ptrSeg,agnt_t far *agnt,uint8_t fra
   /* Re-derived: when ovc27_compute3 says the agent is not ready, lower the strengthMax of every
      agent of the same owner to entity+0x32 and clamp strength to it, then play sfx 0x1c panned by
      audio_panFromX and return 1; otherwise hand off to ovc41_settleAgentCombat and return its
-     high byte.  The dead segment half uVar6 is gone. */
+     high byte.  The dead segment half is gone. */
   uint16_t entSeg;
   int entOfs;
   uint16_t computed;

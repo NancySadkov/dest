@@ -279,7 +279,7 @@ uint __cdecl16far ovc25_findUnitCell(int *x,uint *y)
 {
   /* Re-derived from 5b66:0722.  Both parameters are far pointers read directly by the
      original (`les bx, ptr [bp+6]` / `les bx, ptr [bp+0xa]`), so the exported CONCAT22 forms
-     were wrong: they invented an in_stack_00000004 slot at [bp+4] - the far return CS, never
+     were wrong: they invented a stack slot at [bp+4] - the far return CS, never
      read - and built the y pointer from x's segment word as an offset.  The spiral search is
      unchanged. */
   int baseX;

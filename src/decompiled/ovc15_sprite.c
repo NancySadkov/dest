@@ -966,7 +966,7 @@ uint16_t __cdecl16far ovc15_usesStExit2(byte agntIndex)
 {
   /* Re-derived: 1 when a whole horizontal run of the agent-index grid (AgntArrayA or B
      according to byte +0x11) belongs to this agent, 0 on the first foreign entry.  The
-     export's iVar5 carries two roles (frame offset, then the column cursor) and iVar3's first
+     export's first temporary carries two roles (frame offset, then the column cursor) and the
      assignment (framePtr[1]) is dead; the stale-AH success return is simply 1. */
   int *agntBase;
   uint16_t result;

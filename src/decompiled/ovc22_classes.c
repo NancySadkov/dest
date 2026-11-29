@@ -1014,8 +1014,8 @@ void __cdecl16far ovc22_usesEntities4(int entityIndex)
 
 {
   /* Re-derived: while the entity has a party and its frames word has no bit 2, decrements
-     that party's +0xa7 counter and sets bit 2 of the entity's +0x14 word.  The export's iVar5
-     (an unused Entities offset) and uVar6 (a segment half) were dead. */
+     that party's +0xa7 counter and sets bit 2 of the entity's +0x14 word.  The export's first
+     temporary (an unused Entities offset) and the segment temporary were dead. */
   char *counterPtr;
   uint *flagsPtr;
   byte partyIdx;

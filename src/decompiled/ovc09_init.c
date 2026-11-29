@@ -1206,10 +1206,10 @@ uint16_t __cdecl16far init_compute2(int x,int y,byte direction)
 
 {
   /* 3381:2452 (file 0x27AC0 / 0x27ACD), re-derived: the original ends with `mov al,0`
-     and `mov al,1`, so the result is a boolean.  The exported `in_AX` pseudo-register was
+     and `mov al,1`, so the result is a boolean.  The exported AH pseudo-register was
      reused for the loop index, the direction comparison and the getMapFlags result, and
-     both returns took their high byte from it (`CONCAT11((char)(in_AX >> 8),1)` /
-     `in_AX & 0xff00`). */
+     both returns took their high byte from it (`CONCAT11((char)(AH >> 8),1)` /
+     `AH & 0xff00`). */
   byte d;
 
   for (d = 0; d < 4; d = d + 1) {
@@ -1328,7 +1328,7 @@ void __cdecl16far init_usesGMapFlags3(int x,int y)
 {
   /* Re-derived: sets bit 0x1 or 0x2 in the cell's map-flags word according to which of the
      three neighbouring GMapCells are empty; the cell's own 0x4 flag selects which pair is
-     tested against which neighbour.  The exported segment half (uVar4) and the paasVar2 /
+     tested against which neighbour.  The exported segment half and the paasVar2 /
      paabVar3 cast aliases were dead. */
   uint16_t *flagWord;
 

@@ -1551,7 +1551,7 @@ byte __cdecl16far ovc23_usesGRecordCount3(byte amount,byte partyIndex,int record
      Corrections: the counters are named for the flag they count and are initialised
      directly instead of relying on a memset over three adjacent stack slots in declaration
      order; the return is a byte because the original sets only AL - the exported
-     CONCAT11((char)((uint)iVar4 >> 8), uStack_8) was modelling a stale AH; and the repeated
+     a CONCAT11 high byte was modelling a stale AH; and the repeated
      `(uint32_t)GLeaderSheets[partyIndex]` reads collapse to one local. */
   byte kind4Count;
   byte kind8Count;

@@ -83,7 +83,7 @@ uint __cdecl16far attact_isTerrainFlat(int x,int y)
 {
   /* Re-derived: 1 when the four corner heights of the cell differ by less than 0x3c, 0 when
      out of bounds or steeper.  The sole caller tests (result & 0xff), so the exported
-     `in_AX & 0xff00` and `(uint)bVar2 << 8` high bytes were never observed and the tail is
+     `AX & 0xff00` and `(uint)<high byte> << 8` high bytes were never observed and the tail is
      0/1.  The heights are addressed as an int array by the original, so the aliasing
      expression is preserved. */
   byte (*cells) [59] [148];

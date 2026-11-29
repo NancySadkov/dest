@@ -49,9 +49,9 @@ void __cdecl16far save_usesCalcSeasonPalette(void)
 {
   /* Re-derived: resets any entity animation frame above 100 to 0xf and counts them; when none
      was reset it rebuilds the direction flags of every placed building with a non-zero
-     building-type mask, reloads the seasonal palette and re-maps the party slots.  `in_DX` was
+     building-type mask, reloads the seasonal palette and re-maps the party slots.  The DX residue was
      only ever assigned 0x2410 - the DGROUP segment constant the codebase passes literally - so
-     it is that constant here, and uStack_4 (assigned from it, never read) is gone. */
+     it is that constant here, and a dead stack slot (assigned from it, never read) is gone. */
   unit_t *units;
   uint entIdx;
   uint unitIdx;
