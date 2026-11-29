@@ -1954,7 +1954,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 22bb:0034	OVR02	ovr_draw_textProvidesMoreHousing	Function	false
 22bb:0039	OVR02	ovr_draw_freeRingBuffers	Function	false
 22bb:003e	OVR02	ovr_draw_usesPrintf	Function	false
-22bb:0043	OVR02	ovr_draw_usesFillRect2	Function	false
+22bb:0043	OVR02	ovr_draw_updateRowBar	Function	false
 22bb:0048	OVR02	ovr_draw_menuRowBar	Function	false
 22bb:0052	OVR02	ovr_draw_usesGameProcessKey	Function	false
 22bb:0057	OVR02	ovr_draw_usesToggle_pause	Function	false
@@ -2088,7 +2088,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 2315:002f	OVR14	ovr_attact_usesUpdSeason	Function	false
 2315:0034	OVR14	ovr_attact_tickDelta	Function	false
 2315:0039	OVR14	ovr_attact_updateAttractEntry	Function	false
-2315:003e	OVR14	ovr_attact_usesLDIV_at_	Function	false
+2315:003e	OVR14	ovr_attact_statPercent	Function	false
 2315:0043	OVR14	ovr_attact_textAbnormalProgramTermination	Function	false
 2315:0048	OVR14	ovr_attact_countPartyUnits	Function	false
 2315:004d	OVR14	ovr_attact_compute2	Function	false
@@ -5193,7 +5193,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 2e25:0076	OVC02_draw.c	L_draw_2e25_0000_0076	Label	false
 2e25:0078	OVC02_draw.c	L_draw_2e25_0000_0078	Label	false
 2e25:0094	OVC02_draw.c	L_draw_2e25_0000_0094	Label	false
-2e25:0098	OVC02_draw.c	draw_usesFillRect2	Function	false
+2e25:0098	OVC02_draw.c	draw_updateRowBar	Function	false
 2e25:00ad	OVC02_draw.c	L_draw_2e25_0098_00AD	Label	false
 2e25:00b8	OVC02_draw.c	L_draw_2e25_0098_00B8	Label	false
 2e25:00ec	OVC02_draw.c	L_draw_2e25_0098_00EC	Label	false
@@ -7311,7 +7311,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 3f0b:21e3	OVC14_attact.c	LAB_3f0b_21e3	Label	true
 3f0b:21e4	OVC14_attact.c	data_OVC14_attact_c_21E4_uint	Label	false
 3f0b:21eb	OVC14_attact.c	LAB_3f0b_21eb	Label	true
-3f0b:21ef	OVC14_attact.c	attact_usesLDIV_at_	Function	false
+3f0b:21ef	OVC14_attact.c	attact_statPercent	Function	false
 3f0b:223d	OVC14_attact.c	L_attact_3f0b_21ef_223D	Label	false
 3f0b:2242	OVC14_attact.c	L_attact_3f0b_21ef_2242	Label	false
 3f0b:224d	OVC14_attact.c	L_attact_3f0b_21ef_224D	Label	false
@@ -7772,7 +7772,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 4528:0533	OVC16_saveui.c	saveui_blitPanel	Function	false
 4528:055b	OVC16_saveui.c	saveui_blitRow	Function	false
 4528:0637	OVC16_saveui.c	L_saveui_4528_055b_0637	Label	false
-4528:0664	OVC16_saveui.c	saveui_usesBlitLoadRleGfx3	Function	false
+4528:0664	OVC16_saveui.c	saveui_blitEntries	Function	false
 4528:0671	OVC16_saveui.c	L_saveui_4528_0664_0671	Label	false
 4528:06fa	OVC16_saveui.c	L_saveui_4528_0664_06FA	Label	false
 4528:06fb	OVC16_saveui.c	L_saveui_4528_0664_06FB	Label	false
@@ -8825,7 +8825,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 4d05:24fb	OVC21_manage.c	L_manage_4d05_2543_24FB	Label	false
 4d05:251c	OVC21_manage.c	L_manage_4d05_2543_251C	Label	false
 4d05:2537	OVC21_manage.c	L_manage_4d05_2543_2537	Label	false
-4d05:2543	OVC21_manage.c	manage_usesGUnits	Function	false
+4d05:2543	OVC21_manage.c	manage_findUnitRecord	Function	false
 4d05:2562	OVC21_manage.c	L_manage_4d05_2543_2562	Label	false
 4d05:25b7	OVC21_manage.c	L_manage_4d05_2543_25B7	Label	false
 4d05:25d7	OVC21_manage.c	L_manage_4d05_2543_25D7	Label	false
@@ -10301,7 +10301,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 5ded:050f	OVC27	L_OVC27_5ded_04cd_050F	Label	false
 5ded:0529	OVC27	L_OVC27_5ded_04cd_0529	Label	false
 5ded:052b	OVC27	L_OVC27_5ded_04cd_052B	Label	false
-5ded:052d	OVC27	ovc27_usesRandBelow3	Function	false
+5ded:052d	OVC27	ovc27_rollAgainstLevel	Function	false
 5ded:0587	OVC27	L_OVC27_5ded_052d_0587	Label	false
 5ded:05ae	OVC27	L_OVC27_5ded_052d_05AE	Label	false
 5ded:05cc	OVC27	L_OVC27_5ded_052d_05CC	Label	false

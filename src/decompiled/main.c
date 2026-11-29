@@ -82,7 +82,7 @@ L_main_0702:
 L_main_081F:
           if (GMenuItem < 5) {
             MenuMode = '\x02';
-            ovr_draw_usesFillRect2(((uint8_t *)menuItemRow)[GMenuItem] + 1,-0x6000);
+            ovr_draw_updateRowBar(((uint8_t *)menuItemRow)[GMenuItem] + 1,-0x6000);
             ovr_attact_updateAttractEntry((uint)GMenuItem,1);
             ovr_draw_textTalkwin9Lbm();
           }
@@ -235,7 +235,7 @@ L_main_0780:
 L_main_07BF:
           if (GMenuItem < 5) {
             MenuMode = '\x02';
-            ovr_draw_usesFillRect2(((uint8_t *)menuItemRow)[GMenuItem] - 1,-0x6000);
+            ovr_draw_updateRowBar(((uint8_t *)menuItemRow)[GMenuItem] - 1,-0x6000);
             ovr_attact_updateAttractEntry((uint)GMenuItem,1);
             ovr_draw_textTalkwin9Lbm();
           }

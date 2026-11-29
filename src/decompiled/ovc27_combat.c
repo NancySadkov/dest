@@ -272,7 +272,7 @@ int __cdecl16far ovc27_rollAgainstStat(agnt_t far *agnt,byte mode,uint16_t arg3,
 
 /* [R4] calls ovr_randBelow */
 
-uint __cdecl16far ovc27_usesRandBelow3(agnt_t far *agnt,uint32_t reqRecord,int agntIndex)
+uint __cdecl16far ovc27_rollAgainstLevel(agnt_t far *agnt,uint32_t reqRecord,int agntIndex)
 
 {
   byte entityLevel;
@@ -458,9 +458,9 @@ uint __cdecl16far ovc27_compute2(agnt_t far *agnt,int param,uint16_t arg3,uint16
       result = slotOfs & 0xff00;
     }
     else {
-      firstRoll = ovc27_usesRandBelow3((agnt_t far *)CONCAT22(param,agnt),0x900108,param);
+      firstRoll = ovc27_rollAgainstLevel((agnt_t far *)CONCAT22(param,agnt),0x900108,param);
       if ((char)firstRoll == '\0') {
-        result = ovc27_usesRandBelow3((agnt_t far *)CONCAT22(param,agnt),0x90014a,param);
+        result = ovc27_rollAgainstLevel((agnt_t far *)CONCAT22(param,agnt),0x90014a,param);
         if ((char)result == '\0') {
           return result & 0xff00;
         }
@@ -533,7 +533,7 @@ uint __cdecl16far ovc27_usesRandBelow5(agnt_t far *agnt)
     _fmemset(MK_FP(_SS, &indexMap), 0, 0xf);
     count = 0;
     for (mapIdx = 0; mapIdx < 0xf; mapIdx = mapIdx + 1) {
-      rollResult = ovc27_usesRandBelow3
+      rollResult = ovc27_rollAgainstLevel
                         (agnt,CONCAT22(0x90,(uint)mapIdx * 0x21),(uint)((agnt_t far *)agnt)->target)
       ;
       if ((char)rollResult != '\0') {
@@ -1188,7 +1188,7 @@ agnt_t far * __cdecl16far ovc27_usesAgntCount(agnt_t far *agnt,byte recIndex,byt
     recPtr = *(uint32_t *)(*cursor * 0x34 + 0x17);
     if (((*(byte *)((int)recPtr + 0xf) <= maxLevel) &&
         (*(uint8_t *)*(uint32_t *)(*cursor * 0x34 + 0x1d) != ((agnt_t far *)agnt)->faction)) &&
-       (roll = ovc27_usesRandBelow3(agnt,CONCAT22(0x90,(uint)recIndex * 0x21),*cursor),
+       (roll = ovc27_rollAgainstLevel(agnt,CONCAT22(0x90,(uint)recIndex * 0x21),*cursor),
        (char)roll != '\0')) break;
     *cursor = *cursor + 1;
   }

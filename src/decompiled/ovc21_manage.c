@@ -1864,7 +1864,7 @@ manage_usesGUnitCount
     }
     unitIdx = unitIdx + 1;
   }
-  valueA = manage_usesGUnits();
+  valueA = manage_findUnitRecord();
   return valueA;
 }
 
@@ -1880,7 +1880,7 @@ uint16_t __cdecl16far sub_OVC21_manage_c_24B1()
 {
   byte bldTypeVal;
   uint32_t unitPtr;
-  uint16_t result;          /* manage_usesGUnits' result */
+  uint16_t result;          /* manage_findUnitRecord' result */
   uint16_t unitsSegDead;    /* GUnits' segment, stored and never read */
   uint in_AX;
   uint tallyPtr;
@@ -1934,7 +1934,7 @@ uint16_t __cdecl16far sub_OVC21_manage_c_24B1()
         return *(uint16_t *)(tallyPtr - 2);
       }
       if (*(char *)(tallyPtr + 6) != -1) {
-        result = manage_usesGUnits();
+        result = manage_findUnitRecord();
         return result;
       }
       unitsSegDead = (uint16_t)((ulong)GUnits >> 0x10);
@@ -1953,7 +1953,7 @@ uint16_t __cdecl16far sub_OVC21_manage_c_24B1()
 
 /* [R6] touches GUnits, unitType */
 
-uint16_t __cdecl16far manage_usesGUnits(void)
+uint16_t __cdecl16far manage_findUnitRecord(void)
 
 {
   byte bldType;            /* the unit's building type, fetched repeatedly */
@@ -2028,7 +2028,7 @@ uint16_t __cdecl16far manage_usesGUnits(void)
       }
     }
   }
-  retVal = manage_usesGUnits();
+  retVal = manage_findUnitRecord();
   return retVal;
 }
 

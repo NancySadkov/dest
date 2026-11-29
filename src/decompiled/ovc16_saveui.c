@@ -263,7 +263,7 @@ void __cdecl16far saveui_blitRow(far_t gfx,char *text,byte *widths,uint *cursorX
 
 /* [R4] calls ovr_blitLoadRleGfx */
 
-void __cdecl16far saveui_usesBlitLoadRleGfx3(far_t entries,int count)
+void __cdecl16far saveui_blitEntries(far_t entries,int count)
 
 {
   far_t gfx;
@@ -349,7 +349,7 @@ uint16_t __cdecl16far uiMenuSub(char far *title,far_t items,uint16_t nitems,uint
   (*(uint8_t *)((uint8_t *)&(entries.seg))) = ssLow;
   entries.ofs = (uint16_t)&dest;
   (*(uint8_t *)((uint8_t *)&(entries.seg) + 1)) = ssHigh;
-  saveui_usesBlitLoadRleGfx3(entries,sz);
+  saveui_blitEntries(entries,sz);
   GMenuItem = (byte)nitems;
   while (((int)(uint)GMenuItem <= (int)sz &&
          (*(int *)(&stk_ffd4 + (uint)GMenuItem * 4) == 0 &&
@@ -425,7 +425,7 @@ L_uiMenuSub_0B46:
               (*(uint8_t *)((uint8_t *)&(entries_02.seg))) = ssLow;
               entries_02.ofs = (uint16_t)&dest;
               (*(uint8_t *)((uint8_t *)&(entries_02.seg) + 1)) = ssHigh;
-              saveui_usesBlitLoadRleGfx3(entries_02,8);
+              saveui_blitEntries(entries_02,8);
               saveui_startCrossBlit();
             }
           }
@@ -459,7 +459,7 @@ L_uiMenuSub_0B46:
         (*(uint8_t *)((uint8_t *)&(entries_01.seg))) = ssLow;
         entries_01.ofs = (uint16_t)&dest;
         (*(uint8_t *)((uint8_t *)&(entries_01.seg) + 1)) = ssHigh;
-        saveui_usesBlitLoadRleGfx3(entries_01,8);
+        saveui_blitEntries(entries_01,8);
         GMenuItem = 8;
         saveui_startCrossBlit();
       }
@@ -511,7 +511,7 @@ L_uiMenuSub_08AD:
       (*(uint8_t *)((uint8_t *)&(entries_00.seg))) = ssLow;
       entries_00.ofs = (uint16_t)&dest;
       (*(uint8_t *)((uint8_t *)&(entries_00.seg) + 1)) = ssHigh;
-      saveui_usesBlitLoadRleGfx3(entries_00,8);
+      saveui_blitEntries(entries_00,8);
       GMenuItem = 8;
       saveui_startCrossBlit();
     }

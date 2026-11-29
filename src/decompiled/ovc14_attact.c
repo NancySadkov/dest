@@ -1312,7 +1312,7 @@ while (((int)(uint)*(byte *)((int)valuePtr + slot + 0xe) < (int)placedCount &&
 
 /* [R4] calls LDIV_at_ */
 
-uint16_t __cdecl16far attact_usesLDIV_at_(uint8_t menuIndex)
+uint16_t __cdecl16far attact_statPercent(uint8_t menuIndex)
 
 {
   long *prod;               /* the product LXMUL_at_ returns */

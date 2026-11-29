@@ -293,7 +293,7 @@ address	block	name	size	default
 22bb:0034	OVR02	ovr_draw_textProvidesMoreHousing	5	false
 22bb:0039	OVR02	ovr_draw_freeRingBuffers	5	false
 22bb:003e	OVR02	ovr_draw_usesPrintf	5	false
-22bb:0043	OVR02	ovr_draw_usesFillRect2	5	false
+22bb:0043	OVR02	ovr_draw_updateRowBar	5	false
 22bb:0048	OVR02	ovr_draw_menuRowBar	5	false
 22bb:0052	OVR02	ovr_draw_usesGameProcessKey	5	false
 22bb:0057	OVR02	ovr_draw_usesToggle_pause	5	false
@@ -427,7 +427,7 @@ address	block	name	size	default
 2315:002f	OVR14	ovr_attact_usesUpdSeason	5	false
 2315:0034	OVR14	ovr_attact_tickDelta	5	false
 2315:0039	OVR14	ovr_attact_updateAttractEntry	5	false
-2315:003e	OVR14	ovr_attact_usesLDIV_at_	5	false
+2315:003e	OVR14	ovr_attact_statPercent	5	false
 2315:0043	OVR14	ovr_attact_textAbnormalProgramTermination	5	false
 2315:0048	OVR14	ovr_attact_countPartyUnits	5	false
 2315:004d	OVR14	ovr_attact_compute2	5	false
@@ -759,7 +759,7 @@ address	block	name	size	default
 2d63:0bc8	OVC01_driver.c	driver_zeroWords	22	false
 2d63:0bde	OVC01_driver.c	driver_loop3	56	false
 2e25:0000	OVC02_draw.c	draw_menuRowBar	152	false
-2e25:0098	OVC02_draw.c	draw_usesFillRect2	242	false
+2e25:0098	OVC02_draw.c	draw_updateRowBar	242	false
 2e25:018a	OVC02_draw.c	draw_compute1	97	false
 2e25:01eb	OVC02_draw.c	draw_compute2	44	false
 2e25:0217	OVC02_draw.c	draw_usesCrossBlitX	46	false
@@ -973,7 +973,7 @@ address	block	name	size	default
 3f0b:1bfc	OVC14_attact.c	attact_textArena2	255	false
 3f0b:1cfb	OVC14_attact.c	attact_textArena3	182	false
 3f0b:1db1	OVC14_attact.c	attact_usesAlignUp43	118	false
-3f0b:21ef	OVC14_attact.c	attact_usesLDIV_at_	99	false
+3f0b:21ef	OVC14_attact.c	attact_statPercent	99	false
 3f0b:2252	OVC14_attact.c	attact_compute2	177	false
 3f0b:2303	OVC14_attact.c	attact_compute3	168	false
 3f0b:23ab	OVC14_attact.c	attact_usesAlignUp44	133	false
@@ -1019,7 +1019,7 @@ address	block	name	size	default
 4528:0404	OVC16_saveui.c	saveui_usesMouseMoved	303	false
 4528:0533	OVC16_saveui.c	saveui_blitPanel	40	false
 4528:055b	OVC16_saveui.c	saveui_blitRow	265	false
-4528:0664	OVC16_saveui.c	saveui_usesBlitLoadRleGfx3	162	false
+4528:0664	OVC16_saveui.c	saveui_blitEntries	162	false
 4528:0706	OVC16_saveui.c	uiMenuSub	1426	false
 4528:0c98	OVC16_saveui.c	uiReadString	1040	false
 4528:10a8	OVC16_saveui.c	uiMenu	29	false
@@ -1133,7 +1133,7 @@ address	block	name	size	default
 4d05:22cf	OVC21_manage.c	manage_usesEntities	160	false
 4d05:2371	OVC21_manage.c	manage_usesEntities2	139	false
 4d05:23fc	OVC21_manage.c	manage_usesGUnitCount	75	false
-4d05:2543	OVC21_manage.c	manage_usesGUnits	687	false
+4d05:2543	OVC21_manage.c	manage_findUnitRecord	687	false
 4d05:26f6	OVC21_manage.c	manage_textAllProperty	132	false
 4d05:277a	OVC21_manage.c	manage_textAllProperty2	911	false
 4d05:2b09	OVC21_manage.c	manage_usesCurSfxType3	187	false
@@ -1233,7 +1233,7 @@ address	block	name	size	default
 5ded:01ac	OVC27	ovc27_usesRandBelow	600	false
 5ded:0404	OVC27	ovc27_compute1	201	false
 5ded:04cd	OVC27	ovc27_rollAgainstStat	96	false
-5ded:052d	OVC27	ovc27_usesRandBelow3	624	false
+5ded:052d	OVC27	ovc27_rollAgainstLevel	624	false
 5ded:079d	OVC27	ovc27_usesRandBelow4	51	false
 5ded:07d0	OVC27	ovc27_compute2	400	false
 5ded:0960	OVC27	ovc27_usesRandBelow5	165	false

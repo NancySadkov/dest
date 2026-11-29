@@ -1255,7 +1255,7 @@ void __cdecl16far ovc41_usesMiceBlitRect(uint menuIndex)
   }
   TextBlitDstSeg = 0xa000;
   if (GMenuItem == menuIndex) {
-    ovr_draw_usesFillRect2((uint)((uint8_t *)menuItemRow)[GMenuItem],-0x6000);
+    ovr_draw_updateRowBar((uint)((uint8_t *)menuItemRow)[GMenuItem],-0x6000);
   }
   ovr_draw_menuRowBar(menuIndex,0xa000);
   if (needUpdate) {

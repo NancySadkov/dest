@@ -293,7 +293,7 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 22bb:0034	ovr_draw_textProvidesMoreHousing	5	3	0	0	
 22bb:0039	ovr_draw_freeRingBuffers	5	1	0	0	
 22bb:003e	ovr_draw_usesPrintf	5	3	0	0	
-22bb:0043	ovr_draw_usesFillRect2	5	4	0	0	
+22bb:0043	ovr_draw_updateRowBar	5	4	0	0	
 22bb:0048	ovr_draw_menuRowBar	5	8	0	0	
 22bb:0052	ovr_draw_usesGameProcessKey	5	3	0	0	
 22bb:0057	ovr_draw_usesToggle_pause	5	3	0	0	
@@ -427,7 +427,7 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 2315:002f	ovr_attact_usesUpdSeason	5	3	0	0	
 2315:0034	ovr_attact_tickDelta	5	4	0	0	
 2315:0039	ovr_attact_updateAttractEntry	5	1	0	0	
-2315:003e	ovr_attact_usesLDIV_at_	5	4	0	0	
+2315:003e	ovr_attact_statPercent	5	4	0	0	
 2315:0043	ovr_attact_textAbnormalProgramTermination	5	3	0	0	
 2315:0048	ovr_attact_countPartyUnits	5	4	0	0	
 2315:004d	ovr_attact_compute2	5	4	0	0	
@@ -759,7 +759,7 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 2d63:0bc8	driver_zeroWords	22	22	0	0	
 2d63:0bde	driver_loop3	56	56	0	0	
 2e25:0000	draw_menuRowBar	152	152	3	2	0xe0,0xf2*2;0x158,0x3e*1
-2e25:0098	draw_usesFillRect2	242	242	7	5	near*2;0xe0,0xf2*2;0x158,0x48*1;0x1a0,0x61*1
+2e25:0098	draw_updateRowBar	242	242	7	5	near*2;0xe0,0xf2*2;0x158,0x48*1;0x1a0,0x61*1
 2e25:018a	draw_compute1	97	97	0	0	
 2e25:01eb	draw_compute2	44	44	0	0	
 2e25:0217	draw_usesCrossBlitX	46	46	0	0	
@@ -973,7 +973,7 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 3f0b:1bfc	attact_textArena2	255	255	3	1	0x1a8,0x43*3
 3f0b:1cfb	attact_textArena3	182	182	2	1	0x1a8,0x43*2
 3f0b:1db1	attact_usesAlignUp43	118	1086	9	2	near*7;0x1a8,0x43*2
-3f0b:21ef	attact_usesLDIV_at_	99	99	3	3	near*1;0,0x938*1;0,0x9c4*1
+3f0b:21ef	attact_statPercent	99	99	3	3	near*1;0,0x938*1;0,0x9c4*1
 3f0b:2252	attact_compute2	177	177	0	0	
 3f0b:2303	attact_compute3	168	168	0	0	
 3f0b:23ab	attact_usesAlignUp44	133	133	4	2	near*2;0x1a8,0x43*2
@@ -1019,7 +1019,7 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 4528:0404	saveui_usesMouseMoved	303	303	1	1	near*1
 4528:0533	saveui_blitPanel	40	40	2	2	0x178,0x43*1;0x118,0x34*1
 4528:055b	saveui_blitRow	265	265	5	4	0x118,0x2f*2;0,0x94f*1;0xf8,0x2f*1;0xf8,0x2a*1
-4528:0664	saveui_usesBlitLoadRleGfx3	162	162	2	2	0x118,0x2a*1;0xf8,0x2f*1
+4528:0664	saveui_blitEntries	162	162	2	2	0x118,0x2a*1;0xf8,0x2f*1
 4528:0706	uiMenuSub	1426	1426	24	4	near*16;0xf8,0x2f*4;0,0x2642*3;0x228,0x34*1
 4528:0c98	uiReadString	1040	1040	20	10	0x170,0x70*6;near*4;0,0x2d31*2;0xf8,0x34*2
 4528:10a8	uiMenu	29	29	1	1	near*1
@@ -1133,7 +1133,7 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 4d05:22cf	manage_usesEntities	160	161	0	0	
 4d05:2371	manage_usesEntities2	139	139	0	0	
 4d05:23fc	manage_usesGUnitCount	75	325	0	0	
-4d05:2543	manage_usesGUnits	687	435	0	0	
+4d05:2543	manage_findUnitRecord	687	435	0	0	
 4d05:26f6	manage_textAllProperty	132	129	2	2	0,0x94f*1;near*1
 4d05:277a	manage_textAllProperty2	911	910	30	5	near*19;0x170,0x7a*5;0xf8,0x57*4;0x118,0x34*1
 4d05:2b09	manage_usesCurSfxType3	187	187	4	2	near*3;0x1c8,0x3e*1
@@ -1233,7 +1233,7 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 5ded:01ac	ovc27_usesRandBelow	600	600	7	3	0,0x94f*3;0x170,0x5c*3;0x120,0x2f*1
 5ded:0404	ovc27_compute1	201	201	0	0	
 5ded:04cd	ovc27_rollAgainstStat	96	96	1	1	0x170,0x5c*1
-5ded:052d	ovc27_usesRandBelow3	624	624	3	2	0,0x94f*2;0x170,0x5c*1
+5ded:052d	ovc27_rollAgainstLevel	624	624	3	2	0,0x94f*2;0x170,0x5c*1
 5ded:079d	ovc27_usesRandBelow4	51	51	1	1	0x170,0x5c*1
 5ded:07d0	ovc27_compute2	400	400	7	1	near*7
 5ded:0960	ovc27_usesRandBelow5	165	165	3	3	0,0x2666*1;near*1;0x170,0x5c*1

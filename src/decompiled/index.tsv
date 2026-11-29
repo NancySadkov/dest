@@ -298,7 +298,7 @@ ovc01_driver	2d63:0bad	driver_copyWords	27	ok	ovc01_driver.c	void __cdecl16far d
 ovc01_driver	2d63:0bc8	driver_zeroWords	22	ok	ovc01_driver.c	void __cdecl16far driver_zeroWords(far_t dst,uint16_t count);
 ovc01_driver	2d63:0bde	driver_loop3	56	ok	ovc01_driver.c	void __cdecl16far driver_loop3(far_t src,far_t dst);
 ovc02_draw	2e25:0000	draw_menuRowBar	152	ok	ovc02_draw.c	void __cdecl16far draw_menuRowBar(int menuItem,uint16_t dstSeg,...);
-ovc02_draw	2e25:0098	draw_usesFillRect2	242	ok	ovc02_draw.c	void __cdecl16far draw_usesFillRect2(uint value,int dstSeg,...);
+ovc02_draw	2e25:0098	draw_updateRowBar	242	ok	ovc02_draw.c	void __cdecl16far draw_updateRowBar(uint value,int dstSeg,...);
 ovc02_draw	2e25:018a	draw_compute1	97	ok	ovc02_draw.c	int __cdecl16far draw_compute1(int menuIndex);
 ovc02_draw	2e25:01eb	draw_compute2	44	ok	ovc02_draw.c	int __cdecl16far draw_compute2(int menuIndex);
 ovc02_draw	2e25:0217	draw_usesCrossBlitX	46	ok	ovc02_draw.c	void __cdecl16far draw_usesCrossBlitX(void);
@@ -513,7 +513,7 @@ ovc14_attact	3f0b:1a2f	attact_textArena	461	ok	ovc14_attact.c	bool __cdecl16far 
 ovc14_attact	3f0b:1bfc	attact_textArena2	255	ok	ovc14_attact.c	bool __cdecl16far attact_textArena2(uint *foundIndexOut,uint16_t partyIndex,uint16_t x);
 ovc14_attact	3f0b:1cfb	attact_textArena3	182	ok	ovc14_attact.c	bool __cdecl16far attact_textArena3(uint *foundIndexOut,uint16_t partyIndex,int x);
 ovc14_attact	3f0b:1db1	attact_usesAlignUp43	118	ok	ovc14_attact.c	void __cdecl16far attact_usesAlignUp43(uint16_t *value);
-ovc14_attact	3f0b:21ef	attact_usesLDIV_at_	99	ok	ovc14_attact.c	undefined2 __cdecl16far attact_usesLDIV_at_(uint8_t menuIndex,...);
+ovc14_attact	3f0b:21ef	attact_statPercent	99	ok	ovc14_attact.c	undefined2 __cdecl16far attact_statPercent(uint8_t menuIndex,...);
 ovc14_attact	3f0b:2252	attact_compute2	177	ok	ovc14_attact.c	void __cdecl16far attact_compute2(uint16_t menuIndex,far_t pctOut,far_t remainderOut,far_t partOut,...);
 ovc14_attact	3f0b:2303	attact_compute3	168	ok	ovc14_attact.c	void __cdecl16far attact_compute3(far_t table,uint16_t index,far_t pctOut,far_t remainderOut,far_t partOut);
 ovc14_attact	3f0b:23ab	attact_usesAlignUp44	133	ok	ovc14_attact.c	uint __cdecl16far attact_usesAlignUp44(int *xPtr,int y,uint8_t dir);
@@ -559,7 +559,7 @@ ovc16_saveui	4528:02fb	saveui_usesBlitLoadRleGfx2	265	ok	ovc16_saveui.c	void __c
 ovc16_saveui	4528:0404	saveui_usesMouseMoved	303	ok	ovc16_saveui.c	undefined2 __cdecl16far saveui_usesMouseMoved(far_t textTable,int rowLimit,int itemOffset);
 ovc16_saveui	4528:0533	saveui_blitPanel	40	ok	ovc16_saveui.c	void __cdecl16far saveui_blitPanel(void);
 ovc16_saveui	4528:055b	saveui_blitRow	265	ok	ovc16_saveui.c	void __cdecl16far saveui_blitRow(far_t gfx,char *text,byte *widths,uint *cursorX,int row);
-ovc16_saveui	4528:0664	saveui_usesBlitLoadRleGfx3	162	ok	ovc16_saveui.c	void __cdecl16far saveui_usesBlitLoadRleGfx3(far_t entries,int count);
+ovc16_saveui	4528:0664	saveui_blitEntries	162	ok	ovc16_saveui.c	void __cdecl16far saveui_blitEntries(far_t entries,int count);
 ovc16_saveui	4528:0706	uiMenuSub	1426	ok	ovc16_saveui.c	void __cdecl16far uiMenuSub(char *title,far_t items,uint16_t nitems,uint16_t defopt);
 ovc16_saveui	4528:0c98	uiReadString	1040	ok	ovc16_saveui.c	char * __cdecl16far uiReadString(char *textOfs,int textSeg,int row,char *gfxOfs,uint16_t gfxSeg,...);
 ovc16_saveui	4528:10a8	uiMenu	29	ok	ovc16_saveui.c	void __cdecl16far uiMenu(char *title,far_t items,int nitems,...);
@@ -676,7 +676,7 @@ ovc21_manage	4d05:2371	manage_usesEntities2	81	ok	ovc21_manage.c	void __cdecl16f
 ovc21_manage	4d05:23c2	sub_OVC21_manage_c_23C2	58	ok	ovc21_manage.c	void __cdecl16far sub_OVC21_manage_c_23C2(void);
 ovc21_manage	4d05:23fc	manage_usesGUnitCount	75	ok	ovc21_manage.c	int __cdecl16far manage_usesGUnitCount(char partyIndex,char unitType,int *resource1Count,int *resource2Count,int *resource3Count,int *recordCount);
 ovc21_manage	4d05:24b1	sub_OVC21_manage_c_24B1	143	ok	ovc21_manage.c	undefined2 __cdecl16far sub_OVC21_manage_c_24B1(void);
-ovc21_manage	4d05:2543	manage_usesGUnits	539	ok	ovc21_manage.c	undefined2 __cdecl16far manage_usesGUnits(void);
+ovc21_manage	4d05:2543	manage_findUnitRecord	539	ok	ovc21_manage.c	undefined2 __cdecl16far manage_findUnitRecord(void);
 ovc21_manage	4d05:26f6	manage_textAllProperty	132	ok	ovc21_manage.c	void __cdecl16near manage_textAllProperty(uint16_t partyIndex);
 ovc21_manage	4d05:277a	manage_textAllProperty2	377	ok	ovc21_manage.c	void manage_textAllProperty2(void);
 ovc21_manage	4d05:28f4	manage_usesLitoa103	533	ok	ovc21_manage.c	void __cdecl16far manage_usesLitoa103(undefined2 param_1,int param_2);
@@ -779,7 +779,7 @@ ovc27_combat	5ded:0000	ovc27_intelAttackingNotice	428	ok	ovc27_combat.c	void __c
 ovc27_combat	5ded:01ac	ovc27_usesRandBelow	600	ok	ovc27_combat.c	void __cdecl16far ovc27_usesRandBelow(int x1,int y1,int x2,int y2,brect_t *rect,byte rectSeg);
 ovc27_combat	5ded:0404	ovc27_compute1	201	ok	ovc27_combat.c	uint __cdecl16far ovc27_compute1(agnt_t *agnt,int param,...);
 ovc27_combat	5ded:04cd	ovc27_rollAgainstStat	96	ok	ovc27_combat.c	int __cdecl16far ovc27_rollAgainstStat(agnt_t *agnt,byte mode,...);
-ovc27_combat	5ded:052d	ovc27_usesRandBelow3	624	ok	ovc27_combat.c	uint __cdecl16far ovc27_usesRandBelow3(agnt_t *agnt,uint32_t reqRecord,int agntIndex);
+ovc27_combat	5ded:052d	ovc27_rollAgainstLevel	624	ok	ovc27_combat.c	uint __cdecl16far ovc27_rollAgainstLevel(agnt_t *agnt,uint32_t reqRecord,int agntIndex);
 ovc27_combat	5ded:079d	ovc27_usesRandBelow4	51	ok	ovc27_combat.c	int __cdecl16far ovc27_usesRandBelow4(byte level,byte threshold);
 ovc27_combat	5ded:07d0	ovc27_compute2	400	ok	ovc27_combat.c	uint __cdecl16far ovc27_compute2(agnt_t *agnt,int param,...);
 ovc27_combat	5ded:0960	ovc27_usesRandBelow5	165	ok	ovc27_combat.c	uint __cdecl16far ovc27_usesRandBelow5(agnt_t *agnt);

@@ -18,7 +18,7 @@ void __cdecl16far draw_menuRowBar(int menuItem,uint16_t dstSeg)
   uint y1;
   
   if ((menuItem < 5) && (((uint8_t *)MenuItemEnabled)[menuItem] != 0xff)) {
-    barOfs = ovr_attact_usesLDIV_at_((uint8_t)menuItem);
+    barOfs = ovr_attact_statPercent((uint8_t)menuItem);
     barOfs = ((barOfs & 0xff) * 0x17) / 0x51;
     y1 = menuItem * 0xd + 0x91;
     if (barOfs != 0) {
@@ -37,11 +37,11 @@ void __cdecl16far draw_menuRowBar(int menuItem,uint16_t dstSeg)
 
 /* [R4] calls ovr_driver_fillRect */
 
-void __cdecl16far draw_usesFillRect2(uint value,int dstSeg)
+void __cdecl16far draw_updateRowBar(uint value,int dstSeg)
 
 {
   int clearCol;             /* ovr_ovc23_findClearColumn's result */
-  uint barLen;              /* ovr_attact_usesLDIV_at_'s low byte */
+  uint barLen;              /* ovr_attact_statPercent's low byte */
   uint partyUnits;          /* ovr_attact_countPartyUnits(GMenuItem) */
   
   if (GMenuItem < 5) {
@@ -60,7 +60,7 @@ void __cdecl16far draw_usesFillRect2(uint value,int dstSeg)
       value = partyUnits;
     }
     ((uint8_t *)menuItemRow)[GMenuItem] = (uint8_t)value;
-    barLen = ovr_attact_usesLDIV_at_(GMenuItem);
+    barLen = ovr_attact_statPercent(GMenuItem);
     barLen = barLen & 0xff;
     if (barLen != 0) {
       ovr_driver_fillRect(0xea,0x6d,barLen + 0xe9,0x6f,SpecialColors[6],dstSeg,0,0,0,0,0);
@@ -145,7 +145,7 @@ uint __cdecl16far draw_compute3(int x)
    Re-derived from the image: with MenuMode 1 and GMenuItem 5 the position follows bigcompFrame
    (0x108/0x46, 0x10c/0x49, 0x108/0x4d, 0x103/0x49 for cases 0/2/4/6; the odd cases leave it alone);
    with MenuMode 1 and a real item it follows menuCursorX/menuCursorY; with MenuMode 2 it is
-   (0x128,0x73) for item 5 and (attact_usesLDIV_at_(item)+0xe4, 0x68) otherwise; any other mode uses
+   (0x128,0x73) for item 5 and (attact_statPercent(item)+0xe4, 0x68) otherwise; any other mode uses
    draw_compute1/draw_compute2 minus 6/5.  The window is captured from 0xa000:0000 with stshRleCut
    (six words), then blitted from CrossBlitGfx; the open sound plays unless the mouse just moved. */
 void __cdecl16far draw_textTalkwin9Lbm(void)
@@ -197,7 +197,7 @@ void __cdecl16far draw_textTalkwin9Lbm(void)
       CrossBlitY = 0x73;
     }
     else {
-      CrossBlitX = ovr_attact_usesLDIV_at_(GMenuItem) + 0xe4;
+      CrossBlitX = ovr_attact_statPercent(GMenuItem) + 0xe4;
       CrossBlitY = 0x68;
     }
   }
@@ -802,7 +802,7 @@ void __cdecl16far draw_toolbarLabels(void)
       ovr_blitText(text,(byte *)CONCAT22(segWord,textOfs),seg,term);
       draw_menuCursor((int)(char)((undefined *)&menuCursorX)[GMenuItem],
                       (int)(char)((undefined *)&menuCursorY)[GMenuItem]);
-      draw_usesFillRect2((uint)((uint8_t *)menuItemRow)[GMenuItem],TextBlitDstSeg);
+      draw_updateRowBar((uint)((uint8_t *)menuItemRow)[GMenuItem],TextBlitDstSeg);
     }
     ovr_blitRaw(0xe6,0x39,0x13a,0x71,TextBlitDstSeg,0xa000);
     TextBlitDstSeg = 0xa000;
@@ -1064,7 +1064,7 @@ void __cdecl16far draw_usesToggle_pause(void)
           else {
             dstSeg = -0x6000;
             value = ovr_attact_textAbnormalProgramTermination(MouseX - 0xea,GMenuItem);
-            draw_usesFillRect2(value,dstSeg);
+            draw_updateRowBar(value,dstSeg);
             if (MenuMode == '\x02') {
               ovr_attact_updateAttractEntry((uint)GMenuItem,0);
             }

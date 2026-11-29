@@ -74,7 +74,7 @@ _DATA ends
     extrn _draw_textProvidesMoreHousing:far
     extrn _draw_freeRingBuffers:far
     extrn _draw_usesPrintf:far
-    extrn _draw_usesFillRect2:far
+    extrn _draw_updateRowBar:far
     extrn _draw_menuRowBar:far
     extrn _draw_usesGameProcessKey:far
     extrn _draw_usesToggle_pause:far
@@ -208,7 +208,7 @@ _DATA ends
     extrn _attact_usesUpdSeason:far
     extrn _attact_tickDelta:far
     extrn _attact_updateAttractEntry:far
-    extrn _attact_usesLDIV_at_:far
+    extrn _attact_statPercent:far
     extrn _attact_textAbnormalProgramTermin:far
     extrn _attact_countPartyUnits:far
     extrn _attact_compute2:far
@@ -759,10 +759,10 @@ _ovr_draw_usesPrintf proc far
     jmp _draw_usesPrintf
 _ovr_draw_usesPrintf endp
 
-    public _ovr_draw_usesFillRect2
-_ovr_draw_usesFillRect2 proc far
-    jmp _draw_usesFillRect2
-_ovr_draw_usesFillRect2 endp
+    public _ovr_draw_updateRowBar
+_ovr_draw_updateRowBar proc far
+    jmp _draw_updateRowBar
+_ovr_draw_updateRowBar endp
 
     public _ovr_draw_menuRowBar
 _ovr_draw_menuRowBar proc far
@@ -1429,10 +1429,10 @@ _ovr_attact_updateAttractEntry proc far
     jmp _attact_updateAttractEntry
 _ovr_attact_updateAttractEntry endp
 
-    public _ovr_attact_usesLDIV_at_
-_ovr_attact_usesLDIV_at_ proc far
-    jmp _attact_usesLDIV_at_
-_ovr_attact_usesLDIV_at_ endp
+    public _ovr_attact_statPercent
+_ovr_attact_statPercent proc far
+    jmp _attact_statPercent
+_ovr_attact_statPercent endp
 
     public _ovr_attact_textAbnormalProgramTe
 _ovr_attact_textAbnormalProgramTe proc far

@@ -55,7 +55,7 @@
 /* 22bb:0034 -> draw_textProvidesMoreHousing */
 /* 22bb:0039 -> draw_freeRingBuffers */
 /* 22bb:003e -> draw_usesPrintf */
-/* 22bb:0043 -> draw_usesFillRect2 */
+/* 22bb:0043 -> draw_updateRowBar */
 /* 22bb:0048 -> draw_menuRowBar */
 /* 22bb:0052 -> draw_usesGameProcessKey */
 /* 22bb:0057 -> draw_usesToggle_pause */
@@ -189,7 +189,7 @@
 /* 2315:002f -> attact_usesUpdSeason */
 /* 2315:0034 -> attact_tickDelta */
 /* 2315:0039 -> attact_updateAttractEntry */
-/* 2315:003e -> attact_usesLDIV_at_ */
+/* 2315:003e -> attact_statPercent */
 /* 2315:0043 -> attact_textAbnormalProgramTermination */
 /* 2315:0048 -> attact_countPartyUnits */
 /* 2315:004d -> attact_compute2 */
