@@ -260,14 +260,8 @@ ovc07_clipAndDrawLine(int ofs1,int row1,int ofs2,int row2,uint8_t colour,brect_t
   uint8_t *clipX1;          /* rect->w, the right clip edge */
   int clipY1;               /* rect->h, the bottom clip edge */
   uint8_t *curOfs;          /* the endpoint the loop is working on */
-  long *plVar6;
-  long *plVar7;
-  int deltaHi;               /* the high word of a 32-bit delta */
-  int divHi;                /* the high word of the division numerator */
   int curRow;              /* the current endpoint's row */
-  int yDiffSign;            /* the high word of (clip - curRow), for the divide */
   uint siArg;
-  uint16_t diArg;
   bool anyOut;              /* either endpoint is still outside */
   long lVar12;
   uint3 out2;                /* the second endpoint's packed outcodes */
@@ -328,41 +322,33 @@ ovc07_clipAndDrawLine(int ofs1,int row1,int ofs2,int row2,uint8_t colour,brect_t
         if ((b & 0x4000000) == 0) {
           row1 = curRow;
           if ((b & 0x8000000) != 0) {
-            plVar6 = (long *)(row2 - curRow);
-            deltaHi = (int)plVar6 >> 0xf;
-            yDiffSign = clipY1 - yDiffSign >> 0xf;
-            plVar7 = LXMUL_at_(plVar6,CONCAT22(diArg,deltaHi),b);
-            lVar12 = ((long)((long)CONCAT22(yDiffSign,plVar7)) / (long)((long)CONCAT22(deltaHi,plVar6)));
+            /* 32c9:060e: dividend ([bp+0xc] - di) = row2 - row1, divisor is the product
+               ([bp+0xa] - si) * ([bp-0xa] - di) = (ofs2 - ofs1) * (clipY1 - row1). */
+            lVar12 = ((long)(ofs2 - ofs1) * (long)((int)clipY1 - curRow)) / (long)(row2 - curRow);
             ofs1 = ofs1 + (int)lVar12;
             row1 = clipY1;
           }
         }
         else {
-          plVar6 = (long *)(ofs2 - ofs1);
-          deltaHi = (int)plVar6 >> 0xf;
-          divHi = (int)clipX1 - ofs1 >> 0xf;
-          plVar7 = LXMUL_at_(plVar6,CONCAT22(diArg,deltaHi),b);
-          lVar12 = ((long)((long)CONCAT22(divHi,plVar7)) / (long)((long)CONCAT22(deltaHi,plVar6)));
+          /* 32c9:05d9: dividend ([bp+0xa] - si) = ofs2 - ofs1, divisor is the product
+             ([bp+0xc] - di) * ([bp-8] - si) = (row2 - row1) * (clipX1 - ofs1). */
+          lVar12 = ((long)(row2 - curRow) * (long)((int)clipX1 - ofs1)) / (long)(ofs2 - ofs1);
           ofs1 = (int)clipX1;
           row1 = curRow + (int)lVar12;
         }
       }
       else {
-        plVar6 = (long *)(row2 - curRow);
-        deltaHi = (int)plVar6 >> 0xf;
-        yDiffSign = clipY0 - yDiffSign >> 0xf;
-        plVar7 = LXMUL_at_(plVar6,CONCAT22(diArg,deltaHi),b);
-        lVar12 = ((long)((long)CONCAT22(yDiffSign,plVar7)) / (long)((long)CONCAT22(deltaHi,plVar6)));
+        /* 32c9:05a4: dividend ([bp+0xc] - di) = row2 - row1, divisor is the product
+           ([bp+0xa] - si) * ([bp-6] - di) = (ofs2 - ofs1) * (clipY0 - row1). */
+        lVar12 = ((long)(ofs2 - ofs1) * (long)((int)clipY0 - curRow)) / (long)(row2 - curRow);
         ofs1 = (int)(ofs1 + (int)lVar12);
         row1 = clipY0;
       }
     }
     else {
-      plVar6 = (long *)(ofs2 - ofs1);
-      deltaHi = (int)plVar6 >> 0xf;
-      divHi = (int)clipX0 - ofs1 >> 0xf;
-      plVar7 = LXMUL_at_(plVar6,CONCAT22(diArg,deltaHi),b);
-      lVar12 = ((long)((long)CONCAT22(divHi,plVar7)) / (long)((long)CONCAT22(deltaHi,plVar6)));
+      /* 32c9:056e: dividend ([bp+0xa] - si) = ofs2 - ofs1, divisor is the product
+         ([bp+0xc] - di) * ([bp-4] - si) = (row2 - row1) * (clipX0 - ofs1). */
+      lVar12 = ((long)(row2 - curRow) * (long)((int)clipX0 - ofs1)) / (long)(ofs2 - ofs1);
       ofs1 = (int)clipX0;
       row1 = curRow + (int)lVar12;
     }
