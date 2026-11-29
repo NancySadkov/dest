@@ -1232,7 +1232,7 @@ init_usesRandBelow(int16_t x,int16_t y,uint8_t dir,uint8_t *lastDir,uint8_t *sam
 
 {
   uint8_t tryDirLow;        /* packedDir & 0xff, the candidate direction */
-  byte newDir;              /* bStack_3 - dir & 3, the turn taken */
+  byte newDir;              /* tryDir - dir & 3, the turn taken */
   int sum2x2;               /* init_sumMapCells2x2(x,y) */
   uint16_t randPick;        /* ovr_randBelow(4,0) */
   undefined1 packHi;        /* the high byte of packedDir, re-fed into each CONCAT11 */
@@ -1241,69 +1241,69 @@ init_usesRandBelow(int16_t x,int16_t y,uint8_t dir,uint8_t *lastDir,uint8_t *sam
   uint16_t countSeg;        /* the segment of sameDirCount, read from the stack */
   uint bestScore2;          /* the scoring floor for the second group */
   uint bestScore;           /* the lowest cell sum found so far */
-  byte bStack_8;
-  byte bStack_7;
-  byte bStack_6;
-  byte bStack_5;
-  byte bStack_3;
+  byte lastCandidate;        /* the last candidate that passed the guard */
+  byte passableDir;          /* the last direction init_compute2 accepted */
+  byte bestDirB;             /* the passable direction with the lowest second score */
+  byte bestDirA;             /* the passable direction with the lowest cell sum */
+  byte tryDir;               /* the candidate direction this pass */
   
   sum2x2 = init_sumMapCells2x2(x,y);
   bestScore2 = sum2x2 + 0x14;
-  bStack_6 = 0xff;
-  bStack_5 = 0xff;
-  bStack_7 = 0xff;
-  bStack_8 = 0xff;
+  bestDirB = 0xff;
+  bestDirA = 0xff;
+  passableDir = 0xff;
+  lastCandidate = 0xff;
   randPick = ovr_randBelow(4,0);
   packHi = (undefined1)(randPick >> 8);
   bestScore = bestScore2;
-  bStack_3 = (byte)randPick;
+  tryDir = (byte)randPick;
   do {
-    packedDir = CONCAT11(packHi,bStack_3 - dir) & 0xff03;
+    packedDir = CONCAT11(packHi,tryDir - dir) & 0xff03;
     tryDirLow = (uint8_t)packedDir;
     if ((tryDirLow != 0x2) &&
        ((*(byte *)CONCAT22(countSeg,(*(uint16_t *)((uint8_t *)&(sameDirCount) + 2))) < 2 ||
         (packedDir = CONCAT11((char)(packedDir >> 8),*(uint8_t *)CONCAT22((uint8_t *)sameDirCount,lastDir)),
         *(uint8_t *)CONCAT22((uint8_t *)sameDirCount,lastDir) != tryDirLow)))) {
-      bStack_8 = bStack_3;
-      cellSum = init_sumMapCells2x2(x + *(char *)(bStack_3 + 0x885),y + *(char *)(bStack_3 + 0x889));
+      lastCandidate = tryDir;
+      cellSum = init_sumMapCells2x2(x + *(char *)(tryDir + 0x885),y + *(char *)(tryDir + 0x889));
       if (cellSum <= bestScore) {
-        bStack_5 = bStack_3;
+        bestDirA = tryDir;
         bestScore = cellSum;
       }
-      packedDir = init_compute2(x + *(char *)(bStack_3 + 0x885),y + *(char *)(bStack_3 + 0x889),bStack_3
+      packedDir = init_compute2(x + *(char *)(tryDir + 0x885),y + *(char *)(tryDir + 0x889),tryDir
                            );
       packHi = (undefined1)(packedDir >> 8);
       if ((char)packedDir != '\0') {
-        packedDir = CONCAT11(packHi,bStack_3);
-        bStack_7 = bStack_3;
+        packedDir = CONCAT11(packHi,tryDir);
+        passableDir = tryDir;
         if (cellSum <= bestScore2) {
-          packedDir = CONCAT11(packHi,bStack_3);
-          bStack_6 = bStack_3;
+          packedDir = CONCAT11(packHi,tryDir);
+          bestDirB = tryDir;
           bestScore2 = cellSum;
         }
       }
     }
-    packedDir = CONCAT11((char)(packedDir >> 8),bStack_3 + 1) & 0xff03;
-    bStack_3 = (byte)packedDir;
+    packedDir = CONCAT11((char)(packedDir >> 8),tryDir + 1) & 0xff03;
+    tryDir = (byte)packedDir;
     packHi = (undefined1)(packedDir >> 8);
-  } while (bStack_3 != (byte)randPick);
-  if (bStack_6 == 0xff) {
-    if (bStack_7 == 0xff) {
-      if (bStack_5 == 0xff) {
-        bStack_3 = bStack_8;
+  } while (tryDir != (byte)randPick);
+  if (bestDirB == 0xff) {
+    if (passableDir == 0xff) {
+      if (bestDirA == 0xff) {
+        tryDir = lastCandidate;
       }
       else {
-        bStack_3 = bStack_5;
+        tryDir = bestDirA;
       }
     }
     else {
-      bStack_3 = bStack_7;
+      tryDir = passableDir;
     }
   }
   else {
-    bStack_3 = bStack_6;
+    tryDir = bestDirB;
   }
-  newDir = bStack_3 - dir & 3;
+  newDir = tryDir - dir & 3;
   if (newDir != 0) {
     if (*(byte *)CONCAT22((uint8_t *)sameDirCount,lastDir) == newDir) {
       *(byte *)CONCAT22(countSeg,(*(uint16_t *)((uint8_t *)&(sameDirCount) + 2))) =
@@ -1314,7 +1314,7 @@ init_usesRandBelow(int16_t x,int16_t y,uint8_t dir,uint8_t *lastDir,uint8_t *sam
       *(byte *)CONCAT22((uint8_t *)sameDirCount,lastDir) = newDir;
     }
   }
-  return CONCAT11(packHi,bStack_3);
+  return CONCAT11(packHi,tryDir);
 }
 
 

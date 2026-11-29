@@ -480,7 +480,7 @@ void __cdecl16far constr_usesAgnt_clear(void)
   uint8_t term;
   undefined1 blitColour;
   char buf [81];
-  byte bStack_3b;
+  byte passIdx;              /* 0 then 1: the two shading passes */
   int drawX;
   int avgDy;
   uint8_t cornerBR;
@@ -498,7 +498,7 @@ void __cdecl16far constr_usesAgnt_clear(void)
   int seedOffset;
   uint shadeBias;
   int bldIndex;
-  byte bStack_b;
+  byte flagsByte;            /* the cell flags handed to constr_compute1 */
   int blockedCount;         /* squares whose flags & 3 are set */
   int openCount;            /* squares that take the else branch */
   int step;                 /* the 0..5 interpolation step */
@@ -556,10 +556,10 @@ void __cdecl16far constr_usesAgnt_clear(void)
         smoothBL = constr_usesSmoothPrev(sqCol,row,(int *)&cornerBL,rowLo,(char)&cornerBL);
         smoothBR = constr_usesSmoothPrev(sqCol + 1,row,(int *)&cornerBR,rowLo,(char)&cornerBR);
         flagsHere = constr_getFlagsAtOffset(sqCol,row);
-        bStack_b = (byte)flagsHere;
+        flagsByte = (byte)flagsHere;
         if ((flagsHere & 4) == 0) {
           if ((int)sqCol < 0) {
-            shadeVal = constr_compute1(cornerTL,cornerTR,cornerBL,bStack_b,1,cornerTR,cornerBL,bStack_b
+            shadeVal = constr_compute1(cornerTL,cornerTR,cornerBL,flagsByte,1,cornerTR,cornerBL,flagsByte
                                    );
             scrY = ((uint16_t *)ScreenOriginY)[row] - smoothTR;
             sqRight = *(int *)(&mapSquareRightX[sq]);
@@ -570,7 +570,7 @@ void __cdecl16far constr_usesAgnt_clear(void)
                        ((uint16_t *)ScreenOriginX)[row] - smoothBL,sqLeftX,topY,sqRight,scrY,
                        shadeVal & 0xff,BlitRects,(char)sqLeftX,(char)topY,(char)sqRight,(char)scrY,
                        (char)shadeVal,0x40);
-            shadeVal = constr_compute1(cornerBL,cornerBR,cornerTR,bStack_b,2,cornerBR,cornerTR,bStack_b
+            shadeVal = constr_compute1(cornerBL,cornerBR,cornerTR,flagsByte,2,cornerBR,cornerTR,flagsByte
                                    );
             scrY = ((uint16_t *)ScreenOriginY)[row] - smoothTR;
             sqRight = *(int *)(&mapSquareRightX[sq]);
@@ -583,7 +583,7 @@ void __cdecl16far constr_usesAgnt_clear(void)
                        (char)shadeVal,0x40);
           }
           else {
-            shadeVal = constr_compute1(cornerBL,cornerBR,cornerTR,bStack_b,2,cornerBR,cornerTR,bStack_b
+            shadeVal = constr_compute1(cornerBL,cornerBR,cornerTR,flagsByte,2,cornerBR,cornerTR,flagsByte
                                    );
             scrY = ((uint16_t *)ScreenOriginY)[row] - smoothTR;
             sqRight = *(int *)(&mapSquareRightX[sq]);
@@ -594,7 +594,7 @@ void __cdecl16far constr_usesAgnt_clear(void)
                        ((uint16_t *)ScreenOriginX)[row] - smoothBL,sqBottomY,brX,sqRight,scrY,
                        shadeVal & 0xff,BlitRects,(char)sqBottomY,(char)brX,(char)sqRight,(char)scrY,
                        (char)shadeVal,0x40);
-            shadeVal = constr_compute1(cornerTL,cornerTR,cornerBL,bStack_b,1,cornerTR,cornerBL,bStack_b
+            shadeVal = constr_compute1(cornerTL,cornerTR,cornerBL,flagsByte,1,cornerTR,cornerBL,flagsByte
                                    );
             scrY = ((uint16_t *)ScreenOriginY)[row] - smoothTR;
             sqRight = *(int *)(&mapSquareRightX[sq]);
@@ -608,7 +608,7 @@ void __cdecl16far constr_usesAgnt_clear(void)
           }
         }
         else if ((int)sqCol < 0) {
-          shadeVal = constr_compute1(cornerBL,cornerBR,cornerTL,bStack_b,1,cornerBR,cornerTL,bStack_b);
+          shadeVal = constr_compute1(cornerBL,cornerBR,cornerTL,flagsByte,1,cornerBR,cornerTL,flagsByte);
           scrY = ((uint16_t *)ScreenOriginY)[row] - smoothTL;
           sqRight = *(int *)(&mapSquareLeftX[sq]);
           brX = ((uint16_t *)ScreenOriginX)[row] - smoothBR;
@@ -618,7 +618,7 @@ void __cdecl16far constr_usesAgnt_clear(void)
                      ((uint16_t *)ScreenOriginX)[row] - smoothBL,sqBottomY,brX,sqRight,scrY,
                      shadeVal & 0xff,BlitRects,(char)sqBottomY,(char)brX,(char)sqRight,(char)scrY,
                      (char)shadeVal,0x40);
-          shadeVal = constr_compute1(cornerTL,cornerTR,cornerBR,bStack_b,2,cornerTR,cornerBR,bStack_b);
+          shadeVal = constr_compute1(cornerTL,cornerTR,cornerBR,flagsByte,2,cornerTR,cornerBR,flagsByte);
           scrY = ((uint16_t *)ScreenOriginY)[row] - smoothTR;
           sqRight = *(int *)(&mapSquareRightX[sq]);
           topY = ((uint16_t *)ScreenOriginY)[row] - smoothTL;
@@ -629,7 +629,7 @@ void __cdecl16far constr_usesAgnt_clear(void)
                      (char)sqRight,(char)scrY,(char)shadeVal,0x40);
         }
         else {
-          shadeVal = constr_compute1(cornerTL,cornerTR,cornerBR,bStack_b,2,cornerTR,cornerBR,bStack_b);
+          shadeVal = constr_compute1(cornerTL,cornerTR,cornerBR,flagsByte,2,cornerTR,cornerBR,flagsByte);
           scrY = ((uint16_t *)ScreenOriginY)[row] - smoothTR;
           sqRight = *(int *)(&mapSquareRightX[sq]);
           topY = ((uint16_t *)ScreenOriginY)[row] - smoothTL;
@@ -638,7 +638,7 @@ void __cdecl16far constr_usesAgnt_clear(void)
                     (*(int *)(&mapSquareBottomY[sq]),((uint16_t *)ScreenOriginX)[row] - smoothBR,
                      sqLeftX,topY,sqRight,scrY,shadeVal & 0xff,BlitRects,(char)sqLeftX,(char)topY,
                      (char)sqRight,(char)scrY,(char)shadeVal,0x40);
-          shadeVal = constr_compute1(cornerBL,cornerBR,cornerTL,bStack_b,1,cornerBR,cornerTL,bStack_b);
+          shadeVal = constr_compute1(cornerBL,cornerBR,cornerTL,flagsByte,1,cornerBR,cornerTL,flagsByte);
           scrY = ((uint16_t *)ScreenOriginY)[row] - smoothTL;
           sqRight = *(int *)(&mapSquareLeftX[sq]);
           brX = ((uint16_t *)ScreenOriginX)[row] - smoothBR;
@@ -651,7 +651,7 @@ void __cdecl16far constr_usesAgnt_clear(void)
         }
       }
       if (row < 6) {
-        for (bStack_3b = 0; bStack_3b < 2; bStack_3b = bStack_3b + 1) {
+        for (passIdx = 0; passIdx < 2; passIdx = passIdx + 1) {
           for (sq = ((uint16_t *)rowMapSquareFirst)[row];
               (int)sq < (int)((uint16_t *)rowMapSquareEnd)[row]; sq = sq + 1) {
             sqCol = *(uint16_t *)(&mapSquareColumn[sq]);
@@ -663,8 +663,8 @@ void __cdecl16far constr_usesAgnt_clear(void)
             }
             if (bldIndex < 0xf8) {
               if ((bldIndex != 0) &&
-                 (((bStack_3b == 0 && ((*(uint *)((uint8_t *)&BuildingTypes[bldIndex] + 19) & 0x800) != 0)) ||
-                  ((bStack_3b != 0 && ((*(uint *)((uint8_t *)&BuildingTypes[bldIndex] + 19) & 0x800) == 0)))))) {
+                 (((passIdx == 0 && ((*(uint *)((uint8_t *)&BuildingTypes[bldIndex] + 19) & 0x800) != 0)) ||
+                  ((passIdx != 0 && ((*(uint *)((uint8_t *)&BuildingTypes[bldIndex] + 19) & 0x800) == 0)))))) {
                 if (*(byte *)((uint8_t *)&BuildingTypes[bldIndex] + 13) < 2) {
                   smoothTL = constr_usesSmoothPrev
                                         (sqCol,row + -1,(int *)&cornerTL,(char)(row + -1),
@@ -903,7 +903,7 @@ void __cdecl16far constr_usesAgnt_clear(void)
         cornerBLval = constr_usesSmoothPrev(sqCol,-1,(int *)&cornerBL,0xff,(char)&cornerBL);
         cornerBRval = constr_usesSmoothPrev(sqCol + 1,-1,(int *)&cornerBR,0xff,(char)&cornerBR);
         flagsBelow = constr_getFlagsAtOffset(sqCol,-1);
-        bStack_b = (byte)flagsBelow;
+        flagsByte = (byte)flagsBelow;
         interpBase = ScreenOriginY[0] - cornerBLval;
         sqRight2 = *(int *)(&mapSquareRightX[sq]);
         sqRight = *(int *)(&mapSquareLeftX[sq]);
