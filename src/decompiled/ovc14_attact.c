@@ -1359,20 +1359,20 @@ void __cdecl16far
 attact_compute2(uint16_t menuIndex,far_t pctOut,far_t remainderOut,far_t partOut)
 
 {
-  int iVar1;
+  int barY;                 /* the cursor's y doubled, used as the bar's span */
   
   *(char *)MK_FP(pctOut.seg, pctOut.ofs) =
        (char)(((0x1c - (char)((undefined *)&menuCursorY)[menuIndex & 0xff]) * 100) / 0x1c);
-  iVar1 = (int)(char)((undefined *)&menuCursorY)[menuIndex & 0xff] << 1;
-  if (iVar1 == 0) {
+  barY = (int)(char)((undefined *)&menuCursorY)[menuIndex & 0xff] << 1;
+  if (barY == 0) {
     *(undefined1 *)MK_FP(partOut.seg, partOut.ofs) = 0;
     *(undefined1 *)MK_FP(remainderOut.seg, remainderOut.ofs) = 0;
   }
   else {
     *(char *)MK_FP(partOut.seg, partOut.ofs) =
          (char)((int)((100 - (uint)*(byte *)MK_FP(pctOut.seg, pctOut.ofs)) *
-                     ((int)(char)((undefined *)&menuCursorX)[menuIndex & 0xff] + iVar1 / 2 + -0x1c))
-               / iVar1);
+                     ((int)(char)((undefined *)&menuCursorX)[menuIndex & 0xff] + barY / 2 + -0x1c))
+               / barY);
     *(char *)MK_FP(remainderOut.seg, remainderOut.ofs) = ('d' - *(char *)MK_FP(pctOut.seg, pctOut.ofs)) - *(char *)MK_FP(partOut.seg, partOut.ofs);
   }
   return;

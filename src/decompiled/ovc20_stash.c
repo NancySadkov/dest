@@ -141,20 +141,20 @@ void __cdecl16far stgFreeTmp(stg_tmp_t *tg,uint16_t arg2)
 void __cdecl16far stubyBufSrcToDst(int src,int dst,uint16_t arg3)
 
 {
-  uint16_t uVar1;
+  uint16_t gfxOfs;          /* the source entry's offset, copied across */
   uint16_t j;
   uint16_t i;
   
   for (i = 0; (int)i < 3; i = i + 1) {
     for (j = 0; (int)j < 3; j = j + 1) {
-      uVar1 = ((far_t far *)BldGfxNormal + j + (src + i) * 3)->ofs;
+      gfxOfs = ((far_t far *)BldGfxNormal + j + (src + i) * 3)->ofs;
       *(uint16_t *)((int)&BldGfxNormal[0].seg + (dst + i) * 0xc + j * 4) =
            *(uint16_t *)((int)&BldGfxNormal[0].seg + (src + i) * 0xc + j * 4);
-      ((far_t far *)BldGfxNormal + j + (dst + i) * 3)->ofs = uVar1;
-      uVar1 = ((far_t far *)BldGfxRuin + j + (src + i) * 3)->ofs;
+      ((far_t far *)BldGfxNormal + j + (dst + i) * 3)->ofs = gfxOfs;
+      gfxOfs = ((far_t far *)BldGfxRuin + j + (src + i) * 3)->ofs;
       *(uint16_t *)((int)&BldGfxRuin[0].seg + (dst + i) * 0xc + j * 4) =
            *(uint16_t *)((int)&BldGfxRuin[0].seg + (src + i) * 0xc + j * 4);
-      ((far_t far *)BldGfxRuin + j + (dst + i) * 3)->ofs = uVar1;
+      ((far_t far *)BldGfxRuin + j + (dst + i) * 3)->ofs = gfxOfs;
     }
   }
   return;
@@ -167,18 +167,18 @@ void __cdecl16far stubyBufSrcToDst(int src,int dst,uint16_t arg3)
 void __cdecl16far stshStubifyFromSrc(int src,int dst,uint16_t arg3)
 
 {
-  uint16_t uVar1;
+  uint16_t gfxOfs;          /* the source entry's offset, copied across */
   uint16_t i;
   
   for (i = 0; (int)i < 3; i = i + 1) {
-    uVar1 = ((far_t far *)BldGfxNormal + i + src * 3)->ofs;
+    gfxOfs = ((far_t far *)BldGfxNormal + i + src * 3)->ofs;
     BldGfxNormal[dst * 3 + i].seg =
          BldGfxNormal[src * 3 + i].seg;
-    ((far_t far *)BldGfxNormal + i + dst * 3)->ofs = uVar1;
-    uVar1 = ((far_t far *)BldGfxRuin + i + src * 3)->ofs;
+    ((far_t far *)BldGfxNormal + i + dst * 3)->ofs = gfxOfs;
+    gfxOfs = ((far_t far *)BldGfxRuin + i + src * 3)->ofs;
     BldGfxRuin[dst * 3 + i].seg =
          BldGfxRuin[src * 3 + i].seg;
-    ((far_t far *)BldGfxRuin + i + dst * 3)->ofs = uVar1;
+    ((far_t far *)BldGfxRuin + i + dst * 3)->ofs = gfxOfs;
   }
   return;
 }

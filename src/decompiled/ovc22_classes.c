@@ -1974,10 +1974,10 @@ uint __cdecl16far ovc22_usesAlignUp4(int x,int y,byte unitType,uint mask)
 
 {
   /* 5087:3c93 (file 0x46371 tail), re-derived: the original ends with `mov al,1`
-     (0x4638B) and `mov al,0` (0x4638F), so the result is a boolean - the exported
-     `return CONCAT11((char)(uVar3 >> 8),1);` / `return uVar3 & 0xff00;` were modelling
-     the stale AH that a preceding `imul` left behind, and `uVar3` was simultaneously used
-     as the loop's `(uVar2 + iVar4) * 2`, i.e. two roles in one slot. */
+     (0x4638B) and `mov al,0` (0x4638F), so the result is a boolean. The exported
+     tail modelled the stale AH a preceding `imul` left behind, and one scratch slot
+     served both the packed return and the loop's doubled index - two roles in one
+     slot - so the body below carries a plain boolean and a separate accumulator. */
   int unitIdx;
   byte cellUnitType;
   uint alignedX;

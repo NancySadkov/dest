@@ -1459,13 +1459,13 @@ int __cdecl16far ovc23_findClearColumn(int x,int y)
 int __cdecl16far ovc23_compute2(int x,uint16_t y)
 
 {
-  int iVar1;
+  int colRes;               /* the clear column found, or -1 */
   
-  iVar1 = ovc23_findClearColumn(x,y);
-  if (iVar1 < 0) {
-    iVar1 = x;
+  colRes = ovc23_findClearColumn(x,y);
+  if (colRes < 0) {
+    colRes = x;
   }
-  return iVar1;
+  return colRes;
 }
 
 

@@ -1440,16 +1440,16 @@ void __cdecl16far saveui_configureNewWorld(void)
 int __cdecl16far saveui_parseNumber(char *str)
 
 {
-  int iVar1;
+  int numVal;               /* the decimal value parsed from the text */
   
-  iVar1 = 0;
+  numVal = 0;
   while (*str != '\0') {
     if ((((byte *)_ctype + 1)[*str] & 2) != 0) {
-      iVar1 = (int)*str + iVar1 * 10 + -0x30;
+      numVal = (int)*str + numVal * 10 + -0x30;
     }
     str = (char *)CONCAT22((*(uint16_t *)((uint8_t *)&(str) + 2)),(char *)str + 1);
   }
-  return iVar1;
+  return numVal;
 }
 
 
