@@ -1534,7 +1534,7 @@ void __cdecl16far ovc41_specialAttack(agnt_t far *agnt,int targetIndex,uint16_t 
   uint16_t modRes;          /* ovr_agnt_abilityModifier's result */
   uint16_t agntSegDead;     /* agntPtr's segment, stored and never read */
   uint16_t agntSeg;         /* agntPtr's segment, used to build the name pointer */
-  uint16_t sfxResA;         /* ovr_ovc27_usesPlay_sfxU's result (first call) */
+  uint16_t sfxResA;         /* ovr_ovc27_applyDamageOrSettle's result (first call) */
   uint16_t sfxResB;         /* the same at 1680; 1713 reads it as a pointer high byte */
   agnt_t far *targetAgnt;
   int damageTotal;
@@ -1656,7 +1656,7 @@ void __cdecl16far ovc41_specialAttack(agnt_t far *agnt,int targetIndex,uint16_t 
               if (((resolved == '\0') && ((((agntG_t far *)agnt->gdata)->flags2 & 0x400) != 0)) &&
                  (randRes = ovr_randBelow((uint)(((entity_t *)agnt->entity)->base).animFrame,0),
                  (randRes & 0xff) == 0)) {
-                sfxResA = ovr_ovc27_usesPlay_sfxU
+                sfxResA = ovr_ovc27_applyDamageOrSettle
                                   ((uint16_t)agnt,targetIndex,agntPtr,0x1,(char)agntPtr,
                                    (char)((ulong)agntPtr >> 0x10));
                 gSavedSegLo = (undefined1)GSavedBlitSeg;
@@ -1688,7 +1688,7 @@ void __cdecl16far ovc41_specialAttack(agnt_t far *agnt,int targetIndex,uint16_t 
               if (((resolved == '\0') && ((((agntG_t far *)agnt->gdata)->flags2 & 0x800) != 0)) &&
                  (randRes = ovr_randBelow((uint)(((entity_t *)agnt->entity)->base).animFrame,0),
                  (randRes & 0xff) == 0)) {
-                sfxResB = ovr_ovc27_usesPlay_sfxU
+                sfxResB = ovr_ovc27_applyDamageOrSettle
                                   ((uint16_t)agnt,targetIndex,agntPtr,0x2,(char)agntPtr,
                                    (char)((ulong)agntPtr >> 0x10));
                 gSavedSegLo = (undefined1)GSavedBlitSeg;

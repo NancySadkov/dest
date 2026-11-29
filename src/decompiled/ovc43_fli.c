@@ -134,7 +134,7 @@ code_r0x00061e64:
 
 /* [R4] calls ovr_stExit */
 
-void __cdecl16far ovc43_usesStExit(uint32_t gindex,uint16_t hnd,uint16_t sheetOfs,uint16_t sheetSeg)
+void __cdecl16far ovc43_readSheetBlock(uint32_t gindex,uint16_t hnd,uint16_t sheetOfs,uint16_t sheetSeg)
 
 {
   bool borrow;              /* the borrow out of the size subtraction */
@@ -189,7 +189,7 @@ ovc43_playFliFrames(uint16_t handle,uint16_t paletteOfs,uint16_t paletteSeg,byte
     tempScreenOfs = ST_OFF(p);
     tempScreenSeg = ST_SEG(p);
   }
-  ovc43_usesStExit(CONCAT22(paletteSeg,paletteOfs),handle,tempScreenOfs,tempScreenSeg);
+  ovc43_readSheetBlock(CONCAT22(paletteSeg,paletteOfs),handle,tempScreenOfs,tempScreenSeg);
   ovr_ovr_miceButton0PressStates_entry();
   tickHi = *(uint16_t far *)((uint8_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs) +  2);
   tickPtr = *(ulong * far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs);   /* hand fix: the offset half is the address, not the far_t struct */
@@ -221,7 +221,7 @@ ovc43_playFliFrames(uint16_t handle,uint16_t paletteOfs,uint16_t paletteSeg,byte
     curTick = tickPtr;
 L_OVC43_6fbe_01a9_02C7:
     if (exitCode != '\0') break;
-    ovc43_usesStExit(CONCAT22(paletteSeg,paletteOfs),handle,(uint16_t)tempScreenOfs,tempScreenSeg);
+    ovc43_readSheetBlock(CONCAT22(paletteSeg,paletteOfs),handle,(uint16_t)tempScreenOfs,tempScreenSeg);
   }
   TextBlitDstSeg = 0xa000;
   handle_00.seg = tempScreenSeg;

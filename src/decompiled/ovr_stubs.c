@@ -57,8 +57,8 @@
 /* 22bb:003e -> draw_redrawAll */
 /* 22bb:0043 -> draw_updateRowBar */
 /* 22bb:0048 -> draw_menuRowBar */
-/* 22bb:0052 -> draw_usesGameProcessKey */
-/* 22bb:0057 -> draw_usesToggle_pause */
+/* 22bb:0052 -> draw_waitForInput */
+/* 22bb:0057 -> draw_pauseMenu */
 /* 22bb:005c -> draw_toolbarLabels */
 /* 22bb:0061 -> draw_textTalkwin9Lbm */
 /* 22bb:007a -> gameProcessKey */
@@ -179,7 +179,7 @@
 /* 230c:0020 -> ovc13_drawTerrainPanel */
 /* 230c:0025 -> ovc13_drawCells */
 /* 230c:002a -> ovc13_usesBlitLoadRleGfx2 */
-/* 230c:002f -> ovc13_usesBlitLoadRleGfx3 */
+/* 230c:002f -> ovc13_setGridOrigin */
 /* 230c:0034 -> ovc13_usesBlitRect */
 /* 230c:0039 -> ovc13_blitAnimFrame */
 /* 230c:004d -> ovc13_flashPalette */
@@ -336,7 +336,7 @@
 /* 2389:0039 -> ovc27_rollAgainstStat */
 /* 2389:003e -> ovc27_rollToHitEntity */
 /* 2389:0043 -> ovc27_rollToHitAgent */
-/* 2389:0048 -> ovc27_usesPlay_sfxU */
+/* 2389:0048 -> ovc27_applyDamageOrSettle */
 /* 2389:004d -> ovc27_breathHalfDamage */
 /* 2389:0052 -> ovc27_compute3 */
 /* 2391:0020 -> uiInputText */

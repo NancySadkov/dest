@@ -1015,7 +1015,7 @@ void __cdecl16far ovc13_usesBlitLoadRleGfx2(int x,int y,char force)
 
 /* [R4] calls ovr_blitLoadRleGfx */
 
-void __cdecl16far ovc13_usesBlitLoadRleGfx3(int x,int y,char force)
+void __cdecl16far ovc13_setGridOrigin(int x,int y,char force)
 
 {
   uint cellX;              /* the grid origin, clamped to 4..0x90 */

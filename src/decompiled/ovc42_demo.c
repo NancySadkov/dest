@@ -311,7 +311,7 @@ L_OVC42_6d7a_04f2_0627:
 
 /* [R6] touches GfxRndSeed, GfxRndSeed2 */
 
-void __cdecl16far ovc42_usesGfxRndSeed(void)
+void __cdecl16far ovc42_stampFootprints(void)
 
 {
   /* Re-derived: walks a 21 x 23 window around the cursor and, for every cell whose construction
@@ -827,7 +827,7 @@ uint16_t __cdecl16far run_demo(void)
                                       mouseRes = ovc42_waitForInput(0x32);
                                       if ((byte)mouseRes < 2) {
                                         ovr_miceRestoreArea((brect_t *)(BlitRects + 1),0x10);
-                                        ovc42_usesGfxRndSeed();
+                                        ovc42_stampFootprints();
                                         ovc42_drawTextRow("and grow...",2);
                                         AgntFlag1 = false;
                                         ovr_ovc41_teardownGame('\0');
@@ -835,7 +835,7 @@ uint16_t __cdecl16far run_demo(void)
                                         mouseRes = ovc42_waitForInput(0x32);
                                         if ((byte)mouseRes < 2) {
                                           ovr_miceRestoreArea((brect_t *)(BlitRects + 1),0x10);
-                                          ovc42_usesGfxRndSeed();
+                                          ovc42_stampFootprints();
                                           ovc42_drawTextRow("                     and grow...",2);
                                           AgntFlag1 = false;
                                           ovr_ovc41_teardownGame('\0');

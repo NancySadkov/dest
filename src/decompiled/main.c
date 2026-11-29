@@ -51,14 +51,14 @@ int __cdecl16far main(int argc,str_t *argv,str_t *envp)
   do {
                     /* Process Events */
     MiceUnkState = 1;
-    key = ovr_draw_usesGameProcessKey();
+    key = ovr_draw_waitForInput();
     TextBlitDstSeg = 0xa000;
     GGameState = 0x21;
     if (DebugVerbose != false) {
       printf("%d \r",GGameState);
     }
     if (key == 0xffff) {
-      ovr_draw_usesToggle_pause();
+      ovr_draw_pauseMenu();
     }
     GGameState = 0x16;
     if (DebugVerbose != false) {

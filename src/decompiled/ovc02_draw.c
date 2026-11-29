@@ -561,7 +561,7 @@ uint16_t __cdecl16far gameProcessKey(void)
 
 
 /* 2e25:0d35 */
-uint16_t __cdecl16far draw_usesGameProcessKey(void)
+uint16_t __cdecl16far draw_waitForInput(void)
 
 {
   bool firstPass;
@@ -935,7 +935,7 @@ uint16_t __cdecl16far draw_compute4(byte type)
 
 /* [R4] calls ovr_toggle_pause */
 
-void __cdecl16far draw_usesToggle_pause(void)
+void __cdecl16far draw_pauseMenu(void)
 
 {
   bool ok;
@@ -1085,7 +1085,7 @@ void __cdecl16far draw_usesToggle_pause(void)
       }
     }
     else {
-      ovr_ovc13_usesBlitLoadRleGfx3(MouseX - 0xef >> 1,MouseY - 7,'\0');
+      ovr_ovc13_setGridOrigin(MouseX - 0xef >> 1,MouseY - 7,'\0');
     }
   }
   else if (GOngoingBattle == '\0') {

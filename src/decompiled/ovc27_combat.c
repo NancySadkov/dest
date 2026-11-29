@@ -1366,7 +1366,7 @@ uint16_t __cdecl16far ovc27_compute3(uint32_t view,char frames)
 /* [R4] calls ovr_play_sfxU */
 
 uint __cdecl16far
-ovc27_usesPlay_sfxU(uint16_t ptrOfs,uint16_t ptrSeg,agnt_t far *agnt,uint8_t frames,uint16_t arg5,uint16_t arg6)
+ovc27_applyDamageOrSettle(uint16_t ptrOfs,uint16_t ptrSeg,agnt_t far *agnt,uint8_t frames,uint16_t arg5,uint16_t arg6)
 
 {
   /* Re-derived: when ovc27_compute3 says the agent is not ready, lower the strengthMax of every

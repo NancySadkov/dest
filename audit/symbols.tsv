@@ -1956,8 +1956,8 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 22bb:003e	OVR02	ovr_draw_redrawAll	Function	false
 22bb:0043	OVR02	ovr_draw_updateRowBar	Function	false
 22bb:0048	OVR02	ovr_draw_menuRowBar	Function	false
-22bb:0052	OVR02	ovr_draw_usesGameProcessKey	Function	false
-22bb:0057	OVR02	ovr_draw_usesToggle_pause	Function	false
+22bb:0052	OVR02	ovr_draw_waitForInput	Function	false
+22bb:0057	OVR02	ovr_draw_pauseMenu	Function	false
 22bb:005c	OVR02	ovr_draw_toolbarLabels	Function	false
 22bb:0061	OVR02	ovr_draw_textTalkwin9Lbm	Function	false
 22bb:007a	OVR02	ovr_gameProcessKey	Function	false
@@ -2078,7 +2078,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 230c:0020	OVR13	ovr_ovc13_drawTerrainPanel	Function	false
 230c:0025	OVR13	ovr_ovc13_drawCells	Function	false
 230c:002a	OVR13	ovr_ovc13_usesBlitLoadRleGfx2	Function	false
-230c:002f	OVR13	ovr_ovc13_usesBlitLoadRleGfx3	Function	false
+230c:002f	OVR13	ovr_ovc13_setGridOrigin	Function	false
 230c:0034	OVR13	ovr_ovc13_usesBlitRect	Function	false
 230c:0039	OVR13	ovr_ovc13_blitAnimFrame	Function	false
 230c:004d	OVR13	ovr_ovc13_flashPalette	Function	false
@@ -2235,7 +2235,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 2389:0039	OVR27	ovr_ovc27_rollAgainstStat	Function	false
 2389:003e	OVR27	ovr_ovc27_rollToHitEntity	Function	false
 2389:0043	OVR27	ovr_ovc27_rollToHitAgent	Function	false
-2389:0048	OVR27	ovr_ovc27_usesPlay_sfxU	Function	false
+2389:0048	OVR27	ovr_ovc27_applyDamageOrSettle	Function	false
 2389:004d	OVR27	ovr_ovc27_breathHalfDamage	Function	false
 2389:0052	OVR27	ovr_ovc27_compute3	Function	false
 2391:0020	OVR28	ovr_uiInputText	Function	false
@@ -5303,7 +5303,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 2e25:0d13	OVC02_draw.c	L_gameProcessKey_0D13	Label	false
 2e25:0d25	OVC02_draw.c	L_gameProcessKey_0D25	Label	false
 2e25:0d30	OVC02_draw.c	L_gameProcessKey_0D30	Label	false
-2e25:0d35	OVC02_draw.c	draw_usesGameProcessKey	Function	false
+2e25:0d35	OVC02_draw.c	draw_waitForInput	Function	false
 2e25:0d69	OVC02_draw.c	L_draw_2e25_0d35_0D69	Label	false
 2e25:0d7e	OVC02_draw.c	L_draw_2e25_0d35_0D7E	Label	false
 2e25:0db7	OVC02_draw.c	L_draw_2e25_0d35_0DB7	Label	false
@@ -5356,7 +5356,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 2e25:17ab	OVC02_draw.c	L_draw_2e25_1759_17AB	Label	false
 2e25:17af	OVC02_draw.c	L_draw_2e25_1759_17AF	Label	false
 2e25:17b1	OVC02_draw.c	L_draw_2e25_1759_17B1	Label	false
-2e25:17b3	OVC02_draw.c	draw_usesToggle_pause	Function	false
+2e25:17b3	OVC02_draw.c	draw_pauseMenu	Function	false
 2e25:17ea	OVC02_draw.c	L_draw_2e25_17b3_17EA	Label	false
 2e25:17f4	OVC02_draw.c	L_draw_2e25_17b3_17F4	Label	false
 2e25:183c	OVC02_draw.c	L_draw_2e25_17b3_183C	Label	false
@@ -7012,7 +7012,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 3d16:1991	OVC13	L_OVC13_3d16_1945_1991	Label	false
 3d16:19b2	OVC13	L_OVC13_3d16_1945_19B2	Label	false
 3d16:19fd	OVC13	L_OVC13_3d16_1945_19FD	Label	false
-3d16:1a01	OVC13	ovc13_usesBlitLoadRleGfx3	Function	false
+3d16:1a01	OVC13	ovc13_setGridOrigin	Function	false
 3d16:1a30	OVC13	L_OVC13_3d16_1a01_1A30	Label	false
 3d16:1a38	OVC13	L_OVC13_3d16_1a01_1A38	Label	false
 3d16:1a45	OVC13	L_OVC13_3d16_1a01_1A45	Label	false
@@ -10482,7 +10482,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 5ded:1f63	OVC27	L_OVC27_5ded_1eb7_1F63	Label	false
 5ded:1f81	OVC27	L_OVC27_5ded_1eb7_1F81	Label	false
 5ded:1fa8	OVC27	L_OVC27_5ded_1eb7_1FA8	Label	false
-5ded:1fe1	OVC27	ovc27_usesPlay_sfxU	Function	false
+5ded:1fe1	OVC27	ovc27_applyDamageOrSettle	Function	false
 5ded:2027	OVC27	L_OVC27_5ded_1fe1_2027	Label	false
 5ded:202c	OVC27	L_OVC27_5ded_1fe1_202C	Label	false
 5ded:204b	OVC27	L_OVC27_5ded_1fe1_204B	Label	false
@@ -12009,7 +12009,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 6d7a:0633	OVC42	L_OVC42_6d7a_04f2_0633	Label	false
 6d7a:0636	OVC42	L_OVC42_6d7a_04f2_0636	Label	false
 6d7a:063f	OVC42	L_OVC42_6d7a_04f2_063F	Label	false
-6d7a:0643	OVC42	ovc42_usesGfxRndSeed	Function	false
+6d7a:0643	OVC42	ovc42_stampFootprints	Function	false
 6d7a:0653	OVC42	L_OVC42_6d7a_0643_0653	Label	false
 6d7a:0659	OVC42	L_OVC42_6d7a_0643_0659	Label	false
 6d7a:0688	OVC42	L_OVC42_6d7a_0643_0688	Label	false
@@ -12082,7 +12082,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 6fbe:0103	OVC43	L_OVC43_6fbe_0000_0103	Label	false
 6fbe:011f	OVC43	L_OVC43_6fbe_0000_011F	Label	false
 6fbe:012b	OVC43	L_OVC43_6fbe_0000_012B	Label	false
-6fbe:013a	OVC43	ovc43_usesStExit	Function	false
+6fbe:013a	OVC43	ovc43_readSheetBlock	Function	false
 6fbe:0167	OVC43	L_OVC43_6fbe_013a_0167	Label	false
 6fbe:01a6	OVC43	L_OVC43_6fbe_013a_01A6	Label	false
 6fbe:01a9	OVC43	ovc43_playFliFrames	Function	false

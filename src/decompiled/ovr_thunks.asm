@@ -76,8 +76,8 @@ _DATA ends
     extrn _draw_redrawAll:far
     extrn _draw_updateRowBar:far
     extrn _draw_menuRowBar:far
-    extrn _draw_usesGameProcessKey:far
-    extrn _draw_usesToggle_pause:far
+    extrn _draw_waitForInput:far
+    extrn _draw_pauseMenu:far
     extrn _draw_toolbarLabels:far
     extrn _draw_textTalkwin9Lbm:far
     extrn _gameProcessKey:far
@@ -198,7 +198,7 @@ _DATA ends
     extrn _ovc13_drawTerrainPanel:far
     extrn _ovc13_drawCells:far
     extrn _ovc13_usesBlitLoadRleGfx2:far
-    extrn _ovc13_usesBlitLoadRleGfx3:far
+    extrn _ovc13_setGridOrigin:far
     extrn _ovc13_usesBlitRect:far
     extrn _ovc13_blitAnimFrame:far
     extrn _ovc13_flashPalette:far
@@ -355,7 +355,7 @@ _DATA ends
     extrn _ovc27_rollAgainstStat:far
     extrn _ovc27_rollToHitEntity:far
     extrn _ovc27_rollToHitAgent:far
-    extrn _ovc27_usesPlay_sfxU:far
+    extrn _ovc27_applyDamageOrSettle:far
     extrn _ovc27_breathHalfDamage:far
     extrn _ovc27_compute3:far
     extrn _uiInputText:far
@@ -769,15 +769,15 @@ _ovr_draw_menuRowBar proc far
     jmp _draw_menuRowBar
 _ovr_draw_menuRowBar endp
 
-    public _ovr_draw_usesGameProcessKey
-_ovr_draw_usesGameProcessKey proc far
-    jmp _draw_usesGameProcessKey
-_ovr_draw_usesGameProcessKey endp
+    public _ovr_draw_waitForInput
+_ovr_draw_waitForInput proc far
+    jmp _draw_waitForInput
+_ovr_draw_waitForInput endp
 
-    public _ovr_draw_usesToggle_pause
-_ovr_draw_usesToggle_pause proc far
-    jmp _draw_usesToggle_pause
-_ovr_draw_usesToggle_pause endp
+    public _ovr_draw_pauseMenu
+_ovr_draw_pauseMenu proc far
+    jmp _draw_pauseMenu
+_ovr_draw_pauseMenu endp
 
     public _ovr_draw_toolbarLabels
 _ovr_draw_toolbarLabels proc far
@@ -1379,10 +1379,10 @@ _ovr_ovc13_usesBlitLoadRleGfx2 proc far
     jmp _ovc13_usesBlitLoadRleGfx2
 _ovr_ovc13_usesBlitLoadRleGfx2 endp
 
-    public _ovr_ovc13_usesBlitLoadRleGfx3
-_ovr_ovc13_usesBlitLoadRleGfx3 proc far
-    jmp _ovc13_usesBlitLoadRleGfx3
-_ovr_ovc13_usesBlitLoadRleGfx3 endp
+    public _ovr_ovc13_setGridOrigin
+_ovr_ovc13_setGridOrigin proc far
+    jmp _ovc13_setGridOrigin
+_ovr_ovc13_setGridOrigin endp
 
     public _ovr_ovc13_usesBlitRect
 _ovr_ovc13_usesBlitRect proc far
@@ -2164,10 +2164,10 @@ _ovr_ovc27_rollToHitAgent proc far
     jmp _ovc27_rollToHitAgent
 _ovr_ovc27_rollToHitAgent endp
 
-    public _ovr_ovc27_usesPlay_sfxU
-_ovr_ovc27_usesPlay_sfxU proc far
-    jmp _ovc27_usesPlay_sfxU
-_ovr_ovc27_usesPlay_sfxU endp
+    public _ovr_ovc27_applyDamageOrSettle
+_ovr_ovc27_applyDamageOrSettle proc far
+    jmp _ovc27_applyDamageOrSettle
+_ovr_ovc27_applyDamageOrSettle endp
 
     public _ovr_ovc27_breathHalfDamage
 _ovr_ovc27_breathHalfDamage proc far
