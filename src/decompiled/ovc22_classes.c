@@ -1043,23 +1043,18 @@ void __cdecl16far ovc22_releasePartySlot(int entityIndex)
 uint16_t __cdecl16far ovc22_applyPercent(uint16_t valueLo,uint16_t valueHi,int applyPercent)
 
 {
-  long *dividendLo;
-  uint16_t bpArg;
-  uint siArg;               /* the value the image leaves in SI */
-  uint32_t modePack;        /* the packed mode selector */
-  uint16_t arg0;            /* the caller's first argument */
-  uint divisorLo;
-  long a;
-  
-  if (applyPercent != 0) {
-    a = (ulong)siArg << 0x10;
-    divisorLo = 100;
-    dividendLo = LXMUL_at_((long *)((int)&_Int0Vector[2].ofs + 1),a,
-                           CONCAT22(arg0,bpArg));
-    modePack = ((uint32_t)CONCAT22(valueHi, (int)dividendLo) / (uint32_t)CONCAT22((uint)a, divisorLo));
-    valueLo = (uint16_t)modePack;
+  /* Recovered from 5087:1d4a.  applyPercent == 0 returns the value untouched (1d55 loads dx:ax
+     straight from the parameters); otherwise it is value * (applyPercent + 100) / 100, the
+     multiply in DX:AX via LXMUL@ and the divide by 100 via the unsigned LDIV@ entry 0x9cb. */
+  uint32_t value;
+  uint32_t scaled;
+
+  if (applyPercent == 0) {
+    return valueLo;
   }
-  return valueLo;
+  value = CONCAT22(valueHi,valueLo);
+  scaled = value * (uint32_t)(applyPercent + 100);
+  return (uint16_t)(scaled / 100UL);
 }
 
 
