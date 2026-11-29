@@ -19,34 +19,35 @@ ring buffer is empty (`40:1A == 40:1C`), so `biosKeyAvail()` is right and `init_
 exits immediately; the text buffer still holds the DOSBox banner, so `clrscr()`/`printf` were
 never reached.
 
-**CORRECTION - it is not a keyboard wait at all; the rebuild has jumped into empty ROM.**
+**The CPU really is inside our `int 16h`, and the ROM read I once used to deny it was faulty.**
 
-The `CS=F000:CFA6..CFB2` I had been reading as "the BIOS int 16h idle loop" is not code. Reading the
-ROM through the channel and disassembling it shows the region is zeros:
+Two measurements settle it, both taken at the spin:
 
-    F000:cfa0  sti
-    F000:cfa2  add byte ptr [bx + si], al     <- 00 00
-    ...                                          (the whole rest of the range)
+    IVT[0x16]            = A0 CF 00 F0   -> F000:CFA0, a legitimate BIOS handler
+    F000:CFA0            = FB FE 38 2D 00 CF 90 90 ...   (sti / inc / sub / ...)
 
-The IP walk I observed (CFA6, CFA7, CFA8, CFAB, ... CFB2) is the CPU executing consecutive `00 00`
-opcodes, two bytes at a time, through empty ROM. So the rebuild performs a wild far call/jump whose
-target is `F000:CFA6` and spins there. That is a crash, not an input wait, and it explains every
-symptom at once: no console output, keys having no effect, and the process never returning to DOS.
+An earlier peek of the same address returned zeros and I concluded the rebuild had jumped into
+empty ROM.  That was wrong - the read was faulty; `F000:FFF0` still returned the reset vector
+`EA 5B E0 00 F0` in the same run, so peeking ROM does work, and the region genuinely holds code.
+The IP walk (CFA6, CFA7, CFB2, ...) is the BIOS keyboard handler polling, i.e. a key wait.
 
-This invalidates the whole "blocking biosReadKey" line of reasoning, including the ten call sites
-eliminated with sentinels - those negatves are still correct measurements, they were just aimed at
-the wrong question.
+The stack nails the callee: `[SS:13CE] ip=0921 cs=0ACB`, and with the measured load delta
+(`DS 688E - link 606B = +0x823`) that is link-time `02A8:0921` = THKS_TEXT, where
+`_BIOSREADKEYRAW` sits at `02A8:091D` - so `0x0921` is exactly the instruction after its `int 16h`.
+The block is `biosReadKeyRaw`, reached through `biosReadKey` (ovc01_driver.c:48).
 
-The sentinel work is not wasted, though, and two of its results stand on their own: the method is
-sound (scratch byte plus verifying the `C6 06` encoding is in the built image), and the negative
-for `stExit`/`stshRead`/`input_folder_name`/`gameProcessKey`/`blitLetter`/`gfxRlePrepare`/
-`ovc07_signum`/`sub_OVC04_0001`/`grabLbm`/`constr_drawPieceIcons` says none of those error paths was
-entered - consistent with a call through a bad pointer rather than a game-visible error.
+**Which caller is still open, but the candidate set is now closed.** Twelve sites were marked with
+scratch sentinels and read back after the block; all twelve were zero:
 
-Next: find the far call whose target is `F000:CFA6`. The stack holds the caller; the useful probe is
-to read `SS:SP` at the spin and look for a `CS:IP` pair with segment near `F000`, then map the offset
-into whichever image is loaded there - or, more directly, watch the last valid `CS:IP` before the jump
-by sampling at ~50 ms intervals through the channel.
+    stExit, stshRead, input_folder_name, gameProcessKey, blitLetter, gfxRlePrepare,
+    ovc07_signum, sub_OVC04_0001, grabLbm, constr_drawPieceIcons,
+    stshStoreFile's DebugVerbose path, init_base's "use previous configuration" prompt
+
+`ovr.asm` has only two `int 16h` instructions (BIOSKEYAVAILRAW at 02A8:0910 and BIOSREADKEYRAW at
+02A8:091D) and crtl.c/ovl.c have none, so the caller is one of the remaining `init_base` read sites
+(lines 327, 385, 405, 426, 462) - the ones after the *sound* prompt.  Those would have printed
+first, which means the unanswered question is now why that text is invisible rather than which
+routine reads a key.
 
 Usage: python scripts/fault_probe.py <orig|ours> [keys...]
 """
