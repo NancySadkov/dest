@@ -17,7 +17,7 @@ int __cdecl16far ovc39_loadArchiveEntry(byte fileId)
   uint32_t entryPtr;
   far_t handle;
   stg_tmp_t *loadedGfx;     /* the archive record ovr_stshLoadGfx returns */
-  stg_tmp_t *in_DX;
+  stg_tmp_t *dxGfx;          /* the record pointer the image holds in DX at entry */
   uint16_t archiveSeg;
   int entryOfs;
   uint16_t entrySeg;
@@ -25,7 +25,7 @@ int __cdecl16far ovc39_loadArchiveEntry(byte fileId)
   word wStack_e;
   int sizeHi;               /* the high word of the record's size */
   char *buf;
-  stg_tmp_t *psStack_8;
+  stg_tmp_t *gfxSegTmp;      /* the record whose segment the copies use */
   
   if (fileId < 0x22) {
     archiveSeg = 0x2410;
@@ -42,14 +42,14 @@ int __cdecl16far ovc39_loadArchiveEntry(byte fileId)
       wStack_e = wStack_e + 1;
       sizeHi = sizeHi + (uint)carry;
     }
-    psStack_8 = loadedGfx;
+    gfxSegTmp = loadedGfx;
     buf = ovr_stshAlloc(CONCAT22(sizeHi,wStack_e));
-    _fmemmove((char far *)MK_FP(psStack_8,buf),(char far *)MK_FP(archiveSeg,loadedGfx),wStack_e);
+    _fmemmove((char far *)MK_FP(gfxSegTmp,buf),(char far *)MK_FP(archiveSeg,loadedGfx),wStack_e);
   }
   else {
     buf = ovr_stshAlloc(1);
     wStack_e = 1;
-    psStack_8 = in_DX;
+    gfxSegTmp = dxGfx;
   }
   buf[wStack_e - 1] = '\0';
   return (int)buf;

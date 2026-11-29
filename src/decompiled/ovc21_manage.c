@@ -146,22 +146,22 @@ char * __cdecl16far manage_compute1(int n,uint16_t arg2)
 
 {
   int lastDigit;
-  char *pcStack_6;
+  char *ordSuffix;           /* "st", "nd", "rd" or "th" */
   
   lastDigit = n % 10;
   if ((lastDigit == 1) && (n != 0xb)) {
-    pcStack_6 = (char *)"st";
+    ordSuffix = (char *)"st";
   }
   else if ((lastDigit == 2) && (n != 0xc)) {
-    pcStack_6 = (char *)"nd";
+    ordSuffix = (char *)"nd";
   }
   else if ((lastDigit == 3) && (n != 0xd)) {
-    pcStack_6 = (char *)"rd";
+    ordSuffix = (char *)"rd";
   }
   else {
-    pcStack_6 = (char *)"th";
+    ordSuffix = (char *)"th";
   }
-  return pcStack_6;
+  return ordSuffix;
 }
 
 

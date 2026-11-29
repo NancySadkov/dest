@@ -1222,7 +1222,7 @@ ovc45_textDone2(char foundFlag,byte bldType,int entityIndex,uint16_t x,uint16_t 
   uint8_t text;
   uint costTenth;           /* BuildingTypes[bldType].cost / 10 */
   uint incomeRes;           /* ovr_ovc22_seasonalIncome's result */
-  char *pcStack_16;
+  char *popText;             /* ovr_ovc22_textPOPULATION's text */
   uint savedExpinc;         /* expinc held across createConstructionRecord */
   byte bStack_11;
   byte bStack_10;
@@ -1312,14 +1312,14 @@ ovc45_textDone2(char foundFlag,byte bldType,int entityIndex,uint16_t x,uint16_t 
                           AGNT_FIELD(&(Entities)[entityIndex], base.entity, 3)),0);
       BuildingTypes[bStack_11].expinc = (undefined1)savedExpinc;
       actorIdx = AGNT_FIELD(&(Entities)[entityIndex], base.entity, 3);
-      pcStack_16 = ovr_ovc22_textPOPULATION(bStack_11,actorIdx,(agnt_t far *)agnt,actorIdx,(char)GfxRndSeed2);
+      popText = ovr_ovc22_textPOPULATION(bStack_11,actorIdx,(agnt_t far *)agnt,actorIdx,(char)GfxRndSeed2);
       maxWidth = 0x10;
       partyIndex = *(char *)((int)&(Entities)[entityIndex].base.entity + 3);
       incomeRes = ovr_ovc22_seasonalIncome(bStack_11,partyIndex,partyIndex,agnt,(char)GfxRndSeed2);
-      ovc45_compute6((uint16_t)pcStack_16);
+      ovc45_compute6((uint16_t)popText);
       msgPtr = ovr_fmVsprintf("Forest claimed. This forest creates %d gold of income and feeds %d %s."
-                              ,(char *)CONCAT13((char)((uint)pcStack_16 >> 8),
-                                                CONCAT12((char)pcStack_16,incomeRes)));
+                              ,(char *)CONCAT13((char)((uint)popText >> 8),
+                                                CONCAT12((char)popText,incomeRes)));
       ovr_say(msgPtr,maxWidth);
       ovr_inputUpdate((ulong)MessageDelay << 1);
       doneFlag = '\x01';

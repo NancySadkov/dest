@@ -561,7 +561,7 @@ void __cdecl16far stshInitAudioAssets(char grab)
   far_t far *pfVar7;
   uint sumLo;
   uint blkLen;              /* the .voc block length being stored */
-  int in_DX;
+  int dxVal;                /* DX at entry: the size's high word, then the handle segment */
   int deadSeg;              /* the DX residue, overwritten before any read */
   int sizeLowA;             /* (int)fileSizePtr + 0xd, the .xmi allocation size */
   int readB;                /* ovr_stshRead's result for the .xmi */
@@ -595,7 +595,7 @@ void __cdecl16far stshInitAudioAssets(char grab)
     }
     namePtr = (uint16_t *)(*(int *)(i * 2) * 4);
     extPos = _fstrstr((char *)CONCAT22(namePtr[1],(char *)*namePtr),".xmi");
-    if (extPos == (char *)0x0 && in_DX == 0) {
+    if (extPos == (char *)0x0 && dxVal == 0) {
       *(uint16_t *)(&AudioHandles[i]) = 1;
     }
     else {
@@ -603,15 +603,15 @@ void __cdecl16far stshInitAudioAssets(char grab)
     }
     if (grab == '\0') {
       pfVar7 = ovr_stshAllocStub();
-      ((uint16_t *)(i * 4))[1] = in_DX;
+      ((uint16_t *)(i * 4))[1] = dxVal;
       *(uint16_t *)(i * 4) =(uint16_t)( pfVar7);
-      deadSeg = in_DX;
+      deadSeg = dxVal;
     }
     else {
       if (*(int *)(&AudioHandles[i]) == 0) {
         fileSizePtr = ovr_stshFilesize((uint32_t *)*(uint16_t *)(i * 2),(uint16_t)diArg);
         sizeLowA = (int)fileSizePtr + 0xd;
-        sizeHighA = in_DX + (uint)((uint32_t *)0xfff2 < fileSizePtr);
+        sizeHighA = dxVal + (uint)((uint32_t *)0xfff2 < fileSizePtr);
         pvVar5 = ovr_stshAlloc(CONCAT13((char)((uint)sizeHighA >> 8),CONCAT12((char)sizeHighA,sizeLowA)));
         {
           uint8_t far *handle;
@@ -635,7 +635,7 @@ void __cdecl16far stshInitAudioAssets(char grab)
       else {
         file_id = ovr_stshOpen(*(uint16_t *)(i * 2));
         readB = ovr_stshRead();
-        if (readB != 0 || in_DX != 0) {
+        if (readB != 0 || dxVal != 0) {
                     /* WARNING: Subroutine does not return */
           ovr_stExit(0x20);
         }
@@ -680,7 +680,7 @@ void __cdecl16far stshInitAudioAssets(char grab)
       *(uint16_t *)(i * 4) =(uint16_t)( storedPtr);
     }
     i = i + 1;
-    in_DX = handleSeg;
+    dxVal = handleSeg;
   } while( true );
 }
 

@@ -170,14 +170,13 @@ ovc43_playFliFrames(uint16_t handle,uint16_t paletteOfs,uint16_t paletteSeg,byte
   uint16_t keyCode;        /* ovr_gameProcessKey's result */
   uint mouseRes;            /* ovr_init2_updateMouseButtons' result */
   ulong *elapsed;           /* ovr_attact_usesBDADailyTimeCounter's result */
-  uint16_t in_DX;
   ulong *tickPtr;           /* the BDA daily tick counter */
   uint16_t diArg;           /* the value the image leaves in DI */
   uint frameIdx;            /* the frame being played */
   int readHdr;              /* the header word ovr_stshRead leaves */
   int frameCount;           /* how many frames the header declares */
   char exitCode;            /* 0 none, 1 confirm, 2 escape */
-  ulong *puStack_6;
+  ulong *curTick;           /* the tick stamp the wait starts from */
   uint16_t tickHi;          /* the tick counter's high word */
   
   ovr_stshRead();
@@ -195,7 +194,7 @@ ovc43_playFliFrames(uint16_t handle,uint16_t paletteOfs,uint16_t paletteSeg,byte
   tickHi = *(uint16_t far *)((uint8_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs) +  2);
   tickPtr = *(ulong * far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs);   /* hand fix: the offset half is the address, not the far_t struct */
   exitCode = '\0';
-  puStack_6 = tickPtr;
+  curTick = tickPtr;
   for (frameIdx = 0; frameIdx < frameCount - 1U; frameIdx = frameIdx + 1) {
     do {
       keyAvail = ovr_biosKeyAvail();
@@ -214,12 +213,12 @@ ovc43_playFliFrames(uint16_t handle,uint16_t paletteOfs,uint16_t paletteSeg,byte
         exitCode = '\x02';
       }
       if (exitCode != '\0') goto L_OVC43_6fbe_01a9_02C7;
-      elapsed = ovr_attact_usesBDADailyTimeCounter(puStack_6,CONCAT22(diArg,tickHi),0);
+      elapsed = ovr_attact_usesBDADailyTimeCounter(curTick,CONCAT22(diArg,tickHi),0);
     } while ((tickPtr == (ulong *)0x0) && (tickPtr = (ulong *)0x0, elapsed < (ulong *)(uint)delayTicks)
             );
     tickHi = *(uint16_t far *)((uint8_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs) +  2);
     tickPtr = *(ulong * far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs);   /* hand fix: the offset half is the address, not the far_t struct */
-    puStack_6 = tickPtr;
+    curTick = tickPtr;
 L_OVC43_6fbe_01a9_02C7:
     if (exitCode != '\0') break;
     ovc43_usesStExit(CONCAT22(paletteSeg,paletteOfs),handle,(uint16_t)tempScreenOfs,tempScreenSeg);

@@ -372,7 +372,7 @@ void __cdecl16far updSeason(void)
 
 {
   char *msg;
-  char *in_DX;
+  char *seasonNames;         /* the season name table, from DX */
   far_t dst;
   far_t handle;
   far_t palette_00;
@@ -382,7 +382,7 @@ void __cdecl16far updSeason(void)
   char snames [12];
   static char text[64];   /* DGROUP-backed formatting buffer */
   stg_tmp_t *gfxRec;
-  char *pcStack_6;
+  char *nameTableTmp;        /* a copy of the name table, never read */
   uint8_t s;
   uint8_t season;
   
@@ -415,7 +415,7 @@ void __cdecl16far updSeason(void)
     handle.seg = Lbm_nwpanel1.seg;
     handle.ofs = Lbm_nwpanel1.ofs;
     gfxRec = ovr_stshLoadGfx(handle);
-    calcSeasonPalette(gfxRec->cmap,(uint16_t)in_DX,palette,(uint16_t)_SS,0,0);
+    calcSeasonPalette(gfxRec->cmap,(uint16_t)seasonNames,palette,(uint16_t)_SS,0,0);
     palette_00.seg = (uint16_t)_SS;
     palette_00.ofs = (uint16_t)palette;
     ovr_ovc40_usesVgaSetPalette8bit(palette_00);
@@ -427,18 +427,18 @@ void __cdecl16far updSeason(void)
       ovr_uiNotify((char *)"The season has changed to summer.",0x2410,0);
     }
     else {
-      in_DX = snames;
+      seasonNames = snames;
       msg = ovr_stsprintf(text,(char *)CONCAT22(0x6a50,_SS),
-                          (char *)CONCAT22(*(uint16_t *)(in_DX + (uint)season * 4),
+                          (char *)CONCAT22(*(uint16_t *)(seasonNames + (uint)season * 4),
                                            (char *)0x26510),
                           *(uint16_t *)(snames + (uint)season * 4 + 2));
-      ovr_uiNotify(msg,(uint16_t)in_DX,0);
+      ovr_uiNotify(msg,(uint16_t)seasonNames,0);
     }
     handle_00.seg = Lbm_nwpanel1.seg;
     handle_00.ofs = Lbm_nwpanel1.ofs;
     gfxRec = ovr_stshLoadGfx(handle_00);
-    pcStack_6 = in_DX;
-    calcSeasonPalette(gfxRec->cmap,(uint16_t)in_DX,palette,(uint16_t)_SS,0,0);
+    nameTableTmp = seasonNames;
+    calcSeasonPalette(gfxRec->cmap,(uint16_t)seasonNames,palette,(uint16_t)_SS,0,0);
     palette_01.seg = (uint16_t)_SS;
     palette_01.ofs = (uint16_t)palette;
     ovr_setSeasonPalette(palette_01);
