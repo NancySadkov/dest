@@ -680,7 +680,7 @@ int __cdecl16far ovc41_turnUndeadNotice(agnt_t far *agnt)
   if ((byte)roll < (byte)diceTarget) {
     textPtr = ovr_agnt_statusText(agnt,(char *)CONCAT13((char)((uint)&text >> 8),
                                                         CONCAT12((char)&text,textPtr)),0);
-    allocPtr = ovr_ovc15_usesStshRealloc(textPtr,roll,0,0,0,0,0,0);
+    allocPtr = ovr_ovc15_copyTextCapitalized(textPtr,roll,0,0,0,0,0,0);
     textPtr = ovr_stsprintf(msg,(char *)CONCAT22(0x6ed6,_SS),
                             (char *)CONCAT13((char)((uint)allocPtr >> 8),
                                              CONCAT12((char)allocPtr,0x2410)),(char)allocPtr,roll
@@ -742,7 +742,7 @@ int __cdecl16far ovc41_turnUndeadNotice(agnt_t far *agnt)
   if (hitCount == 0) {
     textPtr = ovr_agnt_statusText(agnt,(char *)CONCAT13((char)((uint)&text >> 8),
                                                         CONCAT12((char)&text,textPtr)),0);
-    allocPtr = ovr_ovc15_usesStshRealloc(textPtr,notifyValue,0,0,0,0,0,0);
+    allocPtr = ovr_ovc15_copyTextCapitalized(textPtr,notifyValue,0,0,0,0,0,0);
     textPtr = ovr_stsprintf(msg,(char *)CONCAT22(0x6ee8,_SS),
                             (char *)CONCAT13((char)((uint)allocPtr >> 8),
                                              CONCAT12((char)allocPtr,0x2410)),(char)allocPtr,
@@ -753,7 +753,7 @@ int __cdecl16far ovc41_turnUndeadNotice(agnt_t far *agnt)
     if (spotResult == '\0') {
       extraArg = CONCAT22(GSavedBlitSeg,(uint)hitCount);
       textPtr = ovr_agnt_statusText(agnt,(char *)CONCAT22(&text,textPtr),0);
-      allocPtr = ovr_ovc15_usesStshRealloc(textPtr,(char)notifyValue,extraArg,0,0,0,0,0);
+      allocPtr = ovr_ovc15_copyTextCapitalized(textPtr,(char)notifyValue,extraArg,0,0,0,0,0);
       textPtr = ovr_stsprintf(msg,(char *)CONCAT22(0x6f0f,_SS),
                               (char *)CONCAT22(allocPtr,(char *)0x26510),(char)notifyValue
                              );
@@ -762,7 +762,7 @@ int __cdecl16far ovc41_turnUndeadNotice(agnt_t far *agnt)
     else {
       extraArg = CONCAT22(GSavedBlitSeg,(uint)hitCount);
       textPtr = ovr_agnt_statusText(agnt,(char *)CONCAT22(&text,textPtr),0);
-      allocPtr = ovr_ovc15_usesStshRealloc(textPtr,(char)notifyValue,extraArg,0,0,0,0,0);
+      allocPtr = ovr_ovc15_copyTextCapitalized(textPtr,(char)notifyValue,extraArg,0,0,0,0,0);
       textPtr = ovr_stsprintf(msg,(char *)CONCAT22(0x6ef8,_SS),
                               (char *)CONCAT22(allocPtr,(char *)0x26510),(char)notifyValue
                              );
@@ -1320,7 +1320,7 @@ undefined1 __cdecl16far ovc41_textParalyzed(agnt_t far *source,agnt_t far *victi
       textLo = SUB21(textPtr,0);
       stashSeg = dxVal;
       textPtr = ovr_agnt_statusText(agnt,(char *)CONCAT22(&sourceName,victimSegWord),0);
-      stashOfs = ovr_ovc15_usesStshRealloc(textPtr,dxVal,textLo,stashSeg,savedSeg,0,0,0);
+      stashOfs = ovr_ovc15_copyTextCapitalized(textPtr,dxVal,textLo,stashSeg,savedSeg,0,0,0);
       textPtr = ovr_stsprintf(msg,(char *)CONCAT22(0x6f63,_SS),
                              (char *)CONCAT22(stashOfs,(char *)0x26510),dxVal);
       ovr_uiNotify(textPtr,dxVal,0);
@@ -1340,7 +1340,7 @@ undefined1 __cdecl16far ovc41_textParalyzed(agnt_t far *source,agnt_t far *victi
       textLo = SUB21(textPtr,0);
       stashSeg = dxVal;
       textPtr = ovr_agnt_statusText(agnt,(char *)CONCAT22(&sourceName,victimSegWord),0);
-      stashOfs = ovr_ovc15_usesStshRealloc(textPtr,dxVal,textLo,stashSeg,savedSeg,0,0,0);
+      stashOfs = ovr_ovc15_copyTextCapitalized(textPtr,dxVal,textLo,stashSeg,savedSeg,0,0,0);
       textPtr = ovr_stsprintf(msg,(char *)CONCAT22(0x6f7a,_SS),
                              (char *)CONCAT22(stashOfs,(char *)0x26510),dxVal);
       ovr_uiNotify(textPtr,dxVal,0);
@@ -1396,7 +1396,7 @@ undefined1 __cdecl16far ovc41_textParalyzed(agnt_t far *source,agnt_t far *victi
       blitSegLo = (undefined1)GSavedBlitSeg;
       statusText = ovr_agnt_statusText(agnt,(char *)CONCAT13((char)((uint)&sourceName >> 8),
                                                          CONCAT12((char)&sourceName,victimSegWord)),0);
-      stashOfs = ovr_ovc15_usesStshRealloc(statusText,dxVal,blitSegLo,0,0,0,0,0);
+      stashOfs = ovr_ovc15_copyTextCapitalized(statusText,dxVal,blitSegLo,0,0,0,0,0);
       notifyText = ovr_stsprintf(msg,(char *)CONCAT22(0x6f8e,_SS),
                              (char *)CONCAT13((char)((uint)stashOfs >> 8),
                                               CONCAT12((char)stashOfs,0x2410)),(char)stashOfs,dxVal);
@@ -1507,7 +1507,7 @@ byte * __cdecl16far ovc41_textOnlyPlaceSingle(agnt_t far *agnt,int entityIndex)
   text1 = (char far *)ovr_agnt_statusText(ent,
                                           (char far *)MK_FP(_SS,&buf1));
   text2 = (char far *)ovr_agnt_statusText(agnt,(char far *)MK_FP(_SS,&buf2));
-  stash = (char far *)ovr_ovc15_usesStshRealloc(text2);
+  stash = (char far *)ovr_ovc15_copyTextCapitalized(text2);
   msg = (char far *)ovr_stsprintf((char far *)MK_FP(_SS,&buf3),
                                   (char far *)MK_FP(_DS,0x6feb),
                                   stash,curePtrs[level],text1,delta,pluralB,total,
@@ -1620,7 +1620,7 @@ void __cdecl16far ovc41_specialAttack(agnt_t far *agnt,int targetIndex,uint16_t 
                 dmgLo = (undefined1)dmgOut;
                 textOfsLo = SUB21(textPtr,0);
                 textPtr = ovr_agnt_statusText(agnt,(char *)CONCAT22(&targetName,targetIndex),0);
-                stashOfs = ovr_ovc15_usesStshRealloc(textPtr,dmgOut,textOfsLo,dmgLo,blitSegLo,0,0,0);
+                stashOfs = ovr_ovc15_copyTextCapitalized(textPtr,dmgOut,textOfsLo,dmgLo,blitSegLo,0,0,0);
                 textPtr = ovr_stsprintf(msg,(char *)CONCAT22(0x70b5,_SS),
                                        (char *)CONCAT22(stashOfs,(char *)0x2410),dmgOut);
                 ovr_uiNotify(textPtr,dmgOut,(char)dmgOut);
@@ -1642,7 +1642,7 @@ void __cdecl16far ovc41_specialAttack(agnt_t far *agnt,int targetIndex,uint16_t 
                   dmgLo = (undefined1)dmgOut;
                   textOfsLo = SUB21(textPtr,0);
                   textPtr = ovr_agnt_statusText(agnt,(char *)CONCAT22(&targetName,targetIndex),0);
-                  stashOfs = ovr_ovc15_usesStshRealloc(textPtr,dmgOut,textOfsLo,dmgLo,gSavedSegLo,0,0,0);
+                  stashOfs = ovr_ovc15_copyTextCapitalized(textPtr,dmgOut,textOfsLo,dmgLo,gSavedSegLo,0,0,0);
                   textPtr = ovr_stsprintf(msg,(char *)CONCAT22(0x70c4,_SS),
                                          (char *)CONCAT22(stashOfs,(char *)0x2410),dmgOut);
                   ovr_uiNotify(textPtr,dmgOut,(char)dmgOut);
@@ -1667,7 +1667,7 @@ void __cdecl16far ovc41_specialAttack(agnt_t far *agnt,int targetIndex,uint16_t 
                   dmgLo = (undefined1)dmgOut;
                   textOfsLo = SUB21(textPtr,0);
                   textPtr = ovr_agnt_statusText(agnt,(char *)CONCAT22(&targetName,targetIndex),0);
-                  stashOfs = ovr_ovc15_usesStshRealloc(textPtr,dmgOut,textOfsLo,dmgLo,gSavedSegLo,0,0,0);
+                  stashOfs = ovr_ovc15_copyTextCapitalized(textPtr,dmgOut,textOfsLo,dmgLo,gSavedSegLo,0,0,0);
                   textPtr = ovr_stsprintf(msg,(char *)CONCAT22(0x7107,_SS),
                                          (char *)CONCAT22(stashOfs,(char *)0x2410),dmgOut);
                   ovr_uiNotify(textPtr,dmgOut,(char)dmgOut);
@@ -1679,7 +1679,7 @@ void __cdecl16far ovc41_specialAttack(agnt_t far *agnt,int targetIndex,uint16_t 
                   dmgLo = (undefined1)dmgOut;
                   textOfsLo = SUB21(textPtr,0);
                   textPtr = ovr_agnt_statusText(agnt,(char *)CONCAT22(&targetName,targetIndex),0);
-                  stashOfs = ovr_ovc15_usesStshRealloc(textPtr,dmgOut,textOfsLo,dmgLo,gSavedSegLo,0,0,0);
+                  stashOfs = ovr_ovc15_copyTextCapitalized(textPtr,dmgOut,textOfsLo,dmgLo,gSavedSegLo,0,0,0);
                   textPtr = ovr_stsprintf(msg,(char *)CONCAT22(0x70ec,_SS),
                                          (char *)CONCAT22(stashOfs,(char *)0x2410),dmgOut);
                   ovr_uiNotify(textPtr,dmgOut,(char)dmgOut);
@@ -1699,7 +1699,7 @@ void __cdecl16far ovc41_specialAttack(agnt_t far *agnt,int targetIndex,uint16_t 
                   dmgLo = (undefined1)dmgOut;
                   textOfsLo = SUB21(textPtr,0);
                   textPtr = ovr_agnt_statusText(agnt,(char *)CONCAT22(&targetName,targetIndex),0);
-                  stashOfs = ovr_ovc15_usesStshRealloc(textPtr,dmgOut,textOfsLo,dmgLo,gSavedSegLo,0,0,0);
+                  stashOfs = ovr_ovc15_copyTextCapitalized(textPtr,dmgOut,textOfsLo,dmgLo,gSavedSegLo,0,0,0);
                   textPtr = ovr_stsprintf(msg,(char *)CONCAT22(0x7107,_SS),
                                          (char *)CONCAT22(stashOfs,(char *)0x2410),dmgOut);
                   ovr_uiNotify(textPtr,dmgOut,(char)dmgOut);
@@ -1711,7 +1711,7 @@ void __cdecl16far ovc41_specialAttack(agnt_t far *agnt,int targetIndex,uint16_t 
                   dmgLo = (undefined1)dmgOut;
                   textOfsLo = SUB21(textPtr,0);
                   textPtr = ovr_agnt_statusText(agnt,(char *)CONCAT22(&targetName,targetIndex),0);
-                  stashOfs = ovr_ovc15_usesStshRealloc(textPtr,dmgOut,textOfsLo,dmgLo,gSavedSegLo,0,0,0);
+                  stashOfs = ovr_ovc15_copyTextCapitalized(textPtr,dmgOut,textOfsLo,dmgLo,gSavedSegLo,0,0,0);
                   textPtr = ovr_stsprintf(msg,(char *)CONCAT22(0x7125,_SS),
                                          (char *)CONCAT22(stashOfs,(char *)0x2410),dmgOut);
                   ovr_uiNotify(textPtr,dmgOut,(char)dmgOut);
@@ -1722,7 +1722,7 @@ void __cdecl16far ovc41_specialAttack(agnt_t far *agnt,int targetIndex,uint16_t 
               gSavedSegLo = (undefined1)GSavedBlitSeg;
               textPtr = ovr_agnt_statusText((agnt_t far *)agntPtr,(char *)CONCAT13((char)((uint)&targetName >> 8),
                                                             CONCAT12((char)&targetName,sfxResB)),0);
-              stashOfs = ovr_ovc15_usesStshRealloc(textPtr,(char)dmgOut,gSavedSegLo,0,0,0,0,0);
+              stashOfs = ovr_ovc15_copyTextCapitalized(textPtr,(char)dmgOut,gSavedSegLo,0,0,0,0,0);
               textPtr = ovr_stsprintf(msg,(char *)CONCAT22(0x708c,_SS),
                                      (char *)CONCAT13((char)((uint)stashOfs >> 8),
                                                       CONCAT12((char)stashOfs,0x2410)),(char)stashOfs,
@@ -1737,7 +1737,7 @@ void __cdecl16far ovc41_specialAttack(agnt_t far *agnt,int targetIndex,uint16_t 
             textPtr = ovr_agnt_statusText((agnt_t far *)agntPtr,(char *)CONCAT13((char)((uint)&targetName >> 8),
                                                           CONCAT12((char)&targetName,(*(uint16_t *)((uint8_t *)&(agntPtr) + 2)))
                                                          ),0);
-            stashOfs = ovr_ovc15_usesStshRealloc(textPtr,(char)dmgOut,gSavedSegLo,0,0,0,0,0);
+            stashOfs = ovr_ovc15_copyTextCapitalized(textPtr,(char)dmgOut,gSavedSegLo,0,0,0,0,0);
             textPtr = ovr_stsprintf(msg,(char *)CONCAT22(0x705e,_SS),
                                    (char *)CONCAT13((char)((uint)stashOfs >> 8),
                                                     CONCAT12((char)stashOfs,0x2410)),(char)stashOfs,
@@ -1752,7 +1752,7 @@ void __cdecl16far ovc41_specialAttack(agnt_t far *agnt,int targetIndex,uint16_t 
           textPtr = ovr_agnt_statusText((agnt_t far *)agntPtr,(char *)CONCAT13((char)((uint)&targetName >> 8),
                                                         CONCAT12((char)&targetName,(*(uint16_t *)((uint8_t *)&(agntPtr) + 2)))),0)
           ;
-          stashOfs = ovr_ovc15_usesStshRealloc(textPtr,(char)dmgOut,gSavedSegLo,0,0,0,0,0);
+          stashOfs = ovr_ovc15_copyTextCapitalized(textPtr,(char)dmgOut,gSavedSegLo,0,0,0,0,0);
           textPtr = ovr_stsprintf(msg,(char *)CONCAT22(0x7031,_SS),
                                  (char *)CONCAT13((char)((uint)stashOfs >> 8),
                                                   CONCAT12((char)stashOfs,0x2410)),(char)stashOfs,

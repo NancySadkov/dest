@@ -13,6 +13,9 @@ import sys
 TREE = sys.argv[1] if len(sys.argv) > 1 else "src/decompiled"
 
 CHECKS = [
+    # AGENTS.md lists this first: a name carrying `_uses` was a guess at what a callee
+    # does (e.g. `ovc15_usesStshRealloc`); it has to be investigated and renamed.
+    ("_uses", r"_uses"),
     ("char [N] = \"\"", r'char [_0-9A-Za-z]*\[[0-9]*\] = "'),
     ('" + [0-9a-bA-Z]', r'" \+ [0-9a-bA-Z]'),
     ("argN_", r"arg[0-9]_"),

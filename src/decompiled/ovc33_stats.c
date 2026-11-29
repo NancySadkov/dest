@@ -850,13 +850,13 @@ void __cdecl16far drawAgntStats(agnt_t far *agnt,far_t cmap,uint16_t arg3)
 char * __cdecl16far stats_readyStatusText(byte agntIndex,char *text)
 
 {
-  uint8_t *nameBuf;         /* ovr_ovc15_usesStshRealloc's text buffer */
+  uint8_t *nameBuf;         /* ovr_ovc15_copyTextCapitalized's text buffer */
   char *msg;
   uint16_t agntSeg;
 
   if ((*(uint8_t far *)((uint8_t far *)&Agnts[agntIndex].entity->base.flags32 + 1) & 1) == 0) {
     agntSeg = SEG_OF(Agnts);
-    nameBuf = ovr_ovc15_usesStshRealloc
+    nameBuf = ovr_ovc15_copyTextCapitalized
                        ((char *)far_ofs_u32(Agnts[agntIndex].gdata->name),
                         (uint16_t)SEG_OF(Agnts[agntIndex].gdata->name),0,0,0,0,0,0);
     msg = ovr_stsprintf(agntIndex,(char *)CONCAT22(0x638d,(char *)text),
@@ -864,7 +864,7 @@ char * __cdecl16far stats_readyStatusText(byte agntIndex,char *text)
   }
   else {
     agntSeg = SEG_OF(Agnts);
-    nameBuf = ovr_ovc15_usesStshRealloc
+    nameBuf = ovr_ovc15_copyTextCapitalized
                        ((char *)far_ofs_u32(Agnts[agntIndex].gdata->name),
                         (uint16_t)SEG_OF(Agnts[agntIndex].gdata->name),0,0,0,0,0,0);
     msg = ovr_stsprintf(agntIndex,(char *)CONCAT22(0x63a2,(char *)text),
@@ -913,7 +913,7 @@ void __cdecl16far stats_unreadyNotice(byte agnt_id)
      that the export truncated through a `uint32_t` local and an `(int)` cast.  `entity` and `gdata`
      are far pointer fields, so the accesses below are direct.
 
-     The argument lists of ovc15_usesStshRealloc / stsprintf / drawString / attact_usesEntities /
+     The argument lists of ovc15_copyTextCapitalized / stsprintf / drawString / attact_usesEntities /
      stats_readyStatusText and the declared sizes of `text` and `msg` are kept exactly as exported:
      the frame is `sub sp,0xd0` with a far buffer at `SS:[bp-0xa8]`, so those buffers are larger than
      declared and their true extents are not established here. */
@@ -948,7 +948,7 @@ void __cdecl16far stats_unreadyNotice(byte agnt_id)
   agntSeg = SEG_OF(Agnts);
   if ((*flagByte & 1) == 0) {
     agntSeg = SEG_OF(Agnts);
-    allocPtr = ovr_ovc15_usesStshRealloc
+    allocPtr = ovr_ovc15_copyTextCapitalized
                        ((char *)(uint16_t)far_ofs_u32(Agnts[agnt_id].gdata->name),
                         (uint16_t)SEG_OF(Agnts[agnt_id].gdata->name),0,0,0,0,0,0);
     textPtr = ovr_stsprintf((char *)&msg,(char *)CONCAT22(0x63b1,_SS),
@@ -1047,7 +1047,7 @@ void __cdecl16far stats_setAgentBase(byte agntIndex)
   *flagPtr = *flagPtr & 0xfa;
   ovr_attact_usesEntities(entityIndex,0,0,(uint16_t)&unitFlags,(uint16_t)_SS,0,0,0,0);
   ovr_alignUp4(GfxRndSeed,GfxRndSeed2,0);
-  stashPtr = ovr_ovc15_usesStshRealloc
+  stashPtr = ovr_ovc15_copyTextCapitalized
                      ((char *)*(uint16_t *)(agntData + 0x24),*(uint16_t *)(agntData + 0x26),0,0,0,0,0,0);
   text = ovr_stsprintf(msg,(char *)CONCAT22(0x6406,_SS),
                        (char *)CONCAT22(stashPtr,(char *)0x26510),widths);
@@ -1069,7 +1069,7 @@ void __cdecl16far stats_calledAwayNotice(byte agntIndex)
   byte *flagPtr;            /* &Entities[i] + 0x33, the flag byte cleared */
   int entityIndex;
   int foundX;               /* ovr_ovc23_compute2's cell x */
-  uint8_t *nameBuf;         /* ovr_ovc15_usesStshRealloc's text buffer */
+  uint8_t *nameBuf;         /* ovr_ovc15_copyTextCapitalized's text buffer */
   char *text;
   uint16_t widths;
   static char msg[64];   /* DGROUP-backed formatting buffer */
@@ -1088,7 +1088,7 @@ void __cdecl16far stats_calledAwayNotice(byte agntIndex)
   flagPtr = (byte *)((uint8_t *)&(Entities)[entityIndex] + 0x33);
   *flagPtr = *flagPtr & 0xfd;
   ovr_attact_usesEntities(entityIndex,0,0,(uint16_t)&unitFlags,(uint16_t)_SS,0,0,0,0);
-  nameBuf = ovr_ovc15_usesStshRealloc
+  nameBuf = ovr_ovc15_copyTextCapitalized
                      ((char *)*(uint16_t *)(agntData + 0x24),*(uint16_t *)(agntData + 0x26),0,0,0,0,0,0);
   text = ovr_stsprintf(msg,(char *)CONCAT22(0x644e,_SS),
                        (char *)CONCAT22(nameBuf,(char *)0x26510),widths);

@@ -964,7 +964,7 @@ void __cdecl16far ovc25_attackingNotice(byte partyIndex)
       *(uint16_t *)((int)*(uint32_t *)((uint)partyIndex << 2) + 0x5e) = 0x19;
       ovr_play_sfx(82,0,0);
       notifySeg = _DS;
-      stashPtr = ovr_ovc15_usesStshRealloc
+      stashPtr = ovr_ovc15_copyTextCapitalized
                          ((char *)*(uint16_t *)((uint)partyIndex * 4),((uint16_t *)((uint)partyIndex * 4))[1],GSavedBlitSeg,0,0,0,0,0);
       msg = ovr_stsprintf(text,(char *)CONCAT22(0x58f5,curSeg),
                           (char *)CONCAT22(stashPtr,(char *)0x26510),notifySeg);
@@ -1036,7 +1036,7 @@ void __cdecl16far ovc25_intelAttackingNotice(byte partyIndex)
       ovr_play_sfx(82,0,0);
       *(uint16_t *)((int)*(uint32_t *)((uint)partyIndex << 2) + 0x5e) = 0x19;
       notifySeg = _DS;
-      stashPtr = ovr_ovc15_usesStshRealloc
+      stashPtr = ovr_ovc15_copyTextCapitalized
                          ((char *)*(uint16_t *)((uint)partyIndex * 4),((uint16_t *)((uint)partyIndex * 4))[1],GSavedBlitSeg,0,0,0,0,0);
       msg = ovr_stsprintf(text,(char *)CONCAT22(0x5906,curSeg),
                           (char *)CONCAT22(stashPtr,(char *)0x26510),notifySeg);

@@ -163,10 +163,10 @@ ovc18_spawnClassAgent
   }
   if ((byte)mode == 2) {
     return (uint8_t *)
-           ovr_ovc15_usesLDIV_at_(x,y,destX,destY,sprite,0xa,partyIndex);
+           ovr_ovc15_spawnEntity(x,y,destX,destY,sprite,0xa,partyIndex);
   }
   return (uint8_t *)
-         ovr_ovc15_usesLDIV_at_
+         ovr_ovc15_spawnEntity
                    (x,y,destX,destY,sprite,
                     *(uint8_t *)((int)*(uint32_t *)((uint)partyIndex << 2) + 0xa4),partyIndex);
 }
@@ -195,40 +195,40 @@ ovc18_textTypeLen
   switch (sheet->cls) {
   case 0:
     if ((ovr_randBelow(2,0) & 0xff) == 0) {
-      ovr_ovc15_usesLDIV_at_(sheetX,sheetY,destX,destY,0,1,partyIndex);
+      ovr_ovc15_spawnEntity(sheetX,sheetY,destX,destY,0,1,partyIndex);
       if ((ovr_randBelow(2,0) & 0xff) == 0) {
-        ovr_ovc15_usesLDIV_at_(sheetX,sheetY,destX,destY,5,1,partyIndex);
+        ovr_ovc15_spawnEntity(sheetX,sheetY,destX,destY,5,1,partyIndex);
       }
     }
     else {
-      ovr_ovc15_usesLDIV_at_(sheetX,sheetY,destX,destY,5,1,partyIndex);
+      ovr_ovc15_spawnEntity(sheetX,sheetY,destX,destY,5,1,partyIndex);
       if ((ovr_randBelow(2,0) & 0xff) == 0) {
-        ovr_ovc15_usesLDIV_at_(sheetX,sheetY,destX,destY,0,1,partyIndex);
+        ovr_ovc15_spawnEntity(sheetX,sheetY,destX,destY,0,1,partyIndex);
       }
     }
     break;
   case 1:
-    ovr_ovc15_usesLDIV_at_(sheetX,sheetY,destX,destY,1,1,partyIndex);
+    ovr_ovc15_spawnEntity(sheetX,sheetY,destX,destY,1,1,partyIndex);
     break;
   case 2:
-    ovr_ovc15_usesLDIV_at_(sheetX,sheetY,destX,destY,2,1,partyIndex);
+    ovr_ovc15_spawnEntity(sheetX,sheetY,destX,destY,2,1,partyIndex);
     break;
   case 3:
-    ovr_ovc15_usesLDIV_at_(sheetX,sheetY,destX,destY,3,1,partyIndex);
+    ovr_ovc15_spawnEntity(sheetX,sheetY,destX,destY,3,1,partyIndex);
     break;
   case 4:
-    ovr_ovc15_usesLDIV_at_(sheetX,sheetY,destX,destY,0xa,1,partyIndex);
+    ovr_ovc15_spawnEntity(sheetX,sheetY,destX,destY,0xa,1,partyIndex);
     break;
   case 5:
-    ovr_ovc15_usesLDIV_at_(sheetX,sheetY,destX,destY,8,1,partyIndex);
+    ovr_ovc15_spawnEntity(sheetX,sheetY,destX,destY,8,1,partyIndex);
     break;
   case 6:
-    ovr_ovc15_usesLDIV_at_(sheetX,sheetY,destX,destY,0xb,1,partyIndex);
+    ovr_ovc15_spawnEntity(sheetX,sheetY,destX,destY,0xb,1,partyIndex);
     break;
   case 0xff:
     classStr = sheet->classStr;
     if ((AgntGs[(uint)classStr].flags3 & 0x800) == 0) {
-      ovr_ovc15_usesLDIV_at_(sheetX,sheetY,destX,destY,sheet->classStr,1,partyIndex);
+      ovr_ovc15_spawnEntity(sheetX,sheetY,destX,destY,sheet->classStr,1,partyIndex);
     }
     break;
   }

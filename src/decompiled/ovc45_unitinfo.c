@@ -711,11 +711,11 @@ ovc45_buildPlacementMessage
     /* The image computes the copied name inside each branch (0x0dfe and 0x0e4e), not once. */
     if (BuildingTypes[bldType].description != (char far *)0) {
       ovr_stsprintf((char far *)bigBuf,BuildingTypes[bldType].description,
-                    ovr_ovc15_usesStshRealloc(BuildingTypes[bldType].name));
+                    ovr_ovc15_copyTextCapitalized(BuildingTypes[bldType].name));
     }
     else {
       ovr_stsprintf((char far *)bigBuf,(char far *)"%s:",
-                    ovr_ovc15_usesStshRealloc(BuildingTypes[bldType].name));
+                    ovr_ovc15_copyTextCapitalized(BuildingTypes[bldType].name));
     }
 
     count = 0;
@@ -1009,7 +1009,7 @@ ovc45_textDone(char foundFlag,byte bldType,int entityIndex,uint16_t x,uint16_t o
   char *msgPtr;            /* className's result, then fmVsprintf's */
   uint16_t *sheetSlot;     /* &GLeaderSheets[partyIdx] as a word pair */
   int nameLen;             /* ovc45_compute9's result */
-  uint8_t *namePtr;         /* ovr_ovc15_usesStshRealloc's assembled name */
+  uint8_t *namePtr;         /* ovr_ovc15_copyTextCapitalized's assembled name */
   uint8_t *menuBase;        /* &menuItems, the menu's far offset */
   uint8_t *labelBase;       /* &menuLabel, the label buffer's far offset */
   uint randRes;            /* ovc45_usesRandBelow(entityIndex) */
@@ -1069,7 +1069,7 @@ ovc45_textDone(char foundFlag,byte bldType,int entityIndex,uint16_t x,uint16_t o
                            (char *)CONCAT13((char)(Font03.ofs >> 8),
                                             CONCAT12((char)Font03.ofs,sheetSlot[1])),Font03.seg,'U',
                            (char)Font03.ofs,0x55,3,msgPtr,widthArg);
-    namePtr = ovr_ovc15_usesStshRealloc
+    namePtr = ovr_ovc15_copyTextCapitalized
                        ((char *)BLD_WORD(&BuildingTypes[bldType], name, 0),BLD_WORD(&BuildingTypes[bldType], name, 2),(char)nameLen,dsSeg,0,0,0,0);
     msgPtr = ovr_fmVsprintf("%s: Search this location for minerals?  Active party is %s the %s.",
                             (char *)CONCAT22(vsSeg,namePtr));
@@ -1205,7 +1205,7 @@ ovc45_textDone2(char foundFlag,byte bldType,int entityIndex,uint16_t x,uint16_t 
   int compute9Res;         /* ovc45_compute9's result, unused */
   int entRec1;             /* the actor's sheet pointer */
   int goldHi1;             /* that sheet's +0x58 gold high word */
-  uint8_t *namePtr;        /* ovr_ovc15_usesStshRealloc's result */
+  uint8_t *namePtr;        /* ovr_ovc15_copyTextCapitalized's result */
   uint16_t ptrSeg;         /* the segment half of the pointer in hand */
   uint amountLo;           /* the low word of the 32-bit amount */
   int sheetOfs;            /* the leader sheet's offset */
@@ -1266,7 +1266,7 @@ ovc45_textDone2(char foundFlag,byte bldType,int entityIndex,uint16_t x,uint16_t 
                            (char *)CONCAT13((char)(Font03.ofs >> 8),CONCAT12((char)Font03.ofs,ptrSeg)
                                            ),Font03.seg,'U',(char)ptrSeg,(char)Font03.ofs,0x55,3,
                            msgPtr,maxWidth);
-    namePtr = ovr_ovc15_usesStshRealloc
+    namePtr = ovr_ovc15_copyTextCapitalized
                        ((char *)BLD_WORD(&BuildingTypes[bldType], name, 0),(char)BLD_WORD(&BuildingTypes[bldType], name, 2),costTenth,(char)compute9Res,msgWidth,0,0,0);
     msgPtr = ovr_fmVsprintf("%s: Claim this tree? Harvest value is %d gold. Active party is %s the %s."
                             ,(char *)CONCAT13((char)((uint)ptrSeg >> 8),CONCAT12((char)ptrSeg,namePtr))

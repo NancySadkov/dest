@@ -137,7 +137,7 @@
 /* 22ef:0057 -> constr_compute1 */
 /* 22ef:005c -> constr_blitRowObjects */
 /* 22ef:0061 -> constr_usesGMapFlags2 */
-/* 22ef:0070 -> constr_usesSmoothPrev */
+/* 22ef:0070 -> constr_sampleCorner */
 /* 22ef:0075 -> constr_setHighlightAtOffset */
 /* 22f8:0020 -> play_sfx */
 /* 22f8:0025 -> sfxInit */
@@ -204,8 +204,8 @@
 /* 2315:007f -> attact_usesGMapFlags3 */
 /* 2315:0084 -> attact_usesSCARRY2 */
 /* 2315:00a2 -> attact_usesAlignUp4 */
-/* 2322:0020 -> ovc15_usesLDIV_at_ */
-/* 2322:0025 -> ovc15_usesStshRealloc */
+/* 2322:0020 -> ovc15_spawnEntity */
+/* 2322:0025 -> ovc15_copyTextCapitalized */
 /* 2322:002a -> ovc15_capitalize */
 /* 2322:002f -> stshInitSprites */
 /* 2322:0034 -> ovc15_removeEntity */

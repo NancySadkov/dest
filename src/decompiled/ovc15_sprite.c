@@ -521,7 +521,7 @@ uint __cdecl16far ovc15_usesAlignUp4(uint16_t x,uint16_t y)
 
 /* 4207:10a3 */
 entity_t * __cdecl16far
-ovc15_usesLDIV_at_(uint16_t x,uint16_t y,uint16_t destX,uint16_t destY,byte gindex,uint8_t animFrame,byte partyIndex,uint16_t arg8,uint16_t arg9,uint16_t arg10,uint16_t arg11)
+ovc15_spawnEntity(uint16_t x,uint16_t y,uint16_t destX,uint16_t destY,byte gindex,uint8_t animFrame,byte partyIndex,uint16_t arg8,uint16_t arg9,uint16_t arg10,uint16_t arg11)
 
 {
   uint8_t *frameW;         /* &Entities[i].base.frameIndex, written as two words */
@@ -862,7 +862,7 @@ void __cdecl16far ovc15_usesStExit(int entityIndex)
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 /* [R4] calls ovr_stshRealloc */
 
-uint8_t * __cdecl16far ovc15_usesStshRealloc(char *text,uint16_t arg2,uint16_t arg3,uint16_t arg4,uint16_t arg5,uint16_t arg6,uint16_t arg7,uint16_t arg8)
+uint8_t * __cdecl16far ovc15_copyTextCapitalized(char *text,uint16_t arg2,uint16_t arg3,uint16_t arg4,uint16_t arg5,uint16_t arg6,uint16_t arg7,uint16_t arg8)
 
 {
   byte upperCh;             /* the toupper'd first character */

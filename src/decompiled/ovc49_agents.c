@@ -354,7 +354,7 @@ void __cdecl16far ovc49_textLongerParalyzed(agnt_t far *agnt,byte param)
       blitSeg = GSavedBlitSeg;
       textPtr = ovr_agnt_statusText(agnt_00,(char *)CONCAT13((char)((uint)&text >> 8),
                                                             CONCAT12((char)&text,agntSeg)),0);
-      stashOfs = ovr_ovc15_usesStshRealloc(textPtr,(char)dxVal,blitSeg,0,0,0,0,0);
+      stashOfs = ovr_ovc15_copyTextCapitalized(textPtr,(char)dxVal,blitSeg,0,0,0,0,0);
       textPtr = ovr_stsprintf(msg,(char *)CONCAT22(0x8436,_SS),
                              (char *)CONCAT13((char)((uint)stashOfs >> 8),
                                               CONCAT12((char)stashOfs,0x2410)),(char)stashOfs,
@@ -371,7 +371,7 @@ void __cdecl16far ovc49_textLongerParalyzed(agnt_t far *agnt,byte param)
       blitSeg = GSavedBlitSeg;
       textPtr = ovr_agnt_statusText(agnt_00,(char *)CONCAT13((char)((uint)&text >> 8),
                                                             CONCAT12((char)&text,agntSeg)),0);
-      stashOfs = ovr_ovc15_usesStshRealloc(textPtr,(char)dxVal,blitSeg,0,0,0,0,0);
+      stashOfs = ovr_ovc15_copyTextCapitalized(textPtr,(char)dxVal,blitSeg,0,0,0,0,0);
       textPtr = ovr_stsprintf(msg,(char *)CONCAT22(0x8451,_SS),
                              (char *)CONCAT13((char)((uint)stashOfs >> 8),
                                               CONCAT12((char)stashOfs,0x2410)),(char)stashOfs,
@@ -622,7 +622,7 @@ void __cdecl16far ovc49_textLongerParalyzed(agnt_t far *agnt,byte param)
                       strengthCopy = agnt_00->strength;
                       blitSeg = GSavedBlitSeg;
                       textPtr = ovr_agnt_statusText(agnt_00,(char *)CONCAT22(&text,agntSeg),0);
-                      stashOfs = ovr_ovc15_usesStshRealloc(textPtr,(char)roll,strengthCopy,blitSeg,0,0,0,0);
+                      stashOfs = ovr_ovc15_copyTextCapitalized(textPtr,(char)roll,strengthCopy,blitSeg,0,0,0,0);
                       textPtr = ovr_stsprintf(msg,(char *)CONCAT22(0x846c,_SS),
                                              (char *)CONCAT22(stashOfs,(char *)0x26510),
                                              (char)roll);

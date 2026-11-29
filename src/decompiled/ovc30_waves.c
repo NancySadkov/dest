@@ -364,19 +364,19 @@ byte __cdecl16far ovc30_textDivideError(byte gindex,int frames,char mode,byte pe
       if ((AgntGs[(uint)gindex].flags3 & 0x800) == 0) {
         if (PlayerIndex < 2) {
           sheet = *(uint32_t *)((newLeader & 0xff) << 2);
-          ovr_ovc15_usesLDIV_at_
+          ovr_ovc15_spawnEntity
                     (spawnX,spawnY,spawnX,spawnY,gindex,*(uint8_t *)((int)sheet + 0xa4),leaderIndex,0,0,0,0)
           ;
         }
         else {
           for (count = 0; factor = ovc30_difficultyFactor(), count < (int)(factor & 0xff);
               count = count + 1) {
-            ovr_ovc15_usesLDIV_at_(spawnX,spawnY,spawnX,spawnY,gindex,0xa,leaderIndex,0,0,0,0);
+            ovr_ovc15_spawnEntity(spawnX,spawnY,spawnX,spawnY,gindex,0xa,leaderIndex,0,0,0,0);
           }
         }
       }
       else {
-        ovr_ovc15_usesLDIV_at_(spawnX,spawnY,spawnX,spawnY,gindex,0x1,leaderIndex,0,0,0,0);
+        ovr_ovc15_spawnEntity(spawnX,spawnY,spawnX,spawnY,gindex,0x1,leaderIndex,0,0,0,0);
         for (count = 0; factor = ovc30_difficultyFactor(), twiceFactor = (factor & 0xff) * 2,
             twiceFactor - count != 0 && count <= twiceFactor; count = count + 1) {
           ovr_ovc18_textTypeLen(leaderIndex,spawnX,spawnY,0x2,0,0);

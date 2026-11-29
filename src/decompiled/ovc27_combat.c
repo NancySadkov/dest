@@ -573,7 +573,7 @@ uint __cdecl16far ovc27_spellNotice(int agntIndex)
   int spellOfs;             /* spell * 0x21, an index into the spell table */
   int framesSeg;            /* sprEntry[1] */
   int recOfs;               /* the frame record's offset, *sprEntry */
-  uint8_t *builtName;        /* ovr_ovc15_usesStshRealloc: the assembled caster/target text */
+  uint8_t *builtName;        /* ovr_ovc15_copyTextCapitalized: the assembled caster/target text */
   char *msg;
   agntG_t far *paVar9;
   int *sprEntry;            /* &frames[frameIndex] */
@@ -623,7 +623,7 @@ uint __cdecl16far ovc27_spellNotice(int agntIndex)
       gdataSeg = (uint16_t)((ulong)agnt->gdata >> 0x10);
       paVar9 = (agntG_t far *)agnt->gdata;
                     /* WARNING: Load size is inaccurate */
-      builtName = ovr_ovc15_usesStshRealloc
+      builtName = ovr_ovc15_copyTextCapitalized
                          (paVar9->name,*(uint16_t *)((int)&paVar9->name + 2),
                           *(uint16_t *)(spellOfs + -0x21),*(uint16_t *)(spellOfs + -0x1f),
                           *(uint16_t *)(spellOfs + -0x1d),*(uint16_t *)(spellOfs + -0x1b),
@@ -808,7 +808,7 @@ uint __cdecl16far ovc27_spellHalfDamage(agnt_t far *agnt)
       (8 < (((entity_t *)agnt->entity)->base).level)))) {
     blitSeg = GSavedBlitSeg;
     statusText = ovr_agnt_statusText(agnt,(char *)CONCAT22(&text,agntSegWord),0);
-    stashPtr = ovr_ovc15_usesStshRealloc(statusText,dxVal,blitSeg,0,0,0,0,0);
+    stashPtr = ovr_ovc15_copyTextCapitalized(statusText,dxVal,blitSeg,0,0,0,0,0);
     notifyPtr = ovr_stsprintf(msg,(char *)CONCAT22(0x5bbf,_SS),
                            (char *)CONCAT22(stashPtr,(char *)0x26510),dxVal);
     ovr_uiNotify(notifyPtr,dxVal,0);
@@ -832,7 +832,7 @@ uint __cdecl16far ovc27_breathHalfDamage(agnt_t far *agnt)
   uint axIn;                /* AX at entry, only its high byte survives */
   char *statusPtr;          /* ovr_agnt_statusText's result */
   char *msgPtr;             /* ovr_stsprintf's result, handed to uiNotify */
-  uint8_t *stashPtr;        /* ovr_ovc15_usesStshRealloc's buffer */
+  uint8_t *stashPtr;        /* ovr_ovc15_copyTextCapitalized's buffer */
   uint result;               /* the value every return path produces */
   uint16_t dxVal;           /* DX at entry, passed through to the helpers */
   char *textSeg;            /* the segment of the local text buffer */
@@ -846,7 +846,7 @@ uint __cdecl16far ovc27_breathHalfDamage(agnt_t far *agnt)
       (0xe < (((entity_t *)agnt->entity)->base).level)))) {
     blitSeg = GSavedBlitSeg;
     statusPtr = ovr_agnt_statusText(agnt,(char *)CONCAT22(&text,textSeg),0);
-    stashPtr = ovr_ovc15_usesStshRealloc(statusPtr,dxVal,blitSeg,0,0,0,0,0);
+    stashPtr = ovr_ovc15_copyTextCapitalized(statusPtr,dxVal,blitSeg,0,0,0,0,0);
     msgPtr = ovr_stsprintf(msg,(char *)CONCAT22(0x5be1,_SS),
                            (char *)CONCAT22(stashPtr,(char *)0x26510),dxVal);
     ovr_uiNotify(msgPtr,dxVal,0);
@@ -913,7 +913,7 @@ void __cdecl16far ovc27_textTakesHalfDamage3(agnt_t far *agnt,uint16_t agntIndex
     if ((victim->gdata->flags3 & 1) != 0) {
       halves = (uint16_t)(halves >> 1);
       name = ovr_agnt_statusText(victim,bufMid,GSavedBlitSeg);
-      name2 = ovr_ovc15_usesStshRealloc(name);
+      name2 = ovr_ovc15_copyTextCapitalized(name);
       msg = ovr_stsprintf(bufMsg,"%s takes half damage from lightning.",name2);
       ovr_uiNotify(msg,0);
       return;
@@ -947,7 +947,7 @@ void __cdecl16far ovc27_textTakesHalfDamage3(agnt_t far *agnt,uint16_t agntIndex
       }
       name = ovr_agnt_statusText(agnt,bufBig,GSavedBlitSeg);
       name2 = ovr_agnt_statusText(victim,bufMid,GSavedBlitSeg);
-      msg = ovr_stsprintf(bufMsg,"%s is charmed by %s.",ovr_ovc15_usesStshRealloc(name2),name);
+      msg = ovr_stsprintf(bufMsg,"%s is charmed by %s.",ovr_ovc15_copyTextCapitalized(name2),name);
       ovr_uiNotify(msg,0);
       ovr_OVC41_6a8f_01e7_entry(victim);
       victim->faction = agnt->faction;
@@ -958,7 +958,7 @@ void __cdecl16far ovc27_textTakesHalfDamage3(agnt_t far *agnt,uint16_t agntIndex
   charmFails:
     name = ovr_agnt_statusText(victim,bufBig,GSavedBlitSeg);
     name2 = ovr_agnt_statusText(agnt,bufMid,GSavedBlitSeg);
-    msg = ovr_stsprintf(bufMsg,"%s fails to charm %s.",ovr_ovc15_usesStshRealloc(name2),name);
+    msg = ovr_stsprintf(bufMsg,"%s fails to charm %s.",ovr_ovc15_copyTextCapitalized(name2),name);
     ovr_uiNotify(msg,0);
     victim->flags = (uint16_t)(victim->flags | 0x400);
     return;
@@ -973,7 +973,7 @@ void __cdecl16far ovc27_textTakesHalfDamage3(agnt_t far *agnt,uint16_t agntIndex
     }
     name = ovr_agnt_statusText(agnt,bufBig,GSavedBlitSeg);
     name2 = ovr_agnt_statusText(victim,bufMid,GSavedBlitSeg);
-    msg = ovr_stsprintf(bufMsg,"%s is charmed by %s.",ovr_ovc15_usesStshRealloc(name2),name);
+    msg = ovr_stsprintf(bufMsg,"%s is charmed by %s.",ovr_ovc15_copyTextCapitalized(name2),name);
     ovr_uiNotify(msg,0);
     victim->faction = agnt->faction;
     ovr_OVC41_6a8f_01e7_entry(victim);
@@ -989,7 +989,7 @@ void __cdecl16far ovc27_textTakesHalfDamage3(agnt_t far *agnt,uint16_t agntIndex
     ovr_play_sfxU(0x4c,0,ovr_audio_panFromX(victim));
     if ((victim->gdata->flags3 & 0x20) != 0) {
       name = ovr_agnt_statusText(victim,bufMid,GSavedBlitSeg);
-      msg = ovr_stsprintf(bufMsg,"%s is immune to fire.",ovr_ovc15_usesStshRealloc(name));
+      msg = ovr_stsprintf(bufMsg,"%s is immune to fire.",ovr_ovc15_copyTextCapitalized(name));
       ovr_uiNotify(msg,0);
       return;
     }
@@ -1003,7 +1003,7 @@ void __cdecl16far ovc27_textTakesHalfDamage3(agnt_t far *agnt,uint16_t agntIndex
     }
     if ((victim->gdata->flags2 & 0x200) != 0) {
       name = ovr_agnt_statusText(victim,bufMid,GSavedBlitSeg);
-      msg = ovr_stsprintf(bufMsg,"%s takes half damage from fire.",ovr_ovc15_usesStshRealloc(name));
+      msg = ovr_stsprintf(bufMsg,"%s takes half damage from fire.",ovr_ovc15_copyTextCapitalized(name));
       ovr_uiNotify(msg,0);
       halves = (uint16_t)(halves >> 1);
     }
@@ -1024,7 +1024,7 @@ void __cdecl16far ovc27_textTakesHalfDamage3(agnt_t far *agnt,uint16_t agntIndex
     }
     name = ovr_agnt_statusText(agnt,bufBig,GSavedBlitSeg);
     name2 = ovr_agnt_statusText(victim,bufMid,GSavedBlitSeg);
-    msg = ovr_stsprintf(bufMsg,"%s is held by %s.",ovr_ovc15_usesStshRealloc(name2),name);
+    msg = ovr_stsprintf(bufMsg,"%s is held by %s.",ovr_ovc15_copyTextCapitalized(name2),name);
     ovr_uiNotify(msg,0);
     ovr_OVC41_6a8f_01e7_entry(victim);
     victim->flags = (uint16_t)(victim->flags | 0x40);
@@ -1045,7 +1045,7 @@ void __cdecl16far ovc27_textTakesHalfDamage3(agnt_t far *agnt,uint16_t agntIndex
     }
     name = ovr_agnt_statusText(agnt,bufBig,GSavedBlitSeg);
     name2 = ovr_agnt_statusText(victim,bufMid,GSavedBlitSeg);
-    msg = ovr_stsprintf(bufMsg,"%s is put to sleep by %s.",ovr_ovc15_usesStshRealloc(name2),name);
+    msg = ovr_stsprintf(bufMsg,"%s is put to sleep by %s.",ovr_ovc15_copyTextCapitalized(name2),name);
     ovr_uiNotify(msg,0);
     ovr_OVC41_6a8f_01e7_entry(victim);
     victim->flags = (uint16_t)(victim->flags | 0x80);
@@ -1063,7 +1063,7 @@ void __cdecl16far ovc27_textTakesHalfDamage3(agnt_t far *agnt,uint16_t agntIndex
     }
     name = ovr_agnt_statusText(agnt,bufBig,GSavedBlitSeg);
     name2 = ovr_agnt_statusText(victim,bufMid,GSavedBlitSeg);
-    msg = ovr_stsprintf(bufMsg,"%s is entangled in a web created by %s.",ovr_ovc15_usesStshRealloc(name2),name);
+    msg = ovr_stsprintf(bufMsg,"%s is entangled in a web created by %s.",ovr_ovc15_copyTextCapitalized(name2),name);
     ovr_uiNotify(msg,0);
     /* the image copies agnt byte +0x32 into victim byte +0x33 (the high half of flags32) */
     ((uint8_t far *)victim)[0x33] = ((uint8_t far *)agnt)[0x32];
@@ -1082,7 +1082,7 @@ void __cdecl16far ovc27_textTakesHalfDamage3(agnt_t far *agnt,uint16_t agntIndex
     }
     name = ovr_agnt_statusText(agnt,bufBig,GSavedBlitSeg);
     name2 = ovr_agnt_statusText(victim,bufMid,GSavedBlitSeg);
-    msg = ovr_stsprintf(bufMsg,"%s is held by %s.",ovr_ovc15_usesStshRealloc(name2),name);
+    msg = ovr_stsprintf(bufMsg,"%s is held by %s.",ovr_ovc15_copyTextCapitalized(name2),name);
     ovr_uiNotify(msg,0);
     ovr_OVC41_6a8f_01e7_entry(victim);
     victim->flags = (uint16_t)(victim->flags | 0x40);
@@ -1145,7 +1145,7 @@ void __cdecl16far ovc27_textTakesHalfDamage3(agnt_t far *agnt,uint16_t agntIndex
         if (ovc27_rollToHitEntity(*(uint32_t far *)&victim,3) == 0) {
           name = ovr_agnt_statusText(agnt,bufBig,GSavedBlitSeg);
           name2 = ovr_agnt_statusText(victim,bufMid,GSavedBlitSeg);
-          msg = ovr_stsprintf(bufMsg,"%s is charmed by %s.",ovr_ovc15_usesStshRealloc(name2),name);
+          msg = ovr_stsprintf(bufMsg,"%s is charmed by %s.",ovr_ovc15_copyTextCapitalized(name2),name);
           ovr_uiNotify(msg,0);
           ovr_OVC41_6a8f_01e7_entry(victim);
           victim->faction = agnt->faction;

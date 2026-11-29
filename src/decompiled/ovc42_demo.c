@@ -294,7 +294,7 @@ void __cdecl16far ovc42_populateArea(byte partyIndex)
           if ((randPick & 0xff) == 0) {
             spawnArg = CONCAT22((uint)partyIndex,1);
             randPick = ovr_randBelow(8,0);
-            ovr_ovc15_usesLDIV_at_
+            ovr_ovc15_spawnEntity
                       (x,y,x,y,(&spawnGindexMap)[randPick & 0xff],(uint8_t)spawnArg,(byte)((ulong)spawnArg >> 0x10),0,0,0,0);
           }
         }
@@ -530,26 +530,26 @@ uint16_t __cdecl16far run_demo(void)
   nameSeg = ((uint16_t *)((uint)colorA * 4))[1];
   strcpy((char *)CONCAT13((char)((uint)nameSeg >> 8),
                           CONCAT12((char)nameSeg,*(uint16_t *)((uint)colorA * 4))),"Mindark");
-  ovr_ovc15_usesLDIV_at_(0x48,0x24,0x48,0x24,1,0x1,1,0x48,0x24,1,1);
-  ovr_ovc15_usesLDIV_at_(0x48,0x24,0x48,0x24,2,0x1,1,0x48,0x24,2,1);
-  ovr_ovc15_usesLDIV_at_(0x48,0x24,0x48,0x24,2,0x1,1,0x48,0x24,2,1);
-  ovr_ovc15_usesLDIV_at_(0x48,0x24,0x48,0x24,0xb,0x1,1,0x48,0x24,0xb,1);
-  ovr_ovc15_usesLDIV_at_
+  ovr_ovc15_spawnEntity(0x48,0x24,0x48,0x24,1,0x1,1,0x48,0x24,1,1);
+  ovr_ovc15_spawnEntity(0x48,0x24,0x48,0x24,2,0x1,1,0x48,0x24,2,1);
+  ovr_ovc15_spawnEntity(0x48,0x24,0x48,0x24,2,0x1,1,0x48,0x24,2,1);
+  ovr_ovc15_spawnEntity(0x48,0x24,0x48,0x24,0xb,0x1,1,0x48,0x24,0xb,1);
+  ovr_ovc15_spawnEntity
             (GfxRndSeed - 1,GfxRndSeed2,GfxRndSeed - 1,GfxRndSeed2,10,0x1,1,(char)(GfxRndSeed - 1),
              (char)GfxRndSeed2,10,1);
-  ovr_ovc15_usesLDIV_at_
+  ovr_ovc15_spawnEntity
             (GfxRndSeed - 1,GfxRndSeed2,GfxRndSeed - 1,GfxRndSeed2,8,0x1,1,(char)(GfxRndSeed - 1),
              (char)GfxRndSeed2,8,1);
-  ovr_ovc15_usesLDIV_at_
+  ovr_ovc15_spawnEntity
             (GfxRndSeed - 1,GfxRndSeed2,GfxRndSeed - 1,GfxRndSeed2,3,0x1,1,(char)(GfxRndSeed - 1),
              (char)GfxRndSeed2,3,1);
-  ovr_ovc15_usesLDIV_at_
+  ovr_ovc15_spawnEntity
             (GfxRndSeed - 5,GfxRndSeed2,GfxRndSeed - 1,GfxRndSeed2,10,0x1,1,(char)(GfxRndSeed - 1),
              (char)GfxRndSeed2,10,1);
-  ovr_ovc15_usesLDIV_at_
+  ovr_ovc15_spawnEntity
             (GfxRndSeed - 5,GfxRndSeed2,GfxRndSeed - 1,GfxRndSeed2,1,0x1,1,(char)(GfxRndSeed - 1),
              (char)GfxRndSeed2,1,1);
-  ovr_ovc15_usesLDIV_at_
+  ovr_ovc15_spawnEntity
             (GfxRndSeed - 5,GfxRndSeed2,GfxRndSeed - 1,GfxRndSeed2,0,0x1,1,(char)(GfxRndSeed - 1),
              (char)GfxRndSeed2,0,1);
   GfxRndSeed = GfxRndSeed - 0x10;
@@ -770,36 +770,36 @@ uint16_t __cdecl16far run_demo(void)
                                     ovr_ovc18_usesRandBelow
                                               (GfxRndSeed - 1,GfxRndSeed2,0x86,0xff,
                                                (char)GfxRndSeed2,0x86);
-                                    ovr_ovc15_usesLDIV_at_
+                                    ovr_ovc15_spawnEntity
                                               (GfxRndSeed - 2,GfxRndSeed2,GfxRndSeed,GfxRndSeed2,0xd
                                                ,0x1,1,(char)GfxRndSeed,(char)GfxRndSeed2,0xd,1);
-                                    ovr_ovc15_usesLDIV_at_
+                                    ovr_ovc15_spawnEntity
                                               (GfxRndSeed - 2,GfxRndSeed2,GfxRndSeed,GfxRndSeed2,
                                                0x21,0x1,1,(char)GfxRndSeed,(char)GfxRndSeed2,0x21,1)
                                     ;
-                                    ovr_ovc15_usesLDIV_at_
+                                    ovr_ovc15_spawnEntity
                                               (GfxRndSeed - 2,GfxRndSeed2,GfxRndSeed,GfxRndSeed2,
                                                0x16,0x1,1,(char)GfxRndSeed,(char)GfxRndSeed2,0x16,1)
                                     ;
-                                    ovr_ovc15_usesLDIV_at_
+                                    ovr_ovc15_spawnEntity
                                               (GfxRndSeed - 2,GfxRndSeed2,GfxRndSeed,GfxRndSeed2,7,
                                                0x1,1,(char)GfxRndSeed,(char)GfxRndSeed2,7,1);
-                                    ovr_ovc15_usesLDIV_at_
+                                    ovr_ovc15_spawnEntity
                                               (GfxRndSeed + 1,GfxRndSeed2,GfxRndSeed,GfxRndSeed2,1,
                                                0x1,1,(char)GfxRndSeed,(char)GfxRndSeed2,1,1);
-                                    ovr_ovc15_usesLDIV_at_
+                                    ovr_ovc15_spawnEntity
                                               (GfxRndSeed + 1,GfxRndSeed2,GfxRndSeed,GfxRndSeed2,1,
                                                0x1,1,(char)GfxRndSeed,(char)GfxRndSeed2,1,1);
-                                    ovr_ovc15_usesLDIV_at_
+                                    ovr_ovc15_spawnEntity
                                               (GfxRndSeed + 1,GfxRndSeed2,GfxRndSeed,GfxRndSeed2,0,
                                                0x1,1,(char)GfxRndSeed,(char)GfxRndSeed2,0,1);
-                                    ovr_ovc15_usesLDIV_at_
+                                    ovr_ovc15_spawnEntity
                                               (GfxRndSeed + 1,GfxRndSeed2,GfxRndSeed,GfxRndSeed2,0,
                                                0x1,1,(char)GfxRndSeed,(char)GfxRndSeed2,0,1);
-                                    ovr_ovc15_usesLDIV_at_
+                                    ovr_ovc15_spawnEntity
                                               (GfxRndSeed + 1,GfxRndSeed2,GfxRndSeed,GfxRndSeed2,3,
                                                0x1,1,(char)GfxRndSeed,(char)GfxRndSeed2,3,1);
-                                    ovr_ovc15_usesLDIV_at_
+                                    ovr_ovc15_spawnEntity
                                               (GfxRndSeed + 1,GfxRndSeed2,GfxRndSeed,GfxRndSeed2,5,
                                                0x1,1,(char)GfxRndSeed,(char)GfxRndSeed2,5,1);
                                     AgntFlag1 = false;

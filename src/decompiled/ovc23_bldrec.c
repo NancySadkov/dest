@@ -248,19 +248,19 @@ int __cdecl16far ovc23_usesCornerBR(int x,int bldType)
   static char cornerTL[64];
   int minShade;
   
-  smoothTL = ovr_constr_usesSmoothPrev(x,-1,(int *)&cornerTL,0,0);
-  smoothBL = ovr_constr_usesSmoothPrev(x,0,(int *)&cornerBL,0,0);
+  smoothTL = ovr_constr_sampleCorner(x,-1,(int *)&cornerTL,0,0);
+  smoothBL = ovr_constr_sampleCorner(x,0,(int *)&cornerBL,0,0);
   if (*(byte *)((uint8_t *)&BuildingTypes[bldType] + 13) < 2) {
-    cornerSample = ovr_constr_usesSmoothPrev(x + 1,-1,(int *)&cornerTR,0,0);
-    cornerSampleBR = ovr_constr_usesSmoothPrev(x + 1,0,(int *)&cornerBR,0,0);
+    cornerSample = ovr_constr_sampleCorner(x + 1,-1,(int *)&cornerTR,0,0);
+    cornerSampleBR = ovr_constr_sampleCorner(x + 1,0,(int *)&cornerBR,0,0);
   }
   else if (*(byte *)((uint8_t *)&BuildingTypes[bldType] + 13) < 3) {
-    cornerSample = ovr_constr_usesSmoothPrev(x + 2,-1,(int *)&cornerTR,0,0);
-    cornerSampleBR = ovr_constr_usesSmoothPrev(x + 2,0,(int *)&cornerBR,0,0);
+    cornerSample = ovr_constr_sampleCorner(x + 2,-1,(int *)&cornerTR,0,0);
+    cornerSampleBR = ovr_constr_sampleCorner(x + 2,0,(int *)&cornerBR,0,0);
   }
   else {
-    cornerSample = ovr_constr_usesSmoothPrev(x + 4,-1,(int *)&cornerTR,0,0);
-    cornerSampleBR = ovr_constr_usesSmoothPrev(x + 4,0,(int *)&cornerBR,0,0);
+    cornerSample = ovr_constr_sampleCorner(x + 4,-1,(int *)&cornerTR,0,0);
+    cornerSampleBR = ovr_constr_sampleCorner(x + 4,0,(int *)&cornerBR,0,0);
   }
   shadeBias = (uint)cornerShadeBias[0];
   minShade = smoothBL + smoothTL + cornerSample + cornerSampleBR >> 2;
@@ -302,16 +302,16 @@ int __cdecl16far ovc23_usesCornerBR2(int x,int step)
   int cornerSampleBL;
   
   if (step == 4) {
-    cornerSampleTL = ovr_constr_usesSmoothPrev(x + 1,-1,(int *)&cornerTL,0,0);
-    cornerSampleBL = ovr_constr_usesSmoothPrev(x + 1,0,(int *)&cornerBL,0,0);
-    cornerSampleTR = ovr_constr_usesSmoothPrev(x + 2,-1,(int *)&cornerTR,0,0);
-    cornerSampleBR = ovr_constr_usesSmoothPrev(x + 2,0,(int *)&cornerBR,0,0);
+    cornerSampleTL = ovr_constr_sampleCorner(x + 1,-1,(int *)&cornerTL,0,0);
+    cornerSampleBL = ovr_constr_sampleCorner(x + 1,0,(int *)&cornerBL,0,0);
+    cornerSampleTR = ovr_constr_sampleCorner(x + 2,-1,(int *)&cornerTR,0,0);
+    cornerSampleBR = ovr_constr_sampleCorner(x + 2,0,(int *)&cornerBR,0,0);
   }
   else {
-    cornerSampleTL = ovr_constr_usesSmoothPrev(x,-1,(int *)&cornerTL,0,0);
-    cornerSampleBL = ovr_constr_usesSmoothPrev(x,0,(int *)&cornerBL,0,0);
-    cornerSampleTR = ovr_constr_usesSmoothPrev(x + step,-1,(int *)&cornerTR,0,0);
-    cornerSampleBR = ovr_constr_usesSmoothPrev(x + step,0,(int *)&cornerBR,0,0);
+    cornerSampleTL = ovr_constr_sampleCorner(x,-1,(int *)&cornerTL,0,0);
+    cornerSampleBL = ovr_constr_sampleCorner(x,0,(int *)&cornerBL,0,0);
+    cornerSampleTR = ovr_constr_sampleCorner(x + step,-1,(int *)&cornerTR,0,0);
+    cornerSampleBR = ovr_constr_sampleCorner(x + step,0,(int *)&cornerBR,0,0);
   }
   result = cornerSampleBL + cornerSampleTL + cornerSampleTR + cornerSampleBR >> 2;
   minCorner = cornerSampleTR;

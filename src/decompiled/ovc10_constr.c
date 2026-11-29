@@ -59,7 +59,7 @@ uint16_t __cdecl16far constr_getFlagsAtOffset(int dx,int dy)
 
 /* [R6] touches SmoothPrev */
 
-int __cdecl16far constr_usesSmoothPrev(uint16_t dx,int dy,int *cell,uint16_t arg4,uint16_t arg5)
+int __cdecl16far constr_sampleCorner(uint16_t dx,int dy,int *cell,uint16_t arg4,uint16_t arg5)
 
 {
   int cellVal;              /* constr_getCellAtOffset's value */
@@ -121,27 +121,27 @@ void __cdecl16far constr_usesSmoothPrev2(void)
   int maxVal;
   
   SmoothPrev = 0;
-  minVal = constr_usesSmoothPrev(0xffff,-1,(int *)&cell,0,0);
+  minVal = constr_sampleCorner(0xffff,-1,(int *)&cell,0,0);
   maxVal = minVal;
-  smoothVal = constr_usesSmoothPrev(0,-1,(int *)&cell,0,0);
+  smoothVal = constr_sampleCorner(0,-1,(int *)&cell,0,0);
   if (smoothVal < minVal) {
     minVal = smoothVal;
   }
   if (maxVal < smoothVal) {
     maxVal = smoothVal;
   }
-  smoothVal = constr_usesSmoothPrev(1,-1,(int *)&cell,0,0);
+  smoothVal = constr_sampleCorner(1,-1,(int *)&cell,0,0);
   if (smoothVal < minVal) {
     minVal = smoothVal;
   }
   if (maxVal < smoothVal) {
     maxVal = smoothVal;
   }
-  smoothVal = constr_usesSmoothPrev(2,-1,(int *)&cell,0,0);
+  smoothVal = constr_sampleCorner(2,-1,(int *)&cell,0,0);
   if (smoothVal < minVal) {
     minVal = smoothVal;
   }
-  smoothVal = constr_usesSmoothPrev(0xfffe,-1,(int *)&cell,0,0);
+  smoothVal = constr_sampleCorner(0xfffe,-1,(int *)&cell,0,0);
   if (smoothVal < minVal) {
     minVal = smoothVal;
   }
@@ -336,8 +336,8 @@ void __cdecl16far constr_usesScreenOriginY(uint16_t rect,uint16_t type,uint16_t 
       col = *(uint16_t *)(&mapSquareColumn[sq]);
       cellL2 = constr_getCellAtOffset(col,-2);
       cellR2 = constr_getCellAtOffset(col + 1,-2);
-      smoothL = constr_usesSmoothPrev(col,-1,(int *)&cell,0,0);
-      smoothR = constr_usesSmoothPrev(col + 1,-1,(int *)&cellNext,0,0);
+      smoothL = constr_sampleCorner(col,-1,(int *)&cell,0,0);
+      smoothR = constr_sampleCorner(col + 1,-1,(int *)&cellNext,0,0);
       cellFlags = constr_getFlagsAtOffset(col,-1);
       flags = (byte)cellFlags;
       if ((cellFlags & 4) == 0) {
@@ -372,7 +372,7 @@ void __cdecl16far constr_usesScreenOriginY(uint16_t rect,uint16_t type,uint16_t 
     flags = constr_setHighlightAtOffset(sq,0,0);
     bldIndex = CONCAT11(extraout_AH,flags);
     if ((bldIndex != 0) &&
-       (smoothL = constr_usesSmoothPrev(sq,-1,(int *)&cell,0,0),
+       (smoothL = constr_sampleCorner(sq,-1,(int *)&cell,0,0),
        (*(byte *)((uint8_t *)&BuildingTypes[bldIndex] + 16) & 2) != 0)) {
       gfx.seg = *(uint16_t *)
                  ((char *)0x28ed6 + bldIndex * 0xc);
@@ -547,14 +547,14 @@ void __cdecl16far constr_usesAgnt_clear(void)
       for (sq = ((uint16_t *)rowMapSquareFirst)[row]; rowLo = (undefined1)row,
           (int)sq < (int)((uint16_t *)rowMapSquareEnd)[row]; sq = sq + 1) {
         sqCol = *(uint16_t *)(&mapSquareColumn[sq]);
-        smoothTL = constr_usesSmoothPrev
+        smoothTL = constr_sampleCorner
                               (sqCol,row + -1,(int *)&cornerTL,(char)(row + -1),
                                (char)&cornerTL);
-        smoothTR = constr_usesSmoothPrev
+        smoothTR = constr_sampleCorner
                               (sqCol + 1,row + -1,(int *)&cornerTR,(char)(row + -1),
                                (char)&cornerTR);
-        smoothBL = constr_usesSmoothPrev(sqCol,row,(int *)&cornerBL,rowLo,(char)&cornerBL);
-        smoothBR = constr_usesSmoothPrev(sqCol + 1,row,(int *)&cornerBR,rowLo,(char)&cornerBR);
+        smoothBL = constr_sampleCorner(sqCol,row,(int *)&cornerBL,rowLo,(char)&cornerBL);
+        smoothBR = constr_sampleCorner(sqCol + 1,row,(int *)&cornerBR,rowLo,(char)&cornerBR);
         flagsHere = constr_getFlagsAtOffset(sqCol,row);
         flagsByte = (byte)flagsHere;
         if ((flagsHere & 4) == 0) {
@@ -666,39 +666,39 @@ void __cdecl16far constr_usesAgnt_clear(void)
                  (((passIdx == 0 && ((*(uint *)((uint8_t *)&BuildingTypes[bldIndex] + 19) & 0x800) != 0)) ||
                   ((passIdx != 0 && ((*(uint *)((uint8_t *)&BuildingTypes[bldIndex] + 19) & 0x800) == 0)))))) {
                 if (*(byte *)((uint8_t *)&BuildingTypes[bldIndex] + 13) < 2) {
-                  smoothTL = constr_usesSmoothPrev
+                  smoothTL = constr_sampleCorner
                                         (sqCol,row + -1,(int *)&cornerTL,(char)(row + -1),
                                          (char)&cornerTL);
-                  smoothBL = constr_usesSmoothPrev
+                  smoothBL = constr_sampleCorner
                                         (sqCol,row,(int *)&cornerBL,rowLo,(char)&cornerBL);
-                  smoothTR = constr_usesSmoothPrev
+                  smoothTR = constr_sampleCorner
                                         (sqCol + 1,row + -1,(int *)&cornerTR,(char)(row + -1),
                                          (char)&cornerTR);
-                  smoothBR = constr_usesSmoothPrev
+                  smoothBR = constr_sampleCorner
                                         (sqCol + 1,row,(int *)&cornerBR,rowLo,(char)&cornerBR);
                 }
                 else if (*(byte *)((uint8_t *)&BuildingTypes[bldIndex] + 13) < 3) {
-                  smoothTL = constr_usesSmoothPrev
+                  smoothTL = constr_sampleCorner
                                         (sqCol,row + -1,(int *)&cornerTL,(char)(row + -1),
                                          (char)&cornerTL);
-                  smoothBL = constr_usesSmoothPrev
+                  smoothBL = constr_sampleCorner
                                         (sqCol,row,(int *)&cornerBL,rowLo,(char)&cornerBL);
-                  smoothTR = constr_usesSmoothPrev
+                  smoothTR = constr_sampleCorner
                                         (sqCol + 2,row + -1,(int *)&cornerTR,(char)(row + -1),
                                          (char)&cornerTR);
-                  smoothBR = constr_usesSmoothPrev
+                  smoothBR = constr_sampleCorner
                                         (sqCol + 2,row,(int *)&cornerBR,rowLo,(char)&cornerBR);
                 }
                 else {
-                  smoothTL = constr_usesSmoothPrev
+                  smoothTL = constr_sampleCorner
                                         (sqCol + 1,row + -1,(int *)&cornerTL,(char)(row + -1),
                                          (char)&cornerTL);
-                  smoothBL = constr_usesSmoothPrev
+                  smoothBL = constr_sampleCorner
                                         (sqCol + 1,row,(int *)&cornerBL,rowLo,(char)&cornerBL);
-                  smoothTR = constr_usesSmoothPrev
+                  smoothTR = constr_sampleCorner
                                         (sqCol + 2,row + -1,(int *)&cornerTR,(char)(row + -1),
                                          (char)&cornerTR);
-                  smoothBR = constr_usesSmoothPrev
+                  smoothBR = constr_sampleCorner
                                         (sqCol + 2,row,(int *)&cornerBR,rowLo,(char)&cornerBR);
                 }
                 shadeBias = (uint)*(byte *)(row + 0x73c);
@@ -900,8 +900,8 @@ void __cdecl16far constr_usesAgnt_clear(void)
     {
       if ((0xb < *(int *)(&mapSquareRightX[sq])) && (*(int *)(&mapSquareLeftX[sq]) < 0xdf)) {
         sqCol = *(uint16_t *)(&mapSquareColumn[sq]);
-        cornerBLval = constr_usesSmoothPrev(sqCol,-1,(int *)&cornerBL,0xff,(char)&cornerBL);
-        cornerBRval = constr_usesSmoothPrev(sqCol + 1,-1,(int *)&cornerBR,0xff,(char)&cornerBR);
+        cornerBLval = constr_sampleCorner(sqCol,-1,(int *)&cornerBL,0xff,(char)&cornerBL);
+        cornerBRval = constr_sampleCorner(sqCol + 1,-1,(int *)&cornerBR,0xff,(char)&cornerBR);
         flagsBelow = constr_getFlagsAtOffset(sqCol,-1);
         flagsByte = (byte)flagsBelow;
         interpBase = ScreenOriginY[0] - cornerBLval;
@@ -1155,13 +1155,13 @@ void __cdecl16far constr_usesBlitGfxRect2(void)
       for (sq = ((uint16_t *)rowBandSquareFirst)[dy];
           (int)sq < (int)((uint16_t *)rowBandSquareEnd)[dy]; sq = sq + 1) {
         column = ((uint16_t *)squareColumn)[sq];
-        smoothTL = constr_usesSmoothPrev(column,dy + -1,(int *)&cornerTL,0,0);
+        smoothTL = constr_sampleCorner(column,dy + -1,(int *)&cornerTL,0,0);
         smoothTL = smoothTL / 3;
-        smoothTR = constr_usesSmoothPrev(column + 1,dy + -1,(int *)&cornerTR,0,0);
+        smoothTR = constr_sampleCorner(column + 1,dy + -1,(int *)&cornerTR,0,0);
         smoothTR = smoothTR / 3;
-        smoothBL = constr_usesSmoothPrev(column,dy,(int *)&cornerBL,0,0);
+        smoothBL = constr_sampleCorner(column,dy,(int *)&cornerBL,0,0);
         smoothBL = smoothBL / 3;
-        smoothBR = constr_usesSmoothPrev(column + 1,dy,(int *)&cornerBR,0,0);
+        smoothBR = constr_sampleCorner(column + 1,dy,(int *)&cornerBR,0,0);
         smoothBR = smoothBR / 3;
         tileFlags = constr_getFlagsAtOffset(column,dy);
         flagsLo = (byte)tileFlags;
@@ -1212,26 +1212,26 @@ void __cdecl16far constr_usesBlitGfxRect2(void)
         highlightLo = constr_setHighlightAtOffset(column,dy,0);
         bldIndex = CONCAT11(extraout_AH,highlightLo);
         if (bldIndex != 0) {
-          smoothTL = constr_usesSmoothPrev(column,dy + -1,(int *)&cornerTL,0,0);
+          smoothTL = constr_sampleCorner(column,dy + -1,(int *)&cornerTL,0,0);
           smoothTL = smoothTL / 3;
-          smoothBL = constr_usesSmoothPrev(column,dy,(int *)&cornerBL,0,0);
+          smoothBL = constr_sampleCorner(column,dy,(int *)&cornerBL,0,0);
           smoothBL = smoothBL / 3;
           if (*(byte *)((uint8_t *)&BuildingTypes[bldIndex] + 13) < 2) {
-            smoothTR = constr_usesSmoothPrev(column + 1,dy + -1,(int *)&cornerTR,0,0);
+            smoothTR = constr_sampleCorner(column + 1,dy + -1,(int *)&cornerTR,0,0);
             smoothTR = smoothTR / 3;
-            smoothBR = constr_usesSmoothPrev(column + 1,dy,(int *)&cornerBR,0,0);
+            smoothBR = constr_sampleCorner(column + 1,dy,(int *)&cornerBR,0,0);
             smoothBR = smoothBR / 3;
           }
           else if (*(byte *)((uint8_t *)&BuildingTypes[bldIndex] + 13) < 3) {
-            smoothTR = constr_usesSmoothPrev(column + 2,dy + -1,(int *)&cornerTR,0,0);
+            smoothTR = constr_sampleCorner(column + 2,dy + -1,(int *)&cornerTR,0,0);
             smoothTR = smoothTR / 3;
-            smoothBR = constr_usesSmoothPrev(column + 2,dy,(int *)&cornerBR,0,0);
+            smoothBR = constr_sampleCorner(column + 2,dy,(int *)&cornerBR,0,0);
             smoothBR = smoothBR / 3;
           }
           else {
-            smoothTR = constr_usesSmoothPrev(column + 4,dy + -1,(int *)&cornerTR,0,0);
+            smoothTR = constr_sampleCorner(column + 4,dy + -1,(int *)&cornerTR,0,0);
             smoothTR = smoothTR / 3;
-            smoothBR = constr_usesSmoothPrev(column + 4,dy,(int *)&cornerBR,0,0);
+            smoothBR = constr_sampleCorner(column + 4,dy,(int *)&cornerBR,0,0);
             smoothBR = smoothBR / 3;
           }
           avgDy = smoothBL + smoothTL + smoothTR + smoothBR >> 2;
@@ -1351,9 +1351,9 @@ void __cdecl16far constr_usesBlitGfxRect2(void)
         column = ((uint16_t *)squareColumn)[sq];
         cornerTL = constr_getCellAtOffset(column,-2);
         cornerTR = constr_getCellAtOffset(column + 1,-2);
-        smoothLeft = constr_usesSmoothPrev(column,-1,(int *)&cornerBL,0,0);
+        smoothLeft = constr_sampleCorner(column,-1,(int *)&cornerBL,0,0);
         smoothLeft = smoothLeft / 3;
-        smoothRight = constr_usesSmoothPrev(column + 1,-1,(int *)&cornerBR,0,0);
+        smoothRight = constr_sampleCorner(column + 1,-1,(int *)&cornerBR,0,0);
         smoothRight = smoothRight / 3;
         tileFlags = constr_getFlagsAtOffset(column,-1);
         flagsLo = (byte)tileFlags;
@@ -1387,7 +1387,7 @@ void __cdecl16far constr_usesBlitGfxRect2(void)
       highlightLo = constr_setHighlightAtOffset(sq,0,0);
       bldIndex = CONCAT11(extraout_AH_00,highlightLo);
       if ((*(byte *)((uint8_t *)&BuildingTypes[bldIndex] + 16) & 2) != 0) {
-        smoothLeft = constr_usesSmoothPrev(sq,-1,(int *)&cornerBL,0,0);
+        smoothLeft = constr_sampleCorner(sq,-1,(int *)&cornerBL,0,0);
         smoothLeft = smoothLeft / 3;
         gfx_01.seg = *(uint16_t *)
                       ((char *)0x28ed6 + bldIndex * 0xc);

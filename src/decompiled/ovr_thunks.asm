@@ -156,7 +156,7 @@ _DATA ends
     extrn _constr_compute1:far
     extrn _constr_blitRowObjects:far
     extrn _constr_usesGMapFlags2:far
-    extrn _constr_usesSmoothPrev:far
+    extrn _constr_sampleCorner:far
     extrn _constr_setHighlightAtOffset:far
     extrn _play_sfx:far
     extrn _sfxInit:far
@@ -223,8 +223,8 @@ _DATA ends
     extrn _attact_usesGMapFlags3:far
     extrn _attact_usesSCARRY2:far
     extrn _attact_usesAlignUp4:far
-    extrn _ovc15_usesLDIV_at_:far
-    extrn _ovc15_usesStshRealloc:far
+    extrn _ovc15_spawnEntity:far
+    extrn _ovc15_copyTextCapitalized:far
     extrn _ovc15_capitalize:far
     extrn _stshInitSprites:far
     extrn _ovc15_removeEntity:far
@@ -1169,10 +1169,10 @@ _ovr_constr_usesGMapFlags2 proc far
     jmp _constr_usesGMapFlags2
 _ovr_constr_usesGMapFlags2 endp
 
-    public _ovr_constr_usesSmoothPrev
-_ovr_constr_usesSmoothPrev proc far
-    jmp _constr_usesSmoothPrev
-_ovr_constr_usesSmoothPrev endp
+    public _ovr_constr_sampleCorner
+_ovr_constr_sampleCorner proc far
+    jmp _constr_sampleCorner
+_ovr_constr_sampleCorner endp
 
     public _ovr_constr_setHighlightAtOffset
 _ovr_constr_setHighlightAtOffset proc far
@@ -1504,15 +1504,15 @@ _ovr_attact_usesAlignUp4 proc far
     jmp _attact_usesAlignUp4
 _ovr_attact_usesAlignUp4 endp
 
-    public _ovr_ovc15_usesLDIV_at_
-_ovr_ovc15_usesLDIV_at_ proc far
-    jmp _ovc15_usesLDIV_at_
-_ovr_ovc15_usesLDIV_at_ endp
+    public _ovr_ovc15_spawnEntity
+_ovr_ovc15_spawnEntity proc far
+    jmp _ovc15_spawnEntity
+_ovr_ovc15_spawnEntity endp
 
-    public _ovr_ovc15_usesStshRealloc
-_ovr_ovc15_usesStshRealloc proc far
-    jmp _ovc15_usesStshRealloc
-_ovr_ovc15_usesStshRealloc endp
+    public _ovr_ovc15_copyTextCapitalized
+_ovr_ovc15_copyTextCapitalized proc far
+    jmp _ovc15_copyTextCapitalized
+_ovr_ovc15_copyTextCapitalized endp
 
     public _ovr_ovc15_capitalize
 _ovr_ovc15_capitalize proc far
