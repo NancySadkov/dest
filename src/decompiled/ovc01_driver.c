@@ -1447,12 +1447,18 @@ void __cdecl16far driver_fillSpan(int x1,int x2,byte y,uint8_t colour,int *rect,
 uint8_t __cdecl16far vda_query(void)
 
 {
-  code *int2fPtr;           /* the INT 2Fh handler swi() returns */
-  uint8_t modeRes;          /* the VDA mode the handler reports */
-  
-  int2fPtr = (code *)swi(0x2f);
-  modeRes = (*int2fPtr)();
-  return modeRes;
+  /* 2d63:0a18 is `push bp / mov bp,sp / mov ax,0x1600 / int 2fh / xor ah,ah / pop bp / retf`,
+     i.e. the VDA query is INT 2Fh with AX=1600h and the answer is AL.  The previous body took
+     `swi(0x2f)` - the handler's *address* - and called it with whatever AX happened to hold, which
+     runs a random INT 2Fh subfunction and was crashing the process at the first prompt. */
+  uint16_t res;
+
+  asm {
+    mov ax, 0x1600;
+    int 0x2f;
+    mov res, ax;
+  }
+  return (uint8_t)(res & 0xff);
 }
 
 

@@ -59,16 +59,40 @@ Two earlier claims of mine are corrected here, because both were wrong:
     that address holds `FB FE 38 2D 00 CF ...`, real BIOS code, with `F000:FFF0` returning the reset
     vector in the same run.
 
-**The actual step-6 blocker is a termination, not a wait.** With the first prompt answered (key `1`),
-the rebuild leaves its DGROUP and never reaches the marker after `init_game`:
+**The termination was `vda_query`, and it is now fixed.**
 
-    before key   DS=6890, musDrvExtra[0] = 0x01   (main entered, init_game not returned)
-    after  key   DS=FFFF (HEAD build) / DS=C28E (instrumented build), DGROUP reused
+Staged markers through `init_game` (0x10 after `_OvrInitExt`, 0x11 after `ovr_init_base`, ... 0x21
+after `init_buffers`) and through `init_base`'s post-read path (0x30 after the prompt read, 0x31
+after `vda_query`, 0x32 at `setup_pc_speaker`, 0x33 at `pick_irq`) localised it in three runs:
 
-Verified on both the HEAD build (449,018 bytes, DS=FFFF) and an instrumented one (DS=C28E), so the
-termination is pre-existing and not caused by any diagnostic.  The marker after `init_game` (0x02)
-is never set, so the process dies *inside* `init_game` when the first key arrives - which is why
-`GUnits` is never populated and the unit-table comparison cannot run.
+    marker stuck at 0x10  -> still inside init_base
+    read returns 0x0031   -> the ESC branch is not taken (recorded key: ascii 0x31, scan 0x00)
+    marker 0x30, not 0x31 -> the crash is inside ovr_vda_query()
+
+`vda_query` had been recovered as `int2fPtr = (code *)swi(0x2f); modeRes = (*int2fPtr)();` - it
+called the INT 2Fh handler's *address* with whatever AX happened to hold.  The original
+(`2d63:0a18`) is
+
+    2d63:0a18  push bp / mov bp,sp / mov ax,0x1600 / int 2fh / xor ah,ah / pop bp / retf
+
+i.e. the VDA query is INT 2Fh with AX=1600h and the answer is AL.  ovc01_driver.c now emits exactly
+that, and the effect is measurable: `init_base` completes, `init_paths` runs, and the sound-config
+path runs end to end - it creates `strong.sav\GAME.CFG` containing `1\r\n3\r\n0\r\n` (sfx, mus, irq
+as the original writes them).
+
+**What still blocks step 6.** `GUnitCount` stays 0: the game does not reach `init_buffers` within
+the harness.  Two causes are established rather than guessed:
+
+  * the prompt driver races the drain loops - every prompt is
+    `while (key = biosKeyAvail(), (char)key != '\0') biosReadKey(); key = biosReadKey();`, so a key
+    sent between prompts is eaten and the next prompt waits again.  Keys must be delivered only
+    while the CPU is inside the blocking read;
+  * the config prompt accepts only Enter/Space/ESC (`init_base` line 315), so sending `1` there
+    loops forever - that was one long detour.
+
+116 `swi()` sites remain in the tree, and `vda_query` shows they are not all equivalent to the
+original: wherever the decompiler dropped the register setup, the recovered code calls the handler
+with stale registers.  Each one that runs on the startup path is a potential repeat of this bug.
 
 Usage: python scripts/fault_probe.py <orig|ours> [keys...]
 """
