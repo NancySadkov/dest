@@ -190,7 +190,7 @@ uint16_t __cdecl16far ovc45_textChoosePartyBuild(uint16_t x,uint16_t y,int *enti
   uint slotMin;
   uint8_t foundEntities;
   uint8_t menuItems;
-  int aiStack_2c [19];
+  int slotSegs [19];         /* the segment word of each sheet slot */
   uint8_t entityIndex;
   char choice;             /* the menu's answer */
   
@@ -202,7 +202,7 @@ uint16_t __cdecl16far ovc45_textChoosePartyBuild(uint16_t x,uint16_t y,int *enti
     if (slotMin == 0xffff) break;
     *(int *)(&foundEntities + count * 2) = entityIndex;
     sheetWord = *(uint16_t *)(slotMin * 4);
-    aiStack_2c[count * 2] = ((uint16_t *)(slotMin * 4))[1];
+    slotSegs[count * 2] = ((uint16_t *)(slotMin * 4))[1];
     *(uint16_t *)(&menuItems + count * 4) = sheetWord;
   }
   if ((int)count < 2) {
@@ -229,7 +229,7 @@ uint16_t __cdecl16far ovc45_textChoosePartyBuild(uint16_t x,uint16_t y,int *enti
       retWord = 0xff;
     }
     else {
-      *entityIndexPtr = aiStack_2c[((uint)ansPtr & 0xff) - 0xc];
+      *entityIndexPtr = slotSegs[((uint)ansPtr & 0xff) - 0xc];
       entSegDead = (uint16_t)((ulong)Entities >> 0x10);
       selectedPartyIndex = *(undefined1 *)((int)Entities + *entityIndexPtr * 0x37 + 0x1a);
       clsOfs = (uint)*(byte *)((int)Entities + *entityIndexPtr * 0x37 + 0xd) * 0x95;

@@ -521,9 +521,9 @@ void __cdecl16far season_repairBuildings(byte rank)
   static char text[64];   /* DGROUP-backed formatting buffer */
   byte slotIdx;             /* 0 .. GLeaderCount, the party slot */
   uint8_t promoteThreshold;
-  byte abStack_4 [2];
+  byte thresholdCopy [2];    /* a copy of PromoteThreshold's first two bytes */
   
-  memcpy(&abStack_4, &((*(uint16_t *)((uint8_t *)&(PromoteThreshold) + 2))), 2);
+  memcpy(&thresholdCopy, &((*(uint16_t *)((uint8_t *)&(PromoteThreshold) + 2))), 2);
   promoteThreshold = (*(uint16_t *)((uint8_t *)&(PromoteThreshold)));
   count = 0;
   dst = (char *)(*(uint16_t *)((uint8_t *)&(PromoteThreshold)));

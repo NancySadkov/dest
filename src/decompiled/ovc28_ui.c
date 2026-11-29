@@ -835,7 +835,7 @@ ovc28_choosePagedEntry(far_t entries,uint16_t count,far_t hint,uint8_t *pageOut,
   far_t entries_00;
   far_t hint_00;
   uint8_t menuEntries;
-  uint16_t auStack_34 [17];
+  uint16_t menuPtrs [17];    /* the (seg, ofs) list handed to uiInputText */
   uint16_t fmtOfs;          /* 0x5dc2, the prompt format string's offset */
   uint16_t fmtSeg;          /* 0x2410, its segment */
   uint16_t hintOfs;         /* hint.ofs, carried across the page loop */
@@ -855,7 +855,7 @@ ovc28_choosePagedEntry(far_t entries,uint16_t count,far_t hint,uint8_t *pageOut,
   }
   else {
     while( true ) {
-      auStack_34[0] = 0x2410;
+      menuPtrs[0] = 0x2410;
       menuEntries = 0x5db9;
       fmtSeg = 0x2410;
       fmtOfs = 0x5dc2;
@@ -885,7 +885,7 @@ ovc28_choosePagedEntry(far_t entries,uint16_t count,far_t hint,uint8_t *pageOut,
         entryWord = *entryPtr;
         insertBase = (uint)pageBase;
         entryCount = (uint)entryIdx;
-        auStack_34[(insertBase + entryCount) * 2] = entryPtr[1];
+        menuPtrs[(insertBase + entryCount) * 2] = entryPtr[1];
         *(uint16_t *)(&menuEntries + (insertBase + entryCount) * 4) = entryWord;
       }
       hint_00.seg = hintSeg;

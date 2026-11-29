@@ -289,11 +289,11 @@ ovc40_showBackdropScreen
   uint8_t text2;
   far_t groupNames[4];     /* 16 bytes copied from ds:0x6b76: four far pointers */
   uint8_t format1;
-  uint16_t auStack_62 [3];
+  uint16_t fmtOfsA [3];      /* the first format string's offset table */
   far_t rankNames[15];    /* 60 bytes copied from ds:0x6b3a: fifteen far pointers */
   char *capTextShownSeg;   /* segment half of the caption's text pointer */
   uint8_t format2;
-  uint16_t auStack_52 [4];
+  uint16_t fmtOfsB [4];      /* the second format string's offset table */
   uint16_t cap1Ofs;         /* the first caption's offset, never written */
   uint16_t cap1Seg;         /* the first caption's segment, never written */
   uint16_t cap2Ofs;         /* the second caption's offset, never written */
@@ -470,14 +470,14 @@ ovc40_showBackdropScreen
     msgPtr = ovr_stsprintf((char *)&text1,
                            (char far *)MK_FP(groupNames[2 + (uint)formatIndex].seg,groupNames[2 + (uint)formatIndex].ofs),
                            (char *)CONCAT13((char)((uint)textOfs >> 8),
-                                            CONCAT12((char)textOfs,auStack_62[(uint)formatIndex * 2]
+                                            CONCAT12((char)textOfs,fmtOfsA[(uint)formatIndex * 2]
                                                     )),(char)textOfs,textSeg);
     ofsLo = SUB21(msgPtr,0);
     ofsHi = (undefined1)((uint)msgPtr >> 8);
     format2Tab = &format2;
     msgPtr = ovr_stsprintf((char *)&text2,
                            (char far *)MK_FP(rankNames[2 + (uint)formatIndex].seg,rankNames[2 + (uint)formatIndex].ofs),
-                           (char *)CONCAT22(textOfs,(char *)auStack_52[(uint)formatIndex * 2]),
+                           (char *)CONCAT22(textOfs,(char *)fmtOfsB[(uint)formatIndex * 2]),
                            textSeg);
     /* 0x092a: row 2, both pointers rankNames[11]. */
     text1_11 = rankNames[11];

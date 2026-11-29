@@ -267,12 +267,12 @@ void __cdecl16far ovc18_checkFortressPlacement(char strongholdKind)
   undefined1 xLo;
   undefined1 xHi;
   char partyIndex;
-  undefined1 auStack_12 [13];
+  undefined1 rectCopy [13];  /* the copied rectangle */
   uint8_t scratchByte;      /* a one-byte scratch the callees are given by address */
   uint foundIdx;
   
   (*(uint8_t *)((uint8_t *)&(dst.seg))) = (char)_SS;
-  dst.ofs = (uint16_t)auStack_12;
+  dst.ofs = (uint16_t)rectCopy;
   (*(uint8_t *)((uint8_t *)&(dst.seg) + 1)) = (char)((uint)_SS >> 8);
   F_SCOPY(far_from_u32((uint32_t)(0x241045b9)),dst,12);
   for (entityIndex = 0; partyIndex = (char)diArg, entityIndex < EntityCount; entityIndex = entityIndex + 1) {

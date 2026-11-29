@@ -1332,8 +1332,8 @@ void __cdecl16far saveui_configureNewWorld(void)
   uint8_t worldItems;
   int arg0;                 /* the argument the four blit calls share */
   uint8_t hostilityItems;
-  uint8_t seedTable;
-  uint16_t auStack_26 [3];
+  uint8_t seedOfs;
+  uint16_t seedWords [3];  /* the seed table the selector indexes */
   uint8_t dst;
   char worldIdx;
   byte selIdx;               /* the selector taken from worldBase */
@@ -1367,8 +1367,8 @@ void __cdecl16far saveui_configureNewWorld(void)
         ovr_save_loadArchiveGame();
         return;
       }
-      SeedHi = auStack_26[(uint)selIdx * 2];
-      GSeed = *(uint16_t *)(&seedTable + (uint)selIdx * 4);
+      SeedHi = seedWords[(uint)selIdx * 2];
+      GSeed = *(uint16_t *)(&seedWords + (uint)selIdx * 4);
     }
     srand8(CONCAT22(SeedHi,GSeed));
     worldIdx = selIdx - 1;
