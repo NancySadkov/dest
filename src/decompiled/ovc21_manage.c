@@ -2377,18 +2377,18 @@ int owner;
 uint16_t __cdecl16far manage_usesCurSfxType32()
 
 {
-  uint16_t uVar1;
+  uint16_t inputRes;        /* ovr_ovc28_usesUiInputText's result */
   int unaff_BP;
-  int in_stack_00000000;
+  int arg0;                 /* the caller's first argument */
   far_t entries;
   
-  manage_highlightStructures(*(uint8_t *)(unaff_BP + 6),in_stack_00000000);
+  manage_highlightStructures(*(uint8_t *)(unaff_BP + 6),arg0);
   keyboardInputMode = 1;
   CurSfxType3 = 0x3c;
   entries.seg = _SS;
   entries.ofs = unaff_BP - 0x142;
-  uVar1 = ovr_ovc28_usesUiInputText(entries,0x23,far_from_u32((uint32_t)(0x0)),(uint8_t *)(unaff_BP + -0x16),0,0);
-  *(undefined1 *)(unaff_BP + -0x15) = (char)uVar1;
+  inputRes = ovr_ovc28_usesUiInputText(entries,0x23,far_from_u32((uint32_t)(0x0)),(uint8_t *)(unaff_BP + -0x16),0,0);
+  *(undefined1 *)(unaff_BP + -0x15) = (char)inputRes;
   keyboardInputMode = 0;
   if (((*(char *)(unaff_BP + -0x15) != '\0') && (*(char *)(unaff_BP + -0x15) != '\x01')) &&
      (*(char *)(unaff_BP + -0x15) != -2)) {

@@ -1045,19 +1045,19 @@ uint16_t __cdecl16far ovc22_usesLUDIV_at_2(uint16_t valueLo,uint16_t valueHi,int
 {
   long *dividendLo;
   uint16_t unaff_BP;
-  uint unaff_SI;
-  uint32_t uVar1;
-  uint16_t in_stack_00000000;
+  uint siArg;               /* the value the image leaves in SI */
+  uint32_t modePack;        /* the packed mode selector */
+  uint16_t arg0;            /* the caller's first argument */
   uint divisorLo;
   long a;
   
   if (applyPercent != 0) {
-    a = (ulong)unaff_SI << 0x10;
+    a = (ulong)siArg << 0x10;
     divisorLo = 100;
     dividendLo = LXMUL_at_((long *)((int)&_Int0Vector[2].ofs + 1),a,
-                           CONCAT22(in_stack_00000000,unaff_BP));
-    uVar1 = LUDIV_at_((int)dividendLo,valueHi,divisorLo,(uint)a);
-    valueLo = (uint16_t)uVar1;
+                           CONCAT22(arg0,unaff_BP));
+    modePack = LUDIV_at_((int)dividendLo,valueHi,divisorLo,(uint)a);
+    valueLo = (uint16_t)modePack;
   }
   return valueLo;
 }
