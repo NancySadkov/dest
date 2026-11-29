@@ -219,7 +219,7 @@ L_main_0780:
           if (GPaused != '\0') {
             GPaused = 0;
             ovr_update_pause_button();
-            ovr_ovc28_usesBDADailyTimeCounter(3);
+            ovr_ovc28_waitTicks(3);
             GPaused = '\x01';
             ovr_update_pause_button();
           }

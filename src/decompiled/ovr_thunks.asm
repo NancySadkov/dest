@@ -110,7 +110,7 @@ _DATA ends
     extrn _blit_usesBlitGfxN2:far
     extrn _blitGfxN:far
     extrn _ovc07_fillTriangle:far
-    extrn _ovc07_usesFillRect:far
+    extrn _ovc07_clipFillRect:far
     extrn _ovc07_clipAndDrawLine:far
     extrn _ovc07_signum:far
     extrn _miceRestoreArea:far
@@ -328,7 +328,7 @@ _DATA ends
     extrn _ovc23_findRecordAt:far
     extrn _createConstructionRecord:far
     extrn _ovc23_rebuildDirectionFlags:far
-    extrn _ovc23_usesAlignUp43:far
+    extrn _ovc23_neighbourAllowsDir:far
     extrn _OVC23_55fe_29a2_entry:far
     extrn _ovc23_placeBuilding:far
     extrn _ovc23_compute1:far
@@ -361,10 +361,10 @@ _DATA ends
     extrn _uiInputText:far
     extrn _ovc28_compute2:far
     extrn _toggle_pause:far
-    extrn _ovc28_usesBlitGfxRect2:far
+    extrn _ovc28_drawButtons:far
     extrn _ovc28_blitButton:far
     extrn _ovc28_choosePagedEntry:far
-    extrn _ovc28_usesBDADailyTimeCounter:far
+    extrn _ovc28_waitTicks:far
     extrn _update_pause_button:far
     extrn _ovc28_textHalflingCastle:far
     extrn _animInitSeqs:far
@@ -402,7 +402,7 @@ _DATA ends
     extrn _season_usesGPromotableCount2:far
     extrn _calcSeasonPalette:far
     extrn _season_countPromotable:far
-    extrn _season_usesDifficulty:far
+    extrn _season_getDifficulty:far
     extrn _season_usesGPromotableCount:far
     extrn _updSeason:far
     extrn _ovc38_usesStshAlloc:far
@@ -939,10 +939,10 @@ _ovr_ovc07_fillTriangle proc far
     jmp _ovc07_fillTriangle
 _ovr_ovc07_fillTriangle endp
 
-    public _ovr_ovc07_usesFillRect
-_ovr_ovc07_usesFillRect proc far
-    jmp _ovc07_usesFillRect
-_ovr_ovc07_usesFillRect endp
+    public _ovr_ovc07_clipFillRect
+_ovr_ovc07_clipFillRect proc far
+    jmp _ovc07_clipFillRect
+_ovr_ovc07_clipFillRect endp
 
     public _ovr_ovc07_clipAndDrawLine
 _ovr_ovc07_clipAndDrawLine proc far
@@ -2029,10 +2029,10 @@ _ovr_ovc23_rebuildDirectionFlags proc far
     jmp _ovc23_rebuildDirectionFlags
 _ovr_ovc23_rebuildDirectionFlags endp
 
-    public _ovr_ovc23_usesAlignUp43
-_ovr_ovc23_usesAlignUp43 proc far
-    jmp _ovc23_usesAlignUp43
-_ovr_ovc23_usesAlignUp43 endp
+    public _ovr_ovc23_neighbourAllowsDir
+_ovr_ovc23_neighbourAllowsDir proc far
+    jmp _ovc23_neighbourAllowsDir
+_ovr_ovc23_neighbourAllowsDir endp
 
     public _ovr_OVC23_55fe_29a2_entry
 _ovr_OVC23_55fe_29a2_entry proc far
@@ -2194,10 +2194,10 @@ _ovr_toggle_pause proc far
     jmp _toggle_pause
 _ovr_toggle_pause endp
 
-    public _ovr_ovc28_usesBlitGfxRect2
-_ovr_ovc28_usesBlitGfxRect2 proc far
-    jmp _ovc28_usesBlitGfxRect2
-_ovr_ovc28_usesBlitGfxRect2 endp
+    public _ovr_ovc28_drawButtons
+_ovr_ovc28_drawButtons proc far
+    jmp _ovc28_drawButtons
+_ovr_ovc28_drawButtons endp
 
     public _ovr_ovc28_blitButton
 _ovr_ovc28_blitButton proc far
@@ -2209,10 +2209,10 @@ _ovr_ovc28_choosePagedEntry proc far
     jmp _ovc28_choosePagedEntry
 _ovr_ovc28_choosePagedEntry endp
 
-    public _ovr_ovc28_usesBDADailyTimeCounte
-_ovr_ovc28_usesBDADailyTimeCounte proc far
-    jmp _ovc28_usesBDADailyTimeCounter
-_ovr_ovc28_usesBDADailyTimeCounte endp
+    public _ovr_ovc28_waitTicks
+_ovr_ovc28_waitTicks proc far
+    jmp _ovc28_waitTicks
+_ovr_ovc28_waitTicks endp
 
     public _ovr_update_pause_button
 _ovr_update_pause_button proc far
@@ -2399,10 +2399,10 @@ _ovr_season_countPromotable proc far
     jmp _season_countPromotable
 _ovr_season_countPromotable endp
 
-    public _ovr_season_usesDifficulty
-_ovr_season_usesDifficulty proc far
-    jmp _season_usesDifficulty
-_ovr_season_usesDifficulty endp
+    public _ovr_season_getDifficulty
+_ovr_season_getDifficulty proc far
+    jmp _season_getDifficulty
+_ovr_season_getDifficulty endp
 
     public _ovr_season_usesGPromotableCount
 _ovr_season_usesGPromotableCount proc far

@@ -329,7 +329,7 @@ address	block	name	size	default
 22d3:0052	OVR06	ovr_blit_usesBlitGfxN2	5	false
 22d3:0061	OVR06	ovr_blitGfxN	5	false
 22da:0020	OVR07	ovr_ovc07_fillTriangle	5	false
-22da:0025	OVR07	ovr_ovc07_usesFillRect	5	false
+22da:0025	OVR07	ovr_ovc07_clipFillRect	5	false
 22da:002a	OVR07	ovr_ovc07_clipAndDrawLine	5	false
 22da:002f	OVR07	ovr_ovc07_signum	5	false
 22de:0020	OVR08	ovr_miceRestoreArea	5	false
@@ -547,7 +547,7 @@ address	block	name	size	default
 236f:0039	OVR23	ovr_ovc23_findRecordAt	5	false
 236f:003e	OVR23	ovr_createConstructionRecord	5	false
 236f:0043	OVR23	ovr_ovc23_rebuildDirectionFlags	5	false
-236f:0048	OVR23	ovr_ovc23_usesAlignUp43	5	false
+236f:0048	OVR23	ovr_ovc23_neighbourAllowsDir	5	false
 236f:004d	OVR23	ovr_OVC23_55fe_29a2_entry	5	false
 236f:0052	OVR23	ovr_ovc23_placeBuilding	5	false
 236f:0057	OVR23	ovr_ovc23_compute1	5	false
@@ -580,10 +580,10 @@ address	block	name	size	default
 2391:0020	OVR28	ovr_uiInputText	5	false
 2391:0025	OVR28	ovr_ovc28_compute2	5	false
 2391:002f	OVR28	ovr_toggle_pause	5	false
-2391:0034	OVR28	ovr_ovc28_usesBlitGfxRect2	5	false
+2391:0034	OVR28	ovr_ovc28_drawButtons	5	false
 2391:0039	OVR28	ovr_ovc28_blitButton	5	false
 2391:003e	OVR28	ovr_ovc28_choosePagedEntry	5	false
-2391:0048	OVR28	ovr_ovc28_usesBDADailyTimeCounter	5	false
+2391:0048	OVR28	ovr_ovc28_waitTicks	5	false
 2391:0052	OVR28	ovr_update_pause_button	5	false
 2391:0057	OVR28	ovr_ovc28_textHalflingCastle	5	false
 2398:0020	OVR29	ovr_animInitSeqs	5	false
@@ -621,7 +621,7 @@ address	block	name	size	default
 23c2:002a	OVR37	ovr_season_usesGPromotableCount2	5	false
 23c2:002f	OVR37	ovr_calcSeasonPalette	5	false
 23c2:0034	OVR37	ovr_season_countPromotable	5	false
-23c2:0039	OVR37	ovr_season_usesDifficulty	5	false
+23c2:0039	OVR37	ovr_season_getDifficulty	5	false
 23c2:0048	OVR37	ovr_season_usesGPromotableCount	5	false
 23c2:004d	OVR37	ovr_updSeason	5	false
 23c8:0020	OVR38	ovr_ovc38_usesStshAlloc	5	false
@@ -820,7 +820,7 @@ address	block	name	size	default
 32c9:0000	OVC07	ovc07_swapWords	38	false
 32c9:0026	OVC07	ovc07_signum	30	false
 32c9:0044	OVC07	ovc07_fillTriangle	896	false
-32c9:03c4	OVC07	ovc07_usesFillRect	162	false
+32c9:03c4	OVC07	ovc07_clipFillRect	162	false
 32c9:0466	OVC07	ovc07_clipAndDrawLine	610	false
 3338:0000	OVC08_init2.c	miceRestoreArea	254	false
 3338:00fe	OVC08_init2.c	miceSaveArea	295	false
@@ -890,7 +890,7 @@ address	block	name	size	default
 3a5b:039a	OVC11_audio.c	play_sfxU	665	false
 3a5b:0633	OVC11_audio.c	play_sfx	21	false
 3a5b:0648	OVC11_audio.c	audio_textMidiError	281	false
-3a5b:0761	OVC11_audio.c	audio_usesAlignToSeg	97	false
+3a5b:0761	OVC11_audio.c	audio_alignBufferSeg	97	false
 3a5b:07c2	OVC11_audio.c	audio_parseHexDigit	92	false
 3a5b:081e	OVC11_audio.c	sfxInit	312	false
 3a5b:0956	OVC11_audio.c	musInit	423	false
@@ -1002,7 +1002,7 @@ address	block	name	size	default
 4207:1cae	OVC15	stshStoreSprite	217	false
 4207:1d87	OVC15	ovc15_ownsFullRow	468	false
 4207:1f5b	OVC15	ovc15_compute1	163	false
-4207:1ffe	OVC15	ovc15_usesRandBelow	771	false
+4207:1ffe	OVC15	ovc15_tryRandomMove	771	false
 4207:2301	OVC15	ovc15_textArena	732	false
 4207:25dd	OVC15	ovc15_textView	211	false
 4207:26bc	OVC15	ovc15_textError	163	false
@@ -1158,7 +1158,7 @@ address	block	name	size	default
 5087:1d4a	OVC22	ovc22_usesLUDIV_at_2	51	false
 5087:1d7d	OVC22	upd_updateUnits	7406	false
 5087:3a6b	OVC22	ovc22_textArena2	552	false
-5087:3c93	OVC22	ovc22_usesAlignUp4	146	false
+5087:3c93	OVC22	ovc22_cellMatchesType	146	false
 5087:3d25	OVC22	ovc22_canClearUnitCell	162	false
 5087:3dc7	OVC22	ovc22_canClearUnitCellFor	234	false
 5087:3eb1	OVC22	ovc22_buildingTypeAt	138	false
@@ -1179,7 +1179,7 @@ address	block	name	size	default
 55fe:0863	OVC23	ovc23_textBuildThfres01Lbm	499	false
 55fe:0a56	OVC23	ovc23_isLargeBuilding	100	false
 55fe:0aba	OVC23	ovc23_setCursorFlag	59	false
-55fe:0af5	OVC23	ovc23_usesAlignUp43	107	false
+55fe:0af5	OVC23	ovc23_neighbourAllowsDir	107	false
 55fe:0cdf	OVC23	ovc23_textConstructionAbandoned	107	false
 55fe:0f39	OVC23	ovc23_rebuildDirectionFlags	204	false
 55fe:1005	OVC23	ovc23_placeBuilding	2046	false
@@ -1250,11 +1250,11 @@ address	block	name	size	default
 5ded:1eb7	OVC27	ovc27_compute3	298	false
 5ded:1fe1	OVC27	ovc27_usesPlay_sfxU	293	false
 5ded:218c	OVC27	caseD_0_3	3	false
-6018:0000	OVC28	ovc28_usesBDADailyTimeCounter	72	false
-6018:0048	OVC28	ovc28_usesBlitLoadRleGfx	54	false
+6018:0000	OVC28	ovc28_waitTicks	72	false
+6018:0048	OVC28	ovc28_redrawPanel	54	false
 6018:007e	OVC28	update_pause_button	248	false
 6018:0176	OVC28	ovc28_blitButton	57	false
-6018:01af	OVC28	ovc28_usesBlitGfxRect2	162	false
+6018:01af	OVC28	ovc28_drawButtons	162	false
 6018:0251	OVC28	ovc28_textHalflingCastle	386	false
 6018:03d3	OVC28	toggle_pause	131	false
 6018:0456	OVC28	ovc28_usesBlitGfx10	478	false
@@ -1322,7 +1322,7 @@ address	block	name	size	default
 6386:24c2	OVC33_stats.c	drawString	263	false
 6616:0000	OVC34_unit.c	unit_usesGUnits	216	false
 6616:00d8	OVC34_unit.c	unit_markVisibility	741	false
-6616:03bd	OVC34_unit.c	keyprocessor_usesBiosKeyAvail	716	false
+6616:03bd	OVC34_unit.c	keyprocessor_handleCursorKeys	716	false
 6616:0689	OVC34_unit.c	ui_textDefineRegionCommand	2636	false
 6616:10d5	OVC34_unit.c	unit_usesAlignUp42	505	false
 6616:12ce	OVC34_unit.c	unit_usesEntities	277	false
@@ -1340,7 +1340,7 @@ address	block	name	size	default
 67e7:030a	OVC37_season.c	season_countPromotable	289	false
 67e7:042b	OVC37_season.c	season_usesGPromotableCount	100	false
 67e7:048f	OVC37_season.c	season_usesGPromotableCount2	86	false
-67e7:04e5	OVC37_season.c	season_usesDifficulty	168	false
+67e7:04e5	OVC37_season.c	season_getDifficulty	168	false
 67e7:058d	OVC37_season.c	calcSeasonPalette	433	false
 67e7:073e	OVC37_season.c	updSeason	635	false
 67e7:09b9	OVC37_season.c	season_usesAlignUp42	163	false

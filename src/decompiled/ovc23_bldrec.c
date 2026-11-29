@@ -438,7 +438,7 @@ void __cdecl16far ovc23_setCursorFlag(int x,int y)
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 /* [R4] calls ovr_alignUp4 */
 
-uint __cdecl16far ovc23_usesAlignUp43(int x,int y,byte dir)
+uint __cdecl16far ovc23_neighbourAllowsDir(int x,int y,byte dir)
 
 {
   /* Re-derived from 55fe:0af5 (482 bytes; retf at 0x0cd6, 4-entry table at 0x0cd7).  Returns 1
@@ -547,7 +547,7 @@ void __cdecl16far ovc23_rebuildDirectionFlags(int x,int y)
 
 {
   /* Re-derived: clears the four direction bits in the cell's flag word (& 0xff0f), then for
-     each of the four directions sets 0x10<<d when ovc23_usesAlignUp43 reports the direction is
+     each of the four directions sets 0x10<<d when ovc23_neighbourAllowsDir reports the direction is
      usable and 0x100<<d when the construction there is abandoned. */
   uint16_t *flagWord;
   bool abandoned;
@@ -558,7 +558,7 @@ void __cdecl16far ovc23_rebuildDirectionFlags(int x,int y)
     flagWord = (uint16_t *)((*(short (*) [60] [148])GMapFlags)[y] + x);
     *flagWord = *flagWord & 0xff0f;
     for (dir = 0; dir < 4; dir = dir + 1) {
-      dirResult = ovc23_usesAlignUp43(x,y,dir);
+      dirResult = ovc23_neighbourAllowsDir(x,y,dir);
       if ((char)dirResult != '\0') {
         flagWord = (uint16_t *)((*(short (*) [60] [148])GMapFlags)[y] + x);
         *flagWord = *flagWord | 0x10 << (dir & 0x1f);

@@ -1086,7 +1086,7 @@ uint16_t __cdecl16far ovc15_compute1(uint16_t *agnt)
 
 /* [R4] calls ovr_randBelow */
 
-int __cdecl16far ovc15_usesRandBelow(agnt_t far *agnt,int xSide,char keepPos,char randomY)
+int __cdecl16far ovc15_tryRandomMove(agnt_t far *agnt,int xSide,char keepPos,char randomY)
 
 {
   char *targetPtr;          /* &Agnts[i].target, incremented */
@@ -1226,7 +1226,7 @@ char * __cdecl16far ovc15_textArena(int owner,uint16_t arg2,uint16_t arg3)
   uint compute1Res;        /* ovr_ovc49_compute1(Agnts[i].x) */
   uint stExitRes;         /* ovc15_ownsFullRow's result */
   uint16_t randPick;
-  char *randPtr;           /* ovc15_usesRandBelow's result inside the agent scan */
+  char *randPtr;           /* ovc15_tryRandomMove's result inside the agent scan */
   char *retPtr;            /* the value returned to the caller */
   entity_t *peVar5;
   agntG_t far *paVar6;
@@ -1255,7 +1255,7 @@ char * __cdecl16far ovc15_textArena(int owner,uint16_t arg2,uint16_t arg3)
                   (char far *)MK_FP(SEG_OF(Agnts),(char *)&Agnts[agntIdx].x),0x34);
         agntCopy.target = 0xff;
         ovr_ovc41_removeAgent(agntIdx,0,0);
-        randPtr = (char *)ovc15_usesRandBelow((agnt_t far *)MK_FP(_SS,&agntCopy),
+        randPtr = (char *)ovc15_tryRandomMove((agnt_t far *)MK_FP(_SS,&agntCopy),
                                              owner,'\x01',arg2);
         return randPtr;
       }
@@ -1325,7 +1325,7 @@ char * __cdecl16far ovc15_textArena(int owner,uint16_t arg2,uint16_t arg3)
     else {
       agntCopy.level = 0x0;
     }
-    retPtr = (char *)ovc15_usesRandBelow((agnt_t far *)MK_FP(_SS,&agntCopy),owner,
+    retPtr = (char *)ovc15_tryRandomMove((agnt_t far *)MK_FP(_SS,&agntCopy),owner,
                                          '\0',arg2);
   }
   else {

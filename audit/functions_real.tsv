@@ -329,7 +329,7 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 22d3:0052	ovr_blit_usesBlitGfxN2	5	13	0	0	
 22d3:0061	ovr_blitGfxN	5	695	4	4	0x3fcd,0*1;near*1;0,0x2e*1;0x3fcd,3*1
 22da:0020	ovr_ovc07_fillTriangle	5	4	0	0	
-22da:0025	ovr_ovc07_usesFillRect	5	3	0	0	
+22da:0025	ovr_ovc07_clipFillRect	5	3	0	0	
 22da:002a	ovr_ovc07_clipAndDrawLine	5	3	0	0	
 22da:002f	ovr_ovc07_signum	5	633	4	4	0x3fcd,0*1;near*1;0,0x2e*1;0x3fcd,3*1
 22de:0020	ovr_miceRestoreArea	5	3	0	0	
@@ -547,7 +547,7 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 236f:0039	ovr_ovc23_findRecordAt	5	4	0	0	
 236f:003e	ovr_createConstructionRecord	5	4	0	0	
 236f:0043	ovr_ovc23_rebuildDirectionFlags	5	3	0	0	
-236f:0048	ovr_ovc23_usesAlignUp43	5	4	0	0	
+236f:0048	ovr_ovc23_neighbourAllowsDir	5	4	0	0	
 236f:004d	ovr_OVC23_55fe_29a2_entry	5	3	0	0	
 236f:0052	ovr_ovc23_placeBuilding	5	3	0	0	
 236f:0057	ovr_ovc23_compute1	5	4	0	0	
@@ -580,10 +580,10 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 2391:0020	ovr_uiInputText	5	3	0	0	
 2391:0025	ovr_ovc28_compute2	5	8	0	0	
 2391:002f	ovr_toggle_pause	5	3	0	0	
-2391:0034	ovr_ovc28_usesBlitGfxRect2	5	4	0	0	
+2391:0034	ovr_ovc28_drawButtons	5	4	0	0	
 2391:0039	ovr_ovc28_blitButton	5	3	0	0	
 2391:003e	ovr_ovc28_choosePagedEntry	5	8	0	0	
-2391:0048	ovr_ovc28_usesBDADailyTimeCounter	5	9	0	0	
+2391:0048	ovr_ovc28_waitTicks	5	9	0	0	
 2391:0052	ovr_update_pause_button	5	3	0	0	
 2391:0057	ovr_ovc28_textHalflingCastle	5	1139	1	1	near*1
 2398:0020	ovr_animInitSeqs	5	3	0	0	
@@ -621,7 +621,7 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 23c2:002a	ovr_season_usesGPromotableCount2	5	3	0	0	
 23c2:002f	ovr_calcSeasonPalette	5	3	0	0	
 23c2:0034	ovr_season_countPromotable	5	3	0	0	
-23c2:0039	ovr_season_usesDifficulty	5	13	0	0	
+23c2:0039	ovr_season_getDifficulty	5	13	0	0	
 23c2:0048	ovr_season_usesGPromotableCount	5	3	0	0	
 23c2:004d	ovr_updSeason	5	365	1	1	near*1
 23c8:0020	ovr_ovc38_usesStshAlloc	5	4	0	0	
@@ -820,7 +820,7 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 32c9:0000	ovc07_swapWords	38	38	0	0	
 32c9:0026	ovc07_signum	30	30	0	0	
 32c9:0044	ovc07_fillTriangle	896	896	8	5	near*3;0xe0,0x9d*2;0xe0,0xa2*1;0,0x2747*1
-32c9:03c4	ovc07_usesFillRect	162	162	1	1	0xe0,0xf2*1
+32c9:03c4	ovc07_clipFillRect	162	162	1	1	0xe0,0xf2*1
 32c9:0466	ovc07_clipAndDrawLine	610	610	9	3	0,0x938*4;0,0x9c4*4;0xe0,0x101*1
 3338:0000	miceRestoreArea	254	254	1	1	0x18,0x2ec*1
 3338:00fe	miceSaveArea	295	295	1	1	0,0x261e*1
@@ -890,7 +890,7 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 3a5b:039a	play_sfxU	665	665	12	10	0xe0,0xbb*3;0x108,0x20*1;near*1;0xe0,0xe3*1
 3a5b:0633	play_sfx	21	21	1	1	near*1
 3a5b:0648	audio_textMidiError	281	281	9	8	0xe0,0xb1*2;0xe0,0xde*1;0x170,0x70*1;0x170,0x7f*1
-3a5b:0761	audio_usesAlignToSeg	97	97	3	2	0x100,0x25*2;0,0x26d7*1
+3a5b:0761	audio_alignBufferSeg	97	97	3	2	0x100,0x25*2;0,0x26d7*1
 3a5b:07c2	audio_parseHexDigit	92	92	0	0	
 3a5b:081e	sfxInit	312	312	7	6	near*2;0xe0,0xcf*1;0x170,0x20*1;0x188,0x2a*1
 3a5b:0956	musInit	423	423	12	7	0x170,0x20*3;0x188,0x2a*3;near*2;0xe0,0xb6*1
@@ -1002,7 +1002,7 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 4207:1cae	stshStoreSprite	217	217	2	1	0x188,0x25*2
 4207:1d87	ovc15_ownsFullRow	468	468	1	1	0x108,0x20*1
 4207:1f5b	ovc15_compute1	163	163	2	1	0x148,0x39*2
-4207:1ffe	ovc15_usesRandBelow	771	771	14	10	0x170,0x5c*4;0x270,0x25*2;0,0x94f*1;0x270,0x2f*1
+4207:1ffe	ovc15_tryRandomMove	771	771	14	10	0x170,0x5c*4;0x270,0x25*2;0,0x94f*1;0x270,0x2f*1
 4207:2301	ovc15_textArena	732	732	11	6	near*4;0x170,0x5c*3;0x270,0x2f*1;0,0x26d7*1
 4207:25dd	ovc15_textView	211	211	2	2	0x190,0x57*1;0x148,0x3e*1
 4207:26bc	ovc15_textError	163	449	2	2	0,0x938*1;0,0x9c4*1
@@ -1158,7 +1158,7 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 5087:1d4a	ovc22_usesLUDIV_at_2	51	51	2	2	0,0x938*1;0,0x9cb*1
 5087:1d7d	upd_updateUnits	7406	7406	53	23	near*12;0x170,0x5c*10;0,0x2747*7;0x1a8,0x43*3
 5087:3a6b	ovc22_textArena2	552	552	1	1	near*1
-5087:3c93	ovc22_usesAlignUp4	146	146	1	1	0x1a8,0x43*1
+5087:3c93	ovc22_cellMatchesType	146	146	1	1	0x1a8,0x43*1
 5087:3d25	ovc22_canClearUnitCell	162	162	1	1	0x1a0,0x39*1
 5087:3dc7	ovc22_canClearUnitCellFor	234	234	1	1	0x1a0,0x39*1
 5087:3eb1	ovc22_buildingTypeAt	138	138	1	1	0x1a0,0x39*1
@@ -1179,7 +1179,7 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 55fe:0863	ovc23_textBuildThfres01Lbm	499	499	8	4	near*5;0x138,0x75*1;0x1d0,0x25*1;0x138,0x4d*1
 55fe:0a56	ovc23_isLargeBuilding	100	100	0	0	
 55fe:0aba	ovc23_setCursorFlag	59	59	0	0	
-55fe:0af5	ovc23_usesAlignUp43	107	482	1	1	0x158,0x6b*1
+55fe:0af5	ovc23_neighbourAllowsDir	107	482	1	1	0x158,0x6b*1
 55fe:0cdf	ovc23_textConstructionAbandoned	107	594	1	1	0x158,0x6b*1
 55fe:0f39	ovc23_rebuildDirectionFlags	204	204	2	1	near*2
 55fe:1005	ovc23_placeBuilding	2046	2046	56	4	near*50;0x250,0x25*4;0x178,0x34*1;0x1f8,0x20*1
@@ -1250,11 +1250,11 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 5ded:1eb7	ovc27_compute3	298	298	1	1	0x160,0x4d*1
 5ded:1fe1	ovc27_usesPlay_sfxU	293	293	4	4	near*1;0x230,0x66*1;0x140,0x48*1;0x140,0x2f*1
 5ded:218c	caseD_0_3	3	0	0	0	
-6018:0000	ovc28_usesBDADailyTimeCounter	72	72	0	0	
-6018:0048	ovc28_usesBlitLoadRleGfx	54	54	2	2	0x178,0x43*1;0x118,0x2a*1
+6018:0000	ovc28_waitTicks	72	72	0	0	
+6018:0048	ovc28_redrawPanel	54	54	2	2	0x178,0x43*1;0x118,0x2a*1
 6018:007e	update_pause_button	248	248	5	3	0x118,0x34*2;0xf8,0x57*2;0x160,0x57*1
 6018:0176	ovc28_blitButton	57	57	3	2	near*2;0x118,0x34*1
-6018:01af	ovc28_usesBlitGfxRect2	162	162	4	2	0x118,0x34*3;0xf0,0x2f*1
+6018:01af	ovc28_drawButtons	162	162	4	2	0x118,0x34*3;0xf0,0x2f*1
 6018:0251	ovc28_textHalflingCastle	386	386	9	7	0x118,0x2a*2;near*2;0x178,0x43*1;0x118,0x2f*1
 6018:03d3	toggle_pause	131	131	5	3	0xf8,0x5c*3;0x160,0x57*1;near*1
 6018:0456	ovc28_usesBlitGfx10	478	478	9	5	0x250,0x39*3;0xf8,0x57*3;0x118,0x2f*1;0x118,0x2a*1
@@ -1322,7 +1322,7 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 6386:24c2	drawString	263	263	5	5	0,0x261e*1;0x118,0x34*1;0xf8,0x2f*1;0,0x2d9b*1
 6616:0000	unit_usesGUnits	216	216	1	1	0x138,0x61*1
 6616:00d8	unit_markVisibility	741	741	8	4	0x1a8,0x43*4;0xe0,0x8e*2;0xe0,0x93*1;near*1
-6616:03bd	keyprocessor_usesBiosKeyAvail	716	716	5	3	0xe0,0x61*2;0xf0,0x7a*2;0x150,0x4d*1
+6616:03bd	keyprocessor_handleCursorKeys	716	716	5	3	0xe0,0x61*2;0xf0,0x7a*2;0x150,0x4d*1
 6616:0689	ui_textDefineRegionCommand	2636	2636	64	26	0x170,0x7a*6;0xf8,0x3e*6;0x128,0x25*5;0x230,0x39*5
 6616:10d5	unit_usesAlignUp42	505	505	9	4	0,0x261e*3;0x1a8,0x43*2;0,0x25f6*2;0,0x26d7*2
 6616:12ce	unit_usesEntities	277	277	2	1	0x158,0x7a*2
@@ -1340,7 +1340,7 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 67e7:030a	season_countPromotable	289	289	1	1	0x1a8,0x43*1
 67e7:042b	season_usesGPromotableCount	100	100	6	3	near*4;0x190,0x34*1;0x190,0x3e*1
 67e7:048f	season_usesGPromotableCount2	86	86	1	1	0x190,0x34*1
-67e7:04e5	season_usesDifficulty	168	168	1	1	0x190,0x34*1
+67e7:04e5	season_getDifficulty	168	168	1	1	0x190,0x34*1
 67e7:058d	calcSeasonPalette	433	433	13	3	0,0x26d7*8;0,0x94f*4;0x170,0x20*1
 67e7:073e	updSeason	635	635	14	10	near*3;0x170,0x20*2;0xf8,0x39*2;0,0x94f*1
 67e7:09b9	season_usesAlignUp42	163	163	1	1	0x1a8,0x43*1

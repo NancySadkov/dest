@@ -466,8 +466,8 @@ void __cdecl16far ovc13_drawCells(void)
   ovr_driver_fillSpan(x1,offX + 0xf3,(byte)y1,0xe0,&((brect_t *)(BlitRects + 3))->x,0x2410);
   ovr_driver_fillSpan(x1,offX + 0xf3,(char)offY + 0xc,0xe0,&((brect_t *)(BlitRects + 3))->x,0x2410
                      );
-  ovr_ovc07_usesFillRect(x1,y1,x1,offY + 0xc,0xe0,(brect_t *)(BlitRects + 3),0x2410);
-  ovr_ovc07_usesFillRect
+  ovr_ovc07_clipFillRect(x1,y1,x1,offY + 0xc,0xe0,(brect_t *)(BlitRects + 3),0x2410);
+  ovr_ovc07_clipFillRect
             (offX + 0xf3,y1,offX + 0xf3,offY + 0xc,0xe0,(brect_t *)(BlitRects + 3),0x2410);
   ovc13_drawPanelEntities();
   return;
@@ -947,8 +947,8 @@ void __cdecl16far ovc13_drawTerrainPanel(void)
   spanH = (GfxRndSeed2 - Seed_2000_d10e) * 3 + 8;
   ovr_driver_fillSpan(spanX,xPos + 0x10,(byte)spanH,0xe0,&((brect_t *)BlitRects)->x,0x2410);
   ovr_driver_fillSpan(spanX,spanX + 9,(char)spanH + 4,0xe0,&((brect_t *)BlitRects)->x,0x2410);
-  ovr_ovc07_usesFillRect(spanX,spanH,spanX,spanH + 4,0xe0,(brect_t *)BlitRects,0x2410);
-  ovr_ovc07_usesFillRect(spanX + 9,spanH,spanX + 9,spanH + 4,0xe0,(brect_t *)BlitRects,0x2410);
+  ovr_ovc07_clipFillRect(spanX,spanH,spanX,spanH + 4,0xe0,(brect_t *)BlitRects,0x2410);
+  ovr_ovc07_clipFillRect(spanX + 9,spanH,spanX + 9,spanH + 4,0xe0,(brect_t *)BlitRects,0x2410);
   ovc13_usesScreenY2();
   savedDstSeg = TextBlitDstSeg;
   rowCellPtr = (byte *)((char *)0x26510);

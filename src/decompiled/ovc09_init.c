@@ -1517,7 +1517,7 @@ void __cdecl16far init_rebuildAllDirectionFlags(void)
   for (x = 0; x < 0x94; x = x + 1) {
     for (unitIndex = 0; (int)unitIndex < 0x3c; unitIndex = unitIndex + 1) {
       for (dir = 0; dir < 4; dir = dir + 1) {
-        slotUsed = ovr_ovc23_usesAlignUp43(x,unitIndex,dir);
+        slotUsed = ovr_ovc23_neighbourAllowsDir(x,unitIndex,dir);
         if ((char)slotUsed != '\0') {
           flagPtr = (uint16_t *)((*(short (*) [60] [148])GMapFlags)[unitIndex] + x);
           *flagPtr = *flagPtr | 0x10 << (dir & 0x1f);

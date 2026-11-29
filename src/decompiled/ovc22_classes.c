@@ -1970,7 +1970,7 @@ bool __cdecl16far ovc22_textArena2(uint x,int y)
 
 /* [R4] calls ovr_alignUp4 */
 
-uint __cdecl16far ovc22_usesAlignUp4(int x,int y,byte unitType,uint mask)
+uint __cdecl16far ovc22_cellMatchesType(int x,int y,byte unitType,uint mask)
 
 {
   /* 5087:3c93 (file 0x46371 tail), re-derived: the original ends with `mov al,1`
@@ -2284,7 +2284,7 @@ ovc22_searchCellsAround(uint *xPtr,uint *yPtr,byte yOutOfs,byte yOutSeg,char par
   y1 = *(uint *)CONCAT22((uint *)yPtr,(*(uint16_t *)((uint8_t *)&(xPtr) + 2)));
   skipCheck = *(byte *)((int)*(uint32_t *)((uint)(*(uint8_t *)((uint8_t *)&(yPtr) + 2)) << 2) + 0x3f);
   mask = 0x1000 << (skipCheck & 0x1f);
-  checkRes = ovc22_usesAlignUp4(*(uint *)CONCAT22((uint *)xPtr,xSeg),
+  checkRes = ovc22_cellMatchesType(*(uint *)CONCAT22((uint *)xPtr,xSeg),
                              *(uint *)CONCAT22((uint *)yPtr,(*(uint16_t *)((uint8_t *)&(xPtr) + 2))),(*(uint8_t *)((uint8_t *)&(yPtr) + 2)),mask);
   if ((char)checkRes == '\0') {
     alignRes = ovc22_usesAlignUp42((uint16_t *)CONCAT22((uint *)xPtr,xSeg),
@@ -2304,7 +2304,7 @@ ovc22_searchCellsAround(uint *xPtr,uint *yPtr,byte yOutOfs,byte yOutSeg,char par
                    (*(uint *)CONCAT22((uint *)xPtr,xSeg) < 0x90)) &&
                   (*(uint *)CONCAT22((uint *)yPtr,(*(uint16_t *)((uint8_t *)&(xPtr) + 2))) != 0)) &&
                  (*(uint *)CONCAT22((uint *)yPtr,(*(uint16_t *)((uint8_t *)&(xPtr) + 2))) < 0x3b)) {
-                checkRes = ovc22_usesAlignUp4(*(uint *)CONCAT22((uint *)xPtr,xSeg),
+                checkRes = ovc22_cellMatchesType(*(uint *)CONCAT22((uint *)xPtr,xSeg),
                                            *(uint *)CONCAT22((uint *)yPtr,(*(uint16_t *)((uint8_t *)&(xPtr) + 2))),(*(uint8_t *)((uint8_t *)&(yPtr) + 2)),
                                            mask);
                 if ((char)checkRes != '\0') {
@@ -2362,7 +2362,7 @@ ovc22_searchCellsAround(uint *xPtr,uint *yPtr,byte yOutOfs,byte yOutSeg,char par
                   (*(uint *)CONCAT22((uint *)xPtr,xSeg) < 0x90)) &&
                  ((*(uint *)CONCAT22((uint *)yPtr,(*(uint16_t *)((uint8_t *)&(xPtr) + 2))) != 0 &&
                   (*(uint *)CONCAT22((uint *)yPtr,(*(uint16_t *)((uint8_t *)&(xPtr) + 2))) < 0x3b)))) {
-                checkRes = ovc22_usesAlignUp4(*(uint *)CONCAT22((uint *)xPtr,xSeg),
+                checkRes = ovc22_cellMatchesType(*(uint *)CONCAT22((uint *)xPtr,xSeg),
                                            *(uint *)CONCAT22((uint *)yPtr,(*(uint16_t *)((uint8_t *)&(xPtr) + 2))),(*(uint8_t *)((uint8_t *)&(yPtr) + 2)),
                                            mask);
                 if ((char)checkRes != '\0') {

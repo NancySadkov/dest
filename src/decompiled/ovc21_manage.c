@@ -620,7 +620,7 @@ void __cdecl16far manage_drawStatPanel(char_sheet_t far *sheet)
                     Font02.seg,0xde,0xde,0xe0);
       loByte = 0x7d;
       hiByte = 0;
-      difficulty = ovr_season_usesDifficulty();
+      difficulty = ovr_season_getDifficulty();
       labelText = ovr_stsprintf((char *)&msg,(char *)CONCAT22(0x4d8b,_SS),
                              (char *)(ulong)CONCAT12(difficulty,0x2410));
       manage_blitLabelRight
@@ -1397,7 +1397,7 @@ byte __cdecl16far manage_usesGLeaderCount3(byte partyIndex)
 
    Overlay pairs are named from this module's own derived code and checked against their pushed-word
    counts at every site: 0x150,0x34 = ovr_stshAlloc, 0x1f0,0x34 = ovr_ovc41_closeMenu,
-   0x210,0x39 = ovr_season_usesDifficulty, 0x1c8,0x20 = ovr_uiInputText, 0x170,0x7a = ovr_stsprintf,
+   0x210,0x39 = ovr_season_getDifficulty, 0x1c8,0x20 = ovr_uiInputText, 0x170,0x7a = ovr_stsprintf,
    0x160,0x2a = ovr_ovc15_capitalize, 0x140,0x2a = ovr_stop_audio.  `0x278,0x20` (Help) has no entry
    in audit/overlay_segments.csv and no same-module vote, so it stays a documented gap.
 
@@ -1541,7 +1541,7 @@ void __cdecl16far manage_settlementScreen(byte partyIndex)
 
     /* one-shot sound selection on the first draw */
     if ((sheet->faction == 0) && (firstPass == 0)) {
-      if ((uint8_t)ovr_season_usesDifficulty() <= popularity) {
+      if ((uint8_t)ovr_season_getDifficulty() <= popularity) {
         SfxPending = 0x41;
       }
       else if (popularity <= 0x1e) {

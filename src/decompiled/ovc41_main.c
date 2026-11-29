@@ -872,7 +872,7 @@ void __cdecl16far ovc41_teardownGame(char playSound)
       GOngoingBattle = '\x01';
     }
   }
-  ovr_ovc28_usesBlitGfxRect2();
+  ovr_ovc28_drawButtons();
   ovr_gfxInitRand();
   GGameState = 9;
   if (DebugVerbose != false) {

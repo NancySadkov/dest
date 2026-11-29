@@ -146,7 +146,7 @@ void __cdecl16far saveui_usesBlitLoadRleGfx2(far_t textTable,int rowIndex,int it
   TextBlitY = rowIndex * 0xf + 0x1d;
   entryPtr = (uint16_t *)(textTable.ofs + (rowIndex + itemOffset) * 4);
   ovr_blitText((char *)*entryPtr,(byte *)CONCAT22(Font03.ofs,(byte *)entryPtr[1]),Font03.seg,0xde);
-  ovr_ovc28_usesBDADailyTimeCounter(3);
+  ovr_ovc28_waitTicks(3);
   dst_00.seg = 0xa000;
   dst_00.ofs = rowIndex * 0x12c0 + 0x2096;
   gfx_00.seg = trianglsCut4Seg;

@@ -146,7 +146,7 @@ void __cdecl16far unit_markVisibility(void)
 
 /* [R4] calls ovr_biosKeyAvail */
 
-uint __cdecl16far keyprocessor_usesBiosKeyAvail(uint16_t *cursorX,uint16_t *cursorY,uint8_t *input)
+uint __cdecl16far keyprocessor_handleCursorKeys(uint16_t *cursorX,uint16_t *cursorY,uint8_t *input)
 
 {
   uint key;
@@ -313,7 +313,7 @@ void __cdecl16far ui_textDefineRegionCommand(byte menuIndex)
   undefined1 extraout_AH;
   uint16_t keyAvail;       /* ovr_biosKeyAvail's result */
   uint16_t sheetEntry;   /* sheetByte record +0x107 */
-  uint16_t keyPressed;   /* keyprocessor_usesBiosKeyAvail result */
+  uint16_t keyPressed;   /* keyprocessor_handleCursorKeys result */
   uint16_t entitiesSeg;  /* (uint16_t)((ulong)Entities >> 16) */
   uint16_t suffix;       /* ovr_ovc41_pluralSuffix result */
   undefined1 extraout_AH_00;
@@ -411,7 +411,7 @@ void __cdecl16far ui_textDefineRegionCommand(byte menuIndex)
   rightButtonLatch = '\0';
   gfxSeg = segTmp;
   do {
-    keyPressed = keyprocessor_usesBiosKeyAvail
+    keyPressed = keyprocessor_handleCursorKeys
                       ((uint16_t *)CONCAT22(_SS,&cursorX),
                        (uint16_t *)CONCAT13(sheetLo,CONCAT12(type,&cursorY)),
                        (uint8_t *)CONCAT22(_SS,&input));
@@ -458,7 +458,7 @@ void __cdecl16far ui_textDefineRegionCommand(byte menuIndex)
     input = 0x0;
     rowPtr = curX;
     do {
-      keyPressed = keyprocessor_usesBiosKeyAvail
+      keyPressed = keyprocessor_handleCursorKeys
                         ((uint16_t *)CONCAT22(_SS,&cursorX),
                          (uint16_t *)CONCAT13(sheetLo,CONCAT12(type,&cursorY)),
                          (uint8_t *)CONCAT22(_SS,&input));

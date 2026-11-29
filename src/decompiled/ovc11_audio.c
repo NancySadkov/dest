@@ -410,7 +410,7 @@ void __cdecl16far audio_textMidiError(byte track,int status)
 
 /* [R4] calls ovr_alignToSeg */
 
-uint16_t __cdecl16far audio_usesAlignToSeg(uint8_t *ofs,uint16_t seg,int size)
+uint16_t __cdecl16far audio_alignBufferSeg(uint8_t *ofs,uint16_t seg,int size)
 
 {
   far_t ptr;
@@ -496,7 +496,7 @@ void __cdecl16far sfxInit(void)
       recOfs = (int)*(uint32_t *)((uint16_t *)&ibmsndComOfs + sizeArg * 2);
       SfxGfxSeg = (uint16_t)drvSegPtr;   /* hand fix: segment is 16-bit */
       DIGHandle.ofs =
-           audio_usesAlignToSeg
+           audio_alignBufferSeg
                      ((uint8_t *)CONCAT22(*(uint16_t *)(recOfs + 5),drvSegPtr),*(uint16_t *)(recOfs + 7)
                       ,size);
       DIGHandle.seg = (uint16_t)drvSegPtr;
@@ -548,7 +548,7 @@ void __cdecl16far musInit(void)
       MidGfxOfs = ovr_stshLoadGfx(cmidpakComOfs);
       MidGfxSeg = (uint16_t)drvSegPtr;   /* hand fix: segment is 16-bit */
       MIDHandle.ofs =
-           audio_usesAlignToSeg
+           audio_alignBufferSeg
                      ((uint8_t *)CONCAT22(*(uint16_t *)((char *)cmidpakComOfs + 5),drvSegPtr),
                       *(uint16_t *)((char *)cmidpakComOfs + 7),size);
       MIDHandle.seg = (uint16_t)drvSegPtr;
@@ -560,7 +560,7 @@ void __cdecl16far musInit(void)
               ((ulong)*(uint32_t *)((uint16_t *)&musDriver0Ofs + sizeArg * 2) >> 0x10);
       recOfs = (int)*(uint32_t *)((uint16_t *)&musDriver0Ofs + sizeArg * 2);
       MusGfxSeg = (uint16_t)drvSegPtr;   /* hand fix: segment is 16-bit */
-      MusHandle_07ca = audio_usesAlignToSeg
+      MusHandle_07ca = audio_alignBufferSeg
                             ((uint8_t *)CONCAT22(*(uint16_t *)(recOfs + 5),drvSegPtr),
                              *(uint16_t *)(recOfs + 7),size);
       MusHandleSeg_07cc = (uint16_t)drvSegPtr;   /* hand fix: segment is 16-bit */

@@ -1990,7 +1990,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 22d3:0052	OVR06	ovr_blit_usesBlitGfxN2	Function	false
 22d3:0061	OVR06	ovr_blitGfxN	Function	false
 22da:0020	OVR07	ovr_ovc07_fillTriangle	Function	false
-22da:0025	OVR07	ovr_ovc07_usesFillRect	Function	false
+22da:0025	OVR07	ovr_ovc07_clipFillRect	Function	false
 22da:002a	OVR07	ovr_ovc07_clipAndDrawLine	Function	false
 22da:002f	OVR07	ovr_ovc07_signum	Function	false
 22de:0020	OVR08	ovr_miceRestoreArea	Function	false
@@ -2208,7 +2208,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 236f:0039	OVR23	ovr_ovc23_findRecordAt	Function	false
 236f:003e	OVR23	ovr_createConstructionRecord	Function	false
 236f:0043	OVR23	ovr_ovc23_rebuildDirectionFlags	Function	false
-236f:0048	OVR23	ovr_ovc23_usesAlignUp43	Function	false
+236f:0048	OVR23	ovr_ovc23_neighbourAllowsDir	Function	false
 236f:004d	OVR23	ovr_OVC23_55fe_29a2_entry	Function	false
 236f:0052	OVR23	ovr_ovc23_placeBuilding	Function	false
 236f:0057	OVR23	ovr_ovc23_compute1	Function	false
@@ -2241,10 +2241,10 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 2391:0020	OVR28	ovr_uiInputText	Function	false
 2391:0025	OVR28	ovr_ovc28_compute2	Function	false
 2391:002f	OVR28	ovr_toggle_pause	Function	false
-2391:0034	OVR28	ovr_ovc28_usesBlitGfxRect2	Function	false
+2391:0034	OVR28	ovr_ovc28_drawButtons	Function	false
 2391:0039	OVR28	ovr_ovc28_blitButton	Function	false
 2391:003e	OVR28	ovr_ovc28_choosePagedEntry	Function	false
-2391:0048	OVR28	ovr_ovc28_usesBDADailyTimeCounter	Function	false
+2391:0048	OVR28	ovr_ovc28_waitTicks	Function	false
 2391:0052	OVR28	ovr_update_pause_button	Function	false
 2391:0057	OVR28	ovr_ovc28_textHalflingCastle	Function	false
 2398:0020	OVR29	ovr_animInitSeqs	Function	false
@@ -2282,7 +2282,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 23c2:002a	OVR37	ovr_season_usesGPromotableCount2	Function	false
 23c2:002f	OVR37	ovr_calcSeasonPalette	Function	false
 23c2:0034	OVR37	ovr_season_countPromotable	Function	false
-23c2:0039	OVR37	ovr_season_usesDifficulty	Function	false
+23c2:0039	OVR37	ovr_season_getDifficulty	Function	false
 23c2:0048	OVR37	ovr_season_usesGPromotableCount	Function	false
 23c2:004d	OVR37	ovr_updSeason	Function	false
 23c8:0020	OVR38	ovr_ovc38_usesStshAlloc	Function	false
@@ -5824,7 +5824,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 32c9:03b8	OVC07	L_OVC07_32c9_0044_03B8	Label	false
 32c9:03bb	OVC07	L_OVC07_32c9_0044_03BB	Label	false
 32c9:03c0	OVC07	L_OVC07_32c9_0044_03C0	Label	false
-32c9:03c4	OVC07	ovc07_usesFillRect	Function	false
+32c9:03c4	OVC07	ovc07_clipFillRect	Function	false
 32c9:03e3	OVC07	L_OVC07_32c9_03c4_03E3	Label	false
 32c9:03f4	OVC07	L_OVC07_32c9_03c4_03F4	Label	false
 32c9:0402	OVC07	L_OVC07_32c9_03c4_0402	Label	false
@@ -6561,7 +6561,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 3a5b:074c	OVC11_audio.c	L_audio_3a5b_0648_074C	Label	false
 3a5b:0758	OVC11_audio.c	L_audio_3a5b_0648_0758	Label	false
 3a5b:075e	OVC11_audio.c	L_audio_3a5b_0648_075E	Label	false
-3a5b:0761	OVC11_audio.c	audio_usesAlignToSeg	Function	false
+3a5b:0761	OVC11_audio.c	audio_alignBufferSeg	Function	false
 3a5b:0781	OVC11_audio.c	L_audio_3a5b_0761_0781	Label	false
 3a5b:07bf	OVC11_audio.c	L_audio_3a5b_0761_07BF	Label	false
 3a5b:07c2	OVC11_audio.c	audio_parseHexDigit	Function	false
@@ -7610,7 +7610,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 4207:1f5b	OVC15	ovc15_compute1	Function	false
 4207:1fbc	OVC15	L_OVC15_4207_1f5b_1FBC	Label	false
 4207:1ff9	OVC15	L_OVC15_4207_1f5b_1FF9	Label	false
-4207:1ffe	OVC15	ovc15_usesRandBelow	Function	false
+4207:1ffe	OVC15	ovc15_tryRandomMove	Function	false
 4207:2023	OVC15	L_OVC15_4207_1ffe_2023	Label	false
 4207:2047	OVC15	L_OVC15_4207_1ffe_2047	Label	false
 4207:206a	OVC15	L_OVC15_4207_1ffe_206A	Label	false
@@ -9357,7 +9357,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 5087:3c7e	OVC22	L_OVC22_5087_3a6b_3C7E	Label	false
 5087:3c8d	OVC22	L_OVC22_5087_3a6b_3C8D	Label	false
 5087:3c8f	OVC22	L_OVC22_5087_3a6b_3C8F	Label	false
-5087:3c93	OVC22	ovc22_usesAlignUp4	Function	false
+5087:3c93	OVC22	ovc22_cellMatchesType	Function	false
 5087:3cee	OVC22	L_OVC22_5087_3c93_3CEE	Label	false
 5087:3d11	OVC22	L_OVC22_5087_3c93_3D11	Label	false
 5087:3d1f	OVC22	L_OVC22_5087_3c93_3D1F	Label	false
@@ -9613,7 +9613,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 55fe:0ab8	OVC23	L_OVC23_55fe_0a56_0AB8	Label	false
 55fe:0aba	OVC23	ovc23_setCursorFlag	Function	false
 55fe:0af2	OVC23	L_OVC23_55fe_0aba_0AF2	Label	false
-55fe:0af5	OVC23	ovc23_usesAlignUp43	Function	false
+55fe:0af5	OVC23	ovc23_neighbourAllowsDir	Function	false
 55fe:0b44	OVC23	L_OVC23_55fe_0af5_0B44	Label	false
 55fe:0b53	OVC23	L_OVC23_55fe_0af5_0B53	Label	false
 55fe:0b55	OVC23	switchD	Label	false
@@ -10500,18 +10500,18 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 5ded:227c	OVC27	L_OVC27_227C	Label	false
 5ded:2283	OVC27	L_OVC27_2283	Label	false
 5ded:2288	OVC27	L_OVC27_2288	Label	false
-6018:0000	OVC28	ovc28_usesBDADailyTimeCounter	Function	false
+6018:0000	OVC28	ovc28_waitTicks	Function	false
 6018:000c	OVC28	L_OVC28_6018_0000_000C	Label	false
 6018:0023	OVC28	L_OVC28_6018_0000_0023	Label	false
 6018:003e	OVC28	L_OVC28_6018_0000_003E	Label	false
-6018:0048	OVC28	ovc28_usesBlitLoadRleGfx	Function	false
+6018:0048	OVC28	ovc28_redrawPanel	Function	false
 6018:007c	OVC28	L_OVC28_6018_0048_007C	Label	false
 6018:007e	OVC28	update_pause_button	Function	false
 6018:00b4	OVC28	L_update_pause_button_00B4	Label	false
 6018:0115	OVC28	L_update_pause_button_0115	Label	false
 6018:0174	OVC28	L_update_pause_button_0174	Label	false
 6018:0176	OVC28	ovc28_blitButton	Function	false
-6018:01af	OVC28	ovc28_usesBlitGfxRect2	Function	false
+6018:01af	OVC28	ovc28_drawButtons	Function	false
 6018:01ca	OVC28	L_OVC28_6018_01af_01CA	Label	false
 6018:01f2	OVC28	L_OVC28_6018_01af_01F2	Label	false
 6018:0229	OVC28	L_OVC28_6018_01af_0229	Label	false
@@ -11214,7 +11214,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 6616:03a5	OVC34_unit.c	L_unit_6616_00d8_03A5	Label	false
 6616:03a8	OVC34_unit.c	L_unit_6616_00d8_03A8	Label	false
 6616:03b9	OVC34_unit.c	L_unit_6616_00d8_03B9	Label	false
-6616:03bd	OVC34_unit.c	keyprocessor_usesBiosKeyAvail	Function	false
+6616:03bd	OVC34_unit.c	keyprocessor_handleCursorKeys	Function	false
 6616:03d2	OVC34_unit.c	L_keyprocessor_6616_03bd_03D2	Label	false
 6616:03db	OVC34_unit.c	L_keyprocessor_6616_03bd_03DB	Label	false
 6616:03e2	OVC34_unit.c	L_keyprocessor_6616_03bd_03E2	Label	false
@@ -11450,7 +11450,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 67e7:04b2	OVC37_season.c	caseD_2	Label	false
 67e7:04d6	OVC37_season.c	L_season_67e7_048f_04D6	Label	false
 67e7:04e3	OVC37_season.c	L_season_67e7_048f_04E3	Label	false
-67e7:04e5	OVC37_season.c	season_usesDifficulty	Function	false
+67e7:04e5	OVC37_season.c	season_getDifficulty	Function	false
 67e7:04fe	OVC37_season.c	L_season_67e7_04e5_04FE	Label	false
 67e7:052c	OVC37_season.c	L_season_67e7_04e5_052C	Label	false
 67e7:0543	OVC37_season.c	L_season_67e7_04e5_0543	Label	false

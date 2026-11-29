@@ -91,7 +91,7 @@
 /* 22d3:0052 -> blit_usesBlitGfxN2 */
 /* 22d3:0061 -> blitGfxN */
 /* 22da:0020 -> ovc07_fillTriangle */
-/* 22da:0025 -> ovc07_usesFillRect */
+/* 22da:0025 -> ovc07_clipFillRect */
 /* 22da:002a -> ovc07_clipAndDrawLine */
 /* 22da:002f -> ovc07_signum */
 /* 22de:0020 -> miceRestoreArea */
@@ -309,7 +309,7 @@
 /* 236f:0039 -> ovc23_findRecordAt */
 /* 236f:003e -> createConstructionRecord */
 /* 236f:0043 -> ovc23_rebuildDirectionFlags */
-/* 236f:0048 -> ovc23_usesAlignUp43 */
+/* 236f:0048 -> ovc23_neighbourAllowsDir */
 /* 236f:004d -> OVC23_55fe_29a2_entry */
 /* 236f:0052 -> ovc23_placeBuilding */
 /* 236f:0057 -> ovc23_compute1 */
@@ -342,10 +342,10 @@
 /* 2391:0020 -> uiInputText */
 /* 2391:0025 -> ovc28_compute2 */
 /* 2391:002f -> toggle_pause */
-/* 2391:0034 -> ovc28_usesBlitGfxRect2 */
+/* 2391:0034 -> ovc28_drawButtons */
 /* 2391:0039 -> ovc28_blitButton */
 /* 2391:003e -> ovc28_choosePagedEntry */
-/* 2391:0048 -> ovc28_usesBDADailyTimeCounter */
+/* 2391:0048 -> ovc28_waitTicks */
 /* 2391:0052 -> update_pause_button */
 /* 2391:0057 -> ovc28_textHalflingCastle */
 /* 2398:0020 -> animInitSeqs */
@@ -383,7 +383,7 @@
 /* 23c2:002a -> season_usesGPromotableCount2 */
 /* 23c2:002f -> calcSeasonPalette */
 /* 23c2:0034 -> season_countPromotable */
-/* 23c2:0039 -> season_usesDifficulty */
+/* 23c2:0039 -> season_getDifficulty */
 /* 23c2:0048 -> season_usesGPromotableCount */
 /* 23c2:004d -> updSeason */
 /* 23c8:0020 -> ovc38_usesStshAlloc */

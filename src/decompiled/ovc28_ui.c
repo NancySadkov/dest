@@ -8,7 +8,7 @@
 
 
 /* 6018:0000 */
-void __cdecl16far ovc28_usesBDADailyTimeCounter(int ticks)
+void __cdecl16far ovc28_waitTicks(int ticks)
 
 {
   int tickLeft;             /* the ticks remaining, decremented */
@@ -30,7 +30,7 @@ void __cdecl16far ovc28_usesBDADailyTimeCounter(int ticks)
 
 /* [R4] calls ovr_blitLoadRleGfx */
 
-void __cdecl16far ovc28_usesBlitLoadRleGfx(void)
+void __cdecl16far ovc28_redrawPanel(void)
 
 {
   far_t gfx;
@@ -91,8 +91,8 @@ void __cdecl16far ovc28_blitButton(void)
   gfx.seg = button1Cut3Seg;
   gfx.ofs = button1Cut3Ofs;
   ovr_blitGfxRect(gfx,223,8,(brect_t *)(BlitRects + 1),0x10,true,0,0,0,0,0,0);
-  ovc28_usesBDADailyTimeCounter(3);
-  ovc28_usesBlitGfxRect2();
+  ovc28_waitTicks(3);
+  ovc28_drawButtons();
   return;
 }
 
@@ -102,7 +102,7 @@ void __cdecl16far ovc28_blitButton(void)
 
 /* [R4] calls ovr_blitGfxRect */
 
-void __cdecl16far ovc28_usesBlitGfxRect2(void)
+void __cdecl16far ovc28_drawButtons(void)
 
 {
   bool arenaRes;            /* ovr_draw_textArena's verdict */
@@ -195,7 +195,7 @@ void __cdecl16far ovc28_textHalflingCastle(void)
       }
     }
     update_pause_button();
-    ovc28_usesBlitGfxRect2();
+    ovc28_drawButtons();
   }
   return;
 }
@@ -433,7 +433,7 @@ void __cdecl16far ovc28_drawButton(int x,int y,char *label)
                                         3);
     ovr_blitText(labelText,(byte *)CONCAT22(fontOfs,blitOfs),fontSeg,color);
   }
-  ovc28_usesBDADailyTimeCounter(3);
+  ovc28_waitTicks(3);
   dst_00.seg = 0xa000;
   dst_00.ofs = x + y * 0x140;
   gfx_00.seg = butt01Cut5Seg;
@@ -734,7 +734,7 @@ L_uiInputText_10F1:
           if (GMenuItem != 0) {
             ovc28_blitMenuEntry(entries,GMenuItem - 1);
           }
-          ovc28_usesBlitLoadRleGfx();
+          ovc28_redrawPanel();
           GMenuFlag = 0;
           return (char *)CONCAT11(0x24,GMenuItem);
         }
@@ -799,14 +799,14 @@ L_uiInputText_11EE:
       if (key == 0x5133) goto L_uiInputText_1376;
       if (key == 0xfffe) {
 L_uiInputText_1348:
-        ovc28_usesBlitLoadRleGfx();
+        ovc28_redrawPanel();
         GMenuFlag = 0;
         return (char *)0x2400;
       }
       if (key == 0xffff) {
         screenModeResult = ovc28_usesScreenMode(entries,count);
         if ((char)screenModeResult != -1) {
-          ovc28_usesBlitLoadRleGfx();
+          ovc28_redrawPanel();
           GMenuFlag = 0;
           return (char *)CONCAT11(0x24,(char)screenModeResult);
         }
