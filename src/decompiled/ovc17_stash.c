@@ -246,9 +246,13 @@ void __cdecl16far stshInit(void)
   _fmemset(MK_FP(0x1ef4, 0x2420), 0xFFFF, 0x440);
   _fmemset(MK_FP(0x1ef4, 0x0880), 0, 0x220);
   for (file_id = 0; (int)file_id < 0x220; file_id = file_id + 1) {
-    retStorage =
-         (long *)open_wait_unlock_and_disk
-                           ((char *)*(uint16_t *)(file_id * 4),((uint16_t *)(file_id * 4))[1]);
+    /* The name table is `char *StshNames[544]` in DGROUP:0x3832, and every entry points at a
+       string in DGROUP with the original's segment (0x2410) in its high half.  The recovered
+       form read the table through `(uint16_t *)(file_id * 4)`, i.e. DGROUP:0 - the CRT header -
+       so all 544 names were garbage.  Taking the offset half and building a DS far pointer is
+       the same translation the F_SCOPY call sites needed. */
+    retStorage = (long *)open_wait_unlock_and_disk
+                      ((char *)MK_FP(_DS,(uint16_t)StshNames[file_id]),0);
     if ((int)retStorage < 0) {
       szhi = 0;
       szlo = 0;

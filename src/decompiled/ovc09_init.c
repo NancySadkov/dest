@@ -210,7 +210,14 @@ void __cdecl16far init_cfg(void)
      segment. */
   sprintf(lbuf,(char *)GCfgFileName,(char *)&GWorkDir);
   cfgPath = (uint16_t)lbuf;
-  fh = ovr_open_wait_unlock_and_disk((char *)cfgPath,dxVal);
+  /* `lbuf` is a stack buffer, so the path has to travel as an SS far pointer.  Casting the
+     truncated `cfgPath` word back to `char *` builds a far pointer with segment 0 instead (the
+     large model zero-extends the int), and the open then reads DGROUP:offset: measured on a
+     running image, `ovr_open_wait_unlock_and_disk` returned 0xFFFF from every such call and
+     init_cfg took its stExit(0x80) arm, which is what parked the rebuild in the BIOS key wait
+     with a cleared screen.  Taking the array's own address yields the SS-relative far pointer. */
+  path = (char *)lbuf;
+  fh = ovr_open_wait_unlock_and_disk(path,dxVal);
   if ((int)fh < 0) {
                     /* WARNING: Subroutine does not return */
     ovr_stExit(0x80);
