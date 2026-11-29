@@ -1531,6 +1531,22 @@ uint N_PADD_at_(void)
 
 /* 1000:0ad4 */
 
+/* far-pointer add primitive.  Real ABI, read from the 44 bytes at 1000:0ad4:
+
+       0ad4 or cx,cx / 0ad6 jge 0ae4          ; negative offset -> negate, take the sub path
+       0ad8 not bx / 0ada not cx / 0adc add bx,1 / 0adf adc cx,0 / 0ae2 jmp 0b13
+       0ae4 add ax,bx / 0ae6 jae 0aec / 0ae8 add dx,0x1000
+       0aec mov ch,cl / 0aee mov cl,4 / 0af0 shl ch,cl / 0af2 add dh,ch
+       0af4 mov ch,al / 0af6 shr ax,cl / 0af8 add dx,ax / 0afa mov al,ch
+       0afc and ax,0xf / 0aff retf
+
+   i.e. pointer DX:AX plus signed 32-bit offset CX:BX, carried into the segment 0x1000 at a time and
+   renormalised so the offset stays within 0..0x0f (16-byte paragraph alignment).  That is exactly
+   what a C far-pointer addition does, so each of the 14 `PADD_at_` call sites can become
+   `MK_FP(base.seg, base.ofs) + (long)(offset)` once the two words Ghidra split into
+   `padBase.seg`/`padOfs.seg` are recognised as the high/low halves of that 32-bit offset.
+ */
+
 /* WARNING: Unknown calling convention -- yet parameter storage is locked */
 
 far_t PADD_at_(far_t padBase,far_t padOfs)
