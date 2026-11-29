@@ -14,15 +14,15 @@
 uint16_t __cdecl16far ovc41_pluralSuffix(int count,...)
 
 {
-  uint16_t uVar1;
+  uint16_t nameOfs;         /* 0x6e74 or 0x6e75, the possessor's name offset */
   
   if (count == 1) {
-    uVar1 = 0x6e74;
+    nameOfs = 0x6e74;
   }
   else {
-    uVar1 = 0x6e75;
+    nameOfs = 0x6e75;
   }
-  return uVar1;
+  return nameOfs;
 }
 
 
@@ -34,15 +34,15 @@ uint16_t __cdecl16far ovc41_pluralSuffix(int count,...)
 uint16_t __cdecl16far ovc41_compute2(int count)
 
 {
-  uint16_t uVar1;
+  uint16_t nameOfs;         /* 0x6e74 or 0x6e75, the possessor's name offset */
   
   if (count == 1) {
-    uVar1 = 0x6e74;
+    nameOfs = 0x6e74;
   }
   else {
-    uVar1 = 0x6e75;
+    nameOfs = 0x6e75;
   }
-  return uVar1;
+  return nameOfs;
 }
 
 
@@ -145,7 +145,7 @@ void __cdecl16far ovc41_compute4(agnt_t far *agnt,byte flag,byte pad,agnt_t far 
 void __cdecl16far ovc41_markAgentDead(agnt_t far *agnt)
 
 {
-  uint8_t *puVar1;
+  uint8_t *animPtr;         /* &base.animFrame, decremented */
   entity_t *peVar2;
   
   if (DebugVerbose) {
@@ -154,8 +154,8 @@ void __cdecl16far ovc41_markAgentDead(agnt_t far *agnt)
   peVar2 = ((agnt_t far *)agnt)->entity;
   if ((((entity_t *)peVar2)->base).animFrame != 0x0) {
     peVar2 = ((agnt_t far *)agnt)->entity;
-    puVar1 = &(((entity_t *)peVar2)->base).animFrame;
-    *puVar1 = *puVar1 + 0xff;
+    animPtr = &(((entity_t *)peVar2)->base).animFrame;
+    *animPtr = *animPtr + 0xff;
   }
   AgentsChanged = 1;
   return;
@@ -187,10 +187,10 @@ void __cdecl16far OVC41_6a8f_01e7_entry(agnt_t far *agnt,uint16_t arg2)
 void __cdecl16far ovc41_advanceAnimFrame(agnt_t far *agnt,uint16_t arg2)
 
 {
-  uint8_t *puVar1;
+  uint8_t *animPtr;         /* &base.animFrame, incremented */
   
-  puVar1 = &(((entity_t *)agnt->entity)->base).animFrame;
-  *puVar1 = *puVar1 + 0x1;
+  animPtr = &(((entity_t *)agnt->entity)->base).animFrame;
+  *animPtr = *animPtr + 0x1;
   return;
 }
 
@@ -280,15 +280,15 @@ uint16_t __cdecl16far ovc41_usesMenuItemEnabled(byte menuIndex,int gfxVariant)
 char * __cdecl16far ovc41_isAre(int count)
 
 {
-  char *pcVar1;
+  char *verbStr;            /* "is" or "are" */
   
   if (count == 1) {
-    pcVar1 = (char *)"is";
+    verbStr = (char *)"is";
   }
   else {
-    pcVar1 = (char *)"are";
+    verbStr = (char *)"are";
   }
-  return pcVar1;
+  return verbStr;
 }
 
 
@@ -580,11 +580,11 @@ uint16_t __cdecl16far ovc41_compute6(byte rank,uint8_t level)
 void __cdecl16far ovc41_rollStatDice(byte rank,uint8_t level)
 
 {
-  byte bVar1;
+  byte rankVal;             /* ovr_agnt_compute14's rank byte */
   
-  bVar1 = ovr_agnt_compute14(level);
-  if (bVar1 + 1 < rank + 0xf) {
-    if (bVar1 + 1 < rank + 10) {
+  rankVal = ovr_agnt_compute14(level);
+  if (rankVal + 1 < rank + 0xf) {
+    if (rankVal + 1 < rank + 10) {
       ovr_manage_rollDice('\x02','\x06');
     }
     else {
@@ -608,17 +608,17 @@ int __cdecl16far ovc41_compute8(byte rank,uint8_t level)
 {
   byte baseRank;
   byte packHi;
-  int iVar2;
+  int retVal;               /* the packed value every return path produces */
   
   baseRank = ovr_agnt_compute14(level);
   packHi = (byte)(rank + 4 >> 8);
   if (baseRank + 1 < rank + 4) {
-    iVar2 = (uint)packHi << 8;
+    retVal = (uint)packHi << 8;
   }
   else {
-    iVar2 = CONCAT11(packHi,1);
+    retVal = CONCAT11(packHi,1);
   }
-  return iVar2;
+  return retVal;
 }
 
 
@@ -1247,10 +1247,10 @@ void __cdecl16far ovc41_removeIndexPerm(uint removedIndex)
 void __cdecl16far ovc41_usesMiceBlitRect(uint menuIndex)
 
 {
-  bool bVar1;
+  bool needUpdate;          /* whether the mouse needs a refresh */
   
-  bVar1 = MiceNeedsUpdate == '\0';
-  if (bVar1) {
+  needUpdate = MiceNeedsUpdate == '\0';
+  if (needUpdate) {
     ovr_miceRestoreArea((brect_t *)(BlitRects + 1),0x2410);
   }
   TextBlitDstSeg = 0xa000;
@@ -1258,7 +1258,7 @@ void __cdecl16far ovc41_usesMiceBlitRect(uint menuIndex)
     ovr_draw_usesFillRect2((uint)((uint8_t *)menuItemRow)[GMenuItem],-0x6000);
   }
   ovr_draw_menuRowBar(menuIndex,0xa000);
-  if (bVar1) {
+  if (needUpdate) {
     ovr_miceBlitRect((brect_t *)(BlitRects + 1),0x2410);
   }
   return;

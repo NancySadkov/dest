@@ -143,10 +143,10 @@ uint __cdecl16far season_checkEndGame(byte leaderIndex)
 
 {
   byte bandIndex;
-  uint uVar2;
+  uint castleRes;           /* season_textHalflingCastle's verdict */
   
   if (*(char *)((int)*(uint32_t *)((uint)leaderIndex << 2) + 0x3f) == '\0') {
-    uVar2 = 0;
+    castleRes = 0;
   }
   else {
     bandIndex = ovr_ovc30_compute1(*(byte *)((int)&worldMenuLabels[0xc].seg +
@@ -157,9 +157,9 @@ uint __cdecl16far season_checkEndGame(byte leaderIndex)
       }
       ((byte *)promotionBandUsed)[bandIndex] = 1;
     }
-    uVar2 = season_textHalflingCastle(0x0);
+    castleRes = season_textHalflingCastle(0x0);
   }
-  return uVar2;
+  return castleRes;
 }
 
 

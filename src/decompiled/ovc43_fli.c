@@ -256,18 +256,18 @@ ovc43_playArchiveFli(far_t gfx,uint16_t paletteOfs,uint16_t paletteSeg,uint8_t d
 char __cdecl16far ovc43_playFli(uint16_t fileId,uint16_t paletteOfs,uint16_t paletteSeg)
 
 {
-  char cVar1;
+  char playRes;             /* the frame player's verdict */
   uint16_t handle;
   
   handle = ovr_stshOpen(fileId);
   if (*(int *)((char *)0x2420 + handle * 2) < 0) {
-    cVar1 = '\x01';
+    playRes = '\x01';
   }
   else {
-    cVar1 = ovc43_playFliFrames(handle,paletteOfs,paletteSeg,4);
+    playRes = ovc43_playFliFrames(handle,paletteOfs,paletteSeg,4);
     ovr_stshClose(handle);
   }
-  return cVar1;
+  return playRes;
 }
 
 
