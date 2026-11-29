@@ -1687,12 +1687,12 @@ int __cdecl16far vgaDoSomethingWithPalette(int far *paletteData)
 uint8_t __cdecl16far vgaWaitVerticalRetrace(void)
 
 {
-  byte bVar1;
+  byte statusByte;          /* the VGA status port's byte */
   
   do {
-    bVar1 = in(0x3da);
-  } while ((bVar1 & 8) == 0);
-  return bVar1;
+    statusByte = in(0x3da);
+  } while ((statusByte & 8) == 0);
+  return statusByte;
 }
 
 

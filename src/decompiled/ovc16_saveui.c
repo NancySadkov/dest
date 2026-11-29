@@ -1014,7 +1014,7 @@ void __cdecl16far uiMainMenuLoop(void)
   char *title;
   uint16_t segCopy;
   uint16_t ofsCopy;
-  uint far *puVar11;
+  uint far *savePtr;        /* &saves[saveIndex], the slot being read */
   uint16_t far *slotPtr;
   uint16_t far *clearPtr;
   int far *lastSlotPtr;
@@ -1112,8 +1112,8 @@ void __cdecl16far uiMainMenuLoop(void)
         slotWord = saveCount;
         for (saveIndex = 0; emptySeg = GSPEmpty.seg, emptyOfs = GSPEmpty.ofs, saveIndex < saveCount;
             saveIndex = saveIndex + 1) {
-          puVar11 = (uint far *)&saves[saveIndex];
-          slotWord = *puVar11 | puVar11[1];
+          savePtr = (uint far *)&saves[saveIndex];
+          slotWord = *savePtr | savePtr[1];
           if (slotWord == 0) {
             slotPtr = (uint16_t far *)&saves[saveIndex];
             slotPtr[1] = GSPEmpty.seg;

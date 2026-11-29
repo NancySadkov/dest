@@ -1123,15 +1123,15 @@ uint __cdecl16far init_getMapCell(int x,int y,uint16_t arg3)
 
 {
   uint in_AX;
-  uint uVar1;
+  uint retVal;              /* the packed value every return path produces */
   
   if ((((x < 0x94) && (-1 < x)) && (y < 0x3c)) && (-1 < y)) {
-    uVar1 = CONCAT11((char)((uint)(y * 0x94) >> 8),(*(byte (*) [59] [148])GMapCells)[y][x]);
+    retVal = CONCAT11((char)((uint)(y * 0x94) >> 8),(*(byte (*) [59] [148])GMapCells)[y][x]);
   }
   else {
-    uVar1 = in_AX & 0xff00;
+    retVal = in_AX & 0xff00;
   }
-  return uVar1;
+  return retVal;
 }
 
 
@@ -1159,16 +1159,16 @@ uint __cdecl16far init_getMapFlags(int x,int y)
 
 {
   uint in_AX;
-  uint uVar1;
+  uint retVal;              /* the packed value every return path produces */
   
   if ((((x < 0x94) && (-1 < x)) && (y < 0x3c)) && (-1 < y)) {
-    uVar1 = CONCAT11((char)((uint)(x * 2) >> 8),(char)(*(short (*) [60] [148])GMapFlags)[y][x]) &
+    retVal = CONCAT11((char)((uint)(x * 2) >> 8),(char)(*(short (*) [60] [148])GMapFlags)[y][x]) &
             0xff03;
   }
   else {
-    uVar1 = in_AX & 0xff00;
+    retVal = in_AX & 0xff00;
   }
-  return uVar1;
+  return retVal;
 }
 
 

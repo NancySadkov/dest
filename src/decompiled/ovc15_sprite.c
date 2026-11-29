@@ -1089,7 +1089,7 @@ uint16_t __cdecl16far ovc15_compute1(uint16_t *agnt)
 int __cdecl16far ovc15_usesRandBelow(agnt_t far *agnt,int xSide,char keepPos,char randomY)
 
 {
-  char *pcVar1;
+  char *targetPtr;          /* &Agnts[i].target, incremented */
   far_t dst;
   uint16_t randY;
   uint16_t prevX;
@@ -1180,8 +1180,8 @@ L_OVC15_4207_1ffe_2193:
         for (agntLoop = 0; agntLoop < (int)(uint)AgntCount; agntLoop = agntLoop + 1) {
           if ((Agnts[agntLoop].target != -1) &&
              (agntIndex <= (int)(uint)Agnts[agntLoop].target)) {
-            pcVar1 = (char *)&Agnts[agntLoop].target;
-            *pcVar1 = *pcVar1 + '\x01';
+            targetPtr = (char *)&Agnts[agntLoop].target;
+            *targetPtr = *targetPtr + '\x01';
           }
         }
         return 1;

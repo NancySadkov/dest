@@ -14,15 +14,15 @@
 bool __cdecl16far agnt_isAnimating(void)
 
 {
-  bool bVar1;
+  bool isValid;             /* 0 or 1, the check's verdict */
   
   if (((AgntCount == '\0') && (cursorRecordFound == '\0')) && (GAnimPlaying == '\0')) {
-    bVar1 = false;
+    isValid = false;
   }
   else {
-    bVar1 = true;
+    isValid = true;
   }
-  return bVar1;
+  return isValid;
 }
 
 
@@ -70,7 +70,7 @@ int __cdecl16far agnt_clampX(int x)
 undefined1 __cdecl16far agnt_compute3(agnt_t far *agnt)
 
 {
-  undefined1 uVar1;
+  undefined1 retVal;        /* the value every return path produces */
   int exitVal;
   agnt_t far *agnt_00;
   uint16_t agntSeg;
@@ -80,12 +80,12 @@ undefined1 __cdecl16far agnt_compute3(agnt_t far *agnt)
   if (((((int)agnt_00->y < 0x15) || (agnt_00->moveState == 0x1)) && ((int)agnt->x < 0xd3)) &&
      (-1 < (int)agnt->x)) {
     exitVal = ovr_ovc49_usesStExit(agnt_00,agntSeg);
-    uVar1 = (undefined1)exitVal;
+    retVal = (undefined1)exitVal;
   }
   else {
-    uVar1 = 1;
+    retVal = 1;
   }
-  return uVar1;
+  return retVal;
 }
 
 

@@ -14,17 +14,17 @@
 int __cdecl16far constr_getCellAtOffset(int dx,int dy)
 
 {
-  int iVar1;
+  int cellVal;              /* the map cell's value, or 0 off-map */
   
   if ((((dx + GfxRndSeed < 0x94) && (SCARRY2(dx,GfxRndSeed) == dx + GfxRndSeed < 0)) &&
       (GfxRndSeed2 - dy < 0x3c)) && (dy <= GfxRndSeed2)) {
-    iVar1 = (int)*(char *)((int)(byte (*) [59] [148])GMapCells +
+    cellVal = (int)*(char *)((int)(byte (*) [59] [148])GMapCells +
                           GfxRndSeed + dx + (GfxRndSeed2 - dy) * 0x94);
   }
   else {
-    iVar1 = 0;
+    cellVal = 0;
   }
-  return iVar1;
+  return cellVal;
 }
 
 
@@ -88,7 +88,7 @@ int __cdecl16far constr_usesSmoothPrev(uint16_t dx,int dy,int *cell,uint16_t arg
 byte __cdecl16far constr_setHighlightAtOffset(int dx,int dy,uint16_t arg3)
 
 {
-  byte bVar1;
+  byte tileVal;             /* the unit's tile value, or 0 off-map */
   
   if ((((dx + GfxRndSeed < 0x94) && (SCARRY2(dx,GfxRndSeed) == dx + GfxRndSeed < 0)) &&
       (GfxRndSeed2 - dy < 0x3c)) && (dy <= GfxRndSeed2)) {
@@ -96,14 +96,14 @@ byte __cdecl16far constr_setHighlightAtOffset(int dx,int dy,uint16_t arg3)
          (uint)(GUnits)
                [*(int *)((int)(short (*) [148] [60])GUnitGrid +
                         (GfxRndSeed2 - dy) * 2 + (dx + GfxRndSeed) * 0x78)].level;
-    bVar1 = (GUnits +
+    tileVal = (GUnits +
             *(int *)((int)(short (*) [148] [60])GUnitGrid +
                     (GfxRndSeed2 - dy) * 2 + (dx + GfxRndSeed) * 0x78))->bldType;
   }
   else {
-    bVar1 = 0;
+    tileVal = 0;
   }
-  return bVar1;
+  return tileVal;
 }
 
 
@@ -194,15 +194,15 @@ void __cdecl16far constr_blitRawToScreen(brect_t far *rect)
 {
   uint16_t dstSeg;
   brect_t far *br;
-  uint16_t uVar1;
+  uint16_t rectSeg;         /* the segment half of the rectangle */
   
-  uVar1 = (uint16_t)((ulong)rect >> 0x10);
+  rectSeg = (uint16_t)((ulong)rect >> 0x10);
   br = rect;
   dstSeg = br->seg;
   br->seg = 0xa000;
-  ovr_miceRestoreArea(br,uVar1);
+  ovr_miceRestoreArea(br,rectSeg);
   ovr_blitRaw(rect->x,br->y,br->w,br->h,0xa000,dstSeg);
-  ovr_miceBlitRect(br,uVar1);
+  ovr_miceBlitRect(br,rectSeg);
   br->seg = dstSeg;
   return;
 }

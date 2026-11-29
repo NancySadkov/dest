@@ -23,7 +23,7 @@ stshRleSub(far_t *retStorage,uint8_t *src,uint16_t sx,uint16_t sy,uint16_t ex,ui
   uint32_t r;
   uint16_t dst;
   uint16_t prow;
-  undefined1 *uStack_6;   /* hand fix: assigned a byte pointer and dereferenced as *uStack_6 */
+  undefined1 *blkPtr;   /* hand fix: assigned a byte pointer and dereferenced as *blkPtr */
   uint16_t src_seg;
   uint16_t dseg;
   
@@ -31,7 +31,7 @@ stshRleSub(far_t *retStorage,uint8_t *src,uint16_t sx,uint16_t sy,uint16_t ex,ui
   (*(uint16_t *)((uint8_t *)&(block) + 2)) = (sz + hdrsz) - 1;
   (*(uint16_t *)((uint8_t *)&(block))) = (uint16_t)(uint32_t)ovr_stshAlloc(CONCAT22((CARRY2(sz,hdrsz) - 1) + (uint)(sz + hdrsz != 0),(*(uint16_t *)((uint8_t *)&(block) + 2)))
                              );
-  uStack_6 = (undefined1 *)CONCAT22((*(uint16_t *)((uint8_t *)&(block) + 2)),(undefined1 *)((int)(void *)block + hdrsz + -10));
+  blkPtr = (undefined1 *)CONCAT22((*(uint16_t *)((uint8_t *)&(block) + 2)),(undefined1 *)((int)(void *)block + hdrsz + -10));
   prow = (int)&retStorage[sy * 0x50].ofs + sx;
   blkSize = (int)(void *)block + hdrsz + -1;
   width = (ex - sx) + 1;
@@ -49,7 +49,7 @@ stshRleSub(far_t *retStorage,uint8_t *src,uint16_t sx,uint16_t sy,uint16_t ex,ui
     *(uint16_t *)((int)(void *)block + hdrsz + -9) = written;
     *(uint16_t *)((int)(void *)block + hdrsz + -5) = width;
     *(int *)((int)(void *)block + hdrsz + -3) = (ey - sy) + 1;
-    *uStack_6 = 1;
+    *blkPtr = 1;
     (*(uint16_t *)((uint8_t *)&(r))) = (uint16_t)(far_t far *)ovr_stshRealloc((uint32_t)CONCAT22((*(uint16_t *)((uint8_t *)&(block) + 2)),(void *)block),
                                        (ulong)((written + hdrsz) - 1));
     return (far_t far *)r;
@@ -83,13 +83,13 @@ stshRleType2(far_t *retStorage,far_t pixels,int16_t sx,int16_t sy,int16_t ex,int
 {
   far_t far *pfVar1;
   uint16_t in_DX;
-  far_t far *uStack_6;   /* hand fix: assigned a far_t pointer and used as uStack_6->ofs */
+  far_t far *blkPtr;   /* hand fix: assigned a far_t pointer and used as blkPtr->ofs */
   
   pfVar1 = stshRleSub(retStorage,(uint8_t *)pixels.ofs,pixels.seg,sx,sy,ex,15);
-  uStack_6 = (far_t far *)CONCAT22(in_DX,pfVar1);
+  blkPtr = (far_t far *)CONCAT22(in_DX,pfVar1);
   *(int16_t *)((int)&pfVar1->ofs + 1) = ey;
   *(int16_t *)((int)&pfVar1->seg + 1) = ox;
-  *(undefined1 *)&uStack_6->ofs = 2;
+  *(undefined1 *)&blkPtr->ofs = 2;
   return pfVar1;
 }
 
