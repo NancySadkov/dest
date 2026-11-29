@@ -2242,7 +2242,7 @@ int owner;
 {
   long lVar1;
   far_t entries;
-  int iVar2;
+  int nameOfs;              /* the structure name's offset in GStructures */
   char *numText;           /* litoa10 / ovr_stsprintf's result */
   uint16_t valueSeg;       /* the segment half of the formatted value */
   int bpArg;
@@ -2267,22 +2267,22 @@ int owner;
   for (row = 0; row < 0xd; row = row + 1) {
     if (row + sectBase < 0x1e) {
       TextBlitX = 0x11;
-      iVar2 = (row + sectBase) * 6;
-      ovr_blitLabel((char *)*(uint16_t *)((int)&GStructures[0].name + iVar2),
+      nameOfs = (row + sectBase) * 6;
+      ovr_blitLabel((char *)*(uint16_t *)((int)&GStructures[0].name + nameOfs),
                     (uint8_t *)
                     CONCAT22(Font02.ofs,
-                             (uint8_t *)*(uint16_t *)((int)&GStructures[0].name + 2 + iVar2)),
+                             (uint8_t *)*(uint16_t *)((int)&GStructures[0].name + 2 + nameOfs)),
                     Font02.seg,0xde);
       lVar1 = (long)(row + sectBase) * 6;
       valueSeg = (uint16_t)((ulong)lVar1 >> 0x10);
-      iVar2 = manage_usesGUnitCount
+      nameOfs = manage_usesGUnitCount
                         (*(char *)(bpArg + 6),(&((unk01_t *)GStructures)->type)[(int)lVar1],
                          (int *)CONCAT22(_SS,(int *)(bpArg + -6)),
                          (int *)CONCAT22(_SS,(int *)(bpArg + -8)),
                          (int *)CONCAT22(_SS,(int *)(bpArg + -10)),
                          (int *)CONCAT22(_SS,(int *)(bpArg + -0xc)),
                          (int far *)0,(int far *)0,(int far *)0);
-      *(int *)((char *)init_textFilename + bpArg) = iVar2;
+      *(int *)((char *)init_textFilename + bpArg) = nameOfs;
       if (*(int *)(bpArg + -0xc) == 0) {
         numText = litoa10((char *)(bpArg + -0x66),(long)CONCAT22(*(uint16_t *)((char *)init_textFilename + bpArg),
                                         _SS));

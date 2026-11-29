@@ -218,12 +218,12 @@ void __cdecl16far constr_usesBlitRect(void)
 {
   bool bVar1;
   void *pvVar2;
-  uint16_t in_DX;
+  uint16_t dxSeg;           /* the segment the image holds in DX at entry */
   far_t ptr;
   far_t handle;
   
   pvVar2 = ovr_stshAlloc(0xfa0f);
-  ptr.seg = in_DX;
+  ptr.seg = dxSeg;
   ptr.ofs = (uint16_t)pvVar2;
   ovr_alignToSeg(ptr);
   if (GOngoingBattle != '\0') {
@@ -245,7 +245,7 @@ void __cdecl16far constr_usesBlitRect(void)
   ovr_miceUpdate();
   BlitRects[3].seg = 0xa000;
 L_constr_36ce_03a6_0489:
-  handle.seg = in_DX;
+  handle.seg = dxSeg;
   handle.ofs = (uint16_t)pvVar2;
   ovr_stshFree(handle);
   ovr_attact_usesLDIV_at_2();

@@ -13,9 +13,9 @@ void __cdecl16far stshInitTxtFiles(char grab)
 {
   undefined1 stk_ff74;   /* stack slot ff74 */
   far_t far *pfVar1;
-  undefined1 *in_DX;
+  undefined1 *entryBase;     /* the table the entries are written into */
   far_t dst;
-  far_t far *in_stack_0000ff74;
+  far_t far *stkEntry;      /* the caller's record pointer */
   uint auStack_8a [67];
   uint8_t i;
   
@@ -25,15 +25,15 @@ void __cdecl16far stshInitTxtFiles(char grab)
   for (i = 0x0; i < 0x22; i = i + 0x1) {
     if (grab == '\0') {
       pfVar1 = ovr_stshAllocStub();
-      *(int *)((uint)i * 4 + -0x6c6e) = (int)in_DX;
+      *(int *)((uint)i * 4 + -0x6c6e) = (int)entryBase;
       *(uint16_t *)((uint)i * 4 + -0x6c70) =(uint16_t)( pfVar1);
     }
     else {
-      in_DX = &stk_ff74;
-      pfVar1 = ovr_stshStoreFile_2(*(far_t far **)(in_DX + (uint)i * 4),
+      entryBase = &stk_ff74;
+      pfVar1 = ovr_stshStoreFile_2(*(far_t far **)(entryBase + (uint)i * 4),
                                    (char *)(ulong)auStack_8a[(uint)i * 2],
-                                   (uint16_t)in_stack_0000ff74);
-      *(int *)((uint)i * 4 + -0x6c6e) = (int)in_DX;
+                                   (uint16_t)stkEntry);
+      *(int *)((uint)i * 4 + -0x6c6e) = (int)entryBase;
       *(uint16_t *)((uint)i * 4 + -0x6c70) =(uint16_t)( pfVar1);
     }
   }

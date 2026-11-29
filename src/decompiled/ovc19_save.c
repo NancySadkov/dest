@@ -330,10 +330,10 @@ undefined1 __cdecl16far save_loadGameFile(void)
   char *filename;
   int handle;
   uint16_t uVar1;
-  uint16_t in_DX;
+  uint16_t dxVal;           /* DX at entry, passed to the open helper */
   
   filename = ovr_fmVsprintf("%ssave.%03d",&GWorkDir);
-  handle = ovr_open_wait_unlock_and_disk(filename,in_DX);
+  handle = ovr_open_wait_unlock_and_disk(filename,dxVal);
   uVar1 = stLoad(handle);
   close(handle);
   return (char)uVar1;
@@ -610,11 +610,11 @@ void __cdecl16far save_deleteGameFile(void)
 
 {
   char *pcVar1;
-  uint16_t in_DX;
+  uint16_t dxSeg;           /* the segment half of the file name */
   
   ovr_drawTextAt((char *)"Deleting...",0x2410,0xa000);
   pcVar1 = ovr_fmVsprintf("%ssave.%03d",&GWorkDir);
-  unlink((char *)CONCAT22(in_DX,pcVar1));
+  unlink((char *)CONCAT22(dxSeg,pcVar1));
   ovr_drawTextAt((char *)"Delete complete.",0x2410,0xa000);
   return;
 }

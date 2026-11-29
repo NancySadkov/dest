@@ -2504,8 +2504,8 @@ void __cdecl16far stshInitPtrs(void)
   uint16_t padSeg5;         /* ... fifth block */
   long *retStorage;
   long *retStorage2;
-  uint32_t *in_stack_0000fffa;
-  uint16_t in_stack_0000fffc;
+  uint32_t *argPtr;         /* the caller's pointer half */
+  uint16_t argSeg;          /* the caller's segment half */
   
   ctSegDead = StshCtPtr.seg;
   ctOfs2 = StshCtPtr.ofs;
@@ -2517,8 +2517,8 @@ void __cdecl16far stshInitPtrs(void)
        (long *)((char *)0x6ffe);
   fVar5.seg = siArg;
   fVar5.ofs = 0x6ffe;
-  padOfs08.seg = in_stack_0000fffc;
-  padOfs08.ofs = (uint16_t)in_stack_0000fffa;
+  padOfs08.seg = argSeg;
+  padOfs08.ofs = (uint16_t)argPtr;
   fVar5 = PADD_at_(fVar5,padOfs08);
   padSeg1 = fVar5.seg;
   recPtr = ovr_mkp((uint32_t *)fVar5.ofs,padSeg1,(uint16_t)retStorage2);
@@ -2527,19 +2527,19 @@ void __cdecl16far stshInitPtrs(void)
   *(uint16_t *)(ctOfs1 + 0xb) = padSeg1;
   *(uint16_t *)(ctOfs1 + 9) = (uint16_t)recPtr;   /* hand fix: 2-byte half */
   for (i = 1; i < StshCount - 1; i = i + 1) {
-    LXMUL_at_(retStorage2,CONCAT22(in_stack_0000fffa,siArg),
-              CONCAT22(bpArg,in_stack_0000fffc));
+    LXMUL_at_(retStorage2,CONCAT22(argPtr,siArg),
+              CONCAT22(bpArg,argSeg));
     retStorage = (long *)((int)&AgntAnms[0x38].halfWidth + 1);
     padBase05.seg = (uint16_t)retStorage2;
     padBase05.ofs = 0x1000;
-    padOfs06.seg = (uint16_t)in_stack_0000fffa;
+    padOfs06.seg = (uint16_t)argPtr;
     padOfs06.ofs = siArg;
     fVar5 = PADD_at_(padBase05,padOfs06);
-    in_stack_0000fffc = fVar5.seg;
-    in_stack_0000fffa =
-         ovr_mkp((uint32_t *)fVar5.ofs,in_stack_0000fffc,(uint16_t)retStorage);
+    argSeg = fVar5.seg;
+    argPtr =
+         ovr_mkp((uint32_t *)fVar5.ofs,argSeg,(uint16_t)retStorage);
     LXMUL_at_(retStorage,(long)CONCAT22(siArg,retStorage2),
-              (long)CONCAT22(in_stack_0000fffc,in_stack_0000fffa));
+              (long)CONCAT22(argSeg,argPtr));
     const1000 = 0x1000;
     padBase03.seg = (uint16_t)retStorage;
     padBase03.ofs = 0x1000;
@@ -2554,8 +2554,8 @@ void __cdecl16far stshInitPtrs(void)
     fVar5 = PADD_at_(padBase01,padOfs02);
     padSeg2 = fVar5.seg;
     recPtr = ovr_mkp((uint32_t *)fVar5.ofs,padSeg2,(uint16_t)plVar6);
-    *(uint16_t *)((int)in_stack_0000fffa + 0xb) = padSeg2;
-    *(uint16_t *)((int)in_stack_0000fffa + 9) = (uint16_t)recPtr;
+    *(uint16_t *)((int)argPtr + 0xb) = padSeg2;
+    *(uint16_t *)((int)argPtr + 9) = (uint16_t)recPtr;
     LXMUL_at_(plVar6,CONCAT22(retStorage,const1000),
               (long)CONCAT22(siArg,retStorage2));
     padBase.seg = (uint16_t)plVar6;
@@ -2571,15 +2571,15 @@ void __cdecl16far stshInitPtrs(void)
     fVar5 = PADD_at_(padBase07,padOfs);
     padSeg3 = fVar5.seg;
     recPtr = ovr_mkp((uint32_t *)fVar5.ofs,padSeg3,(uint16_t)retStorage2);
-    *(uint16_t *)((int)in_stack_0000fffa + 0xf) = padSeg3;
-    *(uint16_t *)((int)in_stack_0000fffa + 0xd) = (uint16_t)recPtr;
+    *(uint16_t *)((int)argPtr + 0xf) = padSeg3;
+    *(uint16_t *)((int)argPtr + 0xd) = (uint16_t)recPtr;
   }
-  LXMUL_at_(retStorage2,CONCAT22(in_stack_0000fffa,siArg),
-            CONCAT22(bpArg,in_stack_0000fffc));
+  LXMUL_at_(retStorage2,CONCAT22(argPtr,siArg),
+            CONCAT22(bpArg,argSeg));
   const1000c = 0x1000;
   padBase06.seg = (uint16_t)retStorage2;
   padBase06.ofs = 0x1000;
-  padOfs07.seg = (uint16_t)in_stack_0000fffa;
+  padOfs07.seg = (uint16_t)argPtr;
   padOfs07.ofs = siArg;
   PADD_at_(padBase06,padOfs07);
   plVar6 = (long *)((int)&AgntAnms[0x38].halfWidth + 1);
@@ -2594,7 +2594,7 @@ void __cdecl16far stshInitPtrs(void)
   Stsh_2410_47f6.ofs = (uint16_t)recPtr;
   *(uint16_t *)((int)recPtr + 0xb) = 0;
   *(uint16_t *)((int)recPtr + 9) = 0;
-  LXMUL_at_(plVar6,CONCAT22(retStorage2,const1000c),CONCAT22(in_stack_0000fffa,siArg));
+  LXMUL_at_(plVar6,CONCAT22(retStorage2,const1000c),CONCAT22(argPtr,siArg));
   const1000d = 0x1000;
   padBase02.seg = (uint16_t)plVar6;
   padBase02.ofs = 0x1000;

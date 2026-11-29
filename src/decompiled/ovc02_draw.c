@@ -474,7 +474,7 @@ uint16_t __cdecl16far gameProcessKey(void)
   uint16_t key;
   uint16_t uVar1;
   char *msgPtr;
-  undefined1 in_DL;
+  undefined1 sayAttr;       /* the attribute handed to ovr_say */
   static char msg[64];   /* DGROUP-backed formatting buffer */
   
   key = ovr_biosReadKey();
@@ -528,7 +528,7 @@ uint16_t __cdecl16far gameProcessKey(void)
     else if (key == 0x2300) {
       msgPtr = ovr_stsprintf(msg,(char *)CONCAT22(0x286,_SS),
                              (char *)CONCAT22(GSeed,(char *)0x26510),(char)SeedHi);
-      ovr_say(msgPtr,in_DL);
+      ovr_say(msgPtr,sayAttr);
     }
     else if (key == 0x2400) {
       ovr_constrct_usesGLeaderCount();
@@ -540,7 +540,7 @@ uint16_t __cdecl16far gameProcessKey(void)
       GCharLevelsInc = GCharLevelsInc + '\x01';
       msgPtr = ovr_stsprintf(msg,(char *)CONCAT22(0x297,_SS),
                              (char *)(ulong)CONCAT12(GCharLevelsInc,0x2410));
-      ovr_say(msgPtr,in_DL);
+      ovr_say(msgPtr,sayAttr);
     }
     else if (key == 0x2c00) {
       ovr_ovc41_usesAgntCount3();

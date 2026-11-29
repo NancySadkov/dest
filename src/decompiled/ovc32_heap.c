@@ -67,15 +67,15 @@ void __cdecl16far heapInit(void)
 
 {
   byte *corePtr;            /* coreleft's byte pointer */
-  int in_DX;
+  int stackTop;             /* DX at entry: the stack top, walked down to the heap */
   uint32_t packArg;         /* the caller's packed argument */
   long *retStorage;
   
   retStorage = (long *)((ulong)packArg >> 0x10);
   corePtr = (byte *)coreleft(retStorage);
-  in_DX = in_DX - (uint)(corePtr < (byte *)__C0_ASM_CopyRight);
-  farmalloc((far_t *)(corePtr + -4),CONCAT22(retStorage,in_DX));
-  HeapMin = in_DX + 1;
+  stackTop = stackTop - (uint)(corePtr < (byte *)__C0_ASM_CopyRight);
+  farmalloc((far_t *)(corePtr + -4),CONCAT22(retStorage,stackTop));
+  HeapMin = stackTop + 1;
   *(int *)0x0 = *(int *)0x0 + -1;
   *(uint16_t *)((int)(uint32_t *)&_DATA + 2) = 0;
   *(uint16_t *)((byte *)__C0_ASM_CopyRight + 4) = HeapMin;
@@ -355,7 +355,7 @@ void __cdecl16far heapFree(far_t ptr)
 {
   uint16_t dseg;
   bool badPtr;
-  uint16_t in_DX;
+  uint16_t freeSeg;          /* DX at entry: the segment being freed */
   uint16_t diArg;           /* the value the image leaves in DI */
   int ofsDelta;             /* the block's size, accumulated across the merge test */
   uint16_t linkSeg;         /* the free-list segment being relinked */
@@ -370,19 +370,19 @@ void __cdecl16far heapFree(far_t ptr)
       ovr_biosReadKey();
     }
     else {
-      if ((in_DX + ofsDelta < HeapMax) && (*(int *)((int)(uint32_t *)&_DATA + 2) == 0)) {
+      if ((freeSeg + ofsDelta < HeapMax) && (*(int *)((int)(uint32_t *)&_DATA + 2) == 0)) {
         ofsDelta = ofsDelta + *(int *)0x0;
       }
       linkSeg = dseg;
-      if ((dseg != in_DX) && (*(int *)((int)(uint32_t *)&_DATA + 2) == 0)) {
+      if ((dseg != freeSeg) && (*(int *)((int)(uint32_t *)&_DATA + 2) == 0)) {
         ofsDelta = ofsDelta + *(int *)0x0;
         linkSeg = *(uint16_t *)((byte *)__C0_ASM_CopyRight + 4);
-        in_DX = dseg;
+        freeSeg = dseg;
       }
       *(uint16_t *)((byte *)__C0_ASM_CopyRight + 4) = linkSeg;
       *(uint16_t *)((int)(uint32_t *)&_DATA + 2) = 0;
       *(int *)0x0 = ofsDelta;
-      heapFreeSub(in_DX);
+      heapFreeSub(freeSeg);
     }
   }
   return;

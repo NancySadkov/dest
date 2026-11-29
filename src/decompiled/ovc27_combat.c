@@ -829,12 +829,12 @@ uint __cdecl16far ovc27_spellHalfDamage(agnt_t far *agnt)
 uint __cdecl16far ovc27_breathHalfDamage(agnt_t far *agnt)
 
 {
-  uint in_AX;
+  uint axIn;                /* AX at entry, only its high byte survives */
   char *statusPtr;          /* ovr_agnt_statusText's result */
   char *msgPtr;             /* ovr_stsprintf's result, handed to uiNotify */
   uint8_t *stashPtr;        /* ovr_ovc15_usesStshRealloc's buffer */
   uint result;               /* the value every return path produces */
-  uint16_t in_DX;
+  uint16_t dxVal;           /* DX at entry, passed through to the helpers */
   char *textSeg;            /* the segment of the local text buffer */
   uint16_t blitSeg;         /* GSavedBlitSeg */
   uint8_t text;
@@ -846,14 +846,14 @@ uint __cdecl16far ovc27_breathHalfDamage(agnt_t far *agnt)
       (0xe < (((entity_t *)agnt->entity)->base).level)))) {
     blitSeg = GSavedBlitSeg;
     statusPtr = ovr_agnt_statusText(agnt,(char *)CONCAT22(&text,textSeg),0);
-    stashPtr = ovr_ovc15_usesStshRealloc(statusPtr,in_DX,blitSeg,0,0,0,0,0);
+    stashPtr = ovr_ovc15_usesStshRealloc(statusPtr,dxVal,blitSeg,0,0,0,0,0);
     msgPtr = ovr_stsprintf(msg,(char *)CONCAT22(0x5be1,_SS),
-                           (char *)CONCAT22(stashPtr,(char *)0x26510),in_DX);
-    ovr_uiNotify(msgPtr,in_DX,0);
+                           (char *)CONCAT22(stashPtr,(char *)0x26510),dxVal);
+    ovr_uiNotify(msgPtr,dxVal,0);
     result = CONCAT11((char)((uint)msgPtr >> 8),1);
   }
   else {
-    result = in_AX & 0xff00;
+    result = axIn & 0xff00;
   }
   return result;
 }

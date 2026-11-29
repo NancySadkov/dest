@@ -465,7 +465,7 @@ void __cdecl16far sfxInit(void)
   far_t handle;
   bool installed;           /* whether the driver reports itself installed */
   undefined1 extraout_AH;
-  uint8_t *in_DX;
+  uint8_t *drvSegPtr;        /* the driver record's segment half from DX */
   int recOfs;
   int sizeArg;              /* the driver's reported size, from SI */
   uint16_t recSeg;
@@ -494,13 +494,13 @@ void __cdecl16far sfxInit(void)
       recSeg = (uint16_t)
               ((ulong)*(uint32_t *)((uint16_t *)&ibmsndComOfs + sizeArg * 2) >> 0x10);
       recOfs = (int)*(uint32_t *)((uint16_t *)&ibmsndComOfs + sizeArg * 2);
-      SfxGfxSeg = (uint16_t)in_DX;   /* hand fix: segment is 16-bit */
+      SfxGfxSeg = (uint16_t)drvSegPtr;   /* hand fix: segment is 16-bit */
       DIGHandle.ofs =
            audio_usesAlignToSeg
-                     ((uint8_t *)CONCAT22(*(uint16_t *)(recOfs + 5),in_DX),*(uint16_t *)(recOfs + 7)
+                     ((uint8_t *)CONCAT22(*(uint16_t *)(recOfs + 5),drvSegPtr),*(uint16_t *)(recOfs + 7)
                       ,size);
-      DIGHandle.seg = (uint16_t)in_DX;
-      audio_parseHexDigit((char *)CONCAT22(in_DX,DIGHandle.ofs),CFG_Irq);
+      DIGHandle.seg = (uint16_t)drvSegPtr;
+      audio_parseHexDigit((char *)CONCAT22(drvSegPtr,DIGHandle.ofs),CFG_Irq);
       ovr_ovc20_compute1((char *)((uint16_t *)&ibmsndComOfs)[sizeArg * 2],
                          (char)((uint16_t *)&ibmsndComSeg)[sizeArg * 2]);
       installed = audio_init(DIGHandle.seg);
