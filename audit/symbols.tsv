@@ -1947,7 +1947,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 22a6:0133	OVR01	ovr_unrle	Function	false
 22a6:0138	OVR01	ovr_driver_scan1	Function	false
 22a6:013d	OVR01	ovr_masked_memcpy	Function	false
-22bb:0020	OVR02	ovr_draw_usesBlitLoadRleGfx	Function	false
+22bb:0020	OVR02	ovr_draw_crossBlitUnderMouse	Function	false
 22bb:0025	OVR02	ovr_draw_flushCrossBlit	Function	false
 22bb:002a	OVR02	ovr_draw_compute3	Function	false
 22bb:002f	OVR02	ovr_draw_textArena	Function	false
@@ -1961,7 +1961,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 22bb:005c	OVR02	ovr_draw_toolbarLabels	Function	false
 22bb:0061	OVR02	ovr_draw_textTalkwin9Lbm	Function	false
 22bb:007a	OVR02	ovr_gameProcessKey	Function	false
-22bb:007f	OVR02	ovr_draw_usesBlitLoadRleGfx3	Function	false
+22bb:007f	OVR02	ovr_draw_menuRowPanel	Function	false
 22bb:0084	OVR02	ovr_draw_menuCursor	Function	false
 22c4:0025	OVR03	ovr_stshProcessFontSub	Function	false
 22c4:002a	OVR03	ovr_blitLetter	Function	false
@@ -2026,13 +2026,13 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 22e3:0093	OVR09	ovr_clearEntities	Function	false
 22e3:0098	OVR09	ovr_init_getMapCell	Function	false
 22e3:009d	OVR09	ovr_init_setMapCell	Function	false
-22e3:00ac	OVR09	ovr_init_usesRandBelow	Function	false
+22e3:00ac	OVR09	ovr_init_pickDirection	Function	false
 22ef:002a	OVR10	ovr_constr_checkPlacement	Function	false
 22ef:0034	OVR10	ovr_constr_redrawBattleView	Function	false
 22ef:0039	OVR10	ovr_constr_flushDirtyRects	Function	false
 22ef:003e	OVR10	ovr_blitRect	Function	false
 22ef:0048	OVR10	ovr_constr_usesBlitRect4	Function	false
-22ef:004d	OVR10	ovr_constr_usesScreenOriginY	Function	false
+22ef:004d	OVR10	ovr_constr_drawSquare	Function	false
 22ef:0057	OVR10	ovr_constr_compute1	Function	false
 22ef:005c	OVR10	ovr_constr_blitRowObjects	Function	false
 22ef:0061	OVR10	ovr_constr_placementQuality	Function	false
@@ -2081,7 +2081,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 230c:002f	OVR13	ovr_ovc13_usesBlitLoadRleGfx3	Function	false
 230c:0034	OVR13	ovr_ovc13_usesBlitRect	Function	false
 230c:0039	OVR13	ovr_ovc13_blitAnimFrame	Function	false
-230c:004d	OVR13	ovr_ovc13_usesMiceBlitRect	Function	false
+230c:004d	OVR13	ovr_ovc13_flashPalette	Function	false
 2315:0020	OVR14	ovr_attact_refreshAgentState	Function	false
 2315:0025	OVR14	ovr_attact_findSquareRecord	Function	false
 2315:002a	OVR14	ovr_clearSquareRecords	Function	false
@@ -2094,7 +2094,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 2315:004d	OVR14	ovr_attact_compute2	Function	false
 2315:0052	OVR14	ovr_attact_compute3_2	Function	false
 2315:0057	OVR14	ovr_attact_usesRandBelow	Function	false
-2315:005c	OVR14	ovr_attact_usesSquareRecCount	Function	false
+2315:005c	OVR14	ovr_attact_lookupSquareRecord	Function	false
 2315:0061	OVR14	ovr_attact_usesGMapFlags	Function	false
 2315:006b	OVR14	ovr_attact_canPlaceUnit	Function	false
 2315:0070	OVR14	ovr_attact_usesEntityCount	Function	false
@@ -5235,7 +5235,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 2e25:03d9	OVC02_draw.c	L_draw_2e25_025a_03D9	Label	false
 2e25:043c	OVC02_draw.c	L_draw_2e25_025a_043C	Label	false
 2e25:045b	OVC02_draw.c	end	Label	false
-2e25:046b	OVC02_draw.c	draw_usesBlitLoadRleGfx	Function	false
+2e25:046b	OVC02_draw.c	draw_crossBlitUnderMouse	Function	false
 2e25:047b	OVC02_draw.c	L_draw_2e25_046b_047B	Label	false
 2e25:048e	OVC02_draw.c	L_draw_2e25_046b_048E	Label	false
 2e25:049c	OVC02_draw.c	L_draw_2e25_046b_049C	Label	false
@@ -5319,7 +5319,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 2e25:0ee7	OVC02_draw.c	L_draw_2e25_0d35_0EE7	Label	false
 2e25:0eef	OVC02_draw.c	L_draw_2e25_0d35_0EEF	Label	false
 2e25:0ef9	OVC02_draw.c	L_draw_2e25_0d35_0EF9	Label	false
-2e25:0efd	OVC02_draw.c	draw_usesBlitLoadRleGfx3	Function	false
+2e25:0efd	OVC02_draw.c	draw_menuRowPanel	Function	false
 2e25:0f18	OVC02_draw.c	L_draw_2e25_0efd_0F18	Label	false
 2e25:10c3	OVC02_draw.c	L_draw_2e25_0efd_10C3	Label	false
 2e25:10c7	OVC02_draw.c	draw_menuCursor	Function	false
@@ -6187,7 +6187,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 3381:24b4	OVC09_init.c	L_init_3381_2452_24B4	Label	false
 3381:24b7	OVC09_init.c	L_init_3381_2452_24B7	Label	false
 3381:24bf	OVC09_init.c	L_init_3381_2452_24BF	Label	false
-3381:24c3	OVC09_init.c	init_usesRandBelow	Function	false
+3381:24c3	OVC09_init.c	init_pickDirection	Function	false
 3381:2508	OVC09_init.c	L_init_3381_24c3_2508	Label	false
 3381:251c	OVC09_init.c	L_init_3381_24c3_251C	Label	false
 3381:2533	OVC09_init.c	L_init_3381_24c3_2533	Label	false
@@ -6278,7 +6278,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 36ce:01a1	OVC10_constr.c	L_constr_36ce_0159_01A1	Label	false
 36ce:01a6	OVC10_constr.c	L_constr_36ce_0159_01A6	Label	false
 36ce:0238	OVC10_constr.c	L_constr_36ce_0159_0238	Label	false
-36ce:023c	OVC10_constr.c	constr_usesSmoothPrev2	Function	false
+36ce:023c	OVC10_constr.c	constr_recomputeSmoothPrev	Function	false
 36ce:0277	OVC10_constr.c	L_constr_36ce_023c_0277	Label	false
 36ce:027f	OVC10_constr.c	L_constr_36ce_023c_027F	Label	false
 36ce:0297	OVC10_constr.c	L_constr_36ce_023c_0297	Label	false
@@ -6301,7 +6301,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 36ce:04c4	OVC10_constr.c	constr_compute2	Function	false
 36ce:04d3	OVC10_constr.c	L_constr_36ce_04c4_04D3	Label	false
 36ce:04e7	OVC10_constr.c	L_constr_36ce_04c4_04E7	Label	false
-36ce:04e9	OVC10_constr.c	constr_usesScreenOriginY	Function	false
+36ce:04e9	OVC10_constr.c	constr_drawSquare	Function	false
 36ce:04fe	OVC10_constr.c	L_constr_36ce_04e9_04FE	Label	false
 36ce:0512	OVC10_constr.c	L_constr_36ce_04e9_0512	Label	false
 36ce:0527	OVC10_constr.c	L_constr_36ce_04e9_0527	Label	false
@@ -6322,7 +6322,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 36ce:0981	OVC10_constr.c	L_constr_36ce_08ee_0981	Label	false
 36ce:0982	OVC10_constr.c	L_constr_36ce_08ee_0982	Label	false
 36ce:0991	OVC10_constr.c	L_constr_36ce_08ee_0991	Label	false
-36ce:0995	OVC10_constr.c	constr_usesAgnt_clear	Function	false
+36ce:0995	OVC10_constr.c	constr_drawPieceIcons	Function	false
 36ce:09ce	OVC10_constr.c	L_constr_36ce_0995_09CE	Label	false
 36ce:0a0b	OVC10_constr.c	L_constr_36ce_0995_0A0B	Label	false
 36ce:0a6a	OVC10_constr.c	L_constr_36ce_0995_0A6A	Label	false
@@ -6405,7 +6405,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 36ce:1db4	OVC10_constr.c	constr_flushDirtyRects	Function	false
 36ce:1e76	OVC10_constr.c	constr_usesBlitRect3	Function	false
 36ce:1efc	OVC10_constr.c	constr_usesBlitRect4	Function	false
-36ce:1f99	OVC10_constr.c	constr_usesBlitGfxRect2	Function	false
+36ce:1f99	OVC10_constr.c	constr_drawTiles	Function	false
 36ce:1fc5	OVC10_constr.c	L_constr_36ce_1f99_1FC5	Label	false
 36ce:2029	OVC10_constr.c	L_constr_36ce_1f99_2029	Label	false
 36ce:207c	OVC10_constr.c	L_constr_36ce_1f99_207C	Label	false
@@ -6853,7 +6853,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 3d16:0000	OVC13	ovc13_blitAnimFrame	Function	false
 3d16:002e	OVC13	L_OVC13_3d16_0000_002E	Label	false
 3d16:0059	OVC13	L_OVC13_3d16_0000_0059	Label	false
-3d16:005b	OVC13	ovc13_usesMiceBlitRect	Function	false
+3d16:005b	OVC13	ovc13_flashPalette	Function	false
 3d16:009a	OVC13	L_OVC13_3d16_005b_009A	Label	false
 3d16:00a4	OVC13	L_OVC13_3d16_005b_00A4	Label	false
 3d16:0126	OVC13	L_OVC13_3d16_005b_0126	Label	false
@@ -7046,7 +7046,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 3f0b:004b	OVC14_attact.c	L_attact_3f0b_0000_004B	Label	false
 3f0b:0078	OVC14_attact.c	L_attact_3f0b_0000_0078	Label	false
 3f0b:007a	OVC14_attact.c	L_attact_3f0b_0000_007A	Label	false
-3f0b:007e	OVC14_attact.c	attact_usesGMapFlags2	Function	false
+3f0b:007e	OVC14_attact.c	attact_cellHasFlags	Function	false
 3f0b:00a1	OVC14_attact.c	L_attact_3f0b_007e_00A1	Label	false
 3f0b:00a5	OVC14_attact.c	L_attact_3f0b_007e_00A5	Label	false
 3f0b:00d2	OVC14_attact.c	L_attact_3f0b_007e_00D2	Label	false
@@ -7090,7 +7090,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 3f0b:053c	OVC14_attact.c	L_attact_3f0b_0451_053C	Label	false
 3f0b:0540	OVC14_attact.c	attact_textAbnormalProgramTermination	Function	false
 3f0b:057a	OVC14_attact.c	clearSquareRecords	Function	false
-3f0b:0585	OVC14_attact.c	attact_usesSquareRecCount	Function	false
+3f0b:0585	OVC14_attact.c	attact_lookupSquareRecord	Function	false
 3f0b:0594	OVC14_attact.c	L_attact_3f0b_0585_0594	Label	false
 3f0b:05cf	OVC14_attact.c	L_attact_3f0b_0585_05CF	Label	false
 3f0b:05d0	OVC14_attact.c	L_attact_3f0b_0585_05D0	Label	false

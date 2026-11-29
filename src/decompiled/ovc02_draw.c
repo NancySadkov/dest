@@ -229,7 +229,7 @@ void __cdecl16far draw_textTalkwin9Lbm(void)
 
 /* [R4] calls ovr_blitLoadRleGfx */
 
-void __cdecl16far draw_usesBlitLoadRleGfx(void)
+void __cdecl16far draw_crossBlitUnderMouse(void)
 
 {
   far_t gfx;
@@ -414,7 +414,7 @@ void __cdecl16far draw_usesPrintf(void)
   if (DebugVerbose) {
     printf("%d \r",GGameState);
   }
-  draw_usesBlitLoadRleGfx();
+  draw_crossBlitUnderMouse();
   GGameState = 2;
   if (DebugVerbose != false) {
     printf("%d \r",GGameState);
@@ -432,7 +432,7 @@ void __cdecl16far draw_usesPrintf(void)
     if (DebugVerbose != false) {
       printf("%d \r",GGameState);
     }
-    ovr_ovc13_usesMiceBlitRect();
+    ovr_ovc13_flashPalette();
     GGameState = 6;
     if (DebugVerbose != false) {
       printf("%d \r",GGameState);
@@ -638,7 +638,7 @@ uint16_t __cdecl16far draw_usesGameProcessKey(void)
 
 /* [R4] calls ovr_blitLoadRleGfx */
 
-void __cdecl16far draw_usesBlitLoadRleGfx3(int menuIndex)
+void __cdecl16far draw_menuRowPanel(int menuIndex)
 
 {
   int row1;
@@ -717,7 +717,7 @@ void __cdecl16far draw_menuCursor(int x,int y)
   ovr_driver_drawLine((uint8_t *)(x + 0xf3),y + 0x3b,(uint8_t *)(far_t *)(GUnitDescriptions + 0x10),0x57,SpecialColors[4],TextBlitDstSeg,0,0,0);
   ovr_driver_drawLine((uint8_t *)(x + 0xf3),y + 0x3b,(uint8_t *)(far_t *)(GUnitDescriptions + 2),0x57,SpecialColors[5],TextBlitDstSeg,0,0,0);
   ovr_driver_fillRect(x + 0xf3,y + 0x3b,x + 0xf3,y + 0x3b,0x6c,TextBlitDstSeg,0,0,0,0,0);
-  draw_usesBlitLoadRleGfx3((uint)GMenuItem);
+  draw_menuRowPanel((uint)GMenuItem);
   return;
 }
 

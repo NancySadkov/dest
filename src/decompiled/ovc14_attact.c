@@ -47,7 +47,7 @@ uint __cdecl16far attact_usesGMapFlags(uint x,int y,uint16_t arg3)
 
 /* [R6] touches GMapFlags */
 
-uint __cdecl16far attact_usesGMapFlags2(int x,int y)
+uint __cdecl16far attact_cellHasFlags(int x,int y)
 
 {
   uint bound;               /* x + 1, then y + 1, the range test */
@@ -120,11 +120,11 @@ uint __cdecl16far attact_isTerrainFlat(int x,int y)
 uint16_t __cdecl16far attact_canPlaceUnit(int x,int y)
 
 {
-  uint mapFlags;            /* attact_usesGMapFlags2's result */
+  uint mapFlags;            /* attact_cellHasFlags's result */
   uint flatRes;             /* attact_isTerrainFlat's verdict */
   uint16_t result;          /* the value every return path produces */
   
-  mapFlags = attact_usesGMapFlags2(x,y);
+  mapFlags = attact_cellHasFlags(x,y);
   if ((mapFlags & 0xff) == 0) {
     result = 0;
   }
@@ -294,7 +294,7 @@ void __cdecl16far clearSquareRecords(void)
 
 /* [R6] touches SquareRecCount */
 
-int __cdecl16far attact_usesSquareRecCount(int x,int y)
+int __cdecl16far attact_lookupSquareRecord(int x,int y)
 
 {
   uint recIdx;              /* 0 .. SquareRecCount, the record being matched */

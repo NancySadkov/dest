@@ -382,7 +382,7 @@ void __cdecl16far ovc23_textBuildThfres01Lbm(far_t dst)
     sq = sq + 1;
   }
   if (drew) {
-    ovr_constr_usesScreenOriginY(dst.ofs,dst.seg,0);
+    ovr_constr_drawSquare(dst.ofs,dst.seg,0);
   }
   return;
 }

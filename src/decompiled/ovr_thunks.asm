@@ -67,7 +67,7 @@ _DATA ends
     extrn _unrle:far
     extrn _driver_scan1:far
     extrn _masked_memcpy:far
-    extrn _draw_usesBlitLoadRleGfx:far
+    extrn _draw_crossBlitUnderMouse:far
     extrn _draw_flushCrossBlit:far
     extrn _draw_compute3:far
     extrn _draw_textArena:far
@@ -81,7 +81,7 @@ _DATA ends
     extrn _draw_toolbarLabels:far
     extrn _draw_textTalkwin9Lbm:far
     extrn _gameProcessKey:far
-    extrn _draw_usesBlitLoadRleGfx3:far
+    extrn _draw_menuRowPanel:far
     extrn _draw_menuCursor:far
     extrn _stshProcessFontSub:far
     extrn _blitLetter:far
@@ -146,13 +146,13 @@ _DATA ends
     extrn _clearEntities:far
     extrn _init_getMapCell:far
     extrn _init_setMapCell:far
-    extrn _init_usesRandBelow:far
+    extrn _init_pickDirection:far
     extrn _constr_checkPlacement:far
     extrn _constr_redrawBattleView:far
     extrn _constr_flushDirtyRects:far
     extrn _blitRect:far
     extrn _constr_usesBlitRect4:far
-    extrn _constr_usesScreenOriginY:far
+    extrn _constr_drawSquare:far
     extrn _constr_compute1:far
     extrn _constr_blitRowObjects:far
     extrn _constr_placementQuality:far
@@ -201,7 +201,7 @@ _DATA ends
     extrn _ovc13_usesBlitLoadRleGfx3:far
     extrn _ovc13_usesBlitRect:far
     extrn _ovc13_blitAnimFrame:far
-    extrn _ovc13_usesMiceBlitRect:far
+    extrn _ovc13_flashPalette:far
     extrn _attact_refreshAgentState:far
     extrn _attact_findSquareRecord:far
     extrn _clearSquareRecords:far
@@ -214,7 +214,7 @@ _DATA ends
     extrn _attact_compute2:far
     extrn _attact_compute3:far
     extrn _attact_usesRandBelow:far
-    extrn _attact_usesSquareRecCount:far
+    extrn _attact_lookupSquareRecord:far
     extrn _attact_usesGMapFlags:far
     extrn _attact_canPlaceUnit:far
     extrn _attact_usesEntityCount:far
@@ -724,10 +724,10 @@ _ovr_masked_memcpy proc far
     jmp _masked_memcpy
 _ovr_masked_memcpy endp
 
-    public _ovr_draw_usesBlitLoadRleGfx
-_ovr_draw_usesBlitLoadRleGfx proc far
-    jmp _draw_usesBlitLoadRleGfx
-_ovr_draw_usesBlitLoadRleGfx endp
+    public _ovr_draw_crossBlitUnderMouse
+_ovr_draw_crossBlitUnderMouse proc far
+    jmp _draw_crossBlitUnderMouse
+_ovr_draw_crossBlitUnderMouse endp
 
     public _ovr_draw_flushCrossBlit
 _ovr_draw_flushCrossBlit proc far
@@ -794,10 +794,10 @@ _ovr_gameProcessKey proc far
     jmp _gameProcessKey
 _ovr_gameProcessKey endp
 
-    public _ovr_draw_usesBlitLoadRleGfx3
-_ovr_draw_usesBlitLoadRleGfx3 proc far
-    jmp _draw_usesBlitLoadRleGfx3
-_ovr_draw_usesBlitLoadRleGfx3 endp
+    public _ovr_draw_menuRowPanel
+_ovr_draw_menuRowPanel proc far
+    jmp _draw_menuRowPanel
+_ovr_draw_menuRowPanel endp
 
     public _ovr_draw_menuCursor
 _ovr_draw_menuCursor proc far
@@ -1119,10 +1119,10 @@ _ovr_init_setMapCell proc far
     jmp _init_setMapCell
 _ovr_init_setMapCell endp
 
-    public _ovr_init_usesRandBelow
-_ovr_init_usesRandBelow proc far
-    jmp _init_usesRandBelow
-_ovr_init_usesRandBelow endp
+    public _ovr_init_pickDirection
+_ovr_init_pickDirection proc far
+    jmp _init_pickDirection
+_ovr_init_pickDirection endp
 
     public _ovr_constr_checkPlacement
 _ovr_constr_checkPlacement proc far
@@ -1149,10 +1149,10 @@ _ovr_constr_usesBlitRect4 proc far
     jmp _constr_usesBlitRect4
 _ovr_constr_usesBlitRect4 endp
 
-    public _ovr_constr_usesScreenOriginY
-_ovr_constr_usesScreenOriginY proc far
-    jmp _constr_usesScreenOriginY
-_ovr_constr_usesScreenOriginY endp
+    public _ovr_constr_drawSquare
+_ovr_constr_drawSquare proc far
+    jmp _constr_drawSquare
+_ovr_constr_drawSquare endp
 
     public _ovr_constr_compute1
 _ovr_constr_compute1 proc far
@@ -1394,10 +1394,10 @@ _ovr_ovc13_blitAnimFrame proc far
     jmp _ovc13_blitAnimFrame
 _ovr_ovc13_blitAnimFrame endp
 
-    public _ovr_ovc13_usesMiceBlitRect
-_ovr_ovc13_usesMiceBlitRect proc far
-    jmp _ovc13_usesMiceBlitRect
-_ovr_ovc13_usesMiceBlitRect endp
+    public _ovr_ovc13_flashPalette
+_ovr_ovc13_flashPalette proc far
+    jmp _ovc13_flashPalette
+_ovr_ovc13_flashPalette endp
 
     public _ovr_attact_refreshAgentState
 _ovr_attact_refreshAgentState proc far
@@ -1459,10 +1459,10 @@ _ovr_attact_usesRandBelow proc far
     jmp _attact_usesRandBelow
 _ovr_attact_usesRandBelow endp
 
-    public _ovr_attact_usesSquareRecCount
-_ovr_attact_usesSquareRecCount proc far
-    jmp _attact_usesSquareRecCount
-_ovr_attact_usesSquareRecCount endp
+    public _ovr_attact_lookupSquareRecord
+_ovr_attact_lookupSquareRecord proc far
+    jmp _attact_lookupSquareRecord
+_ovr_attact_lookupSquareRecord endp
 
     public _ovr_attact_usesGMapFlags
 _ovr_attact_usesGMapFlags proc far

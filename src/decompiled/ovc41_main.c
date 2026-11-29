@@ -901,7 +901,7 @@ void __cdecl16far ovc41_teardownGame(char playSound)
   TextBlitDstSeg = 0xa000;
   if (GameRunning == false) {
     for (menuIndex = 0; menuIndex < 5; menuIndex = menuIndex + 1) {
-      ovr_draw_usesBlitLoadRleGfx3(menuIndex);
+      ovr_draw_menuRowPanel(menuIndex);
       ovr_draw_menuRowBar(menuIndex,0xa000);
     }
     GGameState = 0xe;
@@ -962,7 +962,7 @@ void __cdecl16far ovc41_enterLeaderView(void)
   ovr_attact_findSquareRecord();
   TextBlitDstSeg = 0xa000;
   for (menuIndex = 0; menuIndex < 5; menuIndex = menuIndex + 1) {
-    ovr_draw_usesBlitLoadRleGfx3(menuIndex);
+    ovr_draw_menuRowPanel(menuIndex);
     ovr_draw_menuRowBar(menuIndex,0xa000);
   }
   ovr_ovc18_showLeaderView();

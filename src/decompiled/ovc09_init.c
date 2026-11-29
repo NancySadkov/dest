@@ -1228,7 +1228,7 @@ uint16_t __cdecl16far init_compute2(int x,int y,byte direction)
 /* [R4] calls ovr_randBelow */
 
 uint16_t __cdecl16far
-init_usesRandBelow(int16_t x,int16_t y,uint8_t dir,uint8_t *lastDir,uint8_t *sameDirCount)
+init_pickDirection(int16_t x,int16_t y,uint8_t dir,uint8_t *lastDir,uint8_t *sameDirCount)
 
 {
   uint8_t tryDirLow;        /* packedDir & 0xff, the candidate direction */
@@ -1460,7 +1460,7 @@ void __cdecl16far init_seedRandomEdges(void)
         flagWordPtr = (uint16_t *)((*flags)[y] + x);
         *flagWordPtr = *flagWordPtr | 3;
       }
-      randVal = init_usesRandBelow(x,y,prevDir,&lastDir,
+      randVal = init_pickDirection(x,y,prevDir,&lastDir,
                                    (uint8_t *)CONCAT22(&sameDirCount,_SS));
       dir = (byte)randVal;
       if (((dir == 0xff) || (prevDir == (dir ^ 2))) ||

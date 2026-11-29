@@ -29,7 +29,7 @@ void __cdecl16far ovc13_blitAnimFrame(void)
 
 
 /* 3d16:005b */
-void __cdecl16far ovc13_usesMiceBlitRect(void)
+void __cdecl16far ovc13_flashPalette(void)
 
 {
   undefined1 stk_ffe2;   /* stack slot ffe2 */

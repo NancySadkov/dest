@@ -1630,7 +1630,7 @@ void __cdecl16far stats_openCastlePanel(void)
   TextBlitDstSeg = 0xa000;
   ovr_ovc28_textHalflingCastle();
   for (menuIndex = 0; menuIndex < 5; menuIndex = menuIndex + 1) {
-    ovr_draw_usesBlitLoadRleGfx3(menuIndex);
+    ovr_draw_menuRowPanel(menuIndex);
     ovr_draw_menuRowBar(menuIndex,0xa000);
   }
   mapViewActive = 0xff;

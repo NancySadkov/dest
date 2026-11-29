@@ -1747,7 +1747,7 @@ void __cdecl16far upd_updateUnits(void)
               index = CONCAT11((char)((uint)bldTypePtr >> 8),partySlot);
               pctSeg = _SS;
               remainderSeg = _SS;
-              tableOfs = ovr_attact_usesSquareRecCount(entX,entY);
+              tableOfs = ovr_attact_lookupSquareRecord(entX,entY);
               table.seg = randVal;
               table.ofs = tableOfs;
               pctOut.seg = pctSeg;

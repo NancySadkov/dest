@@ -48,7 +48,7 @@
 /* 22a6:0133 -> unrle */
 /* 22a6:0138 -> driver_scan1 */
 /* 22a6:013d -> masked_memcpy */
-/* 22bb:0020 -> draw_usesBlitLoadRleGfx */
+/* 22bb:0020 -> draw_crossBlitUnderMouse */
 /* 22bb:0025 -> draw_flushCrossBlit */
 /* 22bb:002a -> draw_compute3 */
 /* 22bb:002f -> draw_textArena */
@@ -62,7 +62,7 @@
 /* 22bb:005c -> draw_toolbarLabels */
 /* 22bb:0061 -> draw_textTalkwin9Lbm */
 /* 22bb:007a -> gameProcessKey */
-/* 22bb:007f -> draw_usesBlitLoadRleGfx3 */
+/* 22bb:007f -> draw_menuRowPanel */
 /* 22bb:0084 -> draw_menuCursor */
 /* 22c4:0025 -> stshProcessFontSub */
 /* 22c4:002a -> blitLetter */
@@ -127,13 +127,13 @@
 /* 22e3:0093 -> clearEntities */
 /* 22e3:0098 -> init_getMapCell */
 /* 22e3:009d -> init_setMapCell */
-/* 22e3:00ac -> init_usesRandBelow */
+/* 22e3:00ac -> init_pickDirection */
 /* 22ef:002a -> constr_checkPlacement */
 /* 22ef:0034 -> constr_redrawBattleView */
 /* 22ef:0039 -> constr_flushDirtyRects */
 /* 22ef:003e -> blitRect */
 /* 22ef:0048 -> constr_usesBlitRect4 */
-/* 22ef:004d -> constr_usesScreenOriginY */
+/* 22ef:004d -> constr_drawSquare */
 /* 22ef:0057 -> constr_compute1 */
 /* 22ef:005c -> constr_blitRowObjects */
 /* 22ef:0061 -> constr_placementQuality */
@@ -182,7 +182,7 @@
 /* 230c:002f -> ovc13_usesBlitLoadRleGfx3 */
 /* 230c:0034 -> ovc13_usesBlitRect */
 /* 230c:0039 -> ovc13_blitAnimFrame */
-/* 230c:004d -> ovc13_usesMiceBlitRect */
+/* 230c:004d -> ovc13_flashPalette */
 /* 2315:0020 -> attact_refreshAgentState */
 /* 2315:0025 -> attact_findSquareRecord */
 /* 2315:002a -> clearSquareRecords */
@@ -195,7 +195,7 @@
 /* 2315:004d -> attact_compute2 */
 /* 2315:0052 -> attact_compute3 */
 /* 2315:0057 -> attact_usesRandBelow */
-/* 2315:005c -> attact_usesSquareRecCount */
+/* 2315:005c -> attact_lookupSquareRecord */
 /* 2315:0061 -> attact_usesGMapFlags */
 /* 2315:006b -> attact_canPlaceUnit */
 /* 2315:0070 -> attact_usesEntityCount */

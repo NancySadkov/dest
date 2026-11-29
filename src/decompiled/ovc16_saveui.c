@@ -35,8 +35,8 @@ uint16_t __cdecl16far uiReadKey2(void)
        (*(int far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs) != startTick)) {
       prevTick = *(int far *)((uint8_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs) +  2);
       startTick = *(int far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs);
-      ovr_draw_usesBlitLoadRleGfx();
-      ovr_ovc13_usesMiceBlitRect();
+      ovr_draw_crossBlitUnderMouse();
+      ovr_ovc13_flashPalette();
     }
     keyAvail = ovr_biosKeyAvail();
     if ((char)keyAvail != '\0') break;

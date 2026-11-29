@@ -153,7 +153,7 @@ uint __cdecl16far keyprocessor_handleCursorKeys(uint16_t *cursorX,uint16_t *curs
   uint coord;
   uint16_t keyCheck;
   
-  ovr_ovc13_usesMiceBlitRect();
+  ovr_ovc13_flashPalette();
   key = ovr_biosKeyAvail();
   if ((char)key == '\0') goto L_keyprocessor_6616_03bd_0684;
   key = ovr_gameProcessKey();

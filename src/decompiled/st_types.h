@@ -351,7 +351,7 @@ struct grec_t {
 typedef struct squarerec_t squarerec_t, *Psquarerec_t;
 
 struct squarerec_t {
-    word x; /* Square x, compared with the requested x in attact_usesSquareRecCount / unit_usesAlignUp42. */
+    word x; /* Square x, compared with the requested x in attact_lookupSquareRecord / unit_usesAlignUp42. */
     word y; /* Square y, compared with the requested y in the same readers. */
     byte reserved[15]; /* Copied with the whole 0x13-byte record (memcpy/fmemmove) but no individual reader in the recovered code. */
 };

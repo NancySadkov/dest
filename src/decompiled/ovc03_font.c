@@ -424,7 +424,7 @@ uint16_t __cdecl16far inputUpdate(ulong msg_delay)
       InputEventTime.hi = *(uint16_t far *)((uint8_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs) +  2);
       tickNow = *(uint16_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs);
       InputEventTime.lo = tickNow;
-      ovr_draw_usesBlitLoadRleGfx();
+      ovr_draw_crossBlitUnderMouse();
     }
     lVar6 = (ulong)longHi << 0x10;
     housing = ovr_draw_textProvidesMoreHousing();
@@ -486,7 +486,7 @@ uint __cdecl16far font_usesMiceBlitRect(byte msgDelay)
          (*(uint16_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs) != InputEventTime.lo)) {
         InputEventTime.hi = *(uint16_t far *)((uint8_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs) +  2);
         InputEventTime.lo = *(uint16_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs);
-        ovr_draw_usesBlitLoadRleGfx();
+        ovr_draw_crossBlitUnderMouse();
       }
       housing = ovr_draw_textProvidesMoreHousing();
       result = CONCAT11(extraout_AH,housing);

@@ -112,7 +112,7 @@ byte __cdecl16far constr_setHighlightAtOffset(int dx,int dy,uint16_t arg3)
 
 /* [R6] touches SmoothPrev */
 
-void __cdecl16far constr_usesSmoothPrev2(void)
+void __cdecl16far constr_recomputeSmoothPrev(void)
 
 {
   int minVal;
@@ -308,7 +308,7 @@ constr_compute2(uint8_t cornerA,uint8_t cornerB,uint8_t cornerC,byte flags,byte 
 
 /* [R6] touches ScreenOriginY, GfxRndSeed */
 
-void __cdecl16far constr_usesScreenOriginY(uint16_t rect,uint16_t type,uint16_t arg3)
+void __cdecl16far constr_drawSquare(uint16_t rect,uint16_t type,uint16_t arg3)
 
 {
   byte flags;
@@ -426,7 +426,7 @@ void __cdecl16far constr_blitRowObjects(brect_t *rect,uint16_t type)
 /* WARNING: Variable defined which should be unmapped: buf */
 /* [R4] calls ovr_agnt_clear */
 
-void __cdecl16far constr_usesAgnt_clear(void)
+void __cdecl16far constr_drawPieceIcons(void)
 
 {
   uint16_t sqCol;
@@ -510,7 +510,7 @@ void __cdecl16far constr_usesAgnt_clear(void)
   F_SCOPY(far_from_u32((uint32_t)(0x24100745)),dst,6);
   if (GOngoingBattle == '\0') {
     ovr_ovc13_drawCells();
-    constr_usesSmoothPrev2();
+    constr_recomputeSmoothPrev();
     ovr_ovc23_textAdlibNone(diArg,siArg,(agnt_t far *)(*(uint16_t *)((uint8_t *)&(buf))));
     GGameState = 0x24;
     if (DebugVerbose != false) {
@@ -893,7 +893,7 @@ void __cdecl16far constr_usesAgnt_clear(void)
     if (DebugVerbose != false) {
       printf("%d \r",GGameState);
     }
-    constr_usesScreenOriginY(0x440,0x2410,0x10);
+    constr_drawSquare(0x440,0x2410,0x10);
     openCount = 0;
     blockedCount = 0;
     for (sq = rowMapSquareFirst[0]; (int)sq < (int)rowMapSquareEnd[0]; sq = sq + 1)
@@ -964,7 +964,7 @@ void __cdecl16far constr_usesAgnt_clear(void)
     ovr_attact_drawAverageBar();
   }
   else {
-    constr_usesBlitGfxRect2();
+    constr_drawTiles();
     ovr_ovc13_drawTerrainPanel();
     ovr_attact_drawAverageBar();
   }
@@ -991,7 +991,7 @@ void __cdecl16far constr_flushDirtyRects(void)
   ovr_alignToSeg(ptr);
   ovr_miceRestoreArea((brect_t *)BlitRects,0);
   ovr_miceRestoreArea((brect_t *)(BlitRects + 3),0);
-  constr_usesAgnt_clear();
+  constr_drawPieceIcons();
   ovr_miceBlitRect((brect_t *)BlitRects,0);
   blitRect((brect_t *)BlitRects,0);
   ovr_miceUpdate();
@@ -1024,7 +1024,7 @@ void __cdecl16far constr_usesBlitRect3(void)
   ptr.ofs = (uint16_t)pvVar1;
   ovr_alignToSeg(ptr);
   ovr_miceRestoreArea((brect_t *)(BlitRects + 3),0);
-  constr_usesBlitGfxRect2();
+  constr_drawTiles();
   ovr_miceBlitRect((brect_t *)(BlitRects + 3),0);
   blitRect((brect_t *)(BlitRects + 3),0);
   ovr_miceUpdate();
@@ -1054,7 +1054,7 @@ void __cdecl16far constr_usesBlitRect4(void)
   ptr.ofs = (uint16_t)pvVar1;
   ovr_alignToSeg(ptr);
   GGameState = 0x22;
-  constr_usesAgnt_clear();
+  constr_drawPieceIcons();
   GGameState = 0x23;
   blitRect((brect_t *)BlitRects,0);
   blitRect((brect_t *)(BlitRects + 3),0);
@@ -1073,7 +1073,7 @@ void __cdecl16far constr_usesBlitRect4(void)
 /* WARNING: Type propagation algorithm not settling */
 /* [R4] calls ovr_blitGfxRect */
 
-void __cdecl16far constr_usesBlitGfxRect2(void)
+void __cdecl16far constr_drawTiles(void)
 
 {
   uint16_t gfxSeg;
@@ -1150,7 +1150,7 @@ void __cdecl16far constr_usesBlitGfxRect2(void)
       ovr_blitGfxRect(gfx_03,0x22f - scrollOfs,7,(brect_t *)(BlitRects + 3),0x10,true,0,0,0,0,0,0);
     }
     ovr_driver_fillRect(0xef,0x1d,0x134,0x24,0xf0,BlitRects[3].seg,0,0,0,0,0);
-    constr_usesSmoothPrev2();
+    constr_recomputeSmoothPrev();
     for (dy = 2; sq = rowBandSquareFirst[0], -1 < dy; dy = dy + -1) {
       for (sq = ((uint16_t *)rowBandSquareFirst)[dy];
           (int)sq < (int)((uint16_t *)rowBandSquareEnd)[dy]; sq = sq + 1) {
