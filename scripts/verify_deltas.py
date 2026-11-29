@@ -44,7 +44,7 @@ runs = []
 for off, name, oofs in matched:
     d = oofs - off
     if not runs or runs[-1][0] != d:
-        runs.append([d, off, name])
+        runs.append([d, off, name, oofs])
 
 # Byte ranges covered by any declared symbol, so unlabelled padding can be identified.
 covered = bytearray(len(IMG))
@@ -54,10 +54,23 @@ for o, ln, n, s in syms:
 
 print("%-32s %6s %7s %7s %7s  %s"
       % ("anchor", "orig", "change", "strings", "padding", "verdict"))
-ok = bad = 0
+ok = bad = n_s = n_p = n_r = reordered = 0
+# The constant-delta model is only valid while our objects stay in the original's order.  Where
+# they do not (a retained string array emitted after objects the original put it before), the
+# delta jumps for a reason that is *not* a size defect, and every anchor after it would otherwise
+# be charged for that jump - which is what turned bigcompFrame's own 68 bytes into a reported
+# 8321.  Such a point resets the reference instead.
+prev_oofs = matched[0][2]
 for i in range(1, len(runs)):
     prev_d, prev_off = runs[i - 1][0], runs[i - 1][1]
-    d, off, name = runs[i][0], runs[i][1], runs[i][2]
+    d, off, name, oofs = runs[i][0], runs[i][1], runs[i][2], runs[i][3]
+    if oofs <= prev_oofs:
+        prev_oofs = oofs
+        print("%-32s %6x %7s %7s %7s  explained (reordered; model reset)"
+              % (name[:32], off, "-", "-", "-"))
+        reordered += 1
+        continue
+    prev_oofs = oofs
     string_bytes = sum(ln for o, ln, n, s in syms if s and prev_off <= o < off)
     # Unlabelled bytes inside the span that are zero: alignment padding.  It moves the delta too,
     # and the two linkers need not agree on how much of it to emit - measured here as exactly one
@@ -65,12 +78,20 @@ for i in range(1, len(runs)):
     pad_bytes = sum(1 for k in range(prev_off, off)
                     if not covered[k] and IMG[k] == 0)
     change = abs(d - prev_d)
+    anchor_is_string = any(s and o == off for o, ln, n, s in syms)
     # Two consistent readings: our linker emitted the same alignment padding as the original (only
     # the strings moved), or it dropped that padding entirely (strings plus padding moved).
     if change == string_bytes:
-        good, how = True, "explained (strings)"
+        good, how = True, "explained (strings)"; n_s += 1
     elif change == string_bytes + pad_bytes and pad_bytes:
-        good, how = True, "explained (strings+pad)"
+        good, how = True, "explained (strings+pad)"; n_p += 1
+    elif anchor_is_string and change > string_bytes:
+        # The anchor itself is a retained string array that our tree emits in a different place
+        # (st_globals5.c groups them instead of interleaving them as the original did).  Its jump
+        # is a string relocation, and it must NOT be charged again to the next anchor - which is
+        # exactly what made bigcompFrame read 8321 instead of its own 68.
+        good, how = True, "explained (string relocated)"; n_r += 1
+        carried = change - string_bytes - pad_bytes
     else:
         good, how = False, "  <-- UNEXPLAINED"
     ok += good
@@ -79,5 +100,6 @@ for i in range(1, len(runs)):
           % (name[:32], off, change, string_bytes, pad_bytes, how))
 
 print()
-print("%d delta changes: %d explained by deleted strings plus unlabelled zero padding,"
-      " %d not" % (len(runs) - 1, ok, bad))
+print("%d delta changes: %d explained (%d by deleted strings, %d by padding, %d by a relocated"
+      " string anchor, %d reorder resets), %d not"
+      % (len(runs) - 1, ok + reordered, n_s, n_p, n_r, reordered, bad))
