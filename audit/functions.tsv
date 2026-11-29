@@ -436,7 +436,7 @@ address	block	name	size	default
 2315:005c	OVR14	ovr_attact_lookupSquareRecord	5	false
 2315:0061	OVR14	ovr_attact_usesGMapFlags	5	false
 2315:006b	OVR14	ovr_attact_canPlaceUnit	5	false
-2315:0070	OVR14	ovr_attact_usesEntityCount	5	false
+2315:0070	OVR14	ovr_attact_markCursorEntities	5	false
 2315:0075	OVR14	ovr_attact_drawAverageBar	5	false
 2315:007a	OVR14	ovr_attact_initEntity	5	false
 2315:007f	OVR14	ovr_attact_reportEngagements	5	false
@@ -567,7 +567,7 @@ address	block	name	size	default
 2386:0020	OVR26	ovr_ovc26_usesStExit	5	false
 2386:0025	OVR26	ovr_ovc26_usesRandBelow	5	false
 2389:0020	OVR27	ovr_ovc27_spellNotice	5	false
-2389:0025	OVR27	ovr_ovc27_usesBlitGfxRect	5	false
+2389:0025	OVR27	ovr_ovc27_drawAimSprite	5	false
 2389:002a	OVR27	ovr_ovc27_textTakesHalfDamage3	5	false
 2389:002f	OVR27	ovr_ovc27_compute1	5	false
 2389:0034	OVR27	ovr_ovc27_compute2	5	false
@@ -591,7 +591,7 @@ address	block	name	size	default
 239b:0020	OVR30	ovr_ovc30_nextWave	5	false
 239b:0025	OVR30	ovr_ovc30_compute1	5	false
 239b:002a	OVR30	ovr_ovc30_textDivideError	5	false
-239b:0034	OVR30	ovr_ovc30_usesRandBelow2	5	false
+239b:0034	OVR30	ovr_ovc30_ditherUnitCells	5	false
 23a0:0020	OVR31	ovr_init_base	5	false
 23a0:0025	OVR31	ovr_read_cfg	5	false
 23a0:004d	OVR31	ovr_init_strong_sav	5	false
@@ -610,7 +610,7 @@ address	block	name	size	default
 23ac:0048	OVR33	ovr_stats_compute4	5	false
 23b6:0020	OVR34	ovr_unit_markVisibility	5	false
 23b6:0025	OVR34	ovr_ui_textDefineRegionCommand	5	false
-23b6:002a	OVR34	ovr_unit_usesGUnits	5	false
+23b6:002a	OVR34	ovr_unit_buildingValue	5	false
 23ba:0025	OVR35	ovr_bldng_strangeChar	5	false
 23ba:002a	OVR35	ovr_bldng_randomStrangeChar	5	false
 23ba:002f	OVR35	ovr_bldng_getClass	5	false
@@ -979,7 +979,7 @@ address	block	name	size	default
 3f0b:23ab	OVC14_attact.c	attact_usesAlignUp44	133	false
 3f0b:2430	OVC14_attact.c	attact_usesRandBelow	237	false
 3f0b:251d	OVC14_attact.c	attact_usesUpdSeason	416	false
-3f0b:26bd	OVC14_attact.c	attact_usesEntityCount	190	false
+3f0b:26bd	OVC14_attact.c	attact_markCursorEntities	190	false
 3f0b:277b	OVC14_attact.c	attact_usesEntityCount2	368	false
 3f0b:28eb	OVC14_attact.c	attact_usesAgntCount2	172	false
 3f0b:2997	OVC14_attact.c	attact_drawTimeOfDay	114	false
@@ -1126,7 +1126,7 @@ address	block	name	size	default
 4d05:17c7	OVC21_manage.c	manage_showSettlementScreen	110	false
 4d05:1835	OVC21_manage.c	manage_textHalflingCastle	744	false
 4d05:1b1d	OVC21_manage.c	manage_findFirstLeader	52	false
-4d05:1b51	OVC21_manage.c	manage_usesGLeaderCount3	157	false
+4d05:1b51	OVC21_manage.c	manage_findNextLeaderFor	157	false
 4d05:1bee	OVC21_manage.c	manage_settlementScreen	1052	false
 4d05:217a	OVC21_manage.c	litoa10	313	false
 4d05:22b3	OVC21_manage.c	manage_4d05_22cf_entry	28	false
@@ -1238,7 +1238,7 @@ address	block	name	size	default
 5ded:07d0	OVC27	ovc27_compute2	400	false
 5ded:0960	OVC27	ovc27_pickRandomTarget	165	false
 5ded:0a05	OVC27	ovc27_spellNotice	701	false
-5ded:0cc2	OVC27	ovc27_usesBlitGfxRect	784	false
+5ded:0cc2	OVC27	ovc27_drawAimSprite	784	false
 5ded:0fd2	OVC27	ovc27_spellHalfDamage	140	false
 5ded:105e	OVC27	ovc27_breathHalfDamage	140	false
 5ded:10ea	OVC27	ovc27_textTakesHalfDamage3	956	false
@@ -1274,7 +1274,7 @@ address	block	name	size	default
 619c:031d	OVC30	ovc30_compute1	28	false
 619c:0339	OVC30	ovc30_createLeader	620	false
 619c:05a5	OVC30	ovc30_textDivideError	1209	false
-619c:0a5e	OVC30	ovc30_usesRandBelow2	133	false
+619c:0a5e	OVC30	ovc30_ditherUnitCells	133	false
 6257:0000	OVC31	creat_wait_unlock	59	false
 6257:003b	OVC31	file_open_rdonly	60	false
 6257:0077	OVC31	ovc31_fileExists	40	false
@@ -1320,11 +1320,11 @@ address	block	name	size	default
 6386:22fd	OVC33_stats.c	stats_selectAgentAt	48	false
 6386:232d	OVC33_stats.c	stats_openCastlePanel	405	false
 6386:24c2	OVC33_stats.c	drawString	263	false
-6616:0000	OVC34_unit.c	unit_usesGUnits	216	false
+6616:0000	OVC34_unit.c	unit_buildingValue	216	false
 6616:00d8	OVC34_unit.c	unit_markVisibility	741	false
 6616:03bd	OVC34_unit.c	keyprocessor_handleCursorKeys	716	false
 6616:0689	OVC34_unit.c	ui_textDefineRegionCommand	2636	false
-6616:10d5	OVC34_unit.c	unit_usesAlignUp42	505	false
+6616:10d5	OVC34_unit.c	unit_deleteSquareAt	505	false
 6616:12ce	OVC34_unit.c	unit_usesEntities	277	false
 676c:0000	OVC35_bldng.c	bldng_getClass	61	false
 676c:003d	OVC35_bldng.c	bldng_textArena	371	false
@@ -1343,11 +1343,11 @@ address	block	name	size	default
 67e7:04e5	OVC37_season.c	season_getDifficulty	168	false
 67e7:058d	OVC37_season.c	calcSeasonPalette	433	false
 67e7:073e	OVC37_season.c	updSeason	635	false
-67e7:09b9	OVC37_season.c	season_usesAlignUp42	163	false
+67e7:09b9	OVC37_season.c	season_unitInsideTerritory	163	false
 67e7:0a5c	OVC37_season.c	season_repairBuildings	267	false
 68ac:0000	OVC38	ovc38_loadHighScores	138	false
 68ac:008a	OVC38	ovc38_saveHighScores	115	false
-68ac:00fd	OVC38	ovc38_usesStshFree	75	false
+68ac:00fd	OVC38	ovc38_freeScoreTable	75	false
 68ac:0148	OVC38	ovc38_showAchievements	497	false
 68ac:0339	OVC38	ovc38_scan1	195	false
 68ac:03fc	OVC38	ovc38_storeScoreEntry	403	false

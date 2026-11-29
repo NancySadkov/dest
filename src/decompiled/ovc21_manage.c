@@ -1356,7 +1356,7 @@ byte __cdecl16far manage_findFirstLeader(void)
 
 /* [R6] touches GLeaderCount */
 
-byte __cdecl16far manage_usesGLeaderCount3(byte partyIndex)
+byte __cdecl16far manage_findNextLeaderFor(byte partyIndex)
 
 {
   /* Re-derived from 4d05:1b51: scan leader indices from partyIndex, wrapping at
@@ -1480,7 +1480,7 @@ void __cdecl16far manage_settlementScreen(byte partyIndex)
     codes[n] = 2;
     n++;
 
-    if ((sheet->faction == 0) && (manage_usesGLeaderCount3(partyIndex) != 0xff)) {
+    if ((sheet->faction == 0) && (manage_findNextLeaderFor(partyIndex) != 0xff)) {
       items[n].seg = (uint16_t)_DS;
       items[n].ofs = (uint16_t)"Next Leader";
     }
@@ -1566,7 +1566,7 @@ void __cdecl16far manage_settlementScreen(byte partyIndex)
       redraw = 1;
       break;
     case 1:
-      partyIndex = manage_usesGLeaderCount3(partyIndex);
+      partyIndex = manage_findNextLeaderFor(partyIndex);
       redraw = 1;
       break;
     case 2:

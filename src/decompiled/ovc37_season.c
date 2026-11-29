@@ -476,7 +476,7 @@ void __cdecl16far updSeason(void)
 
 /* [R4] calls ovr_alignUp4 */
 
-int __cdecl16far season_usesAlignUp42(int unitIndex,byte partyIndex)
+int __cdecl16far season_unitInsideTerritory(int unitIndex,byte partyIndex)
 
 {
   /* Re-derived (67e7:09b9): 1 when the four map-flag words to the right of the unit's cell
@@ -511,7 +511,7 @@ int __cdecl16far season_usesAlignUp42(int unitIndex,byte partyIndex)
 void __cdecl16far season_repairBuildings(byte rank)
 
 {
-  int placeRes;             /* season_usesAlignUp42's verdict */
+  int placeRes;             /* season_unitInsideTerritory's verdict */
   char *msg;
   char *dst;
   uint unitIndex;
@@ -536,7 +536,7 @@ void __cdecl16far season_repairBuildings(byte rank)
         if ((GUnits)[unitIndex].unitType == bStack_7) {
           dst = (char *)0x26510;
           if ((GUnits)[unitIndex].level < 8) {
-            placeRes = season_usesAlignUp42(unitIndex,bStack_7);
+            placeRes = season_unitInsideTerritory(unitIndex,bStack_7);
             if ((char)placeRes != '\0') {
               dst = (char *)0x26510;
               (GUnits)[unitIndex].level = 8;

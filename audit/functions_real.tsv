@@ -436,7 +436,7 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 2315:005c	ovr_attact_lookupSquareRecord	5	3	0	0	
 2315:0061	ovr_attact_usesGMapFlags	5	8	0	0	
 2315:006b	ovr_attact_canPlaceUnit	5	4	0	0	
-2315:0070	ovr_attact_usesEntityCount	5	3	0	0	
+2315:0070	ovr_attact_markCursorEntities	5	3	0	0	
 2315:0075	ovr_attact_drawAverageBar	5	3	0	0	
 2315:007a	ovr_attact_initEntity	5	3	0	0	
 2315:007f	ovr_attact_reportEngagements	5	3	0	0	
@@ -567,7 +567,7 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 2386:0020	ovr_ovc26_usesStExit	5	4	0	0	
 2386:0025	ovr_ovc26_usesRandBelow	5	1	0	0	
 2389:0020	ovr_ovc27_spellNotice	5	3	0	0	
-2389:0025	ovr_ovc27_usesBlitGfxRect	5	3	0	0	
+2389:0025	ovr_ovc27_drawAimSprite	5	3	0	0	
 2389:002a	ovr_ovc27_textTakesHalfDamage3	5	1	0	0	
 2389:002f	ovr_ovc27_compute1	5	3	0	0	
 2389:0034	ovr_ovc27_compute2	5	3	0	0	
@@ -591,7 +591,7 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 239b:0020	ovr_ovc30_nextWave	5	4	0	0	
 239b:0025	ovr_ovc30_compute1	5	3	0	0	
 239b:002a	ovr_ovc30_textDivideError	5	8	0	0	
-239b:0034	ovr_ovc30_usesRandBelow2	5	1014	1	1	near*1
+239b:0034	ovr_ovc30_ditherUnitCells	5	1014	1	1	near*1
 23a0:0020	ovr_init_base	5	3	0	0	
 23a0:0025	ovr_read_cfg	5	39	0	0	
 23a0:004d	ovr_init_strong_sav	5	909	1	1	near*1
@@ -610,7 +610,7 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 23ac:0048	ovr_stats_compute4	5	722	1	1	near*1
 23b6:0020	ovr_unit_markVisibility	5	3	0	0	
 23b6:0025	ovr_ui_textDefineRegionCommand	5	1	0	0	
-23b6:002a	ovr_unit_usesGUnits	5	592	1	1	near*1
+23b6:002a	ovr_unit_buildingValue	5	592	1	1	near*1
 23ba:0025	ovr_bldng_strangeChar	5	3	0	0	
 23ba:002a	ovr_bldng_randomStrangeChar	5	3	0	0	
 23ba:002f	ovr_bldng_getClass	5	3	0	0	
@@ -979,7 +979,7 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 3f0b:23ab	attact_usesAlignUp44	133	133	4	2	near*2;0x1a8,0x43*2
 3f0b:2430	attact_usesRandBelow	237	237	4	3	near*2;0x170,0x5c*1;0x1a0,0x66*1
 3f0b:251d	attact_usesUpdSeason	416	416	13	8	0,0x2747*5;0x210,0x4d*2;near*1;0x1b0,0x25*1
-3f0b:26bd	attact_usesEntityCount	190	190	3	3	0x1a0,0x34*1;near*1;0x160,0x3e*1
+3f0b:26bd	attact_markCursorEntities	190	190	3	3	0x1a0,0x34*1;near*1;0x160,0x3e*1
 3f0b:277b	attact_usesEntityCount2	368	368	1	1	0x1a0,0x34*1
 3f0b:28eb	attact_usesAgntCount2	172	172	0	0	
 3f0b:2997	attact_drawTimeOfDay	114	114	2	2	0x118,0x2a*1;0x150,0x39*1
@@ -1126,7 +1126,7 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 4d05:17c7	manage_showSettlementScreen	110	110	6	6	0x158,0x20*1;0xf0,0x39*1;0x140,0x2a*1;near*1
 4d05:1835	manage_textHalflingCastle	744	744	25	15	0x230,0x89*5;near*4;0x1f0,0x3e*3;0x178,0x25*2
 4d05:1b1d	manage_findFirstLeader	52	52	0	0	
-4d05:1b51	manage_usesGLeaderCount3	157	157	1	1	near*1
+4d05:1b51	manage_findNextLeaderFor	157	157	1	1	near*1
 4d05:1bee	manage_settlementScreen	1052	1402	24	9	near*10;0x170,0x7a*4;0x150,0x34*3;0x160,0x2a*2
 4d05:217a	litoa10	313	313	11	4	0,0x2d9b*4;0,0x26d7*3;0,0x9d3*2;0,0x9c4*2
 4d05:22b3	manage_4d05_22cf_entry	28	26	0	0	
@@ -1238,7 +1238,7 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 5ded:07d0	ovc27_compute2	400	400	7	1	near*7
 5ded:0960	ovc27_pickRandomTarget	165	165	3	3	0,0x2666*1;near*1;0x170,0x5c*1
 5ded:0a05	ovc27_spellNotice	701	701	13	10	0x170,0x5c*2;0x140,0x48*2;0x140,0x2f*2;0x148,0x43*1
-5ded:0cc2	ovc27_usesBlitGfxRect	784	784	6	4	near*2;0x118,0x34*2;0x170,0x25*1;0x230,0xa7*1
+5ded:0cc2	ovc27_drawAimSprite	784	784	6	4	near*2;0x118,0x34*2;0x170,0x25*1;0x230,0xa7*1
 5ded:0fd2	ovc27_spellHalfDamage	140	140	4	4	0x148,0x2f*1;0x160,0x25*1;0x170,0x7a*1;0xf8,0x39*1
 5ded:105e	ovc27_breathHalfDamage	140	140	4	4	0x148,0x2f*1;0x160,0x25*1;0x170,0x7a*1;0xf8,0x39*1
 5ded:10ea	ovc27_textTakesHalfDamage3	956	956	36	11	0x148,0x2f*7;near*6;0x160,0x25*4;0x170,0x7a*4
@@ -1274,7 +1274,7 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 619c:031d	ovc30_compute1	28	28	0	0	
 619c:0339	ovc30_createLeader	620	620	8	8	0x108,0x20*1;0x140,0x39*1;0x170,0x43*1;0,0x2666*1
 619c:05a5	ovc30_textDivideError	1209	1209	19	8	0x170,0x5c*5;near*4;0x160,0x20*3;0x138,0x2a*2
-619c:0a5e	ovc30_usesRandBelow2	133	133	3	2	0x170,0x5c*2;0x250,0x6b*1
+619c:0a5e	ovc30_ditherUnitCells	133	133	3	2	0x170,0x5c*2;0x250,0x6b*1
 6257:0000	creat_wait_unlock	59	59	3	3	0,0x776*1;0,0x2270*1;0,0x7e7*1
 6257:003b	file_open_rdonly	60	60	3	3	0,0x776*1;0,0x26f8*1;0,0x7e7*1
 6257:0077	ovc31_fileExists	40	40	2	2	near*1;0,0x2225*1
@@ -1320,11 +1320,11 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 6386:22fd	stats_selectAgentAt	48	48	2	2	0x18,0x5b*1;near*1
 6386:232d	stats_openCastlePanel	405	405	16	15	0xe0,0xf2*2;0x170,0x43*1;0x100,0x25*1;0x118,0x2f*1
 6386:24c2	drawString	263	263	5	5	0,0x261e*1;0x118,0x34*1;0xf8,0x2f*1;0,0x2d9b*1
-6616:0000	unit_usesGUnits	216	216	1	1	0x138,0x61*1
+6616:0000	unit_buildingValue	216	216	1	1	0x138,0x61*1
 6616:00d8	unit_markVisibility	741	741	8	4	0x1a8,0x43*4;0xe0,0x8e*2;0xe0,0x93*1;near*1
 6616:03bd	keyprocessor_handleCursorKeys	716	716	5	3	0xe0,0x61*2;0xf0,0x7a*2;0x150,0x4d*1
 6616:0689	ui_textDefineRegionCommand	2636	2636	64	26	0x170,0x7a*6;0xf8,0x3e*6;0x128,0x25*5;0x230,0x39*5
-6616:10d5	unit_usesAlignUp42	505	505	9	4	0,0x261e*3;0x1a8,0x43*2;0,0x25f6*2;0,0x26d7*2
+6616:10d5	unit_deleteSquareAt	505	505	9	4	0,0x261e*3;0x1a8,0x43*2;0,0x25f6*2;0,0x26d7*2
 6616:12ce	unit_usesEntities	277	277	2	1	0x158,0x7a*2
 676c:0000	bldng_getClass	61	61	0	0	
 676c:003d	bldng_textArena	371	371	1	1	0x190,0x34*1
@@ -1343,11 +1343,11 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 67e7:04e5	season_getDifficulty	168	168	1	1	0x190,0x34*1
 67e7:058d	calcSeasonPalette	433	433	13	3	0,0x26d7*8;0,0x94f*4;0x170,0x20*1
 67e7:073e	updSeason	635	635	14	10	near*3;0x170,0x20*2;0xf8,0x39*2;0,0x94f*1
-67e7:09b9	season_usesAlignUp42	163	163	1	1	0x1a8,0x43*1
+67e7:09b9	season_unitInsideTerritory	163	163	1	1	0x1a8,0x43*1
 67e7:0a5c	season_repairBuildings	267	267	5	5	near*1;0xf8,0x4d*1;0x230,0x39*1;0x170,0x7a*1
 68ac:0000	ovc38_loadHighScores	138	138	4	4	0x170,0x7a*1;0x170,0x66*1;0x168,0x34*1;0,0x2225*1
 68ac:008a	ovc38_saveHighScores	115	115	4	4	0x170,0x7a*1;0x170,0x61*1;0x168,0x39*1;0,0x2225*1
-68ac:00fd	ovc38_usesStshFree	75	75	2	1	0x170,0x70*2
+68ac:00fd	ovc38_freeScoreTable	75	75	2	1	0x170,0x70*2
 68ac:0148	ovc38_showAchievements	497	497	12	6	0xf8,0x2f*5;near*2;0x168,0x25*2;0x170,0x43*1
 68ac:0339	ovc38_scan1	195	195	0	0	
 68ac:03fc	ovc38_storeScoreEntry	403	403	12	8	near*4;0x170,0x43*2;0x190,0x34*1;0x170,0x70*1

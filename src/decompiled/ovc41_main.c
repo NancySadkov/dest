@@ -449,7 +449,7 @@ void __cdecl16far ovc41_usesPlay_sfxU(void)
         *flagsPtr = *flagsPtr | 0x800;
         unk = ovr_audio_panFromX((agnt_t far *)&Agnts[agntIdx].x,SEG_OF(Agnts));
         ovr_play_sfxU(0x1b,0,unk,0,0);
-        ovr_attact_usesEntityCount();
+        ovr_attact_markCursorEntities();
         return;
       }
     }

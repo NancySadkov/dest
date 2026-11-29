@@ -198,7 +198,7 @@
 /* 2315:005c -> attact_lookupSquareRecord */
 /* 2315:0061 -> attact_usesGMapFlags */
 /* 2315:006b -> attact_canPlaceUnit */
-/* 2315:0070 -> attact_usesEntityCount */
+/* 2315:0070 -> attact_markCursorEntities */
 /* 2315:0075 -> attact_drawAverageBar */
 /* 2315:007a -> attact_initEntity */
 /* 2315:007f -> attact_reportEngagements */
@@ -329,7 +329,7 @@
 /* 2386:0020 -> ovc26_usesStExit */
 /* 2386:0025 -> ovc26_usesRandBelow */
 /* 2389:0020 -> ovc27_spellNotice */
-/* 2389:0025 -> ovc27_usesBlitGfxRect */
+/* 2389:0025 -> ovc27_drawAimSprite */
 /* 2389:002a -> ovc27_textTakesHalfDamage3 */
 /* 2389:002f -> ovc27_compute1 */
 /* 2389:0034 -> ovc27_compute2 */
@@ -353,7 +353,7 @@
 /* 239b:0020 -> ovc30_nextWave */
 /* 239b:0025 -> ovc30_compute1 */
 /* 239b:002a -> ovc30_textDivideError */
-/* 239b:0034 -> ovc30_usesRandBelow2 */
+/* 239b:0034 -> ovc30_ditherUnitCells */
 /* 23a0:0020 -> init_base */
 /* 23a0:0025 -> read_cfg */
 /* 23a0:004d -> init_strong_sav */
@@ -372,7 +372,7 @@
 /* 23ac:0048 -> stats_compute4 */
 /* 23b6:0020 -> unit_markVisibility */
 /* 23b6:0025 -> ui_textDefineRegionCommand */
-/* 23b6:002a -> unit_usesGUnits */
+/* 23b6:002a -> unit_buildingValue */
 /* 23ba:0025 -> bldng_strangeChar */
 /* 23ba:002a -> bldng_randomStrangeChar */
 /* 23ba:002f -> bldng_getClass */

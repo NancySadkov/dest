@@ -492,7 +492,7 @@ uint16_t __cdecl16far gameProcessKey(void)
   }
   else if (GDebug != false) {
     if (key == 0x1000) {
-      ovr_ovc30_usesRandBelow2(GfxRndSeed,GfxRndSeed2,(char)GfxRndSeed2);
+      ovr_ovc30_ditherUnitCells(GfxRndSeed,GfxRndSeed2,(char)GfxRndSeed2);
     }
     else if ((key == 0x1300) && (VideoFlag_2410_0167 == 0)) {
       VideoFlag_2410_0167 = 1;

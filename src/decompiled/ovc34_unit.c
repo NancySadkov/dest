@@ -11,7 +11,7 @@
 
 /* [R6] touches GUnits, bldType */
 
-int __cdecl16far unit_usesGUnits(int unitIndex)
+int __cdecl16far unit_buildingValue(int unitIndex)
 
 {
   /* Re-derived: the building's value from BuildingTypes[..].word_0x12e, scaled by the
@@ -110,7 +110,7 @@ void __cdecl16far unit_markVisibility(void)
       if (((BuildingTypes[(uint)(GUnits + index)->bldType].sight != 0) &&
           (gunitType = (GUnits)[index].unitType, gunitType != 0xff)) &&
          (typePtr = *(uint32_t *)((uint)gunitType << 2), *(char *)((int)typePtr + 0x3f) == '\0')) {
-        halfExtent = unit_usesGUnits(index);
+        halfExtent = unit_buildingValue(index);
         unitX = (GUnits)[index].x;
         rowBottom = (GUnits)[index].y;
         alignedX = ovr_alignUp4(unitX + halfExtent * -2,0,0);
@@ -594,7 +594,7 @@ void __cdecl16far ui_textDefineRegionCommand(byte menuIndex)
              (byte *)((entity_t far *)Entities)[entityIdx].base.y <= yHi)))))) {
           if (input < 2) {
             namePtr = (byte *)((char *)0x2410);
-            unit_usesAlignUp42(menuIndex,*(uint16_t *)((entity_t far *)Entities + entityIdx),
+            unit_deleteSquareAt(menuIndex,*(uint16_t *)((entity_t far *)Entities + entityIdx),
                                ((entity_t far *)Entities)[entityIdx].base.y);
           }
           else {
@@ -683,7 +683,7 @@ L_ui_unit_order_6616_0689_106E:
 
 /* [R4] calls ovr_alignUp4 */
 
-void __cdecl16far unit_usesAlignUp42(byte menuIndex,uint16_t x,int y)
+void __cdecl16far unit_deleteSquareAt(byte menuIndex,uint16_t x,int y)
 
 {
   uint alignedX;

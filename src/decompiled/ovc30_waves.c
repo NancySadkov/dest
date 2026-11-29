@@ -383,7 +383,7 @@ byte __cdecl16far ovc30_textDivideError(byte gindex,int frames,char mode,byte pe
         }
       }
       if ((AgntGs[(uint)gindex].flags3 & 0x1000) != 0) {
-        ovc30_usesRandBelow2(spawnX,spawnY,0);
+        ovc30_ditherUnitCells(spawnX,spawnY,0);
       }
       sheet = *(uint32_t *)((newLeader & 0xff) << 2);
       *(undefined1 *)((int)sheet + 0x5a) = 0;
@@ -411,7 +411,7 @@ byte __cdecl16far ovc30_textDivideError(byte gindex,int frames,char mode,byte pe
 
 /* [R4] calls ovr_randBelow */
 
-void __cdecl16far ovc30_usesRandBelow2(int centerX,int centerY,uint16_t arg3)
+void __cdecl16far ovc30_ditherUnitCells(int centerX,int centerY,uint16_t arg3)
 
 {
   uint16_t randPick;

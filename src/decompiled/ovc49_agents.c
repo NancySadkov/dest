@@ -1782,7 +1782,7 @@ void __cdecl16far ovc49_drawAgents(void)
         }
       }
       else {
-        ovr_ovc27_usesBlitGfxRect(agentIndex,&agentRect,(char)&agentRect);
+        ovr_ovc27_drawAimSprite(agentIndex,&agentRect,(char)&agentRect);
       }
     }
   }
@@ -1796,7 +1796,7 @@ void __cdecl16far ovc49_drawAgents(void)
     printf("%d \r",GGameState);
   }
   if (AgentsChanged != '\0') {
-    ovr_attact_usesEntityCount();
+    ovr_attact_markCursorEntities();
     AgentsChanged = '\0';
   }
   sawFaction0 = '\0';
@@ -1853,7 +1853,7 @@ L_OVC49_8699_1e09_3CF7:
     }
   }
   if (AgentsChanged != '\0') {
-    ovr_attact_usesEntityCount();
+    ovr_attact_markCursorEntities();
     AgentsChanged = '\0';
   }
   entScan = EntityCount;

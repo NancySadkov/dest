@@ -519,7 +519,7 @@ ovc14_attact	3f0b:2303	attact_compute3	168	ok	ovc14_attact.c	void __cdecl16far a
 ovc14_attact	3f0b:23ab	attact_usesAlignUp44	133	ok	ovc14_attact.c	uint __cdecl16far attact_usesAlignUp44(int *xPtr,int y,uint8_t dir);
 ovc14_attact	3f0b:2430	attact_usesRandBelow	237	ok	ovc14_attact.c	void __cdecl16far attact_usesRandBelow(agnt_t *agnt,byte dir,...);
 ovc14_attact	3f0b:251d	attact_usesUpdSeason	416	ok	ovc14_attact.c	void __cdecl16far attact_usesUpdSeason(void);
-ovc14_attact	3f0b:26bd	attact_usesEntityCount	190	ok	ovc14_attact.c	void __cdecl16far attact_usesEntityCount(void);
+ovc14_attact	3f0b:26bd	attact_markCursorEntities	190	ok	ovc14_attact.c	void __cdecl16far attact_markCursorEntities(void);
 ovc14_attact	3f0b:277b	attact_usesEntityCount2	368	ok	ovc14_attact.c	void __cdecl16far attact_usesEntityCount2(uint16_t *sum,uint16_t *enemySum);
 ovc14_attact	3f0b:28eb	attact_usesAgntCount2	172	ok	ovc14_attact.c	void __cdecl16far attact_usesAgntCount2(uint16_t *sum,uint16_t *enemySum);
 ovc14_attact	3f0b:2997	attact_drawTimeOfDay	114	ok	ovc14_attact.c	void __cdecl16far attact_drawTimeOfDay(void);
@@ -666,7 +666,7 @@ ovc21_manage	4d05:1296	chargen	1329	ok	ovc21_manage.c	char_sheet_t * __cdecl16fa
 ovc21_manage	4d05:17c7	manage_showSettlementScreen	110	ok	ovc21_manage.c	void __cdecl16far manage_showSettlementScreen(uint8_t partySlot,...);
 ovc21_manage	4d05:1835	manage_textHalflingCastle	744	ok	ovc21_manage.c	void __cdecl16far manage_textHalflingCastle(void);
 ovc21_manage	4d05:1b1d	manage_findFirstLeader	52	ok	ovc21_manage.c	byte __cdecl16far manage_findFirstLeader(void);
-ovc21_manage	4d05:1b51	manage_usesGLeaderCount3	157	ok	ovc21_manage.c	undefined2 __cdecl16far manage_usesGLeaderCount3(byte partyIndex);
+ovc21_manage	4d05:1b51	manage_findNextLeaderFor	157	ok	ovc21_manage.c	undefined2 __cdecl16far manage_findNextLeaderFor(byte partyIndex);
 ovc21_manage	4d05:1bee	manage_settlementScreen	1052	fail	ovc21_manage.c	Exception while decompiling 4d05:1bee: Response buffer size exceeded for: st.exe
 
 ovc21_manage	4d05:217a	litoa10	312	ok	ovc21_manage.c	char * __cdecl16far litoa10(char *buf,long n,...);
@@ -784,7 +784,7 @@ ovc27_combat	5ded:079d	ovc27_levelRoll	51	ok	ovc27_combat.c	int __cdecl16far ovc
 ovc27_combat	5ded:07d0	ovc27_compute2	400	ok	ovc27_combat.c	uint __cdecl16far ovc27_compute2(agnt_t *agnt,int param,...);
 ovc27_combat	5ded:0960	ovc27_pickRandomTarget	165	ok	ovc27_combat.c	uint __cdecl16far ovc27_pickRandomTarget(agnt_t *agnt);
 ovc27_combat	5ded:0a05	ovc27_spellNotice	701	ok	ovc27_combat.c	uint __cdecl16far ovc27_spellNotice(int agntIndex,...);
-ovc27_combat	5ded:0cc2	ovc27_usesBlitGfxRect	784	ok	ovc27_combat.c	void __cdecl16far ovc27_usesBlitGfxRect(int agntIndex,brect_t *rect,uint16_t type,...);
+ovc27_combat	5ded:0cc2	ovc27_drawAimSprite	784	ok	ovc27_combat.c	void __cdecl16far ovc27_drawAimSprite(int agntIndex,brect_t *rect,uint16_t type,...);
 ovc27_combat	5ded:0fd2	ovc27_spellHalfDamage	140	ok	ovc27_combat.c	uint __cdecl16far ovc27_spellHalfDamage(agnt_t *agnt);
 ovc27_combat	5ded:105e	ovc27_breathHalfDamage	140	ok	ovc27_combat.c	uint __cdecl16far ovc27_breathHalfDamage(agnt_t *agnt,...);
 ovc27_combat	5ded:10ea	ovc27_textTakesHalfDamage3	841	ok	ovc27_combat.c	void __cdecl16far ovc27_textTakesHalfDamage3(agnt_t *agnt,uint16_t agntIndex,...);
@@ -821,7 +821,7 @@ ovc30_waves	619c:025d	ovc30_randomInBand	192	ok	ovc30_waves.c	undefined2 __cdecl
 ovc30_waves	619c:031d	ovc30_compute1	28	ok	ovc30_waves.c	undefined1 __cdecl16far ovc30_compute1(byte level,...);
 ovc30_waves	619c:0339	ovc30_createLeader	620	ok	ovc30_waves.c	uint __cdecl16far ovc30_createLeader(byte gindex,uint16_t x,uint16_t y);
 ovc30_waves	619c:05a5	ovc30_textDivideError	1209	ok	ovc30_waves.c	byte __cdecl16far ovc30_textDivideError(byte gindex,int frames,char mode,byte percent,...);
-ovc30_waves	619c:0a5e	ovc30_usesRandBelow2	133	ok	ovc30_waves.c	void __cdecl16far ovc30_usesRandBelow2(int centerX,int centerY,...);
+ovc30_waves	619c:0a5e	ovc30_ditherUnitCells	133	ok	ovc30_waves.c	void __cdecl16far ovc30_ditherUnitCells(int centerX,int centerY,...);
 ovc31_config	6257:0000	creat_wait_unlock	59	ok	ovc31_config.c	int __cdecl16far creat_wait_unlock(char *filename);
 ovc31_config	6257:003b	file_open_rdonly	60	ok	ovc31_config.c	int __cdecl16far file_open_rdonly(char *filename);
 ovc31_config	6257:0077	ovc31_fileExists	40	ok	ovc31_config.c	bool __cdecl16far ovc31_fileExists(char *filename);
@@ -867,11 +867,11 @@ ovc33_stats	6386:1c9f	stats_usesAlignUp42	1618	ok	ovc33_stats.c	byte __cdecl16fa
 ovc33_stats	6386:22fd	stats_selectAgentAt	48	ok	ovc33_stats.c	bool __cdecl16far stats_selectAgentAt(uint16_t x,uint16_t y,...);
 ovc33_stats	6386:232d	stats_openCastlePanel	405	ok	ovc33_stats.c	void __cdecl16far stats_openCastlePanel(void);
 ovc33_stats	6386:24c2	drawString	263	ok	ovc33_stats.c	void __cdecl16far drawString(char *text,uint16_t widths,...);
-ovc34_unit	6616:0000	unit_usesGUnits	216	ok	ovc34_unit.c	int __cdecl16far unit_usesGUnits(int unitIndex,...);
+ovc34_unit	6616:0000	unit_buildingValue	216	ok	ovc34_unit.c	int __cdecl16far unit_buildingValue(int unitIndex,...);
 ovc34_unit	6616:00d8	unit_markVisibility	741	ok	ovc34_unit.c	void __cdecl16far unit_markVisibility(void);
 ovc34_unit	6616:03bd	keyprocessor_handleCursorKeys	716	ok	ovc34_unit.c	uint __cdecl16far keyprocessor_handleCursorKeys(uint16_t *cursorX,uint16_t *cursorY,uint8_t *input);
 ovc34_unit	6616:0689	ui_textDefineRegionCommand	2636	ok	ovc34_unit.c	void __cdecl16far ui_textDefineRegionCommand(byte menuIndex,...);
-ovc34_unit	6616:10d5	unit_usesAlignUp42	505	ok	ovc34_unit.c	void __cdecl16far unit_usesAlignUp42(byte menuIndex,uint16_t x,int y);
+ovc34_unit	6616:10d5	unit_deleteSquareAt	505	ok	ovc34_unit.c	void __cdecl16far unit_deleteSquareAt(byte menuIndex,uint16_t x,int y);
 ovc34_unit	6616:12ce	unit_usesEntities	277	ok	ovc34_unit.c	void __cdecl16far unit_usesEntities(char state,int entityIndex,uint16_t unitFlags,uint16_t unitFlagsSeg);
 ovc35_bldng	676c:0000	bldng_getClass	61	ok	ovc35_bldng.c	int __cdecl16far bldng_getClass(byte partyIndex,...);
 ovc35_bldng	676c:003d	bldng_textArena	371	ok	ovc35_bldng.c	bool __cdecl16far bldng_textArena(byte bldType,char partyIndex,...);
@@ -890,11 +890,11 @@ ovc37_season	67e7:048f	season_promotableThreshold	86	ok	ovc37_season.c	int __cde
 ovc37_season	67e7:04e5	season_getDifficulty	168	ok	ovc37_season.c	char __cdecl16far season_getDifficulty(void);
 ovc37_season	67e7:058d	calcSeasonPalette	433	ok	ovc37_season.c	uint16_t __cdecl16far calcSeasonPalette(uint8_t *srcOfs,uint16_t srcSeg,uint8_t *dstOfs,uint16_t dstSeg,...);
 ovc37_season	67e7:073e	updSeason	635	ok	ovc37_season.c	void __cdecl16far updSeason(void);
-ovc37_season	67e7:09b9	season_usesAlignUp42	163	ok	ovc37_season.c	int __cdecl16far season_usesAlignUp42(int unitIndex,byte partyIndex);
+ovc37_season	67e7:09b9	season_unitInsideTerritory	163	ok	ovc37_season.c	int __cdecl16far season_unitInsideTerritory(int unitIndex,byte partyIndex);
 ovc37_season	67e7:0a5c	season_repairBuildings	267	ok	ovc37_season.c	void __cdecl16far season_repairBuildings(byte rank);
 ovc38_scores	68ac:0000	ovc38_loadHighScores	138	ok	ovc38_scores.c	void __cdecl16far ovc38_loadHighScores(far_t entries);
 ovc38_scores	68ac:008a	ovc38_saveHighScores	115	ok	ovc38_scores.c	void __cdecl16far ovc38_saveHighScores(far_t entries);
-ovc38_scores	68ac:00fd	ovc38_usesStshFree	75	ok	ovc38_scores.c	void __cdecl16far ovc38_usesStshFree(far_t handle);
+ovc38_scores	68ac:00fd	ovc38_freeScoreTable	75	ok	ovc38_scores.c	void __cdecl16far ovc38_freeScoreTable(far_t handle);
 ovc38_scores	68ac:0148	ovc38_showAchievements	497	ok	ovc38_scores.c	void __cdecl16far ovc38_showAchievements(void);
 ovc38_scores	68ac:0339	ovc38_scan1	195	ok	ovc38_scores.c	int16_t __cdecl16far ovc38_scan1(char *s1,char *s2);
 ovc38_scores	68ac:03fc	ovc38_storeScoreEntry	403	ok	ovc38_scores.c	void __cdecl16far ovc38_storeScoreEntry(void);

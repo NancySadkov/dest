@@ -139,7 +139,7 @@ struct anm_t { /* sprite animation definition */
     int16_t y;
     int16_t maxDx; /* max per-frame x delta (clamp bound) */
     int16_t maxDy; /* max per-frame y delta (clamp bound) */
-    int16_t missileDx; /* Read by ovc27_textCastsSpell (5ded:0a05) as the horizontal offset added to/subtracted from agnt->screenX when a bolt/spell is spawned (sign follows level/facing), and by ovc27_usesBlitGfxRect (5ded:0cc2) to place and advance that projectile. Nonzero only for the missile-using types read live: fighter 16, cleric 22, archer 16, evil fighter 16, manscorpion 12, evil cleric 22, vampire 18. */
+    int16_t missileDx; /* Read by ovc27_textCastsSpell (5ded:0a05) as the horizontal offset added to/subtracted from agnt->screenX when a bolt/spell is spawned (sign follows level/facing), and by ovc27_drawAimSprite (5ded:0cc2) to place and advance that projectile. Nonzero only for the missile-using types read live: fighter 16, cleric 22, archer 16, evil fighter 16, manscorpion 12, evil cleric 22, vampire 18. */
     int16_t missileDy; /* Read by the same two functions. textCastsSpell does destY = (char)anm[0x15] + (char)screenY, so it is the signed vertical offset of the projectile spawn; live values are all negative (-9..-15), i.e. above the unit. */
     int16_t halfWidth; /* Horizontal half-extent. video_findAgentAt (13aa:005b) tests screenX -/+ anm[0x17] to decide whether the mouse point picks an agent, and ovc15_ownsFullRow (4207:1d87) tests agnt->x -/+ anm[0x17] when checking which map cells the unit occupies. Live values scale with creature size: 5 for humans/elves/dwarves, 8-10 for large beasts (ant, toad, wolf, griffon, scorpion), 0 for dragons/giant. */
     uint8_t eventFrame;
@@ -351,7 +351,7 @@ struct grec_t {
 typedef struct squarerec_t squarerec_t, *Psquarerec_t;
 
 struct squarerec_t {
-    word x; /* Square x, compared with the requested x in attact_lookupSquareRecord / unit_usesAlignUp42. */
+    word x; /* Square x, compared with the requested x in attact_lookupSquareRecord / unit_deleteSquareAt. */
     word y; /* Square y, compared with the requested y in the same readers. */
     byte reserved[15]; /* Copied with the whole 0x13-byte record (memcpy/fmemmove) but no individual reader in the recovered code. */
 };

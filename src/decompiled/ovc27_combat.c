@@ -682,7 +682,7 @@ uint __cdecl16far ovc27_spellNotice(int agntIndex)
 
 /* [R4] calls ovr_blitGfxRect */
 
-void __cdecl16far ovc27_usesBlitGfxRect(int agntIndex,brect_t *rect,uint16_t type)
+void __cdecl16far ovc27_drawAimSprite(int agntIndex,brect_t *rect,uint16_t type)
 
 {
   uint16_t framesSeg;

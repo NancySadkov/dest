@@ -83,7 +83,7 @@ void __cdecl16far ovc38_saveHighScores(far_t entries)
 
 /* [R4] calls ovr_stshFree */
 
-void __cdecl16far ovc38_usesStshFree(far_t handle)
+void __cdecl16far ovc38_freeScoreTable(far_t handle)
 
 {
   int *entryPtr;
@@ -173,7 +173,7 @@ void __cdecl16far ovc38_showAchievements(void)
   menuItems[7].ofs = (uint16_t)"Done";        /* 0x6AB4 */
   menuItems[7].seg = (uint16_t)_DS;
   ovr_uiMenu(0, 0, (uint16_t)menuItems, (uint16_t)_SS, 8);
-  ovc38_usesStshFree(block);
+  ovc38_freeScoreTable(block);
   ovr_saveui_blitPanel();
   return;
 }
@@ -298,7 +298,7 @@ void __cdecl16far ovc38_storeScoreEntry(void)
     ovc38_saveHighScores(entries_00);
     handle_00.seg = blkSeg;
     handle_00.ofs = (uint16_t)pvStack_8;
-    ovc38_usesStshFree(handle_00);
+    ovc38_freeScoreTable(handle_00);
     GHighScoreSaved = '\x01';
   }
   return;

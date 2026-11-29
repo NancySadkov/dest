@@ -217,7 +217,7 @@ _DATA ends
     extrn _attact_lookupSquareRecord:far
     extrn _attact_usesGMapFlags:far
     extrn _attact_canPlaceUnit:far
-    extrn _attact_usesEntityCount:far
+    extrn _attact_markCursorEntities:far
     extrn _attact_drawAverageBar:far
     extrn _attact_initEntity:far
     extrn _attact_reportEngagements:far
@@ -348,7 +348,7 @@ _DATA ends
     extrn _ovc26_usesStExit:far
     extrn _ovc26_usesRandBelow:far
     extrn _ovc27_spellNotice:far
-    extrn _ovc27_usesBlitGfxRect:far
+    extrn _ovc27_drawAimSprite:far
     extrn _ovc27_textTakesHalfDamage3:far
     extrn _ovc27_compute1:far
     extrn _ovc27_compute2:far
@@ -372,7 +372,7 @@ _DATA ends
     extrn _ovc30_nextWave:far
     extrn _ovc30_compute1:far
     extrn _ovc30_textDivideError:far
-    extrn _ovc30_usesRandBelow2:far
+    extrn _ovc30_ditherUnitCells:far
     extrn _init_base:far
     extrn _read_cfg:far
     extrn _init_strong_sav:far
@@ -391,7 +391,7 @@ _DATA ends
     extrn _stats_compute4:far
     extrn _unit_markVisibility:far
     extrn _ui_textDefineRegionCommand:far
-    extrn _unit_usesGUnits:far
+    extrn _unit_buildingValue:far
     extrn _bldng_strangeChar:far
     extrn _bldng_randomStrangeChar:far
     extrn _bldng_getClass:far
@@ -1474,10 +1474,10 @@ _ovr_attact_canPlaceUnit proc far
     jmp _attact_canPlaceUnit
 _ovr_attact_canPlaceUnit endp
 
-    public _ovr_attact_usesEntityCount
-_ovr_attact_usesEntityCount proc far
-    jmp _attact_usesEntityCount
-_ovr_attact_usesEntityCount endp
+    public _ovr_attact_markCursorEntities
+_ovr_attact_markCursorEntities proc far
+    jmp _attact_markCursorEntities
+_ovr_attact_markCursorEntities endp
 
     public _ovr_attact_drawAverageBar
 _ovr_attact_drawAverageBar proc far
@@ -2129,10 +2129,10 @@ _ovr_ovc27_spellNotice proc far
     jmp _ovc27_spellNotice
 _ovr_ovc27_spellNotice endp
 
-    public _ovr_ovc27_usesBlitGfxRect
-_ovr_ovc27_usesBlitGfxRect proc far
-    jmp _ovc27_usesBlitGfxRect
-_ovr_ovc27_usesBlitGfxRect endp
+    public _ovr_ovc27_drawAimSprite
+_ovr_ovc27_drawAimSprite proc far
+    jmp _ovc27_drawAimSprite
+_ovr_ovc27_drawAimSprite endp
 
     public _ovr_ovc27_textTakesHalfDamage3
 _ovr_ovc27_textTakesHalfDamage3 proc far
@@ -2249,10 +2249,10 @@ _ovr_ovc30_textDivideError proc far
     jmp _ovc30_textDivideError
 _ovr_ovc30_textDivideError endp
 
-    public _ovr_ovc30_usesRandBelow2
-_ovr_ovc30_usesRandBelow2 proc far
-    jmp _ovc30_usesRandBelow2
-_ovr_ovc30_usesRandBelow2 endp
+    public _ovr_ovc30_ditherUnitCells
+_ovr_ovc30_ditherUnitCells proc far
+    jmp _ovc30_ditherUnitCells
+_ovr_ovc30_ditherUnitCells endp
 
     public _ovr_init_base
 _ovr_init_base proc far
@@ -2344,10 +2344,10 @@ _ovr_ui_textDefineRegionCommand proc far
     jmp _ui_textDefineRegionCommand
 _ovr_ui_textDefineRegionCommand endp
 
-    public _ovr_unit_usesGUnits
-_ovr_unit_usesGUnits proc far
-    jmp _unit_usesGUnits
-_ovr_unit_usesGUnits endp
+    public _ovr_unit_buildingValue
+_ovr_unit_buildingValue proc far
+    jmp _unit_buildingValue
+_ovr_unit_buildingValue endp
 
     public _ovr_bldng_strangeChar
 _ovr_bldng_strangeChar proc far

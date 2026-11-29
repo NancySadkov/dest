@@ -1562,7 +1562,7 @@ void __cdecl16far attact_usesUpdSeason(void)
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 /* [R6] touches EntityCount, Entities */
 
-void __cdecl16far attact_usesEntityCount(void)
+void __cdecl16far attact_markCursorEntities(void)
 
 {
   int remaining;

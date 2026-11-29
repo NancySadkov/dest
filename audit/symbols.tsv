@@ -2097,7 +2097,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 2315:005c	OVR14	ovr_attact_lookupSquareRecord	Function	false
 2315:0061	OVR14	ovr_attact_usesGMapFlags	Function	false
 2315:006b	OVR14	ovr_attact_canPlaceUnit	Function	false
-2315:0070	OVR14	ovr_attact_usesEntityCount	Function	false
+2315:0070	OVR14	ovr_attact_markCursorEntities	Function	false
 2315:0075	OVR14	ovr_attact_drawAverageBar	Function	false
 2315:007a	OVR14	ovr_attact_initEntity	Function	false
 2315:007f	OVR14	ovr_attact_reportEngagements	Function	false
@@ -2228,7 +2228,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 2386:0020	OVR26	ovr_ovc26_usesStExit	Function	false
 2386:0025	OVR26	ovr_ovc26_usesRandBelow	Function	false
 2389:0020	OVR27	ovr_ovc27_spellNotice	Function	false
-2389:0025	OVR27	ovr_ovc27_usesBlitGfxRect	Function	false
+2389:0025	OVR27	ovr_ovc27_drawAimSprite	Function	false
 2389:002a	OVR27	ovr_ovc27_textTakesHalfDamage3	Function	false
 2389:002f	OVR27	ovr_ovc27_compute1	Function	false
 2389:0034	OVR27	ovr_ovc27_compute2	Function	false
@@ -2252,7 +2252,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 239b:0020	OVR30	ovr_ovc30_nextWave	Function	false
 239b:0025	OVR30	ovr_ovc30_compute1	Function	false
 239b:002a	OVR30	ovr_ovc30_textDivideError	Function	false
-239b:0034	OVR30	ovr_ovc30_usesRandBelow2	Function	false
+239b:0034	OVR30	ovr_ovc30_ditherUnitCells	Function	false
 23a0:0020	OVR31	ovr_init_base	Function	false
 23a0:0025	OVR31	ovr_read_cfg	Function	false
 23a0:004d	OVR31	ovr_init_strong_sav	Function	false
@@ -2271,7 +2271,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 23ac:0048	OVR33	ovr_stats_compute4	Function	false
 23b6:0020	OVR34	ovr_unit_markVisibility	Function	false
 23b6:0025	OVR34	ovr_ui_textDefineRegionCommand	Function	false
-23b6:002a	OVR34	ovr_unit_usesGUnits	Function	false
+23b6:002a	OVR34	ovr_unit_buildingValue	Function	false
 23ba:0025	OVR35	ovr_bldng_strangeChar	Function	false
 23ba:002a	OVR35	ovr_bldng_randomStrangeChar	Function	false
 23ba:002f	OVR35	ovr_bldng_getClass	Function	false
@@ -7343,7 +7343,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 3f0b:2665	OVC14_attact.c	L_attact_3f0b_251d_2665	Label	false
 3f0b:2699	OVC14_attact.c	L_attact_3f0b_251d_2699	Label	false
 3f0b:26bb	OVC14_attact.c	L_attact_3f0b_251d_26BB	Label	false
-3f0b:26bd	OVC14_attact.c	attact_usesEntityCount	Function	false
+3f0b:26bd	OVC14_attact.c	attact_markCursorEntities	Function	false
 3f0b:26ca	OVC14_attact.c	L_attact_3f0b_26bd_26CA	Label	false
 3f0b:270f	OVC14_attact.c	L_attact_3f0b_26bd_270F	Label	false
 3f0b:2747	OVC14_attact.c	L_attact_3f0b_26bd_2747	Label	false
@@ -8761,7 +8761,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 4d05:1b43	OVC21_manage.c	L_manage_4d05_1b1d_1B43	Label	false
 4d05:1b45	OVC21_manage.c	L_manage_4d05_1b1d_1B45	Label	false
 4d05:1b4f	OVC21_manage.c	L_manage_4d05_1b1d_1B4F	Label	false
-4d05:1b51	OVC21_manage.c	manage_usesGLeaderCount3	Function	false
+4d05:1b51	OVC21_manage.c	manage_findNextLeaderFor	Function	false
 4d05:1b64	OVC21_manage.c	L_manage_4d05_1b51_1B64	Label	false
 4d05:1bcf	OVC21_manage.c	L_manage_4d05_1b51_1BCF	Label	false
 4d05:1bdf	OVC21_manage.c	L_manage_4d05_1b51_1BDF	Label	false
@@ -10360,7 +10360,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 5ded:0c9b	OVC27	L_OVC27_5ded_0a05_0C9B	Label	false
 5ded:0cb0	OVC27	L_OVC27_5ded_0a05_0CB0	Label	false
 5ded:0cc0	OVC27	L_OVC27_5ded_0a05_0CC0	Label	false
-5ded:0cc2	OVC27	ovc27_usesBlitGfxRect	Function	false
+5ded:0cc2	OVC27	ovc27_drawAimSprite	Function	false
 5ded:0d14	OVC27	L_OVC27_5ded_0cc2_0D14	Label	false
 5ded:0d27	OVC27	L_OVC27_5ded_0cc2_0D27	Label	false
 5ded:0d55	OVC27	L_OVC27_5ded_0cc2_0D55	Label	false
@@ -10759,7 +10759,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 619c:0a4e	OVC30	L_OVC30_619c_05a5_0A4E	Label	false
 619c:0a57	OVC30	L_OVC30_619c_05a5_0A57	Label	false
 619c:0a5a	OVC30	L_OVC30_619c_05a5_0A5A	Label	false
-619c:0a5e	OVC30	ovc30_usesRandBelow2	Function	false
+619c:0a5e	OVC30	ovc30_ditherUnitCells	Function	false
 619c:0a6d	OVC30	L_OVC30_619c_0a5e_0A6D	Label	false
 619c:0a72	OVC30	L_OVC30_619c_0a5e_0A72	Label	false
 619c:0ad0	OVC30	L_OVC30_619c_0a5e_0AD0	Label	false
@@ -11184,7 +11184,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 6386:256c	OVC33_stats.c	L_drawString_256C	Label	false
 6386:25aa	OVC33_stats.c	L_drawString_25AA	Label	false
 6386:25c6	OVC33_stats.c	L_drawString_25C6	Label	false
-6616:0000	OVC34_unit.c	unit_usesGUnits	Function	false
+6616:0000	OVC34_unit.c	unit_buildingValue	Function	false
 6616:0086	OVC34_unit.c	L_unit_6616_0000_0086	Label	false
 6616:0092	OVC34_unit.c	L_unit_6616_0000_0092	Label	false
 6616:0094	OVC34_unit.c	L_unit_6616_0000_0094	Label	false
@@ -11336,7 +11336,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 6616:1054	OVC34_unit.c	L_ui_unit_order_6616_0689_1054	Label	false
 6616:106e	OVC34_unit.c	L_ui_unit_order_6616_0689_106E	Label	false
 6616:10d1	OVC34_unit.c	L_ui_unit_order_6616_0689_10D1	Label	false
-6616:10d5	OVC34_unit.c	unit_usesAlignUp42	Function	false
+6616:10d5	OVC34_unit.c	unit_deleteSquareAt	Function	false
 6616:10ef	OVC34_unit.c	L_unit_6616_10d5_10EF	Label	false
 6616:1145	OVC34_unit.c	L_unit_6616_10d5_1145	Label	false
 6616:1146	OVC34_unit.c	L_unit_6616_10d5_1146	Label	false
@@ -11481,7 +11481,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 67e7:0999	OVC37_season.c	L_updSeason_0999	Label	false
 67e7:09ad	OVC37_season.c	L_updSeason_09AD	Label	false
 67e7:09b7	OVC37_season.c	L_updSeason_09B7	Label	false
-67e7:09b9	OVC37_season.c	season_usesAlignUp42	Function	false
+67e7:09b9	OVC37_season.c	season_unitInsideTerritory	Function	false
 67e7:0a05	OVC37_season.c	L_season_67e7_09b9_0A05	Label	false
 67e7:0a2c	OVC37_season.c	L_season_67e7_09b9_0A2C	Label	false
 67e7:0a56	OVC37_season.c	L_season_67e7_09b9_0A56	Label	false
@@ -11511,7 +11511,7 @@ EXTERNAL:00000001	?	EXT_FUN_8000_f2fa	Function	false
 68ac:00ea	OVC38	L_OVC38_68ac_008a_00EA	Label	false
 68ac:00eb	OVC38	L_OVC38_68ac_008a_00EB	Label	false
 68ac:00f9	OVC38	L_OVC38_68ac_008a_00F9	Label	false
-68ac:00fd	OVC38	ovc38_usesStshFree	Function	false
+68ac:00fd	OVC38	ovc38_freeScoreTable	Function	false
 68ac:0105	OVC38	L_OVC38_68ac_00fd_0105	Label	false
 68ac:0131	OVC38	L_OVC38_68ac_00fd_0131	Label	false
 68ac:0132	OVC38	L_OVC38_68ac_00fd_0132	Label	false
