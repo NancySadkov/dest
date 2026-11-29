@@ -228,7 +228,21 @@ if DEBUG:
 
 same = differ = skipped = 0
 semantic = 0
+crt_owned = 0
+crt_list = []
 diffs = []
+
+# The Turbo C start-up code writes these before `main`; AGENTS.md says the CRT is supplied by
+# the toolchain, so their runtime state is outside the recovery.  The list is the same one
+# compare_state.py uses for its `startup-owned` bucket, extended with the CRT internals that
+# only the rebuild's own start-up differs on (`brk_normalize_xsize`, `__setargv*`).
+CRT_OWNED = re.compile(
+    r"^(_DATA|__C0|__c0|_psp|_env|errno|DosVersion|__brklvl|_brklvl|_heapbase|"
+    r"_heaptop|_StartTime|__DOSERROR|_streams|_ctype|_fmode|_nfile|_openfd|"
+    r"_exitbuf|_exitfopen|_exitopen|_atexit|_realcvt|_video|directvideo|"
+    r"__Init|__CleanUp|CtrlBreak|_osmajor|_osminor|_version|__argc|__argv|"
+    r"__stklen|__brkbuf|brk_normalize_xsize|__setargv)", re.I)
+
 for off, name, oofs in matched:
     ln = length.get((off, name))
     if ln is None:
@@ -246,7 +260,10 @@ for off, name, oofs in matched:
         semantic += 1
     else:
         differ += 1
-        if len(diffs) < 20:
+        if CRT_OWNED.match(name):
+            crt_owned += 1
+            crt_list.append((off, name, oofs, ln, a, b))
+        elif len(diffs) < 20:
             diffs.append((off, name, oofs, ln, a, b))
 
 print("runtime DGROUP comparison (paths from RUNTIME_ORIG/RUNTIME_OURS; default: main entry)")
@@ -254,12 +271,22 @@ print("  original dump: %d bytes, rebuilt dump: %d bytes"
       % (len(orig_img), len(ours_img)))
 print("  symbols matched: %d" % len(matched))
 print("  identical state: %d" % same)
-print("  DIFFERENT state: %d" % differ)
+print("  DIFFERENT state: %d   (of which %d are CRT/start-up owned)"
+      % (differ, crt_owned))
+print("  game-data differences: %d   <- must be 0" % (differ - crt_owned))
 print("  skipped (outside a dump): %d" % skipped)
 print("  words using the original link-time segment 0x2410: %d"
       % len(linktime_seg_hits))
 print("  of the identical ones, %d match after segment/offset normalisation"
       % semantic)
+if crt_list:
+    print("\nCRT/start-up owned, not game data (all %d):" % crt_owned)
+    for off, name, oofs, ln, a, b in crt_list:
+        print("  %04x %-32s -> %04x len=%-3d want=%s got=%s"
+              % (off, name, oofs, ln, a.hex()[:24], b.hex()[:24]))
+FULL = "--full" in sys.argv
 for off, name, oofs, ln, a, b in diffs:
     print("  %04x %-32s -> %04x len=%-3d want=%s got=%s"
-          % (off, name, oofs, ln, a.hex()[:24], b.hex()[:24]))
+          % (off, name, oofs, ln,
+             a.hex() if FULL else a.hex()[:24],
+             b.hex() if FULL else b.hex()[:24]))

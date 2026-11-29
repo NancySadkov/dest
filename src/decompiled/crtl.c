@@ -167,20 +167,46 @@ void st_fix_far_tables(void)
   fixFarTable(CureSpellPtrs, 4);
   fixFarTable(PersonWordPtrs, 2);
   fixFarTable(GTxtFiles, 34);
-  {
-    /* The 34 filenames are 10 or 11 bytes each, so the stride is not constant and cannot be
-       derived from a single stride factor.  Walk the block instead of reading the initialiser
-       back: the initialiser is not guaranteed to still hold the original's link-time offset, and
-       an earlier version of this loop produced base - 6 because of exactly that.
-       Lengths in declaration order (help0-7, text1-6, house1-5, hung1-5, incom1-5, cflow1-5)
-       sum to 355, the original span 0x82b4..0x842c. */
-    uint16_t gi;
-    uint16_t acc = (uint16_t)("help0.txt");
-    for (gi = 0; gi < 34; gi++) {
-      GTxtFiles[gi].ofs = acc;
-      acc = acc + (uint16_t)strlen((char *)acc) + 1;
-    }
-  }
+  /* Each entry points at its own file name.  The original's 34 names happen to be contiguous
+     in its DGROUP (0x82b4..0x842c, 10 or 11 bytes each), but that contiguity is a property of
+     the original's layout, not of the program: the rebuild's linker places the literals
+     independently, so walking strlen() from "help0.txt" lands on whatever object follows it -
+     it produced "(null)" for entry 1 from exactly that.  Naming each literal is the behaviour
+     the original has: entry i is the name of text file i. */
+  GTxtFiles[ 0].ofs = (uint16_t)"help0.txt";
+  GTxtFiles[ 1].ofs = (uint16_t)"help1.txt";
+  GTxtFiles[ 2].ofs = (uint16_t)"help2.txt";
+  GTxtFiles[ 3].ofs = (uint16_t)"help3.txt";
+  GTxtFiles[ 4].ofs = (uint16_t)"help4.txt";
+  GTxtFiles[ 5].ofs = (uint16_t)"help5.txt";
+  GTxtFiles[ 6].ofs = (uint16_t)"help6.txt";
+  GTxtFiles[ 7].ofs = (uint16_t)"help7.txt";
+  GTxtFiles[ 8].ofs = (uint16_t)"text1.txt";
+  GTxtFiles[ 9].ofs = (uint16_t)"text2.txt";
+  GTxtFiles[10].ofs = (uint16_t)"text3.txt";
+  GTxtFiles[11].ofs = (uint16_t)"text4.txt";
+  GTxtFiles[12].ofs = (uint16_t)"text5.txt";
+  GTxtFiles[13].ofs = (uint16_t)"text6.txt";
+  GTxtFiles[14].ofs = (uint16_t)"house1.txt";
+  GTxtFiles[15].ofs = (uint16_t)"house2.txt";
+  GTxtFiles[16].ofs = (uint16_t)"house3.txt";
+  GTxtFiles[17].ofs = (uint16_t)"house4.txt";
+  GTxtFiles[18].ofs = (uint16_t)"house5.txt";
+  GTxtFiles[19].ofs = (uint16_t)"hung1.txt";
+  GTxtFiles[20].ofs = (uint16_t)"hung2.txt";
+  GTxtFiles[21].ofs = (uint16_t)"hung3.txt";
+  GTxtFiles[22].ofs = (uint16_t)"hung4.txt";
+  GTxtFiles[23].ofs = (uint16_t)"hung5.txt";
+  GTxtFiles[24].ofs = (uint16_t)"incom1.txt";
+  GTxtFiles[25].ofs = (uint16_t)"incom2.txt";
+  GTxtFiles[26].ofs = (uint16_t)"incom3.txt";
+  GTxtFiles[27].ofs = (uint16_t)"incom4.txt";
+  GTxtFiles[28].ofs = (uint16_t)"incom5.txt";
+  GTxtFiles[29].ofs = (uint16_t)"cflow1.txt";
+  GTxtFiles[30].ofs = (uint16_t)"cflow2.txt";
+  GTxtFiles[31].ofs = (uint16_t)"cflow3.txt";
+  GTxtFiles[32].ofs = (uint16_t)"cflow4.txt";
+  GTxtFiles[33].ofs = (uint16_t)"cflow5.txt";
   fixFarTable(StatsTabPtrs, 9);
   {
     uint16_t gi;
