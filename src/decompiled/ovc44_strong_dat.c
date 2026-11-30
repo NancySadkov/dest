@@ -358,11 +358,19 @@ void __cdecl16far getcache(bool updateFile)
   uint16_t cc;
   
   ovr_animInitSeqs();
-  StshCtPtrCopy.ofs = (uint16_t)ovr_stshAlloc(0x11d0f);
+  /* `ovr_stshAlloc` is an `undefined` wrapper, so DX - the segment of the buffer - was lost and the
+     recovered code filled `StshCtPtrCopy.seg`/`StshCtPtr.seg` from `dxSeg`, an uninitialised local.
+     The 0x11d0f-byte stash index buffer was then read into a garbage segment; when that segment
+     happened to be DGROUP the index data overwrote `StshCount` (measured: 4766 = 0x129E straight
+     out of strong.dat, above the 0xd93 cap, so the first stshAllocStub called stExit(0x24)). */
+  { void far *stshIdx;
+    stshIdx = stshAlloc(0x11d0f);
+    StshCtPtrCopy.ofs = (uint16_t)stshIdx;
+    StshCtPtrCopy.seg = (uint16_t)(((uint32_t)stshIdx) >> 16);
+  }
   StshCount = 0;
-  StshCtPtrCopy.seg = dxSeg;
   StshCtPtr.ofs = StshCtPtrCopy.ofs;
-  StshCtPtr.seg = dxSeg;
+  StshCtPtr.seg = StshCtPtrCopy.seg;
   ovr_allocSprSeqs();
   ovr_initStshTables();
   _fsetmem(BldGfxNormal,0xba0,0);
