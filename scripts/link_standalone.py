@@ -122,7 +122,7 @@ def add_missing_relocations(exe, mapf):
 # library must match the objects' pointer model or its formatter silently writes
 # through far pointers into the wrong place (measured: vsprintf returned a length
 # and left the buffer empty with CM.LIB under -mm objects).
-LIBNAME = os.environ.get("TCLIB", "CM.LIB")
+LIBNAME = os.environ.get("TCLIB", "CL.LIB")
 
 
 def main():
@@ -162,10 +162,8 @@ def main():
     # latent startup bug (far-pointer tables and the hard-coded original-CRT segment in
     # _exitbuf/_exitfopen/_exitopen are the prime suspects) rather than being blocked on the entry.
     # Working tree: tmp/refactor/{util.c,rtc.c}; analysis: tmp/crtl_split_findings.md.
-    if "--without-crtl" in sys.argv:
-        objs = [o for o in objs if o.upper() != "CRTL.OBJ"]
-    print("objects:", len(objs),
-          "(crtl excluded)" if "--without-crtl" in sys.argv else "(with crtl)")
+    # the recovered CRT is gone: the link uses CL.LIB (see LIBNAME) exactly as the original did
+    print("objects:", len(objs))
     bat = ["@echo off", "set PATH=D:\\BIN", "set LIB=D:\\LIB"]
     # TLINK syntax: <objs>,<exe>,<map>,<libs>  -- the comma after the last object
     # is what separates inputs from outputs

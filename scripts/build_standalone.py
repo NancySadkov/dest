@@ -36,7 +36,7 @@ REPORT = os.path.join(ROOT, "tmp", "build_report.tsv")
 # -w- : warnings are not errors.  TC caps messages per function, so a function
 # with many harmless warnings hits "Too many error or warning messages" before
 # its real errors are printed; suppressing warnings makes the report accurate.
-CFLAGS = os.environ.get("TCFLAGS") or "-mm -1 -G -O -Z -d -c -w- -a- -I. -ID:\\INCLUDE"   # -mm is MEDIUM (near data, far code); see doc/step6_entry.md
+CFLAGS = os.environ.get("TCFLAGS") or "-ml -1 -G -O -Z -d -c -w- -a- -I. -ID:\\INCLUDE"   # -mm is MEDIUM (near data, far code); see doc/step6_entry.md
 
 
 def stage():
@@ -60,6 +60,9 @@ def write_batch(mods, asm_mode=False):
     # overlay thunks are assembly (jmp far to the resident routine)
     if os.path.isfile(os.path.join(BUILDSRC, "ovr.asm")):
         bat.append('E:\\BIN\\TASM.EXE /zi /m2 ovr.asm > ovr.log')
+    # the INT 24h handler has to be a naked procedure, so it is hand-written assembly
+    if os.path.isfile(os.path.join(BUILDSRC, "ioerr.asm")):
+        bat.append('E:\\BIN\\TASM.EXE /zi /m2 ioerr.asm > ioerr.log')
     bat.append("echo done > DONE.FLG")
     with open(os.path.join(BUILDSRC, "BUILD.BAT"), "w", encoding="ascii",
               newline="\r\n") as f:

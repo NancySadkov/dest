@@ -60,6 +60,9 @@ def main():
     asm = os.path.join(SRC, "ovr_thunks.asm")
     if os.path.isfile(asm):
         shutil.copyfile(asm, os.path.join(OUT, "ovr.asm"))
+    asm2 = os.path.join(SRC, "ioerr.asm")
+    if os.path.isfile(asm2):
+        shutil.copyfile(asm2, os.path.join(OUT, "ioerr.asm"))
     with open(os.path.join(OUT, "st.h"), "w", encoding="ascii") as f:
         f.write("/* DOS/TC30 staging aggregate header. */\n")
         f.write("#ifndef ST_AGGREGATE_H\n#define ST_AGGREGATE_H\n")

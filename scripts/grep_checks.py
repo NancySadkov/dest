@@ -50,11 +50,10 @@ CHECKS = [
 ]
 
 
-# AGENTS.md's IMPORTANT section: "Overlays VROOM runtime gets supplied by the compiler - it is none
-# of our business ... Same applies to the C runtime - Turbo C we use has CRt matching to the
-# original."  ovl.c is the VROOMM overlay manager and crtl.c is the C runtime startup/heap code, so
-# their decompiler residue is not game code and is reported separately instead of in TOTAL.
-SUPPLIED = {"crtl.c", "ovl.c"}
+# AGENTS.md's IMPORTANT section says the VROOMM overlay runtime and the C runtime come from
+# the compiler.  Both recovered copies have been deleted from the tree (crtl.c and ovl.c), so
+# nothing here is exempt any more: every remaining artefact is game-own code to clean up.
+SUPPLIED = set()
 
 
 def main():
@@ -88,8 +87,9 @@ def main():
             line += "   [supplied: %s]" % ", ".join(
                 "%s=%d" % (f, c) for c, f in sorted(worst_supplied, reverse=True))
         print(line)
-    print("TOTAL %d   (game code; %d more in the compiler-supplied crtl.c/ovl.c)"
-          % (total, supplied_total))
+    # the recovered CRT and overlay runtime are gone (the toolchain supplies them), so the TOTAL is
+    # simply the decompiler residue left in game-own code
+    print("TOTAL %d" % total)
 
 
 main()

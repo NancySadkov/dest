@@ -27,6 +27,8 @@ void __cdecl16far ems_realloc(uint32_t handle);
 uint8_t __cdecl16far rand8(void);
 void __cdecl16far srand8(uint32_t seed);
 void __cdecl16far ioErrorHndlrInstall(void);
+void __cdecl16far ioErrInstall(void);        /* ioerr.asm */
+uint16_t __cdecl16far ioErrUninstall(void);   /* ioerr.asm */
 uint16_t ioErrorHndlr(void);
 uint16_t __cdecl16far ioErrorHndlrUninstall(void);
 void __OverlayHalt(void);
