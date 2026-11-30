@@ -14,7 +14,28 @@
 uint16_t __cdecl16far alignToSeg(far_t ptr)
 
 {
-  return 0;
+  /* 30e6:0000, instruction for instruction:
+
+       0005 mov si,[bp+8]   ; segment
+       0008 mov di,[bp+6]   ; offset
+       000b test di,0xf / je  ; already aligned
+       0011 inc si / 0012 and di,0xfff0
+       0015 mov ax,di / 0017 shr ax,4 / 001a add si,ax
+       001c mov dx,si       ; the new segment is the RESULT
+
+     i.e. round the far pointer up to the next 16-byte boundary and return the segment.  The
+     recovered body was `return 0`, and the original leaves the value in DX (callers do
+     `mov di,dx`), which is why the one caller's result looked like it could be dropped. */
+  uint16_t seg;
+  uint16_t ofs;
+
+  seg = ptr.seg;
+  ofs = ptr.ofs;
+  if ((ofs & 0xf) != 0) {
+    seg = seg + 1;
+    ofs = ofs & 0xfff0;
+  }
+  return seg + (ofs >> 4);
 }
 
 

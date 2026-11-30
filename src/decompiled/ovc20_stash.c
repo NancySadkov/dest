@@ -907,10 +907,14 @@ void __cdecl16far init_ui_gfxes(void)
          8);
   init_special_graphics((char *)CONCAT22(specialColorsSeg,specialColorsOfs));
   pvStack_6 = ovr_stshAlloc(0xfa0f);
-  ptr.seg = dxSeg;
+  /* 11e4..1205: stshAlloc returns a far pointer in DX:AX, and alignToSeg returns the segment of
+     that buffer rounded up to a 16-byte boundary in DX (`mov di,dx`).  That segment is the
+     destination of every fillRect/blit below, so dropping either half (the recovered code had
+     `ptr.seg = dxSeg` and discarded alignToSeg's result) sent those writes to a garbage segment. */
+  ptr.seg = (uint16_t)(((uint32_t)pvStack_6) >> 16);
   ptr.ofs = (uint16_t)pvStack_6;
+  dxSeg = (uint16_t)ovr_alignToSeg(ptr);
   gfxSeg = dxSeg;
-  ovr_alignToSeg(ptr);
   fontSeg = dxSeg;
   ovr_driver_fillRect(0,0,0x13f,199,0x0,dxSeg,0,0,0,0,0);
   gfx.seg = gamfont1Cut1Seg;
