@@ -913,7 +913,10 @@ void __cdecl16far init_ui_gfxes(void)
      `ptr.seg = dxSeg` and discarded alignToSeg's result) sent those writes to a garbage segment. */
   ptr.seg = (uint16_t)(((uint32_t)pvStack_6) >> 16);
   ptr.ofs = (uint16_t)pvStack_6;
-  dxSeg = (uint16_t)ovr_alignToSeg(ptr);
+  /* call the prototyped function rather than the unprototyped ovr_ wrapper: the wrapper's `undefined`
+     return type loses the value, which left dxSeg at whatever AX happened to hold and sent every
+     fillRect/blit below to a wild segment. */
+  dxSeg = alignToSeg(ptr);
   gfxSeg = dxSeg;
   fontSeg = dxSeg;
   ovr_driver_fillRect(0,0,0x13f,199,0x0,dxSeg,0,0,0,0,0);
