@@ -906,7 +906,7 @@ void __cdecl16far init_ui_gfxes(void)
   memcpy((char *)SpecialColors,(char *)CONCAT13((char)(dxSeg >> 8),CONCAT12((char)dxSeg,gfxRec)),
          8);
   init_special_graphics((char *)CONCAT22(specialColorsSeg,specialColorsOfs));
-  pvStack_6 = ovr_stshAlloc(0xfa0f);
+  pvStack_6 = stshAlloc(0xfa0f);     /* prototyped; ovr_stshAlloc() is an `undefined` wrapper */
   /* 11e4..1205: stshAlloc returns a far pointer in DX:AX, and alignToSeg returns the segment of
      that buffer rounded up to a 16-byte boundary in DX (`mov di,dx`).  That segment is the
      destination of every fillRect/blit below, so dropping either half (the recovered code had
@@ -958,7 +958,7 @@ void __cdecl16far init_ui_gfxes(void)
               ((char *)CONCAT22(*(uint16_t *)((int)&MiceCursors[0].seg + i * 4),
                                 (char *)((far_t far *)MiceCursors + i)->ofs));
     video_copyScreenTile(dxSeg,0,0);
-    pvVar3 = ovr_stshAlloc(0x121);
+    pvVar3 = stshAlloc(0x121);         /* prototyped, as above */
     *(uint16_t *)((int)&MicePtrs.seg + i * 4) =(uint16_t)( pfVar2);
     ((far_t far *)&MicePtrs + i)->ofs = (uint16_t)pvVar3;
     memcpy((char *)CONCAT22(*(uint16_t *)((int)&MicePtrs.seg + i * 4),
