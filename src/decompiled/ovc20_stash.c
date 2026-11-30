@@ -315,15 +315,20 @@ void __cdecl16far stshReadFile(int handle,far_t dst,DW nbytes,uint16_t arg4)
     if ((0 < (int)nbytes.hi) || ((chunkLen = nbytes.lo, -1 < (long)CONCAT22(nbytes.hi, nbytes.lo) && (0xbfff < nbytes.lo)))) {
       chunkLen = 0xc000;
     }
-    pdst.ofs = (uint16_t)ovr_mkp((uint32_t *)dst.ofs,dst.seg,diArg);
-    dstSeg = pdst.seg;
-    read(handle,(void *)CONCAT22(chunkLen,pdst.seg),diArg);
-    dst.seg = pdst.seg;
-    dst.ofs = pdst.ofs + chunkLen;
+    else {
+      chunkLen = nbytes.lo;
+    }
+    /* 4b0a:077a reads with the far destination and the chunk length; the recovered form passed the
+       *length* as the far pointer's high half and `diArg` (an uninitialised local) as the count, so
+       the 0x11d0f-byte stash index was read into a garbage segment and `dstSeg` came from an
+       unset `pdst.seg`.  This is where the asset set-up stopped after `_INITSTSHTABLES`. */
+    dstSeg = dst.seg;
+    read(handle,(void far *)MK_FP(dstSeg,dst.ofs),chunkLen);
+    dst.seg = dstSeg;
+    dst.ofs = dst.ofs + chunkLen;
     remaining = nbytes.lo - chunkLen;
     nbytes.hi = nbytes.hi - (nbytes.lo < chunkLen);
     nbytes.lo = remaining;
-    pdst.seg = dstSeg;
   } while (remaining != 0 || nbytes.hi != 0);
   return;
 }
