@@ -155,9 +155,14 @@ void __cdecl16far init_paths(void)
   strcpy((char *)GWorkDir,(char *)GOriginalDir);
   ensure_tail_slash((char *)GWorkDir,(uint16_t)_DS);
   strcat((char *)GWorkDir,"strong.sav\\");
+  /* 3381:020e passes DS:0x5bb as the name to append.  audit/dgroup_2410.bin shows 0x5bb is an
+     EMPTY string (0x5b0 is "strong.sav\\" and 0x5bc is "%sgame.cfg"), so nothing is appended and
+     chpath gets the executable's own directory.  The recovered form passed "%sgame.cfg" (0x5bc,
+     one byte later), which builds a path ending in the config file name and chdirs to a
+     non-existent directory. */
   chpath(path_strip_tail_slash(
              append_name_to_path((char far *)MK_FP(GGameExe.seg,GGameExe.ofs),
-                                 (char far *)"%sgame.cfg"),(uint16_t)_DS),
+                                 (char far *)""),(uint16_t)_DS),
          (uint16_t)_DS);
   return;
 }
