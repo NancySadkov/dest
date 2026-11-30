@@ -243,8 +243,14 @@ void __cdecl16far stshInit(void)
   uint16_t szlo;
   uint16_t szhi;
   
-  _fmemset(MK_FP(0x1ef4, 0x2420), 0xFFFF, 0x440);
-  _fmemset(MK_FP(0x1ef4, 0x0880), 0, 0x220);
+  /* The two clears below belong to the stash pointer/size arrays, which the original keeps in its
+     own far data segment (0x1ef4:0x2420 and 0x1ef4:0x0880 - the same segment its Entities pointer
+     uses).  0x1ef4 is a *runtime* segment in the original; in this build the same constant lands
+     inside our own image (it is below load base 0x0823 + image size 0x7360), so writing through it
+     corrupted the CRT's stream table - which is why miceInit's printf("\r") never returned.  The
+     arrays are addressed directly here; the loop below rewrites every entry anyway. */
+  _fmemset((void far *)StshPtrs, 0xFF, 0x440);
+  _fmemset((void far *)StshSizes, 0, 0x220);
   for (file_id = 0; (int)file_id < 0x220; file_id = file_id + 1) {
     /* The name table is `char *StshNames[544]` in DGROUP:0x3832, and every entry points at a
        string in DGROUP with the original's segment (0x2410) in its high half.  The recovered
@@ -273,10 +279,11 @@ void __cdecl16far stshInit(void)
     *(uint16_t far *)((char far *)&StshPtrs[file_id]) = 0;
     (*(uint16_t *)((uint8_t *)&(flen) + 2)) = szhi;
   }
-  (*(uint16_t *)((uint8_t *)&(FMXmsHandle))) =(uint16_t) xms_init(diArg);
-  (*(uint16_t *)((uint8_t *)&(FMXmsHandle) + 2)) = (*(uint16_t *)((uint8_t *)&(flen) + 2));
-  (*(uint16_t *)((uint8_t *)&(FMEmsHandle))) =(uint16_t) ems_init(diArg);
-  (*(uint16_t *)((uint8_t *)&(FMEmsHandle) + 2)) = (*(uint16_t *)((uint8_t *)&(flen) + 2));
+  /* 0521/052d: the results arrive in DX:AX and both halves are stored.  The recovered form took
+     the high halves from `flen`, a local left over from the name loop, so the "is there upper
+     memory?" test at 0539 read a stale 32-bit value. */
+  FMXmsHandle = xms_init(diArg);
+  FMEmsHandle = ems_init(diArg);
   if ((uint32_t *)FMXmsHandle != (uint32_t *)0x0 || (*(uint16_t *)((uint8_t *)&(FMXmsHandle) + 2)) != 0) {
     if (((*(uint16_t *)((uint8_t *)&(StshSizes[0]) + 2)) <= (*(uint16_t *)((uint8_t *)&(FMXmsHandle) + 2))) &&
        (((*(uint16_t *)((uint8_t *)&(StshSizes[0]) + 2)) < (*(uint16_t *)((uint8_t *)&(FMXmsHandle) + 2)) ||
@@ -578,7 +585,8 @@ void __cdecl16far initStshTables(void)
 {
   uint16_t i;
   
-  _fmemset(MK_FP(0x1ef4, 0x0880), 0, 0x220);
+  /* see stshInit: 0x1ef4 is the original's runtime segment and points into our image here */
+  _fmemset((void far *)StshSizes, 0, 0x220);
   for (i = 0; (int)i < 0x220; i = i + 1) {
     *(uint16_t *)((uint8_t *)&StshSizes[i] + 2) = 0x7fff;
     *(uint16_t *)(&StshSizes[i]) = 0xffff;

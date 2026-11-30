@@ -56,25 +56,49 @@ miceHandler(uint16_t mask,uint16_t buttons,uint16_t x,uint16_t y,uint16_t dx,uin
 bool __cdecl16far miceInitDriver(void)
 
 {
-  code *int33Ptr;       /* the INT 33h handler swi() returns */
-  int resetResult;
-  
-                    /* WARNING: Read-only address (ram,0x00010102) is written */
-  uRam00010102 = 0x2410;
-  int33Ptr = (code *)swi(0x33);
-  resetResult = (*int33Ptr)();
-  if (resetResult == -1) {
-    int33Ptr = (code *)swi(0x33);
-    (*int33Ptr)();
-    int33Ptr = (code *)swi(0x33);
-    (*int33Ptr)();
-    int33Ptr = (code *)swi(0x33);
-    (*int33Ptr)();
-    int33Ptr = (code *)swi(0x33);
-    (*int33Ptr)();
-    return false;
+  /* 138e:014b, instruction for instruction.  The recovered body called the INT 33h *vector*
+     with stale registers instead of issuing the interrupt, so the reset result was garbage and
+     miceInit took its stExit(0x84) arm - which is where the rebuild used to stop. */
+  uint16_t resetAx;
+
+  /* 0155 `mov word ptr cs:[0x102], ds` patched the handler's data segment into the code
+     segment; our miceHandler does not read that slot (it is a different recovery), so the
+     store is omitted rather than aimed at an arbitrary offset in this module. */
+  asm {
+    xor  ax,ax;
+    int  33h;
+    mov  resetAx,ax;
   }
-  return true;
+  if (resetAx != 0xFFFF) {
+    return true;                        /* 015e..0161: anything but 0xffff is an error */
+  }
+  asm {                                 /* 0163: horizontal range 0..0x27f */
+    mov  ax,7;
+    xor  cx,cx;
+    mov  dx,0x27f;
+    int  33h;
+  }
+  asm {                                 /* 016d: vertical range 0..0xc7 */
+    mov  ax,8;
+    xor  cx,cx;
+    mov  dx,0xc7;
+    int  33h;
+  }
+  asm {                                 /* 0177: mickey/pixel ratio 12:22 */
+    mov  ax,0xf;
+    mov  cx,0xc;
+    mov  dx,0x16;
+    int  33h;
+  }
+  asm {                                 /* 0182: call the handler for mask 3 */
+    push cs;
+    pop  es;
+    mov  dx,offset miceHandler;
+    mov  ax,0xc;
+    mov  cx,3;
+    int  33h;
+  }
+  return false;                         /* 0196: xor ax,ax */
 }
 
 

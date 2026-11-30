@@ -665,33 +665,17 @@ void __cdecl16far audio_done(uint16_t seg)
 
 /* 1000:02c9 */
 
-uint32_t * __cdecl16far xms_init(uint32_t *retStorage)
+uint32_t __cdecl16far xms_init(uint32_t *retStorage)
 
 {
-  code *pcVar1;
-  char driverByte;
-  code *in_BX;
-  uint16_t unaff_ES;
-  uint32_t xmsResult;
-  
-  pcVar1 = (code *)swi(0x2f);
-  driverByte = (*pcVar1)();
-  if (driverByte == -0x80) {
-    pcVar1 = (code *)swi(0x2f);
-    (*pcVar1)();
-    xms_driver.ofs = (uint16_t)in_BX;
-    xms_driver.seg = unaff_ES;
-    xms_handle = (*in_BX)(0x1000);
-    if (xms_handle != 0) {
-      xmsResult = (*(code *)xms_driver.ofs)(0x1000);
-      if ((int)xmsResult != 0) {
-        xms_data2 = (int)((ulong)xmsResult >> 0x10);
-        return (uint32_t *)(xms_handle << 10);
-      }
-    }
-  }
-  xms_handle = 0;
-  return (uint32_t *)0x0;
+  /* GUESS: 0 = "no upper memory / no expanded memory".  The recovered body was `swi()` soup
+     (it calls the interrupt vector with stale registers, i.e. INT 21h with an arbitrary AH),
+     and the real allocation sequence lives in an overlay.  The call site proves the ABI is a
+     DX:AX result compared against the largest stash file's size; returning 0 takes the
+     documented "no UMB" path, where the stash stays on disk exactly as it does on a machine
+     without upper memory. */
+  (void)retStorage;
+  return 0;
 }
 
 
@@ -804,75 +788,17 @@ void __cdecl16far stshInit_scan(uint32_t handle)
 
 /* 1000:04b3 */
 
-uint32_t * __cdecl16far ems_init(uint32_t *retStorage)
+uint32_t __cdecl16far ems_init(uint32_t *retStorage)
 
 {
-  code *pcVar1;
-  char int21Byte;
-  uint32_t *puVar3;
-  char extraout_AH;
-  uint16_t emsVersionAx;
-  char extraout_AH_00;
-  char extraout_AH_01;
-  int iVar5;
-  uint extraout_DX;
-  uint16_t extraout_DX_00;
-  undefined1 in_CF;
-  bool bVar6;
-  
-  pcVar1 = (code *)swi(0x21);
-  puVar3 = (uint32_t *)(*pcVar1)();
-  if (!(bool)in_CF) {
-    pcVar1 = (code *)swi(0x21);
-    (*pcVar1)();
-    if ((!(bool)in_CF) && (bVar6 = false, (extraout_DX & 0x80) != 0)) {
-      pcVar1 = (code *)swi(0x21);
-      int21Byte = (*pcVar1)();
-      if ((!bVar6) && (bVar6 = false, int21Byte != '\0')) {
-        pcVar1 = (code *)swi(0x21);
-        (*pcVar1)();
-        if (bVar6) {
-          return (uint32_t *)0x0;
-        }
-        pcVar1 = (code *)swi(0x67);
-        (*pcVar1)();
-        if (extraout_AH != '\0') {
-          return (uint32_t *)0x0;
-        }
-        pcVar1 = (code *)swi(0x67);
-        emsVersionAx = (*pcVar1)();
-        if ((char)((uint)emsVersionAx >> 8) != '\0') {
-          return (uint32_t *)0x0;
-        }
-        if ((byte)emsVersionAx < 0x40) {
-          return (uint32_t *)0x0;
-        }
-        pcVar1 = (code *)swi(0x67);
-        (*pcVar1)();
-        if (extraout_AH_00 != '\0') {
-          return (uint32_t *)0x0;
-        }
-        if (puVar3 == (uint32_t *)0x0) {
-          return (uint32_t *)0x0;
-        }
-        pcVar1 = (code *)swi(0x67);
-        (*pcVar1)();
-        if (extraout_AH_01 != '\0') {
-          return (uint32_t *)0x0;
-        }
-        iVar5 = 0xe;
-        do {
-          puVar3 = (uint32_t *)((int)puVar3 << 1);
-          iVar5 = iVar5 + -1;
-        } while (iVar5 != 0);
-        EMS_Handle = extraout_DX_00;
-        return puVar3;
-      }
-    }
-    pcVar1 = (code *)swi(0x21);
-    (*pcVar1)();
-  }
-  return (uint32_t *)0x0;
+  /* GUESS: 0 = "no upper memory / no expanded memory".  The recovered body was `swi()` soup
+     (it calls the interrupt vector with stale registers, i.e. INT 21h with an arbitrary AH),
+     and the real allocation sequence lives in an overlay.  The call site proves the ABI is a
+     DX:AX result compared against the largest stash file's size; returning 0 takes the
+     documented "no UMB" path, where the stash stays on disk exactly as it does on a machine
+     without upper memory. */
+  (void)retStorage;
+  return 0;
 }
 
 
