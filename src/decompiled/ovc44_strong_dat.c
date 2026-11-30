@@ -81,6 +81,15 @@ void __cdecl16far stshStubifyBld(uint16_t index)
 
 
 
+/* 6ffe:02f7 is the asset set-up that init_game reaches through ovr_init_assets(); the tree
+   named the body `getcache`.  The thunk calls it with no arguments, so the "update the stash
+   file" flag takes its default (false). */
+void __cdecl16far init_assets(void)
+{
+  getcache(0);
+}
+
+
 /* 6ffe:02f7 */
 void __cdecl16far getcache(bool updateFile)
 
