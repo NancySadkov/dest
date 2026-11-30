@@ -626,7 +626,7 @@ void __cdecl16far stshInitAudioAssets(char grab)
         fileSizePtr = ovr_stshFilesize((uint32_t *)*(uint16_t *)(i * 2),(uint16_t)diArg);
         sizeLowA = (int)fileSizePtr + 0xd;
         sizeHighA = dxVal + (uint)((uint32_t *)0xfff2 < fileSizePtr);
-        pvVar5 = ovr_stshAlloc(CONCAT13((char)((uint)sizeHighA >> 8),CONCAT12((char)sizeHighA,sizeLowA)));
+        pvVar5 = stshAlloc(CONCAT13((char)((uint)sizeHighA >> 8),CONCAT12((char)sizeHighA,sizeLowA)));
         {
           uint8_t far *handle;
           /* 014B: the table lives in AudioHandles' own segment, not at DS offset i*4. */
@@ -639,7 +639,7 @@ void __cdecl16far stshInitAudioAssets(char grab)
           *(uint16_t far *)(handle + 5) = (uint16_t)fileSizePtr;
         }
         file_id = ovr_stshOpen((uint16_t)AudioFileIds[i]);
-        readA = ovr_stshRead();
+        readA = stshRead(file_id,&voc,0x20);
         if (readA != 0 || sizeLowA != 0) {
                     /* WARNING: Subroutine does not return */
           ovr_stExit(0x20);
@@ -648,7 +648,7 @@ void __cdecl16far stshInitAudioAssets(char grab)
       }
       else {
         file_id = ovr_stshOpen((uint16_t)AudioFileIds[i]);
-        readB = ovr_stshRead();
+        readB = stshRead(file_id,&voc,0x20);
         if (readB != 0 || dxVal != 0) {
                     /* WARNING: Subroutine does not return */
           ovr_stExit(0x20);
@@ -664,7 +664,7 @@ void __cdecl16far stshInitAudioAssets(char grab)
                  (uint)voc.blksz[2]) - (uint)(sumLo < 2);
         sizeLowB = sumLo + 0xb;
         sizeHighB = sumHi + (0xfff2 < blkLen);
-        pvVar5 = ovr_stshAlloc(CONCAT13((char)((uint)sizeHighB >> 8),CONCAT12((char)sizeHighB,sizeLowB)));
+        pvVar5 = stshAlloc(CONCAT13((char)((uint)sizeHighB >> 8),CONCAT12((char)sizeHighB,sizeLowB)));
         ((uint16_t *)(i * 4))[1] = sizeLowB;
         *(uint16_t *)(i * 4) =(uint16_t)( pvVar5);
         *(undefined1 *)*(uint32_t *)(i << 2) = 3;
@@ -679,7 +679,7 @@ void __cdecl16far stshInitAudioAssets(char grab)
           bestHi = sumHi + carry;
           bestLo = blkLen;
         }
-        readC = ovr_stshRead();
+        readC = stshRead(file_id,(uint8_t far *)pvVar5 + 0xd,sizeLowB);
         if (readC != 0 || blkLen != 0) {
                     /* WARNING: Subroutine does not return */
           ovr_stExit(0x20);
@@ -809,10 +809,10 @@ far_t * __cdecl16far stshStoreFile_2(far_t *retStorage,char *filename,uint16_t f
     sz_00.lo = lenHi;
     pfVar1 = (far_t *)stshAlloc_2((long *)len,sz_00);
     if (((int)lenHi < 0) || ((lenHi == 0 && (len < 0xc000)))) {
-      p = ovr_stshAlloc(CONCAT22(lenHi,len));
+      p = stshAlloc(CONCAT22(lenHi,len));
     }
     else {
-      p = ovr_stshAlloc(0xc000);
+      p = stshAlloc(0xc000);
     }
     pbuf = ST_OFF(p);
     for (; len != 0 || lenHi != 0; len = len - v) {
@@ -920,7 +920,7 @@ void __cdecl16far init_ui_gfxes(void)
   memcpy((char *)SpecialColors,(char *)CONCAT13((char)(dxSeg >> 8),CONCAT12((char)dxSeg,gfxRec)),
          8);
   init_special_graphics((char *)CONCAT22(specialColorsSeg,specialColorsOfs));
-  pvStack_6 = stshAlloc(0xfa0f);     /* prototyped; ovr_stshAlloc() is an `undefined` wrapper */
+  pvStack_6 = stshAlloc(0xfa0f);     /* prototyped; stshAlloc() is an `undefined` wrapper */
   /* 11e4..1205: stshAlloc returns a far pointer in DX:AX, and alignToSeg returns the segment of
      that buffer rounded up to a 16-byte boundary in DX (`mov di,dx`).  That segment is the
      destination of every fillRect/blit below, so dropping either half (the recovered code had

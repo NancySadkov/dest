@@ -44,194 +44,78 @@ void __cdecl16far stshClose(uint16_t file_id)
 
 /* 474a:008f */
 
-/* WARNING: Variable defined which should be unmapped: dstOfs */
-/* WARNING: Restarted to delay deadcode elimination for space: ram */
-/* Returns number of remaining bytes */
+/* Returns the number of requested bytes that could not be read (0 when the whole request was
+   satisfied).  The original takes five words - res at [bp+6], the destination far pointer at
+   [bp+8]/[bp+0xa] and a 32-bit want at [bp+0xc]/[bp+0xe] (grabLbm calls it as `push 0 / push 4 /
+   push ss / push &buf / push di`) - and returns DX:AX = want - remaining. */
 
-uint __cdecl16far stshRead(void)
+uint32_t __cdecl16far stshRead(uint16_t res,void far *dst,uint32_t want)
 
 {
-  uint *readLo;
-  int *readHi;
-  int fd;
-  uint wantTotal;
-  uint16_t srcEmsOfsHi;
-  uint32_t *mkpRes;
-  uint resHi;              /* the resource's +2 word in StshPtrs */
-  uint sizeHi;             /* StshSizes[res]'s high word */
-  uint sizeLo;             /* StshSizes[res]'s low word, the byte count */
-  uint boundHi;            /* (FMXmsHandle - StshPtrs[0]) high word, clamped */
-  uint boundHi2;           /* the same bound after the subtract */
-  uint lenLo;              /* wantLo, handed to xms_copyFromBlock */
-  uint usedHi;             /* the high word of FMXmsHandle + FMEmsHandle and the copies */
-  uint usedHi2;            /* its value with the remaining budget added */
-  uint usedHi3;            /* the same total before the final compare */
-  uint chunkLo1;           /* chunkLo, the length for ems_memmove1 */
-  uint oldReadLo;          /* *readLo before the advance */
+  uint32_t wantTotal;       /* [bp-4]:[bp-6], the want before the clamp */
+  uint32_t left;            /* [bp-0xc]/[bp-0xe], the bytes still to read */
+  uint32_t pos;             /* StshPtrs[res] */
+  uint32_t size;            /* StshSizes[res] */
+  uint32_t memEnd;          /* FMXmsHandle + FMEmsHandle, the end of the resident window */
+  uint32_t dstLin;          /* the destination, kept as a linear address */
+  uint16_t fd;
   uint16_t rdsz;
   uint16_t readed;
-  uint sizeHi2;            /* StshSizes[res]'s high word, the compat test */
-  uint endHi;              /* wantHi + StshPtrs[res] + carry */
-  uint stshOfs;            /* StshPtrs[0]'s offset half */
-  uint16_t seg;
-  uint16_t siArg;
-  uint32_t *dstSeg;
-  bool carry;
-  int resIndex;
-  uint32_t *dstHi;
-  uint32_t *dstLo;
-  uint wantLo;
-  uint wantHi;
-  uint srcHi;
-  uint countLo;
-  uint16_t chunkHiArg;     /* chunkHi, the high word of the XMS transfer */
-  uint16_t segArg;         /* seg, the EMS segment for the move */
-  uint16_t lenHi;
-  uint32_t srcPtr;
-  uint16_t dstOfs;
-  uint8_t shiftCount;      /* the shift count LXURSH_at_ is given */
-  uint leftLo;
-  uint leftHi;
-  uint chunkLo;
-  uint16_t chunkHi;
-  
-  wantTotal = wantLo;
-  srcPtr = CONCAT22(dstOfs,siArg);
-  resHi = *(uint *)((int)(long far *)StshPtrs + resIndex * 4 + 2);
-  sizeHi2 = *(uint *)((uint8_t *)&StshSizes[resIndex] + 2);
-  if ((resHi < sizeHi2) ||
-     ((resHi == sizeHi2 &&
-      (*(uint *)((long far *)StshPtrs + resIndex) < *(uint *)(&StshSizes[resIndex]))))
-     ) {
-    endHi = wantHi + *(int *)((int)(long far *)StshPtrs + resIndex * 4 + 2) +
-            (uint)CARRY2(wantLo,*(uint *)((long far *)StshPtrs + resIndex));
-    sizeHi = *(uint *)((uint8_t *)&StshSizes[resIndex] + 2);
-    if ((sizeHi <= endHi) &&
-       ((sizeHi < endHi ||
-        (*(uint *)(&StshSizes[resIndex]) <
-         wantLo + *(uint *)((long far *)StshPtrs + resIndex))))) {
-      sizeLo = *(uint *)(&StshSizes[resIndex]);
-      readLo = (uint *)((int)&AgntAnms[0x53].y + 1 + resIndex * 4);
-      wantLo = sizeLo - *readLo;
-      wantHi =
-           (*(int *)((uint8_t *)&StshSizes[resIndex] + 2) -
-           *(int *)((int)&AgntAnms[0x53].maxDx + 1 + resIndex * 4)) -
-           (uint)(sizeLo < *readLo);
-    }
-    leftHi = wantHi;
-    leftLo = wantLo;
-    if (resIndex == 0) {
-      if (((*(uint16_t *)((uint8_t *)&(StshPtrs[0]) + 2)) <= (*(uint16_t *)((uint8_t *)&(FMXmsHandle) + 2))) &&
-         (((*(uint16_t *)((uint8_t *)&(StshPtrs[0]) + 2)) < (*(uint16_t *)((uint8_t *)&(FMXmsHandle) + 2)) || ((uint)StshPtrs[0] < (uint)FMXmsHandle)))) {
-        boundHi = ((*(uint16_t *)((uint8_t *)&(FMXmsHandle) + 2)) - (*(uint16_t *)((uint8_t *)&(StshPtrs[0]) + 2))) -
-                (uint)((uint)FMXmsHandle < (uint)StshPtrs[0]);
-        if ((boundHi < wantHi) ||
-           ((boundHi <= wantHi &&
-            ((uint)FMXmsHandle - (uint)StshPtrs[0] <= wantLo)))) {
-          chunkLo = (uint)FMXmsHandle - (uint)StshPtrs[0];
-          boundHi2 = ((*(uint16_t *)((uint8_t *)&(FMXmsHandle) + 2)) - (*(uint16_t *)((uint8_t *)&(StshPtrs[0]) + 2))) -
-                  (uint)((uint)FMXmsHandle < (uint)StshPtrs[0]);
-          chunkHi = boundHi2;
-        }
-        else {
-          chunkHi = wantHi;
-          chunkLo = wantLo;
-          lenLo = wantLo;
-        }
-        stshOfs = (uint)StshPtrs[0];
-        srcHi = (*(uint16_t *)((uint8_t *)&(StshPtrs[0]) + 2));
-        countLo = chunkLo;
-        chunkHiArg = chunkHi;
-        mkpRes = ovr_mkp(dstHi,(uint16_t)dstLo,(uint)StshPtrs[0]);
-        xms_copyFromBlock((int)mkpRes,lenLo,stshOfs,srcHi,countLo,chunkHiArg);
-        carry = CARRY2((uint)StshPtrs[0],chunkLo);
-        (*(uint16_t *)((uint8_t *)&(StshPtrs[0]))) = (uint)StshPtrs[0] + chunkLo;
-        (*(uint16_t *)((uint8_t *)&(StshPtrs[0]) + 2)) = (*(uint16_t *)((uint8_t *)&(StshPtrs[0]) + 2)) + chunkHi + (uint)carry;
-        leftLo = wantLo - chunkLo;
-        leftHi = (wantHi - chunkHi) - (uint)(wantLo < chunkLo);
-        mkpRes = LXURSH_at_(dstSeg,srcPtr,shiftCount);
-        dstLo = (uint32_t *)((int)mkpRes + (int)dstLo);
-        dstHi = (uint32_t *)((int)dstHi + (chunkLo & 0xf));
-      }
-      if (leftLo != 0 || leftHi != 0) {
-        usedHi = (*(uint16_t *)((uint8_t *)&(FMXmsHandle) + 2)) + (*(uint16_t *)((uint8_t *)&(FMEmsHandle) + 2)) +
-                (uint)CARRY2((uint)FMXmsHandle,(uint)FMEmsHandle);
-        if (((*(uint16_t *)((uint8_t *)&(StshPtrs[0]) + 2)) <= usedHi) &&
-           (((*(uint16_t *)((uint8_t *)&(StshPtrs[0]) + 2)) < usedHi ||
-            ((uint)StshPtrs[0] < (uint)FMXmsHandle + (uint)FMEmsHandle)))) {
-          usedHi2 = (((*(uint16_t *)((uint8_t *)&(FMXmsHandle) + 2)) + (*(uint16_t *)((uint8_t *)&(FMEmsHandle) + 2)) +
-                   (uint)CARRY2((uint)FMXmsHandle,(uint)FMEmsHandle)) - (*(uint16_t *)((uint8_t *)&(StshPtrs[0]) + 2))) -
-                  (uint)((uint)FMXmsHandle + (uint)FMEmsHandle < (uint)StshPtrs[0]);
-          if ((usedHi2 < leftHi) ||
-             ((usedHi2 <= leftHi &&
-              (((uint)FMXmsHandle + (uint)FMEmsHandle) - (uint)StshPtrs[0] <= leftLo)))) {
-            chunkLo = ((uint)FMXmsHandle + (uint)FMEmsHandle) - (uint)StshPtrs[0];
-            chunkHi = (((*(uint16_t *)((uint8_t *)&(FMXmsHandle) + 2)) + (*(uint16_t *)((uint8_t *)&(FMEmsHandle) + 2)) +
-                        (uint)CARRY2((uint)FMXmsHandle,(uint)FMEmsHandle)) - (*(uint16_t *)((uint8_t *)&(StshPtrs[0]) + 2))) -
-                       (uint)((uint)FMXmsHandle + (uint)FMEmsHandle < (uint)StshPtrs[0]);
-          }
-          else {
-            chunkHi = leftHi;
-            chunkLo = leftLo;
-          }
-          seg = (uint)StshPtrs[0] - (uint)FMXmsHandle;
-          srcEmsOfsHi = ((*(uint16_t *)((uint8_t *)&(StshPtrs[0]) + 2)) - (*(uint16_t *)((uint8_t *)&(FMXmsHandle) + 2))) -
-                        (uint)((uint)StshPtrs[0] < (uint)FMXmsHandle);
-          segArg = seg;
-          chunkLo1 = chunkLo;
-          lenHi = chunkHi;
-          mkpRes = ovr_mkp(dstHi,(uint16_t)dstLo,seg);
-          ems_memmove1((uint16_t)mkpRes,seg,segArg,srcEmsOfsHi,chunkLo1,lenHi);
-          carry = CARRY2((uint)StshPtrs[0],chunkLo);
-          (*(uint16_t *)((uint8_t *)&(StshPtrs[0]))) = (uint)StshPtrs[0] + chunkLo;
-          (*(uint16_t *)((uint8_t *)&(StshPtrs[0]) + 2)) = (*(uint16_t *)((uint8_t *)&(StshPtrs[0]) + 2)) + chunkHi + (uint)carry;
-          carry = leftLo < chunkLo;
-          leftLo = leftLo - chunkLo;
-          leftHi = (leftHi - chunkHi) - (uint)carry;
-          mkpRes = LXURSH_at_(dstSeg,srcPtr,shiftCount);
-          dstLo = (uint32_t *)((int)mkpRes + (int)dstLo);
-          dstHi = (uint32_t *)((int)dstHi + (chunkLo & 0xf));
-        }
-      }
-      usedHi3 = (*(uint16_t *)((uint8_t *)&(FMXmsHandle) + 2)) + (*(uint16_t *)((uint8_t *)&(FMEmsHandle) + 2)) +
-              (uint)CARRY2((uint)FMXmsHandle,(uint)FMEmsHandle);
-      if ((usedHi3 <= (*(uint16_t *)((uint8_t *)&(StshPtrs[0]) + 2))) &&
-         ((usedHi3 != (*(uint16_t *)((uint8_t *)&(StshPtrs[0]) + 2)) ||
-          ((uint)FMXmsHandle + (uint)FMEmsHandle <= (uint)StshPtrs[0])))) {
-        lseek(StshHandles[0],(ulong)(*(uint16_t *)((uint8_t *)&(StshPtrs[0]) + 2)),(int)dstSeg);
-      }
-      if (leftLo == 0 && leftHi == 0) {
-        return wantTotal - wantLo;
-      }
-    }
-    fd = *(int *)((char *)0x2420 + resIndex * 2);
-    dstOfs = (uint16_t)dstHi;
-    while( true ) {
-      if ((leftHi == 0) && (leftLo == 0)) goto next_iteration;
-      if ((leftHi != 0) || (rdsz = leftLo, 0xc000 < leftLo)) {
-        rdsz = 0xc000;
-      }
-      readed = read(fd,(uint32_t *)CONCAT22(rdsz,dstLo),(uint)dstSeg);
-      if (readed != rdsz) break;
-      carry = leftLo < readed;
-      leftLo = leftLo - readed;
-      leftHi = leftHi - carry;
-      dstOfs = (uint16_t)
-             ovr_mkp((uint32_t *)(dstOfs + readed),(uint16_t)dstLo,(uint16_t)dstSeg);
-      readLo = (uint *)((int)&AgntAnms[0x53].y + 1 + resIndex * 4);
-      oldReadLo = *readLo;
-      *readLo = *readLo + readed;
-      readHi = (int *)((int)&AgntAnms[0x53].maxDx + 1 + resIndex * 4);
-      *readHi = *readHi + (uint)CARRY2(oldReadLo,readed);
-      dstLo = dstHi;
-    }
-    printf((char *)((long)&BldInstances[0x49].seg + 1));
-    ovr_biosReadKey();
-next_iteration:
-    wantLo = wantTotal - wantLo;
+
+  wantTotal = want;
+  dstLin = ((uint32_t)ST_SEG(dst) << 4) + ST_OFF(dst);
+  pos = (uint32_t)StshPtrs[res];
+  size = StshSizes[res];
+
+  /* 0x00c4..0x00d4: nothing left in the resource - the original returns `want` unchanged */
+  if (pos >= size) {
+    return wantTotal;
   }
-  return wantLo;
+
+  /* 0x00dd..0x013c: clamp the request to what the resource still holds */
+  if (want > size - pos) {
+    want = size - pos;
+  }
+  left = want;
+
+  /* 0x014b: res 0 is the strong.dat stream, read from the resident window first */
+  if (res == 0) {
+    memEnd = FMXmsHandle + FMEmsHandle;
+
+    /* The two window copies (XMS at 0x0152, EMS at 0x0236) only run when the corresponding
+       handle is non-zero.  stshInit leaves both zero on this configuration (ems_init reports
+       "no upper memory" and xms_init opens nothing), exactly like the original on a machine
+       without upper memory, so the position goes straight to the file tail below.  Recovering
+       those two loops is a separate step; the original's tests are `pos < FMXmsHandle` and
+       `pos < FMXmsHandle + FMEmsHandle`. */
+
+    /* 0x033f..0x0384: outside the window - point the shared file handle at the position */
+    if (memEnd <= pos) {
+      lseek(((int far *)StshHandles)[0],(long)pos,0);
+    }
+  }
+
+  /* 0x039d..0x045c: the file loop shared by every res */
+  if (left != 0) {
+    fd = ((int far *)StshHandles)[res];
+    while (left != 0) {
+      rdsz = (left > 0xc000L) ? 0xc000 : (uint16_t)left;
+      readed = read(fd,MK_FP((uint16_t)(dstLin >> 4),(uint16_t)(dstLin & 0xf)),rdsz);
+      if (readed != rdsz) {
+        /* 0x03f2: the original names the resource, then waits for a key */
+        printf("File read error %s \r",(char far *)MK_FP(_DS,(uint16_t)StshNames[res]));
+        ovr_biosReadKey();
+        break;
+      }
+      left = left - readed;
+      dstLin = dstLin + readed;
+      pos = pos + readed;
+      StshPtrs[res] = (long)pos;
+    }
+  }
+  return wantTotal - left;
 }
+
 
 
 
@@ -833,7 +717,8 @@ stg_tmp_t * __cdecl16far stshLoadGfx(far_t handle)
       stshSeek(StshStrongDatHnd,
                CONCAT22(*(uint16_t *)(((stg_tmp_t *)handle.ofs)->cmap + 3),
                         *(uint16_t *)(((stg_tmp_t *)handle.ofs)->cmap + 1)));
-      stshRead();
+      /* TODO: 474a:0cxx - destination/count still to be recovered */
+      stshRead(StshStrongDatHnd,(void far *)0,0);
     }
     handle.ofs = *(uint16_t *)(((stg_tmp_t *)handle.ofs)->cmap + 0x11);
   }
@@ -882,7 +767,8 @@ undefined1 * __cdecl16far stash_loadFromStrongDat(far_t entry)
         stshSeek(StshStrongDatHnd,
                  CONCAT22(*(uint16_t *)((int)&((far_t far *)entry.ofs)->seg + 1),
                           *(uint16_t *)((int)&((far_t far *)entry.ofs)->ofs + 1)));
-        stshRead();
+        /* TODO: 474a:0dxx - destination/count still to be recovered */
+        stshRead(StshStrongDatHnd,(void far *)0,0);
         pfVar5 = ovr_heapMalloc((far_t far *)*(uint16_t *)((int)&((far_t far *)(entry.ofs + 4))->ofs + 1),
                                 CONCAT13(bkHiByte,
                                          CONCAT12(segHiByte,

@@ -754,7 +754,7 @@ char * __cdecl16far saveui_readLine(int fd)
   else {
     src = (uint8_t *)CONCAT22(_SS,&lineBuf);
     allocHi = lineLen + 1 >> 0xf;
-    allocLine = ovr_stshAlloc((long)(lineLen + 1));
+    allocLine = stshAlloc((long)(lineLen + 1));
     allocLine = strcpy((char *)CONCAT22(allocHi,allocLine),(char *)src);
   }
   return allocLine;
@@ -1050,7 +1050,7 @@ void __cdecl16far uiMainMenuLoop(void)
   ovr_blitLoadRleGfx(gfx,far_from_u32((uint32_t)(0xa00009af)),0);
   ovr_stats_drawStatsPanel();
   saveui_blitPanel();
-  entries_05 = ovr_stshAlloc(400);
+  entries_05 = stshAlloc(400);
   savesSeg = SEG_OF(entries_05);
   saves = (far_t far *)entries_05;
   segCopy = savesSeg;

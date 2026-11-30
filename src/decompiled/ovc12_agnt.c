@@ -1212,7 +1212,7 @@ void __cdecl16far agnt_drawCursorFrame(void)
   if (((AnimActive != '\0') && (GOngoingBattle == '\0')) &&
      (BattleDelay = BattleDelay + 1, 2 < BattleDelay)) {
     {
-      void far *p = ovr_stshAlloc(0xfa0f);
+      void far *p = stshAlloc(0xfa0f);
       ptr.ofs = ST_OFF(p);
       ptr.seg = ST_SEG(p);
     }

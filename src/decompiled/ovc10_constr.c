@@ -222,7 +222,7 @@ void __cdecl16far constr_redrawBattleView(void)
   far_t ptr;
   far_t handle;
   
-  pvVar2 = ovr_stshAlloc(0xfa0f);
+  pvVar2 = stshAlloc(0xfa0f);
   ptr.seg = dxSeg;
   ptr.ofs = (uint16_t)pvVar2;
   ovr_alignToSeg(ptr);
@@ -985,7 +985,7 @@ void __cdecl16far constr_flushDirtyRects(void)
   far_t ptr;
   far_t handle;
   
-  pvVar1 = ovr_stshAlloc(0xfa0f);
+  pvVar1 = stshAlloc(0xfa0f);
   ptr.seg = dxSeg;
   ptr.ofs = (uint16_t)pvVar1;
   ovr_alignToSeg(ptr);
@@ -1019,7 +1019,7 @@ void __cdecl16far constr_redrawTiles(void)
   far_t ptr;
   far_t handle;
   
-  pvVar1 = ovr_stshAlloc(0xfa0f);
+  pvVar1 = stshAlloc(0xfa0f);
   ptr.seg = dxSeg;
   ptr.ofs = (uint16_t)pvVar1;
   ovr_alignToSeg(ptr);
@@ -1049,7 +1049,7 @@ void __cdecl16far constr_drawBuildScreen(void)
   far_t ptr;
   far_t handle;
   
-  pvVar1 = ovr_stshAlloc(0xfa0f);
+  pvVar1 = stshAlloc(0xfa0f);
   ptr.seg = dxSeg;
   ptr.ofs = (uint16_t)pvVar1;
   ovr_alignToSeg(ptr);

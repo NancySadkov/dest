@@ -169,7 +169,7 @@ void __cdecl16far allocSprSeqs(void)
 
 {
   
-  StshSprites = ovr_stshAlloc(0x3650);
+  StshSprites = stshAlloc(0x3650);
   return;
 }
 

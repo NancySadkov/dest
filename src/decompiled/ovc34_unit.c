@@ -396,7 +396,7 @@ void __cdecl16far ui_textDefineRegionCommand(byte menuIndex)
   pfStack_1a = ovr_stshRleCut((far_t far *)0x0,far_from_u32((uint32_t)(0xca000)),7,222,150,diArg,0xc,7,0xde);
   gfxSeg2 = segTmp;
   ovr_miceBlitRect((brect_t *)&saveArea,0);
-  pvStack_6 = ovr_stshAlloc(0xfa0f);
+  pvStack_6 = stshAlloc(0xfa0f);
   ptr.seg = segTmp;
   ptr.ofs = (uint16_t)pvStack_6;
   gfxSeg3 = segTmp;

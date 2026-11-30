@@ -749,7 +749,7 @@ void __cdecl16far draw_toolbarLabels(void)
   char textBuf [44];
   
   if (!GameRunning) {
-    blitBuf = ovr_stshAlloc(0xfa0f);
+    blitBuf = stshAlloc(0xfa0f);
     ptr.seg = dxSeg;
     ptr.ofs = (uint16_t)blitBuf;
     segWord = dxSeg;

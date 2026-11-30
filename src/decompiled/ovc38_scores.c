@@ -123,7 +123,7 @@ void __cdecl16far ovc38_showAchievements(void)
   far_t block;
 
   {
-    void far *p = ovr_stshAlloc(0x18);
+    void far *p = stshAlloc(0x18);
     block.ofs = ST_OFF(p);
     block.seg = ST_SEG(p);
   }
@@ -256,7 +256,7 @@ void __cdecl16far ovc38_storeScoreEntry(void)
   byte leaderIdx;
   
   if ((GHighScoreSaved == '\0') && (leaderIdx = ovr_manage_findFirstLeader(), leaderIdx != 0xff)) {
-    pvStack_8 = ovr_stshAlloc(0x18);
+    pvStack_8 = stshAlloc(0x18);
     blkSeg = dxSeg;
     blk = (uint8_t far *)MK_FP(blkSeg,(uint16_t)pvStack_8);
     entries.seg = blkSeg;
@@ -287,7 +287,7 @@ void __cdecl16far ovc38_storeScoreEntry(void)
       slotIdx = slotIdx + -1;
     }
     nameLen = strlen(msg);
-    nameBlk = ovr_stshAlloc((ulong)(nameLen + 1));
+    nameBlk = stshAlloc((ulong)(nameLen + 1));
     slotPtr = (uint16_t far *)(blk + slotIdx * 4);
     slotPtr[1] = slotWord;
     *slotPtr = (uint16_t)nameBlk;   /* hand fix: 2-byte slot */

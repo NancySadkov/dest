@@ -29,7 +29,7 @@ stshRleSub(far_t *retStorage,uint8_t *src,uint16_t sx,uint16_t sy,uint16_t ex,ui
   
   sz = ((ex - sx) + ((ex - sx) + 1 >> 7) + 2) * ((ey - sy) + 1);
   (*(uint16_t *)((uint8_t *)&(block) + 2)) = (sz + hdrsz) - 1;
-  (*(uint16_t *)((uint8_t *)&(block))) = (uint16_t)(uint32_t)ovr_stshAlloc(CONCAT22((CARRY2(sz,hdrsz) - 1) + (uint)(sz + hdrsz != 0),(*(uint16_t *)((uint8_t *)&(block) + 2)))
+  (*(uint16_t *)((uint8_t *)&(block))) = (uint16_t)(uint32_t)stshAlloc(CONCAT22((CARRY2(sz,hdrsz) - 1) + (uint)(sz + hdrsz != 0),(*(uint16_t *)((uint8_t *)&(block) + 2)))
                              );
   blkPtr = (undefined1 *)CONCAT22((*(uint16_t *)((uint8_t *)&(block) + 2)),(undefined1 *)((int)(void *)block + hdrsz + -10));
   prow = (int)&retStorage[sy * 0x50].ofs + sx;

@@ -998,7 +998,7 @@ char_sheet_t * __cdecl16far chargen(void)
   memcpy((char *)(dst).ofs, (char *)(far_from_u32((uint32_t)(0x24104a16))).ofs, (8));
   ovr_fmFreeAudio(1);
   ovr_ovc13_redrawPanelCells();
-  sheet = ovr_stshAlloc(0xae);
+  sheet = stshAlloc(0xae);
   sheetSeg = dxSeg;
   do {
     while( true ) {

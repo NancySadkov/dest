@@ -194,7 +194,7 @@ uint __cdecl16far ovc30_createLeader(byte gindex,uint16_t x,uint16_t y)
     if (!GameRunning) {
       ovr_fmFreeAudio(1);
     }
-    sheet = ovr_stshAlloc(0xae);
+    sheet = stshAlloc(0xae);
     count = (uint)GLeaderCount;
     newIdx = (uint)GLeaderCount;
     ((uint16_t *)(newIdx * 4))[1] = dxSeg;

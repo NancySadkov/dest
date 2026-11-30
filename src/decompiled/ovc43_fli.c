@@ -18,7 +18,7 @@ ovc43_walkSheetChain(uint32_t gindex,char_sheet_t *sheet,uint16_t sheetSeg)
   far_t far *protPtr;       /* ovr_ovc22_textRingProt's result */
   char_sheet_t *resultSheet;   /* what the loop returns when it stops */
   char_sheet_t *nextSheet;     /* the sheet the chain step found */
-  char_sheet_t *allocSheet;    /* ovr_stshAlloc(0xae)'s result */
+  char_sheet_t *allocSheet;    /* stshAlloc(0xae)'s result */
   uint16_t cxVal;         /* the value the image carries in CX */
   char_sheet_t *nameEnd;    /* sheet->nameText + 6; the bytes of this address also
                               feed the segment slots, as the compiler left it */
@@ -76,7 +76,7 @@ code_r0x00061d78:
       ovr_fmFreeAudio(1);
     }
 L_OVC30_619c_0339_03CE:
-    allocSheet = ovr_stshAlloc(0xae);
+    allocSheet = stshAlloc(0xae);
     newSheet = (char_sheet_t *)CONCAT22(nameEnd,allocSheet);
     selByte = GLeaderCount;
     newLeaderIdx = (uint)GLeaderCount;
@@ -142,7 +142,8 @@ void __cdecl16far ovc43_readSheetBlock(uint32_t gindex,uint16_t hnd,uint16_t she
   int remainingHi;
   int errCode;              /* the loader's status, -0xe06 on failure */
   
-  ovr_stshRead();
+  /* TODO: 6fbe:015x - destination/count still to be recovered */
+  errCode = stshRead(hnd,(void far *)0,0);
   if (errCode != -0xe06) {
                     /* WARNING: Subroutine does not return */
     ovr_stExit(0x46);
@@ -151,7 +152,8 @@ void __cdecl16far ovc43_readSheetBlock(uint32_t gindex,uint16_t hnd,uint16_t she
   remainingLo = remainingLo - 0x10;
   remainingHi = remainingHi - (uint)borrow;
   if (remainingLo != 0 || remainingHi != 0) {
-    ovr_stshRead();
+    /* TODO: 6fbe:018x - destination/count still to be recovered */
+    stshRead(hnd,(void far *)0,0);
     ovc43_walkSheetChain
               ((uint32_t)CONCAT22(_SS,&remainingLo),(char_sheet_t *)sheetOfs,sheetSeg);
   }
@@ -179,13 +181,14 @@ ovc43_playFliFrames(uint16_t handle,uint16_t paletteOfs,uint16_t paletteSeg,byte
   ulong *curTick;           /* the tick stamp the wait starts from */
   uint16_t tickHi;          /* the tick counter's high word */
   
-  ovr_stshRead();
+  /* TODO: 6fbe:01dx - destination/count still to be recovered */
+  readHdr = stshRead(handle,&readHdr,2);
   if (readHdr != -0x50ef) {
                     /* WARNING: Subroutine does not return */
     ovr_stExit(0x47);
   }
   {
-    void far *p = ovr_stshAlloc(0xfa0f);
+    void far *p = stshAlloc(0xfa0f);
     tempScreenOfs = ST_OFF(p);
     tempScreenSeg = ST_SEG(p);
   }

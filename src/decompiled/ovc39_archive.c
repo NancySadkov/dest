@@ -43,11 +43,11 @@ int __cdecl16far ovc39_loadArchiveEntry(byte fileId)
       sizeHi = sizeHi + (uint)carry;
     }
     gfxSegTmp = loadedGfx;
-    buf = ovr_stshAlloc(CONCAT22(sizeHi,wStack_e));
+    buf = stshAlloc(CONCAT22(sizeHi,wStack_e));
     _fmemmove((char far *)MK_FP(gfxSegTmp,buf),(char far *)MK_FP(archiveSeg,loadedGfx),wStack_e);
   }
   else {
-    buf = ovr_stshAlloc(1);
+    buf = stshAlloc(1);
     wStack_e = 1;
     gfxSegTmp = dxGfx;
   }

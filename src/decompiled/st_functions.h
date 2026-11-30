@@ -582,7 +582,7 @@ int __cdecl16far saveui_parseNumber(char *str);
 int __cdecl16far saveui_readNumberPrompt(char *prompt,int textSeg,int row);
 uint16_t __cdecl16far stshOpen(uint16_t file_id);
 void __cdecl16far stshClose(uint16_t file_id);
-uint __cdecl16far stshRead(void);
+uint32_t __cdecl16far stshRead(uint16_t res,void far *dst,uint32_t want);
 void __cdecl16far stshInit(void);
 void __cdecl16far stshSeek(uint16_t fid,long ofs);
 uint32_t * __cdecl16far stshTell(uint32_t *__return_storage_ptr__,uint16_t file_id);

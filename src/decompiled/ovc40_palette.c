@@ -333,7 +333,7 @@ ovc40_showBackdropScreen
   ovc40_flushInput();
   ovr_draw_freeRingBuffers();
   MiceUnkState = 0;
-  stashMem = ovr_stshAlloc(0xfa0f);
+  stashMem = stshAlloc(0xfa0f);
   (*(uint8_t *)((uint8_t *)&(ptr.seg))) = (char)dxIn;
   ptr.ofs = (uint16_t)stashMem;
   (*(uint8_t *)((uint8_t *)&(ptr.seg) + 1)) = (char)(dxIn >> 8);

@@ -320,7 +320,7 @@ void __cdecl16far init_game(void)
   clrscr();
   srand8(CONCAT22(*(uint16_t far *)((uint8_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs) +  2),*(uint16_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs))
         );
-  ovr_stshAlloc(0xfa0f);
+  stshAlloc(0xfa0f);
   cmpRes = strcmp((char *)CONCAT22(GExeArg.seg,GExeArg.ofs),"debug");
   if (cmpRes == 0) {
     GDebug = true;
@@ -722,15 +722,15 @@ void __cdecl16far init_buffers(void)
 
 {
   
-  GUnits = ovr_stshAlloc(0x2a30);
+  GUnits = stshAlloc(0x2a30);
   _fsetmem(GUnits, 0x2a30, 0);
   init_initGUnits();
   GUnitCount = 0xf8;
-  GUnitGrid = ovr_stshAlloc(0x4560);
-  GMapFlags = ovr_stshAlloc(0x4560);
-  GMapCells = ovr_stshAlloc(0x22b0);
-  Entities = ovr_stshAlloc(33000);
-  FillGrid = (uint32_t)ovr_stshAlloc(0x6541);
+  GUnitGrid = stshAlloc(0x4560);
+  GMapFlags = stshAlloc(0x4560);
+  GMapCells = stshAlloc(0x22b0);
+  Entities = stshAlloc(33000);
+  FillGrid = (uint32_t)stshAlloc(0x6541);
   init_computeMaxSquares();
   GLeaderCount = 0;
   GWantsExit2 = 0;
@@ -1555,7 +1555,7 @@ void __cdecl16far init_grayscale_palette(void)
   dst.ofs = (uint16_t)buf;
   memcpy((char *)(dst).ofs, (char *)(far_from_u32((uint32_t)(0x2410050e))).ofs, (11));
   if (GrayscalePalette.ofs == 0 && GrayscalePalette.seg == 0) {
-    GrayscalePalette.ofs = (uint16_t)ovr_stshAlloc(0x100);
+    GrayscalePalette.ofs = (uint16_t)stshAlloc(0x100);
     GrayscalePalette.seg = dxSeg;
   }
   handle.seg = Lbm_nwpanel1.seg;
@@ -1611,7 +1611,7 @@ void __cdecl16far copyProtectionCheck(void)
   uint16_t randCode;        /* ovr_randBelow(0x19,0): which code word to ask for */
   uint16_t fontOfs;         /* Font03.ofs, the text font's offset */
   char *msgPtr;             /* ovr_stsprintf's result, handed to blitText */
-  char *bufPtr;             /* ovr_stshAlloc(2), the answer buffer */
+  char *bufPtr;             /* stshAlloc(2), the answer buffer */
   byte *dxOfs;               /* the offset half the image holds in DX at entry */
   uint16_t fontSeg;         /* Font03.seg */
   uint8_t colour;           /* 0xde, the text colour */
@@ -1662,7 +1662,7 @@ void __cdecl16far copyProtectionCheck(void)
                    (byte *)CONCAT22(Font03.ofs,(char *)0x26510),Font03.seg,0xde);
       dxSpare = (byte *)0x0;
       input = 0;
-      bufPtr = ovr_stshAlloc(2);
+      bufPtr = stshAlloc(2);
       bufW = (char *)CONCAT22(dxOfs,bufPtr);
       *bufW = *(char *)*(uint32_t *)((uint)codes * 4 + 0x54c);
       bufPtr[1] = '\0';

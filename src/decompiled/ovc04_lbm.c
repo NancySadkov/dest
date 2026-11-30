@@ -101,7 +101,7 @@ lbm_decode_body(lbm_type_t format,int8_t encoding,uint8_t nplanes,uint8_t mask,f
   uint16_t src_segS;
   uint16_t dst_seg;
   
-  buf = (uint32_t)ovr_stshAlloc(0xfa0f);
+  buf = (uint32_t)stshAlloc(0xfa0f);
   *(uint16_t *)(src.seg + 0x306) = (*(uint16_t *)((uint8_t *)&(buf) + 2));
   *(uint16_t *)(src.seg + 0x304) = (uint16_t)(void *)buf;   /* hand fix: 2-byte slot */
   ptr.seg = *(uint16_t *)(src.seg + 0x306);
@@ -127,11 +127,11 @@ lbm_decode_body(lbm_type_t format,int8_t encoding,uint8_t nplanes,uint8_t mask,f
     }
     dstline.seg = (uint16_t)((ulong)lVar1 >> 0x10);
     len = (word)lVar1;
-    dstline.ofs = (uint16_t)ovr_stshAlloc((ulong)(len + 0x80));
+    dstline.ofs = (uint16_t)stshAlloc((ulong)(len + 0x80));
     unrleFlag = 0;
     padOfsVal = 0x2337;
     bsrcline.seg = dstline.seg;
-    bsrcline.ofs = (uint16_t)ovr_stshAlloc((ulong)(len + 0x80));
+    bsrcline.ofs = (uint16_t)stshAlloc((ulong)(len + 0x80));
     if (DebugVerbose != false) {
       printf("N %d W %u s %u \r");
       unrleFlag = 0x1000;
@@ -292,25 +292,25 @@ stg_tmp_t far * __cdecl16far grabLbm(int16_t file_id,int16_t x,int16_t y)
                     /* WARNING: Subroutine does not return */
     ovr_stExit(0x16);
   }
-  dst = ovr_stshAlloc(0x308);
+  dst = stshAlloc(0x308);
   _fmemset(dst, 0, 0x308);
-  (*(uint16_t *)((uint8_t *)&(remain))) = ovr_stshRead();
+  remain = stshRead(fid,&tmp,4);
   if ((((int)remain == 0 && (*(uint16_t *)((uint8_t *)&(remain) + 2)) == (stg_tmp_t *)0x0) && (tmp.hi == formHi)) &&
      (tmp.lo == formLo)) {
     foundBmhd = false;
-    ovr_stshRead();
-    ovr_stshRead();
+    stshRead(fid,&chnk_sz,4);
+    stshRead(fid,&tmp,4);
     formHi = tmp.lo;
     if (((tmp.hi == pbmHi) && (tmp.lo == pbmLo)) || ((tmp.hi == ilbmHi && (tmp.lo == ilbmLo)))) {
-      while (readRes = ovr_stshRead(), readRes == 0 && formHi == 0) {
+      while (readRes = stshRead(fid,&tmp,4), readRes == 0 && formHi == 0) {
         if ((tmp.hi == bmhdHi) && (tmp.lo == bmhdLo)) {
           foundBmhd = true;
           formHi = tmp.lo;
-          readRes = ovr_stshRead();
+          readRes = stshRead(fid,&sz,4);
           if ((readRes != 0 || formHi != 0) ||
              (((be4First = ovr_be4((uint32_t *)sz,CONCAT22(diArg,(*(uint16_t *)((uint8_t *)&(sz) + 2)))), formHi != 0 ||
                (be4First != (uint32_t *)((byte *)__C0_ASM_CopyRight + 0x10))) ||
-              (readRes = ovr_stshRead(), readRes != 0 || formHi != 0)))) break;
+              (readRes = stshRead(fid,&hd,0x14), readRes != 0 || formHi != 0)))) break;
           w = ovr_be2(hd.w);
           h = ovr_be2(hd.h);
           (*(uint16_t *)((uint8_t *)&(sz) + 2)) = 0;
@@ -318,7 +318,7 @@ stg_tmp_t far * __cdecl16far grabLbm(int16_t file_id,int16_t x,int16_t y)
         }
         else if ((tmp.hi == cmapHi) && (tmp.lo == cmapLo)) {
           (*(uint16_t *)((uint8_t *)&(cmszB) + 2)) = tmp.lo;
-          ovr_stshRead();
+          stshRead(fid,&sz,4);
           (*(uint16_t *)((uint8_t *)&(cmszB))) = ovr_be4((uint32_t *)sz,CONCAT22(diArg,(*(uint16_t *)((uint8_t *)&(sz) + 2))));
           (*(uint16_t *)((uint8_t *)&(chnk_sz))) = (uint16_t)(uint32_t *)cmszB;
           (*(uint16_t *)((uint8_t *)&(chnk_sz) + 2)) = (*(uint16_t *)((uint8_t *)&(cmszB) + 2));
@@ -330,11 +330,11 @@ stg_tmp_t far * __cdecl16far grabLbm(int16_t file_id,int16_t x,int16_t y)
              (((*(uint16_t *)((uint8_t *)&(chnk_sz) + 2)) == 0 && ((uint32_t *)chnk_sz < (char *)0x300)))) {
             if ((-1 < (int)(*(uint16_t *)((uint8_t *)&(chnk_sz) + 2))) &&
                ((0 < (int)(*(uint16_t *)((uint8_t *)&(chnk_sz) + 2)) || ((uint32_t *)chnk_sz != (uint32_t *)0x0)))) {
-              ovr_stshRead();
+              stshRead(fid,&cmap,(uint16_t)chnk_sz);
             }
           }
           else {
-            ovr_stshRead();
+            stshRead(fid,&cmap,0x300);
             if ((-1 < (int)(*(uint16_t *)((uint8_t *)&(chnk_sz) + 2))) &&
                ((0 < (int)(*(uint16_t *)((uint8_t *)&(chnk_sz) + 2)) || ((char *)0x300 < (uint32_t *)chnk_sz))))
             {
@@ -366,7 +366,7 @@ stg_tmp_t far * __cdecl16far grabLbm(int16_t file_id,int16_t x,int16_t y)
         else {
           if ((tmp.hi == bodyHi) && (tmp.lo == bodyLo)) {
             if (foundBmhd) {
-              ovr_stshRead();
+              stshRead(fid,&sz,4);
               chunkSize = ovr_be4((uint32_t *)sz,CONCAT22(diArg,(*(uint16_t *)((uint8_t *)&(sz) + 2))));
               (*(uint16_t *)((uint8_t *)&(chnk_sz))) = (uint16_t)chunkSize;
               (*(uint16_t *)((uint8_t *)&(chnk_sz) + 2)) = tmp.lo;
@@ -374,8 +374,8 @@ stg_tmp_t far * __cdecl16far grabLbm(int16_t file_id,int16_t x,int16_t y)
                 (*(uint16_t *)((uint8_t *)&(chnk_sz))) = (uint16_t)(uint32_t *)((int)chunkSize + 1);
                 (*(uint16_t *)((uint8_t *)&(chnk_sz) + 2)) = tmp.lo + ((uint32_t *)0xfffe < chunkSize);
               }
-              pvVar14 = ovr_stshAlloc((uint32_t)CONCAT22((*(uint16_t *)((uint8_t *)&(chnk_sz) + 2)),(uint32_t *)chnk_sz));
-              ovr_stshRead();
+              pvVar14 = stshAlloc((uint32_t)CONCAT22((*(uint16_t *)((uint8_t *)&(chnk_sz) + 2)),(uint32_t *)chnk_sz));
+              stshRead(fid,pvVar14,chnk_sz);
               ovr_stshClose(fid);
               src.seg = ST_SEG(dst);
               src.ofs = (uint16_t)chunkSize;
@@ -389,7 +389,7 @@ stg_tmp_t far * __cdecl16far grabLbm(int16_t file_id,int16_t x,int16_t y)
             break;
           }
           chunkHi = tmp.lo;
-          ovr_stshRead();
+          stshRead(fid,&chnk_sz,4);
           (*(uint16_t *)((uint8_t *)&(chnk_sz))) = ovr_be4((uint32_t *)chnk_sz,CONCAT22(diArg,(*(uint16_t *)((uint8_t *)&(chnk_sz) + 2))));
           (*(uint16_t *)((uint8_t *)&(chnk_sz) + 2)) = chunkHi;
           if (((uint)(uint32_t *)chnk_sz & 1) != 0) {

@@ -172,7 +172,7 @@ uint __cdecl16far stLoad(int handle)
     goto failed;
   }
   for (i = 0; i < (int)(uint)GLeaderCount; i++) {
-    GLeaderSheets[i] = (char_sheet_t far *)ovr_stshAlloc(0xae,0);
+    GLeaderSheets[i] = (char_sheet_t far *)stshAlloc(0xae);
     if ((save_readBlock(handle,(void *)(uint16_t)GLeaderSheets[i],
                         (uint16_t)((uint32_t)GLeaderSheets[i] >> 16),0xae) & 0xff) == 0) {
       goto failed;

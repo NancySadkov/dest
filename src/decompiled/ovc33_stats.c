@@ -1602,7 +1602,7 @@ void __cdecl16far stats_openCastlePanel(void)
   uint16_t gfxSeg;
   
   MiceNeedsUpdate = 1;
-  pvStack_6 = ovr_stshAlloc(0xfa0f);
+  pvStack_6 = stshAlloc(0xfa0f);
   ptr.seg = dxSeg;
   ptr.ofs = (uint16_t)pvStack_6;
   gfxSeg = dxSeg;
