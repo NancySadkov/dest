@@ -46,9 +46,11 @@ far_t * __cdecl16far stshProcessFontSub(far_t *retStorage,far_t hndl,uint16_t ar
   uint16_t j;
   uint16_t i;
   uint32_t r;
+  uint8_t far *src;       /* the caller's font bitmap (original reads es:[bx]) */
   
+  src = (uint8_t far *)retStorage;
   height = 0;
-  for (line = 320; *(char *)((int)&retStorage->ofs + line) != -1; line = line + 0x140) {
+  for (line = 320; src[line] != -1; line = line + 0x140) {
     if (height == 200) {
                     /* WARNING: Subroutine does not return */
       ovr_stExit(1);
@@ -65,8 +67,8 @@ far_t * __cdecl16far stshProcessFontSub(far_t *retStorage,far_t hndl,uint16_t ar
       if (0x5f < i) {
         FontSize.lo = dofs + 0x121;
         FontSize.hi = 0;
-        pfVar1 = ovr_stshAlloc((ulong)FontSize.lo);
-        r = CONCAT22(dxVal,pfVar1);
+        pfVar1 = (far_t *)stshAlloc((uint32_t)FontSize.lo);
+        r = (uint32_t)pfVar1;
         *(undefined1 *)r = (undefined1)height;
         for (i = 0; i < 0x60; i = i + 1) {
           stshCopyFontChar((uint8_t *)
@@ -81,14 +83,14 @@ far_t * __cdecl16far stshProcessFontSub(far_t *retStorage,far_t hndl,uint16_t ar
         if (0x13f < m) {
           m = 0;
           for (o = height * 0x140 + x + 0x280; x = o,
-              *(char *)((int)&retStorage->ofs + o) != -1; o = o + 0x140) {
+              src[o] != -1; o = o + 0x140) {
             if (64000 < o) {
                     /* WARNING: Subroutine does not return */
               ovr_stExit(2);
             }
           }
         }
-        for (; (*(char *)((int)&retStorage->ofs + o) != -1 && (m < 0x140)); m = m + 1) {
+        for (; (src[o] != -1 && (m < 0x140)); m = m + 1) {
           o = o + 1;
         }
       } while (0x13f < m);
@@ -96,7 +98,7 @@ far_t * __cdecl16far stshProcessFontSub(far_t *retStorage,far_t hndl,uint16_t ar
       *(uint16_t *)(dchofs + i * 2) = dofs;
       j = 2;
       while( true ) {
-        if (*(char *)((int)&retStorage->ofs + o + 1) == -1) break;
+        if (src[o + 1] == -1) break;
         j = j + 1;
         o = o + 1;
         m = m + 1;
