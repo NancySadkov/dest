@@ -27,15 +27,19 @@ uint32_t * __cdecl16far mkp(uint32_t *retStorage,uint16_t ofs,uint16_t seg)
 uint16_t __cdecl16far biosVideoCall(uint8_t operation,uint8_t argument)
 
 {
-  /* 2d63:0016: the original takes one 16-bit value in AX (AH = operation, AL = argument),
-     saves every register, issues INT 10h and returns the ES the BIOS left behind.  The recovered
-     body called the INT 10h *vector* with stale registers instead of issuing the interrupt, so the
-     mode set at the end of init_game never happened (and whatever function number happened to be
-     in AH got executed instead). */
+  /* 2d63:0016: the original saves every register, does `mov ax, word ptr [bp+6]` - i.e. it passes
+     the FIRST argument word straight to INT 10h - issues the interrupt and returns the ES the BIOS
+     left behind.  The first argument is the video mode, so AH stays 0 (AL = mode): callers use
+     0x13 (set mode 13h) and 0x03 (text).  The second parameter is the stray word the recovered
+     caller passes and the original never reads.
+     The recovered body called the INT 10h *vector* with stale registers, so the mode set never ran
+     and whatever function number was in AH executed instead - with `ax` built as op<<8|arg it put
+     0x13 in AH, i.e. "write character string" with a wild ES:BP, which is where the rebuild hung. */
   uint16_t axArg;
   uint16_t esArg;
 
-  axArg = ((uint16_t)operation << 8) | (uint16_t)argument;
+  axArg = (uint16_t)operation;
+  (void)argument;
   esArg = 0;
   asm {
     push es;
