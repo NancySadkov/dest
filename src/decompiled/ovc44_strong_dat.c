@@ -363,8 +363,11 @@ void __cdecl16far getcache(bool updateFile)
      The 0x11d0f-byte stash index buffer was then read into a garbage segment; when that segment
      happened to be DGROUP the index data overwrote `StshCount` (measured: 4766 = 0x129E straight
      out of strong.dat, above the 0xd93 cap, so the first stshAllocStub called stExit(0x24)). */
-  { void far *stshIdx;
-    stshIdx = stshAlloc(0x11d0f);
+  /* The 0x11d0f-byte stash index.  `stshAlloc` returns only its low half for this size (its other
+     branch loses the segment), and repairing it there breaks the stdio stream buffers that also go
+     through it, so the block is taken from the prototyped `farmalloc` at this one call site. */
+  { far_t *stshIdx;
+    stshIdx = farmalloc((far_t *)0x11d0f,0);
     StshCtPtrCopy.ofs = (uint16_t)stshIdx;
     StshCtPtrCopy.seg = (uint16_t)(((uint32_t)stshIdx) >> 16);
   }
