@@ -923,7 +923,7 @@ void __cdecl16far init_ui_gfxes(void)
   init_special_graphics((char *)CONCAT22(gamfont1Cut1Seg,gamfont1Cut1Ofs));
   hndl.seg = diArg;
   hndl.ofs = dxSeg;
-  Font03.ofs = (uint16_t)ovr_stshProcessFontSub((far_t far *)0x0,hndl,0);
+  Font03.ofs = (uint16_t)ovr_stshProcessFontSub((far_t far *)MK_FP(dxSeg,0),hndl,0);
   Font03.seg = fontSeg;
   ovr_driver_fillRect(0,0,0x13f,199,0x0,dxSeg,0,0,0,0,0);
   gfx_00.seg = davfontCut1Seg;
@@ -932,7 +932,7 @@ void __cdecl16far init_ui_gfxes(void)
   init_special_graphics((char *)CONCAT22(davfontCut1Seg,davfontCut1Ofs));
   hndl_00.seg = diArg;
   hndl_00.ofs = dxSeg;
-  Font02.ofs = (uint16_t)ovr_stshProcessFontSub((far_t far *)0x0,hndl_00,0);
+  Font02.ofs = (uint16_t)ovr_stshProcessFontSub((far_t far *)MK_FP(dxSeg,0),hndl_00,0);
   Font02.seg = fontSeg;
   ovr_driver_fillRect(0,0,0x13f,199,0x0,dxSeg,0,0,0,0,0);
   gfx_01.seg = davfont2Cut1Seg;
@@ -941,7 +941,7 @@ void __cdecl16far init_ui_gfxes(void)
   init_special_graphics((char *)CONCAT22(davfont2Cut1Seg,davfont2Cut1Ofs));
   hndl_01.seg = diArg;
   hndl_01.ofs = dxSeg;
-  pfVar2 = ovr_stshProcessFontSub((far_t far *)0x0,hndl_01,0);
+  pfVar2 = ovr_stshProcessFontSub((far_t far *)MK_FP(dxSeg,0),hndl_01,0);
   FontMain.ofs = (uint16_t)pfVar2;
   FontMain.seg = fontSeg;
   Font01.ofs = (uint16_t)pfVar2;
