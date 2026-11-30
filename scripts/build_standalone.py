@@ -36,7 +36,12 @@ REPORT = os.path.join(ROOT, "tmp", "build_report.tsv")
 # -w- : warnings are not errors.  TC caps messages per function, so a function
 # with many harmless warnings hits "Too many error or warning messages" before
 # its real errors are printed; suppressing warnings makes the report accurate.
-CFLAGS = os.environ.get("TCFLAGS") or "-ml -1 -G -O -Z -d -c -w- -a- -I. -ID:\\INCLUDE"   # -mm is MEDIUM (near data, far code); see doc/step6_entry.md
+#
+# -G- (optimise for SIZE, not speed) is not cosmetic: the game has to fit a 640 KB machine and
+# its own 0x11d0f-byte stash-index stshAlloc is only just satisfied there.  With -G the image
+# measured 517,306 bytes (segment total 485,344) and that allocation failed by 5,727 bytes; with
+# -G- the same sources give 493,530 bytes (463,247), smaller than the original STRONG.EXE.
+CFLAGS = os.environ.get("TCFLAGS") or "-ml -1 -G- -O -Z -d -c -w- -a- -I. -ID:\\INCLUDE"
 
 
 def stage():
