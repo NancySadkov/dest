@@ -393,8 +393,14 @@ void * __cdecl16far stshAlloc(uint32_t nbytes)
   if (nbytes == 0xfa0f) {
     (*(uint16_t *)((uint8_t *)&(r))) =(uint16_t) (far_t far *)StshBuf.ofs;
     if (StshBuf.ofs == 0 && StshBuf.seg == 0) {
-      (*(uint16_t *)((uint8_t *)&(r))) =(uint16_t) farmalloc((far_t *)0xfa0f,(ulong)ofs << 0x10);
-      StshBuf.ofs = (uint16_t)(far_t far *)r;
+      /* farmalloc returns a far pointer in DX:AX; the recovered form kept only its low word for
+         `r` and then read the high word from `r`, which was never written - so StshBuf became
+         <garbage>:0000 (measured 2D27:0000, i.e. inside the load image) and every write to the
+         64 KB stash buffer landed on the running program.  Both halves are captured here. */
+      far_t *blk;
+      blk = farmalloc((far_t *)0xfa0f,(ulong)ofs << 0x10);
+      r = (uint32_t)blk;
+      StshBuf.ofs = (*(uint16_t *)((uint8_t *)&(r)));
       StshBuf.seg = (*(uint16_t *)((uint8_t *)&(r) + 2));
     }
   }
