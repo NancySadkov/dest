@@ -310,6 +310,7 @@ void __cdecl16far stshReadFile(int handle,far_t dst,DW nbytes,uint16_t arg4)
   uint chunkLen;            /* bytes handled in this pass, at most 0xc000 */
   uint16_t diArg;           /* the value the image leaves in DI */
   far_t pdst;
+  uint32_t lin;             /* dst.seg:dst.ofs as a linear address, for the normalisation */
   
   do {
     if ((0 < (int)nbytes.hi) || ((chunkLen = nbytes.lo, -1 < (long)CONCAT22(nbytes.hi, nbytes.lo) && (0xbfff < nbytes.lo)))) {
@@ -318,13 +319,15 @@ void __cdecl16far stshReadFile(int handle,far_t dst,DW nbytes,uint16_t arg4)
     else {
       chunkLen = nbytes.lo;
     }
-    /* 4b0a:077a reads with the far destination and the chunk length; the recovered form passed the
-       *length* as the far pointer's high half and `diArg` (an uninitialised local) as the count, so
-       the 0x11d0f-byte stash index was read into a garbage segment and `dstSeg` came from an
-       unset `pdst.seg`.  This is where the asset set-up stopped after `_INITSTSHTABLES`. */
-    dstSeg = dst.seg;
-    read(handle,(void far *)MK_FP(dstSeg,dst.ofs),chunkLen);
-    dst.seg = dstSeg;
+    /* 4b0a:0799..07a7: before every read the original normalises the destination far pointer with
+       mkp(seg,ofs) and stores BOTH halves back, then does `add [bp+8],si` (offset += chunk) with no
+       carry.  The recovered form skipped the normalisation, so once `dst.ofs` passed 0xffff the
+       pointer wrapped inside the same segment: the second chunk of the 0x11d0f-byte stash index
+       (0xc000 then 0x5d0f) was read onto the running program instead of the buffer. */
+    lin = ((uint32_t)dst.seg << 4) + dst.ofs;
+    dst.seg = (uint16_t)(lin >> 4);
+    dst.ofs = (uint16_t)(lin & 0xf);
+    read(handle,(void far *)MK_FP(dst.seg,dst.ofs),chunkLen);
     dst.ofs = dst.ofs + chunkLen;
     remaining = nbytes.lo - chunkLen;
     nbytes.hi = nbytes.hi - (nbytes.lo < chunkLen);
