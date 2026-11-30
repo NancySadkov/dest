@@ -598,7 +598,9 @@ void __cdecl16far stshInitAudioAssets(char grab)
     if (0x89 < (int)i) {
       return;
     }
-    namePtr = (uint16_t *)(*(int *)(i * 2) * 4);
+    /* idx = AudioFileIds[i]; the name is StshNames[idx] (both far-pointer tables, so the
+       original walks them with a 4-byte stride) */
+    namePtr = (uint16_t *)((uint8_t far *)StshNames + (uint16_t)AudioFileIds[i] * 4);
     extPos = _fstrstr((char *)CONCAT22(namePtr[1],(char *)*namePtr),".xmi");
     if (extPos == (char *)0x0 && dxVal == 0) {
       *(uint16_t *)(&AudioHandles[i]) = 1;
@@ -629,7 +631,7 @@ void __cdecl16far stshInitAudioAssets(char grab)
           *(uint16_t far *)(handle + 1) = 0;
           *(uint16_t far *)(handle + 5) = (uint16_t)fileSizePtr;
         }
-        file_id = ovr_stshOpen(*(uint16_t *)(i * 2));
+        file_id = ovr_stshOpen((uint16_t)AudioFileIds[i]);
         readA = ovr_stshRead();
         if (readA != 0 || sizeLowA != 0) {
                     /* WARNING: Subroutine does not return */
@@ -638,7 +640,7 @@ void __cdecl16far stshInitAudioAssets(char grab)
         ((anm_t *)((i << 2)))->x = 0;
       }
       else {
-        file_id = ovr_stshOpen(*(uint16_t *)(i * 2));
+        file_id = ovr_stshOpen((uint16_t)AudioFileIds[i]);
         readB = ovr_stshRead();
         if (readB != 0 || dxVal != 0) {
                     /* WARNING: Subroutine does not return */
