@@ -279,7 +279,6 @@ void * __cdecl16far stshAlloc(uint32_t nbytes)
   uint16_t seg;
   
   if (nbytes == 0xfa0f) {
-    (*(uint16_t *)((uint8_t *)&(r))) =(uint16_t) (far_t far *)StshBuf.ofs;
     if (StshBuf.ofs == 0 && StshBuf.seg == 0) {
       /* farmalloc returns a far pointer in DX:AX; the recovered form kept only its low word for
          `r` and then read the high word from `r`, which was never written - so StshBuf became
@@ -287,10 +286,14 @@ void * __cdecl16far stshAlloc(uint32_t nbytes)
          64 KB stash buffer landed on the running program.  Both halves are captured here. */
       far_t *blk;
       blk = farmalloc((far_t *)0xfa0f,(ulong)ofs << 0x10);
-      r = (uint32_t)blk;
-      StshBuf.ofs = (*(uint16_t *)((uint8_t *)&(r)));
-      StshBuf.seg = (*(uint16_t *)((uint8_t *)&(r) + 2));
+      StshBuf.ofs = ST_OFF(blk);
+      StshBuf.seg = ST_SEG(blk);
     }
+    /* 0x078b..0x0792: the result is DX:AX = StshBuf.seg:StshBuf.ofs, i.e. BOTH halves, whether
+       the buffer was just allocated or had been allocated earlier.  The recovered form only ever
+       wrote the low word, so a second stshAlloc(0xfa0f) returned a pointer whose segment came
+       from an uninitialised local. */
+    r = ((uint32_t)StshBuf.seg << 16) | StshBuf.ofs;
   }
   else {
     ovr_fmFreeAudio(0);
@@ -300,8 +303,12 @@ void * __cdecl16far stshAlloc(uint32_t nbytes)
     }
     do {
       if (HeapReady == '\0') {
-        ofs = (uint16_t)farmalloc((far_t *)nbytes,CONCAT22(ofs,(*(uint16_t *)((uint8_t *)&(nbytes) + 2))));
-        ofs_00 = (*(uint16_t *)((uint8_t *)&(r) + 2));
+        /* 0x07d4..0x07e5: the far pointer comes back in DX:AX and both halves are kept; the
+           recovered form read the segment from `r`, which had not been written yet. */
+        far_t *blk;
+        blk = farmalloc((far_t *)nbytes,CONCAT22(ofs,(*(uint16_t *)((uint8_t *)&(nbytes) + 2))));
+        ofs = ST_OFF(blk);
+        ofs_00 = ST_SEG(blk);
       }
       else {
         ofs = (uint16_t)ovr_heapAlloc((uint32_t *)(far_t far *)nbytes,CONCAT22(ofs,(*(uint16_t *)((uint8_t *)&(nbytes) + 2))));
