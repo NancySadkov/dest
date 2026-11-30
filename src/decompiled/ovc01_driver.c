@@ -27,11 +27,37 @@ uint32_t * __cdecl16far mkp(uint32_t *retStorage,uint16_t ofs,uint16_t seg)
 uint16_t __cdecl16far biosVideoCall(uint8_t operation,uint8_t argument)
 
 {
-  code *int10Ptr;           /* the INT 10h handler swi() returns */
-  uint16_t esArg;           /* the value the image leaves in ES */
-  
-  int10Ptr = (code *)swi(0x10);
-  (*int10Ptr)();
+  /* 2d63:0016: the original takes one 16-bit value in AX (AH = operation, AL = argument),
+     saves every register, issues INT 10h and returns the ES the BIOS left behind.  The recovered
+     body called the INT 10h *vector* with stale registers instead of issuing the interrupt, so the
+     mode set at the end of init_game never happened (and whatever function number happened to be
+     in AH got executed instead). */
+  uint16_t axArg;
+  uint16_t esArg;
+
+  axArg = ((uint16_t)operation << 8) | (uint16_t)argument;
+  esArg = 0;
+  asm {
+    push es;
+    push ds;
+    push ax;
+    push bx;
+    push cx;
+    push dx;
+    push si;
+    push di;
+    mov  ax,axArg;
+    int  10h;
+    mov  esArg,es;
+    pop  di;
+    pop  si;
+    pop  dx;
+    pop  cx;
+    pop  bx;
+    pop  ax;
+    pop  ds;
+    pop  es;
+  }
   return esArg;
 }
 

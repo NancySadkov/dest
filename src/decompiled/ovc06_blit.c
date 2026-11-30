@@ -970,15 +970,20 @@ void __cdecl16far gfxInitRand(void)
 
 {
   uint seedScaled;
-  uint16_t randByte;
-  undefined1 *tblPtr;
-  
+  uint8_t randByte;
+  uint16_t idx;
+
   seedScaled = GfxRndSeed * 0x100;
   srand8(CONCAT22(((int)GfxRndSeed2 >> 0xf) + ((int)seedScaled >> 0xf) + (uint)CARRY2(GfxRndSeed2,seedScaled),
                   GfxRndSeed2 + seedScaled));
-  for (tblPtr = (undefined1 *)0x0; (int)tblPtr < 0x100; tblPtr = tblPtr + 1) {
-    randByte = ovr_randBelow(0x100,0);
-    *tblPtr = (char)randByte;
+  /* 317e:121d..123b: the original fills ES:[si] with si = 0..0xFF and ES = 0x30, i.e. the
+     256-byte table `GfxRndBytes` in its own far data segment.  The recovered form used
+     `tblPtr = (undefined1 *)0x0`, which writes DS:0000..00FF - the front of DGROUP, where the
+     toolchain's `_streams` lives.  That is what destroyed the console path: after this call every
+     printf passed ___WRITE a garbage length and spun in its copy/flush loop. */
+  for (idx = 0; idx < 0x100; idx = idx + 1) {
+    randByte = (uint8_t)ovr_randBelow(0x100,0);
+    GfxRndBytes[idx] = randByte;
   }
   return;
 }
