@@ -13,12 +13,16 @@ uint16_t __cdecl16far stshOpen(uint16_t file_id)
 
 {
   int fh;
-  
+
+  /* The name comes from `StshNames[file_id]` (the pool restored in st_globals9.c), whose entries
+     carry the original's DGROUP segment, so only the offset half is usable - the recovered form
+     read the table through `(uint16_t *)(file_id * 4)`, i.e. DGROUP:0, exactly the bug stshInit
+     had.  The two `StshPtrs` clears below also drop the pointer's segment with `(int)`. */
   fh = open_wait_unlock_and_disk
-                 ((char *)*(uint16_t *)(file_id * 4),((uint16_t *)(file_id * 4))[1]);
+                 ((char *)MK_FP(_DS,(uint16_t)StshNames[file_id]),0);
   ((int far *)StshHandles)[file_id] = fh;
-  *(uint16_t *)((int)(long far *)StshPtrs + file_id * 4 + 2) = 0;
-  *(uint16_t *)((long far *)StshPtrs + file_id) = 0;
+  *(uint16_t far *)((char far *)&StshPtrs[file_id] + 2) = 0;
+  *(uint16_t far *)((char far *)&StshPtrs[file_id]) = 0;
   return file_id;
 }
 
