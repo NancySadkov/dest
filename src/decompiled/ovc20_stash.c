@@ -564,6 +564,7 @@ void __cdecl16far stshInitAudioAssets(char grab)
   uint16_t file_id;
   cte_t *storedPtr;         /* stshStoreFile's result */
   far_t far *pfVar7;
+  far_t stub;               /* stshAllocStub's DX:AX as one far pointer */
   uint sumLo;
   uint blkLen;              /* the .voc block length being stored */
   int dxVal;                /* DX at entry: the size's high word, then the handle segment */
@@ -609,10 +610,16 @@ void __cdecl16far stshInitAudioAssets(char grab)
       *(uint16_t *)(&AudioHandles[i]) = 0;
     }
     if (grab == '\0') {
-      pfVar7 = ovr_stshAllocStub();
-      ((uint16_t *)(i * 4))[1] = dxVal;
-      *(uint16_t *)(i * 4) =(uint16_t)( pfVar7);
-      deadSeg = dxVal;
+      /* The record table is AudioSeg[138], an array of far pointers.  Original 0x0eb8 is
+         `mov cx,0x48 / mov es,cx / mov es:[bx+2],dx / mov es:[bx],ax` with bx = i*4.
+         The recovered form indexed a pointer with no segment - `(uint16_t *)(i * 4)` - so the
+         compiler emitted `xor ax,ax / mov es,ax` and each store landed at 0000:i*4; at i = 0x21
+         that is the INT 21h vector, which is what crashed the machine (caught with a write watch
+         on linear 00000084). */
+      stub = stshAllocStub();
+      ((uint16_t far *)AudioSeg)[i * 2 + 1] = stub.seg;
+      ((uint16_t far *)AudioSeg)[i * 2] = stub.ofs;
+      deadSeg = stub.seg;
     }
     else {
       if (*(int *)(&AudioHandles[i]) == 0) {

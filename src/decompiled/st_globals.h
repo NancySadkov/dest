@@ -78,7 +78,7 @@ extern long far far StshPtrs[544];
 extern int far far StshHandles[544];
 extern char_sheet_t far *GLeaderSheets[80];
 extern uint16_t AudioFileIds[138];   /* 218e:0000, the audio index list */
-extern int16_t far far AudioSeg[138];
+extern int16_t far far AudioSeg[276];   /* 138 records x {offset, segment} words */
 extern uint32_t far far expThresholds[240];
 extern grec_t GRecords[0x32];
 extern uint8_t MiceSaveBuf[289];

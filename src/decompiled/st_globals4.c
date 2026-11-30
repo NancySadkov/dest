@@ -131,13 +131,13 @@ uint16_t AudioFileIds[138] = {
     373, 374, 375, 376, 377, 378, 379, 380, 381, 418,
 };
 
-int16_t far far AudioSeg[138] = { 18, 19, 20, 21, 22, 24, 25, 59, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 103,
-     104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 136, 163, 204, 205, 206, 207, 208, 209, 210,
-     211, 212, 213, 214, 215, 216, 217, 218, 223, 227, 262, 254, 233, 235, 239, 239, 239, 239, 229, 230,
-     222, 228, 231, 232, 279, 280, 253, 285, 286, 287, 239, 239, 268, 269, 270, 271, 272, 273, 244, 245,
-     246, 247, 248, 249, 297, 298, 226, 325, 297, 297, 334, 335, 336, 239, 338, 339, 340, 341, 342, 343,
-     344, 345, 346, 347, 348, 349, 350, 351, 352, 353, 354, 355, 356, 357, 358, 359, 360, 361, 362, 363,
-     364, 365, 366, 367, 368, 369, 370, 371, 372, 373, 374, 375, 376, 377, 378, 379, 380, 381, 418 };
+/* 0x48 in the original's runtime: the 138 far pointers that stshInitAudioAssets' grab==0 branch
+   builds (0x0eb8: `mov cx,0x48 / mov es,cx / mov es:[bx+2],dx / mov es:[bx],ax`, bx = i*4).
+   The initializer this declaration used to carry was AudioFileIds' bytes read back as 4-byte
+   elements; the table is built at run time, so it starts zeroed like the original's segment. */
+/* 138 records, each a far pointer stored as two words (offset, then segment): 276 words.
+   0x0eb8 in the original writes `es:[bx+2],dx / es:[bx],ax` with bx = i*4 into segment 0x48. */
+int16_t far far AudioSeg[276];
 uint32_t far far expThresholds[240] = { 0x0, 0x7D0, 0xFA0, 0x1F40, 0x3E80, 0x7D00, 0xFA00, 0x1D4C0, 0x3A980,
      0x57E40, 0x75300, 0x927C0, 0xAFC80, 0xCD140, 0xEA600, 0x107AC0, 0x124F80, 0x142440, 0x15F900, 0x17CDC0,
      0x19A280, 0x1B7740, 0x1D4C00, 0x1F20C0, 0x20F580, 0x22CA40, 0x249F00, 0x2673C0, 0x284880, 0x2A1D40,
