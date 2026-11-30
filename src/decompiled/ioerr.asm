@@ -9,6 +9,8 @@
 ;
 ;   1000:07a7  push ax,bx,cx,dx,si,di,bp,ds,es
 ;   1000:07b0  mov ah,59h / xor bx,bx / int 21h      ; DOS: get extended error
+;   1000:0796  mov word cs:[0x770],0    ; clear the recorded error code
+;   1000:079d  mov byte cs:[0x76e],5    ; retry counter
 ;   1000:07b6  pop es,ds,bp,di,si,dx,cx,bx
 ;   1000:07be  mov cs:[0x770],ax                     ; error code
 ;   1000:07c2  cmp ax,20h / je fail
@@ -38,7 +40,8 @@ _ioErrInstall proc far
     mov  ax, 2524h
     int  21h
     pop  ds
-    mov  byte ptr cs:[ioerr_retry], 5
+    mov  word ptr cs:[ioerr_word], 0    ; 1000:0796 - clear the recorded error code
+    mov  byte ptr cs:[ioerr_retry], 5   ; 1000:079d - retry counter
     pop  bp
     retf
 _ioErrInstall endp
