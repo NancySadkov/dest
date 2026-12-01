@@ -278,24 +278,26 @@ void __cdecl16far stshWriteFile(int fhandle,far_t buf,DW sz,uint16_t arg4,uint16
 
 {
   uint16_t remaining;
-  uint16_t bufSeg;
   uint16_t wrsz;
-  uint16_t diArg;
-  uint32_t pbuf;
-  
+  uint32_t lin;             /* buf.seg:buf.ofs as a linear address, for the normalisation */
+
   do {
     if ((0 < (int)sz.hi) || ((wrsz = sz.lo, -1 < (long)CONCAT22(sz.hi, sz.lo) && (0xbfff < sz.lo)))) {
       wrsz = 0xc000;
     }
-    (*(uint16_t *)((uint8_t *)&(pbuf))) = ovr_mkp((uint32_t *)buf.ofs,buf.seg,diArg);
-    bufSeg = (*(uint16_t *)((uint8_t *)&(pbuf) + 2));
-    write(fhandle,(uint32_t *)CONCAT22((*(uint16_t *)((uint8_t *)&(pbuf) + 2)),(uint32_t *)pbuf),wrsz);
-    buf.seg = (*(uint16_t *)((uint8_t *)&(pbuf) + 2));
-    buf.ofs = (int)(uint32_t *)pbuf + wrsz;
+    /* 4b0a:0740..0751: the original normalises the source far pointer with mkp(seg,ofs) before
+       every write and stores BOTH halves back.  The recovered form called the unprototyped
+       `ovr_mkp`, kept only its AX and read the segment half from an uninitialised `pbuf`, so the
+       second chunk of any multi-chunk write went to a garbage segment - the loop this run gets
+       stuck in (cslog: stshWriteFile at 22b5:0908 cycling, then a transfer to CS 0000). */
+    lin = ((uint32_t)buf.seg << 4) + buf.ofs;
+    buf.seg = (uint16_t)(lin >> 4);
+    buf.ofs = (uint16_t)(lin & 0xf);
+    write(fhandle,MK_FP(buf.seg,buf.ofs),wrsz);
+    buf.ofs = buf.ofs + wrsz;
     remaining = sz.lo - wrsz;
     sz.hi = sz.hi - (sz.lo < wrsz);
     sz.lo = remaining;
-    (*(uint16_t *)((uint8_t *)&(pbuf) + 2)) = bufSeg;
   } while (remaining != 0 || sz.hi != 0);
   return;
 }
