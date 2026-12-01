@@ -266,7 +266,12 @@ void __cdecl16far stshInitSprites(bool grab)
     else {
       AgntGs[i].sprs[2] = stshSprite(AgntGs[i].sprfls[2],rebaseDgroup(AgntGs[i].anms),AgntGs[i].nanims,grab);
     }
-    for (slot = 0; slot < 3; slot = slot + 1) {
+    /* 4207:04aa..: the original stores exactly four far sprite handles per agent, at
+       es:[bx+0x26d9/0x26db], +0x26dd/0x26df, +0x26e1/0x26e3 and +0x26e5/0x26e7 - i.e. sprs[0..3].
+       The recovered form looped three times here, producing six slots, so two sprites per agent
+       were built that the original never builds; over 42 agents that alone overflows
+       StshSprIndex (0x4f = 79) and stshSpriteStub then takes stExit(0x36). */
+    for (slot = 0; slot < 1; slot = slot + 1) {
       if (AgntGs[i].sprfls[3 + slot] == 0) {
         AgntGs[i].sprs[3 + slot] = AgntGs[i].sprs[slot];
       }
