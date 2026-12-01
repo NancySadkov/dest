@@ -195,11 +195,30 @@ void __cdecl16far allocSprSeqs(void)
    instead of the real count, and stshSpriteStub's per-frame stshAllocStub loop pushed StshCount
    past its 0xd93 capacity, which made stshAllocStub take stExit(0x24). */
 
+/* The recovered AgntGs[].anms values are the ORIGINAL image's DGROUP offsets of the animation
+   table, and that table starts at DGROUP:0x958 there:
+
+       0x958  -> the record whose bytes are 00 08 00 01 00 1b 00 15, i.e. AgntAnms[0]
+       0xaa2  =  0x958 + 0x14a  -> AgntAnms[11]     (0x14a = 11 * 0x1e)
+       0x192a =  0x958 + 0xfd2  -> AgntAnms[135]    (0xfd2 = 135 * 0x1e)
+
+   Our AgntAnms array holds exactly that data but sits at a different DGROUP offset, so a stored
+   offset has to be turned back into an index into our own array:
+
+       entry = (storedOffset - 0x958) / 0x1e
+
+   Every stored value is an exact multiple of 0x1e away from 0x958, and the largest (agent 40) is
+   entry 135, inside the 139-entry array.  Re-based on _DS alone (the previous form) the pointers
+   landed in whatever our layout has at those addresses - for agents 32..40 that is text, which is
+   why their tables read as the ASCII codes 111/105/110/99/116/108 ('oinctl'). */
+
+#define AGNTANMS_ORIGINAL_BASE 0x958u
+
 static anm_t far *rebaseDgroup(anm_t far *p)
 
 {
   if ((uint16_t)((uint32_t)p >> 16) == 0x2410) {
-    return (anm_t far *)MK_FP(_DS,(uint16_t)p);
+    return (anm_t far *)&AgntAnms[(uint16_t)(((uint16_t)p - AGNTANMS_ORIGINAL_BASE) / 0x1e)];
   }
   return p;
 }
