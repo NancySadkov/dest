@@ -83,7 +83,9 @@ static uint32_t g_steps = 0;
    question, and each run is minutes of emulation.  Raised so one walk can cover a whole
    call sequence. */
 #define PLOG_MAX 24
-#define PLOG_RING 512
+/* A phase census needs to see every call, not just the recent ones: the stash record
+   budget is ~3.5k allocations, so 512 records wrapped several times. */
+#define PLOG_RING 16384
 static uint32_t g_plog_addr[PLOG_MAX];
 static int      g_nplog = 0;
 static uint16_t g_plog[PLOG_RING][5];
