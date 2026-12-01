@@ -1004,15 +1004,51 @@ driver_compute4(int ofs,byte y,uint8_t colour1,uint8_t colour2,uint16_t dstSeg)
 
 /* 2d63:06bf */
 
+/* The INT 66h services below are the XMIDI/dig driver interface.  Ghidra renders a bare
+   `int n` as `pc = swi(n); (*pc)();`, and the st_stubs.c swi() helper issues `int 21h`
+   instead - so every one of these functions was performing a *DOS* call with an arbitrary
+   AH (measured: a stray INT 21h from digSoundPlaying during the asset stage, after which the
+   heap reported a bad pointer and DS/SS were left pointing at code segments).  The originals
+   are plain `mov ax,<service> / int 66h` sequences, recovered below with their real service
+   numbers and register arguments:
+
+       0687:0000 0619 06bf  mov ax,0x689                  int 66h   (AL = playing)
+       068b       06d1  mov ax,0x68b / lds si,[bp+6]      int 66h
+       0694       06e6  mov ax,0x694 / lds si,[bp+6]      int 66h
+       068f       06fb  mov ax,0x68f                     int 66h
+       068a       070d  mov ax,0x68a / lds si,[bp+6]      int 66h
+       0701       071e  signature check, then            int 66h
+       0702       075f  mov ax,0x702 / mov bx,[bp+6]      int 66h
+       0703       0774  mov ax,0x703 / mov bx,[bp+6] / mov cx,[bp+8]          int 66h
+       0704       078c  mov ax,0x704 / bx / cx / si=[bp+0xa] / di=[bp+0xc]    int 66h
+       0705       07aa  mov ax,0x705                     int 66h
+       070c       07bc  mov ax,0x70c                     int 66h
+       0710       07fb  mov ax,0x710 / bx=[bp+8] / cx=[bp+6] / dx=[bp+0xc] / si=[bp+0xa]  int 66h
+       0697       0819  mov ax,0x697 / mov dx,[bp+6]      int 66h
+       070f       082e  mov ax,0x70f / mov bx,[bp+6] / mov cx,[bp+8]          int 66h
+
+   Every one of them saves es,ds,si,di around the call, so the handlers are free to clobber
+   them. */
+
 bool __cdecl16far digSoundPlaying(void)
 
 {
-  code *int66Ptr;           /* the INT 66h handler swi() returns */
-  undefined1 playingRes;    /* the driver's playing flag */
-  
-  int66Ptr = (code *)swi(0x66);
-  playingRes = (*int66Ptr)();
-  return (bool)playingRes;
+  uint8_t playingRes;
+
+  asm {
+    push es
+    push ds
+    push si
+    push di
+    mov  ax,0x689
+    int  0x66
+    mov  playingRes,al
+    pop  di
+    pop  si
+    pop  ds
+    pop  es
+  }
+  return playingRes != 0;
 }
 
 
@@ -1022,10 +1058,19 @@ bool __cdecl16far digSoundPlaying(void)
 void __cdecl16far digPlayPreformatedSound(void)
 
 {
-  code *int66Ptr;       /* the INT 66h handler swi() returns */
-  
-  int66Ptr = (code *)swi(0x66);
-  (*int66Ptr)();
+  asm {
+    push es
+    push ds
+    push si
+    push di
+    mov  ax,0x68b
+    lds  si,[bp+6]
+    int  0x66
+    pop  di
+    pop  si
+    pop  ds
+    pop  es
+  }
   return;
 }
 
@@ -1036,10 +1081,19 @@ void __cdecl16far digPlayPreformatedSound(void)
 void __cdecl16far digPlayPreformatedData(void)
 
 {
-  code *int66Ptr;       /* the INT 66h handler swi() returns */
-  
-  int66Ptr = (code *)swi(0x66);
-  (*int66Ptr)();
+  asm {
+    push es
+    push ds
+    push si
+    push di
+    mov  ax,0x694
+    lds  si,[bp+6]
+    int  0x66
+    pop  di
+    pop  si
+    pop  ds
+    pop  es
+  }
   return;
 }
 
@@ -1050,10 +1104,18 @@ void __cdecl16far digPlayPreformatedData(void)
 void __cdecl16far digStopCurrentSound(void)
 
 {
-  code *int66Ptr;       /* the INT 66h handler swi() returns */
-  
-  int66Ptr = (code *)swi(0x66);
-  (*int66Ptr)();
+  asm {
+    push es
+    push ds
+    push si
+    push di
+    mov  ax,0x68f
+    int  0x66
+    pop  di
+    pop  si
+    pop  ds
+    pop  es
+  }
   return;
 }
 
@@ -1064,10 +1126,19 @@ void __cdecl16far digStopCurrentSound(void)
 void __cdecl16far digPreformatSound(void)
 
 {
-  code *int66Ptr;       /* the INT 66h handler swi() returns */
-  
-  int66Ptr = (code *)swi(0x66);
-  (*int66Ptr)(0x2410);
+  asm {
+    push es
+    push ds
+    push si
+    push di
+    mov  ax,0x68a
+    lds  si,[bp+6]
+    int  0x66
+    pop  di
+    pop  si
+    pop  ds
+    pop  es
+  }
   return;
 }
 
@@ -1075,35 +1146,55 @@ void __cdecl16far digPreformatSound(void)
 
 /* 2d63:071e */
 
-/* InstallCheck:
-   test for a valid signature string six bytes prior to the
-   interrupt handler; this string may be either "KERN" or "MIDI" (in
-   the latter case, call AX=0701h to determine whether IBMSND is
-   installed) */
+/* InstallCheck, re-derived from the original:
+
+     0720 mov si,0x198 / xor ax,ax / mov ds,ax / lds si,[si]   ; the INT 66h vector
+     0729 or si,si / je false
+     072d sub si,6                                             ; the driver's signature
+     0730 cmp [si],'MI' / jne kern
+     0736 cmp [si+2],'DI' / jne kern
+     073d mov ax,0x701 / int 66h / or ax,ax / jne true
+     0748 cmp [si],'KE' / jne false / cmp [si+2],'RN' / jne false
+     0755 mov ax,1                                             ; true
+
+   i.e. "MIDI" requires AX=0701h to confirm IBMSND, "KERN" is accepted on the signature
+   alone.  The earlier recovered form called swi(0x66) - a stray INT 21h - for the 0701h
+   step. */
 
 bool __cdecl16far digIsInstalled(void)
 
 {
-  code *swiTarget;         /* what swi(0x66) hands back to call */
-  bool installed;          /* the answer this returns */
-  int entryAddr;           /* DriverEntry's offset, then the SWI result */
-  
-  entryAddr = (int)DriverEntry;
-  if (entryAddr == 0) {
-return_false:
-    installed = false;
+  uint16_t vecOfs;
+  uint16_t vecSeg;
+  uint16_t probeRes;
+
+  asm {
+    push ds
+    mov  ax,0
+    mov  ds,ax
+    mov  si,0x198
+    lds  si,dword ptr [si]
+    mov  vecOfs,si
+    mov  vecSeg,ds
+    pop  ds
   }
-  else {
-    if ((*(int *)(entryAddr + -6) == 0x494d) && (*(int *)(entryAddr + -4) == 0x4944)) {
-      swiTarget = (code *)swi(0x66);
-      entryAddr = (*swiTarget)(0x2410);
-      if (entryAddr == 0) goto return_false;
+  if (vecOfs == 0) {
+    return false;
+  }
+  if ((*(uint16_t far *)MK_FP(vecSeg,vecOfs - 6) == 0x494d) &&
+      (*(uint16_t far *)MK_FP(vecSeg,vecOfs - 4) == 0x4944)) {
+    asm {
+      mov ax,0x701
+      int 0x66
+      mov probeRes,ax
     }
-    else if ((*(int *)(entryAddr + -6) != 0x454b) || (*(int *)(entryAddr + -4) != 0x4e52))
-    goto return_false;
-    installed = true;
+    return probeRes != 0;
   }
-  return installed;
+  if ((*(uint16_t far *)MK_FP(vecSeg,vecOfs - 6) == 0x454b) &&
+      (*(uint16_t far *)MK_FP(vecSeg,vecOfs - 4) == 0x4e52)) {
+    return true;
+  }
+  return false;
 }
 
 
@@ -1113,10 +1204,19 @@ return_false:
 void __cdecl16far midPlaySequence(uint16_t sequence)
 
 {
-  code *int66Ptr;       /* the INT 66h handler swi() returns */
-  
-  int66Ptr = (code *)swi(0x66);
-  (*int66Ptr)();
+  asm {
+    push es
+    push ds
+    push si
+    push di
+    mov  ax,0x702
+    mov  bx,sequence
+    int  0x66
+    pop  di
+    pop  si
+    pop  ds
+    pop  es
+  }
   return;
 }
 
@@ -1127,10 +1227,20 @@ void __cdecl16far midPlaySequence(uint16_t sequence)
 void __cdecl16far midSegueSequence(void)
 
 {
-  code *int66Ptr;       /* the INT 66h handler swi() returns */
-  
-  int66Ptr = (code *)swi(0x66);
-  (*int66Ptr)();
+  asm {
+    push es
+    push ds
+    push si
+    push di
+    mov  ax,0x703
+    mov  bx,[bp+6]
+    mov  cx,[bp+8]
+    int  0x66
+    pop  di
+    pop  si
+    pop  ds
+    pop  es
+  }
   return;
 }
 
@@ -1141,10 +1251,22 @@ void __cdecl16far midSegueSequence(void)
 void __cdecl16far midRegisterXMIDI(void)
 
 {
-  code *int66Ptr;       /* the INT 66h handler swi() returns */
-  
-  int66Ptr = (code *)swi(0x66);
-  (*int66Ptr)();
+  asm {
+    push es
+    push ds
+    push si
+    push di
+    mov  ax,0x704
+    mov  bx,[bp+6]
+    mov  cx,[bp+8]
+    mov  si,[bp+0xa]
+    mov  di,[bp+0xc]
+    int  0x66
+    pop  di
+    pop  si
+    pop  ds
+    pop  es
+  }
   return;
 }
 
@@ -1155,10 +1277,18 @@ void __cdecl16far midRegisterXMIDI(void)
 void __cdecl16far midMidiStop(void)
 
 {
-  code *int66Ptr;       /* the INT 66h handler swi() returns */
-  
-  int66Ptr = (code *)swi(0x66);
-  (*int66Ptr)();
+  asm {
+    push es
+    push ds
+    push si
+    push di
+    mov  ax,0x705
+    int  0x66
+    pop  di
+    pop  si
+    pop  ds
+    pop  es
+  }
   return;
 }
 
@@ -1169,10 +1299,18 @@ void __cdecl16far midMidiStop(void)
 void __cdecl16far midGetSequenceStatus(void)
 
 {
-  code *int66Ptr;       /* the INT 66h handler swi() returns */
-  
-  int66Ptr = (code *)swi(0x66);
-  (*int66Ptr)();
+  asm {
+    push es
+    push ds
+    push si
+    push di
+    mov  ax,0x70c
+    int  0x66
+    pop  di
+    pop  si
+    pop  ds
+    pop  es
+  }
   return;
 }
 
@@ -1180,20 +1318,32 @@ void __cdecl16far midGetSequenceStatus(void)
 
 /* 2d63:07ce */
 
+/* Same install check as digIsInstalled, but only the "MIDI" signature - no 0701h probe. */
+
 bool __cdecl16far midIsLoaded(void)
 
 {
-  bool loaded;             /* the answer this returns */
-  int entryAddr;           /* DriverEntry's offset */
-  
-  entryAddr = (int)DriverEntry;
-  if (((entryAddr == 0) || (*(int *)(entryAddr + -6) != 0x494d)) || (*(int *)(entryAddr + -4) != 0x4944)) {
-    loaded = false;
+  uint16_t vecOfs;
+  uint16_t vecSeg;
+
+  asm {
+    push ds
+    mov  ax,0
+    mov  ds,ax
+    mov  si,0x198
+    lds  si,dword ptr [si]
+    mov  vecOfs,si
+    mov  vecSeg,ds
+    pop  ds
   }
-  else {
-    loaded = true;
+  if (vecOfs == 0) {
+    return false;
   }
-  return loaded;
+  if ((*(uint16_t far *)MK_FP(vecSeg,vecOfs - 6) == 0x494d) &&
+      (*(uint16_t far *)MK_FP(vecSeg,vecOfs - 4) == 0x4944)) {
+    return true;
+  }
+  return false;
 }
 
 
@@ -1203,10 +1353,22 @@ bool __cdecl16far midIsLoaded(void)
 void __cdecl16far midLoadDriver(void)
 
 {
-  code *int66Ptr;       /* the INT 66h handler swi() returns */
-  
-  int66Ptr = (code *)swi(0x66);
-  (*int66Ptr)();
+  asm {
+    push es
+    push ds
+    push si
+    push di
+    mov  ax,0x710
+    mov  bx,[bp+8]
+    mov  cx,[bp+6]
+    mov  dx,[bp+0xc]
+    mov  si,[bp+0xa]
+    int  0x66
+    pop  di
+    pop  si
+    pop  ds
+    pop  es
+  }
   return;
 }
 
@@ -1217,10 +1379,19 @@ void __cdecl16far midLoadDriver(void)
 void __cdecl16far digSetSterioPanning(void)
 
 {
-  code *int66Ptr;       /* the INT 66h handler swi() returns */
-  
-  int66Ptr = (code *)swi(0x66);
-  (*int66Ptr)();
+  asm {
+    push es
+    push ds
+    push si
+    push di
+    mov  dx,[bp+6]
+    mov  ax,0x697
+    int  0x66
+    pop  di
+    pop  si
+    pop  ds
+    pop  es
+  }
   return;
 }
 
@@ -1231,10 +1402,20 @@ void __cdecl16far digSetSterioPanning(void)
 void __cdecl16far midSetRelativeValue(void)
 
 {
-  code *int66Ptr;       /* the INT 66h handler swi() returns */
-  
-  int66Ptr = (code *)swi(0x66);
-  (*int66Ptr)();
+  asm {
+    push es
+    push ds
+    push si
+    push di
+    mov  ax,0x70f
+    mov  bx,[bp+6]
+    mov  cx,[bp+8]
+    int  0x66
+    pop  di
+    pop  si
+    pop  ds
+    pop  es
+  }
   return;
 }
 
