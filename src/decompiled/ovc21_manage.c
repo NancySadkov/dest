@@ -249,7 +249,11 @@ byte __cdecl16far manage_compute4(char_sheet_t far *sheet)
 /* Returns the player title for a character sheet from GPlayerTitles (indexed by gender and class).
     */
 
-void * __cdecl16far manage_playerTitle(char_sheet_t far *sheet,...)
+/* 4d05:03a4 reads only [bp+6]/[bp+8] - the far pointer sheet - and returns the label through
+   DX:AX.  The ellipsis was residue: the two recovered call sites passed the live AH/DX leftovers
+   as extra arguments, while the other two passed the single far pointer. */
+
+void * __cdecl16far manage_playerTitle(char_sheet_t far *sheet)
 
 {
   char *labelStr;           /* the title or stat label, which the function returns */
@@ -406,7 +410,7 @@ void __cdecl16far manage_drawStatPanel(char_sheet_t far *sheet)
     TextBlitX = 0x15;
     loByte = (undefined1)Font02.ofs;
     hiByte = (undefined1)(Font02.ofs >> 8);
-    textPtr = manage_playerTitle(sheet_00,sheetWord,loByte,(char)Font02.seg);
+    textPtr = manage_playerTitle(sheet_00);
     textWidth = ovr_font_textWidth(textPtr,(char *)CONCAT13(hiByte,CONCAT12(loByte,dxOfs)),0,0,0);
     loByte = 0x50;
     attr = 0xde;
@@ -415,7 +419,7 @@ void __cdecl16far manage_drawStatPanel(char_sheet_t far *sheet)
     fontSegment = Font02.seg;
     titleResult = ovr_ovc45_compute9((char *)&msg,(char *)CONCAT22(sheet_00,_SS),
                                (char *)CONCAT22(Font02.ofs,sheetWord),Font02.seg,xOffset,xOffset,3);
-    titleWord = manage_playerTitle(sheet_00,sheetWord,(char)titleResult,dxOfs);
+    titleWord = manage_playerTitle(sheet_00);
     textPtr = ovr_stsprintf(textBuf,(char *)CONCAT22(0x4cd4,_SS),
                            (char *)CONCAT22(titleWord,(char *)0x26510),dxOfs);
     ovr_blitLabel(textPtr,(uint8_t *)CONCAT22(fontOfs,dxOfs),fontSegment,attr,attr,loByte);

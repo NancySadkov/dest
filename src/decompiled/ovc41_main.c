@@ -9,9 +9,13 @@
 
 /* 6a8f:0000 */
 
-/* Returns "" for a count of 1 and "s" otherwise (plural suffix for formatted strings). */
+/* Plural suffix for formatted strings: the offset of "s" when count != 1, otherwise the offset
+   of the empty string that follows it.
 
-uint16_t __cdecl16far ovc41_pluralSuffix(int count, ...)
+   6a8f:0000 is `cmp word ptr [bp+6],1` and nothing else - only one argument is read, so the
+   trailing ellipsis the decompiler emitted was residue and has been removed. */
+
+uint16_t __cdecl16far ovc41_pluralSuffix(int count)
 
 {
   uint16_t nameOfs;         /* 0x6e74 or 0x6e75, the possessor's name offset */
@@ -51,7 +55,10 @@ uint16_t __cdecl16far ovc41_compute2(int count)
 
 /* [R7] body shape: compute */
 
-void __cdecl16far ovc41_compute3(uint32_t view,...)
+/* 6a8f:002e reads only [bp+6]/[bp+8] (the far pointer `view`); the two extra arguments the
+   decompiler appended were stale-register residue, so the ellipsis is gone. */
+
+void __cdecl16far ovc41_compute3(uint32_t view)
 
 {
   /* Re-derived: `view` is a far pointer and its offset half is the menu-view record.
@@ -130,7 +137,7 @@ void __cdecl16far ovc41_compute4(agnt_t far *agnt,byte flag,byte pad,agnt_t far 
       *healthPtr = (int)&paVar3->x + *healthPtr;
       *(uint *)&other->frameIndex =
            *(int *)&other->frameIndex + carryIn + (uint)CARRY2(healthOld,(uint)paVar3);
-      ovc41_compute3((uint32_t)CONCAT22(otherSeg,other),retStorage,bpArg);
+      ovc41_compute3((uint32_t)CONCAT22(otherSeg,other));
     }
   }
   return;
@@ -339,7 +346,7 @@ void __cdecl16far ovc41_unitStatusText(byte menuIndex)
     isAreText = ovc41_isAre(count);
     itemPtr = (uint16_t *)((uint)((uint8_t *)MenuItemEnabled)[menuIndex] * 4);
     dst = _DS;
-    ovc41_pluralSuffix(count,*itemPtr,itemPtr[1],isAreText,agntSeg,packedValue,screenAddr);
+    ovc41_pluralSuffix(count);
     statusText = ovr_stsprintf(msg,(char *)CONCAT22(0x6e86,_SS),
                            (char *)CONCAT22(count,(char *)0x26510),agntSeg,dst);
     ovr_drawTextAt(statusText,dst,0);

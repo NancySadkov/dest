@@ -1062,10 +1062,10 @@ ovc45_textDone(char foundFlag,byte bldType,int entityIndex,uint16_t x,uint16_t o
     msgPtr = ovr_ovc22_className(AGNT_FIELD(&(Entities)[entityIndex], base.entity, 3),0);
     sheetSlot = (uint16_t *)((uint)AGNT_FIELD(&(Entities)[entityIndex], base.entity, 3) * 4);
     dsSeg = _DS;
-    nameLen = ovc45_compute9((char *)&text,(char *)CONCAT22(*sheetSlot,_SS),
-                           (char *)CONCAT13((char)(Font03.ofs >> 8),
-                                            CONCAT12((char)Font03.ofs,sheetSlot[1])),Font03.seg,'U',
-                           (char)Font03.ofs,0x55,3,msgPtr,widthArg);
+    nameLen = ovc45_compute9((char far *)MK_FP(_SS,(uint16_t)&text),
+                           (char far *)CONCAT22(*sheetSlot,_SS),
+                           (char far *)CONCAT13((char)(Font03.ofs >> 8),
+                                                CONCAT12((char)Font03.ofs,sheetSlot[1])),0x55,3);
     namePtr = ovr_ovc15_copyTextCapitalized
                        ((char *)BLD_WORD(&BuildingTypes[bldType], name, 0),BLD_WORD(&BuildingTypes[bldType], name, 2),(char)nameLen,dsSeg,0,0,0,0);
     msgPtr = ovr_fmVsprintf("%s: Search this location for minerals?  Active party is %s the %s.",
@@ -1259,10 +1259,10 @@ ovc45_textDone2(char foundFlag,byte bldType,int entityIndex,uint16_t x,uint16_t 
     classRec = (uint16_t *)((uint)AGNT_FIELD(&(Entities)[entityIndex], base.entity, 3) * 4);
     msgWidth = 0x7a;
     ptrSeg = classRec[1];
-    compute9Res = ovc45_compute9((char *)&text,(char *)CONCAT22(*classRec,_SS),
-                           (char *)CONCAT13((char)(Font03.ofs >> 8),CONCAT12((char)Font03.ofs,ptrSeg)
-                                           ),Font03.seg,'U',(char)ptrSeg,(char)Font03.ofs,0x55,3,
-                           msgPtr,maxWidth);
+    compute9Res = ovc45_compute9((char far *)MK_FP(_SS,(uint16_t)&text),
+                           (char far *)CONCAT22(*classRec,_SS),
+                           (char far *)CONCAT13((char)(Font03.ofs >> 8),
+                                                CONCAT12((char)Font03.ofs,ptrSeg)),0x55,3);
     namePtr = ovr_ovc15_copyTextCapitalized
                        ((char *)BLD_WORD(&BuildingTypes[bldType], name, 0),(char)BLD_WORD(&BuildingTypes[bldType], name, 2),costTenth,(char)compute9Res,msgWidth,0,0,0);
     msgPtr = ovr_fmVsprintf("%s: Claim this tree? Harvest value is %d gold. Active party is %s the %s."
@@ -1532,46 +1532,62 @@ char * __cdecl16far ovc45_costOrIncomeLabel(int amount)
 /* 77eb:226e */
 /* 77eb:226e */
 
-int __cdecl16far ovc45_compute9(char *dest,char *src,char *font,uint maxWidth,char mode,...)
+/* Truncates a string to fit maxWidth pixels, replacing the tail with ".." (mode == 2) or "..."
+   and writing the result into dest.  Returns the string the caller should display: src when it
+   already fits, dest once it has been rebuilt.
+
+   The original reads five arguments - dest (far, [bp+6]), src (far, [bp+0xa]), font (far,
+   [bp+0xe]), maxWidth (word, [bp+0x12]) and mode (byte, [bp+0x14]):
+
+       2276 push [bp+0x10] / push [bp+0xe] / push [bp+0xc] / push [bp+0xa] / font_textWidth
+       228A cmp ax,[bp+0x12] / ja 0x2298          ; fullWidth > maxWidth -> truncate
+       228F mov dx,[bp+0xc] / mov ax,[bp+0xa]     ; otherwise return src
+       2298 cmp byte [bp+0x14],2                  ; mode == 2 -> two dots
+       2315 cmp dx,[bp+0x12]                      ; fit test against maxWidth
+       2340 mov dx,[bp+8] / mov ax,[bp+6]         ; return dest
+
+   The recovered form declared dest/src/font as NEAR pointers, which mislaid every argument
+   after the first two, and carried a sixth "variadic" argument that was really maxWidth - so
+   the fit test compared against `mode` and the dot count against `maxWidth`. */
+
+int __cdecl16far ovc45_compute9(char far *dest,char far *src,char far *font,uint maxWidth,
+                               char mode)
 
 {
   byte fontByte;
   uint fullWidth;
   int dstIdx;              /* destination write cursor */
   int runWidth;            /* running pixel width while copying */
-  char dotMode;            /* the variadic argument at [bp+0x12]; 2 selects two dots */
   int textWidth;
-  
-  fullWidth = ovr_font_textWidth((*(uint16_t *)((uint8_t *)&(src) + 2)),font,maxWidth,0,0);
-  if (mode < fullWidth) {
-    if (dotMode == '\x02') {
-      textWidth = ovr_font_textWidth((char *)"..",(char *)CONCAT22((*(uint16_t *)((uint8_t *)&(font) + 2)),(char *)0x2410),maxWidth,0,0)
-      ;
+
+  fullWidth = (uint)font_textWidth((char far *)src,(char far *)font,0,0,0);
+  if (maxWidth < fullWidth) {
+    if (mode == '\x02') {
+      textWidth = font_textWidth((char far *)"..",(char far *)font,0,0,0);
     }
     else {
-      textWidth = ovr_font_textWidth((char *)"...",(char *)CONCAT22((*(uint16_t *)((uint8_t *)&(font) + 2)),(char *)0x2410),maxWidth,0,0)
-      ;
+      textWidth = font_textWidth((char far *)"...",(char far *)font,0,0,0);
     }
     dstIdx = 0;
     for (runWidth = 0;
-        (((byte *)(*(uint16_t *)((uint8_t *)&(src) + 2)))[   dstIdx] != '\0' &&
-        ((int)(textWidth + runWidth + (uint)*(byte *)((*(uint16_t *)((uint8_t *)&(font) + 2)) + ((byte *)(*(uint16_t *)((uint8_t *)&(src) + 2)))[   dstIdx] + 0xa1)) <=
-         (int)mode)); runWidth = runWidth + (uint)fontByte) {
-      fontByte = *(byte *)((*(uint16_t *)((uint8_t *)&(font) + 2)) + ((byte *)(*(uint16_t *)((uint8_t *)&(src) + 2)))[   dstIdx] + 0xa1);
-      dest[dstIdx] = ((byte *)(*(uint16_t *)((uint8_t *)&(src) + 2)))[   dstIdx];
+        ((src[dstIdx] != '\0' &&
+         (int)(textWidth + runWidth + (uint)*(byte far *)(font + ((byte)src[dstIdx] + 0xa1))) <=
+         (int)maxWidth)); runWidth = runWidth + (uint)fontByte) {
+      fontByte = *(byte far *)(font + ((byte)src[dstIdx] + 0xa1));
+      dest[dstIdx] = src[dstIdx];
       dstIdx = dstIdx + 1;
     }
     dest[dstIdx] = '.';
     dest[dstIdx + 1] = '.';
     runWidth = dstIdx + 2;
-    if (dotMode != '\x02') {
+    if (mode != '\x02') {
       dest[runWidth] = '.';
       runWidth = dstIdx + 3;
     }
     dest[runWidth] = '\0';
-    (*(uint16_t *)((uint8_t *)&(src) + 2)) = (uint16_t)dest;   /* hand fix: 2-byte segment half */
+    return (int)(uint16_t)dest;
   }
-  return (int)(*(uint16_t *)((uint8_t *)&(src) + 2));
+  return (int)(uint16_t)src;
 }
 
 

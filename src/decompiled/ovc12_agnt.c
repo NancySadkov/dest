@@ -384,7 +384,12 @@ agnt_directionTo(agnt_t far *agnt,uint16_t *xDir,uint16_t *yDir,uint16_t *distan
 
 /* [R6] touches animFrame */
 
-void __cdecl16far agnt_resetRecord(agnt_t far *agnt, ...)
+/* 3b1d:0a53 reads only [bp+6]/[bp+8] - the far pointer gnt.  The recovered call sites passed a
+   second argument taken from an uninitialised local (or from their own live registers), and the
+   signature carried it as ...; 3b1d:0ab1..0ab8 shows the caller pushing exactly four bytes
+   before the call, so the ellipsis was residue and is gone. */
+
+void __cdecl16far agnt_resetRecord(agnt_t far *agnt)
 
 {
   
@@ -424,7 +429,7 @@ void __cdecl16far agnt_advanceAnimFrame(agnt_t far *agnt,uint16_t arg2)
   uint16_t arg06;
   
   if ((((agntG_t far *)agnt->gdata)->flags3 & 4) == 0) {
-    agnt_resetRecord(agnt,arg06);
+    agnt_resetRecord(agnt);
   }
   return;
 }
@@ -714,7 +719,7 @@ void __cdecl16far agnt_setAnimation(agnt_t far *agnt, anm_t far *anim, stg_tmp_t
      ((int)((dy ^ (int)dy >> 0xf) - ((int)dy >> 0xf)) < 4)) {
     ovr_ovc41_resolveSpecialAttack((agnt_t far *)CONCAT22((anm_t *)anim,agnt),(uint)agnt->target);
     animBranchCode = 3;
-    agnt_resetRecord(agnt,(anm_t *)anim);
+    agnt_resetRecord(agnt);
   }
   else {
     if (-dy == *(int *)(SEG_OF(anim) + 0x11) || -*(int *)(SEG_OF(anim) + 0x11) < (int)dy)
@@ -756,17 +761,17 @@ void __cdecl16far agnt_setAnimation(agnt_t far *agnt, anm_t far *anim, stg_tmp_t
        (dx = (int)dyStep >> 0xf, (int)((dyStep ^ dx) - dx) < 4)) {
       ovr_ovc41_resolveSpecialAttack((agnt_t far *)CONCAT22((anm_t *)anim,agnt),(uint)agnt->target);
       animBranchCode = 5;
-      agnt_resetRecord(agnt,(anm_t *)anim);
+      agnt_resetRecord(agnt);
     }
     else if (((int)agnt->destX < -0xe) || (0xe0 < (int)agnt->destX)) {
       animBranchCode = 4;
-      agnt_resetRecord(agnt,(anm_t *)anim);
+      agnt_resetRecord(agnt);
     }
     else {
       agnt->animFrame = agnt->animFrame + 0x1;
       if (*(byte *)(SEG_OF(anim) + 0x1b) <= agnt->animFrame) {
         if (*(char *)(SEG_OF(anim) + 0x1a) == -1) {
-          agnt_resetRecord(agnt,(anm_t *)anim);
+          agnt_resetRecord(agnt);
           animBranchCode = 6;
         }
         else {
