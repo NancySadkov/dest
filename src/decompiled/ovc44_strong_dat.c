@@ -385,7 +385,22 @@ void __cdecl16far getcache(bool updateFile)
   StshCtOfs.lo = 0;
   if (updateFile == false) {
     StshFile = ovr_open_wait_unlock_and_disk((char *)"strong.dat",0x10);
-    read(StshFile,(void *)&__C0_ASM_CopyRight,(uint)diArg);
+    /* 6ffe:044b..046e reads the 4-byte stash header into DGROUP and then advances the stash
+       offset by 4:
+
+           044B push 4 / 044D push ds / 044E push 0x7489 / 0456 push es:[0x90b4] / read
+           0468 add word ptr es:[0x47fe],4 / 046E adc word ptr es:[0x4800],0   ; StshCtOfs += 4
+
+       The recovered form passed `&__C0_ASM_CopyRight` as the buffer with an arbitrary
+       length (measured 460 bytes).  That symbol is DGROUP:0x0004, i.e. the C runtime's
+       __heapbase / __brklvl / __heaptop block, so the DOS transfer wiped the far-heap
+       control words: __sbrk then refused to grow (its max read back as 0x8501:0000 instead
+       of 0x0000:0x9FFF), farmalloc could no longer satisfy even 776 bytes, and
+       stshAlloc(0x308) fell into fmOutOfMemory -> stExit(0x14). */
+    read(StshFile,(void far *)MK_FP(_DS,(uint16_t)&StshFileSizeVar),4);
+    carry = 0xfffb < StshCtOfs.lo;
+    StshCtOfs.lo = StshCtOfs.lo + 4;
+    StshCtOfs.hi = StshCtOfs.hi + carry;
     lseek(StshFile,(ulong)StshCtOfs.hi,(int)diArg);
     dst.seg = StshCtPtr.seg;
     dst.ofs = StshCtPtr.ofs;
