@@ -399,16 +399,18 @@ spr_t * __cdecl16far stshSpriteStub(anm_t *anms,uint16_t nanims)
       pd = dst.ofs + k * 4;
       *(uint16_t far *)((uint8_t far *)MK_FP(dst.seg,pd) + 2) = nanims;
       *(anm_t * far *)MK_FP(dst.seg,pd) = anms + i;
-      for (j = 0; pstub.seg = (uint16_t)((ulong)((long)(int)i * 0x1e) >> 0x10),
-          j < (&anms->nframes)[(int)((long)(int)i * 0x1e)]; j = j + 1) {
+      for (j = 0; j < (&anms->nframes)[(int)((long)(int)i * 0x1e)]; j = j + 1) {
         if (j == 0) {
-          pstub.ofs = (uint16_t)ovr_stshAllocStub();
+          /* 4b0a:089c takes the stub from stshAllocStub as DX:AX and stores AX at +0x58 and DX
+             at +0x5a.  The recovered form called the `undefined` ovr_ wrapper - which keeps only
+             AX - and filled the segment half from `(i * 0x1e) >> 16`, i.e. always 0. */
+          pstub = stshAllocStub();
           retVal = dst.ofs + k * 4;
           *(uint16_t far *)((uint8_t far *)MK_FP(dst.seg,retVal) + 0x5a) = pstub.seg;
           *(uint16_t far *)((uint8_t far *)MK_FP(dst.seg,retVal) + 0x58) = pstub.ofs;
         }
         else {
-          ovr_stshAllocStub();
+          stshAllocStub();
         }
       }
       i = i + 1;
