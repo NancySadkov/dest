@@ -63,12 +63,13 @@ lbm_decode_body(lbm_type_t format,int8_t encoding,uint8_t nplanes,uint8_t mask,f
   far_t dst_02;
   far_t dst_03;
   far_t ptr;
+  far_t poolBlk;            /* the freshly allocated 0xfa0f pool, before alignment */
   far_t handle;
   far_t handle_00;
   far_t padBase;
   far_t padOfs;
   uint16_t poolSeg;         /* the segment alignToSeg returned for the pool */
-  uint16_t srcSeg;          /* the source segment read from src.seg + 0x302 */
+  uint16_t srcSeg;          /* dst->aptr.seg: the aligned 64 KB pool segment */
   uint16_t written;
   uint32_t *retStorage;
   uint16_t t;
@@ -101,17 +102,33 @@ lbm_decode_body(lbm_type_t format,int8_t encoding,uint8_t nplanes,uint8_t mask,f
   uint16_t src_segS;
   uint16_t dst_seg;
   
+  /* 30e6:002c..0091, instruction for instruction.  The pool slots are written through the DST
+     far pointer argument ([bp+0x12]), which is the 0x308-byte stg_tmp_t grabLbm allocates:
+     aptr at +0x300/+0x302 and bptr at +0x304/+0x306.
+
+       0039 les bx,[bp+0x12] / mov es:[bx+0x306],dx / mov es:[bx+0x304],ax  ; bptr = stshAlloc()
+       0046 les bx,[bp+0x12] / push es:[bx+0x306] / push es:[bx+0x304]
+       0053 push cs / call alignToSeg                                       ; DX = aligned segment
+       005a les bx,[bp+0x12] / mov es:[bx+0x302],dx / mov es:[bx+0x300],ax  ; aptr = {0, aligned}
+       0067 push 0xfa00 / push 0 / les bx,[bp+0x12] / push es:[bx+0x302] / push es:[bx+0x300]
+       0079 lcall _fmemset
+
+     The recovered form used `src.seg` as a DS-relative offset base, so it stored into DGROUP at
+     DS:src.seg+0x300..0x306 and then zeroed 64000 bytes at a far address built from those
+     DGROUP bytes - a wild 64 KB write that is what corrupted DS/SS past the first grabLbm.
+     The two destination stores were also swapped: 0x302 (aptr.seg) takes the aligned segment
+     and 0x300 (aptr.ofs) takes AX, which alignToSeg always leaves 0. */
   buf = (uint32_t)stshAlloc(0xfa0f);
-  *(uint16_t *)(src.seg + 0x306) = (*(uint16_t *)((uint8_t *)&(buf) + 2));
-  *(uint16_t *)(src.seg + 0x304) = (uint16_t)(void *)buf;   /* hand fix: 2-byte slot */
-  ptr.seg = *(uint16_t *)(src.seg + 0x306);
-  ptr.ofs = *(uint16_t *)(src.seg + 0x304);
+  poolBlk.seg = (uint16_t)(buf >> 16);
+  poolBlk.ofs = (uint16_t)buf;
+  ((stg_tmp_t far *)dst)->bptr = poolBlk;
+  ptr = poolBlk;
   poolSeg = alignToSeg(ptr);
-  *(uint16_t *)(src.seg + 0x302) = (*(uint16_t *)((uint8_t *)&(buf) + 2));
-  *(uint16_t *)(src.seg + 0x300) = poolSeg;
-  _fmemset(MK_FP(*(uint16_t *)(src.seg + 0x302), *(uint16_t *)(src.seg + 0x300)), 0, 64000);
-  srcSeg = *(uint16_t *)(src.seg + 0x302);
-  dst_ofs = *(uint16_t *)(src.seg + 0x300);
+  ((stg_tmp_t far *)dst)->aptr.seg = poolSeg;
+  ((stg_tmp_t far *)dst)->aptr.ofs = 0;
+  _fmemset(MK_FP(((stg_tmp_t far *)dst)->aptr.seg,((stg_tmp_t far *)dst)->aptr.ofs), 0, 0xfa00);
+  srcSeg = ((stg_tmp_t far *)dst)->aptr.seg;
+  dst_ofs = ((stg_tmp_t far *)dst)->aptr.ofs;
   if (((((format == LBM_PBM) || (formatFlag != '\0')) || ((*(uint16_t *)((uint8_t *)&(dst) + 2)) != 0)) ||
       ((sx != 0 || (0x140 < (uint)sy)))) || (encoding != '\b')) {
     if (formatFlag == '\0') {
