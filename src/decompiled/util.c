@@ -13,11 +13,11 @@
 bool __cdecl16far audio_init(uint16_t seg)
 
 {
-  int iVar1;
-  
+  uint16_t res;
+
   audio_init_data.seg = seg - 0x10;
-  iVar1 = func_0x00010264(0x1000);
-  return iVar1 == 0;
+  res = func_0x00010264(0x1000);
+  return res == 0;
 }
 
 
@@ -118,16 +118,9 @@ void __cdecl16far xmsFree(void)
 void __cdecl16far stshInit_scan(uint32_t handle)
 
 {
-  ulong uVar1;
-  int iVar2;
-  
-  uVar1 = handle + 0x3ff;
-  iVar2 = 10;
-  do {
-    xms_handle = (uint16_t)(CONCAT12((uVar1 & 0x10000) != 0,(int)uVar1) >> 1);
-    uVar1 = CONCAT22((uint)(uVar1 >> 0x11),xms_handle);
-    iVar2 = iVar2 + -1;
-  } while (iVar2 != 0);
+  /* The original halves the byte offset ten times, i.e. it converts the offset into an XMS
+     handle by a right shift of 10 after the 0x3ff rounding, and keeps the low word. */
+  xms_handle = (uint16_t)((handle + 0x3ff) >> 10);
   (*(code *)xms_driver.ofs)(0x1000);
   return;
 }
@@ -147,88 +140,12 @@ uint32_t __cdecl16far ems_init(uint32_t *retStorage)
 }
 
 
-int __cdecl16far ems_init2(void)
-
-{
-  code *pcVar1;
-  char int21Byte;
-  int iVar3;
-  char extraout_AH;
-  uint16_t emsVersionAx;
-  char extraout_AH_00;
-  char extraout_AH_01;
-  uint extraout_DX;
-  uint16_t extraout_DX_00;
-  undefined1 in_CF;
-  bool bVar5;
-  int iStack000e;
-  int in_stack_00000012;
-  
-  pcVar1 = (code *)swi(0x21);
-  iVar3 = (*pcVar1)();
-  if (!(bool)in_CF) {
-    pcVar1 = (code *)swi(0x21);
-    (*pcVar1)();
-    if ((!(bool)in_CF) && (bVar5 = false, (extraout_DX & 0x80) != 0)) {
-      pcVar1 = (code *)swi(0x21);
-      int21Byte = (*pcVar1)();
-      if ((!bVar5) && (bVar5 = false, int21Byte != '\0')) {
-        pcVar1 = (code *)swi(0x21);
-        (*pcVar1)();
-        if (bVar5) {
-          return 0;
-        }
-        pcVar1 = (code *)swi(0x67);
-        (*pcVar1)();
-        if (extraout_AH != '\0') {
-          return 0;
-        }
-        pcVar1 = (code *)swi(0x67);
-        emsVersionAx = (*pcVar1)();
-        if ((char)((uint)emsVersionAx >> 8) != '\0') {
-          return 0;
-        }
-        if ((byte)emsVersionAx < 0x40) {
-          return 0;
-        }
-        pcVar1 = (code *)swi(0x67);
-        (*pcVar1)();
-        if (extraout_AH_00 != '\0') {
-          return 0;
-        }
-        if (iVar3 == 0) {
-          return 0;
-        }
-        pcVar1 = (code *)swi(0x67);
-        iStack000e = iVar3;
-        (*pcVar1)();
-        if (extraout_AH_01 != '\0') {
-          return 0;
-        }
-        iVar3 = 0xe;
-        do {
-          in_stack_00000012 = in_stack_00000012 << 1;
-          iVar3 = iVar3 + -1;
-        } while (iVar3 != 0);
-        EMS_Handle = extraout_DX_00;
-        return in_stack_00000012;
-      }
-    }
-    pcVar1 = (code *)swi(0x21);
-    (*pcVar1)();
-  }
-  return 0;
-}
-
-
 void __cdecl16far emsFree(void)
 
 {
-  code *pcVar1;
   
   if (EMS_Handle != 0) {
-    pcVar1 = (code *)swi(0x67);
-    (*pcVar1)();
+  swi(0x67);
     EMS_Handle = 0;
   }
   return;
@@ -238,10 +155,8 @@ void __cdecl16far emsFree(void)
 void __cdecl16far ems_realloc(uint32_t handle)
 
 {
-  code *pcVar1;
   
-  pcVar1 = (code *)swi(0x67);
-  (*pcVar1)();
+  swi(0x67);
   return;
 }
 
@@ -249,23 +164,17 @@ void __cdecl16far ems_realloc(uint32_t handle)
 uint8_t __cdecl16far rand8(void)
 
 {
-  undefined1 *puVar1;
-  undefined1 *puVar2;
-  int iVar3;
-  uint16_t src;
-  uint16_t dst;
-  uint32_t dst_c;
-  uint32_t src_c;
-  
-  r8s[0] = r8s[1] + r8s[4] + 1 + r8s[5] + (CARRY1(r8s[1],r8s[4]) || 0xfe < (byte)(r8s[1] + r8s[4]));
-  src = 0x6f6;
-  dst = 0x6f7;
-  for (iVar3 = 5; iVar3 != 0; iVar3 = iVar3 + -1) {
-    puVar2 = (undefined1 *)dst;
-    dst = dst - 1;
-    puVar1 = (undefined1 *)src;
-    src = src - 1;
-    *puVar2 = *puVar1;
+  uint16_t i;
+  uint16_t sum;
+
+  /* Six-byte shift register.  The new byte is r8s[1] + r8s[4] + 1 + r8s[5] plus the carry
+     out of r8s[1]+r8s[4], after which the register shifts one byte towards r8s[5].  The
+     recovered form addressed the array through absolute offsets (src=0x6f6, dst=0x6f7) and
+     copied byte by byte through two byte pointers and a down-counter. */
+  sum = (uint16_t)r8s[1] + (uint16_t)r8s[4];
+  r8s[0] = (uint8_t)(r8s[1] + r8s[4] + 1 + r8s[5] + (uint8_t)(sum > 0xff));
+  for (i = 5; i != 0; i = i - 1) {
+    r8s[i] = r8s[i - 1];
   }
   return r8s[0];
 }
@@ -304,7 +213,7 @@ void __cdecl16far
 xms_copyFromBlock(int dstLo,uint16_t dstHi,uint srcLo,int srcHi,uint countLo,int countHi)
 
 {
-  bool bVar1;
+  bool carry;
   
   XmsHandle = xms_data2;
   XmsSrcLo = srcLo;
@@ -316,13 +225,13 @@ xms_copyFromBlock(int dstLo,uint16_t dstHi,uint srcLo,int srcHi,uint countLo,int
     XmsCmdLo = 2;
     XmsCmdHi = 0;
     (*(code *)xms_driver.ofs)(0x1000);
-    bVar1 = 0xfffe < XmsSrcLo;
+    carry = 0xfffe < XmsSrcLo;
     XmsSrcLo = XmsSrcLo + 1;
-    XmsSrcHi = XmsSrcHi + (uint)bVar1;
+    XmsSrcHi = XmsSrcHi + (uint)carry;
     XmsDstLo = XmsDstLo + 1;
-    bVar1 = countLo == 0;
+    carry = countLo == 0;
     countLo = countLo - 1;
-    countHi = countHi - (uint)bVar1;
+    countHi = countHi - (uint)carry;
     if ((countHi == 0) && (countLo == 0)) {
       return;
     }
@@ -338,7 +247,7 @@ void __cdecl16far
 xms_copyToBlock(uint dstLo,int dstHi,int srcLo,uint16_t srcHi,uint countLo,int countHi)
 
 {
-  bool bVar1;
+  bool carry;
   
   XmsHandle = 0;
   XmsSrcLo = srcLo;
@@ -351,12 +260,12 @@ xms_copyToBlock(uint dstLo,int dstHi,int srcLo,uint16_t srcHi,uint countLo,int c
     XmsCmdHi = 0;
     (*(code *)xms_driver.ofs)(0x1000);
     XmsSrcLo = XmsSrcLo + 1;
-    bVar1 = 0xfffe < XmsDstLo;
+    carry = 0xfffe < XmsDstLo;
     XmsDstLo = XmsDstLo + 1;
-    XmsDstHi = XmsDstHi + (uint)bVar1;
-    bVar1 = countLo == 0;
+    XmsDstHi = XmsDstHi + (uint)carry;
+    carry = countLo == 0;
     countLo = countLo - 1;
-    countHi = countHi - (uint)bVar1;
+    countHi = countHi - (uint)carry;
   }
   XmsCmdLo = countLo;
   XmsCmdHi = countHi;
@@ -370,7 +279,6 @@ ems_memmove1(uint16_t dstOfs,uint16_t dstSeg,uint16_t srcEmsOfs,uint16_t srcEmsO
             uint16_t lenHi)
 
 {
-  code *pcVar1;
   
   emms_var05b7 = 1;
   emms_var05b8 = EMS_Handle;
@@ -383,8 +291,7 @@ ems_memmove1(uint16_t dstOfs,uint16_t dstSeg,uint16_t srcEmsOfs,uint16_t srcEmsO
   emms_var05c3 = dstSeg;
   emms_var05b3 = lenLo;
   emms_var05b5 = lenHi;
-  pcVar1 = (code *)swi(0x67);
-  (*pcVar1)();
+  swi(0x67);
   return;
 }
 
@@ -394,7 +301,6 @@ ems_memmove2(uint16_t dstEmsOfs,uint16_t dstEmsOfsHi,uint16_t srcOfs,uint16_t sr
             uint16_t lenHi)
 
 {
-  code *pcVar1;
   
   emms_var05b7 = 0;
   emms_var05b8 = 0;
@@ -407,8 +313,7 @@ ems_memmove2(uint16_t dstEmsOfs,uint16_t dstEmsOfsHi,uint16_t srcOfs,uint16_t sr
   emms_var05c1 = dstEmsOfs & 0x3fff;
   emms_var05b3 = lenLo;
   emms_var05b5 = lenHi;
-  pcVar1 = (code *)swi(0x67);
-  (*pcVar1)();
+  swi(0x67);
   return;
 }
 
