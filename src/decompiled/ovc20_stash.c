@@ -359,28 +359,53 @@ spr_t * __cdecl16far stshSpriteStub(anm_t *anms,uint16_t nanims)
   far_t pstub;
   
   if (StshSprIndex < 0x4f) {
-    dst.seg = (uint16_t)((spr_t far *)StshSprites + StshSprIndex);
-    StshSprIndex = StshSprIndex + 1;
-    dst.ofs = (uint16_t)ovr_mkp((uint32_t *)dst.seg,(*(uint16_t *)((uint8_t *)&(StshSprites) + 2)),(uint16_t)diArg);
+    /* 4b0a:07ed..0827: the record to clear is StshSprites + StshSprIndex*0xb0, and its segment
+       is StshSprites' HIGH word:
+
+           07ED mov ax,word ptr es:[0x9088]   ; the old StshSprIndex
+           07F1 inc word ptr es:[0x9088]
+           07F6 mov dx,0xb0 / imul dx         ; ax = index * 0xb0
+           0800 mov dx,word ptr es:[0x908a]   ; StshSprites.ofs + ...
+           0805 add dx,ax
+           0807 push word ptr es:[0x908c]     ; StshSprites.seg
+           080C push dx                       ; ...and the summed offset
+           080D lcall mkp                     ; normalise to DX:AX
+           0827 push 0 / push 0xb0 / push dst / lcall _fsetmem
+
+       The recovered form cast the pointer itself to uint16_t and stored that in dst.SEG, so the
+       fill's segment became the pointer's offset (measured 0x0009) and _fsetmem zeroed 0xb0
+       bytes at 0009:004c - inside the interrupt vector table.  That wiped int 21h / 24h / 1ah,
+       after which ioErrorHndlrInstall's `int 21h` took an all-zero vector and jumped to
+       0000:0000, where the CPU executed the table bytes and ran off into segment 0. */
+    {
+      spr_t far *rec;
+
+      /* The record to clear is StshSprites[StshSprIndex]; its segment is the pointer's high
+         word and its offset the low one, exactly as 4b0a:0800..080c pushes es:[0x908a] and
+         es:[0x908c]. */
+      rec = StshSprites + StshSprIndex;
+      dst.seg = *(uint16_t *)((uint8_t *)&(rec) + 2);
+      dst.ofs = (uint16_t)rec;
+      StshSprIndex = StshSprIndex + 1;
+    }
     _fsetmem(MK_FP(dst.seg,dst.ofs),0xb0,0);
-    /* 4b0a:08dc is cmp di, word ptr [bp + 0xa], i.e. the loop bound is the third
-       argument (nanims).  The recovered form tested an uninitialised rg8, so the loop ran
-       far past the caller's animation count: every iteration allocates a frame stub through
-       stshAllocStub, and the stash record counter StshCount blew past its 0xd93 cap, which
-       made stshAllocStub take stExit(0x24). */
+    /* 4b0a:083f..08c4 keeps ES = dst.seg throughout and addresses each field as
+       es:[dst.ofs + frmid*4 + {0/+2 = the anm far pointer, 0x58 = stub ofs, 0x5a = stub seg}].
+       The recovered form wrote those fields through NEAR pointers, i.e. into DS at the record's
+       stash-segment offset, which lands in the middle of DGROUP. */
     i = 0;
     while ((i < nanims && (anms[i].nframes != 0x0))) {
       k = (uint16_t)(anms + i)->frmid;
       pd = dst.ofs + k * 4;
-      *(uint16_t *)(pd + 2) = nanims;
-      *(anm_t **)pd = anms + i;
+      *(uint16_t far *)((uint8_t far *)MK_FP(dst.seg,pd) + 2) = nanims;
+      *(anm_t * far *)MK_FP(dst.seg,pd) = anms + i;
       for (j = 0; pstub.seg = (uint16_t)((ulong)((long)(int)i * 0x1e) >> 0x10),
           j < (&anms->nframes)[(int)((long)(int)i * 0x1e)]; j = j + 1) {
         if (j == 0) {
           pstub.ofs = (uint16_t)ovr_stshAllocStub();
           retVal = dst.ofs + k * 4;
-          *(uint16_t *)(retVal + 0x5a) = pstub.seg;
-          *(uint16_t *)(retVal + 0x58) = pstub.ofs;
+          *(uint16_t far *)((uint8_t far *)MK_FP(dst.seg,retVal) + 0x5a) = pstub.seg;
+          *(uint16_t far *)((uint8_t far *)MK_FP(dst.seg,retVal) + 0x58) = pstub.ofs;
         }
         else {
           ovr_stshAllocStub();
