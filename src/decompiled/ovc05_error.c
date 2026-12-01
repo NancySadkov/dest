@@ -26,7 +26,18 @@ void __cdecl16far stExit(int n,...)
     }
   }
   else {
-    printf("%s\n");
+    /* 3168:0033..0049: for n >= 0x80 the message is GErrorStrings[n - 0x80], a table of far
+       pointers at DGROUP:0x33e addressed by the image as `[0x13e + n*4]`:
+
+           0033 mov bx,si / shl bx,2
+           0038 push word ptr [bx+0x140]     ; the far pointer's segment
+           003C push word ptr [bx+0x13e]     ; ...and its offset
+           0041 push ds / push 0x3fb         ; "%s\n"
+           0044 lcall printf
+
+       The recovered form had dropped the pointer argument entirely, so printf's %s read a
+       garbage far pointer out of the stack and the run died inside the C runtime. */
+    printf("%s\n",GErrorStrings[n - 0x80]);
   }
   if (CFG_Mice != 0) {
     ovr_miceDisableHandler();
