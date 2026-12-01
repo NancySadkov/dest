@@ -357,15 +357,19 @@ spr_t * __cdecl16far stshSpriteStub(anm_t *anms,uint16_t nanims)
   uint16_t i;
   far_t dst;
   far_t pstub;
-  uint arg8;                /* the caller's fourth argument */
   
   if (StshSprIndex < 0x4f) {
     dst.seg = (uint16_t)((spr_t far *)StshSprites + StshSprIndex);
     StshSprIndex = StshSprIndex + 1;
     dst.ofs = (uint16_t)ovr_mkp((uint32_t *)dst.seg,(*(uint16_t *)((uint8_t *)&(StshSprites) + 2)),(uint16_t)diArg);
     _fsetmem(MK_FP(dst.seg,dst.ofs),0xb0,0);
+    /* 4b0a:08dc is cmp di, word ptr [bp + 0xa], i.e. the loop bound is the third
+       argument (nanims).  The recovered form tested an uninitialised rg8, so the loop ran
+       far past the caller's animation count: every iteration allocates a frame stub through
+       stshAllocStub, and the stash record counter StshCount blew past its 0xd93 cap, which
+       made stshAllocStub take stExit(0x24). */
     i = 0;
-    while ((i < arg8 && (anms[i].nframes != 0x0))) {
+    while ((i < nanims && (anms[i].nframes != 0x0))) {
       k = (uint16_t)(anms + i)->frmid;
       pd = dst.ofs + k * 4;
       *(uint16_t *)(pd + 2) = nanims;

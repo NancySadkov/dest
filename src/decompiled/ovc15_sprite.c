@@ -134,10 +134,18 @@ spr_t far * __cdecl16far stshRleAnims(uint8_t far *src,anm_t far *anms,uint16_t 
 
 /* 4207:03ac */
 
-/* Load one animation sprite set: with nanims == 0 the caller only wants a stub, otherwise the LBM is
-   grabbed, its palette remapped, the animation frames cut out with stshRleAnims, the temporary
-   buffers freed and the result registered with stshStoreSprite.  Returns the sprite stash handle in
-   DX:AX. */
+/* Load one animation sprite set.  4207:03ac is:
+
+     03B3 mov si,[bp+0xc]        ; si = nanims
+     03B6 mov al,[bp+0xe] / mov ah,0 / or ax,ax
+     03BD jne 0x3d1              ; grab != 0 -> build the sprite from the LBM
+     03BF push si / push [bp+0xa] / push [bp+8] / lcall 0x188,0x8e   ; stshSpriteStub(anms,nanims)
+     03D1 ... grabLbm(file_id) / grabRemap / stshRleAnims / stshStoreSprite ...
+
+   so the branch is on `grab`, not on nanims: a LOAD run (grab == 0) looks the sprite up in the
+   stash, and only a "grab" run rebuilds it from the loose LBM.  The recovered form tested
+   `nanims == 0`, so every load-mode sprite went through grabLbm -> stshOpen("fire.lbm") on a
+   loose file that does not exist, and stshRead then failed with "File read error %s". */
 spr_t far * __cdecl16far stshSprite(int16_t file_id,anm_t far *anms,uint16_t nanims,uint8_t grab)
 
 {
@@ -146,7 +154,7 @@ spr_t far * __cdecl16far stshSprite(int16_t file_id,anm_t far *anms,uint16_t nan
   far_t aptr;
 
   result = (spr_t far *)0;
-  if (nanims == 0) {
+  if (grab == 0) {
     result = (spr_t far *)ovr_stshSpriteStub(anms,nanims);
   }
   else {

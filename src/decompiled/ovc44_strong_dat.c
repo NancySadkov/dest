@@ -385,23 +385,27 @@ void __cdecl16far getcache(bool updateFile)
   StshCtOfs.lo = 0;
   if (updateFile == false) {
     StshFile = ovr_open_wait_unlock_and_disk((char *)"strong.dat",0x10);
-    /* 6ffe:044b..046e reads the 4-byte stash header into DGROUP and then advances the stash
-       offset by 4:
+    /* 6ffe:03bb..0430, the load path instruction for instruction:
 
-           044B push 4 / 044D push ds / 044E push 0x7489 / 0456 push es:[0x90b4] / read
-           0468 add word ptr es:[0x47fe],4 / 046E adc word ptr es:[0x4800],0   ; StshCtOfs += 4
+         03BB push ds / push 0x747e / lcall open_wait_unlock_and_disk -> StshFile
+         03D0 push 4 / push 0x280 / push 0x47fe / push fh / lcall 0,0xd07    ; read
+         03EA push 0 / push es:[0x4800] / push es:[0x47fe] / push fh / lcall 0,0xc57  ; lseek
+         040D push 1 / push 0x1d0f / push StshCtPtr.seg / push StshCtPtr.ofs /
+              push fh / lcall 0x188,0x52                                   ; stshReadFile
 
-       The recovered form passed `&__C0_ASM_CopyRight` as the buffer with an arbitrary
-       length (measured 460 bytes).  That symbol is DGROUP:0x0004, i.e. the C runtime's
-       __heapbase / __brklvl / __heaptop block, so the DOS transfer wiped the far-heap
-       control words: __sbrk then refused to grow (its max read back as 0x8501:0000 instead
-       of 0x0000:0x9FFF), farmalloc could no longer satisfy even 776 bytes, and
-       stshAlloc(0x308) fell into fmOutOfMemory -> stExit(0x14). */
-    read(StshFile,(void far *)MK_FP(_DS,(uint16_t)&StshFileSizeVar),4);
-    carry = 0xfffb < StshCtOfs.lo;
-    StshCtOfs.lo = StshCtOfs.lo + 4;
-    StshCtOfs.hi = StshCtOfs.hi + carry;
-    lseek(StshFile,(ulong)StshCtOfs.hi,(int)diArg);
+       The four bytes at the head of strong.dat are the stash offset to seek to, and their
+       destination is StshCtOfs itself (0x280:0x47fe = its .lo, 0x280:0x4800 = its .hi); the
+       seek then uses the whole 32-bit value.
+
+       The recovered form passed `&__C0_ASM_CopyRight` as the buffer with an arbitrary length
+       (measured 460 bytes).  That symbol is DGROUP:0x0004 - the C runtime's
+       __heapbase/__brklvl/__heaptop block - so the DOS transfer wiped the far-heap control
+       words: __sbrk then refused to grow (its max read back as 0x8501:0000 instead of
+       0x0000:0x9FFF), farmalloc could no longer satisfy even 776 bytes, and stshAlloc(0x308)
+       fell into fmOutOfMemory -> stExit(0x14).  The seek was also `(ulong)StshCtOfs.hi`, i.e.
+       the high word only, which rewound the file to 0 instead of seeking to the header value. */
+    read(StshFile,(void far *)MK_FP(_DS,(uint16_t)&StshCtOfs),4);
+    lseek(StshFile,(long)CONCAT22(StshCtOfs.hi,StshCtOfs.lo),0);
     dst.seg = StshCtPtr.seg;
     dst.ofs = StshCtPtr.ofs;
     {
