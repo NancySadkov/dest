@@ -184,6 +184,26 @@ void __cdecl16far allocSprSeqs(void)
 
 
 /* 4207:047b */
+
+/* The recovered data tables in st_globals3.c keep their far pointers exactly as the original
+   binary had them, i.e. with the original's DGROUP frame (0x2410) baked in as a literal, e.g.
+   `(void far *)(0x24100000UL + 0x958UL)`.  Our link's DGROUP sits at a different segment, so a
+   pointer that still carries 0x2410 must be re-based onto _DS.  Its offset is already correct
+   for our layout (0x958 is inside AgntAnms), so only the segment has to be replaced.
+
+   Measured before this re-base: AgntGs[1].anms came back as 2410:0958, anms[0].nframes read 219
+   instead of the real count, and stshSpriteStub's per-frame stshAllocStub loop pushed StshCount
+   past its 0xd93 capacity, which made stshAllocStub take stExit(0x24). */
+
+static anm_t far *rebaseDgroup(anm_t far *p)
+
+{
+  if ((uint16_t)((uint32_t)p >> 16) == 0x2410) {
+    return (anm_t far *)MK_FP(_DS,(uint16_t)p);
+  }
+  return p;
+}
+
 void __cdecl16far stshInitSprites(bool grab)
 
 {
@@ -214,18 +234,18 @@ void __cdecl16far stshInitSprites(bool grab)
   sprite = stshSprite(0x25,(anm_t far *)BuildingTypes,9,grab);
   SprProjectiles = *(far_t *)&sprite;
   for (i = 0; (int)i < 0x2a; i = i + 1) {
-    AgntGs[i].sprs[0] = stshSprite(AgntGs[i].sprfls[0],AgntGs[i].anms,AgntGs[i].nanims,grab);
+    AgntGs[i].sprs[0] = stshSprite(AgntGs[i].sprfls[0],rebaseDgroup(AgntGs[i].anms),AgntGs[i].nanims,grab);
     if (AgntGs[i].sprfls[1] == 0) {
       AgntGs[i].sprs[1] = AgntGs[i].sprs[0];
     }
     else {
-      AgntGs[i].sprs[1] = stshSprite(AgntGs[i].sprfls[1],AgntGs[i].anms,AgntGs[i].nanims,grab);
+      AgntGs[i].sprs[1] = stshSprite(AgntGs[i].sprfls[1],rebaseDgroup(AgntGs[i].anms),AgntGs[i].nanims,grab);
     }
     if (AgntGs[i].sprfls[2] == 0) {
       AgntGs[i].sprs[2] = AgntGs[i].sprs[1];
     }
     else {
-      AgntGs[i].sprs[2] = stshSprite(AgntGs[i].sprfls[2],AgntGs[i].anms,AgntGs[i].nanims,grab);
+      AgntGs[i].sprs[2] = stshSprite(AgntGs[i].sprfls[2],rebaseDgroup(AgntGs[i].anms),AgntGs[i].nanims,grab);
     }
     for (slot = 0; slot < 3; slot = slot + 1) {
       if (AgntGs[i].sprfls[3 + slot] == 0) {
@@ -233,7 +253,7 @@ void __cdecl16far stshInitSprites(bool grab)
       }
       else {
         AgntGs[i].sprs[3 + slot] =
-             stshSprite(AgntGs[i].sprfls[3 + slot],AgntGs[i].anms,AgntGs[i].nanims,grab);
+             stshSprite(AgntGs[i].sprfls[3 + slot],rebaseDgroup(AgntGs[i].anms),AgntGs[i].nanims,grab);
       }
     }
     for (j = 0; (int)j < 6; j = j + 1) {
