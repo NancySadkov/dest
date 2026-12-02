@@ -125,7 +125,11 @@ int _emu = 0;
 int _fperror = 0;
 
 
-/* GUESS: VROOMM initialisers, no-ops in the non-overlay link (NO_OVERLAY) */
+/* VROOMM initialisers.  The overlay link takes the real implementations from OVERLAY.LIB
+   (`__OvrInitEms`/`__OvrInitExt`); TLINK matches external names case-insensitively, so these
+   uppercase stand-ins shadow them and VROOMM never initialises.  Define USING_OVERLAY when
+   building the overlay link to leave the library's versions in place. */
+#ifndef USING_OVERLAY
 int _OVRINITEMS(void)
 {
   return 0;
@@ -135,6 +139,7 @@ int _OVRINITEXT(void)
 {
   return 0;
 }
+#endif
 
 /* stshStoreFile returns a far pointer in DX:AX.  The recovered call sites used a
    prototype without a return type, so DX was lost and the .seg field was filled
