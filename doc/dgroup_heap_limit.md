@@ -357,3 +357,65 @@ Next: disassemble the resident function actually reached by the module's `lcall`
 observed first instruction is the misaligned 0x3FC5, and the only way to arrive there inside segment 0x823
 without a CS change is a near transfer from that function, so the resident code around 0x11A0 and whatever
 it calls must contain a `call`/`jmp` whose target is 0x3FC5 (a data offset) instead of the intended one.
+
+## fmReadIntoHimem passed the byte count as free()'s segment - fixed
+
+The `free()` call reached from the module at segment 0x2A7B was made by `stshFree` itself; halting at it
+(`until 0x2ADE2`) and reading the frame gives
+
+```
+EAX=3FC5 EDI=3FC5 EBP=0F74 ESP=0F70  CS:IP=2A7B:0632
+stack at 0x2A6F6:  0DE8 2A7B 0004 3FC5 0000 0220 3FC5 3FC5
+```
+
+so `stshFree` returns to **2A7B:0DE8** - the same module - and was called with `ofs=0x0004,
+seg=0x3FC5`.  Module bytes dumped at that stop matched file image 0x3A780, i.e. the stash module, and the
+call site is `fmReadIntoHimem`:
+
+```
+0DD4 mov ax,[bp-0x1e] / 0DD7 mov [bp-0xc],ax
+0DDA mov ax,[bp-0x1a] / 0DDD mov [bp-0xe],ax
+0DE0 push [bp-0xc] / 0DE3 push ax / 0DE4 push cs / 0DE5 call 0x610   ; stshFree
+```
+
+which came from the recovered source
+
+```c
+handle.seg = (uint16_t)plStack_4;      /* the remaining BYTE COUNT */
+handle.ofs = (uint16_t)pvStack_6;
+```
+
+The original frees the staging buffer it allocated (474a:0CE7..0CF1):
+
+```
+push word ptr [bp - 2]        ; segment of the staging buffer
+push word ptr [bp - 4]        ; its offset
+push cs / call 0x718          ; stshFree
+```
+
+It now reads `ST_OFF(pvStack_6)` / `ST_SEG(pvStack_6)`.  Measured after the fix:
+
+```
+before:  module lcall ... [sp]=0004 [sp+2]=3FC5     then 0xC1F5 (misaligned 0x3FC5) is reached
+after:   module lcall ... [sp]=0004 [sp+2]=6397     0x3FC5 is NEVER reached
+```
+
+`0x6397` is the staging buffer's real segment (the read chunks used 0x4E65 / 0x5A65 / 0x639D), so
+`free()` now receives a pointer that belongs to the heap and the misaligned `add bp,cx` at 0x3FC5 - and
+with it the `BP` corruption - is gone.
+
+## The next failure, further in
+
+With that fixed the runtime advances and fails later, at record 79927 of a fresh cslog:
+
+```
+79925 CS 1CAB -> 3953  lin 1CB4D  CS:1CAB EIP:009D  bytes EA 97 2E 53
+79926 CS 3953 -> 3836  lin 3C3D4  CS:3953 EIP:2EA4  bytes CB 76 03 0A
+79927 CS 3836 -> 0000  lin 392CE  CS:3836 EIP:0F6E  bytes CB C8 12 00   <- retf pops CS=0
+79928 CS 0000 -> 4E5F  lin 01310  CS:0000 EIP:1310  bytes FF FF FF FF   <- executes the IVT
+```
+
+A `retf` at 0x3836:0x0F6E pops `CS=0x0000`, so the next instruction comes from the interrupt vector table.
+That is the new frontier: the code at 0x3836 is an overlay module again, so the same method applies -
+dump the module while it is running, find the caller of the function that returns through 0x0F6E, and
+check its return address.

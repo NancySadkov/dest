@@ -663,8 +663,19 @@ fmReadIntoHimem(char *filename,uint16_t filenameSeg,int skipLo,int skipHi,char u
       remainHi = remainHi - ((uint)plStack_a < (uint)n);
     }
     close((int)retStorage);
-    handle.seg = (uint16_t)plStack_4;
-    handle.ofs = (uint16_t)pvStack_6;
+    /* The original frees the staging buffer it allocated, not the byte count
+       (474a:0CE7..0CF1):
+
+           push word ptr [bp - 2]        ; segment of the staging buffer
+           push word ptr [bp - 4]        ; its offset
+           push cs / call 0x718          ; stshFree
+
+       The recovered form assigned `handle.seg = (uint16_t)plStack_4`, i.e. the low word of the
+       remaining byte count, so stshFree -> the runtime free() received a deranged pointer
+       (measured: ofs=0x0004, seg=0x3FC5).  free() then walked a bogus block and returned into that
+       same value, which is where the misaligned `add bp,cx` at 0x3FC5 destroyed BP. */
+    handle.ofs = ST_OFF(pvStack_6);
+    handle.seg = ST_SEG(pvStack_6);
     stshFree(handle);
   }
   return;
