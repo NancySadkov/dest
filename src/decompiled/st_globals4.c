@@ -119,7 +119,7 @@ int far far StshHandles[544] = { 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x
    (`idx = AudioFileIds[i]`, then `StshNames[idx]` for the name).  The tree carried the same
    values under `int16_t far far AudioSeg[138]`, whose 4-byte elements cannot be indexed at
    the original's 2-byte stride, so the list is emitted here as the word array it is. */
-uint16_t AudioFileIds[138] = {
+uint16_t far far AudioFileIds[138] = {
     18, 19, 20, 21, 22, 24, 25, 59, 66, 67, 68, 69, 70, 71, 72, 73,
     74, 75, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 136, 163,
     204, 205, 206, 207, 208, 209, 210, 211, 212, 213, 214, 215, 216, 217, 218, 223,
