@@ -492,6 +492,10 @@ bool AgntFlag2 = 0;
 /* 07ec: a mouse save rectangle (10-byte brect_t) */
 brect_t mouseSaveRect4 = { 12, 7, 222, 150, 0xA000 };
 uint16_t BattleDelay = 0x0000;
+/* 07f8..0844: the status-effect name formats ("charmed %s", "turned %s", "stoned %s",
+   "diseased %s", "paralyzed %s", "sleeping %s", "held %s").  Dropped by the export, which left
+   GMenuFlag 76 bytes early.  Byte-exact from 2410:07f8. */
+uint8_t dgroupStrings_07F8[76] = "charmed %s\0turned %s\0stoned %s\0diseased %s\0paralyzed %s\0sleeping %s\0held %s";
 undefined1 GMenuFlag = 0x00;
 uint8_t noAnimBlit = 0x0;
 /* 0846: eighteen palette bytes */
