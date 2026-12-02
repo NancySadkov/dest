@@ -1252,3 +1252,46 @@ Next: halt at the failing allocation with OVC17 resident (so `stshAlloc` is mapp
 header `{size at +0, next at +2}`.  A bad size/next there names which free corrupted the list - the prime
 suspect being `stshFree` -> `farfree` on the staging buffer in `fmReadIntoHimem`, which runs immediately
 before the 256-byte request.
+
+## The far-heap free list at the failing request: one 64-byte block, and the list is well formed
+
+With OVC17 resident (so `stshAlloc`/`fmOutOfMemory` are mappable) the CPU was halted at
+`fmOutOfMemory` (0x05EB:0x1604 -> linear 0xF6E4), i.e. immediately after `farmalloc(0x100)` returned 0.
+State at that exact instant:
+
+```
+DGROUP 2017:  heapbase=2CFA  brklvl=721D  heaptop=9FFF  PSP=0813  pages=01A9
+              ((brklvl+1-PSP+0x3F)>>6) = 01A9          (equal -> no resize is needed)
+              free paragraphs above the break = 2DE2  (187,104 bytes)
+
+cs:[0x1060] __fmalloc_first = 7219
+cs:[0x1064] __fmalloc_rover = 0000
+free block @7219:  size=0004 (4 paragraphs = 64 bytes)  next=7219 (self -> end of list)
+```
+
+Two earlier explanations are now excluded:
+
+* **Not capacity** - 187 KB are free above the break and `pages` already matches what the requested break
+  would need, so no DOS resize is even required.
+* **Not a corrupt list** - the list has exactly one node, its size (4) and terminator (next == itself) are
+  coherent, and `__fmalloc_first` points at it.  Nothing is dangling.
+
+So `farmalloc(0x100)` behaves *correctly* up to the point where it must grow the heap, and the grow path is
+where it returns 0.  Confirmed statically: `lcall 0,0x12b4` really is `_FARMALLOC`, and with
+`__fmalloc_rover == 0` its only possible route is
+
+```
+12E9 mov dx, cs:[0x1064] / 12EE or dx,dx / 12F0 je 0x1304   ; rover == 0 -> grow
+1304 call 0x122d / 1307 jmp 0x1328                          ; return whatever grow returns
+```
+
+The overflow exits (`12D0 jb 0x1313`, `12D2 test dx,0xfff0 / jne 0x1313`) cannot apply because the size's
+high word is 0.
+
+`until 0xF363` (grow's `xor ax,ax; cdq; ret` at 0x1283) did **not** fire, but the harness is already known
+to miss addresses in these segments, so that result is inconclusive rather than a refutation.
+
+Next, and specifically not via `until`/`bplog`: halt at the `farmalloc` call site in `stshAlloc`
+(0x05EB:0x06CF, linear 0x0E7AF) and **single-step** through `_FARMALLOC` -> `0x122d` -> `0x1547`, printing
+AX/DX each step.  That follows the exact failing path and shows the first instruction whose result makes
+`farmalloc` return 0.
