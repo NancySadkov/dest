@@ -763,8 +763,8 @@ void __cdecl16far draw_toolbarLabels(void)
     if (GMenuItem == 5) {
       dst_00.seg = TextBlitDstSeg;
       dst_00.ofs = 0x4975;
-      gfx_00.seg = *(uint16_t *)((int)&LbmBigcomp50x42.seg + (uint)bigcompFrame * 4);
-      gfx_00.ofs = ((far_t *)&LbmBigcomp50x42 + bigcompFrame)->ofs;
+      gfx_00.seg = *(uint16_t near *)((int)&LbmBigcomp50x42.seg + (uint)bigcompFrame * 4);
+      gfx_00.ofs = ((far_t near *)&LbmBigcomp50x42 + bigcompFrame)->ofs;
       ovr_blitLoadRleGfx(gfx_00,dst_00,0);
       TextBlitX = 0xea;
       TextBlitY = 0x62;

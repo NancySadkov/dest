@@ -502,22 +502,31 @@ uint32_t * __cdecl16far stshFilesize(uint32_t *retStorage,uint16_t file_id)
 
 {
   long *retStorage2;
-  long *plVar1;
-  uint16_t dxSeg;         /* the segment the image holds in DX at entry */
+  uint32_t size;
+  uint16_t idx;
   int diArg;
-  
-  if ((*(int *)((int)retStorage * 4 + 0xaa2) == 0x7fff) &&
-     (*(int *)((int)retStorage * 4 + 0xaa0) == -1)) {
+
+  /* The image passes the resource index in the low word of the slot the export typed `uint32_t *`.
+     StshNames / StshSizes are DGROUP arrays, so their entries must be reached with NEAR pointers: the
+     recovered form dereferenced an integer as a plain pointer, and in the large model that is a FAR
+     pointer built with `cdq / mov es,dx` - a read or write at 0000:xxxx (or FFFF:xxxx).  The wild
+     stride-4 fill that overwrote the resident code at linear 0x89a5 came from here; the value it
+     stored (`dxSeg`, the DX register artefact) was the size's high word. */
+  idx = (uint16_t)(int)retStorage;
+  if ((*(uint16_t near *)(idx * 4 + 0xaa2) == 0x7fff) &&
+     (*(uint16_t near *)(idx * 4 + 0xaa0) == 0xffff)) {
     retStorage2 =
          (long *)open_wait_unlock_and_disk
-                           ((char *)*(uint16_t *)((int)retStorage * 4),
-                            ((uint16_t *)((int)retStorage * 4))[1]);
-    plVar1 = filelength(retStorage2,diArg);
-    *(uint16_t *)((int)retStorage * 4 + 0xaa2) = dxSeg;
-    *(uint16_t *)((int)retStorage * 4 + 0xaa0) = (uint16_t)plVar1;
+                           ((char *)*(uint16_t near *)(idx * 4),
+                            *(uint16_t near *)(idx * 4 + 2));
+    size = (uint32_t)filelength(retStorage2,diArg);
+    *(uint16_t near *)(idx * 4 + 0xaa0) = (uint16_t)size;
+    *(uint16_t near *)(idx * 4 + 0xaa2) = (uint16_t)(size >> 16);
     close((int)retStorage2);
+    return (uint32_t *)size;
   }
-  return (uint32_t *)*(uint16_t *)((int)retStorage * 4 + 0xaa0);
+  return (uint32_t *)((uint32_t)*(uint16_t near *)(idx * 4 + 0xaa0) |
+                      ((uint32_t)*(uint16_t near *)(idx * 4 + 0xaa2) << 16));
 }
 
 

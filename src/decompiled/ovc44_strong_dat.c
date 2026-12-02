@@ -499,8 +499,8 @@ void __cdecl16far getcache(bool updateFile)
       if (updateFile == false) {
         farPtr = func_0x0007ffe0(resId);
         segArg = (uint16_t)((ulong)farPtr >> 0x10);
-        *(uint16_t *)((int)&LbmBigcomp50x42.seg + cc * 4) = segArg;
-        ((far_t far *)&LbmBigcomp50x42 + cc)->ofs = (uint16_t)farPtr;
+        *(uint16_t near *)((int)&LbmBigcomp50x42.seg + cc * 4) = segArg;
+        ((far_t near *)&LbmBigcomp50x42 + cc)->ofs = (uint16_t)farPtr;
       }
       else {
         src_03.seg = ii;
@@ -508,8 +508,8 @@ void __cdecl16far getcache(bool updateFile)
         pfVar1 = ovr_stshRleCut((far_t far *)(&((stg_tmp_t *)tg)->aptr)->ofs,src_03,jj,ii + 0x32,jj + 0x2a,(int16_t)diArg,(char)(ii + 0x32),(char)(jj + 0x2a),0);
         resId = 0x4c;
         stored = ovr_stshStoreFile((uint8_t *)pfVar1,(char)segArg);
-        *(uint16_t *)((int)&LbmBigcomp50x42.seg + cc * 4) = segArg;
-        ((far_t far *)&LbmBigcomp50x42 + cc)->ofs = (uint16_t)stored;
+        *(uint16_t near *)((int)&LbmBigcomp50x42.seg + cc * 4) = segArg;
+        ((far_t near *)&LbmBigcomp50x42 + cc)->ofs = (uint16_t)stored;
       }
       farPtr = CONCAT22(segArg,MiceCursors[3].ofs);
       cc = cc + 1;

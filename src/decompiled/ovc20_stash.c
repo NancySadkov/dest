@@ -659,9 +659,9 @@ void __cdecl16far stshInitAudioAssets(char grab)
     }
     else {
       if (*(int *)(&AudioHandles[i]) == 0) {
-        fileSizePtr = ovr_stshFilesize((uint32_t *)*(uint16_t *)(i * 2),(uint16_t)diArg);
+        fileSizePtr = ovr_stshFilesize((uint32_t *)*(uint16_t near *)(i * 2),(uint16_t)diArg);
         sizeLowA = (int)fileSizePtr + 0xd;
-        sizeHighA = dxVal + (uint)((uint32_t *)0xfff2 < fileSizePtr);
+        sizeHighA = ((uint16_t)((uint32_t)fileSizePtr >> 16)) + (uint)((uint32_t *)0xfff2 < fileSizePtr);
         pvVar5 = stshAlloc(CONCAT13((char)((uint)sizeHighA >> 8),CONCAT12((char)sizeHighA,sizeLowA)));
         {
           uint8_t far *handle;
