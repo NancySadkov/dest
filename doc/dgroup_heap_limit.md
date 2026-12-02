@@ -417,3 +417,34 @@ read (`25A7` with `SP=0B98`), i.e. in the tail of `stshReadFile`/`stshInit`, bef
 jump.  The next instrumentation point is that return: log the caller of `stshReadFile`
 (`fmReadIntoHimem`, runtime `1C75:0C56`) on entry and exit with `SS:SP`, and the instructions of
 `stshInit` that follow it.
+
+## Instruction trace: the "last read" is misaligned execution, not a call
+
+`tracerange 89A0 89E0` + `traceon` records the linear address of every instruction executed inside
+`read`'s body.  Sixteen invocations were traced; fourteen follow the straight line
+
+```
+89A9 89AA 89AC 89AF 89B1 89B7 89BF 89C0 89C2 89C5 89C8 89CB 89CD 89CE ...
+push bp / mov bp,sp / mov bx,[bp+6] / shl bx,1 / test [bx+87B8],2 / je 78F / push ds / mov ah,3F /
+mov bx,[bp+6] / mov cx,[bp+0xc] / lds dx,[bp+8] / int 21h / pop ds / jb ...
+```
+
+The last one does not:
+
+```
+89A9 89AB 89AC 89AF 89B1 89B3 89B6 89B7 89B9 89BB 89BE 89BF 89C0 89C2 ...
+```
+
+After the `push bp` at `89A9` the next instruction is `89AB` - the *middle* of `mov bp,sp` (which is
+`89AA`, two bytes).  From there the byte stream is consumed misaligned, which is why `mov ax,5` shows as
+`89B9 89BB 89BE` and the `jmp 0x7a3` "falls through" to `push ds`.
+
+So the last `read entry` record is not a call from the wrapper at all: execution entered `read`'s bytes
+one byte early (`0x89A8`) and decoded them as different instructions.  That also explains `AX=0x6587` at
+the `INT 21h` it eventually reaches and the `retf` to `0x4900`: everything after the stray jump is
+garbage, and `read` itself is innocent.
+
+The corruption is therefore a jump to `0x89A8` (one byte before `read`'s entry) from elsewhere.  The
+next measurement is a short trace of the code that runs between the last good read
+(`25A7 wrapper`, `SP=0B98`) and that jump - the tail of `stshReadFile`/`stshInit` - which requires
+tracing the resident range around it for a brief window rather than `read`'s own body.
