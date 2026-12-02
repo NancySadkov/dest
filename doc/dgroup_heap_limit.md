@@ -1213,3 +1213,42 @@ addresses in O09's segment while catching 0xBB76 is now an open harness question
 The 187 KB far-heap difference therefore still needs a different explanation, and the next probe should not
 rely on bplog for addresses in 0x0B62: read state instead (`__brklvl` before and after the two `_OvrInit*`
 calls, via a halting `until` on 0xBB76 and 0xBB4E, or by peeking DGROUP after the asset stage).
+
+## The 256-byte failure is not capacity: the heap still has ~224 KB and it grows fine
+
+Sampling the Turbo C heap variables at three points in one run (`until 0BB76` for the second sample, then
+resume and halt again):
+
+```
+                  heapbase  brklvl  heaptop  PSP   pages
+at boot            2B8C      3FCA    9FFF    0813  00DF
+after _OvrInit*    2B8C      3FCA    9FFF    0813  00DF     <- unchanged
+after assets       2B8C      68AB    9FFF    0813  0183
+```
+
+Three conclusions follow, and they kill the previous theory:
+
+1. **VROOMM's init reserves nothing.**  `__brklvl` is byte-for-byte identical (0x3FCA) before and after
+   `_OvrInitExt` / `_OvrInitEms` / `ovr_init_base`.  The 187 KB was never an overlay-manager swap cache.
+2. **The asset stage is what grows the heap**: 0x68AB - 0x3FCA = 0x28E1 paragraphs = **167,536 bytes**,
+   consistent with the 73,999 + 13,904 + 49,152 byte allocations plus overhead.
+3. **Growth works and the heap is not full.**  `PSP = 0x0813` exactly matches the original's, and
+   `pages` (0xDF -> 0x183) equals `((brklvl + 1 - PSP + 0x3F) >> 6)` at *both* samples, so `sbrk`'s page
+   accounting is self-consistent and its DOS resize calls are succeeding.  With `__heaptop = 0x9FFF` and
+   `__brklvl = 0x68AB` there are 0x3754 paragraphs = **224,320 bytes** still free when
+   `farmalloc(0x100)` returns 0.
+
+So the failure is a **far-heap free-list defect, not exhaustion**: within the same run, `farmalloc` returns
+a valid block for 0x11d0f, 0x3650 and 0xc000, and then returns 0 for 256 bytes.  A list that allocates
+49 KB and then refuses 256 bytes is corrupt, not full.
+
+Supporting detail: `stshAlloc`'s epilogue returns `dx = [bp-4]` (the raw `farmalloc` segment) with the
+`mkp`-normalised offset in `ax`.  That is equivalent only while `farmalloc` returns offsets below 16, which
+it does here (measured `AX=0004`), so the returned far pointer is fine - the corruption is inside the free
+list that `farmalloc`/`farfree` maintain.
+
+Next: halt at the failing allocation with OVC17 resident (so `stshAlloc` is mappable), and read
+`cs:[0x1060]` / `cs:[0x1064]` (`__fmalloc_first` / `__fmalloc_rover`) together with the first free block's
+header `{size at +0, next at +2}`.  A bad size/next there names which free corrupted the list - the prime
+suspect being `stshFree` -> `farfree` on the staging buffer in `fmReadIntoHimem`, which runs immediately
+before the 256-byte request.
