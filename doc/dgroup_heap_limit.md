@@ -217,3 +217,36 @@ module has to be identified through VROOMM's own module table at the moment of t
 Next: dump the module body the instant the first byte lands in the slot (arm `bplogi`-style breakpoint on
 0x345FC, or `bpldump` immediately), read VROOMM's table for segment 0x4E5F, and find the byte-copy loop in
 the corresponding `ovc*.c` whose destination pointer does not advance.
+
+## Correction: the byte-stream writer is fallout, and the first bad transfer is still the retf
+
+The `4E5F:0028` writer described above is *not* the cause.  Tracing the suspect instruction with the new
+13-word record shows it runs with a wandering stack pointer and wild registers:
+
+```
+#0      CS:IP=4E5F:0028 BP=001D SI=9199 DI=4E5F AX=005F DX=00D0 SP=FFA1
+#1      CS:IP=4E5F:0028 BP=0028 SI=9198 DI=4E5F AX=0020 DX=00D0 SP=FF8B
+#2      CS:IP=4E5F:0028 BP=FFED SI=9197 DI=4E5F AX=002B DX=00D0 SP=FF75
+#16383  CS:IP=4E5F:0028 BP=005C SI=519A DI=4E5F AX=0050 DX=00D0 SP=7FB7
+```
+
+`SP` walks from 0xFFA1 to 0x7FB7 over 16k "iterations" and `BP`/`SI`/`DI`/`AX` change every time: that is
+**data being executed**, not a copy loop.  A fresh `cslog` names the actual first bad transfer:
+
+```
+422055  CS 2C50 -> 0823   lin 2CFF7  CS:2C50 EIP:0AF7  bytes CB D1 09 1D
+422056  CS 0823 -> 9E8B   lin 0C5AC  CS:0823 EIP:437C  bytes CB 55 8B EC   <- retf at 0x437C
+422057  CS 9E8B -> 4E5F   lin A3576  CS:9E8B EIP:4CC6  bytes FF FF FF FF   <- FF fill
+422058  CS 4E5F -> F000   lin 4E629  CS:4E5F EIP:0039  bytes 63 4E 09 08
+```
+
+So the chain is: `retf` at `0823:437C` pops `4CC6:9E8B`, the CPU executes `0xFF` fill, and everything after
+that - including the byte writes into the stack slot at `0x345FC` - is fallout.  The write watch was
+measuring the wreckage, not the wrecking.
+
+The remaining question is therefore the one the BP measurement raised: the terrain body at `0x4110` is
+reached with `SP=0x0F74` and `BP=0xAE7A` (a 40 KB frame - impossible for one function) while the frame
+prologue at `0x3BD4` never executes.  Both the entry and BP come from the same corruption, which sits
+*before* the loop body.  The transfer into `0x4110` is therefore a `retf`/`jmp` whose target was
+overwritten with a code address, so the next probe is a log-only write watch on the *code* address of the
+loop entry pair - i.e. watching the stack word that becomes `0x823:0x4110` - rather than on the wreckage.
