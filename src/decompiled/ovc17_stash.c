@@ -1076,107 +1076,119 @@ void __cdecl16far fmFree(void)
 uint16_t __cdecl16far fmOutOfMemory(uint32_t nbytes)
 
 {
-  uint16_t *nextSegPtr;
-  bool freed;
-  undefined1 extraout_AH;
-  long *plVar3;
-  uint wantOfs;             /* the requested offset: plVar3 + HeapPtr */
-  uint bestVal;             /* the best node size seen, or 0xffff */
-  undefined1 axHiDead;      /* the AH byte, stored and never read */
-  undefined1 retHi;         /* the high byte of the packed return */
-  byte extraout_AH_00;
-  int wantSeg;              /* the requested offset's high word */
-  uint16_t siArg;           /* the value the image leaves in SI */
-  uint candSize;            /* the candidate node's size */
-  long *diArg;              /* the left operand the image leaves in DI */
-  uint bestSize2;           /* the running best size for the second probe */
-  uint16_t retOfs;          /* the offset half of the packed return */
-  far_t block;
+  uint32_t want;
+  uint16_t needSeg;
+  uint8_t freed;
+  uint16_t bestVal;
+  uint16_t bestSize;
+  far_t node;
   far_t bestBlock;
-  uint16_t bestOfs;
-  uint8_t bestSegLo;
-  undefined1 bestSegHi;
-  uint bestSize;
-  uint16_t nodeOfs;
-  uint16_t nodeSeg;
-  
-  freed = ovr_fmFreeAudio(0);
-  axHiDead = extraout_AH;
-  if (!freed) {
-    wantSeg = (*(uint16_t *)((uint8_t *)&(nbytes) + 2)) + (uint)(0xffec < (uint)nbytes);
-    plVar3 = LXRSH_at_(diArg,CONCAT22(bestOfs,siArg),bestSegLo);
-    wantOfs = (int)plVar3 + HeapPtr;
-    wantSeg = wantSeg + (uint)CARRY2((uint)plVar3,HeapPtr);
-    bestSize2 = wantOfs;
-    if (wantSeg != 0) {
-      bestSize2 = 0xffff;
-    }
-    if (((MUSHandle.ofs != 0 || MUSHandle.seg != 0) && ((wantSeg != 0 || (MUSHandle.seg < wantOfs)))) ||
-       ((DIGHandle.ofs != 0 || DIGHandle.seg != 0 && ((wantSeg != 0 || (MUSHandle.seg < wantOfs)))))) {
-      ovr_fmFreeAudio(1);
-    }
-    bestSize = 0xffff;
-    HeapPtr = 0xffff;
-    freed = false;
-    nodeSeg = StshCtPtr2.seg;
-    nodeOfs = StshCtPtr2.ofs;
-    bestVal = 0xffff;
-    while (nodeOfs != 0 || nodeSeg != 0) {
-      candSize = bestVal;
-      if (*(int *)(nodeOfs + 0x11) != 0 || *(int *)(nodeOfs + 0x13) != 0) {
-        if (*(uint *)(nodeOfs + 0x13) < bestSize2) {
-          block.seg = *(uint16_t *)(nodeOfs + 0x13);
-          block.ofs = *(uint16_t *)(nodeOfs + 0x11);
-          stshFree(block);
-          *(uint16_t *)(nodeOfs + 0x13) = 0;
-          *(uint16_t *)(nodeOfs + 0x11) = 0;
-          freed = true;
-        }
-        else {
-          if (*(uint *)(nodeOfs + 0x13) < bestVal) {
-            candSize = *(uint *)(nodeOfs + 0x13);
-            bestSegLo = (uint8_t)nodeSeg;
-            bestSegHi = (undefined1)(nodeSeg >> 8);
-            bestOfs = nodeOfs;
-            bestSize = bestVal;
-          }
-          if (*(uint *)(nodeOfs + 0x13) < HeapPtr) {
-            HeapPtr = *(uint *)(nodeOfs + 0x13);
-          }
-        }
-      }
-      nextSegPtr = (uint16_t *)(nodeOfs + 0xb);
-      nodeOfs = *(uint16_t *)(nodeOfs + 9);
-      bestVal = candSize;
-      nodeSeg = *nextSegPtr;
-    }
-    retHi = 0;
-    if (!freed) {
-      if (bestVal == 0xffff) {
-        freed = ovr_fmFreeAudio(1);
-        if (freed) {
-          return CONCAT11(extraout_AH_00,1);
-        }
-        if (audioBusy == '\0') {
-                    /* WARNING: Subroutine does not return */
-          ovr_stExit(0x14);
-        }
-        return (uint)extraout_AH_00 << 8;
-      }
-      retOfs = (uint16_t)(CONCAT13(bestSegHi,CONCAT12(bestSegLo,bestOfs)) >> 0x10)
-      ;
-      bestBlock.seg = *(uint16_t *)(bestOfs + 0x13);
-      bestBlock.ofs = *(uint16_t *)(bestOfs + 0x11);
-      stshFree(bestBlock);
-      retOfs = (uint16_t)(CONCAT13(bestSegHi,CONCAT12(bestSegLo,bestOfs)) >> 0x10)
-      ;
-      *(uint16_t *)(bestOfs + 0x13) = 0;
-      *(uint16_t *)(bestOfs + 0x11) = 0;
-      retHi = 0x24;
-      HeapPtr = bestSize;
+  far_t victim;
+  uint8_t far *rec;
+  uint16_t bufOfs;
+  uint16_t bufSeg;
+
+  /* 474A:12DC..14BD.  Free cached stash blocks so a failed farmalloc can be retried.  The original:
+
+         12E4 push 0 / lcall fmFreeAudio / 12EE or al,al / 12F2 mov al,1
+         12F7 want = ((nbytes + 0x13) >> 4) + HeapPtr                     ; [bp-0xa]:[bp-0xc]
+         131D di = (want > 0xffff) ? 0xffff : want.lo                     ; the "in the way" threshold
+         1338 if (MUSHandle) and (MUSHandle.seg < want)  fmFreeAudio(1)
+         135F if (DIGHandle) and (MUSHandle.seg < want)  fmFreeAudio(1)
+         138B bestSize = 0xffff / HeapPtr = 0xffff / bestVal = 0xffff / freed = 0
+         13A8 node = StshCtPtr2                                           ; the LRU tail
+         13BA les bx,[bp-4]                      ; ES = the record's own segment
+         13BD mov ax,es:[bx+0x11] / or ax,es:[bx+0x13] / je 1439          ; no buffer -> next
+         13CA cmp word ptr es:[bx+0x13], di                               ; buffer below the threshold?
+         13D3 push es:[bx+0x13] / push es:[bx+0x11] / call stshFree       ;   yes -> free it
+         13E5 mov es:[bx+0x13],0 / mov es:[bx+0x11],0 / freed = 1
+         13FA cmp word ptr es:[bx+0x13], si                               ; else track the best (highest
+         1406 si = es:[bx+0x13] / bestBlock = node                        ;   segment below the threshold)
+         1419 cmp ax,es:[0x9266] / jae 1439 / HeapPtr = ax                ; HeapPtr = min(HeapPtr, seg)
+         1439 next = es:[bx+9..0xb]
+         1455 if (freed) return 1
+         145E if (bestVal == 0xffff) { if (fmFreeAudio(1)) return 1;
+                                       if (!audioBusy) stExit(0x14); return 0; }
+         148A stshFree(bestBlock.buf) / clear it / HeapPtr = bestSize
+         14B8 return 1
+
+     The recovered form read and wrote every record field through `*(uint16_t *)(nodeOfs + n)` - a NEAR
+     pointer from the offset alone - so the whole LRU walk (and the "already free" clearing) addressed
+     segment 0, and the buffers it "freed" were whatever the IVT contained.  Because nothing was ever
+     really released, stshAlloc's retry loop (0810 `je 0x7b1`) could not terminate.  Every access now
+     goes through MK_FP(node.seg, node.ofs). */
+  if (fmFreeAudio(0) != 0) {
+    return 1;
+  }
+  want = ((uint32_t)(nbytes + 0x13) >> 4) + (uint32_t)HeapPtr;
+  needSeg = ((want >> 16) != 0) ? 0xffff : (uint16_t)want;
+  if ((MUSHandle.ofs != 0) || (MUSHandle.seg != 0)) {
+    if ((uint32_t)MUSHandle.seg < want) {
+      fmFreeAudio(1);
     }
   }
-  return CONCAT11(retHi,1);
+  if ((DIGHandle.ofs != 0) || (DIGHandle.seg != 0)) {
+    if ((uint32_t)MUSHandle.seg < want) {
+      fmFreeAudio(1);
+    }
+  }
+  bestSize = 0xffff;
+  HeapPtr = 0xffff;
+  bestVal = 0xffff;
+  freed = 0;
+  node.ofs = StshCtPtr2.ofs;
+  node.seg = StshCtPtr2.seg;
+  for (;;) {
+    if ((node.ofs == 0) && (node.seg == 0)) {
+      break;
+    }
+    rec = (uint8_t far *)MK_FP(node.seg,node.ofs);
+    bufOfs = *(uint16_t far *)(rec + 0x11);
+    bufSeg = *(uint16_t far *)(rec + 0x13);
+    if ((bufOfs != 0) || (bufSeg != 0)) {
+      if (bufSeg < needSeg) {
+        victim.ofs = bufOfs;
+        victim.seg = bufSeg;
+        stshFree(victim);
+        *(uint16_t far *)(rec + 0x13) = 0;
+        *(uint16_t far *)(rec + 0x11) = 0;
+        freed = 1;
+      }
+      else {
+        if (bufSeg < bestVal) {
+          bestSize = bestVal;
+          bestVal = bufSeg;
+          bestBlock.ofs = node.ofs;
+          bestBlock.seg = node.seg;
+        }
+        if (bufSeg < HeapPtr) {
+          HeapPtr = bufSeg;
+        }
+      }
+    }
+    node.ofs = *(uint16_t far *)(rec + 9);
+    node.seg = *(uint16_t far *)(rec + 0xb);
+  }
+  if (freed == 0) {
+    if (bestVal == 0xffff) {
+      if (fmFreeAudio(1) != 0) {
+        return 1;
+      }
+      if (audioBusy == '\0') {
+                    /* WARNING: Subroutine does not return */
+        stExit(0x14);
+      }
+      return 0;
+    }
+    rec = (uint8_t far *)MK_FP(bestBlock.seg,bestBlock.ofs);
+    victim.ofs = *(uint16_t far *)(rec + 0x11);
+    victim.seg = *(uint16_t far *)(rec + 0x13);
+    stshFree(victim);
+    *(uint16_t far *)(rec + 0x13) = 0;
+    *(uint16_t far *)(rec + 0x11) = 0;
+    HeapPtr = bestSize;
+  }
+  return 1;
 }
 
 

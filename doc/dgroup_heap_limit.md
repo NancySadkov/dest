@@ -997,3 +997,78 @@ on the allocator.  Two independent things have to be right for it to pass:
 
 The measured load image is 147,712 bytes for the overlay build (O09 + O18 resident); the original's is
 smaller, which is the 49 KB-class gap the flat build already showed.
+
+## fmOutOfMemory restored - and the failure is now a deterministic OOM exit
+
+`fmOutOfMemory` (474A:12DC..14BD) is the allocator's last resort: it frees cached stash blocks from the LRU
+list so `stshAlloc`'s retry loop (`0810 je 0x7b1`) can succeed.  Every record access in the original goes
+through the record's own segment:
+
+```
+13A8 node = StshCtPtr2                       ; the LRU tail
+13BA les bx,[bp-4]                           ; ES = the record's own segment
+13BD mov ax,es:[bx+0x11] / or ax,es:[bx+0x13] / je 1439   ; no buffer -> next
+13CA cmp word ptr es:[bx+0x13], di           ; buffer below the "in the way" threshold?
+13D3 push es:[bx+0x13] / push es:[bx+0x11] / call stshFree
+13FA cmp word ptr es:[bx+0x13], si           ; else track the best candidate
+1419 cmp ax,[0x9266] / HeapPtr = ax          ; HeapPtr = min(HeapPtr, seg)
+1439 next = es:[bx+9..0xb]
+145E if (bestVal == 0xffff) { if (fmFreeAudio(1)) return 1;
+                             if (!audioBusy) stExit(0x14); return 0; }
+148A stshFree(bestBlock.buf) / clear it / HeapPtr = bestSize
+```
+
+The recovered form wrote `*(uint16_t *)(nodeOfs + 0x11)` - a NEAR pointer from the offset alone - so the
+whole walk and the "clear the freed buffer" stores addressed **segment 0**, and the buffers it "freed" were
+whatever the IVT contained.  Because nothing was ever really released, `stshAlloc`'s retry loop could not
+terminate: measured, `farmalloc(0xc000)` was entered and never returned.
+
+It is now written from the instruction sequence with `MK_FP(node.seg, node.ofs)` for every field.  Verified
+in the flat build (1F15:1600): 5 `les bx,ptr [bp-0x1a]` loads and 10 ES-relative field accesses
+(`es:[bx+0x11]`, `[bx+0x13]`, `[bx+0xb]`), i.e. no near-pointer record access remains.
+
+### Measured effect
+
+With OVC17 temporarily resident so `stshAlloc` was mappable (reverted afterwards), `bplog` on its sites now
+shows the three asset allocations completing and the next one failing cleanly:
+
+```
+farmalloc call  [sp]=1D0F [sp+2]=0001  -> after farmalloc AX=0004 DX=50E0   (0x11d0f, 73999 bytes)
+farmalloc call  [sp]=3650 [sp+2]=0000  -> after farmalloc AX=0004 DX=62B2   (0x3650, 13904 bytes)
+farmalloc call  [sp]=C000 [sp+2]=0000  -> after farmalloc AX=0004 DX=6618   (0xc000, 49152 bytes)
+farmalloc call  [sp]=0100 [sp+2]=0000  -> after farmalloc AX=0000 DX=0000   (0x100 -> FAILS)
+fmOutOfMemory   -> walk (empty LRU) -> fmFreeAudio(1) returns -> stExit(0x14)
+```
+
+So the `0xc000` staging request that previously never returned now succeeds, and the following 256-byte
+palette request fails and takes the *original* failure path: walk, audio-free, `stExit(0x14)` (exit code 20,
+"Error 20").  That is deterministic behaviour instead of an infinite retry.
+
+### Why the 256-byte request fails - the numbers
+
+DGROUP state at that moment (located by scanning for the build's own `"strong.sav"`):
+
+```
+__heapbase = 2CFA:0000     __brklvl = 721D:0000     __heaptop = 9FFF:0000
+__fmalloc_first = 7219     __fmalloc_rover = 0000
+```
+
+Turbo C's `farmalloc` (recovered CRT at 0x12B4) walks a free list headed by `cs:[0x1060]`, and when the
+rover is 0 it calls `0x122d` to grow the heap.  The free list head is 0x7219, i.e. hard against the break
+0x721D, so growth is required - and growth cannot extend the program block past 0x721D.  The 188 KB from
+0x721D up to `__heaptop` is therefore *not* available to the C heap.
+
+That is the same capacity wall the flat build hit, and it has the same cause: resident footprint.
+
+```
+original STRONG.EXE load image : 128,032 bytes
+our overlay build (O09+O18)    : 147,712 bytes    (+19,680)
+```
+
+Enabling `[dos] ems = true` / `umb = true` in the test config changed nothing (identical bplog sequence), so
+VROOMM's conventional swap cache is not being relocated to EMS.
+
+Consequence for `init_game`: call #18 `init_grayscale_palette` still cannot get its 0x100-byte palette buffer,
+so #19 `ovr_init_ui_gfxes` and #20 `init_buffers` (`_INIT_BUFFERS`) are still not reached.  The remaining
+work is to bring the resident footprint back toward the original's 128 KB so the far heap can satisfy the
+stash's ~137 KB of allocations.
