@@ -88,7 +88,7 @@ static uint32_t g_steps = 0;
 #define PLOG_RING 16384
 static uint32_t g_plog_addr[PLOG_MAX];
 static int      g_nplog = 0;
-static uint16_t g_plog[PLOG_RING][10];  /* +[5]=far ret CS, +[6..7]=first two args, +[8]=AX, +[9]=DX */
+static uint16_t g_plog[PLOG_RING][13];  /* +[5]=far ret CS, +[6..7]=first two args, +[8]=AX, +[9]=DX, +[10]=BP, +[11]=SI, +[12]=DI */
 static int      g_plog_pos = 0, g_plog_n = 0;
 
 static FILE *g_cslog = NULL;
@@ -894,6 +894,9 @@ bool harness_cpu_hook(void) {
                    ((uint16_t)rd_lin8((uint32_t)SegPhys(ss) + ((reg_esp + 7) & 0xFFFF)) << 8);
             r[8] = (uint16_t)reg_ax;
             r[9] = (uint16_t)reg_dx;
+            r[10] = (uint16_t)reg_ebp;
+            r[11] = (uint16_t)reg_esi;
+            r[12] = (uint16_t)reg_edi;
             g_plog_pos = (g_plog_pos + 1) % PLOG_RING;
             if (g_plog_n < PLOG_RING) g_plog_n++;
         }
@@ -1033,7 +1036,7 @@ static void exec_light(char *line) {
         } else {
             int i, start = (g_plog_pos - g_plog_n + PLOG_RING) % PLOG_RING;
             for (i = 0; i < g_plog_n; i++)
-                fwrite(g_plog[(start + i) % PLOG_RING], 2, 10, f);
+                fwrite(g_plog[(start + i) % PLOG_RING], 2, 13, f);
             fclose(f);
             sock_send("OK bpldump %d records\r\n", g_plog_n);
         }

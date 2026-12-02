@@ -169,3 +169,51 @@ Next: find the dynamic transfer into the terrain body.  There is no `call`/`jmp`
 the transfer is indirect - a `retf` whose target came from the stack, or a computed `jmp`.  The first
 `bplog` hit on 0xC334 (`0x4104`) while the prologue has not run, dumped early, gives the stack words at
 the moment of entry, which is where that return address comes from.
+
+## BP is inherited, and the return slot is eaten by a byte stream
+
+The harness's `bplog` record carried only ip/cs/ss/sp, four stack words, AX and DX, which cannot answer
+"when did BP change".  It now carries **BP, SI and DI** as well (13 words; `harness_patch/harness.cpp`,
+emulator rebuilt).  That made two things measurable.
+
+**1. BP is never set by this function.**  Arming the body head (image 0x4110, linear 0xC340) records the
+whole loop - 8265 records, comfortably inside the 16384-entry ring - and BP is `0xAE7A` in record #0 and
+in every record after it:
+
+```
+   #0     BP=AE7A SI=0001 DI=0001 SP=0F74 [sp]=0FA2 [sp+2]=0DE8 AX=2A00
+   #1     BP=AE7A SI=0002 DI=0001 SP=0F74 ...
+   #8264  BP=AE7A SI=0091 DI=0039 SP=0F74 ...
+```
+
+So the corruption is *not* inside the loop body: BP is already wrong when the body starts.  The function's
+own `enter 0xAA,0` at image 0x3BD4 (linear 0xBE04) records **zero** executions with both a 9 s and a 13 s
+window, while the loop runs 8265 times, and the set-up code 0x3BD4..0x4104 contains no instruction that
+writes BP other than `enter` itself.  The body is therefore entered at 0x4110 with the *caller's* BP, and
+`leave` at 0x437B restores SP from it.  (`[bp-0xAA]` and the rest of the frame are then read and written
+in the caller's frame - which is why the loop also damages unrelated stack contents.)
+
+**2. The return slot is overwritten one byte at a time.**  A log-only write watch (`bplogl`) on the four
+bytes of the return address, SS:0xAE7C -> linear 0x345FC, catches the writer:
+
+```
+len=1 phys=0345FC val=0002  writer cs=4E5F ip=0028 ...
+len=1 phys=0345FC val=0003  writer cs=4E5F ip=0028 ...
+len=1 phys=0345FC val=004F  writer cs=4E5F ip=0028 ...
+len=1 phys=0345FC val=0050  writer cs=4E5F ip=0028 ...
+```
+
+20,626 one-byte writes, **all to the same address**, with an ascending byte stream.  A writer that stores
+a stream to a destination that never advances is a decompiled copy/expand loop whose pointer increment is
+missing (the same shape as the `LbmBigcomp50x42` and `fmReadIntoHimem` defects: a destination that is not
+what the original computed).
+
+**Two pitfalls worth recording.**  The watch also reports the BIOS's bulk `rep stosw` fills
+(`cs=F000 ip=D0E5 len=41100`), so hits must be filtered by write length.  And an overlay body's segment
+cannot be converted back to a map offset with `0x823 + offset/16`: VROOMM assigns those segments itself.
+A live `dump 4E5F0 100` taken 11 s after the crash showed the module already swapped out, so the writing
+module has to be identified through VROOMM's own module table at the moment of the write.
+
+Next: dump the module body the instant the first byte lands in the slot (arm `bplogi`-style breakpoint on
+0x345FC, or `bpldump` immediately), read VROOMM's table for segment 0x4E5F, and find the byte-copy loop in
+the corresponding `ovc*.c` whose destination pointer does not advance.
