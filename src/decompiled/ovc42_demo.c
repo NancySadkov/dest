@@ -619,8 +619,8 @@ uint16_t __cdecl16far run_demo(void)
             AgntFlag1 = false;
             ovr_ovc41_teardownGame('\0');
             ovc42_placeDemoAgents();
-            ovc42_drawTextRow((char *)(dgroupStrings_74AC + 0x28),0);
-            ovc42_drawTextRow((char *)(dgroupStrings_74AC + 0x55),1);
+            ovc42_drawTextRow((char *)(dgroupStrings_74AC + 0x1D),0);
+            ovc42_drawTextRow((char *)(dgroupStrings_74AC + 0x4A),1);
             ovr_ovc40_loadSeasonPalette('\x01');
             ovr_miceBlitRect((brect_t *)(BlitRects + 1),0x10);
             mouseRes = ovc42_waitForInput(0x32);
@@ -643,9 +643,9 @@ uint16_t __cdecl16far run_demo(void)
                   GfxRndSeed = GfxRndSeed + 4;
                   AgntFlag1 = false;
                   ovr_ovc41_teardownGame('\0');
-                  ovc42_drawTextRow((char *)(dgroupStrings_74AC + 0x67),0);
-                  ovc42_drawTextRow((char *)(dgroupStrings_74AC + 0x8F),1);
-                  ovc42_drawTextRow((char *)(dgroupStrings_74AC + 0xBC),2);
+                  ovc42_drawTextRow((char *)(dgroupStrings_74AC + 0x5C),0);
+                  ovc42_drawTextRow((char *)(dgroupStrings_74AC + 0x84),1);
+                  ovc42_drawTextRow((char *)(dgroupStrings_74AC + 0xB1),2);
                   ovr_miceBlitRect((brect_t *)(BlitRects + 1),0x10);
                   mouseRes = ovc42_waitForInput(0x32);
                   if ((byte)mouseRes < 2) {
@@ -658,8 +658,8 @@ uint16_t __cdecl16far run_demo(void)
                     if ((byte)mouseRes < 2) {
                       ovr_miceRestoreArea((brect_t *)(BlitRects + 1),0x10);
                       ovr_ovc40_loadSeasonPalette('\0');
-                      ovc42_drawTextRow((char *)(dgroupStrings_74AC + 0xD7),0);
-                      ovc42_drawTextRow((char *)(dgroupStrings_74AC + 0x103),1);
+                      ovc42_drawTextRow((char *)(dgroupStrings_74AC + 0xCC),0);
+                      ovc42_drawTextRow((char *)(dgroupStrings_74AC + 0xF8),1);
                       (*(uint8_t *)((uint8_t *)&(cmap.seg))) = ssLo;
                       cmap.ofs = (uint16_t)palette;
                       (*(uint8_t *)((uint8_t *)&(cmap.seg) + 1)) = ssHi;
@@ -717,9 +717,9 @@ uint16_t __cdecl16far run_demo(void)
                               palette_07.ofs = (uint16_t)palette;
                               (*(uint8_t *)((uint8_t *)&(palette_07.seg) + 1)) = ssHi;
                               ovr_ovc40_fadePaletteToBlack(palette_07);
-                              ovc42_drawTextRow((char *)(dgroupStrings_74AC + 0x125),0);
-                              ovc42_drawTextRow((char *)(dgroupStrings_74AC + 0x14E),1);
-                              ovc42_drawTextRow((char *)(dgroupStrings_74AC + 0x178),2);
+                              ovc42_drawTextRow((char *)(dgroupStrings_74AC + 0x11A),0);
+                              ovc42_drawTextRow((char *)(dgroupStrings_74AC + 0x143),1);
+                              ovc42_drawTextRow((char *)(dgroupStrings_74AC + 0x16D),2);
                               (*(uint8_t *)((uint8_t *)&(cmap_03.seg))) = ssLo;
                               cmap_03.ofs = (uint16_t)palette;
                               (*(uint8_t *)((uint8_t *)&(cmap_03.seg) + 1)) = ssHi;
@@ -804,10 +804,10 @@ uint16_t __cdecl16far run_demo(void)
                                                0x1,1,(char)GfxRndSeed,(char)GfxRndSeed2,5,1);
                                     AgntFlag1 = false;
                                     ovr_ovc41_teardownGame('\0');
-                                    ovc42_drawTextRow((char *)(dgroupStrings_74AC + 0x18B),
+                                    ovc42_drawTextRow((char *)(dgroupStrings_74AC + 0x180),
                                                       0);
                                     ovc42_drawTextRow(
-                                                  (char *)(dgroupStrings_74AC + 0x1B7),1)
+                                                  (char *)(dgroupStrings_74AC + 0x1AC),1)
                                     ;
                                     ovr_ovc40_loadSeasonPalette('\x01');
                                     mouseRes = ovc42_waitForInput(0xa0);
@@ -819,16 +819,16 @@ uint16_t __cdecl16far run_demo(void)
                                       GfxRndSeed2 = 0x24;
                                       AgntFlag1 = false;
                                       ovr_ovc41_teardownGame('\0');
-                                      ovc42_drawTextRow((char *)(dgroupStrings_74AC + 0x1E5),0)
+                                      ovc42_drawTextRow((char *)(dgroupStrings_74AC + 0x1DA),0)
                                       ;
-                                      ovc42_drawTextRow((char *)(dgroupStrings_74AC + 0x20D),1);
+                                      ovc42_drawTextRow((char *)(dgroupStrings_74AC + 0x202),1);
                                       ovr_ovc40_loadSeasonPalette('\x01');
                                       ovr_miceBlitRect((brect_t *)(BlitRects + 1),0x10);
                                       mouseRes = ovc42_waitForInput(0x32);
                                       if ((byte)mouseRes < 2) {
                                         ovr_miceRestoreArea((brect_t *)(BlitRects + 1),0x10);
                                         ovc42_stampFootprints();
-                                        ovc42_drawTextRow((char *)(dgroupStrings_74AC + 0x22A),2);
+                                        ovc42_drawTextRow((char *)(dgroupStrings_74AC + 0x21F),2);
                                         AgntFlag1 = false;
                                         ovr_ovc41_teardownGame('\0');
                                         ovr_miceBlitRect((brect_t *)(BlitRects + 1),0x10);
@@ -836,7 +836,7 @@ uint16_t __cdecl16far run_demo(void)
                                         if ((byte)mouseRes < 2) {
                                           ovr_miceRestoreArea((brect_t *)(BlitRects + 1),0x10);
                                           ovc42_stampFootprints();
-                                          ovc42_drawTextRow((char *)(dgroupStrings_74AC + 0x236),2);
+                                          ovc42_drawTextRow((char *)(dgroupStrings_74AC + 0x22B),2);
                                           AgntFlag1 = false;
                                           ovr_ovc41_teardownGame('\0');
                                           ovr_miceBlitRect((brect_t *)(BlitRects + 1),0x10);
@@ -844,10 +844,10 @@ uint16_t __cdecl16far run_demo(void)
                                           if ((byte)mouseRes < 2) {
                                             ovr_miceRestoreArea((brect_t *)(BlitRects + 1),0x10);
                                             ovr_ovc40_loadSeasonPalette('\0');
-                                            ovc42_drawTextRow((char *)(dgroupStrings_74AC + 0x257),0
+                                            ovc42_drawTextRow((char *)(dgroupStrings_74AC + 0x24C),0
                                                              );
                                             ovc42_drawTextRow(
-                                                  (char *)(dgroupStrings_74AC + 0x27A),1);
+                                                  (char *)(dgroupStrings_74AC + 0x26F),1);
                                             (*(uint8_t *)((uint8_t *)&(cmap_06.seg))) = ssLo;
                                             cmap_06.ofs = (uint16_t)palette;
                                             (*(uint8_t *)((uint8_t *)&(cmap_06.seg) + 1)) = ssHi;
@@ -891,7 +891,7 @@ uint16_t __cdecl16far run_demo(void)
                                                 ovr_ovc41_teardownGame('\0');
                                                 ovr_ovc40_loadSeasonPalette('\x01');
                                                 ovc42_drawTextRow(
-                                                  (char *)(dgroupStrings_74AC + 0x2A3),0);
+                                                  (char *)(dgroupStrings_74AC + 0x298),0);
                                                 ovr_miceBlitRect((brect_t *)(BlitRects + 1),0x10);
                                                 mouseRes = ovc42_waitForInput(0x3c);
                                                 if ((byte)mouseRes < 2) {
@@ -901,7 +901,7 @@ uint16_t __cdecl16far run_demo(void)
                                                   ovr_miceRestoreArea((brect_t *)(BlitRects + 1),
                                                                       0x10);
                                                   ovc42_drawTextRow(
-                                                  (char *)(dgroupStrings_74AC + 0x2CA),1);
+                                                  (char *)(dgroupStrings_74AC + 0x2BF),1);
                                                   ovr_miceBlitRect((brect_t *)(BlitRects + 1),0x10);
                                                   mouseRes = ovc42_waitForInput(0x3c);
                                                   if ((byte)mouseRes < 2) {
@@ -911,7 +911,7 @@ uint16_t __cdecl16far run_demo(void)
                                                     ovr_miceRestoreArea((brect_t *)(BlitRects + 1),
                                                                         0x10);
                                                     ovc42_drawTextRow(
-                                                  (char *)(dgroupStrings_74AC + 0x2EF),2);
+                                                  (char *)(dgroupStrings_74AC + 0x2E4),2);
                                                   ovr_miceBlitRect((brect_t *)(BlitRects + 1),0x10);
                                                   mouseRes = ovc42_waitForInput(0x3c);
                                                   if ((byte)mouseRes < 2) {
