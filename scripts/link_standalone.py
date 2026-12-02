@@ -200,7 +200,11 @@ def main():
     # recovered CRT: crtl.c's own copy of the C0 startup data then lands after the
     # game data instead of in front of it.  Measured: sum|delta| 276,979 -> 238,507
     # with match count and runtime sample unchanged.
-    res.sort(key=lambda n: (n.upper() == "CRTL.OBJ", n))
+    # The original's DGROUP places MAIN.OBJ's string literals immediately after the C0 startup
+    # data (0x0094: "%d \r", "Sorry, you may not pass time during a battle.", "Time passes...")
+    # and only then bigcompFrame / TextBlitFlag / MouseX / ... at 0x00D8.  Linking MAIN first
+    # reproduces that; the alphabetically-first GLOB* objects otherwise take the 0x0094 slot.
+    res.sort(key=lambda n: (n.upper() == "CRTL.OBJ", n.upper() != "MAIN.OBJ", n))
     # C0L.OBJ supplies the startup's data symbols (_psp, errno, _StartTime, the
     # heap variables, _terminate) that CM.LIB and OVERLAY.LIB expect.  The
     # original's entry is startx (CRTL), not C0's _startup, so the linked EXE's
