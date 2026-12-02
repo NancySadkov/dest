@@ -155,15 +155,25 @@ uint16_t __cdecl16far heapValidate(int entry)
 void __cdecl16far heapFreeSub(uint16_t entry)
 
 {
-  uint16_t validRes;        /* heapValidate's verdict */
-  
-  validRes = heapValidate(entry);
-  if (validRes != 0) {
-    if (*(int *)((int)(uint32_t *)&_DATA + 2) == 0) {
-      *(uint16_t *)((byte *)__C0_ASM_CopyRight + 4) = entry;
+  uint16_t nextBlk;         /* heapValidate(entry): the block after this one */
+
+  /* 6316:01B9..01EC:
+
+        01BE mov di,[bp+6] / 01C1 push di / call heapValidate    ; si = next block
+        01CB or si,si / je 01e9                                  ; invalid -> return
+        01CF mov es,si / 01D1 cmp word ptr es:[2],0               ; next->next == 0 ?
+        01D9 mov es,si / 01DB mov word ptr es:[8],di              ; next->self = entry
+        01E2 mov es,si / 01E4 mov word ptr es:[2],di              ; else next->next = entry
+
+     The recovered form read and wrote `_DATA + 2` and `__C0_ASM_CopyRight + 4` - DGROUP offsets and a
+     code label - where the original uses ES = next block. */
+  nextBlk = heapValidate((int)entry);
+  if (nextBlk != 0) {
+    if (*(uint16_t far *)MK_FP(nextBlk,2) == 0) {
+      *(uint16_t far *)MK_FP(nextBlk,8) = entry;
     }
     else {
-      *(uint16_t *)((int)(uint32_t *)&_DATA + 2) = entry;
+      *(uint16_t far *)MK_FP(nextBlk,2) = entry;
     }
   }
   return;

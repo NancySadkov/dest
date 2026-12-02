@@ -685,3 +685,34 @@ The file still contains **20** `*(T *)0x0` accesses, in `heapFree`, `heapFreeSub
 Measured: the flat build's totals are unchanged (used 137,696, free 11,920) because the failing
 allocations happen while `HeapReady == 0`, i.e. through the CRT `farmalloc`; the OOM stays a capacity
 limit, not an allocator bug.
+
+## heapFreeSub restored - the free-list splice now goes through ES
+
+`heapFreeSub` (6316:01B9..01EC) is called at the end of `heapAlloc`'s split path and by `heapFree`, and it
+had the same lost-ES defect: the two free-list words were written as `_DATA + 2` and
+`__C0_ASM_CopyRight + 4` - a DGROUP offset and a code label - where the original splices through
+`ES = next block`:
+
+```
+01BE mov di,[bp+6] / 01C1 push di / call heapValidate    ; si = next block
+01CB or si,si / je 01e9                                  ; invalid -> return
+01CF mov es,si / 01D1 cmp word ptr es:[2],0              ; next->next == 0 ?
+01D9 mov es,si / 01DB mov word ptr es:[8],di             ; next->self = entry
+01E2 mov es,si / 01E4 mov word ptr es:[2],di             ; else next->next = entry
+```
+
+Restored from that sequence; the generated code matches:
+
+```
+023E push bp / mov bp,sp / push si / push di / 0243 mov di,[bp+6]
+0246 push di / call heapValidate / 024C mov si,ax / 0250 je 0272
+0257 mov es,si / 0259 cmp word ptr es:[bx],0
+0264 mov es,si / 0266 mov word ptr es:[bx],di        (bx=8)
+026B bx=2 -> 0270 jmp 0264 -> es:[2] = di
+```
+
+So the stash heap's allocator path (`heapInit` -> `heapValidate` -> `heapAlloc` -> `heapFreeSub`) now works
+entirely through block segments; 20 `*(T *)0x0` accesses remain, all in `heapRealloc` (6316:02A4..04E8, 17
+labelled branch targets), `heapMalloc` (6316:04EC..0600) and `heapFree` (6316:0600..06C6, a coalescing free
+with two printf diagnostics).  Those are large restorations in their own right and do not affect the
+current failure path (`HeapReady == 0` there, so the CRT `farmalloc` is used).
