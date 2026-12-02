@@ -21,12 +21,31 @@ far_t __cdecl16far stshAllocStub(void)
     fresh = (uint32_t)ovr_mkp((uint32_t *)(old.ofs + 0x15),old.seg,old.ofs);
     StshCtPtrCopy.seg = (uint16_t)(fresh >> 16);
     StshCtPtrCopy.ofs = (uint16_t)fresh;
-    *(uint16_t *)(old.ofs + 0x13) = 0;
-    *(uint16_t *)(old.ofs + 0x11) = 0;
-    *(uint16_t *)(old.ofs + 0xb) = 0;
-    *(uint16_t *)(old.ofs + 9) = 0;
-    *(uint16_t *)(old.ofs + 0xf) = 0;
-    *(uint16_t *)(old.ofs + 0xd) = 0;
+    /* The record's link words are inside the stash segment, so these must be FAR stores through
+       old.seg:old.ofs.  The original does exactly that at 4b0a:093c..0954:
+
+           093C les bx,ptr [bp - 4] / 0945 mov es:[bx + 7],ax / 0949 mov es:[bx + 5],dx
+           094D les bx,ptr [bp - 4] / 0950 mov byte ptr es:[bx],0
+           0954 les bx,ptr [bp - 4] ...
+
+       The recovered form used NEAR stores through the record's offset, which Turbo C compiled as
+       `xor ax,ax / mov es,ax / mov es:[bx+0x13],0` - i.e. writes into SEGMENT 0.  Measured with a
+       log-only write watch on linear 0x20..0x23:
+
+           phys=000021 val=0000 writer=cs=4D62 ip=0054  _STSHALLOCSTUB+0x53
+           phys=000020 val=0000 writer=cs=4D62 ip=0054  _STSHALLOCSTUB+0x53
+           phys=00001F val=0000 writer=cs=4D62 ip=005C  _STSHALLOCSTUB+0x5B
+
+       so every call zeroed part of the interrupt vector table.  IVT[0x08] (the timer) went from
+       F000:FEA5 to 0000:0000 within 8 s, after which the next timer tick dispatched to 0000:0000 -
+       the CS=0000/IP=003D park.  That also explains why the failure point scaled with emulated
+       time rather than with the number of loop iterations. */
+    *(uint16_t far *)((uint8_t far *)MK_FP(old.seg,old.ofs) + 0x13) = 0;
+    *(uint16_t far *)((uint8_t far *)MK_FP(old.seg,old.ofs) + 0x11) = 0;
+    *(uint16_t far *)((uint8_t far *)MK_FP(old.seg,old.ofs) + 0x0b) = 0;
+    *(uint16_t far *)((uint8_t far *)MK_FP(old.seg,old.ofs) + 0x09) = 0;
+    *(uint16_t far *)((uint8_t far *)MK_FP(old.seg,old.ofs) + 0x0f) = 0;
+    *(uint16_t far *)((uint8_t far *)MK_FP(old.seg,old.ofs) + 0x0d) = 0;
     return old;
   }
                     /* WARNING: Subroutine does not return */
