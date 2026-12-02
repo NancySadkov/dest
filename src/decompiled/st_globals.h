@@ -263,7 +263,10 @@ extern far_t StshBuf;
 extern far_t FMRingBuf[8];
 extern uint8_t FMRingIndex;
 extern uint8_t s_build_clebath2_lbm_2410_4228[12];
-extern bld_inst_t BldInstances[75];
+extern char stshNamePool[];
+/* The original has no such table: the bytes the export labelled BldInstances are the
+   tail of the filename pool.  Alias them instead of storing a second copy. */
+#define BldInstances ((bld_inst_t *)(stshNamePool + 0x17B8))
 extern undefined1 MsgShown;
 extern char far *PlaceErrPtrs[3];
 extern undefined1 SaveAuto;
