@@ -602,6 +602,8 @@ fmReadIntoHimem(char *filename,uint16_t filenameSeg,int skipLo,int skipHi,char u
   uint remainHi;            /* the high word of the bytes still to copy */
   void *pvStack_6;
   long *plStack_4;
+  int n;                    /* read()'s result: bytes actually transferred */
+  uint chunk;               /* bytes requested in this pass, at most 0xc000 */
   
   retStorage = (long *)open_wait_unlock_and_disk(filename,0);
   if (-1 < (int)retStorage) {
@@ -627,24 +629,29 @@ fmReadIntoHimem(char *filename,uint16_t filenameSeg,int skipLo,int skipHi,char u
     dstSeg = 0;
     dstOfs = 0;
     for (; plStack_a != (long *)0x0 || remainHi != 0;
-        plStack_a = (long *)((int)plStack_a - (int)plVar1)) {
-      plVar1 = plStack_a;
+        plStack_a = (long *)((int)plStack_a - n)) {
+      /* The chunk length and the read() result were the same variable in the recovered form, and the
+         read buffer was built as CONCAT22(chunk, position) - a far pointer whose segment was the
+         chunk length - while its count was the leftover DI.  The original reads the chunk into the
+         buffer stshAlloc just returned (pvStack_6) with the chunk length, then copies the bytes that
+         actually arrived to XMS/EMS.  Reading into MK_FP(chunk,position) wrote over segment 0 (the
+         interrupt vector table and BIOS data area). */
+      chunk = (uint)plStack_a;
       if ((-1 < (int)remainHi) && ((0 < (int)remainHi || ((long *)0xc000 < plStack_a)))) {
-        plVar1 = (long *)0xc000;
+        chunk = 0xc000;
       }
-      plVar1 = (long *)read((int)retStorage,(long *)CONCAT22(plVar1,plStack_4),diArg)
-      ;
-      if ((plVar1 == (long *)0x0) || (plVar1 == (long *)0xffff)) break;
+      n = read((int)retStorage,pvStack_6,chunk);
+      if ((n == 0) || (n == -1)) break;
       if (useEms == '\0') {
-        xms_copyToBlock(dstOfs,dstSeg,(int)pvStack_6,(uint16_t)plStack_4,(uint)plVar1,0);
+        xms_copyToBlock(dstOfs,dstSeg,(int)pvStack_6,ST_SEG(pvStack_6),(uint)n,0);
       }
       else {
-        ems_memmove2(dstOfs,dstSeg,(uint16_t)pvStack_6,(uint16_t)plStack_4,(uint16_t)plVar1,0);
+        ems_memmove2(dstOfs,dstSeg,(uint16_t)pvStack_6,ST_SEG(pvStack_6),(uint16_t)n,0);
       }
-      carry = CARRY2(dstOfs,(uint)plVar1);
-      dstOfs = dstOfs + (int)plVar1;
+      carry = CARRY2(dstOfs,(uint)n);
+      dstOfs = dstOfs + n;
       dstSeg = dstSeg + carry;
-      remainHi = remainHi - (plStack_a < plVar1);
+      remainHi = remainHi - ((uint)plStack_a < (uint)n);
     }
     close((int)retStorage);
     handle.seg = (uint16_t)plStack_4;

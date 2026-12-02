@@ -291,3 +291,52 @@ correct far-call emulations, so the far-return word was overwritten - most plaus
 itself, i.e. our caller passed a buffer or count that overlaps the stack frame.  That is the next
 measurement: log the caller's `[bp+6]` (handle), `[bp+8]` (buffer) and `[bp+0xc]` (count) at the read
 that fails.
+
+## fmReadIntoHimem read into segment 0
+
+Arming `bplog` on the runtime's `read` wrapper (image `0823:25A4`, where the argument block is on the
+stack) identified the failing call:
+
+```
+cs=0823 handle=0006 bufOfs=3FC5 bufSeg=0000 ss:sp=297A:0F5E
+```
+
+The buffer was `MK_FP(0, 0x3FC5)` - segment zero, i.e. the interrupt vector table and BIOS data area.
+The source was
+
+```c
+plVar1 = (long *)read((int)retStorage,(long *)CONCAT22(plVar1,plStack_4),diArg);
+```
+
+in `fmReadIntoHimem`: `CONCAT22(chunkLength, position)` was used as the read buffer, and the count was
+the leftover `DI` rather than the chunk.  The chunk length, the read result and a pointer segment were
+all the one variable `plVar1`.
+
+It now reads the chunk into the buffer `stshAlloc` returned (`pvStack_6`) with the chunk length, and
+copies the bytes that actually arrived:
+
+```
+last call sites after the fix:
+   handle=0006 bufOfs=0004 bufSeg=4E65  ss:sp=297A:0B96   (chunk 1)
+   handle=0006 bufOfs=0004 bufSeg=5A65  ss:sp=297A:0B96   (chunk 2, same linear buffer)
+   handle=0006 bufOfs=0004 bufSeg=639D  ss:sp=297A:0F5E   (chunk 3)
+```
+
+`4E65:0004 + 0xC000 = 5A65:0004`, so the segment advance is the correct normalisation of one linear
+buffer, not three different destinations.
+
+## The stack is still overwritten, but not by this read
+
+The far return still lands on segment 0x4900.  Recording both the call site and `read`'s `retf`
+(`0823:07A7`) shows the corruption directly:
+
+```
+call site: ss:sp=297A:0F5E   (return address 0823:25A7 on the stack)
+retf     : ss:sp=297A:6576   retIP=2C9A retCS=4900
+```
+
+`SP` grew by 0x5618 between entry and the `retf`, and the return words were replaced.  That cannot come
+from the read's own prologue/epilogue (a handful of `push`/`pop`) and the new buffer is nowhere near
+SS:SP, so the next measurement is the `INT 21h` itself: log the count `CX` and the result `AX`/CF at
+`0823:079D` for the failing read, and check whether DOS is writing past the buffer or whether an
+earlier frame has already moved SP.
