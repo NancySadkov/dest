@@ -131,6 +131,7 @@ print("rebuilt DGROUP segment: %04x" % dgroup_seg if dgroup_seg else "DGROUP not
 ours_by_key = {}
 ours_by_loose = {}
 ours_by_variant = {}
+ours_by_alias = {}
 for name, (seg, ofs) in ours.items():
     if seg != dgroup_seg:
         continue
@@ -138,12 +139,35 @@ for name, (seg, ofs) in ours.items():
     ours_by_loose.setdefault(loose_key(name), []).append((ofs, name))
     if variant_key(name) != key(name):
         ours_by_variant.setdefault(variant_key(name), []).append((ofs, name))
+
+# Objects our headers expose as `#define Name (... base + 0xNNN ...)`: the object exists at
+# base+delta, so the original's label for it pairs exactly.  Two of the audit's DGROUP labels are
+# like this - `upperTextSeg` (the segment half of the upperTextOfs pointer, +2) and `BldInstances`
+# (the tail of the name pool, +0x17B8) - and without this they were the only two "no counterpart"
+# entries even though the data is present and byte-identical.
+import os as _os
+ALIAS_DIR = _os.path.join(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))),
+                          "src", "decompiled")
+for _fn in sorted(_os.listdir(ALIAS_DIR)):
+    if not _fn.endswith((".h", ".c")):
+        continue
+    for _line in io.open(_os.path.join(ALIAS_DIR, _fn), encoding="latin-1", errors="replace"):
+        m = re.match(r"\s*#define\s+(\w+)\s+.*?\b(\w+)\s*\+\s*(0x[0-9A-Fa-f]+|\d+)", _line)
+        if not m:
+            continue
+        base = ours.get(m.group(2).upper()) or ours.get("_" + m.group(2).upper())
+        if base is None or base[0] != dgroup_seg:
+            continue
+        delta = int(m.group(3), 0)
+        ours_by_alias.setdefault(key(m.group(1)), []).append((base[1] + delta, m.group(1)))
 for k in ours_by_key:
     ours_by_key[k].sort()
 for k in ours_by_loose:
     ours_by_loose[k].sort()
 for k in ours_by_variant:
     ours_by_variant[k].sort()
+for k in ours_by_alias:
+    ours_by_alias[k].sort()
 
 matched = []
 unmatched = []      # (off, name, reason)
@@ -172,7 +196,8 @@ for off, name in orig:
     had = False
     for tbl, kk in ((ours_by_key, k),
                     (ours_by_loose, loose_key(name)),
-                    (ours_by_variant, variant_key(name))):
+                    (ours_by_variant, variant_key(name)),
+                    (ours_by_alias, k)):
         cands = list(tbl.get(kk, ()))
         if not cands:
             continue
