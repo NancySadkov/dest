@@ -1334,3 +1334,73 @@ So the next attempt must either (a) clear the halt with `run` and arm `step` in 
 (b) avoid stepping altogether: arm `until` on the intermediate addresses of one *specific* allocation by
 first running the six earlier allocations normally, then arming 0xF30D (grow entry, 0x122D), 0xF650 (sbrk
 failure, 0x1570) and 0xF572 (sbrk commit, 0x1492) for the seventh only, reading AX/DX at each hit.
+
+## Traced: sbrk refuses the extension and `commit` is never called
+
+Instrumenting the whole path with `bplog` (correct linears: the CRT helpers are in `_TEXT`, so
+`0x8230 + offset`, not in OVC17) gives the complete sequence.  The three successful large allocations all
+walk `grow -> sbrk -> commit -> after farmalloc`:
+
+```
+farmalloc call  [sp]=1D0F    AX=0001
+grow 122D       AX=11D2                    ; need in paragraphs
+sbrk 1547       AX=1D20                    ; need in bytes
+commit 1492     AX=50E0                    ; the old brklvl segment
+after farmalloc AX=0004 DX=50E0
+
+farmalloc call  [sp]=3650
+grow 122D       AX=0366
+sbrk 1547       AX=3660
+commit 1492     AX=62B2
+after farmalloc AX=0004 DX=62B2
+
+farmalloc call  [sp]=C000
+grow 122D       AX=0C01
+sbrk 1547       AX=C010
+commit 1492     AX=6618
+after farmalloc AX=0004 DX=6618
+```
+
+The failing 256-byte request stops **inside `sbrk`**, before `commit`:
+
+```
+farmalloc call  [sp]=0100    AX=0000
+grow 122D       AX=0011                    ; 0x11 paragraphs
+sbrk 1547       AX=0110                    ; 0x110 bytes
+sbrk fail 1570  AX=0000 DX=0011            ; sbrk's own failure exit
+grow fail 1283  AX=FFFF DX=FFFF            ; grow returns -1
+after farmalloc AX=0000 DX=0000
+fmOutOfMemory   ...
+```
+
+So the DOS resize is **never attempted**: `sbrk` jumps to its failure exit at 0x1570 before the
+`call 0x1492` commit at 0x15BE.  `sbrk`'s checks are
+
+```
+1564 cmp dx,0xf / 1567 jl 0x1578 / 1569 jg 0x1570    ; new address must fit in 20 bits
+156B cmp ax,0xffff / 156E jbe 0x1578
+1596 call 0x6ef / 1599 jb 0x1570                     ; new < __heapbase -> fail
+15A6 call 0x6ef / 15A9 ja 0x1570                     ; new > __heaptop  -> fail
+```
+
+and at the OOM halt `__heapbase = 2CFA:0000`, `__brklvl = 721D:0000`, `__heaptop = 9FFF:0000`, so a
+0x110-byte extension to 0x722E0 lies inside both bounds and none of these tests should fire.
+
+The log also shows `sbrk` failing once *immediately after* the 0xC000 allocation and then succeeding again
+through `farmalloc`'s init path (0x11C9, return addresses 0x11EF and 0x1208):
+
+```
+sbrk 1547   AX=6618 DX=0006   [sp]=11EF
+sbrk fail   AX=27CE DX=0E15   [sp]=7FC5      <- fails with a large new address
+sbrk 1547   AX=0040 DX=FFFF   [sp]=1208
+commit 1492 AX=7219 DX=0000   [sp]=15C7      <- then succeeds and sets brklvl = 0x7219
+```
+
+so the break ends up at 0x7219 through the *init/alignment* path, and the very next request cannot extend
+it.  The state `sbrk` compares against is therefore inconsistent by the time of the palette allocation,
+not merely short of memory.
+
+Next: capture the four words `sbrk` compares (`__heapbase` 0x87/0x89, `__heaptop` 0x8F/0x91 and the
+computed new value) at the `sbrk fail` hit itself - i.e. `bplog` cannot show them, but `until 0x9777`
+(sbrk entry) on the failing call followed by peeking DGROUP and [bp+4]/[bp+6] gives all of them at the
+moment of the comparison.
