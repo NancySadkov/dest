@@ -1150,3 +1150,33 @@ that give VROOMM an extended/expanded-memory swap area, so as long as they are s
 Also confirmed this turn: dropping `O18.OBJ` from `OVERLAY_RESIDENT` (load image 147,712 -> 143,312) makes
 execution reach only call #10 instead of #17, so O18 residency is still required and is not a lever for the
 footprint.
+
+## The missing calls are real, and _OvrInitExt succeeds when it runs
+
+Two checks settle the open question from the previous section.
+
+**1. The harness cannot be blamed.** `harness_cpu_hook()` is called once per emulated instruction from
+`core_normal.cpp:163` (`LOADIP; if (harness_cpu_active()) harness_cpu_hook();`) and the hook computes
+`lin = SegPhys(cs) + reg_eip` fresh every time.  There is no window after a far jump that it can miss, so
+the absence of records at 0xBB4E / 0xBB60 / 0xBB6E / 0xBB71 is real: those instructions do not execute.
+
+**2. When the same calls are reached, they work.**  As an experiment the two statements were repeated
+immediately after `ovr_init_base()` - the point where execution demonstrably resumes - and traced:
+
+```
+new lcall Ext   0B62:055E  AX=0200
+post Ext        0B62:0563  AX=0000 DX=001C     <- _OvrInitExt(0,0) returned 0 = success
+new lcall Ems   0B62:056C  AX=0000
+post Ems        0B62:0571  AX=FFFF DX=001C     <- _OvrInitEms(0,0,0) returned 0xFFFF = no EMS
+```
+
+So extended memory is available and `_OvrInitExt` would succeed if `init_game` started at 0x052E.  The
+duplicate run also shows the hook *does* record those exact addresses, which independently confirms point 1.
+
+The experiment was then reverted because repeating the calls is not equivalent to the original: with them
+present the run stops **earlier** - `init_grayscale_palette` (now at 0x033F:0x26C4) is never entered - so
+the overlay manager's state at that point is already established and re-initialising it is harmful.
+
+That leaves the entry-offset inconsistency as the single blocking defect: `main` executes
+`lcall 0x705,0x1ff`, the live stub reads `ea 2e 05 62 0b` (`ljmp 0B62:052E`), the bytes at `0B62:052E` are
+the file's `enter 2,0`, and yet the first instruction of that function observed to execute is `0B62:0556`.
