@@ -27,6 +27,29 @@ if "--max" in sys.argv:
 
 IMG = open("audit/dgroup_2410.bin", "rb").read()
 
+# ---- our linked DGROUP image ---------------------------------------------------------------
+# Most rows are compared through our declarations, but a few objects are only reachable as raw
+# bytes at their address (an alias that overruns its base object, or a name we spell differently).
+# The linked image is the ground truth for "is the same data at the same place", so it is loaded
+# as a last resort.
+OUR_IMG = None
+OUR_DGROUP_OFF = None
+try:
+    _exe = open("tmp/buildsrc/REBUILT.EXE", "rb").read()
+    _hdr = struct.unpack("<H", _exe[8:10])[0] * 16
+    _dseg = None
+    for _line in io.open("tmp/buildsrc/REBUILT.MAP", encoding="latin-1", errors="replace"):
+        if "G=DGROUP" in _line:
+            _m = re.match(r"^\s*([0-9A-Fa-f]{4}):", _line)
+            if _m:
+                _dseg = int(_m.group(1), 16)
+            break
+    if _dseg is not None:
+        OUR_IMG = _exe
+        OUR_DGROUP_OFF = _hdr + _dseg * 16
+except OSError:
+    pass
+
 ESC = {"n": 10, "r": 13, "t": 9, "0": 0, "\\": 92, '"': 34, "'": 39,
        "a": 7, "b": 8, "f": 12, "v": 11}
 
@@ -401,6 +424,7 @@ rows = list(csv.DictReader(io.open("audit/dgroup_data.csv", encoding="utf-8",
 
 seen = {}
 same = differ = missing = 0
+addr_matched = 0        # counted inside `same`, reported separately for transparency
 renamed = 0
 startup = 0
 settled = 0
@@ -438,6 +462,22 @@ def is_text_at(off):
             return n >= 2
         n += 1
     return n >= 2
+
+
+def by_address(off, length, want):
+    """The same bytes at the same DGROUP offset in our linked image, or None.
+
+    Some objects are only reachable as raw bytes: a macro alias that overruns its base object, or a
+    name we spell differently.  Comparing the linked image at the original's offset is exactly the
+    functional-parity criterion.
+    """
+    if OUR_IMG is None or OUR_DGROUP_OFF is None:
+        return None
+    start = OUR_DGROUP_OFF + off
+    if start + length > len(OUR_IMG):
+        return None
+    got = OUR_IMG[start:start + length]
+    return got if (got == want or got[:len(want)] == want) else None
 
 
 def points_only_into_strings(want):
@@ -497,6 +537,11 @@ for row in rows:
         elif length == 4:
             got = struct.pack("<I", v & 0xFFFFFFFF)
         else:
+            got = by_address(off, length, want)
+            if got is not None:
+                addr_matched += 1
+                same += 1
+                continue
             missing += 1
             missing_list.append((off, name, length))
             continue
@@ -520,6 +565,12 @@ for row in rows:
             settled += 1
             settled_list.append((off, name, length))
             continue
+        # last resort: the same bytes at the same DGROUP address in our linked image
+        got = by_address(off, length, want)
+        if got is not None:
+            addr_matched += 1
+            same += 1
+            continue
         missing += 1
         missing_list.append((off, name, length))
         continue
@@ -540,6 +591,7 @@ print("recovered (renamed):%d" % renamed)
 print("startup-owned:      %d" % startup)
 print("settled strings:    %d   (the deleted DGROUP string arrays)" % settled)
 print("settled ptr tables: %d   (far pointers into those strings)" % settled_ptrs)
+print("matched by address: %d   (identical bytes at the same DGROUP offset)" % addr_matched)
 print("genuinely missing:  %d" % missing)
 print("accounted for:      %d of %d   (renamed is a subset of identical)"
       % (same + differ + startup + settled + settled_ptrs + missing, len(rows)))
