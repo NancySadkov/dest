@@ -1,0 +1,72 @@
+# Why the flat build cannot reach `_INIT_BUFFERS`
+
+Measured 2026-12-02 on the default (flat) link, `REBUILT.EXE` load image 500,544 bytes,
+66 modules, `LINK.LOG` 0 errors.
+
+## The numbers
+
+Turbo C keeps its far-heap control words in DGROUP:
+
+```
+0x87 __heapbase (offset, segment)   0x8b __brklvl   0x8f __heaptop
+```
+
+Startup stores the offset halves at 0x87/0x8b/0x8f and the segment halves at 0x89/0x8d/0x91, so the
+segment words are the ones that move; reading only the offset word shows 0 and is misleading.
+
+`tmp/probe_heap2.py` reads all three pairs:
+
+```
+boot   heapbase=7BEF:0000 brklvl=7C13:0000 heaptop=9FFF:0000
+       used 576 bytes, free 147,136 bytes
+
+end    heapbase=7BEF:0000 brklvl=9D8D:0000 heaptop=9FFF:0000   ("Error 20")
+       used 137,696 bytes, free 10,016 bytes
+```
+
+The allocation that cannot be satisfied is `fmReadIntoHimem`'s staging buffer:
+
+```
+_STSHALLOC 0xC000  <- _FMREADINTOHIMEM+0xDC
+```
+
+`0xC000` = 49,152 bytes.  At the failure point there are **10,016** bytes free - a shortfall of
+~39 KB.  The game stops earlier, in `stshAlloc`'s own out-of-memory path (`stExit(0x14)`, screen
+"Error 20"), because the arena cannot find a contiguous block of that size.
+
+## Why moving data out of DGROUP does not help
+
+`__heapbase` is 0x7BEF, i.e. roughly 21 KB *past* the end of the DGROUP segment (0x66BE), and
+`__heaptop` is the top of the DOS memory block (0x9FFF).  The heap therefore starts above the whole
+resident image, not at the end of DGROUP's used bytes.  Shrinking DGROUP only moves bytes from one
+part of the image to another.
+
+This was measured, not assumed.  Moving six large objects that the original keeps in their own
+segments (`StshNames` 2176, `GRecords` 900, `GTileRecords` 512, `GLeaderSheets` 320, `MiceSaveBuf`
+289, `GfxRndBytes` 256 - 4,453 bytes total) out of DGROUP with the `far far` form:
+
+```
+DGROUP data end        0xB2F8 -> 0xA192     (-4,454, as expected)
+REBUILT.EXE            500,544 -> 505,150   (+4,606: the objects became separate,
+                                             paragraph-aligned, file-backed segments)
+free heap at failure   10,016 -> 7,840      (-2,176: the heap starts above the image)
+```
+
+`diff_dgroup`, `compare_state` (787 identical / 0 different) and `grep_checks` were unchanged by the
+move, so it bought nothing and cost heap; it was reverted.
+
+## Consequence
+
+Reaching `_INIT_BUFFERS` requires the resident image to shrink by ~39 KB.  The only mechanism that
+does that is the original's overlay structure: the reference `STRONG.EXE` has a 128,032-byte DOS
+load image and keeps the remaining ~383 KB as VROOMM overlays.  With the overlay link the image is
+118-137 KB, which leaves the ~490 KB heap the game expects.
+
+That is why the overlay build is the only route to `_INIT_BUFFERS` / `GUnitCount`, and why it is
+currently parked: on `WITH_OVERLAY=1` the run stops in VROOMM ("Runtime overlay error") while
+reloading module O20, or bounces between `0x0040:1DB0` (`FF FF FF FF`) and an `iret` at
+`0x4CCE:000F`.  VROOMM's own state word is `[0x10]=0x01` (initialised, non-EMS) and
+`_OvrInitExt(0,0)` returns 0, so the manager is up; the failure is inside the library's swap path.
+
+Per AGENTS.md the VROOMM runtime is the toolchain's business, so the flat build's heap ceiling is
+not something to chase further by reshuffling data.
