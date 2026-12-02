@@ -284,6 +284,11 @@ DW IdBMHD = { 0x4D42, 0x4448 };
 DW IdBODY = { 0x4F42, 0x5944 };
 DW IdCMAP = { 0x4D43, 0x5041 };
 DW IdPBM_ = { 0x4250, 0x204D };
+/* 031a..033e: the two stash printf formats ("N %d W %u s %u \r" and
+   "Filename %d %s  \r") plus their padding.  The export dropped them, and Turbo C pools the
+   copies our code actually references at the end of DGROUP (0x6266), so the original's inline
+   bytes are restored here; without them GErrorStrings started 36 bytes early. */
+uint8_t dgroupStrings_031A[36] = "N %d W %u s %u \r\0Filename %d %s  \r\0";
 /* 032b: 19 bytes - the image carries one padding NUL after the literal */
 char far *GErrorStrings[5] = { (char far *)"Bad 'game.cfg' file. Please reconfigure.", (char far *)"Cannot find sound card.", (char far *)"Cannot find music card.", (char far *)"Cannot create configuration file.  Stronghold aborted.", (char far *)"Mouse error." };
 /* 0352: "Bad 'game.cfg' file. Please reconfigure." (41 bytes) */
