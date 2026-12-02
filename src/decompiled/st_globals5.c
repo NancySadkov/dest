@@ -434,11 +434,11 @@ far_t GSPEmpty = { 0x272B, 0x2410 };
 /* 26ad: a prompt rectangle (10-byte brect_t) */
 brect_t promptRect = { 0x16, 0x1D, 0xDE, 0x27, 0xA000 };
 /* 26b7: eight FAR pointers (4 bytes each) */
-char far *GMenuStrings[8] = { (char far *)"New Game", (char far *)"Save Game",
-     (char far *)"Load Game", (char far *)"Delete Game", (char far *)"Quit Game",
-     (char far *)"Message Delay", (char far *)"Great Achievements", (char far *)"Begin Play" };
+/* the initialisers address the restored strings, not a second pooled copy */
+char far *GMenuStrings[8] = { (char far *)(dgroupStrings_2749 + 0xA2), (char far *)(dgroupStrings_2749 + 0xAB), (char far *)(dgroupStrings_2749 + 0xB5), (char far *)(dgroupStrings_2749 + 0xBF), (char far *)(dgroupStrings_2749 + 0xCB), (char far *)(dgroupStrings_2749 + 0xD5), (char far *)(dgroupStrings_2749 + 0xE3), (char far *)(dgroupStrings_2749 + 0xF6) };
 /* 26d7: two FAR pointers */
-char far *GYesNo[2] = { (char far *)"Yes", (char far *)"No" };
+/* the initialisers address the restored strings, not a second pooled copy */
+char far *GYesNo[2] = { (char far *)(dgroupStrings_2749 + 0x101), (char far *)(dgroupStrings_2749 + 0x105) };
 uint16_t GSeed = 0x0000;
 /* 26e1: the code uses SeedHi as a scalar, but the original symbol spans 22
    bytes (the seed table), so the remaining 20 bytes are kept verbatim. */
@@ -1068,7 +1068,8 @@ uint8_t dgroupString_45A3[21] = {
     0x72, 0x6F, 0x72, 0x20, 0x25, 0x73, 0x20, 0x0D, 0x00,
 };
 undefined1 MsgShown = 0x00;
-char far *PlaceErrPtrs[3] = { (char far *)"Strongholds cannot be placed on rivers.", (char far *)"Strongholds cannot be placed over seas.", (char far *)"The ground is too steep.." };
+/* the initialisers address the restored strings, not a second pooled copy */
+char far *PlaceErrPtrs[3] = { (char far *)(dgroupStrings_45C5 + 0x5A), (char far *)(dgroupStrings_45C5 + 0x82), (char far *)(dgroupStrings_45C5 + 0xAA) };
 /* 45c5..4756: the stronghold placement-error messages - "View %s.", "Place %s.",
    "View %s. (Cannot place)", "Create baron or baroness.", "Create party member.",
    "Strongholds cannot be placed on rivers." ... "The ground is too steep..",
@@ -1175,7 +1176,8 @@ uint8_t dgroupStrings_4802[292] = {
 };
 undefined1 Cancelled = 0x00;
 far_t GAlignmentsNames[3] = { { 0x4B6F, 0x2410 }, { 0x4B76, 0x2410 }, { 0x4B7E, 0x2410 } };
-char far *far_t_ARRAY_2410_4933[2] = { (char far *)"Male", (char far *)"Female" };
+/* the initialisers address the restored strings, not a second pooled copy */
+char far *far_t_ARRAY_2410_4933[2] = { (char far *)(dgroupStrings_4B6F + 0x17), (char far *)(dgroupStrings_4B6F + 0x1C) };
 /* 493b: a clip rectangle (10-byte brect_t) */
 brect_t panelClipRect = { 0x0C, 0x63, 0xDE, 0x96, 0xA000 };
 far_t GStatsLabels[6] = { { 0x4B92, 0x2410 }, { 0x4B96, 0x2410 }, { 0x4B9A, 0x2410 }, { 0x4B9E, 0x2410 },
@@ -1192,13 +1194,15 @@ uint8_t classStatTable1[7] = { 0x00, 0x01, 0x02, 0x03, 0x00, 0x00, 0x00 };
 /* 49e4: three class stat bytes */
 uint8_t classStatTable2[3] = { 0xFF, 0xFF, 0xFF };
 far_t GAlignmentString = { 0xFFFF, 0x301 };
-char far *RankReqMsgPtrs[3] = { (char far *)"A LAWFUL leader must achieve the rank of EMPEROR.", (char far *)"A NEUTRAL leader must destroy all enemies and achieve the rank of EMPEROR.", (char far *)"A CHAOTIC leader must destroy all enemies." };
+/* the initialisers address the restored strings, not a second pooled copy */
+char far *RankReqMsgPtrs[3] = { (char far *)(dgroupStrings_4B6F + 0x2D2), (char far *)(dgroupStrings_4B6F + 0x304), (char far *)(dgroupStrings_4EBE + 0x0) };
 far_t menuHighlightTable[5] = { { 0x4EE9, 0x2410 }, { 0x4F1D, 0x2410 }, { 0x4F62, 0x2410 }, { 0x4F8F,
      0x2410 }, { 0x4F92, 0x2410 } };
 /* 4a0b: seven class limits */
 uint8_t classLimitTable[7] = { 0x08, 0x04, 0x06, 0x04, 0x08, 0x06, 0x06 };
 DW TimerSeed = { 0x0, 0x0 };
-char far *GKeepDiscardStrings[4] = { (char far *)"Keep", (char far *)"Discard", (char far *)"Place", (char far *)"Continue" };
+/* the initialisers address the restored strings, not a second pooled copy */
+char far *GKeepDiscardStrings[4] = { (char far *)(dgroupStrings_4FB1 + 0x10), (char far *)(dgroupStrings_4FB1 + 0x15), (char far *)(dgroupStrings_5063 + 0x0), (char far *)(dgroupStrings_5063 + 0x6) };
 unk01_t GStructures[30] = { { 0x17, 0x0, { 0x5155, 0x2410 } }, { 0x1D, 0x1, { 0x515C, 0x2410 } }, { 0x19,
      0x1, { 0x5165, 0x2410 } }, { 0xE, 0x1, { 0x516E, 0x2410 } }, { 0x16, 0x1, { 0x5174, 0x2410 } },
      { 0x15, 0x0, { 0x517C, 0x2410 } }, { 0x8, 0x1, { 0x5189, 0x2410 } }, { 0x3, 0x1, { 0x5191, 0x2410 } },

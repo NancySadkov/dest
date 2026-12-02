@@ -1002,3 +1002,4 @@ extern uint8_t dgroupStrings_8436[];
 extern uint8_t dgroupStrings_84CC[];
 extern uint8_t dgroupStrings_88BD[];
 extern uint8_t dgroupStrings_74AC_high[];
+extern uint8_t dgroupStrings_2749[];
