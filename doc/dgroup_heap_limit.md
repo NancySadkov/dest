@@ -1105,3 +1105,48 @@ our overlay build   : 147,712 bytes   (+19,680)
 That is the concrete target: bring the resident image back toward 128 KB (or stop keeping modules
 resident that the original swaps) and the far heap will have room for the palette buffer, which is the
 only thing between us and `_INIT_BUFFERS`.
+
+## The 188 KB gap is VROOMM's conventional cache, and init_game's first three calls are skipped
+
+The original and our build were both measured with the same Turbo C far-heap variables:
+
+```
+                 heapbase      brklvl      heaptop
+original        26BE:0000    9FFE:0000    9FFF:0000     (PSP 0813)
+our overlay     2CFA:0000    721D:0000    9FFF:0000
+```
+
+The original's break reaches the very top (0x9FFE of 0x9FFF): its whole conventional memory is the C far
+heap, so `farmalloc(0x100)` always succeeds.  Ours stops at 0x721D - exactly 0x2DE2 paragraphs = 187,138
+bytes short.  That withheld region is the overlay manager's conventional swap cache: because VROOMM did not
+get an XMS/EMS buffer it took conventional memory, which is why the stash's ~137 KB then leaves nothing for
+the 256-byte palette buffer.
+
+**Why VROOMM has no external buffer: `_OvrInitExt` and `_OvrInitEms` never execute.**  A CS-transition log
+(which does not depend on the bplog harness) shows every transition caused from O09's segment 0x0B62.  The
+first init_game-site entry in that list is
+
+```
+CS 0B62 -> 0823  caused by lin 0BB7E  CS:0B62 EIP:055E  bytes 9A 5B 0E 23    (the stshAlloc lcall)
+```
+
+and there is **no** transition from EIP 0x053B (`lcall _OvrInitExt`) or 0x0549 (`lcall _OvrInitEms`) or
+0x0551 (`lcall ovr_init_base`).  Likewise `bplog` and a halting `until` at 0xBB4E (the `enter 2,0` at
+0x033F:052E) never fire, while 0xBB76 (0x0556) does.  So `init_game` starts executing at **0x0556** - the
+instruction after `ovr_init_base` - skipping its first three statements.
+
+The live stub still says the entry is 0x052E, and O09's bytes are the file's:
+
+```
+stub 0705:01FF  file ea 2e 05 3f 03    ram ea 2e 05 62 0b   (relocated to O09 at 0B62:052E)
+O09  0B62:052E  file c8 02 00 00 56 6a 00 6a 00 6a 00 6a   ram identical
+```
+
+so the `ljmp` targets 0x0B62:0x052E but execution is observed continuing at 0x0556.  That inconsistency is
+the next thing to resolve, and it matters directly: `_OvrInitExt(0,0)` / `_OvrInitEms(0,0,0)` are the calls
+that give VROOMM an extended/expanded-memory swap area, so as long as they are skipped the far heap stays
+187 KB short and `init_grayscale_palette` cannot get its palette buffer.
+
+Also confirmed this turn: dropping `O18.OBJ` from `OVERLAY_RESIDENT` (load image 147,712 -> 143,312) makes
+execution reach only call #10 instead of #17, so O18 residency is still required and is not a lever for the
+footprint.
