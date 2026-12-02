@@ -294,3 +294,66 @@ Next: identify the module.  Its body's instruction boundaries at 0x4E5 are known
 bytes ...), which is a fingerprint that can be matched against the `:OVY` bodies once the overlay map is
 regenerated (`WITH_OVERLAY=1 python scripts/link_standalone.py`), naming the `ovc*.c` file that owns the
 callee; then its epilogue can be checked for the missing BP restore.
+
+## Correction: BP is corrupted by a misaligned `add bp,cx`, not by a callee
+
+The previous section concluded that the set-up's first call returns with `BP` clobbered.  That is wrong.
+Image 0x3FC5 is **the second byte of an instruction**:
+
+```
+3FC2  0B C0        or  ax,ax
+3FC4  75 03        jne 0x3FC9          <- 0x3FC5 is the displacement byte 0x03
+3FC6  E9 .. ..     jmp 0x40F1
+3FC9  6A 02        push 2
+3FCB  9A .. .. ..  lcall 0x5EB:0x4A8
+```
+
+Decoding from 0x3FC5 gives `03 E9` = **`add bp,cx`**, and that is exactly the arithmetic observed:
+
+```
+BP at the (misaligned) entry   0x0F74
+BP right after it              0xAE7A        difference 0x9F06 = CX
+```
+
+The segment trace of the entered region recorded offsets 0x3FC5, 0x3FC7, 0x3FC9, 0x3FCB - precisely the
+misaligned path `add bp,cx` -> (two more bytes) -> `push 2` -> `lcall`.  So the call at 0x3FCB was
+executed *after* BP was already destroyed; no callee caused it, and the earlier "post 3FCB BP=AE7A" record
+simply observed the result of the misaligned instruction.
+
+The boot-armed trace (`tracerange BE00 BE60`, armed before the configuration prompt) confirms the real
+prologue at image 0x3BD4 executes **0 times**, so control reaches 0x3FC5 without the function ever being
+entered properly.
+
+How control gets there, from the same cslog:
+
+```
+79899  CS 2C0B -> 2A7B  lin 2C402  CS:2C0B EIP:0352  bytes CB 55 8B EC
+79900  CS 2A7B -> 0823  lin 2B57E  CS:2A7B EIP:0DCE  bytes 9A EF 1C 23   lcall 0x823:0x1CEF (close)
+79901  CS 0823 -> F000  lin 09F4F  CS:0823 EIP:1D1F  bytes CD 21 72 0C   INT 21h (AH=3E)
+79903  CS 0823 -> 2A7B  lin 09F46  CS:0823 EIP:1D16  bytes CB 55 8B EC   close() retf, normal
+79904  CS 2A7B -> 0823  lin 2ADE2  CS:2A7B EIP:0632  bytes 9A A0 11 23   lcall 0x2311:0x11A0
+79905  CS 0823 -> 0E0E  lin 0C1FB  CS:0823 EIP:3FCB  bytes 9A A8 04 0E   the lcall at 0x3FCB
+```
+
+`close()`'s return into the module is normal (the caller lives there).  The module's own `lcall` at
+0x2A7B:0x0632 is recorded with the link-time operand `0x2311:0x11A0`, but the first instruction observed in
+segment 0x823 afterwards is the misaligned 0x3FC5, so the far call does not land where the operand says.
+
+The value that ends up in `BP` and in the code address is `0x3FC5`, which in DGROUP is
+`StshNamePool + 0x1549` - a *data* offset.  Two data values (`0x3FC5` and `0xAE7A`) are therefore being
+used as code/frame addresses, which points at a pointer computed from the wrong symbol rather than at the
+overlay runtime.
+
+### Negative results worth keeping
+
+* **Module fingerprinting by segment offset does not work.**  The traced entry offset 0x4E5 within segment
+  0x2A7B does not correspond to offset 0x4E5 of any `:OVY` body (best boundary match 5/12 across all 50
+  modules): VROOMM copies modules into a shared swap segment, so segment offsets are not module offsets.
+* **Stack write watches are saturated after the crash.**  Watching the return slot (linear 0x2A6F4) only
+  reports single-byte writes from `cs=4E5F ip=0028` with ascending values - the post-crash execution of
+  data with a wandering `SP` - so it cannot identify the writer of a pre-crash value.
+
+Next: disassemble the resident function actually reached by the module's `lcall` at 0x2A7B:0x0632.  Its
+observed first instruction is the misaligned 0x3FC5, and the only way to arrive there inside segment 0x823
+without a CS change is a near transfer from that function, so the resident code around 0x11A0 and whatever
+it calls must contain a `call`/`jmp` whose target is 0x3FC5 (a data offset) instead of the intended one.
