@@ -72,3 +72,48 @@ Next: catch the transfer into `F0A0:2060D`.  `bplog` on the instruction address 
 last in-game instruction before the reset, at `CS=3B27 EIP=0x0203`) plus a `tracerange` of that
 overlay's code will show whether it is another misaligned entry (as with `read`) or a far call through
 a pointer built from an integer.
+
+## The reset chain, instruction by instruction
+
+The instrumented emulator reports the exception that escalates to the reset:
+
+```
+LOG: UD#1 CS=9E8B CSbase=9e8b0 EIP=4cc6 bytes=ffffffffffffffff ...
+LOG: UD#2 CS=4E5F CSbase=4e5f0 EIP=39 bytes=08094e630e4e6300164e600001344c05
+LOG: CPU_Exception: Exception 6 already in progress, triggering double fault instead
+```
+
+and `cslog` shows what put the CPU there:
+
+```
+422038  CS 0823 -> 9E8B  caused by lin 0C5AC  CS:0823 EIP:437C  bytes CB 55 8B EC
+422039  CS 9E8B -> 4E5F  caused by lin A3576  CS:9E8B EIP:4CC6  bytes FF FF FF FF
+```
+
+So the sequence is:
+
+1. a `retf` at `0823:437C` (image offset `0x437C`) pops **segment 0x9E8B** as its return segment;
+2. execution continues at `9E8B:4CC6`, i.e. linear `0xA3576` - above video RAM, in `0xFF` fill - which is
+   an invalid opcode (#UD, exception 6);
+3. exception 6 while exception 6 is already being handled -> double fault -> triple fault -> reset to
+   `FFFF:0000`.
+
+The `retf` is the epilogue of the map generator in `O09_SEG` (map segment `0x33CC`, module `O09.C`):
+
+```
+4361 inc si / cmp si,0x92 / jae ...     ; the 146 x 58 terrain loop
+4350 mov bx,[0x89c3]                     ; GUnitGrid - only the OFFSET is loaded
+4354 add bx,ax / ... / mov word ptr es:[bx],0
+4374 nop / push cs / call 0x59f6
+4379 pop di / pop si / leave / retf
+```
+
+`0x9E8B` is a terrain/tile value, so the frame was smashed by the loop's own writes: the grid store uses
+`es:[bx]` with `bx` taken from `[0x89c3]` (the low word of the `GUnitGrid` far pointer) and relies on `ES`
+having been set elsewhere.  If `ES` is left at a wrong value - or the index runs past the grid - the
+writes land in the stack frame, replacing the saved return address, and `leave`/`retf` then return to a
+tile value.
+
+Next: disassemble the map generator from its real entry, confirm where `ES` is loaded for the
+`GUnitGrid` stores (the segment half is at `[0x89c5]`), and check the loop bounds against the grid's
+declared `short[148][60]`.
