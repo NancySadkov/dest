@@ -48,6 +48,7 @@ R_HDR = struct.unpack("<H", ours[8:10])[0] * 16
 publics = {}
 pat = re.compile(r"^\s*([0-9A-Fa-f]{4}):([0-9A-Fa-f]{4})\s+(?:idle\s+)?(\S+)\s*$")
 bss_ranges = []
+code_segs = set()
 dgroup_seg = None
 for line in io.open(MAP, encoding="latin-1", errors="replace"):
     if dgroup_seg is None and "G=DGROUP" in line:
@@ -64,6 +65,11 @@ for line in io.open(MAP, encoding="latin-1", errors="replace"):
     if m:
         seg = int(m.group(1), 16)
         bss_ranges.append((seg, int(m.group(2), 16), int(m.group(2), 16) + int(m.group(3), 16)))
+        continue
+    #   SEG:OFS  LEN C=CODE S=...
+    m = re.match(r"^\s*([0-9A-Fa-f]{4}):([0-9A-Fa-f]{4})\s+[0-9A-Fa-f]+\s+C=CODE\b", line)
+    if m:
+        code_segs.add(int(m.group(1), 16))
 
 
 def is_bss(seg, ofs):
@@ -136,6 +142,10 @@ def ours_bytes(name, length, want_seg=None, want_ofs=None):
     if s:
         if is_bss(*s):
             return b""
+        if s[0] in code_segs:
+            # a same-named *function* (e.g. the audit's `MiceSaveArea` blob vs our
+            # `miceSaveArea` routine); the data object is a different thing
+            return None
         off = R_HDR + s[0] * 16 + s[1]
         return ours[off:off + length]
     a = alias.get(name.upper())
@@ -157,6 +167,25 @@ def pointer_only(a, b):
         if a[i:i + 2] != b[i:i + 2]:
             return False
     return any(a[i:i + 4] != b[i:i + 4] for i in range(0, len(a), 4))
+
+
+def normalize_segment_words(a, b):
+    """Blank segment words that differ only between the original's DOS load base and DGROUP.
+
+    The original's resident image stores DGROUP as segment 0x1410; a source initialiser in our tree
+    spells the same pointer as 0x2410.  That is a relocation, not data, and audit/fbov_relocs.csv
+    does not list every one (it covers the image's relocation table, not literals the compiler
+    folded).  Only the exact pair {0x1410, 0x2410} is normalised.
+    """
+    out_a, out_b = bytearray(a), bytearray(b)
+    n = min(len(a), len(b))
+    for i in range(n - 1):
+        wa = a[i] | (a[i + 1] << 8)
+        wb = b[i] | (b[i + 1] << 8)
+        if wa != wb and {wa, wb} <= {0x1410, 0x2410}:
+            out_a[i:i + 2] = b"\x00\x00"
+            out_b[i:i + 2] = b"\x00\x00"
+    return bytes(out_a), bytes(out_b)
 
 
 rows = [l.rstrip("\n").split("\t") for l in io.open(DATA, encoding="utf-8", errors="replace")]
@@ -181,31 +210,50 @@ for addr, block, typ, length_s, syms, _default in rows:
     o_off = O_HDR + (seg - O_BASE) * 16 + ofs
     want = orig[o_off:o_off + length]
 
+    # audit rows can alias several names onto one address (`AudioSeg;AudioFileIds`); the object is
+    # accounted for when any of them matches.
+    best = None            # (rank, name, want_m, got_m)  rank 0 identical, 1 reloc, 2 diff
+    any_missing = True
     for name in [s.strip() for s in syms.split(";") if s.strip()]:
         got = ours_bytes(name, length, seg, ofs)
         if got is None:
-            missing += 1
-            missing_list.append((addr, name, length))
-            break
+            continue
+        any_missing = False
         if got == b"":
-            # the object lives in BSS, whose image bytes carry no data
-            skipped += 1
-            skipped_list.append((addr, name))
+            best = (0, name, b"", b"")
             break
         want_m = mask_relocs(seg, ofs, want)
         got_m = mask_relocs(seg, ofs, got)
+        want_m, got_m = normalize_segment_words(want_m, got_m)
         if got_m == want_m:
-            same += 1
-        elif pointer_only(want_m, got_m):
-            reloc += 1
+            best = (0, name, want_m, got_m)
+            break
+        if best is None or best[0] > 1:
+            if pointer_only(want_m, got_m):
+                best = (1, name, want_m, got_m)
+            elif best is None or best[0] > 2:
+                best = (2, name, want_m, got_m)
+
+    if best is None:
+        missing += 1
+        missing_list.append((addr, syms, length))
+        continue
+    rank, name, want_m, got_m = best
+    if rank == 0:
+        if got_m == b"":
+            skipped += 1
+            skipped_list.append((addr, name))
         else:
-            diff += 1
-            n = min(len(want_m), len(got_m))
-            first = next((i for i in range(n) if want_m[i] != got_m[i]), 0)
-            diffs.append((addr, name, length, first,
-                          want_m[first:first + 8],
-                          got_m[first:first + 8] if first < len(got_m) else b"<short>"))
-        break
+            same += 1
+    elif rank == 1:
+        reloc += 1
+    else:
+        diff += 1
+        n = min(len(want_m), len(got_m))
+        first = next((i for i in range(n) if want_m[i] != got_m[i]), 0)
+        diffs.append((addr, name, length, first,
+                      want_m[first:first + 8],
+                      got_m[first:first + 8] if first < len(got_m) else b"<short>"))
 
 total = same + reloc + diff + missing
 print("data.tsv objects compared: %d   identical %d   relocation-only %d   DIFFERENT %d   no symbol %d   not in the original image %d"

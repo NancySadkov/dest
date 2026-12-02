@@ -3013,7 +3013,10 @@ undefined menuCursorY = 0x00;
 uint8_t menuItemRow[6] = { 0x0, 0x0, 0x0, 0x0, 0x0, 0x0 };
 uint16_t StshSprIndex = 0x0000;
 spr_t far *StshSprites = (void far *)(0x00000000UL + 0x0000UL);
-entity_t far *Entities = (void far *)(0x1ef40000UL + 0x10c0UL);
+/* 2000:d18e: NULL until ovc09_init.c assigns it `Entities = stshAlloc(33000)`.  The original's
+   image holds four zero bytes there, so the initialiser must be NULL; it used to point at
+   0x1ef4:10c0, which made the pointer non-zero before the game had allocated the entity array. */
+entity_t far *Entities = (entity_t far *)0;
 undefined DAT_2000_d190 = 0x00;
 far_t SprProjectiles = { 0x0, 0x0 };
 bool AgntFlag1 = 0;
