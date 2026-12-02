@@ -142,3 +142,47 @@ inside VROOMM's own state machine rather than in our code.
 
 Note also that the run needs the "ENTER: use previous configuration" prompt answered; a single key
 2.5 s after start is too early and leaves the build sitting at that prompt.
+
+## The original's heap, measured - and the allocation sizes it uses
+
+`scripts/probe_orig_heap.py` runs the *original* `game/STRONG.EXE` under the same DOSBox-X harness and
+reads Turbo C's heap pointers while its configuration menu is on screen.  DGROUP is located by
+searching conventional memory for three known DGROUP strings (`"Sound (1."` at 0x5f00,
+`"strong.sav"` at 0x5e30, `"Demo cancelled."` at 0x7165); all three resolve to the same segment, so the
+reading does not depend on which segment DS happens to hold.  The search uses the harness `dump`
+command because `peek` returns at most 64 bytes per call.
+
+```
+original   DS=1C33  heapbase=26BE:0000  brklvl=37E1:0000  heaptop=9FFF:0000
+           used at the configuration menu: 70,192 bytes
+           free:                          426,464 bytes
+           total heap capacity:           496,656 bytes
+rebuild    DS=66BE  heapbase=7BD5:0000  heaptop=9FFF:0000
+           free at boot:                  147,552 bytes
+           free at the failure:            10,432 bytes
+           total heap capacity:           148,128 bytes
+```
+
+So the original has ~348 KB more heap than the flat rebuild - the rebuild's resident image is 500,126
+bytes against the original's 128,032, and the heap starts above the image.
+
+## Is the 0xC000 staging request genuine, or does our stshInit over-allocate?
+
+Both halves check out in the original's own code, found by searching its binary for the immediate
+encodings Turbo C emits for these calls (`push 0 / push size`):
+
+```
+                                     original  rebuild
+stshAlloc(0x11d0f)  push 1,0x1d0f         2       1     (the original also reads 0x11d0f)
+stshAlloc(0x3650)   push 0,0x3650         1       1
+staging  0xc000     push 0,0xc000         2       2
+stshAlloc(0x1c)     push 0,0x1c           5       5
+```
+
+The 0xC000 request is the original's own (`fmReadIntoHimem`'s staging buffer), and every other
+allocation site in our `stshInit` uses the same size as the original's code.  Our start-up therefore
+does **not** allocate more than the original: it allocates the same ~136.6 KB (0x1c + 0x11d0f + 0x3650
++ 0xc000) that the original does, and the original succeeds only because it starts with 426 KB free
+instead of 147 KB.
+
+That leaves the resident image size as the single cause, which is the overlay link's job.
