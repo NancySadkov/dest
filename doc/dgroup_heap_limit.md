@@ -746,3 +746,37 @@ Verification from the rebuilt image (`_HEAPFREE` at 36AE:0702): the block header
 With `heapInit`, `heapValidate`, `heapAlloc`, `heapFreeSub` and now `heapFree` all restored, the stash heap
 no longer touches segment 0 on the allocate/free path.  17 wild-access lines remain, all in `heapRealloc`
 (6316:02A4..04E8) and `heapMalloc` (6316:04EC..0600).
+
+## heapMalloc restored - the allocator that hands out a split block's tail
+
+`heapMalloc` (6316:04EC..05A9) walks the same block chain as `heapAlloc` but returns the *end* of a split
+block, which is why its return value is `best:4` computed after advancing `best`:
+
+```
+04FA add ax,0x13 / adc dx,0 / 0500 mov cl,4 / lcall 0,0xa93   ; needP = (nbytes+0x13)>>4
+050E push si / call heapValidate / 0516 mov si,ax / 051A je 0542
+051C mov es,si / mov ax,es:[2] / mov [bp-6],ax                ; next
+0525 mov es,si / mov ax,es:[0] / mov [bp-8],ax                ; size
+052E cmp [bp-6],0 / jne 050e                                  ; in use -> next
+0534 cmp needP,[bp-8] / ja 050e                               ; too small -> next
+053C mov di,si                                                ; best = entry
+054C mov es,di / mov ax,es:[0] / mov [bp-4],ax                ; blkSize
+0555 mov es,di / mov ax,es:[8] / mov [bp-0xa],ax              ; self
+055E cmp needP,[bp-4] / jae 057d                              ; exact -> no split
+0566 mov es,di / sub ax,[bp-2] / mov es:[0],ax                ; best->size = blkSize-needP
+0572 mov [bp-0xa],di / 0575 add di,ax                         ; self = best, best += remainder
+057D mov es,di / mov ax,[bp-2] / mov es:[0],ax                ; best->size = needP
+0586 mov es,di / mov ax,[bp-0xa] / mov es:[2],ax              ; best->next = self
+058F push di / call heapFreeSub(best)
+0597 cmp di,[0x9266] / jae 05a1 / 059D mov [0x9266],di        ; HeapPtr
+05A1 mov dx,di / mov ax,4                                     ; return best:4
+```
+
+The recovered form selected and split through `*(long *)0x0` and `_DATA + 2`, so the walk and the split
+both corrupted the IVT; it is now ES-relative throughout.
+
+Verified in the rebuilt image (`_HEAPMALLOC` at 36AE:05D7): `mov ax,word ptr es:[0]`,
+`mov ax,word ptr es:[bx]`, `mov word ptr es:[0],ax` - the header is addressed through ES.
+
+Only `heapRealloc` (6316:02A4..04E8, 580 bytes, 17 labelled branch targets) still contains the ten
+remaining `*(T *)0x0` / `_DATA + 2` accesses.

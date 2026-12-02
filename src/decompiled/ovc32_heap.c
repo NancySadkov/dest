@@ -352,50 +352,68 @@ long * __cdecl16far heapRealloc(long *retStorage,long block,long nbytes)
 far_t * __cdecl16far heapMalloc(far_t *retStorage,uint32_t nbytes)
 
 {
-  long *plVar1;
-  long *plVar2;
-  far_t far *pfVar3;
-  uint16_t siArg;           /* the value the image leaves in SI */
-  uint16_t blockOfs;        /* the block offset heapValidate walks */
-  uint16_t freedOfs;        /* the offset handed to heapFreeSub */
-  long *diArg;              /* the left operand the image leaves in DI */
-  uint16_t bestBlock;       /* the last block that passed validation */
-  uint32_t argWord;         /* the caller's 32-bit argument */
-  uint16_t topWord;         /* the free-list head's high word */
-  uint8_t shiftArg;         /* the shift LXRSH_at_ is given */
-  
-  plVar2 = LXRSH_at_(diArg,CONCAT22((int)((ulong)argWord >> 0x10),siArg),
-                     shiftArg);
-  blockOfs = 0;
-  bestBlock = 0;
-  while( true ) {
-    blockOfs = heapValidate(blockOfs);
-    if (blockOfs == 0) break;
-    if ((*(int *)((int)(uint32_t *)&_DATA + 2) == 0) && (plVar2 <= (long *)*(uint *)0x0)) {
-      bestBlock = blockOfs;
-    }
+  uint16_t needP;           /* [bp-2]: (nbytes + 0x13) >> 4 */
+  uint16_t entry;           /* si: heapValidate walk */
+  uint16_t best;            /* di: the last block that fits */
+  uint16_t nextBlk;         /* [bp-6]: block->next */
+  uint16_t sizeBlk;         /* [bp-8]: block->size */
+  uint16_t blkSize;         /* [bp-4]: the chosen block's size */
+  uint16_t selfSeg;         /* [bp-0xa]: the chosen block's +8 word */
+
+  /* 6316:04EC..05A9:
+
+        04FA add ax,0x13 / adc dx,0 / 0500 mov cl,4 / 0502 lcall 0,0xa93   ; needP
+        050A xor si,si / 050C xor di,di                                    ; entry = best = 0
+        050E push si / call heapValidate / 0516 mov si,ax / 051A je 0542
+        051C mov es,si / mov ax,es:[2] / mov [bp-6],ax                     ; next
+        0525 mov es,si / mov ax,es:[0] / mov [bp-8],ax                     ; size
+        052E cmp [bp-6],0 / jne 050e                                       ; in use -> next
+        0534 mov ax,[bp-2] / cmp ax,[bp-8] / ja 050e                       ; too small -> next
+        053C mov di,si                                                     ; best = entry
+        0542 or di,di / jne 054c                                           ; none -> return 0
+        054C mov es,di / mov ax,es:[0] / mov [bp-4],ax                     ; blkSize
+        0555 mov es,di / mov ax,es:[8] / mov [bp-0xa],ax                   ; self
+        055E mov ax,[bp-2] / cmp ax,[bp-4] / jae 057d                      ; exact -> no split
+        0566 mov es,di / sub ax,[bp-2] / mov es:[0],ax                     ; best->size = blkSize-needP
+        0572 mov [bp-0xa],di / 0575 add di,ax                              ; self = best, best += remainder
+        057D mov es,di / mov ax,[bp-2] / mov es:[0],ax                     ; best->size = needP
+        0586 mov es,di / mov ax,[bp-0xa] / mov es:[2],ax                   ; best->next = self
+        058F push di / call heapFreeSub(best)
+        0597 cmp di,[0x9266] / jae 05a1 / 059D mov [0x9266],di             ; HeapPtr
+        05A1 mov dx,di / mov ax,4                                          ; return best:4
+
+     The recovered form selected through `*(long *)0x0` / `_DATA + 2`, i.e. segment 0, so the walk and
+     the split both corrupted the IVT.  Note this allocator hands out the *end* of a split block, which
+     is why it returns `best:4` after advancing `best`. */
+  needP = (uint16_t)((nbytes + 0x13) >> 4);
+  entry = 0;
+  best = 0;
+  for (;;) {
+    entry = heapValidate((int)entry);
+    if (entry == 0) break;
+    nextBlk = *(uint16_t far *)MK_FP(entry,2);
+    sizeBlk = *(uint16_t far *)MK_FP(entry,0);
+    if (nextBlk != 0) continue;
+    if (needP > sizeBlk) continue;
+    best = entry;
   }
-  if (bestBlock == 0) {
-    pfVar3 = (far_t far *)0x0;
+  if (best == 0) {
+    return (far_t *)0x0;
   }
-  else {
-    plVar1 = (long *)*(uint *)0x0;
-    freedOfs = bestBlock;
-    topWord = *(uint16_t *)((byte *)__C0_ASM_CopyRight + 4);
-    if (plVar2 < plVar1) {
-      *(int *)0x0 = (int)plVar1 - (int)plVar2;
-      freedOfs = (int)plVar1 + (bestBlock - (int)plVar2);
-      topWord = bestBlock;
-    }
-    *(uint16_t *)0x0 = (uint16_t)plVar2;   /* hand fix: 2-byte slot */
-    *(uint16_t *)((int)(uint32_t *)&_DATA + 2) = topWord;
-    heapFreeSub(freedOfs);
-    if (freedOfs < HeapPtr) {
-      HeapPtr = freedOfs;
-    }
-    pfVar3 = (far_t far *)__C0_ASM_CopyRight;
+  blkSize = *(uint16_t far *)MK_FP(best,0);
+  selfSeg = *(uint16_t far *)MK_FP(best,8);
+  if (needP < blkSize) {
+    *(uint16_t far *)MK_FP(best,0) = blkSize - needP;
+    selfSeg = best;
+    best = (uint16_t)(best + (blkSize - needP));
   }
-  return pfVar3;
+  *(uint16_t far *)MK_FP(best,0) = needP;
+  *(uint16_t far *)MK_FP(best,2) = selfSeg;
+  heapFreeSub(best);
+  if (best < HeapPtr) {
+    HeapPtr = best;
+  }
+  return (far_t *)MK_FP(best,4);
 }
 
 
