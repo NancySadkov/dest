@@ -419,3 +419,59 @@ A `retf` at 0x3836:0x0F6E pops `CS=0x0000`, so the next instruction comes from t
 That is the new frontier: the code at 0x3836 is an overlay module again, so the same method applies -
 dump the module while it is running, find the caller of the function that returns through 0x0F6E, and
 check its return address.
+
+## The next failure: O18's entity scan returns through a zeroed CS
+
+Halting at the `retf` (`until 0x392CE`) and capturing everything at that stop:
+
+```
+regs:  EAX=0 EBX=4 ECX=9F06 EDI=3FC5 EBP=0F74 ESP=0F74 EIP=0F6E CS=3836 DS=6794 SS=2978 ES=1588
+SS:0F74:  0FA2 0000 1C73 0004
+SS:0F76:  0000 1C73 0004 6397
+module bytes at 3836:0000 -> file image 0x3C180 = O18_SEG (O18.C / ovc18_leaderview.c)
+```
+
+`ESP == EBP` at the `retf`, so the `leave` has already set `SP = BP` (the frame base was 0x0F72) and the
+`retf` pops `[0x0F74]` = `0x0FA2` as IP and `[0x0F76]` = `0x0000` as CS - hence the reset.  The function is
+O18's entity scan at module offset 0x0F06:
+
+```
+0F06 enter 4,0 / push si
+0F0B push 0 / 0F0D push 0 / 0F0F push [bp+6] / 0F12 lcall 0xa8,0x646 / 0F17 add sp,6
+0F21 cmp [0x8e67],si            ; EntityCount
+0F2B..0F4F imul ax,ax,0x37      ; sizeof the entity base
+0F54 les bx,[0x8e5d]            ; Entities
+0F5A mov ax,es:[bx+2] / 0F5E cmp ax,[bp+8]
+0F6A mov al,1 / 0F6C pop si / 0F6D leave / 0F6E retf
+```
+
+(the two DGROUP offsets resolve to `_ENTITIES` and `_ENTITYCOUNT`).
+
+**The call pushed the right return.**  Arming `bplog` on the entry (linear 0x39266) shows
+
+```
+#0 entry O18+0F06  BP=0F74 SP=0F74 [sp]=0FA2 [sp+2]=0DEA [sp+4]=2A7B AX=0004
+#1 retf  O18+0F6E  BP=0F74 SP=0F74 [sp]=0FA2 [sp+2]=0000 [sp+4]=1C73 AX=0000
+```
+
+so the caller pushed `CS=0x0DEA` and only the CS half changed, to 0x0000, while the function ran.
+
+**Who wrote it.**  Arming a log-only write watch *at the entry* (halting first with `until`, then arming and
+resuming) leaves only the callee's own execution in the window, and the first write to the CS slot is
+
+```
+len=2 phys=02A6F6 val=0000  writer cs=0EF3 ip=0756
+```
+
+`cs=0x0EF3` is the overlay manager's segment, so the manager stores a zero word at the exact stack slot that
+holds the caller's return CS.  The callee called into an overlay at 0F12 (`lcall 0xa8,0x646` with three
+pushed words) immediately before the scan, which is where the manager is entered.
+
+Negative result to avoid repeating: watching the slot over a whole run does not identify anything - the
+same address is ordinary stack traffic at other times (11k writes), so the watch must be armed *after* a
+halt at the entry.
+
+Next: check that overlay call against the original.  The callee's three pushed arguments and the stub it
+targets (`0xa8:0x646`) must match what the original passes, because a wrong argument count or a wrong
+stub offset makes the manager restore a different amount of stack and store its zero over the caller's
+return CS.
