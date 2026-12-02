@@ -117,3 +117,55 @@ tile value.
 Next: disassemble the map generator from its real entry, confirm where `ES` is loaded for the
 `GUnitGrid` stores (the segment half is at `[0x89c5]`), and check the loop bounds against the grid's
 declared `short[148][60]`.
+
+## The terrain loop runs without its prologue
+
+Three measurements on the overlay build, all reproducible:
+
+**1. `[bp-0xAA]` belongs to a separate function.**  A linear sweep 0x3651..0x437C suggested a 0x66-byte
+frame reading locals at `[bp-0xAA]`, which would be 68 bytes below the frame.  Listing every prologue in
+`O09_SEG` shows that is wrong: 0x3651 is `enter 0x66,0`, and `0x3BD4` is a *different* function with
+`enter 0xAA,0` whose epilogue is the `push cs / call 0x59f6 / pop di / pop si / leave / retf` at
+0x4374..0x437C.  So the accesses are in-frame and the linear sweep was simply crossing function
+boundaries (the return `retf` of 0x3651 is not where the sweep assumed).
+
+**2. `bplog` records can be evicted.**  `bplog` is a 16384-record ring, and the terrain loop executes
+146 x 58 x 3 = ~25k of the armed sites per pass, so a one-shot record (the function's entry) is pushed
+out before the dump.  A "site never fired" conclusion cannot be drawn from a `bplog` dump when the
+armed sites are hot; use `tracerange` for single occurrences, or dump early.
+
+**3. The prologue really never executes.**  With `tracerange BE00 BE60` (just the prologue of the
+function at image 0x3BD4) and a 13-second window that certainly covers the map generation, the trace
+records **0 instructions**, while `bplog` at 0x4110 (linear 0xC340) fires thousands of times and
+`cslog` shows the reset.  A peek of the same window proves the bytes are intact:
+
+```
+0BE04  file  c8 aa 00 00 56 57 c6 46 ef 00 c7 46 f2 00 00 eb
+       ram   c8 aa 00 00 56 57 c6 46 ef 00 c7 46 f2 00 00 eb     (enter 0xAA,0 / push si / push di)
+```
+
+So the `enter` is present but control never reaches 0x3BD4: the terrain code is entered in the middle of
+its own body.  Consequently `BP` is never initialised by this function, and the epilogue's `leave`
+(`mov sp,bp; pop bp`) restores `SP` from the caller's stale `BP`:
+
+```
+loop    0823:4110  ss:sp=2978:0F74   (SP constant over the whole loop)
+epi     0823:4374  ss:sp=2978:0F74
+retf    0823:437C  ss:sp=2978:AE7C   -> BP was 0xAE7A
+                     [sp]=4CC6  [sp+2]=9E8B
+```
+
+`leave` moves `SP` from 0x0F7E to 0xAE7A (a 0x9F00 jump), `retf` pops `4CC6:9E8B`, execution lands in
+`0xFF` fill, the invalid opcode raises exception 6 twice -> double fault -> reset.  That is the whole
+chain from `retf` to `FFFF:0000`.
+
+**4. One candidate ruled out.**  The `mov dx,0xB81` at 0x430B is not a hard-coded literal: 0xB81 is the
+link paragraph of `GLOB35_DATA` (image 0x0B810), and the immediate at image offset 0x430C **is** in the
+MZ relocation table (relocated words nearby: 0x430C, 0x431F, 0x432E), so DOS patches it to 0x13A4 at
+load and the `es:[bx+0xd]` read addresses the right segment.
+
+Next: find the dynamic transfer into the terrain body.  There is no `call`/`jmp` in the image aimed at
+0x4104/0x410A/0x4110 from outside the function, and the O09 stub trampolines contain no such branch, so
+the transfer is indirect - a `retf` whose target came from the stack, or a computed `jmp`.  The first
+`bplog` hit on 0xC334 (`0x4104`) while the prologue has not run, dumped early, gives the stack words at
+the moment of entry, which is where that return address comes from.
