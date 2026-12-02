@@ -118,10 +118,18 @@ void __cdecl16far xmsFree(void)
 void __cdecl16far stshInit_scan(uint32_t handle)
 
 {
+  uint16_t xms_size;
+
   /* The original halves the byte offset ten times, i.e. it converts the offset into an XMS
      handle by a right shift of 10 after the 0x3ff rounding, and keeps the low word. */
-  xms_handle = (uint16_t)((handle + 0x3ff) >> 10);
-  (*(code *)xms_driver.ofs)(0x1000);
+  /* The original rounds the byte offset up to a KB size in DX, calls XMS function 9 (allocate
+     EMB) and keeps the returned handle at [0x47] - here `xms_handle`. */
+  xms_size = (uint16_t)((handle + 0x3ff) >> 10);
+  asm {
+    mov dx,xms_size
+    mov ah,9
+  }
+  xms_handle = (*(uint16_t (far *)(void))MK_FP(xms_driver.seg,xms_driver.ofs))();
   return;
 }
 
@@ -224,7 +232,8 @@ xms_copyFromBlock(int dstLo,uint16_t dstHi,uint srcLo,int srcHi,uint countLo,int
   if ((countLo & 1) != 0) {
     XmsCmdLo = 2;
     XmsCmdHi = 0;
-    (*(code *)xms_driver.ofs)(0x1000);
+  asm mov ah,0xb;
+    (*(uint16_t (far *)(void))MK_FP(xms_driver.seg,xms_driver.ofs))();
     carry = 0xfffe < XmsSrcLo;
     XmsSrcLo = XmsSrcLo + 1;
     XmsSrcHi = XmsSrcHi + (uint)carry;
@@ -238,7 +247,8 @@ xms_copyFromBlock(int dstLo,uint16_t dstHi,uint srcLo,int srcHi,uint countLo,int
   }
   XmsCmdLo = countLo;
   XmsCmdHi = countHi;
-  (*(code *)xms_driver.ofs)(0x1000);
+  asm mov ah,0xb;
+  (*(uint16_t (far *)(void))MK_FP(xms_driver.seg,xms_driver.ofs))();
   return;
 }
 
@@ -258,7 +268,8 @@ xms_copyToBlock(uint dstLo,int dstHi,int srcLo,uint16_t srcHi,uint countLo,int c
   if ((countLo & 1) != 0) {
     XmsCmdLo = 2;
     XmsCmdHi = 0;
-    (*(code *)xms_driver.ofs)(0x1000);
+  asm mov ah,0xb;
+    (*(uint16_t (far *)(void))MK_FP(xms_driver.seg,xms_driver.ofs))();
     XmsSrcLo = XmsSrcLo + 1;
     carry = 0xfffe < XmsDstLo;
     XmsDstLo = XmsDstLo + 1;
@@ -269,7 +280,8 @@ xms_copyToBlock(uint dstLo,int dstHi,int srcLo,uint16_t srcHi,uint countLo,int c
   }
   XmsCmdLo = countLo;
   XmsCmdHi = countHi;
-  (*(code *)xms_driver.ofs)(0x1000);
+  asm mov ah,0xb;
+  (*(uint16_t (far *)(void))MK_FP(xms_driver.seg,xms_driver.ofs))();
   return;
 }
 

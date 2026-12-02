@@ -186,3 +186,61 @@ does **not** allocate more than the original: it allocates the same ~136.6 KB (0
 instead of 147 KB.
 
 That leaves the resident image size as the single cause, which is the overlay link's job.
+
+## The overlay build's "exit": a far call through a near-typed XMS pointer
+
+The overlay build used to appear to stop at `CS=0000 EIP=003D`.  The harness `cslog` (one line per CS
+transition, with the instruction that caused it) shows that this was not an exit at all but a runaway:
+
+```
+79836  CS 2C14 -> 0000  lin 02C243  CS:2C14 EIP:0103  bytes CB 59 5D CB
+79837  CS 0000 -> F000  lin 00003C  CS:0000 EIP:003C  bytes F4 00 70 00
+79838  CS F000 -> 0000  lin 0FFEB7  CS:F000 EIP:FEB7  bytes CF 00 00 00
+79840  CS 021E -> 4E65  lin 0021E5  CS:021E EIP:0005  bytes 00 00 00 00
+79842  CS 6A00 -> 4E65  lin 0A0000  CS:6A00 EIP:36000 bytes FF FF FF FF
+```
+
+`2C14:0103` is a `retf` that popped a far-return segment of 0; execution then walked the interrupt
+vector table and VGA memory.  Runtime segment `1D91` is the `UTIL_SEG` stub (map `156E`, `STUBSEG`),
+so the failing overlay is `UTIL`.
+
+Disassembling `UTIL_SEG+0x00F8` in our link:
+
+```
+00F5 push 0x1000
+00F8 mov  ax,[0x9076]        ; xms_driver.ofs
+00FB xor  dx,dx              ; <-- segment zero
+00FD push cs
+00FE push 0x104
+0101 push dx
+0102 push ax
+0103 retf                    ; far call to 0:ofs
+```
+
+The source was `(*(code *)xms_driver.ofs)(0x1000);` and `typedef unsigned short code();` declares a
+**near** function type.  In the large model that cast takes only the far pointer's offset, so the
+compiler emits a call through `CS`/segment 0 instead of the stored far pointer.
+
+The original does it correctly, which also gives the command bytes:
+
+```
+50EA add ax,0x3ff / adc dx,0 / mov bx,0x400 / div bx / xchg dx,ax
+50F6 mov ah,9
+50F8 lcall [0x43]            ; DGROUP:0x43 holds the driver's offset and segment
+...
+7047 mov ah,0xb              ; move extended memory block
+704D lcall [0x43]
+```
+
+Five sites had the bug.  Each now calls through `MK_FP(xms_driver.seg,xms_driver.ofs)` with its
+original command: `AH=9` with `DX` = the rounded-up KB size for `stshInit_scan` (whose result is the
+handle, not the size), and `AH=0x0b` for the four move helpers.
+
+After the fix the runaway is gone.  A `cslog` run now shows 79,893 transitions ending at a normal
+`INT 21h` (`AH=3F`, a file read at `0823:079B`) instead of executing segment 0, and the emulator itself
+stays alive (verified separately).  The harness socket closes at ~2.4 s, so the post-fix screen has not
+been captured yet - that is the next measurement, not a new crash.
+
+For completeness: overlay bodies do contain 669 far transfers to segment 0 (calls into resident code,
+`9A xx xx 00 00`).  Those are relocated by VROOMM and work - the crash was the dynamic call through a
+near-typed pointer, which no relocation can fix.
