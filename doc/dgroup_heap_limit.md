@@ -1404,3 +1404,45 @@ Next: capture the four words `sbrk` compares (`__heapbase` 0x87/0x89, `__heaptop
 computed new value) at the `sbrk fail` hit itself - i.e. `bplog` cannot show them, but `until 0x9777`
 (sbrk entry) on the failing call followed by peeking DGROUP and [bp+4]/[bp+6] gives all of them at the
 moment of the comparison.
+
+## Root cause: DS is 0x7219 (a heap block segment) at the failing sbrk, not DGROUP
+
+Reading the one register not yet checked explains the whole failure.  Walking the `sbrk` calls and printing
+`DS` shows every earlier call running with DS = DGROUP 0x2017, and **only the palette's call with DS set to
+the far-heap block segment 0x7219**:
+
+```
+sbrk  0 ret=1242  DS=2017  heapbase=2CFA brklvl=4138 heaptop=9FFF
+sbrk  1 ret=1242  DS=2017  heapbase=2CFA brklvl=50DA heaptop=9FFF
+sbrk  2 ret=1242  DS=2017  heapbase=2CFA brklvl=50DC heaptop=9FFF
+sbrk  3 ret=1242  DS=2017  heapbase=2CFA brklvl=50DE heaptop=9FFF
+sbrk  4 ret=1242  DS=2017  heapbase=2CFA brklvl=50E0 heaptop=9FFF
+sbrk  5 ret=1242  DS=2017  heapbase=2CFA brklvl=62B2 heaptop=9FFF
+sbrk  6 ret=1242  DS=2017  heapbase=2CFA brklvl=6618 heaptop=9FFF
+sbrk  7 ret=11EF  DS=2017  heapbase=2CFA brklvl=7219 heaptop=9FFF
+sbrk  8 ret=1208  DS=2017  heapbase=2CFA brklvl=7219 heaptop=9FFF
+sbrk  9 ret=1242  DS=7219  heapbase=2CFA brklvl=721D heaptop=9FFF   <- palette
+```
+
+`sbrk` reads its heap variables with plain DS-relative accesses (`154D mov ax,[0x8d]`, `158E mov cx,[0x89]`,
+`159E mov cx,[0x91]`).  With DS = 0x7219 those reads return whatever is at `7219:0x8B` etc., not
+`__brklvl` - so `new` comes out as 0x110 and the `jb` test rejects it.  That matches the recorded failure
+registers exactly: after the normalising compare helper `0x06EF`, `DX:AX = 0011:0000`, i.e. the value
+tested was **0x110** (the size) rather than the new break.
+
+The bounds themselves are correct all along (`__heapbase 2CFA`, `__brklvl 721D`, `__heaptop 9FFF`), so this
+is purely a **DS-hygiene defect**, not stale heap state.
+
+Where DS is lost: `farmalloc` saves the caller's DS at `12C3 mov word ptr cs:[0x1066], ds` and restores it
+at `1328 mov ds, word ptr cs:[0x1066]`, while `grow`/`sbrk` and the free-list walk freely do `mov ds,dx`
+(`125A`, `12F4`).  Since `sbrk` sees DS = 0x7219, the value `farmalloc` saved must already have been
+0x7219, i.e. the caller of `farmalloc` entered with DS pointing at the heap block - which happens right
+after `farmalloc`'s own init path (0x11C9, the calls with return addresses 0x11EF and 0x1208) ran and left
+DS changed.
+
+Next: find the DS write between the init path and the palette allocation - `mov ds,dx` at `125A` (grow) and
+`12F4` (walk) are the only candidates inside the CRT, and `farmalloc`'s exit at 0x1328 normally undoes them.
+If a return path skips 0x1328 (the `1283 xor ax,ax / cdq / ret` failure exit returns through a different
+route than expected, or `0x1228 ret` from init is followed by a `jmp` that bypasses the restore), DS leaks
+to the caller and the next allocation reads heap variables from the wrong segment.  Fixing that restore is
+what should let the palette allocation succeed and `init_game` reach call #20 `init_buffers`.
