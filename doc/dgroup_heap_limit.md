@@ -244,3 +244,50 @@ been captured yet - that is the next measurement, not a new crash.
 For completeness: overlay bodies do contain 669 far transfers to segment 0 (calls into resident code,
 `9A xx xx 00 00`).  Those are relocated by VROOMM and work - the crash was the dynamic call through a
 near-typed pointer, which no relocation can fix.
+
+## The emulator "exit" was DOSBox-X's own E_Exit, not the game
+
+After the XMS fix the overlay build's emulator process disappeared ~5.8 s after the configuration
+screen.  Launching the emulator directly (so its stdout and exit code are visible) shows why:
+
+```
+LOG: E_Exit: DOS:0x65:Unhandled country information call 87
+```
+
+`E_Exit` shuts the emulator down.  The guest had executed `INT 21h` with `AH=0x65` (extended country
+information) and an unimplemented subfunction `AL=0x87`.  Real DOS answers an unsupported subfunction
+with `CF=1` and error 1 (invalid function), so the emulator now does the same instead of exiting:
+
+```c
+/* emulator/dosbox-x/src/dos/dos.cpp, AH=0x65 default case */
+LOG(LOG_DOSMISC,LOG_ERROR)("DOS:0x65:Unhandled country information call %2X",reg_al);
+reg_ax = 1;             /* DOS error 1: invalid function */
+CALLBACK_SCF(true);
+```
+
+The instrumented emulator (`emulator/dosbox-x-mod.exe`) was rebuilt with this change
+(`scripts/build_emulator.py`).  The DOSBox-X tree is untracked in this repository, so the change lives
+in the working tree, not in a commit.
+
+With that, the overlay build no longer dies at the configuration screen.
+
+## Next overlay failure: a far return to segment 0x4900 after a file read
+
+The run now reaches `CS=6A00`/`DS=0813` in a loop.  `scripts/analyze_cslog.py` finds the first bad
+transition:
+
+```
+79890  CS 0823 -> F000  0823:079B  CD 21        ; INT 21h inside the runtime's read()
+79891  CS F000 -> 0823  F000:D0E5  CF           ; iret back
+79892  CS 0823 -> 4900  0823:07A7  CB B9 05 00  ; retf of read() -> segment 0x4900
+79893  CS 4900 -> 4E65  4900:5652  63 4E 16 2C  ; executing data as code
+79894  CS 4E65 -> 6A00  4E65:004A  9A 9B 08 00
+79895  CS 6A00 -> F000  lin A0000  FF FF FF FF  ; VGA memory
+```
+
+`0823:079B` is the runtime's `read()` (`AH=3F`) and `0x07A7` is its `retf`.  The error path is balanced
+(`push ax; call __DOSERROR`, whose epilogue is `ret 2`), and the two `push cs; call read` sites are
+correct far-call emulations, so the far-return word was overwritten - most plausibly by the read
+itself, i.e. our caller passed a buffer or count that overlaps the stack frame.  That is the next
+measurement: log the caller's `[bp+6]` (handle), `[bp+8]` (buffer) and `[bp+0xc]` (count) at the read
+that fails.
