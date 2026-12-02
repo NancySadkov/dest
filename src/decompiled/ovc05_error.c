@@ -9,7 +9,7 @@
 
 /* 3168:0000 */
 
-void __cdecl16far stExit(int n,...)
+void __cdecl16far stExit(int n)
 
 {
   /* 3168:0004 mov si,[bp+6]: SI holds the first parameter n throughout (the other
