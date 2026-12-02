@@ -16,6 +16,19 @@ far_t __cdecl16far stshAllocStub(void)
 
   old.ofs = StshCtPtrCopy.ofs;
   old.seg = StshCtPtrCopy.seg;
+  /* stshAllocStub can run before getcache has assigned the running copy (getcache sets
+     StshCtPtrCopy from stshAlloc(0x11d0f) at the start of the asset stage).  While the copy is
+     still empty, fall back to the head pointer: the link stores below go through old.seg, and
+     with a zero segment they land in the interrupt vector table - measured as
+
+         phys=000020 val=0000 writer=cs=4D62 ip=0053  _STSHALLOCSTUB+0x52
+
+     which took IVT[0x08] from F000:FEA5 to 0000:0000 within 8 s, after which the next timer tick
+     dispatched to segment 0.  The original reads the head (es:[0x90bc]/0x90be) here, not a copy. */
+  if (old.seg == 0) {
+    old.ofs = StshCtPtr.ofs;
+    old.seg = StshCtPtr.seg;
+  }
   if (StshCount < 0xd93) {
     StshCount = StshCount + 1;
     fresh = (uint32_t)ovr_mkp((uint32_t *)(old.ofs + 0x15),old.seg,old.ofs);
