@@ -111,3 +111,34 @@ si) at file 0x404BD.
 
 So the table entry, its length and the file offset are all right - the reload failure is inside
 VROOMM's swap/relocation path, not a defect in our link.
+
+## Instrumenting VROOMM's load path: the current overlay build fails differently
+
+Log-only watches (the bplog ring records AX/DX, so no halting breakpoint is needed) were armed at
+`INT 3F` dispatch 06D2:04F0, `__READOVRDISK` 06D2:04C2, `__SWAPOVERLAY` 06D2:0D0D,
+`__CHECKOVERLAY` 06D2:088F, the loader call site 06D2:05CD/05D2 (AX = result, CF = error), the
+error jump 06D2:0616, the six `ljmp 0:0x27b` fatal throws in _OVRTEXT_, and `__EXIT` (0000:0340 in
+the overlay link - it moves between links).
+
+One 120 s run with the configuration prompt answered:
+
+```
+INT3F dispatch      95-297 calls
+__READOVRDISK       25-81 calls
+__SWAPOVERLAY      104-315 calls
+after loader        every call returns with CF clear (AX = the loaded segment)
+0x0616 error jump   0
+six fatal throws    0
+__CHECKOVERLAY      0
+__EXIT              0
+parked              CS=0000 EIP=003D  (post-DOS-terminate state)
+```
+
+So with the current 143,760-byte resident overlay link the failure is no longer "Runtime overlay
+error": every overlay request is satisfied, none of VROOMM's fatal throws is taken, and the program
+terminates during startup through DOS rather than through `__EXIT`.  The earlier error message
+belonged to the smaller 132 KB-resident link, so the symptom is link-size dependent and again sits
+inside VROOMM's own state machine rather than in our code.
+
+Note also that the run needs the "ENTER: use previous configuration" prompt answered; a single key
+2.5 s after start is too early and leaves the build sitting at that prompt.
