@@ -448,3 +448,36 @@ The corruption is therefore a jump to `0x89A8` (one byte before `read`'s entry) 
 next measurement is a short trace of the code that runs between the last good read
 (`25A7 wrapper`, `SP=0B98`) and that jump - the tail of `stshReadFile`/`stshInit` - which requires
 tracing the resident range around it for a brief window rather than `read`'s own body.
+
+## The resident code is overwritten with stash-index data
+
+Comparing the running image with `REBUILT.EXE` after the crash (peek at `0823:xxxx` vs the file at
+`header + (linear - 0x8230)`) shows the code is no longer what was loaded:
+
+```
+089A0 (64 bytes) differing: 16
+    +0x05 file 25 ram 65
+    +0x06 file FF ram 4E
+    +0x09 file 55 ram 65
+    +0x0A file 8B ram 4E
+    +0x0D file 5E ram 65
+    +0x0E file 06 ram 4E
+    ...
+08230 (64 bytes) differing: 2
+    +0x01 file 75 ram 98      <- the DGROUP relocation (1575 -> 1D98), expected
+```
+
+`0823:0775` onwards (inside `read` itself) has been replaced by data whose words are `0x4E65` - the
+segment of the stash-index buffer, i.e. a table of far pointers.  That is why execution entered `read`
+"one byte early": the bytes it decoded were no longer the function's instructions.
+
+So the chain is: something writes the stash-index data over the resident image at linear
+`0x89A5`..`0x89xx`; the next call to `read` starts decoding the overwritten bytes, runs wild, and the
+runaway eventually issues `INT 21h` with `AH=0x65` and `retf`s to segment `0x4900`.
+
+`bpwritel` (a halting write watch on `0x89A5`) is the right instrument, but the runs in which it was
+armed did not reach the crash within the observation window (the sampled CPU state showed `CS=313A`,
+`EDX=4E65`, i.e. still in the asset stage), so the writer is not yet captured.  The next attempt should
+use `bplogl` (log-only, one line per write with the writer's `cs:ip` and return address) on the four
+words at `089A5`, `089A9`, `089AD`, `089B1` and let the run continue for a full minute, then read the
+emulator log for the first `MEMWRITE hit` line.
