@@ -80,6 +80,23 @@ by_addr = {}
 for name, (seg, ofs) in publics.items():
     by_addr[(seg, ofs)] = name
 
+# typed data.tsv objects, for containment: a field inside a known object is read from our symbol for
+# that object (e.g. `agnt_someptr` at 1726:0017 inside `Agnts`, or `ntt_type` at 195d:26d5 which is
+# the last byte of `BuildingTypes`).
+data_spans = []
+for _r in [l.rstrip("\n").split("\t") for l in io.open(DATA, encoding="utf-8", errors="replace")]:
+    if len(_r) < 6 or _r[0] == "address" or ":" not in _r[0]:
+        continue
+    try:
+        _seg = int(_r[0].split(":")[0], 16)
+        _ofs = int(_r[0].split(":")[1], 16)
+        _len = int(_r[3])
+    except ValueError:
+        continue
+    for _n in [x.strip() for x in _r[4].split(";") if x.strip()]:
+        data_spans.append((_seg, _ofs, _ofs + _len, _n))
+data_spans.sort()
+
 # DGROUP publics sorted, for containment lookups (a field inside a restored array)
 dg_publics = sorted((ofs, name) for (seg, ofs), name in by_addr.items()
                     if seg == dgroup_seg)
@@ -119,6 +136,11 @@ for fn in sorted(os.listdir(SRC)):
 
 
 def ours_bytes(name, length, want_seg=None, want_ofs=None):
+    # Audit names the tree deliberately spells differently, because TLINK folds case and a data
+    # object cannot share its name with a function: `MiceSaveArea` (224a:0000, the 289-byte blob) is
+    # `MiceSaveAreaVar` here, and `miceSaveArea` is the routine that writes it.
+    NAME_ALIAS = {"MICESAVEAREA": "MICESAVEAREAVAR"}
+    name = NAME_ALIAS.get(name.upper(), name)
     # DGROUP objects are addressed by offset first: several audit names repeat at different
     # offsets (`s_empty` at 0x273a, 0x611f, 0x78d8), so a name-only lookup picks the wrong one.
     if want_seg == 0x2410 and dgroup_seg is not None:
@@ -148,6 +170,16 @@ def ours_bytes(name, length, want_seg=None, want_ofs=None):
             return None
         off = R_HDR + s[0] * 16 + s[1]
         return ours[off:off + length]
+    # a field inside a typed data.tsv object: read it out of our symbol for that object
+    for oseg, oofs, oend, oname in data_spans:
+        if oseg == want_seg and oofs <= want_ofs < oend:
+            s = publics.get(oname.upper().lstrip("_"))
+            if s:
+                if is_bss(*s):
+                    return b""
+                off = R_HDR + s[0] * 16 + s[1] + (want_ofs - oofs)
+                return ours[off:off + length]
+            # try the object's other aliases (e.g. `AgntSeg` may be absent while `Agnts` exists)
     a = alias.get(name.upper())
     if a:
         s = publics.get(a[0].lstrip("_"))
@@ -211,28 +243,29 @@ for addr, block, typ, length_s, syms, _default in rows:
     want = orig[o_off:o_off + length]
 
     # audit rows can alias several names onto one address (`AudioSeg;AudioFileIds`); the object is
-    # accounted for when any of them matches.
+    # accounted for when any of them matches.  A row with no symbol name at all (the duplicate
+    # "+1 leather armor" at 2410:6249) is still compared, by address.
     best = None            # (rank, name, want_m, got_m)  rank 0 identical, 1 reloc, 2 diff
-    any_missing = True
-    for name in [s.strip() for s in syms.split(";") if s.strip()]:
+    for name in (([s.strip() for s in syms.split(";") if s.strip()]) or [""]):
         got = ours_bytes(name, length, seg, ofs)
         if got is None:
             continue
-        any_missing = False
         if got == b"":
-            best = (0, name, b"", b"")
-            break
+            # BSS in our image: the original's bytes are what they are, so compare against zeros
+            # rather than skipping - an uninitialised object that the original actually initialises
+            # is a real difference.
+            got = b"\x00" * length
         want_m = mask_relocs(seg, ofs, want)
         got_m = mask_relocs(seg, ofs, got)
         want_m, got_m = normalize_segment_words(want_m, got_m)
         if got_m == want_m:
-            best = (0, name, want_m, got_m)
+            best = (0, name or "?", want_m, got_m)
             break
         if best is None or best[0] > 1:
             if pointer_only(want_m, got_m):
-                best = (1, name, want_m, got_m)
+                best = (1, name or "?", want_m, got_m)
             elif best is None or best[0] > 2:
-                best = (2, name, want_m, got_m)
+                best = (2, name or "?", want_m, got_m)
 
     if best is None:
         missing += 1
@@ -240,11 +273,7 @@ for addr, block, typ, length_s, syms, _default in rows:
         continue
     rank, name, want_m, got_m = best
     if rank == 0:
-        if got_m == b"":
-            skipped += 1
-            skipped_list.append((addr, name))
-        else:
-            same += 1
+        same += 1
     elif rank == 1:
         reloc += 1
     else:

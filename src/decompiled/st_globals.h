@@ -81,7 +81,7 @@ extern uint16_t far far AudioFileIds[138];   /* 218e:0000, the audio index list 
 extern int16_t far far AudioSeg[276];   /* 138 records x {offset, segment} words */
 extern uint32_t far far expThresholds[240];
 extern grec_t GRecords[0x32];
-extern uint8_t MiceSaveBuf[289];
+extern uint8_t far far MiceSaveAreaVar[289];
 extern uint8_t far far miceTileTail[15];
 extern uint32_t ovrAuxSlot;
 /* C0L, at DGROUP:0x00 - see the label block in ovr_thunks.asm */
