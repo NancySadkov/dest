@@ -114,17 +114,33 @@ uint16_t __cdecl16far heapValidate(int entry)
 
 {
   uint16_t blockEnd;        /* the block's end offset, validated against the heap */
-  
+  uint16_t blockSize;
+
+  /* 6316:0121..01B8.  The original reads the block's size through ES = entry:
+
+        0129 mov si,[bp+6] / 012C or si,si / jne 0136
+        0130 mov ax,[0x9264]                    ; entry 0 -> HeapMin
+        0136 mov es,si / 0138 mov ax,si / 013A add ax,es:[0]   ; blockEnd = entry + size
+        013F mov di,ax / 0141 cmp di,[0x9262] / jne 014b       ; == HeapMax -> 0
+        014B cmp di,[0x9264] / jb 0157
+        0151 cmp di,[0x9262] / jbe 01b3                         ; in range -> return blockEnd
+        0157 .. printf("Str ...") / biosReadKey() / printf("Bad heap ...") / biosReadKey() -> 0
+
+     The recovered form read the size as `*(int *)0x0`, i.e. through segment 0 - the IVT - instead of
+     the block, so every walk computed a nonsense next block and the stash heap could never satisfy an
+     allocation. */
   blockEnd = HeapMin;
   if (entry != 0) {
-    blockEnd = entry + *(int *)0x0;
+    blockSize = *(uint16_t far *)MK_FP(entry,0);
+    blockEnd = entry + blockSize;
     if (blockEnd == HeapMax) {
       blockEnd = 0;
     }
     else if ((blockEnd < HeapMin) || (HeapMax < blockEnd)) {
-      printf("Str %x %x  \r");
+      printf("Str %x %x  \r",entry,blockSize);
       ovr_biosReadKey();
-      printf("Bad heap @%x S%x Z%x P%x  \r");
+      printf("Bad heap @%x S%x Z%x P%x  \r",entry,blockSize,
+             *(uint16_t far *)MK_FP(entry,2),*(uint16_t far *)MK_FP(entry,8));
       ovr_biosReadKey();
       blockEnd = 0;
     }
