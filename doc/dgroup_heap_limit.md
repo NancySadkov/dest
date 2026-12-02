@@ -716,3 +716,33 @@ entirely through block segments; 20 `*(T *)0x0` accesses remain, all in `heapRea
 labelled branch targets), `heapMalloc` (6316:04EC..0600) and `heapFree` (6316:0600..06C6, a coalescing free
 with two printf diagnostics).  Those are large restorations in their own right and do not affect the
 current failure path (`HeapReady == 0` there, so the CRT `farmalloc` is used).
+
+## heapFree restored - coalescing through block segments
+
+`heapFree` (6316:0600..06C6) is the coalescing free: it guards with `heapIsBadPtr`, normalises the pointer
+with `mkp`, then merges with the block above (when `seg + size < HeapMax` and that block is free) and with
+the block below (`[bp-2]`), rewrites the header and calls `heapFreeSub`.  The recovered form read and wrote
+the header through segment 0 and through `_DATA + 2` / `__C0_ASM_CopyRight + 4`, and - importantly -
+**never assigned `freeSeg` at all**, so the comparisons ran against an uninitialised variable.
+
+It is now written from the instruction sequence, with `freeSeg` derived the way `mkp` does
+(`seg + (ofs >> 4)` for the normalised segment), and every header access through `MK_FP(freeSeg/N)`:
+
+```
+063C cmp [bp-2],0 / jne 065b                            ; already free -> report
+065B mov ax,si / add ax,di / cmp ax,[0x9262] / jae 067e ; merge above only below HeapMax
+066B mov es,ax / cmp word ptr es:[2],0 / jne 067e       ; and that block must be free
+0679 add di,es:[0]
+067E cmp [bp-2],si / je 06a2                            ; merge below
+0683 mov es,[bp-2] / cmp word ptr es:[2],0 / jne 06a2
+068E add di,es:[0] / 0696 mov si,[bp-2] / 0699 mov ax,es:[8]
+06A2 mov es,si / mov es:[8],ax / 06AB mov es:[2],0 / 06B4 mov es:[0],di
+06BB push si / call heapFreeSub
+```
+
+Verification from the rebuilt image (`_HEAPFREE` at 36AE:0702): the block header is addressed through ES -
+`mov di,word ptr es:[0]`, `mov ax,word ptr es:[bx]`, `cmp word ptr es:[bx],0`, `add dx,word ptr es:[0]`.
+
+With `heapInit`, `heapValidate`, `heapAlloc`, `heapFreeSub` and now `heapFree` all restored, the stash heap
+no longer touches segment 0 on the allocate/free path.  17 wild-access lines remain, all in `heapRealloc`
+(6316:02A4..04E8) and `heapMalloc` (6316:04EC..0600).

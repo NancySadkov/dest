@@ -425,38 +425,59 @@ void __cdecl16far heapValidateAll(void)
 void __cdecl16far heapFree(far_t ptr)
 
 {
-  uint16_t dseg;
-  bool badPtr;
-  uint16_t freeSeg;          /* DX at entry: the segment being freed */
-  uint16_t diArg;           /* the value the image leaves in DI */
-  int ofsDelta;             /* the block's size, accumulated across the merge test */
-  uint16_t linkSeg;         /* the free-list segment being relinked */
-  
-  badPtr = heapIsBadPtr(ptr);
-  if (!badPtr) {
-    ovr_mkp((uint32_t *)ptr.ofs,ptr.seg,diArg);
-    ofsDelta = *(int *)0x0;
-    dseg = *(uint16_t *)((int)(uint32_t *)&_DATA + 2);
-    if (dseg == 0) {
-      printf("%lx already free \r");
-      ovr_biosReadKey();
-    }
-    else {
-      if ((freeSeg + ofsDelta < HeapMax) && (*(int *)((int)(uint32_t *)&_DATA + 2) == 0)) {
-        ofsDelta = ofsDelta + *(int *)0x0;
-      }
-      linkSeg = dseg;
-      if ((dseg != freeSeg) && (*(int *)((int)(uint32_t *)&_DATA + 2) == 0)) {
-        ofsDelta = ofsDelta + *(int *)0x0;
-        linkSeg = *(uint16_t *)((byte *)__C0_ASM_CopyRight + 4);
-        freeSeg = dseg;
-      }
-      *(uint16_t *)((byte *)__C0_ASM_CopyRight + 4) = linkSeg;
-      *(uint16_t *)((int)(uint32_t *)&_DATA + 2) = 0;
-      *(int *)0x0 = ofsDelta;
-      heapFreeSub(freeSeg);
-    }
+  uint16_t freeSeg;         /* the block's segment (si after mkp) */
+  uint16_t size;            /* di: the coalesced size */
+  uint16_t nextBlk;         /* [bp-2]: the block's free-list link */
+  uint16_t linkSeg;         /* the segment the free list is relinked to */
+
+  /* 6316:0600..06C6, step by step:
+
+        0608 push [bp+8] / push [bp+6] / call heapIsBadPtr / 0615 or al,al / je 061c
+        061C push [bp+8] / push [bp+6] / lcall 0xe0,0x25        ; mkp(ptr) -> DX:AX
+        062A mov si,dx                                          ; freeSeg = normalised segment
+        062C mov es,si / mov di,es:[0]                          ; size    = block->size
+        0633 mov es,si / mov ax,es:[2] / mov [bp-2],ax          ; nextBlk = block->next
+        063C cmp [bp-2],0 / jne 065b                            ; already free -> report
+        0642 printf("%lx already free") / biosReadKey() / return
+        065B mov ax,si / add ax,di / cmp ax,[0x9262] / jae 067e ; size merge only below HeapMax
+        066B mov es,ax / cmp word ptr es:[2],0 / jne 067e       ; and the next block is free
+        0679 add di,es:[0]                                      ; size += next->size
+        067E cmp [bp-2],si / je 06a2                            ; next == self -> no below merge
+        0683 mov es,[bp-2] / cmp word ptr es:[2],0 / jne 06a2   ; next->next != 0 -> no merge
+        068E add di,es:[0]                                      ; size += next->size
+        0696 mov si,[bp-2] / 0699 mov es,si / mov ax,es:[8] / mov [bp-2],ax
+        06A2 mov es,si / mov ax,[bp-2] / mov es:[8],ax          ; block->self = link
+        06AB mov es,si / mov word ptr es:[2],0                  ; block->next = 0
+        06B4 mov es,si / mov word ptr es:[0],di                 ; block->size = size
+        06BB push si / call heapFreeSub
+
+     The recovered form read and wrote the header through segment 0 (`*(int *)0x0`) and through
+     `_DATA + 2` / `__C0_ASM_CopyRight + 4`, and never assigned `freeSeg` at all.  `mkp` normalises a
+     far pointer onto offset 0..15, so the segment it yields is `seg + (ofs >> 4)`. */
+  if (heapIsBadPtr(ptr)) {
+    return;
   }
+  freeSeg = (uint16_t)(ptr.seg + (ptr.ofs >> 4));
+  size = *(uint16_t far *)MK_FP(freeSeg,0);
+  nextBlk = *(uint16_t far *)MK_FP(freeSeg,2);
+  if (nextBlk == 0) {
+    printf("%lx already free \r",ptr.ofs,ptr.seg);
+    ovr_biosReadKey();
+    return;
+  }
+  if ((freeSeg + size < HeapMax) && (*(uint16_t far *)MK_FP(freeSeg + size,2) == 0)) {
+    size = (uint16_t)(size + *(uint16_t far *)MK_FP(freeSeg + size,0));
+  }
+  linkSeg = nextBlk;
+  if ((nextBlk != freeSeg) && (*(uint16_t far *)MK_FP(nextBlk,2) == 0)) {
+    size = (uint16_t)(size + *(uint16_t far *)MK_FP(nextBlk,0));
+    linkSeg = *(uint16_t far *)MK_FP(nextBlk,8);
+    freeSeg = nextBlk;
+  }
+  *(uint16_t far *)MK_FP(freeSeg,8) = linkSeg;
+  *(uint16_t far *)MK_FP(freeSeg,2) = 0;
+  *(uint16_t far *)MK_FP(freeSeg,0) = size;
+  heapFreeSub(freeSeg);
   return;
 }
 
