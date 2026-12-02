@@ -375,3 +375,45 @@ the code that follows it (`close`, then the `func_0x0007ffe0` allocations - the 
 
 That is the next place to instrument: log entry/exit of `func_0x0007ffe0` and `close` with their
 `SS:SP`, to find which call returns with the stack already moved.
+
+## Instruction-level trace of the last read
+
+Logging `read`'s entry (`0823:0779`), the `push ds` at `0823:078F`, the `INT 21h`, the `pop ds`, the
+`retf` and the wrapper's continuation (`0823:25A7`) gives the whole path, in order:
+
+```
+read entry  0823:0779  ss:sp=297A:0BAE AX=0005 DX=0110  words=25A7 0823 0006 47FE
+078F push ds 0823:078F  ss:sp=297A:0BAC AX=0005 DX=0110
+079B int 21  0823:079B  ss:sp=297A:0BAA AX=3F05 DX=47FE
+079D pop ds  0823:079D  ss:sp=297A:0BAA AX=0004 DX=47FE
+07A7 retf    0823:07A7  ss:sp=297A:0BAE AX=0004
+25A7 wrapper 0823:25A7  ss:sp=297A:0BB2 AX=0004
+...
+read entry  0823:0779  ss:sp=297A:0B94 AX=C001 DX=0000  words=25A7 0823 0006 0004
+079B int 21  0823:079B  ss:sp=297A:0B90 AX=3F01 DX=0004
+079D pop ds  0823:079D  ss:sp=297A:0B90 AX=C000
+07A7 retf    0823:07A7  ss:sp=297A:0B94 AX=C000
+25A7 wrapper 0823:25A7  ss:sp=297A:0B98 AX=C000
+read entry  0823:0779  ss:sp=297A:0B94 AX=5D10 DX=0000  words=25A7 0823 0006 0004
+079B int 21  0823:079B  ss:sp=297A:0B90 AX=3F10 DX=0004
+079D pop ds  0823:079D  ss:sp=297A:0B90 AX=5D0F
+07A7 retf    0823:07A7  ss:sp=297A:0B94 AX=5D0F
+25A7 wrapper 0823:25A7  ss:sp=297A:0B98 AX=5D0F
+read entry  0823:0779  ss:sp=297A:0F5C AX=3FC6 DX=639D  words=25A7 0823 0006 0004
+078F push ds 0823:078F  ss:sp=297A:6574 AX=6587 DX=639D  words=5052 2C9A 4900 830B
+079B int 21  0823:079B  ss:sp=297A:6572 AX=6587 DX=0004  words=0813 5052 2C9A 4900
+```
+
+Every completed read has the pattern `entry -> 078F -> 079B -> 079D -> 07A7 -> 25A7` with `SP`
+changing only by the words each instruction pushes.  The last "read entry" has no `078F`/`079B`/`07A7`/
+`25A7` continuation of its own: the next record is `078F` with `SP=6574` and `AX=6587`, i.e. the
+runaway.  So control leaves the straight line between `push bp` (0x0779) and the flags test (0x0787) -
+a span of four instructions that cannot change `SP` - which means that entry record is a stray jump to
+`read`'s entry with stale stack words (they happen to match the previous call's frame: handle 6,
+buffer offset 4), not a real call from the wrapper.
+
+The corruption therefore happens in the code that runs *after* the wrapper returns from the `0x5d0f`
+read (`25A7` with `SP=0B98`), i.e. in the tail of `stshReadFile`/`stshInit`, before the runaway's stray
+jump.  The next instrumentation point is that return: log the caller of `stshReadFile`
+(`fmReadIntoHimem`, runtime `1C75:0C56`) on entry and exit with `SS:SP`, and the instructions of
+`stshInit` that follow it.
