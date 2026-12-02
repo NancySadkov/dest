@@ -1040,7 +1040,7 @@ char stshNamePool[] =
     "cred02.lbm\0"
     "cred03.lbm\0"
     "youlose1.lbm\0"
-    "button2.lbm\0";
+    "button2.lbm";
 
 /* 2a7c: 11 bytes - the stash file name as a string literal (the original has
    the same text twice: this literal and the "strong.dat" global at 0x747e). */
@@ -1053,11 +1053,12 @@ char stshNamePool[] =
 /* 2a87..4228: the resource filename table - "bigcomp.lbm", "bighous1.lbm", ...
    "build\gentrad2.lbm", "build\elfarro1.lbm", "build\elfarro2.lbm",
    "build\clebath1.lbm".  Byte-exact from 2410:2a87. */
-/* 45a4..45b8: the tail of "File read error %s \r" - dropped by the export, which left
-   MsgShown 20 bytes early.  Byte-exact from 2410:45a4. */
-uint8_t dgroupString_45A4[20] = {
-    0x69, 0x6C, 0x65, 0x20, 0x72, 0x65, 0x61, 0x64, 0x20, 0x65, 0x72, 0x72,
-    0x6F, 0x72, 0x20, 0x25, 0x73, 0x20, 0x0D, 0x00,
+/* 45a3..45b8: "File read error %s \r".  The export dropped it, and a redundant `\0` on the
+   name pool's last literal (an explicit terminator plus the literal's own) had pushed this
+   object one byte late and one byte short.  Byte-exact from 2410:45a3. */
+uint8_t dgroupString_45A3[21] = {
+    0x46, 0x69, 0x6C, 0x65, 0x20, 0x72, 0x65, 0x61, 0x64, 0x20, 0x65, 0x72,
+    0x72, 0x6F, 0x72, 0x20, 0x25, 0x73, 0x20, 0x0D, 0x00,
 };
 undefined1 MsgShown = 0x00;
 char far *PlaceErrPtrs[3] = { (char far *)"Strongholds cannot be placed on rivers.", (char far *)"Strongholds cannot be placed over seas.", (char far *)"The ground is too steep.." };
