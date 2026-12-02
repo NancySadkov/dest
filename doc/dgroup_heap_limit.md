@@ -250,3 +250,47 @@ prologue at `0x3BD4` never executes.  Both the entry and BP come from the same c
 *before* the loop body.  The transfer into `0x4110` is therefore a `retf`/`jmp` whose target was
 overwritten with a code address, so the next probe is a log-only write watch on the *code* address of the
 loop entry pair - i.e. watching the stack word that becomes `0x823:0x4110` - rather than on the wreckage.
+
+## The terrain function is entered mid-body, and its first call clobbers BP
+
+**Methodology fix first.**  The flat build and the overlay build have different layouts, and earlier
+probing in this session mixed them: addresses disassembled from `tmp/buildsrc/REBUILT.EXE` (flat) were
+compared with execution of `tmp/unit_ours/STRONG.EXE` (overlay).  Concretely, image 0x3BD4 is
+`enter 0xAA,0` in the overlay build but unrelated bytes in the flat build.  All runtime addresses below are
+from the overlay image; `linear = 0x8230 + image offset`.
+
+**Real entry.**  A `tracerange C000 C340` armed at boot (before the configuration prompt, so the opening
+instruction cannot be missed) records image **0x3FC5** as the first instruction executed in the function,
+with `BP=SP=0x0F74`, `SI=0`, `DI=0x3FC5`, `AX=4`.  The prologue at 0x3BD4 never runs, and neither does
+anything between 0x3DD0 and 0x3FC4.
+
+**BP is destroyed by the very next call.**  Watching the instruction after every call between the entry
+and the loop body:
+
+```
+entry 3FC5   BP=0F74 SP=0F74      (before anything)
+post  3FCB   BP=AE7A SP=0F72      <- after `lcall 0x5EB:0x4A8`
+post  3FD7   BP=AE7A SP=0F72
+```
+
+So the callee of the set-up's first call returns with `BP` = 0xAE7A, and every later frame access is
+relative to it.  That is why the loop's `leave` restores `SP` to 0xAE7A and `retf` pops `4CC6:9E8B`.
+
+**Which callee.**  The stub resolves as a VROOMM trampoline:
+
+```
+05EB:04A8  ljmp 0x1450:0x006B          (image 0x06358)
+1450:006B  CD 3F 72 0B 00              int 3F with inline id 0x0B72
+cslog      CS 1C73 -> 2A7B caused by lin 1C79B   (8269 times)
+tracerange 2A7B0..2B7B0: first offsets 04E5 04E7 04EA 04ED 04F0 0506 ...
+```
+
+So the callee is entered at offset **0x04E5 of segment 0x2A7B**, and it is dispatched through `int 3F` on
+every call (the thunk is *not* patched by the manager, unlike a resident module).  Segment 0x2A7B is never
+resident when polled (32 samples over 11 s), i.e. VROOMM maps it per call, which is why a plain `dump` of
+that segment returns unrelated data.
+
+Next: identify the module.  Its body's instruction boundaries at 0x4E5 are known exactly (2, 3, 3, 3, 22
+bytes ...), which is a fingerprint that can be matched against the `:OVY` bodies once the overlay map is
+regenerated (`WITH_OVERLAY=1 python scripts/link_standalone.py`), naming the `ovc*.c` file that owns the
+callee; then its epilogue can be checked for the missing BP restore.
