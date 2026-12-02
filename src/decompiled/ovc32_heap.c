@@ -175,38 +175,63 @@ void __cdecl16far heapFreeSub(uint16_t entry)
 uint32_t * __cdecl16far heapAlloc(uint32_t *retStorage,uint32_t nbytes)
 
 {
-  long *plVar1;
-  long *plVar2;
-  uint16_t siArg;
-  uint16_t entry;
-  long *diArg;
-  uint32_t shiftHi;         /* the high word of the value being shifted */
-  uint8_t shiftCount;       /* the shift count handed to LXRSH_at_ */
-  
-  plVar2 = LXRSH_at_(diArg,CONCAT22((int)((ulong)shiftHi >> 0x10),siArg),
-                     shiftCount);
+  uint16_t needP;           /* di: paragraphs needed, (nbytes + 0x13) >> 4 */
+  uint16_t entry;           /* si: the block being examined */
+  uint16_t nextBlk;         /* [bp-4]: block->next (+2) */
+  uint16_t sizeBlk;         /* [bp-2]: block->size (+0) */
+
+  /* 6316:01ED..02A3, instruction for instruction:
+
+        01F5 mov dx,[bp+8] / mov ax,[bp+6] / 01FB add ax,0x13 / adc dx,0
+        0201 mov cl,4 / 0203 lcall 0,0xa93        ; >> 4  -> paragraphs
+        0208 mov di,ax                            ; needP
+        020A xor si,si                            ; entry = 0
+        020C push si / call heapValidate          ; entry = heapValidate(entry)
+        0221 cmp si,[0x9266] / jb 022d            ; entry >= HeapPtr -> 0
+        022D mov es,si / mov ax,es:[2]            ; nextBlk  (block->next)
+        0236 mov es,si / mov ax,es:[0]            ; sizeBlk  (block->size)
+        023F cmp [bp-4],0 / jne 020c              ; block in use -> next
+        0245 cmp di,[bp-2] / ja 020c              ; too small -> next
+        024A mov es,si / mov es:[0],di            ; block->size = needP
+        0251 mov es,si / mov ax,es:[8] / mov es:[2],ax   ; block->next = block->self
+        025D cmp di,[bp-2] / jae 0296             ; exact fit -> done
+        0262 mov ax,si / add ax,di / mov es,ax / mov es:[0],dx  ; new->size = size - needP
+        0272 .. mov es:[2],0 / 027F .. mov es:[8],si            ; new->next = 0, new->self = entry
+        028A mov ax,si / add ax,di / call heapFreeSub           ; free the remainder
+        0296 mov dx,si / mov ax,4                 ; return segment:offset = entry:4
+
+     The recovered form dereferenced those block fields through segment 0 (`*(T *)0x0`,
+     `_DATA + 2`, `__C0_ASM_CopyRight + 4`) because ES had been lost, so the stash heap read
+     and wrote the IVT instead of the block headers. */
+  needP = (uint16_t)((nbytes + 0x13) >> 4);
   entry = 0;
-  while( true ) {
-    entry = heapValidate(entry);
+  for (;;) {
+    entry = heapValidate((int)entry);
     if (entry == 0) {
       return (uint32_t *)0x0;
     }
-    if (HeapPtr <= entry) break;
-    plVar1 = (long *)*(uint *)0x0;
-    if ((*(int *)((int)(uint32_t *)&_DATA + 2) == 0) && (plVar2 <= plVar1)) {
-      *(uint16_t *)0x0 = (uint16_t)plVar2;   /* hand fix: 2-byte slot */
-      *(uint16_t *)((int)(uint32_t *)&_DATA + 2) =
-           *(uint16_t *)((byte *)__C0_ASM_CopyRight + 4);
-      if (plVar2 < plVar1) {
-        *(int *)0x0 = (int)plVar1 - (int)plVar2;
-        *(uint16_t *)((int)(uint32_t *)&_DATA + 2) = 0;
-        *(uint16_t *)((byte *)__C0_ASM_CopyRight + 4) = entry;
-        heapFreeSub(entry + (int)plVar2);
-      }
-      return (uint32_t *)__C0_ASM_CopyRight;
+    if (entry >= HeapPtr) {
+      return (uint32_t *)0x0;
     }
+    nextBlk = *(uint16_t far *)MK_FP(entry,2);
+    sizeBlk = *(uint16_t far *)MK_FP(entry,0);
+    if (nextBlk != 0) {
+      continue;
+    }
+    if (needP > sizeBlk) {
+      continue;
+    }
+    *(uint16_t far *)MK_FP(entry,0) = needP;
+    *(uint16_t far *)MK_FP(entry,2) = *(uint16_t far *)MK_FP(entry,8);
+    if (needP >= sizeBlk) {
+      return (uint32_t *)MK_FP(entry,4);
+    }
+    *(uint16_t far *)MK_FP(entry + needP,0) = sizeBlk - needP;
+    *(uint16_t far *)MK_FP(entry + needP,2) = 0;
+    *(uint16_t far *)MK_FP(entry + needP,8) = entry;
+    heapFreeSub((uint16_t)(entry + needP));
+    return (uint32_t *)MK_FP(entry,4);
   }
-  return (uint32_t *)0x0;
 }
 
 

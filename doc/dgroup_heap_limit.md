@@ -646,3 +646,42 @@ Measured effect: the flat build's free heap at the failure rose 10,448 -> 11,936
 by 32), still short of the 49,152-byte staging request, and the overlay build fails at the *same* cslog
 record (79962/79963) with the same `__RESTOREZERO` -> `0x159A:0xFD13` call.  So this fix removes a real
 IVT corruption but is not on the current failure path.
+
+## heapAlloc restored: the stash allocator walks blocks through ES
+
+`heapAlloc` (6316:01ED..02A3) had the same lost-ES defect as `heapInit` and `heapValidate`, in its heaviest
+form: the block fields were read as `*(long *)0x0`, `*(int *)(_DATA + 2)` and
+`*(uint16_t *)(__C0_ASM_CopyRight + 4)` - segment 0 and two unrelated symbols - so the allocator both read
+and wrote the IVT instead of the block headers.
+
+The original is a straight block walk:
+
+```
+01F5 mov dx,[bp+8] / mov ax,[bp+6] / 01FB add ax,0x13 / adc dx,0
+0201 mov cl,4 / 0203 lcall 0,0xa93        ; >> 4 -> paragraphs
+0208 mov di,ax                            ; needP
+020A xor si,si                            ; entry
+020C push si / call heapValidate          ; entry = heapValidate(entry)
+0221 cmp si,[0x9266] / jb 022d            ; entry >= HeapPtr -> 0
+022D mov es,si / mov ax,es:[2]            ; block->next
+0236 mov es,si / mov ax,es:[0]            ; block->size
+023F cmp [bp-4],0 / jne 020c              ; in use -> next block
+0245 cmp di,[bp-2] / ja 020c              ; too small -> next block
+024A mov es,si / mov es:[0],di            ; block->size = needP
+0251 mov es,si / mov ax,es:[8] / mov es:[2],ax    ; block->next = block->self
+025D cmp di,[bp-2] / jae 0296             ; exact fit
+0262 mov ax,si / add ax,di / mov es,ax / mov es:[0],dx   ; new->size = size - needP
+0272 .. mov es:[2],0 / 027F .. mov es:[8],si             ; new->next = 0, new->self = entry
+028A mov ax,si / add ax,di / call heapFreeSub            ; free the remainder
+0296 mov dx,si / mov ax,4                 ; return DX:AX = segment:offset = entry:4
+```
+
+It is now written from that sequence, and the generated code matches: `mov es,si` followed by
+`es:[0]` / `es:[bx]` accesses for the header and the returned pointer.
+
+The file still contains **20** `*(T *)0x0` accesses, in `heapFree`, `heapFreeSub`, `heapRealloc` and
+`heapMalloc` - the same fix in the same order (walk with `ES = entry`, split with `heapFreeSub`).
+
+Measured: the flat build's totals are unchanged (used 137,696, free 11,920) because the failing
+allocations happen while `HeapReady == 0`, i.e. through the CRT `farmalloc`; the OOM stays a capacity
+limit, not an allocator bug.
