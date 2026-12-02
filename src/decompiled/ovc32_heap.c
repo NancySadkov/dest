@@ -249,102 +249,114 @@ uint32_t * __cdecl16far heapAlloc(uint32_t *retStorage,uint32_t nbytes)
 long * __cdecl16far heapRealloc(long *retStorage,long block,long nbytes)
 
 {
-  long *plVar1;
-  far_t ptr;
-  far_t blockPtr;
-  bool isBad;               /* heapIsBadPtr's verdict */
-  long *plVar3;
-  long *plVar4;
-  int blockSize;            /* the block's size, from the header word */
-  int borrowBase;           /* zero, so the expression at the resize becomes a borrow */
-  uint16_t siArg;
-  uint16_t entry;
-  long *diArg;
-  uint32_t packHi;          /* the high word of the packed argument */
-  long lVar6;
-  uint8_t shiftCount;       /* the shift count handed to LXRSH_at_ */
-  byte s;
-  
-  lVar6 = CONCAT22((int)((ulong)packHi >> 0x10),siArg);
-  ptr.seg = (uint16_t)block;
-  ptr.ofs = (uint16_t)retStorage;
-  isBad = heapIsBadPtr(ptr);
-  if (isBad) {
-    retStorage = (long *)0x0;
+  far_t old;                /* the caller's block, as a far pointer */
+  uint16_t needP;           /* di: (nbytes + 0x13) >> 4 */
+  uint16_t seg;             /* [bp-8]: the block's segment */
+  uint16_t size;            /* [bp-0xa]: block->size */
+  uint16_t nextSize;        /* [bp-0xc]: the following block's size */
+  uint16_t entry;           /* si: the heapValidate walk */
+  uint16_t nextBlk;         /* [bp-6] */
+  uint16_t blk2;            /* [bp-4] */
+  uint16_t minP;            /* [bp-2] */
+  uint32_t count;
+
+  /* 6316:02A4..04E9:
+
+       02AC push [bp+8] / push [bp+6] / call heapIsBadPtr / 02B9 or al,al / je 02c4
+       02C4 dx=[bp+0xc] / ax=[bp+0xa] / add ax,0x13 / adc dx,0 / cl=4 / lcall 0,0xa93   ; needP
+       02D9 mov [bp-8],ax                  ; seg = block.seg
+       02DF mov es,[bp-8] / mov ax,es:[0] / mov [bp-0xa],ax     ; size
+       02E9 cmp di,[bp-0xa] / jne 02f7     ; equal -> return the block unchanged
+       02F7 cmp di,[bp-0xa] / jae 0378     ; smaller -> shrink, larger -> grow
+       shrink: 02FC if the following block is free ((seg+size)->next == 0)
+                   030C (seg+needP)->size = (size-needP) + next->size
+                   032C else (seg+needP)->size = size-needP
+               033D (seg+needP)->next = 0 / 0355 (seg+needP)->self = seg
+               035A block->size = needP / 0362 heapFreeSub(seg+needP) / return block
+       grow:   0378 nextSize = (seg+size)->size
+               0387 if (seg+size)->next == 0 and size+nextSize >= needP
+               03A1 block->size = needP
+               03A9 if size+nextSize > needP
+                     03B3 (seg+needP)->size = size+nextSize-needP
+                     03CE ->next = 0 / 03DF ->self = seg / 03E4 heapFreeSub(seg+needP)
+               03F3 else heapFreeSub(seg) / return block
+       else:   0406 walk heapValidate for a block with next == 0 and size >= needP,
+               split it (0447..0497), then copy min(size,needP)*16-4 bytes
+               (049D..04CD) and heapFree the old block (04D0), returning seg:4.
+
+     The recovered form did all of this through segment 0 (`*(long *)0x0`, `*(int *)0x0`,
+     `_DATA + 2`, `__C0_ASM_CopyRight + 4`), so the IVT was read and written throughout. */
+  old.ofs = (uint16_t)block;
+  old.seg = (uint16_t)((uint32_t)block >> 16);
+  if (heapIsBadPtr(old)) {
+    return (long *)0x0;
+  }
+  needP = (uint16_t)((nbytes + 0x13) >> 4);
+  seg = old.seg;
+  size = *(uint16_t far *)MK_FP(seg,0);
+  if (needP == size) {
+    return (long *)block;
+  }
+  if (needP < size) {
+    if (*(uint16_t far *)MK_FP(seg + size,2) == 0) {
+      *(uint16_t far *)MK_FP(seg + needP,0) =
+           (uint16_t)((size - needP) + *(uint16_t far *)MK_FP(seg + size,0));
+    }
+    else {
+      *(uint16_t far *)MK_FP(seg + needP,0) = (uint16_t)(size - needP);
+    }
+    *(uint16_t far *)MK_FP(seg + needP,2) = 0;
+    *(uint16_t far *)MK_FP(seg + needP,8) = seg;
+    *(uint16_t far *)MK_FP(seg,0) = needP;
+    heapFreeSub((uint16_t)(seg + needP));
+    return (long *)block;
+  }
+  nextSize = *(uint16_t far *)MK_FP(seg + size,0);
+  if ((*(uint16_t far *)MK_FP(seg + size,2) == 0) &&
+      ((uint16_t)(size + nextSize) >= needP)) {
+    *(uint16_t far *)MK_FP(seg,0) = needP;
+    if ((uint16_t)(size + nextSize) > needP) {
+      *(uint16_t far *)MK_FP(seg + needP,0) = (uint16_t)((size + nextSize) - needP);
+      *(uint16_t far *)MK_FP(seg + needP,2) = 0;
+      *(uint16_t far *)MK_FP(seg + needP,8) = seg;
+      heapFreeSub((uint16_t)(seg + needP));
+    }
+    else {
+      heapFreeSub(seg);
+    }
+    return (long *)block;
+  }
+  entry = 0;
+  for (;;) {
+    entry = heapValidate((int)entry);
+    if (entry == 0) {
+      return (long *)0x0;
+    }
+    if (entry >= HeapPtr) {
+      return (long *)0x0;
+    }
+    nextBlk = *(uint16_t far *)MK_FP(entry,2);
+    blk2 = *(uint16_t far *)MK_FP(entry,0);
+    if (nextBlk != 0) continue;
+    if (needP > blk2) continue;
+    break;
+  }
+  *(uint16_t far *)MK_FP(entry,0) = needP;
+  *(uint16_t far *)MK_FP(entry,2) = *(uint16_t far *)MK_FP(entry,8);
+  if (needP >= blk2) {
+    heapFreeSub(entry);
   }
   else {
-    plVar3 = LXRSH_at_(diArg,lVar6,shiftCount);
-    plVar4 = (long *)*(uint *)0x0;
-    if (plVar3 != plVar4) {
-      if (plVar3 < plVar4) {
-        if (*(int *)((int)(uint32_t *)&_DATA + 2) == 0) {
-          *(int *)0x0 = (int)plVar4 + (*(int *)0x0 - (int)plVar3);
-        }
-        else {
-          *(int *)0x0 = (int)plVar4 - (int)plVar3;
-        }
-        *(uint16_t *)((int)(uint32_t *)&_DATA + 2) = 0;
-        *(uint16_t *)((byte *)__C0_ASM_CopyRight + 4) = (uint16_t)block;
-        *(uint16_t *)0x0 = (uint16_t)plVar3;   /* hand fix: 2-byte slot */
-        heapFreeSub((uint16_t)block + (int)plVar3);
-      }
-      else {
-        blockSize = *(int *)0x0;
-        lVar6 = CONCAT22(blockSize,(int)lVar6);
-        if ((*(int *)((int)(uint32_t *)&_DATA + 2) == 0) &&
-           (plVar3 <= (long *)((int)plVar4 + blockSize))) {
-          *(uint16_t *)0x0 = (uint16_t)plVar3;   /* hand fix: 2-byte slot */
-          if (plVar3 < (long *)((int)plVar4 + blockSize)) {
-            *(int *)0x0 = (int)plVar4 + (blockSize - (int)plVar3);
-            *(uint16_t *)((int)(uint32_t *)&_DATA + 2) = 0;
-            *(uint16_t *)((byte *)__C0_ASM_CopyRight + 4) = (uint16_t)block;
-            heapFreeSub((uint16_t)block + (int)plVar3);
-          }
-          else {
-            heapFreeSub((uint16_t)block);
-          }
-        }
-        else {
-          entry = 0;
-          do {
-            entry = heapValidate(entry);
-            s = (byte)plVar4;
-            if (entry == 0) {
-              return (long *)0x0;
-            }
-            if (HeapPtr <= entry) {
-              return (long *)0x0;
-            }
-            plVar1 = (long *)*(uint *)0x0;
-          } while ((*(int *)((int)(uint32_t *)&_DATA + 2) != 0) || (plVar1 < plVar3));
-          *(uint16_t *)0x0 = (uint16_t)plVar3;   /* hand fix: 2-byte slot */
-          *(uint16_t *)((int)(uint32_t *)&_DATA + 2) =
-               *(uint16_t *)((byte *)__C0_ASM_CopyRight + 4);
-          if (plVar3 < plVar1) {
-            *(int *)0x0 = (int)plVar1 - (int)plVar3;
-            *(uint16_t *)((int)(uint32_t *)&_DATA + 2) = 0;
-            *(uint16_t *)((byte *)__C0_ASM_CopyRight + 4) = entry;
-            heapFreeSub(entry + (int)plVar3);
-          }
-          else {
-            heapFreeSub(entry);
-          }
-          borrowBase = 0;
-          plVar4 = LXLSH_at_(diArg,lVar6,s);
-          heapMemmove((byte *)__C0_ASM_CopyRight,entry,
-                      (uint8_t *)CONCAT22((uint16_t)block,retStorage),
-                      (uint16_t)(plVar4 + -1),
-                      borrowBase + -1 + (uint)((long *)((int)(uint32_t *)&_DATA + 3U) < plVar4),
-                      (int)diArg);
-          blockPtr.seg = (uint16_t)block;
-          blockPtr.ofs = (uint16_t)retStorage;
-          heapFree(blockPtr);
-          retStorage = (long *)__C0_ASM_CopyRight;
-        }
-      }
-    }
+    *(uint16_t far *)MK_FP(entry + needP,0) = (uint16_t)(blk2 - needP);
+    *(uint16_t far *)MK_FP(entry + needP,2) = 0;
+    *(uint16_t far *)MK_FP(entry + needP,8) = entry;
+    heapFreeSub((uint16_t)(entry + needP));
   }
-  return retStorage;
+  minP = (size < needP) ? size : needP;
+  count = ((uint32_t)minP << 4) - 4;
+  _fmemcpy(MK_FP(entry,4),MK_FP(old.seg,old.ofs),count);
+  heapFree(old);
+  return (long *)MK_FP(entry,4);
 }
 
 

@@ -780,3 +780,44 @@ Verified in the rebuilt image (`_HEAPMALLOC` at 36AE:05D7): `mov ax,word ptr es:
 
 Only `heapRealloc` (6316:02A4..04E8, 580 bytes, 17 labelled branch targets) still contains the ten
 remaining `*(T *)0x0` / `_DATA + 2` accesses.
+
+## heapRealloc restored - the stash heap module no longer touches segment 0 anywhere
+
+`heapRealloc` (6316:02A4..04E9) was the last function in `ovc32_heap.c` with the lost-ES defect: it
+selected, split and copied through `*(long *)0x0`, `*(int *)0x0`, `_DATA + 2` and
+`__C0_ASM_CopyRight + 4`, i.e. segment 0.  The original has three paths, all now written from the
+instruction sequence:
+
+```
+02C4 needP = (nbytes + 0x13) >> 4
+02DF mov es,[bp-8] / mov ax,es:[0] / mov [bp-0xa],ax      ; size
+02E9 cmp di,[bp-0xa] / jne 02f7                           ; equal -> return the block
+02F7 cmp di,[bp-0xa] / jae 0378                           ; smaller -> shrink, larger -> grow
+
+shrink   02FC if (seg+size)->next == 0
+              030C (seg+needP)->size = (size-needP) + next->size
+              032C else (seg+needP)->size = size-needP
+         033D (seg+needP)->next = 0 / 0355 ->self = seg
+         035A block->size = needP / 0362 heapFreeSub(seg+needP) / return block
+
+grow     0378 nextSize = (seg+size)->size
+         0387 if (seg+size)->next == 0 and size+nextSize >= needP
+         03A1 block->size = needP
+         03A9 if size+nextSize > needP: (seg+needP)->size = size+nextSize-needP,
+              ->next = 0, ->self = seg, heapFreeSub(seg+needP)
+         03F3 else heapFreeSub(seg) / return block
+
+else     0406 heapValidate walk for next == 0 and size >= needP, split it,
+         049D copy min(size,needP)*16-4 bytes (04AC shift, 04B8 -4, 04C9 call copy),
+         04D0 heapFree(old block), 04DE return seg:4
+```
+
+Every header access is `MK_FP(seg/N)`.  Verified in the rebuilt image (`_HEAPREALLOC` at 36B1:0328):
+`mov ax,word ptr es:[0]`, `cmp word ptr es:[bx],0`, `add dx,word ptr es:[0]`,
+`mov word ptr es:[0],dx`, `mov word ptr es:[bx],di`, `mov word ptr es:[0],si`.
+
+**With this the whole stash-heap module is ES-correct**: `heapInit`, `heapValidate`, `heapAlloc`,
+`heapFreeSub`, `heapFree`, `heapMalloc` and `heapRealloc` contain no `*(T *)0x0` or `_DATA + n` block
+access at all - the five remaining textual matches in the file are inside the explanatory comments.
+
+Measured: flat build unchanged in behaviour (used 137,696; free 12,048 - the image shrank to 498,510).
