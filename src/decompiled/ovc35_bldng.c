@@ -215,7 +215,7 @@ void bldng_selectBuildingType(byte partyIndex)
   bitMask = '\x01' << (AgntGs[(uint)(GLeaderSheets[leaderIdx])->classStr].shortName[3] & 0x1f);
   buildTypes = bldng_getClass(leaderIdx);
   buildTypes = buildTypes & 0xff;
-  strangeEntries[0] = *(uint16_t *)((int)&GStrangeTable[0x31].seg + buildTypes * 4);
+  strangeEntries[0] = *(uint16_t near *)((int)&GStrangeTable[0x31].seg + buildTypes * 4);
   menuEntries = ((far_t far *)(GStrangeTable + 0x31) + buildTypes)->ofs;
   count = 1;
   buildIdx = 7;
@@ -229,7 +229,7 @@ void bldng_selectBuildingType(byte partyIndex)
         if ((char)allowed != '\0') {
           *(int *)(&buildTypes + count * 2) = buildIdx;
           tableOfs = ((far_t far *)(GStrangeTable + 0x31) + buildIdx)->ofs;
-          strangeEntries[count * 2] = *(uint16_t *)((int)&GStrangeTable[0x31].seg + buildIdx * 4);
+          strangeEntries[count * 2] = *(uint16_t near *)((int)&GStrangeTable[0x31].seg + buildIdx * 4);
           *(uint16_t *)(&menuEntries + count * 4) = tableOfs;
           count = count + 1;
         }

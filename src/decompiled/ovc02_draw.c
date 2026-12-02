@@ -253,7 +253,7 @@ void __cdecl16far draw_crossBlitUnderMouse(void)
       if (CrossBlitCount < 4) {
         dst_00.seg = 0xa000;
         dst_00.ofs = CrossBlitX + CrossBlitY * 0x140;
-        gfx.seg = *(uint16_t *)((int)&CrossBlitGfx.seg + (uint)CrossBlitCount * 4);
+        gfx.seg = *(uint16_t near *)((int)&CrossBlitGfx.seg + (uint)CrossBlitCount * 4);
         gfx.ofs = ((far_t *)&CrossBlitGfx + CrossBlitCount)->ofs;
         ovr_blitLoadRleGfx(gfx,dst_00,0);
       }

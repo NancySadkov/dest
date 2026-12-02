@@ -148,7 +148,7 @@ void __cdecl16far miceBlitRect(brect_t *br,uint16_t arg2)
       if ((((br->x <= (int)(dst_x + 0x10)) && (br->y <= (int)(dst_y + 0x10))) &&
           ((int)dst_x <= br->w)) && (((int)dst_y <= br->h && (MiceProcessed != '\0')))) {
         miceSaveArea(dst_x,dst_y,br,arg06);
-        src.seg = *(uint16_t *)((int)&MicePtrs.seg + MiceIndex * 4);
+        src.seg = *(uint16_t near *)((int)&MicePtrs.seg + MiceIndex * 4);
         src.ofs = ((far_t *)&MicePtrs + MiceIndex)->ofs;
         miceBlitAtSeg(br->seg,src,dst_x,dst_y);
       }

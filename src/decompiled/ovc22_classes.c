@@ -1892,10 +1892,8 @@ void __cdecl16far upd_updateUnits(void)
             ovr_alignUp4(((peVar20 + idx)->base).x,(char)peVar20[idx].base.y,0);
             classOfs = (uint)(Entities)[idx].base.gindex * 0x95;
             msg = ovr_fmVsprintf((char *)(dgroupStrings_55D8 + 0x3A),
-                                     (char *)CONCAT22(*(uint16_t *)
-                                                       ((int)&worldMenuLabels[1].ofs + 1 + classOfs),
-                                                      (char *)*(uint16_t *)
-                                                               ((int)&worldMenuLabels[0].seg + 1 +
+                                     (char *)CONCAT22(*(uint16_t near *)((int)&worldMenuLabels[1].ofs + 1 + classOfs),
+                                                      (char *)*(uint16_t near *)((int)&worldMenuLabels[0].seg + 1 +
                                                                classOfs)));
             asm { mov randVal,dx };
             ovr_uiNotify(msg,randVal,(char)randVal);
@@ -2525,11 +2523,11 @@ uint __cdecl16far ovc22_pickBuildingType(byte partyIndex,uint16_t x,uint16_t y)
             classStr = (GLeaderSheets[partyIndex])->classStr;
             roll = ovr_randBelow(3,0);
             bldType = (roll & 0xff) +
-                    (uint)*(byte *)((int)&worldMenuLabels[0xb].ofs + 1 + (uint)classStr * 0x95);
+                    (uint)*(byte near *)((int)&worldMenuLabels[0xb].ofs + 1 + (uint)classStr * 0x95);
             goldHi = (int)((GLeaderSheets[partyIndex])->gold >> 16);
             if ((goldHi < 0) ||
                ((goldHi == 0 && ((uint16_t)((GLeaderSheets[partyIndex])->gold) < *(uint *)((uint8_t *)&BuildingTypes[bldType] + 23))))) {
-              bldType = (uint)*(byte *)((int)&worldMenuLabels[0xb].ofs + 1 + (uint)classStr * 0x95);
+              bldType = (uint)*(byte near *)((int)&worldMenuLabels[0xb].ofs + 1 + (uint)classStr * 0x95);
             }
           }
         }

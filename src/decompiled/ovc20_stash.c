@@ -1001,17 +1001,17 @@ void __cdecl16far init_ui_gfxes(void)
   Font01.seg = fontSeg;
   for (i = 0; (int)i < 4; i = i + 1) {
     ovr_driver_fillRect(0,0,0x11,0x11,0x0,dxSeg,0,0,0,0,0);
-    gfx_02.seg = *(uint16_t *)((int)&MiceCursors[0].seg + i * 4);
+    gfx_02.seg = *(uint16_t near *)((int)&MiceCursors[0].seg + i * 4);
     gfx_02.ofs = ((far_t far *)MiceCursors + i)->ofs;
     ovr_blitLoadRleGfx(gfx_02,far_from_u32((uint32_t)((ulong)dxSeg << 0x10)),0);
     init_special_graphics
-              ((char *)CONCAT22(*(uint16_t *)((int)&MiceCursors[0].seg + i * 4),
+              ((char *)CONCAT22(*(uint16_t near *)((int)&MiceCursors[0].seg + i * 4),
                                 (char *)((far_t far *)MiceCursors + i)->ofs));
     video_copyScreenTile(dxSeg,0,0);
     pvVar3 = stshAlloc(0x121);         /* prototyped, as above */
-    *(uint16_t *)((int)&MicePtrs.seg + i * 4) =(uint16_t)( pfVar2);
+    *(uint16_t near *)((int)&MicePtrs.seg + i * 4) =(uint16_t)( pfVar2);
     ((far_t far *)&MicePtrs + i)->ofs = (uint16_t)pvVar3;
-    memcpy((char *)CONCAT22(*(uint16_t *)((int)&MicePtrs.seg + i * 4),
+    memcpy((char *)CONCAT22(*(uint16_t near *)((int)&MicePtrs.seg + i * 4),
                             (char *)((far_t far *)&MicePtrs + i)->ofs),(char *)MiceSaveAreaVar,0x121);
   }
   handle_01.seg = gfxSeg;

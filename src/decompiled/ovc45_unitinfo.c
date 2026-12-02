@@ -158,7 +158,7 @@ ovc45_findEntityAt(uint16_t x,uint16_t y,uint *foundIndex,uint8_t *foundFlagOut,
   grpOfs = (uint)*(byte *)((int)Entities + *foundIndex * 0x37 + 0xd) * 0x95;
   selectedPartyIndex = *(undefined1 *)((int)Entities + *foundIndex * 0x37 + 0x1a);
   return (char *)CONCAT11((char)((uint)grpOfs >> 8),
-                          '\x01' << (*(byte *)((int)&worldMenuLabels[9].ofs + 1 + grpOfs) &
+                          '\x01' << (*(byte near *)((int)&worldMenuLabels[9].ofs + 1 + grpOfs) &
                                       0x1f));
 }
 
@@ -209,7 +209,7 @@ uint16_t __cdecl16far ovc45_textChoosePartyBuild(uint16_t x,uint16_t y,int *enti
     *entityIndexPtr = entityIndex;
     clsOfs = (uint)*(byte *)((int)Entities + *entityIndexPtr * 0x37 + 0xd) * 0x95;
     retWord = CONCAT11((char)((uint)clsOfs >> 8),
-                     '\x01' << (*(byte *)((int)&worldMenuLabels[9].ofs + 1 + clsOfs) & 0x1f));
+                     '\x01' << (*(byte near *)((int)&worldMenuLabels[9].ofs + 1 + clsOfs) & 0x1f));
   }
   else {
     ovr_ovc22_className(*(byte *)((int)Entities + *entityIndexPtr * 0x37 + 0x1a),0);
@@ -234,7 +234,7 @@ uint16_t __cdecl16far ovc45_textChoosePartyBuild(uint16_t x,uint16_t y,int *enti
       selectedPartyIndex = *(undefined1 *)((int)Entities + *entityIndexPtr * 0x37 + 0x1a);
       clsOfs = (uint)*(byte *)((int)Entities + *entityIndexPtr * 0x37 + 0xd) * 0x95;
       retWord = CONCAT11((char)((uint)clsOfs >> 8),
-                       '\x01' << (*(byte *)((int)&worldMenuLabels[9].ofs + 1 + clsOfs) & 0x1f));
+                       '\x01' << (*(byte near *)((int)&worldMenuLabels[9].ofs + 1 + clsOfs) & 0x1f));
     }
   }
   return retWord;

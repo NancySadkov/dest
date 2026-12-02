@@ -396,7 +396,7 @@ void __cdecl16far manage_drawStatPanel(char_sheet_t far *sheet)
       ovr_blitLabel((char *)((far_t *)GStatsLabels + statIndex)->ofs,
                     (uint8_t *)
                     CONCAT22(Font02.ofs,
-                             (uint8_t *)*(uint16_t *)((int)&GStatsLabels[0].seg + statIndex * 4)),
+                             (uint8_t *)*(uint16_t near *)((int)&GStatsLabels[0].seg + statIndex * 4)),
                     Font02.seg,0xde,0xde,0xe0);
       ovr_stsprintf((char *)&msg,(char *)CONCAT22(0x4cd1,_SS),
                     (char *)(ulong)CONCAT12(sheet_00->stats[statIndex],0x2410),0x10);
@@ -429,8 +429,7 @@ void __cdecl16far manage_drawStatPanel(char_sheet_t far *sheet)
     attr = 0xde;
     fontOfs = Font02.ofs;
     fontSegment = Font02.seg;
-    textPtr = ovr_fmVsprintf("%s ",(char *)CONCAT22(*(uint16_t *)
-                                                    ((int)&GAlignmentsNames[0].seg +
+    textPtr = ovr_fmVsprintf("%s ",(char *)CONCAT22(*(uint16_t near *)((int)&GAlignmentsNames[0].seg +
                                                     (uint)sheet_00->alignment * 4),
                                                    (char *)((far_t *)GAlignmentsNames +
                                                            sheet_00->alignment)->ofs));
@@ -717,8 +716,7 @@ uint16_t __cdecl16far abilitiesDlg(char_sheet_t *sheet)
       labelOfs = ((far_t far *)GStatsLabels + (&classStatMap1)[((char_sheet_t *)sheet)->cls])->ofs;
       itemIndex = (uint)itemCount;
       entrySegs[itemIndex * 2] =
-           *(uint16_t *)
-            ((int)&GStatsLabels[0].seg + (uint)(&classStatMap1)[((char_sheet_t *)sheet)->cls] * 4);
+           *(uint16_t near *)((int)&GStatsLabels[0].seg + (uint)(&classStatMap1)[((char_sheet_t *)sheet)->cls] * 4);
       *(uint16_t *)(&menuItems + itemIndex * 4) = labelOfs;
       itemCount = itemCount + 1;
     }
@@ -731,8 +729,7 @@ uint16_t __cdecl16far abilitiesDlg(char_sheet_t *sheet)
       if (selectable != 0) {
         statChoices[itemCount] = (&classStatMap2)[((char_sheet_t *)sheet)->cls];
         stat2Entry = (uint8_t *)
-                 *(uint16_t *)
-                  ((int)&GStatsLabels[0].seg +
+                 *(uint16_t near *)((int)&GStatsLabels[0].seg +
                   (uint)(&classStatMap2)[((char_sheet_t *)sheet)->cls] * 4);
         labelOfs = ((far_t far *)GStatsLabels + (&classStatMap2)[((char_sheet_t *)sheet)->cls])->ofs;
         itemIndex = (uint)itemCount;
@@ -766,7 +763,7 @@ uint16_t __cdecl16far abilitiesDlg(char_sheet_t *sheet)
         statChoices[itemCount] = statIndex;
         labelOfs = ((far_t far *)GStatsLabels + statIndex)->ofs;
         itemIndex = (uint)itemCount;
-        entrySegs[itemIndex * 2] = *(uint16_t *)((int)&GStatsLabels[0].seg + (uint)statIndex * 4);
+        entrySegs[itemIndex * 2] = *(uint16_t near *)((int)&GStatsLabels[0].seg + (uint)statIndex * 4);
         *(uint16_t *)(&menuItems + itemIndex * 4) = labelOfs;
         itemCount = itemCount + 1;
       }
@@ -823,7 +820,7 @@ uint16_t __cdecl16far alignmentDlg(char_sheet_t *sheet)
     if (CurPartySlot != '\0') {
       return 1;
     }
-    widths = *(uint16_t *)((int)&GAlignmentString.seg + choice * 4);
+    widths = *(uint16_t near *)((int)&GAlignmentString.seg + choice * 4);
     ovr_drawString((char *)((far_t *)&GAlignmentString + choice)->ofs,widths,(char)widths);
     entries.seg = _SS;
     entries.ofs = (uint16_t)&inputBuf;
@@ -2164,7 +2161,7 @@ L_menuLoop:
         manage_blitLabelRight(numText,statValue);
       }
       lVar1 = (long)((row + sectBase) * 6);
-      if (*(char *)((int)&GStructures[0].pad + (int)lVar1) != '\0') {
+      if (*(char near *)((int)&GStructures[0].pad + (int)lVar1) != '\0') {
         if (apLvl1Shown == 0) {
           statValue = 0x8c;
           totalLo = (undefined1)apLvl1Value;
@@ -2271,10 +2268,10 @@ int owner;
     if (row + sectBase < 0x1e) {
       TextBlitX = 0x11;
       nameOfs = (row + sectBase) * 6;
-      ovr_blitLabel((char *)*(uint16_t *)((int)&GStructures[0].name + nameOfs),
+      ovr_blitLabel((char *)*(uint16_t near *)((int)&GStructures[0].name + nameOfs),
                     (uint8_t *)
                     CONCAT22(Font02.ofs,
-                             (uint8_t *)*(uint16_t *)((int)&GStructures[0].name + 2 + nameOfs)),
+                             (uint8_t *)*(uint16_t near *)((int)&GStructures[0].name + 2 + nameOfs)),
                     Font02.seg,0xde);
       lVar1 = (long)(row + sectBase) * 6;
       valueSeg = (uint16_t)((ulong)lVar1 >> 0x10);
@@ -2304,7 +2301,7 @@ int owner;
       }
       lVar1 = (long)(row + sectBase) * 6;
       valueSeg = (uint16_t)((ulong)lVar1 >> 0x10);
-      if (*(char *)((int)&GStructures[0].pad + (int)lVar1) != '\0') {
+      if (*(char near *)((int)&GStructures[0].pad + (int)lVar1) != '\0') {
         if (*(int *)(bpArg + -0xe) == 0) {
           numText = litoa10((char *)(bpArg + -0x66),(long)CONCAT22(*(uint16_t *)(bpArg + -6),_SS));
           segLo = (undefined1)valueSeg;
@@ -2470,9 +2467,9 @@ void __cdecl16far manage_highlightStructures(uint8_t partyIndex,int structType)
         strSeg = (uint16_t)((ulong)((long)structIdx * 6) >> 0x10);
         nameOfs = (int)((long)nameOfs * 6);
         sayText = ovr_stsprintf(msg,(char *)CONCAT22(0x5323,_SS),
-                               (char *)CONCAT22(*(uint16_t *)((int)&GStructures[0].name + nameOfs),
+                               (char *)CONCAT22(*(uint16_t near *)((int)&GStructures[0].name + nameOfs),
                                                 (char *)0x26510),
-                               *(uint16_t *)((int)&GStructures[0].name + 2 + nameOfs));
+                               *(uint16_t near *)((int)&GStructures[0].name + 2 + nameOfs));
         ovr_say(sayText,strSeg);
       }
       else {
@@ -2480,9 +2477,9 @@ void __cdecl16far manage_highlightStructures(uint8_t partyIndex,int structType)
         saySeg = (uint16_t)((ulong)((long)structIdx * 6) >> 0x10);
         nameOfs = (int)((long)nameOfs * 6);
         sayText = ovr_stsprintf(msg,(char *)CONCAT22(0x52ed,_SS),
-                               (char *)CONCAT22(*(uint16_t *)((int)&GStructures[0].name + nameOfs),
+                               (char *)CONCAT22(*(uint16_t near *)((int)&GStructures[0].name + nameOfs),
                                                 (char *)0x26510),
-                               *(uint16_t *)((int)&GStructures[0].name + 2 + nameOfs),
+                               *(uint16_t near *)((int)&GStructures[0].name + 2 + nameOfs),
                                *(uint16_t *)((uint)partyIndex * 4),
                                ((uint16_t *)((uint)partyIndex * 4))[1],className,strSeg);
         ovr_say(sayText,saySeg);

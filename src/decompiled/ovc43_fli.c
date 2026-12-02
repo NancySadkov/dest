@@ -91,10 +91,8 @@ L_OVC30_619c_0339_03CE:
   }
   _fmemset((void *)(ulong)(*(uint16_t *)((uint8_t *)&(newSheet) + 2)),0xae,siArg);
   strcpy(newSheet->nameText,
-         (char *)CONCAT22(*(uint16_t *)
-                           ((int)&worldMenuLabels[1].ofs + 1 + (uint)(byte)gindex * 0x95),
-                          (char *)*(uint16_t *)
-                                   ((int)&worldMenuLabels[0].seg + 1 + (uint)(byte)gindex * 0x95)));
+         (char *)CONCAT22(*(uint16_t near *)((int)&worldMenuLabels[1].ofs + 1 + (uint)(byte)gindex * 0x95),
+                          (char *)*(uint16_t near *)((int)&worldMenuLabels[0].seg + 1 + (uint)(byte)gindex * 0x95)));
   *(undefined1 *)((int)(char_sheet_t *)newSheet + 0x3d) = 1;
   *(uint16_t *)((int)(char_sheet_t *)newSheet + 0x39) = gindexHi;
   *(uint16_t *)((int)(char_sheet_t *)newSheet + 0x3b) = (uint16_t)sheet;   /* hand fix: only the offset half is stored */
@@ -106,9 +104,9 @@ L_OVC30_619c_0339_03CE:
 code_r0x00061e64:
   ovr_manage_rollStats((char_sheet_t *)newSheet,0);
   sheetSegHi = (uint16_t)((ulong)newSheet >> 0x10);
-  if (*(char *)((int)&worldMenuLabels[0xc].seg + (uint)(byte)gindex * 0x95) != -1) {
+  if (*(char near *)((int)&worldMenuLabels[0xc].seg + (uint)(byte)gindex * 0x95) != -1) {
     ((char_sheet_t *)newSheet)->stats[1] =
-         *(byte *)((int)&worldMenuLabels[0xc].seg + (uint)(byte)gindex * 0x95);
+         *(byte near *)((int)&worldMenuLabels[0xc].seg + (uint)(byte)gindex * 0x95);
   }
   if ((AgntGs[(uint)(byte)gindex].flags3 & 0x800) != 0) {
     ((char_sheet_t *)newSheet)->stats[4] = 0x12;

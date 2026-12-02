@@ -301,7 +301,7 @@ ovc26_randomStepToDest(int entityIndex,uint16_t outFlag,uint16_t outFlagSeg,uint
   }
   else {
     classOfs = (uint)((entity_t *)entitiesOfs)[entityIndex].base.gindex * 0x95;
-    if ((*(uint *)((int)&worldMenuLabels[6].seg + 1 + classOfs) & 0x80) == 0) {
+    if ((*(uint near *)((int)&worldMenuLabels[6].seg + 1 + classOfs) & 0x80) == 0) {
       if (AGNT_FIELD(&(Entities)[entityIndex], base.entity, 1) == '\0') {
         entX = *(int *)((entity_t *)entitiesOfs + entityIndex);
         entY = ((entity_t *)entitiesOfs)[entityIndex].base.y;

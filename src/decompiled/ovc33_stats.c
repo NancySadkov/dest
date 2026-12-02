@@ -645,7 +645,7 @@ void __cdecl16far drawAgntStats(agnt_t far *agnt,far_t cmap,uint16_t arg3)
     ovr_blitLabel((char *)((far_t *)GAlignmentsNames + slotProbe)->ofs,
                   (uint8_t *)
                   CONCAT22(Font02.ofs,
-                           (uint8_t *)*(uint16_t *)((int)&GAlignmentsNames[0].seg + slotProbe * 4)),
+                           (uint8_t *)*(uint16_t near *)((int)&GAlignmentsNames[0].seg + slotProbe * 4)),
                   Font02.seg,0xde,(char)Font02.seg,0xde,0xe0);
   }
   else {
@@ -656,7 +656,7 @@ void __cdecl16far drawAgntStats(agnt_t far *agnt,far_t cmap,uint16_t arg3)
     ovr_blitLabel((char *)((far_t *)GAlignmentsNames + slotProbe)->ofs,
                   (uint8_t *)
                   CONCAT22(Font02.ofs,
-                           (uint8_t *)*(uint16_t *)((int)&GAlignmentsNames[0].seg + slotProbe * 4)),
+                           (uint8_t *)*(uint16_t near *)((int)&GAlignmentsNames[0].seg + slotProbe * 4)),
                   Font02.seg,0xde,(char)Font02.seg,0xde,0xe0);
   }
   TextBlitY = 0x2f;

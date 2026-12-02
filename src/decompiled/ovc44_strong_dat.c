@@ -528,7 +528,7 @@ void __cdecl16far getcache(bool updateFile)
     if (updateFile == false) {
       farPtr = func_0x0007ffe0(resId);
       segArg = (uint16_t)((ulong)farPtr >> 0x10);
-      *(uint16_t *)((int)&timeOfDayGfx[0].seg + cc * 4) = segArg;
+      *(uint16_t near *)((int)&timeOfDayGfx[0].seg + cc * 4) = segArg;
       ((far_t far *)timeOfDayGfx + cc)->ofs = (uint16_t)farPtr;
     }
     else {
@@ -539,7 +539,7 @@ void __cdecl16far getcache(bool updateFile)
       pfVar1 = ovr_stshRleCut((far_t far *)(&((stg_tmp_t *)tg)->aptr)->ofs,src_04,21,rowOff,62,(int16_t)diArg,(char)rowOff,0x3e,0);
       resId = 0x4c;
       stored = ovr_stshStoreFile((uint8_t *)pfVar1,(char)segArg);
-      *(uint16_t *)((int)&timeOfDayGfx[0].seg + cc * 4) = segArg;
+      *(uint16_t near *)((int)&timeOfDayGfx[0].seg + cc * 4) = segArg;
       ((far_t far *)timeOfDayGfx + cc)->ofs = (uint16_t)stored;
     }
     farPtr = CONCAT22(segArg,MiceCursors[3].ofs);

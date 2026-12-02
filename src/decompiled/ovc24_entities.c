@@ -266,12 +266,11 @@ void __cdecl16far ovc24_textKill(uint entityIndex)
           if (AgntGs[(uint)gindex].ai == '\0') {
             alignUp4(((peVar15 + entityIndex)->base).x,(char)peVar15[entityIndex].base.y,0);
             gOfs = (uint)gindex * 0x95;
-            entitiesSeg = *(uint16_t *)((int)&worldMenuLabels[1].ofs + 1 + gOfs);
+            entitiesSeg = *(uint16_t near *)((int)&worldMenuLabels[1].ofs + 1 + gOfs);
             msg = ovr_fmVsprintf((char *)(dgroupStrings_564D + 0x33),
                                      (char *)CONCAT13((char)((uint)entitiesSeg >> 8),
                                                       CONCAT12((char)entitiesSeg,
-                                                               *(uint16_t *)
-                                                                ((int)&worldMenuLabels[0].seg + 1 +
+                                                               *(uint16_t near *)((int)&worldMenuLabels[0].seg + 1 +
                                                                 gOfs))));
             asm { mov startY,dx };
             ovr_uiNotify(msg,startY,(char)startY);
@@ -304,12 +303,11 @@ void __cdecl16far ovc24_textKill(uint entityIndex)
                 alignUp4(((Entities + entityIndex)->base).x,
                          (char)(Entities)[entityIndex].base.y,0);
                 gOfs = (uint)(Entities)[candIdx].base.gindex * 0x95;
-                entitiesSeg = *(uint16_t *)((int)&worldMenuLabels[1].ofs + 1 + gOfs);
+                entitiesSeg = *(uint16_t near *)((int)&worldMenuLabels[1].ofs + 1 + gOfs);
                 msg = ovr_fmVsprintf((char *)(dgroupStrings_564D + 0x6E)
                                          ,(char *)CONCAT13((char)((uint)entitiesSeg >> 8),
                                                            CONCAT12((char)entitiesSeg,
-                                                                    *(uint16_t *)
-                                                                     ((int)&worldMenuLabels[0].seg +
+                                                                    *(uint16_t near *)((int)&worldMenuLabels[0].seg +
                                                                       1 + gOfs))));
                 asm { mov startY,dx };
                 ovr_uiNotify(msg,startY,(char)startY);
@@ -347,12 +345,11 @@ void __cdecl16far ovc24_textKill(uint entityIndex)
                 alignUp4(((Entities + entityIndex)->base).x,
                          (char)(Entities)[entityIndex].base.y,0);
                 gOfs = (uint)(Entities)[candIdx].base.gindex * 0x95;
-                entitiesSeg = *(uint16_t *)((int)&worldMenuLabels[1].ofs + 1 + gOfs);
+                entitiesSeg = *(uint16_t near *)((int)&worldMenuLabels[1].ofs + 1 + gOfs);
                 msg = ovr_fmVsprintf((char *)(dgroupStrings_564D + 0xB3),
                                          (char *)CONCAT13((char)((uint)entitiesSeg >> 8),
                                                           CONCAT12((char)entitiesSeg,
-                                                                   *(uint16_t *)
-                                                                    ((int)&worldMenuLabels[0].seg +
+                                                                   *(uint16_t near *)((int)&worldMenuLabels[0].seg +
                                                                      1 + gOfs))));
                 asm { mov startY,dx };
                 ovr_uiNotify(msg,startY,(char)startY);
@@ -472,10 +469,8 @@ L_OVC24_5943_0d5a_0E37:
                    (Entities)[ent].base.y,0xa000);
           labelOfs = (uint)(Entities)[ent].base.gindex * 0x95;
           msg = ovr_fmVsprintf((char *)(dgroupStrings_564D + 0xEC),
-                               (char *)CONCAT22(*(uint16_t *)
-                                                 ((int)&worldMenuLabels[1].ofs + 1 + labelOfs),
-                                                (char *)*(uint16_t *)
-                                                         ((int)&worldMenuLabels[0].seg + 1 + labelOfs))
+                               (char *)CONCAT22(*(uint16_t near *)((int)&worldMenuLabels[1].ofs + 1 + labelOfs),
+                                                (char *)*(uint16_t near *)((int)&worldMenuLabels[0].seg + 1 + labelOfs))
                               );
           asm { mov dst,dx };
           ovr_uiNotify(msg,dst,0);
@@ -635,7 +630,7 @@ L_OVC24_5943_112e_1255:
         if (side == 0) {
           probeOfs = (uint)(GLeaderSheets[leaderIndex])->classStr * 0x95;
           ovr_ovc40_showBackdropScreen
-                    ('\x01',(char *)*(uint16_t *)((int)&worldMenuLabels[0].seg + 1 + probeOfs),*(uint16_t *)((int)&worldMenuLabels[1].ofs + 1 + probeOfs),(char *)0x0,0,4,0,0,0,0);
+                    ('\x01',(char *)*(uint16_t near *)((int)&worldMenuLabels[0].seg + 1 + probeOfs),*(uint16_t near *)((int)&worldMenuLabels[1].ofs + 1 + probeOfs),(char *)0x0,0,4,0,0,0,0);
         }
         else {
           endRes = ovr_season_checkEndGame((byte)leaderIndex);
@@ -654,12 +649,12 @@ L_OVC24_5943_112e_1255:
             if (gameOver == '\0') {
               probeOfs = (uint)(GLeaderSheets[leaderIndex])->classStr * 0x95;
               ovr_ovc40_showBackdropScreen
-                        ('\x03',(char *)*(uint16_t *)((int)&worldMenuLabels[0].seg + 1 + probeOfs),*(uint16_t *)((int)&worldMenuLabels[1].ofs + 1 + probeOfs),(char *)0x0,0,6,0,0,0,0);
+                        ('\x03',(char *)*(uint16_t near *)((int)&worldMenuLabels[0].seg + 1 + probeOfs),*(uint16_t near *)((int)&worldMenuLabels[1].ofs + 1 + probeOfs),(char *)0x0,0,6,0,0,0,0);
             }
             else {
               probeOfs = (uint)(GLeaderSheets[leaderIndex])->classStr * 0x95;
               ovr_ovc40_showBackdropScreen
-                        ('\x02',(char *)*(uint16_t *)((int)&worldMenuLabels[0].seg + 1 + probeOfs),*(uint16_t *)((int)&worldMenuLabels[1].ofs + 1 + probeOfs),(char *)0x0,0,5,0,0,0,0);
+                        ('\x02',(char *)*(uint16_t near *)((int)&worldMenuLabels[0].seg + 1 + probeOfs),*(uint16_t near *)((int)&worldMenuLabels[1].ofs + 1 + probeOfs),(char *)0x0,0,5,0,0,0,0);
             }
           }
         }
@@ -904,10 +899,8 @@ void __cdecl16far ovc24_intelUnitReport(int entityIndex)
                  (Entities)[entityIndex].base.y,0xa000);
         gindexOfs = (uint)(Entities)[entityIndex].base.gindex * 0x95;
         msg = ovr_fmVsprintf((char *)(dgroupStrings_564D + 0x1F4),
-                                (char *)CONCAT22(*(uint16_t *)
-                                                  ((int)&worldMenuLabels[1].ofs + 1 + gindexOfs),
-                                                 (char *)*(uint16_t *)
-                                                          ((int)&worldMenuLabels[0].seg + 1 + gindexOfs)
+                                (char *)CONCAT22(*(uint16_t near *)((int)&worldMenuLabels[1].ofs + 1 + gindexOfs),
+                                                 (char *)*(uint16_t near *)((int)&worldMenuLabels[0].seg + 1 + gindexOfs)
                                                 ));
         asm { mov msgSeg,dx };
         ovr_uiNotify(msg,msgSeg,0);
@@ -927,10 +920,8 @@ void __cdecl16far ovc24_intelUnitReport(int entityIndex)
                  ((entity_t far *)Entities)[entityIndex].base.y,0xa000);
         gindexOfs = (uint)(Entities)[entityIndex].base.gindex * 0x95;
         msg = ovr_fmVsprintf((char *)(dgroupStrings_564D + 0x22C)
-                                ,(char *)CONCAT22(*(uint16_t *)
-                                                   ((int)&worldMenuLabels[1].ofs + 1 + gindexOfs),
-                                                  (char *)*(uint16_t *)
-                                                           ((int)&worldMenuLabels[0].seg + 1 + gindexOfs
+                                ,(char *)CONCAT22(*(uint16_t near *)((int)&worldMenuLabels[1].ofs + 1 + gindexOfs),
+                                                  (char *)*(uint16_t near *)((int)&worldMenuLabels[0].seg + 1 + gindexOfs
                                                            )));
         asm { mov msgSeg,dx };
         ovr_uiNotify(msg,msgSeg,0);

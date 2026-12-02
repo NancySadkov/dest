@@ -66,8 +66,7 @@ uint __cdecl16far season_textHalflingCastle(uint8_t formatIndex)
     if (sheet->titleIndex < 9) {
       sheet->titleIndex = sheet->titleIndex + '\x01';
       strcpy((char *)CONCAT22(_SS,&text),
-             (char *)CONCAT22(*(uint16_t *)
-                               ((int)&GStatsLabels[4].seg +
+             (char *)CONCAT22(*(uint16_t near *)((int)&GStatsLabels[4].seg +
                                (uint)sheet->titleIndex * 8 + (uint)sheet->gender * 4
                                ),(char *)((far_t *)(GStatsLabels + 4) +
                                          (uint)sheet->gender +
@@ -149,7 +148,7 @@ uint __cdecl16far season_checkEndGame(byte leaderIndex)
     castleRes = 0;
   }
   else {
-    bandIndex = ovr_ovc30_compute1(*(byte *)((int)&worldMenuLabels[0xc].seg +
+    bandIndex = ovr_ovc30_compute1(*(byte near *)((int)&worldMenuLabels[0xc].seg +
                                         (uint)(GLeaderSheets[leaderIndex])->classStr * 0x95));
     if (bandIndex < 2) {
       if (((byte *)promotionBandUsed)[bandIndex] != 0) {

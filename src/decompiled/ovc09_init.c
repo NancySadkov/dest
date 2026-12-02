@@ -892,9 +892,9 @@ void __cdecl16far init_computeMaxSquares(void)
                     /* WARNING: Subroutine does not return */
           ovr_stExit(7);
         }
-        *(int *)((int)&AgntAnms[0x5d].sx + 1 + GMaxSquare * 2) = mapTopY + xOffset;
+        *(int near *)((int)&AgntAnms[0x5d].sx + 1 + GMaxSquare * 2) = mapTopY + xOffset;
         *(int *)(&mapSquareBottomY[GMaxSquare]) =
-             *(int *)((int)&AgntAnms[0x5d].sx + 1 + GMaxSquare * 2) + yStep;
+             *(int near *)((int)&AgntAnms[0x5d].sx + 1 + GMaxSquare * 2) + yStep;
         *(int *)(&mapSquareLeftX[GMaxSquare]) = mapLeftX + yOffset;
         *(int *)(&mapSquareRightX[GMaxSquare]) = *(int *)(&mapSquareLeftX[GMaxSquare]) + xStep;
         *(uint *)(&mapSquareColumn[GMaxSquare]) = colUp;
@@ -914,9 +914,9 @@ void __cdecl16far init_computeMaxSquares(void)
                     /* WARNING: Subroutine does not return */
           ovr_stExit(7);
         }
-        *(int *)((int)&AgntAnms[0x5d].sx + 1 + GMaxSquare * 2) = topY + xOffset;
+        *(int near *)((int)&AgntAnms[0x5d].sx + 1 + GMaxSquare * 2) = topY + xOffset;
         *(int *)(&mapSquareBottomY[GMaxSquare]) =
-             *(int *)((int)&AgntAnms[0x5d].sx + 1 + GMaxSquare * 2) + yStep;
+             *(int near *)((int)&AgntAnms[0x5d].sx + 1 + GMaxSquare * 2) + yStep;
         *(int *)(&mapSquareLeftX[GMaxSquare]) = leftX + yOffset;
         *(int *)(&mapSquareRightX[GMaxSquare]) = *(int *)(&mapSquareLeftX[GMaxSquare]) + xStep;
         *(int *)(&mapSquareColumn[GMaxSquare]) = colDown;

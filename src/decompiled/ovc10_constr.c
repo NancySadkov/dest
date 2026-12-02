@@ -566,7 +566,7 @@ void __cdecl16far constr_drawPieceIcons(void)
             topY = ((uint16_t *)ScreenOriginY)[row] - smoothTL;
             sqLeftX = *(int *)(&mapSquareLeftX[sq]);
             ovr_ovc07_fillTriangle
-                      (*(int *)((int)&AgntAnms[0x5d].sx + 1 + sq * 2),
+                      (*(int near *)((int)&AgntAnms[0x5d].sx + 1 + sq * 2),
                        ((uint16_t *)ScreenOriginX)[row] - smoothBL,sqLeftX,topY,sqRight,scrY,
                        shadeVal & 0xff,BlitRects,(char)sqLeftX,(char)topY,(char)sqRight,(char)scrY,
                        (char)shadeVal,0x40);
@@ -577,7 +577,7 @@ void __cdecl16far constr_drawPieceIcons(void)
             brX = ((uint16_t *)ScreenOriginX)[row] - smoothBR;
             sqBottomY = *(int *)(&mapSquareBottomY[sq]);
             ovr_ovc07_fillTriangle
-                      (*(int *)((int)&AgntAnms[0x5d].sx + 1 + sq * 2),
+                      (*(int near *)((int)&AgntAnms[0x5d].sx + 1 + sq * 2),
                        ((uint16_t *)ScreenOriginX)[row] - smoothBL,sqBottomY,brX,sqRight,scrY,
                        shadeVal & 0xff,BlitRects,(char)sqBottomY,(char)brX,(char)sqRight,(char)scrY,
                        (char)shadeVal,0x40);
@@ -590,7 +590,7 @@ void __cdecl16far constr_drawPieceIcons(void)
             brX = ((uint16_t *)ScreenOriginX)[row] - smoothBR;
             sqBottomY = *(int *)(&mapSquareBottomY[sq]);
             ovr_ovc07_fillTriangle
-                      (*(int *)((int)&AgntAnms[0x5d].sx + 1 + sq * 2),
+                      (*(int near *)((int)&AgntAnms[0x5d].sx + 1 + sq * 2),
                        ((uint16_t *)ScreenOriginX)[row] - smoothBL,sqBottomY,brX,sqRight,scrY,
                        shadeVal & 0xff,BlitRects,(char)sqBottomY,(char)brX,(char)sqRight,(char)scrY,
                        (char)shadeVal,0x40);
@@ -601,7 +601,7 @@ void __cdecl16far constr_drawPieceIcons(void)
             topY = ((uint16_t *)ScreenOriginY)[row] - smoothTL;
             sqLeftX = *(int *)(&mapSquareLeftX[sq]);
             ovr_ovc07_fillTriangle
-                      (*(int *)((int)&AgntAnms[0x5d].sx + 1 + sq * 2),
+                      (*(int near *)((int)&AgntAnms[0x5d].sx + 1 + sq * 2),
                        ((uint16_t *)ScreenOriginX)[row] - smoothBL,sqLeftX,topY,sqRight,scrY,
                        shadeVal & 0xff,BlitRects,(char)sqLeftX,(char)topY,(char)sqRight,(char)scrY,
                        (char)shadeVal,0x40);
@@ -614,7 +614,7 @@ void __cdecl16far constr_drawPieceIcons(void)
           brX = ((uint16_t *)ScreenOriginX)[row] - smoothBR;
           sqBottomY = *(int *)(&mapSquareBottomY[sq]);
           ovr_ovc07_fillTriangle
-                    (*(int *)((int)&AgntAnms[0x5d].sx + 1 + sq * 2),
+                    (*(int near *)((int)&AgntAnms[0x5d].sx + 1 + sq * 2),
                      ((uint16_t *)ScreenOriginX)[row] - smoothBL,sqBottomY,brX,sqRight,scrY,
                      shadeVal & 0xff,BlitRects,(char)sqBottomY,(char)brX,(char)sqRight,(char)scrY,
                      (char)shadeVal,0x40);
@@ -644,7 +644,7 @@ void __cdecl16far constr_drawPieceIcons(void)
           brX = ((uint16_t *)ScreenOriginX)[row] - smoothBR;
           sqBottomY = *(int *)(&mapSquareBottomY[sq]);
           ovr_ovc07_fillTriangle
-                    (*(int *)((int)&AgntAnms[0x5d].sx + 1 + sq * 2),
+                    (*(int near *)((int)&AgntAnms[0x5d].sx + 1 + sq * 2),
                      ((uint16_t *)ScreenOriginX)[row] - smoothBL,sqBottomY,brX,sqRight,scrY,
                      shadeVal & 0xff,BlitRects,(char)sqBottomY,(char)brX,(char)sqRight,(char)scrY,
                      (char)shadeVal,0x40);
@@ -785,7 +785,7 @@ void __cdecl16far constr_drawPieceIcons(void)
                       sqRight = (int)(((uint)*(byte *)(row + 0x729) - smoothBL) * (5 - step))
                               / 5 + (int)(((uint)*(byte *)(row + 0x729) - smoothBR) * step)
                                     / 5;
-                      blendY = (*(int *)((int)&AgntAnms[0x5d].sx + 1 + sq * 2) * (5 - step))
+                      blendY = (*(int near *)((int)&AgntAnms[0x5d].sx + 1 + sq * 2) * (5 - step))
                               / 5 + (*(int *)(&mapSquareBottomY[sq]) * step) / 5;
                       gfx.seg = *(uint16_t *)
                                  ((char *)0x28ed6 + bldIndex * 0xc);
@@ -808,7 +808,7 @@ void __cdecl16far constr_drawPieceIcons(void)
                   }
                   if ((*(byte *)((uint8_t *)&BuildingTypes[bldIndex] + 16) & 10) != 0) {
                     if (*(int *)(&mapSquareLeftX[sq]) ==
-                        *(int *)((int)&AgntAnms[0x5d].sx + 1 + sq * 2)) {
+                        *(int near *)((int)&AgntAnms[0x5d].sx + 1 + sq * 2)) {
                       sqRight = (uint)*(byte *)(row + 0x729) - smoothBL;
                       topLeftEdge = (uint)*(byte *)(row + 0x728) - smoothTL;
                       squareX = *(int16_t *)(&mapSquareLeftX[sq]);
@@ -823,7 +823,7 @@ void __cdecl16far constr_drawPieceIcons(void)
                     }
                     else {
                       leftEdgeX = ((uint16_t *)ScreenOriginX)[row] - smoothBL;
-                      sqRight = *(int *)((int)&AgntAnms[0x5d].sx + 1 + sq * 2);
+                      sqRight = *(int near *)((int)&AgntAnms[0x5d].sx + 1 + sq * 2);
                       gfx_01.seg = *(uint16_t *)
                                     ((char *)0x28ed2 + bldIndex * 0xc);
                       gfx_01.ofs = *(uint16_t *)

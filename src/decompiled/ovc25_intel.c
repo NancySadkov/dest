@@ -525,10 +525,9 @@ void __cdecl16far ovc25_spyReportNotice(void)
                                    (GLeaderSheets[otherLeaderIdx])->y,0xa000);
               labelOfs = (uint)(GLeaderSheets[leaderIdx])->classStr * 0x95;
               msg = ovr_stsprintf(text,(char *)CONCAT22(0x58c0,curSeg),
-                                  (char *)CONCAT22(*(uint16_t *)
-                                                    ((int)&worldMenuLabels[0].seg + 1 + labelOfs),
+                                  (char *)CONCAT22(*(uint16_t near *)((int)&worldMenuLabels[0].seg + 1 + labelOfs),
                                                    (char *)0x26510),
-                                  *(uint16_t *)((int)&worldMenuLabels[1].ofs + 1 + labelOfs),alignX);
+                                  *(uint16_t near *)((int)&worldMenuLabels[1].ofs + 1 + labelOfs),alignX);
               asm { mov randPick,dx };
               ovr_uiNotify(msg,randPick,0);
             }

@@ -17,7 +17,7 @@ void __cdecl16far animInitSeqs(void)
   
   for (i = 0; (int)i < 3; i = i + 1) {
     p = (uint32_t)stshAlloc((ulong)((uint8_t *)AnimSeqCounts)[i] << 2);
-    *(uint16_t *)((int)&AnimSeqPtr[0].seg + i * 4) = (*(uint16_t *)((uint8_t *)&(p) + 2));
+    *(uint16_t near *)((int)&AnimSeqPtr[0].seg + i * 4) = (*(uint16_t *)((uint8_t *)&(p) + 2));
     ((far_t *)AnimSeqPtr + i)->ofs = (uint16_t)(void *)p;
   }
   return;

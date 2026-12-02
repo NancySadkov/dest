@@ -131,8 +131,8 @@ uint16_t __cdecl16far ovc30_randomInBand(byte band)
         randVal = ovr_randBelow(0x2a,0);
       } while ((char)randVal == ')');
     } while (((AgntGs[(randVal & 0xff)].ai == '\0') ||
-             (*(byte *)((int)&worldMenuLabels[0xc].seg + (randVal & 0xff) * 0x95) < (&bandMin)[band]))
-            || ((&bandMax)[band] < *(byte *)((int)&worldMenuLabels[0xc].seg + (randVal & 0xff) * 0x95)
+             (*(byte near *)((int)&worldMenuLabels[0xc].seg + (randVal & 0xff) * 0x95) < (&bandMin)[band]))
+            || ((&bandMax)[band] < *(byte near *)((int)&worldMenuLabels[0xc].seg + (randVal & 0xff) * 0x95)
                ));
     packed = CONCAT11((char)((uint)(&bandMax + band) >> 8),(char)randVal);
   }
@@ -204,12 +204,11 @@ uint __cdecl16far ovc30_createLeader(byte gindex,uint16_t x,uint16_t y)
   }
   _fmemset(MK_FP(sheetSeg, (uint16_t)sheet), 0, 0xae);
   partyIndex = (byte)count;
-  labelWord = *(uint16_t *)((int)&worldMenuLabels[1].ofs + 1 + (uint)gindex * 0x95);
+  labelWord = *(uint16_t near *)((int)&worldMenuLabels[1].ofs + 1 + (uint)gindex * 0x95);
   strcpy((char *)CONCAT22(sheetSeg,sheet),
          (char *)CONCAT13((char)((uint)labelWord >> 8),
                           CONCAT12((char)labelWord,
-                                   *(uint16_t *)
-                                    ((int)&worldMenuLabels[0].seg + 1 + (uint)gindex * 0x95))));
+                                   *(uint16_t near *)((int)&worldMenuLabels[0].seg + 1 + (uint)gindex * 0x95))));
   sheet->active = 1;
   sheet->x = x;
   sheet->y = y;
@@ -219,8 +218,8 @@ uint __cdecl16far ovc30_createLeader(byte gindex,uint16_t x,uint16_t y)
   genderRoll = ovr_randBelow(1,0);
   sheet->gender = (byte)genderRoll;
   ovr_manage_rollStats(sheet,(char)sheetSeg);
-  if (*(char *)((int)&worldMenuLabels[0xc].seg + (uint)gindex * 0x95) != -1) {
-    sheet->stats[1] = *(byte *)((int)&worldMenuLabels[0xc].seg + (uint)gindex * 0x95);
+  if (*(char near *)((int)&worldMenuLabels[0xc].seg + (uint)gindex * 0x95) != -1) {
+    sheet->stats[1] = *(byte near *)((int)&worldMenuLabels[0xc].seg + (uint)gindex * 0x95);
   }
   if ((AgntGs[(uint)gindex].flags3 & 0x800) != 0) {
     sheet->stats[4] = 0x12;

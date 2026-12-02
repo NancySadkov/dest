@@ -1226,7 +1226,7 @@ int __cdecl16far ovc27_rollToHitEntity(uint32_t agnt,byte column)
      (rampIdx = 0, *(byte *)((int)*(uint32_t *)(agntOfs + 0x1d) + 0x53) < 4)) {
     ability = ability >> 1;
   }
-  rampRow = (byte *)CONCAT22(*(uint16_t *)((int)&RampTables[0].seg + (uint)rampIdx * 4),
+  rampRow = (byte *)CONCAT22(*(uint16_t near *)((int)&RampTables[0].seg + (uint)rampIdx * 4),
                              (byte *)((far_t far *)RampTables + rampIdx)->ofs);
   while ((*rampRow != 0xff && (*rampRow < ability))) {
     rampRow = (byte *)CONCAT22((*(uint16_t *)((uint8_t *)&(rampRow) + 2)),
@@ -1273,10 +1273,10 @@ int __cdecl16far ovc27_rollToHitAgent(uint32_t agnt,byte column)
   rampIdx = AgntGs[(uint)*(byte *)(agntOfs + 0xd)].shortName[3];
   if ((rampIdx == 0xff) &&
      (rampIdx = 0,
-     *(byte *)((int)&worldMenuLabels[0xc].seg + (uint)*(byte *)(agntOfs + 0xd) * 0x95) < 4)) {
+     *(byte near *)((int)&worldMenuLabels[0xc].seg + (uint)*(byte *)(agntOfs + 0xd) * 0x95) < 4)) {
     ability = ability >> 1;
   }
-  rampRow = (byte *)CONCAT22(*(uint16_t *)((int)&RampTables[0].seg + (uint)rampIdx * 4),
+  rampRow = (byte *)CONCAT22(*(uint16_t near *)((int)&RampTables[0].seg + (uint)rampIdx * 4),
                              (byte *)((far_t far *)RampTables + rampIdx)->ofs);
   while ((*rampRow != 0xff && (*rampRow < ability))) {
     rampRow = (byte *)CONCAT22((*(uint16_t *)((uint8_t *)&(rampRow) + 2)),

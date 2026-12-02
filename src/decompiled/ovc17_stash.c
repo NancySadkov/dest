@@ -233,8 +233,8 @@ void __cdecl16far stshSeek(uint16_t fid,long ofs)
   else {
     lseek(*(int *)((char *)0x2420 + fid * 2),(ulong)(*(uint16_t *)((uint8_t *)&(ofs) + 2)),siArg);
   }
-  *(uint *)((int)&AgntAnms[0x53].maxDx + 1 + fid * 4) = (*(uint16_t *)((uint8_t *)&(ofs) + 2));
-  *(uint16_t *)((int)&AgntAnms[0x53].y + 1 + fid * 4) = (uint16_t)ofs;
+  *(uint near *)((int)&AgntAnms[0x53].maxDx + 1 + fid * 4) = (*(uint16_t *)((uint8_t *)&(ofs) + 2));
+  *(uint16_t near *)((int)&AgntAnms[0x53].y + 1 + fid * 4) = (uint16_t)ofs;
   return;
 }
 
@@ -245,7 +245,7 @@ void __cdecl16far stshSeek(uint16_t fid,long ofs)
 uint32_t * __cdecl16far stshTell(uint32_t *retStorage,uint16_t file_id)
 
 {
-  return (uint32_t *)*(uint16_t *)((int)&AgntAnms[0x53].y + 1 + (int)retStorage * 4);
+  return (uint32_t *)*(uint16_t near *)((int)&AgntAnms[0x53].y + 1 + (int)retStorage * 4);
 }
 
 
@@ -433,12 +433,12 @@ char * __cdecl16far fmVsprintf(char *fmt,char *arg)
   vlen = vsprintf(buf,fmt,(uint16_t)ap);
   src = (uint8_t *)buf;
   lenHi = vlen + 1 >> 0xf;
-  allocPtr = stshRealloc(CONCAT22(*(uint16_t *)((int)&FMRingBuf[0].seg + (uint)FMRingIndex * 4),
+  allocPtr = stshRealloc(CONCAT22(*(uint16_t near *)((int)&FMRingBuf[0].seg + (uint)FMRingIndex * 4),
                                 ((far_t *)FMRingBuf + FMRingIndex)->ofs),(long)(vlen + 1));
                     /* Copy sprintfed string to dst */
   copyPtr = strcpy((char *)CONCAT22(lenHi,allocPtr),(char *)src);
   ringIdx = (uint)FMRingIndex;
-  *(int *)((int)&FMRingBuf[0].seg + ringIdx * 4) = lenHi;
+  *(int near *)((int)&FMRingBuf[0].seg + ringIdx * 4) = lenHi;
   ((far_t *)FMRingBuf + ringIdx)->ofs = (uint16_t)copyPtr;
   return (char *)((far_t *)FMRingBuf + FMRingIndex)->ofs;
 }
@@ -466,12 +466,12 @@ void __cdecl16far clean_ring_buffer(void)
   uint8_t i;
   
   for (i = 0x0; i < 8; i = i + 0x1) {
-    if (((far_t *)FMRingBuf + i)->ofs != 0 || *(int *)((int)&FMRingBuf[0].seg + (uint)i * 4) != 0) {
-      handle.seg = *(uint16_t *)((int)&FMRingBuf[0].seg + (uint)i * 4);
+    if (((far_t *)FMRingBuf + i)->ofs != 0 || *(int near *)((int)&FMRingBuf[0].seg + (uint)i * 4) != 0) {
+      handle.seg = *(uint16_t near *)((int)&FMRingBuf[0].seg + (uint)i * 4);
       handle.ofs = ((far_t *)FMRingBuf + i)->ofs;
       stshFree(handle);
     }
-    *(uint16_t *)((int)&FMRingBuf[0].seg + (uint)i * 4) = 0;
+    *(uint16_t near *)((int)&FMRingBuf[0].seg + (uint)i * 4) = 0;
     ((far_t *)FMRingBuf + i)->ofs = 0;
   }
   return;

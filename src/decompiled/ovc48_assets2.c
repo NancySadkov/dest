@@ -366,14 +366,14 @@ void __cdecl16far init_assets2(bool grab)
     GMenuGfxSeg =(uint16_t)( tmpSeg);
     ovr_stgFreeTmp(lbmTmp);
     lbmTmp = ovr_grabLbmTR(14);
-    SpecialColors[0] = *(uint8_t *)((int)&GStrangeTable[0x12].ofs + 1 + (lbmTmp->aptr).ofs);
+    SpecialColors[0] = *(uint8_t near *)((int)&GStrangeTable[0x12].ofs + 1 + (lbmTmp->aptr).ofs);
     SpecialColors[1] = ((char *)0x2b021)[(lbmTmp->aptr).ofs];
     SpecialColors[2] = ((char *)0x2b516)[(lbmTmp->aptr).ofs];
     SpecialColors[3] =
          ((char *)0x29fcf)
          [(lbmTmp->aptr).ofs];
     SpecialColors[4] = ((char *)0x2b01f)[(lbmTmp->aptr).ofs];
-    SpecialColors[5] = *(uint8_t *)((int)&GStrangeTable[0x12].seg + 1 + (lbmTmp->aptr).ofs);
+    SpecialColors[5] = *(uint8_t near *)((int)&GStrangeTable[0x12].seg + 1 + (lbmTmp->aptr).ofs);
     SpecialColors[6] = *(uint8_t *)((int)(uint16_t *)&youlose1Cut1Seg + (lbmTmp->aptr).ofs);
     SpecialColors[7] = *(uint8_t *)((lbmTmp->aptr).ofs + 0x936e);
     segArg2 = (uint8_t *)((char *)0x26510);
@@ -486,7 +486,7 @@ void __cdecl16far init_assets2(bool grab)
       src.ofs = (lbmTmp->aptr).seg;
       pfVar2 = ovr_stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src,46,i * 0xe + 0xd,55,(int16_t)diArg,0x37,0,0);
       stored = ovr_stshStoreFile((uint8_t *)pfVar2,(char)i14Hi);
-      *(uint16_t *)((int)&CrossBlitGfx.seg + i * 4) = i14Hi;
+      *(uint16_t near *)((int)&CrossBlitGfx.seg + i * 4) = i14Hi;
       ((far_t far *)&CrossBlitGfx + i)->ofs = (uint16_t)stored;
       segArg = (uint16_t)((ulong)((long)i * 0xe) >> 0x10);
       pixels.seg = (uint16_t)((long)i * 0xe);
@@ -542,7 +542,7 @@ void __cdecl16far init_assets2(bool grab)
     for (i = 0; i < 4; i = i + 1) {
       pfVar2 = ovr_stshAllocStub();
     asm { mov storeSeg,dx };
-      *(uint16_t *)((int)&CrossBlitGfx.seg + i * 4) =(uint16_t)( segArg);
+      *(uint16_t near *)((int)&CrossBlitGfx.seg + i * 4) =(uint16_t)( segArg);
       ((far_t far *)&CrossBlitGfx + i)->ofs = (uint16_t)pfVar2;
       pfVar2 = ovr_stshAllocStub();
     asm { mov storeSeg,dx };

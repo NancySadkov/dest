@@ -239,7 +239,7 @@ void __cdecl16far videoMiceEvent(uint16_t x,uint16_t y,uint16_t mask)
           dy = 0;
         }
         video_copyScreenTile(0xa000,dx,dy);
-        src.seg = *(uint16_t *)((int)&MicePtrs.seg + MiceIndex * 4);
+        src.seg = *(uint16_t near *)((int)&MicePtrs.seg + MiceIndex * 4);
         src.ofs = ((far_t *)&MicePtrs + MiceIndex)->ofs;
         miceBlitAtSeg(0xa000,src,dx,dy);
         MiceProcessed = '\x01';

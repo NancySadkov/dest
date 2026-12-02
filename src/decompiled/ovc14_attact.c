@@ -1680,7 +1680,7 @@ void __cdecl16far attact_drawTimeOfDay(void)
     hourIdx = 0xe;
   }
   frameIdx = (int)(((long)(int)hourIdx * 0xc & 0xffffU) / 0xf);
-  gfx.seg = *(uint16_t *)((int)&timeOfDayGfx[0].seg + frameIdx * 4);
+  gfx.seg = *(uint16_t near *)((int)&timeOfDayGfx[0].seg + frameIdx * 4);
   gfx.ofs = ((far_t *)timeOfDayGfx + frameIdx)->ofs;
   ovr_blitLoadRleGfx(gfx,far_from_u32((uint32_t)(0xa000c510)),0);
   ovr_ovc13_blitAnimFrame();
