@@ -856,3 +856,46 @@ also shows the stash heap is not involved at all in this failure.
 Next: bplog the instruction after each `ovr_*` call inside `init_game` and dump early, which names the last
 init step reached - that is the precise failure point the objective has been asking for (`_INIT_BUFFERS`
 not firing).
+
+## init_game tracked to its exact stopping point: init_grayscale_palette
+
+The earlier "0 records" was a **linear-address bug in the probe**, not a harness failure: `init_game` lives
+at link segment 0x033F, so its runtime linear is `0xB620 + offset`, not `0x8230 + offset`.  Re-derived from
+the map (`_INIT_GAME 033F:052E` -> runtime `0B62:052E` -> linear 0xBB4E) the tracking works, and the last
+reached step is unambiguous:
+
+```
+post-site 0BB60 (call #2)  ... 0BBF2 (#10) ... 0BC25 (call #17)   <- last reached
+```
+
+The tail of `init_game` then reads:
+
+```
+05E4..05F3 lcall 0x705,{0x2c6,0x2ee,0x1bd,0x1ea}   ; calls #13..#16
+05F8 mov al,[bp-1] / mov ah,0 / push ax / push 0x13
+0600 lcall 0x705,0x1e                              ; #17 ovr_biosVideoCall(0x13,bpArg)
+0605 add sp,4                                      <- LAST REACHED
+0608 push cs / 060A call 0x26a6                    ; #18 init_grayscale_palette()  <- never returns
+060D lcall 0x705,0x56e                             ; #19 ovr_init_ui_gfxes()
+0612 push cs / 0614 call 0xfe9                     ; #20 init_buffers()  <- _INIT_BUFFERS
+0617 lcall 0x705,0x568                             ; #21 ovr_clean_ring_buffer()
+061E lcall 0x705,0x4be                             ; #22 ovr_heapInit()
+0621 lcall 0x705,0x6fd                             ; #23 ovr_play_sfx(83,...)
+```
+
+So `init_buffers()` - `_INIT_BUFFERS` - is only three calls away, and the blocking function is
+`init_grayscale_palette`.
+
+Two real defects in that function were fixed:
+
+* `memcpy((char *)(dst).ofs, (char *)(far_from_u32(0x2410050e)).ofs, 11)` - both arguments were
+  `(char *)<offset>`, which in this model is a **segment-0** far pointer, so 11 bytes were copied through
+  the interrupt vector table and the ramp was read from `0000:050E`.  It now uses
+  `MK_FP(_SS,(uint16_t)buf)` and `MK_FP(0x2410,0x050e)`.
+* `GrayscalePalette.seg = dxSeg;` took the segment from an **uninitialised local** while `ofs` came from
+  `stshAlloc(0x100)`'s low word only - the same half-pointer bug as `StshBuf`.  Both halves now come from
+  the returned far pointer via `ST_OFF`/`ST_SEG`.
+
+Measured: `init_game` still stops at call #17 and `init_grayscale_palette` still does not return, so the
+remaining hang is inside that function - most likely `ovr_stshLoadGfx(handle)` for `Lbm_nwpanel1`, or the
+palette loop dereferencing a null `loadedGfx`.

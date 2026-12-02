@@ -1559,21 +1559,23 @@ void __cdecl16far init_rebuildAllDirectionFlags(void)
 void __cdecl16far init_grayscale_palette(void)
 
 {
+  void *pal;
   stg_tmp_t *loadedGfx;     /* the palette source ovr_stshLoadGfx returns */
   uint16_t max_c;
-  uint16_t dxSeg;         /* the segment the image holds in DX at entry */
   uint16_t i;
-  far_t dst;
   far_t handle;
   char buf [12];
-  stg_tmp_t *pgfx;
-  
-  dst.seg = _SS;
-  dst.ofs = (uint16_t)buf;
-  memcpy((char *)(dst).ofs, (char *)(far_from_u32((uint32_t)(0x2410050e))).ofs, (11));
+
+  /* The ramp table is copied into a stack buffer and the grey level is then `buf[max_c * 0xb >> 6]`.
+     Both pointers must be real far pointers: `(char *)<offset>` in this model is segment 0, so the
+     recovered form copied 11 bytes through the interrupt vector table and read the ramp from 0000:050E. */
+  memcpy((char far *)MK_FP(_SS,(uint16_t)buf),(char far *)MK_FP(0x2410,0x050e),11);
   if (GrayscalePalette.ofs == 0 && GrayscalePalette.seg == 0) {
-    GrayscalePalette.ofs = (uint16_t)stshAlloc(0x100);
-    GrayscalePalette.seg = dxSeg;
+    /* stshAlloc returns a far pointer in DX:AX; the recovered form kept only the low word and took the
+       segment from an uninitialised local, so the palette then pointed at a wild segment. */
+    pal = stshAlloc(0x100);
+    GrayscalePalette.ofs = ST_OFF(pal);
+    GrayscalePalette.seg = ST_SEG(pal);
   }
   handle.seg = Lbm_nwpanel1.seg;
   handle.ofs = Lbm_nwpanel1.ofs;
