@@ -607,3 +607,42 @@ walk of it reads neighbouring data as handler pointers - exactly the failure sha
 Next: model `_atexittbl` from the original's bytes (entry stride, flag byte, far pointer half at +2) and
 verify `__RESTOREZERO`'s walk against the original's disassembly; then re-check what transfers into
 `__RESTOREZERO` with `[sp]=0`.
+
+## heapInit restored: the stash heap no longer writes into the divide-error vectors
+
+`heapInit` (6316:00b1) was one of the worst decompiled functions in the tree:
+
+```c
+retStorage = (long *)((ulong)packArg >> 0x10);      /* packArg never assigned */
+corePtr = (byte *)coreleft(retStorage);
+stackTop = stackTop - (uint)(corePtr < (byte *)__C0_ASM_CopyRight);   /* stackTop never assigned */
+farmalloc((far_t *)(corePtr + -4),CONCAT22(retStorage,stackTop));
+HeapMin = stackTop + 1;
+*(int *)0x0 = *(int *)0x0 + -1;                     /* FAR write to 0000:0000 */
+```
+
+`*(int *)0x0` is a far pointer in this model, so that line decrements **IVT entry 0 - the divide-error
+vector** - and `HeapMin`/`HeapMax`/`HeapPtr` were derived from an uninitialised variable.  The original is
+plain (6316:00B7..011A): `coreleft()`, subtract 4, `farmalloc()`, then describe the block at `seg+1` with
+`{size at +0, next at +2, self at +8}` and set `HeapMax`/`HeapPtr`/`HeapReady`.
+
+It is now written from that instruction sequence, and the generated code matches it step for step:
+
+```
+013C push ss / lea ax,[bp-4] / push ax / 0141 lcall 0,0xe4f      ; coreleft
+0155 sub dx,4 / 0158 sbb ax,0
+0165 push [bp-2] / 0168 push dx / 0169 lcall 0,0x127f           ; farmalloc
+0177 mov si,[bp-6] / 017C inc ax / 017D mov [0x8ef1],ax         ; HeapMin = seg+1
+0180 mov es,si / 0182 mov ax,es:[0] / 018D dec ax / 018E mov es:[0],ax
+0197 mov es:[bx],0 (next) / 01A4 mov es:[bx],ax (self)
+01A7 add ax,es:[0] / 01AC mov [0x8eef],ax / 01AF mov [0x8ef3],ax
+01B2 mov byte ptr [0x61b0],1                                    ; HeapReady = 1
+```
+
+No store to address 0 remains.  `HeapMin`/`HeapMax`/`HeapPtr` land at DGROUP 0x8EF1/0x8EEF/0x8EF3 and
+`HeapReady` at 0x61B0, the same relative layout as the original's 0x9264/0x9262/0x9266/0x61b0.
+
+Measured effect: the flat build's free heap at the failure rose 10,448 -> 11,936 bytes (the image shrank
+by 32), still short of the 49,152-byte staging request, and the overlay build fails at the *same* cslog
+record (79962/79963) with the same `__RESTOREZERO` -> `0x159A:0xFD13` call.  So this fix removes a real
+IVT corruption but is not on the current failure path.

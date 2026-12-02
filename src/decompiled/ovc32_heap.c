@@ -66,21 +66,42 @@ heapMemmove(uint8_t *dstOfs,uint16_t dstSeg,uint8_t *srcOfs,uint16_t srcSeg,uint
 void __cdecl16far heapInit(void)
 
 {
-  byte *corePtr;            /* coreleft's byte pointer */
-  int stackTop;             /* DX at entry: the stack top, walked down to the heap */
-  uint32_t packArg;         /* the caller's packed argument */
-  long *retStorage;
-  
-  retStorage = (long *)((ulong)packArg >> 0x10);
-  corePtr = (byte *)coreleft(retStorage);
-  stackTop = stackTop - (uint)(corePtr < (byte *)__C0_ASM_CopyRight);
-  farmalloc((far_t *)(corePtr + -4),CONCAT22(retStorage,stackTop));
-  HeapMin = stackTop + 1;
-  *(int *)0x0 = *(int *)0x0 + -1;
-  *(uint16_t *)((int)(uint32_t *)&_DATA + 2) = 0;
-  *(uint16_t *)((byte *)__C0_ASM_CopyRight + 4) = HeapMin;
-  HeapMax = HeapMin + *(int *)0x0;
-  HeapPtr = HeapMin + *(int *)0x0;
+  uint32_t core;
+  far_t *blk;
+  uint16_t coreSeg;
+  uint16_t coreSize;
+
+  /* 6316:00b1..0120.  The original reserves everything left above the program:
+
+        00B7 lcall 0,0x1412            ; coreleft()
+        00BC sub ax,4 / sbb dx,0
+        00C2 push dx / push ax
+        00C4 lcall 0,0x1842            ; farmalloc(nbytes) -> DX:AX
+        00CC mov [bp-2],dx             ; the block's segment
+        00D8 mov ax,[bp-2] / inc ax
+        00DC mov [0x9264],ax           ; HeapMin = segment + 1
+        00DF mov es,[bp-6] / 00E2 mov ax,es:[0] / 00E6 dec ax
+        00E7 mov es,[0x9264] / 00EB mov es:[0],ax   ; HeapMin->size = coreSize - 1
+        00F3 mov es:[2],0              ; HeapMin->next = 0
+        00FE mov ax,[0x9264] / 0101 mov es:[8],ax   ; HeapMin->self = HeapMin
+        010C add ax,es:[0] / 0111 mov [0x9262],ax   ; HeapMax = HeapMin + size
+        0117 mov [0x9266],ax           ; HeapPtr = HeapMax
+        011A mov byte ptr [0x61b0],1   ; HeapReady = 1
+
+     The recovered form lost ES (writing `*(int *)0x0 = *(int *)0x0 - 1`, i.e. 0000:0000 - the
+     divide-error vectors) and took HeapMin from an uninitialised `stackTop`, so the stash heap was
+     never described correctly.  The block header is {size at +0, next at +2, self at +8}. */
+  core = (uint32_t)coreleft((long *)&core);
+  core = core - 4;
+  blk = farmalloc((far_t *)core,0);
+  coreSeg = SEG_OF(blk);
+  HeapMin = coreSeg + 1;
+  coreSize = *(uint16_t far *)MK_FP(coreSeg,0);
+  *(uint16_t far *)MK_FP(HeapMin,0) = coreSize - 1;
+  *(uint16_t far *)MK_FP(HeapMin,2) = 0;
+  *(uint16_t far *)MK_FP(HeapMin,8) = HeapMin;
+  HeapMax = HeapMin + *(uint16_t far *)MK_FP(HeapMin,0);
+  HeapPtr = HeapMax;
   HeapReady = 1;
   return;
 }
