@@ -79,3 +79,35 @@ O44_SEG (ovc44_strong_dat.c), not O46 as an earlier offset/paragraph mix-up sugg
 the whole 768-byte neighbourhoods shows six *distinct* blocks (six different MD5s) that share their
 setup code - i.e. six similar routines, not one routine emitted six times.  There is therefore no
 reclaimable duplication there, and the stshAllocStub loop is not a code-size lever.
+
+## Overlay link checked: the module table and file offsets are correct
+
+The `WITH_OVERLAY=1` build (load image 143,760, 362,976 bytes of overlays) was instrumented to settle
+whether the O20 reload failure is a link defect or VROOMM's runtime.
+
+VROOMM installs its INT 3F handler at `map 06D2:04F0`; `__INITMODULES` (06D2:0297) walks 8-byte
+entries at `manager_ds:0x1A0` testing bit 1 of the word at +4.  Reading that table at runtime gives
+104 overlay entries, and every one matches `REBUILT.MAP`.  For O20:
+
+```
+map  1459:0000 0020 O20_TEXT     -> table (0x1C7C, 0x20)    [0x1C7C = 0x1459 + base 0x823]
+map  145B:0000 0093 O20_SEG      -> table (0x1C7E, 0x93)
+map  3E52:0000 2702 O20_SEG :OVY -> body at image-relative 0x3E520, length 0x2702
+```
+
+The `:OVY` offsets in the map are *image-relative*; the file offset is `cparhdr * 16 + offset`, and
+the overlay build's `cparhdr` is 0x1A0 (0x1A00 bytes).  So O20's body is at file
+`0x1A00 + 0x3E520 = 0x3FF20`.  Trapping INT 21h shows VROOMM doing exactly that:
+
+```
+lseek h=0005 off=003FF20 whence=0     ; O20_SEG
+read  h=0005 len=028F4 to 2A97:0000   ; >= the 0x2702 body
+```
+
+and all seven observed seeks equal `0x1A00 + :OVY start` (0x3C380 = 0x1A00 + 0x3A980 for O17_SEG,
+0x63CD0 = 0x1A00 + 0x622D0 for O44_SEG, ...).  The loaded bytes are real code: the body starts with
+`enter 0x308,0`, and the stub's requested offset 0x59D lands on `55 8B EC` (push bp; mov bp,sp; push
+si) at file 0x404BD.
+
+So the table entry, its length and the file offset are all right - the reload failure is inside
+VROOMM's swap/relocation path, not a defect in our link.
