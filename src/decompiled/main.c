@@ -7,6 +7,12 @@
 #include "recovered.h"
 
 
+/* 2410:0094: the one-byte object that heads MAIN.C's data - the original's s__2410_0094 label.
+   With it MAIN.C's initialised data is 67 bytes and TLINK pads the module to 68, which is the
+   original's leading byte + the three pause literals + one pad; without it everything from
+   bigcompFrame (0x00d8) started two bytes early. */
+char s__2410_0094[1] = { 0x00 };
+
 /* 1301:000c */
 
 int __cdecl16far main(int argc,str_t *argv,str_t *envp)

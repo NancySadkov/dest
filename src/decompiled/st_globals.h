@@ -245,7 +245,8 @@ extern brect_t mouseSaveRect3;
 extern brect_t mouseSaveRect2;
 extern anm_t AgntAnms[139];
 extern byte *upperTextOfs;
-extern uint16_t upperTextSeg;
+/* the segment half of upperTextOfs (0x1d07); the original's symbol table lists it separately */
+#define upperTextSeg (*(uint16_t *)((uint8_t *)&upperTextOfs + 2))
 extern uint16_t sfxXOffsets[4];
 extern undefined1 ScreenMode;
 extern far_t GSPEmpty;
