@@ -343,6 +343,10 @@ brect_t BlitRects[5] = { { 12, 7, 222, 150, 0xA000 }, { 0, 0, 319, 199, 0xA000 }
    addresses of s_error_27 and everything after stay exact. */
 uint16_t lineMaskTable[16] = { 0x0001, 0x0101, 0x0821, 0x1111, 0x2249, 0x4545,
     0x2A55, 0x5555, 0xAAD5, 0xB5B5, 0xDB6D, 0xDDDD, 0xDEF7, 0xEFEF, 0xFEFF, 0xFFFF };
+/* 0492..04b8: "error(27) \r" and "y1 %d yn %d y3 %d yx %d " plus their terminating NULs - dropped
+   by the export, which left MiceFlag 38 bytes early.  The extra NUL the image carries at 04b7 is
+   the array's own terminator. */
+uint8_t dgroupString_0492[38] = "error(27) \r\0y1 %d yn %d y3 %d yx %d \0";
 /* 049e: 26 bytes - the image carries two terminating NULs */
 uint16_t MiceFlag = 0x0000;
 /* GUESS: 0x4ba, ten words with no symbol of their own; emitted so MiceOfsX
