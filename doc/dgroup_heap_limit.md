@@ -340,3 +340,38 @@ from the read's own prologue/epilogue (a handful of `push`/`pop`) and the new bu
 SS:SP, so the next measurement is the `INT 21h` itself: log the count `CX` and the result `AX`/CF at
 `0823:079D` for the failing read, and check whether DOS is writing past the buffer or whether an
 earlier frame has already moved SP.
+
+## The fatal INT 21h is reached with an already-destroyed stack
+
+Logging the read helper's `INT 21h` (`0823:079B`), the instruction after it (`0823:079D`) and its `retf`
+(`0823:07A7`) settles what the crash is - and it is not the read overwriting its own frame:
+
+```
+good:  INT  ss:sp=297A:0B90 AX=3F01 DX=0004  words=1D98 0BA8 25A7 0823
+       POST ss:sp=297A:0B90 AX=C000 DX=0004
+       RETF ss:sp=297A:0B94 AX=C000 DX=0004  words=25A7 0823 0006 0004
+good:  INT  ss:sp=297A:0B90 AX=3F10 DX=0004
+       POST ss:sp=297A:0B90 AX=5D0F DX=0004
+       RETF ss:sp=297A:0B94 AX=5D0F DX=0004  words=25A7 0823 0006 0004
+fatal: INT  ss:sp=297A:6572 AX=6587 DX=0004  words=0813 5052 2C9A 4900
+       POST ss:sp=297A:6572 AX=0001 DX=0004
+       RETF ss:sp=297A:6576 AX=FFFF DX=0004  words=2C9A 4900 830B 04C4
+```
+
+Two things follow:
+
+* the fatal interrupt is `AX=6587` - the `AH=0x65` country-information call that made DOSBox-X's
+  `E_Exit` fire.  It is not a call from our source (no `mov ah,65h` exists anywhere in the binary): the
+  runaway executes the `CD 21` byte at `0823:079B` with `AH` left over from whatever ran before.
+* at that point `SS:SP` is already `297A:6572` and the four words on the stack are
+  `0813 5052 2C9A 4900`, not the `1D98 ... 25A7 0823` of a real read frame.  The read that follows is a
+  *symptom*: the stack pointer moved from `0B94` to `6572` and the frame became garbage before the
+  interrupt was executed.
+
+The two chunk reads of the stash index (`C000` then `5D0F`, exactly `0x11d0f`) complete normally with
+`AX` equal to the requested count.  The corruption therefore happens after `stshReadFile` returns, in
+the code that follows it (`close`, then the `func_0x0007ffe0` allocations - the recovered
+`push cs; call 0` allocator thunk in `stshAllocStub`).
+
+That is the next place to instrument: log entry/exit of `func_0x0007ffe0` and `close` with their
+`SS:SP`, to find which call returns with the stack already moved.
