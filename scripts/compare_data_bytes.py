@@ -220,10 +220,33 @@ def normalize_segment_words(a, b):
     return bytes(out_a), bytes(out_b)
 
 
+# C0/CRT-owned objects and the audit's own synthetic markers.  compare_state already excludes the
+# former as "startup-owned" (the Turbo C start-up initialises them, not the game), and FBOV_header is a
+# marker the audit added rather than game data.
+CRT_OWNED = ("__brklvl", "_brklvl", "_exitbuf", "_exitfopen", "_exitopen", "InitStart", "InitEnd",
+             "_realcvt", "printfFormatJumpTable", "__setargv", "_heapbase", "__heapbase",
+             "_heaptop", "__heaptop", "_stklen", "__stklen", "_osmajor", "_osminor", "_version",
+             "_argc", "_argv", "_environ")
+SYNTHETIC = ("FBOV_header",)
+
+
+# VROOMM's own data segment (overlay manager tables, EMS/XMS/vdisk state): AGENTS.md assigns the
+# overlay runtime to the toolchain, and unit_table_compare excludes the same segments.
+RUNTIME_SEGS = {"225d", "226e", "2272", "2277"}
+
+
+def is_owned(syms):
+    for s in syms.split(";"):
+        s = s.strip()
+        if s in SYNTHETIC or s.startswith(CRT_OWNED):
+            return True
+    return False
+
 rows = [l.rstrip("\n").split("\t") for l in io.open(DATA, encoding="utf-8", errors="replace")]
 rows = [r for r in rows if len(r) >= 6 and r[0] != "address"]
 
-same = reloc = diff = missing = skipped = 0
+same = reloc = diff = missing = skipped = owned = 0
+owned_list = []
 diffs = []
 missing_list = []
 skipped_list = []
@@ -233,6 +256,14 @@ for addr, block, typ, length_s, syms, _default in rows:
         continue
     seg, ofs = int(addr.split(":")[0], 16), int(addr.split(":")[1], 16)
     length = int(length_s)
+    if addr.split(":")[0].lower() in RUNTIME_SEGS:
+        owned += 1
+        owned_list.append((addr, syms))
+        continue
+    if is_owned(syms):
+        owned += 1
+        owned_list.append((addr, syms))
+        continue
     if SKIP_STRINGS and (typ.startswith("char[") or "char[" in typ):
         continue
     if seg < O_BASE or (seg - O_BASE) * 16 + ofs + length > O_IMG:
@@ -284,7 +315,10 @@ for addr, block, typ, length_s, syms, _default in rows:
                       want_m[first:first + 8],
                       got_m[first:first + 8] if first < len(got_m) else b"<short>"))
 
+
+
 total = same + reloc + diff + missing
+print("start-up-owned objects (not game data): %d" % owned)
 print("data.tsv objects compared: %d   identical %d   relocation-only %d   DIFFERENT %d   no symbol %d   not in the original image %d"
       % (total + skipped, same, reloc, diff, missing, skipped))
 
