@@ -821,3 +821,38 @@ Every header access is `MK_FP(seg/N)`.  Verified in the rebuilt image (`_HEAPREA
 access at all - the five remaining textual matches in the file are inside the explanatory comments.
 
 Measured: flat build unchanged in behaviour (used 137,696; free 12,048 - the image shrank to 498,510).
+
+## The crash is inside init_game, before init_buffers - measured from HeapReady
+
+Halting at the `__RESTOREZERO` failure in the overlay build (`until 0x83ED`) and locating DGROUP by scanning
+conventional memory for the build's own `"strong.sav"` string (found at DGROUP offset 0x5E30, so the runtime
+segment is 0x1EAB; the map confirms `HeapReady`/`HeapMin`/`HeapMax`/`HeapPtr` at 0x61B0/0x8EF1/0x8EEF/0x8EF3):
+
+```
+regs: EAX=0 EBX=0 ECX=15 EDX=58F1 ESI=2D1C EDI=0 EBP=3A4C ESP=0F42 EIP=01BD CS=0823 DS=68A9 SS=2A8D ES=0
+DGROUP 1EAB:  HeapReady=00  HeapMin=184F  HeapMax=0004  HeapPtr=0004
+```
+
+`HeapReady` is **0**, i.e. `heapInit` has not run at the point of the crash.  That is decisive, because
+`init_game` (ovc09_init.c) calls, in order:
+
+```
+ovr_init_assets();  ovr_stshInit();  StshStrongDatHnd = ovr_stshOpen(0);
+ovr_sfxInit();  ovr_musInit();  ovr_gfxInitRand();  ovr_miceInit();
+ovr_biosVideoCall(0x13,...);  init_grayscale_palette();  ovr_init_ui_gfxes();
+init_buffers();          <-- _INIT_BUFFERS
+ovr_clean_ring_buffer();
+ovr_heapInit();          <-- the only caller of heapInit; sets HeapReady = 1
+ovr_play_sfx(83,0,0);
+```
+
+So the program never reaches `init_buffers()`: the failure is somewhere between `ovr_init_assets()` and
+`ovr_init_ui_gfxes()` inside `init_game`, and the `__RESTOREZERO` walk is downstream wreckage rather than
+an exit.
+
+`HeapMin`/`HeapMax`/`HeapPtr` still hold their image values (0x184F/0x0004/0x0004), i.e. untouched, which
+also shows the stash heap is not involved at all in this failure.
+
+Next: bplog the instruction after each `ovr_*` call inside `init_game` and dump early, which names the last
+init step reached - that is the precise failure point the objective has been asking for (`_INIT_BUFFERS`
+not firing).
