@@ -326,11 +326,11 @@ void __cdecl16far init_game(void)
   srand8(CONCAT22(*(uint16_t far *)((uint8_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs) +  2),*(uint16_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs))
         );
   stshAlloc(0xfa0f);
-  cmpRes = strcmp((char *)CONCAT22(GExeArg.seg,GExeArg.ofs),"debug");
+  cmpRes = strcmp((char *)MK_FP(GExeArg.seg,GExeArg.ofs),"debug");
   if (cmpRes == 0) {
     GDebug = true;
   }
-  cmpRes = strcmp((char *)CONCAT22(GExeArg.seg,GExeArg.ofs),"grab");
+  cmpRes = strcmp((char *)MK_FP(GExeArg.seg,GExeArg.ofs),"grab");
   if (cmpRes == 0) {
     GDebug = true;
     ovr_init_assets();
