@@ -1295,3 +1295,42 @@ Next, and specifically not via `until`/`bplog`: halt at the `farmalloc` call sit
 (0x05EB:0x06CF, linear 0x0E7AF) and **single-step** through `_FARMALLOC` -> `0x122d` -> `0x1547`, printing
 AX/DX each step.  That follows the exact failing path and shows the first instruction whose result makes
 `farmalloc` return 0.
+
+## Confirmed: the failure is the 7th farmalloc, and `step` cannot advance from a halted CPU
+
+Enumerating the `lcall farmalloc` sites inside `stshAlloc` (`05EB:0x06CF`, linear `0x0E7AF`) by re-arming
+`until 0x0E7AF` and resuming, the requested sizes come out in order:
+
+```
+call 0   0x000014
+call 1   0x00001C
+call 2   0x00001C
+call 3   0x011D0F
+call 4   0x003650
+call 5   0x00C000
+call 6   0x000100     <- returns 0
+```
+
+so the failing request is the seventh, and the first six all succeed.  Together with the free-list dump
+(one coherent 4-paragraph node at 0x7219, rover 0) and the heap bounds (brklvl 0x721D, heaptop 0x9FFF,
+187 KB free, `pages` already matching), the grow path is the only place left.
+
+**Harness limitation found:** `step N` cannot be used to walk that path from an `until` halt.  The hook
+runs *before* each instruction and does
+
+```c
+if (g_steps > 0 && !g_halted) {
+    if (--g_steps == 0) harness_hit("STEPS done");
+}
+```
+
+and `harness_hit` blocks in `while (g_halted) Sleep(5)` until a `run`.  Because an `until` hit leaves
+`g_halted = true`, a following `step N` decrements the counter but never executes anything - every `regs`
+read returns the same CS:IP (measured: 160 identical lines at `0E0E:06CF`).  `step` only advances while the
+CPU is running, and `step N` needs N = instructions + 1 because the first hook entry is consumed before the
+first instruction executes.
+
+So the next attempt must either (a) clear the halt with `run` and arm `step` in the same breath, or
+(b) avoid stepping altogether: arm `until` on the intermediate addresses of one *specific* allocation by
+first running the six earlier allocations normally, then arming 0xF30D (grow entry, 0x122D), 0xF650 (sbrk
+failure, 0x1570) and 0xF572 (sbrk commit, 0x1492) for the seventh only, reading AX/DX at each hit.
