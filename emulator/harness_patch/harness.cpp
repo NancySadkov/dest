@@ -914,7 +914,8 @@ bool harness_cpu_hook(void) {
 
     if (rd_lin8(lin) == 0xCD &&
         (rd_lin8(lin + 1) == 0xF8 || rd_lin8(lin + 1) == 0x33 ||
-         rd_lin8(lin + 1) == 0x16 || rd_lin8(lin + 1) == 0x21)) {
+         rd_lin8(lin + 1) == 0x16 || rd_lin8(lin + 1) == 0x21 ||
+         rd_lin8(lin + 1) == 0x3F)) {
         uint16_t rec[10];
         rec[0] = rd_lin8(lin + 1);            /* which vector */
         rec[1] = reg_ax; rec[2] = reg_bx; rec[3] = reg_cx; rec[4] = reg_dx;
