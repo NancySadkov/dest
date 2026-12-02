@@ -507,8 +507,9 @@ undefined1 Highlight1 = 0xFF;
 /* GUESS: 0x863, a second Highlight1-labelled byte in the original; only
    the scalar is used by the code. */
 uint8_t highlight1Extra = 0xFF;
-/* 0864: a second "(%d, %d)" copy */
-/* 0864: 10 bytes - "(%d, %d)" plus a padding NUL */
+/* 0864: 10 bytes - "(%d, %d)" plus a padding NUL.  The export kept the notes but dropped the
+   bytes, which left SquareRecX 10 bytes early. */
+uint8_t dgroupString_0864[10] = "(%d, %d)\0";
 uint16_t SquareRecX = 0x0000;
 /* 0870: the code uses SquareRecY as a scalar; the original symbol spans 17
    bytes, so the remaining 15 are kept as unnamed data. */
