@@ -357,7 +357,9 @@ int16_t MiceOfsX[4] = { 0, 1, 5, 6 };
 int16_t MiceOfsY[4] = { 0, 15, 3, 5 };
 uint16_t MiceIndex = 0x0000;
 undefined1 MiceUnkState = 0x00;
-/* 04e1: 3 bytes - "\r" plus two NULs */
+/* 04e1: 3 bytes - "\r" plus two NULs.  The export kept the note but dropped the bytes, which
+   left StshStrongDatHnd 3 bytes early. */
+uint8_t dgroupString_04E1[3] = "\r\0";
 int StshStrongDatHnd = 0xFFFF;
 uint16_t GCrLf = 0x0A0D;
 /* 04e8: ten scale bytes */
