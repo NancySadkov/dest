@@ -481,6 +481,8 @@ uint16_t MusDrvSeg = 0x0000;
 /* GUESS: 0x7d2, four unnamed bytes after MusDrvSeg; emitted so the
    addresses after 0x7d6 stay exact. */
 uint8_t musDrvExtra[4] = { 0x00, 0x00, 0x00, 0x00 };
+/* 07d6: "Midi error\r" - dropped by the export, which left animBranchCode 12 bytes early. */
+uint8_t dgroupString_07D6[12] = "Midi error\r";
 undefined1 animBranchCode = 0x00;
 uint16_t audioSaveCut1Ofs = 0x0000;
 uint16_t audioSaveCut1Seg = 0x0000;
