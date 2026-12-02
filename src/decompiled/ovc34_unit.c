@@ -83,9 +83,9 @@ void __cdecl16far unit_markVisibility(void)
         }
         entX = *(int *)((entity_t far *)Entities + index);
         rowBottom = ((entity_t far *)Entities)[index].base.y;
-        alignedX = ovr_alignUp4(entX + extent * -2,0,0);
+        alignedX = ovr_alignUp4(entX + extent * -2);
         colLeft = alignedX - 2;
-        alignedX = ovr_alignUp4(entX + extent * 2,0,0);
+        alignedX = ovr_alignUp4(entX + extent * 2);
         colRight = alignedX + 1;
         if (colLeft < 0) {
           colLeft = 0;
@@ -113,9 +113,9 @@ void __cdecl16far unit_markVisibility(void)
         halfExtent = unit_buildingValue(index);
         unitX = (GUnits)[index].x;
         rowBottom = (GUnits)[index].y;
-        alignedX = ovr_alignUp4(unitX + halfExtent * -2,0,0);
+        alignedX = ovr_alignUp4(unitX + halfExtent * -2);
         colLeft = alignedX - 2;
-        alignedX = ovr_alignUp4(unitX + halfExtent * 2,0,0);
+        alignedX = ovr_alignUp4(unitX + halfExtent * 2);
         colRight = alignedX + 1;
         if (colLeft < 0) {
           colLeft = 0;
@@ -695,7 +695,7 @@ void __cdecl16far unit_deleteSquareAt(byte menuIndex,uint16_t x,int y)
   uint8_t savedCursorX;
   uint8_t savedCursorY;
   
-  alignedX = ovr_alignUp4(x,0,0);
+  alignedX = ovr_alignUp4(x);
   recIdx = 0;
   do {
     if (SquareRecCount <= recIdx) {
@@ -736,7 +736,7 @@ L_unit_6616_10d5_1152:
       SquareRecCount = SquareRecCount + 1;
       return;
     }
-    recAlignedX = ovr_alignUp4(*(int *)(recIdx * 0x13),0,0);
+    recAlignedX = ovr_alignUp4(*(int *)(recIdx * 0x13));
     if ((recAlignedX == alignedX) && (*(int *)((uint8_t *)&SquareRecs[recIdx] + 2) == y)) {
       _fmemmove((char far *)MK_FP(_SS,&rec),(char far *)MK_FP(0x17f8,(char *)(recIdx * 0x13)),0x13);
       goto L_unit_6616_10d5_1152;

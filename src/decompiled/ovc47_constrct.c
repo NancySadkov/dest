@@ -1231,7 +1231,7 @@ byte __cdecl16far constrct_unitFlagsClear(int unitIndex)
   if (GLeaderSheets[units[unitIndex].unitType]->faction != 0) {
     return 0;
   }
-  alignedX = ovr_alignUp4(units[unitIndex].x,0,0);
+  alignedX = ovr_alignUp4(units[unitIndex].x);
   entY = (GUnits)[unitIndex].y;
   flags = 0;
   for (k = 0; k < 4; k = k + 1) {

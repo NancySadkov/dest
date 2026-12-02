@@ -68,7 +68,7 @@ uint __cdecl16far ovc45_findLowestSlot(int slotMin,int x,uint16_t y,uint *entity
   
   bestSlot = 0xff;
   for (i = 0; i < EntityCount; i = i + 1) {
-    alignedX = ovr_alignUp4((Entities)[i].base.x,0,0);
+    alignedX = ovr_alignUp4((Entities)[i].base.x);
     if (alignedX == x) {
       if (((((Entities)[i].base.y == y) &&
            (AgntGs[(uint)(Entities)[i].base.gindex].ai == '\0')) &&
@@ -111,13 +111,13 @@ ovc45_findEntityAt(uint16_t x,uint16_t y,uint *foundIndex,uint8_t *foundFlagOut,
   uint fallbackIdx;
 
   *foundFlagOut = 0;
-  alignedX = ovr_alignUp4(x,0,0);
+  alignedX = ovr_alignUp4(x);
   *foundIndex = 0xffff;
   selIdx = 0xffff;
   fallbackIdx = 0xffff;
   lastParty = 0xffff;
   for (entIdx = 0; entIdx < EntityCount; entIdx = entIdx + 1) {
-    entAlignedX = ovr_alignUp4((Entities)[entIdx].base.x,0,0);
+    entAlignedX = ovr_alignUp4((Entities)[entIdx].base.x);
     if (entAlignedX == alignedX) {
       entitiesOfs = (int)Entities;
       if (((entity_t *)entitiesOfs)[entIdx].base.y == y) {
@@ -194,7 +194,7 @@ uint16_t __cdecl16far ovc45_textChoosePartyBuild(uint16_t x,uint16_t y,int *enti
   uint8_t entityIndex;
   char choice;             /* the menu's answer */
   
-  x_00 = ovr_alignUp4(x,0,0);
+  x_00 = ovr_alignUp4(x);
   entityIndex = *entityIndexPtr;
   slotMin = 0xffff;
   for (count = 0; (int)count < 10; count = count + 1) {

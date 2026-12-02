@@ -34,12 +34,12 @@ void __cdecl16far ovc24_flagSharedCells(void)
     }
     if (AGNT_FIELD(&(Entities)[i], base.entity, 1) == '\0') {
       aiType = AgntGs[(uint)((entity_t far *)Entities)[i].base.gindex].ai;
-      entAlignedX = alignUp4(*(int *)((entity_t far *)Entities + i),0,0);
+      entAlignedX = alignUp4(*(int *)((entity_t far *)Entities + i));
       entY = (Entities)[i].base.y;
       for (j = 0; j < EntityCount; j = j + 1) {
         if (((((entity_t far *)Entities)[j].base.y == entY) &&
             (AgntGs[(uint)((entity_t far *)Entities)[j].base.gindex].ai != aiType)) &&
-           (otherAlignedX = alignUp4(*(int *)((entity_t far *)Entities + j),0,0),
+           (otherAlignedX = alignUp4(*(int *)((entity_t far *)Entities + j)),
             otherAlignedX == entAlignedX)) {
           AGNT_FIELD(&(Entities)[i], base.entity, 1) = 1;
           AGNT_FIELD(&(Entities)[j], base.entity, 1) = 1;
@@ -144,7 +144,7 @@ void __cdecl16far ovc24_textKill(uint entityIndex)
   lVar29 = CONCAT22((int)((ulong)argWord >> 0x10),argLo);
   entitiesSeg = (uint16_t)((ulong)Entities >> 0x10);
   startY = (Entities)[entityIndex].base.y;
-  entX0 = alignUp4(((Entities + entityIndex)->base).x,0,0);
+  entX0 = alignUp4(((Entities + entityIndex)->base).x);
   _fmemset(MK_FP(_SS, factionTimer), 0, 8);
   _fmemset(MK_FP(_SS, factionFlagsB), 0xFF81, 2);
   _fmemset(MK_FP(_SS, factionFlagsA), 0xFF81, 2);
@@ -198,7 +198,7 @@ void __cdecl16far ovc24_textKill(uint entityIndex)
       if (EntityCount <= entIdx) break;
       entitiesSeg = (uint16_t)((ulong)Entities >> 0x10);
     } while (((Entities)[entIdx].base.y != startY) ||
-            (alignedX = alignUp4(((Entities + entIdx)->base).x,0,0), alignedX != entX0));
+            (alignedX = alignUp4(((Entities + entIdx)->base).x), alignedX != entX0));
   } while (entIdx < EntityCount);
   timerHi = 0;
   plStack_18 = (long *)"Time passes...";
@@ -264,7 +264,7 @@ void __cdecl16far ovc24_textKill(uint entityIndex)
           peVar15 = Entities;
           gindex = peVar15[otherIdx].base.gindex;
           if (AgntGs[(uint)gindex].ai == '\0') {
-            alignUp4(((peVar15 + entityIndex)->base).x,(char)peVar15[entityIndex].base.y,0);
+            alignUp4(((peVar15 + entityIndex)->base).x);
             gOfs = (uint)gindex * 0x95;
             entitiesSeg = *(uint16_t near *)((int)&worldMenuLabels[1].ofs + 1 + gOfs);
             msg = ovr_fmVsprintf((char *)(dgroupStrings_564D + 0x33),
@@ -300,8 +300,7 @@ void __cdecl16far ovc24_textKill(uint entityIndex)
                 flagsWord = (uint *)((int)&(Entities)[candIdx].base.frames + 1);
                 *flagsWord = *flagsWord | 1;
                 entitiesSeg = (uint16_t)((ulong)Entities >> 0x10);
-                alignUp4(((Entities + entityIndex)->base).x,
-                         (char)(Entities)[entityIndex].base.y,0);
+                alignUp4(((Entities + entityIndex)->base).x);
                 gOfs = (uint)(Entities)[candIdx].base.gindex * 0x95;
                 entitiesSeg = *(uint16_t near *)((int)&worldMenuLabels[1].ofs + 1 + gOfs);
                 msg = ovr_fmVsprintf((char *)(dgroupStrings_564D + 0x6E)
@@ -342,8 +341,7 @@ void __cdecl16far ovc24_textKill(uint entityIndex)
                   }
                 }
                 entitiesSeg = (uint16_t)((ulong)Entities >> 0x10);
-                alignUp4(((Entities + entityIndex)->base).x,
-                         (char)(Entities)[entityIndex].base.y,0);
+                alignUp4(((Entities + entityIndex)->base).x);
                 gOfs = (uint)(Entities)[candIdx].base.gindex * 0x95;
                 entitiesSeg = *(uint16_t near *)((int)&worldMenuLabels[1].ofs + 1 + gOfs);
                 msg = ovr_fmVsprintf((char *)(dgroupStrings_564D + 0xB3),
@@ -361,7 +359,7 @@ void __cdecl16far ovc24_textKill(uint entityIndex)
       return;
     }
     if (Entities[entityIndex].base.y == startY) {
-      alignedX = alignUp4(((Entities + entityIndex)->base).x,0,0);
+      alignedX = alignUp4(((Entities + entityIndex)->base).x);
       if (alignedX == entX0) {
         entitiesSeg = (uint16_t)((ulong)Entities >> 0x10);
         peVar15 = Entities;
@@ -432,8 +430,8 @@ void __cdecl16far ovc24_removeOtherEntities(uint8_t far *reportedOut)
       if ((AGNT_FIELD(&(Entities)[ent], base.entity, 1) != '\0') &&
          (AGNT_FIELD(&(Entities)[ent], base.entity, 2) == '\0')) {
         if ((GOngoingBattle == '\0') && (((entity_t far *)Entities)[ent].base.y == GfxRndSeed2)) {
-          alignedX = alignUp4(*(int *)((entity_t far *)Entities + ent),0,0);
-          alignedSeed = alignUp4(GfxRndSeed,0,0);
+          alignedX = alignUp4(*(int *)((entity_t far *)Entities + ent));
+          alignedSeed = alignUp4(GfxRndSeed);
           if (alignedX == alignedSeed) goto L_OVC24_5943_0d5a_0E37;
         }
         ovc24_textKill(ent);
@@ -465,8 +463,7 @@ L_OVC24_5943_0d5a_0E37:
           }
         }
         else {
-          alignUp4((Entities)[ent].base.x,
-                   (Entities)[ent].base.y,0xa000);
+          alignUp4((Entities)[ent].base.x);
           labelOfs = (uint)(Entities)[ent].base.gindex * 0x95;
           msg = ovr_fmVsprintf((char *)(dgroupStrings_564D + 0xEC),
                                (char *)CONCAT22(*(uint16_t near *)((int)&worldMenuLabels[1].ofs + 1 + labelOfs),
@@ -571,7 +568,7 @@ void __cdecl16far ovc24_checkStrongholds(void)
         side = *((byte far *)GLeaderSheets[leaderIndex] + 0x3f);
         ownMask = 0x1000 << (1U - (side != 0) & 0x1f);
         enemyMask = '\0' << (side & 0x1f);
-        cellX = alignUp4((GLeaderSheets[leaderIndex])->x,0,0);
+        cellX = alignUp4((GLeaderSheets[leaderIndex])->x);
         leaderY = (GLeaderSheets[leaderIndex])->y;
         flagMask = 0;
         for (probeOfs = -2; probeOfs < 2; probeOfs = probeOfs + 1) {
@@ -601,14 +598,14 @@ L_OVC24_5943_112e_1255:
         }
         textSeg = 0x195d;
         if ((AgntGs[(uint)leaderClass].flags3 & 0x800) == 0) {
-          aligned = alignUp4((GLeaderSheets[leaderIndex])->x,leaderY,0);
+          aligned = alignUp4((GLeaderSheets[leaderIndex])->x);
           capPtr = ovr_ovc15_capitalize(text);
           msgPtr = ovr_stsprintf(sbuf,(char *)CONCAT22(0x578d,_SS),
                                  (char *)CONCAT22(msgPtr,(char *)0x26510),textSeg,aligned);
           ovr_uiNotify(msgPtr,textSeg,0);
         }
         else {
-          aligned = alignUp4((GLeaderSheets[leaderIndex])->x,leaderY,0);
+          aligned = alignUp4((GLeaderSheets[leaderIndex])->x);
           msgPtr = ovr_stsprintf(sbuf,(char *)CONCAT22(0x576a,_SS),
                                  (char *)CONCAT22(aligned,(char *)0x26510));
           ovr_uiNotify(msgPtr,textSeg,0);
@@ -872,7 +869,7 @@ void __cdecl16far ovc24_intelUnitReport(int entityIndex)
   uint scanIdx;
 
   if ((AGNT_WORD(&(Entities)[entityIndex], base.frames, 1) & 1) != 0) {
-    alignedX = alignUp4((Entities)[entityIndex].base.x,0,0);
+    alignedX = alignUp4((Entities)[entityIndex].base.x);
     entY = ((entity_t far *)Entities)[entityIndex].base.y;
     if (AGNT_FIELD(&(Entities)[entityIndex], base.entity, 1) == '\0') {
       found = false;
@@ -895,8 +892,7 @@ void __cdecl16far ovc24_intelUnitReport(int entityIndex)
       if (found) {
         framesWordPtr = (uint *)((uint8_t *)&(Entities)[entityIndex] + 0x14);
         *framesWordPtr = *framesWordPtr & 0xfffe;
-        alignUp4((Entities)[entityIndex].base.x,
-                 (Entities)[entityIndex].base.y,0xa000);
+        alignUp4((Entities)[entityIndex].base.x);
         gindexOfs = (uint)(Entities)[entityIndex].base.gindex * 0x95;
         msg = ovr_fmVsprintf((char *)(dgroupStrings_564D + 0x1F4),
                                 (char *)CONCAT22(*(uint16_t near *)((int)&worldMenuLabels[1].ofs + 1 + gindexOfs),
@@ -916,8 +912,7 @@ void __cdecl16far ovc24_intelUnitReport(int entityIndex)
         sporeIdx = sporeIdx + 1;
       }
       if (sporeIdx < EntityCount) {
-        alignUp4(*(int *)((entity_t far *)Entities + entityIndex),
-                 ((entity_t far *)Entities)[entityIndex].base.y,0xa000);
+        alignUp4(*(int *)((entity_t far *)Entities + entityIndex));
         gindexOfs = (uint)(Entities)[entityIndex].base.gindex * 0x95;
         msg = ovr_fmVsprintf((char *)(dgroupStrings_564D + 0x22C)
                                 ,(char *)CONCAT22(*(uint16_t near *)((int)&worldMenuLabels[1].ofs + 1 + gindexOfs),
@@ -948,8 +943,8 @@ bool __cdecl16far ovc24_textArena(uint16_t x,uint y,char faction)
   int agntIdx;              /* 0 .. AgntCount */
   
   if ((GOngoingBattle == '\0') && (GfxRndSeed2 == y)) {
-    xAligned = alignUp4(x,0,0);
-    seedAligned = alignUp4(GfxRndSeed,0,0);
+    xAligned = alignUp4(x);
+    seedAligned = alignUp4(GfxRndSeed);
     if (xAligned == seedAligned) {
       agntIdx = 0;
       while( true ) {

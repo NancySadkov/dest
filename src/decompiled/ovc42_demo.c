@@ -282,8 +282,8 @@ void __cdecl16far ovc42_populateArea(byte partyIndex)
       y = GfxRndSeed2 + colOfs;
       if ((-0xb < rowOfs) || (randPick = ovr_randBelow(3,0), (randPick & 0xff) == 0)) {
         if (y == 0x24) {
-          alignedX = ovr_alignUp4(x,0,0);
-          alignedX48 = ovr_alignUp4(0x48,0,0);
+          alignedX = ovr_alignUp4(x);
+          alignedX48 = ovr_alignUp4(0x48);
           if (alignedX == alignedX48) goto L_OVC42_6d7a_04f2_0627;
         }
         if ((((GfxRndSeed2 != y) || ((int)x < GfxRndSeed + -1)) || (GfxRndSeed + 1 < (int)x)) &&

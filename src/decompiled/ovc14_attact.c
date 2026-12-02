@@ -490,12 +490,12 @@ void __cdecl16far attact_updateSquareCount(uint16_t x,uint16_t y,char partyIndex
   byte slot;
 
   if (partyIndex != -1) {
-    alignedX = ovr_alignUp4(x,0,0);
+    alignedX = ovr_alignUp4(x);
     for (slot = 0; slot < 5; slot = slot + 1) {
       if (((uint8_t *)MenuItemEnabled)[slot] == partyIndex) {
         recIdx = 0;
         while ((recIdx < SquareRecCount &&
-               ((foundAligned = ovr_alignUp4(*(int *)(recIdx * 0x13),0,0),
+               ((foundAligned = ovr_alignUp4(*(int *)(recIdx * 0x13)),
                  foundAligned != alignedX ||
                  (*(uint16_t *)((uint8_t *)&SquareRecs[recIdx] + 2) != y))))) {
           recIdx = recIdx + 1;
@@ -505,7 +505,7 @@ void __cdecl16far attact_updateSquareCount(uint16_t x,uint16_t y,char partyIndex
         }
         count = 0;
         for (entIdx = 0; entIdx < EntityCount; entIdx = entIdx + 1) {
-          entAlignedX = ovr_alignUp4((Entities)[entIdx].base.destX,0,0);
+          entAlignedX = ovr_alignUp4((Entities)[entIdx].base.destX);
           if (entAlignedX == alignedX) {
             if (((Entities)[entIdx].base.destY == y) &&
                (*(char *)((int)&(Entities)[entIdx].base.entity + 3) ==
@@ -516,7 +516,7 @@ void __cdecl16far attact_updateSquareCount(uint16_t x,uint16_t y,char partyIndex
         }
         if (*(byte *)(recIdx * 0x13 + (uint)slot + 0xe) != count) {
           *(undefined1 *)(recIdx * 0x13 + (uint)slot + 0xe) = (undefined1)count;
-          seedAligned = ovr_alignUp4(GfxRndSeed,0,0);
+          seedAligned = ovr_alignUp4(GfxRndSeed);
           if ((seedAligned == alignedX) && (GfxRndSeed2 == y)) {
             if (flags == 0) {
               ovr_ovc41_redrawMenuRow((uint)slot);
@@ -614,7 +614,7 @@ void __stdcall16far attact_reportEngagements(void)
   for (entIdx = 0; entIdx < (int)(uint)EntityCount; entIdx = entIdx + 1) {
     entX = *(int *)((entity_t far *)Entities + entIdx);
     entY = ((entity_t far *)Entities)[entIdx].base.y;
-    alignedX = ovr_alignUp4(entX,0,0);
+    alignedX = ovr_alignUp4(entX);
     flagAcc = 0;
     for (k = 0; k < 4; k = k + 1) {
       flagAcc = flagAcc |
@@ -781,9 +781,9 @@ void __cdecl16far attact_advanceWorld(void)
     }
     peVar14 = Entities + index;
     destEnt = (entity_t *)CONCAT22(DAT_2000_d190,peVar14);
-    alignedDest = ovr_alignUp4((peVar14->base).destX,0,0);
+    alignedDest = ovr_alignUp4((peVar14->base).destX);
     segArg = 0x2379;
-    alignedX = ovr_alignUp4((destEnt->base).x,0,0);
+    alignedX = ovr_alignUp4((destEnt->base).x);
     if ((alignedDest == alignedX) && ((peVar14->base).destY == (peVar14->base).y)) {
       /* 0x1151: call 0xade -> attact_initEntity(index, destX, destY, &zeroScratch).
          The frame pushes five words, not the nine the prototype used to declare. */
@@ -896,8 +896,8 @@ void __cdecl16far attact_advanceWorld(void)
       }
 L_attact_3f0b_1082_1477:
       reported = 0x1;
-      alignedDest = ovr_alignUp4((peVar14->base).destX,0,0);
-      alignedX = ovr_alignUp4((destEnt->base).x,0,0);
+      alignedDest = ovr_alignUp4((peVar14->base).destX);
+      alignedX = ovr_alignUp4((destEnt->base).x);
       if ((alignedDest == alignedX) && ((peVar14->base).destY == (peVar14->base).y)) {
         (peVar14->base).destX = 0;
         (peVar14->base).destY = 0;
@@ -910,15 +910,15 @@ L_attact_3f0b_1082_1477:
         }
         if (defByte != 0xff) {
           for (recIdx = 0; recIdx < SquareRecCount; recIdx = recIdx + 1) {
-            alignedX = ovr_alignUp4(*(int *)(recIdx * 0x13),0,0);
-            alignedEntX = ovr_alignUp4((destEnt->base).x,0,0);
+            alignedX = ovr_alignUp4(*(int *)(recIdx * 0x13));
+            alignedEntX = ovr_alignUp4((destEnt->base).x);
             if ((alignedX == alignedEntX) && (*(uint16_t *)((uint8_t *)&SquareRecs[recIdx] + 2) == (peVar14->base).y)) {
               /* 0x156d: call 0x880 - attact_decrementCounter, one far pointer into the
                  square-record array (segment 0x58). */
               attact_decrementCounter((char far *)MK_FP(0x58,recIdx * 0x13 + (uint)defByte + 0xe));
               if (*(uint16_t *)((uint8_t *)&SquareRecs[recIdx] + 2) == GfxRndSeed2) {
-                alignedRec = ovr_alignUp4(*(int *)(recIdx * 0x13),0,0);
-                alignedX = ovr_alignUp4(GfxRndSeed,0,0);
+                alignedRec = ovr_alignUp4(*(int *)(recIdx * 0x13));
+                alignedX = ovr_alignUp4(GfxRndSeed);
                 if (alignedRec == alignedX) {
                   (&reportedUnits)[defByte] = 0x1;
                 }
@@ -1076,16 +1076,16 @@ attact_textArena(uint16_t *foundIndexOut,int mode,uint8_t partyIndex,uint16_t x,
   bool qualifies;
 
   bestDist = 0xffff;
-  targetAlignedX = ovr_alignUp4(x,0,0);
+  targetAlignedX = ovr_alignUp4(x);
   for (entIdx = 0; entIdx < EntityCount; entIdx = entIdx + 1) {
     if (*(char *)((int)&(Entities)[entIdx].base.entity + 3) == partyIndex) {
-      dx = ovr_alignUp4((Entities)[entIdx].base.x,0,0) - targetAlignedX;
+      dx = ovr_alignUp4((Entities)[entIdx].base.x) - targetAlignedX;
       dxSign = (int)dx >> 0xf;
       dy = (Entities)[entIdx].base.y - y;
       dySign = (int)dy >> 0xf;
       dist = ((dx ^ dxSign) - dxSign) + ((dy ^ dySign) - dySign) * 2;
       if ((dist != 0) && (dist < bestDist)) {
-        destAlignedX = ovr_alignUp4((Entities)[entIdx].base.destX,0,0);
+        destAlignedX = ovr_alignUp4((Entities)[entIdx].base.destX);
         entitiesOfs = (int)Entities;
         qualifies =
             (mode == 0 &&
@@ -1130,16 +1130,16 @@ bool __cdecl16far attact_textArena2(uint *foundIndexOut,uint16_t partyIndex,uint
   uint bestDist;
   
   bestDist = 0;
-  targetX = ovr_alignUp4(x,0,0);
+  targetX = ovr_alignUp4(x);
   for (entityIndex = 0; entityIndex < EntityCount; entityIndex = entityIndex + 1) {
     if (*(char *)((int)&(Entities)[entityIndex].base.entity + 3) == (char)partyIndex) {
-      dist = ovr_alignUp4((Entities)[entityIndex].base.x,0,0);
+      dist = ovr_alignUp4((Entities)[entityIndex].base.x);
       signMaskX = (int)(dist - targetX) >> 0xf;
       dyVal = (Entities)[entityIndex].base.y - targetY;
       signMaskY = (int)dyVal >> 0xf;
       dist = ((dist - targetX ^ signMaskX) - signMaskX) + ((dyVal ^ signMaskY) - signMaskY) * 2;
       if (((bestDist < dist) &&
-          (destAligned = ovr_alignUp4((Entities)[entityIndex].base.destX,0,0), destAligned == targetX)) &&
+          (destAligned = ovr_alignUp4((Entities)[entityIndex].base.destX), destAligned == targetX)) &&
          ((Entities)[entityIndex].base.destY == targetY)) {
         *foundIndexOut = entityIndex;
         bestDist = dist;
@@ -1172,11 +1172,11 @@ bool __cdecl16far attact_textArena3(uint far *foundIndexOut, uint16_t partyIndex
   uint entIdx;
 
   bestDist = 0;
-  alignedX = ovr_alignUp4(x,0,0);
+  alignedX = ovr_alignUp4(x);
   for (entIdx = 0; entIdx < EntityCount; entIdx = entIdx + 1) {
     if (*(char *)((int)&(Entities)[entIdx].base.entity + 3) ==
         (char)partyIndex) {
-      dx = ovr_alignUp4((Entities)[entIdx].base.x,0,0) - alignedX;
+      dx = ovr_alignUp4((Entities)[entIdx].base.x) - alignedX;
       dxSign = (int)dx >> 0xf;
       dy = (Entities)[entIdx].base.y - y;
       dySign = (int)dy >> 0xf;
@@ -1218,7 +1218,7 @@ void __cdecl16far attact_assignColumnTargets(uint16_t far *value)
   byte partyIdx;
   byte menuState;
 
-  targetAligned = ovr_alignUp4(*value,0,0);
+  targetAligned = ovr_alignUp4(*value);
   destX = *value;
   valuePtr = value;
   blitOk = func_0x0004f29c(0x2379,destX,valuePtr[1]);
@@ -1239,7 +1239,7 @@ void __cdecl16far attact_assignColumnTargets(uint16_t far *value)
       partyIdx = AGNT_FIELD(&(Entities)[entIdx], base.entity, 3);
       if ((((partyIdx != 0xff) &&
            ((GLeaderSheets[partyIdx])->partySlot == slot)) &&
-          (entityAligned = ovr_alignUp4((Entities)[entIdx].base.destX,0,0),
+          (entityAligned = ovr_alignUp4((Entities)[entIdx].base.destX),
            entityAligned == targetAligned)) &&
          ((Entities)[entIdx].base.destY == valuePtr[1])) {
         placedCount = placedCount + 1;
@@ -1411,9 +1411,9 @@ uint __cdecl16far attact_walkAligned(int *xPtr,int y,uint8_t dir)
         return 1;
       }
       value = value + *(char *)(dir + 0x885);
-      alignOld = ovr_alignUp4(*xPtr,0,0);
+      alignOld = ovr_alignUp4(*xPtr);
       deadConst = 0x2379;
-      alignNew = ovr_alignUp4(value,0,0);
+      alignNew = ovr_alignUp4(value);
     } while (alignOld == alignNew);
     *xPtr = value;
     /* 0x332DA mov al,0: this path returns zero; the exported mask kept a stale AH. */

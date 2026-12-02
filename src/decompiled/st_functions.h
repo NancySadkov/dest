@@ -742,7 +742,7 @@ int __cdecl16far ovc23_findClearColumn(int x,int y);
 int __cdecl16far ovc23_compute2(int x,uint16_t y);
 void __cdecl16far ovc23_drownUnitsAt(uint16_t x,uint16_t y);
 byte __cdecl16far ovc23_countRecordsByKind(byte amount,byte partyIndex,int recordIndex);
-uint __cdecl16far alignUp4(int value,uint16_t arg2,uint16_t arg3);
+uint __cdecl16far alignUp4(int value);
 void __cdecl16far ovc24_flagSharedCells(void);
 char __cdecl16far ovc24_adjustedLevel(int entityIndex);
 void __cdecl16far ovc24_textKill(uint entityIndex);

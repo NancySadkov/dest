@@ -1663,7 +1663,7 @@ void __cdecl16far upd_updateUnits(void)
             packHi = (undefined1)unitY;
             ptrSegHi = (undefined1)((uint)unitY >> 8);
             sayPause = 0x10;
-            unitXAligned = ovr_alignUp4((GUnits)[unitIdx].x,0,0);
+            unitXAligned = ovr_alignUp4((GUnits)[unitIdx].x);
             msg = ovr_fmVsprintf((char *)(dgroupStrings_55D8 + 0x1E),
                                      (char *)CONCAT13(ptrSegHi,CONCAT12(packHi,unitXAligned)));
             ovr_say(msg,sayPause);
@@ -1726,7 +1726,7 @@ void __cdecl16far upd_updateUnits(void)
           partySlot = (GLeaderSheets[leaderIdx])->partySlot;
           if (partySlot < 5) {
             entY = peVar20[idx].base.y;
-            entX = ovr_alignUp4(((peVar20 + idx)->base).x,0,0);
+            entX = ovr_alignUp4(((peVar20 + idx)->base).x);
             randVal = 0x2410;
             if (((*(short (*) [60] [148])GMapFlags)[entY][entX] & 8U) == 0) {
               successWeight = 0x22;
@@ -1889,7 +1889,7 @@ void __cdecl16far upd_updateUnits(void)
         scanPos = idx;
         if (peVar20[idx].base.animFrame == 0x0) {
           if (AgntGs[(uint)peVar20[idx].base.gindex].ai == '\0') {
-            ovr_alignUp4(((peVar20 + idx)->base).x,(char)peVar20[idx].base.y,0);
+            ovr_alignUp4(((peVar20 + idx)->base).x);
             classOfs = (uint)(Entities)[idx].base.gindex * 0x95;
             msg = ovr_fmVsprintf((char *)(dgroupStrings_55D8 + 0x3A),
                                      (char *)CONCAT22(*(uint16_t near *)((int)&worldMenuLabels[1].ofs + 1 + classOfs),
@@ -1980,7 +1980,7 @@ uint __cdecl16far ovc22_cellMatchesType(int x,int y,byte unitType,uint mask)
   unitIdx = (*(short (*) [148] [60])GUnitGrid)[x][y];
   cellUnitType = (GUnits)[unitIdx].unitType;
   if (cellUnitType == unitType) {
-    alignedX = ovr_alignUp4(x,0,0);
+    alignedX = ovr_alignUp4(x);
     acc = 0;
     for (k = -2; k < 2; k = k + 1) {
       acc = acc | (*(short (*) [60] [148])GMapFlags)[y][alignedX + k];
@@ -2230,7 +2230,7 @@ ovc22_findRecordForClass(uint16_t *xOut,uint16_t *yOut,uint8_t classIndex,uint16
       return 0;
     }
     if (GRecords[recIdx].party == classIndex) {
-      recX = ovr_alignUp4(GRecords[recIdx].x,0,0);
+      recX = ovr_alignUp4(GRecords[recIdx].x);
       recY = GRecords[recIdx].y;
       flagAcc = 0;
       for (k = -2; k < 2; k = k + 1) {

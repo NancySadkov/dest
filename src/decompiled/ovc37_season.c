@@ -188,7 +188,7 @@ void __cdecl16far season_countPromotable(void)
         (units[unitIdx].unitType != 0xff)) &&
        (sheetRef = *(uint32_t *)((uint)units[unitIdx].unitType << 2),
         *(char *)((int)sheetRef + 0x3f) == '\0')) {
-      alignedX = ovr_alignUp4(units[unitIdx].x,0,0);
+      alignedX = ovr_alignUp4(units[unitIdx].x);
       flagAcc = 0;
       for (k = 0; k < 4; k = k + 1) {
         flagAcc = flagAcc |
@@ -487,7 +487,7 @@ int __cdecl16far season_unitInsideTerritory(int unitIndex,byte partyIndex)
   uint expected;
   int k;
 
-  alignedX = ovr_alignUp4((GUnits)[unitIndex].x,0,0);
+  alignedX = ovr_alignUp4((GUnits)[unitIndex].x);
   flags = 0;
   for (k = 0; k < 4; k = k + 1) {
     flags = flags |

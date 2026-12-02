@@ -546,7 +546,7 @@ uint __cdecl16far ovc15_findEntityAt(uint16_t x,uint16_t y)
   uint targetAlignedX;
   uint sheetFlag;
 
-  alignedX = ovr_alignUp4(x,0,0);
+  alignedX = ovr_alignUp4(x);
   i = 0;
   do {
     if (EntityCount <= i) {
@@ -555,7 +555,7 @@ uint __cdecl16far ovc15_findEntityAt(uint16_t x,uint16_t y)
     entOfs = i * 0x37;
     if ((((*(byte *)(entitiesOfs + entOfs + 0x33) & 2) != 0) &&
         (targetY = ((entity_t far *)Entities)[i].base.targetY, targetY == y)) &&
-       (targetAlignedX = ovr_alignUp4(((entity_t far *)Entities)[i].base.targetX,0,0),
+       (targetAlignedX = ovr_alignUp4(((entity_t far *)Entities)[i].base.targetX),
         targetAlignedX == alignedX)) {
       entOfs = i * 0x37;
       if ((*(char *)((int)Entities + entOfs + 0x1a) != -1) &&
@@ -1538,7 +1538,7 @@ bool __cdecl16far ovc15_cellWindowFlagged(void)
   byte k;                    /* 0 .. 3, the cell tested in the window */
   
   flagBits = 0;
-  cellX = ovr_alignUp4(GfxRndSeed,0,0);
+  cellX = ovr_alignUp4(GfxRndSeed);
   for (k = 0; k < 4; k = k + 1) {
     flagBits = flagBits | ((short (*) [60] [148])GMapFlags)[-1][GfxRndSeed2 + 0x3b]
                     [cellX + k + 0x92] & 0x3000U;

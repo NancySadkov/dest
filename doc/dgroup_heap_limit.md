@@ -475,3 +475,46 @@ Next: check that overlay call against the original.  The callee's three pushed a
 targets (`0xa8:0x646`) must match what the original passes, because a wrong argument count or a wrong
 stub offset makes the manager restore a different amount of stack and store its zero over the caller's
 return CS.
+
+## alignUp4 now takes one argument, as the original calls it - crash unchanged
+
+The original's `ovc18_textArena` (48ac:1022) calls `alignUp4` with a single argument:
+
+```
+102D push word ptr [bp + 6]
+1030 lcall 0x1a8, 0x43
+1035 add sp, 2
+...
+1052 push word ptr es:[bx]        ; Entities[i].base.x
+1055 lcall 0x1a8, 0x43
+105A add sp, 2
+105D cmp ax, word ptr [bp - 2]
+```
+
+while the recovered tree declared and defined
+
+```c
+uint __cdecl16far alignUp4(int value,uint16_t arg2,uint16_t arg3) { return value + 2U & 0xfffc; }
+```
+
+and callers passed three arguments (`alignUp4(x,0,0)`), so every call pushed six bytes where the stub
+declares two.  A VROOMM stub entry records the callee's argument size for the manager's stack move, which
+made this a plausible cause for the zeroed return CS.  All 118 call sites were rewritten to a single
+argument and the declaration/definition reduced to one parameter.
+
+Measured: the image shrank 499,422 -> 498,654 and every gate stayed green, but **the crash is unchanged**:
+
+```
+before: 79927 CS 3836 -> 0000  lin 392CE  CS:3836 EIP:0F6E   (O18 retf, CS popped as 0)
+after:  79927 CS 3587 -> 0000  lin 367C3  CS:3587 EIP:0F53   (same module, shifted by the shorter calls)
+```
+
+The same logical event occurs at the same cslog record index, so the argument count was not the cause.  The
+change is still correct parity (the original passes one argument and the function never read the others),
+so it is kept.
+
+Also negative: the overlay manager's data segment is **not** at DGROUP:0x06D2 in the overlay build - that
+offset holds the ASCII `"to p"` there (it was a flat-build offset), so the module-table probe must locate
+the manager through the build in use, not through a remembered DGROUP offset.  And a stub segment number
+cannot be converted to an image offset with `segment * 16`: the STUBSEG entries are not laid out on that
+grid, and the map lists only `_1STUB_` for the overlay build.

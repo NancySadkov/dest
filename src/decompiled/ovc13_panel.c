@@ -960,7 +960,7 @@ void __cdecl16far ovc13_drawTerrainPanel(void)
     attr = 0x3f;
     drawSeg = Font02.seg;
     fontOfs = Font02.ofs;
-    alignResult = ovr_alignUp4(GfxRndSeed,GfxRndSeed2,0);
+    alignResult = ovr_alignUp4(GfxRndSeed);
     text = ovr_stsprintf(msg,(char *)CONCAT22(0x864,_SS),
                          (char *)CONCAT22(alignResult,(char *)0x26510));
     ovr_blitText(text,(byte *)CONCAT22(fontOfs,rowCellPtr),drawSeg,attr,colour);

@@ -184,7 +184,7 @@ bool __cdecl16far ovc23_tickRecordsAt(uint16_t x,int y,char excluded,uint16_t ar
   uint i;
   bool found;
   
-  alignedX = ovr_alignUp4(x,0,0);
+  alignedX = ovr_alignUp4(x);
   found = 0;
   for (i = 0; i < GRecordCount; i = i + 1) {
     if ((((GRecords[i].y == y) && (GRecords[i].x <= alignedX + 1)) &&
@@ -216,8 +216,8 @@ bool __cdecl16far ovc23_isCursorAt(uint16_t x,int y)
   uint cellX;               /* alignUp4(x) */
   uint retVal;              /* alignUp4(GfxRndSeed), then the packed answer 0x??01 or 0 */
 
-  cellX = ovr_alignUp4(x,0,0);
-  retVal = ovr_alignUp4(GfxRndSeed,0,0);
+  cellX = ovr_alignUp4(x);
+  retVal = ovr_alignUp4(GfxRndSeed);
   if ((cellX == retVal) && (retVal = GfxRndSeed2, GfxRndSeed2 == y)) {
     retVal = CONCAT11((char)(GfxRndSeed2 >> 8),1);
   }
@@ -1307,7 +1307,7 @@ void __cdecl16far ovc23_abandonConstruction(int recordIndex)
   party = GRecords[recordIndex].party;
   sheetRef = *(uint32_t *)((uint)party << 2);
   if (*(char *)((int)sheetRef + 0x3f) == '\0') {
-    x = ovr_alignUp4(GRecords[recordIndex].x,0,0);
+    x = ovr_alignUp4(GRecords[recordIndex].x);
     y = GRecords[recordIndex].y;
     mask1 = 0x1000 << (*(byte *)((int)sheetRef + 0x3f) & 0x1f);
     mask2 = 0x1000 << ((*(byte *)((int)sheetRef + 0x3f) ^ 1) & 0x1f);
@@ -1439,7 +1439,7 @@ int __cdecl16far ovc23_findClearColumn(int x,int y)
   int colOff;               /* 0 .. 3, the column tested inside the window */
   
   if (((*(short (*) [60] [148])GMapFlags)[y + 1][x] & 3U) != 0) {
-    colStart = ovr_alignUp4(x,0,0);
+    colStart = ovr_alignUp4(x);
     for (colOff = 0; colOff < 4; colOff = colOff + 1) {
       if (((*(short (*) [60] [148])GMapFlags)[y][colStart + colOff + 0x92] & 3U) == 0) {
         return colStart + colOff + -2;
@@ -1599,7 +1599,7 @@ byte __cdecl16far ovc23_countRecordsByKind(byte amount,byte partyIndex,int recor
 
 /* rounds a byte offset up to the next multiple of four */
 
-uint __cdecl16far alignUp4(int value,uint16_t arg2,uint16_t arg3)
+uint __cdecl16far alignUp4(int value)
 
 {
   return value + 2U & 0xfffc;

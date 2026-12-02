@@ -987,16 +987,16 @@ uint __cdecl16far stats_isCursorUnitAtRest(int entityIndex)
     return 0;
   }
   ent = Entities;
-  alignedX = ovr_alignUp4(ent[entityIndex].base.x,0,0);
-  cursorAligned = ovr_alignUp4(GfxRndSeed,0,0);
+  alignedX = ovr_alignUp4(ent[entityIndex].base.x);
+  cursorAligned = ovr_alignUp4(GfxRndSeed);
   if (alignedX != cursorAligned) {
     return 0;
   }
   if ((uint)ent[entityIndex].base.y != (uint)GfxRndSeed2) {
     return 0;
   }
-  alignedX = ovr_alignUp4(ent[entityIndex].base.targetX,0,0);
-  cursorAligned = ovr_alignUp4(GfxRndSeed,0,0);
+  alignedX = ovr_alignUp4(ent[entityIndex].base.targetX);
+  cursorAligned = ovr_alignUp4(GfxRndSeed);
   if (alignedX != cursorAligned) {
     return 0;
   }
@@ -1046,7 +1046,7 @@ void __cdecl16far stats_setAgentBase(byte agntIndex)
   flagPtr = (byte *)((uint8_t *)&(Entities)[entityIndex] + 0x33);
   *flagPtr = *flagPtr & 0xfa;
   ovr_attact_initEntity(entityIndex,0,0,(uint16_t)&unitFlags,(uint16_t)_SS,0,0,0,0);
-  ovr_alignUp4(GfxRndSeed,GfxRndSeed2,0);
+  ovr_alignUp4(GfxRndSeed);
   stashPtr = ovr_ovc15_copyTextCapitalized
                      ((char *)*(uint16_t *)(agntData + 0x24),*(uint16_t *)(agntData + 0x26),0,0,0,0,0,0);
   text = ovr_stsprintf(msg,(char *)CONCAT22(0x6406,_SS),
@@ -1313,10 +1313,10 @@ L_stats_6386_1c9f_1E1D:
   stats_openAgentDetail((uint)agntIndex);
   pairWord = (uint16_t)((ulong)Entities >> 0x10);
   if ((Entities)[ownerIdx].base.targetY == GfxRndSeed2) {
-    aligned = ovr_alignUp4((Entities)[ownerIdx].base.targetX,0,0);
+    aligned = ovr_alignUp4((Entities)[ownerIdx].base.targetX);
     slotLo = (undefined1)aligned;
     slotHi = (undefined1)(aligned >> 8);
-    aligned = ovr_alignUp4(GfxRndSeed,0,0);
+    aligned = ovr_alignUp4(GfxRndSeed);
     if (CONCAT11(slotHi,slotLo) == aligned) {
       ovr_ovc39_textHalflingCastle(AGNT_FIELD(Agnts[agntIndex].entity, base.entity, 3));
     }
@@ -1501,10 +1501,10 @@ switchD_6000_58bf_caseD_5:
           stats_openAgentDetail((uint)agntIndex);
           pairWord = (uint16_t)((ulong)Entities >> 0x10);
           if ((Entities)[ownerIdx].base.targetY == GfxRndSeed2) {
-            aligned = ovr_alignUp4((Entities)[ownerIdx].base.targetX,0,0);
+            aligned = ovr_alignUp4((Entities)[ownerIdx].base.targetX);
             slotLo = (undefined1)aligned;
             slotHi = (undefined1)(aligned >> 8);
-            aligned = ovr_alignUp4(GfxRndSeed,0,0);
+            aligned = ovr_alignUp4(GfxRndSeed);
             if (CONCAT11(slotHi,slotLo) == aligned) {
               ovr_ovc39_textHalflingCastle(AGNT_FIELD(Agnts[agntIndex].entity, base.entity, 3));
             }

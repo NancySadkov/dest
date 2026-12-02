@@ -949,7 +949,7 @@ void __cdecl16far constr_drawPieceIcons(void)
       fontSegHi = (undefined1)(Font02.seg >> 8);
       fontOfsLo = (undefined1)Font02.ofs;
       fontOfsHi = (undefined1)(Font02.ofs >> 8);
-      alignRes = ovr_alignUp4(GfxRndSeed,(char)GfxRndSeed2,0);
+      alignRes = ovr_alignUp4(GfxRndSeed);
       text = ovr_stsprintf(buf,(char *)CONCAT22(0x76b,_SS),
                            (char *)CONCAT13((char)(alignRes >> 8),CONCAT12((char)alignRes,0x2410)),0x10);
       ovr_blitText(text,(byte *)CONCAT13(fontOfsHi,CONCAT12(fontOfsLo,segWord)),CONCAT11(fontSegHi,fontSegLo),term

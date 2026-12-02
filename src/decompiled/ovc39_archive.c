@@ -143,7 +143,7 @@ void __cdecl16far ovc39_textHalflingCastle(byte partyIndex)
   
   if ((partyIndex != 0xff) &&
      (*((char far *)GLeaderSheets[partyIndex] + 0x3f) == '\0')) {
-    seedAligned = ovr_alignUp4(GfxRndSeed,0,0);
+    seedAligned = ovr_alignUp4(GfxRndSeed);
     for (slot = 0; slot < 4; slot = slot + 1) {
       for (rowOffset = -2; rowOffset < 2; rowOffset = rowOffset + 1) {
         recordIdx = ovr_ovc23_findRecordAt(seedAligned + rowOffset,GfxRndSeed2,(char)GfxRndSeed2);

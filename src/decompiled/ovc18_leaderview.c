@@ -277,10 +277,10 @@ void __cdecl16far ovc18_checkFortressPlacement(char strongholdKind)
   memcpy((char *)(dst).ofs, (char *)(far_from_u32((uint32_t)(0x241045b9))).ofs, (12));
   for (entityIndex = 0; partyIndex = (char)diArg, entityIndex < EntityCount; entityIndex = entityIndex + 1) {
     if (AgntGs[(uint)(Entities)[entityIndex].base.gindex].ai != '\0') {
-      entXAligned = ovr_alignUp4((Entities)[entityIndex].base.x,0,0);
+      entXAligned = ovr_alignUp4((Entities)[entityIndex].base.x);
       xLo = (undefined1)entXAligned;
       xHi = (undefined1)(entXAligned >> 8);
-      cursorAligned = ovr_alignUp4(GfxRndSeed,0,0);
+      cursorAligned = ovr_alignUp4(GfxRndSeed);
       if ((CONCAT11(xHi,xLo) == cursorAligned) &&
          ((Entities)[entityIndex].base.y == GfxRndSeed2)) {
         ovr_stats_openCastlePanel();
@@ -535,13 +535,13 @@ bool __cdecl16far ovc18_textArena(uint16_t x,uint16_t y)
   uint entX;
   uint entIdx;              /* 0 .. EntityCount, the entity being matched */
   
-  xAligned = ovr_alignUp4(x,0,0);
+  xAligned = ovr_alignUp4(x);
   entIdx = 0;
   while( true ) {
     if (EntityCount <= entIdx) {
       return false;
     }
-    entX = ovr_alignUp4((Entities)[entIdx].base.x,0,0);
+    entX = ovr_alignUp4((Entities)[entIdx].base.x);
     if ((entX == xAligned) && ((Entities)[entIdx].base.y == y)) break;
     entIdx = entIdx + 1;
   }
@@ -581,8 +581,8 @@ byte __cdecl16far ovc18_canPlaceUnit(void)
   }
   for (leaderIdx = 0; leaderIdx < (int)(uint)EntityCount; leaderIdx = leaderIdx + 1) {
     if (AgntGs[(uint)(Entities)[leaderIdx].base.gindex].ai != '\0') {
-      entAlignedX = ovr_alignUp4((Entities)[leaderIdx].base.x,0,0);
-      cursorAlignedX = ovr_alignUp4(GfxRndSeed,0,0);
+      entAlignedX = ovr_alignUp4((Entities)[leaderIdx].base.x);
+      cursorAlignedX = ovr_alignUp4(GfxRndSeed);
       if ((entAlignedX == cursorAlignedX) &&
          ((uint)(Entities)[leaderIdx].base.y == (uint)GfxRndSeed2)) {
         return 0;
