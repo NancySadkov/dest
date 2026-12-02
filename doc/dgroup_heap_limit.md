@@ -1180,3 +1180,36 @@ the overlay manager's state at that point is already established and re-initiali
 That leaves the entry-offset inconsistency as the single blocking defect: `main` executes
 `lcall 0x705,0x1ff`, the live stub reads `ea 2e 05 62 0b` (`ljmp 0B62:052E`), the bytes at `0B62:052E` are
 the file's `enter 2,0`, and yet the first instruction of that function observed to execute is `0B62:0556`.
+
+## Correction: init_game IS entered at 0x052E - the missing records are harness misses
+
+Halting with `until 0BB76` (the first init_game instruction for which a record *does* appear) and reading
+the stack gives the whole frame in one shot:
+
+```
+regs: EAX=0200 EBX=000C ECX=0000 EDX=0000 ESI=AA8E EDI=AAAC EBP=0FD8 ESP=0FD4 EIP=0556 CS=0B62 DS=1EA9 SS=2A8B
+stack at SS:SP = 2A8B:0FD4 (lin 2B884):
+   [sp]=AA8E  [sp+2]=0823  [sp+4]=0FE6  [sp+6]=0045  [sp+8]=0AE3  [sp+0A]=0823
+```
+
+That layout is exactly what the prologue of `init_game` produces:
+
+* `[sp+6]/[sp+8] = 0045:0AE3` is the far return address pushed by `main`'s `lcall 0x705,0x1FF`
+  (MAIN_SEG really is at runtime 0x0AE3, and 0x0045 is the instruction after that call).
+* `[sp+4] = 0FE6` is the saved BP that `enter 2,0` pushed.
+* `[sp+2] = 0823` is the two bytes `enter 2,0` reserved (never initialised).
+* `[sp] = AA8E` is the saved SI that `push si` pushed - and `ESI = AA8E` at the halt, matching.
+
+`enter 2,0` (4 bytes: saved BP + 2 reserved) plus `push si` (2 bytes) is **6 bytes**, and `SP + 6` lands
+exactly on the return address.  So `init_game` was entered at **0x052E**, executed `enter 2,0` and
+`push si`, and ran on to 0x0556.
+
+Therefore the earlier conclusion - that the first three statements are skipped - is **wrong**.  The records
+for 0xBB4E (`enter`), 0xBB60, 0xBB6E and 0xBB71 are simply not produced by the harness even though those
+instructions execute (0xBB4E is one of the misses; the frame proves it ran).  Why `bplog`/`until` miss some
+addresses in O09's segment while catching 0xBB76 is now an open harness question, not a code question, and
+`_OvrInitExt(0,0)` / `_OvrInitEms(0,0,0)` are presumed to run as written.
+
+The 187 KB far-heap difference therefore still needs a different explanation, and the next probe should not
+rely on bplog for addresses in 0x0B62: read state instead (`__brklvl` before and after the two `_OvrInit*`
+calls, via a halting `until` on 0xBB76 and 0xBB4E, or by peeking DGROUP after the asset stage).
