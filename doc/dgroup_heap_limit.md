@@ -1072,3 +1072,36 @@ Consequence for `init_game`: call #18 `init_grayscale_palette` still cannot get 
 so #19 `ovr_init_ui_gfxes` and #20 `init_buffers` (`_INIT_BUFFERS`) are still not reached.  The remaining
 work is to bring the resident footprint back toward the original's 128 KB so the far heap can satisfy the
 stash's ~137 KB of allocations.
+
+## The original reaches init_buffers in this same emulator
+
+This settles whether the remaining gap is environmental or our own footprint.  Running the shipped
+`game/STRONG.EXE` (assets from `tmp/unit_orig`) in the same DOSBox-X build with
+
+    bplog 0x33D89   (init_game, 3381:0579 per audit/symbols.tsv)
+    bplog 0x34EFF   (init_buffers, 3381:16ef)
+
+gives eleven records, nine of them inside `init_buffers`:
+
+```
+#0..#8  init_buffers  3361:18EF  AX=13BC..13B4  BP=13D0  SS:SP=257D:13B0
+#9,#10  init_game     30C3:3159  AX=0043/0048   BP=10A0  SS:SP=257D:108E
+```
+
+So the emulator, the assets and the DOS memory layout can all satisfy the original's asset stage: the
+overlay manager gets its swap space, the stash's ~137 KB of `stshAlloc` calls succeed, and `init_buffers`
+runs.  (The runtime segments are 0x20 paragraphs below the audit's link-time values, e.g. `init_buffers`
+at 0x3361 instead of 0x3381.)
+
+Our build stops three calls earlier at `init_grayscale_palette` because `farmalloc(0x100)` cannot be
+satisfied once the asset stage has consumed the C far heap.  The difference is therefore our resident
+footprint, not the environment:
+
+```
+original load image : 128,032 bytes
+our overlay build   : 147,712 bytes   (+19,680)
+```
+
+That is the concrete target: bring the resident image back toward 128 KB (or stop keeping modules
+resident that the original swaps) and the far heap will have room for the palette buffer, which is the
+only thing between us and `_INIT_BUFFERS`.
