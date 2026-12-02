@@ -50,7 +50,11 @@ for line in io.open(SYMS, encoding="utf-8"):
         continue
     if name.startswith(("__C0", "_argc", "_argv", "_environ", "_env", "_psp",
                         "DosVersion", "errno", "__brklvl", "_heapbase",
-                        "__stklen", "__ovr")):
+                        "__stklen", "__ovr",
+                        # `_brklvl` is the same startup object as `__brklvl` (Turbo C's
+                        # heap-break pointer); filtering only the double-underscore spelling
+                        # left it pairing with our `__BRKLVL` at 0x0085 and inventing -6.
+                        "_brklvl")):
         continue               # the startup's own data belongs to C0, not to us
     if ":" not in addr:
         continue

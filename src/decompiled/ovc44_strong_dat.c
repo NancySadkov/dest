@@ -416,7 +416,7 @@ void __cdecl16far getcache(bool updateFile)
   StshCtOfs.hi = 0;
   StshCtOfs.lo = 0;
   if (updateFile == false) {
-    StshFile = ovr_open_wait_unlock_and_disk((char *)(char *)(dgroupStrings_74AC + 0x314),0x10);
+    StshFile = ovr_open_wait_unlock_and_disk((char *)(char *)(dgroupStrings_74AC_high + 0x0),0x10);
     /* 6ffe:03bb..0430, the load path instruction for instruction:
 
          03BB push ds / push 0x747e / lcall open_wait_unlock_and_disk -> StshFile
@@ -455,7 +455,7 @@ void __cdecl16far getcache(bool updateFile)
     MiceCursors[3].seg = (uint16_t)((ulong)farPtr >> 0x10);
   }
   else {
-    StshFile = ovr_creat_wait_unlock_and_disk((char *)(char *)(dgroupStrings_74AC + 0x314),0x10);
+    StshFile = ovr_creat_wait_unlock_and_disk((char *)(char *)(dgroupStrings_74AC_high + 0x0),0x10);
     rleSeg = 0x2410;
     write(StshFile,&StshFileSizeVar,4);
     carry = 0xfffb < StshCtOfs.lo;
