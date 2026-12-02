@@ -275,6 +275,9 @@ uint8_t dgroupStrings_0169[393] = {
 undefined1 BlitLetterType = 0x00;
 undefined1 MessageDelay = 0x03;
 undefined1 messageDelayTicks = 0x0F;
+/* 02f5: "Error 4 %d \r" - a 13-byte string the export dropped (no public label kept it), which
+   left IdFORM and everything after it 13 bytes early. */
+uint8_t dgroupString_02F5[13] = "Error 4 %d \r";
 DW IdFORM = { 0x4F46, 0x4D52 };
 DW IdILBM = { 0x4C49, 0x4D42 };
 DW IdBMHD = { 0x4D42, 0x4448 };
