@@ -554,3 +554,56 @@ the pointer comes from a restored data structure rather than from a direct call.
 Next: halt at the `qsort` entry (image 0x01EA region) and read the caller's return address to find which
 game function calls it, then locate the table supplying the callback pointer - the same class of defect as
 the earlier function-pointer tables (a data offset used where a code pointer belongs).
+
+## The "qsort callback" is the CRT's atexit walker, entered with a bogus stack
+
+Image 0x0232 is not `qsort`.  The nearest public is `__RESTOREZERO` (0000:01BD), and the loop it belongs to
+is the C exit-handler walk:
+
+```
+01EA ...                 ; walk the list
+0221 cmp dx,di
+0223 je 0x240
+0225 mov bx,dx
+0227 cmp byte ptr es:[bx],0
+022B mov byte ptr es:[bx],0xff        ; mark this entry as run
+022F push es
+0230 je  0x239
+0232 lcall es:[bx + 2]                ; call the registered far handler
+0236 pop es
+0239 call word ptr es:[bx + 2]        ; (near variant)
+0240 ret
+```
+
+So the pointer 0x159A:0xFD13 that gets executed is an entry of the `_atexittbl` table, and that entry holds
+a *data* address (the bytes there are the ASCII `"city"`), which is why string data ends up being decoded
+and control reaches 0x4F71.
+
+**The program is not exiting.**  Arming the exit path itself gives:
+
+```
+SITES: __RESTOREZERO 0x83ED, _EXIT 0x8561, __EXIT 0x8570, _ABORT 0x8479
+records: 1
+   #0 __RESTOREZERO 0823:01BD AX=0000 DX=B95C BP=3A49 SP=0F42 [sp]=0000 [sp+2]=0000
+```
+
+`_EXIT` and `__EXIT` never fire, and at `__RESTOREZERO` the top of stack is `0x0000` with `BP=0x3A49`
+(0x2B07 above SP, impossible for one frame).  So the walker is reached with an already-lost stack, not from
+`exit()`: control leaked into the CRT from somewhere else, and the handler walk is the next thing to break.
+
+**A real modelling gap this exposed.**  The tree declares the atexit table as a single byte:
+
+```c
+undefined _atexittbl = 0x00;          /* st_globals5.c */
+uint16_t _atexitcnt = 0x0000;
+far_t _exitbuf = { (uint16_t)___exit_dummy, 0x1000 };
+far_t _exitfopen = { ... }; far_t _exitopen = { ... };
+```
+
+while `__RESTOREZERO` walks entries whose first byte is a run flag and whose `+2` is a far handler pointer
+(6 bytes per entry, in the original's layout).  A one-byte `_atexittbl` cannot describe that table, so any
+walk of it reads neighbouring data as handler pointers - exactly the failure shape observed.
+
+Next: model `_atexittbl` from the original's bytes (entry stride, flag byte, far pointer half at +2) and
+verify `__RESTOREZERO`'s walk against the original's disassembly; then re-check what transfers into
+`__RESTOREZERO` with `[sp]=0`.
