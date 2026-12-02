@@ -518,3 +518,39 @@ offset holds the ASCII `"to p"` there (it was a flat-build offset), so the modul
 the manager through the build in use, not through a remembered DGROUP offset.  And a stub segment number
 cannot be converted to an image offset with `segment * 16`: the STUBSEG entries are not laid out on that
 grid, and the map lists only `_1STUB_` for the overlay build.
+
+## O18 as a resident module removes the zero-CS return; the next failure is a CRT callback
+
+The zeroed return CS happened inside the overlay manager's stack fixup for a call into O18's
+`ovc18_textArena`.  That function's code matches the original (48ac:1022: align `x`, compare `base.x`
+against it, then compare `base.y`), and the frame the manager works on is its own private copy, so the
+manager's bookkeeping - not the game code - was producing `CX=0`.
+
+Linking O18 as a resident module (`OVERLAY_RESIDENT` in scripts/link_standalone.py) removes the VROOMM
+dispatch for that call entirely.  Measured:
+
+```
+overlay image     143,312 -> 147,696 bytes
+diff_dgroup       297 matched, 1 delta (+0)   (unchanged)
+compare_state     791 identical / 0 different (unchanged)
+cslog             no transition to CS=0000 anywhere in 5,417,224 records
+```
+
+So the `retf ... popping CS=0x0000` reset is gone.  This is a link-level choice, not a behaviour change:
+the same code runs, only resident instead of swapped, and the gates that pin DGROUP layout are unaffected.
+
+The runtime then fails later, at record 79960:
+
+```
+79960 CS 0823 -> 159A  lin 08462  CS:0823 EIP:0232  bytes 26 FF 5F 02   es: call far [bx+2]
+79961 CS 159A -> 4F71  lin 256B3  CS:159A EIP:FD13  bytes 63 69 74 79   "city" executed as code
+```
+
+Image 0x0232 is Turbo C's `qsort`: it invokes the comparison callback through `lcall es:[bx+2]`.  The
+callback pointer it used is `0x159A:0xFD13` = image 0x1D483, which holds the ASCII string `"city"`, so the
+CPU decodes string data as instructions and transfers to 0x4F71.  No source in the tree calls `qsort`, so
+the pointer comes from a restored data structure rather than from a direct call.
+
+Next: halt at the `qsort` entry (image 0x01EA region) and read the caller's return address to find which
+game function calls it, then locate the table supplying the callback pointer - the same class of defect as
+the earlier function-pointer tables (a data offset used where a code pointer belongs).

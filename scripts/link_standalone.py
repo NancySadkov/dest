@@ -186,7 +186,7 @@ def main():
     # reaches it through an INT 3Fh stub and, with no manager installed yet, lands in segment 0.
     # O09 carries init_game itself (which performs _OvrInitExt/_OvrInitEms), so it is resident in
     # the overlay link only - the ordinary link's object order is deliberately left untouched.
-    OVERLAY_RESIDENT = ("O09.OBJ",)
+    OVERLAY_RESIDENT = ("O09.OBJ", "O18.OBJ")
     def is_resident(n):
         u = n.upper()
         if u in RESIDENT or u.startswith("GLOB"):
