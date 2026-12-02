@@ -498,7 +498,7 @@ uint16_t __cdecl16far gameProcessKey(void)
       VideoFlag_2410_0167 = 1;
       ovr_miceBlitRect((brect_t *)(BlitRects + 1),0x10);
       ovr_ovc40_showBackdropScreen
-                ('\0',(char *)"WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",0x2410,(char *)"Archduchess",0x2410,0,0,0,0,0);
+                ('\0',(char *)(char *)(dgroupStrings_0169 + 0xE8),0x2410,(char *)(char *)(dgroupStrings_0169 + 0x111),0x2410,0,0,0,0,0);
       ovr_miceRestoreArea((brect_t *)(BlitRects + 1),0x10);
       VideoFlag_2410_0167 = 0;
     }
@@ -768,7 +768,7 @@ void __cdecl16far draw_toolbarLabels(void)
       ovr_blitLoadRleGfx(gfx_00,dst_00,0);
       TextBlitX = 0xea;
       TextBlitY = 0x62;
-      ovr_blitText((char *)"Movement",(byte *)CONCAT22(Font03.ofs,(char *)0x26510),
+      ovr_blitText((char *)(char *)(dgroupStrings_0169 + 0x16C),(byte *)CONCAT22(Font03.ofs,(char *)0x26510),
                    Font03.seg,0x3f);
     }
     else if ((GMenuItem < 5) && (((uint8_t *)MenuItemEnabled)[GMenuItem] != 0xff)) {

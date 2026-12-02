@@ -1031,56 +1031,56 @@ void __cdecl16far stshLoadAudioDrivers(bool grab)
   far_t far *bpArg;
   
   if (grab) {
-    midpakAd.ofs = (uint16_t)stshStoreFile_2((far_t *)"midpak.ad",(char *)0x2410,(uint16_t)bpArg)
+    midpakAd.ofs = (uint16_t)stshStoreFile_2((far_t *)(char *)(dgroupStrings_4802 + 0x6A),(char *)0x2410,(uint16_t)bpArg)
     ;
     midpakAd.seg = dxSeg;
-    cmidpakComOfs =(uint16_t)( stshStoreFile_2((far_t *)"cmidpak.com",(char *)MK_FP(0x2410, 0x1),(uint16_t)bpArg));
+    cmidpakComOfs =(uint16_t)( stshStoreFile_2((far_t *)(char *)(dgroupStrings_4802 + 0x74),(char *)MK_FP(0x2410, 0x1),(uint16_t)bpArg));
     cmidpakComSeg = dxSeg;
-    ibmsndComOfs =(uint16_t)( stshStoreFile_2((far_t *)"ibmsnd.com",(char *)MK_FP(0x2410, 0x1),(uint16_t)bpArg));
+    ibmsndComOfs =(uint16_t)( stshStoreFile_2((far_t *)(char *)(dgroupStrings_4802 + 0x80),(char *)MK_FP(0x2410, 0x1),(uint16_t)bpArg));
     ibmsndComSeg = dxSeg;
-    sblasterComOfs =(uint16_t)( stshStoreFile_2((far_t *)"sblaster.com",(char *)MK_FP(0x2410, 0x1),(uint16_t)bpArg));
+    sblasterComOfs =(uint16_t)( stshStoreFile_2((far_t *)(char *)(dgroupStrings_4802 + 0x8B),(char *)MK_FP(0x2410, 0x1),(uint16_t)bpArg));
     audioPlaceholder2.seg = 0;
     audioPlaceholder2.ofs = 0;
     sblasterComSeg = dxSeg;
-    fibmbakComOfs =(uint16_t)( stshStoreFile_2((far_t *)"fibmbak.com",(char *)MK_FP(0x2410, 0x1),(uint16_t)bpArg));
+    fibmbakComOfs =(uint16_t)( stshStoreFile_2((far_t *)(char *)(dgroupStrings_4802 + 0x98),(char *)MK_FP(0x2410, 0x1),(uint16_t)bpArg));
     fibmbakComSeg = dxSeg;
-    pfVar1 = stshStoreFile_2((far_t *)"sbpro.com",(char *)MK_FP(0x2410, 0x1),(uint16_t)bpArg);
+    pfVar1 = stshStoreFile_2((far_t *)(char *)(dgroupStrings_4802 + 0xA4),(char *)MK_FP(0x2410, 0x1),(uint16_t)bpArg);
     sbproComOfs =(uint16_t)( pfVar1);
     sbproComSeg = dxSeg;
     sbproComCopyOfs =(uint16_t)( pfVar1);
     sbproComCopySeg = dxSeg;
-    paudioComOfs =(uint16_t)( stshStoreFile_2((far_t *)"paudio.com",(char *)MK_FP(0x2410, 0x1),(uint16_t)bpArg));
+    paudioComOfs =(uint16_t)( stshStoreFile_2((far_t *)(char *)(dgroupStrings_4802 + 0xAE),(char *)MK_FP(0x2410, 0x1),(uint16_t)bpArg));
     sblasterComCopySeg = sblasterComSeg;
     sblasterComCopyOfs = sblasterComOfs;
     pfVar2 = sblasterComOfs;
     paudioComSeg =(uint16_t)( pfVar1);
-    adlibComOfs =(uint16_t)( stshStoreFile_2((far_t *)"adlib.com",(char *)MK_FP(0x2410, 0x1),(uint16_t)bpArg));
+    adlibComOfs =(uint16_t)( stshStoreFile_2((far_t *)(char *)(dgroupStrings_4802 + 0xB9),(char *)MK_FP(0x2410, 0x1),(uint16_t)bpArg));
     adlibComSeg =(uint16_t)( pfVar2);
-    adlibgComOfs =(uint16_t)( stshStoreFile_2((far_t *)"adlibg.com",(char *)MK_FP(0x2410, 0x1),(uint16_t)bpArg));
+    adlibgComOfs =(uint16_t)( stshStoreFile_2((far_t *)(char *)(dgroupStrings_4802 + 0xC3),(char *)MK_FP(0x2410, 0x1),(uint16_t)bpArg));
     audioPlaceholder3.seg = 0;
     audioPlaceholder3.ofs = 0;
     musDriver0Seg = 0;
     musDriver0Ofs = 0;
     adlibgComSeg =(uint16_t)( pfVar2);
-    sbfmAdvOfs =(uint16_t)( stshStoreFile_2((far_t *)"sbfm.adv",(char *)MK_FP(0x2410, 0x1),(uint16_t)bpArg));
+    sbfmAdvOfs =(uint16_t)( stshStoreFile_2((far_t *)(char *)(dgroupStrings_4802 + 0xCE),(char *)MK_FP(0x2410, 0x1),(uint16_t)bpArg));
     audioPlaceholder0.seg = 0;
     audioPlaceholder0.ofs = 0;
     audioPlaceholder1.seg = 0;
     audioPlaceholder1.ofs = 0;
     sbfmAdvSeg =(uint16_t)( pfVar2);
-    sbp2fmAdvOfs =(uint16_t)( stshStoreFile_2((far_t *)"sbp2fm.adv",(char *)MK_FP(0x2410, 0x1),(uint16_t)bpArg));
+    sbp2fmAdvOfs =(uint16_t)( stshStoreFile_2((far_t *)(char *)(dgroupStrings_4802 + 0xD7),(char *)MK_FP(0x2410, 0x1),(uint16_t)bpArg));
     sbp2fmAdvSeg =(uint16_t)( pfVar2);
-    sbp1fmAdvOfs =(uint16_t)( stshStoreFile_2((far_t *)"sbp1fm.adv",(char *)MK_FP(0x2410, 0x1),(uint16_t)bpArg));
+    sbp1fmAdvOfs =(uint16_t)( stshStoreFile_2((far_t *)(char *)(dgroupStrings_4802 + 0xE2),(char *)MK_FP(0x2410, 0x1),(uint16_t)bpArg));
     sbp1fmAdvSeg =(uint16_t)( pfVar2);
-    pasfmAdvOfs =(uint16_t)( stshStoreFile_2((far_t *)"pasfm.adv",(char *)MK_FP(0x2410, 0x1),(uint16_t)bpArg));
+    pasfmAdvOfs =(uint16_t)( stshStoreFile_2((far_t *)(char *)(dgroupStrings_4802 + 0xED),(char *)MK_FP(0x2410, 0x1),(uint16_t)bpArg));
     pasfmAdvSeg =(uint16_t)( pfVar2);
-    pasoplAdvOfs =(uint16_t)( stshStoreFile_2((far_t *)"pasopl.adv",(char *)MK_FP(0x2410, 0x1),(uint16_t)bpArg));
+    pasoplAdvOfs =(uint16_t)( stshStoreFile_2((far_t *)(char *)(dgroupStrings_4802 + 0xF7),(char *)MK_FP(0x2410, 0x1),(uint16_t)bpArg));
     pasoplAdvSeg =(uint16_t)( pfVar2);
-    adlibAdvOfs =(uint16_t)( stshStoreFile_2((far_t *)"adlib.adv",(char *)MK_FP(0x2410, 0x1),(uint16_t)bpArg));
+    adlibAdvOfs =(uint16_t)( stshStoreFile_2((far_t *)(char *)(dgroupStrings_4802 + 0x102),(char *)MK_FP(0x2410, 0x1),(uint16_t)bpArg));
     adlibAdvSeg =(uint16_t)( pfVar2);
-    adlibgAdvOfs =(uint16_t)( stshStoreFile_2((far_t *)"adlibg.adv",(char *)MK_FP(0x2410, 0x1),(uint16_t)bpArg));
+    adlibgAdvOfs =(uint16_t)( stshStoreFile_2((far_t *)(char *)(dgroupStrings_4802 + 0x10C),(char *)MK_FP(0x2410, 0x1),(uint16_t)bpArg));
     adlibgAdvSeg =(uint16_t)( pfVar2);
-    mt32mpuAdvOfs =(uint16_t)( stshStoreFile_2((far_t *)"mt32mpu.adv",(char *)MK_FP(0x2410, 0x1),(uint16_t)bpArg));
+    mt32mpuAdvOfs =(uint16_t)( stshStoreFile_2((far_t *)(char *)(dgroupStrings_4802 + 0x117),(char *)MK_FP(0x2410, 0x1),(uint16_t)bpArg));
     mt32mpuAdvSeg =(uint16_t)( pfVar2);
   }
   else {

@@ -842,7 +842,7 @@ void __cdecl16far dbgPromoteEnemy(void)
       if (0x29 < (Entities)[i].base.gindex) {
         (Entities)[i].base.gindex = 0;
       }
-      msg = ovr_stsprintf((char far *)buf,(char far *)"Enemy %s.",
+      msg = ovr_stsprintf((char far *)buf,(char far *)(char *)(dgroupStrings_7144 + 0xBC),
                           AgntGs[(Entities)[i].base.gindex].name);
       asm { mov entSeg,dx };
       ovr_say(msg,entSeg);
@@ -1109,7 +1109,7 @@ void __cdecl16far ovc41_cannotSeeTerrainNotice(void)
   }
   else {
     GOngoingBattle = '\x01';
-    ovr_say((char *)"You cannot see the terrain here.",0x2410);
+    ovr_say((char *)(char *)(dgroupStrings_7144 + 0xCB),0x2410);
     ovr_stop_audio();
   }
   return;

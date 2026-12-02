@@ -1318,7 +1318,7 @@ void __cdecl16far ovc23_abandonConstruction(int recordIndex)
     if (((GRecords[recordIndex].kind & 3) == 1) && (acc == mask2) &&
         (ovr_ovc24_textArena(x,y,*(char *)((int)sheetRef + 0x3f)) == 0)) {
       if ((char)ovc23_isCursorAt(x,y) != '\0') {
-        ovr_say((char *)"Construction abandoned.",0x2410);
+        ovr_say((char *)(char *)(dgroupStrings_564D + 0x0),0x2410);
       }
       if (recordIndex + 1U < GRecordCount) {
         _fmemmove((char *)CONCAT22(_DS,(char *)&GREC_FIELD(&GRecords[recordIndex], buildTimer, 0)),

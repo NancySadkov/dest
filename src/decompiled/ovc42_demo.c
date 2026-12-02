@@ -42,7 +42,7 @@ char * __cdecl16far ovc42_textProvidesMoreHousing(uint32_t timeoutTicks)
     mouseBtnResult = ovr_init2_updateMouseButtons();
     if ((mouseBtnResult != 0) || (rightButtonLatch != '\0')) {
       if (rightButtonLatch != '\0') {
-        return (char *)"woodcarver";
+        return (char *)(char *)(dgroupStrings_1D11 + 0x6F1);
       }
       return (char *)0x2401;
     }
@@ -619,8 +619,8 @@ uint16_t __cdecl16far run_demo(void)
             AgntFlag1 = false;
             ovr_ovc41_teardownGame('\0');
             ovc42_placeDemoAgents();
-            ovc42_drawTextRow("A new land lies before you. Choose carefully",0);
-            ovc42_drawTextRow("where you settle.",1);
+            ovc42_drawTextRow((char *)(dgroupStrings_74AC + 0x28),0);
+            ovc42_drawTextRow((char *)(dgroupStrings_74AC + 0x55),1);
             ovr_ovc40_loadSeasonPalette('\x01');
             ovr_miceBlitRect((brect_t *)(BlitRects + 1),0x10);
             mouseRes = ovc42_waitForInput(0x32);
@@ -643,9 +643,9 @@ uint16_t __cdecl16far run_demo(void)
                   GfxRndSeed = GfxRndSeed + 4;
                   AgntFlag1 = false;
                   ovr_ovc41_teardownGame('\0');
-                  ovc42_drawTextRow("Your goal: Create a thriving community.",0);
-                  ovc42_drawTextRow("Balance building, money, and food production",1);
-                  ovc42_drawTextRow("to keep your people happy.",2);
+                  ovc42_drawTextRow((char *)(dgroupStrings_74AC + 0x67),0);
+                  ovc42_drawTextRow((char *)(dgroupStrings_74AC + 0x8F),1);
+                  ovc42_drawTextRow((char *)(dgroupStrings_74AC + 0xBC),2);
                   ovr_miceBlitRect((brect_t *)(BlitRects + 1),0x10);
                   mouseRes = ovc42_waitForInput(0x32);
                   if ((byte)mouseRes < 2) {
@@ -658,8 +658,8 @@ uint16_t __cdecl16far run_demo(void)
                     if ((byte)mouseRes < 2) {
                       ovr_miceRestoreArea((brect_t *)(BlitRects + 1),0x10);
                       ovr_ovc40_loadSeasonPalette('\0');
-                      ovc42_drawTextRow("Your world will be filled with a full range",0);
-                      ovc42_drawTextRow("of official D&D@ game characters.",1);
+                      ovc42_drawTextRow((char *)(dgroupStrings_74AC + 0xD7),0);
+                      ovc42_drawTextRow((char *)(dgroupStrings_74AC + 0x103),1);
                       (*(uint8_t *)((uint8_t *)&(cmap.seg))) = ssLo;
                       cmap.ofs = (uint16_t)palette;
                       (*(uint8_t *)((uint8_t *)&(cmap.seg) + 1)) = ssHi;
@@ -717,9 +717,9 @@ uint16_t __cdecl16far run_demo(void)
                               palette_07.ofs = (uint16_t)palette;
                               (*(uint8_t *)((uint8_t *)&(palette_07.seg) + 1)) = ssHi;
                               ovr_ovc40_fadePaletteToBlack(palette_07);
-                              ovc42_drawTextRow("You are not alone in this pristine land.",0);
-                              ovc42_drawTextRow("Official D&D@ game monsters will fight to",1);
-                              ovc42_drawTextRow("destroy your city.",2);
+                              ovc42_drawTextRow((char *)(dgroupStrings_74AC + 0x125),0);
+                              ovc42_drawTextRow((char *)(dgroupStrings_74AC + 0x14E),1);
+                              ovc42_drawTextRow((char *)(dgroupStrings_74AC + 0x178),2);
                               (*(uint8_t *)((uint8_t *)&(cmap_03.seg))) = ssLo;
                               cmap_03.ofs = (uint16_t)palette;
                               (*(uint8_t *)((uint8_t *)&(cmap_03.seg) + 1)) = ssHi;
@@ -804,10 +804,10 @@ uint16_t __cdecl16far run_demo(void)
                                                0x1,1,(char)GfxRndSeed,(char)GfxRndSeed2,5,1);
                                     AgntFlag1 = false;
                                     ovr_ovc41_teardownGame('\0');
-                                    ovc42_drawTextRow("Force and fury meet magic spells as battles",
+                                    ovc42_drawTextRow((char *)(dgroupStrings_74AC + 0x18B),
                                                       0);
                                     ovc42_drawTextRow(
-                                                  "play out in the courtyards of mighty castles.",1)
+                                                  (char *)(dgroupStrings_74AC + 0x1B7),1)
                                     ;
                                     ovr_ovc40_loadSeasonPalette('\x01');
                                     mouseRes = ovc42_waitForInput(0xa0);
@@ -819,16 +819,16 @@ uint16_t __cdecl16far run_demo(void)
                                       GfxRndSeed2 = 0x24;
                                       AgntFlag1 = false;
                                       ovr_ovc41_teardownGame('\0');
-                                      ovc42_drawTextRow("Your people will fight bravely and work",0)
+                                      ovc42_drawTextRow((char *)(dgroupStrings_74AC + 0x1E5),0)
                                       ;
-                                      ovc42_drawTextRow("hard. Your city will grow...",1);
+                                      ovc42_drawTextRow((char *)(dgroupStrings_74AC + 0x20D),1);
                                       ovr_ovc40_loadSeasonPalette('\x01');
                                       ovr_miceBlitRect((brect_t *)(BlitRects + 1),0x10);
                                       mouseRes = ovc42_waitForInput(0x32);
                                       if ((byte)mouseRes < 2) {
                                         ovr_miceRestoreArea((brect_t *)(BlitRects + 1),0x10);
                                         ovc42_stampFootprints();
-                                        ovc42_drawTextRow("and grow...",2);
+                                        ovc42_drawTextRow((char *)(dgroupStrings_74AC + 0x22A),2);
                                         AgntFlag1 = false;
                                         ovr_ovc41_teardownGame('\0');
                                         ovr_miceBlitRect((brect_t *)(BlitRects + 1),0x10);
@@ -836,7 +836,7 @@ uint16_t __cdecl16far run_demo(void)
                                         if ((byte)mouseRes < 2) {
                                           ovr_miceRestoreArea((brect_t *)(BlitRects + 1),0x10);
                                           ovc42_stampFootprints();
-                                          ovc42_drawTextRow("                     and grow...",2);
+                                          ovc42_drawTextRow((char *)(dgroupStrings_74AC + 0x236),2);
                                           AgntFlag1 = false;
                                           ovr_ovc41_teardownGame('\0');
                                           ovr_miceBlitRect((brect_t *)(BlitRects + 1),0x10);
@@ -844,10 +844,10 @@ uint16_t __cdecl16far run_demo(void)
                                           if ((byte)mouseRes < 2) {
                                             ovr_miceRestoreArea((brect_t *)(BlitRects + 1),0x10);
                                             ovr_ovc40_loadSeasonPalette('\0');
-                                            ovc42_drawTextRow("But beware the evil Mindark, whose",0
+                                            ovc42_drawTextRow((char *)(dgroupStrings_74AC + 0x257),0
                                                              );
                                             ovc42_drawTextRow(
-                                                  "hordes destroyed your homeland long ago.",1);
+                                                  (char *)(dgroupStrings_74AC + 0x27A),1);
                                             (*(uint8_t *)((uint8_t *)&(cmap_06.seg))) = ssLo;
                                             cmap_06.ofs = (uint16_t)palette;
                                             (*(uint8_t *)((uint8_t *)&(cmap_06.seg) + 1)) = ssHi;
@@ -891,7 +891,7 @@ uint16_t __cdecl16far run_demo(void)
                                                 ovr_ovc41_teardownGame('\0');
                                                 ovr_ovc40_loadSeasonPalette('\x01');
                                                 ovc42_drawTextRow(
-                                                  "If you lead with wisdom and cunning...",0);
+                                                  (char *)(dgroupStrings_74AC + 0x2A3),0);
                                                 ovr_miceBlitRect((brect_t *)(BlitRects + 1),0x10);
                                                 mouseRes = ovc42_waitForInput(0x3c);
                                                 if ((byte)mouseRes < 2) {
@@ -901,7 +901,7 @@ uint16_t __cdecl16far run_demo(void)
                                                   ovr_miceRestoreArea((brect_t *)(BlitRects + 1),
                                                                       0x10);
                                                   ovc42_drawTextRow(
-                                                  "If you fight with valor and guile...",1);
+                                                  (char *)(dgroupStrings_74AC + 0x2CA),1);
                                                   ovr_miceBlitRect((brect_t *)(BlitRects + 1),0x10);
                                                   mouseRes = ovc42_waitForInput(0x3c);
                                                   if ((byte)mouseRes < 2) {
@@ -911,7 +911,7 @@ uint16_t __cdecl16far run_demo(void)
                                                     ovr_miceRestoreArea((brect_t *)(BlitRects + 1),
                                                                         0x10);
                                                     ovc42_drawTextRow(
-                                                  "You will truly be master of your...",2);
+                                                  (char *)(dgroupStrings_74AC + 0x2EF),2);
                                                   ovr_miceBlitRect((brect_t *)(BlitRects + 1),0x10);
                                                   mouseRes = ovc42_waitForInput(0x3c);
                                                   if ((byte)mouseRes < 2) {

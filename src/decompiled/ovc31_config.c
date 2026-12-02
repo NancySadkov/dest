@@ -301,7 +301,7 @@ void __cdecl16far init_base(void)
     }
     while( true ) {
       clrscr();
-      printf("ENTER: use previous configuration, SPACE: reconfigure, ESC: quit");
+      printf((char *)(dgroupStrings_5EA3 + 0x1A));
       key = ovr_biosReadKey();
                     /* Is ESC key? */
       if ((key & 0xff) == 0x1b) {

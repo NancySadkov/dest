@@ -215,7 +215,7 @@ uint16_t __cdecl16far ovc45_textChoosePartyBuild(uint16_t x,uint16_t y,int *enti
     ovr_ovc22_className(*(byte *)((int)Entities + *entityIndexPtr * 0x37 + 0x1a),0);
     sheetSlot = (uint16_t *)((uint)*(byte *)((int)Entities + *entityIndexPtr * 0x37 + 0x1a) * 4);
     hintSeg = _DS;
-    msgPtr = ovr_fmVsprintf("Choose party to build for.  Now building for %s the %s.",
+    msgPtr = ovr_fmVsprintf((char *)(dgroupStrings_78E0 + 0x0),
                             (char *)CONCAT22(sheetSlot[1],(char *)*sheetSlot));
     ansPtr = &menuItems;
     entries.seg = (uint16_t)_SS;
@@ -719,12 +719,12 @@ ovc45_buildPlacementMessage
     rejected = 0;
 
     if (ovc45_textArena2(bldType)) {
-      strcat(bigBuf," You can only place a single arena.");
+      strcat(bigBuf,(char *)(dgroupStrings_78E0 + 0x3C));
       rejected = 1;
       goto menu;
     }
     if (ovc45_compute1(bldType,(int)x,(int)y) == 0) {
-      strcat(bigBuf," Bridges must be near water's edge.");
+      strcat(bigBuf,(char *)(dgroupStrings_78E0 + 0x60));
       rejected = 1;
       goto menu;
     }
@@ -738,26 +738,26 @@ ovc45_buildPlacementMessage
       if (ovc45_compute5() != 0) {
         rankIdx = (uint16_t)ovc45_compute5();
         /* GUESS: 0x4955 is an 8-byte-stride table of far rank names with no audit symbol. */
-        ovr_stsprintf((char far *)buf2,(char far *)" Next outpost available at rank %s.",
+        ovr_stsprintf((char far *)buf2,(char far *)(char *)(dgroupStrings_78E0 + 0x84),
                       (char far *)MK_FP(*(uint16_t far *)MK_FP(_DS,0x4957 + rankIdx * 8),
                                         *(uint16_t far *)MK_FP(_DS,0x4955 + rankIdx * 8)));
         strcat(bigBuf,buf2);
       }
       else {
-        strcat(bigBuf," No more outposts are available.");
+        strcat(bigBuf,(char *)(dgroupStrings_78E0 + 0xA8));
       }
       rejected = 1;
       goto menu;
     }
     if ((BuildingTypes[bldType].flags3 & 0x80) != 0) {
       rankIdx = (uint16_t)(BuildingTypes[bldType].flags3 & 0x7f);
-      ovr_stsprintf((char far *)buf2,(char far *)" Requires a rank of %s.",
+      ovr_stsprintf((char far *)buf2,(char far *)(char *)(dgroupStrings_78E0 + 0xC9),
                     (char far *)MK_FP(*(uint16_t far *)MK_FP(_DS,0x4957 + rankIdx * 8),
                                       *(uint16_t far *)MK_FP(_DS,0x4955 + rankIdx * 8)));
       strcat(bigBuf,buf2);
     }
     else {
-      ovr_stsprintf((char far *)buf2,(char far *)" Requires a unit of level %d.",
+      ovr_stsprintf((char far *)buf2,(char far *)(char *)(dgroupStrings_78E0 + 0xE1),
                     (uint16_t)BuildingTypes[bldType].flags3);
       strcat(bigBuf,buf2);
     }
@@ -772,7 +772,7 @@ ovc45_buildPlacementMessage
           (ovc45_compute4((int)(x - colOfs + 3),(int)y,0) != 0)) {
         goto width2;
       }
-      ovr_stsprintf((char far *)buf2,(char far *)" Location is too narrow for %s.",
+      ovr_stsprintf((char far *)buf2,(char far *)(char *)(dgroupStrings_78E0 + 0xFF),
                     BuildingTypes[bldType].name);
       strcat(bigBuf,buf2);
       rejected = 1;
@@ -788,7 +788,7 @@ ovc45_buildPlacementMessage
         x = x - 1;
         goto land;
       }
-      ovr_stsprintf((char far *)buf2,(char far *)" Location is too narrow for a %s.",
+      ovr_stsprintf((char far *)buf2,(char far *)(char *)(dgroupStrings_78E0 + 0x11F),
                     BuildingTypes[bldType].name);
       strcat(bigBuf,buf2);
       rejected = 1;
@@ -797,7 +797,7 @@ ovc45_buildPlacementMessage
 
   land:
     if (ovc45_cellGeometryOk((char)BuildingTypes[bldType].flags,x,(int)y) != 0) {
-      strcat(bigBuf," Walls must be near land.");
+      strcat(bigBuf,(char *)(dgroupStrings_78E0 + 0x141));
       rejected = 1;
       goto menu;
     }
@@ -805,14 +805,14 @@ ovc45_buildPlacementMessage
           (BuildingTypes[bldType].flags == 1) ||
           (BuildingTypes[bldType].flags == 2) ||
           (ovr_attact_twoCellsClear(x,(int)y) != 0))) {
-      strcpy(bigBuf,"Buildings cannot be placed over water.");
+      strcpy(bigBuf,(char *)(dgroupStrings_78E0 + 0x15B));
       rejected = 1;
       goto menu;
     }
     if ((ovr_constr_checkPlacement(x,(int)y) == 0) &&
         ((BuildingTypes[bldType].flags2 & 0x20) == 0) &&
         (BuildingTypes[bldType].flags == 0)) {
-      strcpy(bigBuf,"This location is unsuitable for buildings.");
+      strcpy(bigBuf,(char *)(dgroupStrings_78E0 + 0x182));
       rejected = 1;
       goto menu;
     }
@@ -824,7 +824,7 @@ ovc45_buildPlacementMessage
     asm mov cnSeg, dx;
     className = (char far *)MK_FP(cnSeg,cnOfs);
     ovr_ovc45_compute9((char far *)buf80,sheet,(char far *)MK_FP(Font03.seg,Font03.ofs),0x55,3);
-    ovr_stsprintf((char far *)buf2,(char far *)" It will cost %s the %s %d gp. ",
+    ovr_stsprintf((char far *)buf2,(char far *)(char *)(dgroupStrings_78E0 + 0x1AD),
                   (char far *)buf80,className,(uint16_t)BuildingTypes[bldType].cost);
     strcat((char *)(bigBuf + strlen(bigBuf)),buf2);
 
@@ -840,12 +840,12 @@ ovc45_buildPlacementMessage
       }
     }
     menu[count].seg = _DS;
-    menu[count].ofs = (uint16_t)"Change Building";
+    menu[count].ofs = (uint16_t)(char *)(dgroupStrings_78E0 + 0x1D3);
     codes[count + 1] = 2;
     count = count + 1;
     if (flag != 0) {
       menu[count].seg = _DS;
-      menu[count].ofs = (uint16_t)"Change Party";
+      menu[count].ofs = (uint16_t)(char *)(dgroupStrings_78E0 + 0x1E3);
       codes[count + 1] = 3;
       count = count + 1;
     }
@@ -876,7 +876,7 @@ ovc45_buildPlacementMessage
       }
     place:
       if (GRecordCount >= 0x32) {
-        ovr_say((char far *)"Too many construction sites.");
+        ovr_say((char far *)(char *)(dgroupStrings_78E0 + 0x231));
         TextBlitCycle = *(uint32_t far *)MK_FP(BDA_DailyTimeCounter.seg,
                                                BDA_DailyTimeCounter.ofs);
         ovr_inputUpdate((long)(MessageDelay * 2 + 0x24));
@@ -909,7 +909,7 @@ ovc45_buildPlacementMessage
       break;
     noGold:
       ovr_stsprintf((char far *)buf2,
-                    (char far *)"Party member %s doesn't have enough gold to construct a %s.",
+                    (char far *)(char *)(dgroupStrings_78E0 + 0x1F5),
                     (char far *)GLeaderSheets[party],BuildingTypes[bldType].name);
       ovr_say((char far *)buf2);
       TextBlitCycle = *(uint32_t far *)MK_FP(BDA_DailyTimeCounter.seg,
@@ -1068,7 +1068,7 @@ ovc45_textDone(char foundFlag,byte bldType,int entityIndex,uint16_t x,uint16_t o
                                                 CONCAT12((char)Font03.ofs,sheetSlot[1])),0x55,3);
     namePtr = ovr_ovc15_copyTextCapitalized
                        ((char *)BLD_WORD(&BuildingTypes[bldType], name, 0),BLD_WORD(&BuildingTypes[bldType], name, 2),(char)nameLen,dsSeg,0,0,0,0);
-    msgPtr = ovr_fmVsprintf("%s: Search this location for minerals?  Active party is %s the %s.",
+    msgPtr = ovr_fmVsprintf((char *)(dgroupStrings_78E0 + 0x26B),
                             (char *)CONCAT22(vsSeg,namePtr));
                             asm { mov vsSeg,dx };
     strcpy((char *)CONCAT22(_SS,&msg),
@@ -1093,7 +1093,7 @@ ovc45_textDone(char foundFlag,byte bldType,int entityIndex,uint16_t x,uint16_t o
       randRes = ovc45_randomForClass(entityIndex);
       if ((randRes & 0xff) == 0) {
         ovr_play_sfx(47,0,0);
-        ovr_say((char *)"No minerals were found.",0x10);
+        ovr_say((char *)(char *)(dgroupStrings_78E0 + 0x2AE),0x10);
         partyIdx = AGNT_FIELD(&(Entities)[entityIndex], base.entity, 3);
         ovr_createConstructionRecordFar
                   (0,x_00,GfxRndSeed2,(uint8_t *)CONCAT22(outFlagSeg,outFlag),partyIdx,(char)diArg,(char)GfxRndSeed2,partyIdx,0);
@@ -1102,7 +1102,7 @@ ovc45_textDone(char foundFlag,byte bldType,int entityIndex,uint16_t x,uint16_t o
         randPick = ovr_randBelow(0x10,0);
         if ((randPick & 0xff) == 0) {
           ovr_play_sfx(42,0,0);
-          ovr_say((char *)"Gems discovered.",0x10);
+          ovr_say((char *)(char *)(dgroupStrings_78E0 + 0x2C6),0x10);
           partyIdx = AGNT_FIELD(&(Entities)[entityIndex], base.entity, 3);
           ovr_createConstructionRecordFar
                     (0x72,x_00,GfxRndSeed2,(uint8_t *)CONCAT22(outFlagSeg,outFlag),partyIdx,(char)diArg,(char)GfxRndSeed2,partyIdx,0);
@@ -1111,14 +1111,14 @@ ovc45_textDone(char foundFlag,byte bldType,int entityIndex,uint16_t x,uint16_t o
           randPick = ovr_randBelow(4,0);
           if ((char)randPick == '\0') {
             ovr_play_sfx(43,0,0);
-            ovr_say((char *)"Gold discovered.",0x10);
+            ovr_say((char *)(char *)(dgroupStrings_78E0 + 0x2F1),0x10);
             partyIdx = AGNT_FIELD(&(Entities)[entityIndex], base.entity, 3);
             ovr_createConstructionRecordFar
                       (0x71,x_00,GfxRndSeed2,(uint8_t *)CONCAT22(outFlagSeg,outFlag),partyIdx,(char)diArg,(char)GfxRndSeed2,partyIdx,0);
           }
           else {
             ovr_play_sfx(42,0,0);
-            ovr_say((char *)"Iron deposits discovered.",0x10);
+            ovr_say((char *)(char *)(dgroupStrings_78E0 + 0x2D7),0x10);
             partyIdx = AGNT_FIELD(&(Entities)[entityIndex], base.entity, 3);
             ovr_createConstructionRecordFar
                       (0x70,x_00,GfxRndSeed2,(uint8_t *)CONCAT22(outFlagSeg,outFlag),partyIdx,(char)diArg,(char)GfxRndSeed2,partyIdx,0);
@@ -1135,7 +1135,7 @@ ovc45_textDone(char foundFlag,byte bldType,int entityIndex,uint16_t x,uint16_t o
       menuActions[0] = '$';
       fmtOfs = 0x77ba;
       nameSeg = BLD_WORD(&BuildingTypes[bldType], name, 2);
-      msgPtr = ovr_fmVsprintf("Remove %s permanently. Are you sure?",
+      msgPtr = ovr_fmVsprintf((char *)(dgroupStrings_78E0 + 0x305),
                               (char *)CONCAT13((char)((uint)nameSeg >> 8),
                                                CONCAT12((char)nameSeg,
                                                         BLD_WORD(&BuildingTypes[bldType], name, 0))));
@@ -1265,7 +1265,7 @@ ovc45_textDone2(char foundFlag,byte bldType,int entityIndex,uint16_t x,uint16_t 
                                                 CONCAT12((char)Font03.ofs,ptrSeg)),0x55,3);
     namePtr = ovr_ovc15_copyTextCapitalized
                        ((char *)BLD_WORD(&BuildingTypes[bldType], name, 0),(char)BLD_WORD(&BuildingTypes[bldType], name, 2),costTenth,(char)compute9Res,msgWidth,0,0,0);
-    msgPtr = ovr_fmVsprintf("%s: Claim this tree? Harvest value is %d gold. Active party is %s the %s."
+    msgPtr = ovr_fmVsprintf((char *)(dgroupStrings_78E0 + 0x348)
                             ,(char *)CONCAT13((char)((uint)ptrSeg >> 8),CONCAT12((char)ptrSeg,namePtr))
                            );
                            asm { mov ptrSeg,dx };
@@ -1314,7 +1314,7 @@ ovc45_textDone2(char foundFlag,byte bldType,int entityIndex,uint16_t x,uint16_t 
       partyIndex = *(char *)((int)&(Entities)[entityIndex].base.entity + 3);
       incomeRes = ovr_ovc22_seasonalIncome(bldIndex,partyIndex,partyIndex,agnt,(char)GfxRndSeed2);
       ovc45_compute6((uint16_t)popText);
-      msgPtr = ovr_fmVsprintf("Forest claimed. This forest creates %d gold of income and feeds %d %s."
+      msgPtr = ovr_fmVsprintf((char *)(dgroupStrings_78E0 + 0x392)
                               ,(char *)CONCAT13((char)((uint)popText >> 8),
                                                 CONCAT12((char)popText,incomeRes)));
       ovr_say(msgPtr,maxWidth);
@@ -1519,10 +1519,10 @@ char * __cdecl16far ovc45_costOrIncomeLabel(int amount)
   char *labelStr;           /* the cost or income label */
   
   if (amount < 1) {
-    labelStr = (char *)"Maintenance cost is";
+    labelStr = (char *)(char *)(dgroupStrings_78E0 + 0x3FA);
   }
   else {
-    labelStr = (char *)"Income created is";
+    labelStr = (char *)(char *)(dgroupStrings_78E0 + 0x40E);
   }
   return labelStr;
 }

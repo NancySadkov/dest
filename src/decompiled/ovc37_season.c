@@ -115,7 +115,7 @@ uint __cdecl16far season_textHalflingCastle(uint8_t formatIndex)
         ovr_ovc38_storeScoreEntry();
         ovr_miceRestoreArea((brect_t *)(BlitRects + 1),0);
         ovr_stats_drawStatsPanel();
-        ovr_say((char *)"Your may continue playing, but your score will not be recorded.",0);
+        ovr_say((char *)(char *)(dgroupStrings_6A86 + 0x0),0);
         ovr_ovc38_showAchievements();
         ovr_ovc28_textHalflingCastle();
         ovr_ovc41_closeMenu();
@@ -424,7 +424,7 @@ void __cdecl16far updSeason(void)
     ovr_ovc41_teardownGame('\0');
     ovr_miceBlitRect((brect_t *)(BlitRects + 1),0);
     if ((season == 0x0) && (GTimeLo == 0xf)) {
-      ovr_uiNotify((char *)"The season has changed to summer.",0x2410,0);
+      ovr_uiNotify((char *)(char *)(dgroupStrings_6A86 + 0x53),0x2410,0);
     }
     else {
       seasonNames = snames;

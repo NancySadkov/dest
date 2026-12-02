@@ -87,11 +87,11 @@ void __cdecl16far ovc30_nextWave(byte flags)
         ovc30_textDivideError((byte)ovc30_randomInBand(4),1,1,0,0,0);
       }
       if ((flags & 1) != 0) {
-        ovr_uiNotify((char far *)"All enemies destroyed.",0xa000,0);
+        ovr_uiNotify((char far *)(char *)(dgroupStrings_5DF8 + 0x0),0xa000,0);
         ovr_inputUpdate((ulong)((uint)MessageDelay * 2 + 0x36));
       }
       line = ((stsprintf_far_t *)ovr_stsprintf)
-                 (msg,(char far *)"Next wave of enemies appear.",PlayerIndex + 1);
+                 (msg,(char far *)(char *)(dgroupStrings_5DF8 + 0x17),PlayerIndex + 1);
       ovr_uiNotify(line,0xa000,0);
       ovr_inputUpdate((ulong)((uint)MessageDelay * 2 + 0x36));
     }

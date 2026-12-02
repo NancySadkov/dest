@@ -629,7 +629,7 @@ void __stdcall16far attact_reportEngagements(void)
         AGNT_FIELD(&(Entities)[entIdx], base.entity, 1) = 1;
       }
       else {
-        ovr_uiNotify(stsprintf(msg,"Intelligence reports %s unit drained of energy. (%d, %d)",
+        ovr_uiNotify(stsprintf(msg,(char *)(dgroupStrings_564D + 0xB3),
                                AgntGs[(uint)(Entities)[entIdx].base.gindex].name,
                                alignedX,entY),0xa000);
         AGNT_FIELD(&(Entities)[entIdx], base.entity, 1) = 1;
@@ -1020,7 +1020,7 @@ void __cdecl16far attact_updateAttractEntry(int itemIndex,int force)
     if (itemId != 0xff) {
       column = ovr_ovc23_findClearColumn(GfxRndSeed,GfxRndSeed2);
       if (column < 0) {
-        ovr_drawTextAt((char *)"You cannot attract units to this location.",0x2410,0xa000);
+        ovr_drawTextAt((char *)(char *)(dgroupStrings_08A1 + 0x55),0x2410,0xa000);
         ((uint8_t *)menuItemRow)[itemIndex] = 0x0;
       }
       else {

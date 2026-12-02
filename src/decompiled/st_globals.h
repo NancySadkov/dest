@@ -956,3 +956,48 @@ extern undefined1 s_stshFileSizeTail[1];
 /* 0x2798 */
 
 /* 0x56f8 */
+
+/* The restored DGROUP string blocks; code references them directly so the compiler does not emit a
+   second pooled copy (see the GErrorStrings/gErrorText pattern). */
+extern uint8_t dgroupStrings_0169[];
+extern uint8_t dgroupStrings_031A[];
+extern uint8_t dgroupStrings_05C7[];
+extern uint8_t dgroupStrings_0755[];
+extern uint8_t dgroupStrings_07F8[];
+extern uint8_t dgroupStrings_08A1[];
+extern uint8_t dgroupStrings_19A2[];
+extern uint8_t dgroupStrings_1D11[];
+extern uint8_t dgroupStrings_45C5[];
+extern uint8_t dgroupStrings_475C[];
+extern uint8_t dgroupStrings_4802[];
+extern uint8_t dgroupStrings_4B6F[];
+extern uint8_t dgroupStrings_4EBE[];
+extern uint8_t dgroupStrings_4F8F[];
+extern uint8_t dgroupStrings_4FB1[];
+extern uint8_t dgroupStrings_502A[];
+extern uint8_t dgroupStrings_5063[];
+extern uint8_t dgroupStrings_55D8[];
+extern uint8_t dgroupStrings_564D[];
+extern uint8_t dgroupStrings_5B07[];
+extern uint8_t dgroupStrings_5CF2[];
+extern uint8_t dgroupStrings_5DF8[];
+extern uint8_t dgroupStrings_5EA3[];
+extern uint8_t dgroupStrings_6140[];
+extern uint8_t dgroupStrings_61B1[];
+extern uint8_t dgroupStrings_6206[];
+extern uint8_t dgroupStrings_6313[];
+extern uint8_t dgroupStrings_6789[];
+extern uint8_t dgroupStrings_6A86[];
+extern uint8_t dgroupStrings_6AC4[];
+extern uint8_t dgroupStrings_6B3A[];
+extern uint8_t dgroupStrings_6E00[];
+extern uint8_t dgroupStrings_7144[];
+extern uint8_t dgroupStrings_74AC[];
+extern uint8_t dgroupStrings_78E0[];
+extern uint8_t dgroupStrings_7AF9[];
+extern uint8_t dgroupStrings_7FB5[];
+extern uint8_t dgroupStrings_80F0[];
+extern uint8_t dgroupStrings_82B4[];
+extern uint8_t dgroupStrings_8436[];
+extern uint8_t dgroupStrings_84CC[];
+extern uint8_t dgroupStrings_88BD[];

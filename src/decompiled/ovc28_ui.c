@@ -211,13 +211,13 @@ void __cdecl16far toggle_pause(void)
   
   alignRes = ovr_ovc15_cellWindowFlagged();
   if ((alignRes) && (GOngoingBattle == '\0')) {
-    ovr_drawTextAt((char *)"Sorry, you may not pause during a battle.",0x2410,0xa000);
+    ovr_drawTextAt((char *)(char *)(dgroupStrings_5CF2 + 0x13),0x2410,0xa000);
     GPaused = '\0';
   }
   else {
     GPaused = '\x01' - (GPaused != '\0');
     if (GPaused == '\0') {
-      ovr_drawTextAt((char *)"Resume. Game events will now occur normally.",0x2410,0xa000);
+      ovr_drawTextAt((char *)(char *)(dgroupStrings_5CF2 + 0x90),0x2410,0xa000);
     }
     else {
       ovr_drawTextAt((char *)

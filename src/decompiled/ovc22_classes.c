@@ -1664,7 +1664,7 @@ void __cdecl16far upd_updateUnits(void)
             ptrSegHi = (undefined1)((uint)unitY >> 8);
             sayPause = 0x10;
             unitXAligned = ovr_alignUp4((GUnits)[unitIdx].x,0,0);
-            msg = ovr_fmVsprintf("Mine exhausted at (%d, %d).",
+            msg = ovr_fmVsprintf((char *)(dgroupStrings_55D8 + 0x1E),
                                      (char *)CONCAT13(ptrSegHi,CONCAT12(packHi,unitXAligned)));
             ovr_say(msg,sayPause);
             ovr_inputUpdate((ulong)((uint)MessageDelay * 2 + 0x24));
@@ -1891,7 +1891,7 @@ void __cdecl16far upd_updateUnits(void)
           if (AgntGs[(uint)peVar20[idx].base.gindex].ai == '\0') {
             ovr_alignUp4(((peVar20 + idx)->base).x,(char)peVar20[idx].base.y,0);
             classOfs = (uint)(Entities)[idx].base.gindex * 0x95;
-            msg = ovr_fmVsprintf("Intelligence reports %s unit died of starvation. (%d, %d)",
+            msg = ovr_fmVsprintf((char *)(dgroupStrings_55D8 + 0x3A),
                                      (char *)CONCAT22(*(uint16_t *)
                                                        ((int)&worldMenuLabels[1].ofs + 1 + classOfs),
                                                       (char *)*(uint16_t *)

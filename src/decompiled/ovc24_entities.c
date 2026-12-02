@@ -267,7 +267,7 @@ void __cdecl16far ovc24_textKill(uint entityIndex)
             alignUp4(((peVar15 + entityIndex)->base).x,(char)peVar15[entityIndex].base.y,0);
             gOfs = (uint)gindex * 0x95;
             entitiesSeg = *(uint16_t *)((int)&worldMenuLabels[1].ofs + 1 + gOfs);
-            msg = ovr_fmVsprintf("Intelligence reports %s unit fleeing from battle. (%d, %d)",
+            msg = ovr_fmVsprintf((char *)(dgroupStrings_564D + 0x33),
                                      (char *)CONCAT13((char)((uint)entitiesSeg >> 8),
                                                       CONCAT12((char)entitiesSeg,
                                                                *(uint16_t *)
@@ -305,7 +305,7 @@ void __cdecl16far ovc24_textKill(uint entityIndex)
                          (char)(Entities)[entityIndex].base.y,0);
                 gOfs = (uint)(Entities)[candIdx].base.gindex * 0x95;
                 entitiesSeg = *(uint16_t *)((int)&worldMenuLabels[1].ofs + 1 + gOfs);
-                msg = ovr_fmVsprintf("Intelligence reports %s unit infected with disease. (%d, %d)"
+                msg = ovr_fmVsprintf((char *)(dgroupStrings_564D + 0x6E)
                                          ,(char *)CONCAT13((char)((uint)entitiesSeg >> 8),
                                                            CONCAT12((char)entitiesSeg,
                                                                     *(uint16_t *)
@@ -348,7 +348,7 @@ void __cdecl16far ovc24_textKill(uint entityIndex)
                          (char)(Entities)[entityIndex].base.y,0);
                 gOfs = (uint)(Entities)[candIdx].base.gindex * 0x95;
                 entitiesSeg = *(uint16_t *)((int)&worldMenuLabels[1].ofs + 1 + gOfs);
-                msg = ovr_fmVsprintf("Intelligence reports %s unit drained of energy. (%d, %d)",
+                msg = ovr_fmVsprintf((char *)(dgroupStrings_564D + 0xB3),
                                          (char *)CONCAT13((char)((uint)entitiesSeg >> 8),
                                                           CONCAT12((char)entitiesSeg,
                                                                    *(uint16_t *)
@@ -471,7 +471,7 @@ L_OVC24_5943_0d5a_0E37:
           alignUp4((Entities)[ent].base.x,
                    (Entities)[ent].base.y,0xa000);
           labelOfs = (uint)(Entities)[ent].base.gindex * 0x95;
-          msg = ovr_fmVsprintf("Intelligence reports %s unit destroyed. (%d, %d)",
+          msg = ovr_fmVsprintf((char *)(dgroupStrings_564D + 0xEC),
                                (char *)CONCAT22(*(uint16_t *)
                                                  ((int)&worldMenuLabels[1].ofs + 1 + labelOfs),
                                                 (char *)*(uint16_t *)
@@ -679,7 +679,7 @@ L_OVC24_5943_112e_15E7:
          ((GLeaderSheets[firstLeader])->active == '\0')) {
         ovr_play_sfx(68,0,0);
         CurMusicType = 0x44;
-        ovr_uiNotify((char *)"Your main stronghold has been destroyed. Game over.",0x2410,0);
+        ovr_uiNotify((char *)(char *)(dgroupStrings_564D + 0x162),0x2410,0);
         GGameInProgress = 1;
         ovr_ovc38_storeScoreEntry();
         ovr_miceRestoreArea((brect_t *)(BlitRects + 1),0x10);
@@ -697,7 +697,7 @@ L_OVC24_5943_112e_15E7:
         ovr_stop_audio();
         CurMusicType = 0x54;
         ovr_play_sfx(84,0,0);
-        ovr_uiNotify((char *)"You have defeated all enemies.",0x2410,0);
+        ovr_uiNotify((char *)(char *)(dgroupStrings_564D + 0x196),0x2410,0);
         ovr_font_waitMessage(messageDelayTicks << 4);
         if (gameOver == '\0') {
           ovr_inputUpdate((ulong)messageDelayTicks << 4);
@@ -706,7 +706,7 @@ L_OVC24_5943_112e_15E7:
           ovr_ovc38_storeScoreEntry();
           ovr_miceRestoreArea((brect_t *)(BlitRects + 1),0x10);
           ovr_stats_drawStatsPanel();
-          ovr_uiNotify((char *)"You may continue playing, but your score will not be recorded.",
+          ovr_uiNotify((char *)(char *)(dgroupStrings_564D + 0x1B5),
                        0x2410,0);
           ovr_ovc38_showAchievements();
           ovr_clearMiceProcessed();
@@ -903,7 +903,7 @@ void __cdecl16far ovc24_intelUnitReport(int entityIndex)
         alignUp4((Entities)[entityIndex].base.x,
                  (Entities)[entityIndex].base.y,0xa000);
         gindexOfs = (uint)(Entities)[entityIndex].base.gindex * 0x95;
-        msg = ovr_fmVsprintf("Intelligence reports %s unit cured of disease. (%d, %d)",
+        msg = ovr_fmVsprintf((char *)(dgroupStrings_564D + 0x1F4),
                                 (char *)CONCAT22(*(uint16_t *)
                                                   ((int)&worldMenuLabels[1].ofs + 1 + gindexOfs),
                                                  (char *)*(uint16_t *)
@@ -926,7 +926,7 @@ void __cdecl16far ovc24_intelUnitReport(int entityIndex)
         alignUp4(*(int *)((entity_t far *)Entities + entityIndex),
                  ((entity_t far *)Entities)[entityIndex].base.y,0xa000);
         gindexOfs = (uint)(Entities)[entityIndex].base.gindex * 0x95;
-        msg = ovr_fmVsprintf("Intelligence reports %s unit succombs to blast spore disease. (%d, %d)"
+        msg = ovr_fmVsprintf((char *)(dgroupStrings_564D + 0x22C)
                                 ,(char *)CONCAT22(*(uint16_t *)
                                                    ((int)&worldMenuLabels[1].ofs + 1 + gindexOfs),
                                                   (char *)*(uint16_t *)

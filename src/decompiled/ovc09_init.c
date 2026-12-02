@@ -1643,7 +1643,7 @@ void __cdecl16far copyProtectionCheck(void)
       ovr_saveui_blitPanel();
       TextBlitX = 0x16;
       TextBlitY = 0xc;
-      ovr_blitText((char *)"Stronghold copy protection.",
+      ovr_blitText((char *)(char *)(dgroupStrings_05C7 + 0xEA),
                    (byte *)CONCAT22(Font03.ofs,(char *)0x26510),Font03.seg,0xde);
       TextBlitX = 0x16;
       TextBlitY = 0x2f;
@@ -1663,7 +1663,7 @@ void __cdecl16far copyProtectionCheck(void)
       ovr_blitText(msgPtr,(byte *)CONCAT22(fontOfs,dxOfs),fontSeg,colour);
       TextBlitX = 0x16;
       TextBlitY = 0x57;
-      ovr_blitText((char *)(char *)"Enter the first word.",
+      ovr_blitText((char *)(char *)(char *)(dgroupStrings_05C7 + 0x14B),
                    (byte *)CONCAT22(Font03.ofs,(char *)0x26510),Font03.seg,0xde);
       dxSpare = (byte *)0x0;
       input = 0;

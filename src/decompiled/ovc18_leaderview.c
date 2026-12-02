@@ -80,7 +80,7 @@ void __cdecl16far ovc18_showLeaderView(void)
         nameOfs = (char *)far_ofs_u32(GLeaderSheets[leaderIdx]);
         savedNameOfs = nameOfs;
         if (GameRunning == false) {
-          msg = ovr_fmVsprintf("View %s.",(char *)CONCAT22(nameSeg,nameOfs));
+          msg = ovr_fmVsprintf((char *)(dgroupStrings_45C5 + 0x0),(char *)CONCAT22(nameSeg,nameOfs));
           ovr_say(msg,nameOfs);
         }
         ovc18_blitTriangles();
@@ -93,11 +93,11 @@ void __cdecl16far ovc18_showLeaderView(void)
       savedNameOfs = nameOfs;
       placeResult = ovc18_canPlaceUnit();
       if ((char)placeResult == '\0') {
-        msg = ovr_fmVsprintf("View %s. (Cannot place)",(char *)CONCAT22(nameSeg,savedNameOfs));
+        msg = ovr_fmVsprintf((char *)(dgroupStrings_45C5 + 0x13),(char *)CONCAT22(nameSeg,savedNameOfs));
         ovr_say(msg,nameOfs);
       }
       else {
-        msg = ovr_fmVsprintf("Place %s.",(char *)CONCAT22(nameSeg,savedNameOfs));
+        msg = ovr_fmVsprintf((char *)(dgroupStrings_45C5 + 0x9),(char *)CONCAT22(nameSeg,savedNameOfs));
         ovr_say(msg,nameOfs);
       }
       trianglesShown = 1;
@@ -107,10 +107,10 @@ void __cdecl16far ovc18_showLeaderView(void)
     if (CurPartySlot < PartySize) {
       if (GameRunning == false) {
         if (CurPartySlot == 0) {
-          ovr_say((char *)"Create baron or baroness.",0x2410);
+          ovr_say((char *)(char *)(dgroupStrings_45C5 + 0x2B),0x2410);
         }
         else {
-          ovr_say((char *)"Create party member.",0x2410);
+          ovr_say((char *)(char *)(dgroupStrings_45C5 + 0x45),0x2410);
         }
       }
       trianglesShown = 1;
@@ -284,7 +284,7 @@ void __cdecl16far ovc18_checkFortressPlacement(char strongholdKind)
       if ((CONCAT11(xHi,xLo) == cursorAligned) &&
          ((Entities)[entityIndex].base.y == GfxRndSeed2)) {
         ovr_stats_openCastlePanel();
-        ovr_say((char *)"A fortress cannot be placed among enemy units.",0x10);
+        ovr_say((char *)(char *)(dgroupStrings_45C5 + 0xC4),0x10);
         MsgShown = 1;
         return;
       }
@@ -295,7 +295,7 @@ void __cdecl16far ovc18_checkFortressPlacement(char strongholdKind)
         ((GLeaderSheets[leaderIndex])->x == GfxRndSeed)) &&
        ((GLeaderSheets[leaderIndex])->y == GfxRndSeed2)) {
       ovr_stats_openCastlePanel();
-      ovr_say((char *)"Cannot place another fortress here.",0x10);
+      ovr_say((char *)(char *)(dgroupStrings_45C5 + 0xF3),0x10);
       MsgShown = 1;
       return;
     }
@@ -311,7 +311,7 @@ void __cdecl16far ovc18_checkFortressPlacement(char strongholdKind)
         (entityIndex & 0xff) == 0)))) {
       ovr_stats_openCastlePanel();
       bufPtr = &stk_ffea;
-      textPtr = ovr_fmVsprintf("This location is unsuitable for a main stronghold.  %s",
+      textPtr = ovr_fmVsprintf((char *)(dgroupStrings_45C5 + 0x117),
                               (char *)CONCAT13((char)((uint)*(uint16_t *)
                                                              (&stk_ffec +
                                                              (uint)placementStatus * 4) >> 8),
@@ -332,7 +332,7 @@ void __cdecl16far ovc18_checkFortressPlacement(char strongholdKind)
        (entityIndex & 0xff) == 0)) {
       ovr_stats_openCastlePanel();
       bufPtr = &stk_ffea;
-      textPtr = ovr_fmVsprintf("This location is unsuitable.  %s",
+      textPtr = ovr_fmVsprintf((char *)(dgroupStrings_45C5 + 0x14E),
                               (char *)CONCAT13((char)((uint)*(uint16_t *)
                                                              (&stk_ffec +
                                                              (uint)placementStatus * 4) >> 8),
@@ -363,7 +363,7 @@ void __cdecl16far ovc18_checkFortressPlacement(char strongholdKind)
       }
       if (0x1e < foundIdx) {
         ovr_stats_openCastlePanel();
-        ovr_say((char *)"Your stronghold is too far away.",0x10);
+        ovr_say((char *)(char *)(dgroupStrings_45C5 + 0x16F),0x10);
         MsgShown = 1;
         return;
       }
@@ -411,7 +411,7 @@ void __cdecl16far ovc18_checkFortressPlacement(char strongholdKind)
   }
   else {
     ovr_stats_openCastlePanel();
-    ovr_say((char *)"Your stronghold is too far away.",0x10);
+    ovr_say((char *)(char *)(dgroupStrings_45C5 + 0x16F),0x10);
     MsgShown = 1;
   }
   return;

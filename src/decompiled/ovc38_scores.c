@@ -133,7 +133,7 @@ void __cdecl16far ovc38_showAchievements(void)
   ovr_saveui_blitPanel();
   TextBlitX = 0x16;
   TextBlitY = 0xb;
-  ovr_blitText((char *)"Great Achievements",(byte *)CONCAT22(Font03.ofs,(char *)0x2410),
+  ovr_blitText((char *)(char *)(dgroupStrings_6AC4 + 0xB),(byte *)CONCAT22(Font03.ofs,(char *)0x2410),
                Font03.seg,0xde,0xde,7);
   TextBlitX = 0x16;
   TextBlitY = 0x1a;
@@ -272,7 +272,7 @@ void __cdecl16far ovc38_storeScoreEntry(void)
                (uint16_t)SEG_OF(GLeaderSheets[leaderIdx]),far_ofs_u32(GLeaderSheets[leaderIdx]),
                (uint16_t)SEG_OF(GLeaderSheets[leaderIdx]));
     slotWord = _DS;
-    sprintf(msg,"%c%s%s@%d");
+    sprintf(msg,(char *)(dgroupStrings_6AC4 + 0x30));
     slotIdx = 5;
     while ((0 < slotIdx &&
            (scanResult = ovc38_scan1((char far *)msg,

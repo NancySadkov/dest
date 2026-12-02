@@ -165,7 +165,7 @@ void __cdecl16far land_info(byte tileOffset)
           stashOfs = ovr_ovc15_copyTextCapitalized
                              ((char *)BLD_WORD(&BuildingTypes[bldType], name, 0),BLD_WORD(&BuildingTypes[bldType], name, 2),*(uint16_t *)((uint)units[unitIdx].unitType * 4),0,0,0,0,0);
           asm { mov retSeg,dx };
-          textMsg = ovr_fmVsprintf("%s: Held by %s.",(char *)CONCAT22(retSeg,stashOfs));
+          textMsg = ovr_fmVsprintf((char *)(dgroupStrings_7AF9 + 0x5F),(char *)CONCAT22(retSeg,stashOfs));
           strcpy((char *)CONCAT22(_SS,&msg),(char *)CONCAT22(retSeg,textMsg));
         }
         else {
@@ -176,13 +176,13 @@ void __cdecl16far land_info(byte tileOffset)
           stashOfs = ovr_ovc15_copyTextCapitalized
                              ((char *)BLD_WORD(&BuildingTypes[bldType], name, 0),(char)BLD_WORD(&BuildingTypes[bldType], name, 2),(char)computed,0,0,0,0,0);
           asm { mov retSeg,dx };
-          textMsg = ovr_fmVsprintf("%s (%u/%u): Held by %s.",
+          textMsg = ovr_fmVsprintf((char *)(dgroupStrings_7AF9 + 0x25),
                                   (char *)CONCAT13((char)((uint)retSeg >> 8),
                                                    CONCAT12((char)retSeg,stashOfs)));
           strcpy((char *)CONCAT22(_SS,&msg),(char *)CONCAT22(retSeg,textMsg));
           keyPressed = func_0x0007164e(0x1000);
           if (keyPressed != '\0') {
-            strcat((char *)CONCAT22(_SS,&msg)," Home a unit here to halt damage.");
+            strcat((char *)CONCAT22(_SS,&msg),(char *)(dgroupStrings_7AF9 + 0x3D));
           }
         }
       }
@@ -205,7 +205,7 @@ void __cdecl16far land_info(byte tileOffset)
                                   (uint)*(byte *)(GTileRecords[tileIdx] * 0x12 +
                                                  0xc),computed,0,0,0,0);
         asm { mov retSeg,dx };
-        textMsg = ovr_fmVsprintf("%s: %d%% complete. Owned by %s.",
+        textMsg = ovr_fmVsprintf((char *)(dgroupStrings_7AF9 + 0x5),
                                 (char *)CONCAT13((char)((uint)retSeg >> 8),
                                                  CONCAT12((char)retSeg,stashOfs)));
         strcpy((char *)CONCAT22(_SS,&msg),(char *)CONCAT22(retSeg,textMsg));
@@ -255,7 +255,7 @@ void __cdecl16far land_info(byte tileOffset)
       menuCount = (uint)(bldType != 0);
       if (foundFlag != 0x0) {
         segTable[menuCount * 2] = _DS;   /* hand fix: this slot holds the DGROUP segment half, exactly as segTable[0] = 0x2410 above; the literal offset Ghidra printed is that same value */
-        *(char **)(&menuItems + menuCount * 4) = (char *)"Change party";
+        *(char **)(&menuItems + menuCount * 4) = (char *)(char *)(dgroupStrings_78E0 + 0x25E);
         menuCodes[menuCount] = 2;
         menuCount = menuCount + 1;
       }
@@ -281,7 +281,7 @@ void __cdecl16far land_info(byte tileOffset)
                                      0x4a,2,(char)computed,msgSeg);
           pctRemaining = 100 - ((uint)*(byte *)(GTileRecords[tileIdx] * 0x12 + 0xb) * 100
                         ) / (uint)*(byte *)(GTileRecords[tileIdx] * 0x12 + 0xc);
-          textMsg = ovr_fmVsprintf("Clearing of land: %d%% complete. Owned by %s. Active party is %s the %s."
+          textMsg = ovr_fmVsprintf((char *)(dgroupStrings_7AF9 + 0xD1)
                                   ,(char *)CONCAT13((char)((uint)computed >> 8),
                                                     CONCAT12((char)computed,pctRemaining)));
           strcpy((char *)CONCAT22(_SS,&msg),(char *)CONCAT22(pctRemaining,textMsg));
@@ -307,7 +307,7 @@ void __cdecl16far land_info(byte tileOffset)
                                     (uint)*(byte *)(GTileRecords[tileIdx] * 0x12 +
                                                    0xc),(char)computed,delayArg,0,0,0);
           asm { mov retSeg,dx };
-          textMsg = ovr_fmVsprintf("%s: %d%% complete. Owned by %s. Active party is %s the %s.",
+          textMsg = ovr_fmVsprintf((char *)(dgroupStrings_7AF9 + 0x96),
                                   (char *)CONCAT22(retSeg,stashOfs));
           strcpy((char *)CONCAT22(_SS,&msg),(char *)CONCAT22(retSeg,textMsg));
         }
@@ -332,7 +332,7 @@ void __cdecl16far land_info(byte tileOffset)
           stashOfs = ovr_ovc15_copyTextCapitalized
                              ((char *)BLD_WORD(&BuildingTypes[bldType], name, 0),0,0,0,0,0,0,0);
           asm { mov retSegB,dx };
-          textMsg = ovr_fmVsprintf("Construction of %s will be permanently suspended. Are you sure?",
+          textMsg = ovr_fmVsprintf((char *)(dgroupStrings_7AF9 + 0x11D),
                                   (char *)CONCAT22(retSegB,stashOfs));
           hint_01.seg = retSegB;
           hint_01.ofs = (uint16_t)textMsg;
@@ -474,7 +474,7 @@ void __cdecl16far constrct_buildInfoText(int x,byte far *flag,int entityIdx,int 
          reasoning is repeated at each site. */
       if (GUnits[unitIdx].unitType == 0xff) {
         /* leaf 3: the owner's sheet is rendered once, at y = 0x55 */
-        res = ovr_fmVsprintf((char far *)"%s: Active party is %s the %s.",
+        res = ovr_fmVsprintf((char far *)(char *)(dgroupStrings_7AF9 + 0x1BD),
                              (uint16_t)ovr_ovc15_copyTextCapitalized(
                                  (char far *)MK_FP((uint16_t)((uint32_t)bld->name >> 16),
                                                    (uint16_t)bld->name)),
@@ -487,7 +487,7 @@ void __cdecl16far constrct_buildInfoText(int x,byte far *flag,int entityIdx,int 
       }
       else if (bld->durability == 0x64) {
         /* leaf 2: two line renders at y = 0x46 */
-        res = ovr_fmVsprintf((char far *)"%s: Owned by %s. Active party is %s the %s.",
+        res = ovr_fmVsprintf((char far *)(char *)(dgroupStrings_7AF9 + 0x191),
                              (uint16_t)ovr_ovc15_copyTextCapitalized(
                                  (char far *)MK_FP((uint16_t)((uint32_t)bld->name >> 16),
                                                    (uint16_t)bld->name)),
@@ -505,7 +505,7 @@ void __cdecl16far constrct_buildInfoText(int x,byte far *flag,int entityIdx,int 
       else {
         /* leaf 1: the same two renders plus the level/durability pair */
         res = ovr_fmVsprintf(
-                  (char far *)"%s (%d/%d): Owned by %s. Active party is %s the %s.",
+                  (char far *)(char *)(dgroupStrings_7AF9 + 0x15D),
                   (uint16_t)ovr_ovc15_copyTextCapitalized(
                       (char far *)MK_FP((uint16_t)((uint32_t)bld->name >> 16),
                                         (uint16_t)bld->name)),
@@ -551,7 +551,7 @@ void __cdecl16far constrct_buildInfoText(int x,byte far *flag,int entityIdx,int 
       /* ---- pass 2: the unitType description arms (leaves 4-23) ---- */
       if (bld->unitType == 6) {
         ovr_stsprintf((char far *)MK_FP(_SS,(uint16_t)outBuf),
-                      (char far *)"%s: Costs %d gold and provides training to level %d.",
+                      (char far *)(char *)(dgroupStrings_7AF9 + 0x1DC),
                       (uint16_t)ovr_ovc15_copyTextCapitalized(
                           (char far *)MK_FP((uint16_t)((uint32_t)bld->name >> 16),
                                             (uint16_t)bld->name)),0);
@@ -662,14 +662,14 @@ void __cdecl16far constrct_buildInfoText(int x,byte far *flag,int entityIdx,int 
         strcpy(outBuf,res);
       }
       else if (bld->unitType == 0x14) {
-        res = ovr_fmVsprintf((char far *)"%s: Costs %d gold. Claim trees automatically.",
+        res = ovr_fmVsprintf((char far *)(char *)(dgroupStrings_7FB5 + 0x0),
                              (uint16_t)ovr_ovc15_copyTextCapitalized(
                                  (char far *)MK_FP((uint16_t)((uint32_t)bld->name >> 16),
                                                    (uint16_t)bld->name)),bld->cost);
         strcpy(outBuf,res);
       }
       else if (bld->unitType == 0x15) {
-        res = ovr_fmVsprintf((char far *)"%s: Costs %d gold. Repairs buildings at season changes.",
+        res = ovr_fmVsprintf((char far *)(char *)(dgroupStrings_7FB5 + 0x2E),
                              (uint16_t)ovr_ovc15_copyTextCapitalized(
                                  (char far *)MK_FP((uint16_t)((uint32_t)bld->name >> 16),
                                                    (uint16_t)bld->name)),bld->cost);
@@ -678,7 +678,7 @@ void __cdecl16far constrct_buildInfoText(int x,byte far *flag,int entityIdx,int 
       else if (bld->unitType == 0x16) {
         /* GUESS: the second %d is unproven; the frame carries one extra word (bld byte +0xa0?). */
         res = ovr_fmVsprintf(
-                  (char far *)"%s: Trades %d food for gold. Total trade is %d food.",
+                  (char far *)(char *)(dgroupStrings_7FB5 + 0x66),
                   (uint16_t)ovr_ovc15_copyTextCapitalized(
                       (char far *)MK_FP((uint16_t)((uint32_t)bld->name >> 16),
                                         (uint16_t)bld->name)),bld->cost,0);
@@ -688,7 +688,7 @@ void __cdecl16far constrct_buildInfoText(int x,byte far *flag,int entityIdx,int 
         /* 0x1859 tests unitType == 4; 0x1875/0x187a push GUnits[unitIdx].unitType and call
            0x250,0x61 = ovc45_rankPercent, whose AX becomes the trailing %d. */
         res = ovr_fmVsprintf(
-                  (char far *)"%s: Creates %d gold of income, and accesses %d%% of the market fund.",
+                  (char far *)(char *)(dgroupStrings_7FB5 + 0x9B),
                   (uint16_t)ovr_ovc15_copyTextCapitalized(
                       (char far *)MK_FP((uint16_t)((uint32_t)bld->name >> 16),
                                         (uint16_t)bld->name)),bld->cost,
@@ -706,7 +706,7 @@ void __cdecl16far constrct_buildInfoText(int x,byte far *flag,int entityIdx,int 
            arity.  Turbo C evaluates the arguments right to left, so the doubled call is the
            first one in the image order. */
         res = ovr_fmVsprintf(
-                  (char far *)"%s: Costs %d gold of income and provides visibility of %d squares n/s, %d squares e/w.",
+                  (char far *)(char *)(dgroupStrings_7FB5 + 0xE0),
                   (uint16_t)ovr_ovc15_copyTextCapitalized(
                       (char far *)MK_FP((uint16_t)((uint32_t)bld->name >> 16),
                                         (uint16_t)bld->name)),
@@ -717,7 +717,7 @@ void __cdecl16far constrct_buildInfoText(int x,byte far *flag,int entityIdx,int 
       }
       else if (bld->unitType == 5) {
         res = ovr_fmVsprintf(
-                  (char far *)"%s: Costs %d gold of income and provides storage for %u food.",
+                  (char far *)(char *)(dgroupStrings_7FB5 + 0x137),
                   (uint16_t)ovr_ovc15_copyTextCapitalized(
                       (char far *)MK_FP((uint16_t)((uint32_t)bld->name >> 16),
                                         (uint16_t)bld->name)),bld->cost,bld->storage);
@@ -725,7 +725,7 @@ void __cdecl16far constrct_buildInfoText(int x,byte far *flag,int entityIdx,int 
       }
       else if (bld->unitType == 0x13) {
         res = ovr_fmVsprintf(
-                  (char far *)"%s: Costs %d gold of income and provides storage for %u gold.",
+                  (char far *)(char *)(dgroupStrings_7FB5 + 0x175),
                   (uint16_t)ovr_ovc15_copyTextCapitalized(
                       (char far *)MK_FP((uint16_t)((uint32_t)bld->name >> 16),
                                         (uint16_t)bld->name)),bld->cost,bld->storage);
@@ -739,7 +739,7 @@ void __cdecl16far constrct_buildInfoText(int x,byte far *flag,int entityIdx,int 
           nounIdx = (uint16_t)ovr_ovc45_compute6(v18,bld->storage);
           noun = (nounIdx != 0) ? (char far *)"people" : (char far *)"person";
           res = ovr_fmVsprintf(
-                    (char far *)"%s: Provides housing for %d %s and storage for %d food.",
+                    (char far *)(char *)(dgroupStrings_7FB5 + 0x1B3),
                     (uint16_t)ovr_ovc15_copyTextCapitalized(
                         (char far *)MK_FP((uint16_t)((uint32_t)bld->name >> 16),
                                           (uint16_t)bld->name)),v18,(uint16_t)noun,
@@ -764,7 +764,7 @@ void __cdecl16far constrct_buildInfoText(int x,byte far *flag,int entityIdx,int 
           nounIdx = (uint16_t)ovr_ovc45_compute6(v18,bld->storage);
           noun = (nounIdx != 0) ? (char far *)"people" : (char far *)"person";
           res = ovr_fmVsprintf(
-                    (char far *)"%s: Provides housing for %d %s and storage for %d food.",
+                    (char far *)(char *)(dgroupStrings_7FB5 + 0x1B3),
                     (uint16_t)ovr_ovc15_copyTextCapitalized(
                         (char far *)MK_FP((uint16_t)((uint32_t)bld->name >> 16),
                                           (uint16_t)bld->name)),v18,(uint16_t)noun,
@@ -869,7 +869,7 @@ void __cdecl16far constrct_buildInfoText(int x,byte far *flag,int entityIdx,int 
       list[n].ofs = (uint16_t)"Salvage";
       n++;
       /* leaf 34: the salvage value line is appended to the message (0x2007) */
-      res = ovr_fmVsprintf((char far *)" Salvage value %d gold.",cost);
+      res = ovr_fmVsprintf((char far *)(char *)(dgroupStrings_80F0 + 0x8),cost);
       strcat(outBuf,res);
     }
       /* ---- the action menu (0x2000..0x2b38) ---- */
@@ -881,7 +881,7 @@ void __cdecl16far constrct_buildInfoText(int x,byte far *flag,int entityIdx,int 
             (((char_sheet_t far *)GLeaderSheets[GUnits[unitIdx].unitType])->faction == 0)) {
           codes[n] = 0;
           list[n].seg = (uint16_t)_DS;
-          list[n].ofs = (uint16_t)"Demolish";
+          list[n].ofs = (uint16_t)(char *)(dgroupStrings_80F0 + 0x20);
           n++;
         }
       }
@@ -895,7 +895,7 @@ void __cdecl16far constrct_buildInfoText(int x,byte far *flag,int entityIdx,int 
           n++;
           if (done == 0) {
             /* leaf 35 (0x2137) */
-            res = ovr_fmVsprintf((char far *)" Repair costs %d gp.",repairCost);
+            res = ovr_fmVsprintf((char far *)(char *)(dgroupStrings_80F0 + 0x30),repairCost);
             strcat(outBuf,res);
           }
         }
@@ -908,7 +908,7 @@ void __cdecl16far constrct_buildInfoText(int x,byte far *flag,int entityIdx,int 
           n++;
           if (done == 0) {
             /* leaf 36 (0x21ff) */
-            res = ovr_fmVsprintf((char far *)" Upgrade costs %d gp.",upgradeCost);
+            res = ovr_fmVsprintf((char far *)(char *)(dgroupStrings_80F0 + 0x4D),upgradeCost);
             strcat(outBuf,res);
           }
         }
@@ -916,19 +916,19 @@ void __cdecl16far constrct_buildInfoText(int x,byte far *flag,int entityIdx,int 
       if (((bld->flags2 & 0x400) == 0) && (arg4 != 0xff)) {
         codes[n] = 7;
         list[n].seg = (uint16_t)_DS;
-        list[n].ofs = (uint16_t)"Information";
+        list[n].ofs = (uint16_t)(char *)(dgroupStrings_80F0 + 0x63);
         n++;
       }
       if (((bld->flags2 & 4) == 0) && (unitIdx >= 0xf8)) {
         codes[n] = 6;
         list[n].seg = (uint16_t)_DS;
-        list[n].ofs = (uint16_t)"New Owner";
+        list[n].ofs = (uint16_t)(char *)(dgroupStrings_80F0 + 0x6F);
         n++;
       }
       if (arg5 != 0) {
         codes[n] = 4;
         list[n].seg = (uint16_t)_DS;
-        list[n].ofs = (uint16_t)"Change Party";
+        list[n].ofs = (uint16_t)(char *)(dgroupStrings_78E0 + 0x1E3);
         n++;
       }
       codes[n] = 5;
@@ -1055,7 +1055,7 @@ void __cdecl16far constrct_buildInfoText(int x,byte far *flag,int entityIdx,int 
                                  (char far *)MK_FP((uint16_t)((uint32_t)bld->name >> 16),
                                                    (uint16_t)bld->name)));
         ovr_say(res);
-        ovr_say((char far *)"Too many construction sites.");
+        ovr_say((char far *)(char *)(dgroupStrings_78E0 + 0x231));
         ovr_inputUpdate(MessageDelay);
         ovr_play_sfx(0,0);
         res = ovr_fmVsprintf((char far *)"%s upgraded.",

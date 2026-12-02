@@ -914,7 +914,7 @@ void __cdecl16far ovc27_textTakesHalfDamage3(agnt_t far *agnt,uint16_t agntIndex
       halves = (uint16_t)(halves >> 1);
       name = ovr_agnt_statusText(victim,bufMid,GSavedBlitSeg);
       name2 = ovr_ovc15_copyTextCapitalized(name);
-      msg = ovr_stsprintf(bufMsg,"%s takes half damage from lightning.",name2);
+      msg = ovr_stsprintf(bufMsg,(char *)(dgroupStrings_5B07 + 0x103),name2);
       ovr_uiNotify(msg,0);
       return;
     }
@@ -947,7 +947,7 @@ void __cdecl16far ovc27_textTakesHalfDamage3(agnt_t far *agnt,uint16_t agntIndex
       }
       name = ovr_agnt_statusText(agnt,bufBig,GSavedBlitSeg);
       name2 = ovr_agnt_statusText(victim,bufMid,GSavedBlitSeg);
-      msg = ovr_stsprintf(bufMsg,"%s is charmed by %s.",ovr_ovc15_copyTextCapitalized(name2),name);
+      msg = ovr_stsprintf(bufMsg,(char *)(dgroupStrings_5B07 + 0x128),ovr_ovc15_copyTextCapitalized(name2),name);
       ovr_uiNotify(msg,0);
       ovr_OVC41_6a8f_01e7_entry(victim);
       victim->faction = agnt->faction;
@@ -958,7 +958,7 @@ void __cdecl16far ovc27_textTakesHalfDamage3(agnt_t far *agnt,uint16_t agntIndex
   charmFails:
     name = ovr_agnt_statusText(victim,bufBig,GSavedBlitSeg);
     name2 = ovr_agnt_statusText(agnt,bufMid,GSavedBlitSeg);
-    msg = ovr_stsprintf(bufMsg,"%s fails to charm %s.",ovr_ovc15_copyTextCapitalized(name2),name);
+    msg = ovr_stsprintf(bufMsg,(char *)(dgroupStrings_5B07 + 0x13D),ovr_ovc15_copyTextCapitalized(name2),name);
     ovr_uiNotify(msg,0);
     victim->flags = (uint16_t)(victim->flags | 0x400);
     return;
@@ -973,7 +973,7 @@ void __cdecl16far ovc27_textTakesHalfDamage3(agnt_t far *agnt,uint16_t agntIndex
     }
     name = ovr_agnt_statusText(agnt,bufBig,GSavedBlitSeg);
     name2 = ovr_agnt_statusText(victim,bufMid,GSavedBlitSeg);
-    msg = ovr_stsprintf(bufMsg,"%s is charmed by %s.",ovr_ovc15_copyTextCapitalized(name2),name);
+    msg = ovr_stsprintf(bufMsg,(char *)(dgroupStrings_5B07 + 0x128),ovr_ovc15_copyTextCapitalized(name2),name);
     ovr_uiNotify(msg,0);
     victim->faction = agnt->faction;
     ovr_OVC41_6a8f_01e7_entry(victim);
@@ -989,7 +989,7 @@ void __cdecl16far ovc27_textTakesHalfDamage3(agnt_t far *agnt,uint16_t agntIndex
     ovr_play_sfxU(0x4c,0,ovr_audio_panFromX(victim));
     if ((victim->gdata->flags3 & 0x20) != 0) {
       name = ovr_agnt_statusText(victim,bufMid,GSavedBlitSeg);
-      msg = ovr_stsprintf(bufMsg,"%s is immune to fire.",ovr_ovc15_copyTextCapitalized(name));
+      msg = ovr_stsprintf(bufMsg,(char *)(dgroupStrings_5B07 + 0x153),ovr_ovc15_copyTextCapitalized(name));
       ovr_uiNotify(msg,0);
       return;
     }
@@ -1003,7 +1003,7 @@ void __cdecl16far ovc27_textTakesHalfDamage3(agnt_t far *agnt,uint16_t agntIndex
     }
     if ((victim->gdata->flags2 & 0x200) != 0) {
       name = ovr_agnt_statusText(victim,bufMid,GSavedBlitSeg);
-      msg = ovr_stsprintf(bufMsg,"%s takes half damage from fire.",ovr_ovc15_copyTextCapitalized(name));
+      msg = ovr_stsprintf(bufMsg,(char *)(dgroupStrings_5B07 + 0x169),ovr_ovc15_copyTextCapitalized(name));
       ovr_uiNotify(msg,0);
       halves = (uint16_t)(halves >> 1);
     }
@@ -1024,7 +1024,7 @@ void __cdecl16far ovc27_textTakesHalfDamage3(agnt_t far *agnt,uint16_t agntIndex
     }
     name = ovr_agnt_statusText(agnt,bufBig,GSavedBlitSeg);
     name2 = ovr_agnt_statusText(victim,bufMid,GSavedBlitSeg);
-    msg = ovr_stsprintf(bufMsg,"%s is held by %s.",ovr_ovc15_copyTextCapitalized(name2),name);
+    msg = ovr_stsprintf(bufMsg,(char *)(dgroupStrings_5B07 + 0x189),ovr_ovc15_copyTextCapitalized(name2),name);
     ovr_uiNotify(msg,0);
     ovr_OVC41_6a8f_01e7_entry(victim);
     victim->flags = (uint16_t)(victim->flags | 0x40);
@@ -1045,7 +1045,7 @@ void __cdecl16far ovc27_textTakesHalfDamage3(agnt_t far *agnt,uint16_t agntIndex
     }
     name = ovr_agnt_statusText(agnt,bufBig,GSavedBlitSeg);
     name2 = ovr_agnt_statusText(victim,bufMid,GSavedBlitSeg);
-    msg = ovr_stsprintf(bufMsg,"%s is put to sleep by %s.",ovr_ovc15_copyTextCapitalized(name2),name);
+    msg = ovr_stsprintf(bufMsg,(char *)(dgroupStrings_5B07 + 0x19B),ovr_ovc15_copyTextCapitalized(name2),name);
     ovr_uiNotify(msg,0);
     ovr_OVC41_6a8f_01e7_entry(victim);
     victim->flags = (uint16_t)(victim->flags | 0x80);
@@ -1063,7 +1063,7 @@ void __cdecl16far ovc27_textTakesHalfDamage3(agnt_t far *agnt,uint16_t agntIndex
     }
     name = ovr_agnt_statusText(agnt,bufBig,GSavedBlitSeg);
     name2 = ovr_agnt_statusText(victim,bufMid,GSavedBlitSeg);
-    msg = ovr_stsprintf(bufMsg,"%s is entangled in a web created by %s.",ovr_ovc15_copyTextCapitalized(name2),name);
+    msg = ovr_stsprintf(bufMsg,(char *)(dgroupStrings_5B07 + 0x1B5),ovr_ovc15_copyTextCapitalized(name2),name);
     ovr_uiNotify(msg,0);
     /* the image copies agnt byte +0x32 into victim byte +0x33 (the high half of flags32) */
     ((uint8_t far *)victim)[0x33] = ((uint8_t far *)agnt)[0x32];
@@ -1082,7 +1082,7 @@ void __cdecl16far ovc27_textTakesHalfDamage3(agnt_t far *agnt,uint16_t agntIndex
     }
     name = ovr_agnt_statusText(agnt,bufBig,GSavedBlitSeg);
     name2 = ovr_agnt_statusText(victim,bufMid,GSavedBlitSeg);
-    msg = ovr_stsprintf(bufMsg,"%s is held by %s.",ovr_ovc15_copyTextCapitalized(name2),name);
+    msg = ovr_stsprintf(bufMsg,(char *)(dgroupStrings_5B07 + 0x189),ovr_ovc15_copyTextCapitalized(name2),name);
     ovr_uiNotify(msg,0);
     ovr_OVC41_6a8f_01e7_entry(victim);
     victim->flags = (uint16_t)(victim->flags | 0x40);
@@ -1145,7 +1145,7 @@ void __cdecl16far ovc27_textTakesHalfDamage3(agnt_t far *agnt,uint16_t agntIndex
         if (ovc27_rollToHitEntity(*(uint32_t far *)&victim,3) == 0) {
           name = ovr_agnt_statusText(agnt,bufBig,GSavedBlitSeg);
           name2 = ovr_agnt_statusText(victim,bufMid,GSavedBlitSeg);
-          msg = ovr_stsprintf(bufMsg,"%s is charmed by %s.",ovr_ovc15_copyTextCapitalized(name2),name);
+          msg = ovr_stsprintf(bufMsg,(char *)(dgroupStrings_5B07 + 0x128),ovr_ovc15_copyTextCapitalized(name2),name);
           ovr_uiNotify(msg,0);
           ovr_OVC41_6a8f_01e7_entry(victim);
           victim->faction = agnt->faction;

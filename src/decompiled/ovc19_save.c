@@ -114,7 +114,7 @@ uint __cdecl16far stLoad(int handle)
   int i;
 
   ovr_stop_audio();
-  ovr_drawTextAt((char far *)"Loading...",0xa000);
+  ovr_drawTextAt((char far *)(char *)(dgroupStrings_475C + 0x28),0xa000);
   if (handle < 0) {
     goto failed;
   }
@@ -307,7 +307,7 @@ uint __cdecl16far stLoad(int handle)
       break;
     }
   }
-  ovr_drawTextAt((char far *)"Load complete.",0xa000);
+  ovr_drawTextAt((char far *)(char *)(dgroupStrings_475C + 0x33),0xa000);
   SaveAuto = 1;
   ovr_ovc24_flagSharedCells();
   save_rebuildAfterLoad();
@@ -315,7 +315,7 @@ uint __cdecl16far stLoad(int handle)
 
 failed:
   if (suppressLoadError == 0) {
-    ovr_drawTextAt((char far *)"Load Error",0xa000);
+    ovr_drawTextAt((char far *)(char *)(dgroupStrings_475C + 0x42),0xa000);
   }
   return 0;
 }
@@ -332,7 +332,7 @@ undefined1 __cdecl16far save_loadGameFile(void)
   uint16_t loadOk;           /* stLoad's result, its low byte returned */
   uint16_t dxVal;           /* DX at entry, passed to the open helper */
   
-  filename = ovr_fmVsprintf("%ssave.%03d",&GWorkDir);
+  filename = ovr_fmVsprintf((char *)(dgroupStrings_475C + 0x4D),&GWorkDir);
   handle = ovr_open_wait_unlock_and_disk(filename,dxVal);
   loadOk = stLoad(handle);
   close(handle);
@@ -417,9 +417,9 @@ int __cdecl16far stSave(byte slot)
   int handle;
   int i;
 
-  ovr_drawTextAt((char far *)"Saving...",0xa000);
+  ovr_drawTextAt((char far *)(char *)(dgroupStrings_475C + 0x59),0xa000);
   ovr_stop_audio();
-  name = ovr_fmVsprintf((char far *)MK_FP(_DS,(uint16_t)"%ssave.%03d"),
+  name = ovr_fmVsprintf((char far *)MK_FP(_DS,(uint16_t)(char *)(dgroupStrings_475C + 0x4D)),
                         (char far *)MK_FP(_DS,(uint16_t)&GWorkDir[0]),(uint16_t)slot);
   handle = (int)ovr_creat_wait_unlock_and_disk(name);
   if (handle < 0) {
@@ -590,16 +590,16 @@ int __cdecl16far stSave(byte slot)
     goto werror;
   }
   close(handle);
-  ovr_drawTextAt((char far *)"Save complete.",0xa000);
+  ovr_drawTextAt((char far *)(char *)(dgroupStrings_475C + 0x63),0xa000);
   return 1;
 
 werror:
   close(handle);
-  name = ovr_fmVsprintf((char far *)MK_FP(_DS,(uint16_t)"%ssave.%03d"),
+  name = ovr_fmVsprintf((char far *)MK_FP(_DS,(uint16_t)(char *)(dgroupStrings_475C + 0x4D)),
                         (char far *)MK_FP(_DS,(uint16_t)&GWorkDir[0]),(uint16_t)slot);
   unlink((char *)name);
 nofile:
-  ovr_drawTextAt((char far *)"Save Error",0xa000);
+  ovr_drawTextAt((char far *)(char *)(dgroupStrings_475C + 0x72),0xa000);
   return 0;
 }
 /* 49fd:0f26 */
@@ -612,10 +612,10 @@ void __cdecl16far save_deleteGameFile(void)
   char *savePath;            /* the formatted save file name */
   uint16_t dxSeg;           /* the segment half of the file name */
   
-  ovr_drawTextAt((char *)"Deleting...",0x2410,0xa000);
-  savePath = ovr_fmVsprintf("%ssave.%03d",&GWorkDir);
+  ovr_drawTextAt((char *)(char *)(dgroupStrings_475C + 0x7D),0x2410,0xa000);
+  savePath = ovr_fmVsprintf((char *)(dgroupStrings_475C + 0x4D),&GWorkDir);
   unlink((char *)CONCAT22(dxSeg,savePath));
-  ovr_drawTextAt((char *)"Delete complete.",0x2410,0xa000);
+  ovr_drawTextAt((char *)(char *)(dgroupStrings_475C + 0x89),0x2410,0xa000);
   return;
 }
 

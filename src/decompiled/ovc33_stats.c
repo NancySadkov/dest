@@ -230,7 +230,7 @@ agntGetWeaponName(char *dst,uint8_t atype,bool magical,uint8_t field_index,int32
   if (*(int *)((int)&AgntGs[0].wpn_name + (uint)(*(uint8_t *)((uint8_t *)&(dst) + 2)) * 0x95) == 0 &&
       *(int *)((int)&AgntGs[0].wpn_name + 2 + (uint)(*(uint8_t *)((uint8_t *)&(dst) + 2)) * 0x95) == 0) {
     if (atype == 0x0) {
-      strcpy((char *)CONCAT22((char *)dst,dstSeg),"normal weaponry");
+      strcpy((char *)CONCAT22((char *)dst,dstSeg),(char *)(dgroupStrings_6206 + 0xA));
     }
     else {
       strcpy((char *)CONCAT22((char *)dst,dstSeg),"weaponry");
@@ -247,7 +247,7 @@ agntGetWeaponName(char *dst,uint8_t atype,bool magical,uint8_t field_index,int32
                                                           ((int)&AgntGs[0].wpn_name + 2 + tofs)));
     }
     else {
-      strcpy((char *)CONCAT22((char *)dst,dstSeg),"short sword");
+      strcpy((char *)CONCAT22((char *)dst,dstSeg),(char *)(dgroupStrings_1D11 + 0x815));
     }
   }
   return dstSeg;
@@ -277,7 +277,7 @@ far_t * __cdecl16far stats_textRingProt(char *dst,uint16_t src,uint16_t term,far
       /* the image appends the lone NUL at ds:0x620f, which does nothing */
     }
     else if ((int8_t)value > 0) {
-      sprintf(dst,"+%d ring of prot.",(uint16_t)value);
+      sprintf(dst,(char *)(dgroupStrings_6206 + 0x1A),(uint16_t)value);
     }
     return (far_t *)dst;
   }
@@ -293,35 +293,35 @@ far_t * __cdecl16far stats_textRingProt(char *dst,uint16_t src,uint16_t term,far
     case 2:
     case 3:
     case 4:
-      strcat(dst,"no armor");
+      strcat(dst,(char *)(dgroupStrings_6206 + 0x2C));
       break;
     default:
-      strcat(dst,"+2 leather armor");
+      strcat(dst,(char *)(dgroupStrings_6206 + 0x54));
       break;
     }
     return (far_t *)dst;
   }
   switch ((int8_t)count) {
   case 0:
-    strcat(dst,"suit armor");
+    strcat(dst,(char *)(dgroupStrings_6206 + 0xC0));
     break;
   case 1:
-    strcat(dst,"plate and shield +1");
+    strcat(dst,(char *)(dgroupStrings_6206 + 0xAC));
     break;
   case 2:
     strcat(dst,"plate and shield\0plate and shield +1");
     break;
   case 3:
-    strcat(dst,"plate mail");
+    strcat(dst,(char *)(dgroupStrings_6206 + 0x90));
     break;
   case 4:
-    strcat(dst,"banded armor");
+    strcat(dst,(char *)(dgroupStrings_6206 + 0x83));
     break;
   case 5:
-    strcat(dst,"chain mail");
+    strcat(dst,(char *)(dgroupStrings_6206 + 0x78));
     break;
   case 6:
-    strcat(dst,"scale armor");
+    strcat(dst,(char *)(dgroupStrings_6206 + 0x6C));
     break;
   case 7:
     strcat(dst,"leather armor\0+1 leather armor\0+2 leather armor");
@@ -330,7 +330,7 @@ far_t * __cdecl16far stats_textRingProt(char *dst,uint16_t src,uint16_t term,far
     strcat(dst,"shield");
     break;
   default:
-    strcat(dst,"no armor");
+    strcat(dst,(char *)(dgroupStrings_6206 + 0x2C));
     break;
   }
   return (far_t *)dst;
@@ -537,7 +537,7 @@ void __cdecl16far drawAgntStats(agnt_t far *agnt,far_t cmap,uint16_t arg3)
       (*(uint8_t *)((uint8_t *)&(gfx_03.seg) + 1)) = (char)((uint)butt01Cut3Seg >> 8);
       ovr_blitGfxRect(gfx_03,152,179,(brect_t *)(BlitRects + 1),0x10,true,0x98,0x10,0x10,0,0,0);
     }
-    ovr_blitLabel((char *)"Unassigned",(uint8_t *)CONCAT22(FontMain.ofs,(char *)0x26510),
+    ovr_blitLabel((char *)(char *)(dgroupStrings_6206 + 0xE2),(uint8_t *)CONCAT22(FontMain.ofs,(char *)0x26510),
                   FontMain.seg,0xde,(char)FontMain.seg,0xde,0xe0);
   }
   TextBlitY = 0x11;
@@ -662,7 +662,7 @@ void __cdecl16far drawAgntStats(agnt_t far *agnt,far_t cmap,uint16_t arg3)
   TextBlitY = 0x2f;
   TextBlitX = 0x87;
   if ((((agntG_t far *)agnt->gdata)->shortName[3] != -1) && (agnt->gdata->ai == 0)) {
-    ovr_blitLabel((char *)"Experience points",
+    ovr_blitLabel((char *)(char *)(dgroupStrings_6313 + 0x1D),
                   (uint8_t *)CONCAT22(Font02.ofs,(char *)0x26510),Font02.seg,0xde,
                   (char)Font02.seg,0xde,0xe0);
     TextBlitY = 0x36;
