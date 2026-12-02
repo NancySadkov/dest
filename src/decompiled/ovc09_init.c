@@ -994,8 +994,20 @@ void __cdecl16far freeLeaderData(void)
   far_t handle_03;
   
   for (leaderIdx = 0; leaderIdx < (int)(uint)GLeaderCount; leaderIdx = leaderIdx + 1) {
-    handle.seg = ((uint16_t *)(leaderIdx * 4))[1];
-    handle.ofs = *(uint16_t *)(leaderIdx * 4);
+    /* The original walks a far-pointer array element by element (3381:1FC2..1FD1):
+     *
+     *     mov bx,si / shl bx,2 / mov ax,0x70 / mov es,ax
+     *     push word ptr es:[bx + 2]      ; segment
+     *     push word ptr es:[bx]          ; offset
+     *     lcall 0x170,0x70               ; stshFree
+     *
+     * i.e. element `si` of GLeaderSheets passed by value.  The recovered form built a plain
+     * `uint16_t *` from `leaderIdx * 4`, which in the large model is a FAR pointer whose segment is
+     * the sign extension of the integer - so the two words came from segment 0 instead of the array,
+     * and the garbage handle (measured: ofs=0x0004, seg=0x3FC5 = StshNamePool+0x1549) was handed to
+     * the runtime's free(), which then walked a corrupt heap and returned into that same value. */
+    handle.ofs = ST_OFF(GLeaderSheets[leaderIdx]);
+    handle.seg = ST_SEG(GLeaderSheets[leaderIdx]);
     ovr_stshFree(handle);
   }
   GLeaderCount = 0;
