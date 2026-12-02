@@ -70,3 +70,12 @@ reloading module O20, or bounces between `0x0040:1DB0` (`FF FF FF FF`) and an `i
 
 Per AGENTS.md the VROOMM runtime is the toolchain's business, so the flat build's heap ceiling is
 not something to chase further by reshuffling data.
+
+
+## Checked and rejected: the repeated code blocks in O44_SEG
+
+A duplicate scan of the image reports 64-byte windows repeating at 0x300 intervals.  They are in
+O44_SEG (ovc44_strong_dat.c), not O46 as an earlier offset/paragraph mix-up suggested.  Comparing
+the whole 768-byte neighbourhoods shows six *distinct* blocks (six different MD5s) that share their
+setup code - i.e. six similar routines, not one routine emitted six times.  There is therefore no
+reclaimable duplication there, and the stshAllocStub loop is not a code-size lever.
