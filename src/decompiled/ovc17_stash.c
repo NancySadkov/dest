@@ -372,42 +372,48 @@ uint8_t * __cdecl16far stshRealloc(uint32_t oldblock,uint32_t nbytes)
 far_t * __cdecl16far fmMalloc(far_t *retStorage,uint32_t nbytes)
 
 {
-  far_t *pfVar1;
-  uint recovered;
-  int dxVal;              /* the value the image carries in DX */
-  int allocSeg;             /* the segment left in DX after each alloc attempt */
-  ulong argPack;            /* the caller's packed argument */
-  ulong allocPack;         /* the packed value the retry loop carries */
-  uint16_t mallocSeg;
-  
-  allocPack = argPack & 0xffff0000;
-  ovr_fmFreeAudio(0);
-  if (retStorage == (far_t *)0x0 && (int)nbytes == 0) {
+  /* 474A:08D1..0952.  The original has ONE parameter - the byte count - read as [bp+6]/[bp+8]:
+
+         08D7 push 0 / lcall fmFreeAudio
+         08E1 mov ax,[bp+6] / or ax,[bp+8] / jne 08f3        ; size == 0 -> stExit(0x1c)
+         08F8 cmp byte ptr es:[0x61b0],0                     ; HeapReady
+         0900 push [bp+8] / push [bp+6] / lcall heapMalloc
+         0916 push [bp+8] / push [bp+6] / lcall farmalloc    ; otherwise the CRT allocator
+         092A mov ax,[bp-4] / or ax,[bp-2] / jne 0943        ; got a block -> return DX:AX
+         0934 call fmMallocRecover / 0939 or ax,ax / jne 0943 ; recovered -> retry
+         093D xor dx,dx / xor ax,ax                           ; else return 0
+         0943 .. je 08f3                                      ; still 0 -> retry
+
+     The recovered form kept the shifted prototype's SECOND parameter as the size and initialised the
+     retry state from an uninitialised `argPack`, so the allocator was asked for a garbage length and
+     the retry loop never terminated - measured as the hang that stops init_grayscale_palette.
+
+     Note the argument shape: this tree's recovered prototypes put a spurious far-pointer first
+     parameter ahead of the real one, so the ORIGINAL size lives in the first word pair.  Each
+     call below therefore passes the size in both positions; the CRT/target only reads the first. */
+  uint32_t size = (uint32_t)retStorage;
+  far_t *blk;
+
+  fmFreeAudio(0);
+  if (size == 0) {
                     /* WARNING: Subroutine does not return */
-    ovr_stExit(0x1c);
+    stExit(0x1c);
   }
-  do {
-    mallocSeg = (uint16_t)(allocPack >> 0x10);
-    if (HeapReady == '\0') {
-      pfVar1 = farmalloc(retStorage,CONCAT22(mallocSeg,(int)nbytes));
-      allocSeg = dxVal;
+  for (;;) {
+    if (HeapReady != '\0') {
+      blk = heapMalloc((far_t *)(uint32_t)size,(uint32_t)size);
     }
     else {
-      pfVar1 = ovr_heapMalloc(retStorage,CONCAT22(mallocSeg,(int)nbytes));
-      allocSeg = dxVal;
+      blk = farmalloc((far_t *)(uint32_t)size,(uint32_t)size);
     }
-    allocPack = ZEXT24(pfVar1) << 0x10;
-    dxVal = allocSeg;
-    if (pfVar1 == (far_t *)0x0 && allocSeg == 0) {
-      allocPack = ZEXT24(pfVar1) << 0x10;
-      recovered = fmMallocRecover();
-      if ((recovered & 0xff) == 0) {
-        return (far_t *)0x0;
-      }
+    if (blk != (far_t *)0) {
+      break;
     }
-    pfVar1 = (far_t *)(allocPack >> 0x10);
-  } while (pfVar1 == (far_t *)0x0 && allocSeg == 0);
-  return pfVar1;
+    if (fmMallocRecover() == 0) {
+      return (far_t *)0;
+    }
+  }
+  return blk;
 }
 
 
@@ -688,75 +694,103 @@ fmReadIntoHimem(char *filename,uint16_t filenameSeg,int skipLo,int skipHi,char u
 stg_tmp_t * __cdecl16far stshLoadGfx(far_t handle)
 
 {
-  int nextNext;             /* cmap[+0xf], the next-next block's high word */
-  uint16_t prevA;           /* cmap[+9], the previous block's low word */
-  uint16_t ctOfs;           /* StshCtPtr2.ofs */
-  stg_tmp_t *newHead;       /* ovr_mkp's result for the new head */
-  far_t *pfVar4;
-  uint16_t dxSeg;           /* the segment the image holds in DX at entry */
-  uint16_t hSeg;            /* handle's new segment, from DX */
-  uint16_t prevB;           /* cmap[+0xb], the previous block's high word */
-  uint16_t headOfs;         /* Stsh_2410_47f6.ofs */
-  uint16_t argOfs;          /* the offset ovr_mkp is given */
-  uint16_t prevD;           /* cmap[+0xd], the previous block's link word */
-  
-  handle.ofs = (uint16_t)ovr_mkp((uint32_t *)handle.ofs,handle.seg,argOfs);
-  handle.seg = dxSeg;
-  if (*(char *)MK_FP(handle.seg, handle.ofs) == '\0') {
-    hSeg = dxSeg;
-    newHead = (stg_tmp_t *)
-             ovr_mkp((uint32_t *)Stsh_2410_47f6.ofs,Stsh_2410_47f6.seg,argOfs);
-    if ((hSeg != dxSeg) || (newHead != (stg_tmp_t *)handle.ofs)) {
-      nextNext = *(int *)(((stg_tmp_t *)handle.ofs)->cmap + 0xf);
-      prevD = *(uint16_t *)(((stg_tmp_t *)handle.ofs)->cmap + 0xd);
-      prevB = *(uint16_t *)(((stg_tmp_t *)handle.ofs)->cmap + 0xb);
-      prevA = *(uint16_t *)(((stg_tmp_t *)handle.ofs)->cmap + 9);
-      if (prevA != 0 || nextNext != 0) {
-        *(int *)(prevA + 0xf) = nextNext;
-        *(uint16_t *)(prevA + 0xd) = prevD;
-      }
-      if (prevD != 0 || nextNext != 0) {
-        *(uint16_t *)(prevD + 0xb) = prevB;
-        *(uint16_t *)(prevD + 9) = prevA;
-        ctOfs = StshCtPtr2.ofs;
-        prevB = StshCtPtr2.seg;
-      }
-      StshCtPtr2.seg = prevB;
-      StshCtPtr2.ofs = ctOfs;
-      headOfs = Stsh_2410_47f6.ofs;
-      *(uint16_t *)(((stg_tmp_t *)handle.ofs)->cmap + 0xf) = Stsh_2410_47f6.seg;
-      *(uint16_t *)(((stg_tmp_t *)handle.ofs)->cmap + 0xd) = headOfs;
-      (((stg_tmp_t *)handle.ofs)->cmap + 0xb)[0] = 0x0;
-      (((stg_tmp_t *)handle.ofs)->cmap + 0xb)[1] = 0x0;
-      (((stg_tmp_t *)handle.ofs)->cmap + 9)[0] = 0x0;
-      (((stg_tmp_t *)handle.ofs)->cmap + 9)[1] = 0x0;
-      *(uint16_t far *)((uint8_t far *)MK_FP(Stsh_2410_47f6.seg, Stsh_2410_47f6.ofs) +  0xb) = dxSeg;
-      *(uint16_t far *)((uint8_t far *)MK_FP(Stsh_2410_47f6.seg, Stsh_2410_47f6.ofs) +  9) = handle.ofs;
-      Stsh_2410_47f6.seg = dxSeg;
-      Stsh_2410_47f6.ofs = handle.ofs;
-      hSeg = dxSeg;
-    }
-    if (*(int *)(((stg_tmp_t *)handle.ofs)->cmap + 0x11) == 0 &&
-        *(int *)(((stg_tmp_t *)handle.ofs)->cmap + 0x13) == 0) {
-      pfVar4 = fmMalloc(*(far_t **)(((stg_tmp_t *)handle.ofs)->cmap + 5),
-                        CONCAT22(prevD,
-                                 *(uint16_t *)(((stg_tmp_t *)handle.ofs)->cmap + 7)));
-      *(uint16_t *)(((stg_tmp_t *)handle.ofs)->cmap + 0x13) = hSeg;
-      *(far_t **)(((stg_tmp_t *)handle.ofs)->cmap + 0x11) = pfVar4;
-      if (*(int *)(((stg_tmp_t *)handle.ofs)->cmap + 0x11) == 0 &&
-          *(int *)(((stg_tmp_t *)handle.ofs)->cmap + 0x13) == 0) {
-                    /* WARNING: Subroutine does not return */
-        ovr_stExit(0x47);
-      }
-      stshSeek(StshStrongDatHnd,
-               CONCAT22(*(uint16_t *)(((stg_tmp_t *)handle.ofs)->cmap + 3),
-                        *(uint16_t *)(((stg_tmp_t *)handle.ofs)->cmap + 1)));
-      /* TODO: 474a:0cxx - destination/count still to be recovered */
-      stshRead(StshStrongDatHnd,(void far *)0,0);
-    }
-    handle.ofs = *(uint16_t *)(((stg_tmp_t *)handle.ofs)->cmap + 0x11);
+  uint8_t far *h;
+  uint32_t norm;
+  uint32_t head;
+  uint32_t prev;
+  uint32_t next;
+  far_t buf;
+  uint16_t sizeLo;
+  uint16_t sizeHi;
+  uint16_t fileLo;
+  uint16_t fileHi;
+  uint16_t headSeg;
+  uint16_t headOfs;
+
+  /* 474A:0CF8..0E9A.  The original normalises the handle with mkp and then addresses the record with
+     `les bx,ptr [bp+6]`, i.e. ES = the record's own segment:
+
+         0CFE push [bp+8] / push [bp+6] / lcall mkp
+         0D0C mov [bp+8],dx / 0D0F mov [bp+6],ax        ; handle = mkp(handle)
+         0D12 les bx,[bp+6] / 0D15 cmp byte ptr es:[bx],0
+         0D19 je 0d24                                   ; already used -> return the handle
+         0D29 push Stsh_2410_47f6 / lcall mkp
+         0D3B cmp dx,[bp+8] / 0D40 cmp ax,[bp+6]        ; == head?
+         0D48 mov ax,es:[bx+0xf] / mov dx,es:[bx+0xd]   ; next = es:[bx+0xd..0xf]
+         0D59 mov ax,es:[bx+0xb] / mov dx,es:[bx+9]     ; prev = es:[bx+9..0xb]
+         0D72..0D98 prev->next = next / next->prev = prev
+         0D9E..0DAE (no next) the stash head/pointer record = prev
+         0DB3..0E05 head->prev = this / this->next = 0 / this->prev = head (was Stsh_2410_47f6)
+         0E0A..0E8B if (buf == 0) { buf = fmMalloc(size); stshSeek(fileOfs); stshRead(buf,size); }
+         0E8E mov dx,es:[bx+0x13] / mov ax,es:[bx+0x11] ; return buf
+
+     The recovered form built `((stg_tmp_t *)handle.ofs)->cmap` - a NEAR pointer from the offset alone -
+     so the "used" byte and every list word were read and written through segment 0 (the interrupt
+     vector table).  That is what hung `init_grayscale_palette` inside the palette load. */
+  norm = (uint32_t)mkp((uint32_t *)MK_FP(handle.seg,handle.ofs),0,0);
+  handle.ofs = (uint16_t)norm;
+  handle.seg = (uint16_t)(norm >> 16);
+  h = (uint8_t far *)MK_FP(handle.seg,handle.ofs);
+  if (*h != 0) {
+    return (stg_tmp_t *)h;
   }
-  return (stg_tmp_t *)handle.ofs;
+  head = (uint32_t)mkp((uint32_t *)MK_FP(Stsh_2410_47f6.seg,Stsh_2410_47f6.ofs),0,0);
+  headOfs = (uint16_t)head;
+  headSeg = (uint16_t)(head >> 16);
+  if ((headSeg != handle.seg) || (headOfs != handle.ofs)) {
+    next = (uint32_t)MK_FP(*(uint16_t far *)(h + 0xf),*(uint16_t far *)(h + 0xd));
+    prev = (uint32_t)MK_FP(*(uint16_t far *)(h + 0xb),*(uint16_t far *)(h + 9));
+    if ((uint16_t)prev != 0 || (uint16_t)(prev >> 16) != 0) {
+      *(uint16_t far *)((uint8_t far *)MK_FP((uint16_t)(prev >> 16),(uint16_t)prev) + 0xf) =
+           (uint16_t)(next >> 16);
+      *(uint16_t far *)((uint8_t far *)MK_FP((uint16_t)(prev >> 16),(uint16_t)prev) + 0xd) =
+           (uint16_t)next;
+    }
+    if ((uint16_t)next != 0 || (uint16_t)(next >> 16) != 0) {
+      *(uint16_t far *)((uint8_t far *)MK_FP((uint16_t)(next >> 16),(uint16_t)next) + 0xb) =
+           (uint16_t)(prev >> 16);
+      *(uint16_t far *)((uint8_t far *)MK_FP((uint16_t)(next >> 16),(uint16_t)next) + 9) =
+           (uint16_t)prev;
+    }
+    else {
+      StshCtPtr2.seg = (uint16_t)(prev >> 16);
+      StshCtPtr2.ofs = (uint16_t)prev;
+    }
+  }
+  *(uint16_t far *)(h + 0xf) = Stsh_2410_47f6.seg;
+  *(uint16_t far *)(h + 0xd) = Stsh_2410_47f6.ofs;
+  *(uint16_t far *)(h + 0xb) = 0;
+  *(uint16_t far *)(h + 9) = 0;
+  *(uint16_t far *)((uint8_t far *)MK_FP(Stsh_2410_47f6.seg,Stsh_2410_47f6.ofs) + 0xb) = handle.seg;
+  *(uint16_t far *)((uint8_t far *)MK_FP(Stsh_2410_47f6.seg,Stsh_2410_47f6.ofs) + 9) = handle.ofs;
+  Stsh_2410_47f6.seg = handle.seg;
+  Stsh_2410_47f6.ofs = handle.ofs;
+  if ((*(uint16_t far *)(h + 0x11) == 0) && (*(uint16_t far *)(h + 0x13) == 0)) {
+    sizeHi = *(uint16_t far *)(h + 7);
+    sizeLo = *(uint16_t far *)(h + 5);
+    buf.ofs = 0;
+    buf.seg = 0;
+    {
+      /* fmMalloc's one real parameter is the byte count in the first word pair (see its body). */
+      far_t *alloced = fmMalloc((far_t *)(uint32_t)CONCAT22(sizeHi,sizeLo),
+                                CONCAT22(sizeHi,sizeLo));
+      buf.ofs = (uint16_t)alloced;
+      buf.seg = (uint16_t)((uint32_t)alloced >> 16);
+    }
+    *(uint16_t far *)(h + 0x13) = buf.seg;
+    *(uint16_t far *)(h + 0x11) = buf.ofs;
+    if ((*(uint16_t far *)(h + 0x11) == 0) && (*(uint16_t far *)(h + 0x13) == 0)) {
+                    /* WARNING: Subroutine does not return */
+      ovr_stExit(0x47);
+    }
+    fileHi = *(uint16_t far *)(h + 3);
+    fileLo = *(uint16_t far *)(h + 1);
+    stshSeek(StshStrongDatHnd,CONCAT22(fileHi,fileLo));
+    stshRead(StshStrongDatHnd,
+             (void far *)MK_FP(*(uint16_t far *)(h + 0x13),*(uint16_t far *)(h + 0x11)),
+             CONCAT22(*(uint16_t far *)(h + 7),*(uint16_t far *)(h + 5)));
+  }
+  return (stg_tmp_t *)MK_FP(*(uint16_t far *)(h + 0x13),*(uint16_t far *)(h + 0x11));
 }
 
 

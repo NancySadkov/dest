@@ -17,7 +17,23 @@ extern uint16_t biosKeyAvailRaw(void);
 uint32_t * __cdecl16far mkp(uint32_t *retStorage,uint16_t ofs,uint16_t seg)
 
 {
-  return (uint32_t *)((uint)retStorage & 0xf);
+  /* 2D63:0000, instruction for instruction:
+
+         mov dx, word ptr [bp + 8]     ; seg   (the high half of the far pointer argument)
+         mov ax, word ptr [bp + 6]     ; ofs   (the low half)
+         mov bx, ax / mov cl, 4 / shr bx, cl
+         add dx, bx                    ; seg += ofs >> 4
+         and ax, 0xf                   ; ofs &= 0xf
+         retf                          ; DX:AX = the normalised far pointer
+
+     The recovered form returned `(uint)retStorage & 0xf`, i.e. AX with DX = 0, so every caller that
+     needed the normalised segment received 0.  The ABI view is unusual but exact: the caller pushes
+     ofs then seg (two words), and the generated prototype's first parameter is a far pointer, which
+     occupies exactly those two words - [bp+6] = ofs and [bp+8] = seg. */
+  uint16_t rawOfs = (uint16_t)retStorage;
+  uint16_t rawSeg = (uint16_t)((uint32_t)retStorage >> 16);
+
+  return (uint32_t *)MK_FP((uint16_t)(rawSeg + (rawOfs >> 4)),(uint16_t)(rawOfs & 0xf));
 }
 
 

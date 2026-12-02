@@ -899,3 +899,101 @@ Two real defects in that function were fixed:
 Measured: `init_game` still stops at call #17 and `init_grayscale_palette` still does not return, so the
 remaining hang is inside that function - most likely `ovr_stshLoadGfx(handle)` for `Lbm_nwpanel1`, or the
 palette loop dereferencing a null `loadedGfx`.
+
+## stshLoadGfx addressed records through segment 0 - and the palette hang is gone
+
+`init_grayscale_palette` was blocked on `ovr_stshLoadGfx(Lbm_nwpanel1)`.  The reason was not the handle
+value but the way the recovered function dereferenced it:
+
+```c
+handle.ofs = (uint16_t)ovr_mkp((uint32_t *)handle.ofs,handle.seg,argOfs);
+handle.seg = dxSeg;                                     /* dxSeg: never assigned */
+...
+nextNext = *(int *)(((stg_tmp_t *)handle.ofs)->cmap + 0xf);
+```
+
+`(stg_tmp_t *)handle.ofs` is a NEAR pointer built from the offset alone, so in the large model the record
+header was read and written through **segment 0 - the interrupt vector table** - and `handle.seg` came from
+an uninitialised local.  The original (474A:0CF8) does every access with `les bx,ptr [bp+6]`, i.e. through
+the record's own segment:
+
+```
+0CFE push [bp+8] / push [bp+6] / lcall mkp / 0D0C mov [bp+8],dx / 0D0F mov [bp+6],ax
+0D12 les bx,[bp+6] / 0D15 cmp byte ptr es:[bx],0          ; "used" byte
+0D48 mov ax,es:[bx+0xf] / mov dx,es:[bx+0xd]             ; next  = [0xd..0xf]
+0D59 mov ax,es:[bx+0xb] / mov dx,es:[bx+9]               ; prev  = [9..0xb]
+0DB3..0E05 link at the head, head record = this
+0E0A les bx,[bp+6] / 0E1A push es:[bx+7] / push es:[bx+5]   ; size
+0E4B push es:[bx+3] / push es:[bx+1]                        ; file offset
+0E67..0E87 stshSeek / stshRead(buf,size)
+```
+
+It is now written from that sequence with an explicit `uint8_t far *h = MK_FP(handle.seg, handle.ofs)` and
+`MK_FP(...)` for the prev/next hops, and the previously stubbed `stshRead(handle,(void far *)0,0)` carries
+its real buffer and count.
+
+Three supporting defects had to be fixed with it:
+
+* **`mkp` returned only AX.**  The original (2D63:0000) is
+
+  ```
+  mov dx,[bp+8] / mov ax,[bp+6] / mov bx,ax / shr bx,4 / add dx,bx / and ax,0xf / retf
+  ```
+
+  i.e. `DX:AX = (seg + ofs>>4):(ofs & 0xf)`.  The recovered body was
+  `return (uint32_t *)((uint)retStorage & 0xf);`, which leaves DX = 0, so every caller that needed the
+  normalised segment got zero.  The rebuilt definition now disassembles to the same sequence:
+
+  ```
+  0012 mov cx,[bp+6] / 0015 mov ax,[bp+8] / 0018 mov [bp-2],ax
+  001B mov ax,cx / 001D shr ax,4 / 0020 mov dx,[bp-2] / 0024 mov ax,cx / 0026 and ax,0xf
+  0029 pop bx / 002A add dx,bx / 002C leave / 002D retf
+  ```
+
+* **`fmMalloc` looped forever.**  Its original (474A:08D1) has ONE parameter, the byte count, read as
+  `[bp+6]/[bp+8]`, and loops only while the allocator returns 0 *and* `fmMallocRecover()` succeeds.  The
+  recovered body seeded the retry state from an uninitialised `argPack` and read the size from the shifted
+  prototype's second parameter, so it asked for a garbage length and never terminated.  It is now written
+  from the disassembly (fmFreeAudio, the zero check, HeapReady ? heapMalloc : farmalloc, fmMallocRecover,
+  retry while the result is 0).
+
+* **`Lbm_nwpanel1`'s segment half came from a stack local.**  In `init_assets2` both writers did
+  `Lbm_nwpanel1.ofs = <call>; Lbm_nwpanel1.seg = <uninitialised local>;`.  `stshWrite` and
+  `stshAllocStub` both return a far pointer in DX:AX, so the segment must come from DX.  The grab branch
+  now does `asm { mov tmpSeg,dx };` and the stub branch calls the prototyped `stshAllocStub()` (whose
+  `far_t` return keeps both halves); the compiled code captures DX in both.
+
+Measured on the overlay build: `Lbm_nwpanel1 = 4F72:0004` and `init_grayscale_palette` now gets past the
+load - the failure is no longer a wild jump through segment 0.
+
+## The next blocker is the far heap, measured
+
+Making OVC17 resident for the probe (`OVERLAY_RESIDENT` gained `O17.OBJ`; reverted afterwards) allowed
+`stshAlloc` to be traced at mappable addresses.  `bplog` on the allocation sites shows the request sizes in
+order:
+
+```
+farmalloc call  AX=0000 DX=0000  BP=0BBA  [sp]=0014 [sp+2]=0000     -> 0x14
+after farmalloc AX=0004 DX=50E9
+farmalloc call  AX=0000 DX=0000  BP=0BBA  [sp]=001C [sp+2]=0000     -> 0x1c
+...
+farmalloc call  AX=0001 DX=50ED  BP=0BC6  [sp]=1D0F [sp+2]=0001     -> 0x11d0f
+farmalloc call  AX=0000 DX=50EF  BP=0BC0  [sp]=3650 [sp+2]=0000     -> 0x3650
+farmalloc call  AX=0000 DX=3FC5  BP=0F74  [sp]=C000 [sp+2]=0000     -> 0xc000  <- never returns
+```
+
+so the sequence is the same capacity profile as the flat build: `0x11d0f` (73,999) + `0x3650` (13,904) +
+`0xc000` (49,152).  The last request is `fmReadIntoHimem`'s staging buffer, and it cannot be satisfied;
+`stshAlloc` then retries for ever because `fmOutOfMemory` keeps returning non-zero without freeing
+anything (`0810 je 0x7b1` in the original is an unconditional retry while the block is 0).
+
+That is why `_INIT_BUFFERS` is still not reached: `init_game`'s order is
+`... init_grayscale_palette` (call #18) -> `ovr_init_ui_gfxes` (#19) -> `init_buffers` (#20), and #18 blocks
+on the allocator.  Two independent things have to be right for it to pass:
+
+1. `fmOutOfMemory` must actually evict cached blocks so a retry can succeed (or return 0 so the caller sees
+   the failure instead of spinning), and
+2. the resident image must leave enough far heap for 49 KB on top of the 88 KB already allocated.
+
+The measured load image is 147,712 bytes for the overlay build (O09 + O18 resident); the original's is
+smaller, which is the 49 KB-class gap the flat build already showed.

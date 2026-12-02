@@ -436,10 +436,16 @@ void __cdecl16far init_assets2(bool grab)
     panel01Cut3Seg =(uint16_t)( segArg);
     ovr_stgFreeTmp(lbmTmp);
     lbmTmp = ovr_grabLbm(15,0,0);
-    tmpSeg = (uint16_t)(segArg);
     Lbm_nwpanel1.ofs =
          (uint16_t)
          ovr_stshWrite((uint32_t *)lbmTmp,ZEXT24(diArg) << 0x10);
+    /* stshWrite (4B0A:0F95) returns a far pointer in DX:AX - it ends with
+       `push [bp+0xc] / push [bp+0xa] / call stshAlloc_2 / pop bp / retf`, so the segment half
+       comes back in DX.  `ovr_stshWrite` is an unprototyped `undefined` wrapper, so only AX
+       survives the call; the recovered code then took the segment from a stack local that this
+       call never set.  Measured: the handle handed to ovr_stshLoadGfx became segment 0x0004,
+       which hangs the palette load in init_grayscale_palette.  Capture DX. */
+    asm { mov tmpSeg,dx };
     src_10.seg = 0xe6;
     src_10.ofs = (lbmTmp->aptr).seg;
     Lbm_nwpanel1.seg = (uint16_t)tmpSeg;
@@ -523,8 +529,14 @@ void __cdecl16far init_assets2(bool grab)
     panel01Cut2Seg =(uint16_t)( segArg);
     panel01Cut3Ofs = (uint16_t)(ovr_stshAllocStub());
     panel01Cut3Seg =(uint16_t)( segArg);
-    Lbm_nwpanel1.ofs = (uint16_t)ovr_stshAllocStub();
-    Lbm_nwpanel1.seg = (uint16_t)segArg;
+    {
+      /* stshAllocStub is prototyped (`far_t`), so calling it directly keeps both halves of the
+         DX:AX return; `ovr_stshAllocStub` is an unprototyped `undefined` wrapper and loses the
+         segment.  The recovered form then used a stack local that was never set from DX. */
+      far_t nwpanelBlk = stshAllocStub();
+      Lbm_nwpanel1.ofs = nwpanelBlk.ofs;
+      Lbm_nwpanel1.seg = nwpanelBlk.seg;
+    }
     nwpanel1Cut1Ofs = (uint16_t)(ovr_stshAllocStub());
     nwpanel1Cut1Seg =(uint16_t)( segArg);
     fullScreenGfxOfs = (uint16_t)(ovr_stshAllocStub());
