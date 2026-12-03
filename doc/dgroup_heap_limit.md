@@ -1515,3 +1515,51 @@ Next: read `[bp-4]`/`[bp-6]` (`ofs`/`ofs_00`) inside `stshAlloc` at the `lcall m
 compare with `AX=0004 DX=6618`; the fix is in how `stshAlloc` carries `ST_OFF(ST_SEG(blk))` from
 `farmalloc` into `mkp`, so the released pointer equals the allocated one and the free returns a usable
 block.
+
+## Correction: the release handle DOES match the allocation - the free simply does not re-link the block
+
+The previous note claimed the staging buffer was freed with segment 0x661A while `farmalloc` returned
+0x6618.  That was a **stale-build artifact**: 0x6618 came from a probe run against an older binary.  With
+the `after farmalloc` site computed correctly for the current build (`stshAlloc` starts at 0x0E0E:0x0657,
+its `lcall farmalloc` is at 0x06D7 and the `add sp,8` at 0x06DC -> linear 0x0E7BC; the earlier script used
+0x06D4, which is the last `push`, so it recorded pre-call registers), the same run shows the pair matching
+exactly:
+
+```
+stshAlloc        arg(size)=0000:0014
+after farmalloc  block  =50DC:0004
+stshAlloc        arg(size)=0000:001C
+after farmalloc  block  =50DE:0004
+stshAlloc        arg(size)=0000:001C
+after farmalloc  block  =50E0:0004
+stshAlloc        arg(size)=0001:1D0F
+after farmalloc  block  =50E2:0004
+stshAlloc        arg(size)=0000:3650
+after farmalloc  block  =62B4:0004
+stshAlloc        arg(size)=0000:C000
+after farmalloc  block  =661A:0004      <- the staging buffer
+stshFree         handle=661A:0004      <- released with exactly that pair
+stshAlloc        arg(size)=0000:0100
+after farmalloc  block  =0000:0000      <- palette request still fails
+```
+
+So the pointer construction is correct, `stshAlloc` returns what `farmalloc` handed out, and the release is
+made with the right handle.  The defect is therefore **inside the runtime free**: releasing the 49 KB block
+does not put it back on the free list.
+
+That is consistent with the free-list dump taken earlier (at the palette's failure the list held a single
+4-paragraph node at 0x7219 and `__fmalloc_rover` was 0, i.e. the 49 KB block was never linked), and with the
+fact that eliding the free makes the palette allocation succeed.
+
+Next: read `cs:[0x102d]` (`__fmalloc_data_seg`) and compare it with the block's segment 0x661A at the moment
+of the release.  `free` (0x116B) branches on that comparison -
+
+```
+1175 mov dx,[bp+8] / 1178 or dx,dx / 117A je 0x118b
+117C cmp dx, cs:[0x102d] / 1181 jne 0x1188
+1183 call 0x1037          ; same heap
+1188 call 0x109a          ; different heap
+```
+
+- so if the block's segment does not equal `__fmalloc_data_seg` the wrong branch runs and the block is
+handled as a foreign segment, which is exactly the "not re-linked" symptom.
