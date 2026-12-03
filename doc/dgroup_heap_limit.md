@@ -1563,3 +1563,49 @@ of the release.  `free` (0x116B) branches on that comparison -
 
 - so if the block's segment does not equal `__fmalloc_data_seg` the wrong branch runs and the block is
 handled as a foreign segment, which is exactly the "not re-linked" symptom.
+
+## `farfree` is at 0x11A0, and it branches on `cs:[0x1062]`
+
+Another address correction, and it invalidates the previous probe: the function `stshFree` actually calls is
+`_FARFREE` at **`0000:11A0`** (the map confirms `_FARFREE 0000:11A0`), not `_FREE` at `0x116B`.  So arming
+`0x939B`/`0x9267`/`0x92CA` recorded nothing because those are `_FREE`'s body.  The real shape is
+
+```
+11A0 push bp / mov bp,sp / push si / push di
+11A5 mov word ptr cs:[0x1066], ds      ; save DS
+11AA mov dx,[bp + 8]                   ; the handle's segment
+11AD or dx,dx / 11AF je 0x11C0         ; null segment -> return without freeing
+11B1 cmp dx, word ptr cs:[0x1062]
+11B6 jne 0x11bd
+11B8 call 0x106C                       ; linear 0x929C - "same heap" branch
+11BD call 0x10CF                       ; linear 0x92FF - "foreign heap" branch
+11C0 mov ds, word ptr cs:[0x1066]
+11C5 pop di / pop si / pop bp / retf
+```
+
+Re-arming `0x93D0` (entry), `0x929C` and `0x92FF` produced **one** record: `farfree entry`, with neither
+branch recorded.  That is inconclusive on its own because the harness is known to miss addresses in these
+segments; it does show that exactly one `farfree` call happens during the asset stage.
+
+Post-run CRT state (text-segment variables):
+
+```
+cs:[0x102D] = AA20     (not a heap segment)
+cs:[0x1060] = 721B     __fmalloc_first
+cs:[0x1062] = 721B     the value farfree compares the handle against
+cs:[0x1064] = 0000     __fmalloc_rover
+```
+
+The staging block was `0x661A:0004`, i.e. segment 0x661A, which differs from `cs:[0x1062] = 0x721B`, so
+`farfree` would take the "foreign heap" branch and the block would not be linked into the ordinary list -
+the observed symptom.  But those are *end-of-run* values, read after the palette's failed retries and
+`fmOutOfMemory`, so they do not prove the value at the moment of the release.
+
+Two harness facts worth keeping (both cost a run each): `_FREE` (0x116B) and `_FARFREE` (0x11A0) are
+different functions, and the 8-byte CRT heap block has its next pointer at `+6` while `+2` is the chain
+back-link - reading `[2]` as "next" mis-describes the list.
+
+Next: read `cs:[0x1062]` **at the release** rather than after the run - halt at `farfree`'s entry
+(0x93D0) on the call whose `[bp+8]` is 0x661A, then peek 0x9292 in that same stop.  If it differs from
+0x661A there, the fix is in what `farmalloc`'s grow leaves in `cs:[0x1062]`; if it matches, the block is
+being rejected inside the branch body (0x106C) instead.
