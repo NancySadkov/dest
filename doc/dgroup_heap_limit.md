@@ -1609,3 +1609,35 @@ Next: read `cs:[0x1062]` **at the release** rather than after the run - halt at 
 (0x93D0) on the call whose `[bp+8]` is 0x661A, then peek 0x9292 in that same stop.  If it differs from
 0x661A there, the fix is in what `farmalloc`'s grow leaves in `cs:[0x1062]`; if it matches, the block is
 being rejected inside the branch body (0x106C) instead.
+
+## At the release, the handle and cs:[0x1062] both match - the branch selection is not the bug
+
+With the addresses derived in-run from the map (and the load base applied - `_FARFREE` is `0000:11A0`, so
+its runtime linear is `(0+0x823)*16 + 0x11A0 = 0x93D0`, not `0x11A0`, which is the IVT), halting at
+`farfree`'s entry and reading both the stacked handle and `cs:[0x1062]` in the same stop gives:
+
+```
+farfree  0  handle=661A:0004   cs:[0x1062]=661A   match=yes
+```
+
+and that is the only `farfree` call in the whole asset stage.  So:
+
+* the released pointer **is** the block `farmalloc(0xC000)` handed out (`661A:0004`, unchanged);
+* `cs:[0x1062]` equals that segment **at the release**, so `farfree` takes `call 0x106C` - the same-heap
+  branch - and not the foreign-heap branch at `0x10CF`.
+
+This eliminates the branch-selection hypothesis and corrects the previous note, whose `cs:[0x1062] = 0x721B`
+was *end-of-run* state read after the palette's failed retries.
+
+The block is nevertheless not re-linked: at the end of the run `__fmalloc_first = 0x721B`, which is exactly
+the paragraph just past that 0x661A + 0xC01 block, i.e. the list starts where the freed block would end
+rather than at the block itself.  So `call 0x106C` runs and does not put the block back on the list.
+
+`0x106C` is therefore the remaining suspect.  Note that disassembling it from the *flat* build decodes as
+`xor word ptr [bx+si],dx` at 0x106C, which is not a valid entry - the flat build's `_TEXT` layout differs,
+so the body must be read from the overlay build that is actually running (the same build whose `_FARFREE` at
+0x11A0 was confirmed by the map).
+
+Next: dump the running overlay's `_TEXT` around 0x1060..0x11A0 and disassemble the branch-A body from its
+real boundary, then compare it with the original's `free` to see what the recovered/branch path omits when
+the block being freed is the last one in the heap (the 0xC000 block ends exactly at the current break).
