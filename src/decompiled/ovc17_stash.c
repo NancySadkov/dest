@@ -331,7 +331,14 @@ void * __cdecl16far stshAlloc(uint32_t nbytes)
         return (void *)0x0;
       }
     } while (ofs == 0 && ofs_00 == 0);
-    (*(uint16_t *)((uint8_t *)&(r))) =(uint16_t) (far_t far *)ovr_mkp((uint32_t *)ofs,ofs_00,ofs);
+    {
+      /* 474A:0812..0820 ends with `push [bp-2] / push [bp-4] / lcall mkp` and returns DX:AX in full.
+         The recovered form kept only mkp's low word and rebuilt the high word from the raw farmalloc
+         segment, which is wrong whenever the block's offset is >= 16: mkp moves `ofs >> 4` into the
+         segment.  Using the prototyped mkp keeps both halves. */
+      uint32_t norm = (uint32_t)mkp((uint32_t *)MK_FP(ofs_00,ofs),0,0);
+      r = norm;
+    }
   }
   return (far_t far *)r;
 }
