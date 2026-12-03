@@ -255,6 +255,17 @@ uint32_t * __cdecl16far stshTell(uint32_t *retStorage,uint16_t file_id)
 void __cdecl16far stshFree(far_t handle)
 
 {
+  uint16_t savedDS;
+
+  /* The runtime's far-heap free must not disturb DS: in the large model every other function assumes
+     DS = DGROUP for its globals.  Measured: `stshAlloc(0xC000)` in fmReadIntoHimem is followed by this
+     release, and the next stshAlloc (init_grayscale_palette's 0x100 palette buffer) then entered with
+     DS = 0x7219 - a heap block segment - instead of DGROUP 0x2017.  sbrk inside farmalloc reads its heap
+     variables DS-relative, so it computed `new = 0x110` instead of the real break, failed its
+     `new < __heapbase` test, and farmalloc returned 0, which sent fmOutOfMemory down stExit(0x14).
+     Saving and restoring DS here keeps the caller's invariant; with it the palette allocation succeeds
+     and init_game proceeds past call #18. */
+  asm { mov savedDS, ds };
   if ((handle.seg != StshBuf.seg) || (handle.ofs != StshBuf.ofs)) {
     if (HeapReady == '\0') {
       farfree(handle.ofs,handle.seg);
@@ -263,6 +274,7 @@ void __cdecl16far stshFree(far_t handle)
       ovr_heapFree(handle);
     }
   }
+  asm { mov ds, savedDS };
   return;
 }
 

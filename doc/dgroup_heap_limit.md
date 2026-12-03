@@ -1446,3 +1446,41 @@ If a return path skips 0x1328 (the `1283 xor ax,ax / cdq / ret` failure exit ret
 route than expected, or `0x1228 ret` from init is followed by a `jmp` that bypasses the restore), DS leaks
 to the caller and the next allocation reads heap variables from the wrong segment.  Fixing that restore is
 what should let the palette allocation succeed and `init_game` reach call #20 `init_buffers`.
+
+## DS leak fixed in stshFree - and the free itself is separately harmful
+
+`stshFree` now saves and restores DS around the runtime free (`asm { mov savedDS,ds }` / `asm { mov
+ds,savedDS }`), which compiles to `061B mov [bp-2],ds` ... `0652 mov ds,[bp-2]`.  That is a genuine invariant
+restoration: in the large model every other function assumes DS = DGROUP for its globals, and the leak was
+measured precisely - `stshAlloc` was entered with DS = 0x7219 (a heap block segment) for the palette
+request while all six earlier calls had DS = DGROUP 0x2017, and the caller was O09
+(`init_grayscale_palette`, retCS 0B62).
+
+**The experiment that located it.** Disabling the `stshFree(handle)` in `fmReadIntoHimem` entirely
+restores DS to 0x2017 at the palette's `stshAlloc` **and** lets `init_game` get past the call:
+
+```
+#14  post-site 0BC18  (call #16)
+#15  post-site 0BC25  (call #17)
+#16  post-site 0BC2D  (call #18)   <- init_grayscale_palette returns
+```
+
+That is the first time call #18 has ever completed.
+
+**But restoring DS alone is not enough.** With the free present and DS preserved, the palette's
+`farmalloc(0x100)` still returns 0:
+
+```
+after farmalloc  AX=0000 DX=0000  [sp]=0100     ; palette request
+after fa(1)      AX=0000 DX=0000  [sp]=0001
+```
+
+while with the free elided the same request succeeds.  So the free has a **second** effect beyond DS: it
+leaves the far-heap free list in a state where a 256-byte request cannot be satisfied, even though the
+block it releases is 49 KB.  That points at the handle passed to `farfree` not being the block pointer
+`farmalloc` returned - `stshAlloc` returns a `mkp`-normalised far pointer, and `farfree` needs the original
+`seg:ofs` pair.
+
+So the remaining defect is narrow: make `fmReadIntoHimem` free the staging buffer with the exact pointer
+`farmalloc` produced (keep the raw pair alongside the normalised one), then the release both preserves DS
+and returns a usable block, and `init_game` should reach call #20 `init_buffers`.
