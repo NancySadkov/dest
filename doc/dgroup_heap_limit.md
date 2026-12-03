@@ -1484,3 +1484,34 @@ block it releases is 49 KB.  That points at the handle passed to `farfree` not b
 So the remaining defect is narrow: make `fmReadIntoHimem` free the staging buffer with the exact pointer
 `farmalloc` produced (keep the raw pair alongside the normalised one), then the release both preserves DS
 and returns a usable block, and `init_game` should reach call #20 `init_buffers`.
+
+## The staging buffer is freed with segment 0x661A but was allocated at 0x6618
+
+Logging `stshFree` and `stshAlloc` entry arguments (OVC17 resident, so both are mappable; the `__cdecl16far`
+arguments sit at `[esp+4]`/`[esp+6]`) gives the whole allocation/release sequence of the asset stage:
+
+```
+stshAlloc entry  ret=0B62:058A  arg1=0000:FA0F    (init_game's 64 KB stash)
+stshAlloc entry  ret=385A:001F  arg1=0000:0014
+stshAlloc entry  ret=385A:001F  arg1=0000:001C
+stshAlloc entry  ret=385A:001F  arg1=0000:001C
+stshAlloc entry  ret=2F0B:0184  arg1=0001:1D0F
+stshAlloc entry  ret=393A:0548  arg1=0000:3650
+stshAlloc entry  ret=0E0E:0CA3  arg1=0000:C000    <- the staging buffer, from fmReadIntoHimem
+stshFree  entry  ret=0E0E:0DAF  arg1=661A:0004   <- released with segment 661A
+stshAlloc entry  ret=0B62:26D9  arg1=0000:0100   <- the palette request
+```
+
+`farmalloc(0xC000)` hands the block out as `AX=0004 DX=6618`, i.e. **segment 0x6618**, and the release is
+made with **segment 0x661A** - two paragraphs higher.  Freeing a pointer that was never allocated walks the
+far-heap list with a bogus header, which is exactly why the following 256-byte request cannot be satisfied
+even though 187 KB are free.
+
+The +2 shows up consistently (`mkp` was also seen returning `DX=6619` where `farmalloc` gave `6618`), so the
+offset comes from `stshAlloc`'s pointer construction, not from the caller: the returned `seg` is
+`farmalloc.seg + (ofs >> 4)` with an `ofs` that is not the 4 that `farmalloc` returned.
+
+Next: read `[bp-4]`/`[bp-6]` (`ofs`/`ofs_00`) inside `stshAlloc` at the `lcall mkp` for this call and
+compare with `AX=0004 DX=6618`; the fix is in how `stshAlloc` carries `ST_OFF(ST_SEG(blk))` from
+`farmalloc` into `mkp`, so the released pointer equals the allocated one and the free returns a usable
+block.
