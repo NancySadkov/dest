@@ -1015,7 +1015,7 @@ void __cdecl16far constrct_buildInfoText(int x,byte far *flag,int entityIdx,int 
            `add sp`, and the function returns immediately afterwards.  Window 0x1a8 resolves to
            2379 per audit/overlay_slots.csv: its slot 0x2a is `int 3Fh` with payload 112E, i.e.
            5943:112E = ovc24_checkStrongholds(void) - the only reachable candidate with that
-           arity (2342 is ovc18_textTypeLen, four arguments). */
+           arity (2342 is spawnLeaderParty, four arguments). */
         if ((bld->flags2 & 4) != 0) {
           ovc24_checkStrongholds();
         }

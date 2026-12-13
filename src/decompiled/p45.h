@@ -12,7 +12,7 @@ int __cdecl16far ovc45_cellBelowBlocked(int x,int y);
 uint __cdecl16far ovc45_compute1(byte bldType,int x,int y);
 uint16_t __cdecl16far ovc45_scaleTenth(uint8_t partyIndex,uint16_t arg2,uint16_t arg3);
 int __cdecl16far ovc45_rankPercent(byte partyIndex);
-int __cdecl16far ovc45_compute3(byte partyIndex);
+long __cdecl16far ovc45_compute3(byte partyIndex);
 void __cdecl16far ovc45_payFromGold(byte partyIndex,uint goldLo,int goldHi);
 uint __cdecl16far ovc45_compute4(int x,uint16_t y,uint16_t arg3);
 uint __cdecl16far ovc45_compute5(void);

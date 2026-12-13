@@ -69,8 +69,11 @@ def write_batch(mods, asm_mode=False):
     if os.path.isfile(os.path.join(BUILDSRC, "ovr.asm")):
         bat.append('E:\\BIN\\TASM.EXE /zi /m2 ovr.asm > ovr.log')
     # the original's hand-written helpers (audio hooks, XMS/EMS, rand8, INT 24h handler)
-    if os.path.isfile(os.path.join(BUILDSRC, "gameasm.asm")):
-        bat.append('E:\\BIN\\TASM.EXE /mx /m2 gameasm.asm > gameasm.log')
+    # (TASM without /m: forward jumps assemble as the original's jmp+nop pairs)
+    for name in sorted(os.listdir(BUILDSRC)):
+        if name.lower().endswith(".asm") and name.lower() != "ovr.asm" and not asm_mode:
+            stem = name[:-4]
+            bat.append('E:\\BIN\\TASM.EXE /mx %s > %s.log' % (name, stem))
     bat.append("echo done > DONE.FLG")
     with open(os.path.join(BUILDSRC, "BUILD.BAT"), "w", encoding="ascii",
               newline="\r\n") as f:

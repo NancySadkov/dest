@@ -50,9 +50,9 @@
 /* 22a6:013d -> masked_memcpy */
 /* 22bb:0020 -> draw_crossBlitUnderMouse */
 /* 22bb:0025 -> draw_flushCrossBlit */
-/* 22bb:002a -> draw_compute3 */
+/* 22bb:002a -> draw_sfxPan */
 /* 22bb:002f -> draw_textArena */
-/* 22bb:0034 -> draw_textProvidesMoreHousing */
+/* 22bb:0034 -> draw_pollConfirm */
 /* 22bb:0039 -> draw_freeRingBuffers */
 /* 22bb:003e -> draw_redrawAll */
 /* 22bb:0043 -> draw_updateRowBar */
@@ -104,7 +104,7 @@
 /* 22de:0043 -> miceUpdate */
 /* 22de:0048 -> miceSaveArea */
 /* 22e3:0025 -> init_game */
-/* 22e3:002a -> init_textFilename */
+/* 22e3:002a -> init_generateMap */
 /* 22e3:002f -> init_resetGameState */
 /* 22e3:0034 -> freeGameResources */
 /* 22e3:0039 -> chpath */
@@ -114,7 +114,7 @@
 /* 22e3:0052 -> copyProtectionCheck */
 /* 22e3:0057 -> init_grayscale_palette */
 /* 22e3:005c -> init_computeMaxSquares */
-/* 22e3:0061 -> init_seedRandomEdges */
+/* 22e3:0061 -> init_carveRivers */
 /* 22e3:0066 -> init_getMapFlags */
 /* 22e3:006b -> init_rebuildAllDirectionFlags */
 /* 22e3:0070 -> ensure_tail_slash */
@@ -146,7 +146,7 @@
 /* 22f8:0034 -> audio_isPlaying */
 /* 22f8:0039 -> fmFreeAudio */
 /* 22f8:003e -> audio_scheduleAmbient */
-/* 22f8:0043 -> ovr_midGetSequenceStatus_entry */
+/* 22f8:0043 -> audio_isMusicPlaying */
 /* 22f8:0048 -> audio_panFromX */
 /* 22f8:005c -> musInit */
 /* 22ff:0020 -> agnt_drawCursorFrame */
@@ -190,10 +190,10 @@
 /* 2315:0034 -> attact_tickDelta */
 /* 2315:0039 -> attact_updateAttractEntry */
 /* 2315:003e -> attact_statPercent */
-/* 2315:0043 -> attact_textAbnormalProgramTermination */
+/* 2315:0043 -> attact_scaleToPartyUnits */
 /* 2315:0048 -> attact_countPartyUnits */
-/* 2315:004d -> attact_compute2 */
-/* 2315:0052 -> attact_compute3 */
+/* 2315:004d -> attact_cursorWeights */
+/* 2315:0052 -> attact_squareWeights */
 /* 2315:0057 -> attact_stepRandomDir */
 /* 2315:005c -> attact_lookupSquareRecord */
 /* 2315:0061 -> attact_twoCellsClear */
@@ -251,10 +251,10 @@
 /* 2337:0098 -> stshTell */
 /* 2337:009d -> fmRewindHeapPtr */
 /* 2342:0020 -> ovc18_showLeaderView */
-/* 2342:0025 -> ovc18_checkFortressPlacement */
-/* 2342:002a -> ovc18_textTypeLen */
-/* 2342:002f -> ovc18_textArena */
-/* 2342:0034 -> ovc18_placeRandomUnit */
+/* 2342:0025 -> placeStronghold */
+/* 2342:002a -> spawnLeaderParty */
+/* 2342:002f -> isEntityAtCell */
+/* 2342:0034 -> setCellUnit */
 /* 2342:0043 -> ovc18_blitPanelIfNotRunning */
 /* 2347:0020 -> save_loadGameFile */
 /* 2347:0025 -> stSave */

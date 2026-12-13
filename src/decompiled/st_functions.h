@@ -4,22 +4,16 @@
 /* Ghidra's spelling of the compiler's long-arithmetic helpers (rtc.c).  Every call site still
    using these is unrewritten decompiler output and must become a plain C operator. */
 
-void __cdecl16far ovc07_fillTriangle(int x1,int y1,int x2,int y2,int x3,int y3,uint16_t rectSeg,brect_t *rect,uint16_t arg9,uint16_t arg10,uint16_t arg11,uint16_t arg12,uint16_t arg13,uint16_t arg14);
 int __cdecl16far constr_sampleCorner(uint16_t dx,int dy,int *cell,uint16_t arg4,uint16_t arg5);
 uint __cdecl16far constr_checkPlacement(int x,int y);
-void __cdecl16far attact_refreshAgentState(void);
-ulong * __cdecl16far attact_tickDelta(ulong *__return_storage_ptr__,ulong prevTick,uint16_t arg3);
-entity_t * __cdecl16far ovc15_spawnEntity(uint16_t x,uint16_t y,uint16_t destX,uint16_t destY,byte gindex,uint8_t animFrame,byte partyIndex,uint16_t arg8,uint16_t arg9,uint16_t arg10,uint16_t arg11);
+entity_t far * __cdecl16far ovc15_spawnEntity(uint16_t x,uint16_t y,uint16_t destX,uint16_t destY,byte gindex,uint8_t animFrame,byte partyIndex);
 uint8_t * __cdecl16far ovc15_copyTextCapitalized(char *text,uint16_t arg2,uint16_t arg3,uint16_t arg4,uint16_t arg5,uint16_t arg6,uint16_t arg7,uint16_t arg8);
-uint __cdecl16far ovc18_placeRandomUnit(int x,int y,byte bldType,byte unitType,uint16_t arg5,uint16_t arg6);
 
 void switchD_6000_3cd8__caseD_0_3(void);
-void __cdecl16far ovc40_drawLabelRow(far_t text1,far_t text2,byte row,byte term);
-void __cdecl16far ovc40_fadePaletteToBlack(far_t palette);
 void __cdecl16far ovc41_closeMenu(void);
 uint16_t __cdecl16far ovc42_waitForInput(byte timeoutTicks);
 void __cdecl16far getcache(bool updateFile);
-int __cdecl16far ovc45_compute9(char far *dest,char far *src,char far *font,uint maxWidth,
+char far * __cdecl16far ovc45_compute9(char far *dest,char far *src,char far *font,uint maxWidth,
                                char mode);
 void __cdecl16far constrct_buildInfoText(int x,byte far *flag,int entityIdx,int arg4,int arg5,
                                          int arg6);

@@ -1,514 +1,379 @@
 /*
- * ovc32_heap.c - recovered from STRONG.EXE
- * memory block: OVC32_heap.c
- * range: 6316:0000 - 6316:06ff
- * functions: 10
+ * ovc32_heap.c - the stash heap: a paragraph-granular allocator over one big far block.
+ * original: 6316:0000 - 6316:06ff (10 functions)
+ *
+ * heapInit grabs everything left in the far heap.  The arena [HeapMin, HeapMax) is a chain of
+ * blocks laid out back to back; each starts on a paragraph with a header (heapblk_t) and the
+ * caller's bytes begin at offset 4 of that paragraph, so every pointer handed out is seg:0004.
+ *
+ * A block records the segment of the block before it: in `prevUsed` while allocated (a non-zero
+ * value marks the block as in use) and in `prevFree` while free (that word lies inside the user
+ * bytes, so it is only valid for free blocks).  The first block is its own predecessor.
+ *
+ * heapAlloc places a block low (first fit, below HeapPtr); heapMalloc, used by the resource
+ * cache, places it as high as possible (last fit, carved off the top of the block) and lowers
+ * HeapPtr to the lowest cached block.
  */
 #include "recovered.h"
+
+typedef struct heapblk {
+  unsigned size;            /* +0: length in paragraphs, header included */
+  unsigned prevUsed;        /* +2: allocated: the previous block's segment; 0 = free */
+  unsigned pad[2];          /* +4: start of the caller's bytes */
+  unsigned prevFree;        /* +8: free: the previous block's segment */
+} heapblk_t;
+
+/* The header of the block at paragraph `seg`. */
+#define BLK(seg)        ((heapblk_t far *)MK_FP(seg, 0))
+
+/* Paragraphs for an allocation of `nbytes`: the 4-byte header, rounded up. */
+#define PARAGRAPHS(nbytes) ((unsigned)(((nbytes) + 0x13) >> 4))
+
+/* The caller's pointer for the block at paragraph `seg` (seg:0004), built the way <dos.h>'s
+   MK_FP does it. */
+#define USER_PTR(seg)   ((void far *)((char _seg *)(seg) + (char near *)4))
+
+#define HEAP_COPY_CHUNK 0xFF00u
 
 
 /* 6316:0000 */
 
-bool __cdecl16far heapIsBadPtr(far_t ptr)
-
+/* Nonzero (after reporting it) unless `block` is a seg:0004 pointer inside the arena. */
+char heapIsBadPtr(void far *block)
 {
-  bool isValid;             /* whether the block passes the checks */
-  
-  if (((ptr.ofs == 4) && (HeapMin <= ptr.seg)) && (ptr.seg < HeapMax)) {
-    isValid = false;
-  }
-  else {
-    biosReadKey();
-    printf("Bad Pointer %lx \r",ptr.seg);
-    biosReadKey();
-    isValid = true;
-  }
-  return isValid;
-}
+  unsigned seg;
 
+  seg = FP_SEG(block);
+  if (FP_OFF(block) != 4 || seg < HeapMin || seg >= HeapMax) {
+    biosReadKey();
+    printf("Bad Pointer %lx \r", seg);
+    biosReadKey();
+    return 1;
+  }
+  return 0;
+}
 
 
 /* 6316:0039 */
 
-void __cdecl16far
-heapMemmove(uint8_t *dstOfs,uint16_t dstSeg,uint8_t *srcOfs,uint16_t srcSeg,uint countLo,int countHi)
-
+/* memmove of `count` bytes between far blocks larger than a segment, in chunks of 0xFF00. */
+void heapMemmove(char far *dst, char far *src, unsigned long count)
 {
-  uint32_t *dstPtr;         /* ovr_mkp's result for the destination */
-  uint32_t *srcPtr;         /* ovr_mkp's result for the source */
-  uint16_t dxVal;         /* the value the image carries in DX */
-  uint16_t dstSegTmp;       /* DX, the destination segment */
-  uint16_t srcSegTmp;       /* a copy of it for the source side */
-  uint16_t siArg;           /* the value the image leaves in SI */
-  uint count;
-  
-  for (; (dstSegTmp = dxVal, countLo != 0 || (srcSeg != 0)); srcSeg = srcSeg - count) {
-    dstPtr = mkp((uint32_t *)dstOfs,dstSeg,siArg);
-    srcSegTmp = dstSegTmp;
-    srcPtr = mkp((uint32_t *)srcOfs,(*(uint16_t *)((uint8_t *)&(srcOfs) + 2)),siArg);
-    if ((countLo != 0) || (count = srcSeg, 0xff00 < srcSeg)) {
-      count = 0xff00;
-    }
-    dxVal = srcSegTmp;
-    _fmemmove((char far *)MK_FP(dstSegTmp,dstPtr),(char far *)MK_FP(srcSegTmp,srcPtr),count);
-    dstOfs = (uint8_t *)((int)dstPtr + count);
-    srcOfs = (uint8_t *)CONCAT22(srcSegTmp,(uint8_t *)((int)srcPtr + count));
-    countLo = countLo - (srcSeg < count);
-    dstSeg = dstSegTmp;
-  }
-  return;
-}
+  unsigned n;
 
+  while (count > 0) {
+    dst = mkp(dst);
+    src = mkp(src);
+    if (count > HEAP_COPY_CHUNK) {
+      n = HEAP_COPY_CHUNK;
+    } else {
+      n = (unsigned)count;
+    }
+    _fmemmove(dst, src, n);
+    dst += n;
+    src += n;
+    count -= n;
+  }
+}
 
 
 /* 6316:00b1 */
 
-void __cdecl16far heapInit(void)
-
+/* Take all remaining far memory as the arena, as one free block. */
+void heapInit(void)
 {
-  uint32_t core;
-  far_t *blk;
-  uint16_t coreSeg;
-  uint16_t coreSize;
+  void far *core;
+  unsigned arena;
 
-  /* 6316:00b1..0120.  The original reserves everything left above the program:
-
-        00B7 lcall 0,0x1412            ; coreleft()
-        00BC sub ax,4 / sbb dx,0
-        00C2 push dx / push ax
-        00C4 lcall 0,0x1842            ; farmalloc(nbytes) -> DX:AX
-        00CC mov [bp-2],dx             ; the block's segment
-        00D8 mov ax,[bp-2] / inc ax
-        00DC mov [0x9264],ax           ; HeapMin = segment + 1
-        00DF mov es,[bp-6] / 00E2 mov ax,es:[0] / 00E6 dec ax
-        00E7 mov es,[0x9264] / 00EB mov es:[0],ax   ; HeapMin->size = coreSize - 1
-        00F3 mov es:[2],0              ; HeapMin->next = 0
-        00FE mov ax,[0x9264] / 0101 mov es:[8],ax   ; HeapMin->self = HeapMin
-        010C add ax,es:[0] / 0111 mov [0x9262],ax   ; HeapMax = HeapMin + size
-        0117 mov [0x9266],ax           ; HeapPtr = HeapMax
-        011A mov byte ptr [0x61b0],1   ; HeapReady = 1
-
-     The recovered form lost ES (writing `*(int *)0x0 = *(int *)0x0 - 1`, i.e. 0000:0000 - the
-     divide-error vectors) and took HeapMin from an uninitialised `stackTop`, so the stash heap was
-     never described correctly.  The block header is {size at +0, next at +2, self at +8}. */
-  core = (uint32_t)coreleft((long *)&core);
-  core = core - 4;
-  blk = farmalloc((far_t *)core,0);
-  coreSeg = SEG_OF(blk);
-  HeapMin = coreSeg + 1;
-  coreSize = *(uint16_t far *)MK_FP(coreSeg,0);
-  *(uint16_t far *)MK_FP(HeapMin,0) = coreSize - 1;
-  *(uint16_t far *)MK_FP(HeapMin,2) = 0;
-  *(uint16_t far *)MK_FP(HeapMin,8) = HeapMin;
-  HeapMax = HeapMin + *(uint16_t far *)MK_FP(HeapMin,0);
+  core = farmalloc(coreleft() - 4);
+  arena = FP_SEG(core);
+  HeapMin = FP_SEG(core) + 1;
+  BLK(HeapMin)->size = BLK(arena)->size - 1;    /* the farmalloc arena header's length */
+  BLK(HeapMin)->prevUsed = 0;
+  BLK(HeapMin)->prevFree = HeapMin;
+  HeapMax = HeapMin + BLK(HeapMin)->size;
   HeapPtr = HeapMax;
   HeapReady = 1;
-  return;
 }
-
 
 
 /* 6316:0121 */
 
-uint16_t __cdecl16far heapValidate(int entry)
-
+/* The block after `entry` (the first block for 0), or 0 at the end of the arena or when the
+   chain is corrupt (reported). */
+unsigned heapValidate(unsigned entry)
 {
-  uint16_t blockEnd;        /* the block's end offset, validated against the heap */
-  uint16_t blockSize;
+  unsigned next;
+  unsigned seg;
+  unsigned size;
+  unsigned prevUsed;
+  unsigned prevFree;
 
-  /* 6316:0121..01B8.  The original reads the block's size through ES = entry:
-
-        0129 mov si,[bp+6] / 012C or si,si / jne 0136
-        0130 mov ax,[0x9264]                    ; entry 0 -> HeapMin
-        0136 mov es,si / 0138 mov ax,si / 013A add ax,es:[0]   ; blockEnd = entry + size
-        013F mov di,ax / 0141 cmp di,[0x9262] / jne 014b       ; == HeapMax -> 0
-        014B cmp di,[0x9264] / jb 0157
-        0151 cmp di,[0x9262] / jbe 01b3                         ; in range -> return blockEnd
-        0157 .. printf("Str ...") / biosReadKey() / printf("Bad heap ...") / biosReadKey() -> 0
-
-     The recovered form read the size as `*(int *)0x0`, i.e. through segment 0 - the IVT - instead of
-     the block, so every walk computed a nonsense next block and the stash heap could never satisfy an
-     allocation. */
-  blockEnd = HeapMin;
-  if (entry != 0) {
-    blockSize = *(uint16_t far *)MK_FP(entry,0);
-    blockEnd = entry + blockSize;
-    if (blockEnd == HeapMax) {
-      blockEnd = 0;
-    }
-    else if ((blockEnd < HeapMin) || (HeapMax < blockEnd)) {
-      printf("Str %x %x  \r",entry,blockSize);
-      biosReadKey();
-      printf("Bad heap @%x S%x Z%x P%x  \r",entry,blockSize,
-             *(uint16_t far *)MK_FP(entry,2),*(uint16_t far *)MK_FP(entry,8));
-      biosReadKey();
-      blockEnd = 0;
-    }
+  if (entry == 0) {
+    return HeapMin;
   }
-  return blockEnd;
+  next = entry + BLK(entry)->size;
+  if (next == HeapMax) {
+    return 0;
+  }
+  if (next < HeapMin || next > HeapMax) {
+    printf("Str %x %x  \r", entry, BLK(entry)->size, next);
+    biosReadKey();
+    seg = entry;
+    size = BLK(seg)->size;
+    prevUsed = BLK(seg)->prevUsed;
+    prevFree = BLK(seg)->prevFree;
+    printf("Bad heap @%x S%x Z%x P%x  \r", seg, size, prevUsed, prevFree);
+    biosReadKey();
+    return 0;
+  }
+  return next;
 }
-
 
 
 /* 6316:01b9 */
 
-void __cdecl16far heapFreeSub(uint16_t entry)
-
+/* Tell the block after `entry` that `entry` now precedes it. */
+void heapFreeSub(unsigned entry)
 {
-  uint16_t nextBlk;         /* heapValidate(entry): the block after this one */
+  unsigned next;
 
-  /* 6316:01B9..01EC:
-
-        01BE mov di,[bp+6] / 01C1 push di / call heapValidate    ; si = next block
-        01CB or si,si / je 01e9                                  ; invalid -> return
-        01CF mov es,si / 01D1 cmp word ptr es:[2],0               ; next->next == 0 ?
-        01D9 mov es,si / 01DB mov word ptr es:[8],di              ; next->self = entry
-        01E2 mov es,si / 01E4 mov word ptr es:[2],di              ; else next->next = entry
-
-     The recovered form read and wrote `_DATA + 2` and `__C0_ASM_CopyRight + 4` - DGROUP offsets and a
-     code label - where the original uses ES = next block. */
-  nextBlk = heapValidate((int)entry);
-  if (nextBlk != 0) {
-    if (*(uint16_t far *)MK_FP(nextBlk,2) == 0) {
-      *(uint16_t far *)MK_FP(nextBlk,8) = entry;
-    }
-    else {
-      *(uint16_t far *)MK_FP(nextBlk,2) = entry;
+  next = heapValidate(entry);
+  if (next != 0) {
+    if (BLK(next)->prevUsed == 0) {
+      BLK(next)->prevFree = entry;
+    } else {
+      BLK(next)->prevUsed = entry;
     }
   }
-  return;
 }
 
 
-
 /* 6316:01ed */
-uint32_t * __cdecl16far heapAlloc(uint32_t *retStorage,uint32_t nbytes)
 
+/* First fit below HeapPtr; NULL when nothing fits. */
+void far *heapAlloc(long nbytes)
 {
-  uint16_t needP;           /* di: paragraphs needed, (nbytes + 0x13) >> 4 */
-  uint16_t entry;           /* si: the block being examined */
-  uint16_t nextBlk;         /* [bp-4]: block->next (+2) */
-  uint16_t sizeBlk;         /* [bp-2]: block->size (+0) */
+  unsigned need;
+  unsigned entry;
+  unsigned size;
+  unsigned prevUsed;
 
-  /* 6316:01ED..02A3, instruction for instruction:
-
-        01F5 mov dx,[bp+8] / mov ax,[bp+6] / 01FB add ax,0x13 / adc dx,0
-        0201 mov cl,4 / 0203 lcall 0,0xa93        ; >> 4  -> paragraphs
-        0208 mov di,ax                            ; needP
-        020A xor si,si                            ; entry = 0
-        020C push si / call heapValidate          ; entry = heapValidate(entry)
-        0221 cmp si,[0x9266] / jb 022d            ; entry >= HeapPtr -> 0
-        022D mov es,si / mov ax,es:[2]            ; nextBlk  (block->next)
-        0236 mov es,si / mov ax,es:[0]            ; sizeBlk  (block->size)
-        023F cmp [bp-4],0 / jne 020c              ; block in use -> next
-        0245 cmp di,[bp-2] / ja 020c              ; too small -> next
-        024A mov es,si / mov es:[0],di            ; block->size = needP
-        0251 mov es,si / mov ax,es:[8] / mov es:[2],ax   ; block->next = block->self
-        025D cmp di,[bp-2] / jae 0296             ; exact fit -> done
-        0262 mov ax,si / add ax,di / mov es,ax / mov es:[0],dx  ; new->size = size - needP
-        0272 .. mov es:[2],0 / 027F .. mov es:[8],si            ; new->next = 0, new->self = entry
-        028A mov ax,si / add ax,di / call heapFreeSub           ; free the remainder
-        0296 mov dx,si / mov ax,4                 ; return segment:offset = entry:4
-
-     The recovered form dereferenced those block fields through segment 0 (`*(T *)0x0`,
-     `_DATA + 2`, `__C0_ASM_CopyRight + 4`) because ES had been lost, so the stash heap read
-     and wrote the IVT instead of the block headers. */
-  needP = (uint16_t)((nbytes + 0x13) >> 4);
+  need = PARAGRAPHS(nbytes);
   entry = 0;
   for (;;) {
-    entry = heapValidate((int)entry);
+    entry = heapValidate(entry);
     if (entry == 0) {
-      return (uint32_t *)0x0;
+      return NULL;
     }
     if (entry >= HeapPtr) {
-      return (uint32_t *)0x0;
+      return NULL;
     }
-    nextBlk = *(uint16_t far *)MK_FP(entry,2);
-    sizeBlk = *(uint16_t far *)MK_FP(entry,0);
-    if (nextBlk != 0) {
-      continue;
+    prevUsed = BLK(entry)->prevUsed;
+    size = BLK(entry)->size;
+    if (prevUsed == 0 && need <= size) {
+      BLK(entry)->size = need;
+      BLK(entry)->prevUsed = BLK(entry)->prevFree;
+      if (need < size) {
+        BLK(entry + need)->size = size - need;
+        BLK(entry + need)->prevUsed = 0;
+        BLK(entry + need)->prevFree = entry;
+        heapFreeSub(entry + need);
+      }
+      return USER_PTR(entry);
     }
-    if (needP > sizeBlk) {
-      continue;
-    }
-    *(uint16_t far *)MK_FP(entry,0) = needP;
-    *(uint16_t far *)MK_FP(entry,2) = *(uint16_t far *)MK_FP(entry,8);
-    if (needP >= sizeBlk) {
-      return (uint32_t *)MK_FP(entry,4);
-    }
-    *(uint16_t far *)MK_FP(entry + needP,0) = sizeBlk - needP;
-    *(uint16_t far *)MK_FP(entry + needP,2) = 0;
-    *(uint16_t far *)MK_FP(entry + needP,8) = entry;
-    heapFreeSub((uint16_t)(entry + needP));
-    return (uint32_t *)MK_FP(entry,4);
   }
 }
 
 
 /* 6316:02a4 */
-long * __cdecl16far heapRealloc(long *retStorage,long block,long nbytes)
 
+/* Resize `block` in place when it shrinks or the following block is free and large enough;
+   otherwise move it to a first-fit block below HeapPtr.  NULL when it cannot be done. */
+void far *heapRealloc(void far *block, long nbytes)
 {
-  far_t old;                /* the caller's block, as a far pointer */
-  uint16_t needP;           /* di: (nbytes + 0x13) >> 4 */
-  uint16_t seg;             /* [bp-8]: the block's segment */
-  uint16_t size;            /* [bp-0xa]: block->size */
-  uint16_t nextSize;        /* [bp-0xc]: the following block's size */
-  uint16_t entry;           /* si: the heapValidate walk */
-  uint16_t nextBlk;         /* [bp-6] */
-  uint16_t blk2;            /* [bp-4] */
-  uint16_t minP;            /* [bp-2] */
-  uint32_t count;
+  unsigned need;
+  unsigned copyParas;
+  unsigned freeSize;
+  unsigned freePrevUsed;
+  unsigned seg;
+  unsigned size;
+  unsigned nextSize;
+  unsigned entry;
 
-  /* 6316:02A4..04E9:
-
-       02AC push [bp+8] / push [bp+6] / call heapIsBadPtr / 02B9 or al,al / je 02c4
-       02C4 dx=[bp+0xc] / ax=[bp+0xa] / add ax,0x13 / adc dx,0 / cl=4 / lcall 0,0xa93   ; needP
-       02D9 mov [bp-8],ax                  ; seg = block.seg
-       02DF mov es,[bp-8] / mov ax,es:[0] / mov [bp-0xa],ax     ; size
-       02E9 cmp di,[bp-0xa] / jne 02f7     ; equal -> return the block unchanged
-       02F7 cmp di,[bp-0xa] / jae 0378     ; smaller -> shrink, larger -> grow
-       shrink: 02FC if the following block is free ((seg+size)->next == 0)
-                   030C (seg+needP)->size = (size-needP) + next->size
-                   032C else (seg+needP)->size = size-needP
-               033D (seg+needP)->next = 0 / 0355 (seg+needP)->self = seg
-               035A block->size = needP / 0362 heapFreeSub(seg+needP) / return block
-       grow:   0378 nextSize = (seg+size)->size
-               0387 if (seg+size)->next == 0 and size+nextSize >= needP
-               03A1 block->size = needP
-               03A9 if size+nextSize > needP
-                     03B3 (seg+needP)->size = size+nextSize-needP
-                     03CE ->next = 0 / 03DF ->self = seg / 03E4 heapFreeSub(seg+needP)
-               03F3 else heapFreeSub(seg) / return block
-       else:   0406 walk heapValidate for a block with next == 0 and size >= needP,
-               split it (0447..0497), then copy min(size,needP)*16-4 bytes
-               (049D..04CD) and heapFree the old block (04D0), returning seg:4.
-
-     The recovered form did all of this through segment 0 (`*(long *)0x0`, `*(int *)0x0`,
-     `_DATA + 2`, `__C0_ASM_CopyRight + 4`), so the IVT was read and written throughout. */
-  old.ofs = (uint16_t)block;
-  old.seg = (uint16_t)((uint32_t)block >> 16);
-  if (heapIsBadPtr(old)) {
-    return (long *)0x0;
+  if (heapIsBadPtr(block)) {
+    return NULL;
   }
-  needP = (uint16_t)((nbytes + 0x13) >> 4);
-  seg = old.seg;
-  size = *(uint16_t far *)MK_FP(seg,0);
-  if (needP == size) {
-    return (long *)block;
+  need = PARAGRAPHS(nbytes);
+  seg = FP_SEG(block);
+  size = BLK(seg)->size;
+  if (need == size) {
+    return block;
   }
-  if (needP < size) {
-    if (*(uint16_t far *)MK_FP(seg + size,2) == 0) {
-      *(uint16_t far *)MK_FP(seg + needP,0) =
-           (uint16_t)((size - needP) + *(uint16_t far *)MK_FP(seg + size,0));
+  if (need < size) {
+    /* shrink: the tail becomes free, merged with a free block after it */
+    if (BLK(seg + size)->prevUsed == 0) {
+      BLK(seg + need)->size = size - need + BLK(seg + size)->size;
+    } else {
+      BLK(seg + need)->size = size - need;
     }
-    else {
-      *(uint16_t far *)MK_FP(seg + needP,0) = (uint16_t)(size - needP);
-    }
-    *(uint16_t far *)MK_FP(seg + needP,2) = 0;
-    *(uint16_t far *)MK_FP(seg + needP,8) = seg;
-    *(uint16_t far *)MK_FP(seg,0) = needP;
-    heapFreeSub((uint16_t)(seg + needP));
-    return (long *)block;
+    BLK(seg + need)->prevUsed = 0;
+    BLK(seg + need)->prevFree = seg;
+    BLK(seg)->size = need;
+    heapFreeSub(seg + need);
+    return block;
   }
-  nextSize = *(uint16_t far *)MK_FP(seg + size,0);
-  if ((*(uint16_t far *)MK_FP(seg + size,2) == 0) &&
-      ((uint16_t)(size + nextSize) >= needP)) {
-    *(uint16_t far *)MK_FP(seg,0) = needP;
-    if ((uint16_t)(size + nextSize) > needP) {
-      *(uint16_t far *)MK_FP(seg + needP,0) = (uint16_t)((size + nextSize) - needP);
-      *(uint16_t far *)MK_FP(seg + needP,2) = 0;
-      *(uint16_t far *)MK_FP(seg + needP,8) = seg;
-      heapFreeSub((uint16_t)(seg + needP));
-    }
-    else {
+  /* grow into a free block that follows */
+  nextSize = BLK(seg + size)->size;
+  if (BLK(seg + size)->prevUsed == 0 && size + nextSize >= need) {
+    BLK(seg)->size = need;
+    if (size + nextSize > need) {
+      BLK(seg + need)->size = size + nextSize - need;
+      BLK(seg + need)->prevUsed = 0;
+      BLK(seg + need)->prevFree = seg;
+      heapFreeSub(seg + need);
+    } else {
       heapFreeSub(seg);
     }
-    return (long *)block;
+    return block;
   }
+  /* move */
   entry = 0;
   for (;;) {
-    entry = heapValidate((int)entry);
+    entry = heapValidate(entry);
     if (entry == 0) {
-      return (long *)0x0;
+      return NULL;
     }
     if (entry >= HeapPtr) {
-      return (long *)0x0;
+      return NULL;
     }
-    nextBlk = *(uint16_t far *)MK_FP(entry,2);
-    blk2 = *(uint16_t far *)MK_FP(entry,0);
-    if (nextBlk != 0) continue;
-    if (needP > blk2) continue;
-    break;
+    freePrevUsed = BLK(entry)->prevUsed;
+    freeSize = BLK(entry)->size;
+    if (freePrevUsed == 0 && need <= freeSize) {
+      BLK(entry)->size = need;
+      BLK(entry)->prevUsed = BLK(entry)->prevFree;
+      if (need < freeSize) {
+        BLK(entry + need)->size = freeSize - need;
+        BLK(entry + need)->prevUsed = 0;
+        BLK(entry + need)->prevFree = entry;
+        heapFreeSub(entry + need);
+      } else {
+        heapFreeSub(entry);
+      }
+      copyParas = size < need ? size : need;
+      heapMemmove(USER_PTR(entry), block, ((long)copyParas << 4) - 4);
+      heapFree(block);
+      return USER_PTR(entry);
+    }
   }
-  *(uint16_t far *)MK_FP(entry,0) = needP;
-  *(uint16_t far *)MK_FP(entry,2) = *(uint16_t far *)MK_FP(entry,8);
-  if (needP >= blk2) {
-    heapFreeSub(entry);
-  }
-  else {
-    *(uint16_t far *)MK_FP(entry + needP,0) = (uint16_t)(blk2 - needP);
-    *(uint16_t far *)MK_FP(entry + needP,2) = 0;
-    *(uint16_t far *)MK_FP(entry + needP,8) = entry;
-    heapFreeSub((uint16_t)(entry + needP));
-  }
-  minP = (size < needP) ? size : needP;
-  count = ((uint32_t)minP << 4) - 4;
-  _fmemcpy(MK_FP(entry,4),MK_FP(old.seg,old.ofs),count);
-  heapFree(old);
-  return (long *)MK_FP(entry,4);
 }
 
 
 /* 6316:04ec */
-far_t * __cdecl16far heapMalloc(far_t *retStorage,uint32_t nbytes)
 
+/* Last fit: the top `need` paragraphs of the highest free block that is large enough.
+   HeapPtr follows the lowest block handed out.  NULL when nothing fits. */
+void far *heapMalloc(long nbytes)
 {
-  uint16_t needP;           /* [bp-2]: (nbytes + 0x13) >> 4 */
-  uint16_t entry;           /* si: heapValidate walk */
-  uint16_t best;            /* di: the last block that fits */
-  uint16_t nextBlk;         /* [bp-6]: block->next */
-  uint16_t sizeBlk;         /* [bp-8]: block->size */
-  uint16_t blkSize;         /* [bp-4]: the chosen block's size */
-  uint16_t selfSeg;         /* [bp-0xa]: the chosen block's +8 word */
+  unsigned need;
+  unsigned blkSize;
+  unsigned prevUsed;
+  unsigned size;
+  unsigned prev;
+  unsigned entry;
+  unsigned best;
 
-  /* 6316:04EC..05A9:
-
-        04FA add ax,0x13 / adc dx,0 / 0500 mov cl,4 / 0502 lcall 0,0xa93   ; needP
-        050A xor si,si / 050C xor di,di                                    ; entry = best = 0
-        050E push si / call heapValidate / 0516 mov si,ax / 051A je 0542
-        051C mov es,si / mov ax,es:[2] / mov [bp-6],ax                     ; next
-        0525 mov es,si / mov ax,es:[0] / mov [bp-8],ax                     ; size
-        052E cmp [bp-6],0 / jne 050e                                       ; in use -> next
-        0534 mov ax,[bp-2] / cmp ax,[bp-8] / ja 050e                       ; too small -> next
-        053C mov di,si                                                     ; best = entry
-        0542 or di,di / jne 054c                                           ; none -> return 0
-        054C mov es,di / mov ax,es:[0] / mov [bp-4],ax                     ; blkSize
-        0555 mov es,di / mov ax,es:[8] / mov [bp-0xa],ax                   ; self
-        055E mov ax,[bp-2] / cmp ax,[bp-4] / jae 057d                      ; exact -> no split
-        0566 mov es,di / sub ax,[bp-2] / mov es:[0],ax                     ; best->size = blkSize-needP
-        0572 mov [bp-0xa],di / 0575 add di,ax                              ; self = best, best += remainder
-        057D mov es,di / mov ax,[bp-2] / mov es:[0],ax                     ; best->size = needP
-        0586 mov es,di / mov ax,[bp-0xa] / mov es:[2],ax                   ; best->next = self
-        058F push di / call heapFreeSub(best)
-        0597 cmp di,[0x9266] / jae 05a1 / 059D mov [0x9266],di             ; HeapPtr
-        05A1 mov dx,di / mov ax,4                                          ; return best:4
-
-     The recovered form selected through `*(long *)0x0` / `_DATA + 2`, i.e. segment 0, so the walk and
-     the split both corrupted the IVT.  Note this allocator hands out the *end* of a split block, which
-     is why it returns `best:4` after advancing `best`. */
-  needP = (uint16_t)((nbytes + 0x13) >> 4);
+  need = PARAGRAPHS(nbytes);
   entry = 0;
   best = 0;
   for (;;) {
-    entry = heapValidate((int)entry);
-    if (entry == 0) break;
-    nextBlk = *(uint16_t far *)MK_FP(entry,2);
-    sizeBlk = *(uint16_t far *)MK_FP(entry,0);
-    if (nextBlk != 0) continue;
-    if (needP > sizeBlk) continue;
-    best = entry;
+    entry = heapValidate(entry);
+    if (entry == 0) {
+      break;
+    }
+    prevUsed = BLK(entry)->prevUsed;
+    size = BLK(entry)->size;
+    if (prevUsed == 0 && need <= size) {
+      best = entry;
+    }
   }
   if (best == 0) {
-    return (far_t *)0x0;
+    return NULL;
   }
-  blkSize = *(uint16_t far *)MK_FP(best,0);
-  selfSeg = *(uint16_t far *)MK_FP(best,8);
-  if (needP < blkSize) {
-    *(uint16_t far *)MK_FP(best,0) = blkSize - needP;
-    selfSeg = best;
-    best = (uint16_t)(best + (blkSize - needP));
+  blkSize = BLK(best)->size;
+  prev = BLK(best)->prevFree;
+  if (need < blkSize) {
+    BLK(best)->size = blkSize - need;
+    prev = best;
+    best += blkSize - need;
   }
-  *(uint16_t far *)MK_FP(best,0) = needP;
-  *(uint16_t far *)MK_FP(best,2) = selfSeg;
+  BLK(best)->size = need;
+  BLK(best)->prevUsed = prev;
   heapFreeSub(best);
   if (best < HeapPtr) {
     HeapPtr = best;
   }
-  return (far_t *)MK_FP(best,4);
+  return USER_PTR(best);
 }
 
 
 /* 6316:05aa */
 
-void __cdecl16far heapValidateAll(void)
-
+/* Walk the whole chain (heapValidate reports corruption) and list the free blocks. */
+void heapValidateAll(void)
 {
-  uint16_t entry;
-  
+  unsigned size;
+  unsigned prevFree;
+  unsigned entry;
+  unsigned prevUsed;
+
   entry = 0;
-  while( true ) {
+  for (;;) {
     entry = heapValidate(entry);
-    if (entry == 0) break;
-    if (*(int *)((int)(uint32_t *)&_DATA + 2) == 0) {
-      printf("@%x S%x Z%x P%x  \r");
+    if (entry == 0) {
+      break;
+    }
+    size = BLK(entry)->size;
+    prevUsed = BLK(entry)->prevUsed;
+    prevFree = BLK(entry)->prevFree;
+    if (prevUsed == 0) {
+      printf("@%x S%x Z%x P%x  \r", entry, size, prevUsed, prevFree);
       biosReadKey();
     }
   }
-  return;
 }
-
 
 
 /* 6316:0600 */
 
-void __cdecl16far heapFree(far_t ptr)
-
+/* Release `block`, merging it with a free block after and a free block before it. */
+void heapFree(void far *block)
 {
-  uint16_t freeSeg;         /* the block's segment (si after mkp) */
-  uint16_t size;            /* di: the coalesced size */
-  uint16_t nextBlk;         /* [bp-2]: the block's free-list link */
-  uint16_t linkSeg;         /* the segment the free list is relinked to */
+  unsigned prev;
+  unsigned seg;
+  unsigned size;
 
-  /* 6316:0600..06C6, step by step:
-
-        0608 push [bp+8] / push [bp+6] / call heapIsBadPtr / 0615 or al,al / je 061c
-        061C push [bp+8] / push [bp+6] / lcall 0xe0,0x25        ; mkp(ptr) -> DX:AX
-        062A mov si,dx                                          ; freeSeg = normalised segment
-        062C mov es,si / mov di,es:[0]                          ; size    = block->size
-        0633 mov es,si / mov ax,es:[2] / mov [bp-2],ax          ; nextBlk = block->next
-        063C cmp [bp-2],0 / jne 065b                            ; already free -> report
-        0642 printf("%lx already free") / biosReadKey() / return
-        065B mov ax,si / add ax,di / cmp ax,[0x9262] / jae 067e ; size merge only below HeapMax
-        066B mov es,ax / cmp word ptr es:[2],0 / jne 067e       ; and the next block is free
-        0679 add di,es:[0]                                      ; size += next->size
-        067E cmp [bp-2],si / je 06a2                            ; next == self -> no below merge
-        0683 mov es,[bp-2] / cmp word ptr es:[2],0 / jne 06a2   ; next->next != 0 -> no merge
-        068E add di,es:[0]                                      ; size += next->size
-        0696 mov si,[bp-2] / 0699 mov es,si / mov ax,es:[8] / mov [bp-2],ax
-        06A2 mov es,si / mov ax,[bp-2] / mov es:[8],ax          ; block->self = link
-        06AB mov es,si / mov word ptr es:[2],0                  ; block->next = 0
-        06B4 mov es,si / mov word ptr es:[0],di                 ; block->size = size
-        06BB push si / call heapFreeSub
-
-     The recovered form read and wrote the header through segment 0 (`*(int *)0x0`) and through
-     `_DATA + 2` / `__C0_ASM_CopyRight + 4`, and never assigned `freeSeg` at all.  `mkp` normalises a
-     far pointer onto offset 0..15, so the segment it yields is `seg + (ofs >> 4)`. */
-  if (heapIsBadPtr(ptr)) {
+  if (heapIsBadPtr(block)) {
     return;
   }
-  freeSeg = (uint16_t)(ptr.seg + (ptr.ofs >> 4));
-  size = *(uint16_t far *)MK_FP(freeSeg,0);
-  nextBlk = *(uint16_t far *)MK_FP(freeSeg,2);
-  if (nextBlk == 0) {
-    printf("%lx already free \r",ptr.ofs,ptr.seg);
+  seg = FP_SEG(mkp(block));
+  size = BLK(seg)->size;
+  prev = BLK(seg)->prevUsed;
+  if (prev == 0) {
+    printf("%lx already free \r", block);
     biosReadKey();
     return;
   }
-  if ((freeSeg + size < HeapMax) && (*(uint16_t far *)MK_FP(freeSeg + size,2) == 0)) {
-    size = (uint16_t)(size + *(uint16_t far *)MK_FP(freeSeg + size,0));
+  if (seg + size < HeapMax && BLK(seg + size)->prevUsed == 0) {
+    size += BLK(seg + size)->size;
   }
-  linkSeg = nextBlk;
-  if ((nextBlk != freeSeg) && (*(uint16_t far *)MK_FP(nextBlk,2) == 0)) {
-    size = (uint16_t)(size + *(uint16_t far *)MK_FP(nextBlk,0));
-    linkSeg = *(uint16_t far *)MK_FP(nextBlk,8);
-    freeSeg = nextBlk;
+  if (prev != seg && BLK(prev)->prevUsed == 0) {
+    size += BLK(prev)->size;
+    seg = prev;
+    prev = BLK(seg)->prevFree;
   }
-  *(uint16_t far *)MK_FP(freeSeg,8) = linkSeg;
-  *(uint16_t far *)MK_FP(freeSeg,2) = 0;
-  *(uint16_t far *)MK_FP(freeSeg,0) = size;
-  heapFreeSub(freeSeg);
-  return;
+  BLK(seg)->prevFree = prev;
+  BLK(seg)->prevUsed = 0;
+  BLK(seg)->size = size;
+  heapFreeSub(seg);
 }
-
-

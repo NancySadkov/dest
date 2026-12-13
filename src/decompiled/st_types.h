@@ -26,6 +26,10 @@ struct far_t {
     uint16_t seg;
 };
 
+/* The far pointer held in far_t `v`, as an lvalue of type `T far *` (the original declared
+   these globals as plain far pointers). */
+#define FAR_T_AS(T, v) (*(T far * far *)&(v))
+
 struct ui_menu_t {
     struct far_t title; /* dialog title entry */
     struct far_t items[3]; /* selectable menu entries */
@@ -50,7 +54,7 @@ typedef int int16_t;
 struct agntG_t { /* generic agent data, which can be shared by several agents */
     byte ai; /* 0 = player controlled, 1 = computer */
     byte type;
-    sbyte nanims;
+    uint8_t nanims; /* number of animation definitions in anms */
     struct spr_t far *sprs[6]; /* sprite stash handles */
     sbyte extents[3][3]; /* three (left,right,height) triples, one per draw path */
     char far *name;
@@ -82,14 +86,14 @@ struct agntG_t { /* generic agent data, which can be shared by several agents */
     uint8_t wpnAmmo; /* GUESS: last byte of the class record, directly after the wpn_name far pointer (+0x90..0x93); holds 0x14 (20) in all five live class records, consistent with a per-class ammunition count. No code reads or writes it. */
 };
 
-struct spr_t {
-    struct anm_t far *anm; /* animation table for this sprite */
-    struct far_t frames[43]; /* far pointers to the 43 frame records */
+struct spr_t { /* one sprite set (0xb0 bytes), indexed by animation id (anm_t.frmid) */
+    struct anm_t far *anms[22]; /* the animation definition of each id, 0 if unused */
+    struct frm_t far *frames[22]; /* each id's frame chain; stash handles once stored */
 };
 
 struct agnt_t {
-    uint16_t x; /* map x */
-    uint16_t y; /* map y */
+    int16_t x; /* map x (signed: compared with jl/jg, clamped at 0) */
+    int16_t y; /* map y (signed) */
     uint16_t targetX; /* requested target x (word: +4/+5) */
     uint16_t targetY; /* requested target y */
     uint16_t destX; /* destination x, 0 when the target is the current square */
@@ -285,12 +289,28 @@ struct frm_t { /* animation frame */
 
 typedef struct stg_t stg_t, *Pstg_t;
 
+/* A stash graphic: `h` rows of `w` pixels, each row run-length encoded (rle_line format).
+   A resource record (cte_t) that has not been loaded yet has type 0 in the same place. */
 struct stg_t {
-    uint8_t type;
-    uint32_t sz;
-    uint16_t w;
-    uint16_t h;
+    uint8_t type;       /* +0 STG_RLE */
+    uint32_t sz;        /* +1 bytes of row data */
+    uint16_t w;         /* +5 */
+    uint16_t h;         /* +7 */
+    uint8_t data[1];    /* +9 the rows */
 };
+
+/* A stash graphic with a hot spot (type STG_RLE_ORIGIN): drawn with pixel (ox, oy) at the
+   given position. */
+typedef struct stgo_t {
+    uint8_t type;       /* +0 STG_RLE_ORIGIN */
+    int16_t ox;         /* +1 */
+    int16_t oy;         /* +3 */
+    struct stg_t img;   /* +5 */
+} stgo_t;
+
+#define STG_UNLOADED    0
+#define STG_RLE         1
+#define STG_RLE_ORIGIN  2
 
 typedef struct bldtp_t bldtp_t, *Pbldtp_t;
 
@@ -350,10 +370,12 @@ struct grec_t {
 
 typedef struct squarerec_t squarerec_t, *Psquarerec_t;
 
-struct squarerec_t {
+struct squarerec_t { /* per-square orders of the five party slots (0x13 bytes) */
     word x; /* Square x, compared with the requested x in attact_lookupSquareRecord / unit_deleteSquareAt. */
     word y; /* Square y, compared with the requested y in the same readers. */
-    byte reserved[15]; /* Copied with the whole 0x13-byte record (memcpy/fmemmove) but no individual reader in the recovered code. */
+    sbyte cursorX[5]; /* per party slot: x of the slot's cursor in the square view (default 0x1c) */
+    sbyte cursorY[5]; /* per party slot: y of the slot's cursor in the square view (default 0x0e) */
+    uint8_t count[5]; /* per party slot: number of units ordered to this square */
 };
 
 typedef struct cte_t cte_t, *Pcte_t;
@@ -398,6 +420,18 @@ struct stg_tmp_t {
     uint8_t cmap[768];
     struct far_t aptr;
     struct far_t bptr;
+};
+
+/* A proportional font built by stshProcessFont from an LBM sheet: glyphs for the 96
+   characters 0x20..0x7f, each `height` rows of widths[c] bytes, packed one after another. */
+#define FONT_CHARS 96
+typedef struct font_t font_t;
+
+struct font_t {
+    uint8_t height;                  /* +0x000 rows of every glyph */
+    uint16_t ofs[FONT_CHARS];        /* +0x001 offset of each glyph in data[] */
+    uint8_t widths[FONT_CHARS];      /* +0x0C1 width of each glyph */
+    uint8_t data[1];                 /* +0x121 the glyph pixels */
 };
 
 typedef struct lbm_bmhd_t lbm_bmhd_t, *Plbm_bmhd_t;

@@ -340,7 +340,7 @@ void __cdecl16far ovc41_unitStatusText(byte menuIndex)
     remainderOut.ofs = (uint16_t)&remainder;
     pctOut.seg = (uint16_t)_SS;
     pctOut.ofs = (uint16_t)&pct;
-    attact_compute2(CONCAT11((char)((uint)&pct >> 8),menuIndex),pctOut,remainderOut,partOut);
+    attact_cursorWeights(CONCAT11((char)((uint)&pct >> 8),menuIndex),pctOut,remainderOut,partOut);
     screenAddr = CONCAT22(0xa000,(uint)pct);
     packedValue = (ulong)CONCAT12(remainder,(uint)part);
     isAreText = ovc41_isAre(count);
@@ -1262,7 +1262,7 @@ void __cdecl16far ovc41_redrawMenuRow(uint menuIndex)
   }
   TextBlitDstSeg = 0xa000;
   if (GMenuItem == menuIndex) {
-    draw_updateRowBar((uint)((uint8_t *)menuItemRow)[GMenuItem],-0x6000);
+    draw_updateRowBar((uint)CurSquareRec.count[GMenuItem],-0x6000);
   }
   draw_menuRowBar(menuIndex,0xa000);
   if (needUpdate) {

@@ -594,7 +594,7 @@ void __cdecl16far ovc23_placeBuilding(int x,int y,byte bldType,uint8_t unitType)
   if ((BuildingTypes[cellBldType].flags2 & 4) != 0) {
     strongholdCheckPending = 1;
   }
-  newUnitIdx = ovc18_placeRandomUnit(x,y,bldType,unitType,0,0);
+  newUnitIdx = setCellUnit(x,y,bldType,unitType,0,0);
   if ((BuildingTypes[bldType].flags & 2) == 2) {
     ovc23_setCursorFlag(x,y);
   }

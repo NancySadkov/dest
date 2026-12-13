@@ -365,7 +365,7 @@ long stshFilesize(int file_id)
 /* 474a:0b26 */
 
 /* Uniform value in 0..n-1 from the 8-bit generator. */
-unsigned randBelow(int n)
+unsigned char randBelow(int n)
 {
   return (unsigned)(rand8() * n) >> 8;
 }

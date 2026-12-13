@@ -346,7 +346,7 @@ byte __cdecl16far ovc30_textDivideError(byte gindex,int frames,char mode,byte pe
     mapOk = constr_checkPlacement(spawnX - 1,spawnY,0);
     if ((((char)mapOk == '\0') ||
         (mapOk = constr_checkPlacement(spawnX,spawnY,0), (char)mapOk == '\0')) ||
-       (inArena = ovc18_textArena(spawnX,spawnY), inArena)) {
+       (inArena = isEntityAtCell(spawnX,spawnY), inArena)) {
       tries = tries + 1;
       if (500 < tries) {
         return leaderIndex;
@@ -377,7 +377,7 @@ byte __cdecl16far ovc30_textDivideError(byte gindex,int frames,char mode,byte pe
         ovc15_spawnEntity(spawnX,spawnY,spawnX,spawnY,gindex,0x1,leaderIndex,0,0,0,0);
         for (count = 0; factor = ovc30_difficultyFactor(), twiceFactor = (factor & 0xff) * 2,
             twiceFactor - count != 0 && count <= twiceFactor; count = count + 1) {
-          ovc18_textTypeLen(leaderIndex,spawnX,spawnY,0x2,0,0);
+          spawnLeaderParty(leaderIndex,spawnX,spawnY,0x2,0,0);
         }
       }
       if ((AgntGs[(uint)gindex].flags3 & 0x1000) != 0) {

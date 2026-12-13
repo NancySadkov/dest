@@ -94,6 +94,21 @@ def _load_tables():
     for i in range(nrel):
         o, s = struct.unpack("<HH", EXE[relofs + 4 * i: relofs + 4 * i + 4])
         reloc.add(s * 16 + o)
+    # functions.tsv/index.tsv sizes are Ghidra's and are sometimes truncated (a function whose
+    # body Ghidra split stops at the first piece).  A function extends to the next known
+    # function start in its segment, so use that whenever it is larger.
+    starts = {}
+    for (s_, o_) in list(funcs) + [(e[1], e[2]) for v in index.values() for e in v]:
+        starts.setdefault(s_, set()).add(o_)
+    starts = {k: sorted(v) for k, v in starts.items()}
+    for mod, ents in index.items():
+        fixed = []
+        for (n_, s_, o_, z_) in ents:
+            nxt = [x for x in starts.get(s_, ()) if x > o_]
+            if nxt and nxt[0] - o_ > z_:
+                z_ = nxt[0] - o_
+            fixed.append((n_, s_, o_, z_))
+        index[mod] = fixed
     return funcs, lin_sym, stub, index, ovfix, reloc
 
 
@@ -466,6 +481,12 @@ def compiled_function(data, pubs, fix, segnames, name):
 
 
 # ---------------------------------------------------------------- driver
+def asm_companion(module):
+    """src/decompiled/ovcNNasm.asm holds a module's hand-written assembly routines."""
+    p = os.path.join(ROOT, "src", "decompiled", module.split("_")[0] + "asm.asm")
+    return p if os.path.isfile(p) else None
+
+
 def compile_module(module):
     """Stage and compile one module in a private directory; return (OBJ path, stem).
 
@@ -492,8 +513,12 @@ def compile_module(module):
     stem = short[:-2]
     flags = MODULE_CFLAGS.get(module, CFLAGS)
     bat = ["@echo off", "set INCLUDE=D:\\INCLUDE", "set PATH=D:\\BIN",
-           "D:\\BIN\\BCC.EXE %s %s > %s.log" % (flags, short, stem),
-           "echo done > DONE.FLG"]
+           "D:\\BIN\\BCC.EXE %s %s > %s.log" % (flags, short, stem)]
+    asm = asm_companion(module)
+    if asm:
+        shutil.copyfile(asm, os.path.join(out, stem + "ASM.ASM"))
+        bat.append("D:\\BIN\\TASM.EXE /mx %sASM.ASM > %sASM.LOG" % (stem, stem))
+    bat.append("echo done > DONE.FLG")
     with open(os.path.join(out, "FNCMP.BAT"), "w", newline="\r\n") as f:
         f.write("\n".join(bat) + "\n")
     conf = ["[sdl]", "output = surface", "[dosbox]", "machine = svga_s3", "memsize = 16",
@@ -506,7 +531,9 @@ def compile_module(module):
                     "--conf", cp, "--until", os.path.join(out, "DONE.FLG"), "--wait", "300"],
                    check=False, stdout=subprocess.DEVNULL)
     log = io.open(os.path.join(out, stem + ".log"), encoding="latin-1").read()
-    errs = [l for l in log.splitlines() if l.startswith(("Error", "Warning"))]
+    if asm:
+        log += io.open(os.path.join(out, stem + "ASM.LOG"), encoding="latin-1").read()
+    errs = [l for l in log.splitlines() if l.lstrip().startswith(("Error", "Warning", "**Error", "*Warning"))]
     if errs:
         print("\n".join(errs[:40]))
     return os.path.join(out, stem.upper() + ".OBJ"), stem
@@ -547,12 +574,20 @@ def main():
         obj, stem = compile_module(module)
     if not os.path.exists(obj):
         raise SystemExit("compile failed: " + obj)
-    data, segnames, pubs, fix = parse_obj(obj)
+    objs = [parse_obj(obj)]
+    aobj = os.path.join(os.path.dirname(obj), stem.upper() + "ASM.OBJ")
+    if os.path.exists(aobj):
+        objs.append(parse_obj(aobj))
     total = 0
     good = 0
     for name, seg, off, size in INDEX[module]:
         if only and name != only:
             continue
+        data, segnames, pubs, fix = objs[0]
+        for o in objs:
+            if name in o[2] or "_" + name in o[2]:
+                data, segnames, pubs, fix = o
+                break
         st, ratio = compare_one(name, seg, off, size, data, pubs, fix, segnames, bool(only))
         total += 1
         good += st == "match"

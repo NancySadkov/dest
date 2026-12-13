@@ -1,116 +1,103 @@
 /*
- * ovc18_leaderview.c - recovered from STRONG.EXE
- * memory block: OVC18_leaderview.c
- * range: 48ac:0000 - 48ac:150f
- * functions: 9
+ * ovc18_leaderview.c - the leader cursor prompt and stronghold placement.
+ * original: 48ac:0000 - 48ac:1318 (9 functions)
+ *
+ * During set-up the player places a stronghold for each party leader with the map cursor
+ * (GfxRndSeed, GfxRndSeed2).  showLeaderView prompts for the cell under the cursor,
+ * placeStronghold validates the site and founds the stronghold, and spawnLeaderParty puts the
+ * leader's figures on the map.  setCellUnit maintains the unit standing on one map cell.
  */
 #include "recovered.h"
+
+#define VGA_SEG             0xA000u
+#define SCREEN_W            320
+#define PROMPT_OFS          (156 * SCREEN_W + 6)    /* screen position of the prompt graphics */
+
+#define MAX_LEADER_DIST     0x1e    /* a later stronghold must be this close to an own one */
+#define MAIN_STRONGHOLD     2       /* placeStronghold kind of the main (baron's) stronghold */
+#define BLD_MAIN_STRONGHOLD 0x89    /* building type of the main stronghold */
+
+#define FIRST_CELL_UNIT     0xf8    /* GUnits slots below this are reserved */
+#define MAX_CELL_UNITS      0x4b0
+#define MAP_W               148
+#define MAP_H               60
+#define CELL_UNIT_FLAGS     0x3fff  /* GMapFlags bits kept when the cell unit changes */
+
+/* The far pointer stored as an ofs word followed by its seg word. */
+#define CUT(ofsWord)        (*(stg_t far * far *)&(ofsWord))
+
+/* Building type of a class's secondary stronghold: byte +0x4d of the class record, which the
+   structure only knows as part of shortName[]. */
+#define CLASS_STRONGHOLD_TYPE(g)    ((unsigned char)AgntGs[g].shortName[10])
 
 
 /* 48ac:0000 */
 
-/* Blits the trianglsCut4 graphic to the screen and sets its loaded flag. */
-
-void __cdecl16far ovc18_blitTriangles(void)
-
+void ovc18_blitTriangles(void)
 {
-  far_t gfx;
-  
-  gfx.seg = trianglsCut4Seg;
-  gfx.ofs = trianglsCut4Ofs;
-  blitLoadRleGfx(gfx,far_from_u32((uint32_t)(0xa000c306)),0);
+  blitLoadRleGfx(CUT(trianglsCut4Ofs), MK_FP(VGA_SEG, PROMPT_OFS));
   trianglesShown = 1;
-  return;
 }
-
 
 
 /* 48ac:0027 */
 
-/* Blits the nwpanel1Cut4 panel to the screen when GameRunning is clear. */
-
-void __cdecl16far ovc18_blitPanelIfNotRunning(void)
-
+void ovc18_blitPanelIfNotRunning(void)
 {
-  far_t gfx;
-  
   if (!GameRunning) {
-    gfx.seg = nwpanel1Cut4Seg;
-    gfx.ofs = nwpanel1Cut4Ofs;
-    blitLoadRleGfx(gfx,far_from_u32((uint32_t)(0xa000c306)),0);
+    blitLoadRleGfx(CUT(nwpanel1Cut4Ofs), MK_FP(VGA_SEG, PROMPT_OFS));
   }
-  return;
 }
-
 
 
 /* 48ac:0051 */
 
-/* Shows the "View %s." description and graphics for the leader standing on the cursor cell. */
-
-void __cdecl16far ovc18_showLeaderView(void)
-
+/* Prompt for the cell under the cursor: "View <leader>." on a placed leader, "Place <leader>."
+   while a leader waits for its stronghold, otherwise the request to create the next leader. */
+void ovc18_showLeaderView(void)
 {
-  bool arenaReady;
-  char *msg;
-  uint placeResult;
-  char *nameOfs;
-  int leaderIdx;
-  uint8_t partyCounts;
-  char *savedNameOfs;
-  uint16_t nameSeg;
-  
+  unsigned char factionCounts[2];
+  char far *name;
+  int i;
+
   trianglesShown = 0;
-  if ((MsgShown != '\0') || (GameRunning)) {
-    MsgShown = '\0';
-  }
-  else {
-    _fmemset(MK_FP(_SS, &savedNameOfs), 0, 2);
-    for (leaderIdx = 0; leaderIdx < (int)(uint)GLeaderCount; leaderIdx = leaderIdx + 1) {
-      if ((((GLeaderSheets[leaderIdx])->active != '\0') &&
-          ((&partyCounts)[*((uint8_t far *)GLeaderSheets[leaderIdx] + 0x3f)] =
-                (&partyCounts)[*((uint8_t far *)GLeaderSheets[leaderIdx] + 0x3f)] + 0x1,
-          (GLeaderSheets[leaderIdx])->x == GfxRndSeed)) &&
-         ((GLeaderSheets[leaderIdx])->y == GfxRndSeed2)) {
-        arenaReady = draw_textArena();
-        if (!arenaReady) {
+  if (MsgShown != 0 || GameRunning != 0) {
+    MsgShown = 0;
+  } else {
+    _fmemset(factionCounts, 0, 2);
+    for (i = 0; i < GLeaderCount; i++) {
+      if (GLeaderSheets[i]->active != 0) {
+        factionCounts[GLeaderSheets[i]->faction]++;
+        if (GLeaderSheets[i]->x == GfxRndSeed && GLeaderSheets[i]->y == GfxRndSeed2) {
+          if (!draw_textArena()) {
+            return;
+          }
+          name = GLeaderSheets[i]->nameText;
+          if (!GameRunning) {
+            say(fmVsprintf("View %s.", name));
+          }
+          ovc18_blitTriangles();
           return;
         }
-        nameSeg = (uint16_t)SEG_OF(GLeaderSheets[leaderIdx]);
-        nameOfs = (char *)far_ofs_u32(GLeaderSheets[leaderIdx]);
-        savedNameOfs = nameOfs;
-        if (GameRunning == false) {
-          msg = fmVsprintf((char *)(dgroupStrings_45C5 + 0x0),(char *)CONCAT22(nameSeg,nameOfs));
-          say(msg,nameOfs);
-        }
-        ovc18_blitTriangles();
-        return;
       }
     }
     if (PartyCount != 0) {
-      nameSeg = (uint16_t)SEG_OF(GLeaderSheets[PartyCount - 1]);
-      nameOfs = (char *)far_ofs_u32(GLeaderSheets[PartyCount - 1]);
-      savedNameOfs = nameOfs;
-      placeResult = ovc18_canPlaceUnit();
-      if ((char)placeResult == '\0') {
-        msg = fmVsprintf((char *)(dgroupStrings_45C5 + 0x13),(char *)CONCAT22(nameSeg,savedNameOfs));
-        say(msg,nameOfs);
-      }
-      else {
-        msg = fmVsprintf((char *)(dgroupStrings_45C5 + 0x9),(char *)CONCAT22(nameSeg,savedNameOfs));
-        say(msg,nameOfs);
+      name = GLeaderSheets[PartyCount - 1]->nameText;
+      if (canPlaceStronghold()) {
+        say(fmVsprintf("Place %s.", name));
+      } else {
+        say(fmVsprintf("View %s. (Cannot place)", name));
       }
       trianglesShown = 1;
       ovc18_blitTriangles();
       return;
     }
     if (CurPartySlot < PartySize) {
-      if (GameRunning == false) {
-        if (CurPartySlot == 0) {
-          say((char *)(char *)(dgroupStrings_45C5 + 0x2B),0x2410);
-        }
-        else {
-          say((char *)(char *)(dgroupStrings_45C5 + 0x45),0x2410);
+      if (!GameRunning) {
+        if (!CurPartySlot) {
+          say("Create baron or baroness.");
+        } else {
+          say("Create party member.");
         }
       }
       trianglesShown = 1;
@@ -119,520 +106,389 @@ void __cdecl16far ovc18_showLeaderView(void)
     }
   }
   ovc18_blitPanelIfNotRunning();
-  return;
 }
 
 
-
 /* 48ac:0251 */
-uint8_t * __cdecl16far
-ovc18_spawnClassAgent
-          (uint16_t x,uint16_t y,uint16_t destX,uint16_t destY,uint8_t classStr,uint8_t partyIndex,
-          uint16_t mode)
 
+/* Spawn the escort figure of leader `partyIndex`: a random one of four figures when the leader's
+   class has flags3 bit 0x800, otherwise one chosen by `tier`.  With `mode` 2 the escort gets
+   animation frame 10, otherwise the leader sheet's byte +0xa4. */
+void spawnLeaderEscort(int x, int y, int destX, int destY, unsigned char tier,
+                       unsigned char partyIndex, unsigned char mode)
 {
-  uint8_t sprite;
-  uint8_t leaderClass;
+  unsigned char cls;
+  unsigned char gindex;
 
-  leaderClass = (GLeaderSheets[partyIndex])->classStr;
-  if ((AgntGs[(uint)leaderClass].flags3 & 0x800) != 0) {
-    /* random sprite index; 0x13/0x19/6/0x1a as the image's five-entry jump table stores them */
-    switch ((uint16_t)(randBelow(5,0) & 0xff)) {
+  cls = GLeaderSheets[partyIndex]->classStr;
+  if (AgntGs[cls].flags3 & 0x800) {
+    switch ((unsigned char)randBelow(5)) {
     case 0:
-      sprite = 0x13;
+      gindex = 0x13;
       break;
     case 1:
-      sprite = 0x19;
+      gindex = 0x19;
       break;
     case 2:
-      sprite = 6;
+      gindex = 6;
       break;
-    default:
-      sprite = 0x1a;
+    case 3:
+      gindex = 0x1a;
+      break;
+    case 4:
+      gindex = 0x1a;
       break;
     }
+    if (mode == 2) {
+      ovc15_spawnEntity(x, y, destX, destY, gindex, 10, partyIndex);
+    } else {
+      ovc15_spawnEntity(x, y, destX, destY, gindex, GLeaderSheets[partyIndex]->tailA4,
+                        partyIndex);
+    }
+  } else {
+    if (tier <= 5) {
+      gindex = 6;
+    } else if (tier <= 10) {
+      gindex = 0x19;
+    } else {
+      gindex = 0x13;
+    }
+    ovc15_spawnEntity(x, y, destX, destY, gindex, GLeaderSheets[partyIndex]->tailA4, partyIndex);
   }
-  else if ((byte)classStr < 6) {
-    sprite = 6;
-  }
-  else if ((byte)classStr < 0xb) {
-    sprite = 0x19;
-  }
-  else {
-    sprite = 0x13;
-  }
-  if ((byte)mode == 2) {
-    return (uint8_t *)
-           ovc15_spawnEntity(x,y,destX,destY,sprite,0xa,partyIndex);
-  }
-  return (uint8_t *)
-         ovc15_spawnEntity(x,y,destX,destY,sprite,
-                    *(uint8_t *)((int)*(uint32_t *)((uint)partyIndex << 2) + 0xa4),partyIndex);
 }
 
 
 /* 48ac:0382 */
 
-/* Places the leader's figure: one of seven fixed sprite indices by class, two coin flips for
-   class 0, the class's own animation index for 0xff, and then a spawnClassAgent pass when the
-   class record's flags2 bit 0x8000 is set.  Re-derived from the image; the former body held
-   another function's text-drawing code (see doc/step6_entry.md). */
-
-char * __cdecl16far
-ovc18_textTypeLen
-          (uint8_t partyIndex,uint16_t destX,uint16_t destY,uint8_t mode)
-
+/* Put the figures of leader `partyIndex` on the map at the leader's cell, walking to
+   (destX, destY): the class's figure (class 0 gets figures 0 and 5 in random order, the second
+   one only half of the time; a monster leader its own agent unless flags3 bit 0x800), then the
+   escort when the class record has flags2 bit 0x8000. */
+void spawnLeaderParty(unsigned char partyIndex, int destX, int destY, unsigned char mode)
 {
-  uint8_t classStr;
-  uint16_t sheetX;
-  uint16_t sheetY;
   char_sheet_t far *sheet;
+  int x;
+  int y;
+  unsigned char cls;
 
   sheet = GLeaderSheets[partyIndex];
-  sheetX = sheet->x;
-  sheetY = sheet->y;
+  x = sheet->x;
+  y = sheet->y;
   switch (sheet->cls) {
   case 0:
-    if ((randBelow(2,0) & 0xff) == 0) {
-      ovc15_spawnEntity(sheetX,sheetY,destX,destY,0,1,partyIndex);
-      if ((randBelow(2,0) & 0xff) == 0) {
-        ovc15_spawnEntity(sheetX,sheetY,destX,destY,5,1,partyIndex);
+    if (!(unsigned char)randBelow(2)) {
+      ovc15_spawnEntity(x, y, destX, destY, 0, 1, partyIndex);
+      if (!(unsigned char)randBelow(2)) {
+        ovc15_spawnEntity(x, y, destX, destY, 5, 1, partyIndex);
       }
-    }
-    else {
-      ovc15_spawnEntity(sheetX,sheetY,destX,destY,5,1,partyIndex);
-      if ((randBelow(2,0) & 0xff) == 0) {
-        ovc15_spawnEntity(sheetX,sheetY,destX,destY,0,1,partyIndex);
+    } else {
+      ovc15_spawnEntity(x, y, destX, destY, 5, 1, partyIndex);
+      if (!(unsigned char)randBelow(2)) {
+        ovc15_spawnEntity(x, y, destX, destY, 0, 1, partyIndex);
       }
     }
     break;
   case 1:
-    ovc15_spawnEntity(sheetX,sheetY,destX,destY,1,1,partyIndex);
+    ovc15_spawnEntity(x, y, destX, destY, 1, 1, partyIndex);
     break;
   case 2:
-    ovc15_spawnEntity(sheetX,sheetY,destX,destY,2,1,partyIndex);
+    ovc15_spawnEntity(x, y, destX, destY, 2, 1, partyIndex);
     break;
   case 3:
-    ovc15_spawnEntity(sheetX,sheetY,destX,destY,3,1,partyIndex);
+    ovc15_spawnEntity(x, y, destX, destY, 3, 1, partyIndex);
     break;
   case 4:
-    ovc15_spawnEntity(sheetX,sheetY,destX,destY,0xa,1,partyIndex);
+    ovc15_spawnEntity(x, y, destX, destY, 10, 1, partyIndex);
     break;
   case 5:
-    ovc15_spawnEntity(sheetX,sheetY,destX,destY,8,1,partyIndex);
+    ovc15_spawnEntity(x, y, destX, destY, 8, 1, partyIndex);
     break;
   case 6:
-    ovc15_spawnEntity(sheetX,sheetY,destX,destY,0xb,1,partyIndex);
+    ovc15_spawnEntity(x, y, destX, destY, 11, 1, partyIndex);
     break;
   case 0xff:
-    classStr = sheet->classStr;
-    if ((AgntGs[(uint)classStr].flags3 & 0x800) == 0) {
-      ovc15_spawnEntity(sheetX,sheetY,destX,destY,sheet->classStr,1,partyIndex);
+    cls = sheet->classStr;
+    if (!(AgntGs[cls].flags3 & 0x800)) {
+      if (mode) {
+        ovc15_spawnEntity(x, y, destX, destY, sheet->classStr, 1, partyIndex);
+      } else {
+        ovc15_spawnEntity(x, y, destX, destY, sheet->classStr, 1, partyIndex);
+      }
     }
     break;
   }
-  classStr = sheet->classStr;
-  if ((AgntGs[(uint)classStr].flags2 & 0x8000) != 0) {
-    return (char *)
-           ovc18_spawnClassAgent(sheetX,sheetY,destX,destY,1,partyIndex,mode);
+  if (AgntGs[sheet->classStr].flags2 & 0x8000) {
+    spawnLeaderEscort(x, y, destX, destY, 1, partyIndex, mode);
   }
-  return (char *)0x0;
 }
 
 
 /* 48ac:05f2 */
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
-/* Checks a fortress site and reports the matching rejection message. */
-
-void __cdecl16far ovc18_checkFortressPlacement(char strongholdKind)
-
+/* Found the stronghold of the leader being placed (GLeaderSheets[PartyCount - 1]) at the cursor,
+   or say why it cannot be placed there.  `kind` is MAIN_STRONGHOLD for the baron's stronghold
+   (four cells wide), otherwise the stronghold kind stored in the leader sheet. */
+void placeStronghold(char kind)
 {
-  undefined1 stk_ffea;   /* stack slot ffea */
-  undefined1 stk_ffec;   /* stack slot ffec */
-  uint32_t lastPartyPtr;
-  far_t dst;
-  bool arenaDrawn;
-  uint entXAligned;         /* alignUp4(Entities[i].base.x) */
-  uint cursorAligned;       /* alignUp4(GfxRndSeed), compared with it */
-  uint dyVal;               /* the leader's y minus the cursor y */
-  char *textPtr;
-  undefined1 *bufPtr;
-  uint entSign;
-  uint dySign;              /* sign(dyVal), for the absolute value */
-  uint entityIndex;
-  int leaderIndex;
-  uint16_t diArg;           /* the value the image leaves in DI */
-  undefined1 xLo;
-  undefined1 xHi;
-  char partyIndex;
-  undefined1 rectCopy [13];  /* the copied rectangle */
-  uint8_t scratchByte;      /* a one-byte scratch the callees are given by address */
-  uint foundIdx;
-  
-  (*(uint8_t *)((uint8_t *)&(dst.seg))) = (char)_SS;
-  dst.ofs = (uint16_t)rectCopy;
-  (*(uint8_t *)((uint8_t *)&(dst.seg) + 1)) = (char)((uint)_SS >> 8);
-  memcpy((char *)(dst).ofs, (char *)(far_from_u32((uint32_t)(0x241045b9))).ofs, (12));
-  for (entityIndex = 0; partyIndex = (char)diArg, entityIndex < EntityCount; entityIndex = entityIndex + 1) {
-    if (AgntGs[(uint)(Entities)[entityIndex].base.gindex].ai != '\0') {
-      entXAligned = alignUp4((Entities)[entityIndex].base.x);
-      xLo = (undefined1)entXAligned;
-      xHi = (undefined1)(entXAligned >> 8);
-      cursorAligned = alignUp4(GfxRndSeed);
-      if ((CONCAT11(xHi,xLo) == cursorAligned) &&
-         ((Entities)[entityIndex].base.y == GfxRndSeed2)) {
-        stats_openCastlePanel();
-        say((char *)(char *)(dgroupStrings_45C5 + 0xC4),0x10);
-        MsgShown = 1;
-        return;
-      }
-    }
-  }
-  for (leaderIndex = 0; leaderIndex < (int)(uint)GLeaderCount; leaderIndex = leaderIndex + 1) {
-    if ((((GLeaderSheets[leaderIndex])->active != '\0') &&
-        ((GLeaderSheets[leaderIndex])->x == GfxRndSeed)) &&
-       ((GLeaderSheets[leaderIndex])->y == GfxRndSeed2)) {
+  char far *unsuitable[3] = {
+    "Strongholds cannot be placed on rivers.",
+    "Strongholds cannot be placed over seas.",
+    "The ground is too steep.."
+  };
+  unsigned i;
+  unsigned dist;
+  unsigned char flag;
+  unsigned bestDist;
+
+  for (i = 0; i < EntityCount; i++) {
+    if (AgntGs[Entities[i].base.gindex].ai != 0 &&
+        alignUp4(Entities[i].base.x) == alignUp4(GfxRndSeed) &&
+        Entities[i].base.y == GfxRndSeed2) {
       stats_openCastlePanel();
-      say((char *)(char *)(dgroupStrings_45C5 + 0xF3),0x10);
+      say("A fortress cannot be placed among enemy units.");
       MsgShown = 1;
       return;
     }
   }
-  if (strongholdKind == '\x02') {
-    entityIndex = constr_checkPlacement(GfxRndSeed - 2,GfxRndSeed2,(char)GfxRndSeed2);
-    if ((((entityIndex & 0xff) == 0) ||
-        (entityIndex = constr_checkPlacement(GfxRndSeed - 1,GfxRndSeed2,(char)GfxRndSeed2),
-        (entityIndex & 0xff) == 0)) ||
-       ((entityIndex = constr_checkPlacement(GfxRndSeed,GfxRndSeed2,(char)GfxRndSeed2),
-        (entityIndex & 0xff) == 0 ||
-        (entityIndex = constr_checkPlacement(GfxRndSeed + 1,GfxRndSeed2,(char)GfxRndSeed2),
-        (entityIndex & 0xff) == 0)))) {
+  for (i = 0; (int)i < GLeaderCount; i++) {
+    if (GLeaderSheets[i]->active != 0 && GLeaderSheets[i]->x == GfxRndSeed &&
+        GLeaderSheets[i]->y == GfxRndSeed2) {
       stats_openCastlePanel();
-      bufPtr = &stk_ffea;
-      textPtr = fmVsprintf((char *)(dgroupStrings_45C5 + 0x117),
-                              (char *)CONCAT13((char)((uint)*(uint16_t *)
-                                                             (&stk_ffec +
-                                                             (uint)placementStatus * 4) >> 8),
-                                               CONCAT12((char)*(uint16_t *)
-                                                               (&stk_ffec +
-                                                               (uint)placementStatus * 4),
-                                                        *(uint16_t *)
-                                                         (bufPtr + (uint)placementStatus * 4))));
-      say(textPtr,(char)bufPtr);
+      say("Cannot place another fortress here.");
       MsgShown = 1;
       return;
     }
   }
-  else {
-    entityIndex = constr_checkPlacement(GfxRndSeed - 1,GfxRndSeed2,(char)GfxRndSeed2);
-    if (((entityIndex & 0xff) == 0) ||
-       (entityIndex = constr_checkPlacement(GfxRndSeed,GfxRndSeed2,(char)GfxRndSeed2),
-       (entityIndex & 0xff) == 0)) {
+  if (kind == MAIN_STRONGHOLD) {
+    if (!(unsigned char)constr_checkPlacement(GfxRndSeed - 2, GfxRndSeed2) ||
+        !(unsigned char)constr_checkPlacement(GfxRndSeed - 1, GfxRndSeed2) ||
+        !(unsigned char)constr_checkPlacement(GfxRndSeed, GfxRndSeed2) ||
+        !(unsigned char)constr_checkPlacement(GfxRndSeed + 1, GfxRndSeed2)) {
       stats_openCastlePanel();
-      bufPtr = &stk_ffea;
-      textPtr = fmVsprintf((char *)(dgroupStrings_45C5 + 0x14E),
-                              (char *)CONCAT13((char)((uint)*(uint16_t *)
-                                                             (&stk_ffec +
-                                                             (uint)placementStatus * 4) >> 8),
-                                               CONCAT12((char)*(uint16_t *)
-                                                               (&stk_ffec +
-                                                               (uint)placementStatus * 4),
-                                                        *(uint16_t *)
-                                                         (bufPtr + (uint)placementStatus * 4))));
-      say(textPtr,(char)bufPtr);
+      say(fmVsprintf("This location is unsuitable for a main stronghold.  %s",
+                     unsuitable[placementStatus - 1]));
+      MsgShown = 1;
+      return;
+    }
+  } else {
+    if (!(unsigned char)constr_checkPlacement(GfxRndSeed - 1, GfxRndSeed2) ||
+        !(unsigned char)constr_checkPlacement(GfxRndSeed, GfxRndSeed2)) {
+      stats_openCastlePanel();
+      say(fmVsprintf("This location is unsuitable.  %s", unsuitable[placementStatus - 1]));
       MsgShown = 1;
       return;
     }
   }
-  arenaDrawn = draw_textArena();
-  if (arenaDrawn) {
-    if (1 < CurPartySlot) {
-      foundIdx = 0xffff;
-      for (leaderIndex = 0; leaderIndex < (int)(uint)GLeaderCount; leaderIndex = leaderIndex + 1) {
-        if ((((GLeaderSheets[leaderIndex])->active != '\0') &&
-            (*((char far *)GLeaderSheets[leaderIndex] + 0x3f) == '\0')) &&
-           (entityIndex = (GLeaderSheets[leaderIndex])->x - GfxRndSeed,
-           entSign = (int)entityIndex >> 0xf,
-           dyVal = (GLeaderSheets[leaderIndex])->y - GfxRndSeed2,
-           dySign = (int)dyVal >> 0xf, entityIndex = ((entityIndex ^ entSign) - entSign) + ((dyVal ^ dySign) - dySign),
-           entityIndex < foundIdx)) {
-          foundIdx = entityIndex;
+  if (!draw_textArena()) {
+    stats_openCastlePanel();
+    say("Your stronghold is too far away.");
+    MsgShown = 1;
+    return;
+  }
+  if (CurPartySlot > 1) {
+    bestDist = 0xffff;
+    for (i = 0; (int)i < GLeaderCount; i++) {
+      if (GLeaderSheets[i]->active != 0 && !GLeaderSheets[i]->faction) {
+        dist = abs(GLeaderSheets[i]->x - GfxRndSeed) + abs(GLeaderSheets[i]->y - GfxRndSeed2);
+        if (dist < bestDist) {
+          bestDist = dist;
         }
       }
-      if (0x1e < foundIdx) {
-        stats_openCastlePanel();
-        say((char *)(char *)(dgroupStrings_45C5 + 0x16F),0x10);
-        MsgShown = 1;
-        return;
-      }
     }
-    lastPartyPtr = *(uint32_t *)((uint)PartyCount * 4 + -4);
-    *(uint16_t *)((int)lastPartyPtr + 0x39) = GfxRndSeed;
-    lastPartyPtr = *(uint32_t *)((uint)PartyCount * 4 + -4);
-    *(uint16_t *)((int)lastPartyPtr + 0x3b) = GfxRndSeed2;
-    lastPartyPtr = *(uint32_t *)((uint)PartyCount * 4 + -4);
-    *(undefined1 *)((int)lastPartyPtr + 0x3d) = 1;
-    lastPartyPtr = *(uint32_t *)((uint)PartyCount * 4 + -4);
-    *(char *)((int)lastPartyPtr + 0x89) = CurPartySlot - 1;
-    if (strongholdKind == '\x02') {
-      lastPartyPtr = *(uint32_t *)((uint)PartyCount * 4 + -4);
-      *(undefined1 *)((int)lastPartyPtr + 0x5a) = 1;
-      createConstructionRecordFar(0x89,GfxRndSeed - 2,GfxRndSeed2,(uint8_t *)CONCAT22(_SS,&scratchByte),
-                 PartyCount - 1,partyIndex,(char)GfxRndSeed2,(char)&scratchByte,PartyCount - 1);
-      ovc18_textTypeLen(PartyCount - 1,GfxRndSeed,GfxRndSeed2,0x0);
-      ovc22_spawnLeaderUnit(PartyCount - 1,(uint16_t)&scratchByte);
-    }
-    else {
-      lastPartyPtr = *(uint32_t *)((uint)PartyCount * 4 + -4);
-      *(char *)((int)lastPartyPtr + 0x5a) = strongholdKind;
-      lastPartyPtr = *(uint32_t *)((uint)PartyCount * 4 + -4);
-      createConstructionRecordFar(*(byte *)((int)(far_t *)(worldMenuLabels + 0xb) +
-                          (uint)*(byte *)((int)lastPartyPtr + 0x3e) * 0x95),GfxRndSeed - 1,GfxRndSeed2,
-                 (uint8_t *)CONCAT22(_SS,&scratchByte),PartyCount - 1,partyIndex,(char)GfxRndSeed2
-                 ,(char)&scratchByte,PartyCount - 1);
-      ovc18_textTypeLen(PartyCount - 1,GfxRndSeed,GfxRndSeed2,0x0);
-    }
-    if (2 < Difficulty) {
-      ovc22_spawnLeaderUnit(PartyCount - 1,(uint16_t)&scratchByte);
-    }
-    ovc22_textRingProt(PartyCount - 1);
-    PartyCount = 0;
-    manage_mapPartySlots();
-    stats_openCastlePanel();
-    unit_markVisibility();
-    say((char *)0x286cd,0x10);
-    if (PlayerIndex == '\0') {
-      ovc30_nextWave(2);
+    if (bestDist > MAX_LEADER_DIST) {
+      stats_openCastlePanel();
+      say("Your stronghold is too far away.");
+      MsgShown = 1;
+      return;
     }
   }
-  else {
-    stats_openCastlePanel();
-    say((char *)(char *)(dgroupStrings_45C5 + 0x16F),0x10);
-    MsgShown = 1;
+  GLeaderSheets[PartyCount - 1]->x = GfxRndSeed;
+  GLeaderSheets[PartyCount - 1]->y = GfxRndSeed2;
+  GLeaderSheets[PartyCount - 1]->active = 1;
+  GLeaderSheets[PartyCount - 1]->partySlot = CurPartySlot - 1;
+  if (kind == MAIN_STRONGHOLD) {
+    GLeaderSheets[PartyCount - 1]->pad_5a[0] = 1;
+    createConstructionRecordFar(BLD_MAIN_STRONGHOLD, GfxRndSeed - 2, GfxRndSeed2, &flag,
+                                PartyCount - 1);
+    spawnLeaderParty(PartyCount - 1, GfxRndSeed, GfxRndSeed2, 0);
+    ovc22_spawnLeaderUnit(PartyCount - 1, &flag);
+  } else {
+    GLeaderSheets[PartyCount - 1]->pad_5a[0] = kind;
+    createConstructionRecordFar(CLASS_STRONGHOLD_TYPE(GLeaderSheets[PartyCount - 1]->classStr),
+                                GfxRndSeed - 1, GfxRndSeed2, &flag, PartyCount - 1);
+    spawnLeaderParty(PartyCount - 1, GfxRndSeed, GfxRndSeed2, 0);
   }
-  return;
+  if (Difficulty >= 3) {
+    ovc22_spawnLeaderUnit(PartyCount - 1, &flag);
+  }
+  ovc22_textRingProt(PartyCount - 1);
+  PartyCount = 0;
+  manage_mapPartySlots();
+  stats_openCastlePanel();
+  unit_markVisibility();
+  say("");
+  if (PlayerIndex == 0) {
+    ovc30_nextWave(2);
+  }
 }
-
 
 
 /* 48ac:0bf4 */
 
-/* [R4] calls ovr_randBelow */
-
-uint __cdecl16far ovc18_placeRandomUnit(int x,int y,byte bldType,byte unitType,uint16_t arg5,uint16_t arg6)
-
+/* Make building type `bldType` (with unit type `unitType`) the unit on map cell (x, y), or clear
+   the cell when `bldType` is 0, and update the cell's flag bits.  A new unit takes the first free
+   GUnits slot; when the table is full a random slot is reused.  Returns the slot (undefined when
+   a cell without a unit is cleared). */
+unsigned setCellUnit(int x, int y, unsigned char bldType, unsigned char unitType)
 {
-  uint16_t *flagCell;       /* &GMapFlags[y][x] */
-  uint unitIdx;            /* (randDraw & 0xff) + 0xf8, the unit slot chosen */
-  uint col;                /* the grid column scanned for the evicted unit */
-  uint flagKind;           /* constr_placementQuality(x,y) */
-  uint16_t randDraw;
-  short (*unitGrid) [148] [60];  /* GUnitGrid, the unit grid being cleared */
-  uint siArg;
-  uint16_t segDead;        /* a SEG_OF hoist, stored and never read */
-  uint row;                 /* the grid row scanned for the evicted unit */
-  
-  unitGrid = (short (*) [148] [60])GUnitGrid;
-  segDead = (uint16_t)((ulong)GUnitGrid >> 0x10);
-  if (bldType == 0) {
-    if ((uint)(*unitGrid)[x][y] < 0xf8) {
-      (*unitGrid)[x][y] = 0;
-    }
-    else {
-      siArg = (*unitGrid)[x][y];
-      (GUnits + siArg)->bldType = 0;
-      (GUnits)[siArg].level = 8;
-      (GUnits)[siArg].unitType = 0xff;
-      (*(short (*) [148] [60])GUnitGrid)[x][y] = 0;
-    }
-    flagCell = (uint16_t *)((*(short (*) [60] [148])GMapFlags)[y] + x);
-    *flagCell = *flagCell & 0x3fff;
-  }
-  else {
-    if ((uint)(*unitGrid)[x][y] < 0xf8) {
-      siArg = 0xf8;
-      while ((siArg < GUnitCount && ((GUnits + siArg)->bldType != 0))) {
-        siArg = siArg + 1;
-      }
-      if (GUnitCount <= siArg) {
-        if (GUnitCount + 1 < 0x4b0) {
-          GUnitCount = GUnitCount + 1;
+  unsigned slot;
+  unsigned start;
+  unsigned row;
+  unsigned col;
+
+  if (bldType != 0) {
+    if ((unsigned)GUnitGrid[x][y] >= FIRST_CELL_UNIT) {
+      slot = GUnitGrid[x][y];
+    } else {
+      for (slot = FIRST_CELL_UNIT; slot < GUnitCount; slot++) {
+        if (GUnits[slot].bldType == 0) {
+          break;
         }
-        else {
-          randDraw = randBelow(0x3b8,0);
-          unitIdx = (randDraw & 0xff) + 0xf8;
-          siArg = unitIdx;
+      }
+      if (slot >= GUnitCount) {
+        if (GUnitCount + 1 < MAX_CELL_UNITS) {
+          GUnitCount++;
+        } else {
+          slot = (unsigned char)randBelow(MAX_CELL_UNITS - FIRST_CELL_UNIT) + FIRST_CELL_UNIT;
+          start = slot;
+          /* The original tests BuildingTypes[slot] here (not GUnits[slot]), reading past the
+             end of the 248-entry table. */
           do {
-            if ((((*(uint *)((uint8_t *)&BuildingTypes[siArg] + 19) & 0xa0) != 0) ||
-                (*(char *)((uint8_t *)&BuildingTypes[siArg] + 37) == '\0')) ||
-               (*(char *)((uint8_t *)&BuildingTypes[siArg] + 37) == '\a')) break;
-            siArg = siArg + 1;
-            if (0x4af < siArg) {
-              siArg = 0xf8;
+            if ((BuildingTypes[slot].flags2 & 0xa0) || BuildingTypes[slot].unitType == 0 ||
+                BuildingTypes[slot].unitType == 7) {
+              break;
             }
-          } while (unitIdx != siArg);
-          for (row = 0; row < 0x94; row = row + 1) {
-            for (col = 0; col < 0x3c; col = col + 1) {
-              segDead = (uint16_t)((ulong)GUnitGrid >> 0x10);
-              if ((*(short (*) [148] [60])GUnitGrid)[row][col] == siArg) {
-                (*(short (*) [148] [60])GUnitGrid)[row][col] = 0;
+            slot++;
+            if (slot >= MAX_CELL_UNITS) {
+              slot = FIRST_CELL_UNIT;
+            }
+          } while (start != slot);
+          for (row = 0; row < MAP_W; row++) {
+            for (col = 0; col < MAP_H; col++) {
+              if (GUnitGrid[row][col] == slot) {
+                GUnitGrid[row][col] = 0;
               }
             }
           }
         }
       }
     }
-    else {
-      siArg = (*unitGrid)[x][y];
-    }
-    (GUnits + siArg)->bldType = bldType;
-    (GUnits)[siArg].level = 8;
-    (GUnits)[siArg].unitType = unitType;
-    (GUnits)[siArg].x = x;
-    (GUnits)[siArg].y = y;
-    (*(short (*) [148] [60])GUnitGrid)[x][y] = siArg;
-    segDead = (uint16_t)((ulong)GMapFlags >> 0x10);
-    (*(short (*) [60] [148])GMapFlags)[y][x] =
-         (*(short (*) [60] [148])GMapFlags)[y][x] & 0x3fffU |
-         (uint)BuildingTypes[bldType].flags << 0xe;
-    if ((BuildingTypes[bldType].flags2 & 0x40) == 0) {
-      (GUnits)[siArg].timer = 0;
-    }
-    else {
-      flagKind = constr_placementQuality(x,y);
-      if ((flagKind & 0xff) == 3) {
-        randDraw = randBelow(0x28,0);
-        (GUnits)[siArg].timer = (char)randDraw + 0x1e;
+    GUnits[slot].bldType = bldType;
+    GUnits[slot].level = 8;
+    GUnits[slot].unitType = unitType;
+    GUnits[slot].x = x;
+    GUnits[slot].y = y;
+    GUnitGrid[x][y] = slot;
+    GMapFlags[y][x] = (BuildingTypes[bldType].flags << 14) | (GMapFlags[y][x] & CELL_UNIT_FLAGS);
+    if (BuildingTypes[bldType].flags2 & 0x40) {
+      switch ((unsigned char)constr_placementQuality(x, y)) {
+      default:
+        GUnits[slot].timer = randBelow(20) + 15;
+        break;
+      case 3:
+        GUnits[slot].timer = randBelow(40) + 30;
+        break;
+      case 4:
+        GUnits[slot].timer = randBelow(80) + 60;
+        break;
       }
-      else if ((flagKind & 0xff) == 4) {
-        randDraw = randBelow(0x50,0);
-        (GUnits)[siArg].timer = (char)randDraw + 0x3c;
-      }
-      else {
-        randDraw = randBelow(0x14,0);
-        (GUnits)[siArg].timer = (char)randDraw + 0xf;
-      }
+    } else {
+      GUnits[slot].timer = 0;
     }
+  } else {
+    if ((unsigned)GUnitGrid[x][y] >= FIRST_CELL_UNIT) {
+      slot = GUnitGrid[x][y];
+      GUnits[slot].bldType = 0;
+      GUnits[slot].level = 8;
+      GUnits[slot].unitType = 0xff;
+      GUnitGrid[x][y] = 0;
+    } else {
+      GUnitGrid[x][y] = 0;
+    }
+    GMapFlags[y][x] &= CELL_UNIT_FLAGS;
   }
-  return siArg;
+  return slot;
 }
-
 
 
 /* 48ac:1022 */
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
-/* [R2] string "arena" */
-
-bool __cdecl16far ovc18_textArena(uint16_t x,uint16_t y)
-
+/* Whether an entity stands on map cell (x, y) (x compared after alignUp4). */
+bool isEntityAtCell(int x, int y)
 {
-  uint xAligned;
-  uint entX;
-  uint entIdx;              /* 0 .. EntityCount, the entity being matched */
-  
-  xAligned = alignUp4(x);
-  entIdx = 0;
-  while( true ) {
-    if (EntityCount <= entIdx) {
-      return false;
-    }
-    entX = alignUp4((Entities)[entIdx].base.x);
-    if ((entX == xAligned) && ((Entities)[entIdx].base.y == y)) break;
-    entIdx = entIdx + 1;
-  }
-  return true;
-}
+  unsigned alignedX;
+  unsigned i;
 
+  alignedX = alignUp4(x);
+  for (i = 0; i < EntityCount; i++) {
+    if (alignUp4(Entities[i].base.x) == alignedX && Entities[i].base.y == y) {
+      return 1;
+    }
+  }
+  return 0;
+}
 
 
 /* 48ac:1092 */
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
-/* [R4] calls ovr_alignUp4 */
-
-byte __cdecl16far ovc18_canPlaceUnit(void)
-
+/* Whether the leader being placed may found its stronghold at the cursor: inside the arena, no
+   enemy entity or placed leader on the cell, the cells the stronghold covers suitable, and for
+   a later party member an own leader at most MAX_LEADER_DIST away. */
+bool canPlaceStronghold(void)
 {
-  /* Re-derived: 1 when the cursor may place a unit - not on an entity, not on a leader, and the
-     two cells to the left free; additionally the cells two-left and one-right when CurPartySlot
-     is 1, and no active leader further than 0x1e away when it is above 1.  The exported
-     `return <high byte> & 0xff00` in the leader branch was stale AH: ip 0x0110 is `mov al,0`. */
-  bool inArena;
-  bool blocked;
-  uint entAlignedX;
-  uint cursorAlignedX;
-  uint dx;
-  uint dxSign;
-  uint dy;
-  uint dySign;
-  uint dist;
-  uint bestDist;
-  uint ok;
-  int leaderIdx;
+  int i;
+  unsigned dist;
+  unsigned bestDist;
 
-  inArena = draw_textArena();
-  if (inArena == false) {
+  if (!draw_textArena()) {
     return 0;
   }
-  for (leaderIdx = 0; leaderIdx < (int)(uint)EntityCount; leaderIdx = leaderIdx + 1) {
-    if (AgntGs[(uint)(Entities)[leaderIdx].base.gindex].ai != '\0') {
-      entAlignedX = alignUp4((Entities)[leaderIdx].base.x);
-      cursorAlignedX = alignUp4(GfxRndSeed);
-      if ((entAlignedX == cursorAlignedX) &&
-         ((uint)(Entities)[leaderIdx].base.y == (uint)GfxRndSeed2)) {
-        return 0;
-      }
-    }
-  }
-  for (leaderIdx = 0; leaderIdx < (int)(uint)GLeaderCount; leaderIdx = leaderIdx + 1) {
-    if (((GLeaderSheets[leaderIdx])->active != '\0') &&
-       ((GLeaderSheets[leaderIdx])->x == GfxRndSeed) &&
-       ((GLeaderSheets[leaderIdx])->y == GfxRndSeed2)) {
+  for (i = 0; (unsigned)i < EntityCount; i++) {
+    if (AgntGs[Entities[i].base.gindex].ai != 0 &&
+        alignUp4(Entities[i].base.x) == alignUp4(GfxRndSeed) &&
+        Entities[i].base.y == GfxRndSeed2) {
       return 0;
     }
   }
-  ok = constr_checkPlacement(GfxRndSeed + -1,GfxRndSeed2,0);
-  blocked = ((ok & 0xff) == 0);
-  if (blocked == false) {
-    ok = constr_checkPlacement(GfxRndSeed,GfxRndSeed2,0);
-    blocked = ((ok & 0xff) == 0);
+  for (i = 0; i < GLeaderCount; i++) {
+    if (GLeaderSheets[i]->active != 0 && GLeaderSheets[i]->x == GfxRndSeed &&
+        GLeaderSheets[i]->y == GfxRndSeed2) {
+      return 0;
+    }
   }
-  if (blocked) {
+  if (!(unsigned char)constr_checkPlacement(GfxRndSeed - 1, GfxRndSeed2) ||
+      !(unsigned char)constr_checkPlacement(GfxRndSeed, GfxRndSeed2)) {
     return 0;
   }
   if (CurPartySlot == 1) {
-    ok = constr_checkPlacement(GfxRndSeed + -2,GfxRndSeed2,0);
-    blocked = ((ok & 0xff) == 0);
-    if (blocked == false) {
-      ok = constr_checkPlacement(GfxRndSeed + 1,GfxRndSeed2,0);
-      blocked = ((ok & 0xff) == 0);
-    }
-    if (blocked) {
+    if (!(unsigned char)constr_checkPlacement(GfxRndSeed - 2, GfxRndSeed2) ||
+        !(unsigned char)constr_checkPlacement(GfxRndSeed + 1, GfxRndSeed2)) {
       return 0;
     }
   }
-  if (1 < CurPartySlot) {
+  if (CurPartySlot > 1) {
     bestDist = 0xffff;
-    for (leaderIdx = 0; leaderIdx < (int)(uint)GLeaderCount; leaderIdx = leaderIdx + 1) {
-      if (((GLeaderSheets[leaderIdx])->active != '\0') &&
-         (*((char far *)GLeaderSheets[leaderIdx] + 0x3f) == '\0')) {
-        dx = (GLeaderSheets[leaderIdx])->x - GfxRndSeed;
-        dxSign = (int)dx >> 0xf;
-        dy = (GLeaderSheets[leaderIdx])->y - GfxRndSeed2;
-        dySign = (int)dy >> 0xf;
-        dist = ((dx ^ dxSign) - dxSign) + ((dy ^ dySign) - dySign);
+    for (i = 0; i < GLeaderCount; i++) {
+      if (GLeaderSheets[i]->active != 0 && !GLeaderSheets[i]->faction) {
+        dist = abs(GLeaderSheets[i]->x - GfxRndSeed) + abs(GLeaderSheets[i]->y - GfxRndSeed2);
         if (dist < bestDist) {
           bestDist = dist;
         }
       }
     }
-    if (0x1e < bestDist) {
+    if (bestDist > MAX_LEADER_DIST) {
       return 0;
     }
   }
   return 1;
 }
-
-

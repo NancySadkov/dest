@@ -1,9 +1,11 @@
 /* Prototypes of ovc43_fli. */
 #ifndef P43_H
 #define P43_H
-char_sheet_t * __cdecl16far ovc43_walkSheetChain(uint32_t gindex,char_sheet_t *sheet,uint16_t sheetSeg);
-void __cdecl16far ovc43_readSheetBlock(uint32_t gindex,uint16_t hnd,uint16_t sheetOfs,uint16_t sheetSeg);
-char __cdecl16far ovc43_playFliFrames(uint16_t handle,uint16_t paletteOfs,uint16_t paletteSeg,byte delayTicks);
-void __cdecl16far ovc43_playArchiveFli(far_t gfx,uint16_t paletteOfs,uint16_t paletteSeg,uint8_t delayTicks);
-char __cdecl16far ovc43_playFli(uint16_t fileId,uint16_t paletteOfs,uint16_t paletteSeg);
+struct fli_frame_t;
+void fli_decodeFrame(struct fli_frame_t far *frame, unsigned char far *data,
+                     unsigned char far *palette);
+void fli_readFrame(unsigned char far *palette, int fd, unsigned char far *buf);
+unsigned char fli_play(int fd, unsigned char far *palette, unsigned char delay);
+void ovc43_playArchiveFli(cte_t far *rec, unsigned char far *palette, unsigned char delay);
+unsigned char ovc43_playFli(int fileId, unsigned char far *palette);
 #endif

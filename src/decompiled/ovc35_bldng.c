@@ -1,154 +1,152 @@
 /*
- * ovc35_bldng.c - recovered from STRONG.EXE
- * memory block: OVC35_bldng.c
- * range: 676c:0000 - 676c:064f
- * functions: 7
+ * ovc35_bldng.c - building-type selection for a leader.
+ * original: 676c:0000 - 676c:064f (7 functions)
+ *
+ * GStrangeTable holds far pointers.  Entries 0..48 are building-type lists, selected by a
+ * leader's class or a menu "selector": byte 0 is the number of candidates, bytes 1.. the
+ * BuildingTypes indices.  Entries 49..97 are the menu labels of the selectors; their first
+ * character is overwritten with MENU_ENABLED / MENU_DISABLED before the menu is shown.
  */
 #include "recovered.h"
+
+#define CLASS_NONE      0xff    /* char_sheet_t.cls of an empty sheet */
+#define NO_LEADER       0xff
+
+#define REQ_ALWAYS      1       /* bldtp_t.flags3: always buildable */
+#define REQ_BY_TITLE    0x80    /* flags3: requirement is the leader's title, not a unit level */
+#define REQ_LEVEL_MASK  0x7f
+
+#define UNIT_HOSPITAL   0x12    /* bldtp_t.unitType */
+#define UNIT_LEADER     0x17
+#define HOSPITALS_MAX   5
+#define HOSPITAL_TITLE  4       /* each hospital needs a title this much above the count */
+
+#define SELECTOR_FIRST  7       /* building selectors offered by the menu */
+#define SELECTOR_END    0x31
+#define LABELS_FIRST    49      /* GStrangeTable index of selector 0's menu label */
+#define MENU_MAX        49
+
+#define MENU_ENABLED    '@'
+#define MENU_DISABLED   '%'
+
+/* Type list / menu label `i` of GStrangeTable. */
+#define STRANGE_LIST(i)  FAR_T_AS(unsigned char, GStrangeTable[i])
+#define STRANGE_LABEL(i) FAR_T_AS(char, GStrangeTable[LABELS_FIRST + (i)])
+
+/* An entity's owning leader (+0x1a). */
+#define ENT_PARTY(e) AGNT_FIELD(&(e)->base, entity, 3)
+
+/* The byte at bldtp_t+0x1f, the high half of halfWidth: nonzero keeps the type out of the
+   build menu. */
+#define BLD_MENU_HIDDEN(t) AGNT_FIELD(&BuildingTypes[t], halfWidth, 1)
+
+/* bldtp_t.type is a mask of the sides that may build the type; a class's side number is
+   kept in agntG_t.shortName[3]. */
+#define CLASS_SIDE(g) (AgntGs[g].shortName[3])
 
 
 /* 676c:0000 */
 
-/* Returns the class byte of a party sheet (0 when unset). */
-
-int __cdecl16far bldng_getClass(byte partyIndex)
-
+/* The class of leader `party`, 0 when the sheet is unused. */
+unsigned char bldng_getClass(unsigned char party)
 {
-  uint32_t sheetPtr;         /* the leader sheet's address */
-  int retVal;               /* the value the function returns */
-  
-  if (*((char far *)GLeaderSheets[partyIndex] + 0x2f) == -1) {
-    retVal = (uint)(partyIndex >> 6) << 8;
+  if (GLeaderSheets[party]->cls == CLASS_NONE) {
+    return 0;
   }
-  else {
-    sheetPtr = (uint32_t)GLeaderSheets[partyIndex];
-    retVal = CONCAT11((char)(((uint)partyIndex << 2) >> 8),*(undefined1 *)((int)sheetPtr + 0x2f));
-  }
-  return retVal;
+  return GLeaderSheets[party]->cls;
 }
-
 
 
 /* 676c:003d */
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
-/* [R2] string "arena" */
-
-bool __cdecl16far bldng_textArena(byte bldType,char partyIndex)
-
+/* May leader `party` build type `type`?  Either always, or once one of its units has reached
+   the required level, or (REQ_BY_TITLE) once the player's leader holds the required title;
+   hospitals are further limited in number and need a title above their count. */
+unsigned char bldng_textArena(unsigned char type, unsigned char party)
 {
-  /* Re-derived: may this building type be placed for `partyIndex`?  flags3 == 1 allows it
-     outright; with bit 0x80 clear it is allowed when an entity of that party already reaches
-     (flags3 & 0x7f); otherwise the party's first leader must exist and its titleIndex must reach
-     (flags3 & 0x7f), and a hospital (unitType 0x12) additionally needs fewer than 5 existing
-     hospitals and titleIndex >= count + 4. */
-  byte reqLevel;
-  bool allowed;
-  byte leaderIndex;
-  byte hospitalCount;
-  uint entityIndex;
-  uint recIndex;
+  unsigned char required;
+  unsigned char leader;
+  unsigned char recType;
+  unsigned char hospitals;
+  unsigned i;
 
-  reqLevel = BuildingTypes[bldType].flags3;
-  if (reqLevel == 1) {
-    return true;
+  required = BuildingTypes[type].flags3;
+  if (required == REQ_ALWAYS) {
+    return 1;
   }
-  reqLevel = reqLevel & 0x7f;
-  if ((BuildingTypes[bldType].flags3 & 0x80) == 0) {
-    for (entityIndex = 0; entityIndex < (int)(uint)EntityCount;
-         entityIndex = entityIndex + 1) {
-      if ((AGNT_FIELD(&(Entities)[entityIndex], base.entity, 3) == partyIndex) &&
-         (reqLevel <= (Entities)[entityIndex].base.level)) {
-        return true;
+  required &= REQ_LEVEL_MASK;
+  if (BuildingTypes[type].flags3 & REQ_BY_TITLE) {
+    leader = manage_findFirstLeader();
+    if (leader == NO_LEADER) {
+      return 0;
+    }
+    if (GLeaderSheets[leader]->titleIndex < required) {
+      return 0;
+    }
+    if (BuildingTypes[type].unitType != UNIT_HOSPITAL) {
+      return 1;
+    }
+    hospitals = ListCount;
+    for (i = 0; i < GRecordCount; i++) {
+      recType = GRecords[i].reserved08;
+      if (BuildingTypes[recType].unitType == UNIT_HOSPITAL) {
+        hospitals++;
       }
     }
-    return false;
+    if (hospitals >= HOSPITALS_MAX) {
+      return 0;
+    }
+    if (GLeaderSheets[leader]->titleIndex >= hospitals + HOSPITAL_TITLE) {
+      return 1;
+    }
+    return 0;
   }
-  leaderIndex = manage_findFirstLeader();
-  if (leaderIndex == 0xff) {
-    return false;
-  }
-  if ((GLeaderSheets[leaderIndex])->titleIndex < reqLevel) {
-    return false;
-  }
-  if (BuildingTypes[bldType].unitType != '\x12') {
-    return true;
-  }
-  hospitalCount = ListCount;
-  for (recIndex = 0; recIndex < (int)(uint)GRecordCount; recIndex = recIndex + 1) {
-    if (BuildingTypes[GRecords[recIndex].reserved08].unitType == '\x12') {
-      hospitalCount = hospitalCount + 1;
+  for (i = 0; i < EntityCount; i++) {
+    if (ENT_PARTY(&Entities[i]) == party && Entities[i].base.level >= required) {
+      return 1;
     }
   }
-  if (5 <= hospitalCount) {
-    return false;
-  }
-  if ((uint)(GLeaderSheets[leaderIndex])->titleIndex < hospitalCount + 4) {
-    return false;
-  }
-  return true;
+  return 0;
 }
 
 
-
 /* 676c:01b0 */
-void __cdecl16far
-bldng_buildMenuEntries(uint32_t bldTypes,far_t entries,int count,uint8_t partyIndex)
 
+/* Sort the `count` menu selectors in `selectors` (and their labels in `labels`) by the cost
+   of their first building type, cheapest first, then mark each label enabled when leader
+   `party` can afford and may build it. */
+void bldng_buildMenuEntries(int far *selectors, char far * far *labels, int count,
+                            unsigned char party)
 {
-  /* 676c:01b0, re-derived.  Selection sort of the bldTypes uint16 array (and the
-     parallel entries array) by BuildingTypes[usesGStrangeTable(bldTypes[i])].word at
-     +0x125 ascending; then each entry's first byte is set to 0x40 when the party can
-     afford it and 0x25 otherwise.  bldTypesOfs / entries.ofs are loop invariants and are
-     hoisted out of the loops; the two dead segment copies and the
-     constant-pointer comparison helper are gone. */
-  int bldTypesOfs;
-  uint tableIdx;
-  uint sortKey;
-  uint minKey;
-  uint available;
+  int swapSelector;
+  char far *swapLabel;
+  char far *label;
+  unsigned cost;
   int i;
   int j;
-  uint16_t swapTypes;
-  far_t swapEntry;
-  uint16_t *entryPair;
-  uint16_t entryOfs;
-  byte *entryPtr;
 
-  bldTypesOfs = (int)bldTypes;
-  for (i = 0; count + -1 > i; i = i + 1) {
-    tableIdx = bldng_strangeChar(*(byte *)(bldTypesOfs + i * 2));
-    minKey = BuildingTypes[(tableIdx & 0xff)].cost;
-    for (j = i + 1; j < count; j = j + 1) {
-      tableIdx = bldng_strangeChar(*(byte *)(bldTypesOfs + j * 2));
-      sortKey = BuildingTypes[(tableIdx & 0xff)].cost;
-      if (sortKey < minKey) {
-        swapTypes = *(uint16_t *)(bldTypesOfs + j * 2);
-        *(uint16_t *)(bldTypesOfs + j * 2) = *(uint16_t *)(bldTypesOfs + i * 2);
-        *(uint16_t *)(bldTypesOfs + i * 2) = swapTypes;
-        swapEntry = *(far_t *)(entries.ofs + j * 4);
-        *(far_t *)(entries.ofs + j * 4) = *(far_t *)(entries.ofs + i * 4);
-        *(far_t *)(entries.ofs + i * 4) = swapEntry;
-        tableIdx = bldng_strangeChar(*(byte *)(bldTypesOfs + i * 2));
-        minKey = BuildingTypes[(tableIdx & 0xff)].cost;
+  for (i = 0; i < count - 1; i++) {
+    cost = BuildingTypes[bldng_strangeChar(selectors[i])].cost;
+    for (j = i + 1; j < count; j++) {
+      if (BuildingTypes[bldng_strangeChar(selectors[j])].cost < cost) {
+        swapSelector = selectors[j];
+        selectors[j] = selectors[i];
+        selectors[i] = swapSelector;
+        swapLabel = labels[j];
+        labels[j] = labels[i];
+        labels[i] = swapLabel;
+        cost = BuildingTypes[bldng_strangeChar(selectors[i])].cost;
       }
     }
   }
-  for (i = 0; i < count; i = i + 1) {
-    tableIdx = bldng_strangeChar(*(byte *)(bldTypesOfs + i * 2));
-    sortKey = BuildingTypes[(tableIdx & 0xff)].cost;
-    entryPair = (uint16_t *)(entries.ofs + i * 4);
-    entryOfs = *entryPair;
-    entryPtr = (byte *)CONCAT22(entryPair[1],entryOfs);
-    available = ovc45_compute3(partyIndex);
-    if (((int)entryOfs < 0) || ((entryOfs == 0) && (available < sortKey))) {
-setUnavailable:
-      *entryPtr = 0x25;
-    }
-    else {
-      tableIdx = bldng_strangeChar(*(byte *)(bldTypesOfs + i * 2));
-      if (!bldng_textArena((byte)tableIdx,partyIndex)) goto setUnavailable;
-      *entryPtr = 0x40;
+  for (i = 0; i < count; i++) {
+    cost = BuildingTypes[bldng_strangeChar(selectors[i])].cost;
+    label = labels[i];
+    if ((long)cost <= ovc45_compute3(party)
+        && bldng_textArena(bldng_strangeChar(selectors[i]), party)) {
+      *label = MENU_ENABLED;
+    } else {
+      *label = MENU_DISABLED;
     }
   }
 }
@@ -156,137 +154,75 @@ setUnavailable:
 
 /* 676c:0393 */
 
-/* [R7] body shape: compute */
-
-int __cdecl16far bldng_compute2(uint8_t buildType,char leader)
-
+/* Leader-unit buildings may only be built by the player's own leader. */
+unsigned char bldng_typeAllowedFor(int selector, unsigned char party)
 {
-  byte leaderIdx;
-  uint tableVal;
-  int retVal;               /* the packed value every return path produces */
-  byte extraout_AH;
-  
-  tableVal = bldng_strangeChar(buildType);
-  /* 0x133 with a 0x27 stride is BuildingTypes[k].unitType (base 0x10e + 0x25). */
-  if (BuildingTypes[tableVal & 0xff].unitType == '\x17') {
-    leaderIdx = manage_findFirstLeader();
-    if (leaderIdx == leader) {
-      retVal = CONCAT11(extraout_AH,1);
+  unsigned char type;
+  unsigned char leader;
+
+  type = bldng_strangeChar(selector);
+  if (BuildingTypes[type].unitType == UNIT_LEADER) {
+    leader = manage_findFirstLeader();
+    if (leader == party) {
+      return 1;
     }
-    else {
-      retVal = (uint)extraout_AH << 8;
-    }
+    return 0;
   }
-  else {
-    retVal = CONCAT11((char)((uint)retVal >> 8),1);
-  }
-  return retVal;
+  return 1;
 }
 
 
-
 /* 676c:03dd */
-void bldng_selectBuildingType(byte partyIndex)
 
+/* Let the player pick the kind of building leader `party` constructs next: the class's own
+   list plus every selector of the leader's side, sorted by cost. */
+void bldng_selectBuildingType(unsigned char party)
 {
-  undefined1 stk_fe0a;   /* stack slot fe0a */
-  uint16_t tableOfs;
-  far_t entries;
-  far_t entries_00;
-  far_t hint;
-  uint typeVal;             /* bldng_strangeChar's result in the scan */
-  uint classVal;            /* the leader's own class, after the scan */
-  uint16_t allowed;         /* bldng_compute2's verdict for this building type */
-  uint16_t widthWord;       /* (class * 0x27 + 0x10e), the building's name word */
-  int recOfs;
-  char *choiceText;         /* ovr_stsprintf's result */
-  uint8_t *menuBase;        /* &menuEntries, the menu's far offset */
-  uint16_t textSeg;         /* DX from ovr_stsprintf: the text's segment */
-  uint16_t count;
-  byte leaderIdx;          /* the leader whose buildings are being chosen */
-  undefined1 widthLo;       /* the low byte of widthWord */
-  uint8_t buildTypes;
-  uint8_t menuEntries;
-  uint16_t strangeEntries [97];  /* the far-pointer list built from GStrangeTable */
-  char textBuf [200];       /* the formatted menu text */
-  int buildIdx;             /* 7 .. 0x30, the building type scan */
-  byte bitMask;
-  
-  bitMask = '\x01' << (AgntGs[(uint)(GLeaderSheets[leaderIdx])->classStr].shortName[3] & 0x1f);
-  buildTypes = bldng_getClass(leaderIdx);
-  buildTypes = buildTypes & 0xff;
-  strangeEntries[0] = *(uint16_t near *)((int)&GStrangeTable[0x31].seg + buildTypes * 4);
-  menuEntries = ((far_t far *)(GStrangeTable + 0x31) + buildTypes)->ofs;
-  count = 1;
-  buildIdx = 7;
-  while( true ) {
-    if (0x30 < buildIdx) break;
-    typeVal = bldng_strangeChar((byte)buildIdx);
-    if ((BuildingTypes[(typeVal & 0xff)].type & bitMask) != 0) {
-      typeVal = bldng_strangeChar((byte)buildIdx);
-      if ((uint8_t)((uint)BuildingTypes[typeVal & 0xff].halfWidth >> 8) == 0) {
-        allowed = bldng_compute2((uint8_t)buildIdx,leaderIdx);
-        if ((char)allowed != '\0') {
-          *(int *)(&buildTypes + count * 2) = buildIdx;
-          tableOfs = ((far_t far *)(GStrangeTable + 0x31) + buildIdx)->ofs;
-          strangeEntries[count * 2] = *(uint16_t near *)((int)&GStrangeTable[0x31].seg + buildIdx * 4);
-          *(uint16_t *)(&menuEntries + count * 4) = tableOfs;
-          count = count + 1;
-        }
-      }
+  unsigned char sideMask;
+  unsigned char choice;
+  int selector;
+  char prompt[200];
+  char far *labels[MENU_MAX];
+  int selectors[MENU_MAX];
+  int count;
+
+  sideMask = 1 << CLASS_SIDE(GLeaderSheets[party]->classStr);
+  count = 0;
+  selectors[count] = bldng_getClass(party);
+  labels[count] = STRANGE_LABEL(selectors[count]);
+  count++;
+  for (selector = SELECTOR_FIRST; selector < SELECTOR_END; selector++) {
+    if ((BuildingTypes[bldng_strangeChar(selector)].type & sideMask)
+        && !BLD_MENU_HIDDEN(bldng_strangeChar(selector))
+        && bldng_typeAllowedFor(selector, party)) {
+      selectors[count] = selector;
+      labels[count] = STRANGE_LABEL(selector);
+      count++;
     }
-    buildIdx = buildIdx + 1;
   }
-  entries_00.seg = (uint16_t)_SS;
-  entries_00.ofs = (uint16_t)&menuEntries;
-  bldng_buildMenuEntries
-            ((uint32_t)CONCAT22(_SS,&buildTypes),entries_00,count,leaderIdx);
-  classVal = bldng_strangeChar
-                    ((GLeaderSheets[leaderIdx])->buildType[0]);
-  recOfs = (classVal & 0xff) * 0x27;
-  widthWord = *(uint16_t *)(recOfs + 0x10e);
-  widthLo = (undefined1)widthWord;
-  choiceText = stsprintf(textBuf,(char *)CONCAT22(0x690b,_SS),
-                         (char *)CONCAT13((char)((uint)widthWord >> 8),CONCAT12(widthLo,0x2410)),widthLo,
-                         (char)*(uint16_t *)(recOfs + 0x110));
-  asm { mov textSeg,dx };
-  menuBase = &menuEntries;
-  entries.seg = (uint16_t)_SS;
-  entries.ofs = (uint16_t)menuBase;
-  (*(uint8_t *)((uint8_t *)&(hint.seg))) = (char)textSeg;
-  hint.ofs = (uint16_t)choiceText;
-  (*(uint8_t *)((uint8_t *)&(hint.seg) + 1)) = (char)((uint)textSeg >> 8);
-  ovc28_compute2(entries,count,hint,(char)choiceText,0);
-  if ((char)menuBase != '\0') {
-    (GLeaderSheets[leaderIdx])->buildType[0] =
-         (&stk_fe0a)[((uint)menuBase & 0xff) * 2];
+  bldng_buildMenuEntries(selectors, labels, count, party);
+  choice = ovc28_compute2(labels, count,
+             stsprintf(prompt, "Building is now %s.  Select type of building.",
+                       BuildingTypes[bldng_strangeChar(GLeaderSheets[party]->buildType[0])].name));
+  if (choice != 0) {
+    GLeaderSheets[party]->buildType[0] = selectors[choice - 1];
   }
-  return;
 }
 
 
 /* 676c:05ac */
 
-/* [R6] touches GStrangeTable */
-
-uint16_t __cdecl16far bldng_strangeChar(byte typeIndex)
-
+/* The first building type of list `list`. */
+unsigned char bldng_strangeChar(unsigned char list)
 {
-  return CONCAT11((char)((uint)typeIndex * 4 >> 8),
-                  *(undefined1 *)(((far_t *)GStrangeTable)[typeIndex].ofs + 1));
+  return STRANGE_LIST(list)[1];
 }
-
 
 
 /* 676c:05c3 */
-uint16_t __cdecl16far bldng_randomStrangeChar(byte typeIndex)
 
+/* A random building type of list `list`. */
+unsigned char bldng_randomStrangeChar(unsigned char list)
 {
-  uint16_t randVal;
-  int tableOfs;
-  
-  randVal = randBelow((uint)*(byte *)MK_FP(((far_t far *)GStrangeTable)[typeIndex].seg,((far_t far *)GStrangeTable)[typeIndex].ofs),0)   /* hand fix: the entry is a far pointer, not a far_t value */;
-  tableOfs = (randVal & 0xff) + ((far_t far *)GStrangeTable + typeIndex)->ofs;
-  return CONCAT11((char)((uint)tableOfs >> 8),*(undefined1 *)(tableOfs + 1));
+  return STRANGE_LIST(list)[(unsigned char)randBelow(STRANGE_LIST(list)[0]) + 1];
 }
-

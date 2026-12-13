@@ -9,7 +9,7 @@ void __cdecl16far ovc42_populateArea(byte partyIndex);
 void __cdecl16far ovc42_stampFootprints(void);
 void __cdecl16far ovc42_copy1(char *buf);
 void __cdecl16far ovc42_drawTextRow(char *text,byte row);
-void __cdecl16far ovc42_drawCaption(char *text,byte row,uint16_t arg3);
+void __cdecl16far ovc42_drawCaption(char far *text,byte row);
 uint16_t __cdecl16far run_demo(void);
 void __cdecl16far ovc42_placeDemoAgents(void);
 #endif

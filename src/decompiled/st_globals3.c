@@ -1,4 +1,5 @@
 /* Global data with original initialisers (recovered image). */
+#define DGFAR
 #include "recovered.h"
 /* _pspseg: supplied by the C runtime startup. */
 /* _psp: supplied by the C runtime startup. */

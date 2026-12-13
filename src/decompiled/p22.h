@@ -28,8 +28,8 @@ uint16_t __cdecl16far ovc22_flagLine(char skipCheck,int x1,int y1,int x2,int y2)
 uint16_t __cdecl16far ovc22_findRecordForClass(uint16_t *xOut,uint16_t *yOut,uint8_t classIndex,uint16_t blockedFlags);
 uint __cdecl16far ovc22_searchCellsAround(uint *xPtr,uint *yPtr,byte yOutOfs,byte yOutSeg,char partyIndex);
 uint __cdecl16far ovc22_pickBuildingType(byte partyIndex,uint16_t x,uint16_t y);
-void __cdecl16far ovc22_spawnLeaderUnit(byte partyIndex,uint16_t outFlag,uint16_t outFlagSeg);
+void __cdecl16far ovc22_spawnLeaderUnit(byte partyIndex,uint8_t far *outFlag);
 void __cdecl16far ovc22_spawnForLeaders(void);
-uint16_t __cdecl16far ovc22_isOnScreenRow(byte x,byte y);
+char __cdecl16far ovc22_isOnScreenRow(byte x,byte y);
 uint16_t __cdecl16far ovc22_isOnScreenRow2(byte x,byte y);
 #endif

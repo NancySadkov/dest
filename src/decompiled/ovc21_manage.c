@@ -1315,10 +1315,10 @@ void __cdecl16far manage_textHalflingCastle(void)
   if (inputResult == 1) {
     leaderIdx = PartyCount - 1;
     if (CurPartySlot == 1) {
-      ovc18_checkFortressPlacement('\x02');
+      placeStronghold('\x02');
     }
     else {
-      ovc18_checkFortressPlacement('\x01');
+      placeStronghold('\x01');
     }
     ovc41_closeMenu();
   }
@@ -2282,9 +2282,9 @@ int owner;
                          (int *)CONCAT22(_SS,(int *)(bpArg + -10)),
                          (int *)CONCAT22(_SS,(int *)(bpArg + -0xc)),
                          (int far *)0,(int far *)0,(int far *)0);
-      *(int *)((char *)init_textFilename + bpArg) = nameOfs;
+      *(int *)((char *)init_generateMap + bpArg) = nameOfs;
       if (*(int *)(bpArg + -0xc) == 0) {
-        numText = litoa10((char *)(bpArg + -0x66),(long)CONCAT22(*(uint16_t *)((char *)init_textFilename + bpArg),
+        numText = litoa10((char *)(bpArg + -0x66),(long)CONCAT22(*(uint16_t *)((char *)init_generateMap + bpArg),
                                         _SS));
         segLo = (undefined1)valueSeg;
         segHi = (undefined1)((uint)valueSeg >> 8);
@@ -2293,7 +2293,7 @@ int owner;
       else {
         numText = stsprintf((char *)(bpArg + -0xb6),(char *)CONCAT22(0x52e5,_SS),
                                (char *)CONCAT22(*(uint16_t *)
-                                                 ((char *)init_textFilename + bpArg),
+                                                 ((char *)init_generateMap + bpArg),
                                                 (char *)0x26510));
         segLo = (undefined1)valueSeg;
         segHi = (undefined1)((uint)valueSeg >> 8);

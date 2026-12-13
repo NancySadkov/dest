@@ -1,10 +1,10 @@
 /* Prototypes of ovc38_scores. */
 #ifndef P38_H
 #define P38_H
-void __cdecl16far ovc38_loadHighScores(far_t entries);
-void __cdecl16far ovc38_saveHighScores(far_t entries);
-void __cdecl16far ovc38_freeScoreTable(far_t handle);
-void __cdecl16far ovc38_showAchievements(void);
-int16_t __cdecl16far ovc38_scan1(char far *s1,char far *s2);
-void __cdecl16far ovc38_storeScoreEntry(void);
+void ovc38_loadHighScores(char far * far *scores);
+void ovc38_saveHighScores(char far * far *scores);
+void ovc38_freeScoreTable(char far * far *scores);
+void ovc38_showAchievements(void);
+unsigned char ovc38_scoreBeaten(char far *entry, char far *other);
+void ovc38_storeScoreEntry(void);
 #endif

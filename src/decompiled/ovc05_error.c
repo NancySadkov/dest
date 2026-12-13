@@ -1,70 +1,52 @@
 /*
- * ovc05_error.c - recovered from STRONG.EXE
- * memory block: OVC05_error.c
- * range: 3168:0000 - 3168:015f
- * functions: 1
+ * ovc05_error.c - fatal-error / normal exit path.
+ * original: 3168:0000 - 3168:015f (1 function)
  */
 #include "recovered.h"
+
+#define ERR_FIRST_NAMED 0x80    /* codes from here on have a message in GErrorStrings */
+
+/* A far_t driver handle viewed as the far pointer it holds: nonzero once loaded. */
+#define HANDLE_LOADED(h) (FAR_T_AS(void, h) != 0)
 
 
 /* 3168:0000 */
 
-void __cdecl16far stExit(int n)
-
+/* Leave the game with exit code `n` (0 = normal exit).  Codes 1..0x7f are reported by number
+   and wait for a key; codes >= 0x80 print their message.  Shuts down the mouse, music, audio
+   drivers, the stash and XMS/EMS, and returns to the start-up directory. */
+void stExit(int n)
 {
-  /* 3168:0004 mov si,[bp+6]: SI holds the first parameter n throughout (the other
-     SI instructions are or si,si reads and the final pop). */
-  
-  if ((n != 0) && (n < 0x80)) {
-    printf("\n\rError %d\n",n);
+  if (n != 0 && n < ERR_FIRST_NAMED) {
+    printf("\n\rError %d\n", n);
     biosReadKey();
   }
-  biosVideoCall(0x3,n);
-  if (n < 0x80) {
-    if (n != 0) {
-      printf("Error %d %d.  (Give Cathryn BOTH numbers.)\n",GGameState,n);
-    }
-  }
-  else {
-    /* 3168:0033..0049: for n >= 0x80 the message is GErrorStrings[n - 0x80], a table of far
-       pointers at DGROUP:0x33e addressed by the image as `[0x13e + n*4]`:
-
-           0033 mov bx,si / shl bx,2
-           0038 push word ptr [bx+0x140]     ; the far pointer's segment
-           003C push word ptr [bx+0x13e]     ; ...and its offset
-           0041 push ds / push 0x3fb         ; "%s\n"
-           0044 lcall printf
-
-       The recovered form had dropped the pointer argument entirely, so printf's %s read a
-       garbage far pointer out of the stack and the run died inside the C runtime. */
-    printf("%s\n",GErrorStrings[n - 0x80]);
+  biosVideoCall(3);                     /* back to 80x25 text mode */
+  if (n >= ERR_FIRST_NAMED) {
+    printf("%s\n", GErrorStrings[n - ERR_FIRST_NAMED]);
+  } else if (n != 0) {
+    printf("Error %d %d.  (Give Cathryn BOTH numbers.)\n", GGameState, n);
   }
   if (CFG_Mice != 0) {
     miceDisableHandler();
   }
-  if (MusRunning != '\0') {
+  if (MusRunning != 0) {
     midMidiStop();
   }
-  if (MIDHandle.ofs != 0 || MIDHandle.seg != 0) {
+  if (HANDLE_LOADED(MIDHandle)) {
     audio_done(MIDHandle.seg);
   }
-  if (DIGHandle.ofs != 0 || DIGHandle.seg != 0) {
-    audio_done(DIGHandle.seg);
+  if (HANDLE_LOADED(DigDrvHandle)) {
+    audio_done(DigDrvHandle.seg);
   }
-  if (-1 < StshStrongDatHnd) {
+  if (StshStrongDatHnd >= 0) {
     stshClose(StshStrongDatHnd);
   }
   xmsFree();
   emsFree();
-  /* 3168:00f4 pushes the DGROUP far pointer 0x280:0x8c28, i.e. GOriginalDir - the directory
-     init_paths saved at startup and this exit path restores. */
-  chpath((char *)GOriginalDir,(uint16_t)_DS);
+  chpath(GOriginalDir);
   if (n != 0) {
-                    /* WARNING: Subroutine does not return */
     exit(0x80);
   }
-                    /* WARNING: Subroutine does not return */
   exit(0);
 }
-
-

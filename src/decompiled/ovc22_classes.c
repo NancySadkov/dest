@@ -1748,7 +1748,7 @@ void __cdecl16far upd_updateUnits(void)
               (*(uint8_t *)((uint8_t *)&(partOut.seg))) = packLo;
               partOut.ofs = (uint16_t)successPtr;
               (*(uint8_t *)((uint8_t *)&(partOut.seg) + 1)) = packHi;
-              attact_compute3(table,index,pctOut,remainderOut,partOut);
+              attact_squareWeights(table,index,pctOut,remainderOut,partOut);
             }
           }
           else {
@@ -2678,14 +2678,14 @@ void __cdecl16far ovc22_spawnLeaderUnit(byte partyIndex,uint16_t outFlag,uint16_
   if (*((char far *)GLeaderSheets[partyIndex] + 0x3f) == '\0') {
     if ((GLeaderSheets[partyIndex])->housing <
         (GLeaderSheets[partyIndex])->population) {
-      ovc18_textTypeLen(partyIndex,x,y,0x1,(char)x,(char)y);
+      spawnLeaderParty(partyIndex,x,y,0x1,(char)x,(char)y);
     }
     else {
-      ovc18_textTypeLen(partyIndex,x,y,0x0,(char)x,(char)y);
+      spawnLeaderParty(partyIndex,x,y,0x0,(char)x,(char)y);
     }
   }
   else {
-    ovc18_textTypeLen(partyIndex,0,0,0x0,0,0);
+    spawnLeaderParty(partyIndex,0,0,0x0,0,0);
   }
   return;
 }

@@ -1,0 +1,136 @@
+# Module rewrite guide
+
+How to turn one `src/decompiled/<module>.c` from raw Ghidra output into clean, maintainable C
+that compiles with the supplied Borland C++ 3.0 and is functionally identical to the original
+STRONG.EXE, function by function. `src/decompiled/ovc17_stash.c` is the reference result.
+
+## Ground truth
+
+The current C in the tree is Ghidra output. Use it for names and intent only. Do not trust its
+semantics. Known bug classes in it:
+
+- phantom register parameters (`diArg`, `siArg`, `dxVal`, `in_AX`, `unaff_*`);
+- wrong return ABIs (`__return_storage_ptr__`, `uint32_t *retStorage` for functions that
+  return a long in DX:AX);
+- `CONCAT22`/`CONCAT31` and `(uint8_t *)&(x)` byte-pokes in place of real types;
+- `(T *)int` casts, which in the large model build a far pointer with a garbage, sign-extended
+  segment;
+- hard-coded `0x2410` segments in far pointers;
+- extra or missing call arguments;
+- signed and unsigned comparisons swapped;
+- `char` versus `unsigned char` returns swapped.
+
+**The disassembly of the original is the specification.**
+
+| Tool | Use |
+|---|---|
+| `python scripts/adis.py <name\|seg:off> [end]` | Annotated disassembly of one original function. It resolves far and near call targets (overlay stubs, relocations), DGROUP globals by name, `mov ax,SEG / mov es,ax` far-global accesses and string literals. |
+| `python scripts/fncmp.py <module>` | Compiles the module alone, in `tmp/fncmp/<module>`, with the original's compiler flags. It then compares every function instruction by instruction with the original: data and call targets are resolved through the symbol tables, and segment values are masked. Prints `match` or `diff` with a similarity %. |
+| `python scripts/fncmp.py <module> <function>` | The same for one function, plus a unified diff (original `-`, rebuilt `+`). |
+| `grep '^<module>' src/decompiled/index.tsv` | The functions of a module: address, name, size, signature. |
+| `audit/symbols.tsv`, `audit/far_globals.tsv` | Original data symbols, and which globals the original declared `far`. |
+
+`fncmp` uses its own staging directory, so modules can be compiled in parallel. Never run
+`scripts/build_standalone.py` or `scripts/link_standalone.py`. Those are the integrator's
+full build and use the shared `tmp/buildsrc`.
+
+## Workflow for each function
+
+1. Run `adis.py` on the function. Work out its real signature: arguments are at `[bp+6]`,
+   `[bp+8]` and so on (far model; a long or far pointer takes 4 bytes). The return value is
+   in AL/AX/DX:AX. `mov ah,0` after an AL result means `unsigned char`; `cbw` means `char`.
+   Check how callers use the result.
+2. Write the function as idiomatic C from the disassembly: real types, struct members, array
+   indexing, `for` and `while` loops, `switch`, named constants and string literals. Use the
+   Ghidra text only to reuse good names.
+3. Run `fncmp.py <module> <function>` and iterate. Exact matches are common when the C is
+   faithful. Remaining differences must be **non-semantic** only:
+   - register allocation;
+   - the order of independent instructions;
+   - jump layout and branch inversion with the same meaning;
+   - the shared epilogue (the original jumps to one `leave/retf`, while BCC 3.0 duplicates it);
+   - the stack offsets of locals.
+
+   Anything else, such as a different constant, call, argument, comparison signedness or
+   operand width, is a bug in the C. Fix it.
+
+   Two more differences are known to be non-semantic:
+   - A DGROUP global reached through `ES` (`mov ax,SEG / mov es,ax`) in one build and through
+     `DS` in the other. The original's modules declared the same global `far` in some places
+     and not in others, and one shared header cannot reproduce both.
+   - `fcall ?` for a near call that fncmp cannot name.
+
+   Since fncmp now extends each function to the next known function start, the comparison
+   covers the whole body even where `functions.tsv` has a truncated size.
+   `audit/far_globals.tsv` sometimes names the wrong symbol for an address. Trust `adis.py`
+   on the actual access.
+4. Keep `/* seg:off */` (the original address) above each function, and a one-line comment on
+   what the function does when its name does not say it.
+
+## Code conventions
+
+- Large model. Code pointers and data pointers are far unless the original shows otherwise.
+  Use `void far *`, `char far *`, `MK_FP(seg, ofs)`, `FP_SEG`, `FP_OFF`. Use `huge` or
+  explicit paragraph arithmetic only where the original normalises segments.
+- Types: `int` and `unsigned` (16-bit), `long` and `unsigned long` (32-bit), `char` and
+  `unsigned char`. The `uint8_t`/`uint16_t`/`int16_t`/`uint32_t` typedefs are fine where width
+  matters. Choose signedness from the instructions: `jl`/`jg`/`idiv`/`sar`/`cbw` mean signed;
+  `jb`/`ja`/`div`/`shr`/`mov ah,0` mean unsigned.
+- DGROUP globals the original reached through `mov ax,SEG / mov es,ax` are declared
+  `extern T DGFAR X;` in `st_globals.h`. DGFAR is `far` everywhere except in
+  `st_globals*.c`. **Never put `far` on a DGROUP variable's definition:** Borland C then moves
+  the variable out of DGROUP, which breaks the byte-exact data layout. Only variables that
+  live in a far data segment in the original (for example `StshPtrs` in 1ef4) are defined
+  `far`. Do not use near-alias macros to force DS access; a DS-versus-ES difference is
+  accepted as non-semantic.
+- Long arithmetic compiles to the runtime helpers (`LXMUL@`, `LDIV@`, `LXLSH@`, …). Write
+  ordinary C (`a * b` with longs) and never call `LXMUL_at_` and friends. Those names are
+  Ghidra artefacts and will be deleted.
+- Use the Turbo C library (`<dos.h>` `int86`/`intdosx`/`geninterrupt`, `<mem.h>`,
+  `<string.h>`, `<io.h>`, …) as the original did. Pseudo-registers (`_AX`, `_DX`, …) are
+  allowed only where the original clearly used them, for example `geninterrupt` sequences.
+- Prefer struct member access to offset arithmetic. If a struct in `st_types.h` is wrong or
+  untyped (`pad_xx`, `field_0x12`), fix it there (see the ownership rules).
+- Give `goto` labels descriptive names. No `LAB_`, `iVar1`, `param_1`, `uVar`, `pbVar`,
+  `in_AX`, `unaff_`, `CONCAT`, `SUB21`, `ZEXT`, `_uses`, or `extraout_`. The checks in
+  `AGENTS.md` step 5 must come up empty for your module.
+- Call other functions directly by their real name, never through `ovr_X` thunks.
+  `ovr_stubs.c` only documents the overlay stub addresses.
+- Keep string literals as literals, in the same order of use as the original.
+- Do not reverse the C runtime or the VROOMM overlay manager. The compiler supplies them.
+
+## Ownership rules (several agents work in this checkout at the same time)
+
+- **Yours:** `src/decompiled/<module>.c` and its prototype header `src/decompiled/pNN.h`
+  (`ovcNN` → `pNN.h`; `main`/`mouse`/`video` → `pmain.h`/`pmouse.h`/`pvideo.h`). Prototypes
+  of the functions defined in your module go in your header and must match your definitions.
+- **Shared, edit with care:** `st_types.h` (structs), `st_globals.h` (externs),
+  `st_globals*.c` (definitions) and other modules' `pNN.h`. Make small, targeted edits, and
+  re-read the region right before editing, because someone else may have changed it.
+  - You may retype a global or a struct field to its real type **with the same size and
+    layout**. Never change the size, order or initial bytes of data in `st_globals*.c`:
+    data must stay byte-exact.
+  - You may rename a struct field or a global to a better name only if you update every use
+    in `src/decompiled` (word-boundary replace) in the same step. When you rename a global,
+    append `newName<TAB>2410:offset` (its original address) to `audit/aliases.tsv`. This is
+    the one file in `audit/` you may edit, and it lets fncmp resolve the new name.
+  - If a call from your module disagrees with another module's prototype, read that
+    function's disassembly. If the prototype is wrong, fix that one line in the owner's
+    `pNN.h`, then mention it in your report.
+  - To rename a function: change its definition, its prototype, every caller in
+    `src/decompiled`, and its `name` column in `src/decompiled/index.tsv`. fncmp matches by
+    that name.
+- Don't touch `scripts/`, `audit/`, `AGENTS.md`, other modules' `.c` files (except
+  mechanical renames as above), or git state. **Do not commit.**
+
+## Definition of done for a module
+
+- `python scripts/fncmp.py <module>` compiles with no errors and lists every function.
+- Every function is either an exact `match`, or you have inspected its diff and it is
+  non-semantic only.
+- None of the AGENTS.md greps hit the module.
+- Final report back to the integrator:
+  - a table of function, final similarity % and the reason for any diff;
+  - every shared-header edit you made;
+  - anything you suspect is wrong elsewhere (for example a caller in another module that
+    passes the wrong arguments).

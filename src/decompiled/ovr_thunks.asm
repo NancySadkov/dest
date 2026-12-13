@@ -164,7 +164,7 @@ _DATA ends
     extrn _audio_isPlaying:far
     extrn _fmFreeAudio:far
     extrn _audio_scheduleAmbient:far
-    extrn _ovr_midGetSequenceStatus_entry:far
+    extrn _audio_isMusicPlaying:far
     extrn _audio_panFromX:far
     extrn _musInit:far
     extrn _agnt_drawCursorFrame:far
@@ -1211,7 +1211,7 @@ _ovr_audio_scheduleAmbient endp
 
     public _ovr_ovr_midGetSequenceStatus_ent
 _ovr_ovr_midGetSequenceStatus_ent proc far
-    jmp _ovr_midGetSequenceStatus_entry
+    jmp _audio_isMusicPlaying
 _ovr_ovr_midGetSequenceStatus_ent endp
 
     public _ovr_audio_panFromX

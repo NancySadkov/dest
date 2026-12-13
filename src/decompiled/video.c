@@ -1,261 +1,247 @@
 /*
- * video.c - recovered from STRONG.EXE
- * memory block: 138e_TEXT_video
- * range: 13aa:000b - 13aa:0591
- * functions: 6
+ * video.c - the mouse cursor: hit testing for the cursor shape, and drawing the 17x17
+ * cursor image over a saved background on the VGA screen.
+ * original: 13aa:000b - 13aa:0591 (6 functions)
+ *
+ * videoMiceEvent runs inside the INT 33h event handler (mouseasm.asm).
  */
 #include "recovered.h"
+
+#define SCREEN_SEG      0xa000
+#define SCREEN_W        320
+#define SCREEN_MAX_X    319
+#define SCREEN_MAX_Y    199
+#define CURSOR_SIZE     17      /* cursor images and the saved background are 17x17 */
+
+/* the map view inside the screen */
+#define VIEW_LEFT       0xc
+#define VIEW_TOP        7
+#define VIEW_RIGHT      0xde
+#define VIEW_BOTTOM     0x96
+
+/* the panel area at the top right */
+#define PANEL_LEFT      0xef
+#define PANEL_RIGHT     0x134
+#define PANEL_BOTTOM    0x36
+
+/* cursor shapes (MiceIndex) */
+#define CURSOR_ARROW    0
+#define CURSOR_GROUND   1       /* over the visible terrain */
+#define CURSOR_UNIT     2       /* over a unit */
+#define CURSOR_POINT    3       /* elsewhere in the view, or over the panel */
+
+#define MICE_LEFT_PRESS 2       /* INT 33h condition bit */
+
+#define NO_AGENT        (-1)
+
+/* Cursor image `i` (MicePtrs is an array of far pointers). */
+#define MICE_IMAGE(i) FAR_T_AS(unsigned char, (&MicePtrs)[i])
 
 
 /* 13aa:000b */
 
-/* Returns 1 when the screen point (x,y) falls inside the region recorded for that column in the
-   button table at 0x34c. */
-
-uint16_t __cdecl16far video_pointInButton(int x,int y)
-
+/* 1 when view point (x, y) lies on the terrain drawn for map column x. */
+unsigned char video_pointInButton(int x, int y)
 {
-  uint16_t modeWord;        /* 0x1601 or 0x1600, the graphics mode word */
-  
-  if ((((y + 7U < *(uint *)((x + -0xc) * 2 + 0x34c)) &&
-       (*(uint *)((x + -0xc) * 2 + 0x34c) <= y + 0x39U)) && (8 < x)) && (x < 0xc9)) {
-    modeWord = 0x1601;
+  if (columnScreenY[x - VIEW_LEFT] > (unsigned)(y + 7)
+      && columnScreenY[x - VIEW_LEFT] <= (unsigned)(y + 0x39)
+      && x >= 9 && x <= 200) {
+    return 1;
   }
-  else {
-    modeWord = 0x1600;
-  }
-  return modeWord;
+  return 0;
 }
-
 
 
 /* 13aa:005b */
 
-/* Returns the index of the first agent whose sprite bounds contain screen point (x,y), or -1. */
-
-int __cdecl16far video_findAgentAt(int x,int y)
-
+/* The first agent whose current sprite frame covers view point (x, y), or NO_AGENT. */
+int video_findAgentAt(int x, int y)
 {
-  /* Re-derived: the first agent whose frame rectangle contains (x,y), else -1.  The frame
-     entry is a far pointer pair and only its offset half is read here, so the exporter's
-     unused `AGNT_WORD(..., frames, 2)` word and the `[1]` segment are gone. */
-  int agentIdx;
-  int frameOfs;
-  int *framePtr;
+  int left;
+  int right;
+  int top;
+  int bottom;
+  anm_t far *frame;
+  anm_t far * far *frames;
+  int i;
 
-  agentIdx = 0;
-  while( true ) {
-    if ((int)(uint)AgntCount <= agentIdx) {
-      return -1;
+  for (i = 0; i < AgntCount; i++) {
+    frames = (anm_t far * far *)Agnts[i].frames;
+    frame = frames[Agnts[i].frameIndex];
+    left = Agnts[i].screenX - frame->halfWidth - VIEW_LEFT;
+    right = Agnts[i].screenX + frame->halfWidth - VIEW_LEFT;
+    bottom = Agnts[i].screenY - VIEW_TOP;
+    top = Agnts[i].screenY - frame->y - VIEW_TOP;
+    if (x >= left && x <= right && y >= top && y <= bottom) {
+      return i;
     }
-    framePtr = (int *)(AGNT_WORD(&Agnts[agentIdx], frames, 0) +
-                       (uint)Agnts[agentIdx].frameIndex * 4);
-    frameOfs = *framePtr;
-    if (((((Agnts[agentIdx].screenX - *(int *)(frameOfs + 0x17)) + -0xc <= x) &&
-         (x <= Agnts[agentIdx].screenX + *(int *)(frameOfs + 0x17) + -0xc)) &&
-        ((Agnts[agentIdx].screenY - *(int *)(frameOfs + 0xd)) + -7 <= y)) &&
-       (y <= Agnts[agentIdx].screenY + -7)) break;
-    agentIdx = agentIdx + 1;
   }
-  return agentIdx;
+  return NO_AGENT;
 }
-
 
 
 /* 13aa:0165 */
 
-/* [R6] touches MiceUnkState, MouseX */
-
-uint8_t __cdecl16far video_toolbarHit(void)
-
+/* The cursor shape for the current mouse position. */
+unsigned char video_toolbarHit(void)
 {
-  uint8_t stateCode;
-  int agentIdx;
-  uint16_t buttonHit;
-  
-  if (MiceUnkState == '\0') {
-    stateCode = 0x0;
-  }
-  else if ((((MouseX < 0xc) || (0xde < MouseX)) || (MouseY < 7)) || (0x96 < MouseY)) {
-    if (((MouseX < 0xef) || (0x134 < MouseX)) || ((MouseY < 7 || (0x36 < MouseY)))) {
-      stateCode = 0x0;
-    }
-    else {
-      stateCode = 0x3;
-    }
-  }
-  else if (GOngoingBattle == '\0') {
-    agentIdx = video_findAgentAt(MouseX - 0xc,MouseY - 7);
-    if (agentIdx == -1) {
-      buttonHit = video_pointInButton(MouseX - 0xc,MouseY - 7);
-      if ((char)buttonHit == '\0') {
-        stateCode = 0x3;
-      }
-      else {
-        stateCode = 0x1;
-      }
-    }
-    else {
-      stateCode = 0x2;
-    }
-  }
-  else {
-    stateCode = 0x3;
-  }
-  return stateCode;
-}
+  int agent;
 
+  if (!MiceUnkState) {
+    return CURSOR_ARROW;
+  }
+  if (MouseX >= VIEW_LEFT && MouseX <= VIEW_RIGHT && MouseY >= VIEW_TOP && MouseY <= VIEW_BOTTOM) {
+    if (GOngoingBattle) {
+      return CURSOR_POINT;
+    }
+    agent = video_findAgentAt(MouseX - VIEW_LEFT, MouseY - VIEW_TOP);
+    if (agent != NO_AGENT) {
+      return CURSOR_UNIT;
+    }
+    if (video_pointInButton(MouseX - VIEW_LEFT, MouseY - VIEW_TOP)) {
+      return CURSOR_GROUND;
+    }
+    return CURSOR_POINT;
+  }
+  if (MouseX >= PANEL_LEFT && MouseX <= PANEL_RIGHT && MouseY >= VIEW_TOP
+      && MouseY <= PANEL_BOTTOM) {
+    return CURSOR_POINT;
+  }
+  return CURSOR_ARROW;
+}
 
 
 /* 13aa:0266 */
 
-/* Copies up to a 17x17 pixel tile from the screen segment at (x,y) into the staging buffer at
-   0x224a, clamped to the screen edges. */
-
-void __cdecl16far video_copyScreenTile(uint16_t srcSeg,int x,int y)
-
+/* Save the screen area under a cursor at (x, y) of screen segment `seg` into
+   MiceSaveAreaVar, clipped to the screen. */
+void video_copyScreenTile(unsigned seg, int x, int y)
 {
-  /* Re-derived: copies an at-most 17x17 tile from srcSeg:(x + y*0x140) to the 0x224a segment,
-     0x11 apart per row, with a 0x140 row stride in the source. */
-  int srcOfs;
-  char *dstOfs;
-  uint width;
-  uint height;
-  uint row;
+  unsigned w;
+  unsigned h;
+  unsigned row;
+  unsigned char far *src;
+  unsigned srcOfs;
+  unsigned dstOfs;
 
+  src = MK_FP(seg, x + y * SCREEN_W);
   srcOfs = 0;
-  dstOfs = (char *)0x0;
-  width = 0x140 - x;
-  height = 200 - y;
-  if (0x11 < width) {
-    width = 0x11;
+  dstOfs = 0;
+  w = SCREEN_MAX_X - x + 1;
+  h = SCREEN_MAX_Y - y + 1;
+  if (w > CURSOR_SIZE) {
+    w = CURSOR_SIZE;
   }
-  if (0x11 < height) {
-    height = 0x11;
+  if (h > CURSOR_SIZE) {
+    h = CURSOR_SIZE;
   }
-  for (row = 0; row < height; row = row + 1) {
-    _fmemmove((char far *)MK_FP(0x224a,dstOfs),
-           (char far *)MK_FP(srcSeg,(char *)(x + y * 0x140 + srcOfs)),width);
-    srcOfs = srcOfs + 0x140;
-    dstOfs = dstOfs + 0x11;
+  for (row = 0; row < h; row++) {
+    memcpy(MiceSaveAreaVar + dstOfs, src + srcOfs, w);
+    srcOfs += SCREEN_W;
+    dstOfs += CURSOR_SIZE;
   }
-  return;
 }
-
 
 
 /* 13aa:02ec */
 
-void __cdecl16far miceBlitAtSeg(uint16_t dst_seg,far_t src,int16_t dst_x,int16_t dst_y)
-
+/* Draw the 17x17 image `image` (colour 0 transparent) at (x, y) of screen segment `seg`,
+   clipped to the screen. */
+void miceBlitAtSeg(unsigned seg, unsigned char far *image, int x, int y)
 {
-  far_t src_00;
-  uint16_t dofs;
-  uint16_t sofs;
-  far_t dst;
-  uint16_t y;
-  uint16_t h;
-  uint16_t w;
-  
-  dofs = 0;
-  sofs = 0;
-  w = 0x140 - dst_x;
-  h = 200 - dst_y;
-  if (0x11 < w) {
-    w = 0x11;
-  }
-  if (0x11 < h) {
-    h = 0x11;
-  }
-  for (y = 0; y < h; y = y + 1) {
-    src_00.seg = src.seg;
-    src_00.ofs = src.ofs + sofs;
-    dst.seg = dst_seg;
-    dst.ofs = dst_x + dst_y * 0x140 + dofs;
-    blitTillAlpha(dst,src_00,w);
-    dofs = dofs + 0x140;
-    sofs = sofs + 0x11;
-  }
-  return;
-}
+  unsigned w;
+  unsigned h;
+  unsigned row;
+  unsigned char far *dst;
+  unsigned dstOfs;
+  unsigned srcOfs;
 
+  dst = MK_FP(seg, x + y * SCREEN_W);
+  dstOfs = 0;
+  srcOfs = 0;
+  w = SCREEN_MAX_X - x + 1;
+  h = SCREEN_MAX_Y - y + 1;
+  if (w > CURSOR_SIZE) {
+    w = CURSOR_SIZE;
+  }
+  if (h > CURSOR_SIZE) {
+    h = CURSOR_SIZE;
+  }
+  for (row = 0; row < h; row++) {
+    blitTillAlpha(dst + dstOfs, image + srcOfs, w);
+    dstOfs += SCREEN_W;
+    srcOfs += CURSOR_SIZE;
+  }
+}
 
 
 /* 13aa:0372 */
 
-void __cdecl16far videoMiceEvent(uint16_t x,uint16_t y,uint16_t mask)
-
+/* Mouse event from the driver (x in half pixels).  A left press records the click position;
+   a move redraws the cursor at its new position and shape, unless a redraw is already in
+   progress. */
+void videoMiceEvent(int x, int y, unsigned char mask)
 {
-  uint16_t prevY;
-  uint16_t prevX;
-  byte shapeIdx;
-  int dst_x;
-  int dst_y;
-  uint16_t dx;
-  uint16_t dy;
-  far_t src;
-  
-  prevX = MiceX;
-  prevY = MiceY;
-  if ((mask & 2) == 0) {
-    if (MiceNeedsUpdate == '\0') {
-      MiceNeedsUpdate = 1;
-      MiceX = (int)x >> 1;
-      MiceY = y;
-      if ((int)MiceX < 0) {
-        MiceX = 0;
-      }
-      if (0x13f < (int)MiceX) {
-        MiceX = 0x13f;
-      }
-      if ((int)y < 0) {
-        MiceY = 0;
-      }
-      if (199 < (int)MiceY) {
-        MiceY = 199;
-      }
-      shapeIdx = video_toolbarHit();
-      if ((((MiceProcessed == '\0') || (MiceX != prevX)) || (MiceY != prevY)) ||
-         (shapeIdx != MiceIndex)) {
-        MiceFlag = 1;
-        if (MiceProcessed != '\0') {
-          dst_x = prevX - *(int *)(&MiceOfsX[MiceIndex]);
-          dst_y = prevY - *(int *)(&MiceOfsY[MiceIndex]);
-          if (dst_x < 0) {
-            dst_x = 0;
-          }
-          if (dst_y < 0) {
-            dst_y = 0;
-          }
-          miceBlitAtSeg(0xa000,far_from_u32((uint32_t)(0x224a0000)),dst_x,dst_y);
-        }
-        MiceIndex = (uint)shapeIdx;
-        dx = MiceX - *(int *)(&MiceOfsX[MiceIndex]);
-        dy = MiceY - *(int *)(&MiceOfsY[MiceIndex]);
-        if ((int)dx < 0) {
-          dx = 0;
-        }
-        if ((int)dy < 0) {
-          dy = 0;
-        }
-        video_copyScreenTile(0xa000,dx,dy);
-        src.seg = *(uint16_t near *)((int)&MicePtrs.seg + MiceIndex * 4);
-        src.ofs = ((far_t *)&MicePtrs + MiceIndex)->ofs;
-        miceBlitAtSeg(0xa000,src,dx,dy);
-        MiceProcessed = '\x01';
-        MiceNeedsUpdate = '\0';
-      }
-      else {
-        MiceNeedsUpdate = '\0';
-      }
-    }
-  }
-  else {
+  unsigned char shape;
+  int oldX;
+  int oldY;
+  int curX;
+  int curY;
+
+  if (mask & MICE_LEFT_PRESS) {
     MiceClickX = MiceX;
     MiceClickY = MiceY;
     MiceClick = 1;
+    return;
   }
-  return;
+  if (MiceNeedsUpdate) {
+    return;
+  }
+  MiceNeedsUpdate = 1;
+  oldX = MiceX;
+  oldY = MiceY;
+  MiceX = x >> 1;
+  MiceY = y;
+  if (MiceX < 0) {
+    MiceX = 0;
+  }
+  if (MiceX > SCREEN_MAX_X) {
+    MiceX = SCREEN_MAX_X;
+  }
+  if (MiceY < 0) {
+    MiceY = 0;
+  }
+  if (MiceY > SCREEN_MAX_Y) {
+    MiceY = SCREEN_MAX_Y;
+  }
+  shape = video_toolbarHit();
+  if (MiceProcessed && MiceX == oldX && MiceY == oldY && shape == MiceIndex) {
+    MiceNeedsUpdate = 0;
+    return;
+  }
+  MiceFlag = 1;
+  if (MiceProcessed) {
+    curX = oldX - MiceOfsX[MiceIndex];
+    curY = oldY - MiceOfsY[MiceIndex];
+    if (curX < 0) {
+      curX = 0;
+    }
+    if (curY < 0) {
+      curY = 0;
+    }
+    miceBlitAtSeg(SCREEN_SEG, MiceSaveAreaVar, curX, curY);
+  }
+  MiceIndex = shape;
+  curX = MiceX - MiceOfsX[MiceIndex];
+  curY = MiceY - MiceOfsY[MiceIndex];
+  if (curX < 0) {
+    curX = 0;
+  }
+  if (curY < 0) {
+    curY = 0;
+  }
+  video_copyScreenTile(SCREEN_SEG, curX, curY);
+  miceBlitAtSeg(SCREEN_SEG, MICE_IMAGE(MiceIndex), curX, curY);
+  MiceProcessed = 1;
+  MiceNeedsUpdate = 0;
 }
-
-

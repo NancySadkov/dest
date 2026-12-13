@@ -116,7 +116,7 @@ void __cdecl16far saveui_startCrossBlit(void)
   CrossBlitPtr.seg = dxVal;
   blitLoadRleGfx(gfx,dst,0);
   if (MouseMoved == 0) {
-    unk = draw_compute3(CrossBlitX);
+    unk = draw_sfxPan(CrossBlitX);
     play_sfxU(0,1,unk,0,0);
   }
   return;

@@ -1,0 +1,1479 @@
+#!/usr/bin/env python3
+"""State-comparison harness (AGENTS.md step 6): run STRONG.EXE or REBUILT.EXE headless in the
+modded DOSBox-X, drive a deterministic scenario, sample game / UI / video / audio / music state at
+game-level sync points, and compare two runs category by category.
+
+    python scripts/stateharn.py run     --exe game/STRONG.EXE --scenario scripts/scenarios/boot.scn --out tmp/sh/origA
+    python scripts/stateharn.py run     --exe tmp/buildsrc/REBUILT.EXE --map tmp/buildsrc/REBUILT.MAP ...
+    python scripts/stateharn.py compare tmp/sh/origA tmp/sh/origB
+    python scripts/stateharn.py pair    --a game/STRONG.EXE --b game/STRONG.EXE --scenario ... --out tmp/sh/oo
+
+See doc/state_harness.md for the scenario language, the categories and the normalisation rules.
+"""
+
+import argparse
+import csv
+import io
+import json
+import os
+import queue
+import re
+import shutil
+import socket
+import struct
+import subprocess
+import sys
+import threading
+import time
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+EMU = os.path.join(ROOT, "emulator", "dosbox-x-mod.exe")
+GAME = os.path.join(ROOT, "game")
+AUDIT = os.path.join(ROOT, "audit")
+DG_ORIG = 0x2410            # Ghidra segment of the original's DGROUP
+MEM_SIZE = 0xA0000          # conventional memory, dumped whole at every sample
+BDA_TICKS = 0x46C
+BDA_KB_HEAD, BDA_KB_TAIL, BDA_KB_START, BDA_KB_END = 0x41A, 0x41C, 0x480, 0x482
+
+
+# ---------------------------------------------------------------------------------------------
+# emulator control channel
+
+class HarnError(Exception):
+    pass
+
+
+class Emu:
+    """One modded DOSBox-X process and its TCP control channel.
+
+    The harness answers each command with a line ("OK ...", "DATA ...", "ERR ...") and reports a
+    breakpoint asynchronously ("HALT: ..." + register dump).  A reader thread splits the stream
+    into lines; commands wait for the reply they expect, halts are waited for separately.
+    """
+
+    def __init__(self, port, log=None):
+        self.port = port
+        self.proc = None
+        self.sock = None
+        self.lines = queue.Queue()
+        self.halts = queue.Queue()
+        self.log = log
+        self.halted = False
+        self._pending = []          # lines read while waiting for something else
+
+    # -- process ---------------------------------------------------------------------------
+    def launch(self, conf, cwd):
+        env = os.environ.copy()
+        env["SDL_VIDEODRIVER"] = "dummy"
+        env["SDL_AUDIODRIVER"] = "dummy"
+        env["HARNPORT"] = str(self.port)
+        flags = 0x08000000 if os.name == "nt" else 0          # CREATE_NO_WINDOW
+        self.proc = subprocess.Popen([EMU, "-noconsole", "-conf", conf], cwd=cwd, env=env,
+                                     creationflags=flags, stdout=subprocess.DEVNULL,
+                                     stderr=subprocess.DEVNULL)
+        t0 = time.time()
+        while time.time() - t0 < 30:
+            if self.proc.poll() is not None:
+                raise HarnError("emulator exited during start-up (port %d busy?)" % self.port)
+            try:
+                self.sock = socket.create_connection(("127.0.0.1", self.port), timeout=2)
+                break
+            except OSError:
+                time.sleep(0.2)
+        else:
+            raise HarnError("no harness on port %d" % self.port)
+        self.sock.settimeout(None)
+        threading.Thread(target=self._reader, daemon=True).start()
+        self._wait_line(lambda l: l.startswith("HARNESS ready"), 10)
+
+    def close(self):
+        try:
+            if self.sock:
+                self.sock.close()
+        except OSError:
+            pass
+        if self.proc and self.proc.poll() is None:
+            self.proc.terminate()
+            try:
+                self.proc.wait(timeout=5)
+            except Exception:
+                self.proc.kill()
+
+    def alive(self):
+        return self.proc is not None and self.proc.poll() is None
+
+    # -- socket ----------------------------------------------------------------------------
+    def _reader(self):
+        buf = b""
+        while True:
+            try:
+                d = self.sock.recv(65536)
+            except OSError:
+                break
+            if not d:
+                break
+            buf += d
+            while b"\n" in buf:
+                line, buf = buf.split(b"\n", 1)
+                s = line.decode("latin-1").rstrip("\r")
+                if self.log:
+                    self.log.write("< " + s + "\n")
+                if s.startswith("HALT:"):
+                    self.halts.put(s)
+                self.lines.put(s)
+        self.lines.put(None)
+
+    def _wait_line(self, pred, timeout):
+        deadline = time.time() + timeout
+        while True:
+            left = deadline - time.time()
+            if left <= 0:
+                raise HarnError("timeout waiting for harness reply")
+            try:
+                s = self.lines.get(timeout=left)
+            except queue.Empty:
+                continue
+            if s is None:
+                raise HarnError("harness connection closed (emulator died?)")
+            if pred(s):
+                return s
+
+    def send(self, c):
+        # every command waits for its own reply, so anything still queued is stale (the
+        # register dump that follows a HALT, RESUMED, ...)
+        try:
+            while True:
+                if self.lines.get_nowait() is None:
+                    self.lines.put(None)
+                    break
+        except queue.Empty:
+            pass
+        if self.log:
+            self.log.write("> " + c + "\n")
+        self.sock.sendall((c + "\n").encode("latin-1"))
+
+    def cmd(self, c, expect=("OK",), timeout=30):
+        self.send(c)
+        s = self._wait_line(lambda l: l.startswith(expect) or l.startswith("ERR"), timeout)
+        if s.startswith("ERR") and "ERR" not in expect:
+            raise HarnError("%s -> %s" % (c, s))
+        return s
+
+    # -- memory (CPU halted: heavy commands execute at once) -------------------------------
+    def peek(self, lin, n):
+        out = b""
+        while len(out) < n:
+            k = min(64, n - len(out))
+            s = self.cmd("peek %X %u" % (lin + len(out), k), expect=("DATA",))
+            out += bytes.fromhex(s[4:].replace(" ", ""))
+        return out
+
+    def w16(self, lin):
+        return struct.unpack("<H", self.peek(lin, 2))[0]
+
+    def w32(self, lin):
+        return struct.unpack("<I", self.peek(lin, 4))[0]
+
+    def poke8(self, lin, v):
+        self.cmd("pokeb %X %X" % (lin, v & 0xFF))
+
+    def poke16(self, lin, v):
+        self.poke8(lin, v)
+        self.poke8(lin + 1, v >> 8)
+
+    def poke32(self, lin, v):
+        self.cmd("poked %X %X" % (lin, v & 0xFFFFFFFF))
+
+    def dump(self, lin, n, path):
+        self.cmd("dump %X %X %s" % (lin, n, path), expect=("OK dump",), timeout=60)
+
+    def regs(self):
+        self.send("regs")
+        got = {}
+        while "EFLAGS" not in got:
+            s = self._wait_line(lambda l: "=" in l and l[:3] in ("EAX", "ESI", "EIP", "EFL"), 20)
+            for k, v in re.findall(r"([A-Z]+)=([0-9A-F]+)", s):
+                got.setdefault(k, int(v, 16))
+        return got
+
+    # -- execution -------------------------------------------------------------------------
+    def run(self):
+        while not self.halts.empty():
+            self.halts.get_nowait()
+        self.send("run")
+        self.halted = False
+
+    def wait_halt(self, timeout):
+        """Block until a breakpoint halts the CPU; returns the HALT text."""
+        deadline = time.time() + timeout
+        while True:
+            if not self.alive():
+                raise HarnError("emulator exited")
+            try:
+                s = self.halts.get(timeout=min(1.0, max(0.01, deadline - time.time())))
+                self.halted = True
+                return s
+            except queue.Empty:
+                if time.time() > deadline:
+                    raise HarnError("timeout: no halt within %ds" % timeout)
+
+    def halt(self):
+        self.send("halt")
+        return self.wait_halt(30)
+
+
+# ---------------------------------------------------------------------------------------------
+# run directory + emulator configuration (identical for every executable)
+
+GAME_FILES = ("STRONG.DAT", "STRONG.FLI", "DIR.TXT", "debug.txt")
+
+# HWAIT.COM: busy-wait N BIOS ticks, then INT 20h.  It is the start barrier: the machine boots and
+# runs to the game's entry without any host interaction, so the game starts at the same emulated
+# instant in every run (PIT, VGA and mixer phases included); the harness only has to arm its
+# INT 21h breakpoint while HWAIT spins.
+#   xor ax,ax / mov es,ax / mov cx,N / l1: mov bx,es:[46C] / l2: cmp bx,es:[46C] / je l2 /
+#   loop l1 / int 20h
+def hwait_com(ticks):
+    return (b"\x31\xC0\x8E\xC0\xB9" + struct.pack("<H", ticks) +
+            b"\x26\x8B\x1E\x6C\x04\x26\x3B\x1E\x6C\x04\x74\xF9\xE2\xF2\xCD\x20")
+
+
+CONF = """[sdl]
+output = surface
+autolock = false
+[dosbox]
+machine = svga_s3
+memsize = 16
+vmemsize = 1
+synchronize time = false
+[cpu]
+core = normal
+cputype = 386
+cycles = fixed {cycles}
+turbo = {turbo}
+stop turbo on key = false
+[dos]
+xms = false
+ems = false
+umb = false
+[mixer]
+nosound = true
+rate = 22050
+[sblaster]
+sbtype = sb16
+sbbase = 220
+irq = 7
+dma = 1
+hdma = 5
+oplmode = opl2
+[midi]
+mididevice = none
+[speaker]
+pcspeaker = true
+[autoexec]
+mount c {drive}
+c:
+echo HARNESS-WAIT
+HWAIT.COM
+STRONG.EXE {args}
+echo done > DONE.FLG
+"""
+
+
+def prepare_rundir(out, exe, cycles, args, turbo=True, bootwait=180):
+    drive = os.path.join(out, "drive")
+    if os.path.isdir(drive):
+        shutil.rmtree(drive)
+    os.makedirs(drive)
+    shutil.copyfile(exe, os.path.join(drive, "STRONG.EXE"))     # the name the game expects
+    for n in GAME_FILES:
+        p = os.path.join(GAME, n)
+        if os.path.exists(p):
+            shutil.copy2(p, os.path.join(drive, n))
+    open(os.path.join(drive, "HWAIT.COM"), "wb").write(hwait_com(bootwait))
+    shutil.copytree(os.path.join(GAME, "STRONG.SAV"), os.path.join(drive, "STRONG.SAV"))
+    conf = os.path.join(out, "dosbox.conf")
+    io.open(conf, "w", encoding="ascii", newline="\r\n").write(
+        CONF.format(cycles=cycles, drive=drive, args=args, turbo="true" if turbo else "false"))
+    return drive, conf
+
+
+# ---------------------------------------------------------------------------------------------
+# keyboard: keys go straight into the BIOS keyboard ring (0040:001E..003D).  Both executables read
+# keys through INT 16h / the ring pointers, so this is exact and independent of host timing.
+
+SCAN = {
+    "esc": (0x01, 0x1B), "escape": (0x01, 0x1B), "enter": (0x1C, 0x0D), "return": (0x1C, 0x0D),
+    "space": (0x39, 0x20), "tab": (0x0F, 0x09), "backspace": (0x0E, 0x08),
+    "up": (0x48, 0), "down": (0x50, 0), "left": (0x4B, 0), "right": (0x4D, 0),
+    "home": (0x47, 0), "end": (0x4F, 0), "pgup": (0x49, 0), "pgdn": (0x51, 0),
+    "ins": (0x52, 0), "del": (0x53, 0),
+}
+for _i in range(10):
+    SCAN["f%d" % (_i + 1)] = (0x3B + _i, 0)
+_ROW = {"1234567890-=": 0x02, "qwertyuiop[]": 0x10, "asdfghjkl;'`": 0x1E, "\\zxcvbnm,./": 0x2B}
+_SHIFTED = dict(zip('!@#$%^&*()_+{}:"~|<>?', "1234567890-=[];'`\\,./"))
+CHAR_SCAN = {}
+for _row, _base in _ROW.items():
+    for _k, _c in enumerate(_row):
+        CHAR_SCAN[_c] = _base + _k
+for _c in "abcdefghijklmnopqrstuvwxyz":
+    SCAN["alt+" + _c] = (CHAR_SCAN[_c], 0)
+
+
+def key_word(name):
+    """BIOS key word (scan << 8 | ascii) for a key name or a single character."""
+    if name in SCAN:
+        sc, asc = SCAN[name]
+        return sc << 8 | asc
+    if name.startswith("0x"):
+        return int(name, 16)
+    if len(name) == 1:
+        c = name
+        if c == " ":
+            return 0x3920
+        base = c.lower() if c.isalpha() else _SHIFTED.get(c, c)
+        if base not in CHAR_SCAN:
+            raise ValueError("no scancode for %r" % c)
+        return CHAR_SCAN[base] << 8 | ord(c)
+    raise ValueError("unknown key %r" % name)
+
+
+def bda_push_key(emu, word):
+    start, end = emu.w16(BDA_KB_START), emu.w16(BDA_KB_END)
+    head, tail = emu.w16(BDA_KB_HEAD), emu.w16(BDA_KB_TAIL)
+    nxt = tail + 2
+    if nxt >= end:
+        nxt = start
+    if nxt == head:
+        raise HarnError("BIOS keyboard buffer full")
+    emu.poke16(0x400 + tail, word)
+    emu.poke16(BDA_KB_TAIL, nxt)
+
+
+# ---------------------------------------------------------------------------------------------
+# state inventory: one row per state_map.tsv symbol (plus the DGROUP BSS rows from
+# dgroup_data.csv that state_map does not list, plus the original's code-segment state).  The rows
+# are defined by the ORIGINAL's tables and are the same for every executable; each executable
+# resolves them to its own addresses (Layout).
+
+RUNTIME_SEGS = {0x225D, 0x2270, 0x2271, 0x2272, 0x2CA0, 0x2CA1}    # VROOMM manager + CRT data
+UI_RE = re.compile(
+    r"^(Mice|Mouse|mouse|CFG_Mice|Menu|menu|GMenu|Highlight|BlitRects|CrossBlit|ScreenMode|"
+    r"GPaused|MsgShown|keyboardInputMode|promptRect|TextBlit|messageDelay|MessageDelay|Cancelled|"
+    r"DrawBusy|noAnimBlit|lowerScreenRect|fullWidthRect|panelClipRect|agentClipRect|upperText|"
+    r"worldMenuLabels|GGameState|BlitLetterType|InputEvent|rightButton|mapDirty|menuBarShown|"
+    r"msgFormat|selectedPartyIndex|GameRunning)")
+AUDIO_RE = re.compile(r"^(Audio|audio|DIG|Sfx|sfx|CurSfx|CurrentlyPlayingSfx|gameasm_audio)")
+MUSIC_RE = re.compile(r"^(Mus|MUS|Mid|MID|CurMusicType|CurrentTrack|FM)")
+TIMING_RE = re.compile(r"(Tick|tick|Cycle|Deadline|^InputEventTime|^GTimeHi)")
+CONTROL_CATS = ("game", "ui", "video", "audio", "music")          # divergence here = failure
+INFO_CATS = ("timing", "runtime", "const")                          # reported, not a failure
+
+# The original's hand-written helpers keep state in code segment 1000 (src/decompiled/gameasm.asm);
+# each item is located in the other executable relative to the public routine that follows it.
+CODE_STATE = [  # name, original 1000:offset, size, anchor routine, category
+    ("gameasm_audio_init_vec", 0x0264, 4, "audio_init", "audio"),
+    ("gameasm_audio_done_vec", 0x0268, 4, "audio_init", "audio"),
+    ("gameasm_xms_entry", 0x02B1, 4, "xms_init", "runtime"),
+    ("gameasm_xms_kb", 0x02B5, 2, "xms_init", "game"),
+    ("gameasm_xms_hnd", 0x02B7, 2, "xms_init", "game"),
+    ("gameasm_xms_move", 0x02B9, 16, "xms_init", "game"),
+    ("gameasm_ems_hnd", 0x04B1, 2, "ems_init", "game"),
+    ("gameasm_ems_move", 0x05B3, 18, "ems_memmove1", "game"),
+    ("gameasm_rnd_out", 0x06F2, 1, "rand8", "game"),
+    ("gameasm_rnd_state", 0x06F3, 5, "rand8", "game"),
+    ("gameasm_ioerr_retry", 0x076E, 2, "ioErrorHndlrInstall", "runtime"),
+    ("gameasm_ioerr_code", 0x0770, 2, "ioErrorHndlrInstall", "runtime"),
+    ("gameasm_ioerr_saved", 0x0772, 4, "ioErrorHndlrInstall", "runtime"),
+]
+
+# typed heap tables: (pointer global, count global, stride, [(field, offset, size)])
+HEAP_TABLES = [
+    ("GUnits", "GUnitCount", 9, [("bldType", 0, 1), ("level", 1, 1), ("unitType", 2, 1),
+                                 ("flags", 3, 1), ("x", 4, 2), ("y", 6, 2), ("timer", 8, 1)]),
+]
+
+IDENT = re.compile(r"[A-Za-z_$@?][\w$@?]*")
+
+
+def categorize(seg, name, kind):
+    if seg in RUNTIME_SEGS or name.startswith("_") or name in (
+            "DGROUP", "DATASEG", "errno", "stdout", "stderr", "directvideo", "PSPEnv",
+            "GSTARTX_SavedVectors", "BDA_DailyTimeCounter", "brk_normalize_xsize") \
+            or name.startswith(("vprint", "InitStart", "ExitStart", "InitEnd", "crtInit",
+                                "edata", "FBOV_header")):
+        return "runtime"
+    if kind == "string" and name.startswith(("s_", "u_")):
+        return "const"
+    if TIMING_RE.search(name):
+        return "timing"
+    if UI_RE.match(name):
+        return "ui"
+    if AUDIO_RE.match(name):
+        return "audio"
+    if MUSIC_RE.match(name):
+        return "music"
+    return "game"
+
+
+class Row:
+    __slots__ = ("key", "seg", "ofs", "size", "name", "kind", "cat", "base", "delta")
+
+    def __init__(self, seg, ofs, size, name, kind, cat=None):
+        self.seg, self.ofs, self.size, self.name, self.kind = seg, ofs, size, name, kind
+        self.key = "%04x:%04x %s" % (seg, ofs, name)
+        self.cat = cat or categorize(seg, name, kind)
+        m = IDENT.match(name)
+        self.base = m.group(0) if m else name
+        self.delta = 0
+
+
+def load_rows():
+    rows = []
+    seen_dg = set()
+    for line in io.open(os.path.join(AUDIT, "state_map.tsv"), encoding="latin-1").read().splitlines()[1:]:
+        f = line.split("\t")
+        if len(f) < 6:
+            continue
+        seg, ofs, size = int(f[0], 16), int(f[1], 16), int(f[2])
+        rows.append(Row(seg, ofs, size, f[3], f[5]))
+        if seg in (DG_ORIG, 0x2CA0, 0x2CA1):
+            seen_dg.add((seg - DG_ORIG) * 16 + ofs)
+    for r in csv.DictReader(io.open(os.path.join(AUDIT, "dgroup_data.csv"), encoding="latin-1",
+                                    errors="replace")):
+        ofs = int(r["offset"], 16)
+        if ofs >= 0x8900 and ofs not in seen_dg:        # BSS that state_map does not list
+            kind = "farptr" if "*" in r["decl"] or "far_t" in r["decl"] else "scalar"
+            rows.append(Row(DG_ORIG, ofs, max(1, int(r["length"])), r["name"], kind))
+    for name, ofs, size, anchor, cat in CODE_STATE:
+        rows.append(Row(0x1000, ofs, size, name, "scalar", cat))
+    # base-relative offsets (element views such as `Agnts[0].y` resolve through `Agnts`)
+    origaddr = {}
+    for r in rows:
+        if r.name == r.base:
+            origaddr.setdefault(r.base.upper(), (r.seg, r.ofs))
+    for line in io.open(os.path.join(AUDIT, "symbols.tsv"), encoding="latin-1").read().splitlines()[1:]:
+        f = line.split("\t")
+        if len(f) >= 3 and re.match(r"^[0-9a-f]{4}:[0-9a-f]{4}$", f[0]) and IDENT.fullmatch(f[2]):
+            s, o = f[0].split(":")
+            origaddr.setdefault(f[2].upper(), (int(s, 16), int(o, 16)))
+    for r in rows:
+        b = origaddr.get(r.base.upper())
+        if b and b[0] == r.seg and b[1] <= r.ofs:
+            r.delta = r.ofs - b[1]
+        elif r.name != r.base:
+            r.base = None                     # no usable base: only the exact name can resolve
+    for name, ofs, size, anchor, cat in CODE_STATE:
+        pass
+    return rows
+
+
+def code_state_row(name):
+    for n, ofs, size, anchor, cat in CODE_STATE:
+        if n == name:
+            return ofs, anchor
+    return None
+
+
+# ---------------------------------------------------------------------------------------------
+# per-executable layout: where each row, routine and static symbol lives, as an offset from the
+# load image base (run-time linear = load segment * 16 + image offset)
+
+AUTOGEN = re.compile(r"^(DAT|LAB|PTR|FUN|SUB|switchD|caseD|s|u|ram|BYTE|WORD|DWORD|EXT)_")
+
+
+def exe_image_size(path):
+    h = open(path, "rb").read(32)
+    cblp, cp, _, cparhdr = struct.unpack("<HHHH", h[2:10])
+    return cp * 512 - ((512 - cblp) if cblp else 0) - cparhdr * 16
+
+
+class Layout:
+    def __init__(self, kind, exe, mapfile=None):
+        self.kind = kind
+        self.sym = {}            # upper-case name -> image offset (data + code)
+        self.far = {}            # upper-case name -> (segment paragraph in the image, offset)
+        self.tags = {}           # "_2410_XXXX" address tags (rebuild names carrying them)
+        if kind == "orig":
+            self._load_orig()
+        else:
+            self._load_map(mapfile)
+        self.symlist = sorted((o, n) for n, o in self.sym.items() if o < self.static_end)
+        g = self.far.get("GGAMESTATE") or self.far.get("GUNITS")
+        self.dgroup_para = g[0] if g else (DG_ORIG - 0x1000)
+        self._symofs = [o for o, n in self.symlist]
+
+    # original: audit tables, Ghidra segment numbering (image offset = (seg - 0x1000) * 16 + ofs)
+    def _load_orig(self):
+        def add(name, seg, ofs):
+            if seg < 0x2D63:                  # Ghidra places overlay code above DGROUP's BSS
+                self.sym.setdefault(name.upper(), (seg - 0x1000) * 16 + ofs)
+                self.far.setdefault(name.upper(), (seg - 0x1000, ofs))
+        for line in io.open(os.path.join(AUDIT, "functions.tsv"), encoding="latin-1").read().splitlines()[1:]:
+            f = line.split("\t")
+            if re.match(r"^[0-9a-f]{4}:[0-9a-f]{4}$", f[0]):
+                s, o = f[0].split(":")
+                add(f[2], int(s, 16), int(o, 16))
+        for r in load_rows():
+            if r.name == r.base and not AUTOGEN.match(r.name):
+                add(r.name, r.seg, r.ofs)
+        for line in io.open(os.path.join(AUDIT, "symbols.tsv"), encoding="latin-1").read().splitlines()[1:]:
+            f = line.split("\t")
+            if len(f) >= 4 and re.match(r"^[0-9a-f]{4}:[0-9a-f]{4}$", f[0]) and \
+                    IDENT.fullmatch(f[2]) and not AUTOGEN.match(f[2]):
+                s, o = f[0].split(":")
+                add(f[2], int(s, 16), int(o, 16))
+        self.static_end = (DG_ORIG - 0x1000) * 16 + 0x9530      # end of DGROUP BSS
+
+    # rebuild: TLINK /m /s map; C names carry a leading underscore and may be upper-cased
+    def _load_map(self, mapfile):
+        text = io.open(mapfile, encoding="latin-1", errors="replace").read()
+        stop = 0
+        for m in re.finditer(r"^\s*([0-9A-F]{5})H\s+([0-9A-F]{5})H\s+([0-9A-F]{5})H\s+(\S+)",
+                             text, re.M):
+            stop = max(stop, int(m.group(2), 16) + 1)
+        sect = text.split("Publics by Value")[-1] if "Publics by Value" in text else text
+        for m in re.finditer(r"^\s*([0-9A-F]{4}):([0-9A-F]{4})\s+((?:Abs|idle)\s+)*(\S+)\s*$",
+                             sect, re.M):
+            if m.group(3) and "Abs" in m.group(3):
+                continue
+            name = m.group(4)
+            if name.startswith("_"):
+                name = name[1:]
+            ofs = int(m.group(1), 16) * 16 + int(m.group(2), 16)
+            self.sym.setdefault(name.upper(), ofs)
+            self.far.setdefault(name.upper(), (int(m.group(1), 16), int(m.group(2), 16)))
+            t = re.search(r"_2410_([0-9A-Fa-f]{4})$", name)
+            if t:
+                self.tags.setdefault(int(t.group(1), 16), ofs)
+        self.static_end = stop or (max(self.sym.values()) + 0x10000)
+
+    def routine(self, name):
+        return self.sym.get(name.upper())
+
+    def resolve(self, row):
+        """(image offset, how) for a state row, or (None, None)."""
+        if self.kind == "orig":
+            return (row.seg - 0x1000) * 16 + row.ofs, "orig"
+        if row.seg == 0x1000 and row.name.startswith("gameasm_"):
+            ofs, anchor = code_state_row(row.name)
+            a = self.sym.get(anchor.upper())
+            orig_anchor = None
+            for line in FUNC_1000:
+                if line[0] == anchor:
+                    orig_anchor = line[1]
+            if a is None or orig_anchor is None:
+                return None, None
+            return a + (ofs - orig_anchor), "anchor:" + anchor
+        n = row.name.upper()
+        if n in self.sym:
+            return self.sym[n], "exact"
+        if row.seg in (DG_ORIG, 0x2CA0, 0x2CA1):
+            dg = (row.seg - DG_ORIG) * 16 + row.ofs
+            if dg in self.tags:
+                return self.tags[dg], "addr-tag"
+        if row.base and row.base.upper() in self.sym:
+            return self.sym[row.base.upper()] + row.delta, "base+%d" % row.delta
+        return None, None
+
+    def symbolize(self, ofs):
+        import bisect
+        i = bisect.bisect_right(self._symofs, ofs) - 1
+        if i < 0:
+            return "image+%x" % ofs
+        o, n = self.symlist[i]
+        if ofs - o >= 0x10000:
+            return "image+%x" % ofs
+        return "%s+%x" % (n, ofs - o)
+
+
+FUNC_1000 = [("audio_init", 0x026C), ("xms_init", 0x02C9), ("ems_init", 0x04B3),
+             ("ems_memmove1", 0x05C5), ("rand8", 0x06F8), ("ioErrorHndlrInstall", 0x0776)]
+
+
+# ---------------------------------------------------------------------------------------------
+# scenario runner
+
+class Runner:
+    """Drives one executable through a scenario and writes raw samples + run.json to OUT.
+
+    Determinism: fixed-cycle CPU, no EMS/XMS/UMB, input only ever injected while the CPU is halted
+    at a sync point (BIOS keyboard ring / DOS mouse driver state), BIOS tick counter set to a fixed
+    value at the game's first INT 21h, and every time-derived srand8 seed replaced by a constant.
+    """
+
+    def __init__(self, exe, mapfile, out, port, scenario, verbose=True):
+        self.exe = os.path.abspath(exe)
+        self.kind = "map" if mapfile else "orig"
+        self.mapfile = os.path.abspath(mapfile) if mapfile else None
+        self.out = os.path.abspath(out)
+        self.port = port
+        self.scn = parse_scenario(scenario)
+        self.scn_path = scenario
+        self.verbose = verbose
+        self.layout = Layout(self.kind, self.exe, self.mapfile)
+        self.samples = []
+        self.srand_log = []
+        self.events = []
+        self.ticks = 0              # BIOS ticks seen since the start sync
+        self.keys_read = 0
+        self.code_bps = set()
+        self.write_bps = set()
+        self.armed = (None, None)
+        self.wav_idx = 0
+
+    def say(self, *a):
+        msg = " ".join(str(x) for x in a)
+        self.events.append(msg)
+        if self.verbose:
+            print("[%s] %s" % (os.path.basename(self.out), msg), flush=True)
+
+    # -- addresses -------------------------------------------------------------------------
+    def lin(self, image_ofs):
+        return self.loadseg * 16 + image_ofs
+
+    def row_lin(self, name):
+        for r in ROWS:
+            if r.name == name:
+                o, how = self.layout.resolve(r)
+                return None if o is None else self.lin(o)
+        o = self.layout.sym.get(name.upper())
+        return None if o is None else self.lin(o)
+
+    def routine_lin(self, name):
+        o = self.layout.routine(name)
+        if o is None:
+            raise HarnError("routine %s not found for %s" % (name, self.kind))
+        return self.lin(o)
+
+    # -- breakpoints -----------------------------------------------------------------------
+    def arm(self, code, writes):
+        code = set(code) | {self.srand_lin}
+        writes = set(writes)
+        if self.armed == (code, writes):
+            return
+        self.emu.cmd("bpclear")
+        self.emu.cmd("bpwriteclear")
+        for a in sorted(code):
+            self.emu.cmd("bp %X" % a)
+        for a in sorted(writes):
+            self.emu.cmd("bpwritel %X" % a)
+        self.armed = (code, writes)
+
+    def step(self, timeout):
+        """Resume, wait for the next halt; returns ('code', lin) / ('write', lin) / ('other', text).
+        srand8 hits are handled here and never returned."""
+        while True:
+            self.emu.run()
+            h = self.emu.wait_halt(timeout)
+            m = re.search(r"BP hit: #\d+ at ([0-9A-F]+)", h)
+            if m:
+                lin = int(m.group(1), 16)
+                if lin == self.srand_lin:
+                    self.on_srand8()
+                    if self.srand_lin in self.code_wanted:
+                        return "code", lin
+                    continue
+                return "code", lin
+            m = re.search(r"MEMWRITE hit: bp#\d+ phys=([0-9A-F]+)", h)
+            if m:
+                lin = int(m.group(1), 16)
+                if lin == BDA_TICKS:
+                    self.ticks += 1
+                return "write", lin
+            return "other", h
+
+    def on_srand8(self):
+        r = self.emu.regs()
+        sp = r["SS"] * 16 + (r["ESP"] & 0xFFFF)
+        seed = self.emu.w32(sp + 4)
+        now = self.emu.w32(BDA_TICKS)
+        timed = 0 <= (now - seed) & 0xFFFFFFFF <= 0x40 and seed != 0
+        if timed:
+            canon = self.scn["timeseed"]
+            self.emu.poke32(sp + 4, canon)
+            ts = self.row_lin("TimerSeed")
+            if ts is not None and self.emu.w32(ts) == seed:
+                self.emu.poke32(ts, canon)
+            self.srand_log.append([len(self.samples), "time->%08x" % canon])
+        else:
+            self.srand_log.append([len(self.samples), "%08x" % seed])
+
+    def wait(self, pred, code=(), writes=(), max_ticks=None, what="?"):
+        """Run until pred(kind, lin) is true.  BIOS ticks are always counted when max_ticks is set."""
+        writes = set(writes)
+        if max_ticks is not None:
+            writes.add(BDA_TICKS)
+        self.code_wanted = set(code)
+        self.arm(code, writes)
+        t0 = self.ticks
+        while True:
+            kind, lin = self.step(self.scn["timeout"])
+            if pred(kind, lin):
+                return True
+            if max_ticks is not None and self.ticks - t0 >= max_ticks:
+                self.say("TIMEOUT waiting for %s after %d ticks" % (what, max_ticks))
+                return False
+
+    # -- start-up sync ---------------------------------------------------------------------
+    def boot(self):
+        os.makedirs(self.out, exist_ok=True)
+        self.drive, conf = prepare_rundir(self.out, self.exe, self.scn["cycles"], self.scn["args"],
+                                            bool(self.scn["turbo"]), self.scn["bootwait"])
+        self.emu = Emu(self.port, log=io.open(os.path.join(self.out, "harn.log"), "w"))
+        self.emu.launch(conf, self.out)
+        t0 = time.time()
+        p = os.path.join(self.out, "txt.bin")
+        while True:            # wait (without halting) until the shell has started HWAIT.COM
+            self.emu.dump(0xB8000, 4000, p)
+            if b"HARNESS-WAIT" in open(p, "rb").read()[::2]:
+                break
+            if time.time() - t0 > 60:
+                raise HarnError("DOS shell never reached the start barrier")
+            time.sleep(0.05)
+        iv = self.emu.peek(0x84, 4)
+        lin21 = (iv[2] | iv[3] << 8) * 16 + (iv[0] | iv[1] << 8)
+        self.emu.cmd("bp %X" % lin21)
+        for _ in range(50):                        # the game's first INT 21h: DS = its PSP
+            self.emu.wait_halt(120)
+            r = self.emu.regs()
+            ah = (r["EAX"] >> 8) & 0xFF
+            if self.emu.peek(r["DS"] * 16, 2) == b"\xCD\x20" and ah not in (0x00, 0x4B, 0x4C):
+                if ah != 0x30:
+                    raise HarnError("first game INT 21h has AH=%02x, not 30h: the start barrier "
+                                    "was missed (raise `set bootwait`)" % ah)
+                break
+            self.emu.run()
+        else:
+            raise HarnError("never saw the game's first INT 21h")
+        self.psp = r["DS"]
+        self.loadseg = self.psp + 0x10
+        self.emu.cmd("bpclear")
+        self.emu.poke32(BDA_TICKS, self.scn["tick0"])
+        self.emu.poke8(0x470, 0)
+        self.srand_lin = self.routine_lin("srand8")
+        self.code_wanted = set()
+        self.say("game PSP %04x, load segment %04x, first INT 21h AX=%04x" %
+                 (self.psp, self.loadseg, r["EAX"] & 0xFFFF))
+        self.wav_start()
+
+    def wav_start(self):
+        p = os.path.join(self.out, "wav_%03d.wav" % self.wav_idx)
+        self.emu.cmd("wavstart %s" % p)
+
+    # -- sampling --------------------------------------------------------------------------
+    def sample(self, label):
+        k = len(self.samples)
+        d = self.out
+        self.emu.dump(0, MEM_SIZE, os.path.join(d, "mem_%03d.bin" % k))
+        self.emu.dump(0xB8000, 4000, os.path.join(d, "text_%03d.bin" % k))
+        bmp = self.emu.cmd("fbdump %s" % os.path.join(d, "vram_%03d.bin" % k), expect=("OK",))
+        ms = self.emu.cmd("mstate", expect=("MSTATE",))
+        r = self.emu.regs()
+        self.emu.cmd("wavstop")
+        self.wav_idx += 1
+        self.wav_start()
+        rec = {"index": k, "label": label, "ticks": self.ticks, "keys_read": self.keys_read,
+               "cs_ip": "%04x:%04x" % (r["CS"], r["EIP"] & 0xFFFF),
+               "mouse": dict((a, int(b)) for a, b in re.findall(r"\b(x|y|btn)=(-?\d+)", ms)),
+               "video": bmp, "wav": "wav_%03d.wav" % (k + 0)}
+        self.samples.append(rec)
+        self.say("sample %d %-14s ticks=%d at %s  %s" % (k, label, self.ticks, rec["cs_ip"],
+                                                         self.emu.cmd("ping", expect=("PONG",)).split()[-1]))
+
+    # -- scenario commands -----------------------------------------------------------------
+    def do(self, op, a):
+        e = self.emu
+        if op == "ticks":
+            n = int(a[0])
+            t0 = self.ticks
+            self.wait(lambda k, l: k == "write" and l == BDA_TICKS and self.ticks - t0 >= n,
+                      writes=[BDA_TICKS], what="ticks")
+        elif op == "key":
+            for k in a:
+                bda_push_key(e, key_word(k))
+        elif op == "type":
+            for c in " ".join(a):
+                bda_push_key(e, key_word(c))
+        elif op == "keyread":
+            n = int(a[0]) if a else 1
+            mx = int(a[1]) if len(a) > 1 else 18 * 60
+            got = [0]
+
+            def pred(k, l):
+                if k == "write" and l == BDA_KB_HEAD:
+                    got[0] += 1
+                    self.keys_read += 1
+                return got[0] >= n
+            self.wait(pred, writes=[BDA_KB_HEAD], max_ticks=mx, what="key read")
+        elif op == "mouse":
+            x, y = int(a[0]), int(a[1])
+            e.cmd("mabs %d %d" % (x * self.scn["mouse_xscale"], y))
+        elif op in ("down", "up"):
+            btn = a[0] if a else "left"
+            if btn != "left":
+                raise HarnError("only the left button is wired in the harness")
+            e.cmd("mdown" if op == "down" else "mup")
+        elif op == "click":
+            x, y = int(a[0]), int(a[1])
+            hold = int(a[2]) if len(a) > 2 else 2
+            self.do("mouse", [x, y])
+            self.do("ticks", ["1"])
+            e.cmd("mdown")
+            self.do("ticks", [str(hold)])
+            e.cmd("mup")
+        elif op == "call":
+            lin = self.routine_lin(a[0])
+            n = int(a[1]) if len(a) > 1 else 1
+            mx = int(a[2]) if len(a) > 2 else 18 * 60
+            got = [0]
+
+            def pred(k, l):
+                if k == "code" and l == lin:
+                    got[0] += 1
+                return got[0] >= n
+            self.wait(pred, code=[lin], max_ticks=mx, what="call %s" % a[0])
+        elif op == "until":
+            name, cmp_, val = a[0], a[1], int(a[2], 0)
+            mx = int(a[3]) if len(a) > 3 else 18 * 60
+            lin = self.row_lin(name)
+            if lin is None:
+                raise HarnError("until: %s does not resolve for %s" % (name, self.kind))
+            ops = {"==": lambda v: v == val, "!=": lambda v: v != val,
+                   ">=": lambda v: v >= val, "<=": lambda v: v <= val}
+            if ops[cmp_](e.w16(lin)):
+                return
+            self.wait(lambda k, l: ops[cmp_](e.w16(lin)), max_ticks=mx, what="until %s" % name)
+        elif op == "sample":
+            self.sample(a[0] if a else "s%d" % len(self.samples))
+        elif op == "shot":
+            e.cmd("bmp %s" % os.path.join(self.out, "shot_%s.bmp" % (a[0] if a else "x")))
+        else:
+            raise HarnError("unknown scenario op %s" % op)
+
+    def go(self):
+        status = "ok"
+        try:
+            self.boot()
+            for lineno, op, a in self.scn["steps"]:
+                if not self.emu.alive():
+                    raise HarnError("emulator exited")
+                self.do(op, a)
+        except (HarnError, OSError) as ex:
+            status = "error: %s" % ex
+            self.say("RUN STOPPED at scenario step: %s" % ex)
+            try:                                   # keep whatever the screen shows
+                if self.emu.alive():
+                    self.emu.halt()
+                    self.emu.cmd("bmp %s" % os.path.join(self.out, "final.bmp"))
+                    self.emu.cmd("regs", expect=("EAX",))
+            except Exception:
+                pass
+        finally:
+            try:
+                if self.emu.alive() and self.emu.halted:
+                    self.emu.cmd("wavstop")
+            except Exception:
+                pass
+            if hasattr(self, "emu"):
+                self.emu.close()
+        meta = {"exe": self.exe, "kind": self.kind, "map": self.mapfile, "scenario": self.scn_path,
+                "psp": getattr(self, "psp", None), "loadseg": getattr(self, "loadseg", None),
+                "status": status, "samples": self.samples, "srand8": self.srand_log,
+                "ticks": self.ticks, "events": self.events}
+        json.dump(meta, io.open(os.path.join(self.out, "run.json"), "w"), indent=1)
+        return meta
+
+
+def parse_scenario(path):
+    scn = {"cycles": 20000, "args": "", "tick0": 0x10000, "timeseed": 0x00012345, "turbo": 1,
+           "bootwait": 180,
+           "timeout": 180, "mouse_xscale": 2, "steps": []}
+    for n, line in enumerate(io.open(path, encoding="utf-8").read().splitlines(), 1):
+        line = line.split("#", 1)[0].strip() if not line.lstrip().startswith("type") else line.strip()
+        if not line:
+            continue
+        w = line.split()
+        if w[0] == "set":
+            k = w[1]
+            v = " ".join(w[2:])
+            scn[k] = int(v, 0) if k in ("cycles", "tick0", "timeseed", "timeout", "mouse_xscale", "turbo", "bootwait") else v
+        else:
+            scn["steps"].append((n, w[0], w[1:]))
+    return scn
+
+
+ROWS = load_rows()
+
+
+
+# ---------------------------------------------------------------------------------------------
+# snapshot extraction: one sample of one run, with pointer normalisation
+
+def u16(b, o):
+    return b[o] | b[o + 1] << 8
+
+
+def u32(b, o):
+    return u16(b, o) | u16(b, o + 2) << 16
+
+
+class Snapshot:
+    def __init__(self, run, layout, k):
+        self.run, self.L, self.k = run, layout, k
+        self.dir = run["_dir"]
+        self.mem = open(os.path.join(self.dir, "mem_%03d.bin" % k), "rb").read()
+        self.psp = run["psp"]
+        self.loadseg = run["loadseg"]
+        self.base = self.loadseg * 16
+        self.dgroup_seg = self.loadseg + layout.dgroup_para
+        self.heap = self._walk_heap()
+        self.dos = self._walk_dos()
+        self._hstarts = [b[0] * 16 for b in self.heap]
+
+    # -- memory structure ------------------------------------------------------------------
+    def _walk_heap(self):
+        """Borland far heap, from the __first/__last words farmalloc keeps in its code segment."""
+        f = self.L.far.get("FARMALLOC")
+        if not f:
+            return []
+        cs = (self.loadseg + f[0]) * 16
+        code = self.mem[cs + f[1]:cs + f[1] + 0x40]
+        i = code.find(b"\x2E\x8B\x16")             # mov dx, cs:[__first]
+        if i < 0:
+            return []
+        var = u16(code, i + 3)
+        first, last = u16(self.mem, cs + var), u16(self.mem, cs + var + 2)
+        self.heap_vars = (first, last, u16(self.mem, cs + var + 4))
+        blocks = []
+        seg = first
+        while seg and len(blocks) < 20000 and seg < 0xA000:
+            size = u16(self.mem, seg * 16)
+            blocks.append((seg, size, u16(self.mem, seg * 16 + 2)))
+            if seg == last or size == 0:
+                break
+            seg += size
+        return blocks
+
+    def _walk_dos(self):
+        """DOS memory blocks after the program's own (MCB chain from PSP-1)."""
+        out = []
+        mcb = self.psp - 1
+        n = 0
+        while n < 200 and mcb < 0xA000:
+            sig = self.mem[mcb * 16]
+            size = u16(self.mem, mcb * 16 + 3)
+            if sig not in (0x4D, 0x5A):
+                break
+            if mcb != self.psp - 1:
+                out.append((mcb + 1, size, u16(self.mem, mcb * 16 + 1)))
+            if sig == 0x5A:
+                break
+            mcb += size + 1
+            n += 1
+        return out
+
+    def heap_block(self, lin):
+        import bisect
+        i = bisect.bisect_right(self._hstarts, lin) - 1
+        if i >= 0:
+            seg, size, _ = self.heap[i]
+            if lin < (seg + size) * 16:
+                return i
+        return None
+
+    # -- normalisation ---------------------------------------------------------------------
+    def norm_lin(self, lin):
+        if lin < 0x500:
+            return "bios:%03x" % lin
+        if lin >= 0xA0000:
+            return "hw:%05x" % lin
+        rel = lin - self.base
+        if 0 <= rel < self.L.static_end:
+            return self.L.symbolize(rel)
+        i = self.heap_block(lin)
+        if i is not None:
+            return "heap[%d]+%x" % (i, lin - self.heap[i][0] * 16)
+        for j, (seg, size, owner) in enumerate(self.dos):
+            if seg * 16 <= lin < (seg + size) * 16:
+                return "dos[%d]+%x" % (j, lin - seg * 16)
+        if self.psp * 16 <= lin < self.base:
+            return "psp+%x" % (lin - self.psp * 16)
+        return None
+
+    def norm_far(self, d):
+        if d == 0:
+            return "NULL"
+        seg, off = d >> 16, d & 0xFFFF
+        if not (seg == 0x40 or self.psp <= seg < 0xA000 or 0xA000 <= seg < 0xC000):
+            return None
+        return self.norm_lin((seg * 16 + off) & 0xFFFFF)
+
+    def norm_seg(self, s):
+        if s == self.dgroup_seg:
+            return "DGROUP"
+        if s == self.loadseg:
+            return "LOADSEG"
+        if s == self.psp:
+            return "PSP"
+        if not self.psp <= s < 0xA000:
+            return None
+        n = self.norm_lin(s * 16)
+        return n if n and n.endswith("+0") else None
+
+    def cstr(self, d):
+        seg, off = d >> 16, d & 0xFFFF
+        lin = (seg * 16 + off) & 0xFFFFF
+        b = self.mem[lin:lin + 128]
+        e = b.find(b"\0")
+        if e < 2:
+            return None
+        s = b[:e]
+        return s if all(32 <= c < 127 or c in (9, 10, 13) or c >= 128 for c in s) else None
+
+    def describe(self, b):
+        """Human form of a value: hex, plus the pointer reading for 4/2-byte values."""
+        h = b[:24].hex() + ("..." if len(b) > 24 else "")
+        if len(b) == 4:
+            n = self.norm_far(u32(b, 0))
+            if n and n != "NULL":
+                h += " (%s)" % n
+        elif len(b) == 2:
+            h += " (%d)" % u16(b, 0)
+        elif len(b) == 1:
+            h += " (%d)" % b[0]
+        return h
+
+    # -- rows ------------------------------------------------------------------------------
+    def row_bytes(self, row):
+        o, how = self.L.resolve(row)
+        if o is None:
+            return None
+        lin = self.base + o
+        return self.mem[lin:lin + row.size]
+
+    def row_lin(self, name):
+        for r in ROWS:
+            if r.name == name:
+                o, _ = self.L.resolve(r)
+                return None if o is None else self.base + o
+        return None
+
+
+def ptr_equal(sa, sb, x, y):
+    if x == y:
+        return True
+    na, nb = sa.norm_far(x), sb.norm_far(y)
+    if na is not None and na == nb:
+        return True
+    if na is not None and nb is not None:          # pointers to equal C strings (string pools)
+        ca, cb = sa.cstr(x), sb.cstr(y)
+        if ca is not None and ca == cb:
+            return True
+    return False
+
+
+def first_diff(a, b, sa, sb):
+    """Offset of the first difference that pointer normalisation cannot explain, or None."""
+    if a == b:
+        return None
+    n = min(len(a), len(b))
+    i = 0
+    while i < n:
+        if a[i] == b[i]:
+            i += 1
+            continue
+        nxt = None
+        for s in range(max(0, i - 3), i + 1):
+            if s + 4 <= n and ptr_equal(sa, sb, u32(a, s), u32(b, s)):
+                nxt = s + 4
+                break
+        if nxt is None:
+            for s in (i - 1, i):
+                if s >= 0 and s + 2 <= n:
+                    x, y = sa.norm_seg(u16(a, s)), sb.norm_seg(u16(b, s))
+                    if x is not None and x == y:
+                        nxt = s + 2
+                        break
+        if nxt is None:
+            return i
+        i = nxt
+    return None if len(a) == len(b) else n
+
+
+# ---------------------------------------------------------------------------------------------
+# video / audio artefacts
+
+def load_vram(d, k):
+    p = os.path.join(d, "vram_%03d.bin" % k)
+    if not os.path.exists(p):
+        return None
+    fb = open(p, "rb").read()[:0x40000]
+    meta = io.open(p + ".meta", encoding="latin-1").read().splitlines()
+    info = dict(re.findall(r"(\w+)=(\S+)", meta[0]))
+    pal = []
+    for line in meta[1:]:
+        if line.startswith("pal "):
+            _, i, r, g, b = line.split()
+            pal.append((int(r), int(g), int(b)))
+    txt = open(os.path.join(d, "text_%03d.bin" % k), "rb").read()
+    with open(os.path.join(d, "mem_%03d.bin" % k), "rb") as fh:
+        fh.seek(0x449)
+        bios_mode = fh.read(1)[0]
+    return {"fb": fb, "pal": pal, "mode": bios_mode, "vgamode": int(info.get("mode", -1)),
+            "is_text": bios_mode in (0, 1, 2, 3, 7),
+            "size": "%sx%s" % (info.get("width"), info.get("height")), "text": txt}
+
+
+def vram_layout(fb):
+    """'chain4' when only the first 4 bytes of each 16 hold data (mode 13h as DOSBox-X stores
+    it), else 'planar' (unchained: linear offset = y*320 + x)."""
+    for i in range(0, len(fb), 16):
+        if fb[i + 4:i + 16].strip(b"\0"):
+            return "planar"
+    return "chain4"
+
+
+def vram_xy(layout, off):
+    if layout == "chain4":
+        a = (off >> 4) * 4 + (off & 3)
+    else:
+        a = off
+    return "page %d x=%d y=%d" % (a // 64000, a % 320, (a % 64000) // 320)
+
+
+def vram_png(v, path):
+    try:
+        from PIL import Image
+    except ImportError:
+        return
+    pal = []
+    for r, g, b in v["pal"]:
+        pal += [r * 4 & 255, g * 4 & 255, b * 4 & 255]
+    fb = v["fb"]
+    if vram_layout(fb) == "chain4":
+        px = bytes(fb[16 * (a >> 2) + (a & 3)] for a in range(64000))
+        im = Image.frombytes("P", (320, 200), px)
+    else:
+        im = Image.frombytes("P", (320, len(fb) // 320), fb)
+    im.putpalette(pal + [0] * (768 - len(pal)))
+    im.convert("RGB").save(path)
+
+
+def wav_data(path):
+    if not os.path.exists(path):
+        return None
+    b = open(path, "rb").read()
+    i = b.find(b"data")
+    if i < 0:
+        return b""
+    return b[i + 8:]
+
+
+# ---------------------------------------------------------------------------------------------
+# comparison
+
+class Divergence:
+    def __init__(self, cat, k, label, item, field, a, b, extra=""):
+        self.cat, self.k, self.label, self.item, self.field = cat, k, label, item, field
+        self.a, self.b, self.extra = a, b, extra
+
+    def text(self):
+        return ("sample %d (%s): %s%s\n        A: %s\n        B: %s%s" %
+                (self.k, self.label, self.item, (" " + self.field) if self.field else "",
+                 self.a, self.b, ("\n        " + self.extra) if self.extra else ""))
+
+    def json(self):
+        return dict(self.__dict__)
+
+
+def load_run(d):
+    run = json.load(io.open(os.path.join(d, "run.json")))
+    run["_dir"] = os.path.abspath(d)
+    lay = Layout(run["kind"], run["exe"], run["map"])
+    return run, lay
+
+
+def compare(da, db, out=None, max_list=40):
+    ra, la = load_run(da)
+    rb, lb = load_run(db)
+    n = min(len(ra["samples"]), len(rb["samples"]))
+    cats = CONTROL_CATS + INFO_CATS
+    first = {c: None for c in cats}
+    counts = {c: [] for c in cats}                 # per sample: diverging items
+    details = {c: [] for c in cats}                # every divergence at the first diverging sample
+    unmatched = {}
+    for r in ROWS:
+        if la.resolve(r)[0] is None or lb.resolve(r)[0] is None:
+            unmatched.setdefault(r.cat, []).append(r)
+    unmatched_keys = set(r.key for v in unmatched.values() for r in v)
+
+    def hit(dv):
+        c = dv.cat
+        if first[c] is None or first[c].k == dv.k:
+            if first[c] is None:
+                first[c] = dv
+            details[c].append(dv)
+        cur[c] += 1
+
+    for k in range(n):
+        sa_meta, sb_meta = ra["samples"][k], rb["samples"][k]
+        label = sa_meta["label"]
+        sa, sb = Snapshot(ra, la, k), Snapshot(rb, lb, k)
+        cur = {c: 0 for c in cats}
+
+        # (a) static state rows, by category
+        owners = {}
+        for r in ROWS:
+            if r.key in unmatched_keys:
+                continue
+            a, b = sa.row_bytes(r), sb.row_bytes(r)
+            if r.size >= 4:                        # remember which global owns which heap block
+                for o in range(0, r.size - 3):
+                    nm = sa.norm_far(u32(a, o)) or ""
+                    if nm.startswith("heap[") and nm.split("+")[0] not in owners:
+                        owners[nm.split("+")[0]] = (r.name if o == 0 else "%s+%d" % (r.name, o), r.cat)
+            i = first_diff(a, b, sa, sb)
+            if i is not None:
+                w = 4 if r.size >= 4 and r.kind in ("farptr", "table") else min(r.size, 2) if r.size <= 2 else 1
+                s0 = i - i % w if w > 1 else i
+                hit(Divergence(r.cat, k, label, r.name, ("+%d" % i) if r.size > 1 else "",
+                               sa.describe(a[s0:s0 + max(w, 1)] if r.size > 4 else a),
+                               sb.describe(b[s0:s0 + max(w, 1)] if r.size > 4 else b),
+                               "orig %04x:%04x size %d" % (r.seg, r.ofs, r.size)))
+
+        # typed heap tables
+        for ptr, cnt, stride, fields in HEAP_TABLES:
+            pa, pb = sa.row_lin(ptr), sb.row_lin(ptr)
+            ca, cb = sa.row_lin(cnt), sb.row_lin(cnt)
+            if None in (pa, pb, ca, cb):
+                continue
+            na, nb = u16(sa.mem, ca), u16(sb.mem, cb)
+            fa, fb_ = u32(sa.mem, pa), u32(sb.mem, pb)
+            if not fa or not fb_:
+                continue
+            la_, lb_ = (fa >> 16) * 16 + (fa & 0xFFFF), (fb_ >> 16) * 16 + (fb_ & 0xFFFF)
+            for i in range(min(na, nb, 4096)):
+                ea = sa.mem[la_ + i * stride:la_ + (i + 1) * stride]
+                eb = sb.mem[lb_ + i * stride:lb_ + (i + 1) * stride]
+                if ea != eb:
+                    for fname, fo, fs in fields:
+                        if ea[fo:fo + fs] != eb[fo:fo + fs]:
+                            hit(Divergence("game", k, label, "%s[%d].%s" % (ptr, i, fname), "",
+                                           sa.describe(ea[fo:fo + fs]), sb.describe(eb[fo:fo + fs])))
+                            break
+
+        # far heap, block by block (contents of used blocks; free blocks by size only)
+        if len(sa.heap) != len(sb.heap):
+            hit(Divergence("game", k, label, "far heap", "block count", len(sa.heap), len(sb.heap)))
+        for i in range(min(len(sa.heap), len(sb.heap))):
+            (sga, sza, fla), (sgb, szb, flb) = sa.heap[i], sb.heap[i]
+            own, cat = owners.get("heap[%d]" % i, ("", "game"))
+            item = "heap[%d]%s" % (i, (" (%s)" % own) if own else "")
+            if sza != szb or bool(fla) != bool(flb):
+                hit(Divergence(cat, k, label, item, "header", "size %d used %d" % (sza, bool(fla)),
+                               "size %d used %d" % (szb, bool(flb))))
+                continue
+            if not fla:
+                continue
+            a = sa.mem[sga * 16 + 4:(sga + sza) * 16]
+            b = sb.mem[sgb * 16 + 4:(sgb + szb) * 16]
+            j = first_diff(a, b, sa, sb)
+            if j is not None:
+                hit(Divergence(cat, k, label, item, "+%d" % (j + 4), sa.describe(a[j:j + 4]),
+                               sb.describe(b[j:j + 4])))
+
+        # rng: srand8 seed sequence up to this sample
+        sra = [s[1] for s in ra["srand8"] if s[0] <= k]
+        srb = [s[1] for s in rb["srand8"] if s[0] <= k]
+        if sra != srb:
+            j = next((i for i in range(min(len(sra), len(srb))) if sra[i] != srb[i]),
+                     min(len(sra), len(srb)))
+            hit(Divergence("game", k, label, "srand8 seeds", "call #%d" % j,
+                           sra[j] if j < len(sra) else "-", srb[j] if j < len(srb) else "-"))
+
+        # (b) UI extras: DOS mouse driver, BIOS keyboard / video mode
+        for f in ("x", "y", "btn"):
+            va, vb = sa_meta["mouse"].get(f), sb_meta["mouse"].get(f)
+            if va != vb:
+                hit(Divergence("ui", k, label, "mouse driver", f, va, vb))
+        for nm, o, sz in (("BDA video mode", 0x449, 1), ("BDA keyboard flags", 0x417, 2),
+                          ("BDA keyboard head", 0x41A, 2), ("BDA keyboard tail", 0x41C, 2)):
+            if sa.mem[o:o + sz] != sb.mem[o:o + sz]:
+                hit(Divergence("ui", k, label, nm, "", sa.mem[o:o + sz].hex(), sb.mem[o:o + sz].hex()))
+
+        # (c) video: VGA memory as palette colours, palette, mode, text buffer
+        va, vb = load_vram(ra["_dir"], k), load_vram(rb["_dir"], k)
+        if va and vb:
+            if va["mode"] != vb["mode"] or va["size"] != vb["size"]:
+                hit(Divergence("video", k, label, "video mode", "", "%d %s" % (va["mode"], va["size"]),
+                               "%d %s" % (vb["mode"], vb["size"])))
+            elif va["is_text"]:
+                if va["text"] != vb["text"]:
+                    j = next(i for i in range(len(va["text"])) if va["text"][i] != vb["text"][i])
+                    hit(Divergence("video", k, label, "text screen", "row %d col %d" % (j // 160, j % 160 // 2),
+                                   va["text"][j - j % 2:j - j % 2 + 2].hex(), vb["text"][j - j % 2:j - j % 2 + 2].hex()))
+            else:
+                ta = bytes(_rgb_table(va["pal"]))
+                tb = bytes(_rgb_table(vb["pal"]))
+                if va["fb"] != vb["fb"] or ta != tb:
+                    diff = _first_pixel_diff(va, vb)
+                    if diff is not None:
+                        j, cnt = diff
+                        lay = vram_layout(va["fb"])
+                        ia, ib = va["fb"][j], vb["fb"][j]
+                        hit(Divergence("video", k, label, "pixel", "%s (%s)" % (vram_xy(lay, j), lay),
+                                       "index %d rgb %s" % (ia, va["pal"][ia]),
+                                       "index %d rgb %s" % (ib, vb["pal"][ib]),
+                                       "%d of %d VRAM bytes differ in colour" % (cnt, len(va["fb"]))))
+                    pj = next((i for i in range(256) if va["pal"][i] != vb["pal"][i]), None)
+                    if pj is not None:
+                        hit(Divergence("video", k, label, "palette", "[%d]" % pj, va["pal"][pj], vb["pal"][pj]))
+
+        # (d) audio output: the mixer capture for the interval that ends at this sample
+        wa = wav_data(os.path.join(ra["_dir"], "wav_%03d.wav" % k))
+        wb = wav_data(os.path.join(rb["_dir"], "wav_%03d.wav" % k))
+        if wa is not None and wb is not None and wa != wb:
+            m = min(len(wa), len(wb))
+            j = next((i for i in range(0, m, 4) if wa[i:i + 4] != wb[i:i + 4]), m)
+            hit(Divergence("audio", k, label, "mixer output (wav)", "frame %d (%.3f s into the interval)" % (j // 4, j / 4 / 22050.0),
+                           "%d frames, rms %.1f" % (len(wa) // 4, _rms(wa)), "%d frames, rms %.1f" % (len(wb) // 4, _rms(wb))))
+
+        for c in cats:
+            counts[c].append(cur[c])
+
+    lines = []
+    P = lines.append
+    P("A: %s  [%s, %s, %d samples]" % (da, os.path.basename(ra["exe"]), ra["status"], len(ra["samples"])))
+    P("B: %s  [%s, %s, %d samples]" % (db, os.path.basename(rb["exe"]), rb["status"], len(rb["samples"])))
+    if len(ra["samples"]) != len(rb["samples"]):
+        P("NOTE: sample counts differ; compared the first %d" % n)
+    for k in range(n):
+        if ra["samples"][k]["label"] != rb["samples"][k]["label"]:
+            P("NOTE: sample %d labels differ (%s / %s)" % (k, ra["samples"][k]["label"], rb["samples"][k]["label"]))
+    P("")
+    verdict = "CLEAN"
+    for c in cats:
+        tag = "" if c in CONTROL_CATS else " (informational)"
+        if first[c] is None:
+            P("%-8s clean over %d samples%s" % (c, n, tag))
+        else:
+            if c in CONTROL_CATS:
+                verdict = "DIVERGED"
+            P("%-8s FIRST DIVERGENCE%s; diverging items per sample: %s" % (c, tag, counts[c]))
+            P("      " + first[c].text())
+            more = details[c][1:max_list]
+            if more:
+                P("      also at that sample (%d more): %s%s" % (
+                    len(details[c]) - 1, ", ".join(d.item + ((" " + d.field) if d.field else "") for d in more),
+                    " ..." if len(details[c]) > max_list else ""))
+    P("")
+    um = sum(len(v) for v in unmatched.values())
+    P("unmatched state rows (name resolves in one executable only): %d  %s" % (
+        um, ", ".join("%s %d" % (c, len(v)) for c, v in sorted(unmatched.items()))))
+    P("RESULT: %s" % verdict)
+    text = "\n".join(lines)
+    if out:
+        os.makedirs(out, exist_ok=True)
+        io.open(os.path.join(out, "report.txt"), "w", encoding="utf-8").write(text + "\n")
+        json.dump({"verdict": verdict, "samples": n, "counts": counts,
+                   "first": {c: (first[c].json() if first[c] else None) for c in cats},
+                   "details": {c: [d.json() for d in details[c]] for c in cats}},
+                  io.open(os.path.join(out, "report.json"), "w"), indent=1, default=str)
+        with io.open(os.path.join(out, "unmatched.tsv"), "w", encoding="utf-8") as fh:
+            fh.write("category\torig_seg\torig_ofs\tsize\tname\tresolves_in_A\tresolves_in_B\n")
+            for c, v in sorted(unmatched.items()):
+                for r in v:
+                    fh.write("%s\t%04x\t%04x\t%d\t%s\t%s\t%s\n" % (c, r.seg, r.ofs, r.size, r.name,
+                             la.resolve(r)[0] is not None, lb.resolve(r)[0] is not None))
+        if first["video"] is not None:
+            k = first["video"].k
+            for tag, rr in (("A", ra), ("B", rb)):
+                v = load_vram(rr["_dir"], k)
+                if v and not v["is_text"]:
+                    vram_png(v, os.path.join(out, "video_%s_%03d.png" % (tag, k)))
+    return verdict, text
+
+
+def _rgb_table(pal):
+    for r, g, b in pal:
+        yield r
+        yield g
+        yield b
+
+
+def _first_pixel_diff(va, vb):
+    pa, pb = va["pal"], vb["pal"]
+    fa, fb = va["fb"], vb["fb"]
+    same_idx = [pa[i] == pb[i] for i in range(256)]
+    first, cnt = None, 0
+    m = min(len(fa), len(fb))
+    # fast path: chunked compare, then per byte inside differing chunks
+    for c in range(0, m, 4096):
+        x, y = fa[c:c + 4096], fb[c:c + 4096]
+        if x == y and all(same_idx[v] for v in set(x)):
+            continue
+        for i in range(len(x)):
+            if pa[x[i]] != pb[y[i]]:
+                cnt += 1
+                if first is None:
+                    first = c + i
+    return None if first is None else (first, cnt)
+
+
+def _rms(w):
+    import array
+    a = array.array("h")
+    a.frombytes(w[:len(w) - len(w) % 2])
+    if not a:
+        return 0.0
+    return (sum(v * v for v in a[::7]) / max(1, len(a[::7]))) ** 0.5
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    p = sub.add_parser("run")
+    p.add_argument("--exe", required=True)
+    p.add_argument("--map")
+    p.add_argument("--scenario", required=True)
+    p.add_argument("--out", required=True)
+    p.add_argument("--port", type=int, default=24000)
+    p = sub.add_parser("pair", help="run two executables in parallel on one scenario, then compare")
+    p.add_argument("--a", required=True, help="executable A (original: game/STRONG.EXE)")
+    p.add_argument("--amap")
+    p.add_argument("--b", required=True)
+    p.add_argument("--bmap")
+    p.add_argument("--scenario", required=True)
+    p.add_argument("--out", required=True)
+    p.add_argument("--port", type=int, default=24000)
+    p = sub.add_parser("compare")
+    p.add_argument("a")
+    p.add_argument("b")
+    p.add_argument("--out")
+    a = ap.parse_args()
+    if a.cmd == "compare":
+        verdict, text = compare(a.a, a.b, a.out or os.path.join(os.path.dirname(os.path.abspath(a.a)),
+                                "cmp_%s_%s" % (os.path.basename(a.a), os.path.basename(a.b))))
+        print(text)
+        sys.exit(0 if verdict == "CLEAN" else 1)
+    if a.cmd == "pair":
+        runs = [Runner(a.a, a.amap, os.path.join(a.out, "A"), a.port, a.scenario),
+                Runner(a.b, a.bmap, os.path.join(a.out, "B"), a.port + 1, a.scenario)]
+        th = [threading.Thread(target=r.go) for r in runs]
+        for t in th:
+            t.start()
+        for t in th:
+            t.join()
+        verdict, text = compare(os.path.join(a.out, "A"), os.path.join(a.out, "B"),
+                                os.path.join(a.out, "compare"))
+        print(text)
+        sys.exit(0 if verdict == "CLEAN" else 1)
+    if a.cmd == "run":
+        m = Runner(a.exe, a.map, a.out, a.port, a.scenario).go()
+        print("status:", m["status"])
+
+
+if __name__ == "__main__":
+    main()

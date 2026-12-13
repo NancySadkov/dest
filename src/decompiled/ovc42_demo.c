@@ -76,7 +76,7 @@ uint16_t __cdecl16far ovc42_waitForInput(byte timeoutTicks)
   }
   do {
     prevTick = prevTick & 0xffff0000;
-    housingFlag = draw_textProvidesMoreHousing();
+    housingFlag = draw_pollConfirm();
   } while (housingFlag);
   while( true ) {
     resultHi = (undefined1)(prevTick >> 0x18);
@@ -88,7 +88,7 @@ uint16_t __cdecl16far ovc42_waitForInput(byte timeoutTicks)
       InputEventTime.lo = tickLo;
       draw_redrawAll();
     }
-    housingFlag = draw_textProvidesMoreHousing();
+    housingFlag = draw_pollConfirm();
     prevTick = (ulong)CONCAT11(resultHi,housingFlag) << 0x10;
     if (housingFlag) break;
     prevTick = CONCAT22(CONCAT11(resultHi,housingFlag),(*(uint16_t *)((uint8_t *)&(TextBlitCycle) + 2)));
@@ -515,14 +515,14 @@ uint16_t __cdecl16far run_demo(void)
   ovc42_populateArea(colorB);
   for (jitterY = -2; jitterY < 3; jitterY = jitterY + 1) {
     for (jitterX = -1; jitterX < 1; jitterX = jitterX + 1) {
-      ovc18_placeRandomUnit(jitterY + 0x48,jitterX + 0x24,0,0xff,(char)(jitterX + 0x24),0);
+      setCellUnit(jitterY + 0x48,jitterX + 0x24,0,0xff,(char)(jitterX + 0x24),0);
     }
   }
-  ovc18_placeRandomUnit(0x49,0x24,0x40,0xff,0x24,0x40);
-  ovc18_placeRandomUnit(0x47,0x23,0x3e,0xff,0x23,0x3e);
-  ovc18_placeRandomUnit(0x46,0x23,0x26,0xff,0x23,0x26);
-  ovc18_placeRandomUnit(GfxRndSeed,GfxRndSeed2,0,0xff,(char)GfxRndSeed2,0);
-  ovc18_placeRandomUnit(GfxRndSeed - 1,GfxRndSeed2,0x8c,0xff,(char)GfxRndSeed2,0x8c);
+  setCellUnit(0x49,0x24,0x40,0xff,0x24,0x40);
+  setCellUnit(0x47,0x23,0x3e,0xff,0x23,0x3e);
+  setCellUnit(0x46,0x23,0x26,0xff,0x23,0x26);
+  setCellUnit(GfxRndSeed,GfxRndSeed2,0,0xff,(char)GfxRndSeed2,0);
+  setCellUnit(GfxRndSeed - 1,GfxRndSeed2,0x8c,0xff,(char)GfxRndSeed2,0x8c);
   ovc30_textDivideError(4,1,'\x01',100,1,1);
   colorA = ovc30_textDivideError(0x1a,1,'\x01',100,1,1);
   dsSeg = _DS;
@@ -759,8 +759,8 @@ uint16_t __cdecl16far run_demo(void)
                                     ovc28_textHalflingCastle();
                                     GfxRndSeed = 0x68;
                                     GfxRndSeed2 = 0x10;
-                                    ovc18_placeRandomUnit(0x68,0x10,0,0xff,0x10,0);
-                                    ovc18_placeRandomUnit(GfxRndSeed - 1,GfxRndSeed2,0x86,0xff,
+                                    setCellUnit(0x68,0x10,0,0xff,0x10,0);
+                                    setCellUnit(GfxRndSeed - 1,GfxRndSeed2,0x86,0xff,
                                                (char)GfxRndSeed2,0x86);
                                     ovc15_spawnEntity(GfxRndSeed - 2,GfxRndSeed2,GfxRndSeed,GfxRndSeed2,0xd
                                                ,0x1,1,(char)GfxRndSeed,(char)GfxRndSeed2,0xd,1);
@@ -855,13 +855,13 @@ uint16_t __cdecl16far run_demo(void)
                                                 GfxRndSeed = demoCenterX;
                                                 GfxRndSeed2 = demoCenterY + 2;
                                                 ovc42_populateArea(colorB);
-                                                ovc18_placeRandomUnit(GfxRndSeed - 1,GfxRndSeed2 - 2,0,colorD
+                                                setCellUnit(GfxRndSeed - 1,GfxRndSeed2 - 2,0,colorD
                                                            ,(char)(GfxRndSeed2 - 2),0);
-                                                ovc18_placeRandomUnit(GfxRndSeed,GfxRndSeed2 - 2,0,colorD,
+                                                setCellUnit(GfxRndSeed,GfxRndSeed2 - 2,0,colorD,
                                                            (char)(GfxRndSeed2 - 2),0);
-                                                ovc18_placeRandomUnit(GfxRndSeed + 1,GfxRndSeed2 - 2,0,colorD
+                                                setCellUnit(GfxRndSeed + 1,GfxRndSeed2 - 2,0,colorD
                                                            ,(char)(GfxRndSeed2 - 2),0);
-                                                ovc18_placeRandomUnit(GfxRndSeed - 2,GfxRndSeed2 - 2,0x8b,
+                                                setCellUnit(GfxRndSeed - 2,GfxRndSeed2 - 2,0x8b,
                                                            colorD,(char)(GfxRndSeed2 - 2),0x8b);
                                                 AgntFlag1 = false;
                                                 ovc41_teardownGame('\0');

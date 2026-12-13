@@ -16,7 +16,7 @@ char *stsprintf(char *dst, char *fmt, ...);
 void clean_ring_buffer(void);
 void initStshTables(void);
 long stshFilesize(int file_id);
-unsigned randBelow(int n);
+unsigned char randBelow(int n);
 int creat_wait_unlock_and_disk(char *filename);
 int open_wait_unlock_and_disk(char *filename);
 void fmReadIntoHimem(char *filename, long skip, char useEms, unsigned long limit);

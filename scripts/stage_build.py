@@ -69,10 +69,14 @@ def main():
     asm = os.path.join(SRC, "ovr_thunks.asm")
     if os.path.isfile(asm):
         shutil.copyfile(asm, os.path.join(OUT, "ovr.asm"))
-    asm2 = os.path.join(SRC, "gameasm.asm")
-    if os.path.isfile(asm2):
-        b = open(asm2, "rb").read().replace(b"\r\n", b"\n").replace(b"\n", b"\r\n")
-        open(os.path.join(OUT, "gameasm.asm"), "wb").write(b)
+    # hand-written assembly: gameasm.asm and the modules' ovcNNasm.asm (-> oNNasm.asm)
+    for name in sorted(os.listdir(SRC)):
+        if not name.endswith(".asm") or name == "ovr_thunks.asm" or ONLY:
+            continue
+        m = re.match(r"ovc(\d+)asm\.asm$", name)
+        short = "o%sasm.asm" % m.group(1) if m else name
+        b = open(os.path.join(SRC, name), "rb").read().replace(b"\r\n", b"\n").replace(b"\n", b"\r\n")
+        open(os.path.join(OUT, short), "wb").write(b)
     with open(os.path.join(OUT, "st.h"), "w", encoding="ascii") as f:
         f.write("/* DOS/TC30 staging aggregate header. */\n")
         f.write("#ifndef ST_AGGREGATE_H\n#define ST_AGGREGATE_H\n")

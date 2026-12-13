@@ -1,4 +1,5 @@
 /* Global data with original initialisers (recovered image). */
+#define DGFAR
 #include "recovered.h"
 
 /* C0 header block: the original keeps this at DGROUP:0x0000..0x0081, immediately before its game data at 0x0094.  Ours sat at 0x97e. */

@@ -1,305 +1,219 @@
 /*
- * ovc38_scores.c - recovered from STRONG.EXE
- * memory block: OVC38_scores.c
- * range: 68ac:0000 - 68ac:05ef
- * functions: 6
+ * ovc38_scores.c - the "Great Achievements" high-score table (high.txt).
+ * original: 68ac:0000 - 68ac:05ef (6 functions)
+ *
+ * The table holds SCORE_SLOTS lines, best first, each "<rank><title><name>@<strongholds>":
+ * <rank> is a character that grows with the leader's title, <strongholds> the number of enemy
+ * strongholds destroyed.  In memory it is an array of far string pointers (NULL = empty).
  */
 #include "recovered.h"
+
+#define SCORE_SLOTS     6
+#define SCORE_SEP       '@'     /* separates the displayed name from the stronghold count */
+#define SCORE_NAME_MAX  0x4f
+#define RANK_CHAR_BASE  0x2f    /* rank character = titleIndex + RANK_CHAR_BASE */
+
+#define SCORE_LEFT      0x16
+#define SCORE_COUNT_X   0xc2
+#define SCORE_ROW0_Y    0x2a
+#define SCORE_ROW_H     0xf
+#define SCORE_WIDTH     0xde
+#define COLOR_HEADING   7
+#define COLOR_ENTRY     8
+
+#define MENU_ITEMS      10
+#define MENU_DONE       7       /* the only item of the closing menu */
+
+#define FONT03 FAR_T_AS(unsigned char, Font03)
 
 
 /* 68ac:0000 */
 
-/* Loads the six high-score entries from high.txt (zeroing the table when the file is absent). */
-
-void __cdecl16far ovc38_loadHighScores(far_t entries)
-
+/* Read the table from high.txt, or clear it when the file cannot be opened. */
+void ovc38_loadHighScores(char far * far *scores)
 {
-  char *filename;
-  int fileHnd;
-  int entryIdx;
-  uint16_t lineOfs;
-  uint16_t dxVal;         /* the value the image carries in DX */
-  uint16_t *entryPtr;
-  int slotIdx;
-  static char msg[64];   /* file path; DGROUP so the near buffer is valid */
-  
-  filename = stsprintf(msg,(char *)CONCAT22(0x6a89,_SS),(char *)MK_FP(0x2410, 0x8c6c),0x2410)
-  ;
-  fileHnd = open_wait_unlock_and_disk(filename,dxVal);
-  if (fileHnd < 0) {
-    for (entryIdx = 0; entryIdx < 6; entryIdx = entryIdx + 1) {
-      entryPtr = (uint16_t *)(entries.ofs + entryIdx * 4);
-      entryPtr[1] = 0;
-      *entryPtr = 0;
-    }
-  }
-  else {
-    for (slotIdx = 0; slotIdx < 6; slotIdx = slotIdx + 1) {
-      lineOfs = saveui_readLine(fileHnd);
-      entryPtr = (uint16_t *)(entries.ofs + slotIdx * 4);
-      entryPtr[1] = dxVal;
-      *entryPtr = lineOfs;
-    }
-    close(fileHnd);
-  }
-  return;
-}
+  char path[80];
+  int fd;
+  int i;
 
+  fd = open_wait_unlock_and_disk(stsprintf(path, "%shigh.txt", GWorkDir));
+  if (fd >= 0) {
+    for (i = 0; i < SCORE_SLOTS; i++) {
+      scores[i] = saveui_readLine(fd);
+    }
+    close(fd);
+  } else {
+    for (i = 0; i < SCORE_SLOTS; i++) {
+      scores[i] = 0;
+    }
+  }
+}
 
 
 /* 68ac:008a */
 
-/* Writes the six high-score entries to high.txt. */
-
-void __cdecl16far ovc38_saveHighScores(far_t entries)
-
+/* Write the non-empty entries of the table to high.txt. */
+void ovc38_saveHighScores(char far * far *scores)
 {
-  char *path;
-  int handle;
-  uint16_t dxVal;         /* the value the image carries in DX */
-  int *entryPtr;
-  uint16_t *entryWords;
-  int idx;
-  static char msg[64];   /* file path; DGROUP so the near buffer is valid */
-  
-  path = stsprintf(msg,(char *)CONCAT22(0x6a89,_SS),(char *)MK_FP(0x2410, 0x8c6c),0x2410);
-  handle = creat_wait_unlock_and_disk(path,dxVal);
-  if (-1 < handle) {
-    for (idx = 0; idx < 6; idx = idx + 1) {
-      entryPtr = (int *)(entries.ofs + idx * 4);
-      if (*entryPtr != 0 || entryPtr[1] != 0) {
-        entryWords = (uint16_t *)(entries.ofs + idx * 4);
-        saveui_writeLine(handle,(char *)*entryWords,entryWords[1]);
+  char path[80];
+  int fd;
+  int i;
+
+  fd = creat_wait_unlock_and_disk(stsprintf(path, "%shigh.txt", GWorkDir));
+  if (fd >= 0) {
+    for (i = 0; i < SCORE_SLOTS; i++) {
+      if (scores[i] != 0) {
+        saveui_writeLine(fd, scores[i]);
       }
     }
-    close(handle);
+    close(fd);
   }
-  return;
 }
-
 
 
 /* 68ac:00fd */
 
-/* [R4] calls ovr_stshFree */
-
-void __cdecl16far ovc38_freeScoreTable(far_t handle)
-
+/* Free every entry and then the table itself. */
+void ovc38_freeScoreTable(char far * far *scores)
 {
-  int *entryPtr;
-  uint16_t *entryWords;
-  int idx;
-  far_t handle_00;
-  
-  for (idx = 0; idx < 6; idx = idx + 1) {
-    entryPtr = (int *)(handle.ofs + idx * 4);
-    if (*entryPtr != 0 || entryPtr[1] != 0) {
-      entryWords = (uint16_t *)(handle.ofs + idx * 4);
-      handle_00.seg = entryWords[1];
-      handle_00.ofs = *entryWords;
-      stshFree(handle_00);
+  int i;
+
+  for (i = 0; i < SCORE_SLOTS; i++) {
+    if (scores[i] != 0) {
+      stshFree(scores[i]);
     }
   }
-  stshFree(handle);
-  return;
+  stshFree(scores);
 }
 
 
-
 /* 68ac:0148 */
-void __cdecl16far ovc38_showAchievements(void)
 
+/* Show the high-score table until "Done" is chosen. */
+void ovc38_showAchievements(void)
 {
-  /* Re-derived: loads and displays the high-score table.  The allocated block's segment came
-     from a DX pseudo-register; it is the ST_SEG of the stshAlloc result, the same idiom
-     used elsewhere in the tree.  The DI residue and one temporary were declared/assigned but never read. */
-  far_t entries;
-  int *itemPtr;
-  int nameLen;
+  char far *p;
+  char far * far *scores;
+  char name[80];
+  char far *items[MENU_ITEMS];
   int row;
-  uint8_t nameBuf;
-  far_t menuItems[10];   /* the SS:[BP-0x80] menu array */
-  uint8_t *namePtr;
-  far_t block;
+  int n;
 
-  {
-    void far *p = stshAlloc(0x18);
-    block.ofs = ST_OFF(p);
-    block.seg = ST_SEG(p);
-  }
-  entries.seg = block.seg;
-  entries.ofs = block.ofs;
-  ovc38_loadHighScores(entries);
+  scores = stshAlloc(SCORE_SLOTS * sizeof(char far *));
+  ovc38_loadHighScores(scores);
   saveui_blitPanel();
-  TextBlitX = 0x16;
+  TextBlitX = SCORE_LEFT;
   TextBlitY = 0xb;
-  blitText((char *)(char *)(dgroupStrings_6AC4 + 0xB),(byte *)CONCAT22(Font03.ofs,(char *)0x2410),
-               Font03.seg,0xde,0xde,7);
-  TextBlitX = 0x16;
+  blitText("Great Achievements", FONT03, SCORE_WIDTH, COLOR_HEADING);
+  TextBlitX = SCORE_LEFT;
   TextBlitY = 0x1a;
-  blitText((char *)"Name",(byte *)CONCAT22(Font03.ofs,(char *)0x2410),Font03.seg,0xde
-               ,0xde,7);
+  blitText("Name", FONT03, SCORE_WIDTH, COLOR_HEADING);
   TextBlitX = 0xae;
-  blitText((char *)"Enemies",(byte *)CONCAT22(Font03.ofs,(char *)0x2410),Font03.seg,
-               0xde,0xde,7);
-  for (row = 0; row < 6; row = row + 1) {
-    TextBlitX = 0x16;
-    TextBlitY = row * 0xf + 0x2a;
-    itemPtr = (int *)((int)block.ofs + row * 4);
-    if (*itemPtr != 0 || itemPtr[1] != 0) {
-      itemPtr = (int *)((int)block.ofs + row * 4);
-      nameLen = 0;
-      namePtr = (uint8_t *)CONCAT22(itemPtr[1],(uint8_t *)(*itemPtr + 1));
-      while (((nameLen < 0x4f && (*namePtr != 0x40)) && (*namePtr != 0x0))) {
-        (&nameBuf)[nameLen] = *namePtr;
-        nameLen = nameLen + 1;
-        namePtr = (uint8_t *)CONCAT22((*(uint16_t *)((uint8_t *)&(namePtr) + 2)),
-                                      (uint8_t *)namePtr + 1);
+  blitText("Enemies", FONT03, SCORE_WIDTH, COLOR_HEADING);
+  for (row = 0; row < SCORE_SLOTS; row++) {
+    TextBlitX = SCORE_LEFT;
+    TextBlitY = row * SCORE_ROW_H + SCORE_ROW0_Y;
+    if (scores[row] != 0) {
+      p = scores[row];
+      p++;                              /* skip the rank character */
+      for (n = 0; n < SCORE_NAME_MAX && *p != SCORE_SEP && *p != '\0'; n++) {
+        name[n] = *p;
+        p++;
       }
-      (&nameBuf)[nameLen] = 0x0;
-      blitText((char *)&nameBuf,(byte *)CONCAT22(Font03.ofs,_SS),Font03.seg,0xde,0xde,8);
-      TextBlitX = 0xc2;
-      if (*namePtr == 0x40) {
-        namePtr = (uint8_t *)CONCAT22((*(uint16_t *)((uint8_t *)&(namePtr) + 2)),
-                                      (uint8_t *)namePtr + 1);
+      name[n] = '\0';
+      blitText(name, FONT03, SCORE_WIDTH, COLOR_ENTRY);
+      TextBlitX = SCORE_COUNT_X;
+      if (*p == SCORE_SEP) {
+        p++;
       }
-      blitText((char *)(uint8_t *)namePtr,
-                   (byte *)CONCAT22(Font03.ofs,
-                                    (*(uint16_t *)((uint8_t *)&(namePtr) + 2))),
-                   Font03.seg,0xde,0xde,8);
+      blitText(p, FONT03, SCORE_WIDTH, COLOR_ENTRY);
     }
   }
-  _fmemset(MK_FP(_SS, menuItems), 0, 0x28);
-  menuItems[7].ofs = (uint16_t)"Done";        /* 0x6AB4 */
-  menuItems[7].seg = (uint16_t)_DS;
-  uiMenu(0, 0, (uint16_t)menuItems, (uint16_t)_SS, 8);
-  ovc38_freeScoreTable(block);
+  _fmemset(items, 0, sizeof(items));
+  items[MENU_DONE] = "Done";
+  uiMenu(0, items, MENU_DONE + 1);
+  ovc38_freeScoreTable(scores);
   saveui_blitPanel();
-  return;
 }
 
 
 /* 68ac:0339 */
 
-/* [R7] body shape: scan */
-
-int16_t __cdecl16far ovc38_scan1(char far *s1,char far *s2)
-
+/* 1 when table entry `other` ranks strictly above the current game, whose line is `entry`:
+   a higher rank character, or the same rank and more strongholds destroyed than
+   strongholdsDestroyed.  An empty slot never does. */
+unsigned char ovc38_scoreBeaten(char far *entry, char far *other)
 {
-  char firstDigit;
-  byte segHi;
-  int16_t result;
-  uint parsedNumber;
-  uint parsedCount;
-  
-  segHi = (byte)(((uint)far_ofs_u32(s2) | (uint)SEG_OF(s2)) >> 8);
-  if (((uint)far_ofs_u32(s2) | (uint)SEG_OF(s2)) == 0) {
-    result = 0;
-  }
-  else if ((byte)*s1 < (byte)*s2) {
-    result = CONCAT11(segHi,1);
-  }
-  else if ((byte)*s2 < (byte)*s1) {
-    result = (uint)segHi << 8;
-  }
-  else {
-    while ((*s2 != '\0' && (*s2 != '@'))) {
-      s2 = s2 + 1;
-    }
-    if (*s2 == '@') {
-      s2 = s2 + 1;
-    }
-    parsedNumber = (uint)*s2;
-    parsedCount = 0;
-    if ((((byte *)_ctype + 1)[parsedNumber] & 2) != 0) {
-      firstDigit = *s2;
-      s2 = s2 + 1;
-      parsedNumber = (uint)*s2;
-      parsedCount = (int)firstDigit - 0x30U;
-      if ((((byte *)_ctype + 1)[parsedNumber] & 2) != 0) {
-        parsedNumber = (((int)firstDigit - 0x30U) * 10 + (int)*s2) - 0x30;
-        parsedCount = parsedNumber;
-      }
-    }
-    segHi = (byte)(parsedNumber >> 8);
-    if (strongholdsDestroyed < parsedCount) {
-      result = CONCAT11(segHi,1);
-    }
-    else {
-      result = (uint)segHi << 8;
-    }
-  }
-  return result;
-}
+  unsigned char entryRank;
+  unsigned char otherRank;
+  unsigned destroyed;
 
+  if (other == 0) {
+    return 0;
+  }
+  entryRank = *entry;
+  otherRank = *other;
+  if (entryRank < otherRank) {
+    return 1;
+  }
+  if (entryRank > otherRank) {
+    return 0;
+  }
+  destroyed = 0;
+  while (*other != '\0' && *other != SCORE_SEP) {
+    other++;
+  }
+  if (*other == SCORE_SEP) {
+    other++;
+  }
+  if (isdigit(*other)) {
+    destroyed = *other - '0';
+    other++;
+    if (isdigit(*other)) {
+      destroyed = destroyed * 10 + *other - '0';
+    }
+  }
+  if (strongholdsDestroyed < destroyed) {
+    return 1;
+  }
+  return 0;
+}
 
 
 /* 68ac:03fc */
-void __cdecl16far ovc38_storeScoreEntry(void)
 
+/* Enter the first surviving leader into the high-score table (once per game). */
+void ovc38_storeScoreEntry(void)
 {
-  far_t entries;
-  int16_t scanResult;
-  size_t nameLen;
-  void *nameBlk;
-  uint16_t dxSeg;         /* the segment the image holds in DX at entry */
-  uint16_t slotWord;
-  int slotIdx;
-  uint16_t far *slotPtr;
-  far_t handle;
-  far_t entries_00;
-  far_t handle_00;
-  static char msg[64];   /* formatted "name@score"; DGROUP so the near buffer is valid */
-  void *pvStack_8;
-  uint8_t far *blk;
-  uint16_t blkSeg;
-  byte leaderIdx;
-  
-  if ((GHighScoreSaved == '\0') && (leaderIdx = manage_findFirstLeader(), leaderIdx != 0xff)) {
-    pvStack_8 = stshAlloc(0x18);
-    blkSeg = dxSeg;
-    blk = (uint8_t far *)MK_FP(blkSeg,(uint16_t)pvStack_8);
-    entries.seg = blkSeg;
-    entries.ofs = (uint16_t)pvStack_8;
-    ovc38_loadHighScores(entries);
-    if (*(int far *)(blk + 0x14) != 0 || *(int far *)(blk + 0x16) != 0) {
-      handle.seg = *(uint16_t far *)(blk + 0x16);
-      handle.ofs = *(uint16_t far *)(blk + 0x14);
-      stshFree(handle);
-    }
-    manage_playerTitle((char_sheet_t *)far_ofs_u32(GLeaderSheets[leaderIdx]),
-               (uint16_t)SEG_OF(GLeaderSheets[leaderIdx]),far_ofs_u32(GLeaderSheets[leaderIdx]),
-               (uint16_t)SEG_OF(GLeaderSheets[leaderIdx]));
-    slotWord = _DS;
-    sprintf(msg,(char *)(dgroupStrings_6AC4 + 0x30));
-    slotIdx = 5;
-    while ((0 < slotIdx &&
-           (scanResult = ovc38_scan1((char far *)msg,
-                                (char far *)MK_FP(
-                                    *(uint16_t far *)(blk + slotIdx * 4 - 2),
-                                    *(uint16_t far *)(blk + slotIdx * 4 - 4))),
-           (char)scanResult == '\0'))) {
-      slotWord = *(uint16_t far *)(blk + slotIdx * 4 + -4);
-      slotPtr = (uint16_t far *)(blk + slotIdx * 4);
-      slotPtr[1] = *(uint16_t far *)(blk + slotIdx * 4 + -2);
-      *slotPtr = slotWord;
-      slotIdx = slotIdx + -1;
-    }
-    nameLen = strlen(msg);
-    nameBlk = stshAlloc((ulong)(nameLen + 1));
-    slotPtr = (uint16_t far *)(blk + slotIdx * 4);
-    slotPtr[1] = slotWord;
-    *slotPtr = (uint16_t)nameBlk;   /* hand fix: 2-byte slot */
-    slotPtr = (uint16_t far *)(blk + slotIdx * 4);
-    strcpy((char *)CONCAT22(slotPtr[1],(char *)*slotPtr),msg);
-    entries_00.seg = blkSeg;
-    entries_00.ofs = (uint16_t)pvStack_8;
-    ovc38_saveHighScores(entries_00);
-    handle_00.seg = blkSeg;
-    handle_00.ofs = (uint16_t)pvStack_8;
-    ovc38_freeScoreTable(handle_00);
-    GHighScoreSaved = '\x01';
-  }
-  return;
-}
+  unsigned char leader;
+  char far * far *scores;
+  char line[200];
+  int slot;
 
+  if (GHighScoreSaved != 0) {
+    return;
+  }
+  leader = manage_findFirstLeader();
+  if (leader == 0xff) {
+    return;
+  }
+  scores = stshAlloc(SCORE_SLOTS * sizeof(char far *));
+  ovc38_loadHighScores(scores);
+  if (scores[SCORE_SLOTS - 1] != 0) {
+    stshFree(scores[SCORE_SLOTS - 1]);
+  }
+  sprintf(line, "%c%s%s@%d", GLeaderSheets[leader]->titleIndex + RANK_CHAR_BASE,
+          manage_playerTitle(GLeaderSheets[leader]), GLeaderSheets[leader]->nameText,
+          strongholdsDestroyed);
+  for (slot = SCORE_SLOTS - 1; slot > 0; slot--) {
+    if (ovc38_scoreBeaten(line, scores[slot - 1])) {
+      break;
+    }
+    scores[slot] = scores[slot - 1];
+  }
+  scores[slot] = stshAlloc(strlen(line) + 1);
+  strcpy(scores[slot], line);
+  ovc38_saveHighScores(scores);
+  ovc38_freeScoreTable(scores);
+  GHighScoreSaved = 1;
+}

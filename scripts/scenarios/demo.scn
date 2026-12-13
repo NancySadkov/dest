@@ -1,0 +1,33 @@
+# Validation scenario: configuration prompt, intro, the self-running demo, mouse + keys.
+# Sync is game-level throughout: BIOS ticks (emulated time), key consumption (BIOS ring head
+# pointer), a resident routine call, and a game global reaching a value.
+set cycles 20000
+set tick0 0x10000
+set timeseed 0x12345
+
+ticks 20
+sample config            # text-mode "ENTER: use previous configuration" prompt
+key enter
+keyread                  # the game consumed the key
+ticks 120
+sample intro1
+ticks 240
+sample intro2
+until GGameState == 8 4000
+ticks 30
+sample demo1
+mouse 160 100
+call videoMiceEvent      # the game's INT 33h event handler ran for the move
+ticks 10
+sample mouse
+click 200 120
+ticks 30
+sample click
+key enter
+keyread 1 600
+ticks 60
+sample demo2
+ticks 180
+sample demo3
+ticks 180
+sample demo4

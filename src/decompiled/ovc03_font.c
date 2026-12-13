@@ -1,616 +1,490 @@
 /*
- * ovc03_font.c - recovered from STRONG.EXE
- * memory block: OVC03_font.c
- * range: 302d:0000 - 302d:0b8f
- * functions: 15
+ * ovc03_font.c - proportional fonts: building them from LBM sheets, drawing text into the
+ * 320x200 buffer at TextBlitX/TextBlitY, and the message box with its input wait.
+ * original: 302d:0000 - 302d:0aef (15 functions)
+ *
+ * A font sheet holds the 96 glyphs of 0x20..0x7f in rows separated by 0xFF marker pixels:
+ * row 1 of the sheet is a column of markers whose length gives the glyph height, and in each
+ * glyph row a marker pixel ends every glyph.
  */
 #include "recovered.h"
+
+#define SCREEN_W        320
+#define SCREEN_H        200
+#define VGA_SEG         0xA000
+#define MARK            0xFF    /* separator pixel of a font sheet */
+#define SHEET_SIZE      64000u
+
+/* Borland's MK_FP: a _seg pointer plus a near offset (st_compat.h replaces MK_FP) */
+#define SEG_OFS(seg, ofs)   ((char _seg *)(seg) + (char near *)(ofs))
+
+/* the BIOS tick counter (0040:006C) and the last tick the input loops reacted to */
+#define BIOS_TICKS          (*FAR_T_AS(unsigned long, BDA_DailyTimeCounter))
+#define LAST_INPUT_TICK     (*(unsigned long far *)&InputEventTime)
+
+/* message box: text area of the panel at the bottom left of the screen */
+#define MSG_LEFT        0x1D
+#define MSG_TOP         0x9C
+#define MSG_RIGHT       0xCF
+#define MSG_BOTTOM      199
+#define MSG_LINE_H      11
+#define MSG_COLOUR      0xED
 
 
 /* 302d:0000 */
 
-void __cdecl16far stshCopyFontChar(uint8_t *src,uint8_t *dst,int16_t width,int16_t count)
-
+/* Copy one glyph of `height` rows, `width` bytes each, from the sheet into the packed font. */
+void stshCopyFontChar(char far *src, char far *dst, unsigned width, int height)
 {
-  char *arg04;
-  
-  while (width != 0) {
-    _fmemmove((char far *)MK_FP((uint8_t *)dst,(*(uint16_t *)((uint8_t *)&(src) + 2))),
-           (char far *)MK_FP((uint8_t *)src,arg04),(*(uint16_t *)((uint8_t *)&(dst) + 2)));
-    src = (uint8_t *)CONCAT22((*(uint16_t *)((uint8_t *)&(src) + 2)) + (*(uint16_t *)((uint8_t *)&(dst) + 2)),(uint8_t *)src);
-    arg04 = arg04 + 0x140;
-    width = width + -1;
+  while (height--) {
+    memcpy(dst, src, width);
+    dst += width;
+    src += SCREEN_W;
   }
-  return;
 }
-
 
 
 /* 302d:0035 */
 
-far_t * __cdecl16far stshProcessFontSub(far_t *retStorage,far_t hndl,uint16_t arg3)
-
+/* Cut the 96 glyphs out of a font sheet into a newly allocated font_t. */
+font_t far *stshProcessFontSub(unsigned char far *sheet)
 {
-  far_t *pfVar1;
-  uint16_t dxVal;         /* the value the image carries in DX */
-  int16_t line;
-  uint16_t o;
-  int16_t diArg;
-  uint16_t m;
-  uint8_t widths [96];
-  uint8_t dchofs [192];
-  uint8_t schofs [192];
-  uint16_t x;
-  uint16_t dofs;
-  uint16_t height;
-  uint16_t j;
-  uint16_t i;
-  uint32_t r;
-  uint8_t far *src;       /* the caller's font bitmap (original reads es:[bx]) */
-  
-  src = (uint8_t far *)retStorage;
-  height = 0;
-  for (line = 320; src[line] != -1; line = line + 0x140) {
-    if (height == 200) {
-                    /* WARNING: Subroutine does not return */
+  font_t far *font;
+  unsigned ch;
+  unsigned width;
+  unsigned height;
+  unsigned dataSize;
+  unsigned rowStart;        /* sheet offset of the current glyph row */
+  unsigned glyphOfs[FONT_CHARS];   /* sheet offset of each glyph */
+  unsigned dataOfs[FONT_CHARS];    /* offset of each glyph in font->data */
+  unsigned char widths[FONT_CHARS];
+  unsigned pos;
+  unsigned col;
+
+  for (pos = SCREEN_W, height = 0; sheet[pos] != MARK; pos += SCREEN_W) {
+    if (height == SCREEN_H) {
       stExit(1);
     }
-    height = height + 1;
+    height++;
   }
-  if (height != 0) {
-    o = 0;
-    dofs = 0;
-    x = 0;
-    m = 0;
-    i = 0;
-    while( true ) {
-      if (0x5f < i) {
-        FontSize.lo = dofs + 0x121;
-        FontSize.hi = 0;
-        pfVar1 = (far_t *)stshAlloc((uint32_t)FontSize.lo);
-        r = (uint32_t)pfVar1;
-        *(undefined1 *)r = (undefined1)height;
-        for (i = 0; i < 0x60; i = i + 1) {
-          stshCopyFontChar((uint8_t *)
-                           CONCAT22((int)&pfVar1[0x48].ofs + *(int *)(dchofs + i * 2) + 1,hndl.ofs),
-                           (uint8_t *)(ulong)CONCAT12(widths[i],dxVal),height,diArg);
-          *(uint16_t *)((int)&pfVar1->ofs + i * 2 + 1) = *(uint16_t *)(dchofs + i * 2);
-          *(uint8_t *)((int)&pfVar1[0x30].ofs + i + 1) = widths[i];
-        }
-        return pfVar1;
-      }
-      do {
-        if (0x13f < m) {
-          m = 0;
-          for (o = height * 0x140 + x + 0x280; x = o,
-              src[o] != -1; o = o + 0x140) {
-            if (64000 < o) {
-                    /* WARNING: Subroutine does not return */
-              stExit(2);
-            }
+  if (height == 0) {
+    stExit(1);
+  }
+
+  pos = 0;
+  dataSize = 0;
+  rowStart = 0;
+  col = 0;
+  for (ch = 0; ch < FONT_CHARS; ch++) {
+    /* find the next glyph: skip to its marker, moving down a row at the right edge */
+    do {
+      if (col >= SCREEN_W) {
+        col = 0;
+        for (pos = height * SCREEN_W + rowStart + 2 * SCREEN_W; sheet[pos] != MARK;
+             pos += SCREEN_W) {
+          if (pos > SHEET_SIZE) {
+            stExit(2);
           }
         }
-        for (; (src[o] != -1 && (m < 0x140)); m = m + 1) {
-          o = o + 1;
-        }
-      } while (0x13f < m);
-      *(uint16_t *)(schofs + i * 2) = o + 0x140;
-      *(uint16_t *)(dchofs + i * 2) = dofs;
-      j = 2;
-      while( true ) {
-        if (src[o + 1] == -1) break;
-        j = j + 1;
-        o = o + 1;
-        m = m + 1;
+        rowStart = pos;
       }
-      if (0x13f < m + 1) break;
-      widths[i] = (uint8_t)j;
-      dxVal = (uint16_t)((ulong)((long)(int)j * (long)(int)height) >> 0x10);
-      dofs = dofs + (int)((long)(int)j * (long)(int)height);
-      m = m + 2;
-      o = o + 2;
-      i = i + 1;
+      while (sheet[pos] != MARK && col < SCREEN_W) {
+        col++;
+        pos++;
+      }
+    } while (col >= SCREEN_W);
+    glyphOfs[ch] = pos + SCREEN_W;
+    dataOfs[ch] = dataSize;
+    col++;
+    pos++;
+    /* the glyph runs to the next marker */
+    for (width = 2; sheet[pos] != MARK; width++) {
+      col++;
+      pos++;
     }
-                    /* WARNING: Subroutine does not return */
-    stExit(3);
+    if (col >= SCREEN_W) {
+      stExit(3);
+    }
+    widths[ch] = width;
+    dataSize += width * height;
+    col++;
+    pos++;
   }
-                    /* WARNING: Subroutine does not return */
-  stExit(1);
-}
 
-
-
-/* 302d:021a */
-
-far_t * __cdecl16far stshProcessFont(far_t *retStorage,int16_t file_id)
-
-{
-  far_t handle;
-  far_t handle_00;
-  far_t hndl;
-  stg_tmp_t *lbm;
-  far_t *font;
-  uint16_t dxVal;         /* the value the image carries in DX */
-  
-  lbm = grabLbm((int16_t)retStorage,0,0);
-  if (lbm == (stg_tmp_t *)0x0 && dxVal == 0) {
-                    /* WARNING: Subroutine does not return */
-    stExit(6);
+  FontSize = dataSize + sizeof(font_t) - 1;
+  font = stshAlloc(FontSize);
+  font->height = height;
+  for (ch = 0; ch < FONT_CHARS; ch++) {
+    stshCopyFontChar(sheet + glyphOfs[ch], &font->data[dataOfs[ch]], widths[ch], height);
+    font->ofs[ch] = dataOfs[ch];
+    font->widths[ch] = widths[ch];
   }
-  hndl.seg = (uint16_t)lbm;
-  hndl.ofs = (lbm->aptr).seg;
-  font = stshProcessFontSub((far_t *)(&lbm->aptr)->ofs,hndl,0);
-  handle.seg = (lbm->bptr).seg;
-  handle.ofs = (&lbm->bptr)->ofs;
-  stshFree(handle);
-  handle_00.seg = dxVal;
-  handle_00.ofs = (uint16_t)lbm;
-  stshFree(handle_00);
   return font;
 }
 
 
+/* 302d:021a */
+
+/* Load the font sheet `file_id` and build the font from it. */
+font_t far *stshProcessFont(int file_id)
+{
+  font_t far *font;
+  stg_tmp_t far *lbm;
+
+  lbm = grabLbm(file_id, 0, 0);
+  if (lbm == NULL) {
+    stExit(6);
+  }
+  font = stshProcessFontSub(FAR_T_AS(unsigned char, lbm->aptr));
+  stshFree(FAR_T_AS(void, lbm->bptr));
+  stshFree(lbm);
+  return font;
+}
+
 
 /* 302d:028c */
 
-/* Blit one character: ch is turned into a glyph index by adding 0xe0, rows is
-   widths[0], the glyph width is widths[ch_index + 0xc1], and the glyph data
-   starts at widths + word[ch_index*2 + 1] + 0x121 in the same segment.
-   Zero pixels leave the destination alone; 0x9f/0x9b (type 2) become 0x92,
-   1 becomes 0xec, 0xe becomes the caller's color, and in type 1 the run
-   0xe4..0xe7 is ORed with 0x10. */
-
-void __cdecl16far blitLetter(char ch,byte far *widths,uint8_t color)
-
+/* Draw one character at TextBlitX/TextBlitY and advance TextBlitX.  CR, LF and ^Z draw
+   nothing; 0x7F is the button icon.  Glyph pixel 0 is transparent; BlitLetterType 2 turns the
+   0x9F/0x9B shading into 0x92, the other types draw pixel 1 as 0xEC and 0x0E in `colour`,
+   and type 1 also lifts 0xE4..0xE7 by 0x10. */
+void blitLetter(unsigned char ch, font_t far *font, unsigned char colour)
 {
-  byte far *dst;
-  byte far *src;
-  uint16_t rows;
-  uint16_t letter_w;
-  uint16_t row;
-  uint16_t col;
-  uint8_t ch_index;
-  far_t gfx;
-  far_t rle_dst;
+  unsigned char far *dst;
+  unsigned char far *src;
+  unsigned rows;
+  unsigned row;
+  int width;
+  int col;
 
-  if (((ch != '\r') && (ch != '\n')) && (ch != '\x1a')) {
-    if (ch == '\x7f') {
-      gfx.seg = LbxButton2.seg;
-      gfx.ofs = LbxButton2.ofs;
-      rle_dst.seg = TextBlitDstSeg;
-      rle_dst.ofs = TextBlitY * 0x140 + TextBlitX + 0x140;
-      blitLoadRleGfx(gfx,rle_dst,0);
-    }
-    else {
-      ch_index = ch + 0xe0;
-      if (ch_index < 0x61) {
-        rows = *widths;
-        letter_w = widths[ch_index + 0xc1];
-        dst = (byte far *)MK_FP(TextBlitDstSeg,TextBlitX + TextBlitY * 0x140);
-        src = widths + *(int far *)(widths + (uint)ch_index * 2 + 1) + 0x121;
-        if (BlitLetterType == '\x02') {
-          for (row = 0; row < rows; row = row + 1) {
-            for (col = 0; col < letter_w; col = col + 1) {
-              if ((*src == 0x9f) || (*src == 0x9b)) {
-                *dst = 0x92;
-              }
-              else if (*src != 0) {
-                *dst = *src;
-              }
-              dst = dst + 1;
-              src = src + 1;
-            }
-            dst = dst + (0x140 - letter_w);
-          }
-        }
-        else if (BlitLetterType == '\0') {
-          for (row = 0; row < rows; row = row + 1) {
-            for (col = 0; col < letter_w; col = col + 1) {
-              if (*src == 1) {
-                *dst = 0xec;
-              }
-              else if (*src == 0xe) {
-                *dst = color;
-              }
-              else if (*src != 0) {
-                *dst = *src;
-              }
-              dst = dst + 1;
-              src = src + 1;
-            }
-            dst = dst + (0x140 - letter_w);
-          }
-        }
-        else {
-          for (row = 0; row < rows; row = row + 1) {
-            for (col = 0; col < letter_w; col = col + 1) {
-              if (*src == 1) {
-                *dst = 0xec;
-              }
-              else if (*src == 0xe) {
-                *dst = color;
-              }
-              else if ((*src < 0xe4) || (0xe7 < *src)) {
-                if (*src != 0) {
-                  *dst = *src;
-                }
-              }
-              else {
-                *dst = *src | 0x10;
-              }
-              dst = dst + 1;
-              src = src + 1;
-            }
-            dst = dst + (0x140 - letter_w);
-          }
-        }
-        TextBlitX = TextBlitX + letter_w;
-      }
-      else {
-        printf("Error 4 %d \r",ch_index);
+  if (ch != '\r' && ch != '\n' && ch != 0x1A) {
+    if (ch == 0x7F) {
+      blitLoadRleGfx(FAR_T_AS(cte_t, LbxButton2),
+                     SEG_OFS(TextBlitDstSeg, TextBlitY * SCREEN_W + TextBlitX + SCREEN_W));
+    } else {
+      ch -= ' ';
+      if (ch > FONT_CHARS) {
+        printf("Error 4 %d \r", ch);
         biosReadKey();
+      } else {
+        rows = font->height;
+        width = font->widths[ch];
+        dst = SEG_OFS(TextBlitDstSeg, TextBlitX + TextBlitY * SCREEN_W);
+        src = font->data + font->ofs[ch];
+        if (BlitLetterType == 2) {
+          for (row = 0; row < rows; row++) {
+            for (col = 0; col < width; col++) {
+              if (*src == 0x9F || *src == 0x9B) {
+                *dst = 0x92;
+              } else if (*src != 0) {
+                *dst = *src;
+              }
+              dst++;
+              src++;
+            }
+            dst += SCREEN_W - width;
+          }
+        } else if (BlitLetterType != 0) {
+          for (row = 0; row < rows; row++) {
+            for (col = 0; col < width; col++) {
+              if (*src == 1) {
+                *dst = 0xEC;
+              } else if (*src == 0x0E) {
+                *dst = colour;
+              } else if (*src >= 0xE4 && *src <= 0xE7) {
+                *dst = *src | 0x10;
+              } else if (*src != 0) {
+                *dst = *src;
+              }
+              dst++;
+              src++;
+            }
+            dst += SCREEN_W - width;
+          }
+        } else {
+          for (row = 0; row < rows; row++) {
+            for (col = 0; col < width; col++) {
+              if (*src == 1) {
+                *dst = 0xEC;
+              } else if (*src == 0x0E) {
+                *dst = colour;
+              } else if (*src != 0) {
+                *dst = *src;
+              }
+              dst++;
+              src++;
+            }
+            dst += SCREEN_W - width;
+          }
+        }
+        TextBlitX += width;
       }
     }
   }
-  return;
 }
-
 
 
 /* 302d:04eb */
 
-uint8_t __cdecl16far fontChWidth(uint8_t far *widths,char ch)
-
+/* Width of `ch` in `font`; 0 for control characters. */
+unsigned char fontChWidth(font_t far *font, unsigned char ch)
 {
-  uint8_t width;
-
-  if ((byte)ch < 0x20) {
-    width = 0x0;
-  }
-  else {
-    width = widths[(byte)ch + 0xa1];
-  }
-  return width;
+  return ch >= ' ' ? font->widths[ch - ' '] : 0;
 }
 
 
-
-/* 302d:050a */
 /* 302d:050a */
 
-int __cdecl16far blitText(char far *text,byte far *widths,uint16_t term,uint8_t color)
-
+/* Draw as many words of `text` as fit between TextBlitX and `right` (a single word that
+   does not fit is cut).  Returns the number of characters consumed, including the CRs, the
+   LF or the spaces after the break and any ^Z. */
+unsigned blitText(unsigned char far *text, font_t far *font, unsigned right, unsigned char colour)
 {
-  uint8_t ch_width;
-  uint16_t nchars;
-  uint8_t chval;
-  uint16_t i;
-  uint16_t bx;
-  uint16_t snchars;
+  unsigned fit;             /* characters that fit */
+  unsigned x;
+  unsigned count;
+  unsigned i;
 
-  if (*text == '\0') {
-    nchars = 0;
+  if (!*text) {
+    return 0;
   }
-  else {
-    nchars = 0;
-    snchars = 0;
-    i = 0;
-    for (bx = TextBlitX;
-        (((text[i] != '\0' && (text[i] != '\n')) && (text[i] != '\x1a')) &&
-        (ch_width = fontChWidth(widths,text[i]), bx + ch_width <= term + 1U));
-        bx = bx + ch_width) {
-      if (text[i] == ' ') {
-        snchars = i + 1;
-        nchars = i + 1;
-      }
-      ch_width = fontChWidth(widths,text[i]);
-      i = i + 1;
+  count = 0;
+  fit = 0;
+  x = TextBlitX;
+  for (i = 0; text[i] && text[i] != '\n' && text[i] != 0x1A &&
+              x + fontChWidth(font, text[i]) <= right + 1; ) {
+    if (text[i] == ' ') {
+      count = i + 1;
     }
-    chval = (uint8_t)text[i];
-    if (((chval == 0) || (text[i] == '\n')) || ((text[i] == ' ') || (text[i] == '\x1a')))
-    {
-      nchars = i;
-    }
-    if (nchars == 0) {
-      nchars = snchars;
-    }
-    for (i = 0; i < nchars; i = i + 1) {
-      blitLetter(text[i],widths,color);
-    }
-    for (; text[nchars] == '\r'; nchars = nchars + 1) {
-    }
-    if (text[nchars] == '\n') {
-      nchars = nchars + 1;
-    }
-    else {
-      for (; text[nchars] == ' '; nchars = nchars + 1) {
-      }
-    }
-    for (; text[nchars] == '\x1a'; nchars = nchars + 1) {
+    fit = i + 1;
+    x += fontChWidth(font, text[i++]);
+  }
+  if (!text[i] || text[i] == '\n' || text[i] == ' ' || text[i] == 0x1A) {
+    count = i;
+  }
+  if (count == 0) {
+    count = fit;
+  }
+  for (i = 0; i < count; i++) {
+    blitLetter(text[i], font, colour);
+  }
+  for (; text[count] == '\r'; count++) {
+  }
+  if (text[count] == '\n') {
+    count++;
+  } else {
+    for (; text[count] == ' '; count++) {
     }
   }
-  return nchars;
+  for (; text[count] == 0x1A; count++) {
+  }
+  return count;
 }
 
 
 /* 302d:0634 */
-/* 302d:0634 */
 
-uint __cdecl16far blitLabel(char far *text,byte far *widths,uint16_t term,uint8_t color)
-
+/* Draw the characters of `text` that fit between TextBlitX and `right`, without word
+   wrapping; returns how many were drawn. */
+unsigned blitLabel(unsigned char far *text, font_t far *font, unsigned right, unsigned char colour)
 {
-  uint16_t width;
-  uint16_t i;
-  uint16_t x;
-  uint16_t j;
+  unsigned count;
+  unsigned fit;
+  unsigned x;
+  unsigned i;
 
-  if (*text == '\0') {
-    width = 0;
+  if (!*text) {
+    return 0;
   }
-  else {
-    width = 0;
-    j = 0;
-    for (x = TextBlitX;
-        ((text[j] != '\0' && (text[j] != '\n')) &&
-        (x + widths[(byte)text[j] + 0xa1] <= term + 1U));
-        x = x + widths[(byte)text[j] + 0xa1], j = j + 1) {
-      width = j + 1;
-    }
-    for (i = 0; i < width; i = i + 1) {
-      blitLetter(text[i],widths,color);
-    }
+  count = 0;
+  fit = 0;
+  x = TextBlitX;
+  for (i = 0; text[i] && text[i] != '\n' &&
+              x + font->widths[text[i] - ' '] <= right + 1; ) {
+    fit = i + 1;
+    x += font->widths[text[i++] - ' '];
   }
-  return width;
+  count = fit;
+  for (i = 0; i < count; i++) {
+    blitLetter(text[i], font, colour);
+  }
+  return count;
 }
 
 
 /* 302d:06ea */
 
-/* Returns the pixel width of a string in the given font by summing font[ch+0xa1] over its
-   characters. */
-
-int __cdecl16far font_textWidth(char far *text, char far *font, uint16_t arg3, uint16_t arg4, uint16_t arg5)
-
+/* Pixel width of `text` in `font`. */
+int font_textWidth(unsigned char far *text, font_t far *font)
 {
-  int total;                /* the summed widths of the text's glyphs */
-  int charIdx;              /* position in the text */
-  
-  if (text == (char *)0x0 && (char *)font == (char *)0x0) {
-    total = 0;
+  int total;
+  int i;
+
+  if (text == NULL) {
+    return 0;
   }
-  else {
-    total = 0;
-    for (charIdx = 0; text[charIdx] != '\0'; charIdx = charIdx + 1) {
-      total = total + (uint)*(byte *)((*(uint16_t *)((uint8_t *)&(font) + 2)) + (uint)(byte)text[charIdx] + 0xa1);
-    }
+  total = 0;
+  for (i = 0; text[i] != 0; ) {
+    total += font->widths[text[i++] - ' '];
   }
   return total;
 }
 
 
-
 /* 302d:072b */
 
-uint16_t __cdecl16far inputUpdate(ulong msg_delay)
-
+/* Wait until a key/click confirms or `delay` ticks have passed since TextBlitCycle, keeping
+   the cursor animated.  Returns the draw_pollConfirm result (0 on timeout). */
+char inputUpdate(unsigned long delay)
 {
-  bool debugFlag;
-  bool housing;
-  ulong *elapsed;           /* ovr_attact_tickDelta's result */
-  uint16_t tickNow;         /* the BDA tick counter */
-  bool mouseDirty;
-  ulong segPack;            /* the segment half, packed with 0x2410 and masked */
-  ulong tickArg;            /* the packed tick value handed to the counter helper */
-  uint longHi;
-  long lVar6;
-  uint16_t packHi;          /* the high half of the packed tick argument */
-  undefined1 retHi;
-  
+  char savedDebug;
+  char miceShown;
+  char confirm;
+
   rightButtonLatch = 0;
-  mouseDirty = MiceNeedsUpdate != '\0';
-  if (mouseDirty) {
-    segPack = CONCAT22((int)(segPack >> 0x10),0x2410);
-    miceBlitRect((brect_t *)(BlitRects + 1),0x2410);
+  if (MiceNeedsUpdate) {
+    miceBlitRect(&BlitRects[1]);
+    miceShown = 1;
+  } else {
+    miceShown = 0;
   }
-  debugFlag = GDebug;
-  GDebug = false;
+  savedDebug = GDebug;
+  GDebug = 0;
   do {
-    segPack = segPack & 0xffff0000;
-    housing = draw_textProvidesMoreHousing();
-  } while (housing);
+  } while (draw_pollConfirm());
   do {
-    longHi = (uint)(segPack >> 0x10);
-    tickNow = *(uint16_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs);
-    if ((*(uint16_t far *)((uint8_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs) +  2) != InputEventTime.hi) ||
-       (tickNow != InputEventTime.lo)) {
-      InputEventTime.hi = *(uint16_t far *)((uint8_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs) +  2);
-      tickNow = *(uint16_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs);
-      InputEventTime.lo = tickNow;
+    if (BIOS_TICKS != LAST_INPUT_TICK) {
+      LAST_INPUT_TICK = BIOS_TICKS;
       draw_crossBlitUnderMouse();
     }
-    lVar6 = (ulong)longHi << 0x10;
-    housing = draw_textProvidesMoreHousing();
-    packHi = (uint16_t)(CONCAT13(housing,(int3)lVar6) >> 0x10);
-    if (housing) break;
-    tickArg = CONCAT22(packHi,(*(uint16_t *)((uint8_t *)&(TextBlitCycle) + 2)));
-    elapsed = attact_tickDelta((ulong *)TextBlitCycle,tickArg,0);
-    packHi = (uint16_t)(tickArg >> 0x10);
-  } while ((tickNow < (*(uint16_t *)((uint8_t *)&(msg_delay) + 2))) ||
-          ((tickNow == (*(uint16_t *)((uint8_t *)&(msg_delay) + 2)) && (elapsed < (ulong *)msg_delay))));
-  retHi = (undefined1)((uint)packHi >> 8);
-  if (mouseDirty) {
-    miceRestoreArea((brect_t *)(BlitRects + 1),0);
+    confirm = draw_pollConfirm();
+  } while (confirm == 0 && attact_tickDelta(TextBlitCycle) < delay);
+  if (miceShown) {
+    miceRestoreArea(&BlitRects[1]);
   }
-  GDebug = debugFlag;
-  return CONCAT11(0x24,retHi);
+  GDebug = savedDebug;
+  return confirm;
 }
-
 
 
 /* 302d:080b */
 
-/* [R4] calls ovr_miceBlitRect */
-
-uint __cdecl16far font_waitMessage(byte msgDelay)
-
+/* Wait for a confirm while the music plays, or `delay` ticks when there is none. */
+char font_waitMessage(unsigned char delay)
 {
-  bool blitted;
-  bool moreHousing;
-  uint result;
-  uint16_t inputResult;
-  undefined1 extraout_AH;
-  undefined1 retHi;
-  undefined1 housing;
-  
-  rightButtonLatch = 0;
-  result = ovr_midGetSequenceStatus_entry();
-  if ((result & 0xff) == 0) {
-    (*(uint16_t *)((uint8_t *)&(TextBlitCycle) + 2)) = *(uint16_t far *)((uint8_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs) +  2);
-    (*(uint16_t *)((uint8_t *)&(TextBlitCycle))) = *(uint16_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs);
-    inputResult = inputUpdate((ulong)msgDelay);
-    result = inputResult & 0xff00;
-  }
-  else {
-    if (MiceNeedsUpdate == '\0') {
-      blitted = false;
-    }
-    else {
-      miceBlitRect((brect_t *)(BlitRects + 1),0);
-      blitted = true;
-    }
-    do {
-      moreHousing = draw_textProvidesMoreHousing();
-    } while (moreHousing);
-    do {
-      result = ovr_midGetSequenceStatus_entry();
-      if ((char)result == '\0') break;
-      if ((*(uint16_t far *)((uint8_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs) +  2) != InputEventTime.hi) ||
-         (*(uint16_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs) != InputEventTime.lo)) {
-        InputEventTime.hi = *(uint16_t far *)((uint8_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs) +  2);
-        InputEventTime.lo = *(uint16_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs);
-        draw_crossBlitUnderMouse();
-      }
-      housing = draw_textProvidesMoreHousing();
-      result = CONCAT11(extraout_AH,housing);
-    } while (!(bool)housing);
-    retHi = (undefined1)(result >> 8);
-    if (blitted) {
-      miceRestoreArea((brect_t *)(BlitRects + 1),0);
-    }
-    result = CONCAT11(retHi,housing);
-  }
-  return result;
-}
+  char confirm;
+  char miceShown;
 
+  rightButtonLatch = 0;
+  if (!audio_isMusicPlaying()) {
+    TextBlitCycle = BIOS_TICKS;
+    inputUpdate(delay);
+    return 0;
+  }
+  if (MiceNeedsUpdate) {
+    miceBlitRect(&BlitRects[1]);
+    miceShown = 1;
+  } else {
+    miceShown = 0;
+  }
+  while (draw_pollConfirm()) {
+  }
+  while (audio_isMusicPlaying()) {
+    if (BIOS_TICKS != LAST_INPUT_TICK) {
+      LAST_INPUT_TICK = BIOS_TICKS;
+      draw_crossBlitUnderMouse();
+    }
+    confirm = draw_pollConfirm();
+    if (confirm != 0) {
+      break;
+    }
+  }
+  if (miceShown) {
+    miceRestoreArea(&BlitRects[1]);
+  }
+  return confirm;
+}
 
 
 /* 302d:08ef */
 
-void __cdecl16far drawTextAt(char *txt,uint16_t dst,uint16_t arg3)
-
+/* Show `text` in the message box of the screen buffer `dstSeg`.  During the game the box is
+   only copied from the screen to `dstSeg`. */
+void drawTextAt(char far *text, unsigned dstSeg)
 {
-  far_t gfx;
-  uint16_t ndrawn;
-  uint16_t txtsz;
-  far_t dst_00;
-  
-  if (GameRunning) {
-    if (dst != 0xa000) {
-      blitRaw(0x1d,0x9c,0xcf,199,0xa000,dst);
-    }
-  }
-  else {
-    TextBlitFlag = 1;
-    TextBlitDstSeg = dst;
-    (*(uint16_t *)((uint8_t *)&(TextBlitCycle) + 2)) = *(uint16_t far *)((uint8_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs) +  2);
-    (*(uint16_t *)((uint8_t *)&(TextBlitCycle))) = *(uint16_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs);
-    dst_00.seg = dst;
-    dst_00.ofs = 0xc31d;
-    gfx.seg = FontHandle.seg;
-    gfx.ofs = FontHandle.ofs;
-    blitLoadRleGfx(gfx,dst_00,0);
-    for (TextBlitY = 0x9c; TextBlitX = 0x1d, TextBlitY + 9 < 200; TextBlitY = TextBlitY + 0xb) {
-      ndrawn = blitText((char far *)MK_FP(dst,txt),
-                      (byte far *)MK_FP(Font03.seg,Font03.ofs),0xcf,0xed);
-      txtsz = strlen((char *)CONCAT22(dst,txt));
-      if (txtsz <= ndrawn) {
-        clean_ring_buffer();
-        return;
-      }
-      txt = txt + ndrawn;
-    }
-  }
-  return;
-}
+  unsigned drawn;
 
+  if (GameRunning) {
+    if (dstSeg != VGA_SEG) {
+      blitRaw(MSG_LEFT, MSG_TOP, MSG_RIGHT, MSG_BOTTOM, VGA_SEG, dstSeg);
+    }
+    return;
+  }
+  TextBlitFlag = 1;
+  TextBlitDstSeg = dstSeg;
+  TextBlitCycle = BIOS_TICKS;
+  blitLoadRleGfx(FAR_T_AS(cte_t, FontHandle), SEG_OFS(dstSeg, MSG_TOP * SCREEN_W + MSG_LEFT));
+  for (TextBlitX = MSG_LEFT, TextBlitY = MSG_TOP; TextBlitY + 9 <= MSG_BOTTOM;
+       TextBlitX = MSG_LEFT, TextBlitY += MSG_LINE_H) {
+    drawn = blitText(text, FAR_T_AS(font_t, Font03), MSG_RIGHT, MSG_COLOUR);
+    if (strlen(text) <= drawn) {
+      clean_ring_buffer();
+      return;
+    }
+    text += drawn;
+  }
+}
 
 
 /* 302d:09f5 */
 
-void __cdecl16far drawAnimTextAt(char *text,uint16_t dst)
-
+/* Wait out the previous message, then show `text`. */
+void drawAnimTextAt(char far *text, unsigned dstSeg)
 {
-  char *arg04;
-  
-  inputUpdate((ulong)MessageDelay << 1);
-  drawTextAt(arg04,(uint16_t)(char *)text,0);
-  return;
+  inputUpdate(MessageDelay * 2);
+  drawTextAt(text, dstSeg);
 }
-
 
 
 /* 302d:0a1b */
 
-void __cdecl16far say(char *msg,uint16_t arg2)
-
+void say(char far *msg)
 {
-  uint16_t bpArg;
-  
-  drawAnimTextAt((char *)CONCAT22(0xa000,msg),bpArg);
-  return;
+  drawAnimTextAt(msg, VGA_SEG);
 }
-
 
 
 /* 302d:0a30 */
 
-/* clears the TextBlitCycle timestamp */
-
-void __cdecl16far resetTextBlitCycle(void)
-
+void resetTextBlitCycle(void)
 {
-  (*(uint16_t *)((uint8_t *)&(TextBlitCycle) + 2)) = 0;
-  (*(uint16_t *)((uint8_t *)&(TextBlitCycle))) = 0;
-  return;
+  TextBlitCycle = 0;
 }
-
 
 
 /* 302d:0a41 */
 
-void __cdecl16far uiNotify(char *msg,uint16_t dst,uint16_t arg3)
-
+/* Wait out the previous message, then show `msg` in the buffer `dstSeg` and on screen. */
+void uiNotify(char far *msg, unsigned dstSeg)
 {
-  uint8_t mice_no_update;
-  
-  inputUpdate((ulong)MessageDelay << 1);
-  (*(uint16_t *)((uint8_t *)&(TextBlitCycle) + 2)) = *(uint16_t far *)((uint8_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs) +  2);
-  (*(uint16_t *)((uint8_t *)&(TextBlitCycle))) = *(uint16_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs);
-  BlitRects[4].seg = dst;
-  mice_no_update = MiceNeedsUpdate == '\0';
-  if ((bool)mice_no_update) {
-    miceRestoreArea((brect_t *)(BlitRects + 4),0);
+  char miceHidden;
+
+  inputUpdate(MessageDelay * 2);
+  TextBlitCycle = BIOS_TICKS;
+  BlitRects[4].seg = dstSeg;
+  if (!MiceNeedsUpdate) {
+    miceHidden = 1;
+    miceRestoreArea(&BlitRects[4]);
+  } else {
+    miceHidden = 0;
   }
-  drawTextAt(msg,dst,0);
-  if ((bool)mice_no_update) {
-    miceBlitRect((brect_t *)(BlitRects + 4),0);
+  drawTextAt(msg, dstSeg);
+  if (miceHidden) {
+    miceBlitRect(&BlitRects[4]);
   }
-  if (dst != 0xa000) {
-    blitRect((brect_t *)(BlitRects + 4),0);
+  if (dstSeg != VGA_SEG) {
+    blitRect(&BlitRects[4]);
     miceUpdate();
   }
-  BlitRects[4].seg = 0xa000;
-  return;
+  BlitRects[4].seg = VGA_SEG;
 }
-
-

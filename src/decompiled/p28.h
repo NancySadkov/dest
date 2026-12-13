@@ -14,7 +14,7 @@ void __cdecl16far ovc28_drawButton(int x,int y,char *label);
 void __cdecl16far ovc28_blitMenuEntry(far_t entries,int index);
 void __cdecl16far ovc28_startCrossBlit(void);
 uint16_t __cdecl16far ovc28_hitTestMenu(far_t entries,uint count);
-char * __cdecl16far uiInputText(far_t entries,uint16_t count,far_t hint,uint8_t flags,uint16_t arg5);
+unsigned char uiInputText(char far * far *items, int count, char far *prompt, unsigned char flags);
 char * __cdecl16far ovc28_choosePagedEntry(far_t entries,uint16_t count,far_t hint,uint8_t *pageOut,uint16_t arg5,uint16_t arg6);
-void __cdecl16far ovc28_compute2(far_t entries,uint16_t count,far_t hint,uint16_t arg4,uint16_t arg5);
+unsigned char ovc28_compute2(char far * far *items, int count, char far *prompt);
 #endif

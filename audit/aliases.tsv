@@ -1,3 +1,17 @@
 # our name	original address	(original function name, for renamed functions)
 StshCacheHead	2410:47f6
 StshCacheTail	2410:47fa
+DigLoading	2410:07a8
+MusLoading	2410:07a9
+SfxTick	2410:07ae
+SfxDrvImage	2410:07b6
+MidpakImage	2410:07be
+MusAdvImage	2410:07c6
+MusAdvDriver	2410:07ca
+MidpakAdImage	2410:07ce
+flashTick	2410:9001
+blitFrameTick	2410:9006
+MapOriginY	2410:900e
+MapOriginX	2410:9010
+CurSquareRec	2410:9074
+DefaultSquareRec	2410:086e

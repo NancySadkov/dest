@@ -1429,7 +1429,7 @@ switchD_6000_58bf_caseD_5:
       slotHi = 0x24;
       classIdx = '\0';
       do {
-        moreHousing = draw_textProvidesMoreHousing();
+        moreHousing = draw_pollConfirm();
       } while (moreHousing);
       while( true ) {
         timeNow = *(uint16_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs);
@@ -1440,7 +1440,7 @@ switchD_6000_58bf_caseD_5:
           InputEventTime.lo = timeNow;
           draw_redrawAll();
         }
-        choiceRes = draw_textProvidesMoreHousing();
+        choiceRes = draw_pollConfirm();
         if ((bool)choiceRes) break;
         counterPtr = attact_tickDelta((ulong *)TextBlitCycle,
                             CONCAT13(slotHi,CONCAT12(slotLo,(*(uint16_t *)((uint8_t *)&(TextBlitCycle) + 2)))),

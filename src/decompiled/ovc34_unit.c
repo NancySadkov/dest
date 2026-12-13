@@ -314,10 +314,10 @@ void __cdecl16far ui_textDefineRegionCommand(byte menuIndex)
   uint16_t entitiesSeg;  /* (uint16_t)((ulong)Entities >> 16) */
   uint16_t suffix;       /* ovr_ovc41_pluralSuffix result */
   undefined1 extraout_AH_00;
-  byte *idxPtr;            /* (rowY - 9) / 3 + Seed_2000_d10e */
+  byte *idxPtr;            /* (rowY - 9) / 3 + MapOriginY */
   uint16_t segTmp;         /* segment argument, 0x2410 at the first call */
   byte *namePtrB;          /* the same computation driven by rowPtr */
-  byte *namePtr;           /* computed pointer into Seed_2000_d110 */
+  byte *namePtr;           /* computed pointer into MapOriginX */
   uint16_t textSeg;
   int textWidth;   /* ovc45_compute9() result */
   uint entityIdx;
@@ -400,8 +400,8 @@ void __cdecl16far ui_textDefineRegionCommand(byte menuIndex)
   alignToSeg(ptr);
   prevMouseX = mouseX;
   prevMouseY = mouseY;
-  cursorX = (uint8_t)((GfxRndSeed - Seed_2000_d110) * 2 + 7);   /* hand fix: cursorX is a uint8_t cursor coordinate, not a pointer */
-  cursorY = (uint8_t)((GfxRndSeed2 - Seed_2000_d10e) * 3 + 8);   /* hand fix: cursorY is a uint8_t cursor coordinate, not a pointer */
+  cursorX = (uint8_t)((GfxRndSeed - MapOriginX) * 2 + 7);   /* hand fix: cursorX is a uint8_t cursor coordinate, not a pointer */
+  cursorY = (uint8_t)((GfxRndSeed2 - MapOriginY) * 3 + 8);   /* hand fix: cursorY is a uint8_t cursor coordinate, not a pointer */
   prevCursorX = (byte *)0xffff;
   prevCursorY = (byte *)0xffff;
   input = 0x0;
@@ -498,10 +498,10 @@ void __cdecl16far ui_textDefineRegionCommand(byte menuIndex)
         miceBlitRect((brect_t *)&saveArea,0);
         blitRect((brect_t *)&saveArea,0);
         miceUpdate();
-        idxPtr = (byte *)((int)(rowY + -9) / 3 + Seed_2000_d10e);
-        namePtrB = (byte *)(Seed_2000_d110 + ((uint)(rowPtr + -0xc) >> 1) + 2 & 0xfffc);
-        yLo = (byte *)((int)(curY + -9) / 3 + Seed_2000_d10e);
-        xLo = (byte *)(Seed_2000_d110 + ((uint)(curX + -0xc) >> 1) + 2 & 0xfffc);
+        idxPtr = (byte *)((int)(rowY + -9) / 3 + MapOriginY);
+        namePtrB = (byte *)(MapOriginX + ((uint)(rowPtr + -0xc) >> 1) + 2 & 0xfffc);
+        yLo = (byte *)((int)(curY + -9) / 3 + MapOriginY);
+        xLo = (byte *)(MapOriginX + ((uint)(curX + -0xc) >> 1) + 2 & 0xfffc);
         xHi = namePtrB;
         if ((int)namePtrB < (int)xLo) {
           xHi = xLo;
@@ -557,10 +557,10 @@ void __cdecl16far ui_textDefineRegionCommand(byte menuIndex)
     miceRestoreArea((brect_t *)(BlitRects + 1),0x2410);
     if ((((0xb < (int)rowPtr) && ((int)rowPtr < 0xdf)) && (6 < (int)rowY)) &&
        ((int)rowY < 0x97)) {
-      idxPtr = (byte *)((int)(rowY + -9) / 3 + Seed_2000_d10e);
-      namePtrB = (byte *)(Seed_2000_d110 + ((uint)(rowPtr + -0xc) >> 1) + 2 & 0xfffc);
-      rowPtr = (byte *)((int)(curY + -9) / 3 + Seed_2000_d10e);
-      namePtr = (byte *)(Seed_2000_d110 + ((uint)(curX + -0xc) >> 1) + 2 & 0xfffc);
+      idxPtr = (byte *)((int)(rowY + -9) / 3 + MapOriginY);
+      namePtrB = (byte *)(MapOriginX + ((uint)(rowPtr + -0xc) >> 1) + 2 & 0xfffc);
+      rowPtr = (byte *)((int)(curY + -9) / 3 + MapOriginY);
+      namePtr = (byte *)(MapOriginX + ((uint)(curX + -0xc) >> 1) + 2 & 0xfffc);
       xHi = namePtrB;
       xLo = namePtr;
       if ((int)namePtrB < (int)namePtr) {
@@ -698,12 +698,12 @@ void __cdecl16far unit_deleteSquareAt(byte menuIndex,uint16_t x,int y)
     if (SquareRecCount <= recIdx) {
 L_unit_6616_10d5_1152:
       if (SquareRecCount <= recIdx) {
-        _fmemmove((char far *)MK_FP(_SS,&rec),(char *)&SquareRecX,0x13);
+        _fmemmove((char far *)MK_FP(_SS,&rec),(char *)&DefaultSquareRec,0x13);
       }
       rec = GfxRndSeed;
       recY = GfxRndSeed2;
-      (&savedCursorX)[menuIndex] = ((undefined *)&menuCursorX)[menuIndex];
-      (&savedCursorY)[menuIndex] = ((undefined *)&menuCursorY)[menuIndex];
+      (&savedCursorX)[menuIndex] = CurSquareRec.cursorX[menuIndex];
+      (&savedCursorY)[menuIndex] = CurSquareRec.cursorY[menuIndex];
       if (recIdx < SquareRecCount) {
         if (recIdx + 1 < SquareRecCount) {
           _fmemmove((char *)CONCAT22(0x17f8,(char *)(recIdx * 0x13)),
@@ -711,13 +711,13 @@ L_unit_6616_10d5_1152:
                     ((SquareRecCount - recIdx) + -1) * 0x13);
         }
         SquareRecCount = SquareRecCount - 1;
-        cmpResult = memcmp((char *)&SquareRecX,(char *)CONCAT22(_SS,&rec),0x13);
+        cmpResult = memcmp((char *)&DefaultSquareRec,(char *)CONCAT22(_SS,&rec),0x13);
         if (cmpResult == 0) {
           return;
         }
       }
       else {
-        cmpResult = memcmp((char *)&SquareRecX,(char *)CONCAT22(_SS,&rec),0x13);
+        cmpResult = memcmp((char *)&DefaultSquareRec,(char *)CONCAT22(_SS,&rec),0x13);
         if (cmpResult == 0) {
           return;
         }
