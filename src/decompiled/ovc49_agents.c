@@ -62,7 +62,7 @@ char ovc49_findEnemyInReach1(agnt_t far *agnt, unsigned char far *found)
   int row;
   int col;
 
-  if (agnt->gdata->extents[1][1] == 0) {
+  if (!agnt->gdata->extents[1][1]) {
     *found = 0;
     return 0;
   }
@@ -101,7 +101,7 @@ char ovc49_findEnemyInReach1(agnt_t far *agnt, unsigned char far *found)
     for (lane = 0; lane <= agnt->gdata->extents[1][2] >> 1; lane++) {
       for (laneStep = -1; (laneStep <= 1 && lane != 0) || (laneStep == -1 && lane == 0);
            laneStep += 2) {
-        row = baseRow + laneStep * lane;
+        row = baseRow + lane * laneStep;
         if (row >= 0 && row < GRID_ROWS) {
           if (AgntArrayA[row][col] != 0 && AgntArrayA[row][col] <= AgntCount &&
               Agnts[AgntArrayA[row][col] - 1].faction != faction &&
@@ -143,7 +143,7 @@ char ovc49_findEnemyInReach0(agnt_t far *agnt, unsigned char far *found)
   int row;
   int col;
 
-  if (agnt->gdata->extents[0][1] == 0) {
+  if (!agnt->gdata->extents[0][1]) {
     *found = 0;
     return 0;
   }
@@ -182,7 +182,7 @@ char ovc49_findEnemyInReach0(agnt_t far *agnt, unsigned char far *found)
     for (lane = 0; lane <= agnt->gdata->extents[0][2] >> 1; lane++) {
       for (laneStep = -1; (laneStep <= 1 && lane != 0) || (laneStep == -1 && lane == 0);
            laneStep += 2) {
-        row = baseRow + laneStep * lane;
+        row = baseRow + lane * laneStep;
         if (row >= 0 && row < GRID_ROWS) {
           if (AgntArrayA[row][col] != 0 && AgntArrayA[row][col] <= AgntCount &&
               Agnts[AgntArrayA[row][col] - 1].faction != faction &&
@@ -213,12 +213,12 @@ char ovc49_findEnemyInReach0(agnt_t far *agnt, unsigned char far *found)
    a flyer three. */
 char ovc49_isSpotTaken(agnt_t far *agnt)
 {
-  spr_t far *sprite;
-  anm_t far *anim;
   int colStart;
   int colEnd;
-  register int col;
+  spr_t far *sprite;
+  anm_t far *anim;
   register int row;
+  register int col;
 
   sprite = AGNT_SPRITE(agnt);
   anim = sprite->anms[agnt->frameIndex];
@@ -275,7 +275,7 @@ char ovc49_isSpotTaken(agnt_t far *agnt)
 /* 8699:0849 */
 
 /* Is battle-field column x over water? */
-char ovc49_isOverWater(register int x)
+char ovc49_isOverWater(int x)
 {
   if (x < 0 || x > ARENA_MAX_X) {
     return 0;

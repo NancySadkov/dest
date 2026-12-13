@@ -1186,7 +1186,7 @@ void upd_updateUnits(void)
             ovc22_applyPercent(ovc15_applyXpBonus(&Entities[i].base,
                                                (long)ovc22_expPerTick(&Entities[i]) * 3 >> 1),
                                chance);
-        ovc41_checkLevelUp((uint32_t)(entity_t far *)&Entities[i]);
+        ovc41_checkLevelUp(&Entities[i].base);
       }
       ovc22_assignBuildBudget(i);
       ovc22_assignBuildBudget4(i);

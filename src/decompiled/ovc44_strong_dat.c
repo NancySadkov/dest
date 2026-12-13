@@ -29,7 +29,7 @@
 #define BIGCOMP_GFX         ((void far * far *)&LbmBigcomp50x42)   /* the 8 big compass frames */
 #define ANIM_FRAMES         ((void far * far *)&blitFrameOfs)      /* 6 panel animation frames */
 #define TIME_OF_DAY_GFX     ((void far * far *)timeOfDayGfx)
-#define ANIM_SEQ(k)         FAR_T_AS(void far *, AnimSeqPtr[k])
+#define ANIM_SEQ(k)         (((void far * far * far *)AnimSeqPtr)[k])
 
 #define PIXELS(lbm)         FAR_T_AS(unsigned char, (lbm)->aptr)
 

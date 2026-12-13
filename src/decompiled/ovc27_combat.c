@@ -707,7 +707,7 @@ void ovc27_applySpellEffect(agnt_t far *caster, register int victimIndex)
     if (victim->flags & (AF_CHARMED | AF_CHARM_FAILED)) {
       return;
     }
-    if (randBelow(3) == 0 && ovc27_savingThrow(victim, SAVE_SPELL) == 0) {
+    if (!randBelow(3) && !ovc27_savingThrow(victim, SAVE_SPELL)) {
       uiNotify(stsprintf(msg, "%s is charmed by %s.",
                          ovc15_copyTextCapitalized(agnt_statusText(victim, name1)),
                          agnt_statusText(caster, name2)),
@@ -875,7 +875,7 @@ void ovc27_applySpellEffect(agnt_t far *caster, register int victimIndex)
     budget = 30;
     cursor = 0;
     do {
-      if (!(victim->flags & AF_CHARMED) && ovc27_savingThrow(victim, SAVE_SPELL) == 0) {
+      if (!(victim->flags & AF_CHARMED) && !ovc27_savingThrow(victim, SAVE_SPELL)) {
         uiNotify(stsprintf(msg, "%s is charmed by %s.",
                            ovc15_copyTextCapitalized(agnt_statusText(victim, name1)),
                            agnt_statusText(caster, name2)),
@@ -919,7 +919,7 @@ agnt_t far *ovc27_nextSpellTarget(agnt_t far *caster, unsigned char spell,
 
 /* Saving throw of the battle agent `agnt` (by the level of its unit) against `kind`; saves
    against spells get the leader's wisdom bonus.  1 = saved. */
-char ovc27_savingThrow(agnt_t far *agnt, unsigned char kind)
+unsigned char ovc27_savingThrow(agnt_t far *agnt, unsigned char kind)
 {
   unsigned char far *row;
   unsigned char level;
@@ -943,10 +943,7 @@ char ovc27_savingThrow(agnt_t far *agnt, unsigned char kind)
   if (kind == SAVE_SPELL && ENT_PARTY(&agnt->entity->base) != NO_LEADER) {
     target -= manage_abilityModifier(GLeaderSheets[ENT_PARTY(&agnt->entity->base)]->stats[STAT_WISDOM]);
   }
-  if (randBelow(20) + 1 < target) {
-    return 0;
-  }
-  return 1;
+  return randBelow(20) + 1 >= target ? 1 : 0;
 }
 
 
@@ -954,7 +951,7 @@ char ovc27_savingThrow(agnt_t far *agnt, unsigned char kind)
 
 /* Saving throw of the map entity `e` against `kind`.  Note that a save against spells first
    sets the leader's wisdom to 18.  1 = saved. */
-char ovc27_entitySavingThrow(agnt_t far *e, unsigned char kind)
+unsigned char ovc27_entitySavingThrow(agnt_t far *e, unsigned char kind)
 {
   unsigned char far *row;
   unsigned char level;
@@ -979,10 +976,7 @@ char ovc27_entitySavingThrow(agnt_t far *e, unsigned char kind)
     GLeaderSheets[ENT_PARTY(e)]->stats[STAT_WISDOM] = 18;
     target -= manage_abilityModifier(GLeaderSheets[ENT_PARTY(e)]->stats[STAT_WISDOM]);
   }
-  if (randBelow(20) + 1 < target) {
-    return 0;
-  }
-  return 1;
+  return randBelow(20) + 1 >= target ? 1 : 0;
 }
 
 

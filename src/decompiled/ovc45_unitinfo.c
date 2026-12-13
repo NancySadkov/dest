@@ -1,6 +1,6 @@
 /*
  * ovc45_unitinfo.c - map-cell queries and the menus of the building cursor.
- * original: 77eb:0121 - 77eb:2467 (29 functions)
+ * original: 77eb:0000 - 77eb:2467 (30 functions)
  *
  * The cell queries look at the unit grid (GUnitGrid[x][y] -> GUnits) and at the water bits of
  * the map flag words (GMapFlags).  The menus are the ones the player gets when clicking a map
@@ -45,6 +45,35 @@
 #define COMMON_FUND     (*(long far *)&GPopulationLo)
 /* GPlayerTitles as [titleIndex - 1][gender]: "Baron ", "Baroness ", ... */
 #define TITLE_NAMES     ((char far * (far *)[2])GPlayerTitles)
+
+
+/* 77eb:0000 */
+
+/* Whether the 2 x 3 block of height points around cell (x, y) - rows y..y+2, columns x..x+1 -
+   holds land across the cell: land in the top and bottom rows or both points of the middle
+   row, and the middle row not entirely at water level unless every other point is land.
+   No caller in the original. */
+unsigned char ovc45_landAcrossCell(int x, int y)
+{
+  int top0;
+  int top1;
+  int mid0;
+  int mid1;
+  int bottom0;
+  int bottom1;
+
+  top0 = GMapCells[y][x];
+  top1 = GMapCells[y][x + 1];
+  mid0 = GMapCells[y + 1][x];
+  mid1 = GMapCells[y + 1][x + 1];
+  bottom0 = GMapCells[y + 2][x];
+  bottom1 = GMapCells[y + 2][x + 1];
+  if ((((top0 || top1) && (bottom0 || bottom1)) || (mid0 && mid1))
+      && (mid0 || mid1 || (top0 && top1 && bottom0 && bottom1))) {
+    return 1;
+  }
+  return 0;
+}
 
 
 /* 77eb:0121 */
@@ -494,7 +523,7 @@ void ovc45_placementMenu(int x, int y, int entityIndex, unsigned char partyChoic
         }
       } else if (BuildingTypes[bldType].flags3 & BF3_RANK) {
         strcat(text, stsprintf(line, " Requires a rank of %s.",
-                               TITLE_NAMES[(BuildingTypes[bldType].flags3 & ~BF3_RANK) - 1][0]));
+                               TITLE_NAMES[(BuildingTypes[bldType].flags3 & 0x7F) - 1][0]));
       } else {
         strcat(text, stsprintf(line, " Requires a unit of level %d.",
                                BuildingTypes[bldType].flags3));
@@ -888,7 +917,7 @@ unsigned char ovc45_waterLevelAt(int x, int y)
 /* value scaled by level / 8. */
 unsigned char ovc45_scaleByLevel(unsigned char level, unsigned char value)
 {
-  return (unsigned)(level * value) >> 3;
+  return (unsigned)((unsigned)level * value) >> 3;
 }
 
 
@@ -898,7 +927,7 @@ unsigned char ovc45_scaleByLevel(unsigned char level, unsigned char value)
 unsigned char ovc45_showLandInfo(int x, int y)
 {
   if (video_pointInButton(x, y)) {
-    land_info((unsigned)(x - 9) / 0x30);
+    land_info((x - 9u) / 0x30);
     return 1;
   }
   return 0;

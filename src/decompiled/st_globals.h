@@ -851,7 +851,7 @@ extern undefined1 s_Sound_Blaster__1_2410_6071[];
 /* 0x690b / 0x6a50 */
 
 /* 0x74b5 / 0x7a02 */
-extern unsigned char TrainingLevelCap[3];   /* 2410:74b5: highest level a training building of resource level 1..3 teaches */
+extern unsigned char DGFAR TrainingLevelCap[3];   /* 2410:74b5: highest level a training building of resource level 1..3 teaches */
 
 /* 0x5ce5 / 0x6f33 / 0x6f3d */
 extern brect_t menuBarRect;

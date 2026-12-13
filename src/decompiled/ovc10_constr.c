@@ -60,6 +60,7 @@ typedef struct {
 /* The per-x tables of the front map row, filled by constr_drawPieceIcons.  They are the two
    211-word tables in front of columnScreenY in segment 16b3 (16b3:0000 and 16b3:01a6), which
    the recovered data does not define on their own. */
+#define COLUMN(x)       ((x) - (unsigned)VIEW_LEFT)     /* index of screen x in the tables */
 #define columnWalkable  (((int far *)columnScreenY) - 2 * 211)
 #define columnSlope     (((int far *)columnScreenY) - 211)
 
@@ -356,34 +357,34 @@ void constr_blitRowObjects(brect_t far *rect)
    the front faces of row 0, the per-x tables of the front row and the cursor position. */
 void constr_drawPieceIcons(void)
 {
-  char text[82];
-  unsigned char pass;
-  int lowest;
-  int colourA;
-  int col;
-  int cellBR;
-  int cellBL;
-  int cellTR;
-  int cellTL;
-  int heightBR;
-  int heightBL;
-  int heightTR;
-  int heightTL;
-  int heightR;
-  int heightL;
-  unsigned char shades[6] = { 0x10, 0x0C, 0x06, 0x04, 0x02, 0x01 };
-  unsigned scroll;
-  int bias;
-  int bldType;
-  unsigned char flags;
-  int blocked;
-  int total;
-  int step;
   unsigned savedSeg;
+  int step;
+  int total;
+  int blocked;
+  unsigned char flags;
+  int bldType;
+  int bias;
+  unsigned scroll;
+  unsigned char shades[6] = { 0x10, 0x0C, 0x06, 0x04, 0x02, 0x01 };
+  int heightL;
+  int heightR;
+  int heightTL;
+  int heightTR;
+  int heightBL;
+  int heightBR;
+  int cellTL;
+  int cellTR;
+  int cellBL;
+  int cellBR;
+  int col;
+  int lowest;
+  int colour;
   int x;
   int topY;
   int slope;
   int width;
+  unsigned char pass;
+  char text[80];
   int sq;
   int row;
 
@@ -426,27 +427,27 @@ void constr_drawPieceIcons(void)
       flags = constr_getFlagsAtOffset(col, row);
       if (!(flags & MAPF_DIAGONAL)) {
         if (col < 0) {
-          colourA = constr_compute1(cellTL, cellTR, cellBL, flags, 1);
-          ovc07_fillTriangle(PT_BL, PT_TL, PT_TR, colourA, &BlitRects[0]);
-          colourA = constr_compute1(cellBL, cellBR, cellTR, flags, 2);
-          ovc07_fillTriangle(PT_BL, PT_BR, PT_TR, colourA, &BlitRects[0]);
+          colour = constr_compute1(cellTL, cellTR, cellBL, flags, 1);
+          ovc07_fillTriangle(PT_BL, PT_TL, PT_TR, colour, &BlitRects[0]);
+          colour = constr_compute1(cellBL, cellBR, cellTR, flags, 2);
+          ovc07_fillTriangle(PT_BL, PT_BR, PT_TR, colour, &BlitRects[0]);
         } else {
-          colourA = constr_compute1(cellBL, cellBR, cellTR, flags, 2);
-          ovc07_fillTriangle(PT_BL, PT_BR, PT_TR, colourA, &BlitRects[0]);
-          colourA = constr_compute1(cellTL, cellTR, cellBL, flags, 1);
-          ovc07_fillTriangle(PT_BL, PT_TL, PT_TR, colourA, &BlitRects[0]);
+          colour = constr_compute1(cellBL, cellBR, cellTR, flags, 2);
+          ovc07_fillTriangle(PT_BL, PT_BR, PT_TR, colour, &BlitRects[0]);
+          colour = constr_compute1(cellTL, cellTR, cellBL, flags, 1);
+          ovc07_fillTriangle(PT_BL, PT_TL, PT_TR, colour, &BlitRects[0]);
         }
       } else {
         if (col < 0) {
-          colourA = constr_compute1(cellBL, cellBR, cellTL, flags, 1);
-          ovc07_fillTriangle(PT_BL, PT_BR, PT_TL, colourA, &BlitRects[0]);
-          colourA = constr_compute1(cellTL, cellTR, cellBR, flags, 2);
-          ovc07_fillTriangle(PT_BR, PT_TL, PT_TR, colourA, &BlitRects[0]);
+          colour = constr_compute1(cellBL, cellBR, cellTL, flags, 1);
+          ovc07_fillTriangle(PT_BL, PT_BR, PT_TL, colour, &BlitRects[0]);
+          colour = constr_compute1(cellTL, cellTR, cellBR, flags, 2);
+          ovc07_fillTriangle(PT_BR, PT_TL, PT_TR, colour, &BlitRects[0]);
         } else {
-          colourA = constr_compute1(cellTL, cellTR, cellBR, flags, 2);
-          ovc07_fillTriangle(PT_BR, PT_TL, PT_TR, colourA, &BlitRects[0]);
-          colourA = constr_compute1(cellBL, cellBR, cellTL, flags, 1);
-          ovc07_fillTriangle(PT_BL, PT_BR, PT_TL, colourA, &BlitRects[0]);
+          colour = constr_compute1(cellTL, cellTR, cellBR, flags, 2);
+          ovc07_fillTriangle(PT_BR, PT_TL, PT_TR, colour, &BlitRects[0]);
+          colour = constr_compute1(cellBL, cellBR, cellTL, flags, 1);
+          ovc07_fillTriangle(PT_BL, PT_BR, PT_TL, colour, &BlitRects[0]);
         }
       }
     }
@@ -454,7 +455,7 @@ void constr_drawPieceIcons(void)
       continue;
     }
     /* the buildings: those with flags2 bit 0x800 in the first pass, the others in the second */
-    for (pass = 0; pass < 2; pass++) {
+    for (pass = 0; pass <= 1; pass++) {
       for (sq = rowMapSquareFirst[row]; sq < (int)rowMapSquareEnd[row]; sq++) {
         col = mapSquareColumn[sq];
         bldType = constr_setHighlightAtOffset(col, row);
@@ -581,16 +582,16 @@ void constr_drawPieceIcons(void)
       if (x < VIEW_LEFT || x > VIEW_RIGHT) {
         continue;
       }
-      columnScreenY[x - VIEW_LEFT] = topY + slope * (x - MAP_FAR_LX(sq)) / width;
-      columnSlope[x - VIEW_LEFT] = -slope;
+      columnScreenY[COLUMN(x)] = topY + slope * (x - MAP_FAR_LX(sq)) / width;
+      columnSlope[COLUMN(x)] = -slope;
       if (flags & MAPF_WATER) {
-        columnWalkable[x - VIEW_LEFT] = 0;
+        columnWalkable[COLUMN(x)] = 0;
         if (flags & MAPF_WATER) {
           blocked++;
         }
         total++;
       } else {
-        columnWalkable[x - VIEW_LEFT] = 1;
+        columnWalkable[COLUMN(x)] = 1;
       }
     }
   }
@@ -615,14 +616,14 @@ void constr_drawPieceIcons(void)
   GGameState = 0x27;
   if (DebugVerbose) {
     printf("x:%d y:%d  %x %x %x %x   %x %x %x %x    \r", GfxRndSeed, GfxRndSeed2,
-           (unsigned)GMapFlags[GfxRndSeed2][GfxRndSeed - 2] >> 4 & 0xF,
-           (unsigned)GMapFlags[GfxRndSeed2][GfxRndSeed - 1] >> 4 & 0xF,
-           (unsigned)GMapFlags[GfxRndSeed2][GfxRndSeed] >> 4 & 0xF,
-           (unsigned)GMapFlags[GfxRndSeed2][GfxRndSeed + 1] >> 4 & 0xF,
-           GMapFlags[GfxRndSeed2 + 1][GfxRndSeed - 2] & MAPF_WATER,
-           GMapFlags[GfxRndSeed2 + 1][GfxRndSeed - 1] & MAPF_WATER,
-           GMapFlags[GfxRndSeed2 + 1][GfxRndSeed] & MAPF_WATER,
-           GMapFlags[GfxRndSeed2 + 1][GfxRndSeed + 1] & MAPF_WATER);
+           (unsigned)GMapFlags[CURSOR_Y][CURSOR_X - 2] >> 4 & 0xF,
+           (unsigned)GMapFlags[CURSOR_Y][CURSOR_X - 1] >> 4 & 0xF,
+           (unsigned)GMapFlags[CURSOR_Y][CURSOR_X] >> 4 & 0xF,
+           (unsigned)GMapFlags[CURSOR_Y][CURSOR_X + 1] >> 4 & 0xF,
+           GMapFlags[CURSOR_Y + 1][CURSOR_X - 2] & MAPF_WATER,
+           GMapFlags[CURSOR_Y + 1][CURSOR_X - 1] & MAPF_WATER,
+           GMapFlags[CURSOR_Y + 1][CURSOR_X] & MAPF_WATER,
+           GMapFlags[CURSOR_Y + 1][CURSOR_X + 1] & MAPF_WATER);
   }
   attact_drawAverageBar();
 }

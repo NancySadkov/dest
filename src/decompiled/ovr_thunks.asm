@@ -346,17 +346,17 @@ _DATA ends
     extrn _ovc25_compute1:far
     extrn _ovc26_nearestCursorCell:far
     extrn _ovc26_randomStepToDest:far
-    extrn _ovc27_spellNotice:far
-    extrn _ovc27_drawAimSprite:far
-    extrn _ovc27_textTakesHalfDamage3:far
-    extrn _ovc27_compute1:far
-    extrn _ovc27_compute2:far
-    extrn _ovc27_rollAgainstStat:far
-    extrn _ovc27_rollToHitEntity:far
-    extrn _ovc27_rollToHitAgent:far
-    extrn _ovc27_applyDamageOrSettle:far
-    extrn _ovc27_breathHalfDamage:far
-    extrn _ovc27_compute3:far
+    extrn _ovc27_castSpell:far
+    extrn _ovc27_drawSpell:far
+    extrn _ovc27_applySpellEffect:far
+    extrn _ovc27_canAffectTarget:far
+    extrn _ovc27_rollSpecialAction:far
+    extrn _ovc27_leaderStatCheck:far
+    extrn _ovc27_savingThrow:far
+    extrn _ovc27_entitySavingThrow:far
+    extrn _ovc27_energyDrain:far
+    extrn _ovc27_resistsBreath:far
+    extrn _ovc27_drainLevels:far
     extrn _uiInputText:far
     extrn _ui_chooseFromList:far
     extrn _toggle_pause:far
@@ -2119,60 +2119,60 @@ _ovr_ovc26_randomStepToDest proc far
     jmp _ovc26_randomStepToDest
 _ovr_ovc26_randomStepToDest endp
 
-    public _ovr_ovc27_spellNotice
-_ovr_ovc27_spellNotice proc far
-    jmp _ovc27_spellNotice
-_ovr_ovc27_spellNotice endp
+    public _ovr_ovc27_castSpell
+_ovr_ovc27_castSpell proc far
+    jmp _ovc27_castSpell
+_ovr_ovc27_castSpell endp
 
-    public _ovr_ovc27_drawAimSprite
-_ovr_ovc27_drawAimSprite proc far
-    jmp _ovc27_drawAimSprite
-_ovr_ovc27_drawAimSprite endp
+    public _ovr_ovc27_drawSpell
+_ovr_ovc27_drawSpell proc far
+    jmp _ovc27_drawSpell
+_ovr_ovc27_drawSpell endp
 
-    public _ovr_ovc27_textTakesHalfDamage3
-_ovr_ovc27_textTakesHalfDamage3 proc far
-    jmp _ovc27_textTakesHalfDamage3
-_ovr_ovc27_textTakesHalfDamage3 endp
+    public _ovr_ovc27_applySpellEffect
+_ovr_ovc27_applySpellEffect proc far
+    jmp _ovc27_applySpellEffect
+_ovr_ovc27_applySpellEffect endp
 
-    public _ovr_ovc27_compute1
-_ovr_ovc27_compute1 proc far
-    jmp _ovc27_compute1
-_ovr_ovc27_compute1 endp
+    public _ovr_ovc27_canAffectTarget
+_ovr_ovc27_canAffectTarget proc far
+    jmp _ovc27_canAffectTarget
+_ovr_ovc27_canAffectTarget endp
 
-    public _ovr_ovc27_compute2
-_ovr_ovc27_compute2 proc far
-    jmp _ovc27_compute2
-_ovr_ovc27_compute2 endp
+    public _ovr_ovc27_rollSpecialAction
+_ovr_ovc27_rollSpecialAction proc far
+    jmp _ovc27_rollSpecialAction
+_ovr_ovc27_rollSpecialAction endp
 
-    public _ovr_ovc27_rollAgainstStat
-_ovr_ovc27_rollAgainstStat proc far
-    jmp _ovc27_rollAgainstStat
-_ovr_ovc27_rollAgainstStat endp
+    public _ovr_ovc27_leaderStatCheck
+_ovr_ovc27_leaderStatCheck proc far
+    jmp _ovc27_leaderStatCheck
+_ovr_ovc27_leaderStatCheck endp
 
-    public _ovr_ovc27_rollToHitEntity
-_ovr_ovc27_rollToHitEntity proc far
-    jmp _ovc27_rollToHitEntity
-_ovr_ovc27_rollToHitEntity endp
+    public _ovr_ovc27_savingThrow
+_ovr_ovc27_savingThrow proc far
+    jmp _ovc27_savingThrow
+_ovr_ovc27_savingThrow endp
 
-    public _ovr_ovc27_rollToHitAgent
-_ovr_ovc27_rollToHitAgent proc far
-    jmp _ovc27_rollToHitAgent
-_ovr_ovc27_rollToHitAgent endp
+    public _ovr_ovc27_entitySavingThrow
+_ovr_ovc27_entitySavingThrow proc far
+    jmp _ovc27_entitySavingThrow
+_ovr_ovc27_entitySavingThrow endp
 
-    public _ovr_ovc27_applyDamageOrSettle
-_ovr_ovc27_applyDamageOrSettle proc far
-    jmp _ovc27_applyDamageOrSettle
-_ovr_ovc27_applyDamageOrSettle endp
+    public _ovr_ovc27_energyDrain
+_ovr_ovc27_energyDrain proc far
+    jmp _ovc27_energyDrain
+_ovr_ovc27_energyDrain endp
 
-    public _ovr_ovc27_breathHalfDamage
-_ovr_ovc27_breathHalfDamage proc far
-    jmp _ovc27_breathHalfDamage
-_ovr_ovc27_breathHalfDamage endp
+    public _ovr_ovc27_resistsBreath
+_ovr_ovc27_resistsBreath proc far
+    jmp _ovc27_resistsBreath
+_ovr_ovc27_resistsBreath endp
 
-    public _ovr_ovc27_compute3
-_ovr_ovc27_compute3 proc far
-    jmp _ovc27_compute3
-_ovr_ovc27_compute3 endp
+    public _ovr_ovc27_drainLevels
+_ovr_ovc27_drainLevels proc far
+    jmp _ovc27_drainLevels
+_ovr_ovc27_drainLevels endp
 
     public _ovr_uiInputText
 _ovr_uiInputText proc far

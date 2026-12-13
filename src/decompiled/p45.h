@@ -1,6 +1,7 @@
 /* Prototypes of ovc45_unitinfo. */
 #ifndef P45_H
 #define P45_H
+unsigned char ovc45_landAcrossCell(int x, int y);
 int ovc45_getUnitType(int x, int y);
 int ovc45_getUnitIndex(int x, int y);
 unsigned ovc45_nextPartyAt(int partyMin, int x, int y, int far *entityIndex);

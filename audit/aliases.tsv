@@ -89,3 +89,7 @@ ovc49_isOverWater	8699:0849	ovc49_compute1
 ovc49_thinkAgent	8699:0874	ovc49_textLongerParalyzed
 ovc49_isFleeing	8699:1711	ovc49_agentIsActive
 ovc49_pickAnimation	8699:18c4	ovc49_body1
+constrct_trainingBonus	7e7c:0b40	constrct_compute1
+constrct_buildingMenu	7e7c:0b9c	constrct_buildInfoText
+constrct_rewardStrongholdCapture	7e7c:2b4c	constrct_payTrainCost
+constrct_needsHomedUnit	7e7c:2e8e	constrct_unitFlagsClear

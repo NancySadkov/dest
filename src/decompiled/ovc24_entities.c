@@ -257,20 +257,20 @@ void ovc24_resolveBattle(int index)
     ovc24_turnEntity(victim);
     if ((AgntGs[Entities[attacker].base.gindex].flags2 & AGF2_DISEASE) &&
         !(ENT_STATUS(&Entities[victim].base) & ENT_STATUS_DISEASED) &&
-        !ovc27_rollToHitAgent(&Entities[victim].base, 0)) {
+        !ovc27_entitySavingThrow(&Entities[victim].base, 0)) {
       ENT_STATUS(&Entities[victim].base) |= ENT_STATUS_DISEASED;
       uiNotify(fmVsprintf("Intelligence reports %s unit infected with disease. (%d, %d)",
                           AgntGs[Entities[victim].base.gindex].name,
                           alignUp4(Entities[index].base.x), Entities[index].base.y), VGA_SEG);
     }
     if ((AgntGs[Entities[attacker].base.gindex].flags2 & AGF2_DRAIN) &&
-        !ovc27_rollToHitAgent(&Entities[victim].base, 3)) {
+        !ovc27_entitySavingThrow(&Entities[victim].base, 3)) {
       if (AgntGs[Entities[attacker].base.gindex].flags2 & AGF2_DRAIN2) {
         drainMode = 2;
       } else {
         drainMode = 1;
       }
-      if (ovc27_compute3(&Entities[victim].base, drainMode)) {
+      if (ovc27_drainLevels(&Entities[victim].base, drainMode)) {
         if (DebugVerbose) {
           printf("kill 3\r");
         }

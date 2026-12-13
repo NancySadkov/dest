@@ -93,3 +93,4 @@ is one of these.
 - `BuildingTypes[].halfWidth` (+0x1e) is read as a byte growth step in the demo; check its type.
 - fncmp names the original's ui_drawLeaderPanel call `ovc28_textHalflingCastle` (stale stub map name).
 - Rename `init_assets1` (ovc46; loads building graphics for types 0xab..0xd9) to e.g. `loadBuildingGfxAB_D9` once ovc44 is done (caller ovc44_strong_dat.c).
+- `IndexPermA..D` are 12 bytes each (2410:893c..896c); ovc41 widened them, so recheck them in the layout audit.

@@ -1138,7 +1138,7 @@ void ovc41_specialAttack(agnt_t far *agnt, int targetIndex)
     return;
   }
   target = &Agnts[targetIndex];
-  if (target->animVariant == 0) {
+  if (!target->animVariant) {
     AGNT_FIELD(target, targetX, 0) = 0;
     AGNT_FIELD(target, targetX, 1) = 0;
   }
@@ -1187,8 +1187,8 @@ void ovc41_specialAttack(agnt_t far *agnt, int targetIndex)
     return;
   }
   fell = ovc41_applyDamage(agnt, target, damage);
-  if (fell == 0 && agnt->gindex == KIND_FIGHTER && (agnt->gdata->flags2 & G2_POISONS) &&
-      ovc27_savingThrow(target, 0) == 0) {
+  if (!fell && !agnt->gindex /* KIND_FIGHTER */ && (agnt->gdata->flags2 & G2_POISONS) &&
+      !ovc27_savingThrow(target, 0)) {
     uiNotify(stsprintf(text, "%s poisons %s.",
                        ovc15_copyTextCapitalized(agnt_statusText(agnt, targetName)),
                        agnt_statusText(target, agntName)),
@@ -1197,8 +1197,8 @@ void ovc41_specialAttack(agnt_t far *agnt, int targetIndex)
     ovc41_defeatAgent(agnt, target);
     fell = 1;
   }
-  if (fell == 0 && (agnt->gdata->flags2 & G2_DIES_OUTRIGHT) &&
-      ovc27_savingThrow(target, 0) == 0 && (ENT_DISEASED(target->entity) & 1) == 0) {
+  if (!fell && (agnt->gdata->flags2 & G2_DIES_OUTRIGHT) &&
+      !ovc27_savingThrow(target, 0) && (ENT_DISEASED(target->entity) & 1) == 0) {
     uiNotify(stsprintf(text, "%s infects %s with blast spore disease.",
                        ovc15_copyTextCapitalized(agnt_statusText(agnt, targetName)),
                        agnt_statusText(target, agntName)),
@@ -1206,8 +1206,8 @@ void ovc41_specialAttack(agnt_t far *agnt, int targetIndex)
     play_sfxU(5, 0, audio_panFromX(&target->x));
     ENT_DISEASED(target->entity) |= 1;
   }
-  if (fell == 0 && (agnt->gdata->flags2 & G2_DRAINS_LEVEL) &&
-      randBelow(ENT_UNITS(agnt->entity)) == 0) {
+  if (!fell && (agnt->gdata->flags2 & G2_DRAINS_LEVEL) &&
+      !randBelow(ENT_UNITS(agnt->entity))) {
     if (ovc27_energyDrain(agnt, target, 1)) {
       uiNotify(stsprintf(text, "%s drains a level from %s.",
                          ovc15_copyTextCapitalized(agnt_statusText(agnt, targetName)),
@@ -1220,8 +1220,8 @@ void ovc41_specialAttack(agnt_t far *agnt, int targetIndex)
                GSavedBlitSeg);
     }
   }
-  if (fell == 0 && (agnt->gdata->flags2 & G2_DRAINS_TWO) &&
-      randBelow(ENT_UNITS(agnt->entity)) == 0) {
+  if (!fell && (agnt->gdata->flags2 & G2_DRAINS_TWO) &&
+      !randBelow(ENT_UNITS(agnt->entity))) {
     if (ovc27_energyDrain(agnt, target, 2)) {
       uiNotify(stsprintf(text, "%s drains two levels from %s.",
                          ovc15_copyTextCapitalized(agnt_statusText(agnt, targetName)),

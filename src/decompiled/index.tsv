@@ -773,8 +773,8 @@ ovc27_combat	5ded:0fd2	ovc27_resistsSpells	140	ok	ovc27_combat.c	char ovc27_resi
 ovc27_combat	5ded:105e	ovc27_resistsBreath	140	ok	ovc27_combat.c	char ovc27_resistsBreath(agnt_t far *agnt);
 ovc27_combat	5ded:10ea	ovc27_applySpellEffect	2817	ok	ovc27_combat.c	void ovc27_applySpellEffect(agnt_t far *caster, int victimIndex);
 ovc27_combat	5ded:1beb	ovc27_nextSpellTarget	169	ok	ovc27_combat.c	agnt_t far *ovc27_nextSpellTarget(agnt_t far *caster, unsigned char spell, unsigned char maxLevel, int far *cursor);
-ovc27_combat	5ded:1c94	ovc27_savingThrow	250	ok	ovc27_combat.c	char ovc27_savingThrow(agnt_t far *agnt, unsigned char kind);
-ovc27_combat	5ded:1d8e	ovc27_entitySavingThrow	297	ok	ovc27_combat.c	char ovc27_entitySavingThrow(agnt_t far *e, unsigned char kind);
+ovc27_combat	5ded:1c94	ovc27_savingThrow	250	ok	ovc27_combat.c	unsigned char ovc27_savingThrow(agnt_t far *agnt, unsigned char kind);
+ovc27_combat	5ded:1d8e	ovc27_entitySavingThrow	297	ok	ovc27_combat.c	unsigned char ovc27_entitySavingThrow(agnt_t far *e, unsigned char kind);
 ovc27_combat	5ded:1eb7	ovc27_drainLevels	298	ok	ovc27_combat.c	char ovc27_drainLevels(agnt_t far *e, unsigned char levels);
 ovc27_combat	5ded:1fe1	ovc27_energyDrain	293	ok	ovc27_combat.c	char ovc27_energyDrain(agnt_t far *attacker, agnt_t far *victim, unsigned char levels);
 ovc28_ui	6018:0000	ovc28_waitTicks	72	ok	ovc28_ui.c	void __cdecl16far ovc28_waitTicks(int ticks,...);
@@ -949,6 +949,7 @@ ovc44_strong_dat	6ffe:009b	stshTR_S_stubify0	298	ok	ovc44_strong_dat.c	void __cd
 ovc44_strong_dat	6ffe:01c5	stshStubifyBld	306	ok	ovc44_strong_dat.c	void __cdecl16far stshStubifyBld(uint16_t index,...);
 ovc44_strong_dat	6ffe:02f7	init_assets	28740	ok	ovc44_strong_dat.c	void __cdecl16far init_assets(void);
 ovc44_strong_dat	6ffe:733c	stshInitPtrs	521	ok	ovc44_strong_dat.c	void __cdecl16far stshInitPtrs(void);
+ovc45_unitinfo	77eb:0000	ovc45_landAcrossCell	289	ok	ovc45_unitinfo.c	unsigned char ovc45_landAcrossCell(int x, int y);
 ovc45_unitinfo	77eb:0121	ovc45_getUnitType	88	ok	ovc45_unitinfo.c	byte __cdecl16far ovc45_getUnitType(int x,int y,...);
 ovc45_unitinfo	77eb:0179	ovc45_getUnitIndex	66	ok	ovc45_unitinfo.c	short __cdecl16far ovc45_getUnitIndex(int x,int y,...);
 ovc45_unitinfo	77eb:01bb	ovc45_nextPartyAt	262	ok	ovc45_unitinfo.c	uint __cdecl16far ovc45_nextPartyAt(int slotMin,int x,uint16_t y,uint *entityIndexOut);
@@ -978,14 +979,14 @@ ovc45_unitinfo	77eb:2226	ovc45_isPlayerParty	49	ok	ovc45_unitinfo.c	uint __cdecl
 ovc45_unitinfo	77eb:2257	ovc45_costOrIncomeLabel	23	ok	ovc45_unitinfo.c	char * __cdecl16far ovc45_costOrIncomeLabel(int amount,...);
 ovc45_unitinfo	77eb:226e	ovc45_fitText	220	ok	ovc45_unitinfo.c	int __cdecl16far ovc45_fitText(char *dest,char *src,char *font,uint maxWidth,char mode,...);
 ovc45_unitinfo	77eb:234a	ovc45_wallAwayFromLand	285	ok	ovc45_unitinfo.c	uint __cdecl16far ovc45_wallAwayFromLand(char mode,uint x,int y);
-ovc46_assets	7a57:0000	init_assets1	15626	ok	ovc46_assets.c	void __cdecl16far init_assets1(bool grab,...);
-ovc47_constrct	7e7c:0000	constrct_spawnUnits	75	ok	ovc47_constrct.c	void __cdecl16far constrct_spawnUnits(void);
-ovc47_constrct	7e7c:004b	land_info	2805	ok	ovc47_constrct.c	void __cdecl16far land_info(byte tileOffset,...);
-ovc47_constrct	7e7c:0b40	constrct_trainingBonus	92	ok	ovc47_constrct.c	int __cdecl16far constrct_compute1(void);
-ovc47_constrct	7e7c:0b9c	constrct_buildingMenu	6105	fail	ovc47_constrct.c	Exception while decompiling 7e7c:0b9c: process: timeout
+ovc46_assets	7a57:0000	init_assets1	15626	ok	ovc46_assets.c	void init_assets1(char grab);
+ovc47_constrct	7e7c:0000	constrct_spawnUnits	75	ok	ovc47_constrct.c	void constrct_spawnUnits(void);
+ovc47_constrct	7e7c:004b	land_info	2805	ok	ovc47_constrct.c	void land_info(char col);
+ovc47_constrct	7e7c:0b40	constrct_trainingBonus	92	ok	ovc47_constrct.c	int constrct_trainingBonus(void);
+ovc47_constrct	7e7c:0b9c	constrct_buildingMenu	6105	ok	ovc47_constrct.c	void constrct_buildingMenu(unsigned char col, unsigned char far *dirty, int entityIdx, int mapX, int mapY, unsigned char canChangeParty);
 
-ovc47_constrct	7e7c:2b4c	constrct_rewardStrongholdCapture	834	ok	ovc47_constrct.c	void __cdecl16far constrct_payTrainCost(byte partyIndex,int entityIndex);
-ovc47_constrct	7e7c:2e8e	constrct_needsHomedUnit	224	ok	ovc47_constrct.c	uint __cdecl16far constrct_unitFlagsClear(int unitIndex);
+ovc47_constrct	7e7c:2b4c	constrct_rewardStrongholdCapture	834	ok	ovc47_constrct.c	void constrct_rewardStrongholdCapture(unsigned char leader, int entityIdx);
+ovc47_constrct	7e7c:2e8e	constrct_needsHomedUnit	224	ok	ovc47_constrct.c	unsigned char constrct_needsHomedUnit(int unitIdx);
 ovc48_assets2	81b9:0000	stshInitTxtFiles	134	ok	ovc48_assets2.c	void __cdecl16far stshInitTxtFiles(char grab,...);
 ovc48_assets2	81b9:0086	init_assets2	15870	ok	ovc48_assets2.c	void __cdecl16far init_assets2(bool grab,...);
 ovc48_assets2	81b9:3e84	grabBldLbm2	1389	ok	ovc48_assets2.c	void __cdecl16far grabBldLbm2(int16_t index,int16_t normal,int16_t ruin,...);

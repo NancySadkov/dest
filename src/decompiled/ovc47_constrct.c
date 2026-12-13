@@ -33,6 +33,9 @@
 
 #define BLD_NAME(t)     ovc15_copyTextCapitalized(BuildingTypes[t].name)
 
+/* Leaders of faction 0 are the human player's. */
+#define IS_PLAYER_LEADER(p) (!GLeaderSheets[p]->faction)
+
 
 /* 7e7c:0000 */
 
@@ -265,26 +268,26 @@ int constrct_trainingBonus(void)
 void constrct_buildingMenu(unsigned char col, unsigned char far *dirty, int entityIdx, int mapX,
                            int mapY, unsigned char canChangeParty)
 {
-  unsigned char done;
-  unsigned char trainLevel;
-  unsigned char chosen;
-  unsigned unitIdx;
-  unsigned char holder;
-  unsigned char ruinType;
-  unsigned char party;
-  unsigned char bldType;
-  unsigned salvage;
-  unsigned cost;
-  unsigned char sel;
-  unsigned housing;
-  unsigned food;
+  char far *confirm[2];
+  unsigned char codes[10];
   int x;
+  unsigned food;
+  unsigned housing;
+  unsigned char sel;
+  unsigned cost;
+  unsigned salvage;
+  unsigned char bldType;
+  unsigned char party;
+  unsigned char ruinType;
+  unsigned char holder;
+  unsigned unitIdx;
+  unsigned char chosen;
+  unsigned char trainLevel;
+  unsigned char done;
   char line1[0x50];
   char line2[0x50];
   char text[0x200];
   char far *list[10];
-  unsigned char codes[10];
-  char far *confirm[2];
   register int n;
   register unsigned income;
 
@@ -484,7 +487,7 @@ void constrct_buildingMenu(unsigned char col, unsigned char far *dirty, int enti
       }
     } else {
       if (!(BuildingTypes[bldType].flags2 & 4) || GUnits[unitIdx].unitType == NO_PARTY ||
-          GLeaderSheets[GUnits[unitIdx].unitType]->faction) {
+          !IS_PLAYER_LEADER(GUnits[unitIdx].unitType)) {
         list[n++] = "Demolish";
       }
       salvage = 0;
@@ -505,8 +508,7 @@ void constrct_buildingMenu(unsigned char col, unsigned char far *dirty, int enti
       }
     }
     holder = GUnits[unitIdx].unitType;
-    if (!(BuildingTypes[bldType].flags2 & 0x400) && holder != NO_PARTY &&
-        !GLeaderSheets[holder]->faction) {
+    if (!(BuildingTypes[bldType].flags2 & 0x400) && holder != NO_PARTY && IS_PLAYER_LEADER(holder)) {
       codes[n] = 7;
       list[n++] = "Information";
     }
@@ -552,7 +554,7 @@ void constrct_buildingMenu(unsigned char col, unsigned char far *dirty, int enti
           return;
         }
       } else {
-        cost = 0;
+        cost = 0;       /* sic: salvage keeps its value, so it is still paid out below */
       }
       if (BuildingTypes[bldType].flags2 & 4) {
         constrct_rewardStrongholdCapture(GUnits[unitIdx].unitType, entityIdx);
@@ -653,8 +655,8 @@ void constrct_buildingMenu(unsigned char col, unsigned char far *dirty, int enti
    of entity `entityIdx`) gets it as gold, minus a tenth for the common fund. */
 void constrct_rewardStrongholdCapture(unsigned char leader, int entityIdx)
 {
-  long gold;
   long exp;
+  long gold;
   long tithe;
   long each;
   unsigned char gindex;
@@ -689,8 +691,10 @@ void constrct_rewardStrongholdCapture(unsigned char leader, int entityIdx)
   if (GLeaderSheets[party]->gold > GLeaderSheets[party]->vaultStorage) {
     GLeaderSheets[party]->gold = GLeaderSheets[party]->vaultStorage;
   }
-  /* The original assigns instead of comparing here, so the experience is never handed out. */
-  if ((count = 0) != 0) {
+  /* The original clears the count right before testing it, so the experience is never
+     handed out. */
+  count = 0;
+  if (count) {
     for (i = 0; i < EntityCount; i++) {
       if (bldrec_isCursorCell(Entities[i].base.x, Entities[i].base.y)) {
         gindex = Entities[i].base.gindex;
