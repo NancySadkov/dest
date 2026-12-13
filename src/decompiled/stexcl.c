@@ -1,25 +1,5 @@
 /* stand-ins for excluded modules */
 
-int ovc45_buildplacementmessage() { return 0; }
-int ovc45_compute3() { return 0; }
-int ovc45_compute4() { return 0; }
-int ovc45_compute6() { return 0; }
-int ovc45_compute7() { return 0; }
-int ovc45_compute8() { return 0; }
-int ovc45_compute9() { return 0; }
-int ovc45_costorincomelabel() { return 0; }
-int ovc45_findentityat() { return 0; }
-int ovc45_getunitindex() { return 0; }
-int ovc45_getunittype() { return 0; }
-int ovc45_rankpercent() { return 0; }
-int ovc45_showlandinfo() { return 0; }
-int ovc45_textchoosepartybuild() { return 0; }
-int ovc45_textdone() { return 0; }
-int ovc45_textdone2() { return 0; }
-int ovc45_unittypebelow() { return 0; }
-int ovc45_cellflagstate() { return 0; }
-int ovc45_payfromgold() { return 0; }
-int ovc45_scaletenth() { return 0; }
 int ovc49_body1() { return 0; }
 int ovc49_compute1() { return 0; }
 int ovc49_drawagents() { return 0; }

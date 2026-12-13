@@ -57,12 +57,9 @@ typedef struct {
 } landcuts_t;
 #define LAND_CUTS       ((landcuts_t far *)&l1Cut1Ofs)
 
-/* The per-x tables of the front map row, filled by constr_drawPieceIcons.  They are the two
-   211-word tables in front of columnScreenY in segment 16b3 (16b3:0000 and 16b3:01a6), which
-   the recovered data does not define on their own. */
-#define COLUMN(x)       ((x) - (unsigned)VIEW_LEFT)     /* index of screen x in the tables */
-#define columnWalkable  (((int far *)columnScreenY) - 2 * 211)
-#define columnSlope     (((int far *)columnScreenY) - 211)
+/* Index of screen x of the map view in the per-column tables (columnScreenY, columnSlope,
+   columnIsLand). */
+#define COLUMN(x)       ((x) - (unsigned)VIEW_LEFT)
 
 #define SET_GAME_STATE(state) \
   { GGameState = (state); if (DebugVerbose) printf("%d \r", GGameState); }
@@ -585,13 +582,13 @@ void constr_drawPieceIcons(void)
       columnScreenY[COLUMN(x)] = topY + slope * (x - MAP_FAR_LX(sq)) / width;
       columnSlope[COLUMN(x)] = -slope;
       if (flags & MAPF_WATER) {
-        columnWalkable[COLUMN(x)] = 0;
+        columnIsLand[COLUMN(x)] = 0;
         if (flags & MAPF_WATER) {
           blocked++;
         }
         total++;
       } else {
-        columnWalkable[COLUMN(x)] = 1;
+        columnIsLand[COLUMN(x)] = 1;
       }
     }
   }
