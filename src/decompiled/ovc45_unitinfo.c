@@ -393,7 +393,7 @@ unsigned char ovc45_cellFreeForBuilding(int x, int y)
 {
   unsigned char bldType;
 
-  if (!(unsigned char)constr_checkPlacement(x, y)) {
+  if (!constr_checkPlacement(x, y)) {
     return 0;
   }
   if (bldrec_findRecordAt(x, y) != -1) {
@@ -550,7 +550,7 @@ void ovc45_placementMenu(int x, int y, int entityIndex, unsigned char partyChoic
                && BuildingTypes[bldType].flags != 2 && !attact_twoCellsClear(x, y)) {
       strcpy(text, "Buildings cannot be placed over water.");
       rejected = 1;
-    } else if ((unsigned char)constr_checkPlacement(x, y) == 0
+    } else if (constr_checkPlacement(x, y) == 0
                && !(BuildingTypes[bldType].flags2 & BF2_ON_WATER)
                && BuildingTypes[bldType].flags == 0) {
       strcpy(text, "This location is unsuitable for buildings.");
@@ -564,7 +564,7 @@ void ovc45_placementMenu(int x, int y, int entityIndex, unsigned char partyChoic
     }
 
     if (!rejected
-        && ((unsigned char)constr_checkPlacement(x, y)
+        && (constr_checkPlacement(x, y)
             || (BuildingTypes[bldType].flags2 & BF2_ON_WATER)
             || BuildingTypes[bldType].flags != 0)) {
       items[count] = "Place";

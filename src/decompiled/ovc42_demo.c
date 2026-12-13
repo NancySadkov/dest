@@ -256,7 +256,7 @@ void ovc42_populateArea(unsigned char party)
         if (GfxRndSeed2 == y && (int)GfxRndSeed - 1 <= x && (int)GfxRndSeed + 1 >= x) {
           continue;
         }
-        if ((char)constr_checkPlacement(x, y)) {
+        if (constr_checkPlacement(x, y)) {
           GUnitGrid[x][y] = unitTypes[randBelow(14)];
           if (!randBelow(5)) {
             ovc15_spawnEntity(x, y, x, y, spawnTypes[randBelow(8)], 1, party);
@@ -284,7 +284,7 @@ void ovc42_growBuildings(void)
     for (dy = -20; dy <= 2; dy++) {
       x = GfxRndSeed + dx;
       y = GfxRndSeed2 + dy;
-      if ((char)constr_checkPlacement(x, y)) {
+      if (constr_checkPlacement(x, y)) {
         unit = GUnitGrid[x][y];
         bldType = GUnits[unit].bldType;
         if (BLD_GROWTH(bldType)) {

@@ -104,3 +104,7 @@ is one of these.
 - Layout audit done (scripts/dgroup_layout.py: st_globals5 clean). Still to do: drop
   init_textFilenameJumpTable, audioCommandSwitch and ovc28_codeOffsetTable from _DATA (they are code-segment
   switch tables in the original); after the full link, check absolute DGROUP offsets with scripts/diff_dgroup.py.
+- ovc10 now emits its own shadeTable (0x745), the local initialiser at 0x74f (rowBandOrigin is really [4])
+  and dgroupStrings_0755: drop those copies from st_globals4.c.
+- Misread globals: mapSquareTopY/BottomY and SquareTopY/BottomY are x coordinates; ScreenOriginX and
+  RowScreenX are y values; GfxRndSeed/GfxRndSeed2 are the map cursor x/y. Rename them across modules.

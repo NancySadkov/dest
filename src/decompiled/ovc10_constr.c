@@ -851,7 +851,8 @@ void constr_drawBandView(void)
 #undef PT_BL
 #undef PT_BR
 
-  /* the front faces of the nearest row */
+  /* the front faces of the nearest row (as constr_drawFrontRow; here cellTL/TR hold the cells
+     in front of the view, cellBL/BR the front edge of row 0) */
   for (sq = rowBandSquareFirst[0]; sq < (int)rowBandSquareEnd[0]; sq++) {
     if (BAND_FAR_RX(sq) < BAND_LEFT || BAND_FAR_LX(sq) > BAND_RIGHT) {
       continue;
