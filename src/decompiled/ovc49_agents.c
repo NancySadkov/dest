@@ -1507,7 +1507,7 @@ void __cdecl16far ovc49_drawAgents(void)
           blitGfxRect(gfx_09,screenX,scrY,&agentRect,type,(*(uint8_t *)((uint8_t *)&(scrY))),0,0,0,0,0,0);
           if ((int)(uint)*(byte far *)(rec + 0x1b) <= Agnts[agentIndex].targetY + 1) {
             Agnts[agentIndex].moveState = 2;
-            ovc41_paralyzeNearbyAgents(agentIndex);
+            ovc41_blastNearbyAgents(agentIndex);
           }
         }
         else {
@@ -1518,7 +1518,7 @@ void __cdecl16far ovc49_drawAgents(void)
                                      Agnts[agentIndex].level),1,Agnts[agentIndex].timer * '\x19',(char)randByte,0,0);
           if (Agnts[agentIndex].timer == '\0') {
             Agnts[agentIndex].moveState = 2;
-            ovc41_paralyzeNearbyAgents(agentIndex);
+            ovc41_blastNearbyAgents(agentIndex);
           }
           else {
             counterPtr = (char *)&Agnts[agentIndex].timer;
@@ -1640,7 +1640,7 @@ void __cdecl16far ovc49_drawAgents(void)
                    & 2) == 0) ||
                ((randRes = randBelow(2,0), (randRes & 0xff) != 0 ||
                 ((Agnts[agentIndex].flags & 0x800) == 0)))) {
-              OVC41_6a8f_01e7_entry((agnt_t far *)&Agnts[agntIndex - 1].x,0x26);
+              ovc41_killAgent((agnt_t far *)&Agnts[agntIndex - 1].x,0x26);
               flagsPtr = (uint *)&Agnts[agntIndex - 1].flags;
               *flagsPtr = *flagsPtr | 0x800;
               pan = audio_panFromX((agnt_t far *)&Agnts[agntIndex - 1].x,0x26);
@@ -1649,7 +1649,7 @@ void __cdecl16far ovc49_drawAgents(void)
             else {
               pan = audio_panFromX((agnt_t far *)&Agnts[agentIndex].x,0x26);
               play_sfxU(0x1b,0,pan,0,(char)pan);
-              OVC41_6a8f_01e7_entry((agnt_t far *)&Agnts[agntIndex - 1].x,0x26);
+              ovc41_killAgent((agnt_t far *)&Agnts[agntIndex - 1].x,0x26);
               flagsPtr = (uint *)&Agnts[agentIndex].flags;
               *flagsPtr = *flagsPtr | 0x800;
             }

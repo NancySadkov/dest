@@ -95,7 +95,7 @@ char ovc24_combatLevel(int index)
   level = Entities[index].base.level + agnt_compute8(&Entities[index]) +
           AgntGs[Entities[index].base.gindex].rank +
           CLASS_LEVEL_BONUS(Entities[index].base.gindex) + 9 -
-          stats_compute4(&Entities[index].base);
+          stats_armorClass(&Entities[index].base);
   if (level < 0) {
     level = 0;
   }
@@ -249,7 +249,7 @@ void ovc24_resolveBattle(int index)
       damage = ENT_TROOPS(&Entities[victim].base);
     }
     ENT_TROOPS(&Entities[victim].base) -= damage;
-    ovc41_compute4(&Entities[victim].base, damage, &Entities[attacker].base);
+    ovc41_awardKillXp(&Entities[victim].base, damage, &Entities[attacker].base);
     ovc25_attackingNotice(ENT_PARTY(&Entities[victim].base));
     if (ENT_TROOPS(&Entities[victim].base) == 0) {
       return;

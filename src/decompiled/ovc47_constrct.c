@@ -105,7 +105,7 @@ void __cdecl16far land_info(byte tileOffset)
   tileIdx = 0xff;
   unitType = 0xff;
   tileX = (GfxRndSeed + (int)(char)tileOffset) - 2;
-  tileVal = ovc45_unitTypeBelow((int *)&tileX);
+  tileVal = ovc45_buildingAtColumn((int *)&tileX);
   bldType = (byte)tileVal;
   unitIdx = ovc45_getUnitIndex(tileX,GfxRndSeed2);
   gUnitsSeg = (uint16_t)((ulong)GUnits >> 0x10);
@@ -140,7 +140,7 @@ void __cdecl16far land_info(byte tileOffset)
         units = GUnits;
         if (units[unitIdx].unitType == 0xff) {
           if (bldType == 0) {
-            mapFlag = ovc45_cellFlagState(tileX,GfxRndSeed2);
+            mapFlag = ovc45_waterLevelAt(tileX,GfxRndSeed2);
             tileClass = (char)mapFlag;
           }
           else {
@@ -167,7 +167,7 @@ void __cdecl16far land_info(byte tileOffset)
         }
         else {
           b = BuildingTypes[bldType].durability;
-          computed = ovc45_compute7(units[unitIdx].level,b,b,
+          computed = ovc45_scaleByLevel(units[unitIdx].level,b,b,
                                       (uint)BuildingTypes[bldType].durability,
                                       *(uint16_t *)((uint)units[unitIdx].unitType * 4));
           stashOfs = ovc15_copyTextCapitalized((char *)BLD_WORD(&BuildingTypes[bldType], name, 0),(char)BLD_WORD(&BuildingTypes[bldType], name, 2),(char)computed,0,0,0,0,0);
@@ -189,7 +189,7 @@ void __cdecl16far land_info(byte tileOffset)
         entrySeg = wordPair[1];
         entrySeg = *wordPair;
         entryLo = (undefined1)entrySeg;
-        computed = ovc45_compute9(text1,
+        computed = ovc45_fitText(text1,
                                    (char *)CONCAT13((char)((uint)entrySeg >> 8),
                                                     CONCAT12(entryLo,_SS)),
                                    (char *)CONCAT13((char)(Font03.ofs >> 8),
@@ -218,7 +218,7 @@ void __cdecl16far land_info(byte tileOffset)
       if (((BuildingTypes[bldType].flags2 & 2) == 0) || (0xf7 < unitIdx)) {
         if (((BuildingTypes[bldType].flags2 & 0x20) == 0) || (0xf7 < unitIdx)) {
           if (bldType == 0) {
-            ovc45_buildPlacementMessage((char)(GfxRndSeed + (int)(char)tileOffset + -2),(char)GfxRndSeed2,
+            ovc45_placementMenu((char)(GfxRndSeed + (int)(char)tileOffset + -2),(char)GfxRndSeed2,
                        entityIndex,(uint)textMsg & 0xff,foundFlag);
           }
           else {
@@ -230,12 +230,12 @@ void __cdecl16far land_info(byte tileOffset)
           }
         }
         else {
-          ovc45_textDone2(foundFlag,bldType,entityIndex,tileX,(uint16_t)&outFlag,
+          ovc45_treeMenu(foundFlag,bldType,entityIndex,tileX,(uint16_t)&outFlag,
                               (uint16_t)_SS,bldType,(char)entityIndex);
         }
       }
       else {
-        ovc45_textDone(foundFlag,bldType,entityIndex,tileX,(uint16_t)&outFlag,
+        ovc45_excavateMenu(foundFlag,bldType,entityIndex,tileX,(uint16_t)&outFlag,
                            (uint16_t)_SS,bldType,(char)entityIndex);
       }
     }
@@ -263,14 +263,14 @@ void __cdecl16far land_info(byte tileOffset)
           textMsg = ovc22_className(AGNT_FIELD(&(Entities)[entityIndex], base.entity, 3),0);
           wordPair = (uint16_t *)((uint)AGNT_FIELD(&(Entities)[entityIndex], base.entity, 3) * 4);
           msgSeg = _DS;
-          computed = ovc45_compute9(text2,(char *)CONCAT22(*wordPair,_SS),
+          computed = ovc45_fitText(text2,(char *)CONCAT22(*wordPair,_SS),
                                      (char *)CONCAT13((char)(Font03.ofs >> 8),
                                                       CONCAT12((char)Font03.ofs,wordPair[1])),
                                      Font03.seg,'J',(char)Font03.ofs,(char)Font03.seg,0x4a,3,textMsg)
           ;
           wordPair = (uint16_t *)
                    ((uint)*(byte *)(GTileRecords[tileIdx] * 0x12 + 9) * 4);
-          computed = ovc45_compute9(text1,(char *)CONCAT22(*wordPair,_SS),
+          computed = ovc45_fitText(text1,(char *)CONCAT22(*wordPair,_SS),
                                      (char *)CONCAT22(Font03.ofs,(char *)wordPair[1]),Font03.seg,'J',
                                      0x4a,2,(char)computed,msgSeg);
           pctRemaining = 100 - ((uint)*(byte *)(GTileRecords[tileIdx] * 0x12 + 0xb) * 100
@@ -284,7 +284,7 @@ void __cdecl16far land_info(byte tileOffset)
           textMsg = ovc22_className(AGNT_FIELD(&(Entities)[entityIndex], base.entity, 3),0);
           wordPair = (uint16_t *)((uint)AGNT_FIELD(&(Entities)[entityIndex], base.entity, 3) * 4);
           msgSeg = _DS;
-          computed = ovc45_compute9(text2,(char *)CONCAT22(*wordPair,_SS),
+          computed = ovc45_fitText(text2,(char *)CONCAT22(*wordPair,_SS),
                                      (char *)CONCAT13((char)(Font03.ofs >> 8),
                                                       CONCAT12((char)Font03.ofs,wordPair[1])),
                                      Font03.seg,'_',(char)Font03.ofs,(char)Font03.seg,0x5f,3,textMsg)
@@ -292,7 +292,7 @@ void __cdecl16far land_info(byte tileOffset)
           wordPair = (uint16_t *)
                    ((uint)*(byte *)(GTileRecords[tileIdx] * 0x12 + 9) * 4);
           delayArg = 0x7a;
-          computed = ovc45_compute9(text1,(char *)CONCAT22(*wordPair,_SS),
+          computed = ovc45_fitText(text1,(char *)CONCAT22(*wordPair,_SS),
                                      (char *)CONCAT22(Font03.ofs,(char *)wordPair[1]),Font03.seg,'_',
                                      0x5f,2,(char)computed,msgSeg);
           stashOfs = ovc15_copyTextCapitalized((char *)BLD_WORD(&BuildingTypes[bldType], name, 0),BLD_WORD(&BuildingTypes[bldType], name, 2),100 - ((uint)*(byte *)(GTileRecords[tileIdx] * 0x12
@@ -340,7 +340,7 @@ void __cdecl16far land_info(byte tileOffset)
           again = '\x01';
         }
         else if (itemCode == '\x02') {
-          choice = ovc45_textChoosePartyBuild((GfxRndSeed + (int)(char)tileOffset) - 2,GfxRndSeed2,(int *)&entityIndex,0);
+          choice = ovc45_choosePartyAt((GfxRndSeed + (int)(char)tileOffset) - 2,GfxRndSeed2,(int *)&entityIndex,0);
           choiceCode = (char)choice;
           if (choiceCode == -1) {
             again = '\x01';
@@ -431,7 +431,7 @@ void __cdecl16far constrct_buildInfoText(int x,byte far *flag,int entityIdx,int 
   int v18;
   int incomeVal;             /* ovc22_seasonalIncome's result, which the image keeps in DI */
   int choice;
-  char retry;                /* ovc45_textChoosePartyBuild's result in case 4 */
+  char retry;                /* ovc45_choosePartyAt's result in case 4 */
   uint16_t nounIdx;
   uint16_t repairCost;
   uint16_t upgradeCost;
@@ -447,7 +447,7 @@ void __cdecl16far constrct_buildInfoText(int x,byte far *flag,int entityIdx,int 
   done = 0;
   n = 0;
   x = (int)(GfxRndSeed + x - 2);
-  bldType = (byte)ovc45_unitTypeBelow((void far *)MK_FP(_SS,(uint16_t)&x));
+  bldType = (byte)ovc45_buildingAtColumn((void far *)MK_FP(_SS,(uint16_t)&x));
   unitIdx = (int)ovc45_getUnitIndex(GfxRndSeed2,x);
 
   do {
@@ -469,7 +469,7 @@ void __cdecl16far constrct_buildInfoText(int x,byte far *flag,int entityIdx,int 
                              (uint16_t)ovc15_copyTextCapitalized(
                                  (char far *)MK_FP((uint16_t)((uint32_t)bld->name >> 16),
                                                    (uint16_t)bld->name)),
-                             (uint16_t)ovc45_compute9(
+                             (uint16_t)ovc45_fitText(
                                  (char far *)MK_FP(_SS,(uint16_t)line2),
                                  (void far *)MK_FP(Font03.seg,Font03.ofs),0x55,3,
                                  (char far *)((char_sheet_t far *)GLeaderSheets[owner])),
@@ -482,11 +482,11 @@ void __cdecl16far constrct_buildInfoText(int x,byte far *flag,int entityIdx,int 
                              (uint16_t)ovc15_copyTextCapitalized(
                                  (char far *)MK_FP((uint16_t)((uint32_t)bld->name >> 16),
                                                    (uint16_t)bld->name)),
-                             (uint16_t)ovc45_compute9(
+                             (uint16_t)ovc45_fitText(
                                  (char far *)MK_FP(_SS,(uint16_t)line2),
                                  (void far *)MK_FP(Font03.seg,Font03.ofs),0x46,2,
                                  (char far *)((char_sheet_t far *)GLeaderSheets[GUnits[unitIdx].unitType])),
-                             (uint16_t)ovc45_compute9(
+                             (uint16_t)ovc45_fitText(
                                  (char far *)MK_FP(_SS,(uint16_t)line1),
                                  (void far *)MK_FP(Font03.seg,Font03.ofs),0x46,3,
                                  (char far *)((char_sheet_t far *)GLeaderSheets[owner])),
@@ -500,13 +500,13 @@ void __cdecl16far constrct_buildInfoText(int x,byte far *flag,int entityIdx,int 
                   (uint16_t)ovc15_copyTextCapitalized(
                       (char far *)MK_FP((uint16_t)((uint32_t)bld->name >> 16),
                                         (uint16_t)bld->name)),
-                  (uint16_t)ovc45_compute7(GUnits[unitIdx].level,bld->durability),
+                  (uint16_t)ovc45_scaleByLevel(GUnits[unitIdx].level,bld->durability),
                   bld->durability,
-                  (uint16_t)ovc45_compute9(
+                  (uint16_t)ovc45_fitText(
                       (char far *)MK_FP(_SS,(uint16_t)line2),
                       (void far *)MK_FP(Font03.seg,Font03.ofs),0x46,2,
                       (char far *)((char_sheet_t far *)GLeaderSheets[GUnits[unitIdx].unitType])),
-                  (uint16_t)ovc45_compute9(
+                  (uint16_t)ovc45_fitText(
                       (char far *)MK_FP(_SS,(uint16_t)line1),
                       (void far *)MK_FP(Font03.seg,Font03.ofs),0x46,3,
                       (char far *)((char_sheet_t far *)GLeaderSheets[owner])),
@@ -724,10 +724,10 @@ void __cdecl16far constrct_buildInfoText(int x,byte far *flag,int entityIdx,int 
       }
       else if (bld->unitType == 0) {
         /* The tooltip noun is the DGROUP 0x74ad far-pointer table indexed by
-           ovc45_compute6(v18, bld->storage); the image calls it once inside each branch
+           ovc45_isPlural(v18, bld->storage); the image calls it once inside each branch
            (0x1a82 / 0x1ae7 for type 0, 0x1b85 / 0x1c05 for type 8). */
         if (bld->storage != 0) {
-          nounIdx = (uint16_t)ovc45_compute6(v18,bld->storage);
+          nounIdx = (uint16_t)ovc45_isPlural(v18,bld->storage);
           noun = (nounIdx != 0) ? (char far *)"people" : (char far *)"person";
           res = fmVsprintf(
                     (char far *)(char *)(dgroupStrings_7FB5 + 0x1B3),
@@ -738,7 +738,7 @@ void __cdecl16far constrct_buildInfoText(int x,byte far *flag,int entityIdx,int 
           strcpy(outBuf,res);
         }
         else {
-          nounIdx = (uint16_t)ovc45_compute6(v18,bld->storage);
+          nounIdx = (uint16_t)ovc45_isPlural(v18,bld->storage);
           noun = (nounIdx != 0) ? (char far *)"people" : (char far *)"person";
           res = fmVsprintf((char far *)"%s: Provides housing for %d %s.",
                                (uint16_t)ovc15_copyTextCapitalized(
@@ -749,10 +749,10 @@ void __cdecl16far constrct_buildInfoText(int x,byte far *flag,int entityIdx,int 
       }
       else if (bld->unitType == 8) {
         /* The tooltip noun is the DGROUP 0x74ad far-pointer table indexed by
-           ovc45_compute6(v18, bld->storage); the image calls it once inside each branch
+           ovc45_isPlural(v18, bld->storage); the image calls it once inside each branch
            (0x1a82 / 0x1ae7 for type 0, 0x1b85 / 0x1c05 for type 8). */
         if (bld->storage != 0) {
-          nounIdx = (uint16_t)ovc45_compute6(v18,bld->storage);
+          nounIdx = (uint16_t)ovc45_isPlural(v18,bld->storage);
           noun = (nounIdx != 0) ? (char far *)"people" : (char far *)"person";
           res = fmVsprintf(
                     (char far *)(char *)(dgroupStrings_7FB5 + 0x1B3),
@@ -763,7 +763,7 @@ void __cdecl16far constrct_buildInfoText(int x,byte far *flag,int entityIdx,int 
           strcpy(outBuf,res);
         }
         else {
-          nounIdx = (uint16_t)ovc45_compute6(v18,bld->storage);
+          nounIdx = (uint16_t)ovc45_isPlural(v18,bld->storage);
           noun = (nounIdx != 0) ? (char far *)"people" : (char far *)"person";
           res = fmVsprintf((char far *)"%s: Provides housing for %d %s.",
                                (uint16_t)ovc15_copyTextCapitalized(
@@ -774,12 +774,12 @@ void __cdecl16far constrct_buildInfoText(int x,byte far *flag,int entityIdx,int 
       }
       else if (bld->unitType == 9) {
         /* Four variants on the two quantities the pass-2 preamble computed: v16 (feeds) and v18
-           (housing).  The image computes the noun (DGROUP 0x74ad via ovc45_compute6) and the gold
+           (housing).  The image computes the noun (DGROUP 0x74ad via ovc45_isPlural) and the gold
            figure (ovc45_costOrIncomeLabel) *inside* each variant - 0x1d2c/0x1d50/0x1dcb/0x1e4f and
            0x1d7a/0x1df5/0x1e79/0x1ecf - so they are repeated per branch here too. */
         /* The arm opens with the plain "Feeds" form before the v16/v18 dispatch refines it
            (0x1c87..0x1f02: compute6, costOrIncomeLabel, fmVsprintf 0x7fd5, strcpy). */
-        nounIdx = (uint16_t)ovc45_compute6(v18,bld->storage);
+        nounIdx = (uint16_t)ovc45_isPlural(v18,bld->storage);
         noun = (nounIdx != 0) ? (char far *)"people" : (char far *)"person";
         gold = (uint16_t)ovc45_costOrIncomeLabel(v16,(uint16_t)(v16 < 0 ? -v16 : v16));
         res = fmVsprintf((char far *)"%s: %s %d gold. Feeds %d %s.",
@@ -793,7 +793,7 @@ void __cdecl16far constrct_buildInfoText(int x,byte far *flag,int entityIdx,int 
         }
         else if (v16 > 0) {
           if (v18 > 0) {
-            nounIdx = (uint16_t)ovc45_compute6(v18,bld->storage);
+            nounIdx = (uint16_t)ovc45_isPlural(v18,bld->storage);
             noun = (nounIdx != 0) ? (char far *)"people" : (char far *)"person";
             gold = (uint16_t)ovc45_costOrIncomeLabel(v16,(uint16_t)(v16 < 0 ? -v16 : v16));
             res = fmVsprintf(
@@ -805,7 +805,7 @@ void __cdecl16far constrct_buildInfoText(int x,byte far *flag,int entityIdx,int 
             strcpy(outBuf,res);
           }
           else {
-            nounIdx = (uint16_t)ovc45_compute6(v18,bld->storage);
+            nounIdx = (uint16_t)ovc45_isPlural(v18,bld->storage);
             noun = (nounIdx != 0) ? (char far *)"people" : (char far *)"person";
             gold = (uint16_t)ovc45_costOrIncomeLabel(v16,(uint16_t)(v16 < 0 ? -v16 : v16));
             res = fmVsprintf((char far *)"%s: %s %d gold. Feeds %d %s.",
@@ -818,7 +818,7 @@ void __cdecl16far constrct_buildInfoText(int x,byte far *flag,int entityIdx,int 
         }
         else {
           if (v18 > 0) {
-            nounIdx = (uint16_t)ovc45_compute6(v18,bld->storage);
+            nounIdx = (uint16_t)ovc45_isPlural(v18,bld->storage);
             noun = (nounIdx != 0) ? (char far *)"people" : (char far *)"person";
             gold = (uint16_t)ovc45_costOrIncomeLabel(v16,(uint16_t)(v16 < 0 ? -v16 : v16));
             res = fmVsprintf((char far *)"%s: %s %d gold. Provides housing for %d %s.",
@@ -829,7 +829,7 @@ void __cdecl16far constrct_buildInfoText(int x,byte far *flag,int entityIdx,int 
             strcpy(outBuf,res);
           }
           else {
-            nounIdx = (uint16_t)ovc45_compute6(v18,bld->storage);
+            nounIdx = (uint16_t)ovc45_isPlural(v18,bld->storage);
             noun = (nounIdx != 0) ? (char far *)"people" : (char far *)"person";
             gold = (uint16_t)ovc45_costOrIncomeLabel(v16,(uint16_t)(v16 < 0 ? -v16 : v16));
             res = fmVsprintf((char far *)"%s: %s %d gold.",
@@ -878,7 +878,7 @@ void __cdecl16far constrct_buildInfoText(int x,byte far *flag,int entityIdx,int 
       }
       /* The image calls compute8 twice - once for the Repair entry (0x20ea) and once for the
          Upgrade entry (0x2170) - so it is evaluated per entry, not once for both. */
-      if (ovc45_compute8(GUnits[unitIdx].unitType) != 0) {
+      if (ovc45_isPlayerParty(GUnits[unitIdx].unitType) != 0) {
         if (GUnits[unitIdx].level < 8) {
           codes[n] = 2;
           list[n].seg = (uint16_t)_DS;
@@ -891,7 +891,7 @@ void __cdecl16far constrct_buildInfoText(int x,byte far *flag,int entityIdx,int 
           }
         }
       }
-      if (ovc45_compute8(GUnits[unitIdx].unitType) != 0) {
+      if (ovc45_isPlayerParty(GUnits[unitIdx].unitType) != 0) {
         if (bld->halfWidth != 0) {
           codes[n] = 3;
           list[n].seg = (uint16_t)_DS;
@@ -1022,7 +1022,7 @@ void __cdecl16far constrct_buildInfoText(int x,byte far *flag,int entityIdx,int 
         return;
       case 2:
         /* ---- repair (0x278b..0x291e) ---- */
-        ovc45_compute3(unitIdx,entityIdx);
+        ovc45_availableGold(unitIdx,entityIdx);
         res = fmVsprintf((char far *)"%s does not have enough gold.",
                              (uint16_t)ovc15_copyTextCapitalized(
                                  (char far *)MK_FP((uint16_t)((uint32_t)bld->name >> 16),
@@ -1040,7 +1040,7 @@ void __cdecl16far constrct_buildInfoText(int x,byte far *flag,int entityIdx,int 
         break;
       case 3:
         /* ---- upgrade (0x291e..0x2ab4) ---- */
-        ovc45_compute3(unitIdx,entityIdx);
+        ovc45_availableGold(unitIdx,entityIdx);
         res = fmVsprintf((char far *)"%s does not have enough gold.",
                              (uint16_t)ovc15_copyTextCapitalized(
                                  (char far *)MK_FP((uint16_t)((uint32_t)bld->name >> 16),
@@ -1067,10 +1067,10 @@ void __cdecl16far constrct_buildInfoText(int x,byte far *flag,int entityIdx,int 
            4 -> 0x2ab4, 5 -> 0x2b38, 6 -> 0x2aee, 7 -> 0x2b23.  Entry 4 is this block, which is
            why no branch targets 0x2ab4 - it is only reachable through that indirect jump.
            The body pushes ss, &entityIdx, arg5 and arg4, i.e.
-           ovc45_textChoosePartyBuild(arg4, arg5, &entityIdx, _SS); a result of 0xff leaves the
+           ovc45_choosePartyAt(arg4, arg5, &entityIdx, _SS); a result of 0xff leaves the
            routine, otherwise the party is re-read from the (possibly updated) entityIdx and the
            loop restarts at 0x0be8, the top of the do-body. */
-        retry = (char)ovc45_textChoosePartyBuild((uint16_t)arg4,(uint16_t)arg5,
+        retry = (char)ovc45_choosePartyAt((uint16_t)arg4,(uint16_t)arg5,
                                                      &entityIdx,(uint16_t)_SS);
         if (retry == -1) {
           return;

@@ -333,7 +333,7 @@ void updSeason(void)
     ovc40_fadePaletteToBlack(palette);
     miceRestoreArea(&BlitRects[1]);
     GSeason = season;
-    ovc41_teardownGame(0);
+    ovc41_redrawGameScreen(0);
     miceBlitRect(&BlitRects[1]);
     if (!season && GTimeLo == SEASON_TURNS) {
       uiNotify("The season has changed to summer.", SCREEN_SEG);

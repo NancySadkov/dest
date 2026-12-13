@@ -1,1846 +1,1282 @@
 /*
- * ovc41_main.c - recovered from STRONG.EXE
- * memory block: OVC41_main.c
- * range: 6a8f:0000 - 6a8f:2eaf
- * functions: 37
+ * ovc41_main.c - arena combat resolution (damage, special attacks, turning undead, healing,
+ * experience), the arena agent list, the main screen redraw and the in-game menu entry/exit,
+ * plus a few debug cheats.
+ * original: 6a8f:0000 - 6a8f:2a73 (37 functions)
+ *
+ * An arena agent (Agnts[], agnt_t) stands for one unit of an entity (Entities[], entity_t);
+ * agnt->entity points at that entity, whose `base` is laid out like an agent record but
+ * holds the group's own data (see the ENT_* macros).
  */
 #include "recovered.h"
+
+#define VGA_SEG             0xA000u
+#define NO_CLASS            0xFF
+#define NO_TARGET           0xFF
+#define NO_SLOT             0xFF        /* MenuItemEnabled[]: the menu slot is empty */
+#define FIRST_BUILDING_UNIT 0xF8        /* GUnits[] below this are not buildings */
+#define BUILDING_TYPES      0xF8
+#define AGENT_KINDS         42
+#define ARENA_MAX_X         0xD2
+#define MENU_ROWS           5
+#define MENU_NONE           5           /* GMenuItem: no row selected */
+#define MAP_COLS            0x94        /* GfxRndSeed (view column) range */
+#define MAP_ROWS            0x3A        /* GfxRndSeed2 (view row) range */
+
+/* agnt_t.flags */
+#define AF_TURN_UNDEAD      0x0002      /* a turn-undead attempt is pending */
+#define AF_TURNED           0x0004      /* turned (fleeing) undead */
+#define AF_HEALER           0x0008      /* the next strike casts a cure spell */
+#define AF_CHARMED          0x0020
+#define AF_FIXED_STRENGTH   0x0080      /* any hit takes all of its strength */
+#define AF_PARALYZED        0x0200
+#define AF_STONED           0x0800
+#define AF_NO_LOSS          0x0AE4      /* the entity does not lose a unit when this agent falls */
+#define AF_NO_HEAL          (AF_CHARMED | AF_STONED)
+
+/* agntG_t.flags / flags2 / flags3 */
+#define GF_PARALYZES        0x0040
+#define GF_UNDEAD_SOUND     0x8000
+#define G2_POISONS          0x0002
+#define G2_DIES_OUTRIGHT    0x0004      /* also: blasts the agents around it, infects */
+#define G2_MAGIC_WEAPONS    0x0008      /* hit only by magical weapons */
+#define G2_NO_MISSILES      0x0010
+#define G2_BREATH           0x0200
+#define G2_DRAINS_LEVEL     0x0400
+#define G2_DRAINS_TWO       0x0800
+#define G3_STRENGTH_BONUS   0x0008
+#define G3_PLUS2_WEAPONS    0x0040
+#define G3_STONES           0x0100
+
+/* agnt_t.combatState */
+#define COMBAT_HIT          1
+#define COMBAT_FALLEN       2
+
+/* agnt_t.gindex values tested here */
+#define KIND_FIGHTER        0
+#define KIND_ARCHER         2
+#define KIND_DRAGON         4
+
+#define SFX_HEAL            0x3B
+
+/* Entity fields that the agnt_t layout does not name. */
+#define ENT_UNITS(e)        ((e)->base.animFrame)               /* +0x0e: units left */
+#define ENT_PARTY(e)        AGNT_FIELD(&(e)->base, entity, 3)   /* +0x1a: owning leader */
+#define ENT_DISEASED(e)     AGNT_WORD(&(e)->base, frames, 1)    /* +0x14: bit 0 = blast spores */
+#define ENT_EXP(e)          (*(unsigned long far *)&(e)->health) /* +0x10: experience */
+#define ENT_HP(e)           AGNT_FIELD(e, state, 1)             /* +0x31 */
+#define ENT_HP_MAX(e)       AGNT_FIELD(e, flags32, 0)           /* +0x32 */
+
+/* Generic agent record bytes that agntG_t names shortName[]. */
+#define GEN_CLASS(g)        ((uint8_t)(g)->shortName[3])        /* +0x46: NO_CLASS if none */
+#define GEN_XP_VALUE(g)     (*(uint16_t far *)&(g)->shortName[5]) /* +0x48 */
+
+/* An arena agent's facing: +0x0f, 0 = facing right. */
+#define AGNT_FACES_LEFT(a)  ((signed char)(a)->level)
+
+/* expThresholds as one row of 37 level thresholds per class. */
+#define EXP_BY_CLASS        ((uint32_t (far *)[37])expThresholds)
+#define CUT(ofsWord)        (*(stg_t far * far *)&(ofsWord))
+#define BIOS_TICKS          (**(unsigned long far * far *)&BDA_DailyTimeCounter)
+
+/* GUnitDescriptions: four 7-entry tables of class names. */
+#define CLASS_PLURAL        7           /* "fighters", "mages", ... */
+#define CLASS_SINGULAR      14          /* "fighter", "mage", ... */
+
+#define SET_GAME_STATE(n) \
+  GGameState = (n); \
+  if (DebugVerbose) { \
+    printf("%d \r", GGameState); \
+  }
 
 
 /* 6a8f:0000 */
 
-/* Plural suffix for formatted strings: the offset of "s" when count != 1, otherwise the offset
-   of the empty string that follows it.
-
-   6a8f:0000 is `cmp word ptr [bp+6],1` and nothing else - only one argument is read, so the
-   trailing ellipsis the decompiler emitted was residue and has been removed. */
-
-uint16_t __cdecl16far ovc41_pluralSuffix(int count)
-
+char far *ovc41_pluralSuffix(int count)
 {
-  uint16_t nameOfs;         /* 0x6e74 or 0x6e75, the possessor's name offset */
-  
-  if (count == 1) {
-    nameOfs = 0x6e74;
-  }
-  else {
-    nameOfs = 0x6e75;
-  }
-  return nameOfs;
+  return count == 1 ? "" : "s";
 }
-
 
 
 /* 6a8f:0017 */
 
-/* [R7] body shape: compute */
-
-uint16_t __cdecl16far ovc41_compute2(int count)
-
+/* An identical copy of ovc41_pluralSuffix that nothing calls. */
+char far *ovc41_pluralSuffixCopy(int count)
 {
-  uint16_t nameOfs;         /* 0x6e74 or 0x6e75, the possessor's name offset */
-  
-  if (count == 1) {
-    nameOfs = 0x6e74;
-  }
-  else {
-    nameOfs = 0x6e75;
-  }
-  return nameOfs;
+  return count == 1 ? "" : "s";
 }
-
 
 
 /* 6a8f:002e */
 
-/* [R7] body shape: compute */
-
-/* 6a8f:002e reads only [bp+6]/[bp+8] (the far pointer `view`); the two extra arguments the
-   decompiler appended were stale-register residue, so the ellipsis is gone. */
-
-void __cdecl16far ovc41_compute3(uint32_t view)
-
+/* Raise entity `e` one level once its experience has reached the next threshold of its class
+   (and roll the hit points the level adds).  A threshold of 0 (beyond the table) pins the
+   experience just above the previous one. */
+void ovc41_checkLevelUp(agnt_t far *e)
 {
-  /* Re-derived: `view` is a far pointer and its offset half is the menu-view record.
-     ownerIdx comes from the agnt-g table via view[0xd] (0xff normalises to 0);
-     entryOfs addresses a 0x94-stride table at view[0xf]*4.  An all-zero entry means
-     "nothing selected yet", so the cursor is placed one past the previous entry;
-     otherwise the stored position is compared and, when it is behind the cursor, the
-     cursor steps forward and ovc15_rollLevelHitPoints's delta is added to view[0x31]/view[0x32]. */
-  uint16_t ownerIdx;
-  far_t viewFar;
-  uint8_t far *viewRec;
-  uint16_t entryOfs;
-  int *entry;
-  uint entryLo;
-  char panDelta;
+  agntG_t far *g;
+  uint8_t cls;
+  uint8_t hp;
 
-  viewFar = far_from_u32(view);
-  viewRec = (uint8_t far *)MK_FP(viewFar.seg,viewFar.ofs);
-  ownerIdx = AgntGs[(uint)*(byte far *)(viewRec + 0xd)].shortName[3];
-  if (ownerIdx == 0xff) {
-    ownerIdx = 0;
+  g = &AgntGs[e->gindex];
+  cls = GEN_CLASS(g);
+  if (cls == NO_CLASS) {
+    cls = 0;
   }
-  entryOfs = (uint)ownerIdx * 0x94 + (uint)*(byte far *)(viewRec + 0xf) * 4;
-  entry = (int *)entryOfs;
-  if (*entry == 0 && entry[1] == 0) {
-    entryLo = *(uint *)(entryOfs + -4);
-    *(int far *)(viewRec + 0x12) = *(int *)(entryOfs + -2) + (uint)(0xfffe < entryLo);
-    *(int far *)(viewRec + 0x10) = entryLo + 1;
+  if (EXP_BY_CLASS[cls][e->level] == 0) {
+    ENT_EXP(e) = EXP_BY_CLASS[cls][e->level - 1] + 1;
+  } else if (EXP_BY_CLASS[cls][e->level] <= ENT_EXP(e)) {
+    ENT_EXP(e) = EXP_BY_CLASS[cls][e->level] + 1;
+    e->level++;
+    hp = ovc15_rollLevelHitPoints(e);
+    ENT_HP(e) += hp;
+    ENT_HP_MAX(e) += hp;
   }
-  else {
-    entryLo = entry[1];
-    if ((entryLo <= *(uint far *)(viewRec + 0x12)) &&
-       ((entryLo != *(uint far *)(viewRec + 0x12)) ||
-        ((uint)*entry <= *(uint far *)(viewRec + 0x10)))) {
-      entryLo = (uint)*entry;
-      *(int far *)(viewRec + 0x12) = entry[1] + (uint)(0xfffe < entryLo);
-      *(int far *)(viewRec + 0x10) = entryLo + 1;
-      *(char far *)(viewRec + 0xf) = *(char far *)(viewRec + 0xf) + '\x01';
-      panDelta = ovc15_rollLevelHitPoints(view);
-      *(char far *)(viewRec + 0x31) = *(char far *)(viewRec + 0x31) + panDelta;
-      *(char far *)(viewRec + 0x32) = *(char far *)(viewRec + 0x32) + panDelta;
-    }
-  }
-  return;
 }
-
 
 
 /* 6a8f:016b */
 
-/* [R7] body shape: compute */
-
-void __cdecl16far ovc41_compute4(agnt_t far *agnt,byte flag,byte pad,agnt_t far *other,uint16_t arg5,uint16_t arg6,uint16_t arg7,uint16_t arg8)
-
+/* Credit entity `killer` (if it has a class) with the experience for `count` units of entity
+   `victim`. */
+void ovc41_awardKillXp(agnt_t far *victim, uint8_t count, agnt_t far *killer)
 {
-  uint *healthPtr;          /* &other->health */
-  uint healthOld;
-  agnt_t far *paVar3;
-  int carryIn;
-  uint16_t bpArg;           /* the value the image leaves in BP */
-  uint16_t mulHi;           /* the high half of the multiply's argument */
-  long b;
-  uint16_t otherSeg;        /* the segment half of the other agent */
-  undefined1 giLo;          /* the low byte of the packed gindex */
-  long *retStorage;
-  
-  if (pad != 0) {
-    retStorage = (long *)CONCAT11(other->gindex,giLo);
-    if (AgntGs[(uint)other->gindex].shortName[3] != -1) {
-      ovc41_growthForLevel(agnt,0);
-      carryIn = 0;
-      paVar3 = (agnt_t far *)LXMUL_at_(retStorage,CONCAT22(mulHi,bpArg),b);
-      paVar3 = ovc15_applyXpBonus((agnt_t far *)CONCAT22(otherSeg,other),paVar3);
-      healthPtr = (uint *)&other->health;
-      healthOld = *healthPtr;
-      *healthPtr = (int)&paVar3->x + *healthPtr;
-      *(uint *)&other->frameIndex =
-           *(int *)&other->frameIndex + carryIn + (uint)CARRY2(healthOld,(uint)paVar3);
-      ovc41_compute3((uint32_t)CONCAT22(otherSeg,other));
-    }
-  }
-  return;
-}
+  uint8_t gindex;
 
+  if (!count) {
+    return;
+  }
+  gindex = killer->gindex;
+  if (GEN_CLASS(&AgntGs[gindex]) != NO_CLASS) {
+    ENT_EXP(killer) += ovc15_applyXpBonus(killer, ovc41_xpValue(victim) * (unsigned)count);
+    ovc41_checkLevelUp(killer);
+  }
+}
 
 
 /* 6a8f:01e7 */
 
-/* Marks an agent for death: steps the animFrame back and flags the agent list changed. */
-
-void __cdecl16far ovc41_markAgentDead(agnt_t far *agnt)
-
+/* The agent's entity loses one unit. */
+void ovc41_markAgentDead(agnt_t far *agnt)
 {
-  uint8_t *animPtr;         /* &base.animFrame, decremented */
-  entity_t *peVar2;
-  
   if (DebugVerbose) {
     printf("kill 4\r");
   }
-  peVar2 = ((agnt_t far *)agnt)->entity;
-  if ((((entity_t *)peVar2)->base).animFrame != 0x0) {
-    peVar2 = ((agnt_t far *)agnt)->entity;
-    animPtr = &(((entity_t *)peVar2)->base).animFrame;
-    *animPtr = *animPtr + 0xff;
+  if (ENT_UNITS(agnt->entity) != 0) {
+    ENT_UNITS(agnt->entity)--;
   }
   AgentsChanged = 1;
-  return;
 }
-
 
 
 /* 6a8f:0229 */
 
-/* [R1] forwards to OVC41_6a8f_01e7 */
-
-void __cdecl16far OVC41_6a8f_01e7_entry(agnt_t far *agnt,uint16_t arg2)
-
+/* The agent's entity loses one unit, unless the agent is one that does not count. */
+void ovc41_killAgent(agnt_t far *agnt)
 {
-  uint16_t arg06;
-  
-  if ((agnt->flags & 0xae4) == 0) {
-    ovc41_markAgentDead((agnt_t far *)CONCAT22(arg06,agnt));
+  if ((agnt->flags & AF_NO_LOSS) == 0) {
+    ovc41_markAgentDead(agnt);
   }
-  return;
 }
-
 
 
 /* 6a8f:0246 */
 
-/* Increments the animFrame byte of the entity the agent belongs to. */
-
-void __cdecl16far ovc41_advanceAnimFrame(agnt_t far *agnt,uint16_t arg2)
-
+/* The agent's entity regains one unit. */
+void ovc41_advanceAnimFrame(agnt_t far *agnt)
 {
-  uint8_t *animPtr;         /* &base.animFrame, incremented */
-  
-  animPtr = &(((entity_t *)agnt->entity)->base).animFrame;
-  *animPtr = *animPtr + 0x1;
-  return;
+  ENT_UNITS(agnt->entity)++;
 }
 
 
-
 /* 6a8f:0256 */
-void __cdecl16far ovc41_removeAgent(uint agntIndex,int notify,uint16_t arg3)
 
+/* Remove arena agent `index`, renumbering the targets of the others.  With `notify`, when it
+   was the last agent of its entity and that entity stands in the viewed square, the entity
+   walks on. */
+void ovc41_removeAgent(int index, int notify)
 {
-  /* Re-derived from 6a8f:0256.  The entity pointer is Agnts[i].entity, loaded with `les` in the
-     original and used for y (+2), x (+0), targetX (+4), targetY (+6), destX (+8), destY (+0xa) and
-     target (+0xc).  The export rebuilt it from the two halves of the field and cast them to a near
-     entity_t*, which truncated and, for the offset half, produced segment 0. */
-  byte *targetPtr;
+  bool sharedOwner;
   entity_t far *ent;
   int owner;
-  bool sharedOwner;
-  uint i;
+  int i;
 
-  ent = Agnts[agntIndex].entity;
-  owner = Agnts[agntIndex].owner;
-  agnt_removeFromGrid(agntIndex + 1);
-  sharedOwner = false;
-  for (i = 0; (int)i < (int)(uint)AgntCount; i = i + 1) {
-    if ((i != agntIndex) && (Agnts[i].owner == owner)) {
-      sharedOwner = true;
+  ent = Agnts[index].entity;
+  owner = Agnts[index].owner;
+  agnt_removeFromGrid(index + 1);
+  sharedOwner = 0;
+  for (i = 0; i < AgntCount; i++) {
+    if (i != index && Agnts[i].owner == owner) {
+      sharedOwner = 1;
     }
-    if (Agnts[i].target != -1) {
-      if ((int)agntIndex < (int)(uint)Agnts[i].target) {
-        targetPtr = (byte *)&Agnts[i].target;
-        *targetPtr = *targetPtr + -1;
-      }
-      else if (Agnts[i].target == agntIndex) {
-        Agnts[i].target = 0xff;
+    if (Agnts[i].target != NO_TARGET) {
+      if (Agnts[i].target > index) {
+        Agnts[i].target--;
+      } else if (Agnts[i].target == index) {
+        Agnts[i].target = NO_TARGET;
       }
     }
   }
-  if ((int)(agntIndex + 1) < (int)(uint)AgntCount) {
-    _fmemmove((char far *)MK_FP(SEG_OF(Agnts),(char *)&Agnts[agntIndex].x),
-              (char far *)MK_FP(SEG_OF(Agnts),(char *)&Agnts[agntIndex + 1].x),
-              ((AgntCount - agntIndex) + -1) * 0x34);
+  if (index + 1 < AgntCount) {
+    _fmemmove(&Agnts[index], &Agnts[index + 1], (AgntCount - index - 1) * sizeof(agnt_t));
   }
-  AgntCount = AgntCount - 1;
-  if ((((notify != 0) && (!sharedOwner)) && (ent->base.y == GfxRndSeed2)) &&
-     ((GfxRndSeed - 2U <= ent->base.x && (GfxRndSeed - 2U <= ent->base.x)))) {
+  AgntCount--;
+  /* The original compares the left edge twice; the right edge is never checked. */
+  if (notify != 0 && !sharedOwner && ent->base.y == GfxRndSeed2 &&
+      (int)GfxRndSeed - 2 <= (unsigned)ent->base.x && (int)GfxRndSeed - 2 <= (unsigned)ent->base.x) {
     ent->base.destX = ent->base.targetX;
     ent->base.destY = ent->base.targetY;
-    attact_stepRandomDir((agnt_t far *)ent,(byte)ent->base.target,0,0);
+    attact_stepRandomDir(&ent->base, ent->base.target);
   }
-  return;
 }
 
 
 /* 6a8f:0422 */
 
-/* [R6] touches MenuItemEnabled */
-
-uint16_t __cdecl16far ovc41_itemNameOfs(byte menuIndex,int gfxVariant)
-
+/* The class name of the leader in menu slot `slot`: singular for a count of 1, else plural. */
+char far *ovc41_slotClassName(uint8_t slot, int count)
 {
-  byte itemFlag;
-  uint32_t itemPtr;
-  uint16_t itemStrOfs;      /* the item name's offset table entry */
-  
-  if (((uint8_t *)MenuItemEnabled)[menuIndex] == 0xff) {
-    itemStrOfs = 0x6e74;
-  }
-  else {
-    itemPtr = *(uint32_t *)((uint)((uint8_t *)MenuItemEnabled)[menuIndex] << 2);
-    itemFlag = *(byte *)((int)itemPtr + 0x2f);
-    if (gfxVariant == 1) {
-      itemStrOfs = *(uint16_t *)((uint)itemFlag * 4 + 0x123);
-    }
-    else {
-      itemStrOfs = *(uint16_t *)((uint)itemFlag * 4 + 0x107);
-    }
-  }
-  return itemStrOfs;
-}
+  uint8_t cls;
 
+  if (MenuItemEnabled[slot] == NO_SLOT) {
+    return "";
+  }
+  cls = GLeaderSheets[MenuItemEnabled[slot]]->cls;
+  if (count == 1) {
+    return GUnitDescriptions[CLASS_SINGULAR + cls];
+  }
+  return GUnitDescriptions[CLASS_PLURAL + cls];
+}
 
 
 /* 6a8f:04a9 */
 
-/* Returns "is" for a count of 1 and "are" otherwise (verb agreement for formatted strings). */
-
-char * __cdecl16far ovc41_isAre(int count)
-
+char far *ovc41_isAre(int count)
 {
-  char *verbStr;            /* "is" or "are" */
-  
-  if (count == 1) {
-    verbStr = (char *)"is";
-  }
-  else {
-    verbStr = (char *)"are";
-  }
-  return verbStr;
+  return count != 1 ? "are" : "is";
 }
-
 
 
 /* 6a8f:04c0 */
 
-/* Builds the party's unit-status summary (count, recruiting, training and building percentages). */
-
-void __cdecl16far ovc41_unitStatusText(byte menuIndex)
-
+/* Show the arena summary of the leader in menu slot `slot` in the text line. */
+void ovc41_unitStatusText(uint8_t slot)
 {
-  char *isAreText;
-  char *statusText;
-  uint16_t *itemPtr;
-  uint16_t agntSeg;
-  uint16_t dst;
-  uint agntIdx;
+  uint8_t building;
+  uint8_t training;
+  uint8_t recruiting;
+  char text[120];
   int count;
-  far_t pctOut;
-  far_t remainderOut;
-  ulong packedValue;
-  far_t partOut;
-  uint32_t screenAddr;
-  static char msg[64];   /* DGROUP-backed formatting buffer */
-  uint8_t part;
-  uint8_t remainder;
-  uint8_t pct;
-  
-  agntSeg = 0x2410;
-  if (((uint8_t *)MenuItemEnabled)[menuIndex] != 0xff) {
+  unsigned i;
+
+  if (MenuItemEnabled[slot] != NO_SLOT) {
     count = 0;
-    for (agntIdx = 0; agntIdx < AgntCount; agntIdx = agntIdx + 1) {
-      agntSeg = SEG_OF(Agnts);
-      if (((uint8_t *)MenuItemEnabled)[menuIndex] ==
-          AGNT_FIELD(Agnts[agntIdx].entity, base.entity, 3)) {
-        count = count + 1;
+    for (i = 0; i < AgntCount; i++) {
+      if (MenuItemEnabled[slot] == ENT_PARTY(Agnts[i].entity)) {
+        count++;
       }
     }
-    partOut.seg = (uint16_t)_SS;
-    partOut.ofs = (uint16_t)&part;
-    remainderOut.seg = (uint16_t)_SS;
-    remainderOut.ofs = (uint16_t)&remainder;
-    pctOut.seg = (uint16_t)_SS;
-    pctOut.ofs = (uint16_t)&pct;
-    attact_cursorWeights(CONCAT11((char)((uint)&pct >> 8),menuIndex),pctOut,remainderOut,partOut);
-    screenAddr = CONCAT22(0xa000,(uint)pct);
-    packedValue = (ulong)CONCAT12(remainder,(uint)part);
-    isAreText = ovc41_isAre(count);
-    itemPtr = (uint16_t *)((uint)((uint8_t *)MenuItemEnabled)[menuIndex] * 4);
-    dst = _DS;
-    ovc41_pluralSuffix(count);
-    statusText = stsprintf(msg,(char *)CONCAT22(0x6e86,_SS),
-                           (char *)CONCAT22(count,(char *)0x26510),agntSeg,dst);
-    drawTextAt(statusText,dst,0);
+    attact_cursorWeights(slot, &building, &training, &recruiting);
+    drawTextAt(stsprintf(text,
+                         "The %d unit%s loyal to %s %s %d%% recruiting, %d%% training, and %d%% building.",
+                         count, ovc41_pluralSuffix(count),
+                         GLeaderSheets[MenuItemEnabled[slot]]->nameText, ovc41_isAre(count),
+                         recruiting, training, building),
+               VGA_SEG);
   }
-  return;
 }
-
 
 
 /* 6a8f:05ad */
 
-/* [R6] touches DebugVerbose */
-
-void __cdecl16far ovc41_debugDumpGrids(void)
-
+/* Debug: draw the two arena occupancy grids at the bottom of the screen. */
+void ovc41_debugDumpGrids(void)
 {
-  int col;
   int row;
-  
+  int col;
+
   if (DebugVerbose) {
-    for (row = 0; row < 10; row = row + 1) {
-      for (col = 0; col < 0x69; col = col + 1) {
-        *(char *)(row * 0x140 + col + -0x1280) = AgntArrayA[row][col] + '@';
+    for (row = 0; row < 10; row++) {
+      for (col = 0; col < 0x69; col++) {
+        ((char far *)MK_FP(VGA_SEG, row * 320))[col - 0x1280] = AgntArrayA[row][col] + '@';
       }
     }
-    for (row = 0; row < 10; row = row + 1) {
-      for (col = 0; col < 0x69; col = col + 1) {
-        *(char *)(row * 0x140 + col + -0x120d) = AgntArrayB[row][col] + '@';
+    for (row = 0; row < 10; row++) {
+      for (col = 0; col < 0x69; col++) {
+        ((char far *)MK_FP(VGA_SEG, row * 320 + 190 * 320))[col + 115] = AgntArrayB[row][col] + '@';
       }
     }
   }
-  return;
 }
-
 
 
 /* 6a8f:063f */
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
-/* Applies the combat outcome to an agent: sets the dead state or restores its strength and timer.
-    */
-
-uint __cdecl16far ovc41_settleAgentCombat(agnt_t far *a,agnt_t far *b,uint16_t arg3)
-
+/* Agent `victim` falls (by the hand of `attacker`, which may be NULL): the attacker's entity
+   gets the experience, the victim goes down (for good when it was its entity's last unit or
+   its kind dies outright, else only knocked down) and its entity loses a unit.  Returns
+   whether the entity lost a unit; 0 if the victim had already fallen. */
+bool ovc41_defeatAgent(agnt_t far *attacker, agnt_t far *victim)
 {
-  uint axHi;              /* the high byte the image holds in AX at entry */
-  uint retVal;              /* the packed value every return path produces */
-  int ownerOfs;
-  byte ofsHi;
-  agnt_t far *agnt;
-  
-  agnt = (agnt_t far *)b;
-  if (agnt->combatState == 0x2) {
-    retVal = axHi & 0xff00;
+  if (victim->combatState == COMBAT_FALLEN) {
+    return 0;
   }
-  else {
-    if ((a != (agnt_t far *)0x0) && (((agnt_t far *)a)->gdata->ai == ((agnt_t far *)a)->faction)) {
-      ovc41_compute4(*(agnt_t far **)&agnt->entity,(byte)*(uint16_t *)((int)&agnt->entity + 2),1,*(agnt_t far **)&((agnt_t far *)a)->entity,0,0,0,0);
-    }
-    if (((((((entity_t *)agnt->entity)->base).animFrame == 0x0) ||
-         ((uint)(((entity_t *)agnt->entity)->base).animFrame % 0x10 == 1)) ||
-        ((agnt->flags & 0xae4) != 0)) || ((((agntG_t far *)agnt->gdata)->flags2 & 4) != 0)) {
-      agnt->strength = 0x0;
-      agnt->timer = 0xa;
-      agnt->combatState = 0x2;
-      agnt->targetY = 0;
-    }
-    else {
-      agnt->strength = ((agntG_t far *)agnt->gdata)->strength;
-      agnt->timer = 0x6;
-      agnt->combatState = 0x1;
-      agnt->targetY = 0;
-    }
-    agnt_resetRecord(agnt);
-    ownerOfs = agnt->owner * 0x37;
-    ofsHi = (byte)((uint)ownerOfs >> 8);
-    ovc25_attackingNotice(*(byte *)((int)Entities + ownerOfs + 0x1a));
-    if ((agnt->flags & 0xae4) == 0) {
-      ovc41_markAgentDead(b);
-      retVal = CONCAT11(ofsHi,1);
-    }
-    else {
-      retVal = (uint)ofsHi << 8;
-    }
+  if (attacker != NULL && attacker->gdata->ai == attacker->faction) {
+    ovc41_awardKillXp(&victim->entity->base, 1, &attacker->entity->base);
   }
-  return retVal;
+  if (!ENT_UNITS(victim->entity) || ENT_UNITS(victim->entity) % 16 == 1 ||
+      (victim->flags & AF_NO_LOSS) != 0 || (victim->gdata->flags2 & G2_DIES_OUTRIGHT) != 0) {
+    victim->strength = 0;
+    victim->timer = 10;
+    victim->combatState = COMBAT_FALLEN;
+    victim->targetY = 0;
+  } else {
+    victim->strength = victim->gdata->strength;
+    victim->timer = 6;
+    victim->combatState = COMBAT_HIT;
+    victim->targetY = 0;
+  }
+  agnt_resetRecord(victim);
+  ovc25_attackingNotice(ENT_PARTY(&Entities[victim->owner]));
+  if ((victim->flags & AF_NO_LOSS) == 0) {
+    ovc41_markAgentDead(victim);
+    return 1;
+  }
+  return 0;
 }
-
 
 
 /* 6a8f:076f */
 
-/* [R4] calls ovr_play_sfxU */
-
-void __cdecl16far ovc41_flagAgents(void)
-
+/* Debug: turn the first agent that is not stone yet to stone. */
+void ovc41_debugStoneAgent(void)
 {
-  uint *flagsPtr;           /* &Agnts[i].flags, for the read-modify-write */
-  uint16_t unk;
-  int agntIdx;              /* 0 .. AgntCount */
+  int i;
 
-  if (AgntFlag1) {
-    for (agntIdx = 0; agntIdx < (int)(uint)AgntCount; agntIdx = agntIdx + 1) {
-      if ((Agnts[agntIdx].flags & 0x800) == 0) {
-        OVC41_6a8f_01e7_entry((agnt_t far *)&Agnts[agntIdx].x,SEG_OF(Agnts));
-        flagsPtr = (uint *)&Agnts[agntIdx].flags;
-        *flagsPtr = *flagsPtr | 0x800;
-        unk = audio_panFromX((agnt_t far *)&Agnts[agntIdx].x,SEG_OF(Agnts));
-        play_sfxU(0x1b,0,unk,0,0);
-        attact_markCursorEntities();
-        return;
-      }
+  if (!AgntFlag1) {
+    return;
+  }
+  for (i = 0; i < AgntCount; i++) {
+    if ((Agnts[i].flags & AF_STONED) == 0) {
+      ovc41_killAgent(&Agnts[i]);
+      Agnts[i].flags |= AF_STONED;
+      play_sfxU(0x1B, 0, audio_panFromX(&Agnts[i].x));
+      attact_markCursorEntities();
+      return;
     }
   }
-  return;
 }
 
 
-
 /* 6a8f:0807 */
-void __cdecl16far ovc41_paralyzeNearbyAgents(int agntIndex)
 
+/* Agent `index`, if its kind explodes, deals 6d6 to every other agent within 50 columns
+   (half on a successful save). */
+void ovc41_blastNearbyAgents(int index)
 {
-  /* Re-derived: when the agent's gdata has flag 4 set, every other agent within 0x31 columns
-     is struck - a 6d6 roll, halved when the to-hit test succeeds - and handed to
-     ovc41_textParalyzed for both this agent and the target. */
-  byte diceRoll;
-  agnt_t far *agntBase;
-  uint dx;
-  uint dxSign;
-  int hitResult;
-  int otherIdx;
-  uint rollVal;
-  entity_t *agntPtr;
+  agnt_t far *agnt;
+  int i;
+  int damage;
 
-  agntBase = (agnt_t far *)&Agnts[agntIndex].x;
-  agntPtr = (agnt_t far *)MK_FP(SEG_OF(Agnts),agntBase);
-  if ((((agntG_t far *)agntBase->gdata)->flags2 & 4) != 0) {
-    for (otherIdx = 0; otherIdx < (int)(uint)AgntCount; otherIdx = otherIdx + 1) {
-      if ((otherIdx != agntIndex) &&
-         (dx = agntPtr->base.x - Agnts[otherIdx].x, dxSign = (int)dx >> 0xf,
-         (int)((dx ^ dxSign) - dxSign) < 0x32)) {
-        diceRoll = manage_rollDice('\x06','\x06');
-        rollVal = (uint)diceRoll;
-        hitResult = ovc27_rollToHitEntity(CONCAT22(SEG_OF(Agnts),otherIdx * 0x34),1);
-        if ((char)hitResult != '\0') {
-          rollVal = (int)rollVal >> 1;
+  agnt = &Agnts[index];
+  if (agnt->gdata->flags2 & G2_DIES_OUTRIGHT) {
+    for (i = 0; i < AgntCount; i++) {
+      if (i != index && abs(agnt->x - Agnts[i].x) < 50) {
+        damage = manage_rollDice(6, 6);
+        if (ovc27_rollToHitEntity(&Agnts[i], 1)) {
+          damage >>= 1;
         }
-        ovc41_textParalyzed((agnt_t far *)MK_FP(SEG_OF(Agnts),agntBase),
-                            (agnt_t far *)MK_FP(SEG_OF(Agnts),
-                                               (agnt_t far *)&Agnts[otherIdx].x),rollVal,0,0,0);
+        ovc41_applyDamage(agnt, &Agnts[i], damage);
       }
     }
   }
-  return;
 }
 
 
 /* 6a8f:08c2 */
 
-/* [R6] touches xOfs */
-
-void __cdecl16far ovc41_placeTargetOf(int agntIndex)
-
+/* Place the target of agent `index` in front of it, at a distance that shrinks with the
+   number of exchanges (targetY), clamped to the arena. */
+void ovc41_placeTargetOf(int index)
 {
-  uint targetIdx;
-  far_t dst;
-  int xDir;                 /* the target's y, clamped to 3, indexes the offsets */
-  uint8_t xOfs;
-  
-  dst.seg = _SS;
-  dst.ofs = (uint16_t)&xOfs;
-  memcpy((char *)(dst).ofs, (char *)(far_from_u32((uint32_t)(0x24106e00))).ofs, (8));
-  targetIdx = (uint)Agnts[agntIndex].target;
-  xDir = Agnts[agntIndex].targetY;
-  if (2 < xDir) {
-    xDir = 3;
-  }
-  if (Agnts[agntIndex].level == '\0') {
-    Agnts[targetIdx].x = Agnts[agntIndex].x + *(int *)(&xOfs + xDir * 2);
-  }
-  else {
-    Agnts[targetIdx].x = Agnts[agntIndex].x - *(int *)(&xOfs + xDir * 2);
-  }
-  if (0xd2 < Agnts[targetIdx].x) {
-    Agnts[targetIdx].x = 0xd2;
-  }
-  if (Agnts[targetIdx].x < 0) {
-    Agnts[targetIdx].x = 0;
-  }
-  Agnts[targetIdx].y = Agnts[agntIndex].y;
-  AGNT_FIELD(&Agnts[targetIdx], targetX, 1) = 0;
-  AGNT_FIELD(&Agnts[targetIdx], targetX, 0) = 0;
-  return;
-}
+  int distance[4] = { 0x36, 0x27, 0x1D, 0x10 };
+  int step;
+  int target;
 
+  target = Agnts[index].target;
+  step = Agnts[index].targetY;
+  if (step >= 3) {
+    step = 3;
+  }
+  if (!AGNT_FACES_LEFT(&Agnts[index])) {
+    Agnts[target].x = Agnts[index].x + distance[step];
+  } else {
+    Agnts[target].x = Agnts[index].x - distance[step];
+  }
+  if (Agnts[target].x > ARENA_MAX_X) {
+    Agnts[target].x = ARENA_MAX_X;
+  }
+  if (Agnts[target].x < 0) {
+    Agnts[target].x = 0;
+  }
+  Agnts[target].y = Agnts[index].y;
+  AGNT_FIELD(&Agnts[target], targetX, 1) = 0;
+  AGNT_FIELD(&Agnts[target], targetX, 0) = 0;
+}
 
 
 /* 6a8f:0a45 */
 
-/* [R7] body shape: compute */
-
-uint16_t __cdecl16far ovc41_compute6(byte rank,uint8_t level)
-
+/* The 2d6 roll a turner of `level` needs to turn undead of `rank`. */
+uint8_t ovc41_turnUndeadTarget(uint8_t rank, uint8_t level)
 {
-  byte baseRank;
-  uint16_t packed;
-  undefined1 packHi;
-  
-  baseRank = agnt_compute14(level);
-  if (baseRank + 2 < (uint)rank) {
-    packed = CONCAT11((char)(baseRank + 2 >> 8),0xd);
-  }
-  else if (baseRank + 2 == (uint)rank) {
-    packed = CONCAT11((char)(baseRank + 2 >> 8),0xb);
-  }
-  else {
-    packHi = (undefined1)(baseRank + 1 >> 8);
-    if (baseRank + 1 == (uint)rank) {
-      packed = CONCAT11(packHi,9);
-    }
-    else if (baseRank == rank) {
-      packed = CONCAT11(packHi,7);
-    }
-    else {
-      packed = CONCAT11(packHi,2);
-    }
-  }
-  return packed;
-}
+  uint8_t base;
 
+  base = agnt_compute14(level);
+  if (base + 2 < rank) {
+    return 13;
+  }
+  if (base + 2 == rank) {
+    return 11;
+  }
+  if (base + 1 == rank) {
+    return 9;
+  }
+  if (base == rank) {
+    return 7;
+  }
+  return 2;
+}
 
 
 /* 6a8f:0aa7 */
 
-/* Rolls 2d6/3d6/4d6 depending on the margin between the value and its target. */
-
-void __cdecl16far ovc41_rollStatDice(byte rank,uint8_t level)
-
+/* Roll how many levels of undead of `rank` a turner of `level` turns: 2d6, 3d6 or 4d6 the
+   further the turner is above the undead. */
+uint8_t ovc41_rollTurnedLevels(uint8_t rank, uint8_t level)
 {
-  byte rankVal;             /* ovr_agnt_compute14's rank byte */
-  
-  rankVal = agnt_compute14(level);
-  if (rankVal + 1 < rank + 0xf) {
-    if (rankVal + 1 < rank + 10) {
-      manage_rollDice('\x02','\x06');
-    }
-    else {
-      manage_rollDice('\x03','\x06');
-    }
-  }
-  else {
-    manage_rollDice('\x04','\x06');
-  }
-  return;
-}
+  uint8_t base;
 
+  base = agnt_compute14(level);
+  if (rank + 15 <= base + 1) {
+    return manage_rollDice(4, 6);
+  }
+  if (rank + 10 <= base + 1) {
+    return manage_rollDice(3, 6);
+  }
+  return manage_rollDice(2, 6);
+}
 
 
 /* 6a8f:0b0a */
 
-/* [R7] body shape: compute */
-
-int __cdecl16far ovc41_compute8(byte rank,uint8_t level)
-
+/* Whether a turner of `level` destroys (rather than turns) undead of `rank`. */
+bool ovc41_canDestroyUndead(uint8_t rank, uint8_t level)
 {
-  byte baseRank;
-  byte packHi;
-  int retVal;               /* the packed value every return path produces */
-  
-  baseRank = agnt_compute14(level);
-  packHi = (byte)(rank + 4 >> 8);
-  if (baseRank + 1 < rank + 4) {
-    retVal = (uint)packHi << 8;
-  }
-  else {
-    retVal = CONCAT11(packHi,1);
-  }
-  return retVal;
-}
+  uint8_t base;
 
+  base = agnt_compute14(level);
+  if (rank + 4 <= base + 1) {
+    return 1;
+  }
+  return 0;
+}
 
 
 /* 6a8f:0b39 */
 
-/* Rolls the turn-undead attempt and reports its result. */
-
-int __cdecl16far ovc41_turnUndeadNotice(agnt_t far *agnt)
-
+/* Carry out the turn-undead attempt `agnt` has pending against its target's kind: every
+   enemy undead of that rank or lower, up to the rolled number of levels, is turned or
+   destroyed.  Returns 1 if the attempt was made (it takes the agent's turn). */
+bool ovc41_turnUndead(agnt_t far *agnt)
 {
-  /* Re-derived from 6a8f:0b39 (1160 bytes).  Clears the agent's health and its "2" flag, then rolls
-     2d6 against the target's rank ladder: on a success the target is reported as turned, otherwise
-     every enemy within range loses a level per hit until the budget runs out.
-
-     The agent, `gdata` and `entity` chains are three chained far loads in the original
-     (`les bx,es:[bx+0x1d]` then `mov al,es:[bx+0x42]`), so the field accesses below are direct struct
-     reads.  The export truncated those pointers through `uint32_t` locals and `(int)` casts.
-
-     Every exit writes only AL and the caller reads the low byte, so the returns are plain 0 / 1.
-
-     The argument lists of agnt_statusText / usesStshRealloc / stsprintf / uiNotify / play_sfxU are
-     kept exactly as exported: their push sequences here are interleaved with buffer setup that is not
-     yet established, so they are not reinterpreted. */
-  uint *flagsWord;
-  char diceRoll;
-  uint16_t diceTarget;
-  uint8_t *allocPtr;
-  uint levelBudget;
-  char *textPtr;
-  uint16_t roll;
-  uint16_t notifyValue;
-  uint32_t extraArg;
-  uint8_t text;
-  static char msg[64];   /* DGROUP-backed formatting buffer */
-  byte targetRank;
-  byte hitCount;
-  char spotResult;
-  char attacksLeft;
+  uint8_t units;
+  bool destroy;
+  uint8_t turned;
+  uint8_t rank;
+  agnt_t far *target;
+  char text[80];
+  char name[80];
   int i;
+  int levels;
 
-  textPtr = (char *)SEG_OF(agnt);
-  if ((agnt->flags & 2) == 0) {
+  if ((agnt->flags & AF_TURN_UNDEAD) == 0) {
     return 0;
   }
-  agnt->health = 0x0;
-  agnt->flags = agnt->flags & 0xfffd;
-  if (agnt->target == 0xff) {
+  agnt->health = 0;
+  agnt->flags &= ~AF_TURN_UNDEAD;
+  if (agnt->target == NO_TARGET) {
     return 0;
   }
-  targetRank = Agnts[agnt->target].gdata->rank;
-  if (targetRank == 0) {
+  target = &Agnts[agnt->target];
+  rank = target->gdata->rank;
+  if (!rank) {
     return 0;
   }
-  diceRoll = manage_rollDice('\x02','\x06');
-  roll = (uint16_t)(uint8_t)diceRoll;
-  diceTarget = ovc41_compute6(Agnts[agnt->target].gdata->rank,
-                              agnt->entity->base.level);
-  if ((byte)roll < (byte)diceTarget) {
-    textPtr = agnt_statusText(agnt,(char *)CONCAT13((char)((uint)&text >> 8),
-                                                        CONCAT12((char)&text,textPtr)),0);
-    allocPtr = ovc15_copyTextCapitalized(textPtr,roll,0,0,0,0,0,0);
-    textPtr = stsprintf(msg,(char *)CONCAT22(0x6ed6,_SS),
-                            (char *)CONCAT13((char)((uint)allocPtr >> 8),
-                                             CONCAT12((char)allocPtr,0x2410)),(char)allocPtr,roll
-                           );
-    uiNotify(textPtr,roll,0);
+  if (manage_rollDice(2, 6) < ovc41_turnUndeadTarget(target->gdata->rank, agnt->entity->base.level)) {
+    uiNotify(stsprintf(text, "%s fails to turn.",
+                       ovc15_copyTextCapitalized(agnt_statusText(agnt, name))),
+             GSavedBlitSeg);
     agnt_resetRecord(agnt);
     return 1;
   }
-  targetRank = Agnts[agnt->target].gdata->rank;
-  levelBudget = (uint)targetRank;
-  ovc41_rollStatDice(targetRank,agnt->entity->base.level);
-  levelBudget = levelBudget & 0xff;
-  spotResult = (char)ovc41_compute8(Agnts[agnt->target].gdata->rank,
-                                    agnt->entity->base.level);
-  hitCount = 0;
-  i = 0;
-  while ((i < (int)(uint)AgntCount && (levelBudget != 0))) {
-    if (((Agnts[i].gdata->rank != '\0') &&
-        ((((Agnts[i].faction != agnt->faction &&
-           ((Agnts[i].flags & 4) == 0)) &&
-          (Agnts[i].combatState == '\0')) &&
-         ((hitCount == 0 ||
-          ((int)(uint)Agnts[i].entity->base.level <= (int)levelBudget)))))) &&
-       (Agnts[i].gdata->rank <= targetRank)) {
-      if ((Agnts[i].flags & 0xae4) == 0) {
-        attacksLeft = (char)Agnts[i].entity->base.animFrame;
+  levels = ovc41_rollTurnedLevels(target->gdata->rank, agnt->entity->base.level);
+  destroy = ovc41_canDestroyUndead(target->gdata->rank, agnt->entity->base.level);
+  turned = 0;
+  for (i = 0; i < AgntCount && levels != 0; i++) {
+    /* an enemy undead, not turned or fighting yet, of the target's rank or lower (and,
+       after the first, of no more levels than are left) */
+    if (Agnts[i].gdata->rank != 0 && Agnts[i].faction != agnt->faction &&
+        (Agnts[i].flags & AF_TURNED) == 0 && !Agnts[i].combatState &&
+        (!turned || Agnts[i].entity->base.level <= levels) && Agnts[i].gdata->rank <= rank) {
+      if (Agnts[i].flags & AF_NO_LOSS) {
+        units = 1;
+      } else {
+        units = ENT_UNITS(Agnts[i].entity);
       }
-      else {
-        attacksLeft = '\x01';
-      }
-      while ((attacksLeft != '\0' && (levelBudget != 0))) {
-        if (spotResult == '\0') {
-          OVC41_6a8f_01e7_entry((agnt_t far *)&Agnts[i].x,0);
+      while (units != 0 && levels != 0) {
+        if (destroy) {
+          ovc41_defeatAgent(agnt, &Agnts[i]);
+        } else {
+          ovc41_killAgent(&Agnts[i]);
           AGNT_FIELD(&Agnts[i], targetX, 0) = 0;
           AGNT_FIELD(&Agnts[i], targetX, 1) = 0;
-          flagsWord = (uint *)&Agnts[i].flags;
-          *flagsWord = *flagsWord | 4;
-          Agnts[i].combatState = 1;
+          Agnts[i].flags |= AF_TURNED;
+          Agnts[i].combatState = COMBAT_HIT;
           Agnts[i].targetY = 0;
           Agnts[i].timer = 5;
-          agnt_resetRecord((agnt_t far *)&Agnts[i].x);
+          agnt_resetRecord(&Agnts[i]);
         }
-        else {
-          ovc41_settleAgentCombat(agnt,(agnt_t far *)MK_FP(SEG_OF(Agnts),(agnt_t far *)&Agnts[i].x),0);
+        turned++;
+        if (Agnts[i].entity->base.level <= levels) {
+          levels -= Agnts[i].entity->base.level;
+        } else {
+          levels = 0;
         }
-        hitCount = hitCount + 1;
-        if ((int)levelBudget < (int)(uint)Agnts[i].entity->base.level) {
-          levelBudget = 0;
-        }
-        else {
-          levelBudget = levelBudget - Agnts[i].entity->base.level;
-        }
-        attacksLeft = attacksLeft + -1;
+        units--;
       }
     }
-    notifyValue = SEG_OF(Agnts);
-    i = i + 1;
   }
-  if (hitCount == 0) {
-    textPtr = agnt_statusText(agnt,(char *)CONCAT13((char)((uint)&text >> 8),
-                                                        CONCAT12((char)&text,textPtr)),0);
-    allocPtr = ovc15_copyTextCapitalized(textPtr,notifyValue,0,0,0,0,0,0);
-    textPtr = stsprintf(msg,(char *)CONCAT22(0x6ee8,_SS),
-                            (char *)CONCAT13((char)((uint)allocPtr >> 8),
-                                             CONCAT12((char)allocPtr,0x2410)),(char)allocPtr,
-                            notifyValue);
-    uiNotify(textPtr,notifyValue,0);
-  }
-  else {
-    if (spotResult == '\0') {
-      extraArg = CONCAT22(GSavedBlitSeg,(uint)hitCount);
-      textPtr = agnt_statusText(agnt,(char *)CONCAT22(&text,textPtr),0);
-      allocPtr = ovc15_copyTextCapitalized(textPtr,(char)notifyValue,extraArg,0,0,0,0,0);
-      textPtr = stsprintf(msg,(char *)CONCAT22(0x6f0f,_SS),
-                              (char *)CONCAT22(allocPtr,(char *)0x26510),(char)notifyValue
-                             );
-      uiNotify(textPtr,notifyValue,0);
+  if (!turned) {
+    uiNotify(stsprintf(text, "%s cannot turn.",
+                       ovc15_copyTextCapitalized(agnt_statusText(agnt, name))),
+             GSavedBlitSeg);
+  } else {
+    if (destroy) {
+      uiNotify(stsprintf(text, "%s destroys %d undead.",
+                         ovc15_copyTextCapitalized(agnt_statusText(agnt, name)), turned),
+               GSavedBlitSeg);
+    } else {
+      uiNotify(stsprintf(text, "%s turns %d undead.",
+                         ovc15_copyTextCapitalized(agnt_statusText(agnt, name)), turned),
+               GSavedBlitSeg);
     }
-    else {
-      extraArg = CONCAT22(GSavedBlitSeg,(uint)hitCount);
-      textPtr = agnt_statusText(agnt,(char *)CONCAT22(&text,textPtr),0);
-      allocPtr = ovc15_copyTextCapitalized(textPtr,(char)notifyValue,extraArg,0,0,0,0,0);
-      textPtr = stsprintf(msg,(char *)CONCAT22(0x6ef8,_SS),
-                              (char *)CONCAT22(allocPtr,(char *)0x26510),(char)notifyValue
-                             );
-      uiNotify(textPtr,notifyValue,0);
-    }
-    notifyValue = audio_panFromX(agnt,0);
-    play_sfxU(0x3b,0,notifyValue,0,0);
+    play_sfxU(SFX_HEAL, 0, audio_panFromX(&agnt->x));
   }
   agnt_resetRecord(agnt);
   return 1;
 }
 
 
-
 /* 6a8f:0fc1 */
 
-/* Formats the "Building %d %s." notice. */
-
-void __cdecl16far ovc41_buildingNotice(char delta)
-
+/* Debug: change the type of the building in the viewed square by `delta`. */
+void ovc41_debugCycleBuilding(char delta)
 {
-  int unitIdx;
-  char *msg;
-  uint16_t unitsSeg;
-  static char text[64];   /* DGROUP-backed formatting buffer */
-  byte newType;              /* the building type after the delta */
-  
-  unitIdx = ((short (*) [148] [60])GUnitGrid)[-1][GfxRndSeed + 0x93][GfxRndSeed2];
-  if (0xf7 < unitIdx) {
-    unitsSeg = (uint16_t)((ulong)GUnits >> 0x10);
-    newType = (GUnits + unitIdx)->bldType + delta;
-    if (0xf7 < newType) {
-      newType = 0;
-    }
-    (GUnits + unitIdx)->bldType = newType;
-    constr_flushDirtyRects();
-    msg = stsprintf(text,(char *)CONCAT22(0x6f23,_SS),
-                        (char *)(ulong)CONCAT12(newType,(char *)0x26510),
-                        BLD_WORD(&BuildingTypes[newType], name, 0),
-                        BLD_WORD(&BuildingTypes[newType], name, 2));
-    asm { mov unitsSeg,dx };
-    say(msg,unitsSeg);
-  }
-  return;
-}
+  char text[80];
+  uint8_t type;
+  int unit;
 
+  unit = (*(GUnitGrid + GfxRndSeed - 1))[GfxRndSeed2];
+  if (unit >= FIRST_BUILDING_UNIT) {
+    type = GUnits[unit].bldType;
+    type += delta;
+    if (type >= BUILDING_TYPES) {
+      type = 0;
+    }
+    GUnits[unit].bldType = type;
+    constr_flushDirtyRects();
+    say(stsprintf(text, "Building %d %s.", type, BuildingTypes[type].name));
+  }
+}
 
 
 /* 6a8f:108a */
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
-
-void __cdecl16far dbgPromoteEnemy(void)
-
+/* Debug: change the kind of every entity in the viewed square to the next one. */
+void dbgCycleEntityKind(void)
 {
-  char *lvlPtr;             /* &Entities[i] + 0xd, the level byte */
-  char *msg;
-  uint16_t i;
-  uint16_t entSeg;          /* the segment of Entities, moved through DX */
-  char buf [80];
-  
-  for (i = 0; i < EntityCount; i = i + 1) {
-    entSeg = (uint16_t)((ulong)Entities >> 0x10);
-    if (((GfxRndSeed - 2U <= *(uint *)((entity_t far *)Entities + i)) &&
-        (*(uint *)((entity_t far *)Entities + i) <= GfxRndSeed + 1U)) &&
-       (((entity_t far *)Entities)[i].base.y == GfxRndSeed2)) {
-      lvlPtr = (char *)((uint8_t *)&(Entities)[i] + 0xd);
-      *lvlPtr = *lvlPtr + '\x01';
-      entSeg = (uint16_t)((ulong)Entities >> 0x10);
-      if (0x29 < (Entities)[i].base.gindex) {
-        (Entities)[i].base.gindex = 0;
+  char text[80];
+  unsigned i;
+
+  for (i = 0; i < EntityCount; i++) {
+    if ((int)GfxRndSeed - 2 <= (unsigned)Entities[i].base.x &&
+        (int)GfxRndSeed + 1 >= (unsigned)Entities[i].base.x &&
+        Entities[i].base.y == GfxRndSeed2) {
+      Entities[i].base.gindex++;
+      if (Entities[i].base.gindex >= AGENT_KINDS) {
+        Entities[i].base.gindex = 0;
       }
-      msg = stsprintf((char far *)buf,(char far *)(char *)(dgroupStrings_7144 + 0xBC),
-                          AgntGs[(Entities)[i].base.gindex].name);
-      asm { mov entSeg,dx };
-      say(msg,entSeg);
+      say(stsprintf(text, "Enemy %s.", AgntGs[Entities[i].base.gindex].name));
     }
   }
   TextBlitFlag = 0;
-  AgntFlag1 = false;
-  ovc41_teardownGame('\x01');
-  return;
+  AgntFlag1 = 0;
+  ovc41_redrawGameScreen(1);
 }
-
 
 
 /* 6a8f:11d2 */
 
-/* [R4] calls ovr_agnt_clear */
-
-void __cdecl16far ovc41_teardownGame(char playSound)
-
+/* Redraw the whole game screen: the map (or the arena), the side panel and the toolbar. */
+void ovc41_redrawGameScreen(char playSound)
 {
-  bool arenaRes;            /* ovr_draw_textArena's verdict */
-  int menuIndex;
-  
+  int row;
+
   draw_freeRingBuffers();
   stop_audio();
-  if (((playSound != '\0') && (CFG_Sfx != '1')) && (CFG_Sfx != '4')) {
-    play_sfx(6,0,0);
+  if (playSound && CFG_Sfx != '1' && CFG_Sfx != '4') {
+    play_sfx(6, 0);
   }
   unit_markVisibility();
   GOngoingBattle = GBattleMode;
-  if (GBattleMode == '\0') {
-    arenaRes = draw_textArena();
-    if (!arenaRes) {
-      GOngoingBattle = '\x01';
+  if (!GOngoingBattle) {
+    if (!draw_textArena()) {
+      GOngoingBattle = 1;
     }
   }
   ovc28_drawButtons();
   gfxInitRand();
-  GGameState = 9;
-  if (DebugVerbose != false) {
-    printf("%d \r",GGameState);
-  }
+  SET_GAME_STATE(9);
   resetTextBlitCycle();
-  GGameState = 10;
-  if (DebugVerbose != false) {
-    printf("%d \r",GGameState);
-  }
+  SET_GAME_STATE(10);
   agnt_clear();
-  GGameState = 0xb;
-  if (DebugVerbose != false) {
-    printf("%d \r",GGameState);
-  }
+  SET_GAME_STATE(11);
   constr_drawBuildScreen();
-  GGameState = 0xc;
-  if (DebugVerbose != false) {
-    printf("%d \r",GGameState);
-  }
+  SET_GAME_STATE(12);
   attact_findSquareRecord();
-  GGameState = 0xd;
-  if (DebugVerbose != false) {
-    printf("%d \r",GGameState);
-  }
-  TextBlitDstSeg = 0xa000;
-  if (GameRunning == false) {
-    for (menuIndex = 0; menuIndex < 5; menuIndex = menuIndex + 1) {
-      draw_menuRowPanel(menuIndex);
-      draw_menuRowBar(menuIndex,0xa000);
+  SET_GAME_STATE(13);
+  TextBlitDstSeg = VGA_SEG;
+  if (!GameRunning) {
+    for (row = 0; row <= MENU_ROWS - 1; row++) {
+      draw_menuRowPanel(row);
+      draw_menuRowBar(row, VGA_SEG);
     }
-    GGameState = 0xe;
-    if (DebugVerbose != false) {
-      printf("%d \r",GGameState);
-    }
+    SET_GAME_STATE(14);
   }
-  GGameState = 0xf;
-  if (DebugVerbose != false) {
-    printf("%d \r",GGameState);
-  }
+  SET_GAME_STATE(15);
   ovc18_showLeaderView();
-  GGameState = 0x10;
-  if (DebugVerbose != false) {
-    printf("%d \r",GGameState);
-  }
+  SET_GAME_STATE(16);
   ovc41_initIndexPerms();
-  GGameState = 0x11;
-  if (DebugVerbose != false) {
-    printf("%d \r",GGameState);
-  }
-  if (trianglesShown == '\0') {
+  SET_GAME_STATE(17);
+  if (!trianglesShown) {
     ovc41_removeIndexPerm(8);
   }
-  GGameState = 0x12;
-  if (DebugVerbose != false) {
-    printf("%d \r",GGameState);
-  }
-  GGameState = 0x13;
-  if (DebugVerbose != false) {
-    printf("%d \r",GGameState);
-  }
+  SET_GAME_STATE(18);
+  SET_GAME_STATE(19);
   draw_toolbarLabels();
-  GGameState = 0x14;
-  if (DebugVerbose != false) {
-    printf("%d \r",GGameState);
-  }
-  if ((GPaused != '\0') && (GOngoingBattle == '\0')) {
+  SET_GAME_STATE(20);
+  if (GPaused && !GOngoingBattle) {
     update_pause_button();
   }
-  return;
 }
-
 
 
 /* 6a8f:1520 */
 
-/* Clears the agents, redraws the five menu bars and opens the leader view. */
-
-void __cdecl16far ovc41_enterLeaderView(void)
-
+/* Redraw the side panel and the leader view, and restore the saved menu row. */
+void ovc41_enterLeaderView(void)
 {
-  int menuIndex;
-  
+  int row;
+
   gfxInitRand();
   resetTextBlitCycle();
   agnt_clear();
   attact_findSquareRecord();
-  TextBlitDstSeg = 0xa000;
-  for (menuIndex = 0; menuIndex < 5; menuIndex = menuIndex + 1) {
-    draw_menuRowPanel(menuIndex);
-    draw_menuRowBar(menuIndex,0xa000);
+  TextBlitDstSeg = VGA_SEG;
+  for (row = 0; row <= MENU_ROWS - 1; row++) {
+    draw_menuRowPanel(row);
+    draw_menuRowBar(row, VGA_SEG);
   }
   ovc18_showLeaderView();
   ovc41_initIndexPerms();
-  if (trianglesShown == '\0') {
+  if (!trianglesShown) {
     ovc41_removeIndexPerm(8);
   }
   GMenuItem = savedMenuItem;
   draw_toolbarLabels();
-  return;
 }
 
 
-
 /* 6a8f:15a0 */
-void __cdecl16far ovc41_scrollBackdrop(uint8_t dir,uint16_t coarse)
 
+/* Scroll the map view one step in direction `dir` (0 up, 1 right, 2 down, 3 left): with
+   `coarse` by eight rows or sixteen columns when there is room, else by one row or four
+   columns.  A step that would leave the map does nothing; otherwise the screen is redrawn. */
+void ovc41_scrollBackdrop(uint8_t dir, uint8_t coarse)
 {
-  /* 6a8f:15a0, re-derived.  Scroll the leader-view backdrop: a coarse step (eight pixels, sixteen
-     vertically) when `coarse` is set, then a fine step (one pixel, four vertically).  A coarse step
-     consumes the direction (dir = 0xff), so the fine switch then matches nothing; a fine step that
-     would leave the valid range returns immediately, without the tail.  Each step sets
-     bigcompFrame to 0/2/4/6 (left/up/right/down) and redraws the toolbar labels and the agent flag
-     view.  The tail emits the pending text, clears TextBlitFlag/AgntFlag1 and re-enters the main
-     loop by way of GGameState 0x33 -> ovc41_teardownGame(1) -> 0x35. */
-  blitLoadRleGfx(FontHandle,0xc31d,0xa000);
-  if (coarse != 0 && dir <= 3) {
+  blitLoadRleGfx(FAR_T_AS(stg_t, FontHandle), MK_FP(VGA_SEG, 0xC31D));
+  if (coarse) {
     switch (dir) {
     case 0:
-      if (8 < GfxRndSeed2) {
+      if ((int)GfxRndSeed2 > 8) {
         bigcompFrame = 0;
         draw_toolbarLabels();
         attact_refreshAgentState();
-        GfxRndSeed2 = GfxRndSeed2 - 8;
-        dir = 0xff;
+        GfxRndSeed2 -= 8;
+        dir = 0xFF;
       }
       break;
     case 1:
-      if ((int16_t)(GfxRndSeed + 0x11) < 0x94) {
+      if ((int)(GfxRndSeed + 0x11) < MAP_COLS) {
         bigcompFrame = 2;
         draw_toolbarLabels();
         attact_refreshAgentState();
-        GfxRndSeed = GfxRndSeed + 0x10;
-        dir = 0xff;
+        GfxRndSeed += 0x10;
+        dir = 0xFF;
       }
       break;
     case 2:
-      if ((int16_t)(GfxRndSeed2 + 8) <= 0x39) {
+      if ((int)(GfxRndSeed2 + 8) <= MAP_ROWS - 1) {
         bigcompFrame = 4;
         draw_toolbarLabels();
         attact_refreshAgentState();
-        GfxRndSeed2 = GfxRndSeed2 + 8;
-        dir = 0xff;
+        GfxRndSeed2 += 8;
+        dir = 0xFF;
       }
       break;
     case 3:
-      if ((int16_t)(GfxRndSeed + 0xffef) >= 0) {
+      if ((int)GfxRndSeed - 0x11 >= 0) {
         bigcompFrame = 6;
         draw_toolbarLabels();
         attact_refreshAgentState();
-        GfxRndSeed = GfxRndSeed - 0x10;
-        dir = 0xff;
+        GfxRndSeed -= 0x10;
+        dir = 0xFF;
       }
       break;
     }
   }
-  if (dir <= 3) {
-    switch (dir) {
-    case 0:
-      if (GfxRndSeed2 == 0) return;
-      bigcompFrame = 0;
-      draw_toolbarLabels();
-      attact_refreshAgentState();
-      GfxRndSeed2--;
-      break;
-    case 1:
-      if (0x94 <= (int16_t)(GfxRndSeed + 5)) return;
-      bigcompFrame = 2;
-      draw_toolbarLabels();
-      attact_refreshAgentState();
-      GfxRndSeed = GfxRndSeed + 4;
-      break;
-    case 2:
-      if (0x39 < (int16_t)(GfxRndSeed2 + 1)) return;
-      bigcompFrame = 4;
-      draw_toolbarLabels();
-      attact_refreshAgentState();
-      GfxRndSeed2++;
-      break;
-    case 3:
-      if ((int16_t)GfxRndSeed < 6) return;
-      bigcompFrame = 6;
-      draw_toolbarLabels();
-      attact_refreshAgentState();
-      GfxRndSeed = GfxRndSeed - 4;
-      break;
+  switch (dir) {
+  case 0:
+    if ((int)GfxRndSeed2 <= 0) {
+      return;
     }
+    bigcompFrame = 0;
+    draw_toolbarLabels();
+    attact_refreshAgentState();
+    GfxRndSeed2--;
+    break;
+  case 1:
+    if ((int)(GfxRndSeed + 5) >= MAP_COLS) {
+      return;
+    }
+    bigcompFrame = 2;
+    draw_toolbarLabels();
+    attact_refreshAgentState();
+    GfxRndSeed += 4;
+    break;
+  case 2:
+    if ((int)(GfxRndSeed2 + 1) > MAP_ROWS - 1) {
+      return;
+    }
+    bigcompFrame = 4;
+    draw_toolbarLabels();
+    attact_refreshAgentState();
+    GfxRndSeed2++;
+    break;
+  case 3:
+    if ((int)GfxRndSeed - 6 < 0) {
+      return;
+    }
+    bigcompFrame = 6;
+    draw_toolbarLabels();
+    attact_refreshAgentState();
+    GfxRndSeed -= 4;
+    break;
   }
-  if (TextBlitFlag != 0) {
-    say((char *)0x6e74,0);
+  if (TextBlitFlag) {
+    say("");
   }
   TextBlitFlag = 0;
-  AgntFlag1 = false;
-  GGameState = 0x33;
-  if (DebugVerbose != false) {
-    printf("%d \r",GGameState);
-  }
-  ovc41_teardownGame(1);
-  GGameState = 0x35;
-  if (DebugVerbose != false) {
-    printf("%d \r",GGameState);
-  }
-  return;
+  AgntFlag1 = 0;
+  SET_GAME_STATE(0x33);
+  ovc41_redrawGameScreen(1);
+  SET_GAME_STATE(0x35);
 }
 
 
 /* 6a8f:1847 */
 
-/* Prints the "You cannot see the terrain here." notice. */
-
-void __cdecl16far ovc41_cannotSeeTerrainNotice(void)
-
+/* Switch between the map and the arena view.  When the arena cannot be shown, say so and
+   stay in the arena mode flag. */
+void ovc41_toggleBattleMode(void)
 {
-  bool arenaRes;            /* ovr_draw_textArena's verdict */
-  
-  GBattleMode = '\x01' - (GBattleMode != '\0');
+  GBattleMode = !GBattleMode;
   GOngoingBattle = GBattleMode;
   ui_flashArenaButton();
-  arenaRes = draw_textArena();
-  if (arenaRes) {
+  if (!draw_textArena()) {
+    GOngoingBattle = 1;
+    say("You cannot see the terrain here.");
+    stop_audio();
+  } else {
     agnt_clear();
     constr_drawBuildScreen();
-    if (GOngoingBattle != '\0') {
+    if (GOngoingBattle) {
       stop_audio();
     }
     update_pause_button();
   }
-  else {
-    GOngoingBattle = '\x01';
-    say((char *)(char *)(dgroupStrings_7144 + 0xCB),0x2410);
-    stop_audio();
-  }
-  return;
 }
 
 
-
 /* 6a8f:18c6 */
-void __cdecl16far ovc41_closeMenu(void)
 
+/* Leave the in-game menu: restore the menu row and mode, redraw the screen and move the
+   menu cursor off empty rows. */
+void ovc41_closeMenu(void)
 {
   draw_flushCrossBlit();
   GMenuItem = savedMenuItem;
   MenuMode = MenuModeSaved;
-  ovc41_teardownGame('\0');
-  if (5 < GMenuItem) {
-    GMenuItem = 5;
+  ovc41_redrawGameScreen(0);
+  if (GMenuItem > MENU_NONE) {
+    GMenuItem = MENU_NONE;
   }
-  while ((GMenuItem != 5 && (((uint8_t *)MenuItemEnabled)[GMenuItem] == 0xff))) {
-    if (GMenuItem == 0) {
-      GMenuItem = 5;
-    }
-    else {
-      GMenuItem = GMenuItem - 1;
+  while (GMenuItem != MENU_NONE && MenuItemEnabled[GMenuItem] == NO_SLOT) {
+    if (GMenuItem != 0) {
+      GMenuItem--;
+    } else {
+      GMenuItem = MENU_NONE;
     }
   }
-  if (GameRunning == false) {
+  if (!GameRunning) {
     draw_toolbarLabels();
   }
   draw_textTalkwin9Lbm();
-  (*(uint16_t *)((uint8_t *)&(GDailyTimeCounter) + 2)) = *(uint16_t far *)((uint8_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs) +  2);
-  (*(uint16_t *)((uint8_t *)&(GDailyTimeCounter))) = *(uint16_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs);
-  return;
+  GDailyTimeCounter = BIOS_TICKS;
 }
 
 
 /* 6a8f:199c */
 
-void __cdecl16far uiMainMenu(void)
-
+/* The in-game menu (Esc). */
+void uiMainMenu(void)
 {
-  far_t gfx;
-  far_t gfx_00;
-  far_t gfx_01;
-  far_t gfx_02;
-  
   draw_freeRingBuffers();
   stop_audio();
   savedMenuItem = GMenuItem;
   MenuModeSaved = MenuMode;
-  gfx.seg = nwpanel1Cut2Seg;
-  gfx.ofs = nwpanel1Cut2Ofs;
-  blitLoadRleGfx(gfx,far_from_u32((uint32_t)(0xa000e249)),0);
-  gfx_00.seg = trianglsCut6Seg;
-  gfx_00.ofs = trianglsCut6Ofs;
-  blitLoadRleGfx(gfx_00,far_from_u32((uint32_t)(0xa000e249)),0);
+  blitLoadRleGfx(CUT(nwpanel1Cut2Ofs), MK_FP(VGA_SEG, 0xE249));
+  blitLoadRleGfx(CUT(trianglsCut6Ofs), MK_FP(VGA_SEG, 0xE249));
   uiMainMenuLoop();
-  gfx_01.seg = nwpanel1Cut2Seg;
-  gfx_01.ofs = nwpanel1Cut2Ofs;
-  blitLoadRleGfx(gfx_01,far_from_u32((uint32_t)(0xa000e249)),0);
-  gfx_02.seg = trianglsCut5Seg;
-  gfx_02.ofs = trianglsCut5Ofs;
-  blitLoadRleGfx(gfx_02,far_from_u32((uint32_t)(0xa000e249)),0);
+  blitLoadRleGfx(CUT(nwpanel1Cut2Ofs), MK_FP(VGA_SEG, 0xE249));
+  blitLoadRleGfx(CUT(trianglsCut5Ofs), MK_FP(VGA_SEG, 0xE249));
   ovc41_closeMenu();
-  return;
 }
 
+
+/* The initial contents of the four index permutation tables. */
+static uint8_t IndexPermDInit[12] = { 1, 2, 3, 3, 0, 5, 4, 7, 7, 8, 9, 0 };
+static uint8_t IndexPermCInit[12] = { 4, 0, 1, 2, 6, 4, 6, 8, 9, 10, 10, 6 };
+static uint8_t IndexPermBInit[12] = { 9, 8, 8, 7, 11, 7, 10, 7, 8, 9, 10, 10 };
+static uint8_t IndexPermAInit[12] = { 0, 1, 2, 3, 4, 3, 6, 3, 2, 0, 6, 4 };
 
 
 /* 6a8f:1a4c */
 
-/* Initialises the four index-permutation tables (IndexPermA..D) from the static 12-byte blocks. */
-
-void __cdecl16far ovc41_initIndexPerms(void)
-
+void ovc41_initIndexPerms(void)
 {
-  _fmemmove(&IndexPermD,(char far *)MK_FP(0x2410,0x6e08),0xc);
-  _fmemmove(&IndexPermC,(char far *)MK_FP(0x2410,0x6e14),0xc);
-  _fmemmove(&IndexPermB,(char far *)MK_FP(0x2410,0x6e20),0xc);
-  _fmemmove(&IndexPermA,(char far *)MK_FP(0x2410,0x6e2c),0xc);
-  return;
+  memcpy(IndexPermD, IndexPermDInit, sizeof(IndexPermDInit));
+  memcpy(IndexPermC, IndexPermCInit, sizeof(IndexPermCInit));
+  memcpy(IndexPermB, IndexPermBInit, sizeof(IndexPermBInit));
+  memcpy(IndexPermA, IndexPermAInit, sizeof(IndexPermAInit));
 }
-
 
 
 /* 6a8f:1aa1 */
 
-/* Rewrites the four 12-entry index-permutation tables to drop references to one index. */
-
-void __cdecl16far ovc41_removeIndexPerm(uint removedIndex)
-
+/* Make every entry of the four permutation tables that leads to `removed` lead where
+   `removed` itself leads (or stay put if that is `removed` again). */
+void ovc41_removeIndexPerm(int removed)
 {
-  undefined1 permByte;
-  uint permIdx;
-  
-  for (permIdx = 0; (int)permIdx < 0xc; permIdx = permIdx + 1) {
-    if (permIdx != removedIndex) {
-      permByte = (undefined1)permIdx;
-      if ((byte)((undefined1 *)&IndexPermD)[permIdx] == removedIndex) {
-        if ((byte)((undefined1 *)&IndexPermD)[removedIndex] == removedIndex) {
-          ((undefined1 *)&IndexPermD)[permIdx] = permByte;
-        }
-        else {
-          ((undefined1 *)&IndexPermD)[permIdx] = ((undefined1 *)&IndexPermD)[removedIndex];
-        }
+  int i;
+
+  for (i = 0; i < 12; i++) {
+    if (i == removed) continue;
+    if (IndexPermD[i] == removed) {
+      if (IndexPermD[removed] == removed) {
+        IndexPermD[i] = (uint8_t)i;
+      } else {
+        IndexPermD[i] = IndexPermD[removed];
       }
-      if ((byte)((undefined1 *)&IndexPermC)[permIdx] == removedIndex) {
-        if ((byte)((undefined1 *)&IndexPermC)[removedIndex] == removedIndex) {
-          ((undefined1 *)&IndexPermC)[permIdx] = permByte;
-        }
-        else {
-          ((undefined1 *)&IndexPermC)[permIdx] = ((undefined1 *)&IndexPermC)[removedIndex];
-        }
+    }
+    if (IndexPermC[i] == removed) {
+      if (IndexPermC[removed] == removed) {
+        IndexPermC[i] = (uint8_t)i;
+      } else {
+        IndexPermC[i] = IndexPermC[removed];
       }
-      if ((byte)((undefined1 *)&IndexPermB)[permIdx] == removedIndex) {
-        if ((byte)((undefined1 *)&IndexPermB)[removedIndex] == removedIndex) {
-          ((undefined1 *)&IndexPermB)[permIdx] = permByte;
-        }
-        else {
-          ((undefined1 *)&IndexPermB)[permIdx] = ((undefined1 *)&IndexPermB)[removedIndex];
-        }
+    }
+    if (IndexPermB[i] == removed) {
+      if (IndexPermB[removed] == removed) {
+        IndexPermB[i] = (uint8_t)i;
+      } else {
+        IndexPermB[i] = IndexPermB[removed];
       }
-      if ((byte)((undefined1 *)&IndexPermA)[permIdx] == removedIndex) {
-        if ((byte)((undefined1 *)&IndexPermA)[removedIndex] == removedIndex) {
-          ((undefined1 *)&IndexPermA)[permIdx] = permByte;
-        }
-        else {
-          ((undefined1 *)&IndexPermA)[permIdx] = ((undefined1 *)&IndexPermA)[removedIndex];
-        }
+    }
+    if (IndexPermA[i] == removed) {
+      if (IndexPermA[removed] == removed) {
+        IndexPermA[i] = (uint8_t)i;
+      } else {
+        IndexPermA[i] = IndexPermA[removed];
       }
     }
   }
-  return;
 }
-
 
 
 /* 6a8f:1be0 */
 
-/* [R4] calls ovr_miceBlitRect */
-
-void __cdecl16far ovc41_redrawMenuRow(uint menuIndex)
-
+/* Redraw the bar of side-panel row `row` (hiding the mouse while drawing). */
+void ovc41_redrawMenuRow(int row)
 {
-  bool needUpdate;          /* whether the mouse needs a refresh */
-  
-  needUpdate = MiceNeedsUpdate == '\0';
-  if (needUpdate) {
-    miceRestoreArea((brect_t *)(BlitRects + 1),0x2410);
-  }
-  TextBlitDstSeg = 0xa000;
-  if (GMenuItem == menuIndex) {
-    draw_updateRowBar((uint)CurSquareRec.count[GMenuItem],-0x6000);
-  }
-  draw_menuRowBar(menuIndex,0xa000);
-  if (needUpdate) {
-    miceBlitRect((brect_t *)(BlitRects + 1),0x2410);
-  }
-  return;
-}
+  bool hideMouse;
 
+  if (!MiceNeedsUpdate) {
+    miceRestoreArea(&BlitRects[1]);
+    hideMouse = 1;
+  } else {
+    hideMouse = 0;
+  }
+  TextBlitDstSeg = VGA_SEG;
+  if (GMenuItem == row) {
+    draw_updateRowBar(CurSquareRec.count[GMenuItem], VGA_SEG);
+  }
+  draw_menuRowBar(row, VGA_SEG);
+  if (hideMouse) {
+    miceBlitRect(&BlitRects[1]);
+  }
+}
 
 
 /* 6a8f:1c74 */
 
-/* [R2] string "%s is paralyzed by %s." */
-
-undefined1 __cdecl16far ovc41_textParalyzed(agnt_t far *source,agnt_t far *victim,uint strength,uint16_t arg4,uint16_t arg5,uint16_t arg6)
-
+/* `source` hits `victim` for `damage` points: paralysis and petrification attacks, the hit
+   sound, and the end of the source's charm.  When the damage reaches the victim's strength
+   the victim falls instead; returns whether it did. */
+bool ovc41_applyDamage(agnt_t far *source, agnt_t far *victim, int damage)
 {
-  uint hitResult;
-  char *textPtr;
-  int pan;
-  uint8_t *stashOfs;
-  uint16_t stashSeg;
-  uint16_t sfxPan;
-  uint16_t roll;
-  uint16_t dxVal;           /* DX at entry, passed through to the helpers */
-  agnt_t far *agnt;
-  agnt_t far *agnt_00;
-  char *victimSegWord;
-  char *statusText;
-  char *notifyText;
-  uint16_t sourceSeg;
-  undefined1 textLo;
-  undefined1 panHi;
-  undefined1 savedSeg;
-  undefined1 victimSeg;
-  undefined1 panLo;
-  undefined1 blitSegLo;
-  uint8_t victimName;
-  uint8_t sourceName;
-  static char msg[64];   /* DGROUP-backed formatting buffer */
-  undefined1 resolved;
-  
-  resolved = 0;
-  victimSegWord = (char *)((ulong)victim >> 0x10);
-  agnt = (agnt_t far *)victim;
-  if ((agnt->flags & 0x80) != 0) {
-    strength = (uint)agnt->strength;
+  bool fell;
+  char text[120];
+  char victimName[80];
+  char sourceName[80];
+
+  fell = 0;
+  if (victim->flags & AF_FIXED_STRENGTH) {
+    damage = victim->strength;
   }
-  agnt_00 = (agnt_t far *)source;
-  sourceSeg = (uint16_t)((ulong)source >> 0x10);
-  victimSeg = (undefined1)((ulong)victim >> 0x10);
-  if ((int)strength < (int)(uint)agnt->strength) {
-    agnt->timer = 0x6;
-    agnt->combatState = 0x1;
-    agnt->targetY = 0;
-    agnt_resetRecord(agnt,victimSeg);
-    if (((agnt->animVariant == 0x0) && ((agnt->flags & 0x200) == 0)) &&
-       ((((agntG_t far *)agnt_00->gdata)->flags & 0x40) != 0)) {
-      savedSeg = (undefined1)GSavedBlitSeg;
-      textPtr = agnt_statusText(agnt_00,(char *)CONCAT13((char)((uint)&victimName >> 8),
-                                                            CONCAT12((char)&victimName,sourceSeg)),0);
-      textLo = SUB21(textPtr,0);
-      stashSeg = dxVal;
-      textPtr = agnt_statusText(agnt,(char *)CONCAT22(&sourceName,victimSegWord),0);
-      stashOfs = ovc15_copyTextCapitalized(textPtr,dxVal,textLo,stashSeg,savedSeg,0,0,0);
-      textPtr = stsprintf(msg,(char *)CONCAT22(0x6f63,_SS),
-                             (char *)CONCAT22(stashOfs,(char *)0x26510),dxVal);
-      uiNotify(textPtr,dxVal,0);
-      sfxPan = audio_panFromX(agnt,victimSeg);
-      play_sfxU(3,0,sfxPan,(char)sfxPan,0);
-      OVC41_6a8f_01e7_entry(agnt,victimSeg);
-      agnt->flags = agnt->flags | 0x200;
+  if (victim->strength > damage) {
+    victim->timer = 6;
+    victim->combatState = COMBAT_HIT;
+    victim->targetY = 0;
+    agnt_resetRecord(victim);
+    if (victim->animVariant == 0 && (victim->flags & AF_PARALYZED) == 0 &&
+        (source->gdata->flags & GF_PARALYZES) != 0) {
+      uiNotify(stsprintf(text, "%s is paralyzed by %s.",
+                         ovc15_copyTextCapitalized(agnt_statusText(victim, victimName)),
+                         agnt_statusText(source, sourceName)),
+               GSavedBlitSeg);
+      play_sfxU(3, 0, audio_panFromX(&victim->x));
+      ovc41_killAgent(victim);
+      victim->flags |= AF_PARALYZED;
       attact_drawAverageBar();
-      return resolved;
+      return fell;
     }
-    if (((agnt->animVariant == 0x0) && ((agnt->flags & 0x800) == 0)) &&
-       (((((agntG_t far *)agnt_00->gdata)->flags3 & 0x100) != 0 &&
-        (hitResult = ovc27_rollToHitEntity((uint32_t)victim,2), (hitResult & 0xff) == 0)))) {
-      savedSeg = (undefined1)GSavedBlitSeg;
-      textPtr = agnt_statusText(agnt_00,(char *)CONCAT13((char)((uint)&victimName >> 8),
-                                                            CONCAT12((char)&victimName,sourceSeg)),0);
-      textLo = SUB21(textPtr,0);
-      stashSeg = dxVal;
-      textPtr = agnt_statusText(agnt,(char *)CONCAT22(&sourceName,victimSegWord),0);
-      stashOfs = ovc15_copyTextCapitalized(textPtr,dxVal,textLo,stashSeg,savedSeg,0,0,0);
-      textPtr = stsprintf(msg,(char *)CONCAT22(0x6f7a,_SS),
-                             (char *)CONCAT22(stashOfs,(char *)0x26510),dxVal);
-      uiNotify(textPtr,dxVal,0);
-      agnt->flags = agnt->flags | 0x800;
-      sfxPan = audio_panFromX(agnt,victimSeg);
-      play_sfxU(0x1b,0,sfxPan,(char)sfxPan,0);
-      OVC41_6a8f_01e7_entry(agnt,victimSeg);
+    if (victim->animVariant == 0 && (victim->flags & AF_STONED) == 0 &&
+        (source->gdata->flags3 & G3_STONES) != 0 && ovc27_rollToHitEntity(victim, 2) == 0) {
+      uiNotify(stsprintf(text, "%s is stoned by %s.",
+                         ovc15_copyTextCapitalized(agnt_statusText(victim, victimName)),
+                         agnt_statusText(source, sourceName)),
+               GSavedBlitSeg);
+      victim->flags |= AF_STONED;
+      play_sfxU(0x1B, 0, audio_panFromX(&victim->x));
+      ovc41_killAgent(victim);
       attact_drawAverageBar();
-      return resolved;
+      return fell;
     }
-    agnt->strength = agnt->strength - (char)strength;
-    if (((((agntG_t far *)agnt_00->gdata)->flags & 0x8000) == 0) ||
-       ((((agntG_t far *)agnt->gdata)->flags & 0x8000) == 0)) {
-      if (((agntG_t far *)agnt_00->gdata)->hitSound == 0) {
-        pan = audio_panFromX(agnt,victimSeg);
-        panLo = (undefined1)pan;
-        panHi = (undefined1)((uint)pan >> 8);
-        pan = 0;
-        roll = randBelow(2,0);
-        play_sfxU((char)roll + 0x3d,pan,CONCAT11(panHi,panLo),panLo,0);
-      }
-      else if (((agntG_t far *)agnt_00->gdata)->hitSound == 0x15) {
-        roll = randBelow(2,0);
-        if ((roll & 0xff) == 0) {
-          play_sfx(21,0,0);
+    victim->strength -= damage;
+    if ((source->gdata->flags & GF_UNDEAD_SOUND) && (victim->gdata->flags & GF_UNDEAD_SOUND)) {
+      play_sfxU(randBelow(2) + 0x14, 0, audio_panFromX(&victim->x));
+    } else if (source->gdata->hitSound != 0) {
+      if (source->gdata->hitSound == 0x15) {
+        if (randBelow(2) == 0) {
+          play_sfx(0x15, 0);
+        } else {
+          play_sfx(0x47, 0);
         }
-        else {
-          play_sfx(71,0,0);
-        }
+      } else if (source->gdata->hitSound != 3) {
+        play_sfx(source->gdata->hitSound, 0);
+      } else {
+        play_sfxU(randBelow(2) + 0x14, 0, audio_panFromX(&victim->x));
       }
-      else if (((agntG_t far *)agnt_00->gdata)->hitSound == 3) {
-        pan = audio_panFromX(agnt,panLo);
-        panLo = (undefined1)pan;
-        panHi = (undefined1)((uint)pan >> 8);
-        pan = 0;
-        roll = randBelow(2,0);
-        play_sfxU((char)roll + 0x14,pan,CONCAT11(panHi,panLo),panLo,0);
-      }
-      else {
-        play_sfx((uint)((agntG_t far *)agnt_00->gdata)->hitSound,0,0);
-      }
+    } else {
+      play_sfxU(randBelow(2) + 0x3D, 0, audio_panFromX(&victim->x));
     }
-    else {
-      pan = audio_panFromX(agnt,panLo);
-      panLo = (undefined1)pan;
-      panHi = (undefined1)((uint)pan >> 8);
-      pan = 0;
-      roll = randBelow(2,0);
-      play_sfxU((char)roll + 0x14,pan,CONCAT11(panHi,panLo),panLo,0);
-    }
-    if ((agnt_00->flags & 0x20) != 0) {
-      agnt_00->flags = agnt_00->flags & 0xffdf;
-      blitSegLo = (undefined1)GSavedBlitSeg;
-      statusText = agnt_statusText(agnt,(char *)CONCAT13((char)((uint)&sourceName >> 8),
-                                                         CONCAT12((char)&sourceName,victimSegWord)),0);
-      stashOfs = ovc15_copyTextCapitalized(statusText,dxVal,blitSegLo,0,0,0,0,0);
-      notifyText = stsprintf(msg,(char *)CONCAT22(0x6f8e,_SS),
-                             (char *)CONCAT13((char)((uint)stashOfs >> 8),
-                                              CONCAT12((char)stashOfs,0x2410)),(char)stashOfs,dxVal);
-      uiNotify(notifyText,dxVal,0);
-      agnt_00->faction = agnt_00->gdata->ai;
-      ovc41_advanceAnimFrame(agnt_00,(char)((ulong)source >> 0x10));
+    if (source->flags & AF_CHARMED) {
+      source->flags &= ~AF_CHARMED;
+      uiNotify(stsprintf(text, "%s is no longer charmed.",
+                         ovc15_copyTextCapitalized(agnt_statusText(victim, victimName))),
+               GSavedBlitSeg);
+      source->faction = source->gdata->ai;
+      ovc41_advanceAnimFrame(source);
       attact_drawAverageBar();
     }
-  }
-  else {
-    if (((agntG_t far *)agnt->gdata)->actSound == 0xff) {
-      sfxPan = audio_panFromX(agnt,blitSegLo);
-      play_sfxU(4,0,sfxPan,(char)sfxPan,0);
+  } else {
+    if (victim->gdata->actSound != 0xFF) {
+      play_sfxU(victim->gdata->actSound, 0, audio_panFromX(&victim->x));
+    } else {
+      play_sfxU(4, 0, audio_panFromX(&victim->x));
     }
-    else {
-      sfxPan = audio_panFromX(agnt,blitSegLo);
-      play_sfxU(((agntG_t far *)agnt->gdata)->actSound,0,sfxPan,(char)sfxPan,0);
-    }
-    ovc41_settleAgentCombat(source,victim,0);
-    resolved = 1;
+    ovc41_defeatAgent(source, victim);
+    fell = 1;
   }
   attact_drawAverageBar();
-  return resolved;
+  return fell;
 }
-
 
 
 /* 6a8f:2084 */
 
-/* Heals one unit and reports it.  Re-derived from the image; the former body carried 546 lines and
-   71 calls for a 438-byte function, including an unrelated texture/mouse section. */
-
-byte * __cdecl16far ovc41_textOnlyPlaceSingle(agnt_t far *agnt,int entityIndex)
-
+/* Healer `caster` casts the cure spell of its level on agent `targetIndex`. */
+void ovc41_castCureSpell(agnt_t far *caster, int targetIndex)
 {
-  char far *curePtrs[4];
-  agnt_t far *ent;
-  uint8_t level;
-  uint16_t healed;
-  uint16_t old;
-  uint16_t delta;
-  uint16_t total;
-  uint16_t pan;
-  char far *text1;
-  char far *text2;
-  char far *stash;
-  char far *msg;
-  char far *pluralA;
-  char far *pluralB;
-  char buf1[0x80];
-  char buf2[0x50];
-  char buf3[0x78];
-  int i;
+  uint8_t spell;
+  int healed;
+  uint8_t oldStrength;
+  agnt_t far *target;
+  char far *spellNames[4] = {
+    "cure light wounds", "cure serious wounds", "cure critical wounds", "cure all"
+  };
+  char text[120];
+  char casterName[80];
+  char targetName[80];
 
-  for (i = 0; i < 4; i++) {
-    curePtrs[i] = CureSpellPtrs[i];
+  target = &Agnts[targetIndex];
+  if (target->flags & AF_NO_HEAL) {
+    return;
   }
-  ent = &Agnts[entityIndex];
-  if ((ent->flags & 0x820) != 0) {
-    return (byte *)ent;
+  caster->flags &= ~AF_HEALER;
+  if (caster->entity->base.level < 8) {
+    spell = 0;
+  } else if (caster->entity->base.level < 10) {
+    spell = 1;
+  } else if (caster->entity->base.level < 12) {
+    spell = 2;
+  } else {
+    spell = 3;
   }
-  agnt->flags = agnt->flags & ~0x800;
-  if (((entity_t far *)agnt->entity)->base.level < 8) {
-    level = 0;
-  }
-  else if (((entity_t far *)agnt->entity)->base.level < 0xa) {
-    level = 1;
-  }
-  else if (((entity_t far *)agnt->entity)->base.level < 0xc) {
-    level = 2;
-  }
-  else {
-    level = 3;
-  }
-  switch (level) {
+  switch (spell) {
   case 0:
-    healed = (uint16_t)((manage_rollDice(1,6) & 0xff) + 1);
+    healed = manage_rollDice(1, 6) + 1;
     break;
   case 1:
-    healed = (uint16_t)((manage_rollDice(2,6) & 0xff) + 2);
+    healed = manage_rollDice(2, 6) + 2;
     break;
   case 2:
-    healed = (uint16_t)((manage_rollDice(3,6) & 0xff) + 3);
+    healed = manage_rollDice(3, 6) + 3;
     break;
-  default:
-    healed = (uint16_t)((ent->strengthMax - ent->strength) -
-                        (manage_rollDice(1,6) & 0xff));
-    if ((int)healed < 6) {
-      healed = (uint16_t)((manage_rollDice(3,6) & 0xff) + 3);
-      level = 2;
+  case 3:
+    healed = (target->strengthMax - target->strength) - manage_rollDice(1, 6);
+    if (healed < 6) {
+      healed = manage_rollDice(3, 6) + 3;
+      spell = 2;
     }
     break;
   }
-  old = ent->strength;
-  ent->strength = (uint8_t)(ent->strength + healed);
-  if (ent->strength > ent->strengthMax) {
-    ent->strength = ent->strengthMax;
+  oldStrength = target->strength;
+  target->strength += healed;
+  if (target->strength > target->strengthMax) {
+    target->strength = target->strengthMax;
   }
-  total = ent->strength;
-  delta = (uint16_t)(total - old);
-  if (total == old) {
-    return (byte *)ent;
+  if (target->strength == oldStrength) {
+    return;
   }
-  pan = (uint16_t)audio_panFromX(agnt,0);
-  play_sfxU(0x3b,0,pan);
-  pluralA = (char far *)ovc41_pluralSuffix((uint16_t)total);
-  pluralB = (char far *)ovc41_pluralSuffix(delta);
-  text1 = (char far *)agnt_statusText(ent,
-                                          (char far *)MK_FP(_SS,&buf1));
-  text2 = (char far *)agnt_statusText(agnt,(char far *)MK_FP(_SS,&buf2));
-  stash = (char far *)ovc15_copyTextCapitalized(text2);
-  msg = (char far *)stsprintf((char far *)MK_FP(_SS,&buf3),
-                                  (char far *)MK_FP(_DS,0x6feb),
-                                  stash,curePtrs[level],text1,delta,pluralB,total,
-                                  pluralA);
-  /* GUESS: ds:[0x8ff7] is anonymous in the original; GSavedBlitSeg is the tree's name for the saved
-     blit segment that uiNotify takes as its second argument. */
-  uiNotify(msg,GSavedBlitSeg,0);
-  return (byte *)ent;
+  play_sfxU(SFX_HEAL, 0, audio_panFromX(&caster->x));
+  uiNotify(stsprintf(text, "%s casts %s on %s to heal %d hitpoint%s for a total of %d hitpoint%s.",
+                     ovc15_copyTextCapitalized(agnt_statusText(caster, casterName)),
+                     spellNames[spell], agnt_statusText(target, targetName),
+                     target->strength - oldStrength,
+                     ovc41_pluralSuffix(target->strength - oldStrength),
+                     target->strength, ovc41_pluralSuffix(target->strength)),
+           GSavedBlitSeg);
 }
 
 
 /* 6a8f:22cb */
-void __cdecl16far ovc41_specialAttack(agnt_t far *agnt,int targetIndex,uint16_t arg3,uint16_t arg4)
 
+/* Agent `agnt` strikes agent `targetIndex`: a pending turn-undead attempt, a cure spell or a
+   missile come first; otherwise the damage roll, the target's immunities, and the poison,
+   disease and level-drain attacks of the striker's kind. */
+void ovc41_specialAttack(agnt_t far *agnt, int targetIndex)
 {
-  uint *flagsPtr;
-  agntG_t far *targetGdata;
-  entity_t *targetEnt;
-  byte strength;            /* agnt->strength, the breath-weapon damage base */
-  byte rollRes;             /* ovr_manage_rollDice's result */
-  byte compute9Res;         /* agnt_compute9(agnt,targetIndex)'s result */
-  uint16_t turnRes;         /* ovc41_turnUndeadNotice's result */
-  uint16_t halfRes;         /* ovr_ovc27_breathHalfDamage's result */
-  uint16_t modRes;          /* ovr_agnt_abilityModifier's result */
-  uint16_t agntSegDead;     /* agntPtr's segment, stored and never read */
-  uint16_t agntSeg;         /* agntPtr's segment, used to build the name pointer */
-  uint16_t sfxResA;         /* ovr_ovc27_applyDamageOrSettle's result (first call) */
-  uint16_t sfxResB;         /* the same at 1680; 1713 reads it as a pointer high byte */
-  agnt_t far *targetAgnt;
-  int damageTotal;
-  char *textPtr;
-  uint8_t *stashOfs;
-  uint16_t panRes;          /* ovr_audio_panFromX's result, fed to play_sfxU */
-  uint16_t randRes;         /* randBelow(animFrame)'s result, tested for zero */
-  uint16_t deadTgtHi;       /* the target index times 0x34, high word: never read */
-  uint16_t dmgOut;          /* the damage figure carried to the message calls */
-  uint16_t panOut;          /* ovr_audio_panFromX's result in the notice branches */
-  uint damage;
-  int targetAgentIdx;       /* the third argument, read signed: an agent index */
-  undefined1 textOfsLo;     /* SUB21(textPtr,0), the actor name's offset low byte */
-  undefined1 gSavedSegLo;   /* (undefined1)GSavedBlitSeg */
-  undefined1 dmgLo;         /* (undefined1)dmgOut, the damage low byte */
-  undefined1 targetIdxLo;   /* (undefined1)targetIndex */
-  undefined1 targetIdxHi;   /* (undefined1)(targetIndex >> 8) */
-  undefined1 blitSegLo;
-  uint8_t actorName;
-  uint8_t targetName;
-  static char msg[64];   /* DGROUP-backed formatting buffer */
-  agnt_t far *agntPtr;   /* was uint32_t: assigned agnt_t far * values */
-  char resolved;
-  
-  targetIdxLo = (undefined1)targetIndex;
-  targetIdxHi = (undefined1)((uint)targetIndex >> 8);
-  turnRes = ovc41_turnUndeadNotice((agnt_t far *)CONCAT13(targetIdxHi,CONCAT12(targetIdxLo,agnt)));
-  if ((((char)turnRes == '\0') && (-1 < targetAgentIdx)) &&
-     (targetAgentIdx < (int)(uint)AgntCount)) {
-    deadTgtHi = (uint16_t)((ulong)((long)targetAgentIdx * 0x34) >> 0x10);
-    targetAgnt = (agnt_t far *)(agnt_t far *)((long)targetAgentIdx * 0x34);
-    agntPtr = (agnt_t far *)MK_FP(SEG_OF(Agnts),targetAgnt);
-    if (targetAgnt->animVariant == 0x0) {
-      *(undefined1 *)&targetAgnt->targetX = 0;
-      *(undefined1 *)((int)&targetAgnt->targetX + 1) = 0;
+  bool fell;
+  agnt_t far *target;
+  char text[120];
+  char targetName[80];
+  char agntName[80];
+  int damage;
+
+  if (ovc41_turnUndead(agnt)) {
+    return;
+  }
+  if (targetIndex < 0 || targetIndex >= AgntCount) {
+    return;
+  }
+  target = &Agnts[targetIndex];
+  if (target->animVariant == 0) {
+    AGNT_FIELD(target, targetX, 0) = 0;
+    AGNT_FIELD(target, targetX, 1) = 0;
+  }
+  if (agnt->flags & AF_HEALER) {
+    ovc41_castCureSpell(agnt, targetIndex);
+    return;
+  }
+  if (agnt->variant != 0) {
+    ovc27_textTakesHalfDamage3(agnt, targetIndex);
+    return;
+  }
+  if (agnt->gindex == KIND_DRAGON && (agnt->gdata->flags2 & G2_BREATH)) {
+    damage = agnt->strength;
+    if (ovc27_breathHalfDamage(target)) {
+      damage >>= 1;
     }
-    if ((agnt->flags & 8) == 0) {
-      if (agnt->variant == 0x0) {
-        if ((agnt->gindex == 0x4) && ((((agntG_t far *)agnt->gdata)->flags2 & 0x200) != 0)) {
-          strength = agnt->strength;
-          halfRes = ovc27_breathHalfDamage(targetAgnt);
-          damage = (uint)strength;
-          if ((char)halfRes != '\0') {
-            damage = (int)(uint)strength >> 1;
-          }
-        }
-        else {
-          rollRes = manage_rollDice(((agntG_t far *)agnt->gdata)->dmgDice,
-                                      ((agntG_t far *)agnt->gdata)->dmgSides);
-          damageTotal = (uint)rollRes + (uint)((agntG_t far *)agnt->gdata)->dmgBonus;
-          compute9Res = agnt_compute9(agnt,targetIdxLo);
-          dmgOut = damageTotal + (char)compute9Res;
-          damage = dmgOut;
-        }
-        if ((damage != 0) && ((((agntG_t far *)agnt->gdata)->flags3 & 8) != 0)) {
-          modRes = agnt_abilityModifier(*(byte *)((int)&(((entity_t *)agnt->entity)->base).entity + 3),0);
-          damage = damage + (int)(char)modRes;
-          if ((int)damage < 1) {
-            damage = 1;
-          }
-        }
-        targetGdata = ((agnt_t far *)agntPtr)->gdata;
-        if (((((agntG_t *)targetGdata)->flags2 & 8) == 0) ||
-           (compute9Res = agnt_compute9(agnt,targetIdxLo), '\0' < (char)compute9Res)) {
-          targetGdata = ((agnt_t far *)agntPtr)->gdata;
-          if (((((agntG_t *)targetGdata)->flags3 & 0x40) == 0) ||
-             (compute9Res = agnt_compute9(agnt,targetIdxLo), '\x01' < (char)compute9Res)) {
-            agntSegDead = (uint16_t)((ulong)agntPtr >> 0x10);
-            targetGdata = ((agnt_t far *)agntPtr)->gdata;
-            if (((((agntG_t *)targetGdata)->flags2 & 0x10) == 0) || (agnt->gindex != 0x2)) {
-              resolved = ovc41_textParalyzed((agnt_t far *)CONCAT22(targetIndex,agnt),(agnt_t far *)agntPtr,damage,
-                                             (char)agntPtr,(char)((ulong)agntPtr >> 0x10),
-                                             (char)damage);
-              if ((resolved == '\0') &&
-                 (((agnt->gindex == 0x0 && ((((agntG_t far *)agnt->gdata)->flags2 & 2) != 0)) &&
-                  (damage = ovc27_rollToHitEntity((uint32_t)agntPtr,0), (damage & 0xff) == 0)))
-                 ) {
-                blitSegLo = (undefined1)GSavedBlitSeg;
-                textPtr = agnt_statusText((agnt_t far *)agntPtr,(char *)CONCAT13((char)((uint)&actorName >> 8),
-                                                              CONCAT12((char)&actorName,
-                                                                       (*(uint16_t *)((uint8_t *)&(agntPtr) + 2)))),0);
-                dmgLo = (undefined1)dmgOut;
-                textOfsLo = SUB21(textPtr,0);
-                textPtr = agnt_statusText(agnt,(char *)CONCAT22(&targetName,targetIndex),0);
-                stashOfs = ovc15_copyTextCapitalized(textPtr,dmgOut,textOfsLo,dmgLo,blitSegLo,0,0,0);
-                textPtr = stsprintf(msg,(char *)CONCAT22(0x70b5,_SS),
-                                       (char *)CONCAT22(stashOfs,(char *)0x2410),dmgOut);
-                uiNotify(textPtr,dmgOut,(char)dmgOut);
-                panRes = audio_panFromX(agnt,targetIdxLo);
-                play_sfxU(0x55,0,panRes,0,(char)panRes);
-                ovc41_settleAgentCombat
-                          ((agnt_t far *)CONCAT13(targetIdxHi,CONCAT12(targetIdxLo,agnt)),(agnt_t far *)agntPtr,(char)agntPtr)
-                ;
-                resolved = '\x01';
-              }
-              if (((resolved == '\0') && ((((agntG_t far *)agnt->gdata)->flags2 & 4) != 0)) &&
-                 (damage = ovc27_rollToHitEntity((uint32_t)agntPtr,0), (damage & 0xff) == 0)) {
-                agntSeg = (uint16_t)((ulong)agntPtr >> 0x10);
-                targetEnt = ((agnt_t far *)agntPtr)->entity;
-                if ((*(uint *)((int)&(((entity_t *)targetEnt)->base).frames + 1) & 1) == 0) {
-                  gSavedSegLo = (undefined1)GSavedBlitSeg;
-                  textPtr = agnt_statusText((agnt_t far *)agntPtr,(char *)CONCAT13((char)((uint)&actorName >> 8),
-                                                                CONCAT12((char)&actorName,agntSeg)),0);
-                  dmgLo = (undefined1)dmgOut;
-                  textOfsLo = SUB21(textPtr,0);
-                  textPtr = agnt_statusText(agnt,(char *)CONCAT22(&targetName,targetIndex),0);
-                  stashOfs = ovc15_copyTextCapitalized(textPtr,dmgOut,textOfsLo,dmgLo,gSavedSegLo,0,0,0);
-                  textPtr = stsprintf(msg,(char *)CONCAT22(0x70c4,_SS),
-                                         (char *)CONCAT22(stashOfs,(char *)0x2410),dmgOut);
-                  uiNotify(textPtr,dmgOut,(char)dmgOut);
-                  panRes = audio_panFromX((agnt_t far *)agntPtr,(char)((ulong)agntPtr >> 0x10));
-                  play_sfxU(5,0,panRes,0,(char)panRes);
-                  targetEnt = ((agnt_t far *)agntPtr)->entity;
-                  flagsPtr = (uint *)((int)&(((entity_t *)targetEnt)->base).frames + 1);
-                  *flagsPtr = *flagsPtr | 1;
-                }
-              }
-              if (((resolved == '\0') && ((((agntG_t far *)agnt->gdata)->flags2 & 0x400) != 0)) &&
-                 (randRes = randBelow((uint)(((entity_t *)agnt->entity)->base).animFrame,0),
-                 (randRes & 0xff) == 0)) {
-                sfxResA = ovc27_applyDamageOrSettle((uint16_t)agnt,targetIndex,agntPtr,0x1,(char)agntPtr,
-                                   (char)((ulong)agntPtr >> 0x10));
-                gSavedSegLo = (undefined1)GSavedBlitSeg;
-                if ((char)sfxResA == '\0') {
-                  textPtr = agnt_statusText((agnt_t far *)agntPtr,(char *)CONCAT13((char)((uint)&actorName >> 8),
-                                                                CONCAT12((char)&actorName,
-                                                                         (*(uint16_t *)((uint8_t *)&(agntPtr) + 2)))),0);
-                  dmgLo = (undefined1)dmgOut;
-                  textOfsLo = SUB21(textPtr,0);
-                  textPtr = agnt_statusText(agnt,(char *)CONCAT22(&targetName,targetIndex),0);
-                  stashOfs = ovc15_copyTextCapitalized(textPtr,dmgOut,textOfsLo,dmgLo,gSavedSegLo,0,0,0);
-                  textPtr = stsprintf(msg,(char *)CONCAT22(0x7107,_SS),
-                                         (char *)CONCAT22(stashOfs,(char *)0x2410),dmgOut);
-                  uiNotify(textPtr,dmgOut,(char)dmgOut);
-                }
-                else {
-                  textPtr = agnt_statusText((agnt_t far *)agntPtr,(char *)CONCAT13((char)((uint)&actorName >> 8),
-                                                                CONCAT12((char)&actorName,
-                                                                         (*(uint16_t *)((uint8_t *)&(agntPtr) + 2)))),0);
-                  dmgLo = (undefined1)dmgOut;
-                  textOfsLo = SUB21(textPtr,0);
-                  textPtr = agnt_statusText(agnt,(char *)CONCAT22(&targetName,targetIndex),0);
-                  stashOfs = ovc15_copyTextCapitalized(textPtr,dmgOut,textOfsLo,dmgLo,gSavedSegLo,0,0,0);
-                  textPtr = stsprintf(msg,(char *)CONCAT22(0x70ec,_SS),
-                                         (char *)CONCAT22(stashOfs,(char *)0x2410),dmgOut);
-                  uiNotify(textPtr,dmgOut,(char)dmgOut);
-                }
-              }
-              if (((resolved == '\0') && ((((agntG_t far *)agnt->gdata)->flags2 & 0x800) != 0)) &&
-                 (randRes = randBelow((uint)(((entity_t *)agnt->entity)->base).animFrame,0),
-                 (randRes & 0xff) == 0)) {
-                sfxResB = ovc27_applyDamageOrSettle((uint16_t)agnt,targetIndex,agntPtr,0x2,(char)agntPtr,
-                                   (char)((ulong)agntPtr >> 0x10));
-                gSavedSegLo = (undefined1)GSavedBlitSeg;
-                if ((char)sfxResB == '\0') {
-                  textPtr = agnt_statusText((agnt_t far *)agntPtr,(char *)CONCAT13((char)((uint)&actorName >> 8),
-                                                                CONCAT12((char)&actorName,
-                                                                         (*(uint16_t *)((uint8_t *)&(agntPtr) + 2)))),0);
-                  dmgLo = (undefined1)dmgOut;
-                  textOfsLo = SUB21(textPtr,0);
-                  textPtr = agnt_statusText(agnt,(char *)CONCAT22(&targetName,targetIndex),0);
-                  stashOfs = ovc15_copyTextCapitalized(textPtr,dmgOut,textOfsLo,dmgLo,gSavedSegLo,0,0,0);
-                  textPtr = stsprintf(msg,(char *)CONCAT22(0x7107,_SS),
-                                         (char *)CONCAT22(stashOfs,(char *)0x2410),dmgOut);
-                  uiNotify(textPtr,dmgOut,(char)dmgOut);
-                }
-                else {
-                  textPtr = agnt_statusText((agnt_t far *)agntPtr,(char *)CONCAT13((char)((uint)&actorName >> 8),
-                                                                CONCAT12((char)&actorName,
-                                                                         (*(uint16_t *)((uint8_t *)&(agntPtr) + 2)))),0);
-                  dmgLo = (undefined1)dmgOut;
-                  textOfsLo = SUB21(textPtr,0);
-                  textPtr = agnt_statusText(agnt,(char *)CONCAT22(&targetName,targetIndex),0);
-                  stashOfs = ovc15_copyTextCapitalized(textPtr,dmgOut,textOfsLo,dmgLo,gSavedSegLo,0,0,0);
-                  textPtr = stsprintf(msg,(char *)CONCAT22(0x7125,_SS),
-                                         (char *)CONCAT22(stashOfs,(char *)0x2410),dmgOut);
-                  uiNotify(textPtr,dmgOut,(char)dmgOut);
-                }
-              }
-            }
-            else {
-              gSavedSegLo = (undefined1)GSavedBlitSeg;
-              textPtr = agnt_statusText((agnt_t far *)agntPtr,(char *)CONCAT13((char)((uint)&targetName >> 8),
-                                                            CONCAT12((char)&targetName,sfxResB)),0);
-              stashOfs = ovc15_copyTextCapitalized(textPtr,(char)dmgOut,gSavedSegLo,0,0,0,0,0);
-              textPtr = stsprintf(msg,(char *)CONCAT22(0x708c,_SS),
-                                     (char *)CONCAT13((char)((uint)stashOfs >> 8),
-                                                      CONCAT12((char)stashOfs,0x2410)),(char)stashOfs,
-                                     (char)dmgOut);
-              uiNotify(textPtr,dmgOut,(char)dmgOut);
-              panOut = audio_panFromX((agnt_t far *)agntPtr,(char)((ulong)agntPtr >> 0x10));
-              play_sfxU(0x16,0,panOut,0,(char)panOut);
-            }
-          }
-          else {
-            gSavedSegLo = (undefined1)GSavedBlitSeg;
-            textPtr = agnt_statusText((agnt_t far *)agntPtr,(char *)CONCAT13((char)((uint)&targetName >> 8),
-                                                          CONCAT12((char)&targetName,(*(uint16_t *)((uint8_t *)&(agntPtr) + 2)))
-                                                         ),0);
-            stashOfs = ovc15_copyTextCapitalized(textPtr,(char)dmgOut,gSavedSegLo,0,0,0,0,0);
-            textPtr = stsprintf(msg,(char *)CONCAT22(0x705e,_SS),
-                                   (char *)CONCAT13((char)((uint)stashOfs >> 8),
-                                                    CONCAT12((char)stashOfs,0x2410)),(char)stashOfs,
-                                   (char)dmgOut);
-            uiNotify(textPtr,dmgOut,(char)dmgOut);
-            panOut = audio_panFromX((agnt_t far *)agntPtr,(char)((ulong)agntPtr >> 0x10));
-            play_sfxU(0x16,0,panOut,0,(char)panOut);
-          }
-        }
-        else {
-          gSavedSegLo = (undefined1)GSavedBlitSeg;
-          textPtr = agnt_statusText((agnt_t far *)agntPtr,(char *)CONCAT13((char)((uint)&targetName >> 8),
-                                                        CONCAT12((char)&targetName,(*(uint16_t *)((uint8_t *)&(agntPtr) + 2)))),0)
-          ;
-          stashOfs = ovc15_copyTextCapitalized(textPtr,(char)dmgOut,gSavedSegLo,0,0,0,0,0);
-          textPtr = stsprintf(msg,(char *)CONCAT22(0x7031,_SS),
-                                 (char *)CONCAT13((char)((uint)stashOfs >> 8),
-                                                  CONCAT12((char)stashOfs,0x2410)),(char)stashOfs,
-                                 (char)dmgOut);
-          uiNotify(textPtr,dmgOut,(char)dmgOut);
-          panOut = audio_panFromX((agnt_t far *)agntPtr,(char)((ulong)agntPtr >> 0x10));
-          play_sfxU(0x16,0,panOut,0,(char)panOut);
-        }
-      }
-      else {
-        ovc27_textTakesHalfDamage3(agnt,targetIndex,targetIdxLo,(char)targetAgentIdx);
-      }
-    }
-    else {
-      ovc41_textOnlyPlaceSingle((agnt_t far *)CONCAT13(targetIdxHi,CONCAT12(targetIdxLo,agnt)),targetAgentIdx);
+  } else {
+    damage = manage_rollDice(agnt->gdata->dmgDice, agnt->gdata->dmgSides) + agnt->gdata->dmgBonus +
+             agnt_compute9(agnt);
+  }
+  if (damage != 0 && (agnt->gdata->flags3 & G3_STRENGTH_BONUS)) {
+    damage += agnt_abilityModifier(ENT_PARTY(agnt->entity), 0);
+    if (damage < 1) {
+      damage = 1;
     }
   }
-  return;
+  if ((target->gdata->flags2 & G2_MAGIC_WEAPONS) && agnt_compute9(agnt) <= 0) {
+    uiNotify(stsprintf(text, "%s takes no damage from non-magical weapons.",
+                       ovc15_copyTextCapitalized(agnt_statusText(target, targetName))),
+             GSavedBlitSeg);
+    play_sfxU(0x16, 0, audio_panFromX(&target->x));
+    return;
+  }
+  if ((target->gdata->flags3 & G3_PLUS2_WEAPONS) && agnt_compute9(agnt) <= 1) {
+    uiNotify(stsprintf(text, "%s takes no damage from less than +2 weapons.",
+                       ovc15_copyTextCapitalized(agnt_statusText(target, targetName))),
+             GSavedBlitSeg);
+    play_sfxU(0x16, 0, audio_panFromX(&target->x));
+    return;
+  }
+  if ((target->gdata->flags2 & G2_NO_MISSILES) && agnt->gindex == KIND_ARCHER) {
+    uiNotify(stsprintf(text, "%s takes no damage from missile attacks.",
+                       ovc15_copyTextCapitalized(agnt_statusText(target, targetName))),
+             GSavedBlitSeg);
+    play_sfxU(0x16, 0, audio_panFromX(&target->x));
+    return;
+  }
+  fell = ovc41_applyDamage(agnt, target, damage);
+  if (fell == 0 && agnt->gindex == KIND_FIGHTER && (agnt->gdata->flags2 & G2_POISONS) &&
+      ovc27_rollToHitEntity(target, 0) == 0) {
+    uiNotify(stsprintf(text, "%s poisons %s.",
+                       ovc15_copyTextCapitalized(agnt_statusText(agnt, targetName)),
+                       agnt_statusText(target, agntName)),
+             GSavedBlitSeg);
+    play_sfxU(0x55, 0, audio_panFromX(&agnt->x));
+    ovc41_defeatAgent(agnt, target);
+    fell = 1;
+  }
+  if (fell == 0 && (agnt->gdata->flags2 & G2_DIES_OUTRIGHT) &&
+      ovc27_rollToHitEntity(target, 0) == 0 && (ENT_DISEASED(target->entity) & 1) == 0) {
+    uiNotify(stsprintf(text, "%s infects %s with blast spore disease.",
+                       ovc15_copyTextCapitalized(agnt_statusText(agnt, targetName)),
+                       agnt_statusText(target, agntName)),
+             GSavedBlitSeg);
+    play_sfxU(5, 0, audio_panFromX(&target->x));
+    ENT_DISEASED(target->entity) |= 1;
+  }
+  if (fell == 0 && (agnt->gdata->flags2 & G2_DRAINS_LEVEL) &&
+      randBelow(ENT_UNITS(agnt->entity)) == 0) {
+    if (ovc27_applyDamageOrSettle(agnt, target, 1)) {
+      uiNotify(stsprintf(text, "%s drains a level from %s.",
+                         ovc15_copyTextCapitalized(agnt_statusText(agnt, targetName)),
+                         agnt_statusText(target, agntName)),
+               GSavedBlitSeg);
+    } else {
+      uiNotify(stsprintf(text, "%s drains all energy from %s.",
+                         ovc15_copyTextCapitalized(agnt_statusText(agnt, targetName)),
+                         agnt_statusText(target, agntName)),
+               GSavedBlitSeg);
+    }
+  }
+  if (fell == 0 && (agnt->gdata->flags2 & G2_DRAINS_TWO) &&
+      randBelow(ENT_UNITS(agnt->entity)) == 0) {
+    if (ovc27_applyDamageOrSettle(agnt, target, 2)) {
+      uiNotify(stsprintf(text, "%s drains two levels from %s.",
+                         ovc15_copyTextCapitalized(agnt_statusText(agnt, targetName)),
+                         agnt_statusText(target, agntName)),
+               GSavedBlitSeg);
+    } else {
+      uiNotify(stsprintf(text, "%s drains all energy from %s.",
+                         ovc15_copyTextCapitalized(agnt_statusText(agnt, targetName)),
+                         agnt_statusText(target, agntName)),
+               GSavedBlitSeg);
+    }
+  }
 }
 
 
 /* 6a8f:297d */
 
-/* Applies the special attack to an agent and then runs the follow-up tick. */
-
-void __cdecl16far ovc41_resolveSpecialAttack(agnt_t far *agnt,uint16_t param)
-
+/* Agent `agnt` strikes agent `targetIndex`, then moves on to its next animation frame. */
+void ovc41_resolveSpecialAttack(agnt_t far *agnt, int targetIndex)
 {
-  ovc41_specialAttack((agnt_t far *)agnt,(*(uint16_t *)((uint8_t *)&(agnt) + 2)),param,0);
-  agnt_advanceAnimFrame((agnt_t far *)agnt,(*(uint16_t *)((uint8_t *)&(agnt) + 2)));
-  return;
+  ovc41_specialAttack(agnt, targetIndex);
+  agnt_advanceAnimFrame(agnt);
 }
-
 
 
 /* 6a8f:29a0 */
 
-/* [R6] touches AgntCount */
-
-void __cdecl16far ovc41_settleAgents(void)
-
+/* Debug: every computer-side agent in the arena falls. */
+void ovc41_debugDefeatEnemies(void)
 {
-  int agntIdx;              /* 0 .. AgntCount */
-  
-  for (agntIdx = 0; agntIdx < (int)(uint)AgntCount; agntIdx = agntIdx + 1) {
-    if (Agnts[agntIdx].faction != '\0') {
-      ovc41_settleAgentCombat((agnt_t far *)0x0,(agnt_t far *)MK_FP(SEG_OF(Agnts),(agnt_t far *)&Agnts[agntIdx].x),0);
+  int i;
+
+  for (i = 0; i < AgntCount; i++) {
+    if (Agnts[i].faction != 0) {
+      ovc41_defeatAgent(NULL, &Agnts[i]);
     }
   }
-  return;
 }
-
 
 
 /* 6a8f:29ea */
 
-/* Returns the growth requirement for an agent's level, from the growth table or its type record. */
-
-int __cdecl16far ovc41_growthForLevel(agnt_t far *agnt,uint16_t arg2)
-
+/* The experience one unit of entity `e` is worth: by level for classed kinds, else the
+   kind's own value. */
+unsigned long ovc41_xpValue(agnt_t far *e)
 {
-  int growthVal;            /* the growth value for this level */
-  far_t dst;
-  uint8_t growthMap;
-  byte level;
-  byte gindex;
-  
-  dst.seg = _SS;
-  dst.ofs = (uint16_t)&growthMap;
-  memcpy((char *)(dst).ofs, (char *)(far_from_u32((uint32_t)(0x24106e48))).ofs, (44));
-  gindex = agnt->gindex;
-  if (AgntGs[(uint)gindex].shortName[3] == -1) {
-    growthVal = AGNT_WORD(&AgntGs[(uint)gindex], shortName, 5);
+  unsigned byLevel[22] = {
+    5, 10, 20, 35, 75, 175, 275, 450, 650, 900, 1000,
+    1100, 1250, 1350, 1500, 1650, 1850, 2000, 2125, 2250, 2375, 2500
+  };
+  uint8_t gindex;
+  uint8_t level;
+
+  gindex = e->gindex;
+  if (GEN_CLASS(&AgntGs[gindex]) == NO_CLASS) {
+    return GEN_XP_VALUE(&AgntGs[gindex]);
   }
-  else {
-    level = agnt->level;
-    if (level < 0x16) {
-      growthVal = *(int *)(&growthMap + (uint)level * 2);
-    }
-    else {
-      growthVal = (uint)level * 0xfa + -0xabe;
-    }
+  level = e->level;
+  if (level <= 21) {
+    return byLevel[level];
   }
-  return growthVal;
+  return level * 250 - 2750;
 }
-
-

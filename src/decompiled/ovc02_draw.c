@@ -409,7 +409,7 @@ unsigned gameProcessKey(void)
       miceRestoreArea(&BlitRects[1]);
       VideoFlag_2410_0167 = 0;
     } else if (key == 0x1500) {         /* Alt-Y */
-      ovc41_flagAgents();
+      ovc41_debugStoneAgent();
     } else if (key == 0x1900 && VideoFlag_2410_0167 == 0) {    /* Alt-P */
       VideoFlag_2410_0167 = 1;
       miceBlitRect(&BlitRects[1]);
@@ -421,7 +421,7 @@ unsigned gameProcessKey(void)
     } else if (key == 0x2000) {         /* Alt-D */
       DebugVerbose = !DebugVerbose;
     } else if (key == 0x2100) {         /* Alt-F */
-      ovc41_buildingNotice(10);
+      ovc41_debugCycleBuilding(10);
     } else if (key == 0x2200) {         /* Alt-G */
       destroyLatchSide0 = 1;
     } else if (key == 0x2300) {         /* Alt-H */
@@ -435,11 +435,11 @@ unsigned gameProcessKey(void)
       say(stsprintf(msg, "Increase by %d levels.  Click on character for higher levels.",
                     GCharLevelsInc));
     } else if (key == 0x2C00) {         /* Alt-Z */
-      ovc41_settleAgents();
+      ovc41_debugDefeatEnemies();
     } else if (key == 0x2E00) {         /* Alt-C */
-      dbgPromoteEnemy();
+      dbgCycleEntityKind();
     } else if (key == 0x3000) {         /* Alt-B */
-      ovc41_buildingNotice(1);
+      ovc41_debugCycleBuilding(1);
     } else if (key == 0x3200) {         /* Alt-M */
       stshDumpCacheLists();
     }
@@ -608,7 +608,7 @@ void draw_toolbarLabels(void)
     blitText("Build", FONT(Font02), 0x13F, 0x0E);
     TextBlitX = 0xEA;
     TextBlitY = 0x62;
-    blitText(ovc45_compute9(name, (char far *)GLeaderSheets[MenuItemEnabled[GMenuItem]],
+    blitText(ovc45_fitText(name, (char far *)GLeaderSheets[MenuItemEnabled[GMenuItem]],
                             FONT(Font03), 0x54, 3),
              FONT(Font03), 0x13F, 0x0E);
     draw_menuCursor(CurSquareRec.cursorX[GMenuItem], CurSquareRec.cursorY[GMenuItem]);
@@ -725,7 +725,7 @@ void draw_pauseMenu(void)
       ((MouseX >= 0xDF && MouseX <= 0xED && MouseY >= 8 && MouseY <= 0x32) ||
        (GOngoingBattle && MouseX >= 0xEF && MouseX <= 0x134 && MouseY >= 7 && MouseY <= 0x36 &&
         draw_textArena()))) {
-    ovc41_cannotSeeTerrainNotice();
+    ovc41_toggleBattleMode();
     return;
   }
   /* the overview map */

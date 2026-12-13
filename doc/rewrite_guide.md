@@ -64,6 +64,11 @@ full build and use the shared `tmp/buildsrc`.
    covers the whole body even where `functions.tsv` has a truncated size.
    `audit/far_globals.tsv` sometimes names the wrong symbol for an address. Trust `adis.py`
    on the actual access.
+   Codegen tips that others have confirmed:
+   - `mov al,X / mov ah,0 / or ax,ax` (or `test ax`) in the original comes from the `!`
+     operator (`!(x & 2)`, `!flag`). A plain `if (x & 2)` compiles to `test byte ptr`.
+   - A small struct copy through `F_SCOPY` in the original, against an inline `rep movsw` in
+     ours, is a known flag difference and is accepted.
 4. Keep `/* seg:off */` (the original address) above each function, and a one-line comment on
    what the function does when its name does not say it.
 

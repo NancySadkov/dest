@@ -10,10 +10,7 @@
 /* segh: owned by OVERLAY.LIB (VROOMM manager). */
 /* segh2: owned by OVERLAY.LIB (VROOMM manager). */
 /* __OVRDATA: owned by OVERLAY.LIB (VROOMM manager). */
-/* 4 words at 2410:91d7 (between cursorRecordFound and GRecordCount): the record index under
-   each cursor column, -1 = none (bldrec_updateCursorColumns).  Uninitialised in the original image
-   (DGROUP+0x91d7 is all zeros), so a BSS array reproduces it. */
-uint16_t GTileRecords[4];
+/* GTileRecords (2410:91d7) is defined in st_globals5.c at its DGROUP position. */
 
 uint16_t far far mapSquareSide[432] = { 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0,
      0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0,

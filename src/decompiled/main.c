@@ -217,7 +217,7 @@ void main(int argc, char far * far *argv)
 
     case KEY_V:
     case KEY_v:
-      ovc41_cannotSeeTerrainNotice();
+      ovc41_toggleBattleMode();
       break;
 
     case KEY_ESC:
@@ -276,7 +276,7 @@ void main(int argc, char far * far *argv)
     case KEY_a:
       if (GMenuItem <= LAST_SLOT_ITEM) {
         if (!GOngoingBattle) {
-          ovc41_cannotSeeTerrainNotice();
+          ovc41_toggleBattleMode();
         }
         unit_defineRegionCommand(GMenuItem);
       }

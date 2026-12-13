@@ -347,7 +347,7 @@ void ovc30_ditherUnitCells(int centerX, int centerY)
     for (dy = -8; dy <= 8; dy++) {
       x = centerX + dx;
       y = centerY + dy;
-      if (!randBelow(2) && ovc45_compute4(x, y)) {
+      if (!randBelow(2) && ovc45_cellFreeForBuilding(x, y)) {
         GUnitGrid[x][y] = randBelow(9) + 0xef;
       }
     }

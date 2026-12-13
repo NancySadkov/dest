@@ -324,7 +324,7 @@ void manage_drawStatPanel(char_sheet_t far *sheet)
     TextBlitX = 21;
     titleWidth = font_textWidth(manage_playerTitle(sheet), FONT02);
     blitLabel(stsprintf(text, "%s%s, ", manage_playerTitle(sheet),
-                        ovc45_compute9(number, (char far *)sheet, FONT02, 125 - titleWidth, 3)),
+                        ovc45_fitText(number, (char far *)sheet, FONT02, 125 - titleWidth, 3)),
               FONT02, 0xde, 0x50);
   }
   if (mask & SHEET_ALIGNMENT) {
@@ -387,7 +387,7 @@ void manage_drawStatPanel(char_sheet_t far *sheet)
   TextBlitY += 10;
   TextBlitX = 55;
   blitLabel("Fund Access", FONT02, 0xde, 0xe0);
-  manage_blitLabelRight(litoa10(text, ovc45_scaleTenth(sheet->charIndex)), 220);
+  manage_blitLabelRight(litoa10(text, ovc45_fundShare(sheet->charIndex)), 220);
   TextBlitY += 10;
   TextBlitX = 55;
   blitLabel("Common fund", FONT02, 0xde, 0xe0);
@@ -1335,7 +1335,7 @@ void manage_propertyScreen(unsigned char party)
       } else {
         sheet = GLeaderSheets[party];
         blitLabel(stsprintf(text, "Buildings belonging to %s%s", manage_playerTitle(sheet),
-                            ovc45_compute9(number, (char far *)sheet, FONT02, 105, 3)),
+                            ovc45_fitText(number, (char far *)sheet, FONT02, 105, 3)),
                   FONT02, 0xde, 0x50);
       }
       TextBlitY += 12;
@@ -1533,7 +1533,7 @@ void manage_censusScreen(unsigned char party)
         sheet = GLeaderSheets[party];
         blitLabel(stsprintf(text, "%s population, loyal to %s%s", CLASS_NAMES[sheet->cls],
                             manage_playerTitle(sheet),
-                            ovc45_compute9(name, (char far *)sheet, FONT02, 75, 3)),
+                            ovc45_fitText(name, (char far *)sheet, FONT02, 75, 3)),
                   FONT02, 0xde, 0x50);
       }
       TextBlitY += 12;

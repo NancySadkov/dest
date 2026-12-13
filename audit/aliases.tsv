@@ -59,3 +59,26 @@ unit_sightRadius	6616:0000	unit_buildingValue
 unit_defineRegionCommand	6616:0689	ui_textDefineRegionCommand
 unit_setSquareTriangle	6616:10d5	unit_deleteSquareAt
 unit_setEntityOrders	6616:12ce	unit_setEntityState
+StshFileSizeVar	2410:7489
+csite5	2410:8a29
+csite2	2410:8aa9
+csite1	2410:8b09
+crossBlitType2	2410:8b65
+SaveTables	2410:5aeb
+BoltSprites	2410:91ec
+Spells	222b:0000
+RowColumnMax	2410:8c01
+RowColumnMin	2410:8c13
+DigIsPlaying	2410:8f92
+blitFrame	2410:901b
+TrainingLevelCap	2410:74b5
+columnIsLand	16b3:0000
+columnSlope	16b3:01a6
+bandShadeTable	2410:0732
+tmstrsSprites1	2410:90ee
+tmstrsSprites2	2410:9102
+tmstrsSprites3	2410:9122
+tmstrsSprites4	2410:913e
+tmstrsSprites5	2410:915a
+tmstrsSprites8	2410:919e
+cfgStartDir	2410:9212

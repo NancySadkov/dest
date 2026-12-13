@@ -1,1239 +1,707 @@
 /*
- * ovc42_demo.c - recovered from STRONG.EXE
- * memory block: OVC42_demo.c
- * range: 6d7a:0000 - 6d7a:243f
- * functions: 12
+ * ovc42_demo.c - the self-running demo shown from the title screen: the intro animation and
+ * logos, a scripted tour of a small settlement with captions and unit stat pages, and the
+ * closing credits.
+ * original: 6d7a:0000 - 6d7a:2069 (12 functions)
+ *
+ * Every step can be cut short: Esc or the right button cancels the whole demo (the wait
+ * helpers return INPUT_ESCAPE), Enter or the left button only skips the current pause.
  */
 #include "recovered.h"
 
+/* Results of the wait helpers (ovc42_waitKeyOrClick, ovc42_waitAnimated, inputUpdate and the
+   FLI players). */
+#define INPUT_TIMEOUT   0
+#define INPUT_CONFIRM   1
+#define INPUT_ESCAPE    2
+
+/* ovc42_endDemo's `how`. */
+#define DEMO_FINISHED   0       /* ran to the end: no message, no palette reload */
+#define DEMO_CANCELLED  1       /* cancelled during the map tour: "Demo cancelled." */
+#define DEMO_NO_FADE    2       /* cancelled on the backdrop screen: the palette is already out */
+#define DEMO_QUIET      3       /* cancelled during an animation or picture: no message */
+
+#define KEY_ESCAPE      0x011B
+#define KEY_ENTER       0x1C0D
+
+#define NO_PARTY        0xFF
+#define NO_CLASS        0xFF
+#define NO_LEADER       0xFF    /* setCellUnit: the cell belongs to nobody */
+#define PALETTE_BYTES   0x300
+#define TEXT_COLOUR     0xE0
+#define FLI_DEMO_INTRO  0x184   /* stash file of the intro animation */
+#define BACKDROP_DEMO   4
+
+/* Map position of the demo settlement (cursor coordinates). */
+#define TOWN_X          0x48
+#define TOWN_Y          0x24
+
+#define VGA_SEG         0xA000
+#define SCREEN_PIXELS   0xFA00u
+#define VGA_AT(x, y)    ((unsigned char far *)MK_FP(VGA_SEG, (y) * 320 + (x)))
+
+#define BIOS_TICKS      (**(unsigned long far * far *)&BDA_DailyTimeCounter)
+#define LAST_INPUT_TICK (*(unsigned long far *)&InputEventTime)
+/* The resource handles are stored as separate offset/segment words. */
+#define RES(ofsWord)    (*(void far * far *)&(ofsWord))
+
+/* Entity record fields the struct cannot name (see ovc15_sprite.c). */
+#define ENT_EXP(e)      (*(long far *)&(e)->health)     /* +0x10: experience */
+#define ENT_FLAGS(e)    AGNT_WORD(e, frames, 3)          /* +0x16 */
+#define ENT_PARTY(e)    AGNT_FIELD(e, entity, 3)         /* +0x1a: owning leader */
+
+/* The generic agent record's default level and class (see agntG_t.shortName). */
+#define GDATA_LEVEL(g)  ((g)->shortName[0])
+#define GDATA_CLASS(g)  ((unsigned char)(g)->shortName[3])
+/* expThresholds as one row of 37 level thresholds per class. */
+#define EXP_BY_CLASS    ((uint32_t (far *)[37])expThresholds)
+/* BuildingTypes[t] byte +0x1e: added to the type to grow the building to its next stage. */
+#define BLD_GROWTH(t)   BLD_FIELD(&BuildingTypes[t], halfWidth, 0)
+
+/* Ends the demo the `how` way and reports it cancelled when `result` says Esc / right button. */
+#define CANCEL_ON_ESCAPE(result, how, palette)                  \
+  if ((unsigned char)(result) >= INPUT_ESCAPE) {                \
+    ovc42_endDemo(how, palette);                                \
+    return 1;                                                   \
+  }
+
 
 /* 6d7a:0000 */
-char * __cdecl16far ovc42_textProvidesMoreHousing(uint32_t timeoutTicks)
 
+/* Wait up to `timeout` ticks for a key or a click.  Returns INPUT_ESCAPE for Esc or the right
+   button, INPUT_CONFIRM for Enter or the left button, INPUT_TIMEOUT otherwise. */
+unsigned char ovc42_waitKeyOrClick(unsigned long timeout)
 {
-  uint16_t tickLo;
-  ulong *retStorage;
-  uint16_t keyAvail;        /* ovr_biosKeyAvail's verdict */
-  uint16_t keyCode;         /* ovr_gameProcessKey's key */
-  uint mouseBtnResult;
-  ulong *elapsed;           /* the tick delta since the loop began */
-  ulong *prevPtr;           /* the tick value this pass started from */
-  uint siArg;               /* the value the image leaves in SI */
-  uint16_t tickHi;
-  ulong prevTick;
-  
-  prevTick = (ulong)siArg << 0x10;
-  tickLo = *(uint16_t far *)((uint8_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs) +  2);
-  retStorage = *(ulong * far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs)   /* hand fix: the offset half is the address, not the far_t struct */;
+  unsigned long start;
+  unsigned key;
+
+  start = BIOS_TICKS;
   MiceNeedsUpdate = 1;
-  prevPtr = retStorage;
   do {
-    tickHi = (uint16_t)(prevTick >> 0x10);
-    keyAvail = biosKeyAvail();
-    if ((char)keyAvail != '\0') {
-      keyCode = gameProcessKey();
-      if (keyCode == 0x11b) {
-        return (char *)((int)&GUnitDescriptions[5] + 3);
+    if (biosKeyAvail()) {
+      key = gameProcessKey();
+      if (key == KEY_ESCAPE) {
+        return INPUT_ESCAPE;
       }
-      if (keyCode == 0x1c0d) {
-        return (char *)0x1c01;
+      if (key == KEY_ENTER) {
+        return INPUT_CONFIRM;
       }
     }
-    mouseBtnResult = init2_updateMouseButtons();
-    if ((mouseBtnResult != 0) || (rightButtonLatch != '\0')) {
-      if (rightButtonLatch != '\0') {
-        return (char *)(char *)(dgroupStrings_1D11 + 0x6F1);
+    if (init2_updateMouseButtons() || rightButtonLatch) {
+      if (rightButtonLatch) {
+        return INPUT_ESCAPE;
       }
-      return (char *)0x2401;
+      return INPUT_CONFIRM;
     }
-    prevTick = CONCAT22(tickHi,tickLo);
-    elapsed = attact_tickDelta(retStorage,prevTick,0);
-  } while ((prevPtr < (*(uint16_t *)((uint8_t *)&(timeoutTicks) + 2))) ||
-          ((prevPtr == (*(uint16_t *)((uint8_t *)&(timeoutTicks) + 2)) && (elapsed < (ulong *)timeoutTicks))));
-  return (char *)((uint)elapsed & 0xff00);
+  } while (attact_tickDelta(start) < timeout);
+  return INPUT_TIMEOUT;
 }
 
 
 /* 6d7a:009b */
-uint16_t __cdecl16far ovc42_waitForInput(byte timeoutTicks)
 
+/* Let the map run for up to `ticks` ticks (redrawing it on every BIOS tick) or until a click or
+   key confirms.  Returns the draw_pollConfirm result (INPUT_TIMEOUT on timeout). */
+char ovc42_waitAnimated(unsigned char ticks)
 {
-  bool housingFlag;
-  ulong *elapsed;
-  undefined1 resultHi;
-  uint16_t tickLo;
-  ulong prevTick;
-  
-  (*(uint16_t *)((uint8_t *)&(TextBlitCycle) + 2)) = *(uint16_t far *)((uint8_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs) +  2);
-  (*(uint16_t *)((uint8_t *)&(TextBlitCycle))) = *(uint16_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs)   /* hand fix: the offset half is the address, not the far_t struct */;
+  char miceShown;
+  char confirm;
+
+  TextBlitCycle = BIOS_TICKS;
   rightButtonLatch = 0;
-  if (MiceNeedsUpdate == '\0') {
-    prevTick = 0;
+  if (MiceNeedsUpdate) {
+    miceBlitRect(&BlitRects[1]);
+    miceShown = 1;
+  } else {
+    miceShown = 0;
   }
-  else {
-    miceBlitRect((brect_t *)(BlitRects + 1),0x2410);
-    prevTick = 0x1000000;
+  while (draw_pollConfirm()) {
   }
   do {
-    prevTick = prevTick & 0xffff0000;
-    housingFlag = draw_pollConfirm();
-  } while (housingFlag);
-  while( true ) {
-    resultHi = (undefined1)(prevTick >> 0x18);
-    tickLo = *(uint16_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs)   /* hand fix: the offset half is the address, not the far_t struct */;
-    if ((*(uint16_t far *)((uint8_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs) +  2) != InputEventTime.hi) ||
-       (tickLo != InputEventTime.lo)) {
-      InputEventTime.hi = *(uint16_t far *)((uint8_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs) +  2);
-      tickLo = *(uint16_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs)   /* hand fix: the offset half is the address, not the far_t struct */;
-      InputEventTime.lo = tickLo;
+    if (BIOS_TICKS != LAST_INPUT_TICK) {
+      LAST_INPUT_TICK = BIOS_TICKS;
       draw_redrawAll();
     }
-    housingFlag = draw_pollConfirm();
-    prevTick = (ulong)CONCAT11(resultHi,housingFlag) << 0x10;
-    if (housingFlag) break;
-    prevTick = CONCAT22(CONCAT11(resultHi,housingFlag),(*(uint16_t *)((uint8_t *)&(TextBlitCycle) + 2)));
-    elapsed = attact_tickDelta((ulong *)TextBlitCycle,prevTick,0);
-    if ((tickLo != 0) || ((ulong *)(uint)timeoutTicks <= elapsed)) break;
+    confirm = draw_pollConfirm();
+  } while (confirm == 0 && attact_tickDelta(TextBlitCycle) < ticks);
+  if (miceShown) {
+    miceRestoreArea(&BlitRects[1]);
   }
-  resultHi = (undefined1)((uint)elapsed >> 8);
-  if ((char)(prevTick >> 0x18) != '\0') {
-    prevTick = CONCAT22((int)(prevTick >> 0x10),0x2410);
-    miceRestoreArea((brect_t *)(BlitRects + 1),0);
-  }
-  return CONCAT11(resultHi,(char)(prevTick >> 0x10));
+  return confirm;
 }
 
 
 /* 6d7a:0190 */
 
-/* Ends the demo: reports cancellation, restores the palette and mouse, clears GameRunning and
-   restores the menu graphics. */
-
-void __cdecl16far ovc42_endDemo(char exitCode,int paletteOfs,int paletteSeg)
-
+/* Ends the demo: reports a cancellation, fades out with `palette` (or reloads the season
+   palette when there is none), restores the title screen and drops the demo game. */
+void ovc42_endDemo(char how, unsigned char far *palette)
 {
-  far_t gfx;
-  far_t gfx_00;
-  far_t palette;
-  far_t gfx_01;
-  
-  if ((exitCode != '\0') && (exitCode != '\x03')) {
-    ovc42_drawTextRow("Demo cancelled.",0);
+  if (how != DEMO_FINISHED && how != DEMO_QUIET) {
+    ovc42_drawTextRow("Demo cancelled.", 0);
     inputUpdate(9);
   }
-  if (exitCode != '\x02') {
-    if (paletteOfs == 0 && paletteSeg == 0) {
-      ovc40_loadSeasonPalette('\0');
-    }
-    else {
-      (*(uint8_t *)((uint8_t *)&(palette.seg))) = (char)paletteSeg;
-      palette.ofs = paletteOfs;
-      (*(uint8_t *)((uint8_t *)&(palette.seg) + 1)) = (char)((uint)paletteSeg >> 8);
+  if (how != DEMO_NO_FADE) {
+    if (palette == NULL) {
+      ovc40_loadSeasonPalette(0);
+    } else {
       ovc40_fadePaletteToBlack(palette);
     }
   }
-  miceRestoreArea((brect_t *)(BlitRects + 1),0x10);
+  miceRestoreArea(&BlitRects[1]);
   init_drawMenuScreen();
-  GameRunning = false;
-  gfx_01.seg = nwpanel2Cut1Seg;
-  gfx_01.ofs = nwpanel2Cut1Ofs;
-  blitGfxRect(gfx_01,0,0,(brect_t *)(BlitRects + 1),0x10,true,0x10,0x10,0,0,0,0);
-  (*(uint8_t *)((uint8_t *)&(gfx.seg))) = (char)GMenuGfxSeg;
-  gfx.ofs = GMenuGfxOfs;
-  (*(uint8_t *)((uint8_t *)&(gfx.seg) + 1)) = (char)((uint)GMenuGfxSeg >> 8);
-  blitLoadRleGfx(gfx,far_from_u32((uint32_t)(0xa00009af)),0xaf);
-  (*(uint8_t *)((uint8_t *)&(gfx_00.seg))) = (char)panel01Cut3Seg;
-  gfx_00.ofs = panel01Cut3Ofs;
-  (*(uint8_t *)((uint8_t *)&(gfx_00.seg) + 1)) = (char)((uint)panel01Cut3Seg >> 8);
-  blitLoadRleGfx(gfx_00,far_from_u32((uint32_t)(0xa000c51d)),0x1d);
+  GameRunning = 0;
+  blitGfxRect(RES(nwpanel2Cut1Ofs), 0, 0, &BlitRects[1], 0x10, 0);
+  blitLoadRleGfx(RES(GMenuGfxOfs), VGA_AT(239, 7));
+  blitLoadRleGfx(RES(panel01Cut3Ofs), VGA_AT(221, 157));
   mapViewActive = 0;
   SaveAuto = 0;
-  AgntFlag1 = false;
+  AgntFlag1 = 0;
   freeGameResources();
   CurMusicType = 0xff;
   CurSfxType3 = 0xff;
   stop_audio();
-  if (exitCode != '\0') {
-    ovc40_loadSeasonPalette('\x01');
+  if (how != DEMO_FINISHED) {
+    ovc40_loadSeasonPalette(1);
   }
-  return;
 }
-
 
 
 /* 6d7a:02ab */
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
-/* [R6] touches EntityCount, Entities */
-
-void __cdecl16far ovc42_clearDemoEntities(void)
-
+/* Moves every computer-controlled entity that belongs to a leader off the map (to 0,0). */
+void ovc42_clearDemoEntities(void)
 {
-  uint entIdx;              /* 0 .. EntityCount */
-  
-  for (entIdx = 0; entIdx < EntityCount; entIdx = entIdx + 1) {
-    if ((AGNT_FIELD(&(Entities)[entIdx], base.entity, 3) != -1) &&
-       (AgntGs[(uint)(Entities)[entIdx].base.gindex].ai != '\0')) {
-      *(uint16_t *)(Entities + entIdx) = 0;
-      (Entities)[entIdx].base.y = 0;
+  int i;
+
+  for (i = 0; i < EntityCount; i++) {
+    if (ENT_PARTY(&Entities[i].base) != NO_PARTY && AgntGs[Entities[i].base.gindex].ai) {
+      Entities[i].base.x = 0;
+      Entities[i].base.y = 0;
     }
   }
-  return;
 }
-
 
 
 /* 6d7a:033e */
 
-/* WARNING: Variable defined which should be unmapped: agntRec */
-/* Builds a temporary agent record and draws its stats page with the given palette. */
-
-void __cdecl16far
-ovc42_showAgentStats(byte gindex,uint8_t partyIndex,char flag,far_t cmap,byte level)
-
+/* Draws the stat page of a made-up unit of generic type `gindex` owned by leader `party`
+   (`level` 0 = the type's default level; `flag` sets the entity's status bit 0), fading in with
+   `palette`. */
+void ovc42_showAgentStats(unsigned char gindex, unsigned char party, char flag,
+                          unsigned char far *palette, unsigned char level)
 {
-  far_t cmap_00;
-  int classOfs;             /* shortName[3] * 0x94 + level * 4, the class record offset */
-  far_t gfx;
-  entity_t agntRec;   /* the 0x37-byte record at [BP-0x76] */
-  agnt_t agntTmp;     /* the 0x34-byte temp at [BP-0x3e] */
-  entity_t *peStack_29;
-  uint8_t rect;
-  int16_t deadPause;        /* 150, stored and never read */
-  
-  draw_freeRingBuffers();
-  _fmemmove((char far *)MK_FP(_SS,&rect),(char *)(BlitRects + 1),10);
-  deadPause = 150;
-  gfx.seg = talkwin9Cut1Seg;
-  gfx.ofs = talkwin9Cut1Ofs;
-  blitGfxRect(gfx,0,0,(brect_t *)&rect,(uint8_t)_SS,true,0,0,0,0,0,0);
-  _fmemset(MK_FP(_SS, &agntTmp), 0, 0x34);
-  _fmemset(MK_FP(_SS, &agntRec), 0, 0x37);
-  peStack_29 = &agntRec;
-  agntRec.base.gindex = gindex;
-  agntRec.base.animFrame = 0x1;
-  (*(uint8_t *)((uint8_t *)&(agntRec.base.entity) + 3)) = partyIndex;
-  if (flag != '\0') {
-    (*(uint16_t *)((uint8_t *)&(agntRec) + 22)) = (*(uint16_t *)((uint8_t *)&(agntRec) + 22)) | 1;
-  }
-  if (level == 0) {
-    agntRec.base.level = AgntGs[(uint)gindex].shortName[0];
-  }
-  else {
-    agntRec.base.level = level;
-  }
-  if (AgntGs[(uint)gindex].shortName[3] == -1) {
-    (*(uint16_t *)((uint8_t *)&(agntRec) + 18)) = *(uint16_t *)((uint)agntRec.base.level * 4 + -2);
-    (*(uint16_t *)((uint8_t *)&(agntRec) + 16)) = *(uint16_t *)((uint)agntRec.base.level * 4 + -4);
-  }
-  else {
-    classOfs = (uint)AgntGs[(uint)gindex].shortName[3] * 0x94 +
-            (uint)agntRec.base.level * 4;
-    (*(uint16_t *)((uint8_t *)&(agntRec) + 18)) = *(uint16_t *)(classOfs + -2);
-    (*(uint16_t *)((uint8_t *)&(agntRec) + 16)) = *(uint16_t *)(classOfs + -4);
-  }
-  if ((*(uint16_t *)((uint8_t *)&(agntRec) + 16)) == 0 && (*(uint16_t *)((uint8_t *)&(agntRec) + 18)) == 0) {
-    (*(uint16_t *)((uint8_t *)&(agntRec) + 18)) = 0;
-    agntRec.base.health = 0x64;
-    agntRec.base.animVariant = 0x0;
-  }
-  cmap_00.seg = cmap.ofs;
-  cmap_00.ofs = _SS;
-  drawAgntStats((agnt_t far *)&agntTmp,cmap_00,cmap.seg);
-  return;
-}
+  brect_t rect;
+  agnt_t agnt;
+  entity_t ent;
 
+  draw_freeRingBuffers();
+  memcpy(&rect, &BlitRects[1], sizeof rect);
+  rect.h = 150;                 /* only the upper part of the talk window */
+  blitGfxRect(RES(talkwin9Cut1Ofs), 0, 0, &rect, 0x10, 0);
+  _fmemset(&agnt, 0, sizeof agnt);
+  _fmemset(&ent, 0, sizeof ent);
+  agnt.gdata = &AgntGs[gindex];
+  agnt.entity = &ent;
+  ent.base.gindex = gindex;
+  ent.base.animFrame = 1;
+  ENT_PARTY(&ent.base) = party;
+  agnt.faction = AgntGs[gindex].ai;
+  agnt.strength = AgntGs[gindex].strength;
+  if (flag) {
+    ENT_FLAGS(&ent.base) |= 1;
+  }
+  if (level) {
+    ent.base.level = level;
+    agnt.strength += level * 3;
+  } else {
+    ent.base.level = GDATA_LEVEL(&AgntGs[gindex]);
+  }
+  agnt.strengthMax = agnt.strength;
+  if (GDATA_CLASS(&AgntGs[gindex]) == NO_CLASS) {
+    ENT_EXP(&ent.base) = expThresholds[ent.base.level - 1];
+  } else {
+    ENT_EXP(&ent.base) = EXP_BY_CLASS[GDATA_CLASS(&AgntGs[gindex])][ent.base.level - 1];
+  }
+  if (ENT_EXP(&ent.base) == 0) {
+    ENT_EXP(&ent.base) = 100;
+  }
+  drawAgntStats(&agnt, palette);
+}
 
 
 /* 6d7a:04f2 */
 
-/* Fills the area around the cursor with random unit types and spawns the matching agents. */
-
-void __cdecl16far ovc42_populateArea(byte partyIndex)
-
+/* Scatters random buildings over the free cells around the cursor (thinning them out far to
+   the left) and spawns an occasional unit of leader `party` there. */
+void ovc42_populateArea(unsigned char party)
 {
-  uint16_t x;
-  uint16_t y;
-  uint16_t randPick;
-  uint alignedX;
-  uint mapOk;
-  uint alignedX48;
-  far_t dst;
-  far_t dst_00;
-  uint32_t spawnArg;
-  uint8_t unitTypeMap;
-  uint8_t spawnGindexMap;
-  int colOfs;
-  int rowOfs;
-  
-  dst.seg = _SS;
-  dst.ofs = (uint16_t)&unitTypeMap;
-  memcpy((char *)(dst).ofs, (char *)(far_from_u32((uint32_t)(0x24107145))).ofs, (14));
-  dst_00.seg = _SS;
-  dst_00.ofs = (uint16_t)&spawnGindexMap;
-  memcpy((char *)(dst_00).ofs, (char *)(far_from_u32((uint32_t)(0x24107153))).ofs, (8));
-  rowOfs = -0x14;
-  do {
-    if (10 < rowOfs) {
-      return;
-    }
-    for (colOfs = -0x14; colOfs < 3; colOfs = colOfs + 1) {
-      x = GfxRndSeed + rowOfs;
-      y = GfxRndSeed2 + colOfs;
-      if ((-0xb < rowOfs) || (randPick = randBelow(3,0), (randPick & 0xff) == 0)) {
-        if (y == 0x24) {
-          alignedX = alignUp4(x);
-          alignedX48 = alignUp4(0x48);
-          if (alignedX == alignedX48) goto L_OVC42_6d7a_04f2_0627;
+  int dx;
+  int dy;
+  unsigned char unitTypes[14] = {
+    0x07, 0x28, 0x25, 0x34, 0x35, 0x01, 0x02, 0x03, 0x2E, 0x2F, 0x30, 0x1C, 0x1F, 0x71
+  };
+  unsigned char spawnTypes[8] = { 0x00, 0x01, 0x02, 0x03, 0x05, 0x08, 0x0A, 0x0B };
+  int x;
+  int y;
+
+  for (dx = -20; dx <= 10; dx++) {
+    for (dy = -20; dy <= 2; dy++) {
+      x = GfxRndSeed + dx;
+      y = GfxRndSeed2 + dy;
+      if (dx >= -10 || !randBelow(3)) {
+        if (y == TOWN_Y && alignUp4(x) == alignUp4(TOWN_X)) {
+          continue;
         }
-        if ((((GfxRndSeed2 != y) || ((int)x < GfxRndSeed + -1)) || (GfxRndSeed + 1 < (int)x)) &&
-           (mapOk = constr_checkPlacement(x,y,0), (char)mapOk != '\0')) {
-          randPick = randBelow(0xe,0);
-          (*(short (*) [148] [60])GUnitGrid)[x][y] = (uint)(&unitTypeMap)[randPick & 0xff];
-          randPick = randBelow(5,0);
-          if ((randPick & 0xff) == 0) {
-            spawnArg = CONCAT22((uint)partyIndex,1);
-            randPick = randBelow(8,0);
-            ovc15_spawnEntity(x,y,x,y,(&spawnGindexMap)[randPick & 0xff],(uint8_t)spawnArg,(byte)((ulong)spawnArg >> 0x10),0,0,0,0);
+        if (GfxRndSeed2 == y && (int)GfxRndSeed - 1 <= x && (int)GfxRndSeed + 1 >= x) {
+          continue;
+        }
+        if ((char)constr_checkPlacement(x, y)) {
+          GUnitGrid[x][y] = unitTypes[randBelow(14)];
+          if (!randBelow(5)) {
+            ovc15_spawnEntity(x, y, x, y, spawnTypes[randBelow(8)], 1, party);
           }
         }
       }
-L_OVC42_6d7a_04f2_0627:
     }
-    rowOfs = rowOfs + 1;
-  } while( true );
+  }
 }
-
 
 
 /* 6d7a:0643 */
 
-/* [R6] touches GfxRndSeed, GfxRndSeed2 */
-
-void __cdecl16far ovc42_stampFootprints(void)
-
+/* Grows every building around the cursor to its next stage. */
+void ovc42_growBuildings(void)
 {
-  /* Re-derived: walks a 21 x 23 window around the cursor and, for every cell whose construction
-     flags are set, replaces the stored unit index by bldType + the building's halfWidth.  The
-     exported segment half was dead. */
-  byte bldType;
-  int dx;
+  int unit;
+  unsigned char bldType;
   int dy;
-  uint ok;
   int x;
   int y;
+  int dx;
 
-  for (dx = -10; dx < 0xb; dx = dx + 1) {
-    for (dy = -0x14; dy < 3; dy = dy + 1) {
+  for (dx = -10; dx <= 10; dx++) {
+    for (dy = -20; dy <= 2; dy++) {
       x = GfxRndSeed + dx;
       y = GfxRndSeed2 + dy;
-      ok = constr_checkPlacement(x,y,0);
-      if ((char)ok != '\0') {
-        bldType = (GUnits + (*(short (*) [148] [60])GUnitGrid)[x][y])->bldType;
-        if (BLD_FIELD(&BuildingTypes[bldType], halfWidth, 0) != '\0') {
-          (*(short (*) [148] [60])GUnitGrid)[x][y] =
-              (uint)bldType + (uint)BLD_FIELD(&BuildingTypes[bldType], halfWidth, 0);
+      if ((char)constr_checkPlacement(x, y)) {
+        unit = GUnitGrid[x][y];
+        bldType = GUnits[unit].bldType;
+        if (BLD_GROWTH(bldType)) {
+          GUnitGrid[x][y] = bldType + BLD_GROWTH(bldType);
         }
       }
     }
   }
-  return;
 }
-
 
 
 /* 6d7a:0736 */
 
-/* [R7] body shape: copy */
-
-void __cdecl16far ovc42_copy1(char *buf)
-
+/* Copies palette entries 80..159 to 176..255 and moves the screen's pixels in 80..159 there,
+   freeing the lower range for the next picture. */
+void ovc42_shiftScreenColours(unsigned char far *palette)
 {
-  byte px;
-  byte *pixPtr;
-  
-  _fmemmove((char far *)MK_FP((*(uint16_t *)((uint8_t *)&(buf) + 2)),(char *)buf + 0x210),
-            (char far *)MK_FP((*(uint16_t *)((uint8_t *)&(buf) + 2)),(char *)buf + 0xf0),0xf0);
-  for (pixPtr = (byte *)0x0; pixPtr < (byte *)0xfa00; pixPtr = pixPtr + 1) {
-    px = *pixPtr;
-    if ((0x4f < px) && (px < 0xa0)) {
-      *pixPtr = px + 0x60;
+  unsigned char px;
+  unsigned i;
+
+  _fmemmove(palette + 0x210, palette + 0xF0, 0xF0);
+  for (i = 0; i < SCREEN_PIXELS; i++) {
+    px = *(unsigned char far *)MK_FP(VGA_SEG, i);
+    if (px >= 0x50 && px <= 0x9F) {
+      *(unsigned char far *)MK_FP(VGA_SEG, i) = px + 0x60;
     }
   }
-  return;
 }
 
 
-
 /* 6d7a:078f */
-void __cdecl16far ovc42_drawTextRow(char *text,byte row)
 
+/* Draws caption row `row` of the demo text panel; row 0 first clears the panel. */
+void ovc42_drawTextRow(char far *text, unsigned char row)
 {
-  int16_t max_width;
-  far_t gfx;
-  far_t dst_00;
-  far_t handle;
-  uint8_t dst;
-  stg_tmp_t *gfxRec;
-  
-  dst_00.seg = _SS;
-  dst_00.ofs = (uint16_t)&dst;
-  memcpy((char *)(dst_00).ofs, (char *)(far_from_u32((uint32_t)(0x2410715b))).ofs, (10));
-  if (row == 0) {
-    gfx.seg = fullScreenGfxSeg;
-    gfx.ofs = fullScreenGfxOfs;
-    blitGfx10(gfx,0,0,(brect_t *)&dst,SUB21(_SS,0),0,0);
+  void far *font;
+  brect_t rect = { 0, 152, 319, 199, VGA_SEG };
+
+  if (!row) {
+    blitGfx10(RES(fullScreenGfxOfs), 0, 0, &rect, 0);
   }
-  TextBlitY = (uint)row * 0xd + 0x9e;
-  max_width = 9232;
-  TextBlitX = 0xb;
-  handle.seg = demfont1FontSeg;
-  handle.ofs = demfont1FontOfs;
-  gfxRec = stshLoadGfx(handle);
-  TextBlitDstSeg = 0xa000;
-  blitLabel((char *)text,(uint8_t *)CONCAT22(gfxRec,(*(uint16_t *)((uint8_t *)&(text) + 2))),max_width,0x3f);
-  (*(uint16_t *)((uint8_t *)&(TextBlitCycle) + 2)) = *(uint16_t far *)((uint8_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs) +  2);
-  (*(uint16_t *)((uint8_t *)&(TextBlitCycle))) = *(uint16_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs)   /* hand fix: the offset half is the address, not the far_t struct */;
-  return;
+  TextBlitY = row * 13 + 158;
+  TextBlitX = 11;
+  font = stshLoadGfx(RES(demfont1FontOfs));
+  TextBlitDstSeg = VGA_SEG;
+  blitLabel((unsigned char far *)text, font, 319, TEXT_COLOUR);
+  TextBlitCycle = BIOS_TICKS;
 }
 
 
 /* 6d7a:0850 */
-void __cdecl16far ovc42_drawCaption(char *text,byte row,uint16_t arg3)
 
+/* Draws caption row `row` of a backdrop screen in the demo font (ovc40_drawLabelRow while a
+   game runs). */
+void ovc42_drawCaption(char far *text, unsigned char row)
 {
-  stg_tmp_t *loadedGfx;     /* ovr_stshLoadGfx's record */
-  int16_t max_width;
-  byte rowIdx;              /* the caption row, from the caller */
-  far_t handle;
-  
+  void far *font;
+
   BlitLetterType = 1;
-  TextBlitY = (uint)rowIdx * 0xd + 0x9c;
-  max_width = 9232;
-  TextBlitX = 0xb;
-  handle.seg = demfont1FontSeg;
-  handle.ofs = demfont1FontOfs;
-  loadedGfx = stshLoadGfx(handle);
-  blitLabel(text,(uint8_t *)CONCAT22(loadedGfx,row),max_width,0x3f);
-  (*(uint16_t *)((uint8_t *)&(TextBlitCycle) + 2)) = *(uint16_t far *)((uint8_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs) +  2);
-  (*(uint16_t *)((uint8_t *)&(TextBlitCycle))) = *(uint16_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs)   /* hand fix: the offset half is the address, not the far_t struct */;
+  TextBlitY = row * 13 + 156;
+  TextBlitX = 11;
+  font = stshLoadGfx(RES(demfont1FontOfs));
+  blitLabel((unsigned char far *)text, font, 319, TEXT_COLOUR);
+  TextBlitCycle = BIOS_TICKS;
   BlitLetterType = 0;
-  return;
 }
 
 
 /* 6d7a:08df */
-uint16_t __cdecl16far run_demo(void)
 
+/* Runs the demo.  Returns 1 when the user cancelled it, 0 when it ran to the end. */
+unsigned char run_demo(void)
 {
-  far_t gfx;
-  far_t gfx_00;
-  far_t gfx_01;
-  far_t gfx_02;
-  far_t gfx_03;
-  far_t gfx_04;
-  far_t cmap;
-  far_t cmap_00;
-  far_t cmap_01;
-  far_t cmap_02;
-  far_t cmap_03;
-  far_t cmap_04;
-  far_t cmap_05;
-  far_t cmap_06;
-  far_t palette_00;
-  far_t handle;
-  far_t palette_01;
-  far_t palette_02;
-  far_t handle_00;
-  far_t palette_03;
-  far_t palette_04;
-  far_t palette_05;
-  far_t palette_06;
-  far_t palette_07;
-  far_t palette_08;
-  far_t palette_09;
-  far_t palette_10;
-  far_t palette_11;
-  far_t palette_12;
-  far_t handle_01;
-  far_t palette_13;
-  far_t palette_14;
-  far_t handle_02;
-  far_t palette_15;
-  far_t palette_16;
-  far_t handle_03;
-  far_t palette_17;
-  byte immediateFlag;       /* 0x10, a timeout that is always satisfied by the < 2 test */
-  byte fliRes;              /* ovr_ovc43_playFli's result */
-  byte alignRes;            /* ovr_ovc40_showBackdropScreen's result */
-  char *textPtr;
-  uint16_t nameSeg;         /* the segment of a 4-byte name record (strcpy source) */
-  uint16_t mouseRes;        /* ovc42_waitForInput's result, tested < 2 */
-  uint16_t tickNow;         /* BDA_DailyTimeCounter, copied into TextBlitCycle */
-  uint16_t retWord;         /* the byte-packed word this function returns */
-  undefined1 extraout_AH;
-  undefined1 ssLo;          /* (undefined1)_SS, the low byte of every far segment here */
-  uint8_t *pal;
-  uint16_t dsSeg;           /* _DS, the segment of the static palette data */
-  uint16_t inputRes;        /* ovr_inputUpdate's result, tested < 2 */
-  int jitterX;
-  int jitterY;
-  undefined1 ssHi;
-  uint8_t palette[0x300];   /* palette buffer, cleared at 6d7a:0cc6 */
-  stg_tmp_t *gfxPtr;
-  uint16_t deadStore;       /* written at 572/598/941/974/1007 and never read */
-  byte colorD;
-  byte colorC;
-  byte colorE;
-  byte colorB;
-  byte colorA;
-  
+  unsigned char mindark;
+  unsigned char nasher;
+  unsigned char fordor;
+  unsigned char kaunas;
+  unsigned char raider;
+  void far *gfx;
+  unsigned char palette[PALETTE_BYTES];
+  int dx;
+  int dy;
+
   srand8(100);
   MenuMode = 0;
   Difficulty = 0;
   worldIndex = 0;
-  GameRunning = true;
+  GameRunning = 1;
   init_resetGameState();
-  GameRunning = false;
+  GameRunning = 0;
   srand8(0xda);
+
+  /* The demo settlement and its three good leaders. */
   demoCenterX = 0x58;
   demoCenterY = 0x24;
-  colorB = ovc30_spawnLeaders(10,1,'\x02',100);
+  nasher = ovc30_spawnLeaders(10, 1, 2, 100);
   GfxRndSeed = demoCenterX;
   GfxRndSeed2 = demoCenterY;
-  nameSeg = ((uint16_t *)((uint)colorB * 4))[1];
-  strcpy((char *)CONCAT13((char)((uint)nameSeg >> 8),
-                          CONCAT12((char)nameSeg,*(uint16_t *)((uint)colorB * 4))),"Nasher");
-  colorE = ovc30_spawnLeaders(10,1,'\x02',100);
-  nameSeg = ((uint16_t *)((uint)colorE * 4))[1];
-  strcpy((char *)CONCAT13((char)((uint)nameSeg >> 8),
-                          CONCAT12((char)nameSeg,*(uint16_t *)((uint)colorE * 4))),"Fordor");
-  colorC = ovc30_spawnLeaders(10,1,'\x02',100);
-  nameSeg = ((uint16_t *)((uint)colorC * 4))[1];
-  strcpy((char *)CONCAT13((char)((uint)nameSeg >> 8),
-                          CONCAT12((char)nameSeg,*(uint16_t *)((uint)colorC * 4))),"Kaunas");
-  ovc42_populateArea(colorB);
-  for (jitterY = -2; jitterY < 3; jitterY = jitterY + 1) {
-    for (jitterX = -1; jitterX < 1; jitterX = jitterX + 1) {
-      setCellUnit(jitterY + 0x48,jitterX + 0x24,0,0xff,(char)(jitterX + 0x24),0);
+  strcpy(GLeaderSheets[nasher]->nameText, "Nasher");
+  fordor = ovc30_spawnLeaders(10, 1, 2, 100);
+  strcpy(GLeaderSheets[fordor]->nameText, "Fordor");
+  kaunas = ovc30_spawnLeaders(10, 1, 2, 100);
+  strcpy(GLeaderSheets[kaunas]->nameText, "Kaunas");
+  ovc42_populateArea(nasher);
+  for (dx = -2; dx <= 2; dx++) {
+    for (dy = -1; dy <= 0; dy++) {
+      setCellUnit(dx + TOWN_X, dy + TOWN_Y, 0, NO_LEADER);
     }
   }
-  setCellUnit(0x49,0x24,0x40,0xff,0x24,0x40);
-  setCellUnit(0x47,0x23,0x3e,0xff,0x23,0x3e);
-  setCellUnit(0x46,0x23,0x26,0xff,0x23,0x26);
-  setCellUnit(GfxRndSeed,GfxRndSeed2,0,0xff,(char)GfxRndSeed2,0);
-  setCellUnit(GfxRndSeed - 1,GfxRndSeed2,0x8c,0xff,(char)GfxRndSeed2,0x8c);
-  ovc30_spawnLeaders(4,1,'\x01',100);
-  colorA = ovc30_spawnLeaders(0x1a,1,'\x01',100);
-  dsSeg = _DS;
-  nameSeg = ((uint16_t *)((uint)colorA * 4))[1];
-  strcpy((char *)CONCAT13((char)((uint)nameSeg >> 8),
-                          CONCAT12((char)nameSeg,*(uint16_t *)((uint)colorA * 4))),"Mindark");
-  ovc15_spawnEntity(0x48,0x24,0x48,0x24,1,0x1,1,0x48,0x24,1,1);
-  ovc15_spawnEntity(0x48,0x24,0x48,0x24,2,0x1,1,0x48,0x24,2,1);
-  ovc15_spawnEntity(0x48,0x24,0x48,0x24,2,0x1,1,0x48,0x24,2,1);
-  ovc15_spawnEntity(0x48,0x24,0x48,0x24,0xb,0x1,1,0x48,0x24,0xb,1);
-  ovc15_spawnEntity(GfxRndSeed - 1,GfxRndSeed2,GfxRndSeed - 1,GfxRndSeed2,10,0x1,1,(char)(GfxRndSeed - 1),
-             (char)GfxRndSeed2,10,1);
-  ovc15_spawnEntity(GfxRndSeed - 1,GfxRndSeed2,GfxRndSeed - 1,GfxRndSeed2,8,0x1,1,(char)(GfxRndSeed - 1),
-             (char)GfxRndSeed2,8,1);
-  ovc15_spawnEntity(GfxRndSeed - 1,GfxRndSeed2,GfxRndSeed - 1,GfxRndSeed2,3,0x1,1,(char)(GfxRndSeed - 1),
-             (char)GfxRndSeed2,3,1);
-  ovc15_spawnEntity(GfxRndSeed - 5,GfxRndSeed2,GfxRndSeed - 1,GfxRndSeed2,10,0x1,1,(char)(GfxRndSeed - 1),
-             (char)GfxRndSeed2,10,1);
-  ovc15_spawnEntity(GfxRndSeed - 5,GfxRndSeed2,GfxRndSeed - 1,GfxRndSeed2,1,0x1,1,(char)(GfxRndSeed - 1),
-             (char)GfxRndSeed2,1,1);
-  ovc15_spawnEntity(GfxRndSeed - 5,GfxRndSeed2,GfxRndSeed - 1,GfxRndSeed2,0,0x1,1,(char)(GfxRndSeed - 1),
-             (char)GfxRndSeed2,0,1);
-  GfxRndSeed = GfxRndSeed - 0x10;
-  _fmemset(MK_FP(_SS, palette), 0, 0x300);
-  vgaSetPalette8bit(palette,0);
-  driver_fillRect(0,0,0x13f,199,0x0,0xa000,0,0x3f,199,0,0);
+  setCellUnit(0x49, 0x24, 0x40, NO_LEADER);
+  setCellUnit(0x47, 0x23, 0x3e, NO_LEADER);
+  setCellUnit(0x46, 0x23, 0x26, NO_LEADER);
+  setCellUnit(GfxRndSeed, GfxRndSeed2, 0, NO_LEADER);
+  setCellUnit(GfxRndSeed - 1, GfxRndSeed2, 0x8c, NO_LEADER);
+  ovc30_spawnLeaders(4, 1, 1, 100);
+  mindark = ovc30_spawnLeaders(0x1a, 1, 1, 100);
+  strcpy(GLeaderSheets[mindark]->nameText, "Mindark");
+  ovc15_spawnEntity(TOWN_X, TOWN_Y, TOWN_X, TOWN_Y, 1, 1, 1);
+  ovc15_spawnEntity(TOWN_X, TOWN_Y, TOWN_X, TOWN_Y, 2, 1, 1);
+  ovc15_spawnEntity(TOWN_X, TOWN_Y, TOWN_X, TOWN_Y, 2, 1, 1);
+  ovc15_spawnEntity(TOWN_X, TOWN_Y, TOWN_X, TOWN_Y, 0xb, 1, 1);
+  ovc15_spawnEntity(GfxRndSeed - 1, GfxRndSeed2, GfxRndSeed - 1, GfxRndSeed2, 10, 1, 1);
+  ovc15_spawnEntity(GfxRndSeed - 1, GfxRndSeed2, GfxRndSeed - 1, GfxRndSeed2, 8, 1, 1);
+  ovc15_spawnEntity(GfxRndSeed - 1, GfxRndSeed2, GfxRndSeed - 1, GfxRndSeed2, 3, 1, 1);
+  ovc15_spawnEntity(GfxRndSeed - 5, GfxRndSeed2, GfxRndSeed - 1, GfxRndSeed2, 10, 1, 1);
+  ovc15_spawnEntity(GfxRndSeed - 5, GfxRndSeed2, GfxRndSeed - 1, GfxRndSeed2, 1, 1, 1);
+  ovc15_spawnEntity(GfxRndSeed - 5, GfxRndSeed2, GfxRndSeed - 1, GfxRndSeed2, 0, 1, 1);
+  GfxRndSeed -= 0x10;
+
+  /* The intro animation and the logo. */
+  _fmemset(palette, 0, PALETTE_BYTES);
+  vgaSetPalette8bit(palette);
+  driver_fillRect(0, 0, 319, 199, 0, VGA_SEG);
   fmFree();
-  play_sfx(137,0,0);
-  immediateFlag = 0x10;
-  (*(uint8_t *)((uint8_t *)&(gfx.seg))) = (char)l9Cut4Seg;
-  gfx.ofs = l9Cut4Ofs;
-  (*(uint8_t *)((uint8_t *)&(gfx.seg) + 1)) = (char)((uint)l9Cut4Seg >> 8);
-  ovc43_playArchiveFli(gfx,(uint16_t)palette,(char)palette);
-  if (immediateFlag < 2) {
-    textPtr = ovc42_textProvidesMoreHousing(0x48);
-    if ((byte)textPtr < 2) {
-      ssLo = (undefined1)_SS;
-      ssHi = (undefined1)(_SS >> 8);
-      (*(uint8_t *)((uint8_t *)&(palette_00.seg))) = ssLo;
-      palette_00.ofs = (uint16_t)palette;
-      (*(uint8_t *)((uint8_t *)&(palette_00.seg) + 1)) = ssHi;
-      ovc40_fadePaletteToBlack(palette_00);
-      (*(uint8_t *)((uint8_t *)&(handle.seg))) = (char)ssilogoCut1Seg;
-      handle.ofs = ssilogoCut1Ofs;
-      (*(uint8_t *)((uint8_t *)&(handle.seg) + 1)) = (char)((uint)ssilogoCut1Seg >> 8);
-      gfxPtr = stshLoadGfx(handle);
-      deadStore = dsSeg;
-      memcpy((char *)CONCAT13(ssHi,CONCAT12(ssLo,palette)),
-             (char *)CONCAT13((char)(dsSeg >> 8),CONCAT12((char)dsSeg,gfxPtr)),0x300);
-      driver_fillRect(0,0,0x13f,199,0x0,0xa000,0,0x3f,199,0,0);
-      (*(uint8_t *)((uint8_t *)&(gfx_01.seg))) = (char)ssilogoCut2Seg;
-      gfx_01.ofs = ssilogoCut2Ofs;
-      (*(uint8_t *)((uint8_t *)&(gfx_01.seg) + 1)) = (char)((uint)ssilogoCut2Seg >> 8);
-      blitLoadRleGfx(gfx_01,far_from_u32((uint32_t)(0xa0000000)),0);
-      (*(uint8_t *)((uint8_t *)&(palette_01.seg))) = ssLo;
-      palette_01.ofs = (uint16_t)palette;
-      (*(uint8_t *)((uint8_t *)&(palette_01.seg) + 1)) = ssHi;
-      setSeasonPalette(palette_01);
-      textPtr = ovc42_textProvidesMoreHousing(0x48);
-      if ((byte)textPtr < 2) {
-        (*(uint8_t *)((uint8_t *)&(palette_02.seg))) = ssLo;
-        palette_02.ofs = (uint16_t)palette;
-        (*(uint8_t *)((uint8_t *)&(palette_02.seg) + 1)) = ssHi;
-        ovc40_fadePaletteToBlack(palette_02);
-        fmFree();
-        play_sfx(46,3,3);
-        GameRunning = true;
-        init_drawMenuScreen();
-        (*(uint8_t *)((uint8_t *)&(handle_00.seg))) = (char)Lbm_nwpanel1.seg;
-        handle_00.ofs = Lbm_nwpanel1.ofs;
-        (*(uint8_t *)((uint8_t *)&(handle_00.seg) + 1)) = (char)(Lbm_nwpanel1.seg >> 8);
-        gfxPtr = stshLoadGfx(handle_00);
-        deadStore = dsSeg;
-        calcSeasonPalette(gfxPtr->cmap,dsSeg,palette,(char)dsSeg,(char)palette,0);
-        ovc42_copy1((char *)CONCAT13(ssHi,CONCAT12(ssLo,palette)));
-        driver_fillRect(0,0,0x13f,199,0x0,0xa000,0,0x3f,199,0,0);
-        fliRes = ovc43_playFli(0x184,(uint16_t)palette,(char)palette);
-        if (fliRes < 2) {
-          textPtr = ovc42_textProvidesMoreHousing(0x10);
-          if ((byte)textPtr < 2) {
-            (*(uint8_t *)((uint8_t *)&(palette_03.seg))) = ssLo;
-            palette_03.ofs = (uint16_t)palette;
-            (*(uint8_t *)((uint8_t *)&(palette_03.seg) + 1)) = ssHi;
-            ovc40_fadePaletteToBlack(palette_03);
-            init_drawMenuScreen();
-            ui_drawLeaderPanel();
-            AgntFlag1 = false;
-            ovc41_teardownGame('\0');
-            ovc42_placeDemoAgents();
-            ovc42_drawTextRow((char *)(dgroupStrings_74AC + 0x1D),0);
-            ovc42_drawTextRow((char *)(dgroupStrings_74AC + 0x4A),1);
-            ovc40_loadSeasonPalette('\x01');
-            miceBlitRect((brect_t *)(BlitRects + 1),0x10);
-            mouseRes = ovc42_waitForInput(0x32);
-            if ((byte)mouseRes < 2) {
-              miceRestoreArea((brect_t *)(BlitRects + 1),0x10);
-              GfxRndSeed = GfxRndSeed + 4;
-              AgntFlag1 = false;
-              ovc41_teardownGame('\0');
-              miceBlitRect((brect_t *)(BlitRects + 1),0x10);
-              mouseRes = ovc42_waitForInput(0x32);
-              if ((byte)mouseRes < 2) {
-                miceRestoreArea((brect_t *)(BlitRects + 1),0x10);
-                GfxRndSeed = GfxRndSeed + 4;
-                AgntFlag1 = false;
-                ovc41_teardownGame('\0');
-                miceBlitRect((brect_t *)(BlitRects + 1),0x10);
-                mouseRes = ovc42_waitForInput(0x32);
-                if ((byte)mouseRes < 2) {
-                  miceRestoreArea((brect_t *)(BlitRects + 1),0x10);
-                  GfxRndSeed = GfxRndSeed + 4;
-                  AgntFlag1 = false;
-                  ovc41_teardownGame('\0');
-                  ovc42_drawTextRow((char *)(dgroupStrings_74AC + 0x5C),0);
-                  ovc42_drawTextRow((char *)(dgroupStrings_74AC + 0x84),1);
-                  ovc42_drawTextRow((char *)(dgroupStrings_74AC + 0xB1),2);
-                  miceBlitRect((brect_t *)(BlitRects + 1),0x10);
-                  mouseRes = ovc42_waitForInput(0x32);
-                  if ((byte)mouseRes < 2) {
-                    miceRestoreArea((brect_t *)(BlitRects + 1),0x10);
-                    GfxRndSeed = GfxRndSeed + 4;
-                    AgntFlag1 = false;
-                    ovc41_teardownGame('\0');
-                    miceBlitRect((brect_t *)(BlitRects + 1),0x10);
-                    mouseRes = ovc42_waitForInput(0x4b);
-                    if ((byte)mouseRes < 2) {
-                      miceRestoreArea((brect_t *)(BlitRects + 1),0x10);
-                      ovc40_loadSeasonPalette('\0');
-                      ovc42_drawTextRow((char *)(dgroupStrings_74AC + 0xCC),0);
-                      ovc42_drawTextRow((char *)(dgroupStrings_74AC + 0xF8),1);
-                      (*(uint8_t *)((uint8_t *)&(cmap.seg))) = ssLo;
-                      cmap.ofs = (uint16_t)palette;
-                      (*(uint8_t *)((uint8_t *)&(cmap.seg) + 1)) = ssHi;
-                      ovc42_showAgentStats(0,colorB,'\0',cmap,0);
-                      miceBlitRect((brect_t *)(BlitRects + 1),0x10);
-                      MiceUnkState = 0;
-                      (*(uint16_t *)((uint8_t *)&(TextBlitCycle) + 2)) = *(uint16_t far *)((uint8_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs) +  2);
-                      (*(uint16_t *)((uint8_t *)&(TextBlitCycle))) = *(uint16_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs)   /* hand fix: the offset half is the address, not the far_t struct */;
-                      inputRes = inputUpdate(0x3c);
-                      if ((byte)inputRes < 2) {
-                        miceRestoreArea((brect_t *)(BlitRects + 1),0x10);
-                        (*(uint8_t *)((uint8_t *)&(palette_04.seg))) = ssLo;
-                        palette_04.ofs = (uint16_t)palette;
-                        (*(uint8_t *)((uint8_t *)&(palette_04.seg) + 1)) = ssHi;
-                        ovc40_fadePaletteToBlack(palette_04);
-                        (*(uint8_t *)((uint8_t *)&(cmap_00.seg))) = ssLo;
-                        cmap_00.ofs = (uint16_t)palette;
-                        (*(uint8_t *)((uint8_t *)&(cmap_00.seg) + 1)) = ssHi;
-                        ovc42_showAgentStats(3,colorE,'\x01',cmap_00,0);
-                        miceBlitRect((brect_t *)(BlitRects + 1),0x10);
-                        (*(uint16_t *)((uint8_t *)&(TextBlitCycle) + 2)) = *(uint16_t far *)((uint8_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs) +  2);
-                        (*(uint16_t *)((uint8_t *)&(TextBlitCycle))) = *(uint16_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs)   /* hand fix: the offset half is the address, not the far_t struct */;
-                        inputRes = inputUpdate(0x32);
-                        if ((byte)inputRes < 2) {
-                          miceRestoreArea((brect_t *)(BlitRects + 1),0x10);
-                          (*(uint8_t *)((uint8_t *)&(palette_05.seg))) = ssLo;
-                          palette_05.ofs = (uint16_t)palette;
-                          (*(uint8_t *)((uint8_t *)&(palette_05.seg) + 1)) = ssHi;
-                          ovc40_fadePaletteToBlack(palette_05);
-                          (*(uint8_t *)((uint8_t *)&(cmap_01.seg))) = ssLo;
-                          cmap_01.ofs = (uint16_t)palette;
-                          (*(uint8_t *)((uint8_t *)&(cmap_01.seg) + 1)) = ssHi;
-                          ovc42_showAgentStats(8,colorC,'\x01',cmap_01,0);
-                          miceBlitRect((brect_t *)(BlitRects + 1),0x10);
-                          (*(uint16_t *)((uint8_t *)&(TextBlitCycle) + 2)) = *(uint16_t far *)((uint8_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs) +  2);
-                          (*(uint16_t *)((uint8_t *)&(TextBlitCycle))) = *(uint16_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs)   /* hand fix: the offset half is the address, not the far_t struct */;
-                          inputRes = inputUpdate(0x32);
-                          if ((byte)inputRes < 2) {
-                            miceRestoreArea((brect_t *)(BlitRects + 1),0x10);
-                            (*(uint8_t *)((uint8_t *)&(palette_06.seg))) = ssLo;
-                            palette_06.ofs = (uint16_t)palette;
-                            (*(uint8_t *)((uint8_t *)&(palette_06.seg) + 1)) = ssHi;
-                            ovc40_fadePaletteToBlack(palette_06);
-                            (*(uint8_t *)((uint8_t *)&(cmap_02.seg))) = ssLo;
-                            cmap_02.ofs = (uint16_t)palette;
-                            (*(uint8_t *)((uint8_t *)&(cmap_02.seg) + 1)) = ssHi;
-                            ovc42_showAgentStats(1,colorC,'\0',cmap_02,0xc);
-                            miceBlitRect((brect_t *)(BlitRects + 1),0x10);
-                            (*(uint16_t *)((uint8_t *)&(TextBlitCycle) + 2)) = *(uint16_t far *)((uint8_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs) +  2);
-                            (*(uint16_t *)((uint8_t *)&(TextBlitCycle))) = *(uint16_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs)   /* hand fix: the offset half is the address, not the far_t struct */;
-                            inputRes = inputUpdate(0x32);
-                            if ((byte)inputRes < 2) {
-                              miceRestoreArea((brect_t *)(BlitRects + 1),0x10);
-                              (*(uint8_t *)((uint8_t *)&(palette_07.seg))) = ssLo;
-                              palette_07.ofs = (uint16_t)palette;
-                              (*(uint8_t *)((uint8_t *)&(palette_07.seg) + 1)) = ssHi;
-                              ovc40_fadePaletteToBlack(palette_07);
-                              ovc42_drawTextRow((char *)(dgroupStrings_74AC + 0x11A),0);
-                              ovc42_drawTextRow((char *)(dgroupStrings_74AC + 0x143),1);
-                              ovc42_drawTextRow((char *)(dgroupStrings_74AC + 0x16D),2);
-                              (*(uint8_t *)((uint8_t *)&(cmap_03.seg))) = ssLo;
-                              cmap_03.ofs = (uint16_t)palette;
-                              (*(uint8_t *)((uint8_t *)&(cmap_03.seg) + 1)) = ssHi;
-                              ovc42_showAgentStats(0x15,colorA,'\x01',cmap_03,0);
-                              miceBlitRect((brect_t *)(BlitRects + 1),0x10);
-                              (*(uint16_t *)((uint8_t *)&(TextBlitCycle) + 2)) = *(uint16_t far *)((uint8_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs) +  2);
-                              (*(uint16_t *)((uint8_t *)&(TextBlitCycle))) = *(uint16_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs)   /* hand fix: the offset half is the address, not the far_t struct */;
-                              inputRes = inputUpdate(0x32);
-                              if ((byte)inputRes < 2) {
-                                miceRestoreArea((brect_t *)(BlitRects + 1),0x10);
-                                (*(uint8_t *)((uint8_t *)&(palette_08.seg))) = ssLo;
-                                palette_08.ofs = (uint16_t)palette;
-                                (*(uint8_t *)((uint8_t *)&(palette_08.seg) + 1)) = ssHi;
-                                ovc40_fadePaletteToBlack(palette_08);
-                                (*(uint8_t *)((uint8_t *)&(cmap_04.seg))) = ssLo;
-                                cmap_04.ofs = (uint16_t)palette;
-                                (*(uint8_t *)((uint8_t *)&(cmap_04.seg) + 1)) = ssHi;
-                                ovc42_showAgentStats(0x24,colorA,'\x01',cmap_04,0);
-                                miceBlitRect((brect_t *)(BlitRects + 1),0x10);
-                                (*(uint16_t *)((uint8_t *)&(TextBlitCycle) + 2)) = *(uint16_t far *)((uint8_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs) +  2);
-                                (*(uint16_t *)((uint8_t *)&(TextBlitCycle))) = *(uint16_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs)   /* hand fix: the offset half is the address, not the far_t struct */;
-                                inputRes = inputUpdate(0x32);
-                                if ((byte)inputRes < 2) {
-                                  miceRestoreArea((brect_t *)(BlitRects + 1),0x10);
-                                  (*(uint8_t *)((uint8_t *)&(palette_09.seg))) = ssLo;
-                                  palette_09.ofs = (uint16_t)palette;
-                                  (*(uint8_t *)((uint8_t *)&(palette_09.seg) + 1)) = ssHi;
-                                  ovc40_fadePaletteToBlack(palette_09);
-                                  (*(uint8_t *)((uint8_t *)&(cmap_05.seg))) = ssLo;
-                                  cmap_05.ofs = (uint16_t)palette;
-                                  (*(uint8_t *)((uint8_t *)&(cmap_05.seg) + 1)) = ssHi;
-                                  ovc42_showAgentStats(0xe,colorA,'\x01',cmap_05,0);
-                                  miceBlitRect((brect_t *)(BlitRects + 1),0x10);
-                                  (*(uint16_t *)((uint8_t *)&(TextBlitCycle) + 2)) =
-                                       *(uint16_t far *)((uint8_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs) +  2);
-                                  (*(uint16_t *)((uint8_t *)&(TextBlitCycle))) = *(uint16_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs)   /* hand fix: the offset half is the address, not the far_t struct */;
-                                  inputRes = inputUpdate(0x32);
-                                  if ((byte)inputRes < 2) {
-                                    miceRestoreArea((brect_t *)(BlitRects + 1),0x10);
-                                    (*(uint8_t *)((uint8_t *)&(palette_10.seg))) = ssLo;
-                                    palette_10.ofs = (uint16_t)palette;
-                                    (*(uint8_t *)((uint8_t *)&(palette_10.seg) + 1)) = ssHi;
-                                    ovc40_fadePaletteToBlack(palette_10);
-                                    ui_drawLeaderPanel();
-                                    GfxRndSeed = 0x68;
-                                    GfxRndSeed2 = 0x10;
-                                    setCellUnit(0x68,0x10,0,0xff,0x10,0);
-                                    setCellUnit(GfxRndSeed - 1,GfxRndSeed2,0x86,0xff,
-                                               (char)GfxRndSeed2,0x86);
-                                    ovc15_spawnEntity(GfxRndSeed - 2,GfxRndSeed2,GfxRndSeed,GfxRndSeed2,0xd
-                                               ,0x1,1,(char)GfxRndSeed,(char)GfxRndSeed2,0xd,1);
-                                    ovc15_spawnEntity(GfxRndSeed - 2,GfxRndSeed2,GfxRndSeed,GfxRndSeed2,
-                                               0x21,0x1,1,(char)GfxRndSeed,(char)GfxRndSeed2,0x21,1)
-                                    ;
-                                    ovc15_spawnEntity(GfxRndSeed - 2,GfxRndSeed2,GfxRndSeed,GfxRndSeed2,
-                                               0x16,0x1,1,(char)GfxRndSeed,(char)GfxRndSeed2,0x16,1)
-                                    ;
-                                    ovc15_spawnEntity(GfxRndSeed - 2,GfxRndSeed2,GfxRndSeed,GfxRndSeed2,7,
-                                               0x1,1,(char)GfxRndSeed,(char)GfxRndSeed2,7,1);
-                                    ovc15_spawnEntity(GfxRndSeed + 1,GfxRndSeed2,GfxRndSeed,GfxRndSeed2,1,
-                                               0x1,1,(char)GfxRndSeed,(char)GfxRndSeed2,1,1);
-                                    ovc15_spawnEntity(GfxRndSeed + 1,GfxRndSeed2,GfxRndSeed,GfxRndSeed2,1,
-                                               0x1,1,(char)GfxRndSeed,(char)GfxRndSeed2,1,1);
-                                    ovc15_spawnEntity(GfxRndSeed + 1,GfxRndSeed2,GfxRndSeed,GfxRndSeed2,0,
-                                               0x1,1,(char)GfxRndSeed,(char)GfxRndSeed2,0,1);
-                                    ovc15_spawnEntity(GfxRndSeed + 1,GfxRndSeed2,GfxRndSeed,GfxRndSeed2,0,
-                                               0x1,1,(char)GfxRndSeed,(char)GfxRndSeed2,0,1);
-                                    ovc15_spawnEntity(GfxRndSeed + 1,GfxRndSeed2,GfxRndSeed,GfxRndSeed2,3,
-                                               0x1,1,(char)GfxRndSeed,(char)GfxRndSeed2,3,1);
-                                    ovc15_spawnEntity(GfxRndSeed + 1,GfxRndSeed2,GfxRndSeed,GfxRndSeed2,5,
-                                               0x1,1,(char)GfxRndSeed,(char)GfxRndSeed2,5,1);
-                                    AgntFlag1 = false;
-                                    ovc41_teardownGame('\0');
-                                    ovc42_drawTextRow((char *)(dgroupStrings_74AC + 0x180),
-                                                      0);
-                                    ovc42_drawTextRow(
-                                                  (char *)(dgroupStrings_74AC + 0x1AC),1)
-                                    ;
-                                    ovc40_loadSeasonPalette('\x01');
-                                    mouseRes = ovc42_waitForInput(0xa0);
-                                    if ((byte)mouseRes < 2) {
-                                      ovc40_loadSeasonPalette('\0');
-                                      miceRestoreArea((brect_t *)(BlitRects + 1),0x10);
-                                      ovc42_clearDemoEntities();
-                                      GfxRndSeed = 0x58;
-                                      GfxRndSeed2 = 0x24;
-                                      AgntFlag1 = false;
-                                      ovc41_teardownGame('\0');
-                                      ovc42_drawTextRow((char *)(dgroupStrings_74AC + 0x1DA),0)
-                                      ;
-                                      ovc42_drawTextRow((char *)(dgroupStrings_74AC + 0x202),1);
-                                      ovc40_loadSeasonPalette('\x01');
-                                      miceBlitRect((brect_t *)(BlitRects + 1),0x10);
-                                      mouseRes = ovc42_waitForInput(0x32);
-                                      if ((byte)mouseRes < 2) {
-                                        miceRestoreArea((brect_t *)(BlitRects + 1),0x10);
-                                        ovc42_stampFootprints();
-                                        ovc42_drawTextRow((char *)(dgroupStrings_74AC + 0x21F),2);
-                                        AgntFlag1 = false;
-                                        ovc41_teardownGame('\0');
-                                        miceBlitRect((brect_t *)(BlitRects + 1),0x10);
-                                        mouseRes = ovc42_waitForInput(0x32);
-                                        if ((byte)mouseRes < 2) {
-                                          miceRestoreArea((brect_t *)(BlitRects + 1),0x10);
-                                          ovc42_stampFootprints();
-                                          ovc42_drawTextRow((char *)(dgroupStrings_74AC + 0x22B),2);
-                                          AgntFlag1 = false;
-                                          ovc41_teardownGame('\0');
-                                          miceBlitRect((brect_t *)(BlitRects + 1),0x10);
-                                          mouseRes = ovc42_waitForInput(100);
-                                          if ((byte)mouseRes < 2) {
-                                            miceRestoreArea((brect_t *)(BlitRects + 1),0x10);
-                                            ovc40_loadSeasonPalette('\0');
-                                            ovc42_drawTextRow((char *)(dgroupStrings_74AC + 0x24C),0
-                                                             );
-                                            ovc42_drawTextRow(
-                                                  (char *)(dgroupStrings_74AC + 0x26F),1);
-                                            (*(uint8_t *)((uint8_t *)&(cmap_06.seg))) = ssLo;
-                                            cmap_06.ofs = (uint16_t)palette;
-                                            (*(uint8_t *)((uint8_t *)&(cmap_06.seg) + 1)) = ssHi;
-                                            ovc42_showAgentStats(0x29,colorA,'\x01',cmap_06,0);
-                                            miceBlitRect((brect_t *)(BlitRects + 1),0x10);
-                                            MiceUnkState = 0;
-                                            inputRes = inputUpdate(0x78);
-                                            if ((byte)inputRes < 2) {
-                                              miceRestoreArea((brect_t *)(BlitRects + 1),0x10);
-                                              (*(uint8_t *)((uint8_t *)&(palette_11.seg))) = ssLo;
-                                              palette_11.ofs = (uint16_t)palette;
-                                              (*(uint8_t *)((uint8_t *)&(palette_11.seg) + 1)) = ssHi;
-                                              ovc40_fadePaletteToBlack(palette_11);
-                                              alignRes = ovc40_showBackdropScreen('\x04',(char *)0x7174,0x2410,
-                                                                 (char *)0x7174,
-                                                                 0x2410,2,0x74,0x10,0x74,0x10);
-                                              if (alignRes < 2) {
-                                                miceRestoreArea((brect_t *)(BlitRects + 1),0x10)
-                                                ;
-                                                demoCenterX = 0x58;
-                                                demoCenterY = 0x1e;
-                                                colorD = ovc30_spawnLeaders(0xb,1,'\x02',100);
-                                                GfxRndSeed = demoCenterX;
-                                                GfxRndSeed2 = demoCenterY + 2;
-                                                ovc42_populateArea(colorB);
-                                                setCellUnit(GfxRndSeed - 1,GfxRndSeed2 - 2,0,colorD
-                                                           ,(char)(GfxRndSeed2 - 2),0);
-                                                setCellUnit(GfxRndSeed,GfxRndSeed2 - 2,0,colorD,
-                                                           (char)(GfxRndSeed2 - 2),0);
-                                                setCellUnit(GfxRndSeed + 1,GfxRndSeed2 - 2,0,colorD
-                                                           ,(char)(GfxRndSeed2 - 2),0);
-                                                setCellUnit(GfxRndSeed - 2,GfxRndSeed2 - 2,0x8b,
-                                                           colorD,(char)(GfxRndSeed2 - 2),0x8b);
-                                                AgntFlag1 = false;
-                                                ovc41_teardownGame('\0');
-                                                ovc40_loadSeasonPalette('\x01');
-                                                ovc42_drawTextRow(
-                                                  (char *)(dgroupStrings_74AC + 0x298),0);
-                                                miceBlitRect((brect_t *)(BlitRects + 1),0x10);
-                                                mouseRes = ovc42_waitForInput(0x3c);
-                                                if ((byte)mouseRes < 2) {
-                                                  GfxRndSeed2 = GfxRndSeed2 - 1;
-                                                  AgntFlag1 = false;
-                                                  ovc41_teardownGame('\0');
-                                                  miceRestoreArea((brect_t *)(BlitRects + 1),
-                                                                      0x10);
-                                                  ovc42_drawTextRow(
-                                                  (char *)(dgroupStrings_74AC + 0x2BF),1);
-                                                  miceBlitRect((brect_t *)(BlitRects + 1),0x10);
-                                                  mouseRes = ovc42_waitForInput(0x3c);
-                                                  if ((byte)mouseRes < 2) {
-                                                    GfxRndSeed2 = GfxRndSeed2 - 1;
-                                                    AgntFlag1 = false;
-                                                    ovc41_teardownGame('\0');
-                                                    miceRestoreArea((brect_t *)(BlitRects + 1),
-                                                                        0x10);
-                                                    ovc42_drawTextRow(
-                                                  (char *)(dgroupStrings_74AC + 0x2E4),2);
-                                                  miceBlitRect((brect_t *)(BlitRects + 1),0x10);
-                                                  mouseRes = ovc42_waitForInput(0x3c);
-                                                  if ((byte)mouseRes < 2) {
-                                                    miceRestoreArea((brect_t *)(BlitRects + 1),
-                                                                        0x10);
-                                                    ovc40_loadSeasonPalette('\0');
-                                                    driver_fillRect(0,0,0x13f,199,0x0,0xa000,0,
-                                                                        0x3f,199,0,0);
-                                                    freeLeaderData();
-                                                    immediateFlag = 0x10;
-                                                    (*(uint8_t *)((uint8_t *)&(gfx_00.seg))) = (char)sky06FliSeg;
-                                                    gfx_00.ofs = sky06FliOfs;
-                                                    (*(uint8_t *)((uint8_t *)&(gfx_00.seg) + 1)) =
-                                                         (char)((uint)sky06FliSeg >> 8);
-                                                    ovc43_playArchiveFli(gfx_00,(uint16_t)palette,
-                                                               (char)palette);
-                                                    if (immediateFlag < 2) {
-                                                      (*(uint16_t *)((uint8_t *)&(TextBlitCycle) + 2)) =
-                                                           *(uint16_t far *)((uint8_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs) +  2);
-                                                      tickNow = *(uint16_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs)   /* hand fix: the offset half is the address, not the far_t struct */;
-                                                      (*(uint16_t *)((uint8_t *)&(TextBlitCycle))) = tickNow;
-                                                      textPtr = ovc42_textProvidesMoreHousing(0x30);
-                                                      if ((byte)textPtr < 2) {
-                                                        (*(uint8_t *)((uint8_t *)&(palette_12.seg))) = ssLo;
-                                                        palette_12.ofs = (uint16_t)palette;
-                                                        (*(uint8_t *)((uint8_t *)&(palette_12.seg) + 1)) = ssHi;
-                                                        ovc40_fadePaletteToBlack(palette_12);
-                                                        (*(uint8_t *)((uint8_t *)&(handle_01.seg))) = (char)cred01Cut1Seg;
-                                                        handle_01.ofs = cred01Cut1Ofs;
-                                                        (*(uint8_t *)((uint8_t *)&(handle_01.seg) + 1)) =
-                                                             (char)((uint)cred01Cut1Seg >> 8);
-                                                        gfxPtr = stshLoadGfx(handle_01);
-                                                        deadStore = tickNow;
-                                                        memcpy((char *)CONCAT13(ssHi,CONCAT12(ssLo
-                                                  ,palette)),
-                                                  (char *)CONCAT13((char)((uint)tickNow >> 8),
-                                                                   CONCAT12((char)tickNow,gfxPtr)),
-                                                  0x300);
-                                                  driver_fillRect(0,0,0x13f,199,0x0,0xa000,0,
-                                                                      0x3f,199,0,0);
-                                                  (*(uint8_t *)((uint8_t *)&(gfx_02.seg))) = (char)cred01Cut2Seg;
-                                                  gfx_02.ofs = cred01Cut2Ofs;
-                                                  (*(uint8_t *)((uint8_t *)&(gfx_02.seg) + 1)) =
-                                                       (char)((uint)cred01Cut2Seg >> 8);
-                                                  blitLoadRleGfx(gfx_02,far_from_u32((uint32_t)(0xa0000000)),0);
-                                                  (*(uint8_t *)((uint8_t *)&(palette_13.seg))) = ssLo;
-                                                  palette_13.ofs = (uint16_t)palette;
-                                                  (*(uint8_t *)((uint8_t *)&(palette_13.seg) + 1)) = ssHi;
-                                                  setSeasonPalette(palette_13);
-                                                  (*(uint16_t *)((uint8_t *)&(TextBlitCycle) + 2)) =
-                                                       *(uint16_t far *)((uint8_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs) +  2)
-                                                  ;
-                                                  tickNow = *(uint16_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs)   /* hand fix: the offset half is the address, not the far_t struct */;
-                                                  (*(uint16_t *)((uint8_t *)&(TextBlitCycle))) = tickNow;
-                                                  inputRes = inputUpdate(0xb4);
-                                                  if ((byte)inputRes < 2) {
-                                                    (*(uint8_t *)((uint8_t *)&(palette_14.seg))) = ssLo;
-                                                    palette_14.ofs = (uint16_t)palette;
-                                                    (*(uint8_t *)((uint8_t *)&(palette_14.seg) + 1)) = ssHi;
-                                                    ovc40_fadePaletteToBlack(palette_14);
-                                                    (*(uint8_t *)((uint8_t *)&(handle_02.seg))) = (char)cred02Cut1Seg;
-                                                    handle_02.ofs = cred02Cut1Ofs;
-                                                    (*(uint8_t *)((uint8_t *)&(handle_02.seg) + 1)) =
-                                                         (char)((uint)cred02Cut1Seg >> 8);
-                                                    gfxPtr = stshLoadGfx(handle_02);
-                                                    deadStore = tickNow;
-                                                    memcpy((char *)CONCAT13(ssHi,CONCAT12(ssLo,&
-                                                  palette)),
-                                                  (char *)CONCAT13((char)((uint)tickNow >> 8),
-                                                                   CONCAT12((char)tickNow,gfxPtr)),
-                                                  0x300);
-                                                  driver_fillRect(0,0,0x13f,199,0x0,0xa000,0,
-                                                                      0x3f,199,0,0);
-                                                  (*(uint8_t *)((uint8_t *)&(gfx_03.seg))) = (char)cred02Cut2Seg;
-                                                  gfx_03.ofs = cred02Cut2Ofs;
-                                                  (*(uint8_t *)((uint8_t *)&(gfx_03.seg) + 1)) =
-                                                       (char)((uint)cred02Cut2Seg >> 8);
-                                                  blitLoadRleGfx(gfx_03,far_from_u32((uint32_t)(0xa0000000)),0);
-                                                  (*(uint8_t *)((uint8_t *)&(palette_15.seg))) = ssLo;
-                                                  palette_15.ofs = (uint16_t)palette;
-                                                  (*(uint8_t *)((uint8_t *)&(palette_15.seg) + 1)) = ssHi;
-                                                  setSeasonPalette(palette_15);
-                                                  (*(uint16_t *)((uint8_t *)&(TextBlitCycle) + 2)) =
-                                                       *(uint16_t far *)((uint8_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs) +  2)
-                                                  ;
-                                                  tickNow = *(uint16_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs)   /* hand fix: the offset half is the address, not the far_t struct */;
-                                                  (*(uint16_t *)((uint8_t *)&(TextBlitCycle))) = tickNow;
-                                                  inputRes = inputUpdate(0xb4);
-                                                  if ((byte)inputRes < 2) {
-                                                    (*(uint8_t *)((uint8_t *)&(palette_16.seg))) = ssLo;
-                                                    palette_16.ofs = (uint16_t)palette;
-                                                    (*(uint8_t *)((uint8_t *)&(palette_16.seg) + 1)) = ssHi;
-                                                    ovc40_fadePaletteToBlack(palette_16);
-                                                    (*(uint8_t *)((uint8_t *)&(handle_03.seg))) = (char)cred03Cut1Seg;
-                                                    handle_03.ofs = cred03Cut1Ofs;
-                                                    (*(uint8_t *)((uint8_t *)&(handle_03.seg) + 1)) =
-                                                         (char)((uint)cred03Cut1Seg >> 8);
-                                                    gfxPtr = stshLoadGfx(handle_03);
-                                                    deadStore = tickNow;
-                                                    memcpy((char *)CONCAT13(ssHi,CONCAT12(ssLo,&
-                                                  palette)),
-                                                  (char *)CONCAT13((char)((uint)tickNow >> 8),
-                                                                   CONCAT12((char)tickNow,gfxPtr)),
-                                                  0x300);
-                                                  driver_fillRect(0,0,0x13f,199,0x0,0xa000,0,
-                                                                      0x3f,199,0,0);
-                                                  (*(uint8_t *)((uint8_t *)&(gfx_04.seg))) = (char)cred03Cut2Seg;
-                                                  gfx_04.ofs = cred03Cut2Ofs;
-                                                  (*(uint8_t *)((uint8_t *)&(gfx_04.seg) + 1)) =
-                                                       (char)((uint)cred03Cut2Seg >> 8);
-                                                  blitLoadRleGfx(gfx_04,far_from_u32((uint32_t)(0xa0000000)),0);
-                                                  (*(uint8_t *)((uint8_t *)&(palette_17.seg))) = ssLo;
-                                                  palette_17.ofs = (uint16_t)palette;
-                                                  (*(uint8_t *)((uint8_t *)&(palette_17.seg) + 1)) = ssHi;
-                                                  setSeasonPalette(palette_17);
-                                                  (*(uint16_t *)((uint8_t *)&(TextBlitCycle) + 2)) =
-                                                       *(uint16_t far *)((uint8_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs) +  2)
-                                                  ;
-                                                  (*(uint16_t *)((uint8_t *)&(TextBlitCycle))) =
-                                                       *(uint16_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs)   /* hand fix: the offset half is the address, not the far_t struct */;
-                                                  inputRes = inputUpdate(0xb4);
-                                                  if ((byte)inputRes < 2) {
-                                                    ovc42_endDemo('\0',(int)palette,_SS);
-                                                    GameRunning = false;
-                                                    CurMusicType = 0xff;
-                                                    CurSfxType3 = 0xff;
-                                                    retWord = 0x2400;
-                                                  }
-                                                  else {
-                                                    pal = palette;
-                                                    ovc42_endDemo('\x03',(int)pal,_SS);
-                                                    retWord = CONCAT11((char)((uint)pal >> 8),1);
-                                                  }
-                                                  }
-                                                  else {
-                                                    pal = palette;
-                                                    ovc42_endDemo('\x03',(int)pal,_SS);
-                                                    retWord = CONCAT11((char)((uint)pal >> 8),1);
-                                                  }
-                                                  }
-                                                  else {
-                                                    pal = palette;
-                                                    ovc42_endDemo('\x03',(int)pal,_SS);
-                                                    retWord = CONCAT11((char)((uint)pal >> 8),1);
-                                                  }
-                                                  }
-                                                  else {
-                                                    pal = palette;
-                                                    ovc42_endDemo('\x03',(int)pal,_SS);
-                                                    retWord = CONCAT11((char)((uint)pal >> 8),1);
-                                                  }
-                                                  }
-                                                  else {
-                                                    pal = palette;
-                                                    ovc42_endDemo('\x03',(int)pal,_SS);
-                                                    retWord = CONCAT11((char)((uint)pal >> 8),1);
-                                                  }
-                                                  }
-                                                  else {
-                                                    ovc42_endDemo('\x01',0,0);
-                                                    retWord = CONCAT11((char)((uint)retWord >> 8),1);
-                                                  }
-                                                  }
-                                                  else {
-                                                    ovc42_endDemo('\x01',0,0);
-                                                    retWord = CONCAT11((char)((uint)retWord >> 8),1);
-                                                  }
-                                                }
-                                                else {
-                                                  ovc42_endDemo('\x01',0,0);
-                                                  retWord = CONCAT11((char)((uint)retWord >> 8),1);
-                                                }
-                                              }
-                                              else {
-                                                ssLo = extraout_AH;
-                                                ovc42_endDemo('\x02',0,0);
-                                                retWord = CONCAT11(ssLo,1);
-                                              }
-                                            }
-                                            else {
-                                              pal = palette;
-                                              ovc42_endDemo('\x01',(int)pal,_SS);
-                                              retWord = CONCAT11((char)((uint)pal >> 8),1);
-                                            }
-                                          }
-                                          else {
-                                            ovc42_endDemo('\x01',0,0);
-                                            retWord = CONCAT11((char)((uint)retWord >> 8),1);
-                                          }
-                                        }
-                                        else {
-                                          ovc42_endDemo('\x01',0,0);
-                                          retWord = CONCAT11((char)((uint)retWord >> 8),1);
-                                        }
-                                      }
-                                      else {
-                                        ovc42_endDemo('\x01',0,0);
-                                        retWord = CONCAT11((char)((uint)retWord >> 8),1);
-                                      }
-                                    }
-                                    else {
-                                      ovc42_endDemo('\x01',0,0);
-                                      retWord = CONCAT11((char)((uint)retWord >> 8),1);
-                                    }
-                                  }
-                                  else {
-                                    pal = palette;
-                                    ovc42_endDemo('\x01',(int)pal,_SS);
-                                    retWord = CONCAT11((char)((uint)pal >> 8),1);
-                                  }
-                                }
-                                else {
-                                  pal = palette;
-                                  ovc42_endDemo('\x01',(int)pal,_SS);
-                                  retWord = CONCAT11((char)((uint)pal >> 8),1);
-                                }
-                              }
-                              else {
-                                pal = palette;
-                                ovc42_endDemo('\x01',(int)pal,_SS);
-                                retWord = CONCAT11((char)((uint)pal >> 8),1);
-                              }
-                            }
-                            else {
-                              pal = palette;
-                              ovc42_endDemo('\x01',(int)pal,_SS);
-                              retWord = CONCAT11((char)((uint)pal >> 8),1);
-                            }
-                          }
-                          else {
-                            pal = palette;
-                            ovc42_endDemo('\x01',(int)pal,_SS);
-                            retWord = CONCAT11((char)((uint)pal >> 8),1);
-                          }
-                        }
-                        else {
-                          pal = palette;
-                          ovc42_endDemo('\x01',(int)pal,_SS);
-                          retWord = CONCAT11((char)((uint)pal >> 8),1);
-                        }
-                      }
-                      else {
-                        pal = palette;
-                        ovc42_endDemo('\x01',(int)pal,_SS);
-                        retWord = CONCAT11((char)((uint)pal >> 8),1);
-                      }
-                    }
-                    else {
-                      ovc42_endDemo('\x01',0,0);
-                      retWord = CONCAT11((char)((uint)retWord >> 8),1);
-                    }
-                  }
-                  else {
-                    ovc42_endDemo('\x01',0,0);
-                    retWord = CONCAT11((char)((uint)retWord >> 8),1);
-                  }
-                }
-                else {
-                  ovc42_endDemo('\x01',0,0);
-                  retWord = CONCAT11((char)((uint)retWord >> 8),1);
-                }
-              }
-              else {
-                ovc42_endDemo('\x01',0,0);
-                retWord = CONCAT11((char)((uint)retWord >> 8),1);
-              }
-            }
-            else {
-              ovc42_endDemo('\x01',0,0);
-              retWord = CONCAT11((char)((uint)retWord >> 8),1);
-            }
-          }
-          else {
-            pal = palette;
-            ovc42_endDemo('\x03',(int)pal,_SS);
-            retWord = CONCAT11((char)((uint)pal >> 8),1);
-          }
-        }
-        else {
-          pal = palette;
-          ovc42_endDemo('\x03',(int)pal,_SS);
-          retWord = CONCAT11((char)((uint)pal >> 8),1);
-        }
-      }
-      else {
-        pal = palette;
-        ovc42_endDemo('\x03',(int)pal,_SS);
-        retWord = CONCAT11((char)((uint)pal >> 8),1);
-      }
-    }
-    else {
-      pal = palette;
-      ovc42_endDemo('\x03',(int)pal,_SS);
-      retWord = CONCAT11((char)((uint)pal >> 8),1);
-    }
-  }
-  else {
-    pal = palette;
-    ovc42_endDemo('\x03',(int)pal,_SS);
-    retWord = CONCAT11((char)((uint)pal >> 8),1);
-  }
-  return retWord;
+  play_sfx(0x89, 0);
+  CANCEL_ON_ESCAPE(ovc43_playArchiveFli(RES(l9Cut4Ofs), palette, 2), DEMO_QUIET, palette);
+  CANCEL_ON_ESCAPE(ovc42_waitKeyOrClick(72), DEMO_QUIET, palette);
+  ovc40_fadePaletteToBlack(palette);
+  gfx = stshLoadGfx(RES(ssilogoCut1Ofs));
+  memcpy(palette, gfx, PALETTE_BYTES);
+  driver_fillRect(0, 0, 319, 199, 0, VGA_SEG);
+  blitLoadRleGfx(RES(ssilogoCut2Ofs), VGA_AT(0, 0));
+  setSeasonPalette(palette);
+  CANCEL_ON_ESCAPE(ovc42_waitKeyOrClick(72), DEMO_QUIET, palette);
+  ovc40_fadePaletteToBlack(palette);
+  fmFree();
+  play_sfx(0x2e, 3);
+  GameRunning = 1;
+  init_drawMenuScreen();
+  gfx = stshLoadGfx(RES(Lbm_nwpanel1));
+  calcSeasonPalette(gfx, palette);
+  ovc42_shiftScreenColours(palette);
+  driver_fillRect(0, 0, 319, 199, 0, VGA_SEG);
+  CANCEL_ON_ESCAPE(ovc43_playFli(FLI_DEMO_INTRO, palette), DEMO_QUIET, palette);
+  CANCEL_ON_ESCAPE(ovc42_waitKeyOrClick(16), DEMO_QUIET, palette);
+  ovc40_fadePaletteToBlack(palette);
+
+  /* The tour of the settlement. */
+  init_drawMenuScreen();
+  ui_drawLeaderPanel();
+  AgntFlag1 = 0;
+  ovc41_redrawGameScreen(0);
+  ovc42_placeDemoAgents();
+  ovc42_drawTextRow("A new land lies before you. Choose carefully", 0);
+  ovc42_drawTextRow("where you settle.", 1);
+  ovc40_loadSeasonPalette(1);
+  miceBlitRect(&BlitRects[1]);
+  CANCEL_ON_ESCAPE(ovc42_waitAnimated(50), DEMO_CANCELLED, NULL);
+  miceRestoreArea(&BlitRects[1]);
+  GfxRndSeed += 4;
+  AgntFlag1 = 0;
+  ovc41_redrawGameScreen(0);
+  miceBlitRect(&BlitRects[1]);
+  CANCEL_ON_ESCAPE(ovc42_waitAnimated(50), DEMO_CANCELLED, NULL);
+  miceRestoreArea(&BlitRects[1]);
+  GfxRndSeed += 4;
+  AgntFlag1 = 0;
+  ovc41_redrawGameScreen(0);
+  miceBlitRect(&BlitRects[1]);
+  CANCEL_ON_ESCAPE(ovc42_waitAnimated(50), DEMO_CANCELLED, NULL);
+  miceRestoreArea(&BlitRects[1]);
+  GfxRndSeed += 4;
+  AgntFlag1 = 0;
+  ovc41_redrawGameScreen(0);
+  ovc42_drawTextRow("Your goal: Create a thriving community.", 0);
+  ovc42_drawTextRow("Balance building, money, and food production", 1);
+  ovc42_drawTextRow("to keep your people happy.", 2);
+  miceBlitRect(&BlitRects[1]);
+  CANCEL_ON_ESCAPE(ovc42_waitAnimated(50), DEMO_CANCELLED, NULL);
+  miceRestoreArea(&BlitRects[1]);
+  GfxRndSeed += 4;
+  AgntFlag1 = 0;
+  ovc41_redrawGameScreen(0);
+  miceBlitRect(&BlitRects[1]);
+  CANCEL_ON_ESCAPE(ovc42_waitAnimated(75), DEMO_CANCELLED, NULL);
+  miceRestoreArea(&BlitRects[1]);
+
+  /* The characters. */
+  ovc40_loadSeasonPalette(0);
+  ovc42_drawTextRow("Your world will be filled with a full range", 0);
+  ovc42_drawTextRow("of official D&D@ game characters.", 1);
+  ovc42_showAgentStats(0, nasher, 0, palette, 0);
+  miceBlitRect(&BlitRects[1]);
+  MiceUnkState = 0;
+  TextBlitCycle = BIOS_TICKS;
+  CANCEL_ON_ESCAPE(inputUpdate(60), DEMO_CANCELLED, palette);
+  miceRestoreArea(&BlitRects[1]);
+  ovc40_fadePaletteToBlack(palette);
+  ovc42_showAgentStats(3, fordor, 1, palette, 0);
+  miceBlitRect(&BlitRects[1]);
+  TextBlitCycle = BIOS_TICKS;
+  CANCEL_ON_ESCAPE(inputUpdate(50), DEMO_CANCELLED, palette);
+  miceRestoreArea(&BlitRects[1]);
+  ovc40_fadePaletteToBlack(palette);
+  ovc42_showAgentStats(8, kaunas, 1, palette, 0);
+  miceBlitRect(&BlitRects[1]);
+  TextBlitCycle = BIOS_TICKS;
+  CANCEL_ON_ESCAPE(inputUpdate(50), DEMO_CANCELLED, palette);
+  miceRestoreArea(&BlitRects[1]);
+  ovc40_fadePaletteToBlack(palette);
+  ovc42_showAgentStats(1, kaunas, 0, palette, 12);
+  miceBlitRect(&BlitRects[1]);
+  TextBlitCycle = BIOS_TICKS;
+  CANCEL_ON_ESCAPE(inputUpdate(50), DEMO_CANCELLED, palette);
+  miceRestoreArea(&BlitRects[1]);
+  ovc40_fadePaletteToBlack(palette);
+
+  /* The monsters. */
+  ovc42_drawTextRow("You are not alone in this pristine land.", 0);
+  ovc42_drawTextRow("Official D&D@ game monsters will fight to", 1);
+  ovc42_drawTextRow("destroy your city.", 2);
+  ovc42_showAgentStats(0x15, mindark, 1, palette, 0);
+  miceBlitRect(&BlitRects[1]);
+  TextBlitCycle = BIOS_TICKS;
+  CANCEL_ON_ESCAPE(inputUpdate(50), DEMO_CANCELLED, palette);
+  miceRestoreArea(&BlitRects[1]);
+  ovc40_fadePaletteToBlack(palette);
+  ovc42_showAgentStats(0x24, mindark, 1, palette, 0);
+  miceBlitRect(&BlitRects[1]);
+  TextBlitCycle = BIOS_TICKS;
+  CANCEL_ON_ESCAPE(inputUpdate(50), DEMO_CANCELLED, palette);
+  miceRestoreArea(&BlitRects[1]);
+  ovc40_fadePaletteToBlack(palette);
+  ovc42_showAgentStats(0xe, mindark, 1, palette, 0);
+  miceBlitRect(&BlitRects[1]);
+  TextBlitCycle = BIOS_TICKS;
+  CANCEL_ON_ESCAPE(inputUpdate(50), DEMO_CANCELLED, palette);
+  miceRestoreArea(&BlitRects[1]);
+  ovc40_fadePaletteToBlack(palette);
+
+  /* A battle at a castle. */
+  ui_drawLeaderPanel();
+  GfxRndSeed = 0x68;
+  GfxRndSeed2 = 0x10;
+  setCellUnit(GfxRndSeed, GfxRndSeed2, 0, NO_LEADER);
+  setCellUnit(GfxRndSeed - 1, GfxRndSeed2, 0x86, NO_LEADER);
+  ovc15_spawnEntity(GfxRndSeed - 2, GfxRndSeed2, GfxRndSeed, GfxRndSeed2, 0xd, 1, 1);
+  ovc15_spawnEntity(GfxRndSeed - 2, GfxRndSeed2, GfxRndSeed, GfxRndSeed2, 0x21, 1, 1);
+  ovc15_spawnEntity(GfxRndSeed - 2, GfxRndSeed2, GfxRndSeed, GfxRndSeed2, 0x16, 1, 1);
+  ovc15_spawnEntity(GfxRndSeed - 2, GfxRndSeed2, GfxRndSeed, GfxRndSeed2, 7, 1, 1);
+  ovc15_spawnEntity(GfxRndSeed + 1, GfxRndSeed2, GfxRndSeed, GfxRndSeed2, 1, 1, 1);
+  ovc15_spawnEntity(GfxRndSeed + 1, GfxRndSeed2, GfxRndSeed, GfxRndSeed2, 1, 1, 1);
+  ovc15_spawnEntity(GfxRndSeed + 1, GfxRndSeed2, GfxRndSeed, GfxRndSeed2, 0, 1, 1);
+  ovc15_spawnEntity(GfxRndSeed + 1, GfxRndSeed2, GfxRndSeed, GfxRndSeed2, 0, 1, 1);
+  ovc15_spawnEntity(GfxRndSeed + 1, GfxRndSeed2, GfxRndSeed, GfxRndSeed2, 3, 1, 1);
+  ovc15_spawnEntity(GfxRndSeed + 1, GfxRndSeed2, GfxRndSeed, GfxRndSeed2, 5, 1, 1);
+  AgntFlag1 = 0;
+  ovc41_redrawGameScreen(0);
+  ovc42_drawTextRow("Force and fury meet magic spells as battles", 0);
+  ovc42_drawTextRow("play out in the courtyards of mighty castles.", 1);
+  ovc40_loadSeasonPalette(1);
+  CANCEL_ON_ESCAPE(ovc42_waitAnimated(160), DEMO_CANCELLED, NULL);
+  ovc40_loadSeasonPalette(0);
+  miceRestoreArea(&BlitRects[1]);
+
+  /* The town grows. */
+  ovc42_clearDemoEntities();
+  GfxRndSeed = 0x58;
+  GfxRndSeed2 = 0x24;
+  AgntFlag1 = 0;
+  ovc41_redrawGameScreen(0);
+  ovc42_drawTextRow("Your people will fight bravely and work", 0);
+  ovc42_drawTextRow("hard. Your city will grow...", 1);
+  ovc40_loadSeasonPalette(1);
+  miceBlitRect(&BlitRects[1]);
+  CANCEL_ON_ESCAPE(ovc42_waitAnimated(50), DEMO_CANCELLED, NULL);
+  miceRestoreArea(&BlitRects[1]);
+  ovc42_growBuildings();
+  ovc42_drawTextRow("and grow...", 2);
+  AgntFlag1 = 0;
+  ovc41_redrawGameScreen(0);
+  miceBlitRect(&BlitRects[1]);
+  CANCEL_ON_ESCAPE(ovc42_waitAnimated(50), DEMO_CANCELLED, NULL);
+  miceRestoreArea(&BlitRects[1]);
+  ovc42_growBuildings();
+  ovc42_drawTextRow("                     and grow...", 2);
+  AgntFlag1 = 0;
+  ovc41_redrawGameScreen(0);
+  miceBlitRect(&BlitRects[1]);
+  CANCEL_ON_ESCAPE(ovc42_waitAnimated(100), DEMO_CANCELLED, NULL);
+  miceRestoreArea(&BlitRects[1]);
+
+  /* Mindark. */
+  ovc40_loadSeasonPalette(0);
+  ovc42_drawTextRow("But beware the evil Mindark, whose", 0);
+  ovc42_drawTextRow("hordes destroyed your homeland long ago.", 1);
+  ovc42_showAgentStats(0x29, mindark, 1, palette, 0);
+  miceBlitRect(&BlitRects[1]);
+  MiceUnkState = 0;
+  CANCEL_ON_ESCAPE(inputUpdate(120), DEMO_CANCELLED, palette);
+  miceRestoreArea(&BlitRects[1]);
+  ovc40_fadePaletteToBlack(palette);
+  CANCEL_ON_ESCAPE(ovc40_showBackdropScreen(BACKDROP_DEMO, "", "", 2), DEMO_NO_FADE, NULL);
+  miceRestoreArea(&BlitRects[1]);
+
+  /* The stronghold. */
+  demoCenterX = 0x58;
+  demoCenterY = 0x1e;
+  raider = ovc30_spawnLeaders(0xb, 1, 2, 100);
+  GfxRndSeed = demoCenterX;
+  GfxRndSeed2 = demoCenterY + 2;
+  ovc42_populateArea(nasher);
+  setCellUnit(GfxRndSeed - 1, GfxRndSeed2 - 2, 0, raider);
+  setCellUnit(GfxRndSeed, GfxRndSeed2 - 2, 0, raider);
+  setCellUnit(GfxRndSeed + 1, GfxRndSeed2 - 2, 0, raider);
+  setCellUnit(GfxRndSeed - 2, GfxRndSeed2 - 2, 0x8b, raider);
+  AgntFlag1 = 0;
+  ovc41_redrawGameScreen(0);
+  ovc40_loadSeasonPalette(1);
+  ovc42_drawTextRow("If you lead with wisdom and cunning...", 0);
+  miceBlitRect(&BlitRects[1]);
+  CANCEL_ON_ESCAPE(ovc42_waitAnimated(60), DEMO_CANCELLED, NULL);
+  GfxRndSeed2--;
+  AgntFlag1 = 0;
+  ovc41_redrawGameScreen(0);
+  miceRestoreArea(&BlitRects[1]);
+  ovc42_drawTextRow("If you fight with valor and guile...", 1);
+  miceBlitRect(&BlitRects[1]);
+  CANCEL_ON_ESCAPE(ovc42_waitAnimated(60), DEMO_CANCELLED, NULL);
+  GfxRndSeed2--;
+  AgntFlag1 = 0;
+  ovc41_redrawGameScreen(0);
+  miceRestoreArea(&BlitRects[1]);
+  ovc42_drawTextRow("You will truly be master of your...", 2);
+  miceBlitRect(&BlitRects[1]);
+  CANCEL_ON_ESCAPE(ovc42_waitAnimated(60), DEMO_CANCELLED, NULL);
+  miceRestoreArea(&BlitRects[1]);
+  ovc40_loadSeasonPalette(0);
+
+  /* The title animation and the credits. */
+  driver_fillRect(0, 0, 319, 199, 0, VGA_SEG);
+  freeLeaderData();
+  CANCEL_ON_ESCAPE(ovc43_playArchiveFli(RES(sky06FliOfs), palette, 4), DEMO_QUIET, palette);
+  TextBlitCycle = BIOS_TICKS;
+  CANCEL_ON_ESCAPE(ovc42_waitKeyOrClick(48), DEMO_QUIET, palette);
+  ovc40_fadePaletteToBlack(palette);
+  gfx = stshLoadGfx(RES(cred01Cut1Ofs));
+  memcpy(palette, gfx, PALETTE_BYTES);
+  driver_fillRect(0, 0, 319, 199, 0, VGA_SEG);
+  blitLoadRleGfx(RES(cred01Cut2Ofs), VGA_AT(0, 0));
+  setSeasonPalette(palette);
+  TextBlitCycle = BIOS_TICKS;
+  CANCEL_ON_ESCAPE(inputUpdate(180), DEMO_QUIET, palette);
+  ovc40_fadePaletteToBlack(palette);
+  gfx = stshLoadGfx(RES(cred02Cut1Ofs));
+  memcpy(palette, gfx, PALETTE_BYTES);
+  driver_fillRect(0, 0, 319, 199, 0, VGA_SEG);
+  blitLoadRleGfx(RES(cred02Cut2Ofs), VGA_AT(0, 0));
+  setSeasonPalette(palette);
+  TextBlitCycle = BIOS_TICKS;
+  CANCEL_ON_ESCAPE(inputUpdate(180), DEMO_QUIET, palette);
+  ovc40_fadePaletteToBlack(palette);
+  gfx = stshLoadGfx(RES(cred03Cut1Ofs));
+  memcpy(palette, gfx, PALETTE_BYTES);
+  driver_fillRect(0, 0, 319, 199, 0, VGA_SEG);
+  blitLoadRleGfx(RES(cred03Cut2Ofs), VGA_AT(0, 0));
+  setSeasonPalette(palette);
+  TextBlitCycle = BIOS_TICKS;
+  CANCEL_ON_ESCAPE(inputUpdate(180), DEMO_QUIET, palette);
+  ovc42_endDemo(DEMO_FINISHED, palette);
+  GameRunning = 0;
+  CurMusicType = 0xff;
+  CurSfxType3 = 0xff;
+  return 0;
 }
 
 
 /* 6d7a:1f25 */
 
-/* [R6] touches AgntCount */
-
-void __cdecl16far ovc42_placeDemoAgents(void)
-
+/* Moves the leaders' agents to their demo positions (the first good leader's and the second's,
+   then the class-1 and class-11 agents) and draws them. */
+void ovc42_placeDemoAgents(void)
 {
-  bool placedFirst;
-  int agntIdx;
-  
-  placedFirst = false;
-  for (agntIdx = 0; agntIdx < (int)(uint)AgntCount; agntIdx = agntIdx + 1) {
-    if (Agnts[agntIdx].gdata->type == '\x02') {
-      if (placedFirst) {
-        Agnts[agntIdx].x = 0x6e;
-        Agnts[agntIdx].y = 0xb;
+  unsigned char placed;
+  int i;
+
+  placed = 0;
+  for (i = 0; i < AgntCount; i++) {
+    if (Agnts[i].gdata->type == 2) {
+      if (!placed) {
+        Agnts[i].x = 0x2b;
+        Agnts[i].y = 2;
+      } else {
+        Agnts[i].x = 0x6e;
+        Agnts[i].y = 0xb;
       }
-      else {
-        Agnts[agntIdx].x = 0x2b;
-        Agnts[agntIdx].y = 2;
-      }
-      placedFirst = true;
-    }
-    else {
-      if (Agnts[agntIdx].gdata->type == '\x01') {
-        Agnts[agntIdx].x = 0x3d;
-        Agnts[agntIdx].y = 0x12;
-      }
-      else {
-        if (Agnts[agntIdx].gdata->type == '\v') {
-          Agnts[agntIdx].x = 0x56;
-          Agnts[agntIdx].y = 0x14;
-        }
-      }
+      placed = 1;
+    } else if (Agnts[i].gdata->type == 1) {
+      Agnts[i].x = 0x3d;
+      Agnts[i].y = 0x12;
+    } else if (Agnts[i].gdata->type == 0xb) {
+      Agnts[i].x = 0x56;
+      Agnts[i].y = 0x14;
     }
   }
   agnt_drawCursorFrame();
   agnt_drawCursorFrame();
   agnt_drawCursorFrame();
   agnt_drawCursorFrame();
-  return;
 }
-
-

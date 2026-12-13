@@ -161,7 +161,7 @@ void ui_drawLeaderPanel(void)
           initial = *GUnitDescriptions[cls];
         }
         blitText(stsprintf(line, "%s-%c",
-                           ovc45_compute9(name, GLeaderSheets[MenuItemEnabled[row]]->nameText,
+                           ovc45_fitText(name, GLeaderSheets[MenuItemEnabled[row]]->nameText,
                                           (char far *)FONT(Font03), 0x2A, 3),
                            initial),
                  FONT(Font03), 0x13F, 0x0E);
@@ -217,14 +217,14 @@ void ovc28_drawMenuList(char far * far *items, int count)
       label = items[i];
       if (*label == '%') {
         BlitLetterType = 2;
-        blitLabel(ovc45_compute9(text, label + 1, (char far *)FONT(FontMain), 0x45, 3),
+        blitLabel(ovc45_fitText(text, label + 1, (char far *)FONT(FontMain), 0x45, 3),
                   FONT(FontMain), 0x13F, 0x0F);
         BlitLetterType = 0;
       } else if (*label == '@') {
-        blitLabel(ovc45_compute9(text, label + 1, (char far *)FONT(FontMain), 0x45, 3),
+        blitLabel(ovc45_fitText(text, label + 1, (char far *)FONT(FontMain), 0x45, 3),
                   FONT(FontMain), 0x13F, 0x0F);
       } else {
-        blitLabel(ovc45_compute9(text, items[i], (char far *)FONT(FontMain), 0x45, 3),
+        blitLabel(ovc45_fitText(text, items[i], (char far *)FONT(FontMain), 0x45, 3),
                   FONT(FontMain), 0x13F, 0x0F);
       }
     }
@@ -250,14 +250,14 @@ void ovc28_drawGold(unsigned char party)
   TextBlitX = 0x10E - ((unsigned)font_textWidth(text, FONT(Font03)) >> 1);
   TextBlitY = 0xA7;
   blitText(text, FONT(Font03), 0x13F, 0xED);
-  if (ovc45_scaleTenth(party) != 0) {
+  if (ovc45_fundShare(party) != 0) {
     TextBlitX = 0x10E - ((unsigned)font_textWidth("Fund", FONT(Font03)) >> 1);
     TextBlitY = 0xB2;
     blitText("Fund", FONT(Font03), 0x13F, 0xED);
-    litoa10(text, ovc45_scaleTenth(party));
+    litoa10(text, ovc45_fundShare(party));
     TextBlitX = 0x10E - ((unsigned)font_textWidth(text, FONT(Font03)) >> 1);
     TextBlitY = 0xBD;
-    blitText(litoa10(text, ovc45_scaleTenth(party)), FONT(Font03), 0x13F, 0xED);
+    blitText(litoa10(text, ovc45_fundShare(party)), FONT(Font03), 0x13F, 0xED);
   }
 }
 
@@ -274,14 +274,14 @@ void ovc28_drawButton(int x, int y, char far *label)
   TextBlitY = y + 2;
   if (*label == '%') {
     BlitLetterType = 2;
-    blitLabel(ovc45_compute9(text, label + 1, (char far *)FONT(Font01), 0x45, 3),
+    blitLabel(ovc45_fitText(text, label + 1, (char far *)FONT(Font01), 0x45, 3),
               FONT(Font01), 0x13F, 8);
     BlitLetterType = 0;
   } else if (*label == '@') {
-    blitLabel(ovc45_compute9(text, label + 1, (char far *)FONT(Font01), 0x45, 3),
+    blitLabel(ovc45_fitText(text, label + 1, (char far *)FONT(Font01), 0x45, 3),
               FONT(Font01), 0x13F, 8);
   } else {
-    blitText(ovc45_compute9(text, label, (char far *)FONT(FontMain), 0x45, 3),
+    blitText(ovc45_fitText(text, label, (char far *)FONT(FontMain), 0x45, 3),
              FONT(Font01), 0x13F, 8);
   }
   ovc28_waitTicks(3);
@@ -290,14 +290,14 @@ void ovc28_drawButton(int x, int y, char far *label)
   TextBlitY = y + 2;
   if (*label == '%') {
     BlitLetterType = 2;
-    blitLabel(ovc45_compute9(text, label + 1, (char far *)FONT(FontMain), 0x45, 3),
+    blitLabel(ovc45_fitText(text, label + 1, (char far *)FONT(FontMain), 0x45, 3),
               FONT(FontMain), 0x13F, 8);
     BlitLetterType = 0;
   } else if (*label == '@') {
-    blitLabel(ovc45_compute9(text, label + 1, (char far *)FONT(FontMain), 0x45, 3),
+    blitLabel(ovc45_fitText(text, label + 1, (char far *)FONT(FontMain), 0x45, 3),
               FONT(FontMain), 0x13F, 8);
   } else {
-    blitText(ovc45_compute9(text, label, (char far *)FONT(FontMain), 0x45, 3),
+    blitText(ovc45_fitText(text, label, (char far *)FONT(FontMain), 0x45, 3),
              FONT(FontMain), 0x13F, 8);
   }
 }

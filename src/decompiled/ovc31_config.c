@@ -266,7 +266,7 @@ void init_base(void)
   register int key;
 
   init_check_mem();
-  getcwd(GWorkDir, sizeof(GWorkDir));
+  getcwd(cfgStartDir, sizeof(cfgStartDir));
   if (init_strong_sav()) {
     while (biosKeyAvail()) {
       biosReadKey();

@@ -1,15 +1,17 @@
 /* Prototypes of ovc42_demo. */
 #ifndef P42_H
 #define P42_H
-char * __cdecl16far ovc42_textProvidesMoreHousing(uint32_t timeoutTicks);
-void __cdecl16far ovc42_endDemo(char exitCode,int paletteOfs,int paletteSeg);
-void __cdecl16far ovc42_clearDemoEntities(void);
-void __cdecl16far ovc42_showAgentStats(byte gindex,uint8_t partyIndex,char flag,far_t cmap,byte level);
-void __cdecl16far ovc42_populateArea(byte partyIndex);
-void __cdecl16far ovc42_stampFootprints(void);
-void __cdecl16far ovc42_copy1(char *buf);
-void __cdecl16far ovc42_drawTextRow(char *text,byte row);
-void __cdecl16far ovc42_drawCaption(char far *text,byte row);
-uint16_t __cdecl16far run_demo(void);
-void __cdecl16far ovc42_placeDemoAgents(void);
+unsigned char ovc42_waitKeyOrClick(unsigned long timeout);
+char ovc42_waitAnimated(unsigned char ticks);
+void ovc42_endDemo(char how, unsigned char far *palette);
+void ovc42_clearDemoEntities(void);
+void ovc42_showAgentStats(unsigned char gindex, unsigned char party, char flag,
+                          unsigned char far *palette, unsigned char level);
+void ovc42_populateArea(unsigned char party);
+void ovc42_growBuildings(void);
+void ovc42_shiftScreenColours(unsigned char far *palette);
+void ovc42_drawTextRow(char far *text, unsigned char row);
+void ovc42_drawCaption(char far *text, unsigned char row);
+unsigned char run_demo(void);
+void ovc42_placeDemoAgents(void);
 #endif

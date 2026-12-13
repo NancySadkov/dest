@@ -87,3 +87,8 @@ is one of these.
 - `alignUp4` probably returns `int` (callers do signed arithmetic on it).
 - `GUnitDescriptions[28]` is four 7-entry class-name tables (capitalised, plural +7, lower case +14,
   noun +21): add named constants for the offsets.
+- ovc42 now emits its own unitTypeTable, spawnGindexTable, lowerScreenRect, s_demo_cancelled and
+  dgroupStrings_74AC (0x7145..0x747d): drop them from st_globals5.c.
+- `brect_t` fields are x1,y1,x2,y2 (inclusive corners), not x,y,w,h: rename.
+- `BuildingTypes[].halfWidth` (+0x1e) is read as a byte growth step in the demo; check its type.
+- fncmp names the original's ui_drawLeaderPanel call `ovc28_textHalflingCastle` (stale stub map name).

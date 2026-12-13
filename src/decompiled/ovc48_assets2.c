@@ -492,7 +492,7 @@ void __cdecl16far init_assets2(bool grab)
       src.ofs = (lbmTmp->aptr).seg;
       pfVar2 = stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src,46,i * 0xe + 0xd,55,(int16_t)diArg,0x37,0,0);
       stored = stshStoreFile((uint8_t *)pfVar2,(char)i14Hi);
-      *(uint16_t near *)((int)&CrossBlitGfx.seg + i * 4) = i14Hi;
+      *(uint16_t near *)((int)&CrossBlitGfx[0].seg + i * 4) = i14Hi;
       ((far_t far *)&CrossBlitGfx + i)->ofs = (uint16_t)stored;
       segArg = (uint16_t)((ulong)((long)i * 0xe) >> 0x10);
       pixels.seg = (uint16_t)((long)i * 0xe);
@@ -554,7 +554,7 @@ void __cdecl16far init_assets2(bool grab)
     for (i = 0; i < 4; i = i + 1) {
       pfVar2 = stshAllocStub();
     asm { mov storeSeg,dx };
-      *(uint16_t near *)((int)&CrossBlitGfx.seg + i * 4) =(uint16_t)( segArg);
+      *(uint16_t near *)((int)&CrossBlitGfx[0].seg + i * 4) =(uint16_t)( segArg);
       ((far_t far *)&CrossBlitGfx + i)->ofs = (uint16_t)pfVar2;
       pfVar2 = stshAllocStub();
     asm { mov storeSeg,dx };
@@ -950,14 +950,14 @@ void __cdecl16far init_assets2(bool grab)
       pixels_00.ofs = (lbmFar->aptr).seg;
       pfVar2 = stshRleType2((far_t far *)(&lbmFar->aptr)->ofs,0,0,i * 0x16 + 0x15,14,11,7);
       stored = stshStoreFile((uint8_t *)pfVar2,(char)segArg);
-      ((uint16_t *)&boltSpritesSeg)[i * 2] = (uint16_t)(segArg);
-      ((uint16_t *)&boltSpritesOfs)[i * 2] = (uint16_t)(stored);
+      ((uint16_t *)&BoltSprites[i])[1] = (uint16_t)(segArg);
+      ((uint16_t *)&BoltSprites[i])[0] = (uint16_t)(stored);
     }
     else {
       pfVar2 = stshAllocStub();
     asm { mov storeSeg,dx };
-      ((uint16_t *)&boltSpritesSeg)[i * 2] = (uint16_t)(segArg);
-      ((uint16_t *)&boltSpritesOfs)[i * 2] = (uint16_t)(pfVar2);
+      ((uint16_t *)&BoltSprites[i])[1] = (uint16_t)(segArg);
+      ((uint16_t *)&BoltSprites[i])[0] = (uint16_t)(pfVar2);
     }
     i = i + 1;
   }

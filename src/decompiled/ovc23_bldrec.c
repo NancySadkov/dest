@@ -46,9 +46,8 @@
     GRecordCount--; \
   } while (0)
 
-/* 2410:90ea: per cursor column, 1 when GTileRecords[col] is a record that started in a column
-   further left.  Not in the original's symbol table and missing from st_globals*.c. */
-uint8_t CursorColTail[4];
+/* CursorColTail (2410:90ea, per cursor column: 1 when GTileRecords[col] is a record that started
+   in a column further left) is defined in st_globals5.c at its DGROUP position. */
 
 
 /* 55fe:0000 */

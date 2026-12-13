@@ -1,2606 +1,1062 @@
 /*
- * ovc44_strong_dat.c - recovered from STRONG.EXE
- * memory block: OVC44_strong_dat
- * range: 6ffe:0000 - 6ffe:7ecf
- * functions: 5
+ * ovc44_strong_dat.c - setting up the resource stash STRONG.DAT: the record table, the record
+ * stubs, and the cutting of the mouse cursors, the time-of-day dial and the building graphics.
+ * original: 6ffe:0000 - 6ffe:7545 (5 functions)
+ *
+ * init_assets runs in one of two modes.  With `updateFile` set (the debug "grab" pass) every
+ * image is cut from its LBM, appended to a new STRONG.DAT and the record table is written at the
+ * end; otherwise the table is read from STRONG.DAT and every image only gets a record stub
+ * (stshAllocStub), in the same order, which the table read from disk already describes.
  */
 #include "recovered.h"
+
+#define STSH_MAX_RECORDS    0xd93
+#define STSH_TABLE_SIZE     0x11d0fL    /* STSH_MAX_RECORDS records of sizeof(cte_t) */
+
+/* The record table, its running copy (the next free record) and the running end of the file. */
+#define STSH_TABLE          (*(cte_t huge * far *)&StshCtPtr)
+#define STSH_NEXT           FAR_T_AS(cte_t, StshCtPtrCopy)
+#define STSH_CT_OFS         (*(long far *)&StshCtOfs)
+
+/* The building graphics: per building row three cuts (left, middle, right) of the normal and
+   of the ruined building, and three flags. */
+#define BLD_NORMAL          ((void far * (far *)[3])BldGfxNormal)
+#define BLD_RUIN            ((void far * (far *)[3])BldGfxRuin)
+#define BLD_FLAGS           ((unsigned char (far *)[3])BldFlags)
+
+/* The other image tables filled here. */
+#define MOUSE_CURSORS       ((void far * far *)MiceCursors)
+#define BIGCOMP_GFX         ((void far * far *)&LbmBigcomp50x42)   /* the 8 big compass frames */
+#define ANIM_FRAMES         ((void far * far *)&blitFrameOfs)      /* 6 panel animation frames */
+#define TIME_OF_DAY_GFX     ((void far * far *)timeOfDayGfx)
+#define ANIM_SEQ(k)         FAR_T_AS(void far *, AnimSeqPtr[k])
+
+#define PIXELS(lbm)         FAR_T_AS(unsigned char, (lbm)->aptr)
 
 
 /* 6ffe:0000 */
 
-far_t __cdecl16far stshAllocStub(void)
+/* Hand out the next free record of the table as a stub: no data, not on the LRU list. */
+void far *stshAllocStub(void)
 {
-  far_t old;
-  uint32_t fresh;
+  cte_t far *rec;
 
-  old.ofs = StshCtPtrCopy.ofs;
-  old.seg = StshCtPtrCopy.seg;
-  /* stshAllocStub can run before getcache has assigned the running copy (getcache sets
-     StshCtPtrCopy from stshAlloc(0x11d0f) at the start of the asset stage).  While the copy is
-     still empty, fall back to the head pointer: the link stores below go through old.seg, and
-     with a zero segment they land in the interrupt vector table - measured as
-
-         phys=000020 val=0000 writer=cs=4D62 ip=0053  _STSHALLOCSTUB+0x52
-
-     which took IVT[0x08] from F000:FEA5 to 0000:0000 within 8 s, after which the next timer tick
-     dispatched to segment 0.  The original reads the head (es:[0x90bc]/0x90be) here, not a copy. */
-  if (old.seg == 0) {
-    old.ofs = StshCtPtr.ofs;
-    old.seg = StshCtPtr.seg;
+  if (StshCount < STSH_MAX_RECORDS) {
+    rec = STSH_NEXT;
+  } else {
+    stExit(0x24);
   }
-  if (StshCount < 0xd93) {
-    StshCount = StshCount + 1;
-    fresh = (uint32_t)mkp((uint32_t *)(old.ofs + 0x15),old.seg,old.ofs);
-    StshCtPtrCopy.seg = (uint16_t)(fresh >> 16);
-    StshCtPtrCopy.ofs = (uint16_t)fresh;
-    /* The record's link words are inside the stash segment, so these must be FAR stores through
-       old.seg:old.ofs.  The original does exactly that at 4b0a:093c..0954:
-
-           093C les bx,ptr [bp - 4] / 0945 mov es:[bx + 7],ax / 0949 mov es:[bx + 5],dx
-           094D les bx,ptr [bp - 4] / 0950 mov byte ptr es:[bx],0
-           0954 les bx,ptr [bp - 4] ...
-
-       The recovered form used NEAR stores through the record's offset, which Turbo C compiled as
-       `xor ax,ax / mov es,ax / mov es:[bx+0x13],0` - i.e. writes into SEGMENT 0.  Measured with a
-       log-only write watch on linear 0x20..0x23:
-
-           phys=000021 val=0000 writer=cs=4D62 ip=0054  _STSHALLOCSTUB+0x53
-           phys=000020 val=0000 writer=cs=4D62 ip=0054  _STSHALLOCSTUB+0x53
-           phys=00001F val=0000 writer=cs=4D62 ip=005C  _STSHALLOCSTUB+0x5B
-
-       so every call zeroed part of the interrupt vector table.  IVT[0x08] (the timer) went from
-       F000:FEA5 to 0000:0000 within 8 s, after which the next timer tick dispatched to 0000:0000 -
-       the CS=0000/IP=003D park.  That also explains why the failure point scaled with emulated
-       time rather than with the number of loop iterations. */
-    *(uint16_t far *)((uint8_t far *)MK_FP(old.seg,old.ofs) + 0x13) = 0;
-    *(uint16_t far *)((uint8_t far *)MK_FP(old.seg,old.ofs) + 0x11) = 0;
-    *(uint16_t far *)((uint8_t far *)MK_FP(old.seg,old.ofs) + 0x0b) = 0;
-    *(uint16_t far *)((uint8_t far *)MK_FP(old.seg,old.ofs) + 0x09) = 0;
-    *(uint16_t far *)((uint8_t far *)MK_FP(old.seg,old.ofs) + 0x0f) = 0;
-    *(uint16_t far *)((uint8_t far *)MK_FP(old.seg,old.ofs) + 0x0d) = 0;
-    return old;
-  }
-                    /* WARNING: Subroutine does not return */
-  stExit(0x24);
+  StshCount++;
+  STSH_NEXT = mkp(STSH_NEXT + 1);
+  rec->data = 0;
+  rec->prev = 0;
+  rec->next = 0;
+  return rec;
 }
-
-
 
 
 /* 6ffe:009b */
 
-/* Fill one row of BldGfxNormal with ten freshly allocated asset stubs.  The image is fully
-   unrolled: every block does `push cs; call 0` (the allocator at this segment's offset 0) and stores
-   the returned far pointer at 0060:4dd0 + index*0xc + i*4, segment half first.  0xc bytes per index
-   is three far_t slots, so the source indexes BldGfxNormal[3*index + i]; rows overlap when index is
-   nonzero, exactly as the image's arithmetic does. */
-void __cdecl16far stshTR_S_stubify0(int index)
-
+/* Ten stubs for the building cells BLD_NORMAL[index][0..9], i.e. the rows index..index+2 and
+   the first cell of row index+3 (the image addresses them as one run of cells). */
+void stshTR_S_stubify0(int index)
 {
-  uint8_t i;
-  uint32_t res;
-
-  for (i = 0; i < 10; i++) {
-    res = func_0x0007ffe0(0x6ffe);
-    BldGfxNormal[index * 3 + i].seg = (uint16_t)(res >> 0x10);
-    BldGfxNormal[index * 3 + i].ofs = (uint16_t)res;
-  }
-  return;
+  BLD_NORMAL[index][0] = stshAllocStub();
+  BLD_NORMAL[index][1] = stshAllocStub();
+  BLD_NORMAL[index][2] = stshAllocStub();
+  BLD_NORMAL[index][3] = stshAllocStub();
+  BLD_NORMAL[index][4] = stshAllocStub();
+  BLD_NORMAL[index][5] = stshAllocStub();
+  BLD_NORMAL[index][6] = stshAllocStub();
+  BLD_NORMAL[index][7] = stshAllocStub();
+  BLD_NORMAL[index][8] = stshAllocStub();
+  BLD_NORMAL[index][9] = stshAllocStub();
 }
-
 
 
 /* 6ffe:01c5 */
 
-/* The same row for BldGfxRuin, nine slots in the image (0060:4230 + index*0xc + i*4, i = 0..8),
-   preceded by the BldGfxNormal pass. */
-void __cdecl16far stshStubifyBld(uint16_t index)
-
+/* Stubs for the building graphics of the three rows from `index`: ten normal cells (see
+   stshTR_S_stubify0) and the nine ruin cells. */
+void stshStubifyBld(int index)
 {
-  uint8_t i;
-  uint32_t res;
-
   stshTR_S_stubify0(index);
-  for (i = 0; i < 9; i++) {
-    res = func_0x0007ffe0(0x6ffe);
-    BldGfxRuin[index * 3 + i].seg = (uint16_t)(res >> 0x10);
-    BldGfxRuin[index * 3 + i].ofs = (uint16_t)res;
-  }
-  return;
-}
-
-
-
-
-/* 6ffe:02f7 is the asset set-up that init_game reaches through init_assets(); the tree
-   named the body `getcache`.  The thunk calls it with no arguments, so the "update the stash
-   file" flag takes its default (false). */
-void __cdecl16far init_assets(void)
-{
-  getcache(0);
+  BLD_RUIN[index][0] = stshAllocStub();
+  BLD_RUIN[index][1] = stshAllocStub();
+  BLD_RUIN[index][2] = stshAllocStub();
+  BLD_RUIN[index][3] = stshAllocStub();
+  BLD_RUIN[index][4] = stshAllocStub();
+  BLD_RUIN[index][5] = stshAllocStub();
+  BLD_RUIN[index][6] = stshAllocStub();
+  BLD_RUIN[index][7] = stshAllocStub();
+  BLD_RUIN[index][8] = stshAllocStub();
 }
 
 
 /* 6ffe:02f7 */
-void __cdecl16far getcache(bool updateFile)
 
+/* Set up the stash: allocate the record table, then either read it from STRONG.DAT or (with
+   `updateFile`) rebuild STRONG.DAT from the LBM files, and give every image its record. */
+void init_assets(char updateFile)
 {
-  far_t src;
-  far_t src_00;
-  far_t src_01;
-  far_t src_02;
-  far_t src_03;
-  far_t src_04;
-  far_t src_05;
-  far_t src_06;
-  far_t src_07;
-  far_t src_08;
-  far_t src_09;
-  far_t src_10;
-  far_t src_11;
-  far_t src_12;
-  far_t src_13;
-  far_t src_14;
-  far_t src_15;
-  far_t src_16;
-  far_t src_17;
-  far_t src_18;
-  far_t src_19;
-  far_t src_20;
-  far_t src_21;
-  far_t src_22;
-  far_t src_23;
-  far_t src_24;
-  far_t src_25;
-  far_t src_26;
-  far_t src_27;
-  far_t src_28;
-  far_t src_29;
-  far_t src_30;
-  far_t dst;
-  far_t pixels;
-  far_t buf;
-  DW sz;
-  far_t pixels_00;
-  far_t pixels_01;
-  far_t far *pfVar1;
-  cte_t *stored;
-  int slotOfs;             /* idx * 3 + cc: a BldGfxNormal row offset */
-  int row3;                /* the 0..2 index of the tail loop */
-  stg_tmp_t far *lbmTmp;
-  long *plVar6;
-  uint16_t dxSeg;         /* the segment the image holds in DX at entry */
-  uint16_t rleSeg;
-  uint16_t segArg;
-  uint16_t rleSeg2;
-  uint16_t lbmSeg;         /* the DX half ovr_grabLbmTR returns */
-  uint16_t *seqSlot;       /* AnimSeqPtr[k].ofs + cc * 4, a {ofs, seg} slot */
-  uint16_t siArg;
-  long *diArg;
-  int rowOff;              /* cc * 0x17 + 0x1b / 0x16, an offset into the RLE record table */
-  int idx;                 /* the 0..3 and 0..2 loop indices */
-  int cnt;                 /* the 0x92 counter the tail walks */
-  uint16_t rleSeg3;
-  undefined1 resId;
-  bool carry;              /* carry out of the StshCtOfs 32-bit add */
-  uint32_t farPtr;
-  far_t pixels_02;
-  far_t pixels_03;
-  far_t pixels_04;
-  far_t pixels_05;
-  far_t pixels_06;
-  far_t pixels_07;
-  far_t pixels_08;
-  far_t pixels_09;
-  far_t pixels_10;
-  far_t pixels_11;
-  far_t pixels_12;
-  far_t pixels_13;
-  far_t pixels_14;
-  far_t pixels_15;
-  far_t pixels_16;
-  far_t pixels_17;
-  far_t pixels_18;
-  far_t pixels_19;
-  far_t pixels_20;
-  far_t pixels_21;
-  far_t pixels_22;
-  far_t pixels_23;
-  far_t pixels_24;
-  far_t pixels_25;
-  far_t pixels_26;
-  far_t pixels_27;
-  far_t pixels_28;
-  far_t pixels_29;
-  far_t pixels_30;
-  far_t pixels_31;
-  far_t pixels_32;
-  far_t pixels_33;
-  far_t pixels_34;
-  far_t pixels_35;
-  far_t pixels_36;
-  far_t pixels_37;
-  far_t pixels_38;
-  far_t pixels_39;
-  far_t pixels_40;
-  far_t pixels_41;
-  far_t pixels_42;
-  far_t pixels_43;
-  far_t pixels_44;
-  far_t pixels_45;
-  far_t pixels_46;
-  far_t pixels_47;
-  far_t pixels_48;
-  far_t pixels_49;
-  far_t pixels_50;
-  far_t pixels_51;
-  far_t pixels_52;
-  far_t pixels_53;
-  far_t pixels_54;
-  far_t pixels_55;
-  far_t pixels_56;
-  far_t pixels_57;
-  far_t pixels_58;
-  far_t pixels_59;
-  far_t pixels_60;
-  far_t pixels_61;
-  far_t pixels_62;
-  far_t pixels_63;
-  far_t pixels_64;
-  far_t pixels_65;
-  far_t pixels_66;
-  far_t pixels_67;
-  far_t pixels_68;
-  far_t pixels_69;
-  far_t pixels_70;
-  far_t pixels_71;
-  far_t pixels_72;
-  far_t pixels_73;
-  far_t pixels_74;
-  far_t pixels_75;
-  far_t pixels_76;
-  far_t pixels_77;
-  far_t pixels_78;
-  far_t pixels_79;
-  far_t pixels_80;
-  far_t pixels_81;
-  far_t pixels_82;
-  far_t pixels_83;
-  far_t pixels_84;
-  far_t pixels_85;
-  far_t pixels_86;
-  far_t pixels_87;
-  far_t pixels_88;
-  far_t pixels_89;
-  far_t pixels_90;
-  far_t pixels_91;
-  far_t pixels_92;
-  far_t pixels_93;
-  far_t pixels_94;
-  far_t pixels_95;
-  far_t pixels_96;
-  far_t pixels_97;
-  far_t pixels_98;
-  far_t pixels_99;
-  far_t pixels_x00100;
-  far_t pixels_x00101;
-  far_t pixels_x00102;
-  far_t pixels_x00103;
-  far_t pixels_x00104;
-  far_t pixels_x00105;
-  far_t pixels_x00106;
-  far_t pixels_x00107;
-  far_t pixels_x00108;
-  far_t pixels_x00109;
-  far_t pixels_x00110;
-  far_t pixels_x00111;
-  far_t pixels_x00112;
-  far_t pixels_x00113;
-  far_t pixels_x00114;
-  far_t pixels_x00115;
-  far_t pixels_x00116;
-  far_t pixels_x00117;
-  far_t pixels_x00118;
-  far_t pixels_x00119;
-  far_t pixels_x00120;
-  far_t pixels_x00121;
-  far_t pixels_x00122;
-  far_t pixels_x00123;
-  far_t pixels_x00124;
-  far_t pixels_x00125;
-  far_t pixels_x00126;
-  far_t pixels_x00127;
-  far_t pixels_x00128;
-  far_t pixels_x00129;
-  far_t pixels_x00130;
-  far_t pixels_x00131;
-  far_t pixels_x00132;
-  far_t pixels_x00133;
-  far_t pixels_x00134;
-  far_t pixels_x00135;
-  far_t pixels_x00136;
-  far_t pixels_x00137;
-  far_t pixels_x00138;
-  far_t pixels_x00139;
-  far_t pixels_x00140;
-  far_t pixels_x00141;
-  far_t pixels_x00142;
-  far_t pixels_x00143;
-  far_t pixels_x00144;
-  far_t pixels_x00145;
-  far_t pixels_x00146;
-  far_t pixels_x00147;
-  far_t pixels_x00148;
-  far_t pixels_x00149;
-  far_t pixels_x00150;
-  far_t pixels_x00151;
-  far_t pixels_x00152;
-  far_t pixels_x00153;
-  far_t pixels_x00154;
-  far_t pixels_x00155;
-  far_t pixels_x00156;
-  far_t pixels_x00157;
-  far_t pixels_x00158;
-  far_t pixels_x00159;
-  far_t pixels_x00160;
-  far_t pixels_x00161;
-  far_t pixels_x00162;
-  far_t pixels_x00163;
-  far_t pixels_x00164;
-  far_t pixels_x00165;
-  far_t pixels_x00166;
-  far_t pixels_x00167;
-  far_t pixels_x00168;
-  far_t pixels_x00169;
-  far_t pixels_x00170;
-  far_t pixels_x00171;
-  far_t pixels_x00172;
-  far_t pixels_x00173;
-  far_t pixels_x00174;
-  far_t pixels_x00175;
-  far_t pixels_x00176;
-  far_t pixels_x00177;
-  far_t pixels_x00178;
-  far_t pixels_x00179;
-  far_t pixels_x00180;
-  far_t pixels_x00181;
-  far_t pixels_x00182;
-  far_t pixels_x00183;
-  far_t pixels_x00184;
-  far_t pixels_x00185;
-  far_t pixels_x00186;
-  far_t pixels_x00187;
-  far_t pixels_x00188;
-  far_t pixels_x00189;
-  far_t pixels_x00190;
-  far_t pixels_x00191;
-  far_t pixels_x00192;
-  far_t pixels_x00193;
-  far_t pixels_x00194;
-  far_t pixels_x00195;
-  far_t pixels_x00196;
-  far_t pixels_x00197;
-  far_t pixels_x00198;
-  far_t pixels_x00199;
-  far_t pixels_x00200;
-  uint32_t tg;
-  uint16_t jj;
-  uint16_t ii;
-  uint16_t cc;
-  
+  int row;                      /* the building row being filled */
+  int blk;
+  int i;
+  int x;
+  int y;
+  stg_tmp_t far *lbm;
+
   animInitSeqs();
-  /* `ovr_stshAlloc` is an `undefined` wrapper, so DX - the segment of the buffer - was lost and the
-     recovered code filled `StshCtPtrCopy.seg`/`StshCtPtr.seg` from `dxSeg`, an uninitialised local.
-     The 0x11d0f-byte stash index buffer was then read into a garbage segment; when that segment
-     happened to be DGROUP the index data overwrote `StshCount` (measured: 4766 = 0x129E straight
-     out of strong.dat, above the 0xd93 cap, so the first stshAllocStub called stExit(0x24)). */
-  /* The 0x11d0f-byte stash index.  This is the original's own call (its stshAlloc), which is the
-     only allocator that frees the audio blocks (fmFreeAudio) and retries through fmOutOfMemory;
-     the hand-fixed `farmalloc((far_t *)0x11d0f,0)` in its place passed the size through the
-     hidden return-storage parameter and measured NULL here (StshCtPtr = 0000:0000), after which
-     stshReadFile read 0xc000 bytes onto the interrupt vector table at 0000:0000. */
-  { void far *stshIdx;
-    stshIdx = stshAlloc(0x11d0f);
-    StshCtPtrCopy.ofs = ST_OFF(stshIdx);
-    StshCtPtrCopy.seg = ST_SEG(stshIdx);
-  }
+  FAR_T_AS(cte_t, StshCtPtr) = stshAlloc(STSH_TABLE_SIZE);
+  STSH_NEXT = FAR_T_AS(cte_t, StshCtPtr);
   StshCount = 0;
-  StshCtPtr.ofs = StshCtPtrCopy.ofs;
-  StshCtPtr.seg = StshCtPtrCopy.seg;
   allocSprSeqs();
   initStshTables();
-  _fsetmem(BldGfxNormal,0xba0,0);
-  _fsetmem(BldGfxRuin,0xba0,0);
-  _fsetmem(BldFlags,0x2e8,0);
-  StshCtOfs.hi = 0;
-  StshCtOfs.lo = 0;
-  if (updateFile == false) {
-    StshFile = open_wait_unlock_and_disk((char *)(char *)(dgroupStrings_74AC_high + 0x0),0x10);
-    /* 6ffe:03bb..0430, the load path instruction for instruction:
-
-         03BB push ds / push 0x747e / lcall open_wait_unlock_and_disk -> StshFile
-         03D0 push 4 / push 0x280 / push 0x47fe / push fh / lcall 0,0xd07    ; read
-         03EA push 0 / push es:[0x4800] / push es:[0x47fe] / push fh / lcall 0,0xc57  ; lseek
-         040D push 1 / push 0x1d0f / push StshCtPtr.seg / push StshCtPtr.ofs /
-              push fh / lcall 0x188,0x52                                   ; stshReadFile
-
-       The four bytes at the head of strong.dat are the stash offset to seek to, and their
-       destination is StshCtOfs itself (0x280:0x47fe = its .lo, 0x280:0x4800 = its .hi); the
-       seek then uses the whole 32-bit value.
-
-       The recovered form passed `&__C0_ASM_CopyRight` as the buffer with an arbitrary length
-       (measured 460 bytes).  That symbol is DGROUP:0x0004 - the C runtime's
-       __heapbase/__brklvl/__heaptop block - so the DOS transfer wiped the far-heap control
-       words: __sbrk then refused to grow (its max read back as 0x8501:0000 instead of
-       0x0000:0x9FFF), farmalloc could no longer satisfy even 776 bytes, and stshAlloc(0x308)
-       fell into fmOutOfMemory -> stExit(0x14).  The seek was also `(ulong)StshCtOfs.hi`, i.e.
-       the high word only, which rewound the file to 0 instead of seeking to the header value. */
-    read(StshFile,(void far *)MK_FP(_DS,(uint16_t)&StshCtOfs),4);
-    lseek(StshFile,(long)CONCAT22(StshCtOfs.hi,StshCtOfs.lo),0);
-    dst.seg = StshCtPtr.seg;
-    dst.ofs = StshCtPtr.ofs;
-    {
-  DW nbytes;   /* hand fix: DW is a {lo,hi} struct, a scalar cast is invalid C */
-  nbytes.lo = 0x1d0f;
-  nbytes.hi = 1;
-  stshReadFile(StshFile,dst,nbytes,0xf);
-}
-    resId = 0;
+  _fsetmem(BldGfxNormal, 0xba0, 0);
+  _fsetmem(BldGfxRuin, 0xba0, 0);
+  _fsetmem(BldFlags, 0x2e8, 0);
+  STSH_CT_OFS = 0;
+  if (updateFile) {
+    StshFile = creat_wait_unlock_and_disk("strong.dat");
+  } else {
+    /* the file starts with the offset of the record table */
+    StshFile = open_wait_unlock_and_disk("strong.dat");
+    read(StshFile, &StshCtOfs, 4);
+    lseek(StshFile, STSH_CT_OFS, SEEK_SET);
+    stshReadFile(StshFile, (char far *)STSH_TABLE, STSH_TABLE_SIZE);
     close(StshFile);
-    MiceCursors[0] = far_from_u32((uint32_t)(func_0x0007ffe0(0)));
-    MiceCursors[1] = far_from_u32((uint32_t)(func_0x0007ffe0(0)));
-    MiceCursors[2] = far_from_u32((uint32_t)(func_0x0007ffe0(0)));
-    farPtr = func_0x0007ffe0(0);
-    MiceCursors[3].seg = (uint16_t)((ulong)farPtr >> 0x10);
   }
-  else {
-    StshFile = creat_wait_unlock_and_disk((char *)(char *)(dgroupStrings_74AC_high + 0x0),0x10);
-    rleSeg = 0x2410;
-    write(StshFile,&StshFileSizeVar,4);
-    carry = 0xfffb < StshCtOfs.lo;
-    StshCtOfs.lo = StshCtOfs.lo + 4;
-    StshCtOfs.hi = StshCtOfs.hi + carry;
-    lbmTmp = grabLbm(129,0,0);
-    src.seg = 0;
-    src.ofs = (lbmTmp->aptr).seg;
-    (*(uint16_t *)((uint8_t *)&(tg) + 2)) = rleSeg;
-    pfVar1 = stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src,0,10,15,(int16_t)diArg,10,0xf,0);
-    MiceCursors[0] = stsh_store(MK_FP((uint16_t)(char)(*(uint16_t *)((uint8_t *)&(tg) + 2)),pfVar1));
-    src_00.seg = 0x4d;
-    src_00.ofs = (lbmTmp->aptr).seg;
-    pfVar1 = stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_00,11,93,27,(int16_t)diArg,0x5d,0x1b,0);
-    MiceCursors[1] = stsh_store(MK_FP((uint16_t)(char)(*(uint16_t *)((uint8_t *)&(tg) + 2)),pfVar1));
-    src_01.seg = 0x60;
-    src_01.ofs = (lbmTmp->aptr).seg;
-    pfVar1 = stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_01,55,109,62,(int16_t)diArg,0x6d,0x3e,0);
-    MiceCursors[2] = stsh_store(MK_FP((uint16_t)(char)(*(uint16_t *)((uint8_t *)&(tg) + 2)),pfVar1));
-    src_02.seg = 0x9f;
-    src_02.ofs = (lbmTmp->aptr).seg;
-    pfVar1 = stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_02,22,171,32,(int16_t)diArg,0xab,0x20,0);
-    MiceCursors[3] = stsh_store(MK_FP((uint16_t)(char)(*(uint16_t *)((uint8_t *)&(tg) + 2)),pfVar1));
-    stgFreeTmp(lbmTmp);
-    resId = 0x4c;
-    (*(uint16_t *)((uint8_t *)&(tg))) = grabLbmTR(1);
-    asm { mov word ptr [(tg) + 2], dx };
-    farPtr = CONCAT22((*(uint16_t *)((uint8_t *)&(tg) + 2)),MiceCursors[3].ofs);
+  if (updateFile) {
+    write(StshFile, &StshFileSizeVar, 4);
+    STSH_CT_OFS += 4;
   }
-  cc = 0;
-  jj = 1;
-  while( true ) {
-    rleSeg = (uint16_t)((ulong)farPtr >> 0x10);
-    MiceCursors[3].ofs = (uint16_t)farPtr;
-    if (0x2d < (int)jj) break;
-    ii = 1;
-    while( true ) {
-      segArg = (uint16_t)((ulong)farPtr >> 0x10);
-      MiceCursors[3].ofs = (uint16_t)farPtr;
-      if (0x9d < (int)ii) break;
-      if (updateFile == false) {
-        farPtr = func_0x0007ffe0(resId);
-        segArg = (uint16_t)((ulong)farPtr >> 0x10);
-        *(uint16_t near *)((int)&LbmBigcomp50x42.seg + cc * 4) = segArg;
-        ((far_t near *)&LbmBigcomp50x42 + cc)->ofs = (uint16_t)farPtr;
+  if (updateFile) {
+    lbm = grabLbm(0x81, 0, 0);
+    MOUSE_CURSORS[0] = stshStoreFile(stshRleCut(PIXELS(lbm), 0, 0, 0xa, 0xf));
+    MOUSE_CURSORS[1] = stshStoreFile(stshRleCut(PIXELS(lbm), 0x4d, 0xb, 0x5d, 0x1b));
+    MOUSE_CURSORS[2] = stshStoreFile(stshRleCut(PIXELS(lbm), 0x60, 0x37, 0x6d, 0x3e));
+    MOUSE_CURSORS[3] = stshStoreFile(stshRleCut(PIXELS(lbm), 0x9f, 0x16, 0xab, 0x20));
+    stgFreeTmp(lbm);
+  } else {
+    MOUSE_CURSORS[0] = stshAllocStub();
+    MOUSE_CURSORS[1] = stshAllocStub();
+    MOUSE_CURSORS[2] = stshAllocStub();
+    MOUSE_CURSORS[3] = stshAllocStub();
+  }
+  if (updateFile) {
+    lbm = grabLbmTR(1);
+  }
+  i = 0;
+  for (y = 1; y <= 0x2d; y += 0x2c) {
+    for (x = 1; x <= 0x9d; x += 0x34) {
+      if (updateFile) {
+        BIGCOMP_GFX[i] = stshStoreFile(stshRleCut(PIXELS(lbm), x, y, x + 0x32, y + 0x2a));
+        i++;
+      } else {
+        BIGCOMP_GFX[i] = stshAllocStub();
+        i++;
       }
-      else {
-        src_03.seg = ii;
-        src_03.ofs = (((stg_tmp_t *)tg)->aptr).seg;
-        pfVar1 = stshRleCut((far_t far *)(&((stg_tmp_t *)tg)->aptr)->ofs,src_03,jj,ii + 0x32,jj + 0x2a,(int16_t)diArg,(char)(ii + 0x32),(char)(jj + 0x2a),0);
-        resId = 0x4c;
-        stored = stshStoreFile((uint8_t *)pfVar1,(char)segArg);
-        *(uint16_t near *)((int)&LbmBigcomp50x42.seg + cc * 4) = segArg;
-        ((far_t near *)&LbmBigcomp50x42 + cc)->ofs = (uint16_t)stored;
+    }
+  }
+  if (updateFile) {
+    stgFreeTmp(lbm);
+  }
+  if (updateFile) {
+    lbm = grabLbm(0x1fc, 0, 0);
+  }
+  for (i = 0; i < 0xc; i++) {
+    if (updateFile) {
+      TIME_OF_DAY_GFX[i] = stshStoreFile(stshRleCut(PIXELS(lbm), i * 0x17 + 6, 0x15, i * 0x17 + 0x1b, 0x3e));
+    } else {
+      TIME_OF_DAY_GFX[i] = stshAllocStub();
+    }
+  }
+  for (i = 0; i < 6; i++) {
+    if (updateFile) {
+      ANIM_FRAMES[i] = stshStoreFile(stshRleCut(PIXELS(lbm), i * 0x17 + 9, 0x48, i * 0x17 + 0x16, 0x4b));
+    } else {
+      ANIM_FRAMES[i] = stshAllocStub();
+    }
+  }
+  if (updateFile) {
+    stgFreeTmp(lbm);
+  }
+  if (updateFile) {
+    lbm = grabLbmTR(0x50);
+    BLD_NORMAL[1][1] = stshStoreFile(stshRleCut(PIXELS(lbm), 0x28, 0xad, 0x32, 0xb3));
+    BLD_NORMAL[2][1] = stshStoreFile(stshRleCut(PIXELS(lbm), 0x8c, 0x6c, 0x96, 0x72));
+    BLD_NORMAL[3][1] = stshStoreFile(stshRleCut(PIXELS(lbm), 0xf0, 0x2b, 0xfc, 0x31));
+    BLD_RUIN[1][1] = stshStoreFile(stshRleCut(PIXELS(lbm), 0x28, 0x6c, 0x32, 0x72));
+    BLD_RUIN[2][1] = stshStoreFile(stshRleCut(PIXELS(lbm), 0x8c, 0xad, 0x96, 0xb3));
+    BLD_RUIN[3][1] = stshStoreFile(stshRleCut(PIXELS(lbm), 0xf0, 0x6c, 0xfc, 0x72));
+    stgFreeTmp(lbm);
+  } else {
+    BLD_NORMAL[1][1] = stshAllocStub();
+    BLD_NORMAL[2][1] = stshAllocStub();
+    BLD_NORMAL[3][1] = stshAllocStub();
+    BLD_RUIN[1][1] = stshAllocStub();
+    BLD_RUIN[2][1] = stshAllocStub();
+    BLD_RUIN[3][1] = stshAllocStub();
+  }
+  row = 4;
+  if (updateFile) {
+    lbm = grabLbmTR(0x183);
+    BLD_NORMAL[row][0] = stshStoreFile(stshRleType2(PIXELS(lbm), 9, 0x82, 0x61, 0xc2, 0xb, -5));
+    BLD_NORMAL[row][1] = stshStoreFile(stshRleType2(PIXELS(lbm), 0x64, 0x82, 0xc7, 0xc2, 0xb, -5));
+    BLD_NORMAL[row][2] = stshStoreFile(stshRleType2(PIXELS(lbm), 0xcc, 0x82, 0x124, 0xc2, 0xb, -5));
+    BLD_NORMAL[row + 1][0] = stshStoreFile(stshRleType2(PIXELS(lbm), 9, 0x41, 0x61, 0x81, 0xb, -5));
+    BLD_NORMAL[row + 1][1] = stshStoreFile(stshRleType2(PIXELS(lbm), 0x64, 0x41, 0xc7, 0x81, 0xb, -5));
+    BLD_NORMAL[row + 1][2] = stshStoreFile(stshRleType2(PIXELS(lbm), 0xcc, 0x41, 0x124, 0x81, 0xb, -5));
+    BLD_NORMAL[row + 2][0] = stshStoreFile(stshRleType2(PIXELS(lbm), 9, 0, 0x61, 0x40, 0xb, -5));
+    BLD_NORMAL[row + 2][1] = stshStoreFile(stshRleType2(PIXELS(lbm), 0x6c, 0, 0xbf, 0x40, 0xb, -5));
+    BLD_NORMAL[row + 2][2] = stshStoreFile(stshRleType2(PIXELS(lbm), 0xcc, 0, 0x124, 0x40, 0xb, -5));
+    stgFreeTmp(lbm);
+    lbm = grabLbmTR(0x1e5);
+    BLD_RUIN[row][0] = stshStoreFile(stshRleType2(PIXELS(lbm), 9, 0x82, 0x61, 0xc2, 0xb, -5));
+    BLD_RUIN[row][1] = stshStoreFile(stshRleType2(PIXELS(lbm), 0x64, 0x82, 0xc7, 0xc2, 0xb, -5));
+    BLD_RUIN[row][2] = stshStoreFile(stshRleType2(PIXELS(lbm), 0xcc, 0x82, 0x124, 0xc2, 0xb, -5));
+    BLD_RUIN[row + 1][0] = stshStoreFile(stshRleType2(PIXELS(lbm), 9, 0x41, 0x61, 0x81, 0xb, -5));
+    BLD_RUIN[row + 1][1] = stshStoreFile(stshRleType2(PIXELS(lbm), 0x64, 0x41, 0xc7, 0x81, 0xb, -5));
+    BLD_RUIN[row + 1][2] = stshStoreFile(stshRleType2(PIXELS(lbm), 0xcc, 0x41, 0x124, 0x81, 0xb, -5));
+    BLD_RUIN[row + 2][0] = stshStoreFile(stshRleType2(PIXELS(lbm), 9, 0, 0x61, 0x40, 0xb, -5));
+    BLD_RUIN[row + 2][1] = stshStoreFile(stshRleType2(PIXELS(lbm), 0x6c, 0, 0xbf, 0x40, 0xb, -5));
+    BLD_RUIN[row + 2][2] = stshStoreFile(stshRleType2(PIXELS(lbm), 0xcc, 0, 0x124, 0x40, 0xb, -5));
+    stgFreeTmp(lbm);
+  } else {
+    stshStubifyBld(row);
+  }
+  row = 7;
+  if (updateFile) {
+    lbm = grabLbmTR(0x188);
+    BLD_NORMAL[row][0] = stshStoreFile(stshRleType2(PIXELS(lbm), 0, 0x82, 0x63, 0xc2, 0x1a, -1));
+    BLD_NORMAL[row][1] = stshStoreFile(stshRleType2(PIXELS(lbm), 0x64, 0x82, 0xc7, 0xc2, 0x1a, -1));
+    BLD_NORMAL[row][2] = stshStoreFile(stshRleType2(PIXELS(lbm), 0xc8, 0x82, 0x12b, 0xc2, 0x1a, -1));
+    BLD_NORMAL[row + 1][0] = stshStoreFile(stshRleType2(PIXELS(lbm), 0, 0x41, 0x63, 0x81, 0x1a, -1));
+    BLD_NORMAL[row + 1][1] = stshStoreFile(stshRleType2(PIXELS(lbm), 0x64, 0x41, 0xc7, 0x81, 0x1a, -1));
+    BLD_NORMAL[row + 1][2] = stshStoreFile(stshRleType2(PIXELS(lbm), 0xc8, 0x41, 0x12b, 0x81, 0x1a, -1));
+    BLD_NORMAL[row + 2][0] = stshStoreFile(stshRleType2(PIXELS(lbm), 0, 0, 0x63, 0x40, 0x1a, 7));
+    BLD_NORMAL[row + 2][1] = stshStoreFile(stshRleType2(PIXELS(lbm), 0x64, 0, 0xc7, 0x40, 0x1a, 7));
+    BLD_NORMAL[row + 2][2] = stshStoreFile(stshRleType2(PIXELS(lbm), 0xc8, 0, 0x12b, 0x40, 0x1a, 7));
+    stgFreeTmp(lbm);
+    lbm = grabLbmTR(0x189);
+    BLD_RUIN[row][0] = stshStoreFile(stshRleType2(PIXELS(lbm), 0, 0x82, 0x63, 0xc2, 0x1a, -1));
+    BLD_RUIN[row][1] = stshStoreFile(stshRleType2(PIXELS(lbm), 0x64, 0x82, 0xc7, 0xc2, 0x1a, -1));
+    BLD_RUIN[row][2] = stshStoreFile(stshRleType2(PIXELS(lbm), 0xc8, 0x82, 0x12b, 0xc2, 0x1a, -1));
+    BLD_RUIN[row + 1][0] = stshStoreFile(stshRleType2(PIXELS(lbm), 0, 0x41, 0x63, 0x81, 0x1a, -1));
+    BLD_RUIN[row + 1][1] = stshStoreFile(stshRleType2(PIXELS(lbm), 0x64, 0x41, 0xc7, 0x81, 0x1a, -1));
+    BLD_RUIN[row + 1][2] = stshStoreFile(stshRleType2(PIXELS(lbm), 0xc8, 0x41, 0x12b, 0x81, 0x1a, -1));
+    BLD_RUIN[row + 2][0] = stshStoreFile(stshRleType2(PIXELS(lbm), 0, 0, 0x63, 0x40, 0x1a, 7));
+    BLD_RUIN[row + 2][1] = stshStoreFile(stshRleType2(PIXELS(lbm), 0x64, 0, 0xc7, 0x40, 0x1a, 7));
+    BLD_RUIN[row + 2][2] = stshStoreFile(stshRleType2(PIXELS(lbm), 0xc8, 0, 0x12b, 0x40, 0x1a, 7));
+    stgFreeTmp(lbm);
+  } else {
+    stshStubifyBld(row);
+  }
+  row = 0xa;
+  if (updateFile) {
+    lbm = grabLbmTR(0x38);
+    BLD_NORMAL[row][0] = stshStoreFile(stshRleType2(PIXELS(lbm), 6, 0x97, 0x5b, 0xb4, 0, -0x19));
+    BLD_NORMAL[row][1] = stshStoreFile(stshRleType2(PIXELS(lbm), 0x6e, 0x97, 0xb9, 0xb4, 0, -0x19));
+    BLD_NORMAL[row][2] = stshStoreFile(stshRleType2(PIXELS(lbm), 0xd8, 0x97, 0x12b, 0xb4, 0, -0x19));
+    BLD_NORMAL[row + 1][0] = stshStoreFile(stshRleType2(PIXELS(lbm), 6, 0x48, 0x5b, 0x73, 0, -0xb));
+    BLD_NORMAL[row + 1][1] = stshStoreFile(stshRleType2(PIXELS(lbm), 0x6e, 0x48, 0xb9, 0x73, 0, -0xb));
+    BLD_NORMAL[row + 1][2] = stshStoreFile(stshRleType2(PIXELS(lbm), 0xd8, 0x48, 0x12b, 0x73, 0, -0xb));
+    BLD_NORMAL[row + 2][0] = stshStoreFile(stshRleType2(PIXELS(lbm), 6, 6, 0x5b, 0x3b, 0, -1));
+    BLD_NORMAL[row + 2][1] = stshStoreFile(stshRleType2(PIXELS(lbm), 0x6e, 6, 0xb9, 0x3b, 0, -1));
+    BLD_NORMAL[row + 2][2] = stshStoreFile(stshRleType2(PIXELS(lbm), 0xd8, 6, 0x12b, 0x3b, 0, -1));
+    stgFreeTmp(lbm);
+    lbm = grabLbmTR(0x1bc);
+    BLD_RUIN[row][0] = stshStoreFile(stshRleType2(PIXELS(lbm), 6, 0x97, 0x5b, 0xb4, 0, -0x19));
+    BLD_RUIN[row][1] = stshStoreFile(stshRleType2(PIXELS(lbm), 0x6e, 0x97, 0xb9, 0xb4, 0, -0x19));
+    BLD_RUIN[row][2] = stshStoreFile(stshRleType2(PIXELS(lbm), 0xd8, 0x97, 0x12b, 0xb4, 0, -0x19));
+    BLD_RUIN[row + 1][0] = stshStoreFile(stshRleType2(PIXELS(lbm), 6, 0x48, 0x5b, 0x73, 0, -0xb));
+    BLD_RUIN[row + 1][1] = stshStoreFile(stshRleType2(PIXELS(lbm), 0x6e, 0x48, 0xb9, 0x73, 0, -0xb));
+    BLD_RUIN[row + 1][2] = stshStoreFile(stshRleType2(PIXELS(lbm), 0xd8, 0x48, 0x12b, 0x73, 0, -0xb));
+    BLD_RUIN[row + 2][0] = stshStoreFile(stshRleType2(PIXELS(lbm), 6, 6, 0x5b, 0x3b, 0, -1));
+    BLD_RUIN[row + 2][1] = stshStoreFile(stshRleType2(PIXELS(lbm), 0x6e, 6, 0xb9, 0x3b, 0, -1));
+    BLD_RUIN[row + 2][2] = stshStoreFile(stshRleType2(PIXELS(lbm), 0xd8, 6, 0x12b, 0x3b, 0, -1));
+    stgFreeTmp(lbm);
+  } else {
+    stshStubifyBld(row);
+  }
+  row = 0xd;
+  if (updateFile) {
+    lbm = grabLbmTR(0x1bf);
+    BLD_NORMAL[row][0] = stshStoreFile(stshRleType2(PIXELS(lbm), 2, 0x82, 0x59, 0xb4, 0, -3));
+    BLD_NORMAL[row][1] = stshStoreFile(stshRleType2(PIXELS(lbm), 0x6c, 0x82, 0xbf, 0xb4, 0, -3));
+    BLD_NORMAL[row][2] = stshStoreFile(stshRleType2(PIXELS(lbm), 0xd4, 0x82, 0x12a, 0xb4, 0, -3));
+    BLD_NORMAL[row + 1][0] = stshStoreFile(stshRleType2(PIXELS(lbm), 2, 0x41, 0x59, 0x73, 0, -3));
+    BLD_NORMAL[row + 1][1] = stshStoreFile(stshRleType2(PIXELS(lbm), 0x6c, 0x41, 0xbf, 0x73, 0, -3));
+    BLD_NORMAL[row + 1][2] = stshStoreFile(stshRleType2(PIXELS(lbm), 0xd4, 0x41, 0x12a, 0x73, 0, -3));
+    BLD_NORMAL[row + 2][0] = stshStoreFile(stshRleType2(PIXELS(lbm), 2, 9, 0x59, 0x3b, 0, -3));
+    BLD_NORMAL[row + 2][1] = stshStoreFile(stshRleType2(PIXELS(lbm), 0x6c, 9, 0xbf, 0x3b, 0, -3));
+    BLD_NORMAL[row + 2][2] = stshStoreFile(stshRleType2(PIXELS(lbm), 0xd4, 9, 0x12a, 0x3b, 0, -3));
+    stgFreeTmp(lbm);
+    lbm = grabLbmTR(0x1c0);
+    BLD_RUIN[row][0] = stshStoreFile(stshRleType2(PIXELS(lbm), 2, 0x82, 0x59, 0xb4, 0, -3));
+    BLD_RUIN[row][1] = stshStoreFile(stshRleType2(PIXELS(lbm), 0x6c, 0x82, 0xbf, 0xb4, 0, -3));
+    BLD_RUIN[row][2] = stshStoreFile(stshRleType2(PIXELS(lbm), 0xd4, 0x82, 0x12a, 0xb4, 0, -3));
+    BLD_RUIN[row + 1][0] = stshStoreFile(stshRleType2(PIXELS(lbm), 2, 0x41, 0x59, 0x73, 0, -3));
+    BLD_RUIN[row + 1][1] = stshStoreFile(stshRleType2(PIXELS(lbm), 0x6c, 0x41, 0xbf, 0x73, 0, -3));
+    BLD_RUIN[row + 1][2] = stshStoreFile(stshRleType2(PIXELS(lbm), 0xd4, 0x41, 0x12a, 0x73, 0, -3));
+    BLD_RUIN[row + 2][0] = stshStoreFile(stshRleType2(PIXELS(lbm), 2, 9, 0x59, 0x3b, 0, -3));
+    BLD_RUIN[row + 2][1] = stshStoreFile(stshRleType2(PIXELS(lbm), 0x6c, 9, 0xbf, 0x3b, 0, -3));
+    BLD_RUIN[row + 2][2] = stshStoreFile(stshRleType2(PIXELS(lbm), 0xd4, 9, 0x12a, 0x3b, 0, -3));
+    stgFreeTmp(lbm);
+  } else {
+    stshStubifyBld(row);
+  }
+  row = 0x10;
+  if (updateFile) {
+    grabBldLbm(0x73, 0x74, row);
+  } else {
+    stshStubifyBld(row);
+  }
+  row = 0x13;
+  if (updateFile) {
+    grabBldLbm(0x1a7, 0x1be, row);
+    row += 3;
+    grabBldLbm(0x138, 0x139, row);
+    row += 3;
+  } else {
+    stshStubifyBld(row);
+    row += 3;
+    stshStubifyBld(row);
+    row += 3;
+  }
+  row = 0x19;
+  if (updateFile) {
+    lbm = grabLbmTR(0x1cb);
+    BLD_NORMAL[row][1] = stshStoreFile(stshRleType2(PIXELS(lbm), 9, 0x44, 0x5c, 0xb6, -4, 0x38));
+    BLD_NORMAL[row + 1][1] = stshStoreFile(stshRleType2(PIXELS(lbm), 0x6c, 0x44, 0xbf, 0xb6, -3, 0x38));
+    BLD_NORMAL[row + 2][1] = stshStoreFile(stshRleType2(PIXELS(lbm), 0xd0, 0x44, 0x123, 0xb6, -1, 0x38));
+    stgFreeTmp(lbm);
+    lbm = grabLbmTR(0x1cc);
+    BLD_RUIN[row][1] = stshStoreFile(stshRleType2(PIXELS(lbm), 9, 0x44, 0x5c, 0xb6, -4, 0x38));
+    BLD_RUIN[row + 1][1] = stshStoreFile(stshRleType2(PIXELS(lbm), 0x6c, 0x44, 0xbf, 0xb6, -3, 0x38));
+    BLD_RUIN[row + 2][1] = stshStoreFile(stshRleType2(PIXELS(lbm), 0xd0, 0x44, 0x123, 0xb6, -1, 0x38));
+    stgFreeTmp(lbm);
+  } else {
+    BLD_NORMAL[row][1] = stshAllocStub();
+    BLD_NORMAL[row + 1][1] = stshAllocStub();
+    BLD_NORMAL[row + 2][1] = stshAllocStub();
+    BLD_RUIN[row][1] = stshAllocStub();
+    BLD_RUIN[row + 1][1] = stshAllocStub();
+    BLD_RUIN[row + 2][1] = stshAllocStub();
+  }
+  bldGfxSpread3Rows(row);
+  row = 0x1c;
+  if (updateFile) {
+    lbm = grabLbmTR(0xac);
+  }
+  for (i = 0; i < 3; i++) {
+    if (updateFile) {
+      BLD_NORMAL[row + i][1] = stshStoreFile(stshRleType2(PIXELS(lbm), i * 0x64 + 0x14, 0x21, i * 0x64 + 0x63, 0x74, 8, 0x1c));
+    } else {
+      BLD_NORMAL[row + i][1] = stshAllocStub();
+    }
+    BLD_NORMAL[row + i][0] = BLD_NORMAL[row + i][1];
+    BLD_NORMAL[row + i][2] = BLD_NORMAL[row + i][1];
+  }
+  if (updateFile) {
+    stgFreeTmp(lbm);
+  }
+  if (updateFile) {
+    lbm = grabLbmTR(0xaf);
+  }
+  for (i = 0; i < 3; i++) {
+    if (updateFile) {
+      BLD_RUIN[row + i][1] = stshStoreFile(stshRleType2(PIXELS(lbm), i * 0x64 + 0x14, 0x21, i * 0x64 + 0x63, 0x74, 8, 0x1c));
+    } else {
+      BLD_RUIN[row + i][1] = stshAllocStub();
+    }
+    BLD_RUIN[row + i][0] = BLD_RUIN[row + i][1];
+    BLD_RUIN[row + i][2] = BLD_RUIN[row + i][1];
+  }
+  if (updateFile) {
+    stgFreeTmp(lbm);
+  }
+  row = 0x1f;
+  if (updateFile) {
+    lbm = grabLbmTR(0xae);
+    BLD_NORMAL[row][1] = stshStoreFile(stshRleType2(PIXELS(lbm), 0x64, 0x82, 0xc7, 0xc2, 0x1a, -4));
+    BLD_NORMAL[row + 1][1] = stshStoreFile(stshRleType2(PIXELS(lbm), 0x64, 0x41, 0xc7, 0x81, 0x1a, -4));
+    BLD_NORMAL[row + 2][1] = stshStoreFile(stshRleType2(PIXELS(lbm), 0x64, 0, 0xc7, 0x40, 0x1a, -4));
+    stgFreeTmp(lbm);
+    lbm = grabLbmTR(0xb0);
+    BLD_RUIN[row][1] = stshStoreFile(stshRleType2(PIXELS(lbm), 0x64, 0x82, 0xc7, 0xc2, 0x1a, -4));
+    BLD_RUIN[row + 1][1] = stshStoreFile(stshRleType2(PIXELS(lbm), 0x64, 0x41, 0xc7, 0x81, 0x1a, -4));
+    BLD_RUIN[row + 2][1] = stshStoreFile(stshRleType2(PIXELS(lbm), 0x64, 0, 0xc7, 0x40, 0x1a, -4));
+    stgFreeTmp(lbm);
+  } else {
+    BLD_NORMAL[row][1] = stshAllocStub();
+    BLD_NORMAL[row + 1][1] = stshAllocStub();
+    BLD_NORMAL[row + 2][1] = stshAllocStub();
+    BLD_RUIN[row][1] = stshAllocStub();
+    BLD_RUIN[row + 1][1] = stshAllocStub();
+    BLD_RUIN[row + 2][1] = stshAllocStub();
+  }
+  bldGfxSpread3Rows(row);
+  row = 0x22;
+  if (updateFile) {
+    grabBldLbm(0x1c1, 0x1c2, row);
+  } else {
+    stshStubifyBld(row);
+  }
+  row = 0x25;
+  if (updateFile) {
+    grabBldLbm(0x186, 0x187, row);
+  } else {
+    stshStubifyBld(row);
+  }
+  row = 0x28;
+  if (updateFile) {
+    grabBldLbm(0x185, 0x1ba, row);
+  } else {
+    stshStubifyBld(row);
+  }
+  row = 0x2b;
+  if (updateFile) {
+    lbm = grabLbmTR(0x18a);
+    BLD_NORMAL[row][0] = stshStoreFile(stshRleType2(PIXELS(lbm), 6, 0x97, 0x5b, 0xb4, -0xa, -0x1a));
+    BLD_NORMAL[row][1] = stshStoreFile(stshRleType2(PIXELS(lbm), 0x6e, 0x97, 0xb9, 0xb4, -0xa, -0x1a));
+    BLD_NORMAL[row][2] = stshStoreFile(stshRleType2(PIXELS(lbm), 0xd8, 0x97, 0x12b, 0xb4, -0xa, -0x1a));
+    BLD_NORMAL[row + 1][0] = stshStoreFile(stshRleType2(PIXELS(lbm), 6, 0x48, 0x5b, 0x73, -0xa, -0xc));
+    BLD_NORMAL[row + 1][1] = stshStoreFile(stshRleType2(PIXELS(lbm), 0x6e, 0x48, 0xb9, 0x73, -0xa, -0xc));
+    BLD_NORMAL[row + 1][2] = stshStoreFile(stshRleType2(PIXELS(lbm), 0xd8, 0x48, 0x12b, 0x73, -0xa, -0xc));
+    BLD_NORMAL[row + 2][0] = stshStoreFile(stshRleType2(PIXELS(lbm), 6, 6, 0x5b, 0x3b, -0xa, -4));
+    BLD_NORMAL[row + 2][1] = stshStoreFile(stshRleType2(PIXELS(lbm), 0x6e, 6, 0xb9, 0x3b, -0xa, -4));
+    BLD_NORMAL[row + 2][2] = stshStoreFile(stshRleType2(PIXELS(lbm), 0xd8, 6, 0x12b, 0x3b, -0xa, -4));
+    stgFreeTmp(lbm);
+    lbm = grabLbmTR(0x1bb);
+    BLD_RUIN[row][0] = stshStoreFile(stshRleType2(PIXELS(lbm), 6, 0x97, 0x5b, 0xb4, -0xa, -0x1a));
+    BLD_RUIN[row][1] = stshStoreFile(stshRleType2(PIXELS(lbm), 0x6e, 0x97, 0xb9, 0xb4, -0xa, -0x1a));
+    BLD_RUIN[row][2] = stshStoreFile(stshRleType2(PIXELS(lbm), 0xd8, 0x97, 0x12b, 0xb4, -0xa, -0x1a));
+    BLD_RUIN[row + 1][0] = stshStoreFile(stshRleType2(PIXELS(lbm), 6, 0x48, 0x5b, 0x73, -0xa, -0xc));
+    BLD_RUIN[row + 1][1] = stshStoreFile(stshRleType2(PIXELS(lbm), 0x6e, 0x48, 0xb9, 0x73, -0xa, -0xc));
+    BLD_RUIN[row + 1][2] = stshStoreFile(stshRleType2(PIXELS(lbm), 0xd8, 0x48, 0x12b, 0x73, -0xa, -0xc));
+    BLD_RUIN[row + 2][0] = stshStoreFile(stshRleType2(PIXELS(lbm), 6, 6, 0x5b, 0x3b, -0xa, -4));
+    BLD_RUIN[row + 2][1] = stshStoreFile(stshRleType2(PIXELS(lbm), 0x6e, 6, 0xb9, 0x3b, -0xa, -4));
+    BLD_RUIN[row + 2][2] = stshStoreFile(stshRleType2(PIXELS(lbm), 0xd8, 6, 0x12b, 0x3b, -0xa, -4));
+    stgFreeTmp(lbm);
+  } else {
+    stshStubifyBld(row);
+  }
+  row = 0x2e;
+  if (updateFile) {
+    lbm = grabLbmTR(0xad);
+    BLD_NORMAL[row][1] = stshStoreFile(stshRleType2(PIXELS(lbm), 0, 0x82, 0x63, 0xc2, 0x1a, 0));
+    BLD_NORMAL[row + 1][1] = stshStoreFile(stshRleType2(PIXELS(lbm), 0x64, 0x82, 0xc7, 0xc2, 0x1a, 0));
+    BLD_NORMAL[row + 2][1] = stshStoreFile(stshRleType2(PIXELS(lbm), 0xc8, 0x82, 0x12b, 0xc2, 0x1a, 0));
+    BLD_NORMAL[row + 3][1] = stshStoreFile(stshRleType2(PIXELS(lbm), 0, 0x41, 0x63, 0x81, 0x1a, 0));
+    BLD_NORMAL[row + 4][1] = stshStoreFile(stshRleType2(PIXELS(lbm), 0x64, 0x41, 0xc7, 0x81, 0x1a, 0));
+    BLD_NORMAL[row + 5][1] = stshStoreFile(stshRleType2(PIXELS(lbm), 0xc8, 0x41, 0x12b, 0x81, 0x1a, 0));
+    stgFreeTmp(lbm);
+  } else {
+    BLD_NORMAL[row][1] = stshAllocStub();
+    BLD_NORMAL[row + 1][1] = stshAllocStub();
+    BLD_NORMAL[row + 2][1] = stshAllocStub();
+    BLD_NORMAL[row + 3][1] = stshAllocStub();
+    BLD_NORMAL[row + 4][1] = stshAllocStub();
+    BLD_NORMAL[row + 5][1] = stshAllocStub();
+  }
+  bldGfxSpread3Rows(row);
+  bldGfxSpread3Rows(row + 3);
+  row = 0x34;
+  if (updateFile) {
+    grabBldLbm(0x13a, 0x13b, row);
+    grabBldLbm(0x13c, 0x13d, row + 3);
+  } else {
+    stshStubifyBld(row);
+    stshStubifyBld(row + 3);
+  }
+  row = 0x3a;
+  if (updateFile) {
+    lbm = grabLbmTR(0x140);
+    BLD_NORMAL[row][1] = stshStoreFile(stshRleType2(PIXELS(lbm), 0x3a, 0x8d, 0x86, 0xc7, -4, 0));
+    BLD_NORMAL[row + 1][1] = stshStoreFile(stshRleType2(PIXELS(lbm), 0x3a, 0x54, 0x86, 0x8e, -4, 0));
+    BLD_NORMAL[row + 2][1] = stshStoreFile(stshRleType2(PIXELS(lbm), 0x3a, 0x19, 0x86, 0x53, -4, 0));
+    stgFreeTmp(lbm);
+    lbm = grabLbmTR(0x141);
+    BLD_RUIN[row][1] = stshStoreFile(stshRleType2(PIXELS(lbm), 0x3a, 0x8d, 0x86, 0xc7, -4, 0));
+    BLD_RUIN[row + 1][1] = stshStoreFile(stshRleType2(PIXELS(lbm), 0x3a, 0x54, 0x86, 0x8e, -4, 0));
+    BLD_RUIN[row + 2][1] = stshStoreFile(stshRleType2(PIXELS(lbm), 0x3a, 0x19, 0x86, 0x53, -4, 0));
+    stgFreeTmp(lbm);
+  } else {
+    BLD_NORMAL[row][1] = stshAllocStub();
+    BLD_NORMAL[row + 1][1] = stshAllocStub();
+    BLD_NORMAL[row + 2][1] = stshAllocStub();
+    BLD_RUIN[row][1] = stshAllocStub();
+    BLD_RUIN[row + 1][1] = stshAllocStub();
+    BLD_RUIN[row + 2][1] = stshAllocStub();
+  }
+  bldGfxSpread3Rows(row);
+  row = 0x3d;
+  if (updateFile) {
+    lbm = grabLbmTR(0x1f4);
+  }
+  for (blk = 0; blk < 4; blk++) {
+    if (updateFile) {
+      BLD_NORMAL[0x3d + blk * 6][0] = stshStoreFile(stshRleType2(PIXELS(lbm), blk * 0x30 + 3, 0, blk * 0x30 + 0x32, 0x36, 0, 1));
+      BLD_NORMAL[0x3d + blk * 6][1] = stshStoreFile(stshRleType2(PIXELS(lbm), blk * 0x30 + 3, 0x3e, blk * 0x30 + 0x32, 0x74, 0, 1));
+      BLD_NORMAL[0x3d + blk * 6][2] = stshStoreFile(stshRleType2(PIXELS(lbm), blk * 0x30 + 3, 0x3e, blk * 0x30 + 0x32, 0x74, 0, 1));
+    } else {
+      BLD_NORMAL[0x3d + blk * 6][0] = stshAllocStub();
+      BLD_NORMAL[0x3d + blk * 6][1] = stshAllocStub();
+      BLD_NORMAL[0x3d + blk * 6][2] = stshAllocStub();
+    }
+  }
+  if (updateFile) {
+    stgFreeTmp(lbm);
+  }
+  if (updateFile) {
+    lbm = grabLbmTR(0x1f5);
+  }
+  for (blk = 0; blk < 4; blk++) {
+    if (updateFile) {
+      BLD_NORMAL[0x3e + blk * 6][0] = stshStoreFile(stshRleType2(PIXELS(lbm), blk * 0x30 + 3, 0, blk * 0x30 + 0x32, 0x36, 0, 1));
+      BLD_NORMAL[0x3e + blk * 6][1] = stshStoreFile(stshRleType2(PIXELS(lbm), blk * 0x30 + 3, 0x3e, blk * 0x30 + 0x32, 0x74, 0, 1));
+      BLD_NORMAL[0x3e + blk * 6][2] = stshStoreFile(stshRleType2(PIXELS(lbm), blk * 0x30 + 3, 0x3e, blk * 0x30 + 0x32, 0x74, 0, 1));
+    } else {
+      BLD_NORMAL[0x3e + blk * 6][0] = stshAllocStub();
+      BLD_NORMAL[0x3e + blk * 6][1] = stshAllocStub();
+      BLD_NORMAL[0x3e + blk * 6][2] = stshAllocStub();
+    }
+  }
+  if (updateFile) {
+    stgFreeTmp(lbm);
+  }
+  if (updateFile) {
+    lbm = grabLbmTR(0x1f6);
+  }
+  for (blk = 0; blk < 4; blk++) {
+    if (updateFile) {
+      BLD_NORMAL[0x3f + blk * 6][0] = stshStoreFile(stshRleType2(PIXELS(lbm), blk * 0x30 + 3, 0, blk * 0x30 + 0x32, 0x36, 0, 1));
+      BLD_NORMAL[0x3f + blk * 6][1] = stshStoreFile(stshRleType2(PIXELS(lbm), blk * 0x30 + 3, 0x3e, blk * 0x30 + 0x32, 0x74, 0, 1));
+      BLD_NORMAL[0x3f + blk * 6][2] = stshStoreFile(stshRleType2(PIXELS(lbm), blk * 0x30 + 3, 0x3e, blk * 0x30 + 0x32, 0x74, 0, 1));
+    } else {
+      BLD_NORMAL[0x3f + blk * 6][0] = stshAllocStub();
+      BLD_NORMAL[0x3f + blk * 6][1] = stshAllocStub();
+      BLD_NORMAL[0x3f + blk * 6][2] = stshAllocStub();
+    }
+  }
+  if (updateFile) {
+    stgFreeTmp(lbm);
+  }
+  if (updateFile) {
+    lbm = grabLbmTR(0x1f7);
+  }
+  for (blk = 0; blk < 4; blk++) {
+    if (updateFile) {
+      BLD_NORMAL[0x40 + blk * 6][0] = stshStoreFile(stshRleType2(PIXELS(lbm), blk * 0x30 + 3, 0, blk * 0x30 + 0x32, 0x36, 0, 1));
+      BLD_NORMAL[0x40 + blk * 6][1] = stshStoreFile(stshRleType2(PIXELS(lbm), blk * 0x30 + 3, 0x3e, blk * 0x30 + 0x32, 0x74, 0, 1));
+      BLD_NORMAL[0x40 + blk * 6][2] = stshStoreFile(stshRleType2(PIXELS(lbm), blk * 0x30 + 3, 0x3e, blk * 0x30 + 0x32, 0x74, 0, 1));
+    } else {
+      BLD_NORMAL[0x40 + blk * 6][0] = stshAllocStub();
+      BLD_NORMAL[0x40 + blk * 6][1] = stshAllocStub();
+      BLD_NORMAL[0x40 + blk * 6][2] = stshAllocStub();
+    }
+  }
+  if (updateFile) {
+    stgFreeTmp(lbm);
+  }
+  if (updateFile) {
+    lbm = grabLbmTR(0x1f8);
+  }
+  for (blk = 0; blk < 4; blk++) {
+    if (updateFile) {
+      BLD_NORMAL[0x41 + blk * 6][0] = stshStoreFile(stshRleType2(PIXELS(lbm), blk * 0x30 + 3, 0, blk * 0x30 + 0x32, 0x36, 0, 1));
+      BLD_NORMAL[0x41 + blk * 6][1] = stshStoreFile(stshRleType2(PIXELS(lbm), blk * 0x30 + 3, 0x3e, blk * 0x30 + 0x32, 0x74, 0, 1));
+      BLD_NORMAL[0x41 + blk * 6][2] = stshStoreFile(stshRleType2(PIXELS(lbm), blk * 0x30 + 3, 0x3e, blk * 0x30 + 0x32, 0x74, 0, 1));
+    } else {
+      BLD_NORMAL[0x41 + blk * 6][0] = stshAllocStub();
+      BLD_NORMAL[0x41 + blk * 6][1] = stshAllocStub();
+      BLD_NORMAL[0x41 + blk * 6][2] = stshAllocStub();
+    }
+  }
+  if (updateFile) {
+    stgFreeTmp(lbm);
+  }
+  if (updateFile) {
+    lbm = grabLbmTR(0x1f9);
+  }
+  for (blk = 0; blk < 4; blk++) {
+    if (updateFile) {
+      BLD_NORMAL[0x42 + blk * 6][0] = stshStoreFile(stshRleType2(PIXELS(lbm), blk * 0x30 + 3, 0, blk * 0x30 + 0x32, 0x36, 0, 1));
+      BLD_NORMAL[0x42 + blk * 6][1] = stshStoreFile(stshRleType2(PIXELS(lbm), blk * 0x30 + 3, 0x3e, blk * 0x30 + 0x32, 0x74, 0, 1));
+      BLD_NORMAL[0x42 + blk * 6][2] = stshStoreFile(stshRleType2(PIXELS(lbm), blk * 0x30 + 3, 0x3e, blk * 0x30 + 0x32, 0x74, 0, 1));
+    } else {
+      BLD_NORMAL[0x42 + blk * 6][0] = stshAllocStub();
+      BLD_NORMAL[0x42 + blk * 6][1] = stshAllocStub();
+      BLD_NORMAL[0x42 + blk * 6][2] = stshAllocStub();
+    }
+  }
+  if (updateFile) {
+    stgFreeTmp(lbm);
+  }
+  for (i = 0; i < 0x12; i++) {
+    bldGfxCopyRow(i + 0x43, i + 0x55);
+  }
+  if (updateFile) {
+    lbm = grabLbmTR(0xb);
+  }
+  for (blk = 0; blk < 3; blk++) {
+    for (i = 0; i < 3; i++) {
+      if (updateFile) {
+        BLD_NORMAL[blk * 3 + i + 0x67][0] = stshStoreFile(stshRleType2(PIXELS(lbm), i * 0x64, blk * 0x41, i * 0x64 + 0x63, blk * 0x41 + 0x40, 0x1e, -4));
+      } else {
+        BLD_NORMAL[blk * 3 + i + 0x67][0] = stshAllocStub();
       }
-      farPtr = CONCAT22(segArg,MiceCursors[3].ofs);
-      cc = cc + 1;
-      ii = ii + 0x34;
-    }
-    jj = jj + 0x2c;
-  }
-  if (updateFile != false) {
-    stgFreeTmp((stg_tmp_t far *)tg);
-    resId = 0xcb;
-    (*(uint16_t *)((uint8_t *)&(tg))) = grabLbm(508,0,0);
-    farPtr = CONCAT22(rleSeg,MiceCursors[3].ofs);
-    (*(uint16_t *)((uint8_t *)&(tg) + 2)) = rleSeg;
-  }
-  for (cc = 0; MiceCursors[3].ofs = (uint16_t)farPtr, (int)cc < 0xc; cc = cc + 1) {
-    if (updateFile == false) {
-      farPtr = func_0x0007ffe0(resId);
-      segArg = (uint16_t)((ulong)farPtr >> 0x10);
-      *(uint16_t near *)((int)&timeOfDayGfx[0].seg + cc * 4) = segArg;
-      ((far_t far *)timeOfDayGfx + cc)->ofs = (uint16_t)farPtr;
-    }
-    else {
-      rowOff = cc * 0x17 + 0x1b;
-      segArg = (uint16_t)((ulong)((long)(int)cc * 0x17) >> 0x10);
-      src_04.seg = (int)((long)(int)cc * 0x17) + 6;
-      src_04.ofs = (((stg_tmp_t *)tg)->aptr).seg;
-      pfVar1 = stshRleCut((far_t far *)(&((stg_tmp_t *)tg)->aptr)->ofs,src_04,21,rowOff,62,(int16_t)diArg,(char)rowOff,0x3e,0);
-      resId = 0x4c;
-      stored = stshStoreFile((uint8_t *)pfVar1,(char)segArg);
-      *(uint16_t near *)((int)&timeOfDayGfx[0].seg + cc * 4) = segArg;
-      ((far_t far *)timeOfDayGfx + cc)->ofs = (uint16_t)stored;
-    }
-    farPtr = CONCAT22(segArg,MiceCursors[3].ofs);
-  }
-  cc = 0;
-  while( true ) {
-    rleSeg = (uint16_t)((ulong)farPtr >> 0x10);
-    MiceCursors[3].ofs = (uint16_t)farPtr;
-    if (5 < (int)cc) break;
-    if (updateFile == false) {
-      farPtr = func_0x0007ffe0(resId);
-      segArg = (uint16_t)((ulong)farPtr >> 0x10);
-      ((uint16_t *)&blitFrameSeg)[cc * 2] = segArg;
-      ((uint16_t *)&blitFrameOfs)[cc * 2] = (int)farPtr;
-    }
-    else {
-      rowOff = cc * 0x17 + 0x16;
-      segArg = (uint16_t)((ulong)((long)(int)cc * 0x17) >> 0x10);
-      src_05.seg = (int)((long)(int)cc * 0x17) + 9;
-      src_05.ofs = (((stg_tmp_t *)tg)->aptr).seg;
-      pfVar1 = stshRleCut((far_t far *)(&((stg_tmp_t *)tg)->aptr)->ofs,src_05,72,rowOff,75,(int16_t)diArg,(char)rowOff,0x4b,0);
-      resId = 0x4c;
-      stored = stshStoreFile((uint8_t *)pfVar1,(char)segArg);
-      ((uint16_t *)&blitFrameSeg)[cc * 2] = segArg;
-      ((uint16_t *)&blitFrameOfs)[cc * 2] = (uint16_t)stored;
-    }
-    farPtr = CONCAT22(segArg,MiceCursors[3].ofs);
-    cc = cc + 1;
-  }
-  if (updateFile == false) {
-    BldGfxNormal[4] = far_from_u32((uint32_t)(func_0x0007ffe0(resId)));
-    BldGfxNormal[7] = far_from_u32((uint32_t)(func_0x0007ffe0(resId)));
-    BldGfxNormal[10] = far_from_u32((uint32_t)(func_0x0007ffe0(resId)));
-    BldGfxRuin[4] = far_from_u32((uint32_t)(func_0x0007ffe0(resId)));
-    BldGfxRuin[7] = far_from_u32((uint32_t)(func_0x0007ffe0(resId)));
-    BldGfxRuin[10] = far_from_u32((uint32_t)(func_0x0007ffe0(resId)));
-    stshStubifyBld(4);
-    stshStubifyBld(7);
-    stshStubifyBld(10);
-    stshStubifyBld(0xd);
-    stshStubifyBld(0x10);
-    stshStubifyBld(0x13);
-    stshStubifyBld(0x16);
-    BldGfxNormal[0x4c] = far_from_u32((uint32_t)(func_0x0007ffe0(resId)));
-    BldGfxNormal[0x4f] = far_from_u32((uint32_t)(func_0x0007ffe0(resId)));
-    BldGfxNormal[0x52] = far_from_u32((uint32_t)(func_0x0007ffe0(resId)));
-    BldGfxRuin[0x4c] = far_from_u32((uint32_t)(func_0x0007ffe0(resId)));
-    BldGfxRuin[0x4f] = far_from_u32((uint32_t)(func_0x0007ffe0(resId)));
-    BldGfxRuin[0x52] = far_from_u32((uint32_t)(func_0x0007ffe0(resId)));
-  }
-  else {
-    stgFreeTmp((stg_tmp_t far *)tg);
-    lbmTmp = grabLbmTR(80);
-    src_06.seg = 0x28;
-    src_06.ofs = (lbmTmp->aptr).seg;
-    rleSeg2 = rleSeg;
-    pfVar1 = stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_06,173,50,179,(int16_t)diArg,0x32,0xb3,0);
-    BldGfxNormal[4] = stsh_store(MK_FP((uint16_t)(char)rleSeg2,pfVar1));
-    src_07.seg = 0x8c;
-    src_07.ofs = (lbmTmp->aptr).seg;
-    pfVar1 = stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_07,108,150,114,(int16_t)diArg,0x96,0x72,0);
-    BldGfxNormal[7] = stsh_store(MK_FP((uint16_t)(char)rleSeg2,pfVar1));
-    src_08.seg = 0xf0;
-    src_08.ofs = (lbmTmp->aptr).seg;
-    pfVar1 = stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_08,43,252,49,(int16_t)diArg,0xfc,0x31,0);
-    BldGfxNormal[10] = stsh_store(MK_FP((uint16_t)(char)rleSeg2,pfVar1));
-    src_09.seg = 0x28;
-    src_09.ofs = (lbmTmp->aptr).seg;
-    pfVar1 = stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_09,108,50,114,(int16_t)diArg,0x32,0x72,0);
-    BldGfxRuin[4] = stsh_store(MK_FP((uint16_t)(char)rleSeg2,pfVar1));
-    src_10.seg = 0x8c;
-    src_10.ofs = (lbmTmp->aptr).seg;
-    pfVar1 = stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_10,173,150,179,(int16_t)diArg,0x96,0xb3,0);
-    BldGfxRuin[7] = stsh_store(MK_FP((uint16_t)(char)rleSeg2,pfVar1));
-    src_11.seg = 0xf0;
-    src_11.ofs = (lbmTmp->aptr).seg;
-    pfVar1 = stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_11,108,252,114,(int16_t)diArg,0xfc,0x72,0);
-    BldGfxRuin[10] = stsh_store(MK_FP((uint16_t)(char)rleSeg2,pfVar1));
-    stgFreeTmp(lbmTmp);
-    lbmTmp = grabLbmTR(387);
-    pixels_02.seg = 9;
-    pixels_02.ofs = (lbmTmp->aptr).seg;
-    rleSeg = rleSeg2;
-    pfVar1 = stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,130,97,194,11,-5);
-    asm { mov rleSeg,dx };
-    BldGfxNormal[0xc] = stsh_store(MK_FP((uint16_t)(char)rleSeg,pfVar1));
-    pixels_03.seg = 100;
-    pixels_03.ofs = (lbmTmp->aptr).seg;
-    pfVar1 = stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,130,199,194,11,-5);
-    asm { mov rleSeg3,dx };
-    BldGfxNormal[0xd] = stsh_store(MK_FP((uint16_t)(char)rleSeg3,pfVar1));
-    pixels_04.seg = 0xcc;
-    pixels_04.ofs = (lbmTmp->aptr).seg;
-    pfVar1 = stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,130,292,194,11,-5);
-    asm { mov rleSeg,dx };
-    BldGfxNormal[0xe] = stsh_store(MK_FP((uint16_t)(char)rleSeg,pfVar1));
-    pixels_05.seg = 9;
-    pixels_05.ofs = (lbmTmp->aptr).seg;
-    pfVar1 = stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,65,97,129,11,-5);
-    asm { mov rleSeg3,dx };
-    BldGfxNormal[0xf] = stsh_store(MK_FP((uint16_t)(char)rleSeg3,pfVar1));
-    pixels_06.seg = 100;
-    pixels_06.ofs = (lbmTmp->aptr).seg;
-    pfVar1 = stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,65,199,129,11,-5);
-    asm { mov rleSeg,dx };
-    BldGfxNormal[0x10] = stsh_store(MK_FP((uint16_t)(char)rleSeg,pfVar1));
-    pixels_07.seg = 0xcc;
-    pixels_07.ofs = (lbmTmp->aptr).seg;
-    pfVar1 = stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,65,292,129,11,-5);
-    asm { mov rleSeg3,dx };
-    BldGfxNormal[0x11] = stsh_store(MK_FP((uint16_t)(char)rleSeg3,pfVar1));
-    pixels_08.seg = 9;
-    pixels_08.ofs = (lbmTmp->aptr).seg;
-    pfVar1 = stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,0,97,64,11,-5);
-    asm { mov rleSeg,dx };
-    BldGfxNormal[0x12] = stsh_store(MK_FP((uint16_t)(char)rleSeg,pfVar1));
-    pixels_09.seg = 0x6c;
-    pixels_09.ofs = (lbmTmp->aptr).seg;
-    pfVar1 = stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,0,191,64,11,-5);
-    asm { mov rleSeg3,dx };
-    BldGfxNormal[0x13] = stsh_store(MK_FP((uint16_t)(char)rleSeg3,pfVar1));
-    pixels_10.seg = 0xcc;
-    pixels_10.ofs = (lbmTmp->aptr).seg;
-    pfVar1 = stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,0,292,64,11,-5);
-    asm { mov rleSeg,dx };
-    BldGfxNormal[0x14] = stsh_store(MK_FP((uint16_t)(char)rleSeg,pfVar1));
-    stgFreeTmp(lbmTmp);
-    lbmTmp = grabLbmTR(485);
-    pixels_11.seg = 9;
-    pixels_11.ofs = (lbmTmp->aptr).seg;
-    rleSeg = rleSeg3;
-    pfVar1 = stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,130,97,194,11,-5);
-    asm { mov rleSeg,dx };
-    BldGfxRuin[0xc] = stsh_store(MK_FP((uint16_t)(char)rleSeg,pfVar1));
-    pixels_12.seg = 100;
-    pixels_12.ofs = (lbmTmp->aptr).seg;
-    pfVar1 = stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,130,199,194,11,-5);
-    asm { mov rleSeg2,dx };
-    BldGfxRuin[0xd] = stsh_store(MK_FP((uint16_t)(char)rleSeg2,pfVar1));
-    pixels_13.seg = 0xcc;
-    pixels_13.ofs = (lbmTmp->aptr).seg;
-    pfVar1 = stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,130,292,194,11,-5);
-    asm { mov rleSeg,dx };
-    BldGfxRuin[0xe] = stsh_store(MK_FP((uint16_t)(char)rleSeg,pfVar1));
-    pixels_14.seg = 9;
-    pixels_14.ofs = (lbmTmp->aptr).seg;
-    pfVar1 = stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,65,97,129,11,-5);
-    asm { mov rleSeg2,dx };
-    BldGfxRuin[0xf] = stsh_store(MK_FP((uint16_t)(char)rleSeg2,pfVar1));
-    pixels_15.seg = 100;
-    pixels_15.ofs = (lbmTmp->aptr).seg;
-    pfVar1 = stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,65,199,129,11,-5);
-    asm { mov rleSeg,dx };
-    BldGfxRuin[0x10] = stsh_store(MK_FP((uint16_t)(char)rleSeg,pfVar1));
-    pixels_16.seg = 0xcc;
-    pixels_16.ofs = (lbmTmp->aptr).seg;
-    pfVar1 = stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,65,292,129,11,-5);
-    asm { mov rleSeg2,dx };
-    BldGfxRuin[0x11] = stsh_store(MK_FP((uint16_t)(char)rleSeg2,pfVar1));
-    pixels_17.seg = 9;
-    pixels_17.ofs = (lbmTmp->aptr).seg;
-    pfVar1 = stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,0,97,64,11,-5);
-    asm { mov rleSeg,dx };
-    BldGfxRuin[0x12] = stsh_store(MK_FP((uint16_t)(char)rleSeg,pfVar1));
-    pixels_18.seg = 0x6c;
-    pixels_18.ofs = (lbmTmp->aptr).seg;
-    pfVar1 = stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,0,191,64,11,-5);
-    asm { mov rleSeg2,dx };
-    BldGfxRuin[0x13] = stsh_store(MK_FP((uint16_t)(char)rleSeg2,pfVar1));
-    pixels_19.seg = 0xcc;
-    pixels_19.ofs = (lbmTmp->aptr).seg;
-    pfVar1 = stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,0,292,64,11,-5);
-    asm { mov rleSeg,dx };
-    BldGfxRuin[0x14] = stsh_store(MK_FP((uint16_t)(char)rleSeg,pfVar1));
-    stgFreeTmp(lbmTmp);
-    lbmTmp = grabLbmTR(392);
-    pixels_20.seg = 0;
-    pixels_20.ofs = (lbmTmp->aptr).seg;
-    rleSeg = rleSeg2;
-    pfVar1 = stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,130,99,194,26,-1);
-    asm { mov rleSeg,dx };
-    BldGfxNormal[0x15] = stsh_store(MK_FP((uint16_t)(char)rleSeg,pfVar1));
-    pixels_21.seg = 100;
-    pixels_21.ofs = (lbmTmp->aptr).seg;
-    pfVar1 = stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,130,199,194,26,-1);
-    asm { mov rleSeg3,dx };
-    BldGfxNormal[0x16] = stsh_store(MK_FP((uint16_t)(char)rleSeg3,pfVar1));
-    pixels_22.seg = 200;
-    pixels_22.ofs = (lbmTmp->aptr).seg;
-    pfVar1 = stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,130,299,194,26,-1);
-    asm { mov rleSeg,dx };
-    BldGfxNormal[0x17] = stsh_store(MK_FP((uint16_t)(char)rleSeg,pfVar1));
-    pixels_23.seg = 0;
-    pixels_23.ofs = (lbmTmp->aptr).seg;
-    pfVar1 = stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,65,99,129,26,-1);
-    asm { mov rleSeg3,dx };
-    BldGfxNormal[0x18] = stsh_store(MK_FP((uint16_t)(char)rleSeg3,pfVar1));
-    pixels_24.seg = 100;
-    pixels_24.ofs = (lbmTmp->aptr).seg;
-    pfVar1 = stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,65,199,129,26,-1);
-    asm { mov rleSeg,dx };
-    BldGfxNormal[0x19] = stsh_store(MK_FP((uint16_t)(char)rleSeg,pfVar1));
-    pixels_25.seg = 200;
-    pixels_25.ofs = (lbmTmp->aptr).seg;
-    pfVar1 = stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,65,299,129,26,-1);
-    asm { mov rleSeg3,dx };
-    BldGfxNormal[0x1a] = stsh_store(MK_FP((uint16_t)(char)rleSeg3,pfVar1));
-    pixels_26.seg = 0;
-    pixels_26.ofs = (lbmTmp->aptr).seg;
-    pfVar1 = stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,0,99,64,26,7);
-    asm { mov rleSeg,dx };
-    BldGfxNormal[0x1b] = stsh_store(MK_FP((uint16_t)(char)rleSeg,pfVar1));
-    pixels_27.seg = 100;
-    pixels_27.ofs = (lbmTmp->aptr).seg;
-    pfVar1 = stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,0,199,64,26,7);
-    asm { mov rleSeg3,dx };
-    BldGfxNormal[0x1c] = stsh_store(MK_FP((uint16_t)(char)rleSeg3,pfVar1));
-    pixels_28.seg = 200;
-    pixels_28.ofs = (lbmTmp->aptr).seg;
-    pfVar1 = stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,0,299,64,26,7);
-    asm { mov rleSeg,dx };
-    BldGfxNormal[0x1d] = stsh_store(MK_FP((uint16_t)(char)rleSeg,pfVar1));
-    stgFreeTmp(lbmTmp);
-    lbmTmp = grabLbmTR(393);
-    pixels_29.seg = 0;
-    pixels_29.ofs = (lbmTmp->aptr).seg;
-    rleSeg = rleSeg3;
-    pfVar1 = stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,130,99,194,26,-1);
-    asm { mov rleSeg,dx };
-    BldGfxRuin[0x15] = stsh_store(MK_FP((uint16_t)(char)rleSeg,pfVar1));
-    pixels_30.seg = 100;
-    pixels_30.ofs = (lbmTmp->aptr).seg;
-    pfVar1 = stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,130,199,194,26,-1);
-    asm { mov rleSeg2,dx };
-    BldGfxRuin[0x16] = stsh_store(MK_FP((uint16_t)(char)rleSeg2,pfVar1));
-    pixels_31.seg = 200;
-    pixels_31.ofs = (lbmTmp->aptr).seg;
-    pfVar1 = stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,130,299,194,26,-1);
-    asm { mov rleSeg,dx };
-    BldGfxRuin[0x17] = stsh_store(MK_FP((uint16_t)(char)rleSeg,pfVar1));
-    pixels_32.seg = 0;
-    pixels_32.ofs = (lbmTmp->aptr).seg;
-    pfVar1 = stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,65,99,129,26,-1);
-    asm { mov rleSeg2,dx };
-    BldGfxRuin[0x18] = stsh_store(MK_FP((uint16_t)(char)rleSeg2,pfVar1));
-    pixels_33.seg = 100;
-    pixels_33.ofs = (lbmTmp->aptr).seg;
-    pfVar1 = stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,65,199,129,26,-1);
-    asm { mov rleSeg,dx };
-    BldGfxRuin[0x19] = stsh_store(MK_FP((uint16_t)(char)rleSeg,pfVar1));
-    pixels_34.seg = 200;
-    pixels_34.ofs = (lbmTmp->aptr).seg;
-    pfVar1 = stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,65,299,129,26,-1);
-    asm { mov rleSeg2,dx };
-    BldGfxRuin[0x1a] = stsh_store(MK_FP((uint16_t)(char)rleSeg2,pfVar1));
-    pixels_35.seg = 0;
-    pixels_35.ofs = (lbmTmp->aptr).seg;
-    pfVar1 = stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,0,99,64,26,7);
-    asm { mov rleSeg,dx };
-    BldGfxRuin[0x1b] = stsh_store(MK_FP((uint16_t)(char)rleSeg,pfVar1));
-    pixels_36.seg = 100;
-    pixels_36.ofs = (lbmTmp->aptr).seg;
-    pfVar1 = stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,0,199,64,26,7);
-    asm { mov rleSeg2,dx };
-    BldGfxRuin[0x1c] = stsh_store(MK_FP((uint16_t)(char)rleSeg2,pfVar1));
-    pixels_37.seg = 200;
-    pixels_37.ofs = (lbmTmp->aptr).seg;
-    pfVar1 = stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,0,299,64,26,7);
-    asm { mov rleSeg,dx };
-    BldGfxRuin[0x1d] = stsh_store(MK_FP((uint16_t)(char)rleSeg,pfVar1));
-    stgFreeTmp(lbmTmp);
-    lbmTmp = grabLbmTR(56);
-    pixels_38.seg = 6;
-    pixels_38.ofs = (lbmTmp->aptr).seg;
-    rleSeg = rleSeg2;
-    pfVar1 = stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,151,91,180,0,-25);
-    asm { mov rleSeg,dx };
-    BldGfxNormal[0x1e] = stsh_store(MK_FP((uint16_t)(char)rleSeg,pfVar1));
-    pixels_39.seg = 0x6e;
-    pixels_39.ofs = (lbmTmp->aptr).seg;
-    pfVar1 = stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,151,185,180,0,-25);
-    asm { mov rleSeg3,dx };
-    BldGfxNormal[0x1f] = stsh_store(MK_FP((uint16_t)(char)rleSeg3,pfVar1));
-    pixels_40.seg = 0xd8;
-    pixels_40.ofs = (lbmTmp->aptr).seg;
-    pfVar1 = stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,151,299,180,0,-25);
-    asm { mov rleSeg,dx };
-    BldGfxNormal[0x20] = stsh_store(MK_FP((uint16_t)(char)rleSeg,pfVar1));
-    pixels_41.seg = 6;
-    pixels_41.ofs = (lbmTmp->aptr).seg;
-    pfVar1 = stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,72,91,115,0,-11);
-    asm { mov rleSeg3,dx };
-    BldGfxNormal[0x21] = stsh_store(MK_FP((uint16_t)(char)rleSeg3,pfVar1));
-    pixels_42.seg = 0x6e;
-    pixels_42.ofs = (lbmTmp->aptr).seg;
-    pfVar1 = stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,72,185,115,0,-11);
-    asm { mov rleSeg,dx };
-    BldGfxNormal[0x22] = stsh_store(MK_FP((uint16_t)(char)rleSeg,pfVar1));
-    pixels_43.seg = 0xd8;
-    pixels_43.ofs = (lbmTmp->aptr).seg;
-    pfVar1 = stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,72,299,115,0,-11);
-    asm { mov rleSeg3,dx };
-    BldGfxNormal[0x23] = stsh_store(MK_FP((uint16_t)(char)rleSeg3,pfVar1));
-    pixels_44.seg = 6;
-    pixels_44.ofs = (lbmTmp->aptr).seg;
-    pfVar1 = stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,6,91,59,0,-1);
-    asm { mov rleSeg,dx };
-    BldGfxNormal[0x24] = stsh_store(MK_FP((uint16_t)(char)rleSeg,pfVar1));
-    pixels_45.seg = 0x6e;
-    pixels_45.ofs = (lbmTmp->aptr).seg;
-    pfVar1 = stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,6,185,59,0,-1);
-    asm { mov rleSeg3,dx };
-    BldGfxNormal[0x25] = stsh_store(MK_FP((uint16_t)(char)rleSeg3,pfVar1));
-    pixels_46.seg = 0xd8;
-    pixels_46.ofs = (lbmTmp->aptr).seg;
-    pfVar1 = stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,6,299,59,0,-1);
-    asm { mov rleSeg,dx };
-    BldGfxNormal[0x26] = stsh_store(MK_FP((uint16_t)(char)rleSeg,pfVar1));
-    stgFreeTmp(lbmTmp);
-    lbmTmp = grabLbmTR(444);
-    pixels_47.seg = 6;
-    pixels_47.ofs = (lbmTmp->aptr).seg;
-    rleSeg = rleSeg3;
-    pfVar1 = stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,151,91,180,0,-25);
-    asm { mov rleSeg,dx };
-    BldGfxRuin[0x1e] = stsh_store(MK_FP((uint16_t)(char)rleSeg,pfVar1));
-    pixels_48.seg = 0x6e;
-    pixels_48.ofs = (lbmTmp->aptr).seg;
-    pfVar1 = stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,151,185,180,0,-25);
-    asm { mov rleSeg2,dx };
-    BldGfxRuin[0x1f] = stsh_store(MK_FP((uint16_t)(char)rleSeg2,pfVar1));
-    pixels_49.seg = 0xd8;
-    pixels_49.ofs = (lbmTmp->aptr).seg;
-    pfVar1 = stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,151,299,180,0,-25);
-    asm { mov rleSeg,dx };
-    BldGfxRuin[0x20] = stsh_store(MK_FP((uint16_t)(char)rleSeg,pfVar1));
-    pixels_50.seg = 6;
-    pixels_50.ofs = (lbmTmp->aptr).seg;
-    pfVar1 = stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,72,91,115,0,-11);
-    asm { mov rleSeg2,dx };
-    BldGfxRuin[0x21] = stsh_store(MK_FP((uint16_t)(char)rleSeg2,pfVar1));
-    pixels_51.seg = 0x6e;
-    pixels_51.ofs = (lbmTmp->aptr).seg;
-    pfVar1 = stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,72,185,115,0,-11);
-    asm { mov rleSeg,dx };
-    BldGfxRuin[0x22] = stsh_store(MK_FP((uint16_t)(char)rleSeg,pfVar1));
-    pixels_52.seg = 0xd8;
-    pixels_52.ofs = (lbmTmp->aptr).seg;
-    pfVar1 = stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,72,299,115,0,-11);
-    asm { mov rleSeg2,dx };
-    BldGfxRuin[0x23] = stsh_store(MK_FP((uint16_t)(char)rleSeg2,pfVar1));
-    pixels_53.seg = 6;
-    pixels_53.ofs = (lbmTmp->aptr).seg;
-    pfVar1 = stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,6,91,59,0,-1);
-    asm { mov rleSeg,dx };
-    BldGfxRuin[0x24] = stsh_store(MK_FP((uint16_t)(char)rleSeg,pfVar1));
-    pixels_54.seg = 0x6e;
-    pixels_54.ofs = (lbmTmp->aptr).seg;
-    pfVar1 = stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,6,185,59,0,-1);
-    asm { mov rleSeg2,dx };
-    BldGfxRuin[0x25] = stsh_store(MK_FP((uint16_t)(char)rleSeg2,pfVar1));
-    pixels_55.seg = 0xd8;
-    pixels_55.ofs = (lbmTmp->aptr).seg;
-    pfVar1 = stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,6,299,59,0,-1);
-    asm { mov rleSeg,dx };
-    BldGfxRuin[0x26] = stsh_store(MK_FP((uint16_t)(char)rleSeg,pfVar1));
-    stgFreeTmp(lbmTmp);
-    lbmTmp = grabLbmTR(447);
-    pixels_56.seg = 2;
-    pixels_56.ofs = (lbmTmp->aptr).seg;
-    rleSeg = rleSeg2;
-    pfVar1 = stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,130,89,180,0,-3);
-    asm { mov rleSeg,dx };
-    BldGfxNormal[0x27] = stsh_store(MK_FP((uint16_t)(char)rleSeg,pfVar1));
-    pixels_57.seg = 0x6c;
-    pixels_57.ofs = (lbmTmp->aptr).seg;
-    pfVar1 = stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,130,191,180,0,-3);
-    asm { mov rleSeg3,dx };
-    BldGfxNormal[0x28] = stsh_store(MK_FP((uint16_t)(char)rleSeg3,pfVar1));
-    pixels_58.seg = 0xd4;
-    pixels_58.ofs = (lbmTmp->aptr).seg;
-    pfVar1 = stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,130,298,180,0,-3);
-    asm { mov rleSeg,dx };
-    BldGfxNormal[0x29] = stsh_store(MK_FP((uint16_t)(char)rleSeg,pfVar1));
-    pixels_59.seg = 2;
-    pixels_59.ofs = (lbmTmp->aptr).seg;
-    pfVar1 = stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,65,89,115,0,-3);
-    asm { mov rleSeg3,dx };
-    BldGfxNormal[0x2a] = stsh_store(MK_FP((uint16_t)(char)rleSeg3,pfVar1));
-    pixels_60.seg = 0x6c;
-    pixels_60.ofs = (lbmTmp->aptr).seg;
-    pfVar1 = stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,65,191,115,0,-3);
-    asm { mov rleSeg,dx };
-    BldGfxNormal[0x2b] = stsh_store(MK_FP((uint16_t)(char)rleSeg,pfVar1));
-    pixels_61.seg = 0xd4;
-    pixels_61.ofs = (lbmTmp->aptr).seg;
-    pfVar1 = stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,65,298,115,0,-3);
-    asm { mov rleSeg3,dx };
-    BldGfxNormal[0x2c] = stsh_store(MK_FP((uint16_t)(char)rleSeg3,pfVar1));
-    pixels_62.seg = 2;
-    pixels_62.ofs = (lbmTmp->aptr).seg;
-    pfVar1 = stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,9,89,59,0,-3);
-    asm { mov rleSeg,dx };
-    BldGfxNormal[0x2d] = stsh_store(MK_FP((uint16_t)(char)rleSeg,pfVar1));
-    pixels_63.seg = 0x6c;
-    pixels_63.ofs = (lbmTmp->aptr).seg;
-    pfVar1 = stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,9,191,59,0,-3);
-    asm { mov rleSeg3,dx };
-    BldGfxNormal[0x2e] = stsh_store(MK_FP((uint16_t)(char)rleSeg3,pfVar1));
-    pixels_64.seg = 0xd4;
-    pixels_64.ofs = (lbmTmp->aptr).seg;
-    pfVar1 = stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,9,298,59,0,-3);
-    asm { mov rleSeg,dx };
-    BldGfxNormal[0x2f] = stsh_store(MK_FP((uint16_t)(char)rleSeg,pfVar1));
-    stgFreeTmp(lbmTmp);
-    lbmTmp = grabLbmTR(448);
-    pixels_65.seg = 2;
-    pixels_65.ofs = (lbmTmp->aptr).seg;
-    rleSeg = rleSeg3;
-    pfVar1 = stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,130,89,180,0,-3);
-    asm { mov rleSeg,dx };
-    BldGfxRuin[0x27] = stsh_store(MK_FP((uint16_t)(char)rleSeg,pfVar1));
-    pixels_66.seg = 0x6c;
-    pixels_66.ofs = (lbmTmp->aptr).seg;
-    pfVar1 = stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,130,191,180,0,-3);
-    asm { mov rleSeg2,dx };
-    BldGfxRuin[0x28] = stsh_store(MK_FP((uint16_t)(char)rleSeg2,pfVar1));
-    pixels_67.seg = 0xd4;
-    pixels_67.ofs = (lbmTmp->aptr).seg;
-    pfVar1 = stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,130,298,180,0,-3);
-    asm { mov rleSeg,dx };
-    BldGfxRuin[0x29] = stsh_store(MK_FP((uint16_t)(char)rleSeg,pfVar1));
-    pixels_68.seg = 2;
-    pixels_68.ofs = (lbmTmp->aptr).seg;
-    pfVar1 = stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,65,89,115,0,-3);
-    asm { mov rleSeg2,dx };
-    BldGfxRuin[0x2a] = stsh_store(MK_FP((uint16_t)(char)rleSeg2,pfVar1));
-    pixels_69.seg = 0x6c;
-    pixels_69.ofs = (lbmTmp->aptr).seg;
-    pfVar1 = stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,65,191,115,0,-3);
-    asm { mov rleSeg,dx };
-    BldGfxRuin[0x2b] = stsh_store(MK_FP((uint16_t)(char)rleSeg,pfVar1));
-    pixels_70.seg = 0xd4;
-    pixels_70.ofs = (lbmTmp->aptr).seg;
-    pfVar1 = stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,65,298,115,0,-3);
-    asm { mov rleSeg2,dx };
-    BldGfxRuin[0x2c] = stsh_store(MK_FP((uint16_t)(char)rleSeg2,pfVar1));
-    pixels_71.seg = 2;
-    pixels_71.ofs = (lbmTmp->aptr).seg;
-    pfVar1 = stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,9,89,59,0,-3);
-    asm { mov rleSeg,dx };
-    BldGfxRuin[0x2d] = stsh_store(MK_FP((uint16_t)(char)rleSeg,pfVar1));
-    pixels_72.seg = 0x6c;
-    pixels_72.ofs = (lbmTmp->aptr).seg;
-    pfVar1 = stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,9,191,59,0,-3);
-    asm { mov rleSeg2,dx };
-    BldGfxRuin[0x2e] = stsh_store(MK_FP((uint16_t)(char)rleSeg2,pfVar1));
-    pixels_73.seg = 0xd4;
-    pixels_73.ofs = (lbmTmp->aptr).seg;
-    pfVar1 = stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,9,298,59,0,-3);
-    asm { mov rleSeg,dx };
-    BldGfxRuin[0x2f] = stsh_store(MK_FP((uint16_t)(char)rleSeg,pfVar1));
-    stgFreeTmp(lbmTmp);
-    grabBldLbm(115,116,0x10,0x74,0x10);
-    grabBldLbm(423,446,0x13,0xbe,0x13);
-    grabBldLbm(312,313,0x16,0x39,0x16);
-    lbmTmp = grabLbmTR(459);
-    pixels_74.seg = 9;
-    pixels_74.ofs = (lbmTmp->aptr).seg;
-    rleSeg = rleSeg2;
-    pfVar1 = stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,68,92,182,-4,56);
-    asm { mov rleSeg,dx };
-    BldGfxNormal[0x4c] = stsh_store(MK_FP((uint16_t)(char)rleSeg,pfVar1));
-    pixels_75.seg = 0x6c;
-    pixels_75.ofs = (lbmTmp->aptr).seg;
-    pfVar1 = stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,68,191,182,-3,56);
-    asm { mov rleSeg3,dx };
-    BldGfxNormal[0x4f] = stsh_store(MK_FP((uint16_t)(char)rleSeg3,pfVar1));
-    pixels_76.seg = 0xd0;
-    pixels_76.ofs = (lbmTmp->aptr).seg;
-    pfVar1 = stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,68,291,182,-1,56);
-    asm { mov rleSeg,dx };
-    BldGfxNormal[0x52] = stsh_store(MK_FP((uint16_t)(char)rleSeg,pfVar1));
-    stgFreeTmp(lbmTmp);
-    (*(uint16_t *)((uint8_t *)&(tg))) = grabLbmTR(460);
-    asm { mov word ptr [(tg) + 2], dx };
-    pixels_77.seg = 9;
-    pixels_77.ofs = (((stg_tmp_t *)tg)->aptr).seg;
-    rleSeg = (*(uint16_t *)((uint8_t *)&(tg) + 2));
-    pfVar1 = stshRleType2((far_t far *)(&((stg_tmp_t *)tg)->aptr)->ofs,0,68,92,182,-4,56);
-    asm { mov rleSeg,dx };
-    BldGfxRuin[0x4c] = stsh_store(MK_FP((uint16_t)(char)rleSeg,pfVar1));
-    pixels_78.seg = 0x6c;
-    pixels_78.ofs = (((stg_tmp_t *)tg)->aptr).seg;
-    pfVar1 = stshRleType2((far_t far *)(&((stg_tmp_t *)tg)->aptr)->ofs,0,68,191,182,-3,56);
-    asm { mov rleSeg2,dx };
-    BldGfxRuin[0x4f] = stsh_store(MK_FP((uint16_t)(char)rleSeg2,pfVar1));
-    pixels_79.seg = 0xd0;
-    pixels_79.ofs = (((stg_tmp_t *)tg)->aptr).seg;
-    pfVar1 = stshRleType2((far_t far *)(&((stg_tmp_t *)tg)->aptr)->ofs,0,68,291,182,-1,56);
-    asm { mov rleSeg3,dx };
-    BldGfxRuin[0x52] = stsh_store(MK_FP((uint16_t)(char)rleSeg3,pfVar1));
-    stgFreeTmp((stg_tmp_t far *)tg);
-  }
-  bldGfxSpread3Rows(0x19);
-  if (updateFile != false) {
-    (*(uint16_t *)((uint8_t *)&(tg))) = grabLbmTR(172);
-    asm { mov word ptr [(tg) + 2], dx };
-    (*(uint16_t *)((uint8_t *)&(tg) + 2)) = rleSeg;
-  }
-  for (cc = 0; (int)cc < 3; cc = cc + 1) {
-    if (updateFile == false) {
-      farPtr = func_0x0007ffe0(0x4c);
-      *(uint16_t *)((int)&BldGfxNormal[1].seg + (cc + 0x1c) * 0xc) = (int)((ulong)farPtr >> 0x10);
-      ((far_t far *)(BldGfxNormal + 1) + (cc + 0x1c) * 3)->ofs = (uint16_t)farPtr;
-    }
-    else {
-      segArg = (uint16_t)((ulong)((long)(int)cc * 100) >> 0x10);
-      pixels_80.seg = (int)((long)(int)cc * 100) + 0x14;
-      pixels_80.ofs = (((stg_tmp_t *)tg)->aptr).seg;
-      pfVar1 = stshRleType2((far_t far *)(&((stg_tmp_t *)tg)->aptr)->ofs,0,33,cc * 100 + 99,116,8,28);
-      stored = stshStoreFile((uint8_t *)pfVar1,(char)segArg);
-      *(uint16_t *)((int)&BldGfxNormal[1].seg + (cc + 0x1c) * 0xc) = segArg;
-      ((far_t far *)(BldGfxNormal + 1) + (cc + 0x1c) * 3)->ofs = (uint16_t)stored;
-    }
-    rleSeg = ((far_t far *)(BldGfxNormal + 1) + (cc + 0x1c) * 3)->ofs;
-    *(uint16_t *)((int)&BldGfxNormal[0].seg + (cc + 0x1c) * 0xc) =
-         *(uint16_t *)((int)&BldGfxNormal[1].seg + (cc + 0x1c) * 0xc);
-    ((far_t far *)BldGfxNormal + (cc + 0x1c) * 3)->ofs = rleSeg;
-    rleSeg = *(uint16_t *)((int)&BldGfxNormal[1].seg + (cc + 0x1c) * 0xc);
-    rleSeg2 = ((far_t far *)(BldGfxNormal + 1) + (cc + 0x1c) * 3)->ofs;
-    *(uint16_t *)((int)&BldGfxNormal[2].seg + (cc + 0x1c) * 0xc) = rleSeg;
-    ((far_t far *)(BldGfxNormal + 2) + (cc + 0x1c) * 3)->ofs = rleSeg2;
-  }
-  if (updateFile != false) {
-    stgFreeTmp((stg_tmp_t far *)tg);
-    (*(uint16_t *)((uint8_t *)&(tg))) = grabLbmTR(175);
-    asm { mov word ptr [(tg) + 2], dx };
-    (*(uint16_t *)((uint8_t *)&(tg) + 2)) = rleSeg;
-  }
-  for (cc = 0; (int)cc < 3; cc = cc + 1) {
-    if (updateFile == false) {
-      farPtr = func_0x0007ffe0(0x4c);
-      *(uint16_t *)((int)&BldGfxRuin[1].seg + (cc + 0x1c) * 0xc) = (int)((ulong)farPtr >> 0x10);
-      ((far_t far *)(BldGfxRuin + 1) + (cc + 0x1c) * 3)->ofs = (uint16_t)farPtr;
-    }
-    else {
-      segArg = (uint16_t)((ulong)((long)(int)cc * 100) >> 0x10);
-      pixels_81.seg = (int)((long)(int)cc * 100) + 0x14;
-      pixels_81.ofs = (((stg_tmp_t *)tg)->aptr).seg;
-      pfVar1 = stshRleType2((far_t far *)(&((stg_tmp_t *)tg)->aptr)->ofs,0,33,cc * 100 + 99,116,8,28);
-      stored = stshStoreFile((uint8_t *)pfVar1,(char)segArg);
-      *(uint16_t *)((int)&BldGfxRuin[1].seg + (cc + 0x1c) * 0xc) = segArg;
-      ((far_t far *)(BldGfxRuin + 1) + (cc + 0x1c) * 3)->ofs = (uint16_t)stored;
-    }
-    rleSeg = ((far_t far *)(BldGfxRuin + 1) + (cc + 0x1c) * 3)->ofs;
-    *(uint16_t *)((int)&BldGfxRuin[0].seg + (cc + 0x1c) * 0xc) =
-         *(uint16_t *)((int)&BldGfxRuin[1].seg + (cc + 0x1c) * 0xc);
-    ((far_t far *)BldGfxRuin + (cc + 0x1c) * 3)->ofs = rleSeg;
-    rleSeg = *(uint16_t *)((int)&BldGfxRuin[1].seg + (cc + 0x1c) * 0xc);
-    rleSeg2 = ((far_t far *)(BldGfxRuin + 1) + (cc + 0x1c) * 3)->ofs;
-    *(uint16_t *)((int)&BldGfxRuin[2].seg + (cc + 0x1c) * 0xc) = rleSeg;
-    ((far_t far *)(BldGfxRuin + 2) + (cc + 0x1c) * 3)->ofs = rleSeg2;
-  }
-  if (updateFile == false) {
-    BldGfxNormal[0x5e] = far_from_u32((uint32_t)(func_0x0007ffe0(0x4c)));
-    BldGfxNormal[0x61] = far_from_u32((uint32_t)(func_0x0007ffe0(0x4c)));
-    BldGfxNormal[100] = far_from_u32((uint32_t)(func_0x0007ffe0(0x4c)));
-    BldGfxRuin[0x5e] = far_from_u32((uint32_t)(func_0x0007ffe0(0x4c)));
-    BldGfxRuin[0x61] = far_from_u32((uint32_t)(func_0x0007ffe0(0x4c)));
-    BldGfxRuin[100] = far_from_u32((uint32_t)(func_0x0007ffe0(0x4c)));
-  }
-  else {
-    stgFreeTmp((stg_tmp_t far *)tg);
-    lbmTmp = grabLbmTR(174);
-    pixels_82.seg = 100;
-    pixels_82.ofs = (lbmTmp->aptr).seg;
-    rleSeg2 = rleSeg;
-    pfVar1 = stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,130,199,194,26,-4);
-    asm { mov rleSeg2,dx };
-    BldGfxNormal[0x5e] = stsh_store(MK_FP((uint16_t)(char)rleSeg2,pfVar1));
-    pixels_83.seg = 100;
-    pixels_83.ofs = (lbmTmp->aptr).seg;
-    pfVar1 = stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,65,199,129,26,-4);
-    asm { mov rleSeg3,dx };
-    BldGfxNormal[0x61] = stsh_store(MK_FP((uint16_t)(char)rleSeg3,pfVar1));
-    pixels_84.seg = 100;
-    pixels_84.ofs = (lbmTmp->aptr).seg;
-    pfVar1 = stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,0,199,64,26,-4);
-    asm { mov rleSeg2,dx };
-    BldGfxNormal[100] = stsh_store(MK_FP((uint16_t)(char)rleSeg2,pfVar1));
-    stgFreeTmp(lbmTmp);
-    (*(uint16_t *)((uint8_t *)&(tg))) = grabLbmTR(176);
-    asm { mov word ptr [(tg) + 2], dx };
-    pixels_85.seg = 100;
-    pixels_85.ofs = (((stg_tmp_t *)tg)->aptr).seg;
-    rleSeg = (*(uint16_t *)((uint8_t *)&(tg) + 2));
-    pfVar1 = stshRleType2((far_t far *)(&((stg_tmp_t *)tg)->aptr)->ofs,0,130,199,194,26,-4);
-    asm { mov rleSeg,dx };
-    BldGfxRuin[0x5e] = stsh_store(MK_FP((uint16_t)(char)rleSeg,pfVar1));
-    pixels_86.seg = 100;
-    pixels_86.ofs = (((stg_tmp_t *)tg)->aptr).seg;
-    pfVar1 = stshRleType2((far_t far *)(&((stg_tmp_t *)tg)->aptr)->ofs,0,65,199,129,26,-4);
-    asm { mov rleSeg2,dx };
-    BldGfxRuin[0x61] = stsh_store(MK_FP((uint16_t)(char)rleSeg2,pfVar1));
-    pixels_87.seg = 100;
-    pixels_87.ofs = (((stg_tmp_t *)tg)->aptr).seg;
-    pfVar1 = stshRleType2((far_t far *)(&((stg_tmp_t *)tg)->aptr)->ofs,0,0,199,64,26,-4);
-    asm { mov rleSeg,dx };
-    BldGfxRuin[100] = stsh_store(MK_FP((uint16_t)(char)rleSeg,pfVar1));
-    stgFreeTmp((stg_tmp_t far *)tg);
-  }
-  bldGfxSpread3Rows(0x1f);
-  if (updateFile == false) {
-    stshStubifyBld(0x22);
-    stshStubifyBld(0x25);
-    stshStubifyBld(0x28);
-    stshStubifyBld(0x2b);
-    BldGfxNormal[0x8b] = far_from_u32((uint32_t)(func_0x0007ffe0(0x4c)));
-    BldGfxNormal[0x8e] = far_from_u32((uint32_t)(func_0x0007ffe0(0x4c)));
-    BldGfxNormal[0x91] = far_from_u32((uint32_t)(func_0x0007ffe0(0x4c)));
-    BldGfxNormal[0x94] = far_from_u32((uint32_t)(func_0x0007ffe0(0x4c)));
-    BldGfxNormal[0x97] = far_from_u32((uint32_t)(func_0x0007ffe0(0x4c)));
-    BldGfxNormal[0x9a] = far_from_u32((uint32_t)(func_0x0007ffe0(0x4c)));
-  }
-  else {
-    grabBldLbm(449,450,0x22,0xc2,0x22);
-    grabBldLbm(390,391,0x25,0x87,0x25);
-    grabBldLbm(389,442,0x28,0xba,0x28);
-    lbmTmp = grabLbmTR(394);
-    pixels_88.seg = 6;
-    pixels_88.ofs = (lbmTmp->aptr).seg;
-    rleSeg = rleSeg2;
-    pfVar1 = stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,151,91,180,-10,-26);
-    asm { mov rleSeg,dx };
-    BldGfxNormal[0x81] = stsh_store(MK_FP((uint16_t)(char)rleSeg,pfVar1));
-    pixels_89.seg = 0x6e;
-    pixels_89.ofs = (lbmTmp->aptr).seg;
-    pfVar1 = stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,151,185,180,-10,-26);
-    asm { mov rleSeg3,dx };
-    BldGfxNormal[0x82] = stsh_store(MK_FP((uint16_t)(char)rleSeg3,pfVar1));
-    pixels_90.seg = 0xd8;
-    pixels_90.ofs = (lbmTmp->aptr).seg;
-    pfVar1 = stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,151,299,180,-10,-26);
-    asm { mov rleSeg,dx };
-    BldGfxNormal[0x83] = stsh_store(MK_FP((uint16_t)(char)rleSeg,pfVar1));
-    pixels_91.seg = 6;
-    pixels_91.ofs = (lbmTmp->aptr).seg;
-    pfVar1 = stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,72,91,115,-10,-12);
-    asm { mov rleSeg3,dx };
-    BldGfxNormal[0x84] = stsh_store(MK_FP((uint16_t)(char)rleSeg3,pfVar1));
-    pixels_92.seg = 0x6e;
-    pixels_92.ofs = (lbmTmp->aptr).seg;
-    pfVar1 = stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,72,185,115,-10,-12);
-    asm { mov rleSeg,dx };
-    BldGfxNormal[0x85] = stsh_store(MK_FP((uint16_t)(char)rleSeg,pfVar1));
-    pixels_93.seg = 0xd8;
-    pixels_93.ofs = (lbmTmp->aptr).seg;
-    pfVar1 = stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,72,299,115,-10,-12);
-    asm { mov rleSeg3,dx };
-    BldGfxNormal[0x86] = stsh_store(MK_FP((uint16_t)(char)rleSeg3,pfVar1));
-    pixels_94.seg = 6;
-    pixels_94.ofs = (lbmTmp->aptr).seg;
-    pfVar1 = stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,6,91,59,-10,-4);
-    asm { mov rleSeg,dx };
-    BldGfxNormal[0x87] = stsh_store(MK_FP((uint16_t)(char)rleSeg,pfVar1));
-    pixels_95.seg = 0x6e;
-    pixels_95.ofs = (lbmTmp->aptr).seg;
-    pfVar1 = stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,6,185,59,-10,-4);
-    asm { mov rleSeg3,dx };
-    BldGfxNormal[0x88] = stsh_store(MK_FP((uint16_t)(char)rleSeg3,pfVar1));
-    pixels_96.seg = 0xd8;
-    pixels_96.ofs = (lbmTmp->aptr).seg;
-    pfVar1 = stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,6,299,59,-10,-4);
-    asm { mov rleSeg,dx };
-    BldGfxNormal[0x89] = stsh_store(MK_FP((uint16_t)(char)rleSeg,pfVar1));
-    stgFreeTmp(lbmTmp);
-    lbmTmp = grabLbmTR(443);
-    pixels_97.seg = 6;
-    pixels_97.ofs = (lbmTmp->aptr).seg;
-    rleSeg = rleSeg3;
-    pfVar1 = stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,151,91,180,-10,-26);
-    asm { mov rleSeg,dx };
-    BldGfxRuin[0x81] = stsh_store(MK_FP((uint16_t)(char)rleSeg,pfVar1));
-    pixels_98.seg = 0x6e;
-    pixels_98.ofs = (lbmTmp->aptr).seg;
-    pfVar1 = stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,151,185,180,-10,-26);
-    asm { mov rleSeg2,dx };
-    BldGfxRuin[0x82] = stsh_store(MK_FP((uint16_t)(char)rleSeg2,pfVar1));
-    pixels_99.seg = 0xd8;
-    pixels_99.ofs = (lbmTmp->aptr).seg;
-    pfVar1 = stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,151,299,180,-10,-26);
-    asm { mov rleSeg,dx };
-    BldGfxRuin[0x83] = stsh_store(MK_FP((uint16_t)(char)rleSeg,pfVar1));
-    pixels_x00100.seg = 6;
-    pixels_x00100.ofs = (lbmTmp->aptr).seg;
-    pfVar1 = stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,72,91,115,-10,-12);
-    asm { mov rleSeg2,dx };
-    BldGfxRuin[0x84] = stsh_store(MK_FP((uint16_t)(char)rleSeg2,pfVar1));
-    pixels_x00101.seg = 0x6e;
-    pixels_x00101.ofs = (lbmTmp->aptr).seg;
-    pfVar1 = stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,72,185,115,-10,-12);
-    asm { mov rleSeg,dx };
-    BldGfxRuin[0x85] = stsh_store(MK_FP((uint16_t)(char)rleSeg,pfVar1));
-    pixels_x00102.seg = 0xd8;
-    pixels_x00102.ofs = (lbmTmp->aptr).seg;
-    pfVar1 = stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,72,299,115,-10,-12);
-    asm { mov rleSeg2,dx };
-    BldGfxRuin[0x86] = stsh_store(MK_FP((uint16_t)(char)rleSeg2,pfVar1));
-    pixels_x00103.seg = 6;
-    pixels_x00103.ofs = (lbmTmp->aptr).seg;
-    pfVar1 = stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,6,91,59,-10,-4);
-    asm { mov rleSeg,dx };
-    BldGfxRuin[0x87] = stsh_store(MK_FP((uint16_t)(char)rleSeg,pfVar1));
-    pixels_x00104.seg = 0x6e;
-    pixels_x00104.ofs = (lbmTmp->aptr).seg;
-    pfVar1 = stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,6,185,59,-10,-4);
-    asm { mov rleSeg2,dx };
-    BldGfxRuin[0x88] = stsh_store(MK_FP((uint16_t)(char)rleSeg2,pfVar1));
-    pixels_x00105.seg = 0xd8;
-    pixels_x00105.ofs = (lbmTmp->aptr).seg;
-    pfVar1 = stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,6,299,59,-10,-4);
-    asm { mov rleSeg,dx };
-    BldGfxRuin[0x89] = stsh_store(MK_FP((uint16_t)(char)rleSeg,pfVar1));
-    stgFreeTmp(lbmTmp);
-    (*(uint16_t *)((uint8_t *)&(tg))) = grabLbmTR(173);
-    asm { mov word ptr [(tg) + 2], dx };
-    pixels_x00106.seg = 0;
-    pixels_x00106.ofs = (((stg_tmp_t *)tg)->aptr).seg;
-    rleSeg = (*(uint16_t *)((uint8_t *)&(tg) + 2));
-    pfVar1 = stshRleType2((far_t far *)(&((stg_tmp_t *)tg)->aptr)->ofs,0,130,99,194,26,0);
-    asm { mov rleSeg,dx };
-    BldGfxNormal[0x8b] = stsh_store(MK_FP((uint16_t)(char)rleSeg,pfVar1));
-    pixels_x00107.seg = 100;
-    pixels_x00107.ofs = (((stg_tmp_t *)tg)->aptr).seg;
-    pfVar1 = stshRleType2((far_t far *)(&((stg_tmp_t *)tg)->aptr)->ofs,0,130,199,194,26,0);
-    asm { mov rleSeg2,dx };
-    BldGfxNormal[0x8e] = stsh_store(MK_FP((uint16_t)(char)rleSeg2,pfVar1));
-    pixels_x00108.seg = 200;
-    pixels_x00108.ofs = (((stg_tmp_t *)tg)->aptr).seg;
-    pfVar1 = stshRleType2((far_t far *)(&((stg_tmp_t *)tg)->aptr)->ofs,0,130,299,194,26,0);
-    asm { mov rleSeg,dx };
-    BldGfxNormal[0x91] = stsh_store(MK_FP((uint16_t)(char)rleSeg,pfVar1));
-    pixels_x00109.seg = 0;
-    pixels_x00109.ofs = (((stg_tmp_t *)tg)->aptr).seg;
-    pfVar1 = stshRleType2((far_t far *)(&((stg_tmp_t *)tg)->aptr)->ofs,0,65,99,129,26,0);
-    asm { mov rleSeg2,dx };
-    BldGfxNormal[0x94] = stsh_store(MK_FP((uint16_t)(char)rleSeg2,pfVar1));
-    pixels_x00110.seg = 100;
-    pixels_x00110.ofs = (((stg_tmp_t *)tg)->aptr).seg;
-    pfVar1 = stshRleType2((far_t far *)(&((stg_tmp_t *)tg)->aptr)->ofs,0,65,199,129,26,0);
-    asm { mov rleSeg,dx };
-    BldGfxNormal[0x97] = stsh_store(MK_FP((uint16_t)(char)rleSeg,pfVar1));
-    pixels_x00111.seg = 200;
-    pixels_x00111.ofs = (((stg_tmp_t *)tg)->aptr).seg;
-    pfVar1 = stshRleType2((far_t far *)(&((stg_tmp_t *)tg)->aptr)->ofs,0,65,299,129,26,0);
-    asm { mov rleSeg2,dx };
-    BldGfxNormal[0x9a] = stsh_store(MK_FP((uint16_t)(char)rleSeg2,pfVar1));
-    stgFreeTmp((stg_tmp_t far *)tg);
-  }
-  bldGfxSpread3Rows(0x2e);
-  bldGfxSpread3Rows(0x31);
-  if (updateFile == false) {
-    stshStubifyBld(0x34);
-    stshStubifyBld(0x37);
-    BldGfxNormal[0xaf] = far_from_u32((uint32_t)(func_0x0007ffe0(0x4c)));
-    BldGfxNormal[0xb2] = far_from_u32((uint32_t)(func_0x0007ffe0(0x4c)));
-    BldGfxNormal[0xb5] = far_from_u32((uint32_t)(func_0x0007ffe0(0x4c)));
-    BldGfxRuin[0xaf] = far_from_u32((uint32_t)(func_0x0007ffe0(0x4c)));
-    BldGfxRuin[0xb2] = far_from_u32((uint32_t)(func_0x0007ffe0(0x4c)));
-    BldGfxRuin[0xb5] = far_from_u32((uint32_t)(func_0x0007ffe0(0x4c)));
-  }
-  else {
-    grabBldLbm(314,315,0x34,0x3b,0x34);
-    grabBldLbm(316,317,0x37,0x3d,0x37);
-    lbmTmp = grabLbmTR(320);
-    pixels_x00112.seg = 0x3a;
-    pixels_x00112.ofs = (lbmTmp->aptr).seg;
-    rleSeg2 = rleSeg;
-    pfVar1 = stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,141,134,199,-4,0);
-    asm { mov rleSeg2,dx };
-    BldGfxNormal[0xaf] = stsh_store(MK_FP((uint16_t)(char)rleSeg2,pfVar1));
-    pixels_x00113.seg = 0x3a;
-    pixels_x00113.ofs = (lbmTmp->aptr).seg;
-    pfVar1 = stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,84,134,142,-4,0);
-    asm { mov rleSeg3,dx };
-    BldGfxNormal[0xb2] = stsh_store(MK_FP((uint16_t)(char)rleSeg3,pfVar1));
-    pixels_x00114.seg = 0x3a;
-    pixels_x00114.ofs = (lbmTmp->aptr).seg;
-    pfVar1 = stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,25,134,83,-4,0);
-    asm { mov rleSeg2,dx };
-    BldGfxNormal[0xb5] = stsh_store(MK_FP((uint16_t)(char)rleSeg2,pfVar1));
-    stgFreeTmp(lbmTmp);
-    (*(uint16_t *)((uint8_t *)&(tg))) = grabLbmTR(321);
-    asm { mov word ptr [(tg) + 2], dx };
-    pixels_x00115.seg = 0x3a;
-    pixels_x00115.ofs = (((stg_tmp_t *)tg)->aptr).seg;
-    rleSeg = (*(uint16_t *)((uint8_t *)&(tg) + 2));
-    pfVar1 = stshRleType2((far_t far *)(&((stg_tmp_t *)tg)->aptr)->ofs,0,141,134,199,-4,0);
-    asm { mov rleSeg,dx };
-    BldGfxRuin[0xaf] = stsh_store(MK_FP((uint16_t)(char)rleSeg,pfVar1));
-    pixels_x00116.seg = 0x3a;
-    pixels_x00116.ofs = (((stg_tmp_t *)tg)->aptr).seg;
-    pfVar1 = stshRleType2((far_t far *)(&((stg_tmp_t *)tg)->aptr)->ofs,0,84,134,142,-4,0);
-    asm { mov rleSeg2,dx };
-    BldGfxRuin[0xb2] = stsh_store(MK_FP((uint16_t)(char)rleSeg2,pfVar1));
-    pixels_x00117.seg = 0x3a;
-    pixels_x00117.ofs = (((stg_tmp_t *)tg)->aptr).seg;
-    pfVar1 = stshRleType2((far_t far *)(&((stg_tmp_t *)tg)->aptr)->ofs,0,25,134,83,-4,0);
-    asm { mov rleSeg3,dx };
-    BldGfxRuin[0xb5] = stsh_store(MK_FP((uint16_t)(char)rleSeg3,pfVar1));
-    stgFreeTmp((stg_tmp_t far *)tg);
-  }
-  bldGfxSpread3Rows(0x3a);
-  if (updateFile != false) {
-    (*(uint16_t *)((uint8_t *)&(tg))) = grabLbmTR(500);
-    asm { mov word ptr [(tg) + 2], dx };
-    (*(uint16_t *)((uint8_t *)&(tg) + 2)) = rleSeg;
-  }
-  for (idx = 0; idx < 4; idx = idx + 1) {
-    if (updateFile == false) {
-      farPtr = func_0x0007ffe0(0x4c);
-      BldGfxNormal[0xb7 + idx * 18].seg = (int)((ulong)farPtr >> 0x10);
-      ((far_t far *)(BldGfxNormal + 0xb7) + idx * 0x12)->ofs = (uint16_t)farPtr;
-      farPtr = func_0x0007ffe0(0x4c);
-      BldGfxNormal[0xb8 + idx * 18].seg = (int)((ulong)farPtr >> 0x10);
-      ((far_t far *)(BldGfxNormal + 0xb8) + idx * 0x12)->ofs = (uint16_t)farPtr;
-      farPtr = func_0x0007ffe0(0x4c);
-      BldGfxNormal[0xb9 + idx * 18].seg = (int)((ulong)farPtr >> 0x10);
-      ((far_t far *)(BldGfxNormal + 0xb9) + idx * 0x12)->ofs = (uint16_t)farPtr;
-    }
-    else {
-      segArg = (uint16_t)((ulong)((long)idx * 0x30) >> 0x10);
-      pixels_x00118.seg = (int)((long)idx * 0x30) + 3;
-      pixels_x00118.ofs = (((stg_tmp_t *)tg)->aptr).seg;
-      pfVar1 = stshRleType2((far_t far *)(&((stg_tmp_t *)tg)->aptr)->ofs,0,0,idx * 0x30 + 0x32,54,0,1);
-      stored = stshStoreFile((uint8_t *)pfVar1,(char)segArg);
-      BldGfxNormal[0xb7 + idx * 18].seg = segArg;
-      ((far_t far *)(BldGfxNormal + 0xb7) + idx * 0x12)->ofs = (uint16_t)stored;
-      segArg = (uint16_t)((ulong)((long)idx * 0x30) >> 0x10);
-      pixels_x00119.seg = (int)((long)idx * 0x30) + 3;
-      pixels_x00119.ofs = (((stg_tmp_t *)tg)->aptr).seg;
-      pfVar1 = stshRleType2((far_t far *)(&((stg_tmp_t *)tg)->aptr)->ofs,0,62,idx * 0x30 + 0x32,116,0,1);
-      stored = stshStoreFile((uint8_t *)pfVar1,(char)segArg);
-      BldGfxNormal[0xb8 + idx * 18].seg = segArg;
-      ((far_t far *)(BldGfxNormal + 0xb8) + idx * 0x12)->ofs = (uint16_t)stored;
-      segArg = (uint16_t)((ulong)((long)idx * 0x30) >> 0x10);
-      pixels_x00120.seg = (int)((long)idx * 0x30) + 3;
-      pixels_x00120.ofs = (((stg_tmp_t *)tg)->aptr).seg;
-      pfVar1 = stshRleType2((far_t far *)(&((stg_tmp_t *)tg)->aptr)->ofs,0,62,idx * 0x30 + 0x32,116,0,1);
-      stored = stshStoreFile((uint8_t *)pfVar1,(char)segArg);
-      BldGfxNormal[0xb9 + idx * 18].seg = segArg;
-      ((far_t far *)(BldGfxNormal + 0xb9) + idx * 0x12)->ofs = (uint16_t)stored;
+      BLD_NORMAL[blk * 3 + i + 0x67][1] = BLD_NORMAL[blk * 3 + i + 0x67][0];
+      BLD_NORMAL[blk * 3 + i + 0x67][2] = BLD_NORMAL[blk * 3 + i + 0x67][0];
     }
   }
-  if (updateFile != false) {
-    stgFreeTmp((stg_tmp_t far *)tg);
-    (*(uint16_t *)((uint8_t *)&(tg))) = grabLbmTR(501);
-    asm { mov word ptr [(tg) + 2], dx };
-    (*(uint16_t *)((uint8_t *)&(tg) + 2)) = rleSeg;
+  if (updateFile) {
+    stgFreeTmp(lbm);
+    lbm = grabLbmTR(0x34);
   }
-  for (idx = 0; idx < 4; idx = idx + 1) {
-    if (updateFile == false) {
-      farPtr = func_0x0007ffe0(0x4c);
-      BldGfxNormal[0xba + idx * 18].seg = (int)((ulong)farPtr >> 0x10);
-      ((far_t far *)(BldGfxNormal + 0xba) + idx * 0x12)->ofs = (uint16_t)farPtr;
-      farPtr = func_0x0007ffe0(0x4c);
-      BldGfxNormal[0xbb + idx * 18].seg = (int)((ulong)farPtr >> 0x10);
-      ((far_t far *)(BldGfxNormal + 0xbb) + idx * 0x12)->ofs = (uint16_t)farPtr;
-      farPtr = func_0x0007ffe0(0x4c);
-      BldGfxNormal[0xbc + idx * 18].seg = (int)((ulong)farPtr >> 0x10);
-      ((far_t far *)(BldGfxNormal + 0xbc) + idx * 0x12)->ofs = (uint16_t)farPtr;
-    }
-    else {
-      segArg = (uint16_t)((ulong)((long)idx * 0x30) >> 0x10);
-      pixels_x00121.seg = (int)((long)idx * 0x30) + 3;
-      pixels_x00121.ofs = (((stg_tmp_t *)tg)->aptr).seg;
-      pfVar1 = stshRleType2((far_t far *)(&((stg_tmp_t *)tg)->aptr)->ofs,0,0,idx * 0x30 + 0x32,54,0,1);
-      stored = stshStoreFile((uint8_t *)pfVar1,(char)segArg);
-      BldGfxNormal[0xba + idx * 18].seg = segArg;
-      ((far_t far *)(BldGfxNormal + 0xba) + idx * 0x12)->ofs = (uint16_t)stored;
-      segArg = (uint16_t)((ulong)((long)idx * 0x30) >> 0x10);
-      pixels_x00122.seg = (int)((long)idx * 0x30) + 3;
-      pixels_x00122.ofs = (((stg_tmp_t *)tg)->aptr).seg;
-      pfVar1 = stshRleType2((far_t far *)(&((stg_tmp_t *)tg)->aptr)->ofs,0,62,idx * 0x30 + 0x32,116,0,1);
-      stored = stshStoreFile((uint8_t *)pfVar1,(char)segArg);
-      BldGfxNormal[0xbb + idx * 18].seg = segArg;
-      ((far_t far *)(BldGfxNormal + 0xbb) + idx * 0x12)->ofs = (uint16_t)stored;
-      segArg = (uint16_t)((ulong)((long)idx * 0x30) >> 0x10);
-      pixels_x00123.seg = (int)((long)idx * 0x30) + 3;
-      pixels_x00123.ofs = (((stg_tmp_t *)tg)->aptr).seg;
-      pfVar1 = stshRleType2((far_t far *)(&((stg_tmp_t *)tg)->aptr)->ofs,0,62,idx * 0x30 + 0x32,116,0,1);
-      stored = stshStoreFile((uint8_t *)pfVar1,(char)segArg);
-      BldGfxNormal[0xbc + idx * 18].seg = segArg;
-      ((far_t far *)(BldGfxNormal + 0xbc) + idx * 0x12)->ofs = (uint16_t)stored;
-    }
+  if (updateFile) {
+    BLD_NORMAL[0x70][1] = stshStoreFile(stshRleType2(PIXELS(lbm), 0xa7, 0xc, 0xce, 0x20, -4, -0x25));
+  } else {
+    BLD_NORMAL[0x70][1] = stshAllocStub();
   }
-  if (updateFile != false) {
-    stgFreeTmp((stg_tmp_t far *)tg);
-    (*(uint16_t *)((uint8_t *)&(tg))) = grabLbmTR(502);
-    asm { mov word ptr [(tg) + 2], dx };
-    (*(uint16_t *)((uint8_t *)&(tg) + 2)) = rleSeg;
-  }
-  for (idx = 0; idx < 4; idx = idx + 1) {
-    if (updateFile == false) {
-      farPtr = func_0x0007ffe0(0x4c);
-      BldGfxNormal[0xbd + idx * 18].seg = (int)((ulong)farPtr >> 0x10);
-      ((far_t far *)(BldGfxNormal + 0xbd) + idx * 0x12)->ofs = (uint16_t)farPtr;
-      farPtr = func_0x0007ffe0(0x4c);
-      BldGfxNormal[0xbe + idx * 18].seg = (int)((ulong)farPtr >> 0x10);
-      ((far_t far *)(BldGfxNormal + 0xbe) + idx * 0x12)->ofs = (uint16_t)farPtr;
-      farPtr = func_0x0007ffe0(0x4c);
-      BldGfxNormal[0xbf + idx * 18].seg = (int)((ulong)farPtr >> 0x10);
-      ((far_t far *)(BldGfxNormal + 0xbf) + idx * 0x12)->ofs = (uint16_t)farPtr;
-    }
-    else {
-      segArg = (uint16_t)((ulong)((long)idx * 0x30) >> 0x10);
-      pixels_x00124.seg = (int)((long)idx * 0x30) + 3;
-      pixels_x00124.ofs = (((stg_tmp_t *)tg)->aptr).seg;
-      pfVar1 = stshRleType2((far_t far *)(&((stg_tmp_t *)tg)->aptr)->ofs,0,0,idx * 0x30 + 0x32,54,0,1);
-      stored = stshStoreFile((uint8_t *)pfVar1,(char)segArg);
-      BldGfxNormal[0xbd + idx * 18].seg = segArg;
-      ((far_t far *)(BldGfxNormal + 0xbd) + idx * 0x12)->ofs = (uint16_t)stored;
-      segArg = (uint16_t)((ulong)((long)idx * 0x30) >> 0x10);
-      pixels_x00125.seg = (int)((long)idx * 0x30) + 3;
-      pixels_x00125.ofs = (((stg_tmp_t *)tg)->aptr).seg;
-      pfVar1 = stshRleType2((far_t far *)(&((stg_tmp_t *)tg)->aptr)->ofs,0,62,idx * 0x30 + 0x32,116,0,1);
-      stored = stshStoreFile((uint8_t *)pfVar1,(char)segArg);
-      BldGfxNormal[0xbe + idx * 18].seg = segArg;
-      ((far_t far *)(BldGfxNormal + 0xbe) + idx * 0x12)->ofs = (uint16_t)stored;
-      segArg = (uint16_t)((ulong)((long)idx * 0x30) >> 0x10);
-      pixels_x00126.seg = (int)((long)idx * 0x30) + 3;
-      pixels_x00126.ofs = (((stg_tmp_t *)tg)->aptr).seg;
-      pfVar1 = stshRleType2((far_t far *)(&((stg_tmp_t *)tg)->aptr)->ofs,0,62,idx * 0x30 + 0x32,116,0,1);
-      stored = stshStoreFile((uint8_t *)pfVar1,(char)segArg);
-      BldGfxNormal[0xbf + idx * 18].seg = segArg;
-      ((far_t far *)(BldGfxNormal + 0xbf) + idx * 0x12)->ofs = (uint16_t)stored;
-    }
-  }
-  if (updateFile != false) {
-    stgFreeTmp((stg_tmp_t far *)tg);
-    (*(uint16_t *)((uint8_t *)&(tg))) = grabLbmTR(503);
-    asm { mov word ptr [(tg) + 2], dx };
-    (*(uint16_t *)((uint8_t *)&(tg) + 2)) = rleSeg;
-  }
-  for (idx = 0; idx < 4; idx = idx + 1) {
-    if (updateFile == false) {
-      farPtr = func_0x0007ffe0(0x4c);
-      BldGfxNormal[0xc0 + idx * 18].seg = (int)((ulong)farPtr >> 0x10);
-      ((far_t far *)(BldGfxNormal + 0xc0) + idx * 0x12)->ofs = (uint16_t)farPtr;
-      farPtr = func_0x0007ffe0(0x4c);
-      BldGfxNormal[0xc1 + idx * 18].seg = (int)((ulong)farPtr >> 0x10);
-      ((far_t far *)(BldGfxNormal + 0xc1) + idx * 0x12)->ofs = (uint16_t)farPtr;
-      farPtr = func_0x0007ffe0(0x4c);
-      BldGfxNormal[0xc2 + idx * 18].seg = (int)((ulong)farPtr >> 0x10);
-      ((far_t far *)(BldGfxNormal + 0xc2) + idx * 0x12)->ofs = (uint16_t)farPtr;
-    }
-    else {
-      segArg = (uint16_t)((ulong)((long)idx * 0x30) >> 0x10);
-      pixels_x00127.seg = (int)((long)idx * 0x30) + 3;
-      pixels_x00127.ofs = (((stg_tmp_t *)tg)->aptr).seg;
-      pfVar1 = stshRleType2((far_t far *)(&((stg_tmp_t *)tg)->aptr)->ofs,0,0,idx * 0x30 + 0x32,54,0,1);
-      stored = stshStoreFile((uint8_t *)pfVar1,(char)segArg);
-      BldGfxNormal[0xc0 + idx * 18].seg = segArg;
-      ((far_t far *)(BldGfxNormal + 0xc0) + idx * 0x12)->ofs = (uint16_t)stored;
-      segArg = (uint16_t)((ulong)((long)idx * 0x30) >> 0x10);
-      pixels_x00128.seg = (int)((long)idx * 0x30) + 3;
-      pixels_x00128.ofs = (((stg_tmp_t *)tg)->aptr).seg;
-      pfVar1 = stshRleType2((far_t far *)(&((stg_tmp_t *)tg)->aptr)->ofs,0,62,idx * 0x30 + 0x32,116,0,1);
-      stored = stshStoreFile((uint8_t *)pfVar1,(char)segArg);
-      BldGfxNormal[0xc1 + idx * 18].seg = segArg;
-      ((far_t far *)(BldGfxNormal + 0xc1) + idx * 0x12)->ofs = (uint16_t)stored;
-      segArg = (uint16_t)((ulong)((long)idx * 0x30) >> 0x10);
-      pixels_x00129.seg = (int)((long)idx * 0x30) + 3;
-      pixels_x00129.ofs = (((stg_tmp_t *)tg)->aptr).seg;
-      pfVar1 = stshRleType2((far_t far *)(&((stg_tmp_t *)tg)->aptr)->ofs,0,62,idx * 0x30 + 0x32,116,0,1);
-      stored = stshStoreFile((uint8_t *)pfVar1,(char)segArg);
-      BldGfxNormal[0xc2 + idx * 18].seg = segArg;
-      ((far_t far *)(BldGfxNormal + 0xc2) + idx * 0x12)->ofs = (uint16_t)stored;
-    }
-  }
-  if (updateFile != false) {
-    stgFreeTmp((stg_tmp_t far *)tg);
-    (*(uint16_t *)((uint8_t *)&(tg))) = grabLbmTR(504);
-    asm { mov word ptr [(tg) + 2], dx };
-    (*(uint16_t *)((uint8_t *)&(tg) + 2)) = rleSeg;
-  }
-  for (idx = 0; idx < 4; idx = idx + 1) {
-    if (updateFile == false) {
-      farPtr = func_0x0007ffe0(0x4c);
-      BldGfxNormal[0xc3 + idx * 18].seg = (int)((ulong)farPtr >> 0x10);
-      ((far_t far *)(BldGfxNormal + 0xc3) + idx * 0x12)->ofs = (uint16_t)farPtr;
-      farPtr = func_0x0007ffe0(0x4c);
-      BldGfxNormal[0xc4 + idx * 18].seg = (int)((ulong)farPtr >> 0x10);
-      ((far_t far *)(BldGfxNormal + 0xc4) + idx * 0x12)->ofs = (uint16_t)farPtr;
-      farPtr = func_0x0007ffe0(0x4c);
-      BldGfxNormal[0xc5 + idx * 18].seg = (int)((ulong)farPtr >> 0x10);
-      ((far_t far *)(BldGfxNormal + 0xc5) + idx * 0x12)->ofs = (uint16_t)farPtr;
-    }
-    else {
-      segArg = (uint16_t)((ulong)((long)idx * 0x30) >> 0x10);
-      pixels_x00130.seg = (int)((long)idx * 0x30) + 3;
-      pixels_x00130.ofs = (((stg_tmp_t *)tg)->aptr).seg;
-      pfVar1 = stshRleType2((far_t far *)(&((stg_tmp_t *)tg)->aptr)->ofs,0,0,idx * 0x30 + 0x32,54,0,1);
-      stored = stshStoreFile((uint8_t *)pfVar1,(char)segArg);
-      BldGfxNormal[0xc3 + idx * 18].seg = segArg;
-      ((far_t far *)(BldGfxNormal + 0xc3) + idx * 0x12)->ofs = (uint16_t)stored;
-      segArg = (uint16_t)((ulong)((long)idx * 0x30) >> 0x10);
-      pixels_x00131.seg = (int)((long)idx * 0x30) + 3;
-      pixels_x00131.ofs = (((stg_tmp_t *)tg)->aptr).seg;
-      pfVar1 = stshRleType2((far_t far *)(&((stg_tmp_t *)tg)->aptr)->ofs,0,62,idx * 0x30 + 0x32,116,0,1);
-      stored = stshStoreFile((uint8_t *)pfVar1,(char)segArg);
-      BldGfxNormal[0xc4 + idx * 18].seg = segArg;
-      ((far_t far *)(BldGfxNormal + 0xc4) + idx * 0x12)->ofs = (uint16_t)stored;
-      segArg = (uint16_t)((ulong)((long)idx * 0x30) >> 0x10);
-      pixels_x00132.seg = (int)((long)idx * 0x30) + 3;
-      pixels_x00132.ofs = (((stg_tmp_t *)tg)->aptr).seg;
-      pfVar1 = stshRleType2((far_t far *)(&((stg_tmp_t *)tg)->aptr)->ofs,0,62,idx * 0x30 + 0x32,116,0,1);
-      stored = stshStoreFile((uint8_t *)pfVar1,(char)segArg);
-      BldGfxNormal[0xc5 + idx * 18].seg = segArg;
-      ((far_t far *)(BldGfxNormal + 0xc5) + idx * 0x12)->ofs = (uint16_t)stored;
-    }
-  }
-  if (updateFile != false) {
-    stgFreeTmp((stg_tmp_t far *)tg);
-    (*(uint16_t *)((uint8_t *)&(tg))) = grabLbmTR(505);
-    asm { mov word ptr [(tg) + 2], dx };
-    (*(uint16_t *)((uint8_t *)&(tg) + 2)) = rleSeg;
-  }
-  for (idx = 0; idx < 4; idx = idx + 1) {
-    if (updateFile == false) {
-      farPtr = func_0x0007ffe0(0x4c);
-      BldGfxNormal[0xc6 + idx * 18].seg = (int)((ulong)farPtr >> 0x10);
-      ((far_t far *)(BldGfxNormal + 0xc6) + idx * 0x12)->ofs = (uint16_t)farPtr;
-      farPtr = func_0x0007ffe0(0x4c);
-      BldGfxNormal[199 + idx * 18].seg = (int)((ulong)farPtr >> 0x10);
-      ((far_t far *)(BldGfxNormal + 199) + idx * 0x12)->ofs = (uint16_t)farPtr;
-      farPtr = func_0x0007ffe0(0x4c);
-      BldGfxNormal[200 + idx * 18].seg = (int)((ulong)farPtr >> 0x10);
-      ((far_t far *)(BldGfxNormal + 200) + idx * 0x12)->ofs = (uint16_t)farPtr;
-    }
-    else {
-      segArg = (uint16_t)((ulong)((long)idx * 0x30) >> 0x10);
-      pixels_x00133.seg = (int)((long)idx * 0x30) + 3;
-      pixels_x00133.ofs = (((stg_tmp_t *)tg)->aptr).seg;
-      pfVar1 = stshRleType2((far_t far *)(&((stg_tmp_t *)tg)->aptr)->ofs,0,0,idx * 0x30 + 0x32,54,0,1);
-      stored = stshStoreFile((uint8_t *)pfVar1,(char)segArg);
-      BldGfxNormal[0xc6 + idx * 18].seg = segArg;
-      ((far_t far *)(BldGfxNormal + 0xc6) + idx * 0x12)->ofs = (uint16_t)stored;
-      segArg = (uint16_t)((ulong)((long)idx * 0x30) >> 0x10);
-      pixels_x00134.seg = (int)((long)idx * 0x30) + 3;
-      pixels_x00134.ofs = (((stg_tmp_t *)tg)->aptr).seg;
-      pfVar1 = stshRleType2((far_t far *)(&((stg_tmp_t *)tg)->aptr)->ofs,0,62,idx * 0x30 + 0x32,116,0,1);
-      stored = stshStoreFile((uint8_t *)pfVar1,(char)segArg);
-      BldGfxNormal[199 + idx * 18].seg = segArg;
-      ((far_t far *)(BldGfxNormal + 199) + idx * 0x12)->ofs = (uint16_t)stored;
-      segArg = (uint16_t)((ulong)((long)idx * 0x30) >> 0x10);
-      pixels_x00135.seg = (int)((long)idx * 0x30) + 3;
-      pixels_x00135.ofs = (((stg_tmp_t *)tg)->aptr).seg;
-      pfVar1 = stshRleType2((far_t far *)(&((stg_tmp_t *)tg)->aptr)->ofs,0,62,idx * 0x30 + 0x32,116,0,1);
-      stored = stshStoreFile((uint8_t *)pfVar1,(char)segArg);
-      BldGfxNormal[200 + idx * 18].seg = segArg;
-      ((far_t far *)(BldGfxNormal + 200) + idx * 0x12)->ofs = (uint16_t)stored;
-    }
-  }
-  if (updateFile != false) {
-    stgFreeTmp((stg_tmp_t far *)tg);
-  }
-  for (cc = 0; (int)cc < 0x12; cc = cc + 1) {
-    bldGfxCopyRow(cc + 0x43,cc + 0x55,(char)(cc + 0x55));
-  }
-  if (updateFile != false) {
-    (*(uint16_t *)((uint8_t *)&(tg))) = grabLbmTR(11);
-    asm { mov word ptr [(tg) + 2], dx };
-    (*(uint16_t *)((uint8_t *)&(tg) + 2)) = rleSeg;
-  }
-  for (idx = 0; idx < 3; idx = idx + 1) {
-    for (cc = 0; (int)cc < 3; cc = cc + 1) {
-      if (updateFile == false) {
-        farPtr = func_0x0007ffe0(0x4c);
-        slotOfs = idx * 3 + cc;
-        BldGfxNormal[0x135 + slotOfs * 3].seg = (int)((ulong)farPtr >> 0x10);
-        ((far_t far *)(BldGfxNormal + 0x135) + slotOfs * 3)->ofs = (uint16_t)farPtr;
-      }
-      else {
-        segArg = (uint16_t)((ulong)((long)(int)cc * 100) >> 0x10);
-        pixels_00.seg = (uint16_t)((long)(int)cc * 100);
-        pixels_00.ofs = (((stg_tmp_t *)tg)->aptr).seg;
-        pfVar1 = stshRleType2((far_t far *)(&((stg_tmp_t *)tg)->aptr)->ofs,0,idx * 0x41,cc * 100 + 99,idx * 0x41 + 0x40,30,-4);
-        stored = stshStoreFile((uint8_t *)pfVar1,(char)segArg);
-        slotOfs = idx * 3 + cc;
-        BldGfxNormal[0x135 + slotOfs * 3].seg = segArg;
-        ((far_t far *)(BldGfxNormal + 0x135) + slotOfs * 3)->ofs = (uint16_t)stored;
-      }
-      slotOfs = idx * 3 + cc;
-      rleSeg = ((far_t far *)(BldGfxNormal + 0x135) + slotOfs * 3)->ofs;
-      slotOfs = idx * 3 + cc;
-      BldGfxNormal[0x136 + slotOfs * 3].seg =
-           BldGfxNormal[0x135 + slotOfs * 3].seg;
-      ((far_t far *)(BldGfxNormal + 0x136) + slotOfs * 3)->ofs = rleSeg;
-      slotOfs = idx * 3 + cc;
-      rleSeg = BldGfxNormal[0x135 + slotOfs * 3].seg;
-      rleSeg2 = ((far_t far *)(BldGfxNormal + 0x135) + slotOfs * 3)->ofs;
-      slotOfs = idx * 3 + cc;
-      BldGfxNormal[0x137 + slotOfs * 3].seg = rleSeg;
-      ((far_t far *)(BldGfxNormal + 0x137) + slotOfs * 3)->ofs = rleSeg2;
-    }
-  }
-  if (updateFile == false) {
-    BldGfxNormal[0x151] = far_from_u32((uint32_t)(func_0x0007ffe0(0x4c)));
-  }
-  else {
-    stgFreeTmp((stg_tmp_t far *)tg);
-    (*(uint16_t *)((uint8_t *)&(tg))) = grabLbmTR(52);
-    asm { mov word ptr [(tg) + 2], dx };
-    pixels_x00136.seg = 0xa7;
-    pixels_x00136.ofs = (((stg_tmp_t *)tg)->aptr).seg;
-    rleSeg2 = rleSeg;
-    pfVar1 = stshRleType2((far_t far *)(&((stg_tmp_t *)tg)->aptr)->ofs,0,12,206,32,-4,-37);
-    stored = stshStoreFile((uint8_t *)pfVar1,(char)rleSeg2);
-    BldGfxNormal[0x151].seg = rleSeg2;
-    BldGfxNormal[0x151].ofs = (uint16_t)stored;
-    (*(uint16_t *)((uint8_t *)&(tg) + 2)) = rleSeg;
-  }
-  rleSeg = BldGfxNormal[0x151].seg;
   bldGfxSpreadRow(0x70);
-  if (updateFile == false) {
-    BldGfxNormal[0x154] = far_from_u32((uint32_t)(func_0x0007ffe0(0x4c)));
+  if (updateFile) {
+    BLD_NORMAL[0x71][1] = stshStoreFile(stshRleType2(PIXELS(lbm), 0xa7, 0x2d, 0xce, 0x41, -4, -0x25));
+  } else {
+    BLD_NORMAL[0x71][1] = stshAllocStub();
   }
-  else {
-    pixels_x00137.seg = 0xa7;
-    pixels_x00137.ofs = (((stg_tmp_t *)tg)->aptr).seg;
-    pfVar1 = stshRleType2((far_t far *)(&((stg_tmp_t *)tg)->aptr)->ofs,0,45,206,65,-4,-37);
-    stored = stshStoreFile((uint8_t *)pfVar1,(char)rleSeg);
-    BldGfxNormal[0x154].seg = rleSeg;
-    BldGfxNormal[0x154].ofs = (uint16_t)stored;
-  }
-  rleSeg = BldGfxNormal[0x154].seg;
   bldGfxSpreadRow(0x71);
-  if (updateFile == false) {
-    BldGfxNormal[0x157] = far_from_u32((uint32_t)(func_0x0007ffe0(0x4c)));
+  if (updateFile) {
+    BLD_NORMAL[0x72][1] = stshStoreFile(stshRleType2(PIXELS(lbm), 0xa7, 0x4e, 0xce, 0x62, -4, -0x25));
+  } else {
+    BLD_NORMAL[0x72][1] = stshAllocStub();
   }
-  else {
-    pixels_x00138.seg = 0xa7;
-    pixels_x00138.ofs = (((stg_tmp_t *)tg)->aptr).seg;
-    pfVar1 = stshRleType2((far_t far *)(&((stg_tmp_t *)tg)->aptr)->ofs,0,78,206,98,-4,-37);
-    stored = stshStoreFile((uint8_t *)pfVar1,(char)rleSeg);
-    BldGfxNormal[0x157].seg = rleSeg;
-    BldGfxNormal[0x157].ofs = (uint16_t)stored;
-  }
-  rleSeg = BldGfxNormal[0x157].seg;
   bldGfxSpreadRow(0x72);
-  if (updateFile == false) {
-    for (cc = 0; (int)cc < 6; cc = cc + 1) {
-      farPtr = func_0x0007ffe0(0x4c);
-      rleSeg = AnimSeqPtr[1].seg;
-      seqSlot = (uint16_t *)(AnimSeqPtr[1].ofs + cc * 4);
-      seqSlot[1] = (int)((ulong)farPtr >> 0x10);
-      *seqSlot = (int)farPtr;
-      farPtr = func_0x0007ffe0(0x4c);
-      rleSeg = AnimSeqPtr[2].seg;
-      seqSlot = (uint16_t *)(AnimSeqPtr[2].ofs + cc * 4);
-      seqSlot[1] = (int)((ulong)farPtr >> 0x10);
-      *seqSlot = (int)farPtr;
+  if (updateFile) {
+    for (i = 0; i < 6; i++) {
+      FAR_T_AS(void, AnimSeqPtr[1]) = stshStoreFile(stshRleType2(PIXELS(lbm), 0xd, i * 0x21 + 0x14, 0x10, i * 0x21 + 0x20, -0x16, -0x2c));
+      FAR_T_AS(void, AnimSeqPtr[2]) = stshStoreFile(stshRleType2(PIXELS(lbm), 0x5f, i * 0x21 + 0x14, 0x62, i * 0x21 + 0x20, -0x16, -0x2c));
     }
-    farPtr = func_0x0007ffe0(0x4c);
-    rleSeg2 = AnimSeqPtr[1].seg;
-    rleSeg = AnimSeqPtr[1].ofs;
-    *(uint16_t *)(rleSeg + 0x1a) = (int)((ulong)farPtr >> 0x10);
-    *(uint16_t *)(rleSeg + 0x18) = (int)farPtr;
-    farPtr = func_0x0007ffe0(0x4c);
-    rleSeg = (uint16_t)((ulong)farPtr >> 0x10);
-    rleSeg3 = AnimSeqPtr[2].seg;
-    rleSeg2 = AnimSeqPtr[2].ofs;
-    *(uint16_t *)(rleSeg2 + 0x1a) = rleSeg;
-    *(uint16_t *)(rleSeg2 + 0x18) = (int)farPtr;
-  }
-  else {
-    for (cc = 0; (int)cc < 6; cc = cc + 1) {
-      segArg = (uint16_t)((ulong)((long)(int)cc * 0x21) >> 0x10);
-      pixels_x00139.seg = 0xd;
-      pixels_x00139.ofs = (((stg_tmp_t *)tg)->aptr).seg;
-      pfVar1 = stshRleType2((far_t far *)(&((stg_tmp_t *)tg)->aptr)->ofs,0,(int)((long)(int)cc * 0x21) + 0x14,16,cc * 0x21 + 0x20,-22,-44);
-      stored = stshStoreFile((uint8_t *)pfVar1,(char)segArg);
-      rleSeg = AnimSeqPtr[1].seg;
-      seqSlot = (uint16_t *)(AnimSeqPtr[1].ofs + cc * 4);
-      seqSlot[1] = segArg;
-      *seqSlot = (uint16_t)stored;
-      rleSeg = (uint16_t)((ulong)((long)(int)cc * 0x21) >> 0x10);
-      pixels_x00140.seg = 0x5f;
-      pixels_x00140.ofs = (((stg_tmp_t *)tg)->aptr).seg;
-      pfVar1 = stshRleType2((far_t far *)(&((stg_tmp_t *)tg)->aptr)->ofs,0,(int)((long)(int)cc * 0x21) + 0x14,98,cc * 0x21 + 0x20,-22,-44);
-      stored = stshStoreFile((uint8_t *)pfVar1,(char)rleSeg);
-      rleSeg2 = AnimSeqPtr[2].seg;
-      seqSlot = (uint16_t *)(AnimSeqPtr[2].ofs + cc * 4);
-      seqSlot[1] = rleSeg;
-      *seqSlot = (uint16_t)stored;
+    FAR_T_AS(void, AnimSeqPtr[1]) = stshStoreFile(stshRleType2(PIXELS(lbm), 0x2b, 0x14, 0x2e, 0x20, -0x16, -0x2c));
+    FAR_T_AS(void, AnimSeqPtr[2]) = stshStoreFile(stshRleType2(PIXELS(lbm), 0x7d, 0x14, 0x80, 0x20, -0x16, -0x2c));
+    stgFreeTmp(lbm);
+  } else {
+    for (i = 0; i < 6; i++) {
+      FAR_T_AS(void, AnimSeqPtr[1]) = stshAllocStub();
+      FAR_T_AS(void, AnimSeqPtr[2]) = stshAllocStub();
     }
-    pixels_x00141.seg = 0x2b;
-    pixels_x00141.ofs = (((stg_tmp_t *)tg)->aptr).seg;
-    pfVar1 = stshRleType2((far_t far *)(&((stg_tmp_t *)tg)->aptr)->ofs,0,20,46,32,-22,-44);
-    stored = stshStoreFile((uint8_t *)pfVar1,(char)rleSeg);
-    rleSeg3 = AnimSeqPtr[1].seg;
-    rleSeg2 = AnimSeqPtr[1].ofs;
-    *(uint16_t *)(rleSeg2 + 0x1a) = rleSeg;
-    *(uint16_t *)(rleSeg2 + 0x18) = (uint16_t)stored;
-    pixels_x00142.seg = 0x7d;
-    pixels_x00142.ofs = (((stg_tmp_t *)tg)->aptr).seg;
-    pfVar1 = stshRleType2((far_t far *)(&((stg_tmp_t *)tg)->aptr)->ofs,0,20,128,32,-22,-44);
-    stored = stshStoreFile((uint8_t *)pfVar1,(char)rleSeg);
-    rleSeg3 = AnimSeqPtr[2].seg;
-    rleSeg2 = AnimSeqPtr[2].ofs;
-    *(uint16_t *)(rleSeg2 + 0x1a) = rleSeg;
-    *(uint16_t *)(rleSeg2 + 0x18) = (uint16_t)stored;
-    stgFreeTmp((stg_tmp_t far *)tg);
+    FAR_T_AS(void, AnimSeqPtr[1]) = stshAllocStub();
+    FAR_T_AS(void, AnimSeqPtr[2]) = stshAllocStub();
   }
-  builtin_memcpy((uint8_t *)0xd528 + 0x153,"\x02\x02\x02\x03\x03\x03",6);
-  if (updateFile == false) {
-    BldGfxNormal[0x15a] = far_from_u32((uint32_t)(func_0x0007ffe0(0x4c)));
-    BldGfxNormal[0x15d] = far_from_u32((uint32_t)(func_0x0007ffe0(0x4c)));
-    BldGfxNormal[0x160] = far_from_u32((uint32_t)(func_0x0007ffe0(0x4c)));
-    BldGfxRuin[0x15a] = far_from_u32((uint32_t)(func_0x0007ffe0(0x4c)));
-    BldGfxRuin[0x15d] = far_from_u32((uint32_t)(func_0x0007ffe0(0x4c)));
-    BldGfxRuin[0x160] = far_from_u32((uint32_t)(func_0x0007ffe0(0x4c)));
+  BLD_FLAGS[0x71][0] = 2;
+  BLD_FLAGS[0x71][1] = 2;
+  BLD_FLAGS[0x71][2] = 2;
+  BLD_FLAGS[0x72][0] = 3;
+  BLD_FLAGS[0x72][1] = 3;
+  BLD_FLAGS[0x72][2] = 3;
+  row = 0x73;
+  if (updateFile) {
+    lbm = grabLbmTR(0x134);
+    BLD_NORMAL[row][1] = stshStoreFile(stshRleType2(PIXELS(lbm), 2, 0x56, 0x55, 0xb4, -2, 0x26));
+    BLD_NORMAL[row + 1][1] = stshStoreFile(stshRleType2(PIXELS(lbm), 0x6c, 0x56, 0xbf, 0xb4, -2, 0x26));
+    BLD_NORMAL[row + 2][1] = stshStoreFile(stshRleType2(PIXELS(lbm), 0xd0, 0x56, 0x12a, 0xb4, 0, 0x26));
+    stgFreeTmp(lbm);
+    lbm = grabLbmTR(0x135);
+    BLD_RUIN[row][1] = stshStoreFile(stshRleType2(PIXELS(lbm), 2, 0x56, 0x55, 0xb4, -2, 0x26));
+    BLD_RUIN[row + 1][1] = stshStoreFile(stshRleType2(PIXELS(lbm), 0x6c, 0x56, 0xbf, 0xb4, -2, 0x26));
+    BLD_RUIN[row + 2][1] = stshStoreFile(stshRleType2(PIXELS(lbm), 0xd0, 0x56, 0x12a, 0xb4, 0, 0x26));
+    stgFreeTmp(lbm);
+  } else {
+    BLD_NORMAL[row][1] = stshAllocStub();
+    BLD_NORMAL[row + 1][1] = stshAllocStub();
+    BLD_NORMAL[row + 2][1] = stshAllocStub();
+    BLD_RUIN[row][1] = stshAllocStub();
+    BLD_RUIN[row + 1][1] = stshAllocStub();
+    BLD_RUIN[row + 2][1] = stshAllocStub();
   }
-  else {
-    lbmTmp = grabLbmTR(308);
-    pixels_x00143.seg = 2;
-    pixels_x00143.ofs = (lbmTmp->aptr).seg;
-    rleSeg2 = rleSeg;
-    pfVar1 = stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,86,85,180,-2,38);
-    asm { mov rleSeg2,dx };
-    BldGfxNormal[0x15a] = stsh_store(MK_FP((uint16_t)(char)rleSeg2,pfVar1));
-    pixels_x00144.seg = 0x6c;
-    pixels_x00144.ofs = (lbmTmp->aptr).seg;
-    pfVar1 = stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,86,191,180,-2,38);
-    asm { mov rleSeg3,dx };
-    BldGfxNormal[0x15d] = stsh_store(MK_FP((uint16_t)(char)rleSeg3,pfVar1));
-    pixels_x00145.seg = 0xd0;
-    pixels_x00145.ofs = (lbmTmp->aptr).seg;
-    pfVar1 = stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,86,298,180,0,38);
-    asm { mov rleSeg2,dx };
-    BldGfxNormal[0x160] = stsh_store(MK_FP((uint16_t)(char)rleSeg2,pfVar1));
-    stgFreeTmp(lbmTmp);
-    (*(uint16_t *)((uint8_t *)&(tg))) = grabLbmTR(309);
-    asm { mov word ptr [(tg) + 2], dx };
-    pixels_x00146.seg = 2;
-    pixels_x00146.ofs = (((stg_tmp_t *)tg)->aptr).seg;
-    rleSeg = (*(uint16_t *)((uint8_t *)&(tg) + 2));
-    pfVar1 = stshRleType2((far_t far *)(&((stg_tmp_t *)tg)->aptr)->ofs,0,86,85,180,-2,38);
-    asm { mov rleSeg,dx };
-    BldGfxRuin[0x15a] = stsh_store(MK_FP((uint16_t)(char)rleSeg,pfVar1));
-    pixels_x00147.seg = 0x6c;
-    pixels_x00147.ofs = (((stg_tmp_t *)tg)->aptr).seg;
-    pfVar1 = stshRleType2((far_t far *)(&((stg_tmp_t *)tg)->aptr)->ofs,0,86,191,180,-2,38);
-    asm { mov rleSeg2,dx };
-    BldGfxRuin[0x15d] = stsh_store(MK_FP((uint16_t)(char)rleSeg2,pfVar1));
-    pixels_x00148.seg = 0xd0;
-    pixels_x00148.ofs = (((stg_tmp_t *)tg)->aptr).seg;
-    pfVar1 = stshRleType2((far_t far *)(&((stg_tmp_t *)tg)->aptr)->ofs,0,86,298,180,0,38);
-    asm { mov rleSeg,dx };
-    BldGfxRuin[0x160] = stsh_store(MK_FP((uint16_t)(char)rleSeg,pfVar1));
-    stgFreeTmp((stg_tmp_t far *)tg);
+  bldGfxSpread3Rows(row);
+  row = 0x76;
+  if (updateFile) {
+    lbm = grabLbmTR(0x1d3);
+    BLD_NORMAL[row][1] = stshStoreFile(stshRleType2(PIXELS(lbm), 4, 0x4a, 0x5b, 0xb4, -3, 0x32));
+    BLD_NORMAL[row + 1][1] = stshStoreFile(stshRleType2(PIXELS(lbm), 0x6e, 0x4a, 0xc3, 0xb4, -3, 0x32));
+    BLD_NORMAL[row + 2][1] = stshStoreFile(stshRleType2(PIXELS(lbm), 0xcc, 0x4a, 0x12b, 0xb4, 3, 0x32));
+    stgFreeTmp(lbm);
+    lbm = grabLbmTR(0x1d4);
+    BLD_RUIN[row][1] = stshStoreFile(stshRleType2(PIXELS(lbm), 4, 0x4a, 0x5b, 0xb4, -3, 0x32));
+    BLD_RUIN[row + 1][1] = stshStoreFile(stshRleType2(PIXELS(lbm), 0x6e, 0x4a, 0xc3, 0xb4, -3, 0x32));
+    BLD_RUIN[row + 2][1] = stshStoreFile(stshRleType2(PIXELS(lbm), 0xcc, 0x4a, 0x12b, 0xb4, 3, 0x32));
+    stgFreeTmp(lbm);
+  } else {
+    BLD_NORMAL[row][1] = stshAllocStub();
+    BLD_NORMAL[row + 1][1] = stshAllocStub();
+    BLD_NORMAL[row + 2][1] = stshAllocStub();
+    BLD_RUIN[row][1] = stshAllocStub();
+    BLD_RUIN[row + 1][1] = stshAllocStub();
+    BLD_RUIN[row + 2][1] = stshAllocStub();
   }
-  bldGfxSpread3Rows(0x73);
-  if (updateFile == false) {
-    BldGfxNormal[0x163] = far_from_u32((uint32_t)(func_0x0007ffe0(0x4c)));
-    BldGfxNormal[0x166] = far_from_u32((uint32_t)(func_0x0007ffe0(0x4c)));
-    BldGfxNormal[0x169] = far_from_u32((uint32_t)(func_0x0007ffe0(0x4c)));
-    BldGfxRuin[0x163] = far_from_u32((uint32_t)(func_0x0007ffe0(0x4c)));
-    BldGfxRuin[0x166] = far_from_u32((uint32_t)(func_0x0007ffe0(0x4c)));
-    BldGfxRuin[0x169] = far_from_u32((uint32_t)(func_0x0007ffe0(0x4c)));
+  bldGfxSpread3Rows(row);
+  bldGfxCopy3Rows(0x76, 0x79);
+  bldGfxCopy3Rows(0x73, 0x7c);
+  bldGfxCopy3Rows(0x76, 0x7f);
+  row = 0x82;
+  if (updateFile) {
+    lbm = grabLbmTR(0x201);
+    BLD_NORMAL[row][0] = stshStoreFile(stshRleType2(PIXELS(lbm), 2, 0x46, 0x56, 0xb4, 0, 0x34));
+    BLD_NORMAL[row][1] = stshStoreFile(stshRleType2(PIXELS(lbm), 0x6c, 0x46, 0xbf, 0xb4, 0, 0x34));
+    BLD_NORMAL[row][2] = stshStoreFile(stshRleType2(PIXELS(lbm), 0xd7, 0x46, 0x12a, 0xb4, 0, 0x34));
+    stgFreeTmp(lbm);
+    lbm = grabLbmTR(0x202);
+    BLD_RUIN[row][0] = stshStoreFile(stshRleType2(PIXELS(lbm), 2, 0x46, 0x56, 0xb4, 0, 0x34));
+    BLD_RUIN[row][1] = stshStoreFile(stshRleType2(PIXELS(lbm), 0x6c, 0x46, 0xbf, 0xb4, 0, 0x34));
+    BLD_RUIN[row][2] = stshStoreFile(stshRleType2(PIXELS(lbm), 0xd7, 0x46, 0x12a, 0xb4, 0, 0x34));
+    stgFreeTmp(lbm);
+  } else {
+    BLD_NORMAL[row][0] = stshAllocStub();
+    BLD_NORMAL[row][1] = stshAllocStub();
+    BLD_NORMAL[row][2] = stshAllocStub();
+    BLD_RUIN[row][0] = stshAllocStub();
+    BLD_RUIN[row][1] = stshAllocStub();
+    BLD_RUIN[row][2] = stshAllocStub();
   }
-  else {
-    lbmTmp = grabLbmTR(467);
-    pixels_x00149.seg = 4;
-    pixels_x00149.ofs = (lbmTmp->aptr).seg;
-    rleSeg = rleSeg2;
-    pfVar1 = stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,74,91,180,-3,50);
-    asm { mov rleSeg,dx };
-    BldGfxNormal[0x163] = stsh_store(MK_FP((uint16_t)(char)rleSeg,pfVar1));
-    pixels_x00150.seg = 0x6e;
-    pixels_x00150.ofs = (lbmTmp->aptr).seg;
-    pfVar1 = stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,74,195,180,-3,50);
-    asm { mov rleSeg3,dx };
-    BldGfxNormal[0x166] = stsh_store(MK_FP((uint16_t)(char)rleSeg3,pfVar1));
-    pixels_x00151.seg = 0xcc;
-    pixels_x00151.ofs = (lbmTmp->aptr).seg;
-    pfVar1 = stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,74,299,180,3,50);
-    asm { mov rleSeg,dx };
-    BldGfxNormal[0x169] = stsh_store(MK_FP((uint16_t)(char)rleSeg,pfVar1));
-    stgFreeTmp(lbmTmp);
-    (*(uint16_t *)((uint8_t *)&(tg))) = grabLbmTR(468);
-    asm { mov word ptr [(tg) + 2], dx };
-    pixels_x00152.seg = 4;
-    pixels_x00152.ofs = (((stg_tmp_t *)tg)->aptr).seg;
-    rleSeg = (*(uint16_t *)((uint8_t *)&(tg) + 2));
-    pfVar1 = stshRleType2((far_t far *)(&((stg_tmp_t *)tg)->aptr)->ofs,0,74,91,180,-3,50);
-    asm { mov rleSeg,dx };
-    BldGfxRuin[0x163] = stsh_store(MK_FP((uint16_t)(char)rleSeg,pfVar1));
-    pixels_x00153.seg = 0x6e;
-    pixels_x00153.ofs = (((stg_tmp_t *)tg)->aptr).seg;
-    pfVar1 = stshRleType2((far_t far *)(&((stg_tmp_t *)tg)->aptr)->ofs,0,74,195,180,-3,50);
-    asm { mov rleSeg2,dx };
-    BldGfxRuin[0x166] = stsh_store(MK_FP((uint16_t)(char)rleSeg2,pfVar1));
-    pixels_x00154.seg = 0xcc;
-    pixels_x00154.ofs = (((stg_tmp_t *)tg)->aptr).seg;
-    pfVar1 = stshRleType2((far_t far *)(&((stg_tmp_t *)tg)->aptr)->ofs,0,74,299,180,3,50);
-    asm { mov rleSeg,dx };
-    BldGfxRuin[0x169] = stsh_store(MK_FP((uint16_t)(char)rleSeg,pfVar1));
-    stgFreeTmp((stg_tmp_t far *)tg);
+  row = 0x83;
+  if (updateFile) {
+    lbm = grabLbmTR(0x205);
+    BLD_NORMAL[row][0] = stshStoreFile(stshRleType2(PIXELS(lbm), 2, 0x46, 0x56, 0xb4, 0, 0x34));
+    BLD_NORMAL[row][1] = stshStoreFile(stshRleType2(PIXELS(lbm), 0x6c, 0x46, 0xbf, 0xb4, 0, 0x34));
+    BLD_NORMAL[row][2] = stshStoreFile(stshRleType2(PIXELS(lbm), 0xd7, 0x46, 0x12a, 0xb4, 0, 0x34));
+    stgFreeTmp(lbm);
+    lbm = grabLbmTR(0x206);
+    BLD_RUIN[row][0] = stshStoreFile(stshRleType2(PIXELS(lbm), 2, 0x46, 0x56, 0xb4, 0, 0x34));
+    BLD_RUIN[row][1] = stshStoreFile(stshRleType2(PIXELS(lbm), 0x6c, 0x46, 0xbf, 0xb4, 0, 0x34));
+    BLD_RUIN[row][2] = stshStoreFile(stshRleType2(PIXELS(lbm), 0xd7, 0x46, 0x12a, 0xb4, 0, 0x34));
+    stgFreeTmp(lbm);
+  } else {
+    BLD_NORMAL[row][0] = stshAllocStub();
+    BLD_NORMAL[row][1] = stshAllocStub();
+    BLD_NORMAL[row][2] = stshAllocStub();
+    BLD_RUIN[row][0] = stshAllocStub();
+    BLD_RUIN[row][1] = stshAllocStub();
+    BLD_RUIN[row][2] = stshAllocStub();
   }
-  bldGfxSpread3Rows(0x76);
-  bldGfxCopy3Rows(0x76,0x79,0x79);
-  bldGfxCopy3Rows(0x73,0x7c,0x7c);
-  bldGfxCopy3Rows(0x76,0x7f,0x7f);
-  if (updateFile == false) {
-    BldGfxNormal[0x186] = far_from_u32((uint32_t)(func_0x0007ffe0(0x4c)));
-    BldGfxNormal[0x187] = far_from_u32((uint32_t)(func_0x0007ffe0(0x4c)));
-    BldGfxNormal[0x188] = far_from_u32((uint32_t)(func_0x0007ffe0(0x4c)));
-    BldGfxRuin[0x186] = far_from_u32((uint32_t)(func_0x0007ffe0(0x4c)));
-    BldGfxRuin[0x187] = far_from_u32((uint32_t)(func_0x0007ffe0(0x4c)));
-    BldGfxRuin[0x188] = far_from_u32((uint32_t)(func_0x0007ffe0(0x4c)));
-    BldGfxNormal[0x189] = far_from_u32((uint32_t)(func_0x0007ffe0(0x4c)));
-    BldGfxNormal[0x18a] = far_from_u32((uint32_t)(func_0x0007ffe0(0x4c)));
-    BldGfxNormal[0x18b] = far_from_u32((uint32_t)(func_0x0007ffe0(0x4c)));
-    BldGfxRuin[0x189] = far_from_u32((uint32_t)(func_0x0007ffe0(0x4c)));
-    BldGfxRuin[0x18a] = far_from_u32((uint32_t)(func_0x0007ffe0(0x4c)));
-    BldGfxRuin[0x18b] = far_from_u32((uint32_t)(func_0x0007ffe0(0x4c)));
-    BldGfxNormal[0x18d] = far_from_u32((uint32_t)(func_0x0007ffe0(0x4c)));
-    BldGfxRuin[0x18e] = far_from_u32((uint32_t)(func_0x0007ffe0(0x4c)));
-    BldGfxNormal[0x18e] = BldGfxNormal[0x18d];
-    BldGfxNormal[0x18c] = BldGfxNormal[0x18d];
-    BldGfxRuin[0x18c] = BldGfxRuin[0x18e];
-    BldGfxRuin[0x18d] = BldGfxRuin[0x18e];
-    BldGfxNormal[399] = far_from_u32((uint32_t)(func_0x0007ffe0(0x4c)));
-    BldGfxNormal[400] = far_from_u32((uint32_t)(func_0x0007ffe0(0x4c)));
-    BldGfxNormal[0x191] = far_from_u32((uint32_t)(func_0x0007ffe0(0x4c)));
-    BldGfxRuin[399] = far_from_u32((uint32_t)(func_0x0007ffe0(0x4c)));
-    BldGfxRuin[400] = far_from_u32((uint32_t)(func_0x0007ffe0(0x4c)));
-    BldGfxRuin[0x191] = far_from_u32((uint32_t)(func_0x0007ffe0(0x4c)));
-    BldGfxNormal[0x193] = far_from_u32((uint32_t)(func_0x0007ffe0(0x4c)));
-    BldGfxRuin[0x194] = far_from_u32((uint32_t)(func_0x0007ffe0(0x4c)));
-    BldGfxNormal[0x194] = BldGfxNormal[0x193];
-    BldGfxNormal[0x192] = BldGfxNormal[0x193];
-    BldGfxRuin[0x192] = BldGfxRuin[0x194];
-    BldGfxRuin[0x193] = BldGfxRuin[0x194];
-    BldGfxNormal[0x196] = far_from_u32((uint32_t)(func_0x0007ffe0(0x4c)));
-    BldGfxRuin[0x197] = far_from_u32((uint32_t)(func_0x0007ffe0(0x4c)));
-    BldGfxNormal[0x197] = BldGfxNormal[0x196];
-    BldGfxNormal[0x195] = BldGfxNormal[0x196];
-    BldGfxRuin[0x195] = BldGfxRuin[0x197];
-    BldGfxRuin[0x196] = BldGfxRuin[0x197];
-    for (cc = 0; (int)cc < 5; cc = cc + 1) {
-      farPtr = func_0x0007ffe0(0x4c);
-      rleSeg = AnimSeqPtr[0].seg;
-      seqSlot = (uint16_t *)(AnimSeqPtr[0].ofs + cc * 4);
-      seqSlot[1] = (int)((ulong)farPtr >> 0x10);
-      *seqSlot = (int)farPtr;
+  row = 0x84;
+  if (updateFile) {
+    lbm = grabLbmTR(0x20d);
+    BLD_NORMAL[row][1] = stshStoreFile(stshRleType2(PIXELS(lbm), 0x6c, 0x46, 0xbf, 0xb4, 0, 0x34));
+    stgFreeTmp(lbm);
+    lbm = grabLbmTR(0x20e);
+    BLD_RUIN[row][1] = stshStoreFile(stshRleType2(PIXELS(lbm), 0x6c, 0x46, 0xbf, 0xb4, 0, 0x34));
+    stgFreeTmp(lbm);
+  } else {
+    BLD_NORMAL[row][1] = stshAllocStub();
+    BLD_RUIN[row][1] = stshAllocStub();
+  }
+  BLD_NORMAL[row][0] = BLD_NORMAL[row][1];
+  BLD_NORMAL[row][2] = BLD_NORMAL[row][1];
+  BLD_RUIN[row][0] = BLD_RUIN[row][1];
+  BLD_RUIN[row][2] = BLD_RUIN[row][1];
+  row = 0x85;
+  if (updateFile) {
+    lbm = grabLbmTR(0x203);
+    BLD_NORMAL[row][0] = stshStoreFile(stshRleType2(PIXELS(lbm), 2, 0x46, 0x56, 0xb4, 0, 0x34));
+    BLD_NORMAL[row][1] = stshStoreFile(stshRleType2(PIXELS(lbm), 0x6c, 0x46, 0xbf, 0xb4, 0, 0x34));
+    BLD_NORMAL[row][2] = stshStoreFile(stshRleType2(PIXELS(lbm), 0xd7, 0x46, 0x12a, 0xb4, 0, 0x34));
+    stgFreeTmp(lbm);
+    lbm = grabLbmTR(0x204);
+    BLD_RUIN[row][0] = stshStoreFile(stshRleType2(PIXELS(lbm), 2, 0x46, 0x56, 0xb4, 0, 0x34));
+    BLD_RUIN[row][1] = stshStoreFile(stshRleType2(PIXELS(lbm), 0x6c, 0x46, 0xbf, 0xb4, 0, 0x34));
+    BLD_RUIN[row][2] = stshStoreFile(stshRleType2(PIXELS(lbm), 0xd7, 0x46, 0x12a, 0xb4, 0, 0x34));
+    stgFreeTmp(lbm);
+  } else {
+    BLD_NORMAL[row][0] = stshAllocStub();
+    BLD_NORMAL[row][1] = stshAllocStub();
+    BLD_NORMAL[row][2] = stshAllocStub();
+    BLD_RUIN[row][0] = stshAllocStub();
+    BLD_RUIN[row][1] = stshAllocStub();
+    BLD_RUIN[row][2] = stshAllocStub();
+  }
+  row = 0x86;
+  if (updateFile) {
+    lbm = grabLbmTR(0x207);
+    BLD_NORMAL[row][1] = stshStoreFile(stshRleType2(PIXELS(lbm), 0x6c, 0x46, 0xbf, 0xb4, 0, 0x34));
+    stgFreeTmp(lbm);
+    lbm = grabLbmTR(0x208);
+    BLD_RUIN[row][1] = stshStoreFile(stshRleType2(PIXELS(lbm), 0x6c, 0x46, 0xbf, 0xb4, 0, 0x34));
+    stgFreeTmp(lbm);
+  } else {
+    BLD_NORMAL[row][1] = stshAllocStub();
+    BLD_RUIN[row][1] = stshAllocStub();
+  }
+  BLD_NORMAL[row][0] = BLD_NORMAL[row][1];
+  BLD_NORMAL[row][2] = BLD_NORMAL[row][1];
+  BLD_RUIN[row][0] = BLD_RUIN[row][1];
+  BLD_RUIN[row][2] = BLD_RUIN[row][1];
+  row = 0x87;
+  if (updateFile) {
+    lbm = grabLbmTR(0x209);
+    BLD_NORMAL[row][1] = stshStoreFile(stshRleType2(PIXELS(lbm), 0x6c, 0x46, 0xbf, 0xb4, 0, 0x34));
+    stgFreeTmp(lbm);
+    lbm = grabLbmTR(0x20a);
+    BLD_RUIN[row][1] = stshStoreFile(stshRleType2(PIXELS(lbm), 0x6c, 0x46, 0xbf, 0xb4, 0, 0x34));
+    stgFreeTmp(lbm);
+  } else {
+    BLD_NORMAL[row][1] = stshAllocStub();
+    BLD_RUIN[row][1] = stshAllocStub();
+  }
+  BLD_NORMAL[row][0] = BLD_NORMAL[row][1];
+  BLD_NORMAL[row][2] = BLD_NORMAL[row][1];
+  BLD_RUIN[row][0] = BLD_RUIN[row][1];
+  BLD_RUIN[row][2] = BLD_RUIN[row][1];
+  row = 0x88;
+  if (updateFile) {
+    lbm = grabLbmTR(0x20b);
+    for (i = 0; i < 5; i++) {
+      FAR_T_AS(void, AnimSeqPtr[0]) = stshStoreFile(stshRleType2(PIXELS(lbm), i * 0x22 + 0x50, 0x27, i * 0x22 + 0x68, 0x3a, -0x44, 0x16));
     }
-    BldGfxNormal[0x199] = far_from_u32((uint32_t)(func_0x0007ffe0(0x4c)));
-    BldGfxRuin[0x199] = far_from_u32((uint32_t)(func_0x0007ffe0(0x4c)));
-  }
-  else {
-    lbmTmp = grabLbmTR(513);
-    pixels_x00155.seg = 2;
-    pixels_x00155.ofs = (lbmTmp->aptr).seg;
-    rleSeg = rleSeg2;
-    pfVar1 = stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,70,86,180,0,52);
-    asm { mov rleSeg,dx };
-    BldGfxNormal[0x186] = stsh_store(MK_FP((uint16_t)(char)rleSeg,pfVar1));
-    pixels_x00156.seg = 0x6c;
-    pixels_x00156.ofs = (lbmTmp->aptr).seg;
-    pfVar1 = stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,70,191,180,0,52);
-    asm { mov rleSeg3,dx };
-    BldGfxNormal[0x187] = stsh_store(MK_FP((uint16_t)(char)rleSeg3,pfVar1));
-    pixels_x00157.seg = 0xd7;
-    pixels_x00157.ofs = (lbmTmp->aptr).seg;
-    pfVar1 = stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,70,298,180,0,52);
-    asm { mov rleSeg,dx };
-    BldGfxNormal[0x188] = stsh_store(MK_FP((uint16_t)(char)rleSeg,pfVar1));
-    stgFreeTmp(lbmTmp);
-    lbmTmp = grabLbmTR(514);
-    pixels_x00158.seg = 2;
-    pixels_x00158.ofs = (lbmTmp->aptr).seg;
-    rleSeg = rleSeg3;
-    pfVar1 = stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,70,86,180,0,52);
-    asm { mov rleSeg,dx };
-    BldGfxRuin[0x186] = stsh_store(MK_FP((uint16_t)(char)rleSeg,pfVar1));
-    pixels_x00159.seg = 0x6c;
-    pixels_x00159.ofs = (lbmTmp->aptr).seg;
-    pfVar1 = stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,70,191,180,0,52);
-    asm { mov rleSeg2,dx };
-    BldGfxRuin[0x187] = stsh_store(MK_FP((uint16_t)(char)rleSeg2,pfVar1));
-    pixels_x00160.seg = 0xd7;
-    pixels_x00160.ofs = (lbmTmp->aptr).seg;
-    pfVar1 = stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,70,298,180,0,52);
-    asm { mov rleSeg,dx };
-    BldGfxRuin[0x188] = stsh_store(MK_FP((uint16_t)(char)rleSeg,pfVar1));
-    stgFreeTmp(lbmTmp);
-    lbmTmp = grabLbmTR(517);
-    pixels_x00161.seg = 2;
-    pixels_x00161.ofs = (lbmTmp->aptr).seg;
-    rleSeg = rleSeg2;
-    pfVar1 = stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,70,86,180,0,52);
-    asm { mov rleSeg,dx };
-    BldGfxNormal[0x189] = stsh_store(MK_FP((uint16_t)(char)rleSeg,pfVar1));
-    pixels_x00162.seg = 0x6c;
-    pixels_x00162.ofs = (lbmTmp->aptr).seg;
-    pfVar1 = stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,70,191,180,0,52);
-    asm { mov rleSeg3,dx };
-    BldGfxNormal[0x18a] = stsh_store(MK_FP((uint16_t)(char)rleSeg3,pfVar1));
-    pixels_x00163.seg = 0xd7;
-    pixels_x00163.ofs = (lbmTmp->aptr).seg;
-    pfVar1 = stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,70,298,180,0,52);
-    asm { mov rleSeg,dx };
-    BldGfxNormal[0x18b] = stsh_store(MK_FP((uint16_t)(char)rleSeg,pfVar1));
-    stgFreeTmp(lbmTmp);
-    lbmTmp = grabLbmTR(518);
-    pixels_x00164.seg = 2;
-    pixels_x00164.ofs = (lbmTmp->aptr).seg;
-    rleSeg = rleSeg3;
-    pfVar1 = stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,70,86,180,0,52);
-    asm { mov rleSeg,dx };
-    BldGfxRuin[0x189] = stsh_store(MK_FP((uint16_t)(char)rleSeg,pfVar1));
-    pixels_x00165.seg = 0x6c;
-    pixels_x00165.ofs = (lbmTmp->aptr).seg;
-    pfVar1 = stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,70,191,180,0,52);
-    asm { mov rleSeg2,dx };
-    BldGfxRuin[0x18a] = stsh_store(MK_FP((uint16_t)(char)rleSeg2,pfVar1));
-    pixels_x00166.seg = 0xd7;
-    pixels_x00166.ofs = (lbmTmp->aptr).seg;
-    pfVar1 = stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,70,298,180,0,52);
-    asm { mov rleSeg,dx };
-    BldGfxRuin[0x18b] = stsh_store(MK_FP((uint16_t)(char)rleSeg,pfVar1));
-    stgFreeTmp(lbmTmp);
-    lbmTmp = grabLbmTR(525);
-    pixels_x00167.seg = 0x6c;
-    pixels_x00167.ofs = (lbmTmp->aptr).seg;
-    rleSeg = rleSeg2;
-    pfVar1 = stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,70,191,180,0,52);
-    asm { mov rleSeg,dx };
-    BldGfxNormal[0x18d] = stsh_store(MK_FP((uint16_t)(char)rleSeg,pfVar1));
-    stgFreeTmp(lbmTmp);
-    lbmTmp = grabLbmTR(526);
-    pixels_x00168.seg = 0x6c;
-    pixels_x00168.ofs = (lbmTmp->aptr).seg;
-    rleSeg = rleSeg3;
-    pfVar1 = stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,70,191,180,0,52);
-    asm { mov rleSeg,dx };
-    BldGfxRuin[0x18d] = stsh_store(MK_FP((uint16_t)(char)rleSeg,pfVar1));
-    stgFreeTmp(lbmTmp);
-    rleSeg = BldGfxRuin[0x18d].seg;
-    BldGfxRuin[0x18c].ofs = BldGfxRuin[0x18d].ofs;
-    BldGfxRuin[0x18c].seg = BldGfxRuin[0x18d].seg;
-    BldGfxRuin[0x18e].ofs = BldGfxRuin[0x18d].ofs;
-    BldGfxRuin[0x18e].seg = BldGfxRuin[0x18d].seg;
-    BldGfxNormal[0x18c].ofs = BldGfxNormal[0x18d].ofs;
-    BldGfxNormal[0x18c].seg = BldGfxNormal[0x18d].seg;
-    BldGfxNormal[0x18e].ofs = BldGfxNormal[0x18d].ofs;
-    BldGfxNormal[0x18e].seg = BldGfxNormal[0x18d].seg;
-    lbmTmp = grabLbmTR(515);
-    pixels_x00169.seg = 2;
-    pixels_x00169.ofs = (lbmTmp->aptr).seg;
-    rleSeg2 = rleSeg;
-    pfVar1 = stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,70,86,180,0,52);
-    asm { mov rleSeg2,dx };
-    BldGfxNormal[399] = stsh_store(MK_FP((uint16_t)(char)rleSeg2,pfVar1));
-    pixels_x00170.seg = 0x6c;
-    pixels_x00170.ofs = (lbmTmp->aptr).seg;
-    pfVar1 = stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,70,191,180,0,52);
-    asm { mov rleSeg3,dx };
-    BldGfxNormal[400] = stsh_store(MK_FP((uint16_t)(char)rleSeg3,pfVar1));
-    pixels_x00171.seg = 0xd7;
-    pixels_x00171.ofs = (lbmTmp->aptr).seg;
-    pfVar1 = stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,70,298,180,0,52);
-    asm { mov rleSeg2,dx };
-    BldGfxNormal[0x191] = stsh_store(MK_FP((uint16_t)(char)rleSeg2,pfVar1));
-    stgFreeTmp(lbmTmp);
-    lbmTmp = grabLbmTR(516);
-    pixels_x00172.seg = 2;
-    pixels_x00172.ofs = (lbmTmp->aptr).seg;
-    rleSeg = rleSeg3;
-    pfVar1 = stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,70,86,180,0,52);
-    asm { mov rleSeg,dx };
-    BldGfxRuin[399] = stsh_store(MK_FP((uint16_t)(char)rleSeg,pfVar1));
-    pixels_x00173.seg = 0x6c;
-    pixels_x00173.ofs = (lbmTmp->aptr).seg;
-    pfVar1 = stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,70,191,180,0,52);
-    asm { mov rleSeg2,dx };
-    BldGfxRuin[400] = stsh_store(MK_FP((uint16_t)(char)rleSeg2,pfVar1));
-    pixels_x00174.seg = 0xd7;
-    pixels_x00174.ofs = (lbmTmp->aptr).seg;
-    pfVar1 = stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,70,298,180,0,52);
-    asm { mov rleSeg,dx };
-    BldGfxRuin[0x191] = stsh_store(MK_FP((uint16_t)(char)rleSeg,pfVar1));
-    stgFreeTmp(lbmTmp);
-    lbmTmp = grabLbmTR(519);
-    pixels_x00175.seg = 0x6c;
-    pixels_x00175.ofs = (lbmTmp->aptr).seg;
-    rleSeg = rleSeg2;
-    pfVar1 = stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,70,191,180,0,52);
-    asm { mov rleSeg,dx };
-    BldGfxNormal[0x193] = stsh_store(MK_FP((uint16_t)(char)rleSeg,pfVar1));
-    stgFreeTmp(lbmTmp);
-    lbmTmp = grabLbmTR(520);
-    pixels_x00176.seg = 0x6c;
-    pixels_x00176.ofs = (lbmTmp->aptr).seg;
-    rleSeg = rleSeg3;
-    pfVar1 = stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,70,191,180,0,52);
-    asm { mov rleSeg,dx };
-    BldGfxRuin[0x193] = stsh_store(MK_FP((uint16_t)(char)rleSeg,pfVar1));
-    stgFreeTmp(lbmTmp);
-    rleSeg = BldGfxRuin[0x193].seg;
-    BldGfxRuin[0x192].ofs = BldGfxRuin[0x193].ofs;
-    BldGfxRuin[0x192].seg = BldGfxRuin[0x193].seg;
-    BldGfxRuin[0x194].ofs = BldGfxRuin[0x193].ofs;
-    BldGfxRuin[0x194].seg = BldGfxRuin[0x193].seg;
-    BldGfxNormal[0x192].ofs = BldGfxNormal[0x193].ofs;
-    BldGfxNormal[0x192].seg = BldGfxNormal[0x193].seg;
-    BldGfxNormal[0x194].ofs = BldGfxNormal[0x193].ofs;
-    BldGfxNormal[0x194].seg = BldGfxNormal[0x193].seg;
-    lbmTmp = grabLbmTR(521);
-    pixels_x00177.seg = 0x6c;
-    pixels_x00177.ofs = (lbmTmp->aptr).seg;
-    rleSeg2 = rleSeg;
-    pfVar1 = stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,70,191,180,0,52);
-    asm { mov rleSeg2,dx };
-    BldGfxNormal[0x196] = stsh_store(MK_FP((uint16_t)(char)rleSeg2,pfVar1));
-    stgFreeTmp(lbmTmp);
-    lbmTmp = grabLbmTR(522);
-    pixels_x00178.seg = 0x6c;
-    pixels_x00178.ofs = (lbmTmp->aptr).seg;
-    rleSeg = rleSeg3;
-    pfVar1 = stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,70,191,180,0,52);
-    asm { mov rleSeg,dx };
-    BldGfxRuin[0x196] = stsh_store(MK_FP((uint16_t)(char)rleSeg,pfVar1));
-    stgFreeTmp(lbmTmp);
-    rleSeg = BldGfxRuin[0x196].seg;
-    BldGfxRuin[0x195].ofs = BldGfxRuin[0x196].ofs;
-    BldGfxRuin[0x195].seg = BldGfxRuin[0x196].seg;
-    BldGfxRuin[0x197].ofs = BldGfxRuin[0x196].ofs;
-    BldGfxRuin[0x197].seg = BldGfxRuin[0x196].seg;
-    BldGfxNormal[0x195].ofs = BldGfxNormal[0x196].ofs;
-    BldGfxNormal[0x195].seg = BldGfxNormal[0x196].seg;
-    BldGfxNormal[0x197].ofs = BldGfxNormal[0x196].ofs;
-    BldGfxNormal[0x197].seg = BldGfxNormal[0x196].seg;
-    lbmTmp = grabLbmTR(523);
-    rleSeg2 = rleSeg;
-    for (cc = 0; (int)cc < 5; cc = cc + 1) {
-      rleSeg2 = (uint16_t)((ulong)((long)(int)cc * 0x22) >> 0x10);
-      pixels_x00179.seg = (int)((long)(int)cc * 0x22) + 0x50;
-      pixels_x00179.ofs = (lbmTmp->aptr).seg;
-      pfVar1 = stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,39,cc * 0x22 + 0x68,58,-68,22);
-      stored = stshStoreFile((uint8_t *)pfVar1,(char)rleSeg2);
-      rleSeg3 = AnimSeqPtr[0].seg;
-      seqSlot = (uint16_t *)(AnimSeqPtr[0].ofs + cc * 4);
-      seqSlot[1] = rleSeg2;
-      *seqSlot = (uint16_t)stored;
+    BLD_NORMAL[row][1] = stshStoreFile(stshRleType2(PIXELS(lbm), 0x52, 0x57, 0xde, 0xb5, 0x16, 0x20));
+    stgFreeTmp(lbm);
+    lbm = grabLbmTR(0x20c);
+    BLD_RUIN[row][1] = stshStoreFile(stshRleType2(PIXELS(lbm), 0x52, 0x57, 0xde, 0xb5, 0x16, 0x20));
+    stgFreeTmp(lbm);
+  } else {
+    for (i = 0; i < 5; i++) {
+      FAR_T_AS(void, AnimSeqPtr[0]) = stshAllocStub();
     }
-    pixels_x00180.seg = 0x52;
-    pixels_x00180.ofs = (lbmTmp->aptr).seg;
-    pfVar1 = stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,87,222,181,22,32);
-    asm { mov rleSeg2,dx };
-    BldGfxNormal[0x199] = stsh_store(MK_FP((uint16_t)(char)rleSeg2,pfVar1));
-    stgFreeTmp(lbmTmp);
-    (*(uint16_t *)((uint8_t *)&(tg))) = grabLbmTR(524);
-    asm { mov word ptr [(tg) + 2], dx };
-    pixels_x00181.seg = 0x52;
-    pixels_x00181.ofs = (((stg_tmp_t *)tg)->aptr).seg;
-    rleSeg = (*(uint16_t *)((uint8_t *)&(tg) + 2));
-    pfVar1 = stshRleType2((far_t far *)(&((stg_tmp_t *)tg)->aptr)->ofs,0,87,222,181,22,32);
-    asm { mov rleSeg,dx };
-    BldGfxRuin[0x199] = stsh_store(MK_FP((uint16_t)(char)rleSeg,pfVar1));
-    stgFreeTmp((stg_tmp_t far *)tg);
+    BLD_NORMAL[row][1] = stshAllocStub();
+    BLD_RUIN[row][1] = stshAllocStub();
   }
-  bldGfxSpreadRow(0x88);
-  BldFlags[0x198] = 0x1;
-  BldFlags[0x199] = 0x1;
-  BldFlags[0x19a] = 0x1;
-  if (updateFile == false) {
-    BldGfxNormal[0x19c] = far_from_u32((uint32_t)(func_0x0007ffe0(0x4c)));
-    BldGfxNormal[0x19f] = far_from_u32((uint32_t)(func_0x0007ffe0(0x4c)));
-    BldGfxRuin[0x19c] = far_from_u32((uint32_t)(func_0x0007ffe0(0x4c)));
-    BldGfxRuin[0x19f] = far_from_u32((uint32_t)(func_0x0007ffe0(0x4c)));
-    BldGfxNormal[0x1a2] = far_from_u32((uint32_t)(func_0x0007ffe0(0x4c)));
-    BldGfxRuin[0x1a2] = far_from_u32((uint32_t)(func_0x0007ffe0(0x4c)));
+  bldGfxSpreadRow(row);
+  BLD_FLAGS[row][0] = 1;
+  BLD_FLAGS[row][1] = 1;
+  BLD_FLAGS[row][2] = 1;
+  row++;
+  if (updateFile) {
+    lbm = grabLbmTR(0x9c);
+    BLD_NORMAL[row][1] = stshStoreFile(stshRleType2(PIXELS(lbm), 0, 0x65, 0x13f, 0xc7, 0x3c, 0x1a));
+    BLD_NORMAL[row + 1][1] = stshStoreFile(stshRleType2(PIXELS(lbm), 0, 0, 0x13f, 0x64, 0x3c, 0x1c));
+    stgFreeTmp(lbm);
+    lbm = grabLbmTR(0x1b9);
+    BLD_RUIN[row][1] = stshStoreFile(stshRleType2(PIXELS(lbm), 0, 0x65, 0x13f, 0xc7, 0x3c, 0x1a));
+    BLD_RUIN[row + 1][1] = stshStoreFile(stshRleType2(PIXELS(lbm), 0, 0, 0x13f, 0x64, 0x3c, 0x1c));
+    stgFreeTmp(lbm);
+    lbm = grabLbmTR(0x9d);
+    BLD_NORMAL[row + 2][1] = stshStoreFile(stshRleType2(PIXELS(lbm), 0, 0x46, 0x13f, 0xc1, 0x3c, 0x33));
+    stgFreeTmp(lbm);
+    lbm = grabLbmTR(0x1b8);
+    BLD_RUIN[row + 2][1] = stshStoreFile(stshRleType2(PIXELS(lbm), 0, 0x46, 0x13f, 0xc1, 0x3c, 0x33));
+    stgFreeTmp(lbm);
+  } else {
+    BLD_NORMAL[row][1] = stshAllocStub();
+    BLD_NORMAL[row + 1][1] = stshAllocStub();
+    BLD_RUIN[row][1] = stshAllocStub();
+    BLD_RUIN[row + 1][1] = stshAllocStub();
+    BLD_NORMAL[row + 2][1] = stshAllocStub();
+    BLD_RUIN[row + 2][1] = stshAllocStub();
   }
-  else {
-    lbmTmp = grabLbmTR(156);
-    pixels_x00182.seg = 0;
-    pixels_x00182.ofs = (lbmTmp->aptr).seg;
-    rleSeg = rleSeg2;
-    pfVar1 = stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,101,319,199,60,26);
-    asm { mov rleSeg,dx };
-    BldGfxNormal[0x19c] = stsh_store(MK_FP((uint16_t)(char)rleSeg,pfVar1));
-    pixels_x00183.seg = 0;
-    pixels_x00183.ofs = (lbmTmp->aptr).seg;
-    pfVar1 = stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,0,319,100,60,28);
-    asm { mov rleSeg3,dx };
-    BldGfxNormal[0x19f] = stsh_store(MK_FP((uint16_t)(char)rleSeg3,pfVar1));
-    stgFreeTmp(lbmTmp);
-    lbmTmp = grabLbmTR(441);
-    asm { mov lbmSeg,dx };
-    pixels_x00184.seg = 0;
-    pixels_x00184.ofs = (lbmTmp->aptr).seg;
-    rleSeg = lbmSeg;
-    pfVar1 = stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,101,319,199,60,26);
-    asm { mov rleSeg,dx };
-    BldGfxRuin[0x19c] = stsh_store(MK_FP((uint16_t)(char)rleSeg,pfVar1));
-    pixels_x00185.seg = 0;
-    pixels_x00185.ofs = (lbmTmp->aptr).seg;
-    pfVar1 = stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,0,319,100,60,28);
-    asm { mov rleSeg2,dx };
-    BldGfxRuin[0x19f] = stsh_store(MK_FP((uint16_t)(char)rleSeg2,pfVar1));
-    stgFreeTmp(lbmTmp);
-    lbmTmp = grabLbmTR(157);
-    pixels_x00186.seg = 0;
-    pixels_x00186.ofs = (lbmTmp->aptr).seg;
-    rleSeg = rleSeg3;
-    pfVar1 = stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,70,319,193,60,51);
-    asm { mov rleSeg,dx };
-    BldGfxNormal[0x1a2] = stsh_store(MK_FP((uint16_t)(char)rleSeg,pfVar1));
-    stgFreeTmp(lbmTmp);
-    (*(uint16_t *)((uint8_t *)&(tg))) = grabLbmTR(440);
-    asm { mov word ptr [(tg) + 2], dx };
-    pixels_x00187.seg = 0;
-    pixels_x00187.ofs = (((stg_tmp_t *)tg)->aptr).seg;
-    rleSeg = (*(uint16_t *)((uint8_t *)&(tg) + 2));
-    pfVar1 = stshRleType2((far_t far *)(&((stg_tmp_t *)tg)->aptr)->ofs,0,70,319,193,60,51);
-    asm { mov rleSeg,dx };
-    BldGfxRuin[0x1a2] = stsh_store(MK_FP((uint16_t)(char)rleSeg,pfVar1));
-    stgFreeTmp((stg_tmp_t far *)tg);
+  bldGfxSpread3Rows(row);
+  bldGfxCopy3Rows(0x73, 0x8c);
+  row = 0x8f;
+  if (updateFile) {
+    lbm = grabLbmTR(0x13e);
+    BLD_NORMAL[row][1] = stshStoreFile(stshRleType2(PIXELS(lbm), 8, 0x32, 0x6e, 0x9a, -4, 0x2d));
+    BLD_NORMAL[row + 1][1] = stshStoreFile(stshRleType2(PIXELS(lbm), 0x6f, 0x32, 0xd4, 0x9a, -4, 0x2d));
+    BLD_NORMAL[row + 2][1] = stshStoreFile(stshRleType2(PIXELS(lbm), 0xd5, 0x32, 0x139, 0x9a, -4, 0x2d));
+    stgFreeTmp(lbm);
+    lbm = grabLbmTR(0x13f);
+    BLD_RUIN[row][1] = stshStoreFile(stshRleType2(PIXELS(lbm), 8, 0x32, 0x6e, 0x9a, -4, 0x2d));
+    BLD_RUIN[row + 1][1] = stshStoreFile(stshRleType2(PIXELS(lbm), 0x6f, 0x32, 0xd4, 0x9a, -4, 0x2d));
+    BLD_RUIN[row + 2][1] = stshStoreFile(stshRleType2(PIXELS(lbm), 0xd5, 0x32, 0x139, 0x9a, -4, 0x2d));
+    stgFreeTmp(lbm);
+  } else {
+    BLD_NORMAL[row][1] = stshAllocStub();
+    BLD_NORMAL[row + 1][1] = stshAllocStub();
+    BLD_NORMAL[row + 2][1] = stshAllocStub();
+    BLD_RUIN[row][1] = stshAllocStub();
+    BLD_RUIN[row + 1][1] = stshAllocStub();
+    BLD_RUIN[row + 2][1] = stshAllocStub();
   }
-  bldGfxSpread3Rows(0x89);
-  bldGfxCopy3Rows(0x73,0x8c,0x8c);
-  if (updateFile == false) {
-    BldGfxNormal[0x1ae] = far_from_u32((uint32_t)(func_0x0007ffe0(0x4c)));
-    BldGfxNormal[0x1b1] = far_from_u32((uint32_t)(func_0x0007ffe0(0x4c)));
-    BldGfxNormal[0x1b4] = far_from_u32((uint32_t)(func_0x0007ffe0(0x4c)));
-    BldGfxRuin[0x1ae] = far_from_u32((uint32_t)(func_0x0007ffe0(0x4c)));
-    BldGfxRuin[0x1b1] = far_from_u32((uint32_t)(func_0x0007ffe0(0x4c)));
-    BldGfxRuin[0x1b4] = far_from_u32((uint32_t)(func_0x0007ffe0(0x4c)));
+  bldGfxSpread3Rows(row);
+  row = 0x92;
+  if (updateFile) {
+    lbm = grabLbm(0x11, 0, 0);
+    grabRemap(lbm->aptr, 0xff, 0);
   }
-  else {
-    lbmTmp = grabLbmTR(318);
-    pixels_x00188.seg = 8;
-    pixels_x00188.ofs = (lbmTmp->aptr).seg;
-    rleSeg = rleSeg2;
-    pfVar1 = stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,50,110,154,-4,45);
-    asm { mov rleSeg,dx };
-    BldGfxNormal[0x1ae] = stsh_store(MK_FP((uint16_t)(char)rleSeg,pfVar1));
-    pixels_x00189.seg = 0x6f;
-    pixels_x00189.ofs = (lbmTmp->aptr).seg;
-    pfVar1 = stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,50,212,154,-4,45);
-    asm { mov rleSeg3,dx };
-    BldGfxNormal[0x1b1] = stsh_store(MK_FP((uint16_t)(char)rleSeg3,pfVar1));
-    pixels_x00190.seg = 0xd5;
-    pixels_x00190.ofs = (lbmTmp->aptr).seg;
-    pfVar1 = stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,50,313,154,-4,45);
-    asm { mov rleSeg,dx };
-    BldGfxNormal[0x1b4] = stsh_store(MK_FP((uint16_t)(char)rleSeg,pfVar1));
-    stgFreeTmp(lbmTmp);
-    (*(uint16_t *)((uint8_t *)&(tg))) = grabLbmTR(319);
-    asm { mov word ptr [(tg) + 2], dx };
-    pixels_x00191.seg = 8;
-    pixels_x00191.ofs = (((stg_tmp_t *)tg)->aptr).seg;
-    rleSeg = (*(uint16_t *)((uint8_t *)&(tg) + 2));
-    pfVar1 = stshRleType2((far_t far *)(&((stg_tmp_t *)tg)->aptr)->ofs,0,50,110,154,-4,45);
-    asm { mov rleSeg,dx };
-    BldGfxRuin[0x1ae] = stsh_store(MK_FP((uint16_t)(char)rleSeg,pfVar1));
-    pixels_x00192.seg = 0x6f;
-    pixels_x00192.ofs = (((stg_tmp_t *)tg)->aptr).seg;
-    pfVar1 = stshRleType2((far_t far *)(&((stg_tmp_t *)tg)->aptr)->ofs,0,50,212,154,-4,45);
-    asm { mov rleSeg2,dx };
-    BldGfxRuin[0x1b1] = stsh_store(MK_FP((uint16_t)(char)rleSeg2,pfVar1));
-    pixels_x00193.seg = 0xd5;
-    pixels_x00193.ofs = (((stg_tmp_t *)tg)->aptr).seg;
-    pfVar1 = stshRleType2((far_t far *)(&((stg_tmp_t *)tg)->aptr)->ofs,0,50,313,154,-4,45);
-    asm { mov rleSeg,dx };
-    BldGfxRuin[0x1b4] = stsh_store(MK_FP((uint16_t)(char)rleSeg,pfVar1));
-    stgFreeTmp((stg_tmp_t far *)tg);
-  }
-  resId = 0x4c;
-  bldGfxSpread3Rows(0x8f);
-  cnt = 0x92;
-  rleSeg = rleSeg2;
-  if (updateFile != false) {
-    (*(uint16_t *)((uint8_t *)&(tg))) = grabLbm(17,0,0);
-    resId = 0xa6;
-    pixels.seg = (((stg_tmp_t *)tg)->aptr).seg;
-    pixels.ofs = (&((stg_tmp_t *)tg)->aptr)->ofs;
-    rleSeg = rleSeg2;
-    grabRemap(pixels,0xff,0x0);
-    (*(uint16_t *)((uint8_t *)&(tg) + 2)) = rleSeg2;
-  }
-  for (row3 = 0; row3 < 3; row3 = row3 + 1) {
-    for (cc = 0; (int)cc < 2; cc = cc + 1) {
-      if ((cc != 0) || (row3 != 0)) {
-        if (updateFile == false) {
-          farPtr = func_0x0007ffe0(resId);
-          BldGfxNormal[cnt * 3].seg = (int)((ulong)farPtr >> 0x10);
-          ((far_t far *)BldGfxNormal + cnt * 3)->ofs = (uint16_t)farPtr;
+  /* a 2x3 sheet of 135x65 cells, the top-left one empty */
+  for (blk = 0; blk < 3; blk++) {
+    for (i = 0; i < 2; i++) {
+      if (i != 0 || blk != 0) {
+        if (updateFile) {
+          BLD_NORMAL[row][0] = stshStoreFile(stshRleType2(PIXELS(lbm), i * 0x87, blk * 0x41, i * 0x87 + 0x86, blk * 0x41 + 0x40, 0x1e, -0xa));
+        } else {
+          BLD_NORMAL[row][0] = stshAllocStub();
         }
-        else {
-          segArg = (uint16_t)((ulong)((long)(int)cc * 0x87) >> 0x10);
-          pixels_01.seg = (uint16_t)((long)(int)cc * 0x87);
-          pixels_01.ofs = (((stg_tmp_t *)tg)->aptr).seg;
-          pfVar1 = stshRleType2((far_t far *)(&((stg_tmp_t *)tg)->aptr)->ofs,0,(row3 * 0x41),(cc * 0x87) + 0x86,(row3 * 0x41) + 0x40,30,-10);
-          asm { mov rleSeg,dx };
-          asm { mov rleSeg3,dx };
-          asm { mov rleSeg2,dx };
-          resId = 0x4c;
-          stored = stshStoreFile((uint8_t *)pfVar1,(char)segArg);
-          BldGfxNormal[cnt * 3].seg = segArg;
-          ((far_t far *)BldGfxNormal + cnt * 3)->ofs = (uint16_t)stored;
-        }
-        rleSeg = ((far_t far *)BldGfxNormal + cnt * 3)->ofs;
-        BldGfxNormal[1 + cnt * 3].seg =
-             BldGfxNormal[cnt * 3].seg;
-        ((far_t far *)(BldGfxNormal + 1) + cnt * 3)->ofs = rleSeg;
-        rleSeg = BldGfxNormal[cnt * 3].seg;
-        rleSeg2 = ((far_t far *)BldGfxNormal + cnt * 3)->ofs;
-        BldGfxNormal[2 + cnt * 3].seg = rleSeg;
-        ((far_t far *)(BldGfxNormal + 2) + cnt * 3)->ofs = rleSeg2;
-        cnt = cnt + 1;
+        BLD_NORMAL[row][1] = BLD_NORMAL[row][0];
+        BLD_NORMAL[row][2] = BLD_NORMAL[row][0];
+        row++;
       }
     }
   }
-  if (updateFile == false) {
-    BldGfxNormal[0x1c5] = far_from_u32((uint32_t)(func_0x0007ffe0(resId)));
-    BldGfxNormal[0x1c6] = far_from_u32((uint32_t)(func_0x0007ffe0(resId)));
-    BldGfxNormal[0x1c7] = far_from_u32((uint32_t)(func_0x0007ffe0(resId)));
+  row = 0x97;
+  if (updateFile) {
+    stgFreeTmp(lbm);
+    lbm = grabLbmTR(0x1f);
   }
-  else {
-    stgFreeTmp((stg_tmp_t far *)tg);
-    (*(uint16_t *)((uint8_t *)&(tg))) = grabLbmTR(31);
-    asm { mov word ptr [(tg) + 2], dx };
-    src_12.seg = 0;
-    src_12.ofs = (((stg_tmp_t *)tg)->aptr).seg;
-    rleSeg2 = rleSeg;
-    pfVar1 = stshRleCut((far_t far *)(&((stg_tmp_t *)tg)->aptr)->ofs,src_12,18,200,33,(int16_t)diArg,200,0x21,0);
-    BldGfxNormal[0x1c5] = stsh_store(MK_FP((uint16_t)(char)rleSeg2,pfVar1));
-    src_13.seg = 0x83;
-    src_13.ofs = (((stg_tmp_t *)tg)->aptr).seg;
-    pfVar1 = stshRleCut((far_t far *)(&((stg_tmp_t *)tg)->aptr)->ofs,src_13,74,179,130,(int16_t)diArg,0xb3,0x82,0);
-    BldGfxNormal[0x1c6] = stsh_store(MK_FP((uint16_t)(char)rleSeg3,pfVar1));
-    src_14.seg = 0x1f;
-    src_14.ofs = (((stg_tmp_t *)tg)->aptr).seg;
-    pfVar1 = stshRleCut((far_t far *)(&((stg_tmp_t *)tg)->aptr)->ofs,src_14,49,79,55,(int16_t)diArg,0x4f,0x37,0);
-    resId = 0x4c;
-    stored = stshStoreFile((uint8_t *)pfVar1,(char)rleSeg2);
-    BldGfxNormal[0x1c7].seg = rleSeg2;
-    BldGfxNormal[0x1c7].ofs = (uint16_t)stored;
-    (*(uint16_t *)((uint8_t *)&(tg) + 2)) = rleSeg;
+  if (updateFile) {
+    BLD_NORMAL[row][0] = stshStoreFile(stshRleCut(PIXELS(lbm), 0, 0x12, 0xc8, 0x21));
+    BLD_NORMAL[row][1] = stshStoreFile(stshRleCut(PIXELS(lbm), 0x83, 0x4a, 0xb3, 0x82));
+    BLD_NORMAL[row][2] = stshStoreFile(stshRleCut(PIXELS(lbm), 0x1f, 0x31, 0x4f, 0x37));
+  } else {
+    BLD_NORMAL[row][0] = stshAllocStub();
+    BLD_NORMAL[row][1] = stshAllocStub();
+    BLD_NORMAL[row][2] = stshAllocStub();
   }
-  BldGfxNormal[0x1ca] = BldGfxNormal[0x1c7];
-  BldGfxNormal[0x1c8] = BldGfxNormal[0x1c5];
-  BldGfxNormal[0x1c9] = BldGfxNormal[0x1c6];
-  BldGfxNormal[0x1cd] = BldGfxNormal[0x1c7];
-  BldGfxNormal[0x1cb] = BldGfxNormal[0x1c5];
-  BldGfxNormal[0x1cc] = BldGfxNormal[0x1c6];
-  if (updateFile == false) {
-    BldGfxNormal[0x1ce] = far_from_u32((uint32_t)(func_0x0007ffe0(resId)));
-    BldGfxNormal[0x1cf] = far_from_u32((uint32_t)(func_0x0007ffe0(resId)));
-    BldGfxNormal[0x1d0] = far_from_u32((uint32_t)(func_0x0007ffe0(resId)));
+  BLD_NORMAL[row + 1][0] = BLD_NORMAL[row][0];
+  BLD_NORMAL[row + 1][1] = BLD_NORMAL[row][1];
+  BLD_NORMAL[row + 1][2] = BLD_NORMAL[row][2];
+  BLD_NORMAL[row + 2][0] = BLD_NORMAL[row][0];
+  BLD_NORMAL[row + 2][1] = BLD_NORMAL[row][1];
+  BLD_NORMAL[row + 2][2] = BLD_NORMAL[row][2];
+  row += 3;
+  if (updateFile) {
+    BLD_NORMAL[row][0] = stshStoreFile(stshRleCut(PIXELS(lbm), 0, 0x31, 0xc8, 0x41));
+    BLD_NORMAL[row][1] = stshStoreFile(stshRleCut(PIXELS(lbm), 0x1f, 0x4a, 0x4f, 0x82));
+    BLD_NORMAL[row][2] = stshStoreFile(stshRleCut(PIXELS(lbm), 0x83, 0x31, 0xb3, 0x37));
+  } else {
+    BLD_NORMAL[row][0] = stshAllocStub();
+    BLD_NORMAL[row][1] = stshAllocStub();
+    BLD_NORMAL[row][2] = stshAllocStub();
   }
-  else {
-    src_15.seg = 0;
-    src_15.ofs = (((stg_tmp_t *)tg)->aptr).seg;
-    rleSeg = BldGfxNormal[0x1c7].ofs;
-    pfVar1 = stshRleCut((far_t far *)(&((stg_tmp_t *)tg)->aptr)->ofs,src_15,49,200,65,(int16_t)diArg,200,0x41,0);
-    BldGfxNormal[0x1ce] = stsh_store(MK_FP((uint16_t)(char)rleSeg,pfVar1));
-    src_16.seg = 0x1f;
-    src_16.ofs = (((stg_tmp_t *)tg)->aptr).seg;
-    pfVar1 = stshRleCut((far_t far *)(&((stg_tmp_t *)tg)->aptr)->ofs,src_16,74,79,130,(int16_t)diArg,0x4f,0x82,0);
-    BldGfxNormal[0x1cf] = stsh_store(MK_FP((uint16_t)(char)rleSeg2,pfVar1));
-    src_17.seg = 0x83;
-    src_17.ofs = (((stg_tmp_t *)tg)->aptr).seg;
-    pfVar1 = stshRleCut((far_t far *)(&((stg_tmp_t *)tg)->aptr)->ofs,src_17,49,179,55,(int16_t)diArg,0xb3,0x37,0);
-    resId = 0x4c;
-    stored = stshStoreFile((uint8_t *)pfVar1,(char)rleSeg);
-    BldGfxNormal[0x1d0].seg = rleSeg;
-    BldGfxNormal[0x1d0].ofs = (uint16_t)stored;
+  BLD_NORMAL[row + 1][0] = BLD_NORMAL[row][0];
+  BLD_NORMAL[row + 1][1] = BLD_NORMAL[row][1];
+  BLD_NORMAL[row + 1][2] = BLD_NORMAL[row][2];
+  BLD_NORMAL[row + 2][0] = BLD_NORMAL[row][0];
+  BLD_NORMAL[row + 2][1] = BLD_NORMAL[row][1];
+  BLD_NORMAL[row + 2][2] = BLD_NORMAL[row][2];
+  row += 3;
+  if (updateFile) {
+    BLD_NORMAL[row][0] = stshStoreFile(stshRleCut(PIXELS(lbm), 0, 1, 0xc8, 0x11));
+  } else {
+    BLD_NORMAL[row][0] = stshAllocStub();
   }
-  BldGfxNormal[0x1d3] = BldGfxNormal[0x1d0];
-  BldGfxNormal[0x1d1] = BldGfxNormal[0x1ce];
-  BldGfxNormal[0x1d2] = BldGfxNormal[0x1cf];
-  BldGfxNormal[0x1d6] = BldGfxNormal[0x1d0];
-  BldGfxNormal[0x1d4] = BldGfxNormal[0x1ce];
-  BldGfxNormal[0x1d5] = BldGfxNormal[0x1cf];
-  if (updateFile == false) {
-    BldGfxNormal[0x1d7] = far_from_u32((uint32_t)(func_0x0007ffe0(resId)));
-    BldGfxNormal[0x1d8] = BldGfxNormal[0x1d2];
-    BldGfxNormal[0x1d9] = far_from_u32((uint32_t)(func_0x0007ffe0(resId)));
+  BLD_NORMAL[row][1] = BLD_NORMAL[row - 2][1];
+  if (updateFile) {
+    BLD_NORMAL[row][2] = stshStoreFile(stshRleCut(PIXELS(lbm), 0xe7, 0x31, 0x117, 0x37));
+  } else {
+    BLD_NORMAL[row][2] = stshAllocStub();
   }
-  else {
-    src_18.seg = 0;
-    src_18.ofs = (((stg_tmp_t *)tg)->aptr).seg;
-    rleSeg = BldGfxNormal[0x1d0].ofs;
-    pfVar1 = stshRleCut((far_t far *)(&((stg_tmp_t *)tg)->aptr)->ofs,src_18,1,200,17,(int16_t)diArg,200,0x11,0);
-    BldGfxNormal[0x1d7] = stsh_store(MK_FP((uint16_t)(char)rleSeg,pfVar1));
-    src_19.seg = 0xe7;
-    src_19.ofs = (((stg_tmp_t *)tg)->aptr).seg;
-    rleSeg2 = BldGfxNormal[0x1d2].seg;
-    BldGfxNormal[0x1d8] = BldGfxNormal[0x1d2];
-    pfVar1 = stshRleCut((far_t far *)(&((stg_tmp_t *)tg)->aptr)->ofs,src_19,49,279,55,(int16_t)diArg,0x17,0x37,0);
-    resId = 0x4c;
-    stored = stshStoreFile((uint8_t *)pfVar1,(char)rleSeg2);
-    BldGfxNormal[0x1d9].seg = rleSeg2;
-    BldGfxNormal[0x1d9].ofs = (uint16_t)stored;
+  BLD_NORMAL[row + 1][0] = BLD_NORMAL[row][0];
+  BLD_NORMAL[row + 1][1] = BLD_NORMAL[row][1];
+  BLD_NORMAL[row + 1][2] = BLD_NORMAL[row][2];
+  BLD_NORMAL[row + 2][0] = BLD_NORMAL[row][0];
+  BLD_NORMAL[row + 2][1] = BLD_NORMAL[row][1];
+  BLD_NORMAL[row + 2][2] = BLD_NORMAL[row][2];
+  row += 3;
+  row = 0xa0;
+  if (updateFile) {
+    stgFreeTmp(lbm);
+    lbm = grabLbmTR(0x33);
+    BLD_NORMAL[row][0] = stshStoreFile(stshRleCut(PIXELS(lbm), 0x83, 0x31, 0xdb, 0x41));
+    BLD_NORMAL[row][1] = stshStoreFile(stshRleCut(PIXELS(lbm), 0x83, 0x4a, 0xb3, 0x82));
+    BLD_NORMAL[row][2] = stshStoreFile(stshRleCut(PIXELS(lbm), 0x83, 0x3b, 0xb3, 0x41));
+    stgFreeTmp(lbm);
+  } else {
+    BLD_NORMAL[row][0] = stshAllocStub();
+    BLD_NORMAL[row][1] = stshAllocStub();
+    BLD_NORMAL[row][2] = stshAllocStub();
   }
-  BldGfxNormal[0x1dc] = BldGfxNormal[0x1d9];
-  BldGfxNormal[0x1da] = BldGfxNormal[0x1d7];
-  BldGfxNormal[0x1df] = BldGfxNormal[0x1d9];
-  BldGfxNormal[0x1dd] = BldGfxNormal[0x1d7];
-  BldGfxNormal[0x1db] = BldGfxNormal[0x1d8];
-  BldGfxNormal[0x1de] = BldGfxNormal[0x1d8];
-  if (updateFile == false) {
-    BldGfxNormal[0x1e0] = far_from_u32((uint32_t)(func_0x0007ffe0(resId)));
-    BldGfxNormal[0x1e1] = far_from_u32((uint32_t)(func_0x0007ffe0(resId)));
-    BldGfxNormal[0x1e5] = far_from_u32((uint32_t)(func_0x0007ffe0(resId)));
-    BldGfxNormal[0x1e3] = BldGfxNormal[0x1e0];
-    BldGfxNormal[0x1e4] = BldGfxNormal[0x1e1];
-    BldGfxNormal[0x1e2] = BldGfxNormal[0x1e5];
-    BldGfxNormal[0x1e6] = far_from_u32((uint32_t)(func_0x0007ffe0(resId)));
-    BldGfxNormal[0x1e7] = far_from_u32((uint32_t)(func_0x0007ffe0(resId)));
-    BldGfxNormal[0x1e8] = far_from_u32((uint32_t)(func_0x0007ffe0(resId)));
-    BldGfxNormal[0x1ec] = far_from_u32((uint32_t)(func_0x0007ffe0(resId)));
-    BldGfxNormal[0x1ed] = far_from_u32((uint32_t)(func_0x0007ffe0(resId)));
-    BldGfxNormal[0x1ee] = far_from_u32((uint32_t)(func_0x0007ffe0(resId)));
-    BldGfxNormal[0x1f2] = far_from_u32((uint32_t)(func_0x0007ffe0(resId)));
-    BldGfxNormal[499] = far_from_u32((uint32_t)(func_0x0007ffe0(resId)));
-    BldGfxNormal[500] = far_from_u32((uint32_t)(func_0x0007ffe0(resId)));
+  row++;
+  BLD_NORMAL[row][0] = BLD_NORMAL[row - 1][0];
+  BLD_NORMAL[row][1] = BLD_NORMAL[row - 1][1];
+  BLD_NORMAL[row][2] = BLD_NORMAL[row - 1][2];
+  row = 0xa2;
+  if (updateFile) {
+    lbm = grabLbmTR(0x120);
+    BLD_NORMAL[row][0] = stshStoreFile(stshRleCut(PIXELS(lbm), 0, 0x33, 0xc8, 0x41));
+    BLD_NORMAL[row][1] = stshStoreFile(stshRleCut(PIXELS(lbm), 0x1f, 0x4a, 0x4f, 0x82));
+    BLD_NORMAL[row][2] = stshStoreFile(stshRleCut(PIXELS(lbm), 0, 0x33, 0x30, 0x39));
+    BLD_NORMAL[row + 2][0] = stshStoreFile(stshRleCut(PIXELS(lbm), 0, 0xe, 0xc8, 0x1c));
+    BLD_NORMAL[row + 2][1] = stshStoreFile(stshRleCut(PIXELS(lbm), 0x83, 0x4a, 0xb3, 0x82));
+    BLD_NORMAL[row + 2][2] = stshStoreFile(stshRleCut(PIXELS(lbm), 0, 0xe, 0x30, 0x14));
+    BLD_NORMAL[row + 4][0] = stshStoreFile(stshRleCut(PIXELS(lbm), 0, 0xa8, 0xc8, 0xc3));
+    BLD_NORMAL[row + 4][1] = stshStoreFile(stshRleCut(PIXELS(lbm), 0xe7, 0x4a, 0x117, 0x82));
+    BLD_NORMAL[row + 4][2] = stshStoreFile(stshRleType2(PIXELS(lbm), 0, 0xa8, 0x30, 0xbb, 0, 0xd));
+    stgFreeTmp(lbm);
+  } else {
+    BLD_NORMAL[row][0] = stshAllocStub();
+    BLD_NORMAL[row][1] = stshAllocStub();
+    BLD_NORMAL[row][2] = stshAllocStub();
+    BLD_NORMAL[row + 2][0] = stshAllocStub();
+    BLD_NORMAL[row + 2][1] = stshAllocStub();
+    BLD_NORMAL[row + 2][2] = stshAllocStub();
+    BLD_NORMAL[row + 4][0] = stshAllocStub();
+    BLD_NORMAL[row + 4][1] = stshAllocStub();
+    BLD_NORMAL[row + 4][2] = stshAllocStub();
   }
-  else {
-    rleSeg = BldGfxNormal[0x1d9].ofs;
-    stgFreeTmp((stg_tmp_t far *)tg);
-    lbmTmp = grabLbmTR(51);
-    src_20.seg = 0x83;
-    src_20.ofs = (lbmTmp->aptr).seg;
-    rleSeg2 = rleSeg;
-    pfVar1 = stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_20,49,219,65,(int16_t)diArg,0xdb,0x41,0);
-    BldGfxNormal[0x1e0] = stsh_store(MK_FP((uint16_t)(char)rleSeg2,pfVar1));
-    src_21.seg = 0x83;
-    src_21.ofs = (lbmTmp->aptr).seg;
-    pfVar1 = stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_21,74,179,130,(int16_t)diArg,0xb3,0x82,0);
-    BldGfxNormal[0x1e1] = stsh_store(MK_FP((uint16_t)(char)rleSeg3,pfVar1));
-    src_22.seg = 0x83;
-    src_22.ofs = (lbmTmp->aptr).seg;
-    pfVar1 = stshRleCut((far_t far *)(&lbmTmp->aptr)->ofs,src_22,59,179,65,(int16_t)diArg,0xb3,0x41,0);
-    BldGfxNormal[0x1e2] = stsh_store(MK_FP((uint16_t)(char)rleSeg2,pfVar1));
-    stgFreeTmp(lbmTmp);
-    (*(uint16_t *)((uint8_t *)&(tg) + 2)) = BldGfxNormal[0x1e2].seg;
-    BldGfxNormal[0x1e3].ofs = BldGfxNormal[0x1e0].ofs;
-    BldGfxNormal[0x1e3].seg = BldGfxNormal[0x1e0].seg;
-    BldGfxNormal[0x1e4].ofs = BldGfxNormal[0x1e1].ofs;
-    BldGfxNormal[0x1e4].seg = BldGfxNormal[0x1e1].seg;
-    BldGfxNormal[0x1e5].ofs = BldGfxNormal[0x1e2].ofs;
-    BldGfxNormal[0x1e5].seg = BldGfxNormal[0x1e2].seg;
-    (*(uint16_t *)((uint8_t *)&(tg))) = grabLbmTR(288);
-    asm { mov word ptr [(tg) + 2], dx };
-    src_23.seg = 0;
-    src_23.ofs = (((stg_tmp_t *)tg)->aptr).seg;
-    rleSeg = (*(uint16_t *)((uint8_t *)&(tg) + 2));
-    pfVar1 = stshRleCut((far_t far *)(&((stg_tmp_t *)tg)->aptr)->ofs,src_23,51,200,65,(int16_t)diArg,200,0x41,0);
-    BldGfxNormal[0x1e6] = stsh_store(MK_FP((uint16_t)(char)rleSeg,pfVar1));
-    src_24.seg = 0x1f;
-    src_24.ofs = (((stg_tmp_t *)tg)->aptr).seg;
-    pfVar1 = stshRleCut((far_t far *)(&((stg_tmp_t *)tg)->aptr)->ofs,src_24,74,79,130,(int16_t)diArg,0x4f,0x82,0);
-    BldGfxNormal[0x1e7] = stsh_store(MK_FP((uint16_t)(char)rleSeg2,pfVar1));
-    src_25.seg = 0;
-    src_25.ofs = (((stg_tmp_t *)tg)->aptr).seg;
-    pfVar1 = stshRleCut((far_t far *)(&((stg_tmp_t *)tg)->aptr)->ofs,src_25,51,48,57,(int16_t)diArg,0x30,0x39,0);
-    BldGfxNormal[0x1e8] = stsh_store(MK_FP((uint16_t)(char)rleSeg,pfVar1));
-    src_26.seg = 0;
-    src_26.ofs = (((stg_tmp_t *)tg)->aptr).seg;
-    pfVar1 = stshRleCut((far_t far *)(&((stg_tmp_t *)tg)->aptr)->ofs,src_26,14,200,28,(int16_t)diArg,200,0x1c,0);
-    BldGfxNormal[0x1ec] = stsh_store(MK_FP((uint16_t)(char)rleSeg2,pfVar1));
-    src_27.seg = 0x83;
-    src_27.ofs = (((stg_tmp_t *)tg)->aptr).seg;
-    pfVar1 = stshRleCut((far_t far *)(&((stg_tmp_t *)tg)->aptr)->ofs,src_27,74,179,130,(int16_t)diArg,0xb3,0x82,0);
-    BldGfxNormal[0x1ed] = stsh_store(MK_FP((uint16_t)(char)rleSeg,pfVar1));
-    src_28.seg = 0;
-    src_28.ofs = (((stg_tmp_t *)tg)->aptr).seg;
-    pfVar1 = stshRleCut((far_t far *)(&((stg_tmp_t *)tg)->aptr)->ofs,src_28,14,48,20,(int16_t)diArg,0x30,0x14,0);
-    BldGfxNormal[0x1ee] = stsh_store(MK_FP((uint16_t)(char)rleSeg2,pfVar1));
-    src_29.seg = 0;
-    src_29.ofs = (((stg_tmp_t *)tg)->aptr).seg;
-    pfVar1 = stshRleCut((far_t far *)(&((stg_tmp_t *)tg)->aptr)->ofs,src_29,168,200,195,(int16_t)diArg,200,0xc3,0);
-    BldGfxNormal[0x1f2] = stsh_store(MK_FP((uint16_t)(char)rleSeg,pfVar1));
-    src_30.seg = 0xe7;
-    src_30.ofs = (((stg_tmp_t *)tg)->aptr).seg;
-    pfVar1 = stshRleCut((far_t far *)(&((stg_tmp_t *)tg)->aptr)->ofs,src_30,74,279,130,(int16_t)diArg,0x17,0x82,0);
-    BldGfxNormal[499] = stsh_store(MK_FP((uint16_t)(char)rleSeg2,pfVar1));
-    pixels_x00194.seg = 0;
-    pixels_x00194.ofs = (((stg_tmp_t *)tg)->aptr).seg;
-    pfVar1 = stshRleType2((far_t far *)(&((stg_tmp_t *)tg)->aptr)->ofs,0,168,48,187,0,13);
-    asm { mov rleSeg,dx };
-    BldGfxNormal[500] = stsh_store(MK_FP((uint16_t)(char)rleSeg,pfVar1));
-    resId = 0x4c;
-    stgFreeTmp((stg_tmp_t far *)tg);
+  BLD_NORMAL[row + 1][0] = BLD_NORMAL[row][0];
+  BLD_NORMAL[row + 1][1] = BLD_NORMAL[row][1];
+  BLD_NORMAL[row + 1][2] = BLD_NORMAL[row][2];
+  BLD_NORMAL[row + 3][0] = BLD_NORMAL[row + 2][0];
+  BLD_NORMAL[row + 3][1] = BLD_NORMAL[row + 2][1];
+  BLD_NORMAL[row + 3][2] = BLD_NORMAL[row + 2][2];
+  BLD_NORMAL[row + 5][0] = BLD_NORMAL[row + 3][0];
+  BLD_NORMAL[row + 5][1] = BLD_NORMAL[row + 3][1];
+  BLD_NORMAL[row + 5][2] = BLD_NORMAL[row + 3][2];
+  row += 6;
+  if (updateFile) {
+    lbm = grabLbmTR(0x1ce);
+    BLD_NORMAL[row][1] = stshStoreFile(stshRleType2(PIXELS(lbm), 0xd, 0x1c, 0x60, 0x77, 0, 0x20));
+    BLD_NORMAL[row + 1][1] = stshStoreFile(stshRleType2(PIXELS(lbm), 0x77, 0x1c, 0xca, 0x77, 0, 0x20));
+    BLD_NORMAL[row + 2][1] = stshStoreFile(stshRleType2(PIXELS(lbm), 0xe2, 0x1c, 0x135, 0x77, 0, 0x20));
+    stgFreeTmp(lbm);
+    lbm = grabLbmTR(0x1cf);
+    BLD_RUIN[row][1] = stshStoreFile(stshRleType2(PIXELS(lbm), 0xd, 0x1c, 0x60, 0x77, 0, 0x20));
+    BLD_RUIN[row + 1][1] = stshStoreFile(stshRleType2(PIXELS(lbm), 0x77, 0x1c, 0xca, 0x77, 0, 0x20));
+    BLD_RUIN[row + 2][1] = stshStoreFile(stshRleType2(PIXELS(lbm), 0xe2, 0x1c, 0x135, 0x77, 0, 0x20));
+    stgFreeTmp(lbm);
+  } else {
+    BLD_NORMAL[row][1] = stshAllocStub();
+    BLD_NORMAL[row + 1][1] = stshAllocStub();
+    BLD_NORMAL[row + 2][1] = stshAllocStub();
+    BLD_RUIN[row][1] = stshAllocStub();
+    BLD_RUIN[row + 1][1] = stshAllocStub();
+    BLD_RUIN[row + 2][1] = stshAllocStub();
   }
-  BldGfxNormal[0x1ef].ofs = BldGfxNormal[0x1ec].ofs;
-  BldGfxNormal[0x1ef].seg = BldGfxNormal[0x1ec].seg;
-  BldGfxNormal[0x1f0].ofs = BldGfxNormal[0x1ed].ofs;
-  BldGfxNormal[0x1f0].seg = BldGfxNormal[0x1ed].seg;
-  BldGfxNormal[0x1f1].ofs = BldGfxNormal[0x1ee].ofs;
-  BldGfxNormal[0x1f1].seg = BldGfxNormal[0x1ee].seg;
-  BldGfxNormal[0x1f5].ofs = BldGfxNormal[0x1ec].ofs;
-  BldGfxNormal[0x1f5].seg = BldGfxNormal[0x1ec].seg;
-  BldGfxNormal[0x1f6].ofs = BldGfxNormal[0x1ed].ofs;
-  BldGfxNormal[0x1f6].seg = BldGfxNormal[0x1ed].seg;
-  BldGfxNormal[0x1f7].ofs = BldGfxNormal[0x1ee].ofs;
-  BldGfxNormal[0x1f7].seg = BldGfxNormal[0x1ee].seg;
-  BldGfxNormal[0x1e9] = BldGfxNormal[0x1e6];
-  BldGfxNormal[0x1ea] = BldGfxNormal[0x1e7];
-  BldGfxNormal[0x1eb] = BldGfxNormal[0x1e8];
-  if (updateFile == false) {
-    BldGfxNormal[0x1f9] = far_from_u32((uint32_t)(func_0x0007ffe0(resId)));
-    BldGfxNormal[0x1fc] = far_from_u32((uint32_t)(func_0x0007ffe0(resId)));
-    BldGfxNormal[0x1ff] = far_from_u32((uint32_t)(func_0x0007ffe0(resId)));
-    BldGfxRuin[0x1f9] = far_from_u32((uint32_t)(func_0x0007ffe0(resId)));
-    BldGfxRuin[0x1fc] = far_from_u32((uint32_t)(func_0x0007ffe0(resId)));
-    BldGfxRuin[0x1ff] = far_from_u32((uint32_t)(func_0x0007ffe0(resId)));
-  }
-  else {
-    rleSeg = BldGfxNormal[0x1ee].seg;
-    lbmTmp = grabLbmTR(462);
-    pixels_x00195.seg = 0xd;
-    pixels_x00195.ofs = (lbmTmp->aptr).seg;
-    rleSeg2 = rleSeg;
-    pfVar1 = stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,28,96,119,0,32);
-    asm { mov rleSeg2,dx };
-    BldGfxNormal[0x1f9] = stsh_store(MK_FP((uint16_t)(char)rleSeg2,pfVar1));
-    pixels_x00196.seg = 0x77;
-    pixels_x00196.ofs = (lbmTmp->aptr).seg;
-    pfVar1 = stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,28,202,119,0,32);
-    asm { mov rleSeg3,dx };
-    BldGfxNormal[0x1fc] = stsh_store(MK_FP((uint16_t)(char)rleSeg3,pfVar1));
-    pixels_x00197.seg = 0xe2;
-    pixels_x00197.ofs = (lbmTmp->aptr).seg;
-    pfVar1 = stshRleType2((far_t far *)(&lbmTmp->aptr)->ofs,0,28,309,119,0,32);
-    asm { mov rleSeg2,dx };
-    BldGfxNormal[0x1ff] = stsh_store(MK_FP((uint16_t)(char)rleSeg2,pfVar1));
-    stgFreeTmp(lbmTmp);
-    (*(uint16_t *)((uint8_t *)&(tg))) = grabLbmTR(463);
-    asm { mov word ptr [(tg) + 2], dx };
-    pixels_x00198.seg = 0xd;
-    pixels_x00198.ofs = (((stg_tmp_t *)tg)->aptr).seg;
-    rleSeg = (*(uint16_t *)((uint8_t *)&(tg) + 2));
-    pfVar1 = stshRleType2((far_t far *)(&((stg_tmp_t *)tg)->aptr)->ofs,0,28,96,119,0,32);
-    asm { mov rleSeg,dx };
-    BldGfxRuin[0x1f9] = stsh_store(MK_FP((uint16_t)(char)rleSeg,pfVar1));
-    pixels_x00199.seg = 0x77;
-    pixels_x00199.ofs = (((stg_tmp_t *)tg)->aptr).seg;
-    pfVar1 = stshRleType2((far_t far *)(&((stg_tmp_t *)tg)->aptr)->ofs,0,28,202,119,0,32);
-    asm { mov rleSeg2,dx };
-    BldGfxRuin[0x1fc] = stsh_store(MK_FP((uint16_t)(char)rleSeg2,pfVar1));
-    pixels_x00200.seg = 0xe2;
-    pixels_x00200.ofs = (((stg_tmp_t *)tg)->aptr).seg;
-    pfVar1 = stshRleType2((far_t far *)(&((stg_tmp_t *)tg)->aptr)->ofs,0,28,309,119,0,32);
-    asm { mov rleSeg,dx };
-    BldGfxRuin[0x1ff] = stsh_store(MK_FP((uint16_t)(char)rleSeg,pfVar1));
-    stgFreeTmp((stg_tmp_t far *)tg);
-  }
-  bldGfxSpread3Rows(0xa8);
+  bldGfxSpread3Rows(row);
   init_assets1(updateFile);
   init_assets2(updateFile);
-  if (updateFile != false) {
-    segArg = 0;
-    plVar6 = LXMUL_at_(diArg,CONCAT22((stg_tmp_t *)tg,siArg),CONCAT22(jj,(*(uint16_t *)((uint8_t *)&(tg) + 2))));
-    buf.seg = StshCtPtr.seg;
-    buf.ofs = StshCtPtr.ofs;
-    (*(uint8_t *)((uint8_t *)&(sz.hi))) = (char)segArg;
-    sz.lo = (uint16_t)plVar6;
-    (*(uint8_t *)((uint8_t *)&(sz.hi) + 1)) = (char)((uint)segArg >> 8);
-    stshWriteFile(StshFile,buf,sz,(char)plVar6,0);
-    lseek(StshFile,0,(int)diArg);
-    write(StshFile,&StshCtOfs,4);
+  if (updateFile) {
+    stshWriteFile(StshFile, (char far *)STSH_TABLE, (long)StshCount * sizeof(cte_t));
+    lseek(StshFile, 0L, SEEK_SET);
+    write(StshFile, &StshCtOfs, 4);
     close(StshFile);
-    if (StshCount != 0xd93) {
-      printf("getcache %d  SIZESTASH %d  \r",(uint16_t)StshCount,0xd93);
-      biosReadKey();
-    }
+  }
+  if (updateFile && StshCount != STSH_MAX_RECORDS) {
+    printf("getcache %d  SIZESTASH %d  \r", StshCount, STSH_MAX_RECORDS);
+    biosReadKey();
   }
   stshInitPtrs();
-  return;
 }
 
 
 /* 6ffe:733c */
 
-/* Records in the stash chain are 0x15 bytes and carry two far links: a forward one at +0x09
-   (ofs) / +0x0b (seg) and a backward one at +0x0d (ofs) / +0x0f (seg).  Both are offsets inside
-   the stash segment, so every access is a FAR store; the recovered form wrote them through NEAR
-   pointers (a word store through the record offset), i.e. into DGROUP, and built its record
-   pointers from two hardcoded 0x6ffe literals. */
-
-/* head + delta, normalised onto offset 0..15 (the original does this through MKP at 0xe0:0025). */
-
-static far_t stshRecAt(far_t head,uint16_t delta)
-
+/* Link all the records of the table into the LRU list in table order: StshCacheTail is the
+   first record, StshCacheHead the last. */
+void stshInitPtrs(void)
 {
-  uint32_t lin;
-  far_t r;
+  cte_t far *rec;
+  int i;
 
-  lin = ((uint32_t)head.seg << 4) + head.ofs + delta;
-  r.seg = (uint16_t)(lin >> 4);
-  r.ofs = (uint16_t)(lin & 0xf);
-  return r;
-}
-
-
-/* Writes one word through a record pointer. */
-
-static void stshRecPut(far_t rec,uint16_t at,uint16_t value)
-
-{
-  *(uint16_t far *)((uint8_t far *)MK_FP(rec.seg,rec.ofs) + at) = value;
-}
-
-
-void __cdecl16far stshInitPtrs(void)
-
-{
-  far_t head;
-  far_t cur;
-  far_t next;
-  far_t prev;
-  far_t tail;
-  uint i;
-
-  head.seg = StshCtPtr.seg;
-  head.ofs = StshCtPtr.ofs;
-  StshCacheTail.seg = head.seg;
-  StshCacheTail.ofs = head.ofs;
-
-  /* the head has no previous record */
-  stshRecPut(head,0x0f,0);
-  stshRecPut(head,0x0d,0);
-
-  next = stshRecAt(head,0x15);
-  stshRecPut(head,0x0b,next.seg);
-  stshRecPut(head,0x09,next.ofs);
-
-  for (i = 1; i < StshCount - 1; i = i + 1) {
-    cur = stshRecAt(head,(uint16_t)(i * 0x15));
-    next = stshRecAt(head,(uint16_t)(i * 0x15 + 0x15));
-    prev = stshRecAt(head,(uint16_t)(i * 0x15 - 0x15));
-    stshRecPut(cur,0x0b,next.seg);
-    stshRecPut(cur,0x09,next.ofs);
-    stshRecPut(cur,0x0f,prev.seg);
-    stshRecPut(cur,0x0d,prev.ofs);
+  StshCacheTail = STSH_TABLE;
+  STSH_TABLE->next = 0;
+  STSH_TABLE->prev = mkp(STSH_TABLE + 1);
+  for (i = 1; i < StshCount - 1; i++) {
+    rec = mkp(STSH_TABLE + i);
+    rec->prev = mkp(STSH_TABLE + i + 1);
+    rec->next = mkp(STSH_TABLE + i - 1);
   }
-
-  /* the last record has no next record */
-  tail = stshRecAt(head,(uint16_t)(StshCount * 0x15 - 0x15));
-  StshCacheHead.seg = tail.seg;
-  StshCacheHead.ofs = tail.ofs;
-  stshRecPut(tail,0x0b,0);
-  stshRecPut(tail,0x09,0);
+  StshCacheHead = mkp(STSH_TABLE + StshCount - 1);
+  StshCacheHead->prev = 0;
+  StshCacheHead->next = mkp(STSH_TABLE + StshCount - 2);
 }
-

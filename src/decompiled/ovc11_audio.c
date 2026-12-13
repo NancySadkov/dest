@@ -60,8 +60,8 @@ typedef struct digsnd {
 
 #define PAN_CENTRE      0x40
 
-/* The DIGPAK "is playing" word the driver updates. */
-int DigIsPlaying;
+/* DigIsPlaying (2410:8f92), the DIGPAK "is playing" word the driver updates, is defined in
+   st_globals5.c at its original DGROUP offset. */
 
 
 /* 3a5b:0000 */

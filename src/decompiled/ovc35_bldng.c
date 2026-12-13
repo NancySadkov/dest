@@ -142,7 +142,7 @@ void bldng_buildMenuEntries(int far *selectors, char far * far *labels, int coun
   for (i = 0; i < count; i++) {
     cost = BuildingTypes[bldng_strangeChar(selectors[i])].cost;
     label = labels[i];
-    if ((long)cost <= ovc45_compute3(party)
+    if ((long)cost <= ovc45_availableGold(party)
         && bldng_textArena(bldng_strangeChar(selectors[i]), party)) {
       *label = MENU_ENABLED;
     } else {

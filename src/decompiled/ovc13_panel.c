@@ -709,7 +709,7 @@ void ovc13_setGridOriginWindow(int x, int y, unsigned char force)
   GfxRndSeed = x;
   GfxRndSeed2 = y;
   AgntFlag1 = 0;
-  ovc41_teardownGame(1);
+  ovc41_redrawGameScreen(1);
 }
 
 
@@ -741,7 +741,7 @@ void ovc13_setGridOrigin(int x, int y, unsigned char force)
   GfxRndSeed = x;
   GfxRndSeed2 = y;
   AgntFlag1 = 0;
-  ovc41_teardownGame(1);
+  ovc41_redrawGameScreen(1);
 }
 
 

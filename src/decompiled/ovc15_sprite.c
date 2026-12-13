@@ -239,8 +239,8 @@ void stshInitSprites(bool grab)
         FAR_T_AS(void, AgntGs[i].prtpals[k]) = stshWrite(lbm, sizeof(lbm->cmap));
         stgFreeTmp(lbm);
       } else {
-        AgntGs[i].prts[k] = stshAllocStub();
-        AgntGs[i].prtpals[k] = stshAllocStub();
+        FAR_T_AS(void, AgntGs[i].prts[k]) = stshAllocStub();
+        FAR_T_AS(void, AgntGs[i].prtpals[k]) = stshAllocStub();
       }
     }
     if (FAR_T_AS(void, AgntGs[i].prts[1]) == 0 && FAR_T_AS(void, AgntGs[i].prts[0]) != 0) {

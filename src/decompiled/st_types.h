@@ -369,6 +369,30 @@ struct grec_t {
     byte frame; /* Animation frame, incremented by draw_advanceRecordFrames while it stays below frameCount. */
 };
 
+typedef struct spell_t spell_t, *Pspell_t;
+
+struct spell_t { /* a battle spell (0x21 bytes), Spells[] in far segment 222b (ovc27) */
+    char far *name;
+    char far *preposition; /* "towards" or "on", between the spell and the target's name */
+    uint8_t casterKind; /* 0: AgntGs flags 0x2 casters, 1: flags 0x1, 2: flags 0x800 */
+    uint8_t minLevel; /* index into the caster kind's table of minimum levels */
+    uint8_t sfx; /* sound of the casting; '9' = 0x39 or 0x3a at random */
+    uint8_t missileAnim; /* 0: no missile flies, the effect starts at once */
+    uint8_t plainTargetOnly; /* the target must have animVariant 0 */
+    uint8_t chance; /* percent chance that it may be cast (100 = always) */
+    uint8_t maxTargetLevel; /* the target's unit level must be below this */
+    uint16_t excludeFlags; /* target agnt_t.flags that rule the spell out */
+    uint16_t requireFlags; /* ... of which one is needed (0 = none) */
+    uint8_t excludeStatus; /* target entity status (+0x14) bits that rule it out */
+    uint8_t requireStatus;
+    uint16_t excludeGFlags; /* target agntG_t.flags */
+    uint16_t requireGFlags;
+    uint16_t excludeGFlags2; /* target agntG_t.flags2 */
+    uint16_t requireGFlags2;
+    uint16_t excludeGFlags3; /* target agntG_t.flags3 */
+    uint16_t requireGFlags3;
+};
+
 typedef struct squarerec_t squarerec_t, *Psquarerec_t;
 
 struct squarerec_t { /* per-square orders of the five party slots (0x13 bytes) */

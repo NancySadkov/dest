@@ -135,7 +135,7 @@ void ovc39_showAdvisorReport(unsigned char partyIndex)
         ADVISE(TXT_TEXT1 + 3);
         return;
       }
-      if (remark == 3 && ovc45_compute4(centreX + offset, GfxRndSeed2) != 0) {
+      if (remark == 3 && ovc45_cellFreeForBuilding(centreX + offset, GfxRndSeed2) != 0) {
         ADVISE(TXT_TEXT1 + 4);
         return;
       }

@@ -1,22 +1,26 @@
 /* Prototypes of ovc10_constr. */
 #ifndef P10_H
 #define P10_H
-int __cdecl16far constr_getCellAtOffset(int dx,int dy);
-uint16_t __cdecl16far constr_getFlagsAtOffset(int dx,int dy);
-int constr_setHighlightAtOffset(int dx, int dy);
-void __cdecl16far constr_recomputeSmoothPrev(void);
-void __cdecl16far constr_redrawMap(void);
-void __cdecl16far blitRect(brect_t far *br);
-void __cdecl16far constr_blitRawToScreen(brect_t far *rect);
-void __cdecl16far constr_redrawBattleView(void);
-uint16_t __cdecl16far constr_compute1(uint8_t cornerA,uint8_t cornerB,uint8_t cornerC,byte flags,byte bit);
-uint16_t __cdecl16far constr_compute2(uint8_t cornerA,uint8_t cornerB,uint8_t cornerC,byte flags,byte bit);
+int constr_getCellAtOffset(int col, int row);
+unsigned char constr_getFlagsAtOffset(int col, int row);
+int constr_sampleCorner(int col, int row, int far *cell);
+int constr_setHighlightAtOffset(int col, int row);
+void constr_recomputeSmoothPrev(void);
+void constr_redrawMap(void);
+void blitRect(brect_t far *br);
+void constr_blitRawToScreen(brect_t far *rect);
+void constr_redrawBattleView(void);
+unsigned char constr_compute1(unsigned char a, unsigned char b, unsigned char c,
+                              unsigned char flags, unsigned char half);
+unsigned char constr_compute2(unsigned char a, unsigned char b, unsigned char c,
+                              unsigned char flags, unsigned char half);
 void constr_drawSquare(brect_t far *clip);
-void __cdecl16far constr_blitRowObjects(brect_t *rect,uint16_t type);
-void __cdecl16far constr_drawPieceIcons(void);
-void __cdecl16far constr_flushDirtyRects(void);
-void __cdecl16far constr_redrawTiles(void);
-void __cdecl16far constr_drawBuildScreen(void);
-void __cdecl16far constr_drawTiles(void);
-uint __cdecl16far constr_placementQuality(int x,int y);
+void constr_blitRowObjects(brect_t far *rect);
+void constr_drawPieceIcons(void);
+void constr_flushDirtyRects(void);
+void constr_redrawTiles(void);
+void constr_drawBuildScreen(void);
+void constr_drawTiles(void);
+unsigned char constr_checkPlacement(int x, int y);
+unsigned char constr_placementQuality(int x, int y);
 #endif

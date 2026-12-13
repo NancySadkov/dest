@@ -176,11 +176,12 @@ unsigned char fli_play(int fd, unsigned char far *palette, unsigned char delay)
 
 /* 6fbe:0322 */
 
-/* Play the FLI stored in STRONG.DAT at the offset of stash record `rec`. */
-void ovc43_playArchiveFli(cte_t far *rec, unsigned char far *palette, unsigned char delay)
+/* Play the FLI stored in STRONG.DAT at the offset of stash record `rec`; returns fli_play's
+   result (run_demo tests it). */
+unsigned char ovc43_playArchiveFli(cte_t far *rec, unsigned char far *palette, unsigned char delay)
 {
   stshSeek(StshStrongDatHnd, rec->u.ofs);
-  fli_play(StshStrongDatHnd, palette, delay);
+  return fli_play(StshStrongDatHnd, palette, delay);
 }
 
 

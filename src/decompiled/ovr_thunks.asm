@@ -412,31 +412,31 @@ _DATA ends
     extrn _ovc40_fadePaletteToBlack:far
     extrn _ovc40_loadSeasonPalette:far
     extrn _ovc40_flushInput:far
-    extrn _ovc41_flagAgents:far
-    extrn _ovc41_paralyzeNearbyAgents:far
+    extrn _ovc41_debugStoneAgent:far
+    extrn _ovc41_blastNearbyAgents:far
     extrn _ovc41_placeTargetOf:far
     extrn _ovc41_redrawMenuRow:far
-    extrn _ovc41_compute3:far
+    extrn _ovc41_checkLevelUp:far
     extrn _ovc41_pluralSuffix:far
-    extrn _ovc41_compute4:far
+    extrn _ovc41_awardKillXp:far
     extrn _ovc41_removeAgent:far
     extrn _ovc41_unitStatusText:far
     extrn _ovc41_debugDumpGrids:far
-    extrn _ovc41_settleAgentCombat:far
-    extrn _dbgPromoteEnemy:far
-    extrn _ovc41_teardownGame:far
+    extrn _ovc41_defeatAgent:far
+    extrn _dbgCycleEntityKind:far
+    extrn _ovc41_redrawGameScreen:far
     extrn _ovc41_enterLeaderView:far
     extrn _ovc41_scrollBackdrop:far
-    extrn _ovc41_cannotSeeTerrainNotice:far
+    extrn _ovc41_toggleBattleMode:far
     extrn _ovc41_closeMenu:far
     extrn _uiMainMenu:far
-    extrn _ovc41_buildingNotice:far
-    extrn _ovc41_textParalyzed:far
+    extrn _ovc41_debugCycleBuilding:far
+    extrn _ovc41_applyDamage:far
     extrn _ovc41_resolveSpecialAttack:far
     extrn _ovc41_specialAttack:far
-    extrn _ovc41_settleAgents:far
-    extrn _OVC41_6a8f_01e7_entry:far
-    extrn _ovc41_growthForLevel:far
+    extrn _ovc41_debugDefeatEnemies:far
+    extrn _ovc41_killAgent:far
+    extrn _ovc41_xpValue:far
     extrn _ovc41_advanceAnimFrame:far
     extrn _run_demo:far
     extrn _ovc42_drawCaption:far
@@ -448,22 +448,22 @@ _DATA ends
     extrn _ovc45_getUnitIndex:far
     extrn _ovc45_getUnitType:far
     extrn _ovc45_showLandInfo:far
-    extrn _ovc45_compute3:far
-    extrn _ovc45_scaleTenth:far
-    extrn _ovc45_compute9:far
+    extrn _ovc45_availableGold:far
+    extrn _ovc45_fundShare:far
+    extrn _ovc45_fitText:far
     extrn _ovc45_findEntityAt:far
-    extrn _ovc45_textChoosePartyBuild:far
+    extrn _ovc45_choosePartyAt:far
     extrn _ovc45_rankPercent:far
     extrn _ovc45_payFromGold:far
-    extrn _ovc45_compute4:far
-    extrn _ovc45_buildPlacementMessage:far
-    extrn _ovc45_textDone:far
-    extrn _ovc45_compute6:far
-    extrn _ovc45_textDone2:far
-    extrn _ovc45_unitTypeBelow:far
-    extrn _ovc45_cellFlagState:far
-    extrn _ovc45_compute7:far
-    extrn _ovc45_compute8:far
+    extrn _ovc45_cellFreeForBuilding:far
+    extrn _ovc45_placementMenu:far
+    extrn _ovc45_excavateMenu:far
+    extrn _ovc45_isPlural:far
+    extrn _ovc45_treeMenu:far
+    extrn _ovc45_buildingAtColumn:far
+    extrn _ovc45_waterLevelAt:far
+    extrn _ovc45_scaleByLevel:far
+    extrn _ovc45_isPlayerParty:far
     extrn _ovc45_costOrIncomeLabel:far
     extrn _init_assets1:far
     extrn _land_info:far
@@ -2449,15 +2449,15 @@ _ovr_ovc40_flushInput proc far
     jmp _ovc40_flushInput
 _ovr_ovc40_flushInput endp
 
-    public _ovr_ovc41_flagAgents
-_ovr_ovc41_flagAgents proc far
-    jmp _ovc41_flagAgents
-_ovr_ovc41_flagAgents endp
+    public _ovr_ovc41_debugStoneAgent
+_ovr_ovc41_debugStoneAgent proc far
+    jmp _ovc41_debugStoneAgent
+_ovr_ovc41_debugStoneAgent endp
 
-    public _ovr_ovc41_paralyzeNearbyAgents
-_ovr_ovc41_paralyzeNearbyAgents proc far
-    jmp _ovc41_paralyzeNearbyAgents
-_ovr_ovc41_paralyzeNearbyAgents endp
+    public _ovr_ovc41_blastNearbyAgents
+_ovr_ovc41_blastNearbyAgents proc far
+    jmp _ovc41_blastNearbyAgents
+_ovr_ovc41_blastNearbyAgents endp
 
     public _ovr_ovc41_placeTargetOf
 _ovr_ovc41_placeTargetOf proc far
@@ -2469,20 +2469,20 @@ _ovr_ovc41_redrawMenuRow proc far
     jmp _ovc41_redrawMenuRow
 _ovr_ovc41_redrawMenuRow endp
 
-    public _ovr_ovc41_compute3
-_ovr_ovc41_compute3 proc far
-    jmp _ovc41_compute3
-_ovr_ovc41_compute3 endp
+    public _ovr_ovc41_checkLevelUp
+_ovr_ovc41_checkLevelUp proc far
+    jmp _ovc41_checkLevelUp
+_ovr_ovc41_checkLevelUp endp
 
     public _ovr_ovc41_pluralSuffix
 _ovr_ovc41_pluralSuffix proc far
     jmp _ovc41_pluralSuffix
 _ovr_ovc41_pluralSuffix endp
 
-    public _ovr_ovc41_compute4
-_ovr_ovc41_compute4 proc far
-    jmp _ovc41_compute4
-_ovr_ovc41_compute4 endp
+    public _ovr_ovc41_awardKillXp
+_ovr_ovc41_awardKillXp proc far
+    jmp _ovc41_awardKillXp
+_ovr_ovc41_awardKillXp endp
 
     public _ovr_ovc41_removeAgent
 _ovr_ovc41_removeAgent proc far
@@ -2499,20 +2499,20 @@ _ovr_ovc41_debugDumpGrids proc far
     jmp _ovc41_debugDumpGrids
 _ovr_ovc41_debugDumpGrids endp
 
-    public _ovr_ovc41_settleAgentCombat
-_ovr_ovc41_settleAgentCombat proc far
-    jmp _ovc41_settleAgentCombat
-_ovr_ovc41_settleAgentCombat endp
+    public _ovr_ovc41_defeatAgent
+_ovr_ovc41_defeatAgent proc far
+    jmp _ovc41_defeatAgent
+_ovr_ovc41_defeatAgent endp
 
-    public _ovr_dbgPromoteEnemy
-_ovr_dbgPromoteEnemy proc far
-    jmp _dbgPromoteEnemy
-_ovr_dbgPromoteEnemy endp
+    public _ovr_dbgCycleEntityKind
+_ovr_dbgCycleEntityKind proc far
+    jmp _dbgCycleEntityKind
+_ovr_dbgCycleEntityKind endp
 
-    public _ovr_ovc41_teardownGame
-_ovr_ovc41_teardownGame proc far
-    jmp _ovc41_teardownGame
-_ovr_ovc41_teardownGame endp
+    public _ovr_ovc41_redrawGameScreen
+_ovr_ovc41_redrawGameScreen proc far
+    jmp _ovc41_redrawGameScreen
+_ovr_ovc41_redrawGameScreen endp
 
     public _ovr_ovc41_enterLeaderView
 _ovr_ovc41_enterLeaderView proc far
@@ -2524,10 +2524,10 @@ _ovr_ovc41_scrollBackdrop proc far
     jmp _ovc41_scrollBackdrop
 _ovr_ovc41_scrollBackdrop endp
 
-    public _ovr_ovc41_cannotSeeTerrainNotice
-_ovr_ovc41_cannotSeeTerrainNotice proc far
-    jmp _ovc41_cannotSeeTerrainNotice
-_ovr_ovc41_cannotSeeTerrainNotice endp
+    public _ovr_ovc41_toggleBattleMode
+_ovr_ovc41_toggleBattleMode proc far
+    jmp _ovc41_toggleBattleMode
+_ovr_ovc41_toggleBattleMode endp
 
     public _ovr_ovc41_closeMenu
 _ovr_ovc41_closeMenu proc far
@@ -2539,15 +2539,15 @@ _ovr_uiMainMenu proc far
     jmp _uiMainMenu
 _ovr_uiMainMenu endp
 
-    public _ovr_ovc41_buildingNotice
-_ovr_ovc41_buildingNotice proc far
-    jmp _ovc41_buildingNotice
-_ovr_ovc41_buildingNotice endp
+    public _ovr_ovc41_debugCycleBuilding
+_ovr_ovc41_debugCycleBuilding proc far
+    jmp _ovc41_debugCycleBuilding
+_ovr_ovc41_debugCycleBuilding endp
 
-    public _ovr_ovc41_textParalyzed
-_ovr_ovc41_textParalyzed proc far
-    jmp _ovc41_textParalyzed
-_ovr_ovc41_textParalyzed endp
+    public _ovr_ovc41_applyDamage
+_ovr_ovc41_applyDamage proc far
+    jmp _ovc41_applyDamage
+_ovr_ovc41_applyDamage endp
 
     public _ovr_ovc41_resolveSpecialAttack
 _ovr_ovc41_resolveSpecialAttack proc far
@@ -2559,20 +2559,20 @@ _ovr_ovc41_specialAttack proc far
     jmp _ovc41_specialAttack
 _ovr_ovc41_specialAttack endp
 
-    public _ovr_ovc41_settleAgents
-_ovr_ovc41_settleAgents proc far
-    jmp _ovc41_settleAgents
-_ovr_ovc41_settleAgents endp
+    public _ovr_ovc41_debugDefeatEnemies
+_ovr_ovc41_debugDefeatEnemies proc far
+    jmp _ovc41_debugDefeatEnemies
+_ovr_ovc41_debugDefeatEnemies endp
 
-    public _ovr_OVC41_6a8f_01e7_entry
-_ovr_OVC41_6a8f_01e7_entry proc far
-    jmp _OVC41_6a8f_01e7_entry
-_ovr_OVC41_6a8f_01e7_entry endp
+    public _ovr_ovc41_killAgent
+_ovr_ovc41_killAgent proc far
+    jmp _ovc41_killAgent
+_ovr_ovc41_killAgent endp
 
-    public _ovr_ovc41_growthForLevel
-_ovr_ovc41_growthForLevel proc far
-    jmp _ovc41_growthForLevel
-_ovr_ovc41_growthForLevel endp
+    public _ovr_ovc41_xpValue
+_ovr_ovc41_xpValue proc far
+    jmp _ovc41_xpValue
+_ovr_ovc41_xpValue endp
 
     public _ovr_ovc41_advanceAnimFrame
 _ovr_ovc41_advanceAnimFrame proc far
@@ -2629,30 +2629,30 @@ _ovr_ovc45_showLandInfo proc far
     jmp _ovc45_showLandInfo
 _ovr_ovc45_showLandInfo endp
 
-    public _ovr_ovc45_compute3
-_ovr_ovc45_compute3 proc far
-    jmp _ovc45_compute3
-_ovr_ovc45_compute3 endp
+    public _ovr_ovc45_availableGold
+_ovr_ovc45_availableGold proc far
+    jmp _ovc45_availableGold
+_ovr_ovc45_availableGold endp
 
-    public _ovr_ovc45_scaleTenth
-_ovr_ovc45_scaleTenth proc far
-    jmp _ovc45_scaleTenth
-_ovr_ovc45_scaleTenth endp
+    public _ovr_ovc45_fundShare
+_ovr_ovc45_fundShare proc far
+    jmp _ovc45_fundShare
+_ovr_ovc45_fundShare endp
 
-    public _ovr_ovc45_compute9
-_ovr_ovc45_compute9 proc far
-    jmp _ovc45_compute9
-_ovr_ovc45_compute9 endp
+    public _ovr_ovc45_fitText
+_ovr_ovc45_fitText proc far
+    jmp _ovc45_fitText
+_ovr_ovc45_fitText endp
 
     public _ovr_ovc45_findEntityAt
 _ovr_ovc45_findEntityAt proc far
     jmp _ovc45_findEntityAt
 _ovr_ovc45_findEntityAt endp
 
-    public _ovr_ovc45_textChoosePartyBuild
-_ovr_ovc45_textChoosePartyBuild proc far
-    jmp _ovc45_textChoosePartyBuild
-_ovr_ovc45_textChoosePartyBuild endp
+    public _ovr_ovc45_choosePartyAt
+_ovr_ovc45_choosePartyAt proc far
+    jmp _ovc45_choosePartyAt
+_ovr_ovc45_choosePartyAt endp
 
     public _ovr_ovc45_rankPercent
 _ovr_ovc45_rankPercent proc far
@@ -2664,50 +2664,50 @@ _ovr_ovc45_payFromGold proc far
     jmp _ovc45_payFromGold
 _ovr_ovc45_payFromGold endp
 
-    public _ovr_ovc45_compute4
-_ovr_ovc45_compute4 proc far
-    jmp _ovc45_compute4
-_ovr_ovc45_compute4 endp
+    public _ovr_ovc45_cellFreeForBuilding
+_ovr_ovc45_cellFreeForBuilding proc far
+    jmp _ovc45_cellFreeForBuilding
+_ovr_ovc45_cellFreeForBuilding endp
 
-    public _ovr_ovc45_buildPlacementMessage
-_ovr_ovc45_buildPlacementMessage proc far
-    jmp _ovc45_buildPlacementMessage
-_ovr_ovc45_buildPlacementMessage endp
+    public _ovr_ovc45_placementMenu
+_ovr_ovc45_placementMenu proc far
+    jmp _ovc45_placementMenu
+_ovr_ovc45_placementMenu endp
 
-    public _ovr_ovc45_textDone
-_ovr_ovc45_textDone proc far
-    jmp _ovc45_textDone
-_ovr_ovc45_textDone endp
+    public _ovr_ovc45_excavateMenu
+_ovr_ovc45_excavateMenu proc far
+    jmp _ovc45_excavateMenu
+_ovr_ovc45_excavateMenu endp
 
-    public _ovr_ovc45_compute6
-_ovr_ovc45_compute6 proc far
-    jmp _ovc45_compute6
-_ovr_ovc45_compute6 endp
+    public _ovr_ovc45_isPlural
+_ovr_ovc45_isPlural proc far
+    jmp _ovc45_isPlural
+_ovr_ovc45_isPlural endp
 
-    public _ovr_ovc45_textDone2
-_ovr_ovc45_textDone2 proc far
-    jmp _ovc45_textDone2
-_ovr_ovc45_textDone2 endp
+    public _ovr_ovc45_treeMenu
+_ovr_ovc45_treeMenu proc far
+    jmp _ovc45_treeMenu
+_ovr_ovc45_treeMenu endp
 
-    public _ovr_ovc45_unitTypeBelow
-_ovr_ovc45_unitTypeBelow proc far
-    jmp _ovc45_unitTypeBelow
-_ovr_ovc45_unitTypeBelow endp
+    public _ovr_ovc45_buildingAtColumn
+_ovr_ovc45_buildingAtColumn proc far
+    jmp _ovc45_buildingAtColumn
+_ovr_ovc45_buildingAtColumn endp
 
-    public _ovr_ovc45_cellFlagState
-_ovr_ovc45_cellFlagState proc far
-    jmp _ovc45_cellFlagState
-_ovr_ovc45_cellFlagState endp
+    public _ovr_ovc45_waterLevelAt
+_ovr_ovc45_waterLevelAt proc far
+    jmp _ovc45_waterLevelAt
+_ovr_ovc45_waterLevelAt endp
 
-    public _ovr_ovc45_compute7
-_ovr_ovc45_compute7 proc far
-    jmp _ovc45_compute7
-_ovr_ovc45_compute7 endp
+    public _ovr_ovc45_scaleByLevel
+_ovr_ovc45_scaleByLevel proc far
+    jmp _ovc45_scaleByLevel
+_ovr_ovc45_scaleByLevel endp
 
-    public _ovr_ovc45_compute8
-_ovr_ovc45_compute8 proc far
-    jmp _ovc45_compute8
-_ovr_ovc45_compute8 endp
+    public _ovr_ovc45_isPlayerParty
+_ovr_ovc45_isPlayerParty proc far
+    jmp _ovc45_isPlayerParty
+_ovr_ovc45_isPlayerParty endp
 
     public _ovr_ovc45_costOrIncomeLabel
 _ovr_ovc45_costOrIncomeLabel proc far

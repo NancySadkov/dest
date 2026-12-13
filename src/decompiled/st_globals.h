@@ -17,6 +17,8 @@ extern uint16_t far far mapSquareRightX[432];
 extern uint16_t far far mapSquareLeftX[432];
 extern uint16_t far far mapSquareBottomY[432];
 extern uint16_t far far mapSquareTopY[432];
+extern uint16_t far far columnIsLand[211];
+extern int16_t far far columnSlope[211];
 extern uint16_t far far columnScreenY[211];
 extern cte_t far * far AudioHandles[140];
 extern agnt_t far far Agnts[24];
@@ -39,6 +41,7 @@ extern uint16_t far far AudioFileIds[138];   /* 218e:0000, the audio index list 
 extern int16_t far far AudioSeg[276];   /* 138 records x {offset, segment} words */
 extern uint32_t far far expThresholds[240];
 extern grec_t far GRecords[0x32];
+extern spell_t far Spells[15];   /* 222b:0000, the battle spells */
 extern uint8_t far far MiceSaveAreaVar[289];
 extern uint8_t far far miceTileTail[15];
 extern undefined1 DGFAR bigcompFrame;
@@ -237,7 +240,7 @@ extern uint8_t rampRow3[54];
 extern uint8_t rampRow4[24];
 extern uint8_t rampRow5[24];
 extern uint8_t rampRow6[18];
-extern uint8_t far * RampTables[7];
+extern uint8_t far * SaveTables[7];   /* saving throws per class: rows {max level, 5 saves} */
 extern undefined1 DGFAR menuBarShown;
 extern undefined1 DGFAR goldPartyIndex;
 extern undefined1 DGFAR keyboardInputMode;
@@ -308,10 +311,10 @@ extern char far * StatsTabPtrs[9];
 extern uint32_t recordUpdateTick;
 extern uint16_t DGFAR panel01Cut1Ofs;
 extern uint16_t DGFAR panel01Cut1Seg;
-extern undefined1 IndexPermA;
-extern undefined1 IndexPermB;
-extern undefined1 IndexPermC;
-extern undefined1 IndexPermD;
+extern uint8_t DGFAR IndexPermA[12];
+extern uint8_t DGFAR IndexPermB[12];
+extern uint8_t DGFAR IndexPermC[12];
+extern uint8_t DGFAR IndexPermD[12];
 extern undefined1 DGFAR CrossBlitFlag;
 extern undefined1 crossAgentIndex;
 extern undefined1 DGFAR SelectedAgent;
@@ -359,7 +362,7 @@ extern uint16_t DGFAR trianglsCut3Ofs;
 extern uint16_t DGFAR trianglsCut3Seg;
 extern uint16_t DGFAR fullScreenGfxOfs;
 extern uint16_t DGFAR fullScreenGfxSeg;
-extern far_t LbmBigcomp50x42;
+extern far_t LbmBigcomp50x42[8];
 extern uint16_t DGFAR panel01Cut3Ofs;
 extern uint16_t DGFAR panel01Cut3Seg;
 extern uint16_t DGFAR panel01Cut2Ofs;
@@ -369,9 +372,9 @@ extern uint16_t DGFAR trianglsCut1Seg;
 extern uint16_t DGFAR nwpanel1Cut1Ofs;
 extern uint16_t DGFAR nwpanel1Cut1Seg;
 extern far_t DGFAR FontHandle;
-extern char (far * far GMapCells)[148];
-extern short (far * far GMapFlags)[148];
-extern short (far * far GUnitGrid)[60];
+extern char (far * DGFAR GMapCells)[148];
+extern short (far * DGFAR GMapFlags)[148];
+extern short (far * DGFAR GUnitGrid)[60];
 extern uint16_t DGFAR trianglsCut2Ofs;
 extern uint16_t DGFAR trianglsCut2Seg;
 extern far_t DGFAR FontMain;
@@ -379,61 +382,72 @@ extern far_t DGFAR Font01;
 extern far_t DGFAR Font02;
 extern far_t DGFAR Font03;
 extern uint16_t DGFAR GTileRecords[4];   /* 2410:91d7: record index under each cursor column, -1 = none */
-extern uint16_t csite5Ofs;
-extern uint16_t csite5Seg;
-extern uint16_t csite5_3Ofs;
-extern uint16_t csite5_3Seg;
-extern uint16_t csite5_6Ofs;
-extern uint16_t csite5_6Seg;
-extern uint16_t csite6Ofs;
-extern uint16_t csite6Seg;
-extern uint16_t csite6_3Ofs;
-extern uint16_t csite6_3Seg;
-extern uint16_t csite6_6Ofs;
-extern uint16_t csite6_6Seg;
-extern uint16_t csite7Ofs;
-extern uint16_t csite7Seg;
-extern uint16_t csite7_3Ofs;
-extern uint16_t csite7_3Seg;
-extern uint16_t csite7_6Ofs;
-extern uint16_t csite7_6Seg;
-extern uint16_t csite8Ofs;
-extern uint16_t csite8Seg;
-extern uint16_t csite8_3Ofs;
-extern uint16_t csite8_3Seg;
-extern uint16_t csite2Ofs;
-extern uint16_t csite2Seg;
-extern uint16_t csite2_3Ofs;
-extern uint16_t csite2_3Seg;
-extern uint16_t csite2_6Ofs;
-extern uint16_t csite2_6Seg;
-extern uint16_t csite3Ofs;
-extern uint16_t csite3Seg;
-extern uint16_t csite3_3Ofs;
-extern uint16_t csite3_3Seg;
-extern uint16_t DGFAR csite3_5Ofs;
-extern uint16_t DGFAR csite3_5Seg;
-extern uint16_t csite4Ofs;
-extern uint16_t csite4Seg;
-extern uint16_t csite4_3Ofs;
-extern uint16_t csite4_3Seg;
-extern uint16_t csite4_6Ofs;
-extern uint16_t csite4_6Seg;
-extern uint16_t DGFAR csite4_8Ofs;
-extern uint16_t DGFAR csite4_8Seg;
-extern uint16_t csite1Ofs;
-extern uint16_t csite1Seg;
-extern uint16_t csite1_6Ofs;
-extern uint16_t csite1_6Seg;
-extern uint16_t DGFAR csite1_12Ofs;
-extern uint16_t DGFAR csite1_12Seg;
-extern uint16_t csite1_18Ofs;
-extern uint16_t csite1_18Seg;
-extern uint16_t DGFAR csite1_22Ofs;
-extern uint16_t DGFAR csite1_22Seg;
-extern uint16_t crossBlitType2Ofs;
-extern uint16_t crossBlitType2Seg;
-extern far_t DGFAR CrossBlitGfx;
+extern uint8_t CursorColTail[4];        /* 2410:90ea */
+extern char cfgStartDir[80];            /* 2410:9212 */
+/* Far-pointer tables addressed as (offset, segment) word pairs; FARTAB_OFS/FARTAB_SEG name the
+   two words of entry i.  The original's element labels below are kept as macros for the
+   code that still uses them (ovc48 loader, ovc23). */
+#define FARTAB_OFS(t, i)    (((uint16_t *)(t))[(i) * 2])
+#define FARTAB_SEG(t, i)    (((uint16_t *)(t))[(i) * 2 + 1])
+extern void far *csite5[32];
+#define csite5Ofs            FARTAB_OFS(csite5, 0)
+#define csite5Seg            FARTAB_SEG(csite5, 0)
+#define csite5_3Ofs          FARTAB_OFS(csite5, 3)
+#define csite5_3Seg          FARTAB_SEG(csite5, 3)
+#define csite5_6Ofs          FARTAB_OFS(csite5, 6)
+#define csite5_6Seg          FARTAB_SEG(csite5, 6)
+#define csite6Ofs            FARTAB_OFS(csite5, 9)
+#define csite6Seg            FARTAB_SEG(csite5, 9)
+#define csite6_3Ofs          FARTAB_OFS(csite5, 12)
+#define csite6_3Seg          FARTAB_SEG(csite5, 12)
+#define csite6_6Ofs          FARTAB_OFS(csite5, 15)
+#define csite6_6Seg          FARTAB_SEG(csite5, 15)
+#define csite7Ofs            FARTAB_OFS(csite5, 18)
+#define csite7Seg            FARTAB_SEG(csite5, 18)
+#define csite7_3Ofs          FARTAB_OFS(csite5, 21)
+#define csite7_3Seg          FARTAB_SEG(csite5, 21)
+#define csite7_6Ofs          FARTAB_OFS(csite5, 24)
+#define csite7_6Seg          FARTAB_SEG(csite5, 24)
+#define csite8Ofs            FARTAB_OFS(csite5, 27)
+#define csite8Seg            FARTAB_SEG(csite5, 27)
+#define csite8_3Ofs          FARTAB_OFS(csite5, 30)
+#define csite8_3Seg          FARTAB_SEG(csite5, 30)
+extern void far *csite2[24];
+#define csite2Ofs            FARTAB_OFS(csite2, 0)
+#define csite2Seg            FARTAB_SEG(csite2, 0)
+#define csite2_3Ofs          FARTAB_OFS(csite2, 3)
+#define csite2_3Seg          FARTAB_SEG(csite2, 3)
+#define csite2_6Ofs          FARTAB_OFS(csite2, 6)
+#define csite2_6Seg          FARTAB_SEG(csite2, 6)
+#define csite3Ofs            FARTAB_OFS(csite2, 9)
+#define csite3Seg            FARTAB_SEG(csite2, 9)
+#define csite3_3Ofs          FARTAB_OFS(csite2, 12)
+#define csite3_3Seg          FARTAB_SEG(csite2, 12)
+#define csite3_5Ofs          FARTAB_OFS(csite2, 14)
+#define csite3_5Seg          FARTAB_SEG(csite2, 14)
+#define csite4Ofs            FARTAB_OFS(csite2, 15)
+#define csite4Seg            FARTAB_SEG(csite2, 15)
+#define csite4_3Ofs          FARTAB_OFS(csite2, 18)
+#define csite4_3Seg          FARTAB_SEG(csite2, 18)
+#define csite4_6Ofs          FARTAB_OFS(csite2, 21)
+#define csite4_6Seg          FARTAB_SEG(csite2, 21)
+#define csite4_8Ofs          FARTAB_OFS(csite2, 23)
+#define csite4_8Seg          FARTAB_SEG(csite2, 23)
+extern void far *csite1[23];
+#define csite1Ofs            FARTAB_OFS(csite1, 0)
+#define csite1Seg            FARTAB_SEG(csite1, 0)
+#define csite1_6Ofs          FARTAB_OFS(csite1, 6)
+#define csite1_6Seg          FARTAB_SEG(csite1, 6)
+#define csite1_12Ofs         FARTAB_OFS(csite1, 12)
+#define csite1_12Seg         FARTAB_SEG(csite1, 12)
+#define csite1_18Ofs         FARTAB_OFS(csite1, 18)
+#define csite1_18Seg         FARTAB_SEG(csite1, 18)
+#define csite1_22Ofs         FARTAB_OFS(csite1, 22)
+#define csite1_22Seg         FARTAB_SEG(csite1, 22)
+extern void far *crossBlitType2[4];
+#define crossBlitType2Ofs    FARTAB_OFS(crossBlitType2, 0)
+#define crossBlitType2Seg    FARTAB_SEG(crossBlitType2, 0)
+extern far_t DGFAR CrossBlitGfx[4];
 extern uint16_t DGFAR talkwin9Cut1Ofs;
 extern uint16_t DGFAR talkwin9Cut1Seg;
 extern int16_t DGFAR MiceY;
@@ -523,8 +537,9 @@ extern uint16_t DGFAR l9Cut1Seg;
 extern uint16_t DGFAR l9Cut3Ofs;
 extern uint16_t DGFAR l9Cut3Seg;
 extern undefined1 DGFAR placementStatus;
+extern int DigIsPlaying;
 extern uint16_t DGFAR cmidpakComOfs;
-extern undefined DGFAR cmidpakComSeg;
+extern uint16_t DGFAR cmidpakComSeg;
 extern far_t DGFAR midpakAd;
 extern uint16_t DGFAR musDriver0Ofs;
 extern uint16_t DGFAR musDriver0Seg;
@@ -587,8 +602,9 @@ extern uint16_t callResultTemp;
 extern undefined1 DGFAR mapViewActive;
 extern uint16_t DGFAR nwpanel1Cut5Ofs;
 extern uint16_t DGFAR nwpanel1Cut5Seg;
-extern uint16_t blitFrameOfs;
-extern uint16_t blitFrameSeg;
+extern void far *blitFrame[6];
+#define blitFrameOfs         FARTAB_OFS(blitFrame, 0)
+#define blitFrameSeg         FARTAB_SEG(blitFrame, 0)
 extern far_t timeOfDayGfx[12];
 extern uint16_t DGFAR debugEmptyCellCount;
 extern uint16_t DGFAR debugStaleTickCount;
@@ -604,7 +620,6 @@ extern uint8_t curSquareRecTail;
 extern uint16_t DGFAR StshSprIndex;
 extern spr_t far * DGFAR StshSprites;
 extern entity_t far * DGFAR Entities;
-extern undefined DAT_2000_d190;
 extern far_t DGFAR SprProjectiles;
 extern bool DGFAR AgntFlag1;
 extern uint16_t DGFAR EntityCount;
@@ -625,7 +640,7 @@ extern uint16_t DGFAR StshFile;
 extern uint16_t DGFAR StshCount;
 extern far_t DGFAR StshCtPtrCopy;
 extern far_t DGFAR StshCtPtr;
-extern undefined DGFAR davfont2Cut1Ofs;
+extern uint16_t DGFAR davfont2Cut1Ofs;
 extern uint16_t DGFAR davfont2Cut1Seg;
 extern uint16_t DGFAR davfontCut1Ofs;
 extern uint16_t DGFAR davfontCut1Seg;
@@ -642,26 +657,33 @@ extern undefined1 DGFAR PartyCount;
 extern undefined1 DGFAR CurPartySlot;
 extern undefined1 DGFAR GLeaderCount;
 extern undefined1 GCanPromote;
-extern uint16_t tmstrsSprites1Ofs;
-extern uint16_t tmstrsSprites1Seg;
-extern uint16_t tmstrsSprites2Ofs;
-extern uint16_t tmstrsSprites2Seg;
-extern uint16_t DGFAR anim_tmstrsCut1Ofs;
-extern uint16_t DGFAR anim_tmstrsCut1Seg;
-extern uint16_t tmstrsSprites3Ofs;
-extern uint16_t tmstrsSprites3Seg;
-extern uint16_t tmstrsSprites4Ofs;
-extern uint16_t tmstrsSprites4Seg;
-extern uint16_t tmstrsSprites5Ofs;
-extern uint16_t tmstrsSprites5Seg;
-extern uint16_t tmstrsSprites6Ofs;
-extern uint16_t tmstrsSprites6Seg;
-extern uint16_t tmstrsSprites7Ofs;
-extern uint16_t tmstrsSprites7Seg;
-extern uint16_t tmstrsSprites8Ofs;
-extern uint16_t tmstrsSprites8Seg;
-extern uint16_t tmstrsSprites9Ofs;
-extern uint16_t tmstrsSprites9Seg;
+/* The worker sprite tables (90ee..91d6) and the original's element labels. */
+extern void far *tmstrsSprites1[5];
+#define tmstrsSprites1Ofs    FARTAB_OFS(tmstrsSprites1, 0)
+#define tmstrsSprites1Seg    FARTAB_SEG(tmstrsSprites1, 0)
+extern void far *tmstrsSprites2[8];
+#define tmstrsSprites2Ofs    FARTAB_OFS(tmstrsSprites2, 0)
+#define tmstrsSprites2Seg    FARTAB_SEG(tmstrsSprites2, 0)
+#define anim_tmstrsCut1Ofs   FARTAB_OFS(tmstrsSprites2, 7)
+#define anim_tmstrsCut1Seg   FARTAB_SEG(tmstrsSprites2, 7)
+extern void far *tmstrsSprites3[7];
+#define tmstrsSprites3Ofs    FARTAB_OFS(tmstrsSprites3, 0)
+#define tmstrsSprites3Seg    FARTAB_SEG(tmstrsSprites3, 0)
+extern void far *tmstrsSprites4[7];
+#define tmstrsSprites4Ofs    FARTAB_OFS(tmstrsSprites4, 0)
+#define tmstrsSprites4Seg    FARTAB_SEG(tmstrsSprites4, 0)
+extern void far *tmstrsSprites5[17];
+#define tmstrsSprites5Ofs    FARTAB_OFS(tmstrsSprites5, 0)
+#define tmstrsSprites5Seg    FARTAB_SEG(tmstrsSprites5, 0)
+#define tmstrsSprites6Ofs    FARTAB_OFS(tmstrsSprites5, 7)
+#define tmstrsSprites6Seg    FARTAB_SEG(tmstrsSprites5, 7)
+#define tmstrsSprites7Ofs    FARTAB_OFS(tmstrsSprites5, 14)
+#define tmstrsSprites7Seg    FARTAB_SEG(tmstrsSprites5, 14)
+extern void far *tmstrsSprites8[14];
+#define tmstrsSprites8Ofs    FARTAB_OFS(tmstrsSprites8, 0)
+#define tmstrsSprites8Seg    FARTAB_SEG(tmstrsSprites8, 0)
+#define tmstrsSprites9Ofs    FARTAB_OFS(tmstrsSprites8, 7)
+#define tmstrsSprites9Seg    FARTAB_SEG(tmstrsSprites8, 7)
 extern undefined1 DGFAR cursorRecordFound;
 extern uint16_t DGFAR GRecordCount;
 extern uint16_t stshSegTmp;
@@ -670,10 +692,8 @@ extern undefined1 DGFAR strongholdCheckPending;
 extern uint16_t DGFAR GYear;
 extern undefined1 DGFAR PlayerCount;
 extern unsigned char far *FillGrid;   /* 161x161 BFS distance grid, see ovc26_floodFill */
-extern uint16_t boltSpritesOfs;
-extern uint16_t boltSpritesSeg;
+extern stgo_t far * DGFAR BoltSprites[4];   /* 2410:91ec, the lightning bolt hit frames */
 extern undefined1 DGFAR UserWantsExit;
-extern undefined GfxFramePtrs;
 extern uint8_t AnimPlaySteps[4];   /* 2410:91fe, indexed by play slot + 2 */
 extern undefined1 DGFAR GAnimPlaying;
 extern far_t DGFAR AnimSeqPtr[3];   /* frame-pointer tables (cte_t far * far *) of the 3 animations */
@@ -835,7 +855,7 @@ extern undefined1 s_Sound_Blaster__1_2410_6071[];
 /* 0x690b / 0x6a50 */
 
 /* 0x74b5 / 0x7a02 */
-extern undefined1 s_personWordPtrs_tail[3];
+extern unsigned char TrainingLevelCap[3];   /* 2410:74b5: highest level a training building of resource level 1..3 teaches */
 
 /* 0x5ce5 / 0x6f33 / 0x6f3d */
 extern brect_t menuBarRect;

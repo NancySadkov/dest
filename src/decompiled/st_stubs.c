@@ -70,9 +70,9 @@ int func_0x0007164e()
    far pointer (segment high, offset low). */
 uint32_t func_0x0007ffe0(uint16_t seg)
 {
-  far_t p = stshAllocStub();
+  void far *p = stshAllocStub();
 
-  return ((uint32_t)p.seg << 16) | (uint32_t)p.ofs;
+  return ((uint32_t)FP_SEG(p) << 16) | (uint32_t)FP_OFF(p);
 }
 /* GUESS: body not recovered */
 int EXT_FUN_8000_f2fa()

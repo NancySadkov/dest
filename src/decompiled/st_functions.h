@@ -4,15 +4,9 @@
 /* Ghidra's spelling of the compiler's long-arithmetic helpers (rtc.c).  Every call site still
    using these is unrewritten decompiler output and must become a plain C operator. */
 
-int constr_sampleCorner(int dx, int dy, int far *cell);
-uint __cdecl16far constr_checkPlacement(int x,int y);
 
 void switchD_6000_3cd8__caseD_0_3(void);
 void __cdecl16far ovc41_closeMenu(void);
-uint16_t __cdecl16far ovc42_waitForInput(byte timeoutTicks);
-void __cdecl16far getcache(bool updateFile);
-char far * __cdecl16far ovc45_compute9(char far *dest,char far *src,char far *font,uint maxWidth,
-                               char mode);
 void __cdecl16far constrct_buildInfoText(int x,byte far *flag,int entityIdx,int arg4,int arg5,
                                          int arg6);
 uint32_t __cdecl16far func_0x0007ffe0();

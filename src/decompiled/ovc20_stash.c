@@ -274,7 +274,7 @@ spr_t far *stshSpriteStub(anm_t far *anms, unsigned nanims)
     spr->anms[id] = &anms[i];
     for (frame = 0; frame < anms[i].nframes; frame++) {
       if (frame == 0) {
-        *(far_t far *)&spr->frames[id] = stshAllocStub();
+        *(void far * far *)&spr->frames[id] = stshAllocStub();
       } else {
         stshAllocStub();
       }
@@ -429,7 +429,7 @@ void stshInitAudioAssets(char grab)
       stshClose(fd);
       AudioHandles[i] = stshStoreFile(AudioHandles[i]);
     } else {
-      *(far_t far *)&AudioHandles[i] = stshAllocStub();
+      AudioHandles[i] = stshAllocStub();
     }
   }
 }
@@ -626,30 +626,30 @@ void stshLoadAudioDrivers(char grab)
     MusDrivers[9] = stshStoreDosFile("adlibg.adv", 1);
     MusDrivers[10] = stshStoreDosFile("mt32mpu.adv", 1);
   } else {
-    midpakAd = stshAllocStub();
-    *(far_t far *)&cmidpakComOfs = stshAllocStub();
-    *(far_t far *)&SfxDrivers[0] = stshAllocStub();
-    *(far_t far *)&SfxDrivers[1] = stshAllocStub();
+    REC(midpakAd) = stshAllocStub();
+    REC(cmidpakComOfs) = stshAllocStub();
+    SfxDrivers[0] = stshAllocStub();
+    SfxDrivers[1] = stshAllocStub();
     SfxDrivers[2] = 0;
-    *(far_t far *)&SfxDrivers[3] = stshAllocStub();
-    *(far_t far *)&SfxDrivers[4] = stshAllocStub();
+    SfxDrivers[3] = stshAllocStub();
+    SfxDrivers[4] = stshAllocStub();
     SfxDrivers[5] = SfxDrivers[4];
-    *(far_t far *)&SfxDrivers[6] = stshAllocStub();
+    SfxDrivers[6] = stshAllocStub();
     SfxDrivers[7] = SfxDrivers[1];
-    *(far_t far *)&SfxDrivers[8] = stshAllocStub();
-    *(far_t far *)&SfxDrivers[9] = stshAllocStub();
+    SfxDrivers[8] = stshAllocStub();
+    SfxDrivers[9] = stshAllocStub();
     SfxDrivers[10] = 0;
     MusDrivers[0] = 0;
-    *(far_t far *)&MusDrivers[1] = stshAllocStub();
+    MusDrivers[1] = stshAllocStub();
     MusDrivers[2] = 0;
     MusDrivers[3] = 0;
-    *(far_t far *)&MusDrivers[4] = stshAllocStub();
-    *(far_t far *)&MusDrivers[5] = stshAllocStub();
-    *(far_t far *)&MusDrivers[6] = stshAllocStub();
-    *(far_t far *)&MusDrivers[7] = stshAllocStub();
-    *(far_t far *)&MusDrivers[8] = stshAllocStub();
-    *(far_t far *)&MusDrivers[9] = stshAllocStub();
-    *(far_t far *)&MusDrivers[10] = stshAllocStub();
+    MusDrivers[4] = stshAllocStub();
+    MusDrivers[5] = stshAllocStub();
+    MusDrivers[6] = stshAllocStub();
+    MusDrivers[7] = stshAllocStub();
+    MusDrivers[8] = stshAllocStub();
+    MusDrivers[9] = stshAllocStub();
+    MusDrivers[10] = stshAllocStub();
   }
 }
 

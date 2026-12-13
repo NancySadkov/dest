@@ -1,1426 +1,1060 @@
 /*
- * ovc27_combat.c - recovered from STRONG.EXE
- * memory block: OVC27_combat.c
- * range: 5ded:0000 - 5ded:22af
- * functions: 22
+ * ovc27_combat.c - battle spells: choosing and casting them, drawing the bolts, their effects,
+ * saving throws and energy drain.
+ * original: 5ded:0000 - 5ded:2105 (17 functions; 2106..22af is not code)
+ *
+ * An agent whose class has a special ability (AgntGs[].flags AGF_CLERIC / AGF_MAGE /
+ * AGF_CASTER) picks one of the Spells[] it may cast at its target (ovc27_pickSpell), announces
+ * it (ovc27_castSpell) and stores the 1-based spell number in agnt->variant.  The spell is then
+ * animated by ovc27_drawSpell, which counts agnt->animFrame up to 0xFF and lets ovc41 resolve
+ * it; ovc27_applySpellEffect applies the effect to the victim.
+ *
+ * Saving throws use SaveTables[class]: rows of six bytes {max level, five save targets}, the
+ * last row starting with 0xFF.
  */
 #include "recovered.h"
+
+#define SCREEN_W        320
+#define NO_TARGET       0xFF
+#define NO_LEADER       0xFF
+#define NO_SAVE_CLASS   0xFF
+#define FRAME_DONE      0xFF            /* agnt->animFrame: no spell animation running */
+#define FRAME_EFFECT    0xF5            /* first frame of a spell without a missile */
+
+/* AgntGs[].flags */
+#define AGF_MAGE        0x0001
+#define AGF_CLERIC      0x0002
+#define AGF_SPELL_PREY  0x0004          /* a creature that the casters' spells go for */
+#define AGF_CASTER      0x0800          /* casts the spells of casterKind 2 */
+#define AGF_HESITANT    0x1000          /* sometimes does not cast at a target */
+/* AgntGs[].flags2 */
+#define AGF2_MINDLESS   0x0008          /* only cast at while agnt_compute9 is positive */
+#define AGF2_UNDEAD     0x0010
+#define AGF2_FIRE_HALF  0x0200          /* takes half damage from fire */
+/* AgntGs[].flags3 */
+#define AGF3_LIGHTNING  0x0001          /* lightning-breathing (attacker) / half lightning damage */
+#define AGF3_FIRE_IMMUNE 0x0020
+#define AGF3_UNCHARMABLE 0x0080
+
+/* Agnts[].flags */
+#define AF_CHARMED      0x0020
+#define AF_HELD         0x0040
+#define AF_ASLEEP       0x0080
+#define AF_WEBBED       0x0100
+#define AF_CHARM_FAILED 0x0400
+#define AF_STONED       0x0800
+#define AF_DISABLED     0x07E0
+
+/* Spells[].casterKind */
+#define CASTER_CLERIC   0
+#define CASTER_MAGE     1
+#define CASTER_OTHER    2
+
+/* agnt->variant: the spell being cast (1-based Spells[] index) */
+#define SPELL_LIGHTNING_BOLT    1
+#define SPELL_MAGIC_MISSILE     2
+#define SPELL_CHARM_PERSON      3
+#define SPELL_FIREBALL          4
+#define SPELL_CHARM_MONSTERS    5
+#define SPELL_HOLD_PERSON       6
+#define SPELL_SLEEP             7
+#define SPELL_WEB               8
+#define SPELL_HOLD_PERSON2      9
+#define SPELL_CHARM             10
+#define SPELL_FINGER_OF_DEATH   11
+#define SPELL_DISINTEGRATE      12
+#define SPELL_FLESH_TO_STONE    13
+#define SPELL_STONE_GAZE        14
+#define SPELL_MASS_CHARM        15
+#define NUM_SPELLS              15
+
+/* saving throw columns */
+#define SAVE_SPELL      3
+
+#define SFX_RANDOM_CAST '9'             /* Spells[].sfx: play 0x39 or 0x3A */
+#define SFX_CHARM       0x1B
+#define SFX_DRAIN       0x1C
+#define SFX_FIREBALL    0x4C
+
+/* agnt->state (+0x30) and its frame counter (+0x31) */
+#define AGNT_STATE(a)        AGNT_FIELD(a, state, 0)
+#define AGNT_STATE_FRAME(a)  AGNT_FIELD(a, state, 1)
+#define STATE_ZAPPED    0x0A
+#define STATE_HIT       0x0B
+#define STATE_ASLEEP    0x0C
+#define STATE_WEBBED    0x0D
+#define STATE_HELD      0x10
+
+/* A missile reuses its record: destX is its screen x, the low byte of destY its height above
+   the ground and the high byte its facing (non-zero = flying left). */
+#define MISSILE_Y(a)    AGNT_FIELD(a, destY, 0)
+#define MISSILE_LEFT(a) AGNT_FIELD(a, destY, 1)
+/* low byte of flags32: the spell graphic is mirrored */
+#define AGNT_MIRROR(a)  AGNT_FIELD(a, flags32, 0)
+/* high byte of flags32: the agent that webbed this one */
+#define AGNT_WEBBER(a)  AGNT_FIELD(a, flags32, 1)
+
+/* Entity fields that the agnt_t layout does not name. */
+#define ENT_STATUS(e)   AGNT_WORD(e, frames, 1)      /* +0x14 */
+#define ENT_PARTY(e)    AGNT_FIELD(e, entity, 3)     /* +0x1a: owning leader */
+#define ENT_EXP(e)      (*(long far *)&(e)->health)  /* +0x10: experience */
+#define ENT_HP(e)       AGNT_FIELD(e, state, 1)      /* +0x31 */
+#define ENT_HP_MAX(e)   AGNT_FIELD(e, flags32, 0)    /* +0x32 */
+
+/* The class record's saving-throw class: AgntGs[].shortName[3] (+0x46), see the agntG_t notes. */
+#define SAVE_CLASS(g)   ((g)->shortName[3])
+
+#define STAT_WISDOM     2
+
+/* expThresholds as one row of 37 level thresholds per class. */
+#define EXP_BY_CLASS    ((uint32_t (far *)[37])expThresholds)
+
+#define SPRITE_SET(a)   ((spr_t far *)(a)->frames)
+#define ANM_CAST        3               /* the sprite set's casting animations */
+#define ANM_CAST_ALT    4
+#define PROJ_SPELL_HIT  13              /* SprProjectiles frame chain of the spell hit */
+
+/* A byte of the frame buffer that `rect` draws into. */
+#define RECT_PIXEL(rect, ofs) \
+  (*((unsigned char _seg *)(rect)->seg + (unsigned char near *)(ofs)))
 
 
 /* 5ded:0000 */
 
-/* Emits the "Intelligence reports %s attacking." notice. */
-
-void __cdecl16far ovc27_intelAttackingNotice(int x1,int y1,int x2,int y2,int *rectOfs)
-
+/* Draw a lightning bolt from (x1, y1) to (x2, y2), clipped to `rect`: a three pixel high line
+   (dark, bright, dark) that wobbles up and down along a fixed pattern, starting at `phase`. */
+void ovc27_drawLightningLine(int x1, int y1, int x2, int y2, brect_t far *rect,
+                             unsigned char phase)
 {
-  undefined1 *pixelPtr;     /* the framebuffer byte for this column */
-  uint slopeRem;
-  uint remSign;
-  int x2Save;              /* x2 held across the x/y swap */
-  int rowTop;              /* y1 + the dither pattern's offset for this column */
-  int y2SaveTmp;           /* y2 held across the x/y swap */
-  int rowAbove;            /* rowTop - 1, the row drawn one shade darker */
-  int *rectBase;            /* rectOfs: {left, top, right, bottom} */
-  byte phaseOfs;           /* the dither pattern's phase, from the caller's stack */
-  far_t dst;
-  uint8_t yOffset;
-  int err;                  /* the Bresenham error term */
-  int yStep;
-  int errStep;              /* |remainder of the slope|, accumulated per column */
-  int slope;                /* (y2 - y1) / (x2 - x1) */
-  int px;                   /* the column being drawn */
-  int y2Saved;
-  byte stepIdx;              /* 0-based index into the edge walk */
-  
-  y2SaveTmp = y2;
-  x2Save = x2;
-  dst.seg = _SS;
-  dst.ofs = (uint16_t)&yOffset;
-  memcpy((char *)(dst).ofs, (char *)(far_from_u32((uint32_t)(0x2410592a))).ofs, (32));
-  if (x2 < x1) {
-    x2 = x1;
-    x1 = x2Save;
-    y2Saved = y2;
-    y2 = y1;
-    y1 = y2SaveTmp;
-  }
-  if (x1 < *rectOfs) {
-    x1 = *rectOfs;
-  }
-  rectBase = (int *)rectOfs;
-  if (rectBase[2] < x2) {
-    x2 = rectBase[2];
-  }
-  if (x1 <= x2) {
-    if (x1 == x2) {
-      slope = 0;
-      errStep = 0;
-    }
-    else {
-      slope = (y2 - y1) / (x2 - x1);
-      slopeRem = (y2 - y1) % (x2 - x1);
-      remSign = (int)slopeRem >> 0xf;
-      errStep = (slopeRem ^ remSign) - remSign;
-    }
-    yStep = ovc07_signum(y2 - y1);
-    err = x2 - x1 >> 1;
-    stepIdx = 0;
-    for (px = x1; px <= x2; px = px + 1) {
-      rowTop = y1 + *(int *)(&yOffset + ((uint)stepIdx + (uint)phaseOfs & 0xf) * 2);
-      rowAbove = rowTop + -1;
-      stepIdx = stepIdx + 1;
-      pixelPtr = (undefined1 *)(rowAbove * 0x140 + px);
-      if ((rectBase[1] <= rowAbove) && (rowAbove <= rectBase[3])) {
-        *pixelPtr = 0xc;
-      }
-      if ((rectBase[1] <= rowTop) && (rowTop <= rectBase[3])) {
-        pixelPtr[0x140] = 0xf;
-      }
-      if ((rectBase[1] <= rowTop + 1) && (rowTop + 1 <= rectBase[3])) {
-        pixelPtr[0x280] = 0xc;
-      }
-      y1 = y1 + slope;
-      err = err + errStep;
-      if (x2 - x1 <= err) {
-        y1 = y1 + yStep;
-        err = err - (x2 - x1);
-      }
-    }
-  }
-  return;
-}
-
-
-
-/* 5ded:01ac */
-
-/* [R4] calls ovr_randBelow */
-
-void __cdecl16far ovc27_drawDitherLine(int x1,int y1,int x2,int y2,brect_t *rect,byte rectSeg)
-
-{
-  /* Re-derived from 5ded:01ac (600 bytes).  Copies the three dither planes out of
-     ditherPlane0/1/2, clamps the segment to the rect, then walks x at a Bresenham-ish step,
-     picking a random dither column per pixel and writing the three planes at row offsets 0,
-     0x140 and 0x280.  The planes are 0x20-byte buffers (the frame is sub sp,0x6e), not the
-     single bytes the export declared. */
-  int savedY2;
-  int savedX2;
-  uint8_t *rowPtr;
-  uint16_t randPick;
-  uint plane0Rem;
-  uint plane0Sign;
-  int rowY;
-  int slopeY;
-  int dirY;
-  int stepFrac;
-  int err;
+  unsigned char step;
+  int tmp;
   int x;
-  byte ditherPhase;
-  byte plane0 [0x20];
-  byte plane1 [0x20];
-  byte plane2 [0x20];
-  far_t dstPlane;
+  int slope;
+  int errStep;
+  int dirY;
+  int err;
+  int wobble[16] = { 0, -1, -2, -3, -1, 1, 3, 4, 2, 0, -1, 0, 1, 2, 1, 0 };
+  register int y;
+  register unsigned pixel;
 
-  savedY2 = y2;
-  savedX2 = x2;
-  dstPlane.seg = _SS;
-  dstPlane.ofs = (uint16_t)plane0;
-  memcpy((char *)(dstPlane).ofs, (char *)(far_from_u32((uint32_t)(0x2410594a))).ofs, (32));
-  dstPlane.seg = _SS;
-  dstPlane.ofs = (uint16_t)plane1;
-  memcpy((char *)(dstPlane).ofs, (char *)(far_from_u32((uint32_t)(0x2410596a))).ofs, (32));
-  dstPlane.seg = _SS;
-  dstPlane.ofs = (uint16_t)plane2;
-  memcpy((char *)(dstPlane).ofs, (char *)(far_from_u32((uint32_t)(0x2410598a))).ofs, (32));
   if (x2 < x1) {
+    tmp = x2;
     x2 = x1;
-    x1 = savedX2;
+    x1 = tmp;
+    tmp = y2;
     y2 = y1;
-    y1 = savedY2;
+    y1 = tmp;
   }
-  if (x1 < rect->x) {
+  if (rect->x > x1) {
     x1 = rect->x;
   }
   if (rect->w < x2) {
     x2 = rect->w;
   }
-  if (x1 <= x2) {
-    if (x1 == x2) {
-      slopeY = 0;
-      stepFrac = 0;
+  if (x2 < x1) {
+    return;
+  }
+  if (x1 != x2) {
+    slope = (y2 - y1) / (x2 - x1);
+    errStep = abs((y2 - y1) % (x2 - x1));
+  } else {
+    slope = 0;
+    errStep = 0;
+  }
+  dirY = ovc07_signum(y2 - y1);
+  err = (x2 - x1) >> 1;
+  step = 0;
+  for (x = x1; x <= x2; x++) {
+    y = y1 + wobble[(step + phase) & 15] - 1;
+    step++;
+    pixel = y * SCREEN_W + x;
+    if (rect->y <= y && rect->h >= y) {
+      RECT_PIXEL(rect, pixel) = 0x0C;
     }
-    else {
-      slopeY = (y2 - y1) / (x2 - x1);
-      plane0Rem = (y2 - y1) % (x2 - x1);
-      plane0Sign = (int)plane0Rem >> 0xf;
-      stepFrac = (plane0Rem ^ plane0Sign) - plane0Sign;
+    y++;
+    pixel += SCREEN_W;
+    if (rect->y <= y && rect->h >= y) {
+      RECT_PIXEL(rect, pixel) = 0x0F;
     }
-    dirY = ovc07_signum(y2 - y1);
-    err = x2 - x1 >> 1;
-    ditherPhase = rectSeg;
-    for (x = x1; x <= x2; x = x + 1) {
-      ditherPhase = ditherPhase + 1 & 0xf;
-      rowY = y1 + -1;
-      rowPtr = (uint8_t *)(rowY * 0x140 + x);
-      if ((((rect->y <= rowY) && (rowY <= rect->h)) &&
-          (*(uint16_t *)(plane0 + (uint)ditherPhase * 2) != 0)) &&
-         (randPick = randBelow(3,0), (randPick & 0xff) == 0)) {
-        *rowPtr = plane0[(uint)ditherPhase * 2];
-      }
-      if (((rect->y <= y1) && (y1 <= rect->h)) &&
-         ((*(uint16_t *)(plane1 + (uint)ditherPhase * 2) != 0 &&
-          (randPick = randBelow(3,0), (randPick & 0xff) == 0)))) {
-        rowPtr[0x140] = plane1[(uint)ditherPhase * 2];
-      }
-      if (((rect->y <= y1 + 1) && (y1 + 1 <= rect->h)) &&
-         ((*(uint16_t *)(plane2 + (uint)ditherPhase * 2) != 0 &&
-          (randPick = randBelow(3,0), (randPick & 0xff) == 0)))) {
-        rowPtr[0x280] = plane2[(uint)ditherPhase * 2];
-      }
-      y1 = y1 + slopeY;
-      err = err + stepFrac;
-      if (x2 - x1 <= err) {
-        y1 = y1 + dirY;
-        err = err - (x2 - x1);
-      }
+    y++;
+    pixel += SCREEN_W;
+    if (rect->y <= y && rect->h >= y) {
+      RECT_PIXEL(rect, pixel) = 0x0C;
+    }
+    y1 += slope;
+    err += errStep;
+    if (x2 - x1 <= err) {
+      y1 += dirY;
+      err -= x2 - x1;
     }
   }
-  return;
 }
 
+
+/* 5ded:01ac */
+
+/* Draw a three pixel high streak of fire from (x1, y1) to (x2, y2), clipped to `rect`: each
+   row takes its colour from a 16-step pattern (starting at `phase`) and is only drawn on a
+   third of the pixels, at random. */
+void ovc27_drawDitherLine(int x1, int y1, int x2, int y2, brect_t far *rect,
+                          unsigned char phase)
+{
+  unsigned char i;
+  int tmp;
+  int x;
+  int slope;
+  int errStep;
+  int dirY;
+  int err;
+  int top[16] = { 0, 0, 4, 12, 13, 13, 13, 13, 12, 4, 0, 0, 0, 0, 0, 0 };
+  int middle[16] = { 13, 13, 13, 13, 12, 4, 4, 12, 13, 13, 13, 13, 12, 4, 4, 12 };
+  int bottom[16] = { 12, 4, 0, 0, 0, 0, 0, 0, 0, 0, 4, 12, 13, 13, 13, 13 };
+  register int y;
+  register unsigned pixel;
+
+  if (x2 < x1) {
+    tmp = x2;
+    x2 = x1;
+    x1 = tmp;
+    tmp = y2;
+    y2 = y1;
+    y1 = tmp;
+  }
+  if (rect->x > x1) {
+    x1 = rect->x;
+  }
+  if (rect->w < x2) {
+    x2 = rect->w;
+  }
+  if (x2 < x1) {
+    return;
+  }
+  if (x1 != x2) {
+    slope = (y2 - y1) / (x2 - x1);
+    errStep = abs((y2 - y1) % (x2 - x1));
+  } else {
+    slope = 0;
+    errStep = 0;
+  }
+  dirY = ovc07_signum(y2 - y1);
+  err = (x2 - x1) >> 1;
+  i = phase;
+  for (x = x1; x <= x2; x++) {
+    i = (i + 1) & 15;
+    y = y1 - 1;
+    pixel = y * SCREEN_W + x;
+    if (rect->y <= y && rect->h >= y && top[i] && !randBelow(3)) {
+      RECT_PIXEL(rect, pixel) = top[i];
+    }
+    y++;
+    pixel += SCREEN_W;
+    if (rect->y <= y && rect->h >= y && middle[i] && !randBelow(3)) {
+      RECT_PIXEL(rect, pixel) = middle[i];
+    }
+    y++;
+    pixel += SCREEN_W;
+    if (rect->y <= y && rect->h >= y && bottom[i] && !randBelow(3)) {
+      RECT_PIXEL(rect, pixel) = bottom[i];
+    }
+    y1 += slope;
+    err += errStep;
+    if (x2 - x1 <= err) {
+      y1 += dirY;
+      err -= x2 - x1;
+    }
+  }
+}
 
 
 /* 5ded:0404 */
 
-/* [R7] body shape: compute */
-
-uint __cdecl16far ovc27_compute1(agnt_t far *agnt,int param,uint16_t arg3,uint16_t arg4)
-
+/* Can the special ability of `agnt` affect Agnts[target] at all?  Clerics below level 3 cannot
+   turn undead; mages of level 4 go for the spell prey, of level 10 for anyone. */
+char ovc27_canAffectTarget(agnt_t far *agnt, register int target)
 {
-  uint recOfs;              /* param * 0x34, the record's offset */
-  byte ptrHi2;
-  undefined1 ptrHi1;
-  uint result;
-  
-  if ((((agntG_t far *)agnt->gdata)->flags & 2) != 0) {
-    ptrHi2 = (byte)((uint)(param * 0x34) >> 8);
-    if (((Agnts[param].gdata->flags2 & 0x10) != 0) &&
-       ((((entity_t *)agnt->entity)->base).level < 3)) {
-      return (uint)ptrHi2 << 8;
+  if (agnt->gdata->flags & AGF_CLERIC) {
+    if ((Agnts[target].gdata->flags2 & AGF2_UNDEAD) && agnt->entity->base.level < 3) {
+      return 0;
     }
-    return CONCAT11(ptrHi2,1);
+    return 1;
   }
-  if ((((agntG_t far *)agnt->gdata)->flags & 1) != 0) {
-    recOfs = param * 0x34;
-    ptrHi1 = (undefined1)(recOfs >> 8);
-    if (((Agnts[param].gdata->flags & 4) != 0) &&
-       (3 < (((entity_t *)agnt->entity)->base).level)) {
-      return CONCAT11(ptrHi1,1);
+  if (agnt->gdata->flags & AGF_MAGE) {
+    if ((Agnts[target].gdata->flags & AGF_SPELL_PREY) && agnt->entity->base.level >= 4) {
+      return 1;
     }
-    if (9 < (((entity_t *)agnt->entity)->base).level) {
-      return CONCAT11(ptrHi1,1);
+    if (agnt->entity->base.level >= 10) {
+      return 1;
     }
   }
-  if (((((agntG_t far *)agnt->gdata)->flags & 0x800) == 0) ||
-     (recOfs = param * 0x34,
-     (Agnts[param].gdata->flags & 4) == 0)) {
-    result = recOfs & 0xff00;
+  if ((agnt->gdata->flags & AGF_CASTER) && (Agnts[target].gdata->flags & AGF_SPELL_PREY)) {
+    return 1;
   }
-  else {
-    result = CONCAT11((char)(recOfs >> 8),1);
-  }
-  return result;
+  return 0;
 }
-
 
 
 /* 5ded:04cd */
 
-/* Rolls 1..40 against the owner's stat and returns whether the roll succeeds. */
-
-int __cdecl16far ovc27_rollAgainstStat(agnt_t far *agnt,byte mode,uint16_t arg3,uint16_t arg4)
-
+/* Roll 1..40 against stat `stat` of the leader that owns `agnt` (6 without a leader). */
+char ovc27_leaderStatCheck(agnt_t far *agnt, unsigned char stat)
 {
-  /* Re-derived from 5ded:04cd.  Takes the leader index from the agent's entity record, looks the
-     leader sheet up in the segment-0x70 table (GLeaderSheets), picks the byte at +0x29+mode as the
-     target stat, rolls 0x28 and returns 1 when rand+1 <= target.  The leader index 0xff means a
-     target of 6.  The exported `agnt = CONCAT13(uStack0007,CONCAT12(mode,agnt))` corrupted the
-     parameter and is removed; the return is a plain 0/1 (every exit writes only AL). */
-  byte leaderIdx;
-  byte target;
-  uint16_t roll;
+  unsigned char leader;
+  unsigned char value;
 
-  leaderIdx = AGNT_FIELD(&((entity_t *)agnt->entity)->base, entity, 3);
-  if (leaderIdx == 0xff) {
-    target = 6;
+  leader = ENT_PARTY(&agnt->entity->base);
+  if (leader == NO_LEADER) {
+    value = 6;
+  } else {
+    value = GLeaderSheets[leader]->stats[stat];
   }
-  else {
-    target = *(uint8_t far *)((uint8_t far *)GLeaderSheets[leaderIdx] + 0x29 + mode);
+  return randBelow(40) + 1 <= value ? 1 : 0;
+}
+
+
+/* 5ded:052d */
+
+/* May `agnt` cast `spell` at Agnts[target]?  Checks the caster's class and level and the
+   target's flags, level and the spell's chance. */
+char ovc27_canCastSpell(agnt_t far *agnt, spell_t far *spell, int target)
+{
+  unsigned char clericLevels[10] = { 0, 1, 3, 5, 7, 9, 11, 15, 18, 21 };
+  agnt_t far *victim;
+  unsigned char mageLevels[11] = { 0, 2, 4, 6, 8, 10, 12, 17, 17, 17, 17 };
+
+  victim = &Agnts[target];
+  if (spell->casterKind == CASTER_CLERIC) {
+    if (!(agnt->gdata->flags & AGF_CLERIC)) {
+      return 0;
+    }
+    if (clericLevels[spell->minLevel] > agnt->entity->base.level) {
+      return 0;
+    }
+  } else if (spell->casterKind == CASTER_MAGE) {
+    if (!(agnt->gdata->flags & AGF_MAGE)) {
+      return 0;
+    }
+    if (mageLevels[spell->minLevel] > agnt->entity->base.level) {
+      return 0;
+    }
+  } else if (spell->casterKind == CASTER_OTHER) {
+    if (!(agnt->gdata->flags & AGF_CASTER)) {
+      return 0;
+    }
   }
-  roll = randBelow(0x28,0);
-  if (target < (uint16_t)((roll & 0xff) + 1)) {
+  if (victim->gdata->flags & spell->excludeGFlags) {
+    return 0;
+  }
+  if (victim->gdata->flags2 & spell->excludeGFlags2) {
+    return 0;
+  }
+  if (victim->gdata->flags3 & spell->excludeGFlags3) {
+    return 0;
+  }
+  if (victim->flags & spell->excludeFlags) {
+    return 0;
+  }
+  if (ENT_STATUS(&victim->entity->base) & spell->excludeStatus) {
+    return 0;
+  }
+  if (spell->requireGFlags != 0 && !(victim->gdata->flags & spell->requireGFlags)) {
+    return 0;
+  }
+  if (spell->requireGFlags2 != 0 && !(victim->gdata->flags2 & spell->requireGFlags2)) {
+    return 0;
+  }
+  if (spell->requireGFlags3 != 0 && !(victim->gdata->flags3 & spell->requireGFlags3)) {
+    return 0;
+  }
+  if (spell->requireFlags != 0 && !(victim->flags & spell->requireFlags)) {
+    return 0;
+  }
+  if (spell->requireStatus != 0 && !(ENT_STATUS(&victim->entity->base) & spell->requireStatus)) {
+    return 0;
+  }
+  if (spell->plainTargetOnly != 0 && victim->animVariant != 0) {
+    return 0;
+  }
+  if (victim->entity->base.level >= spell->maxTargetLevel) {
+    return 0;
+  }
+  if (spell->chance < 100 && randBelow(100) >= spell->chance) {
     return 0;
   }
   return 1;
 }
 
 
-
-/* 5ded:052d */
-
-/* [R4] calls ovr_randBelow */
-
-uint __cdecl16far ovc27_rollAgainstLevel(agnt_t far *agnt,uint32_t reqRecord,int agntIndex)
-
-{
-  byte entityLevel;
-  uint result;
-  byte retHi;
-  uint flagsMask;
-  uint mask;
-  uint maskByte;
-  uint16_t packed;
-  uint16_t roll;
-  far_t reqFar;
-  uint8_t far *rec;
-  far_t dst;
-  far_t dst_00;
-  uint8_t reqLevel2;
-  uint8_t reqLevel1;
-  
-  dst.seg = _SS;
-  dst.ofs = (uint16_t)&reqLevel1;
-  memcpy((char *)(dst).ofs, (char *)(far_from_u32((uint32_t)(0x241059aa))).ofs, (10));
-  dst_00.seg = _SS;
-  dst_00.ofs = (uint16_t)&reqLevel2;
-  memcpy((char *)(dst_00).ofs, (char *)(far_from_u32((uint32_t)(0x241059b4))).ofs, (11));
-  reqFar = far_from_u32(reqRecord);
-  rec = (uint8_t far *)MK_FP(reqFar.seg,reqFar.ofs);
-  if (*(char far *)(rec + 8) == '\0') {
-    if ((((agntG_t far *)agnt->gdata)->flags & 2) == 0) {
-      return result & 0xff00;
-    }
-    if ((((entity_t *)agnt->entity)->base).level < (&reqLevel1)[*(byte far *)(rec + 9)]) {
-      return (uint)(&reqLevel1 + *(byte far *)(rec + 9)) & 0xff00;
-    }
-  }
-  else {
-    retHi = (byte)(result >> 8);
-    if (*(char far *)(rec + 8) == '\x01') {
-      if ((((agntG_t far *)agnt->gdata)->flags & 1) == 0) {
-        return (uint)retHi << 8;
-      }
-      if ((((entity_t *)agnt->entity)->base).level < (&reqLevel2)[*(byte far *)(rec + 9)]) {
-        return (uint)(&reqLevel2 + *(byte far *)(rec + 9)) & 0xff00;
-      }
-    }
-    else if ((*(char far *)(rec + 8) == '\x02') && ((((agntG_t far *)agnt->gdata)->flags & 0x800) == 0))
-    {
-      return (uint)retHi << 8;
-    }
-  }
-  if ((Agnts[agntIndex].gdata->flags & *(uint far *)(rec + 0x15)) == 0) {
-    if ((Agnts[agntIndex].gdata->flags2 & *(uint far *)(rec + 0x19)) == 0) {
-      if ((Agnts[agntIndex].gdata->flags3 & *(uint far *)(rec + 0x1d)) == 0) {
-        if (((uint)Agnts[agntIndex].flags & *(uint far *)(rec + 0xf)) == 0) {
-          flagsMask = (uint)*(byte far *)(rec + 0x13);
-          if ((*(uint far *)((uint8_t far *)Agnts[agntIndex].entity + 0x14) & flagsMask) == 0) {
-            if ((*(int far *)(rec + 0x17) != 0) &&
-               (mask = *(uint far *)(rec + 0x17),
-               (Agnts[agntIndex].gdata->flags & mask) == 0)) {
-              return mask & 0xff00;
-            }
-            if ((*(int far *)(rec + 0x1b) != 0) &&
-               (mask = *(uint far *)(rec + 0x1b),
-               (Agnts[agntIndex].gdata->flags2 & mask) == 0)) {
-              return mask & 0xff00;
-            }
-            if ((*(int far *)(rec + 0x1f) != 0) &&
-               (mask = *(uint far *)(rec + 0x1f),
-               (Agnts[agntIndex].gdata->flags3 & mask) == 0)) {
-              return mask & 0xff00;
-            }
-            if ((*(int far *)(rec + 0x11) != 0) &&
-               (mask = *(uint far *)(rec + 0x11), ((uint)Agnts[agntIndex].flags & mask) == 0)) {
-              return mask & 0xff00;
-            }
-            if ((*(char far *)(rec + 0x14) == '\0') ||
-               (maskByte = (uint)*(byte far *)(rec + 0x14),
-               (*(uint far *)((uint8_t far *)Agnts[agntIndex].entity + 0x14) & maskByte) != 0)) {
-              retHi = (byte)(maskByte >> 8);
-              if ((*(char far *)(rec + 0xc) == '\0') || (Agnts[agntIndex].animVariant == '\0')) {
-                entityLevel = *(uint8_t far *)((uint8_t far *)Agnts[agntIndex].entity + 0xf);
-                packed = CONCAT11(retHi,entityLevel);
-                if (entityLevel < *(byte far *)(rec + 0xe)) {
-                  if ((*(byte far *)(rec + 0xd) < 100) &&
-                     (roll = randBelow(100,0), *(byte far *)(rec + 0xd) <= (byte)roll)) {
-                    return roll & 0xff00;
-                  }
-                  result = CONCAT11((char)(packed >> 8),1);
-                }
-                else {
-                  result = (uint)retHi << 8;
-                }
-              }
-              else {
-                result = (uint)retHi << 8;
-              }
-            }
-            else {
-              result = 0;
-            }
-          }
-          else {
-            result = 0;
-          }
-        }
-        else {
-          result = *(uint far *)(rec + 0xf) & 0xff00;
-        }
-      }
-      else {
-        result = *(uint far *)(rec + 0x1d) & 0xff00;
-      }
-    }
-    else {
-      result = *(uint far *)(rec + 0x19) & 0xff00;
-    }
-  }
-  else {
-    result = *(uint far *)(rec + 0x15) & 0xff00;
-  }
-  return result;
-}
-
-
-
 /* 5ded:079d */
 
-/* [R4] calls ovr_randBelow */
-
-int __cdecl16far ovc27_levelRoll(byte level,byte threshold)
-
+/* A level check: below `required` fails, at it succeeds one time in eight, above it always. */
+char ovc27_levelCheck(unsigned char level, unsigned char required)
 {
-  uint16_t axHi;          /* the high byte the image holds in AX at entry */
-  byte ahByte;              /* the caller's AH, kept for the two returns */
-  int result;               /* the value every return path produces */
-  uint16_t randVal;
-  
-  ahByte = (byte)((uint)axHi >> 8);
-  if (level < threshold) {
-    result = (uint)ahByte << 8;
-  }
-  else if (level == threshold) {
-    randVal = randBelow(8,0);
-    if ((randVal & 0xff) == 0) {
-      result = 1;
-    }
-    else {
-      result = 0;
-    }
-  }
-  else {
-    result = CONCAT11(ahByte,1);
-  }
-  return result;
+  return level < required ? 0
+       : level == required ? (!randBelow(8) ? 1 : 0)
+       : 1;
 }
-
 
 
 /* 5ded:07d0 */
 
-/* [R7] body shape: compute */
-
-uint __cdecl16far ovc27_compute2(agnt_t far *agnt,int param,uint16_t arg3,uint16_t arg4)
-
+/* Does `agnt` use its special ability against Agnts[target] this turn? */
+char ovc27_rollSpecialAction(agnt_t far *agnt, register int target)
 {
-  uint rollResult;
-  uint slotOfs;
-  uint result;
-  uint16_t firstRoll;
-  byte mode;
-  byte threshold;
-  
-  mode = (byte)param;
-  if ((((agntG_t far *)agnt->gdata)->flags & 2) == 0) {
-    if ((((agntG_t far *)agnt->gdata)->flags & 1) == 0) {
-      if (((((((agntG_t far *)agnt->gdata)->flags & 0x800) != 0) &&
-           (rollResult = ovc27_rollAgainstStat(agnt,mode,5,0), (char)rollResult != '\0')) &&
-          (slotOfs = param * 0x34, (Agnts[param].flags & 0x7e0) == 0)) &&
-         ((slotOfs = param * 0x34,
-          (Agnts[param].gdata->flags3 & 0x80) == 0 &&
-          (slotOfs = param * 0x34,
-          (Agnts[param].gdata->flags & 4) != 0)))) {
-        return CONCAT11((char)(slotOfs >> 8),1);
-      }
-      result = slotOfs & 0xff00;
-    }
-    else {
-      firstRoll = ovc27_rollAgainstLevel((agnt_t far *)CONCAT22(param,agnt),0x900108,param);
-      if ((char)firstRoll == '\0') {
-        result = ovc27_rollAgainstLevel((agnt_t far *)CONCAT22(param,agnt),0x90014a,param);
-        if ((char)result == '\0') {
-          return result & 0xff00;
-        }
-        threshold = 10;
-      }
-      else {
-        threshold = 4;
-      }
-      result = ovc27_levelRoll((((entity_t *)agnt->entity)->base).level,threshold);
-      if ((result & 0xff) == 0) {
-        result = 0;
-      }
-      else {
-        result = ovc27_rollAgainstStat(agnt,mode,2,0);
-        if ((result & 0xff) == 0) {
-          result = 0;
-        }
-        else {
-          result = 1;
-        }
-      }
-    }
-  }
-  else {
-    result = ovc27_levelRoll((((entity_t *)agnt->entity)->base).level,1);
-    if ((result & 0xff) == 0) {
-      result = 0;
-    }
-    else {
-      if (((Agnts[param].gdata->flags2 & 0x10) == 0) ||
-         (2 < (((entity_t *)agnt->entity)->base).level)) {
-        result = ovc27_rollAgainstStat(agnt,mode,1,0);
-        if ((result & 0xff) == 0) {
-          result = 0;
-        }
-        else {
-          result = 1;
-        }
-      }
-      else {
-        result = param * 0x34 & 0xff00;
-      }
-    }
-  }
-  return result;
-}
+  unsigned char required;
 
+  if (agnt->gdata->flags & AGF_CLERIC) {
+    if (ovc27_levelCheck(agnt->entity->base.level, 1) == 0) {
+      return 0;
+    }
+    if ((Agnts[target].gdata->flags2 & AGF2_UNDEAD) && agnt->entity->base.level < 3) {
+      return 0;
+    }
+    if (ovc27_leaderStatCheck(agnt, 1) == 0) {
+      return 0;
+    }
+    return 1;
+  }
+  if (agnt->gdata->flags & AGF_MAGE) {
+    if (ovc27_canCastSpell(agnt, &Spells[8], target)) {
+      required = 4;
+    } else if (ovc27_canCastSpell(agnt, &Spells[10], target)) {
+      required = 10;
+    } else {
+      return 0;
+    }
+    if (ovc27_levelCheck(agnt->entity->base.level, required) == 0) {
+      return 0;
+    }
+    if (ovc27_leaderStatCheck(agnt, 2) == 0) {
+      return 0;
+    }
+    return 1;
+  }
+  if ((agnt->gdata->flags & AGF_CASTER) && ovc27_leaderStatCheck(agnt, 5) &&
+      !(Agnts[target].flags & AF_DISABLED) &&
+      !(Agnts[target].gdata->flags3 & AGF3_UNCHARMABLE) &&
+      (Agnts[target].gdata->flags & AGF_SPELL_PREY)) {
+    return 1;
+  }
+  return 0;
+}
 
 
 /* 5ded:0960 */
 
-/* WARNING: Variable defined which should be unmapped: indexMap */
-/* [R4] calls ovr_randBelow */
-
-uint __cdecl16far ovc27_pickRandomTarget(agnt_t far *agnt)
-
+/* Pick at random one of the spells `agnt` may cast at its target: the 1-based Spells[] index,
+   or 0 when there is none. */
+unsigned char ovc27_pickSpell(agnt_t far *agnt)
 {
-  uint axHi;              /* the high byte the image holds in AX at entry */
-  uint result;
-  uint16_t rollResult;
-  uint16_t pick;
-  uint8_t indexMap;
-  byte mapIdx;
-  byte count;
-  
-  if (((agnt_t far *)agnt)->target == 0xff) {
-    result = axHi & 0xff00;
-  }
-  else {
-    _fmemset(MK_FP(_SS, &indexMap), 0, 0xf);
-    count = 0;
-    for (mapIdx = 0; mapIdx < 0xf; mapIdx = mapIdx + 1) {
-      rollResult = ovc27_rollAgainstLevel
-                        (agnt,CONCAT22(0x90,(uint)mapIdx * 0x21),(uint)((agnt_t far *)agnt)->target)
-      ;
-      if ((char)rollResult != '\0') {
-        (&indexMap)[count] = mapIdx + 1;
-        count = count + 1;
-      }
-    }
-    if (count == 0) {
-      result = 0;
-    }
-    else {
-      pick = randBelow((uint)count,0);
-      result = CONCAT11((char)((uint)(&indexMap + (pick & 0xff)) >> 8),(&indexMap)[pick & 0xff]);
-    }
-  }
-  return result;
-}
+  unsigned char count;
+  unsigned char i;
+  unsigned char castable[NUM_SPELLS];
 
+  if (agnt->target == NO_TARGET) {
+    return 0;
+  }
+  _fmemset(castable, 0, NUM_SPELLS);
+  count = 0;
+  for (i = 0; i < NUM_SPELLS; i++) {
+    if (ovc27_canCastSpell(agnt, &Spells[i], agnt->target)) {
+      castable[count] = i + 1;
+      count++;
+    }
+  }
+  if (count == 0) {
+    return 0;
+  }
+  return castable[randBelow(count)];
+}
 
 
 /* 5ded:0a05 */
 
-/* Formats the "%s casts a %s spell %s %s." notice. */
-
-uint __cdecl16far ovc27_spellNotice(int agntIndex)
-
+/* Let Agnts[index] cast a spell at its target: pick it, announce it ("%s casts a %s spell %s
+   %s."), play its sound and start its animation.  Returns 1 when a spell was cast. */
+char ovc27_castSpell(int index)
 {
-  byte compute9Res;        /* agnt_compute9(agnt,0)'s result */
-  byte agntOfsHi;          /* the high byte of the agnt pointer, returned << 8 */
-  uint16_t randRes;         /* randBelow(2,0)'s result */
-  uint16_t textWidth;       /* 0x90, the notification width */
-  uint16_t panRes;          /* ovr_audio_panFromX's result */
-  uint16_t destXVal;        /* the destination x the spell frame puts the agent at */
-  uint spellRes;            /* ovc27_pickRandomTarget's result, the spell chosen */
-  uint panRes2;             /* ovr_audio_panFromX's result for the cast sound */
-  uint retVal;              /* the value every return path produces */
-  int spellOfs;             /* spell * 0x21, an index into the spell table */
-  int framesSeg;            /* sprEntry[1] */
-  int recOfs;               /* the frame record's offset, *sprEntry */
-  uint8_t *builtName;        /* ovr_ovc15_copyTextCapitalized: the assembled caster/target text */
-  char *msg;
-  agntG_t far *paVar9;
-  int *sprEntry;            /* &frames[frameIndex] */
-  uint16_t segA;            /* SEG_OF(Agnts), juggled through the condition */
-  uint16_t framesHi;        /* the high word of agnt->frames */
-  uint16_t segB;            /* the same segment value, second copy */
-  uint16_t gdataSeg;        /* agnt->gdata's segment */
-  long lVar13;
-  static char text[64];   /* DGROUP-backed formatting buffer */
-  byte variant;
-  int framesLongDead;       /* frames as a 32-bit word: stored, never read */
-  int sprEntryLongDead;     /* {framesSeg, recOfs}: stored, never read */
-  uint16_t segTmp;          /* SEG_OF(Agnts) staging, written and re-read in place */
   agnt_t far *agnt;
-  uint16_t agntSeg;
-  
-  agnt = (agnt_t far *)&Agnts[agntIndex].x;
-  agntSeg = SEG_OF(Agnts);
-  agntOfsHi = (byte)((uint)agnt >> 8);
-  if ((((agntG_t far *)agnt->gdata)->flags & 0x803) == 0) {
-    return (uint)agntOfsHi << 8;
-  }
-  if (agnt->animFrame == 0xff) {
-    segTmp = SEG_OF(Agnts);
-    segA = segTmp;
-    segTmp = SEG_OF(Agnts);
-    segB = segA;
-    if (((((((agntG_t far *)agnt->gdata)->flags & 0x1000) != 0) &&
-         (segB = segTmp, (Agnts[agnt->target].gdata->flags2 & 0x10) == 0))
-        && ((segTmp = segA, (Agnts[agnt->target].gdata->flags2 & 8) == 0
-            || (compute9Res = agnt_compute9(agnt,0), segB = segTmp, '\0' < (char)compute9Res)))) &&
-       (randRes = randBelow(2,0), segB = segTmp, (randRes & 0xff) == 0)) {
-      return 0;
-    }
-    segTmp = segB;
-    spellRes = ovc27_pickRandomTarget((agnt_t far *)MK_FP(agntSeg,agnt));
-    variant = (byte)spellRes;
-    retVal = spellRes & 0xff;
-    if (retVal == 0) {
-      agnt_resetRecord(agnt);
-      retVal = retVal & 0xff00;
-    }
-    else {
-      spellOfs = (spellRes & 0xff) * 0x21;
-      spellOfs = (spellRes & 0xff) * 0x21;
-      textWidth = 0x90;
-      gdataSeg = (uint16_t)((ulong)agnt->gdata >> 0x10);
-      paVar9 = (agntG_t far *)agnt->gdata;
-                    /* WARNING: Load size is inaccurate */
-      builtName = ovc15_copyTextCapitalized(paVar9->name,*(uint16_t *)((int)&paVar9->name + 2),
-                          *(uint16_t *)(spellOfs + -0x21),*(uint16_t *)(spellOfs + -0x1f),
-                          *(uint16_t *)(spellOfs + -0x1d),*(uint16_t *)(spellOfs + -0x1b),
-                          far_ofs_u32(Agnts[agnt->target].gdata->name),(uint16_t)SEG_OF(Agnts[agnt->target].gdata->name));
-      msg = stsprintf(text,(char *)CONCAT22(0x5ba4,_SS),
-                          (char *)CONCAT22(builtName,(char *)0x26510),textWidth);
-      uiNotify(msg,textWidth,0);
-      agnt->variant = variant;
-      if (*(char *)((uint)variant * 0x21 + -0x17) == '9') {
-        panRes2 = audio_panFromX(agnt,0);
-        lVar13 = (ulong)panRes2 << 0x10;
-        randRes = randBelow(2,0);
-        play_sfxU((char)randRes + 0x39,(int)lVar13,(uint16_t)((ulong)lVar13 >> 0x10),0,0);
-      }
-      else {
-        panRes = audio_panFromX(agnt,0);
-        play_sfxU(*(byte *)((uint)variant * 0x21 + -0x17),0,panRes,0,0);
-      }
-      if (*(char *)((uint)variant * 0x21 + -0x16) == '\0') {
-        agnt->animFrame = 0xf5;
-        retVal = 1;
-      }
-      else {
-        framesHi = *(uint16_t *)((int)&agnt->frames + 2);
-        framesLongDead = CONCAT22(framesHi,*(int *)&agnt->frames);
-        sprEntry = (int *)(*(int *)&agnt->frames + (uint)agnt->frameIndex * 4);
-        framesSeg = sprEntry[1];
-        recOfs = *sprEntry;
-        sprEntryLongDead = CONCAT22(framesSeg,recOfs);
-        if (recOfs == 0 && framesSeg == 0) {
-                    /* WARNING: Subroutine does not return */
-          stExit(0x42);
-        }
-        agnt->animFrame = 0x0;
-        *(char *)&agnt->destY = *(char *)(recOfs + 0x15) + (char)agnt->screenY;
-        if (agnt->level == 0x0) {
-          destXVal = *(int *)(recOfs + 0x13) + agnt->screenX;
-          agnt->destX = destXVal;
-        }
-        else {
-          destXVal = agnt->screenX - *(int *)(recOfs + 0x13);
-          agnt->destX = destXVal;
-        }
-        *(uint8_t *)((int)&agnt->destY + 1) = agnt->level;
-        retVal = CONCAT11((char)(destXVal >> 8),1);
-      }
-    }
-    return retVal;
-  }
-  return (uint)agntOfsHi << 8;
-}
+  agnt_t far *target;
+  anm_t far *anm;
+  spr_t far *spr;
+  unsigned char spell;
+  char msg[150];
 
+  agnt = &Agnts[index];
+  if (!(agnt->gdata->flags & (AGF_MAGE | AGF_CLERIC | AGF_CASTER))) {
+    return 0;
+  }
+  if (agnt->animFrame != FRAME_DONE) {
+    return 0;
+  }
+  target = &Agnts[agnt->target];
+  if ((agnt->gdata->flags & AGF_HESITANT) && !(target->gdata->flags2 & AGF2_UNDEAD) &&
+      (!(target->gdata->flags2 & AGF2_MINDLESS) || agnt_compute9(agnt) > 0) &&
+      randBelow(2) == 0) {
+    return 0;
+  }
+  spell = ovc27_pickSpell(agnt);
+  if (spell == 0) {
+    agnt_resetRecord(agnt);
+    return 0;
+  }
+  uiNotify(stsprintf(msg, "%s casts a %s spell %s %s.",
+                     ovc15_copyTextCapitalized(agnt->gdata->name), Spells[spell - 1].name,
+                     Spells[spell - 1].preposition, target->gdata->name),
+           GSavedBlitSeg);
+  agnt->variant = spell;
+  if (Spells[spell - 1].sfx == SFX_RANDOM_CAST) {
+    play_sfxU(randBelow(2) + SFX_RANDOM_CAST, 0, audio_panFromX(&agnt->x));
+  } else {
+    play_sfxU(Spells[spell - 1].sfx, 0, audio_panFromX(&agnt->x));
+  }
+  if (Spells[spell - 1].missileAnim == 0) {
+    agnt->animFrame = FRAME_EFFECT;
+    return 1;
+  }
+  spr = SPRITE_SET(agnt);
+  anm = spr->anms[agnt->frameIndex];
+  if (anm == 0) {
+    stExit(0x42);
+  }
+  agnt->animFrame = 0;
+  MISSILE_Y(agnt) = anm->missileDy + agnt->screenY;
+  if (!(char)agnt->level) {
+    agnt->destX = anm->missileDx + agnt->screenX;
+  } else {
+    agnt->destX = agnt->screenX - anm->missileDx;
+  }
+  MISSILE_LEFT(agnt) = agnt->level;
+  return 1;
+}
 
 
 /* 5ded:0cc2 */
 
-/* [R4] calls ovr_blitGfxRect */
-
-void __cdecl16far ovc27_drawAimSprite(int agntIndex,brect_t *rect,uint16_t type)
-
+/* Draw one frame of the spell Agnts[index] is casting at its target: the lightning bolt, or
+   the streak of fire and the hit on the target.  The spell is resolved on its last frame. */
+void ovc27_drawSpell(int index, brect_t far *rect)
 {
-  uint16_t framesSeg;
-  uint16_t spriteLo;
   agnt_t far *agnt;
-  uint xPos;
-  int framesOfs;
-  uint8_t far *frames;
-  far_t stateEntry;
-  uint8_t far *state;
-  int aimX;
-  stg_tmp_t *stash;
-  uint16_t spriteSeg;
-  uint16_t *spritePtr;
-  far_t gfx;
-  far_t gfx_00;
-  
-  agnt = (agnt_t far *)&Agnts[agntIndex].x;
-  if (((agnt->combatState == 0x0) && (agnt->target != 0xff)) && (agnt->animFrame != 0xff)) {
-    framesSeg = *(uint16_t *)((int)&agnt->frames + 2);
-    framesOfs = *(int *)&agnt->frames;
-    frames = (uint8_t far *)MK_FP(framesSeg,(uint16_t)framesOfs);
-    if (agnt->animVariant == 0x0) {
-      stateEntry = *(far_t far *)(frames + 0xc);
-    }
-    else {
-      stateEntry = *(far_t far *)(frames + 0x10);
-    }
-    state = (uint8_t far *)MK_FP(stateEntry.seg,stateEntry.ofs);
-    if (agnt->level == 0x0) {
-      xPos = agnt->screenX + *(int far *)(state + 0x13);
-      if ((uint)Agnts[agnt->target].screenX <= xPos) {
-        agnt->animFrame = 0xff;
-        agnt->variant = 0x0;
-        return;
-      }
-    }
-    else {
-      xPos = agnt->screenX - *(int far *)(state + 0x13);
-      if (xPos <= (uint)Agnts[agnt->target].screenX) {
-        agnt->animFrame = 0xff;
-        agnt->variant = 0x0;
-        return;
-      }
-    }
-    spritePtr = (uint16_t *)(*(int *)&Agnts[agnt->target].frames + (uint)Agnts[agnt->target].frameIndex * 4);
-    spriteLo = spritePtr[1];
-    spriteSeg = *spritePtr;
-    if (((int)Agnts[agnt->target].screenY != 0) || ((int)Agnts[agnt->target].screenX != 0)) {
-      if (agnt->variant == 0x1) {
-        if (agnt->animFrame < 0xfc) {
-          ovc27_intelAttackingNotice
-                    (xPos,*(int far *)(state + 0x15) + agnt->screenY,(int)Agnts[agnt->target].screenX,
-                     (int)Agnts[agnt->target].screenY - (*(int *)(spriteSeg + 0xd) >> 1),
-                     (int *)CONCAT22(type,rect));
-        }
-        xPos = agnt->animFrame & 3;
-        gfx.seg = ((uint16_t *)&boltSpritesSeg)[xPos * 2];
-        gfx.ofs = ((uint16_t *)&boltSpritesOfs)[xPos * 2];
-        blitGfxRect(gfx,(int16_t)Agnts[agnt->target].screenX,(int)Agnts[agnt->target].screenY - (*(int *)(spriteSeg + 0xd) >> 1),rect,(uint8_t)type,true,0,0,0,0,0,0);
-      }
-      else {
-        if (xPos < (uint)Agnts[agnt->target].screenX) {
-          *(undefined1 *)&agnt->flags32 = 0;
-          aimX = (int)Agnts[agnt->target].screenX + -8;
-        }
-        else {
-          *(undefined1 *)&agnt->flags32 = 1;
-          aimX = (int)Agnts[agnt->target].screenX + 8;
-        }
-        if (agnt->animFrame < 0xfb) {
-          ovc27_drawDitherLine(xPos,*(int far *)(state + 0x15) + agnt->screenY,aimX,
-                              (int)Agnts[agnt->target].screenY + -6,(brect_t *)CONCAT22(type,rect),
-                              agnt->animFrame << 1);
-        }
-        if (0xf8 < agnt->animFrame) {
-          stash = stash_copyPalette((stg_tmp_t *)*(uint16_t far *)((uint8_t far *)MK_FP(SprProjectiles.seg, SprProjectiles.ofs) +  0x8c),0,0);
-          gfx_00.seg = spriteSeg;
-          gfx_00.ofs = (uint16_t)(stash->cmap + 6);
-          blitGfxRect(gfx_00,(int16_t)Agnts[agnt->target].screenX,(int16_t)Agnts[agnt->target].screenY,rect,(uint8_t)type,true,CONCAT11((char)((uint)stash >> 8),(char)agnt->flags32),0,0,0,0,0);
-        }
-      }
-      agnt->animFrame = agnt->animFrame + 0x1;
-      agnt->health = 0x2;
-      if (agnt->animFrame == 0xff) {
-        ovc41_resolveSpecialAttack((agnt_t far *)MK_FP(SEG_OF(Agnts),agnt),(uint)agnt->target);
-        agnt->variant = 0x0;
-        agnt->health = 0x0;
-      }
-    }
-  }
-  else {
-    agnt->animFrame = 0xff;
-    agnt->variant = 0x0;
-  }
-  return;
-}
+  agnt_t far *target;
+  anm_t far *anm;
+  anm_t far *targetAnm;
+  void far *hit;
+  spr_t far *spr;
+  spr_t far *targetSpr;
+  register unsigned x;
+  register int aimX;
 
+  agnt = &Agnts[index];
+  target = &Agnts[agnt->target];
+  if (agnt->combatState != 0 || agnt->target == NO_TARGET || agnt->animFrame == FRAME_DONE) {
+    agnt->animFrame = FRAME_DONE;
+    agnt->variant = 0;
+    return;
+  }
+  spr = SPRITE_SET(agnt);
+  if (agnt->animVariant != 0) {
+    anm = spr->anms[ANM_CAST_ALT];
+  } else {
+    anm = spr->anms[ANM_CAST];
+  }
+  if (!(char)agnt->level) {
+    x = agnt->screenX + anm->missileDx;
+    if (target->screenX <= x) {
+      agnt->animFrame = FRAME_DONE;
+      agnt->variant = 0;
+      return;
+    }
+  } else {
+    x = agnt->screenX - anm->missileDx;
+    if (target->screenX >= x) {
+      agnt->animFrame = FRAME_DONE;
+      agnt->variant = 0;
+      return;
+    }
+  }
+  targetSpr = SPRITE_SET(target);
+  targetAnm = targetSpr->anms[target->frameIndex];
+  if (target->screenY == 0 && target->screenX == 0) {
+    return;
+  }
+  if (agnt->variant == SPELL_LIGHTNING_BOLT) {
+    if (agnt->animFrame < 0xFC) {
+      ovc27_drawLightningLine(x, anm->missileDy + agnt->screenY, target->screenX,
+                              target->screenY - (targetAnm->y >> 1), rect, agnt->animFrame);
+    }
+    blitGfxRect(BoltSprites[agnt->animFrame & 3], target->screenX,
+                target->screenY - (targetAnm->y >> 1), rect, 0x10, 0);
+  } else {
+    if (target->screenX > x) {
+      AGNT_MIRROR(agnt) = 0;
+      aimX = target->screenX - 8;
+    } else {
+      AGNT_MIRROR(agnt) = 1;
+      aimX = target->screenX + 8;
+    }
+    if (agnt->animFrame < 0xFB) {
+      ovc27_drawDitherLine(x, anm->missileDy + agnt->screenY, aimX, target->screenY - 6, rect,
+                           agnt->animFrame << 1);
+    }
+    if (agnt->animFrame >= 0xF9) {
+      hit = stash_copyPalette((cte_t far *)FAR_T_AS(spr_t, SprProjectiles)->frames[PROJ_SPELL_HIT],
+                              agnt->animFrame + 7);
+      blitGfxRect((stgo_t far *)((char far *)hit + 6), target->screenX, target->screenY, rect,
+                  0x10, AGNT_MIRROR(agnt));
+    }
+  }
+  agnt->animFrame++;
+  agnt->health = 2;
+  if (agnt->animFrame == FRAME_DONE) {
+    ovc41_resolveSpecialAttack(agnt, agnt->target);
+    agnt->variant = 0;
+    agnt->health = 0;
+  }
+}
 
 
 /* 5ded:0fd2 */
 
-/* Notifies "%s takes half damage from spells." for the qualifying types and levels. */
-
-uint __cdecl16far ovc27_spellHalfDamage(agnt_t far *agnt)
-
+/* Does `agnt` take half damage from spells?  (Reports it when it does.) */
+char ovc27_resistsSpells(agnt_t far *agnt)
 {
-  uint axIn;                /* AX at entry, only its high byte survives */
-  uint8_t *stashPtr;
-  uint result;
-  uint16_t dxVal;           /* DX at entry, passed through to the helpers */
-  char *agntSegWord;
-  char *statusText;
-  char *notifyPtr;
-  uint16_t blitSeg;
-  uint8_t text;
-  static char msg[64];   /* DGROUP-backed formatting buffer */
-  
-  agntSegWord = (char *)((ulong)agnt >> 0x10);
-  if (((((agntG_t far *)agnt->gdata)->shortName[3] == '\x04') &&
-      (0xf < (((entity_t *)agnt->entity)->base).level)) ||
-     ((((agntG_t far *)agnt->gdata)->shortName[3] == '\x06' &&
-      (8 < (((entity_t *)agnt->entity)->base).level)))) {
-    blitSeg = GSavedBlitSeg;
-    statusText = agnt_statusText(agnt,(char *)CONCAT22(&text,agntSegWord),0);
-    stashPtr = ovc15_copyTextCapitalized(statusText,dxVal,blitSeg,0,0,0,0,0);
-    notifyPtr = stsprintf(msg,(char *)CONCAT22(0x5bbf,_SS),
-                           (char *)CONCAT22(stashPtr,(char *)0x26510),dxVal);
-    uiNotify(notifyPtr,dxVal,0);
-    result = CONCAT11((char)((uint)notifyPtr >> 8),1);
-  }
-  else {
-    result = axIn & 0xff00;
-  }
-  return result;
-}
+  char msg[120];
+  char name[80];
 
+  if ((SAVE_CLASS(agnt->gdata) == 4 && agnt->entity->base.level >= 16) ||
+      (SAVE_CLASS(agnt->gdata) == 6 && agnt->entity->base.level >= 9)) {
+    uiNotify(stsprintf(msg, "%s takes half damage from spells.",
+                       ovc15_copyTextCapitalized(agnt_statusText(agnt, name))),
+             GSavedBlitSeg);
+    return 1;
+  }
+  return 0;
+}
 
 
 /* 5ded:105e */
 
-/* Notifies "%s takes half damage from dragon breath." for the qualifying types. */
-
-uint __cdecl16far ovc27_breathHalfDamage(agnt_t far *agnt)
-
+/* Does `agnt` take half damage from dragon breath?  (Reports it when it does.) */
+char ovc27_resistsBreath(agnt_t far *agnt)
 {
-  uint axIn;                /* AX at entry, only its high byte survives */
-  char *statusPtr;          /* ovr_agnt_statusText's result */
-  char *msgPtr;             /* ovr_stsprintf's result, handed to uiNotify */
-  uint8_t *stashPtr;        /* ovr_ovc15_copyTextCapitalized's buffer */
-  uint result;               /* the value every return path produces */
-  uint16_t dxVal;           /* DX at entry, passed through to the helpers */
-  char *textSeg;            /* the segment of the local text buffer */
-  uint16_t blitSeg;         /* GSavedBlitSeg */
-  uint8_t text;
-  static char msg[64];   /* DGROUP-backed formatting buffer */
-  
-  if (((((agntG_t far *)agnt->gdata)->shortName[3] == '\x05') &&
-      (0xd < (((entity_t *)agnt->entity)->base).level)) ||
-     ((((agntG_t far *)agnt->gdata)->shortName[3] == '\x06' &&
-      (0xe < (((entity_t *)agnt->entity)->base).level)))) {
-    blitSeg = GSavedBlitSeg;
-    statusPtr = agnt_statusText(agnt,(char *)CONCAT22(&text,textSeg),0);
-    stashPtr = ovc15_copyTextCapitalized(statusPtr,dxVal,blitSeg,0,0,0,0,0);
-    msgPtr = stsprintf(msg,(char *)CONCAT22(0x5be1,_SS),
-                           (char *)CONCAT22(stashPtr,(char *)0x26510),dxVal);
-    uiNotify(msgPtr,dxVal,0);
-    result = CONCAT11((char)((uint)msgPtr >> 8),1);
-  }
-  else {
-    result = axIn & 0xff00;
-  }
-  return result;
-}
+  char msg[120];
+  char name[80];
 
+  if ((SAVE_CLASS(agnt->gdata) == 5 && agnt->entity->base.level >= 14) ||
+      (SAVE_CLASS(agnt->gdata) == 6 && agnt->entity->base.level >= 15)) {
+    uiNotify(stsprintf(msg, "%s takes half damage from dragon breath.",
+                       ovc15_copyTextCapitalized(agnt_statusText(agnt, name))),
+             GSavedBlitSeg);
+    return 1;
+  }
+  return 0;
+}
 
 
 /* 5ded:10ea */
 
-/* Damage/charm message dispatcher.  346 instructions, 30 overlay calls + 6 near, matching the census.
-   Every overlay pair is named from same-module co-residency evidence (scripts/resolve_overlay_calls.py)
-   and validated against its pushed-word count; the static selector map would have named 0x140,0x2f
-   `stop_audio` (void) against 3 pushed words, while the module's own code says `play_sfxU`.
-
-   Keyed on the acting agent's `variant` (+0x2e):
-     1     -> parrot/breath halving: either `strength` or `rollDice(level,6)`, halved again when the
-              victim's gdata flags3 bit 0 is set, then either the "%s takes half damage from lightning."
-              notice, or the paralysis notice plus `state = 0xb`.
-     2     -> `rollDice(level/5*2+1, 6) + that`, halved by `spellHalfDamage`, paralysis notice.
-     0xa   -> charm: when `randBelow(3)` is zero the source charms the victim ("%s is charmed by %s.",
-              flag 0x20, faction copied, play_sfxU), otherwise "%s fails to charm %s." with flag 0x400.
-     3, 5  -> the charmed notice again, gated on flag 0x20.
-     other -> the image tail-jumps to 5ded:14a8 (ovc27_textTakesHalfDamage4), which has no recovered
-              body yet, so that arm is left as a gap.
-*/
-void __cdecl16far ovc27_textTakesHalfDamage3(agnt_t far *agnt,uint16_t agntIndex,uint16_t arg3,uint16_t arg4)
-
+/* Apply the spell `caster` has cast (caster->variant) to Agnts[victimIndex]. */
+void ovc27_applySpellEffect(agnt_t far *caster, register int victimIndex)
 {
+  int cursor;
+  int budget;
+  int dice;
   agnt_t far *victim;
-  char far *name;
-  char far *name2;
-  char far *msg;
-  uint16_t halves;
-  uint16_t i;
-  uint16_t budget;
-  int16_t prev;
-  char bufBig[0x50];
-  char bufMid[0x50];
-  char bufMsg[0x50];
+  char msg[120];
+  char name1[80];               /* the first name in a message */
+  char name2[80];               /* the second name */
+  register int damage;
 
-  (void)arg3;
-  (void)arg4;
-  victim = &Agnts[agntIndex];
-
-  if (agnt->variant == 1) {
-    if ((agnt->gdata->flags3 & 1) != 0) {
-      halves = agnt->strength;
-      if (ovc27_breathHalfDamage(victim) != 0) {
-        halves = (uint16_t)(halves >> 1);
+  victim = &Agnts[victimIndex];
+  if (caster->variant == SPELL_LIGHTNING_BOLT) {
+    if (caster->gdata->flags3 & AGF3_LIGHTNING) {
+      /* a lightning-breathing creature */
+      damage = caster->strength;
+      if (ovc27_resistsBreath(victim)) {
+        damage >>= 1;
+      }
+    } else {
+      damage = manage_rollDice(caster->entity->base.level, 6);
+      if (ovc27_resistsSpells(victim)) {
+        damage >>= 1;
       }
     }
-    else {
-      halves = (uint16_t)manage_rollDice(agnt->entity->base.level,6);
-      if (ovc27_spellHalfDamage(victim) != 0) {
-        halves = (uint16_t)(halves >> 1);
-      }
-    }
-    if ((victim->gdata->flags3 & 1) != 0) {
-      halves = (uint16_t)(halves >> 1);
-      name = agnt_statusText(victim,bufMid,GSavedBlitSeg);
-      name2 = ovc15_copyTextCapitalized(name);
-      msg = stsprintf(bufMsg,(char *)(dgroupStrings_5B07 + 0x103),name2);
-      uiNotify(msg,0);
+    if (victim->gdata->flags3 & AGF3_LIGHTNING) {
+      damage >>= 1;
+      uiNotify(stsprintf(msg, "%s takes half damage from lightning.",
+                         ovc15_copyTextCapitalized(agnt_statusText(victim, name1))),
+               GSavedBlitSeg);
       return;
     }
-    if (ovc27_rollToHitEntity(*(uint32_t far *)&victim,3) != 0) {
-      halves = (uint16_t)(halves >> 1);
+    if (ovc27_savingThrow(victim, SAVE_SPELL)) {
+      damage >>= 1;
     }
-    ovc41_textParalyzed(agnt,victim,halves,0);
-    victim->state = 0xb;
-    return;
-  }
-
-  if (agnt->variant == 2) {
-    i = (uint16_t)((agnt->entity->base.level / 5) * 2 + 1);
-    halves = (uint16_t)((uint16_t)manage_rollDice(i,6) + i);
-    if (ovc27_spellHalfDamage(victim) != 0) {
-      halves = (uint16_t)(halves >> 1);
+    ovc41_applyDamage(caster, victim, damage);
+    AGNT_STATE(victim) = STATE_HIT;
+    AGNT_STATE_FRAME(victim) = 0;
+  } else if (caster->variant == SPELL_MAGIC_MISSILE) {
+    dice = caster->entity->base.level / 5 * 2 + 1;
+    damage = manage_rollDice(dice, 6) + dice;
+    if (ovc27_resistsSpells(victim)) {
+      damage >>= 1;
     }
-    ovc41_textParalyzed(agnt,victim,halves,0);
-    victim->state = 0xb;
-    return;
-  }
-
-  if (agnt->variant == 0xa) {
-    if ((victim->flags & 0x420) != 0) {
+    ovc41_applyDamage(caster, victim, damage);
+    AGNT_STATE(victim) = STATE_HIT;
+    AGNT_STATE_FRAME(victim) = 0;
+  } else if (caster->variant == SPELL_CHARM) {
+    if (victim->flags & (AF_CHARMED | AF_CHARM_FAILED)) {
       return;
     }
-    if ((uint16_t)randBelow(3) == 0) {
-      if (ovc27_rollToHitEntity(*(uint32_t far *)&victim,3) != 0) {
-        goto charmFails;
-      }
-      name = agnt_statusText(agnt,bufBig,GSavedBlitSeg);
-      name2 = agnt_statusText(victim,bufMid,GSavedBlitSeg);
-      msg = stsprintf(bufMsg,(char *)(dgroupStrings_5B07 + 0x128),ovc15_copyTextCapitalized(name2),name);
-      uiNotify(msg,0);
-      OVC41_6a8f_01e7_entry(victim);
-      victim->faction = agnt->faction;
-      victim->flags = (uint16_t)(victim->flags | 0x20);
-      play_sfxU(0x1b,0,audio_panFromX(victim));
+    if (randBelow(3) == 0 && ovc27_savingThrow(victim, SAVE_SPELL) == 0) {
+      uiNotify(stsprintf(msg, "%s is charmed by %s.",
+                         ovc15_copyTextCapitalized(agnt_statusText(victim, name1)),
+                         agnt_statusText(caster, name2)),
+               GSavedBlitSeg);
+      ovc41_killAgent(victim);
+      victim->faction = caster->faction;
+      victim->flags |= AF_CHARMED;
+      play_sfxU(SFX_CHARM, 0, audio_panFromX(&victim->x));
       return;
     }
-  charmFails:
-    name = agnt_statusText(victim,bufBig,GSavedBlitSeg);
-    name2 = agnt_statusText(agnt,bufMid,GSavedBlitSeg);
-    msg = stsprintf(bufMsg,(char *)(dgroupStrings_5B07 + 0x13D),ovc15_copyTextCapitalized(name2),name);
-    uiNotify(msg,0);
-    victim->flags = (uint16_t)(victim->flags | 0x400);
-    return;
-  }
-
-  if (agnt->variant == 3 || agnt->variant == 5) {
-    if ((victim->flags & 0x20) != 0) {
+    uiNotify(stsprintf(msg, "%s fails to charm %s.",
+                       ovc15_copyTextCapitalized(agnt_statusText(caster, name1)),
+                       agnt_statusText(victim, name2)),
+             GSavedBlitSeg);
+    victim->flags |= AF_CHARM_FAILED;
+  } else if (caster->variant == SPELL_CHARM_PERSON || caster->variant == SPELL_CHARM_MONSTERS) {
+    if (victim->flags & AF_CHARMED) {
       return;
     }
-    if (ovc27_rollToHitEntity(*(uint32_t far *)&victim,3) != 0) {
+    if (ovc27_savingThrow(victim, SAVE_SPELL)) {
       return;
     }
-    name = agnt_statusText(agnt,bufBig,GSavedBlitSeg);
-    name2 = agnt_statusText(victim,bufMid,GSavedBlitSeg);
-    msg = stsprintf(bufMsg,(char *)(dgroupStrings_5B07 + 0x128),ovc15_copyTextCapitalized(name2),name);
-    uiNotify(msg,0);
-    victim->faction = agnt->faction;
-    OVC41_6a8f_01e7_entry(victim);
-    victim->flags = (uint16_t)(victim->flags | 0x20);
-    play_sfxU(0x1b,0,audio_panFromX(victim));
-    return;
-  }
-
-  /* The chain continues in THIS frame.  The block at 5ded:14a8..1be7 has no prologue, reads these
-     same locals ([bp-8]/[bp-0xa] = victim and the three buffers) and exits through the shared
-     epilogue, so it is a continuation of this function rather than a separate one. */
-  if (agnt->variant == 4) {
-    play_sfxU(0x4c,0,audio_panFromX(victim));
-    if ((victim->gdata->flags3 & 0x20) != 0) {
-      name = agnt_statusText(victim,bufMid,GSavedBlitSeg);
-      msg = stsprintf(bufMsg,(char *)(dgroupStrings_5B07 + 0x153),ovc15_copyTextCapitalized(name));
-      uiNotify(msg,0);
+    uiNotify(stsprintf(msg, "%s is charmed by %s.",
+                       ovc15_copyTextCapitalized(agnt_statusText(victim, name1)),
+                       agnt_statusText(caster, name2)),
+             GSavedBlitSeg);
+    victim->faction = caster->faction;
+    ovc41_killAgent(victim);
+    victim->flags |= AF_CHARMED;
+    play_sfxU(SFX_CHARM, 0, audio_panFromX(&victim->x));
+  } else if (caster->variant == SPELL_FIREBALL) {
+    play_sfxU(SFX_FIREBALL, 0, audio_panFromX(&victim->x));
+    if (victim->gdata->flags3 & AGF3_FIRE_IMMUNE) {
+      uiNotify(stsprintf(msg, "%s is immune to fire.",
+                         ovc15_copyTextCapitalized(agnt_statusText(victim, name1))),
+               GSavedBlitSeg);
       return;
     }
-    /* GAP: `lcall 0x1c8,0x48` with one pushed word (6) sits here; no same-module vote names it. */
-    halves = (uint16_t)((uint16_t)manage_rollDice(agnt->entity->base.level,6) + 1);
-    if (ovc27_rollToHitEntity(*(uint32_t far *)&victim,3) != 0) {
-      halves = (uint16_t)(halves >> 1);
+    ovc28_waitTicks(6);
+    damage = manage_rollDice(caster->entity->base.level, 6) + 1;
+    if (ovc27_savingThrow(victim, SAVE_SPELL)) {
+      damage >>= 1;
     }
-    if (ovc27_spellHalfDamage(victim) != 0) {
-      halves = (uint16_t)(halves >> 1);
+    if (ovc27_resistsSpells(victim)) {
+      damage >>= 1;
     }
-    if ((victim->gdata->flags2 & 0x200) != 0) {
-      name = agnt_statusText(victim,bufMid,GSavedBlitSeg);
-      msg = stsprintf(bufMsg,(char *)(dgroupStrings_5B07 + 0x169),ovc15_copyTextCapitalized(name));
-      uiNotify(msg,0);
-      halves = (uint16_t)(halves >> 1);
+    if (victim->gdata->flags2 & AGF2_FIRE_HALF) {
+      uiNotify(stsprintf(msg, "%s takes half damage from fire.",
+                         ovc15_copyTextCapitalized(agnt_statusText(victim, name1))),
+               GSavedBlitSeg);
+      damage >>= 1;
     }
-    ovc41_textParalyzed(agnt,victim,halves,0);
-    victim->state = 0xa;
-    return;
-  }
-
-  if (agnt->variant == 6) {
+    ovc41_applyDamage(caster, victim, damage);
+    AGNT_STATE(victim) = STATE_ZAPPED;
+    AGNT_STATE_FRAME(victim) = 0;
+  } else if (caster->variant == SPELL_HOLD_PERSON) {
     if (victim->animVariant != 0) {
       return;
     }
-    if ((victim->flags & 0x40) != 0) {
+    if (victim->flags & AF_HELD) {
       return;
     }
-    if (ovc27_rollToHitEntity(*(uint32_t far *)&victim,3) != 0) {
+    if (ovc27_savingThrow(victim, SAVE_SPELL)) {
       return;
     }
-    name = agnt_statusText(agnt,bufBig,GSavedBlitSeg);
-    name2 = agnt_statusText(victim,bufMid,GSavedBlitSeg);
-    msg = stsprintf(bufMsg,(char *)(dgroupStrings_5B07 + 0x189),ovc15_copyTextCapitalized(name2),name);
-    uiNotify(msg,0);
-    OVC41_6a8f_01e7_entry(victim);
-    victim->flags = (uint16_t)(victim->flags | 0x40);
-    victim->state = 0x10;
-    play_sfxU(0x1b,0,audio_panFromX(victim));
-    return;
-  }
-
-  if (agnt->variant == 7) {
+    uiNotify(stsprintf(msg, "%s is held by %s.",
+                       ovc15_copyTextCapitalized(agnt_statusText(victim, name1)),
+                       agnt_statusText(caster, name2)),
+             GSavedBlitSeg);
+    ovc41_killAgent(victim);
+    victim->flags |= AF_HELD;
+    AGNT_STATE(victim) = STATE_HELD;
+    AGNT_STATE_FRAME(victim) = 0;
+    play_sfxU(SFX_CHARM, 0, audio_panFromX(&victim->x));
+  } else if (caster->variant == SPELL_SLEEP) {
     if (victim->animVariant != 0) {
       return;
     }
-    if ((victim->flags & 0x80) != 0) {
+    if (victim->flags & AF_ASLEEP) {
       return;
     }
-    if (agnt->entity->base.level >= 5) {
+    if (victim->entity->base.level >= 5) {
       return;
     }
-    name = agnt_statusText(agnt,bufBig,GSavedBlitSeg);
-    name2 = agnt_statusText(victim,bufMid,GSavedBlitSeg);
-    msg = stsprintf(bufMsg,(char *)(dgroupStrings_5B07 + 0x19B),ovc15_copyTextCapitalized(name2),name);
-    uiNotify(msg,0);
-    OVC41_6a8f_01e7_entry(victim);
-    victim->flags = (uint16_t)(victim->flags | 0x80);
-    play_sfxU(0x1b,0,audio_panFromX(victim));
-    victim->state = 0xc;
-    return;
-  }
-
-  if (agnt->variant == 8) {
+    uiNotify(stsprintf(msg, "%s is put to sleep by %s.",
+                       ovc15_copyTextCapitalized(agnt_statusText(victim, name1)),
+                       agnt_statusText(caster, name2)),
+             GSavedBlitSeg);
+    ovc41_killAgent(victim);
+    victim->flags |= AF_ASLEEP;
+    play_sfxU(SFX_CHARM, 0, audio_panFromX(&victim->x));
+    AGNT_STATE(victim) = STATE_ASLEEP;
+    AGNT_STATE_FRAME(victim) = 0;
+  } else if (caster->variant == SPELL_WEB) {
     if (victim->animVariant != 0) {
       return;
     }
-    if ((victim->flags & 0x100) != 0) {
+    if (victim->flags & AF_WEBBED) {
       return;
     }
-    name = agnt_statusText(agnt,bufBig,GSavedBlitSeg);
-    name2 = agnt_statusText(victim,bufMid,GSavedBlitSeg);
-    msg = stsprintf(bufMsg,(char *)(dgroupStrings_5B07 + 0x1B5),ovc15_copyTextCapitalized(name2),name);
-    uiNotify(msg,0);
-    /* the image copies agnt byte +0x32 into victim byte +0x33 (the high half of flags32) */
-    ((uint8_t far *)victim)[0x33] = ((uint8_t far *)agnt)[0x32];
-    victim->state = 0x050d;
-    victim->flags = (uint16_t)(victim->flags | 0x100);
-    play_sfxU(0x1b,0,audio_panFromX(victim));
-    return;
-  }
-
-  if (agnt->variant == 9) {
-    if ((victim->flags & 0x40) != 0) {
+    uiNotify(stsprintf(msg, "%s is entangled in a web created by %s.",
+                       ovc15_copyTextCapitalized(agnt_statusText(victim, name1)),
+                       agnt_statusText(caster, name2)),
+             GSavedBlitSeg);
+    AGNT_WEBBER(victim) = AGNT_MIRROR(caster);
+    AGNT_STATE(victim) = STATE_WEBBED;
+    AGNT_STATE_FRAME(victim) = 5;
+    victim->flags |= AF_WEBBED;
+    play_sfxU(SFX_CHARM, 0, audio_panFromX(&victim->x));
+  } else if (caster->variant == SPELL_HOLD_PERSON2) {
+    if (victim->flags & AF_HELD) {
       return;
     }
-    if (ovc27_rollToHitEntity(*(uint32_t far *)&victim,3) != 0) {
+    if (ovc27_savingThrow(victim, SAVE_SPELL)) {
       return;
     }
-    name = agnt_statusText(agnt,bufBig,GSavedBlitSeg);
-    name2 = agnt_statusText(victim,bufMid,GSavedBlitSeg);
-    msg = stsprintf(bufMsg,(char *)(dgroupStrings_5B07 + 0x189),ovc15_copyTextCapitalized(name2),name);
-    uiNotify(msg,0);
-    OVC41_6a8f_01e7_entry(victim);
-    victim->flags = (uint16_t)(victim->flags | 0x40);
-    victim->state = 0x10;
-    play_sfxU(0x1b,0,audio_panFromX(victim));
-    return;
-  }
-
-  if (agnt->variant == 0xb) {
-    if (ovc27_rollToHitEntity(*(uint32_t far *)&victim,3) != 0) {
+    uiNotify(stsprintf(msg, "%s is held by %s.",
+                       ovc15_copyTextCapitalized(agnt_statusText(victim, name1)),
+                       agnt_statusText(caster, name2)),
+             GSavedBlitSeg);
+    ovc41_killAgent(victim);
+    victim->flags |= AF_HELD;
+    AGNT_STATE(victim) = STATE_HELD;
+    AGNT_STATE_FRAME(victim) = 0;
+    play_sfxU(SFX_CHARM, 0, audio_panFromX(&victim->x));
+  } else if (caster->variant == SPELL_FINGER_OF_DEATH) {
+    if (ovc27_savingThrow(victim, SAVE_SPELL)) {
       return;
     }
-    halves = victim->strength;
-    ovc41_textParalyzed(agnt,victim,halves,0);
-    victim->state = 0xb;
-    return;
-  }
-
-  if (agnt->variant == 0xc) {
-    if (agnt->entity->base.level >= 8) {
+    damage = victim->strength;
+    ovc41_applyDamage(caster, victim, damage);
+    AGNT_STATE(victim) = STATE_HIT;
+    AGNT_STATE_FRAME(victim) = 0;
+  } else if (caster->variant == SPELL_DISINTEGRATE) {
+    if (victim->entity->base.level >= 8) {
       return;
     }
-    if (ovc27_rollToHitEntity(*(uint32_t far *)&victim,3) != 0) {
+    if (ovc27_savingThrow(victim, SAVE_SPELL)) {
       return;
     }
-    halves = victim->strength;
-    ovc41_textParalyzed(agnt,victim,halves,0);
-    victim->state = 0xb;
-    return;
-  }
-
-  if (agnt->variant == 0xd) {
-    if (ovc27_rollToHitEntity(*(uint32_t far *)&victim,3) != 0) {
+    damage = victim->strength;
+    ovc41_applyDamage(caster, victim, damage);
+    AGNT_STATE(victim) = STATE_HIT;
+    AGNT_STATE_FRAME(victim) = 0;
+  } else if (caster->variant == SPELL_FLESH_TO_STONE) {
+    if (ovc27_savingThrow(victim, SAVE_SPELL)) {
       return;
     }
-    halves = victim->strength;
-    ovc41_textParalyzed(agnt,victim,halves,0);
-    victim->state = 0xb;
-    return;
-  }
-
-  if (agnt->variant == 0xe) {
+    damage = victim->strength;
+    ovc41_applyDamage(caster, victim, damage);
+    AGNT_STATE(victim) = STATE_HIT;
+    AGNT_STATE_FRAME(victim) = 0;
+  } else if (caster->variant == SPELL_STONE_GAZE) {
     if (victim->animVariant != 0) {
       return;
     }
-    if (ovc27_rollToHitEntity(*(uint32_t far *)&victim,3) != 0) {
+    if (ovc27_savingThrow(victim, SAVE_SPELL)) {
       return;
     }
-    OVC41_6a8f_01e7_entry(victim);
-    victim->flags = (uint16_t)(victim->flags | 0x800);
-    play_sfxU(0x1b,0,audio_panFromX(victim));
-    return;
-  }
-
-  if (agnt->variant == 0xf) {
-    budget = 0x1e;
-    prev = 0;
-    for (;;) {
-      if ((victim->flags & 0x20) == 0) {
-        if (ovc27_rollToHitEntity(*(uint32_t far *)&victim,3) == 0) {
-          name = agnt_statusText(agnt,bufBig,GSavedBlitSeg);
-          name2 = agnt_statusText(victim,bufMid,GSavedBlitSeg);
-          msg = stsprintf(bufMsg,(char *)(dgroupStrings_5B07 + 0x128),ovc15_copyTextCapitalized(name2),name);
-          uiNotify(msg,0);
-          OVC41_6a8f_01e7_entry(victim);
-          victim->faction = agnt->faction;
-          victim->flags = (uint16_t)(victim->flags | 0x20);
-          play_sfxU(0x1b,0,audio_panFromX(victim));
-        }
+    ovc41_killAgent(victim);
+    victim->flags |= AF_STONED;
+    play_sfxU(SFX_CHARM, 0, audio_panFromX(&victim->x));
+  } else if (caster->variant == SPELL_MASS_CHARM) {
+    /* charm the target and then further enemies, up to 30 levels in all */
+    budget = 30;
+    cursor = 0;
+    do {
+      if (!(victim->flags & AF_CHARMED) && ovc27_savingThrow(victim, SAVE_SPELL) == 0) {
+        uiNotify(stsprintf(msg, "%s is charmed by %s.",
+                           ovc15_copyTextCapitalized(agnt_statusText(victim, name1)),
+                           agnt_statusText(caster, name2)),
+                 GSavedBlitSeg);
+        ovc41_killAgent(victim);
+        victim->faction = caster->faction;
+        victim->flags |= AF_CHARMED;
+        play_sfxU(SFX_CHARM, 0, audio_panFromX(&victim->x));
       }
       do {
-        victim = ovc27_findMatchingAgent(agnt,0xe,(byte)budget,&prev);
-      } while (victim != (agnt_t far *)0 && prev == (int16_t)agntIndex);
-      if (victim != (agnt_t far *)0) {
-        budget = (uint16_t)(budget - victim->entity->base.level);
+        victim = ovc27_nextSpellTarget(caster, SPELL_MASS_CHARM - 1, budget, &cursor);
+      } while (victim != 0 && cursor == victimIndex);
+      if (victim != 0) {
+        budget -= victim->entity->base.level;
       }
-      if (victim == (agnt_t far *)0) {
-        return;
-      }
-      if (budget == 0) {
-        return;
-      }
-    }
+    } while (victim != 0 && budget != 0);
   }
 }
 
 
 /* 5ded:1beb */
 
-/* [R6] touches AgntCount */
-
-agnt_t far * __cdecl16far ovc27_findMatchingAgent(agnt_t far *agnt,byte recIndex,byte maxLevel,int far *cursor)
-
+/* The next agent from Agnts[*cursor] on that is an enemy of `caster`, of at most `maxLevel`,
+   and that Spells[spell] may be cast at; 0 when there is none.  *cursor moves past it. */
+agnt_t far *ovc27_nextSpellTarget(agnt_t far *caster, unsigned char spell,
+                                  unsigned char maxLevel, int far *cursor)
 {
-  int foundIdx;
-  uint32_t recPtr;
-  uint16_t roll;
-  
-  while( true ) {
-    if ((int)(uint)AgntCount <= *cursor) {
-      return (agnt_t far *)0;
+  while (AgntCount > *cursor) {
+    if (Agnts[*cursor].entity->base.level <= maxLevel &&
+        Agnts[*cursor].gdata->ai != caster->faction &&
+        ovc27_canCastSpell(caster, &Spells[spell], *cursor)) {
+      return &Agnts[(*cursor)++];
     }
-    recPtr = *(uint32_t *)(*cursor * 0x34 + 0x17);
-    if (((*(byte *)((int)recPtr + 0xf) <= maxLevel) &&
-        (*(uint8_t *)*(uint32_t *)(*cursor * 0x34 + 0x1d) != ((agnt_t far *)agnt)->faction)) &&
-       (roll = ovc27_rollAgainstLevel(agnt,CONCAT22(0x90,(uint)recIndex * 0x21),*cursor),
-       (char)roll != '\0')) break;
-    *cursor = *cursor + 1;
+    (*cursor)++;
   }
-  foundIdx = *cursor;
-  *cursor = *cursor + 1;
-  return (agnt_t far *)MK_FP(SEG_OF(Agnts),foundIdx * 0x34);
+  return 0;
 }
 
 
-
 /* 5ded:1c94 */
-int __cdecl16far ovc27_rollToHitEntity(uint32_t agnt,byte column)
 
+/* Saving throw of the battle agent `agnt` (by the level of its unit) against `kind`; saves
+   against spells get the leader's wisdom bonus.  1 = saved. */
+char ovc27_savingThrow(agnt_t far *agnt, unsigned char kind)
 {
-  /* Re-derived.  `ability` is read through the agent record; the ramp index comes from
-     the leader sheet (0xff normalises to 0, and a negative ?sheet value < 4 halves the
-     ability).  RampTables[rampIdx] is a far table row of 6-byte strides, walked until
-     its first byte is 0xff or not less than ability; the column+1 byte of that row is
-     the target number.  Column 3 subtracts the ability modifier.  The return arithmetic
-     is left exactly as the export has it. */
-  uint32_t sheetRef;
-  char abilityMod;
-  uint16_t roll;
-  int agntOfs;
-  byte ability;
-  byte rampIdx;
-  byte toHit;
-  byte *rampRow;
-  int result;
+  unsigned char far *row;
+  unsigned char level;
+  unsigned char saveClass;
+  signed char target;
 
-  agntOfs = (int)agnt;
-  ability = *(byte *)((int)*(uint32_t *)(agntOfs + 0x17) + 0xf);
-  rampIdx = *(byte *)((int)*(uint32_t *)(agntOfs + 0x1d) + 0x46);
-  if ((rampIdx == 0xff) &&
-     (rampIdx = 0, *(byte *)((int)*(uint32_t *)(agntOfs + 0x1d) + 0x53) < 4)) {
-    ability = ability >> 1;
+  level = agnt->entity->base.level;
+  saveClass = SAVE_CLASS(agnt->gdata);
+  row = SaveTables[saveClass];
+  if (saveClass == NO_SAVE_CLASS) {
+    saveClass = 0;
+    if (agnt->gdata->levelLimit <= 3) {
+      level >>= 1;
+    }
   }
-  rampRow = (byte *)RampTables[rampIdx];
-  while ((*rampRow != 0xff && (*rampRow < ability))) {
-    rampRow = (byte *)CONCAT22((*(uint16_t *)((uint8_t *)&(rampRow) + 2)),
-                               (byte *)rampRow + 6);
+  row = SaveTables[saveClass];
+  while (*row != 0xFF && *row < level) {
+    row += 6;
   }
-  toHit = ((byte *)rampRow)[column + 1];
-  if ((column == 3) && (*(char *)((int)*(uint32_t *)(agntOfs + 0x17) + 0x1a) != -1)) {
-    sheetRef = *(uint32_t *)((uint)*(byte *)((int)*(uint32_t *)(agntOfs + 0x17) + 0x1a)
-                             << 2);
-    abilityMod = manage_abilityModifier(*(byte *)((int)sheetRef + 0x2b));
-    toHit = toHit - abilityMod;
+  target = row[kind + 1];
+  if (kind == SAVE_SPELL && ENT_PARTY(&agnt->entity->base) != NO_LEADER) {
+    target -= manage_abilityModifier(GLeaderSheets[ENT_PARTY(&agnt->entity->base)]->stats[STAT_WISDOM]);
   }
-  roll = randBelow(0x14,0);
-  if ((int)((roll & 0xff) + 1) < (int)(char)toHit) {
-    result = (uint)(byte)((char)toHit >> 7) << 8;
+  if (randBelow(20) + 1 < target) {
+    return 0;
   }
-  else {
-    result = CONCAT11((char)toHit >> 7,1);
-  }
-  return result;
+  return 1;
 }
 
 
 /* 5ded:1d8e */
-int __cdecl16far ovc27_rollToHitAgent(uint32_t agnt,byte column)
 
+/* Saving throw of the map entity `e` against `kind`.  Note that a save against spells first
+   sets the leader's wisdom to 18.  1 = saved. */
+char ovc27_entitySavingThrow(agnt_t far *e, unsigned char kind)
 {
-  /* Re-derived; same shape as ovc27_rollToHitEntity but the ability and ramp index are
-     read straight out of the agent record, and column 3 first stores 0x12 into the
-     sheet's +0x2b byte before taking the ability modifier.  The return arithmetic is
-     left exactly as the export has it. */
-  uint32_t sheetRef;
-  char abilityMod;
-  uint16_t roll;
-  int agntOfs;
-  byte ability;
-  byte rampIdx;
-  byte toHit;
-  byte *rampRow;
-  int result;
+  unsigned char far *row;
+  unsigned char level;
+  unsigned char saveClass;
+  signed char target;
 
-  agntOfs = (int)agnt;
-  ability = *(byte *)(agntOfs + 0xf);
-  rampIdx = AgntGs[(uint)*(byte *)(agntOfs + 0xd)].shortName[3];
-  if ((rampIdx == 0xff) &&
-     (rampIdx = 0,
-     *(byte near *)(((int)&worldMenuLabels[0xc] + 2) + (uint)*(byte *)(agntOfs + 0xd) * 0x95) < 4)) {
-    ability = ability >> 1;
+  level = e->level;
+  saveClass = SAVE_CLASS(&AgntGs[e->gindex]);
+  row = SaveTables[saveClass];
+  if (saveClass == NO_SAVE_CLASS) {
+    saveClass = 0;
+    if (AgntGs[e->gindex].levelLimit <= 3) {
+      level >>= 1;
+    }
   }
-  rampRow = (byte *)RampTables[rampIdx];
-  while ((*rampRow != 0xff && (*rampRow < ability))) {
-    rampRow = (byte *)CONCAT22((*(uint16_t *)((uint8_t *)&(rampRow) + 2)),
-                               (byte *)rampRow + 6);
+  row = SaveTables[saveClass];
+  while (*row != 0xFF && *row < level) {
+    row += 6;
   }
-  toHit = ((byte *)rampRow)[column + 1];
-  if ((column == 3) && (*(char *)(agntOfs + 0x1a) != -1)) {
-    sheetRef = *(uint32_t *)((uint)*(byte *)(agntOfs + 0x1a) << 2);
-    *(undefined1 *)((int)sheetRef + 0x2b) = 0x12;
-    sheetRef = *(uint32_t *)((uint)*(byte *)(agntOfs + 0x1a) << 2);
-    abilityMod = manage_abilityModifier(*(byte *)((int)sheetRef + 0x2b));
-    toHit = toHit - abilityMod;
+  target = row[kind + 1];
+  if (kind == SAVE_SPELL && ENT_PARTY(e) != NO_LEADER) {
+    GLeaderSheets[ENT_PARTY(e)]->stats[STAT_WISDOM] = 18;
+    target -= manage_abilityModifier(GLeaderSheets[ENT_PARTY(e)]->stats[STAT_WISDOM]);
   }
-  roll = randBelow(0x14,0);
-  if ((int)((roll & 0xff) + 1) < (int)(char)toHit) {
-    result = (uint)(byte)((char)toHit >> 7) << 8;
+  if (randBelow(20) + 1 < target) {
+    return 0;
   }
-  else {
-    result = CONCAT11((char)toHit >> 7,1);
-  }
-  return result;
+  return 1;
 }
 
 
 /* 5ded:1eb7 */
 
-/* [R7] body shape: compute */
-
-uint16_t __cdecl16far ovc27_compute3(uint32_t view,char frames)
-
+/* Drain up to `levels` levels from the entity `e`: lower its level, hit points and experience.
+   Returns 1 when it had no level left to lose (it is left at level 1). */
+char ovc27_drainLevels(agnt_t far *e, unsigned char levels)
 {
-  uint16_t segWord;
-  uint16_t ofsWord;
-  byte advance;
-  int rampOfs;
-  far_t viewFar;
-  uint8_t far *viewRec;
-  bool exhausted;
-  byte rampIdx;
-  uint total;
-  
-  total = 0;
-  while( true ) {
-    viewFar = far_from_u32(view);
-    viewRec = (uint8_t far *)MK_FP(viewFar.seg,viewFar.ofs);
-    if ((frames == '\0') || (*(char far *)(viewRec + 0xf) == '\0')) break;
-    advance = ovc15_rollLevelHitPoints(view);
-    total = total + advance;
-    *(char far *)(viewRec + 0xf) = *(char far *)(viewRec + 0xf) + -1;
-    frames = frames + -1;
-  }
-  exhausted = *(char far *)(viewRec + 0xf) == '\0';
-  if (exhausted) {
-    *(undefined1 far *)(viewRec + 0xf) = 1;
-  }
-  if (total < *(byte far *)(viewRec + 0x32)) {
-    *(char far *)(viewRec + 0x32) = *(char far *)(viewRec + 0x32) - (char)total;
-  }
-  else {
-    *(undefined1 far *)(viewRec + 0x32) = 1;
-  }
-  if (total < *(byte far *)(viewRec + 0x31)) {
-    *(char far *)(viewRec + 0x31) = *(char far *)(viewRec + 0x31) - (char)total;
-  }
-  else {
-    *(undefined1 far *)(viewRec + 0x31) = 1;
-  }
-  if (*(byte far *)(viewRec + 0x32) < *(byte far *)(viewRec + 0x31)) {
-    *(undefined1 far *)(viewRec + 0x31) = *(undefined1 far *)(viewRec + 0x32);
-  }
-  rampIdx = AgntGs[(uint)*(byte far *)(viewRec + 0xd)].shortName[3];
-  if (rampIdx == 0xff) {
-    rampIdx = 0;
-  }
-  rampOfs = (uint)rampIdx * 0x94 + (uint)*(byte far *)(viewRec + 0xf) * 4;
-  segWord = *(uint16_t *)(rampOfs + -2);
-  ofsWord = *(uint16_t *)(rampOfs + -4);
-  *(uint16_t far *)(viewRec + 0x12) = segWord;
-  *(uint16_t far *)(viewRec + 0x10) = ofsWord;
-  return CONCAT11((char)((uint)segWord >> 8),exhausted);
-}
+  unsigned lostHp;
+  char drained;
+  unsigned char saveClass;
 
+  lostHp = 0;
+  while (levels-- && e->level != 0) {
+    lostHp += ovc15_rollLevelHitPoints(e);
+    e->level--;
+  }
+  if (!e->level) {
+    e->level = 1;
+    drained = 1;
+  } else {
+    drained = 0;
+  }
+  if (ENT_HP_MAX(e) <= lostHp) {
+    ENT_HP_MAX(e) = 1;
+  } else {
+    ENT_HP_MAX(e) -= lostHp;
+  }
+  if (ENT_HP(e) <= lostHp) {
+    ENT_HP(e) = 1;
+  } else {
+    ENT_HP(e) -= lostHp;
+  }
+  if (ENT_HP(e) > ENT_HP_MAX(e)) {
+    ENT_HP(e) = ENT_HP_MAX(e);
+  }
+  saveClass = SAVE_CLASS(&AgntGs[e->gindex]);
+  if (saveClass == NO_SAVE_CLASS) {
+    saveClass = 0;
+  }
+  ENT_EXP(e) = EXP_BY_CLASS[saveClass][e->level - 1];
+  return drained;
+}
 
 
 /* 5ded:1fe1 */
 
-/* [R4] calls ovr_play_sfxU */
-
-uint __cdecl16far
-ovc27_applyDamageOrSettle(uint16_t ptrOfs,uint16_t ptrSeg,agnt_t far *agnt,uint8_t frames,uint16_t arg5,uint16_t arg6)
-
+/* `attacker` drains `levels` levels from `victim`.  When the victim's unit has no level left
+   the victim is defeated (returns 0); otherwise the strength of every agent of the unit is cut
+   to its new hit points (returns 1). */
+char ovc27_energyDrain(agnt_t far *attacker, agnt_t far *victim, unsigned char levels)
 {
-  /* Re-derived: when ovc27_compute3 says the agent is not ready, lower the strengthMax of every
-     agent of the same owner to entity+0x32 and clamp strength to it, then play sfx 0x1c panned by
-     audio_panFromX and return 1; otherwise hand off to ovc41_settleAgentCombat and return its
-     high byte.  The dead segment half is gone. */
-  uint16_t entSeg;
-  int entOfs;
-  uint16_t computed;
-  uint result;
-  uint16_t pan;
-  agnt_t far *a;
-  int agntIdx;
+  entity_t far *e;
+  register int i;
 
-  a = (agnt_t far *)agnt;
-  entSeg = *(uint16_t *)((int)&a->entity + 2);
-  entOfs = *(int *)&a->entity;
-  computed = ovc27_compute3(CONCAT22(entSeg,entOfs),frames);
-  if ((char)computed == '\0') {
-    for (agntIdx = 0; agntIdx < (int)(uint)AgntCount; agntIdx = agntIdx + 1) {
-      if (Agnts[agntIdx].owner == a->owner) {
-        if (*(byte *)(entOfs + 0x32) < Agnts[agntIdx].strengthMax) {
-          Agnts[agntIdx].strengthMax = *(undefined1 *)(entOfs + 0x32);
-        }
-        if (Agnts[agntIdx].strengthMax < Agnts[agntIdx].strength) {
-          Agnts[agntIdx].strength = Agnts[agntIdx].strengthMax;
-        }
-      }
+  e = victim->entity;
+  if (ovc27_drainLevels(&e->base, levels)) {
+    ovc41_defeatAgent(attacker, victim);
+    return 0;
+  }
+  for (i = 0; i < AgntCount; i++) {
+    if (Agnts[i].owner != victim->owner) {
+      continue;
     }
-    pan = audio_panFromX(a,(char)((ulong)agnt >> 0x10));
-    play_sfxU(0x1c,0,pan,(char)pan,0);
-    result = 1;
+    if (Agnts[i].strengthMax > ENT_HP_MAX(&e->base)) {
+      Agnts[i].strengthMax = ENT_HP_MAX(&e->base);
+    }
+    if (Agnts[i].strength > Agnts[i].strengthMax) {
+      Agnts[i].strength = Agnts[i].strengthMax;
+    }
   }
-  else {
-    result = ovc41_settleAgentCombat((agnt_t far *)CONCAT13((char)(ptrSeg >> 8),CONCAT12((char)ptrSeg,ptrOfs)),agnt,0);
-    result = result & 0xff00;
-  }
-  return result;
+  play_sfxU(SFX_DRAIN, 0, audio_panFromX(&victim->x));
+  return 1;
 }
-
-
-
-/* 5ded:218c */
-
-/* WARNING: Unknown calling convention -- yet parameter storage is locked */
-/* duplicate name, disambiguated by address order */
-
-void switchD_6000_3cd8__caseD_0_3(void)
-
-{
-  int bpArg;
-  int siArg;
-  
-  *(char *)(bpArg + siArg) = *(char *)(bpArg + siArg) + '\x01';
-  do {
-                    /* WARNING: Do nothing block with infinite loop */
-  } while( true );
-}
-
-

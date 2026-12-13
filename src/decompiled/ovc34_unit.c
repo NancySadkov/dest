@@ -470,7 +470,7 @@ void unit_defineRegionCommand(unsigned char slot)
       uiNotify(stsprintf(msg, "%d %s%s loyal to %s found. Left click: set triangles. "
                               "R: ready. U: unassign. H: home. Right click: abort.",
                          count, GUnitDescriptions[CLASS_NOUN + cls], ovc41_pluralSuffix(count),
-                         ovc45_compute9(name, GLeaderSheets[party]->nameText,
+                         ovc45_fitText(name, GLeaderSheets[party]->nameText,
                                         (char far *)FAR_T_AS(font_t, Font03), 0x43, 3)),
                VGA_SEG);
     }

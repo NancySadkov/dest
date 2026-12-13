@@ -1626,7 +1626,7 @@ uint8_t rampRow5[24] = { 0x3, 0xC, 0xD, 0xD, 0xF, 0xF, 0x6, 0x8, 0xA, 0xA, 0xB, 
      0x7, 0x7, 0xFF, 0x2, 0x4, 0x4, 0x3, 0x3 };
 uint8_t rampRow6[18] = { 0x3, 0x8, 0x9, 0xA, 0xE, 0xC, 0x6, 0x5, 0x6, 0x7, 0x9, 0x8, 0xFF, 0x2, 0x3,
      0x4, 0x5, 0x4 };
-uint8_t far *RampTables[7] = { (uint8_t far *)rampRow0, (uint8_t far *)rampRow1,
+uint8_t far *SaveTables[7] = { (uint8_t far *)rampRow0, (uint8_t far *)rampRow1,
     (uint8_t far *)rampRow2, (uint8_t far *)rampRow3, (uint8_t far *)rampRow4,
     (uint8_t far *)rampRow5, (uint8_t far *)rampRow6 };
 /* 5b07..5ce4: the spell names and their combat messages - "lightning bolt", "towards",
@@ -2368,10 +2368,9 @@ uint8_t dgroupStrings_74AC_tail[30] = {
 undefined1 selectedPartyIndex = 0xFF;
 char far *PersonWordPtrs[2] = { (char far *)(dgroupStrings_78E0 + 0x32a),
     (char far *)(dgroupStrings_78E0 + 0x331) };
-/* GUESS: the original's PersonWordPtrs symbol spans 11 bytes (0x74ad..0x74b8), three more
-   than the two far pointers it holds; the trailing bytes are 08 0C 24 in the image.  Kept as
-   a separate object rather than a third far pointer, which the bytes do not support. */
-undefined1 s_personWordPtrs_tail[3] = { 0x08, 0x0C, 0x24 };
+/* 74b5: the highest level a training building teaches, by its resource level 1..3
+   (constrct_buildingMenu reads TrainingLevelCap[resource - 1]). */
+unsigned char TrainingLevelCap[3] = { 0x08, 0x0C, 0x24 };
 /* 78d8/78db: the ".." and "..." progress dots */
 /* 74b8..78e0: restored from 2410 (1064 bytes) - the data that precedes MiceProcessed. */
 uint8_t dgroupStrings_78E0[1063] = {
@@ -2714,10 +2713,10 @@ uint8_t dgroupStrings_88BD[57] = {
 uint32_t recordUpdateTick = 0x0;
 uint16_t panel01Cut1Ofs = 0x0000;
 uint16_t panel01Cut1Seg = 0x0000;
-undefined1 IndexPermA = 0x00;
-undefined1 IndexPermB = 0x00;
-undefined1 IndexPermC = 0x00;
-undefined1 IndexPermD = 0x00;
+uint8_t IndexPermA[12] = { 0 };  /* 12-byte permutation table (ovc41_initIndexPerms) */
+uint8_t IndexPermB[12] = { 0 };  /* 12-byte permutation table (ovc41_initIndexPerms) */
+uint8_t IndexPermC[12] = { 0 };  /* 12-byte permutation table (ovc41_initIndexPerms) */
+uint8_t IndexPermD[12] = { 0 };  /* 12-byte permutation table (ovc41_initIndexPerms) */
 undefined1 CrossBlitFlag = 0x00;
 undefined1 crossAgentIndex = 0x00;
 undefined1 SelectedAgent = 0x00;
@@ -2731,6 +2730,7 @@ undefined1 CrossBlitCount2 = 0x00;
 uint16_t CrossBlitY = 0x0000;
 uint16_t CrossBlitX = 0x0000;
 undefined1 GMenuItem = 0x00;
+uint8_t pad_8981[1] = { 0 };   /* unreferenced */
 unsigned long FontSize = 0;
 DW InputEventTime = { 0x0, 0x0 };
 uint32_t TextBlitCycle = 0x0;
@@ -2766,7 +2766,7 @@ uint16_t trianglsCut3Ofs = 0x0000;
 uint16_t trianglsCut3Seg = 0x0000;
 uint16_t fullScreenGfxOfs = 0x0000;
 uint16_t fullScreenGfxSeg = 0x0000;
-far_t LbmBigcomp50x42 = { 0x0, 0x0 };
+far_t LbmBigcomp50x42[8] = { 0 };     /* the 8 big compass frames */
 uint16_t panel01Cut3Ofs = 0x0000;
 uint16_t panel01Cut3Seg = 0x0000;
 uint16_t panel01Cut2Ofs = 0x0000;
@@ -2776,72 +2776,27 @@ uint16_t trianglsCut1Seg = 0x0000;
 uint16_t nwpanel1Cut1Ofs = 0x0000;
 uint16_t nwpanel1Cut1Seg = 0x0000;
 far_t FontHandle = { 0x0, 0x0 };
-char (far * far GMapCells)[148] = (void far *)(0x00000000UL + 0x0000UL);
-short (far * far GMapFlags)[148] = (void far *)(0x00000000UL + 0x0000UL);
-short (far * far GUnitGrid)[60] = (void far *)(0x00000000UL + 0x0000UL);
+char (far *GMapCells)[148] = (void far *)(0x00000000UL + 0x0000UL);
+short (far *GMapFlags)[148] = (void far *)(0x00000000UL + 0x0000UL);
+short (far *GUnitGrid)[60] = (void far *)(0x00000000UL + 0x0000UL);
 uint16_t trianglsCut2Ofs = 0x0000;
 uint16_t trianglsCut2Seg = 0x0000;
+uint8_t pad_8a15[4] = { 0 };   /* unreferenced */
 far_t FontMain = { 0x0, 0x0 };
 far_t Font01 = { 0x0, 0x0 };
 far_t Font02 = { 0x0, 0x0 };
 far_t Font03 = { 0x0, 0x0 };
-uint16_t csite5Ofs = 0x0000;
-uint16_t csite5Seg = 0x0000;
-uint16_t csite5_3Ofs = 0x0000;
-uint16_t csite5_3Seg = 0x0000;
-uint16_t csite5_6Ofs = 0x0000;
-uint16_t csite5_6Seg = 0x0000;
-uint16_t csite6Ofs = 0x0000;
-uint16_t csite6Seg = 0x0000;
-uint16_t csite6_3Ofs = 0x0000;
-uint16_t csite6_3Seg = 0x0000;
-uint16_t csite6_6Ofs = 0x0000;
-uint16_t csite6_6Seg = 0x0000;
-uint16_t csite7Ofs = 0x0000;
-uint16_t csite7Seg = 0x0000;
-uint16_t csite7_3Ofs = 0x0000;
-uint16_t csite7_3Seg = 0x0000;
-uint16_t csite7_6Ofs = 0x0000;
-uint16_t csite7_6Seg = 0x0000;
-uint16_t csite8Ofs = 0x0000;
-uint16_t csite8Seg = 0x0000;
-uint16_t csite8_3Ofs = 0x0000;
-uint16_t csite8_3Seg = 0x0000;
-uint16_t csite2Ofs = 0x0000;
-uint16_t csite2Seg = 0x0000;
-uint16_t csite2_3Ofs = 0x0000;
-uint16_t csite2_3Seg = 0x0000;
-uint16_t csite2_6Ofs = 0x0000;
-uint16_t csite2_6Seg = 0x0000;
-uint16_t csite3Ofs = 0x0000;
-uint16_t csite3Seg = 0x0000;
-uint16_t csite3_3Ofs = 0x0000;
-uint16_t csite3_3Seg = 0x0000;
-uint16_t csite3_5Ofs = 0x0000;
-uint16_t csite3_5Seg = 0x0000;
-uint16_t csite4Ofs = 0x0000;
-uint16_t csite4Seg = 0x0000;
-uint16_t csite4_3Ofs = 0x0000;
-uint16_t csite4_3Seg = 0x0000;
-uint16_t csite4_6Ofs = 0x0000;
-uint16_t csite4_6Seg = 0x0000;
-uint16_t csite4_8Ofs = 0x0000;
-uint16_t csite4_8Seg = 0x0000;
-uint16_t csite1Ofs = 0x0000;
-uint16_t csite1Seg = 0x0000;
-uint16_t csite1_6Ofs = 0x0000;
-uint16_t csite1_6Seg = 0x0000;
-uint16_t csite1_12Ofs = 0x0000;
-uint16_t csite1_12Seg = 0x0000;
-uint16_t csite1_18Ofs = 0x0000;
-uint16_t csite1_18Seg = 0x0000;
-uint16_t csite1_22Ofs = 0x0000;
-uint16_t csite1_22Seg = 0x0000;
-uint16_t crossBlitType2Ofs = 0x0000;
-uint16_t crossBlitType2Seg = 0x0000;
-far_t CrossBlitGfx = { 0x0, 0x0 };
+/* 8a29..8b75: the construction-site sprite tables, filled by the asset loader (ovc48) and
+   indexed by frame (ovc23).  The original's element labels (csite5_3Ofs = csite5[3], ...)
+   are kept as macros in st_globals.h. */
+void far *csite5[32] = { 0 };           /* 8a29: large site animation, 32 frames */
+void far *csite2[24] = { 0 };           /* 8aa9: large site frames */
+void far *csite1[23] = { 0 };           /* 8b09: small site frames */
+void far *crossBlitType2[4] = { 0 };    /* 8b65: cross-hair frames, type 2 */
+far_t CrossBlitGfx[4] = { 0 };        /* cross-hair animation frames */
 uint16_t talkwin9Cut1Ofs = 0x0000;
 uint16_t talkwin9Cut1Seg = 0x0000;
+uint8_t pad_8b89[1] = { 0 };   /* unreferenced */
 int16_t MiceY = 0x0;
 int16_t MiceX = 0x0;
 far_t MicePtrs = { 0x0, 0x0 };
@@ -2861,6 +2816,7 @@ char CFG_Mus = 0x00;
 char CFG_Sfx = 0x00;
 char GOriginalDir[68] = { 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 };
 char GWorkDir[80] = { 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 };
+uint8_t pad_8cbc[10] = { 0 };  /* unreferenced */
 uint16_t rowBandSquareEnd[3] = { 0x0, 0x0, 0x0 };
 uint16_t rowBandSquareFirst[3] = { 0x0, 0x0, 0x0 };
 uint16_t RowScreenY[3] = { 0x0, 0x0, 0x0 };
@@ -2880,6 +2836,7 @@ uint16_t SquareLeftX[36] = { 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0
 uint16_t SquareBottomY[36] = { 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0,
      0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0,
      0x0, 0x0 };
+uint16_t pad_8e46[36] = { 0 }; /* unreferenced 36-word array between SquareBottomY and SquareTopY */
 uint16_t SquareTopY[36] = { 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0,
      0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0,
      0x0 };
@@ -2945,8 +2902,12 @@ uint16_t l9Cut1Seg = 0x0000;
 uint16_t l9Cut3Ofs = 0x0000;
 uint16_t l9Cut3Seg = 0x0000;
 undefined1 placementStatus = 0x00;
+uint8_t pad_8f91[1] = { 0 };   /* unreferenced */
+/* 8f92: the digital driver's "is playing" flag; its address is handed to the driver (ovc11),
+   which also declares it (a tentative definition that resolves to this one). */
+int DigIsPlaying = 0;
 uint16_t cmidpakComOfs = 0x0000;
-undefined cmidpakComSeg = 0x00;
+uint16_t cmidpakComSeg = 0x0000;
 far_t midpakAd = { 0x0, 0x0 };
 uint16_t musDriver0Ofs = 0x0000;
 uint16_t musDriver0Seg = 0x0000;
@@ -2996,6 +2957,7 @@ uint16_t tempScreenOfs = 0x0000;
 uint16_t tempScreenSeg = 0x0000;
 undefined1 constructionDirty = 0x00;
 undefined1 AgntCount = 0x00;
+uint8_t pad_8fff[1] = { 0 };   /* unreferenced */
 undefined1 BlitFrame = 0x00;
 unsigned long flashTick = 0;
 undefined1 FlashToggle = 0x00;
@@ -3009,8 +2971,7 @@ uint16_t callResultTemp = 0x0;
 undefined1 mapViewActive = 0x00;
 uint16_t nwpanel1Cut5Ofs = 0x0000;
 uint16_t nwpanel1Cut5Seg = 0x0000;
-uint16_t blitFrameOfs = 0x0000;
-uint16_t blitFrameSeg = 0x0000;
+void far *blitFrame[6] = { 0 };       /* 901b: the 6 panel animation frames */
 far_t timeOfDayGfx[12] = { { 0x0, 0x0 }, { 0x0, 0x0 }, { 0x0, 0x0 }, { 0x0, 0x0 }, { 0x0, 0x0 }, { 0x0,
      0x0 }, { 0x0, 0x0 }, { 0x0, 0x0 }, { 0x0, 0x0 }, { 0x0, 0x0 }, { 0x0, 0x0 }, { 0x0, 0x0 } };
 uint16_t debugEmptyCellCount = 0x0;
@@ -3033,10 +2994,10 @@ spr_t far * StshSprites = (void far *)(0x00000000UL + 0x0000UL);
    image holds four zero bytes there, so the initialiser must be NULL; it used to point at
    0x1ef4:10c0, which made the pointer non-zero before the game had allocated the entity array. */
 entity_t far * Entities = (entity_t far *)0;
-undefined DAT_2000_d190 = 0x00;
 far_t SprProjectiles = { 0x0, 0x0 };
 bool AgntFlag1 = 0;
 uint16_t EntityCount = 0x0000;
+uint8_t pad_9099[2] = { 0 };   /* unreferenced */
 undefined1 GWantsExit2 = 0x00;
 undefined1 inputCancelled = 0x00;
 undefined1 Difficulty = 0x00;
@@ -3045,16 +3006,19 @@ uint16_t GMenuGfxOfs = 0x0000;
 uint16_t GMenuGfxSeg = 0x0000;
 uint16_t nwpanel2Cut1Ofs = 0x0000;
 uint16_t nwpanel2Cut1Seg = 0x0000;
+uint8_t pad_90a7[1] = { 0 };   /* unreferenced */
 uint16_t nwpanel1Cut4Ofs = 0x0000;
 uint16_t nwpanel1Cut4Seg = 0x0000;
+uint8_t pad_90ac[2] = { 0 };   /* unreferenced */
 undefined1 trianglesShown = 0x00;
+uint8_t pad_90af[1] = { 0 };   /* unreferenced */
 uint16_t cred03Cut3Ofs = 0x0000;
 uint16_t cred03Cut3Seg = 0x0000;
 uint16_t StshFile = 0x0000;
 uint16_t StshCount = 0x0;
 far_t StshCtPtrCopy = { 0x0, 0x0 };
 far_t StshCtPtr = { 0x0, 0x0 };
-undefined davfont2Cut1Ofs = 0x00;
+uint16_t davfont2Cut1Ofs = 0x0000;
 uint16_t davfont2Cut1Seg = 0x0000;
 uint16_t davfontCut1Ofs = 0x0000;
 uint16_t davfontCut1Seg = 0x0000;
@@ -3063,50 +3027,55 @@ uint16_t gamfont1Cut1Seg = 0x0000;
 uint16_t specialColorsOfs = 0x0000;
 uint16_t specialColorsSeg = 0x0000;
 far_t Lbm_nwpanel1 = { 0x0, 0x0 };
+uint8_t pad_90d4[4] = { 0 };   /* unreferenced */
 uint16_t Seed_2000_d1d8 = 0x0000;
 uint16_t Seed_2000_d1da = 0x0000;
+uint8_t pad_90dc[2] = { 0 };   /* unreferenced */
 uint8_t MenuItemEnabled[5] = { 0x0, 0x0, 0x0, 0x0, 0x0 };
 undefined1 PartySize = 0x00;
 undefined1 PartyCount = 0x00;
 undefined1 CurPartySlot = 0x00;
 undefined1 GLeaderCount = 0x00;
+uint8_t pad_90e7[1] = { 0 };   /* unreferenced */
 undefined1 GCanPromote = 0x00;
-uint16_t tmstrsSprites1Ofs = 0x0000;
-uint16_t tmstrsSprites1Seg = 0x0000;
-uint16_t tmstrsSprites2Ofs = 0x0000;
-uint16_t tmstrsSprites2Seg = 0x0000;
-uint16_t anim_tmstrsCut1Ofs = 0x0000;
-uint16_t anim_tmstrsCut1Seg = 0x0000;
-uint16_t tmstrsSprites3Ofs = 0x0000;
-uint16_t tmstrsSprites3Seg = 0x0000;
-uint16_t tmstrsSprites4Ofs = 0x0000;
-uint16_t tmstrsSprites4Seg = 0x0000;
-uint16_t tmstrsSprites5Ofs = 0x0000;
-uint16_t tmstrsSprites5Seg = 0x0000;
-uint16_t tmstrsSprites6Ofs = 0x0000;
-uint16_t tmstrsSprites6Seg = 0x0000;
-uint16_t tmstrsSprites7Ofs = 0x0000;
-uint16_t tmstrsSprites7Seg = 0x0000;
-/* 2410:919e: a 14-frame worker table (symbols.tsv calls it tmstrsSprites6 a second time). */
-uint16_t tmstrsSprites8Ofs = 0x0000;
-uint16_t tmstrsSprites8Seg = 0x0000;
-uint16_t tmstrsSprites9Ofs = 0x0000;
-uint16_t tmstrsSprites9Seg = 0x0000;
+uint8_t pad_90e9[1] = { 0 };   /* unreferenced */
+/* 90ea: per cursor column, 1 when GTileRecords[col] is a record that started in a column
+   further left (ovc23 bldrec_updateCursorColumns). */
+uint8_t CursorColTail[4] = { 0 };
+/* 90ee..91d6: the worker sprite tables, filled by the asset loader (ovc48) and indexed by
+   frame (ovc23).  The original's element labels (anim_tmstrsCut1Ofs = tmstrsSprites2[7],
+   tmstrsSprites6/7 = tmstrsSprites5[7]/[14], tmstrsSprites9 = tmstrsSprites8[7]) are macros
+   in st_globals.h. */
+void far *tmstrsSprites1[5] = { 0 };    /* 90ee */
+void far *tmstrsSprites2[8] = { 0 };    /* 9102 */
+void far *tmstrsSprites3[7] = { 0 };    /* 9122 */
+void far *tmstrsSprites4[7] = { 0 };    /* 913e */
+void far *tmstrsSprites5[17] = { 0 };   /* 915a */
+void far *tmstrsSprites8[14] = { 0 };   /* 919e (symbols.tsv calls it tmstrsSprites6 a second time) */
 undefined1 cursorRecordFound = 0x00;
+/* 91d7: the record index under each cursor column, -1 = none (bldrec_updateCursorColumns). */
+uint16_t GTileRecords[4] = { 0 };
 uint16_t GRecordCount = 0x0000;
+uint8_t pad_91e1[1] = { 0 };   /* unreferenced */
 uint16_t stshSegTmp;   /* segment returned by the last stsh_store call */
 undefined1 strongholdCheckPending = 0x00;
+uint8_t pad_91e3[1] = { 0 };   /* unreferenced */
 uint16_t GYear = 0x0000;
 undefined1 PlayerCount = 0x00;
+uint8_t pad_91e7[1] = { 0 };   /* unreferenced */
 unsigned char far *FillGrid = (unsigned char far *)0;
-uint16_t boltSpritesOfs = 0x0000;
-uint16_t boltSpritesSeg = 0x0000;
+stgo_t far *BoltSprites[4] = { 0, 0, 0, 0 };
 undefined1 UserWantsExit = 0x00;
-undefined GfxFramePtrs = 0x00;   /* 91fd: padding; the original label 'GfxFramePtrs' at 91ff is AnimSeqPtr - 4 */
+uint8_t pad_91fd[1] = { 0 };   /* unreferenced; the original label 'GfxFramePtrs' at 91ff is AnimSeqPtr - 4 */
 uint8_t AnimPlaySteps[4] = { 0x0, 0x0, 0x0, 0x0 };   /* 91fe: animAdvance frame step per play slot -2..1 */
 undefined1 GAnimPlaying = 0x00;
 far_t AnimSeqPtr[3] = { { 0x0, 0x0 }, { 0x0, 0x0 }, { 0x0, 0x0 } };
+uint8_t pad_920f[1] = { 0 };   /* unreferenced */
 undefined1 PlayerIndex = 0x00;
+uint8_t pad_9211[1] = { 0 };   /* unreferenced */
+/* 9212: the start-up directory the configuration program (ovc31 init_base) reads with getcwd;
+   symbols.tsv labels it GWorkDir a second time. */
+char cfgStartDir[80] = { 0 };
 uint16_t HeapMax = 0x0;
 uint16_t HeapMin = 0x0;
 uint16_t HeapPtr = 0x0000;
@@ -3125,20 +3094,24 @@ uint16_t butt01Cut6Ofs = 0x0000;
 uint16_t butt01Cut6Seg = 0x0000;
 uint16_t talkwin9Cut5Ofs = 0x0000;
 uint16_t talkwin9Cut5Seg = 0x0000;
+uint8_t pad_9288[20] = { 0 };  /* unreferenced */
 uint16_t talkwin9Cut4Ofs = 0x0000;
 uint16_t talkwin9Cut4Seg = 0x0000;
 uint16_t talkwin9Cut3Ofs = 0x0000;
 uint16_t talkwin9Cut3Seg = 0x0000;
 uint16_t talkwin9Cut2Ofs = 0x0000;
 uint16_t talkwin9Cut2Seg = 0x0000;
+uint8_t pad_92a8[20] = { 0 };  /* unreferenced */
 /* 92bc: unit indices of the (up to 5, ListCount) placed buildings whose type has unitType 0x12;
    a new leader spawns at one of its party's.  Saved with the game. */
 uint16_t LeaderSpawnUnits[5] = { 0x0000, 0x0000, 0x0000, 0x0000, 0x0000 };
 undefined1 ListCount = 0x00;
+uint8_t pad_92c7[1] = { 0 };   /* unreferenced */
 uint16_t GTimeLo = 0x0000;
 uint16_t GPromotableCount = 0x0000;
 undefined1 promotionCount = 0x00;
 byte promotionBandUsed[2] = { 0x0, 0x0 };
+uint8_t pad_92cf[1] = { 0 };   /* unreferenced */
 uint16_t marbleCut1Ofs = 0x0000;
 uint16_t marbleCut1Seg = 0x0000;
 uint16_t back03Cut1Ofs = 0x0000;
@@ -3200,6 +3173,7 @@ uint16_t cred02Cut1Ofs = 0x0000;
 uint16_t cred02Cut1Seg = 0x0000;
 uint16_t cred03Cut1Ofs = 0x0000;
 uint16_t cred03Cut1Seg = 0x0000;
+uint8_t pad_934c[12] = { 0 };  /* unreferenced */
 uint16_t ssilogoCut1Ofs = 0x0000;
 uint16_t ssilogoCut1Seg = 0x0000;
 uint16_t youlose1Cut2Ofs = 0x0000;
@@ -3210,14 +3184,17 @@ uint16_t cred02Cut2Ofs = 0x0000;
 uint16_t cred02Cut2Seg = 0x0000;
 uint16_t cred03Cut2Ofs = 0x0000;
 uint16_t cred03Cut2Seg = 0x0000;
+uint8_t pad_936c[8] = { 0 };   /* unreferenced */
 uint16_t ssilogoCut2Ofs = 0x0000;
 uint16_t ssilogoCut2Seg = 0x0000;
+uint8_t pad_9378[4] = { 0 };   /* unreferenced */
 uint16_t demfont1FontOfs = 0x0000;
 uint16_t demfont1FontSeg = 0x0000;
 uint16_t l9Cut4Ofs = 0x0000;
 uint16_t l9Cut4Seg = 0x0000;
 uint16_t sky06FliOfs = 0x0000;
 uint16_t sky06FliSeg = 0x0000;
+uint8_t pad_9388[4] = { 0 };   /* unreferenced */
 uint16_t MiceClickY = 0x0000;
 uint16_t MiceClickX = 0x0000;
 /* 9390: the stash records of the 34 text files named in GTxtFiles (stshInitTxtFiles). */

@@ -36,11 +36,6 @@
 #define FAR_PTR(type, var) (*(type far * far *)&(var))
 
 
-/* ovc44 (6ffe:02f7, through the overlay thunk): load the assets; updateFile = GDebug, i.e.
-   rewrite the stash file.  No pNN.h declares it yet. */
-void init_assets(int updateFile);
-
-
 /* 3381:0000 */
 
 /* Draw the main menu backdrop. */
