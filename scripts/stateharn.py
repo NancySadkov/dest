@@ -3,7 +3,7 @@
 modded DOSBox-X, drive a deterministic scenario, sample game / UI / video / audio / music state at
 game-level sync points, and compare two runs category by category.
 
-    python scripts/stateharn.py run     --exe game/STRONG.EXE --scenario scripts/scenarios/boot.scn --out tmp/sh/origA
+    python scripts/stateharn.py run     --exe game/STRONG.EXE --scenario scripts/scenarios/demo.scn --out tmp/sh/origA
     python scripts/stateharn.py run     --exe tmp/buildsrc/REBUILT.EXE --map tmp/buildsrc/REBUILT.MAP ...
     python scripts/stateharn.py compare tmp/sh/origA tmp/sh/origB
     python scripts/stateharn.py pair    --a game/STRONG.EXE --b game/STRONG.EXE --scenario ... --out tmp/sh/oo
@@ -571,6 +571,8 @@ class Layout:
                 return None, None
             return a + (ofs - orig_anchor), "anchor:" + anchor
         n = row.name.upper()
+        if (row.base or row.name).upper() in AMBIGUOUS:
+            return None, None
         if n in self.sym:
             return self.sym[n], "exact"
         if row.seg in (DG_ORIG, 0x2CA0, 0x2CA1):
@@ -936,6 +938,10 @@ def parse_scenario(path):
 
 
 ROWS = load_rows()
+# names the audit tables give to more than one address: a rebuild has one symbol for them, so
+# they cannot be resolved by name (reported as unmatched, "ambiguous")
+AMBIGUOUS = set(n for n, c in __import__("collections").Counter(
+    r.name.upper() for r in ROWS if r.name == r.base).items() if c > 1)
 
 
 

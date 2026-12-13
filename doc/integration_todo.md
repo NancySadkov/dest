@@ -7,6 +7,8 @@ the globals files, then check the DGROUP image against `audit/dgroup_2410.bin`
 (`scripts/diff_dgroup.py`).
 - st_globals5.c `RankMsgPtrs[19]`, `fullWidthRect`, `dgroupStrings_6E00` (0x6b3a..0x6e00): ovc40_showBackdropScreen
 - `mouseSaveRect4` (0x7ec), `dgroupStrings_07F8` (0x7f8..0x844): ovc12
+- st_globals5.c `dgroupStrings_5CF2` (0x5cf2..0x5dc7, pause/gold/paging strings): ovc28
+- st_globals5.c `s_Define_region_to_command__s_loya_2410_648f` .. `s_Region_selection_aborted__2410_6577` (0x648f..0x6591): ovc34
 - `GRecords`: lives in far segment 21f2 in the original, defined in DGROUP here
 
 ## Callers to re-check at integration
@@ -72,3 +74,16 @@ is one of these.
   (really 0x6e77), 74AC (0x7175), 78E0 (0x74b8), 7AF9 (0x78e8), 7FB5 (0x7dca), 80F0 (0x806a). Rename once
   ovc41/42/45/47 are rewritten.
 - `GStrangeTable[0..48]` point at odd byte offsets inside `uint16_t strangeTableData[55]`; retype that as bytes.
+- `alignUp4` is indexed under ovc23 as 55fe:3450, but it is 5943:0000, the first function of ovc24's
+  segment (ovc24 calls it near). Move it to ovc24_entities.c / p24.h and fix index.tsv.
+- `dgroupStrings_564D` from +0x33 on is now ovc24's own literals: drop that part of the pool.
+- `season_checkEndGame` leaves AL unset on some paths in the original (its caller ovc24 tests it).
+- `ovc45_getUnitType` should be `int` in p45.h (returns AL with AH cleared; callers test AX).
+- ovc48_assets2.c:829 writes `tmstrsSprites6`; it should probably be the new `tmstrsSprites8` (0x919e).
+- `mapSquareLeftX` may be signed (the original does signed arithmetic on it).
+- `GUnits[].unitType` (+2) is the owner's party index (it indexes GLeaderSheets).
+- 0x30f8..0x344f in ovc23's segment is a table of in-segment offsets (probably the overlay fixup table),
+  not code; fncmp counts it into bldrec_applyBuildBonus.
+- `alignUp4` probably returns `int` (callers do signed arithmetic on it).
+- `GUnitDescriptions[28]` is four 7-entry class-name tables (capitalised, plural +7, lower case +14,
+  noun +21): add named constants for the offsets.

@@ -90,8 +90,6 @@ int ovc39_findBuildingAt(int x, int y)
    income complaints, or "all is well". */
 void ovc39_showAdvisorReport(unsigned char partyIndex)
 {
-  register int offset;
-  register int unitIndex;
   char far *text;
   unsigned centreX;
   unsigned char bldType;
@@ -101,7 +99,9 @@ void ovc39_showAdvisorReport(unsigned char partyIndex)
   unsigned char incomeLevel;
   unsigned char housingLevel;
   unsigned char storedLevel;
-  char msg[701];
+  char msg[700];
+  int unitIndex;
+  int offset;
 
   if (partyIndex == 0xFF || GLeaderSheets[partyIndex]->faction != 0) {
     return;
@@ -149,19 +149,19 @@ void ovc39_showAdvisorReport(unsigned char partyIndex)
 
   /* food production against the population */
   if (GLeaderSheets[partyIndex]->foodProd >=
-      GLeaderSheets[partyIndex]->population * 3 >> 1) {
+      GLeaderSheets[partyIndex]->population * 3 / 2) {
     foodLevel = 0;
   } else if (GLeaderSheets[partyIndex]->foodProd >=
              GLeaderSheets[partyIndex]->population) {
     foodLevel = 1;
   } else if (GLeaderSheets[partyIndex]->foodProd >=
-             GLeaderSheets[partyIndex]->population * 3 >> 2) {
+             GLeaderSheets[partyIndex]->population * 3 / 4) {
     foodLevel = 2;
   } else if (GLeaderSheets[partyIndex]->foodProd >=
-             GLeaderSheets[partyIndex]->population >> 1) {
+             GLeaderSheets[partyIndex]->population / 2) {
     foodLevel = 3;
   } else if (GLeaderSheets[partyIndex]->foodProd >=
-             GLeaderSheets[partyIndex]->population >> 2) {
+             GLeaderSheets[partyIndex]->population / 4) {
     foodLevel = 4;
   } else {
     foodLevel = 5;
@@ -175,13 +175,13 @@ void ovc39_showAdvisorReport(unsigned char partyIndex)
              GLeaderSheets[partyIndex]->population * 20) {
     storedLevel = 1;
   } else if (GLeaderSheets[partyIndex]->foodStored >=
-             GLeaderSheets[partyIndex]->population * 60 >> 2) {
+             GLeaderSheets[partyIndex]->population * 60 / 4) {
     storedLevel = 2;
   } else if (GLeaderSheets[partyIndex]->foodStored >=
-             GLeaderSheets[partyIndex]->population * 20 >> 1) {
+             GLeaderSheets[partyIndex]->population * 20 / 2) {
     storedLevel = 3;
   } else if (GLeaderSheets[partyIndex]->foodStored >=
-             GLeaderSheets[partyIndex]->population * 20 >> 2) {
+             GLeaderSheets[partyIndex]->population * 20 / 4) {
     storedLevel = 4;
   } else {
     storedLevel = 5;
@@ -192,19 +192,19 @@ void ovc39_showAdvisorReport(unsigned char partyIndex)
 
   /* housing against the population */
   if (GLeaderSheets[partyIndex]->housing >=
-      GLeaderSheets[partyIndex]->population * 3 >> 1) {
+      GLeaderSheets[partyIndex]->population * 3 / 2) {
     housingLevel = 0;
   } else if (GLeaderSheets[partyIndex]->housing >=
              GLeaderSheets[partyIndex]->population) {
     housingLevel = 1;
   } else if (GLeaderSheets[partyIndex]->housing >=
-             GLeaderSheets[partyIndex]->population * 3 >> 2) {
+             GLeaderSheets[partyIndex]->population * 3 / 4) {
     housingLevel = 2;
   } else if (GLeaderSheets[partyIndex]->housing >=
-             GLeaderSheets[partyIndex]->population >> 1) {
+             GLeaderSheets[partyIndex]->population / 2) {
     housingLevel = 3;
   } else if (GLeaderSheets[partyIndex]->housing >=
-             GLeaderSheets[partyIndex]->population >> 2) {
+             GLeaderSheets[partyIndex]->population / 4) {
     housingLevel = 4;
   } else {
     housingLevel = 5;
@@ -218,7 +218,7 @@ void ovc39_showAdvisorReport(unsigned char partyIndex)
              GLeaderSheets[partyIndex]->population) {
     incomeLevel = 1;
   } else if ((unsigned)GLeaderSheets[partyIndex]->income >=
-             GLeaderSheets[partyIndex]->population >> 1) {
+             GLeaderSheets[partyIndex]->population / 2) {
     incomeLevel = 2;
   } else if (GLeaderSheets[partyIndex]->income >= 0) {
     incomeLevel = 3;

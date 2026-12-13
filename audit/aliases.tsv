@@ -52,3 +52,10 @@ DirStepX	2410:0885
 DirStepY	2410:0889
 tmstrsSprites8Ofs	2410:919e
 tmstrsSprites8Seg	2410:91a0
+ui_flashArenaButton	6018:0176	ovc28_blitButton
+ui_drawLeaderPanel	6018:0251	ovc28_textHalflingCastle
+ui_chooseFromList	6018:1527	ovc28_compute2
+unit_sightRadius	6616:0000	unit_buildingValue
+unit_defineRegionCommand	6616:0689	ui_textDefineRegionCommand
+unit_setSquareTriangle	6616:10d5	unit_deleteSquareAt
+unit_setEntityOrders	6616:12ce	unit_setEntityState

@@ -254,7 +254,7 @@ char ovc25_findPlaceableCell(int far *x, int far *y)
 /* Clear the reserved mark of every unit of `party`. */
 void ovc25_releaseUnits(char party)
 {
-  register unsigned i;
+  unsigned i;
 
   for (i = 0; i < EntityCount; i++) {
     if (ENT_PARTY(ENT(i)) == party) {
@@ -460,8 +460,9 @@ int ovc25_countFriendlyAt(int x, int y, unsigned char faction, unsigned char far
 
 /* Thin out stacks of idle units: for every cell holding more than one idle unit of a faction,
    move one of them to a free neighbouring cell (tried from a random direction round), unless
-   that cell is already as crowded.  Computer units and units of marching leaders are left
-   alone; a player unit moved this way also gets the cell as its target. */
+   that cell is already as crowded.  Only player units not engaged in combat and units of
+   computer leaders that are idle (reportState 0) take part; a player unit moved this way also
+   gets the cell as its target. */
 void ovc25_spreadUnits(void)
 {
   int friendly;
@@ -487,7 +488,6 @@ void ovc25_spreadUnits(void)
       party = ENT_PARTY(ENT(i));
       gindex = Entities[i].base.gindex;
       faction = AgntGs[gindex].ai;
-      /* idle player units, and units of computer leaders that are not on the move */
       if (!((!ENT_ENGAGED(ENT(i)) && !faction) ||
             (faction && !GLeaderSheets[party]->reportState))) {
         continue;
@@ -631,7 +631,7 @@ void ovc25_intelAttackingNotice(unsigned char leader)
 
 /* Count down the attack warning cooldown of a computer leader; when it runs out while the
    warning flag is set, clear the flag and wait 10 more turns. */
-void ovc25_tickCountdown(register int leader)
+void ovc25_tickCountdown(int leader)
 {
   if (!GLeaderSheets[leader]->faction) {
     return;

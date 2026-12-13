@@ -30,7 +30,7 @@
 
 /* The class record bytes this module reads from AgntGs[].shortName (see st_types.h). */
 #define GCLS_ALIGNMENT(g)  (AgntGs[g].shortName[2])     /* +0x45 */
-#define GCLS_KEEP_TYPE(g)  (AgntGs[g].shortName[10])    /* +0x4d: unit type of the stronghold */
+#define GCLS_KEEP_TYPE(g)  ((unsigned char)AgntGs[g].shortName[10])    /* +0x4d: unit type of the stronghold */
 
 struct band_levels { unsigned char level[4]; };
 
@@ -42,7 +42,7 @@ unsigned char ovc30_difficultyFactor(void)
 {
   int factor;
 
-  if (enemyBaseWave[Difficulty + 1] == 0) {
+  if (!enemyBaseWave[Difficulty + 1]) {
     return 10;
   }
   factor = 60 / (int)enemyBaseWave[Difficulty + 1];
@@ -65,7 +65,7 @@ unsigned char ovc30_difficultyFactor(void)
    destroyed." notice first, bit 1 suppresses the battle view redraw. */
 void ovc30_nextWave(unsigned char flags)
 {
-  char msg[0x7a];
+  char msg[0x78];
   unsigned char pending;
 
   if (PlayerIndex >= 2) {
@@ -218,18 +218,18 @@ unsigned char ovc30_createLeader(unsigned char gindex, unsigned x, unsigned y)
 unsigned char ovc30_spawnLeaders(unsigned char gindex, int count, char mode,
                                  unsigned char scatterPercent)
 {
+  int k;
+  int x;
   int i;
   int tries;
   int lo;
   int hi;
-  unsigned y;
+  int y;
   int rating;
   int minLeaderDist;
   unsigned char leader;
   char rejected;
   unsigned char retries;
-  int k;
-  unsigned x;
 
   tries = 1;
   leader = NO_LEADER;
@@ -243,26 +243,7 @@ unsigned char ovc30_spawnLeaders(unsigned char gindex, int count, char mode,
       x = demoCenterX;
       y = demoCenterY;
       mode = PLACE_SCATTER;
-    } else if (mode == PLACE_NEAR) {
-      lo = demoCenterX - (tries << 3);
-      hi = demoCenterX + (tries << 3);
-      if (lo < 8) {
-        lo = 8;
-      }
-      if (hi > 0x8c) {
-        hi = 0x8c;
-      }
-      x = (randBelow(hi - lo + 1) + lo) & 0xfffc;
-      lo = demoCenterY - (tries << 2);
-      hi = demoCenterY + (tries << 2);
-      if (lo < 8) {
-        lo = 8;
-      }
-      if (hi > 0x34) {
-        hi = 0x34;
-      }
-      y = randBelow(hi - lo + 1) + lo;
-    } else {
+    } else if (mode != PLACE_NEAR) {
       retries = 0;
       do {
         rejected = 0;
@@ -283,8 +264,29 @@ unsigned char ovc30_spawnLeaders(unsigned char gindex, int count, char mode,
           }
         }
       } while (rejected && retries < 100);
+    } else {
+      lo = demoCenterX - (tries << 3);
+      hi = demoCenterX + (tries << 3);
+      if (lo < 8) {
+        lo = 8;
+      }
+      if (hi > 0x8c) {
+        hi = 0x8c;
+      }
+      x = (randBelow(hi - lo + 1) + lo) & 0xfffc;
+      lo = demoCenterY - (tries << 2);
+      hi = demoCenterY + (tries << 2);
+      if (lo < 8) {
+        lo = 8;
+      }
+      if (hi > 0x34) {
+        hi = 0x34;
+      }
+      y = randBelow(hi - lo + 1) + lo;
     }
-    if (constr_checkPlacement(x - 1, y) && constr_checkPlacement(x, y) &&
+    /* constr_checkPlacement returns its verdict in AL only (st_functions.h declares uint) */
+    if ((unsigned char)constr_checkPlacement(x - 1, y) &&
+        (unsigned char)constr_checkPlacement(x, y) &&
         !isEntityAtCell(x, y)) {
       leader = ovc30_createLeader(gindex, x, y);
       if (PlayerIndex >= 2) {
@@ -313,10 +315,17 @@ unsigned char ovc30_spawnLeaders(unsigned char gindex, int count, char mode,
       count--;
       demoCenterX = x;
       demoCenterY = y;
-      mode = randBelow(100) < scatterPercent;
+      if (randBelow(100) < scatterPercent) {
+        mode = PLACE_SCATTER;
+      } else {
+        mode = PLACE_NEAR;
+      }
       tries = 0;
-    } else if (++tries > 500) {
-      return leader;
+    } else {
+      tries++;
+      if (tries > 500) {
+        return leader;
+      }
     }
   }
   return leader;
@@ -329,10 +338,10 @@ unsigned char ovc30_spawnLeaders(unsigned char gindex, int count, char mode,
    25 x 17 block around (centerX, centerY). */
 void ovc30_ditherUnitCells(int centerX, int centerY)
 {
-  int dx;
-  int dy;
-  int x;
   int y;
+  int dx;
+  register int dy;
+  register int x;
 
   for (dx = -12; dx <= 12; dx++) {
     for (dy = -8; dy <= 8; dy++) {

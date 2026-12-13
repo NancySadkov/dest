@@ -23,8 +23,11 @@
 #define WIN_RIGHT           0xDE
 #define WIN_BOTTOM          0x96
 #define WIN_OFS             (WIN_TOP * SCREEN_W + WIN_LEFT)
+
+/* <dos.h>'s far pointer construction (a _seg pointer plus a near offset). */
+#define SEG_OFS(seg, ofs)   ((unsigned char _seg *)(seg) + (unsigned char near *)(ofs))
 #define SCREEN_TO_ROW(y)    (((y) - 9) / 3 + MapOriginY)
-#define SCREEN_TO_COL(x)    ((MapOriginX + ((unsigned)((x) - WIN_LEFT) >> 1) + 2) & 0xFFFC)
+#define SCREEN_TO_COL(x)    ((MapOriginX + (((unsigned)(x) - WIN_LEFT) >> 1) + 2) & 0xFFFC)
 
 /* GUnitDescriptions holds four 7-entry tables of class names. */
 #define CLASS_PLURAL        7           /* "fighters", "mages", ... */
@@ -120,24 +123,50 @@ void unit_markVisibility(void)
   int top;
   int bottom;
   int radius;
-  register int spare1;
-  register int spare2;
 
-  if (mapDirty) {
-    mapDirty = 0;
-    driver_clearMapFlagsRect((uint32_t)GMapFlags, 0, 0, MAP_W - 1, MAP_H - 1, ~MAPF_VISIBLE);
-    for (i = 0; i < EntityCount; i++) {
-      gindex = Entities[i].base.gindex;
-      if (!AgntGs[gindex].ai) {
-        if (gindex == 3) {
-          radius = 15;
-        } else if (gindex == 11) {
-          radius = 8;
-        } else {
-          radius = 5;
-        }
-        x = Entities[i].base.x;
-        y = Entities[i].base.y;
+  if (!mapDirty) {
+    return;
+  }
+  mapDirty = 0;
+  driver_clearMapFlagsRect((uint32_t)GMapFlags, 0, 0, MAP_W - 1, MAP_H - 1, ~MAPF_VISIBLE);
+  for (i = 0; i < EntityCount; i++) {
+    gindex = Entities[i].base.gindex;
+    if (!AgntGs[gindex].ai) {
+      if (gindex == 3) {
+        radius = 15;
+      } else if (gindex == 11) {
+        radius = 8;
+      } else {
+        radius = 5;
+      }
+      x = Entities[i].base.x;
+      y = Entities[i].base.y;
+      left = alignUp4(x - radius * 2) - 2;
+      right = alignUp4(x + radius * 2) + 1;
+      if (left < 0) {
+        left = 0;
+      }
+      if (right >= MAP_W) {
+        right = MAP_W - 1;
+      }
+      top = y - radius;
+      bottom = y + radius;
+      if (top < 0) {
+        top = 0;
+      }
+      if (bottom >= MAP_H) {
+        bottom = MAP_H - 1;
+      }
+      driver_setMapFlagsRect((uint32_t)GMapFlags, left, top, right, bottom, MAPF_VISIBLE);
+    }
+  }
+  for (i = FIRST_BUILDING; i < GUnitCount; i++) {
+    if (BuildingTypes[GUnits[i].bldType].sight != 0) {
+      owner = GUnits[i].unitType;
+      if (owner != NO_OWNER && !GLeaderSheets[owner]->faction) {
+        radius = unit_sightRadius(i);
+        x = GUnits[i].x;
+        y = GUnits[i].y;
         left = alignUp4(x - radius * 2) - 2;
         right = alignUp4(x + radius * 2) + 1;
         if (left < 0) {
@@ -155,33 +184,6 @@ void unit_markVisibility(void)
           bottom = MAP_H - 1;
         }
         driver_setMapFlagsRect((uint32_t)GMapFlags, left, top, right, bottom, MAPF_VISIBLE);
-      }
-    }
-    for (i = FIRST_BUILDING; i < GUnitCount; i++) {
-      if (BuildingTypes[GUnits[i].bldType].sight != 0) {
-        owner = GUnits[i].unitType;
-        if (owner != NO_OWNER && !GLeaderSheets[owner]->faction) {
-          radius = unit_sightRadius(i);
-          x = GUnits[i].x;
-          y = GUnits[i].y;
-          left = alignUp4(x - radius * 2) - 2;
-          right = alignUp4(x + radius * 2) + 1;
-          if (left < 0) {
-            left = 0;
-          }
-          if (right >= MAP_W) {
-            right = MAP_W - 1;
-          }
-          top = y - radius;
-          bottom = y + radius;
-          if (top < 0) {
-            top = 0;
-          }
-          if (bottom >= MAP_H) {
-            bottom = MAP_H - 1;
-          }
-          driver_setMapFlagsRect((uint32_t)GMapFlags, left, top, right, bottom, MAPF_VISIBLE);
-        }
       }
     }
   }
@@ -212,7 +214,7 @@ unsigned char keyprocessor_handleCursorKeys(int far *x, int far *y, unsigned cha
       if (*y > 10) {
         *y -= 3;
       } else {
-        *y = (*y - WIN_TOP) % 3u + WIN_TOP;
+        *y = ((unsigned)*y - WIN_TOP) % 3 + WIN_TOP;
       }
       break;
     case KEY_LEFT:
@@ -220,7 +222,7 @@ unsigned char keyprocessor_handleCursorKeys(int far *x, int far *y, unsigned cha
       if (*x > 0x14) {
         *x -= 8;
       } else {
-        *x = ((*x - WIN_LEFT) & 7) + WIN_LEFT;
+        *x = (((unsigned)*x - WIN_LEFT) & 7) + WIN_LEFT;
       }
       break;
     case KEY_DOWN:
@@ -244,7 +246,7 @@ unsigned char keyprocessor_handleCursorKeys(int far *x, int far *y, unsigned cha
       if (*y > 0x1F) {
         *y -= 0x18;
       } else {
-        *y = (*y - WIN_TOP) % 3u + WIN_TOP;
+        *y = ((unsigned)*y - WIN_TOP) % 3 + WIN_TOP;
       }
       break;
     case KEY_HOME:
@@ -252,7 +254,7 @@ unsigned char keyprocessor_handleCursorKeys(int far *x, int far *y, unsigned cha
       if (*x > 0x2C) {
         *x -= 0x20;
       } else {
-        *x = ((*x - WIN_LEFT) & 7) + WIN_LEFT;
+        *x = (((unsigned)*x - WIN_LEFT) & 7) + WIN_LEFT;
       }
       break;
     case KEY_PGDN:
@@ -378,7 +380,7 @@ void unit_defineRegionCommand(unsigned char slot)
       prevCursorY = cursorY;
       startY = cursorY;
       rect.seg = bufSeg;
-      blitLoadRleGfx(bg, MK_FP(bufSeg, WIN_OFS));
+      blitLoadRleGfx(bg, SEG_OFS(bufSeg, WIN_OFS));
       blitGfx10(FAR_T_AS(stg_t, MiceCursors[3]), cursorX - 6, cursorY - 5, &rect, 0);
       miceBlitRect(&rect);
       blitRect(&rect);
@@ -434,7 +436,7 @@ void unit_defineRegionCommand(unsigned char slot)
     /* x1, y1 hold the corner drawn last until they are reused for the map rectangle. */
     if (x1 != endX || y1 != endY) {
       rect.seg = bufSeg;
-      blitLoadRleGfx(bg, MK_FP(bufSeg, WIN_OFS));
+      blitLoadRleGfx(bg, SEG_OFS(bufSeg, WIN_OFS));
       driver_drawLine(startX, startY, endX, startY, 0xFF, bufSeg);
       driver_drawLine(startX, startY, startX, endY, 0xFF, bufSeg);
       driver_drawLine(endX, startY, endX, endY, 0xFF, bufSeg);
@@ -549,7 +551,7 @@ aborted:
   say("Region selection aborted.");
 restore:
   rect.seg = bufSeg;
-  blitLoadRleGfx(bg, MK_FP(bufSeg, WIN_OFS));
+  blitLoadRleGfx(bg, SEG_OFS(bufSeg, WIN_OFS));
   miceBlitRect(&rect);
   blitRect(&rect);
   miceUpdate();
@@ -564,15 +566,14 @@ restore:
 /* Store party slot `slot`'s triangle (the cursor in CurSquareRec) in the square record of
    map square (x, y), creating the record or dropping it when it ends up all default.  The
    oldest record is dropped when the table is full. */
-void unit_setSquareTriangle(unsigned char slot, int x, int y)
+void unit_setSquareTriangle(unsigned char slot, register int x, int y)
 {
   squarerec_t rec;
-  unsigned i;
-  int squareX;
+  register unsigned i;
 
-  squareX = alignUp4(x);
+  x = alignUp4(x);              /* the square's column */
   for (i = 0; i < SquareRecCount; i++) {
-    if (alignUp4(SquareRecs[i].x) == squareX && SquareRecs[i].y == y) {
+    if (alignUp4(SquareRecs[i].x) == x && SquareRecs[i].y == y) {
       memcpy(&rec, &SquareRecs[i], sizeof(rec));
       break;
     }
@@ -594,7 +595,7 @@ void unit_setSquareTriangle(unsigned char slot, int x, int y)
     }
   } else {
     if (i + 1 < SquareRecCount) {
-      _fmemmove(&SquareRecs[i], &SquareRecs[i + 1],
+      _fmemmove(&SquareRecs[i], &SquareRecs[i] + 1,
                 (SquareRecCount - i - 1) * sizeof(squarerec_t));
     }
     SquareRecCount--;
@@ -602,7 +603,7 @@ void unit_setSquareTriangle(unsigned char slot, int x, int y)
       return;
     }
   }
-  rec.x = squareX;
+  rec.x = x;
   rec.y = y;
   memcpy(&SquareRecs[SquareRecCount], &rec, sizeof(rec));
   SquareRecCount++;

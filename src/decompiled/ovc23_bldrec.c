@@ -1014,7 +1014,7 @@ unsigned char bldrec_placeJoined(int x, int y, unsigned char bldType, unsigned c
   unsigned char nbType;
 
   link = BuildingTypes[bldType].flags;
-  if (link == 0) {
+  if (!link) {
     return 0;
   }
   if (link == 1) {
@@ -1102,11 +1102,11 @@ int bldrec_nearestDryColumn(int x, int y)
 /* Flood cell (x,y): entities standing there move to a dry column of the window or drown. */
 void bldrec_floodCell(int x, int y)
 {
-  char name[80];
-  char msg[80];
-  int col;
   int i;
   unsigned char gindex;
+  int col;
+  char msg[80];
+  char name[80];
 
   GMapFlags[y + 1][x] |= MAPF_WATER;
   for (i = EntityCount - 1; i >= 0; i--) {
@@ -1118,7 +1118,7 @@ void bldrec_floodCell(int x, int y)
       Entities[i].base.x = col;
     } else {
       gindex = Entities[i].base.gindex;
-      if (AgntGs[gindex].ai == 0) {
+      if (!AgntGs[gindex].ai) {
         uiNotify(stsprintf(msg, "%s unit drowns.  (%d, %d)",
                            ovc15_capitalize(name, AgntGs[gindex].name), x, y),
                  0xA000);
@@ -1136,9 +1136,9 @@ void bldrec_floodCell(int x, int y)
    the record takes that bonus and `amount` shrinks to 70%/8%/90%. */
 unsigned char bldrec_applyBuildBonus(unsigned char amount, unsigned char party, int rec)
 {
-  unsigned value;
-  unsigned char used[3];
   unsigned i;
+  unsigned char used[3];
+  unsigned value;
 
   value = amount;
   _fmemset(used, 0, sizeof(used));

@@ -186,15 +186,15 @@ struct char_sheet_t {
     uint8_t nearestEnemyLeader; /* Index of the nearest leader of a different faction, 0xff when none. Computed only when spyReports is nonzero; the loop runs over GLeaderSheets and requires leader[j].faction != leader[i].faction, keeping the smallest hex distance. */
     uint8_t reportState; /* Last spy/intel notice state: 0/1/2 are written at the end of the three notice branches, and the checks are "!= 2" before repeating "Spies report ..." and "!= 0" in ovc25_spreadUnits to suppress a second report for the same entity. */
     uint16_t nearestEnemy; /* Index of the nearest enemy entity (0xffff when none), stored from the report pass and tested with "== -1" before computing distances to it. */
-    short population;
-    short foodProd;
+    uint16_t population; /* unsigned: every reader compares it with jb/ja and shr */
+    uint16_t foodProd; /* unsigned, like population */
     byte charIndex;
     uint8_t level;
     uint8_t levelLimit; /* max level from 4/8/0xc; 0xff = none (see OVC22_5087_056e) */
     short income;
     long gold;
     byte strongholdKind; /* 0x5a: stronghold kind stored by placeStronghold (1 for the main stronghold, else its `kind` argument, which ovc21 passes as 1); ovc30 clears it */
-    short housing;
+    uint16_t housing; /* unsigned, like population */
     byte flags5d;
     uint16_t attackCooldown; /* 0x5e: turns before the next "is attacking" warning for this leader: set to 25 by ovc25_attackingNotice/ovc25_intelAttackingNotice, counted down by ovc25_tickCountdown (reset to 10 while flags5d bit 0 is set). */
     long foodStored;
