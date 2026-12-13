@@ -98,3 +98,6 @@ is one of these.
 - Make the entity-index pointer type the same in `ovc45_findEntityAt` and `ovc45_choosePartyAt`.
 - `unit_t.unitType` is the owning leader index (reported by 3 agents): rename it to `owner` across the modules.
 - BoltSprites widened to 4 far pointers (2410:91ec..91fb): check with the layout audit.
+- ovc45 module data: "person"/"people" (14 bytes, PersonWordPtrs' strings) are missing from its string pool;
+  place them in the DGROUP layout. 23ba:0020 is presumed to be `bldng_selectBuildingType` (unconfirmed).
+- `GPopulationLo/Hi` is the common treasury (COMMON_FUND): make it one `long` and rename it.
