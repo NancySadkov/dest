@@ -304,14 +304,14 @@ void draw_advanceRecordFrames(void)
         GRecords[i].state = 2;
         x = GRecords[i].x;
         y = GRecords[i].y;
-        if (ovc23_isCursorAt(x, y) && GRecords[i].reserved08) {
+        if (ovc23_isCursorAt(x, y) && GRecords[i].bldType) {
           play_sfx(80, 0);
         }
         if (ovc22_isOnScreenRow(x, y)) {
           redraw = 1;
         }
-        if (!ovc23_compute1(x, y, GRecords[i].reserved08, GRecords[i].party)) {
-          ovc23_placeBuilding(x, y, GRecords[i].reserved08, GRecords[i].party);
+        if (!ovc23_compute1(x, y, GRecords[i].bldType, GRecords[i].party)) {
+          ovc23_placeBuilding(x, y, GRecords[i].bldType, GRecords[i].party);
         }
         GRecords[i].buildTimer = 0;
       }

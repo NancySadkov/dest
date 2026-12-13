@@ -210,7 +210,7 @@ struct char_sheet_t {
     short rank;
     byte partySlot;
     long vaultStorage;
-    byte pad_8e[6]; /* 0x8e..0x93: no recovered code touches this range */
+    uint16_t resLevelCount[3]; /* 0x8e..0x93: per level-resource (1..3) count of this leader's buildings that raise the level cap, filled by ovc22_recomputePartyStats; ovc22_recruitIntoSquad adds the highest present level to the squad limit. */
     uint16_t tail94; /* GUESS: 0x94.  5087:112a stores a word from [bp-0xa] here as the last act of ovc22_textRingProt; the value is accumulated earlier in the same routine and nothing else in the tree reads 0x94, and audit/symbols.tsv has no name for the address, so the address is the name. */
     uint16_t tail96; /* GUESS: 0x96, same pattern - stored from [bp-8] at 5087:1146, no other reader. */
     uint16_t tail98; /* GUESS: 0x98, same pattern - stored from [bp-6] at 5087:1162.  Note the image also indexes a byte array from 0x99 (`mov al,es:[bx+0x99]` with bx = sheet + bldtp_t+0x131 at 5087:0baa/0be7), i.e. element 0 of that array shares the high byte of this word; C cannot express the overlap, so the array is reached through a byte pointer in the routine. */
@@ -220,7 +220,7 @@ struct char_sheet_t {
     /* 0xa4..0xad: per-leader counters and two per-building-type byte arrays, all GUESS: named
        because ovc22_textRingProt is their only recoverder writer/reader and no audit symbol names
        them.  Each comment is the image site that establishes the type. */
-    byte tailA4; /* GUESS: 0xa4.  Not touched by the recovered routine; kept as padding by position. */
+    byte squadLimit; /* 0xa4: most units one of this leader's squads may hold; computed by ovc22_allowedUnitCount (2 + unitCount/10, +2 when well fed, max 10). */
     byte tailA5; /* GUESS: 0xa5.  Byte counter: cleared at 5087:079c, `inc byte` at 5087:0af7 (switch type 21). */
     byte tailA6; /* GUESS: 0xa6.  Byte counter: cleared at 5087:0782, `inc byte` at 5087:0b13 (switch type 17). */
     byte tailA7; /* GUESS: 0xa7.  Not touched; padding by position. */
@@ -357,7 +357,7 @@ struct grec_t {
     word y; /* Row of the record (compared with GfxRndSeed2). */
     byte frameCount; /* Upper bound for frame: draw_advanceRecordFrames advances while frame + 1 < frameCount. */
     byte width; /* Span width: x0 <= x <= x0+width-1. */
-    byte reserved08; /* No reader or writer in the recovered code. */
+    byte bldType; /* Building type under construction (index into BuildingTypes). */
     byte party; /* Party sheet index (*(undefined4 *)(party*4)). */
     byte reserved0a; /* No reader or writer in the recovered code. */
     byte countdown; /* Decremented by ovc23_tickRecordsAt. */

@@ -1322,7 +1322,7 @@ uint16_t __cdecl16far ovc27_compute3(uint32_t view,char frames)
     viewFar = far_from_u32(view);
     viewRec = (uint8_t far *)MK_FP(viewFar.seg,viewFar.ofs);
     if ((frames == '\0') || (*(char far *)(viewRec + 0xf) == '\0')) break;
-    advance = ovc15_textView(view);
+    advance = ovc15_rollLevelHitPoints(view);
     total = total + advance;
     *(char far *)(viewRec + 0xf) = *(char far *)(viewRec + 0xf) + -1;
     frames = frames + -1;

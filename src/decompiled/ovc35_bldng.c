@@ -88,7 +88,7 @@ unsigned char bldng_textArena(unsigned char type, unsigned char party)
     }
     hospitals = ListCount;
     for (i = 0; i < GRecordCount; i++) {
-      recType = GRecords[i].reserved08;
+      recType = GRecords[i].bldType;
       if (BuildingTypes[recType].unitType == UNIT_HOSPITAL) {
         hospitals++;
       }

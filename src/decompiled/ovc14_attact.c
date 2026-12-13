@@ -658,7 +658,7 @@ void attact_advanceWorld(void)
       n = (e->animFrame + 15) / 16;
       dir = (e->target & 1) ? e->target - 2 : 0;
       while (n--) {
-        ovc15_textArena(i, dir, 0);
+        ovc15_addEntityAgent(i, dir, 0);
       }
     } else if (!isHere) {
       /* left the cursor square: recall its agents */
@@ -669,7 +669,7 @@ void attact_advanceWorld(void)
     } else if (wasHere && isHere) {
       for (n = attact_spareUnitSlots(i); n != 0; n--) {
         dir = (e->target & 1) ? e->target - 2 : 0;
-        if (!ovc15_textArena(i, dir, 0)) {
+        if (!ovc15_addEntityAgent(i, dir, 0)) {
           break;
         }
       }
@@ -1115,7 +1115,7 @@ void attact_markCursorEntities(void)
     }
     for (n = attact_spareUnitSlots(i); n != 0; n--) {
       dir = (Entities[i].base.target & 1) ? Entities[i].base.target - 2 : 0;
-      if (!ovc15_textArena(i, dir, 0)) {
+      if (!ovc15_addEntityAgent(i, dir, 0)) {
         break;
       }
     }

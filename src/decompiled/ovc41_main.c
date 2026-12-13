@@ -66,7 +66,7 @@ void __cdecl16far ovc41_compute3(uint32_t view)
      entryOfs addresses a 0x94-stride table at view[0xf]*4.  An all-zero entry means
      "nothing selected yet", so the cursor is placed one past the previous entry;
      otherwise the stored position is compared and, when it is behind the cursor, the
-     cursor steps forward and ovc15_textView's delta is added to view[0x31]/view[0x32]. */
+     cursor steps forward and ovc15_rollLevelHitPoints's delta is added to view[0x31]/view[0x32]. */
   uint16_t ownerIdx;
   far_t viewFar;
   uint8_t far *viewRec;
@@ -97,7 +97,7 @@ void __cdecl16far ovc41_compute3(uint32_t view)
       *(int far *)(viewRec + 0x12) = entry[1] + (uint)(0xfffe < entryLo);
       *(int far *)(viewRec + 0x10) = entryLo + 1;
       *(char far *)(viewRec + 0xf) = *(char far *)(viewRec + 0xf) + '\x01';
-      panDelta = ovc15_textView(view);
+      panDelta = ovc15_rollLevelHitPoints(view);
       *(char far *)(viewRec + 0x31) = *(char far *)(viewRec + 0x31) + panDelta;
       *(char far *)(viewRec + 0x32) = *(char far *)(viewRec + 0x32) + panDelta;
     }
@@ -131,7 +131,7 @@ void __cdecl16far ovc41_compute4(agnt_t far *agnt,byte flag,byte pad,agnt_t far 
       ovc41_growthForLevel(agnt,0);
       carryIn = 0;
       paVar3 = (agnt_t far *)LXMUL_at_(retStorage,CONCAT22(mulHi,bpArg),b);
-      paVar3 = ovc15_textError((agnt_t far *)CONCAT22(otherSeg,other),paVar3);
+      paVar3 = ovc15_applyXpBonus((agnt_t far *)CONCAT22(otherSeg,other),paVar3);
       healthPtr = (uint *)&other->health;
       healthOld = *healthPtr;
       *healthPtr = (int)&paVar3->x + *healthPtr;

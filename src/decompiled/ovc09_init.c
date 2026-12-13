@@ -644,7 +644,7 @@ void init_buffers(void)
   GMapFlags = stshAlloc(MAP_COLS * MAP_ROWS * 2);
   GMapCells = stshAlloc(MAP_COLS * MAP_ROWS);
   Entities = stshAlloc(33000);
-  FillGrid = (unsigned long)stshAlloc(0x6541);
+  FillGrid = stshAlloc(0x6541);
   init_computeMaxSquares();
   GLeaderCount = 0;
   GWantsExit2 = 0;

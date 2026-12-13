@@ -6,8 +6,6 @@
 
 int __cdecl16far constr_sampleCorner(uint16_t dx,int dy,int *cell,uint16_t arg4,uint16_t arg5);
 uint __cdecl16far constr_checkPlacement(int x,int y);
-entity_t far * __cdecl16far ovc15_spawnEntity(uint16_t x,uint16_t y,uint16_t destX,uint16_t destY,byte gindex,uint8_t animFrame,byte partyIndex);
-uint8_t * __cdecl16far ovc15_copyTextCapitalized(char *text,uint16_t arg2,uint16_t arg3,uint16_t arg4,uint16_t arg5,uint16_t arg6,uint16_t arg7,uint16_t arg8);
 
 void switchD_6000_3cd8__caseD_0_3(void);
 void __cdecl16far ovc41_closeMenu(void);

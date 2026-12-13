@@ -10,10 +10,6 @@
 
 extern dos_psp_t _pspseg;
 extern uint16_t DGROUP_at__at_;
-extern undefined GMiceDS;
-extern undefined GMiceSS;
-extern undefined GMiceSP;
-extern undefined __DATA;
 extern uint8_t GfxRndBytes[256];
 extern uint16_t far far mapSquareSide[432];
 extern uint16_t far far mapSquareColumn[432];
@@ -171,7 +167,8 @@ extern byte * DGFAR upperTextOfs;
 #define upperTextSeg (*(uint16_t *)((uint8_t *)&upperTextOfs + 2))
 extern int arenaEntryX[4]; /* arena x at which an agent enters, by its entity's column offset (ovc15_tryRandomMove) */
 extern undefined1 DGFAR ScreenMode;
-extern far_t GSPEmpty;
+extern uint8_t dgroupStrings_272B[];
+extern char far *GSPEmpty;   /* "<Empty>": the placeholder name of a free save slot */
 extern brect_t promptRect;
 extern char far *GMenuStrings[8];
 extern char far *GYesNo[2];
@@ -668,7 +665,7 @@ far_t stsh_store(void far *data);
 extern undefined1 DGFAR strongholdCheckPending;
 extern uint16_t DGFAR GYear;
 extern undefined1 DGFAR PlayerCount;
-extern uint32_t DGFAR FillGrid;
+extern unsigned char far * DGFAR FillGrid;   /* 161x161 BFS distance grid, see ovc26_floodFill */
 extern uint16_t boltSpritesOfs;
 extern uint16_t boltSpritesSeg;
 extern undefined1 DGFAR UserWantsExit;

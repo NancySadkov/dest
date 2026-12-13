@@ -56,8 +56,8 @@ void ovc18_blitPanelIfNotRunning(void)
    while a leader waits for its stronghold, otherwise the request to create the next leader. */
 void ovc18_showLeaderView(void)
 {
-  unsigned char factionCounts[2];
   char far *name;
+  unsigned char factionCounts[2];
   int i;
 
   trianglesShown = 0;
@@ -117,8 +117,8 @@ void ovc18_showLeaderView(void)
 void spawnLeaderEscort(int x, int y, int destX, int destY, unsigned char tier,
                        unsigned char partyIndex, unsigned char mode)
 {
-  unsigned char cls;
   unsigned char gindex;
+  unsigned char cls;
 
   cls = GLeaderSheets[partyIndex]->classStr;
   if (AgntGs[cls].flags3 & 0x800) {
@@ -142,7 +142,7 @@ void spawnLeaderEscort(int x, int y, int destX, int destY, unsigned char tier,
     if (mode == 2) {
       ovc15_spawnEntity(x, y, destX, destY, gindex, 10, partyIndex);
     } else {
-      ovc15_spawnEntity(x, y, destX, destY, gindex, GLeaderSheets[partyIndex]->tailA4,
+      ovc15_spawnEntity(x, y, destX, destY, gindex, GLeaderSheets[partyIndex]->squadLimit,
                         partyIndex);
     }
   } else {
@@ -153,7 +153,7 @@ void spawnLeaderEscort(int x, int y, int destX, int destY, unsigned char tier,
     } else {
       gindex = 0x13;
     }
-    ovc15_spawnEntity(x, y, destX, destY, gindex, GLeaderSheets[partyIndex]->tailA4, partyIndex);
+    ovc15_spawnEntity(x, y, destX, destY, gindex, GLeaderSheets[partyIndex]->squadLimit, partyIndex);
   }
 }
 
@@ -166,10 +166,10 @@ void spawnLeaderEscort(int x, int y, int destX, int destY, unsigned char tier,
    escort when the class record has flags2 bit 0x8000. */
 void spawnLeaderParty(unsigned char partyIndex, int destX, int destY, unsigned char mode)
 {
-  char_sheet_t far *sheet;
+  unsigned char cls;
   int x;
   int y;
-  unsigned char cls;
+  char_sheet_t far *sheet;
 
   sheet = GLeaderSheets[partyIndex];
   x = sheet->x;
@@ -230,6 +230,8 @@ void spawnLeaderParty(unsigned char partyIndex, int destX, int destY, unsigned c
    (four cells wide), otherwise the stronghold kind stored in the leader sheet. */
 void placeStronghold(char kind)
 {
+  unsigned bestDist;
+  unsigned char flag;
   char far *unsuitable[3] = {
     "Strongholds cannot be placed on rivers.",
     "Strongholds cannot be placed over seas.",
@@ -237,8 +239,6 @@ void placeStronghold(char kind)
   };
   unsigned i;
   unsigned dist;
-  unsigned char flag;
-  unsigned bestDist;
 
   for (i = 0; i < EntityCount; i++) {
     if (AgntGs[Entities[i].base.gindex].ai != 0 &&
@@ -260,7 +260,7 @@ void placeStronghold(char kind)
     }
   }
   if (kind == MAIN_STRONGHOLD) {
-    if (!(unsigned char)constr_checkPlacement(GfxRndSeed - 2, GfxRndSeed2) ||
+    if (!(unsigned char)constr_checkPlacement(GfxRndSeed + -2, GfxRndSeed2) ||
         !(unsigned char)constr_checkPlacement(GfxRndSeed - 1, GfxRndSeed2) ||
         !(unsigned char)constr_checkPlacement(GfxRndSeed, GfxRndSeed2) ||
         !(unsigned char)constr_checkPlacement(GfxRndSeed + 1, GfxRndSeed2)) {
@@ -308,7 +308,7 @@ void placeStronghold(char kind)
   GLeaderSheets[PartyCount - 1]->partySlot = CurPartySlot - 1;
   if (kind == MAIN_STRONGHOLD) {
     GLeaderSheets[PartyCount - 1]->pad_5a[0] = 1;
-    createConstructionRecordFar(BLD_MAIN_STRONGHOLD, GfxRndSeed - 2, GfxRndSeed2, &flag,
+    createConstructionRecordFar(BLD_MAIN_STRONGHOLD, GfxRndSeed + -2, GfxRndSeed2, &flag,
                                 PartyCount - 1);
     spawnLeaderParty(PartyCount - 1, GfxRndSeed, GfxRndSeed2, 0);
     ovc22_spawnLeaderUnit(PartyCount - 1, &flag);
@@ -327,7 +327,7 @@ void placeStronghold(char kind)
   stats_openCastlePanel();
   unit_markVisibility();
   say("");
-  if (PlayerIndex == 0) {
+  if (!PlayerIndex) {
     ovc30_nextWave(2);
   }
 }
@@ -351,7 +351,7 @@ unsigned setCellUnit(int x, int y, unsigned char bldType, unsigned char unitType
       slot = GUnitGrid[x][y];
     } else {
       for (slot = FIRST_CELL_UNIT; slot < GUnitCount; slot++) {
-        if (GUnits[slot].bldType == 0) {
+        if (!GUnits[slot].bldType) {
           break;
         }
       }
@@ -389,7 +389,7 @@ unsigned setCellUnit(int x, int y, unsigned char bldType, unsigned char unitType
     GUnits[slot].x = x;
     GUnits[slot].y = y;
     GUnitGrid[x][y] = slot;
-    GMapFlags[y][x] = (BuildingTypes[bldType].flags << 14) | (GMapFlags[y][x] & CELL_UNIT_FLAGS);
+    GMapFlags[y][x] = GMapFlags[y][x] & CELL_UNIT_FLAGS | BuildingTypes[bldType].flags << 14;
     if (BuildingTypes[bldType].flags2 & 0x40) {
       switch ((unsigned char)constr_placementQuality(x, y)) {
       default:
@@ -471,7 +471,7 @@ bool canPlaceStronghold(void)
     return 0;
   }
   if (CurPartySlot == 1) {
-    if (!(unsigned char)constr_checkPlacement(GfxRndSeed - 2, GfxRndSeed2) ||
+    if (!(unsigned char)constr_checkPlacement(GfxRndSeed + -2, GfxRndSeed2) ||
         !(unsigned char)constr_checkPlacement(GfxRndSeed + 1, GfxRndSeed2)) {
       return 0;
     }

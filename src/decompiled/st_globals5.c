@@ -431,7 +431,7 @@ uint8_t dgroupStrings_1D11[2455] = {
     0x6E, 0x64, 0x61, 0x72, 0x6B, 0x00, 0x00,
 };
 undefined1 ScreenMode = 0x00;
-far_t GSPEmpty = { 0x272B, 0x2410 };
+char far *GSPEmpty = (char far *)dgroupStrings_272B;   /* "<Empty>" */
 /* 26ad: a prompt rectangle (10-byte brect_t) */
 brect_t promptRect = { 0x16, 0x1D, 0xDE, 0x27, 0xA000 };
 /* 26b7: eight FAR pointers (4 bytes each) */
@@ -3016,7 +3016,7 @@ uint16_t stshSegTmp;   /* segment returned by the last stsh_store call */
 undefined1 strongholdCheckPending = 0x00;
 uint16_t GYear = 0x0000;
 undefined1 PlayerCount = 0x00;
-uint32_t FillGrid = 0x00000000;
+unsigned char far *FillGrid = (unsigned char far *)0;
 uint16_t boltSpritesOfs = 0x0000;
 uint16_t boltSpritesSeg = 0x0000;
 undefined1 UserWantsExit = 0x00;
@@ -3153,4 +3153,3 @@ uint16_t ovc28_codeOffsetTable[59] = { 0xFF2, 0xFE0, 0xFD3, 0xFC3, 0xFA3, 0xF93,
      0xD82, 0xD35, 0xD1F, 0xD11, 0xD01, 0xCF0, 0xCE0, 0xCC1, 0xCB3, 0xCA6, 0xC99, 0xC8C, 0xC7D, 0xC6F,
      0xC62, 0xC56, 0xC49, 0xC43, 0xC32, 0xC25, 0xC17, 0xC06 };
 
-     

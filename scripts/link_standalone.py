@@ -181,7 +181,7 @@ def main():
     # overlay thunks.  Everything else (the recovered game modules O01..O50) becomes
     # an overlay - TLINK's /o applies to the modules that follow it.
     RESIDENT = ("CRTL.OBJ", "MAIN.OBJ", "MOUSE.OBJ", "VIDEO.OBJ", "OVL.OBJ",
-                "STUBS.OBJ", "INTRINS.OBJ", "OVR.OBJ", "GAMEASM.OBJ", "RTC.OBJ")
+                "STUBS.OBJ", "INTRINS.OBJ", "OVR.OBJ", "GAMEASM.OBJ", "RTC.OBJ", "MOUSEASM.OBJ")
     # With /o a module that init_game calls *before* VROOMM exists cannot be an overlay: main
     # reaches it through an INT 3Fh stub and, with no manager installed yet, lands in segment 0.
     # O09 carries init_game itself (which performs _OvrInitExt/_OvrInitEms), so it is resident in

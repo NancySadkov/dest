@@ -1,373 +1,319 @@
 /*
- * ovc26_fillgrid.c - recovered from STRONG.EXE
- * memory block: OVC26_fillgrid.c
- * range: 5d45:0000 - 5d45:0a7f
- * functions: 3
+ * ovc26_fillgrid.c - path finding for the map entities.
+ * original: 5d45:0000 - 5d45:0a7f (3 functions)
+ *
+ * ovc26_floodFill runs a breadth-first search over the map around a start cell and writes each
+ * reached cell's distance (1 for the start cell, 2 for its neighbours, ...) into FillGrid, a
+ * FILL_SIZE x FILL_SIZE window centred on the start cell.  ovc26_nearestCursorCell walks that
+ * grid back from the entity's destination to plan its path; ovc26_randomStepToDest instead
+ * makes a computer-controlled entity build its way one step toward its destination.
  */
 #include "recovered.h"
+
+#define FillGrid (*(unsigned char far * near *)(unsigned)&FillGrid)
+#define FILL_SIZE       161             /* the fill grid is FILL_SIZE x FILL_SIZE cells */
+#define FILL_CENTRE     80              /* grid coordinate of the start cell */
+#define FILL_MAX_DEPTH  80              /* the search stops after this many rings */
+#define FILL_QUEUE_MAX  300             /* cells one ring may hold */
+#define PATH_MAX        80              /* steps a path can hold (20 bytes, 2 bits per step) */
+#define STALE_TICKS     25              /* a path is replanned at most this often */
+
+#define DIR_NORTH       0
+#define DIR_EAST        1
+#define DIR_SOUTH       2
+#define DIR_WEST        3
+
+#define BLDF_BLOCKS_PATH 0x0C           /* BuildingTypes[].flags: cannot be built over */
+#define AGF_STATIONARY  0x80            /* agntG_t.flags: the agent never walks */
+
+#define SPR_PATH_EW     0xA0            /* construction drawn for an east/west step */
+#define SPR_PATH_NS     0xA1            /* construction drawn for a north/south step */
+
+/* Entity fields that the agnt_t layout does not name (see ovc14_attact.c). */
+#define ENT_ENGAGED(e)  AGNT_FIELD(e, entity, 1)    /* +0x18: engaged in combat */
+#define ENT_PARTY(e)    AGNT_FIELD(e, entity, 3)    /* +0x1a: owning leader */
+#define ENT_PATH(e)     ((uint8_t far *)&(e)->owner) /* +0x1b: path, 2 bits per step */
+#define ENT_PATHLEN(e)  AGNT_FIELD(e, state, 0)     /* +0x30: number of steps in the path */
+#define ENT_PATHPOS(e)  ((e)->faction)              /* +0x2f: next step of the path */
+#define ENT_ORDERS(e)   AGNT_FIELD(e, flags32, 1)   /* +0x33: order bits */
+
+/* Fill grid cell (gx, gy). */
+#define FILL_CELL(gx, gy) (((unsigned char (far *)[FILL_SIZE])FillGrid)[gx][gy])
 
 
 /* 5d45:0000 */
 
-/* [R6] touches FillGrid */
-
-void __cdecl16far ovc26_floodFill(int x,int y,uint8_t ignoreBlocked)
-
+/* Breadth-first fill from map cell (x, y): every cell reachable within FILL_MAX_DEPTH steps
+   gets its distance + 1 in FillGrid, the start cell landing at (FILL_CENTRE, FILL_CENTRE).
+   ignoreBlocked is passed on to attact_isBlocked. */
+void ovc26_floodFill(int x, int y, uint8_t ignoreBlocked)
 {
-  int cellX;
-  int cellY;
-  int *savedCurY;
-  uint16_t nextYSeg;
-  int *savedCurX;
-  uint16_t nextXSeg;
-  int *savedNextY;
-  int *savedNextX;
-  int xOfs;
-  int yOfs;
-  uint blockedFlag;
+  int xOfs;                     /* map x -> grid x */
+  int yOfs;                     /* map y -> grid y */
+  int i;
+  int count;                    /* cells in the current ring */
+  int far *nextX;
+  int far *nextY;
+  int far *swap;
+  int far *curX;
+  int far *curY;
+  uint8_t depth;
   int nextCount;
-  uint16_t curSeg = _SS;
-  uint8_t nextQueueY;
-  uint8_t nextQueueX;
-  uint8_t fillQueueY;
-  uint8_t fillQueueX;
-  byte depth;
-  int *curYQueue;
-  uint16_t curYSeg;
-  int *curXQueue;
-  uint16_t curXSeg;
-  int *nextYQueue;
-  uint16_t yQueueSeg;
-  int *nextXQueue;
-  int queueLen;
-  int queueIndex;
-  
-  _fmemset(MK_FP((uint16_t)(FillGrid >> 16), (uint16_t)FillGrid), 0, 0x6541);
-  xOfs = 0x50 - x;
-  yOfs = 0x50 - y;
-  queueLen = 1;
-  curXQueue = (int *)CONCAT22(curSeg,&fillQueueX);
-  curYQueue = (int *)CONCAT22(curSeg,&fillQueueY);
-  nextXQueue = (int *)&nextQueueX;
-  nextYQueue = (int *)&nextQueueY;
-  *(undefined1 *)((int)FillGrid + (x + xOfs) * 0xa1 + y + yOfs) = 1;
-  *curXQueue = x;
-  *curYQueue = y;
-  depth = 2;
-  yQueueSeg = curSeg;
-  while( true ) {
-    savedNextX = nextXQueue;
-    savedNextY = nextYQueue;
-    savedCurX = curXQueue;
-    if (0x50 < depth) {
-      return;
-    }
+  int queueX0[FILL_QUEUE_MAX];
+  int queueY0[FILL_QUEUE_MAX];
+  int queueX1[FILL_QUEUE_MAX];
+  int queueY1[FILL_QUEUE_MAX];
+
+  _fmemset(FillGrid, 0, (unsigned)FILL_SIZE * FILL_SIZE);
+  xOfs = FILL_CENTRE - x;
+  yOfs = FILL_CENTRE - y;
+  count = 1;
+  curX = queueX0;
+  curY = queueY0;
+  nextX = queueX1;
+  nextY = queueY1;
+  FILL_CELL(x + xOfs, y + yOfs) = 1;
+  curX[0] = x;
+  curY[0] = y;
+  for (depth = 2; depth <= FILL_MAX_DEPTH; depth++) {
     nextCount = 0;
-    queueIndex = 0;
-    while( true ) {
-      savedCurY = curYQueue;
-      curXQueue = (int *)savedCurX;
-      curXSeg = (uint16_t)((ulong)savedCurX >> 0x10);
-      nextXSeg = curXSeg;
-      curYSeg = (uint16_t)((ulong)curYQueue >> 0x10);
-      nextYSeg = curYSeg;
-      if (queueLen <= queueIndex) break;
-      cellX = curXQueue[queueIndex];
-      cellY = curYQueue[queueIndex];
-      curYQueue = savedCurY;
-      if (((*(char *)((cellX + xOfs) * 0xa1 + (int)FillGrid + cellY + yOfs + -0xa1) == '\0') &&
-          (blockedFlag = attact_isBlocked(cellX,cellY,3,ignoreBlocked,0,0), (blockedFlag & 0xff) == 0)) &&
-         (nextCount < 300)) {
-        *(byte *)((cellX + xOfs) * 0xa1 + (int)FillGrid + cellY + yOfs + -0xa1) = depth;
-        nextXQueue[nextCount] = cellX + -1;
-        nextYQueue[nextCount] = cellY;
-        nextCount = nextCount + 1;
+    for (i = 0; i < count; i++) {
+      x = curX[i];
+      y = curY[i];
+      if (!FILL_CELL(x + xOfs - 1, y + yOfs) && !attact_isBlocked(x, y, DIR_WEST, ignoreBlocked) &&
+          nextCount < FILL_QUEUE_MAX) {
+        FILL_CELL(x + xOfs - 1, y + yOfs) = depth;
+        nextX[nextCount] = x - 1;
+        nextY[nextCount] = y;
+        nextCount++;
       }
-      if (((*(char *)((cellX + xOfs) * 0xa1 + (int)FillGrid + cellY + yOfs + 0xa1) == '\0') &&
-          (blockedFlag = attact_isBlocked(cellX,cellY,1,ignoreBlocked,0,0), (blockedFlag & 0xff) == 0)) &&
-         (nextCount < 300)) {
-        *(byte *)((cellX + xOfs) * 0xa1 + (int)FillGrid + cellY + yOfs + 0xa1) = depth;
-        nextXQueue[nextCount] = cellX + 1;
-        nextYQueue[nextCount] = cellY;
-        nextCount = nextCount + 1;
+      if (!FILL_CELL(x + xOfs + 1, y + yOfs) && !attact_isBlocked(x, y, DIR_EAST, ignoreBlocked) &&
+          nextCount < FILL_QUEUE_MAX) {
+        FILL_CELL(x + xOfs + 1, y + yOfs) = depth;
+        nextX[nextCount] = x + 1;
+        nextY[nextCount] = y;
+        nextCount++;
       }
-      if (((*(char *)((int)FillGrid + (cellX + xOfs) * 0xa1 + cellY + yOfs + -1) == '\0') &&
-          (blockedFlag = attact_isBlocked(cellX,cellY,0,ignoreBlocked,0,0), (blockedFlag & 0xff) == 0)) &&
-         (nextCount < 300)) {
-        *(byte *)((int)FillGrid + (cellX + xOfs) * 0xa1 + cellY + yOfs + -1) = depth;
-        nextXQueue[nextCount] = cellX;
-        nextYQueue[nextCount] = cellY + -1;
-        nextCount = nextCount + 1;
+      if (!FILL_CELL(x + xOfs, y + yOfs - 1) && !attact_isBlocked(x, y, DIR_NORTH, ignoreBlocked) &&
+          nextCount < FILL_QUEUE_MAX) {
+        FILL_CELL(x + xOfs, y + yOfs - 1) = depth;
+        nextX[nextCount] = x;
+        nextY[nextCount] = y - 1;
+        nextCount++;
       }
-      if (((*(char *)((int)FillGrid + (cellX + xOfs) * 0xa1 + cellY + yOfs + 1) == '\0') &&
-          (blockedFlag = attact_isBlocked(cellX,cellY,2,ignoreBlocked,0,0), (blockedFlag & 0xff) == 0)) &&
-         (nextCount < 300)) {
-        *(byte *)((int)FillGrid + (cellX + xOfs) * 0xa1 + cellY + yOfs + 1) = depth;
-        nextXQueue[nextCount] = cellX;
-        nextYQueue[nextCount] = cellY + 1;
-        nextCount = nextCount + 1;
+      if (!FILL_CELL(x + xOfs, y + yOfs + 1) && !attact_isBlocked(x, y, DIR_SOUTH, ignoreBlocked) &&
+          nextCount < FILL_QUEUE_MAX) {
+        FILL_CELL(x + xOfs, y + yOfs + 1) = depth;
+        nextX[nextCount] = x;
+        nextY[nextCount] = y + 1;
+        nextCount++;
       }
-      queueIndex = queueIndex + 1;
     }
-    if (nextCount == 0) break;
-    nextXQueue = curXQueue;
-    curXQueue = (int *)CONCAT22(curSeg,savedNextX);
-    nextYQueue = curYQueue;
-    curYQueue = (int *)CONCAT22(yQueueSeg,savedNextY);
-    depth = depth + 1;
-    queueLen = nextCount;
-    curSeg = nextXSeg;
-    yQueueSeg = nextYSeg;
+    if (nextCount == 0) {
+      break;
+    }
+    count = nextCount;
+    swap = nextX;
+    nextX = curX;
+    curX = swap;
+    swap = nextY;
+    nextY = curY;
+    curY = swap;
   }
-  return;
 }
 
 
-
 /* 5d45:031f */
-uint __cdecl16far ovc26_nearestCursorCell(int entityIndex)
 
+/* Plan entity `entityIndex`'s path to its destination: flood-fill around it and walk the
+   fill grid back from the destination (or, if that is unreachable, from the reachable cell
+   nearest to it).  Returns 1 when a path was stored, 0 when the entity was replanned too
+   recently or there is nowhere to go (its order is then dropped). */
+bool ovc26_nearestCursorCell(int entityIndex)
 {
-  byte *flagByte;
-  char *cellAt;             /* the fill-grid cell being tested */
-  byte bits;
-  uint distVal;             /* the x-delta first, then the Manhattan distance; the two
-                              roles share one comma expression with no boundary */
-  uint age;                /* GameTick - the entity's tick */
-  uint tickNow;            /* GameTick, for the early return */
-  uint retVal;             /* the value the loop's tail returns */
-  int row;
-  int col;
-  uint dy;
-  uint dxSign;
-  uint dySign;
-  entity_t far *peVar11;
-  char *fillGrid;
-  uint16_t fillGridSeg;
-  uint16_t curSeg = _SS;
-  uint8_t pathDirs [80];
-  int dirPos;
+  uint8_t far *cell;
+  agnt_t far *e;
+  unsigned bestDist;
+  unsigned dist;
+  uint8_t steps;
+  uint8_t dir;
+  uint8_t gindex;
+  int destOfsX;                 /* map position - FILL_CENTRE - destination */
+  int destOfsY;
+  int bestX;
+  int bestY;
   int bitPos;
-  int bestCol;
-  int bestRow;
-  byte dirIndex;
-  byte dirCount;
-  uint bestDist;
-  char *cellPtr;
-  
-  peVar11 = Entities + entityIndex;
-  age = GameTick - peVar11->tick;
-  if (age < 0x19) {
-    age = age & 0xff00;
+  int i;
+  uint8_t path[PATH_MAX];
+  register int gx;
+  register int gy;
+
+  e = &Entities[entityIndex].base;
+  gindex = e->gindex;
+  if (GameTick - ((entity_t far *)e)->tick < STALE_TICKS) {
+    return 0;
   }
-  else {
-    debugStaleTickCount = debugStaleTickCount + 1;
-    ovc26_floodFill((peVar11->base).x,(peVar11->base).y,
-                       AgntGs[(uint)(peVar11->base).gindex].ai);
-    row = (peVar11->base).destX - ((peVar11->base).x - 0x50);
-    if (row < 0) {
-      row = 0;
-    }
-    if (0xa0 < row) {
-      row = 0xa0;
-    }
-    col = (peVar11->base).destY - ((peVar11->base).y - 0x50);
-    if (col < 0) {
-      col = 0;
-    }
-    if (0xa0 < col) {
-      col = 0xa0;
-    }
-    fillGridSeg = (uint16_t)((ulong)FillGrid >> 0x10);
-    fillGrid = (char *)FillGrid;
-    if (fillGrid[col + row * 0xa1] == '\0') {
-      debugEmptyCellCount = debugEmptyCellCount + 1;
-      bestDist = 0xffff;
-      cellPtr = (uint16_t)FillGrid;
-      for (row = 0; row < 0xa1; row = row + 1) {
-        for (col = 0; cellAt = cellPtr, col < 0xa1; col = col + 1) {
-          cellPtr = (char *)CONCAT22((*(uint16_t *)((uint8_t *)&(cellPtr) + 2)),(char *)cellPtr + 1);
-          if ((*cellAt != '\0') &&
-             (distVal = (((peVar11->base).x - 0x50) - (peVar11->base).destX) + row,
-             dxSign = (int)distVal >> 0xf,
-             dy = (((peVar11->base).y - 0x50) - (peVar11->base).destY) + col,
-             dySign = (int)dy >> 0xf,
-             distVal = ((distVal ^ dxSign) - dxSign) + ((dy ^ dySign) - dySign), distVal < bestDist)) {
-            bestCol = col;
-            bestRow = row;
-            bestDist = distVal;
+  debugStaleTickCount++;
+  ovc26_floodFill(e->x, e->y, AgntGs[gindex].ai);
+
+  gx = e->destX - (e->x - FILL_CENTRE);
+  if (gx < 0) {
+    gx = 0;
+  }
+  if (gx >= FILL_SIZE) {
+    gx = FILL_SIZE - 1;
+  }
+  gy = e->destY - (e->y - FILL_CENTRE);
+  if (gy < 0) {
+    gy = 0;
+  }
+  if (gy >= FILL_SIZE) {
+    gy = FILL_SIZE - 1;
+  }
+
+  if (FILL_CELL(gx, gy) == 0) {
+    /* the destination was not reached: head for the reached cell nearest to it */
+    debugEmptyCellCount++;
+    bestDist = 0xFFFF;
+    destOfsX = (e->x - FILL_CENTRE) - e->destX;
+    destOfsY = (e->y - FILL_CENTRE) - e->destY;
+    cell = FillGrid;
+    for (gx = 0; gx < FILL_SIZE; gx++) {
+      for (gy = 0; gy < FILL_SIZE; gy++) {
+        if (*cell++ != 0) {
+          dist = abs(destOfsX + gx) + abs(destOfsY + gy);
+          if (dist < bestDist) {
+            bestDist = dist;
+            bestX = gx;
+            bestY = gy;
           }
         }
       }
-      col = bestCol;
-      row = bestRow;
-      if (bestDist == 0xffff) {
-        (peVar11->base).faction = 0x0;
-        *(undefined1 *)&(peVar11->base).state = 0;
-        tickNow = GameTick;
-        peVar11->tick = GameTick;
-        return tickNow & 0xff00;
-      }
     }
-    if ((row == 0x50) && (col == 0x50)) {
-      (peVar11->base).faction = 0x0;
-      *(undefined1 *)&(peVar11->base).state = 0;
-      retVal = GameTick;
-      peVar11->tick = GameTick;
-      retVal = retVal & 0xff00;
+    if (bestDist == 0xFFFF) {
+      ENT_PATHPOS(e) = 0;
+      ENT_PATHLEN(e) = 0;
+      ((entity_t far *)e)->tick = GameTick;
+      return 0;
     }
-    else {
-      dirCount = 0;
-      while (fillGrid[col + row * 0xa1] != '\x01') {
-        dirIndex = 0;
-        while ((dirIndex < 4 &&
-               ((((SCARRY2(row,(int)*(char *)(dirIndex + 0x885)) !=
-                   row + *(char *)(dirIndex + 0x885) < 0 ||
-                  (0xa0 < row + *(char *)(dirIndex + 0x885))) ||
-                 (SCARRY2(col,(int)*(char *)(dirIndex + 0x889)) !=
-                  col + *(char *)(dirIndex + 0x889) < 0)) ||
-                ((0xa0 < col + *(char *)(dirIndex + 0x889) ||
-                 ((byte)fillGrid[(int)*(char *)(dirIndex + 0x889) +
-                                col + (row + *(char *)(dirIndex + 0x885)) * 0xa1] + 1 !=
-                  (uint)(byte)fillGrid[col + row * 0xa1]))))))) {
-          dirIndex = dirIndex + 1;
-        }
-        if (3 < dirIndex) {
-                    /* WARNING: Subroutine does not return */
-          stExit(0x19);
-        }
-        pathDirs[dirCount] = dirIndex ^ 2;
-        dirCount = dirCount + 1;
-        row = row + *(char *)(dirIndex + 0x885);
-        col = col + *(char *)(dirIndex + 0x889);
-      }
-      if (dirCount == 0) {
-        (peVar11->base).faction = 0x0;
-        *(undefined1 *)&(peVar11->base).state = 0;
-        retVal = GameTick;
-        peVar11->tick = GameTick;
-        retVal = retVal & 0xff00;
-      }
-      else {
-        _fmemset(MK_FP(ST_SEG(peVar11), ST_OFF(peVar11) + 0x1b), 0, 0x14);
-        *(byte *)&(peVar11->base).state = dirCount;
-        bitPos = 0;
-        row = dirCount - 1;
-        for (dirPos = row; -1 < dirPos; dirPos = dirPos + -1) {
-          bits = pathDirs[dirPos] << (((byte)bitPos & 3) << 1);
-          row = CONCAT11((char)((uint)pathDirs >> 8),bits);
-          flagByte = (byte *)((int)&(peVar11->base).owner + (bitPos >> 2));
-          *flagByte = *flagByte | bits;
-          bitPos = bitPos + 1;
-        }
-        (peVar11->base).faction = 0x0;
-        retVal = CONCAT11((char)((uint)row >> 8),1);
-      }
-    }
+    gx = bestX;
+    gy = bestY;
   }
-  return retVal;
+
+  if (gx == FILL_CENTRE && gy == FILL_CENTRE) {
+    ENT_PATHPOS(e) = 0;
+    ENT_PATHLEN(e) = 0;
+    ((entity_t far *)e)->tick = GameTick;
+    return 0;
+  }
+
+  /* walk down the distances to the start cell, recording the steps reversed */
+  steps = 0;
+  while (FILL_CELL(gx, gy) != 1) {
+    for (dir = 0; dir < 4; dir++) {
+      if (gx + DirStepX[dir] >= 0 && gx + DirStepX[dir] < FILL_SIZE &&
+          gy + DirStepY[dir] >= 0 && gy + DirStepY[dir] < FILL_SIZE &&
+          FILL_CELL(gx + DirStepX[dir], gy + DirStepY[dir]) + 1 == FILL_CELL(gx, gy)) {
+        break;
+      }
+    }
+    if (dir >= 4) {
+      stExit(0x19);
+    }
+    path[steps] = dir ^ 2;
+    steps++;
+    gx += DirStepX[dir];
+    gy += DirStepY[dir];
+  }
+  if (steps == 0) {
+    ENT_PATHPOS(e) = 0;
+    ENT_PATHLEN(e) = 0;
+    ((entity_t far *)e)->tick = GameTick;
+    return 0;
+  }
+
+  _fmemset(ENT_PATH(e), 0, PATH_MAX / 4);
+  ENT_PATHLEN(e) = steps;
+  bitPos = 0;
+  for (i = steps - 1; i >= 0; i--, bitPos++) {
+    ENT_PATH(e)[bitPos >> 2] |= path[i] << ((bitPos & 3) << 1);
+  }
+  ENT_PATHPOS(e) = 0;
+  return 1;
 }
 
 
 /* 5d45:06f0 */
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
-/* [R4] calls ovr_randBelow */
-
-uint __cdecl16far
-ovc26_randomStepToDest(int entityIndex,uint16_t outFlag,uint16_t outFlagSeg,uint16_t flagsOfs,uint16_t flagsSeg)
-
+/* Make a computer-controlled, mobile, unengaged entity take one step toward its destination by
+   laying a path construction on the next cell (randomly east/west or north/south when both
+   would do) and sending it there.  Returns 1 when the step was taken. */
+bool ovc26_randomStepToDest(int entityIndex, uint8_t far *moved, uint8_t far *dirtyRows)
 {
-  byte *flagPtr;            /* &Entities[i] + 0x33, the flags byte */
-  int entX;                 /* Entities[i].base.x */
-  int entY;                 /* Entities[i].base.y */
-  uint16_t destX;
-  uint16_t destY;
-  byte unitType;            /* ovr_ovc45_getUnitType's result */
-  uint classOfs;            /* gindex * 0x95, the class record offset */
-  uint result;              /* the value every return path produces */
-  short *mapPtr;            /* a cell in the GMapFlags grid being probed */
-  uint16_t randVal;         /* randBelow(2,0) */
-  undefined1 packHi;        /* the high byte of the packed return */
-  int entitiesOfs;          /* (int)Entities, the base the body reads through */
-  int stepX;                /* ovc07_signum(destX - x): -1, 0 or 1 */
-  char diArg;
-  short *signPtr;           /* ovr_ovc07_signum's result, the row delta */
-  byte sprIdx;               /* 0xa0 or 0xa1, the sprite stamped on the cell */
-  
-  entitiesOfs = (int)Entities;
-  if (AgntGs[(uint)((entity_t *)entitiesOfs)[entityIndex].base.gindex].ai == '\0') {
-    result = 0;
+  unsigned destX;
+  unsigned destY;
+  uint8_t sprite;
+  uint8_t unitType;
+  uint8_t placed;
+  int stepY;
+  int x;
+  int y;
+  register int stepX;
+
+  if (AgntGs[Entities[entityIndex].base.gindex].ai == 0) {
+    return 0;
   }
-  else {
-    classOfs = (uint)((entity_t *)entitiesOfs)[entityIndex].base.gindex * 0x95;
-    if ((*(uint near *)((int)&worldMenuLabels[6].seg + 1 + classOfs) & 0x80) == 0) {
-      if (AGNT_FIELD(&(Entities)[entityIndex], base.entity, 1) == '\0') {
-        entX = *(int *)((entity_t *)entitiesOfs + entityIndex);
-        entY = ((entity_t *)entitiesOfs)[entityIndex].base.y;
-        destX = ((entity_t *)entitiesOfs)[entityIndex].base.destX;
-        destY = ((entity_t *)entitiesOfs)[entityIndex].base.destY;
-        stepX = ovc07_signum(((entity_t *)stepX)[entityIndex].base.destX - entX);
-        signPtr = (short *)ovc07_signum((Entities)[entityIndex].base.destY -
-                                              entY);
-        mapPtr = signPtr;
-        if ((stepX != 0) &&
-           (mapPtr = (*(short (*) [60] [148])GMapFlags)[entY] + entX + stepX,
-           (mapPtr[0x94] & 3U) == 0)) {
-          stepX = 0;
-        }
-        if ((signPtr != (short *)0x0) &&
-           (mapPtr = (*(short (*) [60] [148])GMapFlags)[entY + (int)signPtr] + entX,
-           (mapPtr[0x94] & 3U) == 0)) {
-          signPtr = (short *)0x0;
-        }
-        if ((stepX == 0) && (signPtr == (short *)0x0)) {
-          result = (uint)mapPtr & 0xff00;
-        }
-        else {
-          if ((stepX != 0) && (stepX != 0)) {
-            randVal = randBelow(2,0);
-            if ((randVal & 0xff) == 0) {
-              stepX = 0;
-            }
-            else {
-              signPtr = (short *)0x0;
-            }
-          }
-          if (stepX == 0) {
-            sprIdx = 0xa1;
-          }
-          else {
-            sprIdx = 0xa0;
-          }
-          unitType = ovc45_getUnitType(entX + stepX,entY + (int)signPtr);
-          if ((BuildingTypes[unitType].flags & 0xc) == 0) {
-            createConstructionRecordFar(sprIdx,entX + stepX,entY + (int)signPtr,(uint8_t *)CONCAT22(outFlagSeg,outFlag),AGNT_FIELD(&(Entities)[entityIndex], base.entity, 3),diArg,0,0,0);
-            attact_initEntity(entityIndex,entX + stepX,entY + (int)signPtr,flagsOfs,flagsSeg,0,0,0,0);
-            (Entities)[entityIndex].base.targetX = entX + stepX;
-            (Entities)[entityIndex].base.targetY = entY + (int)signPtr;
-            flagPtr = (byte *)((uint8_t *)&(Entities)[entityIndex] + 0x33);
-            *flagPtr = *flagPtr | 2;
-            flagPtr = (byte *)((uint8_t *)&(Entities)[entityIndex] + 0x33);
-            *flagPtr = *flagPtr & 0xfa;
-            packHi = (undefined1)((uint)(entityIndex * 0x37) >> 8);
-            ovc25_countAtColumn(*(char *)((int)&(Entities)[entityIndex].base.entity + 3),1,destX,destY);
-            result = CONCAT11(packHi,1);
-          }
-          else {
-            result = 0;
-          }
-        }
-      }
-      else {
-        result = entityIndex * 0x37 & 0xff00;
-      }
-    }
-    else {
-      result = result & 0xff00;
+  if (AgntGs[Entities[entityIndex].base.gindex].flags & AGF_STATIONARY) {
+    return 0;
+  }
+  if (ENT_ENGAGED(&Entities[entityIndex].base) != 0) {
+    return 0;
+  }
+  x = Entities[entityIndex].base.x;
+  y = Entities[entityIndex].base.y;
+  destX = Entities[entityIndex].base.destX;
+  destY = Entities[entityIndex].base.destY;
+  stepX = ovc07_signum(Entities[entityIndex].base.destX - x);
+  stepY = ovc07_signum(Entities[entityIndex].base.destY - y);
+  if (stepX != 0 && (GMapFlags[y + 1][x + stepX] & 3) == 0) {
+    stepX = 0;
+  }
+  if (stepY != 0 && (GMapFlags[y + stepY + 1][x] & 3) == 0) {
+    stepY = 0;
+  }
+  if (stepX == 0 && stepY == 0) {
+    return 0;
+  }
+  /* the original tests stepX twice here (stepY was surely meant), so a diagonal step is
+     only thinned out when stepX is set - which it always is, making this a coin toss
+     between the two axes whenever stepX != 0 */
+  if (stepX != 0 && stepX != 0) {
+    if (randBelow(2) == 0) {
+      stepX = 0;
+    } else {
+      stepY = 0;
     }
   }
-  return result;
+  if (stepX != 0) {
+    sprite = SPR_PATH_EW;
+  } else {
+    sprite = SPR_PATH_NS;
+  }
+  unitType = ovc45_getUnitType(x + stepX, y + stepY);
+  placed = 0;
+  if ((BuildingTypes[unitType].flags & BLDF_BLOCKS_PATH) == 0) {
+    createConstructionRecordFar(sprite, x + stepX, y + stepY, moved,
+                                ENT_PARTY(&Entities[entityIndex].base));
+    placed = 1;
+  }
+  if (!placed) {
+    return 0;
+  }
+  attact_initEntity(entityIndex, x + stepX, y + stepY, dirtyRows);
+  Entities[entityIndex].base.targetX = x + stepX;
+  Entities[entityIndex].base.targetY = y + stepY;
+  ENT_ORDERS(&Entities[entityIndex].base) |= 2;
+  ENT_ORDERS(&Entities[entityIndex].base) &= 0xFA;
+  ovc25_countAtColumn(ENT_PARTY(&Entities[entityIndex].base), 1, destX, destY);
+  return 1;
 }
-
-

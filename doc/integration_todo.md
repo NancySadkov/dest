@@ -35,3 +35,10 @@ is one of these.
 - `GfxRndSeed`/`GfxRndSeed2` are really the view centre X/Y: rename them.
 - st_globals.h declares `flashPaletteEf`/`mouseSaveRect1` twice and still uses `undefined1` types.
 - `stg_t` grew to 10 bytes with a `data[1]` row member (ovc06); nothing embeds it, but check sizeof users.
+- st_globals5 DGROUP layout around 0x8a00..0x9200 drifts from symbols.tsv (e.g. csite*Ofs entries
+  at +8). Run a full per-symbol offset audit of the linked DGROUP against audit/symbols.tsv.
+- stmiss.c removed (GMiceDS/SS/SP now live in mouseasm.asm; `__DATA` was unused). It existed to
+  put the original's "" at DGROUP:0x94; re-check that offset after linking.
+- `grec_t.reserved08` is the building type: rename to `bldType` (ovc02/21/22/45).
+- `bldng_textArena` should be renamed (e.g. `bldng_canBuild`).
+- `timePassing` (2410:0161) is used as a byte everywhere: retype it to `unsigned char`.

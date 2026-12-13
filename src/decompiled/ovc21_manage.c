@@ -1803,7 +1803,7 @@ manage_structureStat
           ,int far *gucD,int far *gucE,int far *gucF,int far *gucG)
 
 {
-  byte bldType;            /* GRecords[i].reserved08, a building type */
+  byte bldType;            /* GRecords[i].bldType, a building type */
   int valueB;              /* the second value summed before the subtraction */
   int valueA;              /* the first value summed */
   unit_t *units;           /* a copy of GUnits */
@@ -1826,7 +1826,7 @@ manage_structureStat
     if (GUnitCount <= unitIdx) {
       for (unitIdx = 0; unitIdx < GRecordCount; unitIdx = unitIdx + 1) {
         if ((GRecords[unitIdx].party == partyIndex) &&
-           (bldType = GRecords[unitIdx].reserved08, BuildingTypes[bldType].unitType == unitType))
+           (bldType = GRecords[unitIdx].bldType, BuildingTypes[bldType].unitType == unitType))
         {
           *gucD = *gucD + 1;
           if (BuildingTypes[bldType].resource == '\x01') {
@@ -1910,7 +1910,7 @@ uint16_t __cdecl16far sub_OVC21_manage_c_24B1()
       if (GUnitCount <= siArg) {
         for (recIdx = 0; recIdx < GRecordCount; recIdx = recIdx + 1) {
           if ((GRecords[recIdx].party == *(char *)(tallyPtr + 6)) &&
-             (bldTypeVal = GRecords[recIdx].reserved08,
+             (bldTypeVal = GRecords[recIdx].bldType,
              BuildingTypes[bldTypeVal].unitType == *(char *)(tallyPtr + 8))) {
             *(int *)*(uint32_t *)(tallyPtr + 0x16) = *(int *)*(uint32_t *)(tallyPtr + 0x16) + 1;
             if (BuildingTypes[bldTypeVal].resource == '\x01') {
@@ -1985,7 +1985,7 @@ uint16_t __cdecl16far manage_findUnitRecord(void)
     if (GUnitCount <= siArg) {
       for (rec = 0; rec < GRecordCount; rec = rec + 1) {
         if ((GRecords[rec].party == *(char *)(bpArg + 6)) &&
-           (bldType = GRecords[rec].reserved08,
+           (bldType = GRecords[rec].bldType,
            BuildingTypes[bldType].unitType == *(char *)(bpArg + 8))) {
           *(int *)*(uint32_t *)(bpArg + 0x16) = *(int *)*(uint32_t *)(bpArg + 0x16) + 1;
           if (BuildingTypes[bldType].resource == '\x01') {

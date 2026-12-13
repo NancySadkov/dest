@@ -703,6 +703,8 @@ class Runner:
     def wait(self, pred, code=(), writes=(), max_ticks=None, what="?"):
         """Run until pred(kind, lin) is true.  BIOS ticks are always counted when max_ticks is set."""
         writes = set(writes)
+        if max_ticks == 0:                         # 0 = no limit, and no tick breakpoint
+            max_ticks = None
         if max_ticks is not None:
             writes.add(BDA_TICKS)
         self.code_wanted = set(code)

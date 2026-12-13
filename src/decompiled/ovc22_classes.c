@@ -1809,7 +1809,7 @@ void __cdecl16far upd_updateUnits(void)
               carryBit = 0;
               plVar15 = LXMUL_at_((long *)CONCAT11(packHi,packLo),a,transferAmount);
               peVar20 = Entities + idx;
-              valueLo = ovc15_textError((entity_t *)CONCAT22(DAT_2000_d190,peVar20),
+              valueLo = ovc15_applyXpBonus((entity_t *)CONCAT22(DAT_2000_d190,peVar20),
                                             (agnt_t far *)(CONCAT12((carryBit & 1) != 0,plVar15) >> 1));
               damage = ovc22_applyPercent
                                  ((uint16_t)valueLo,(uint16_t)peVar20,CONCAT11(packHi,packLo));

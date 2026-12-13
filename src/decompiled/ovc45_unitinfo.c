@@ -625,7 +625,7 @@ bool __cdecl16far ovc45_textArena2(byte bldType)
     }
     for (idx = 0; idx < GRecordCount; idx = idx + 1) {
       unitType = GRecords[idx].party;
-      if (((BuildingTypes[GRecords[idx].reserved08].unitType == '\x17') &&
+      if (((BuildingTypes[GRecords[idx].bldType].unitType == '\x17') &&
           (unitType != 0xff)) &&
          (sheetRef = *(uint32_t *)((uint)unitType << 2),
           *(char *)((int)sheetRef + 0x3f) == '\0')) {
