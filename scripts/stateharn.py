@@ -190,9 +190,13 @@ class Emu:
 
     def regs(self):
         self.send("regs")
+        # A breakpoint halt prints its own register dump, whose tail may still be queued.
+        # Collect one complete dump: start over at every EAX line, finish at EFLAGS.
         got = {}
-        while "EFLAGS" not in got:
+        while not ("EAX" in got and "EFLAGS" in got):
             s = self._wait_line(lambda l: "=" in l and l[:3] in ("EAX", "ESI", "EIP", "EFL"), 20)
+            if s.startswith("EAX"):
+                got = {}
             for k, v in re.findall(r"([A-Z]+)=([0-9A-F]+)", s):
                 got.setdefault(k, int(v, 16))
         return got
