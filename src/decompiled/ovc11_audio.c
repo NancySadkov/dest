@@ -39,26 +39,25 @@ void __cdecl16far audio_scheduleAmbient(void)
        (playing = audio_isPlaying(), (playing & 0xff) == 0)) {
       play_sfx((uint)CurMusicType,0,0);
     }
-    if (((SfxRunning != '\0') && (CurSfxType3 != 0xff)) && (soundPlaying = ovr_digSoundPlaying(), !soundPlaying))
+    if (((SfxRunning != '\0') && (CurSfxType3 != 0xff)) && (soundPlaying = digSoundPlaying(), !soundPlaying))
     {
       deadZero = 0;
       if (CurSfxType3 == 0x80) {
-        roll = ovr_randBelow(3,0);
+        roll = randBelow(3,0);
         sfxId = (char)roll + 0x80;
         sfxWord = CONCAT11((char)(roll >> 8),sfxId);
       }
       else if (CurSfxType3 == 0x83) {
-        roll = ovr_randBelow(3,0);
+        roll = randBelow(3,0);
         sfxId = (char)roll + 0x83;
         sfxWord = CONCAT11((char)(roll >> 8),sfxId);
       }
       else if (CurSfxType3 == 0x76) {
-        deadline = ovr_attact_tickDelta
-                           (sfxTickLo,CONCAT13(0x76,CONCAT12(sfxHiByte,sfxTickHi)),0);
+        deadline = attact_tickDelta(sfxTickLo,CONCAT13(0x76,CONCAT12(sfxHiByte,sfxTickHi)),0);
         if ((dxVal == 0) && (deadline < SfxDeadline)) {
           return;
         }
-        roll = ovr_randBelow(4,0);
+        roll = randBelow(4,0);
         sfxId = (char)roll + 0x76;
         divisorHi = 0;
         divLo = 0x8000;
@@ -68,7 +67,7 @@ void __cdecl16far audio_scheduleAmbient(void)
           SfxDeadline = (uint16_t)(0x0);
         }
         else {
-          roll = ovr_randBelow(0x48,0);
+          roll = randBelow(0x48,0);
           SfxDeadline = (uint16_t)(((roll & 0xff) + 0x80));
         }
         tickWord = *(uint16_t far *)((uint8_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs) +  2);
@@ -76,59 +75,59 @@ void __cdecl16far audio_scheduleAmbient(void)
         sfxTickHi = tickWord;
       }
       else if (CurSfxType3 == 0x70) {
-        roll = ovr_randBelow(3,0);
+        roll = randBelow(3,0);
         sfxId = (char)roll + 0x70;
         sfxWord = CONCAT11((char)(roll >> 8),sfxId);
       }
       else if (CurSfxType3 == 0x86) {
-        roll = ovr_randBelow(3,0);
+        roll = randBelow(3,0);
         sfxId = (char)roll + 0x86;
         sfxWord = CONCAT11((char)(roll >> 8),sfxId);
       }
       else if (CurSfxType3 == 0x7a) {
-        roll = ovr_randBelow(3,0);
+        roll = randBelow(3,0);
         sfxId = (char)roll + 0x7a;
         sfxWord = CONCAT11((char)(roll >> 8),sfxId);
       }
       else if (CurSfxType3 == 0x7d) {
-        roll = ovr_randBelow(3,0);
+        roll = randBelow(3,0);
         sfxId = (char)roll + 0x7d;
         sfxWord = CONCAT11((char)(roll >> 8),sfxId);
       }
       else if (CurSfxType3 == 0x6a) {
-        roll = ovr_randBelow(3,0);
+        roll = randBelow(3,0);
         sfxId = (char)roll + 0x6a;
         sfxWord = CONCAT11((char)(roll >> 8),sfxId);
       }
       else if (CurSfxType3 == 0x64) {
-        roll = ovr_randBelow(3,0);
+        roll = randBelow(3,0);
         sfxId = (char)roll + 0x64;
         sfxWord = CONCAT11((char)(roll >> 8),sfxId);
       }
       else if (CurSfxType3 == 0x67) {
-        roll = ovr_randBelow(3,0);
+        roll = randBelow(3,0);
         sfxId = (char)roll + 0x67;
         sfxWord = CONCAT11((char)(roll >> 8),sfxId);
       }
       else if (CurSfxType3 == 0x5e) {
-        roll = ovr_randBelow(3,0);
+        roll = randBelow(3,0);
         sfxId = (char)roll + 0x5e;
         sfxWord = CONCAT11((char)(roll >> 8),sfxId);
       }
       else if (CurSfxType3 == 0x61) {
-        roll = ovr_randBelow(6,0);
+        roll = randBelow(6,0);
         sfxId = (char)roll + 0x5e;
         sfxWord = CONCAT11((char)(roll >> 8),sfxId);
       }
       else if (CurSfxType3 == 0x73) {
-        roll = ovr_randBelow(6,0);
+        roll = randBelow(6,0);
         sfxId = (char)roll + 0x73;
         sfxWord = CONCAT11((char)(roll >> 8),sfxId);
       }
       else {
         sfxId = CurSfxType3;
         if (CurSfxType3 == 0x6f) {
-          roll = ovr_randBelow(3,0);
+          roll = randBelow(3,0);
           sfxId = (char)roll + 0x6d;
           sfxWord = CONCAT11((char)(roll >> 8),sfxId);
         }
@@ -156,31 +155,31 @@ bool __cdecl16far fmFreeAudio(uint16_t force)
   
   result = 0x0;
   if ((((SfxRunning != '\0') && (DIGHandle.ofs != 0 || DIGHandle.seg != 0)) &&
-      (((char)force != '\0' || (playing = ovr_digSoundPlaying(), !playing)))) && (DIG_2410_07a8 == '\0')
+      (((char)force != '\0' || (playing = digSoundPlaying(), !playing)))) && (DIG_2410_07a8 == '\0')
      ) {
-    playing = ovr_digSoundPlaying();
+    playing = digSoundPlaying();
     if (playing) {
-      ovr_digStopCurrentSound();
+      digStopCurrentSound();
     }
     handle.seg = DIGHandle.seg;
     handle.ofs = DIGHandle.ofs;
-    ovr_stshFree(handle);
+    stshFree(handle);
     DIGHandle.seg = 0;
     DIGHandle.ofs = 0;
     result = 0x1;
   }
   if (((MusRunning != '\0') && (MUSHandle.ofs != 0 || MUSHandle.seg != 0)) &&
      (musState = (uint)MUS_2410_07a9, musState == 0)) {
-    if (((char)force == '\0') && (ovr_midGetSequenceStatus(), musState == 1)) {
+    if (((char)force == '\0') && (midGetSequenceStatus(), musState == 1)) {
       return (bool)result;
     }
-    ovr_midGetSequenceStatus();
+    midGetSequenceStatus();
     if (musState == 1) {
-      ovr_midMidiStop();
+      midMidiStop();
     }
     handle_00.seg = MUSHandle.seg;
     handle_00.ofs = MUSHandle.ofs;
-    ovr_stshFree(handle_00);
+    stshFree(handle_00);
     MUSHandle.seg = 0;
     MUSHandle.ofs = 0;
     result = 0x1;
@@ -223,12 +222,12 @@ uint __cdecl16far audio_isPlaying(void)
      `midGetSequenceStatus()`'s own return (the original compares `ax` right after the
      lcall, 0x2C721). */
   if (SfxRunning != '\0') {
-    if (ovr_digSoundPlaying()) {
+    if (digSoundPlaying()) {
       return 1;
     }
   }
   if (MusRunning != '\0') {
-    if (ovr_midGetSequenceStatus() == 1) {
+    if (midGetSequenceStatus() == 1) {
       return 1;
     }
   }
@@ -246,7 +245,7 @@ uint __cdecl16far ovr_midGetSequenceStatus_entry(void)
 {
   uint axVal;             /* the value the image carries in AX */
   
-  if ((MusRunning != '\0') && (ovr_midGetSequenceStatus(), axVal == 1)) {
+  if ((MusRunning != '\0') && (midGetSequenceStatus(), axVal == 1)) {
     return 1;
   }
   return axVal & 0xff00;
@@ -270,35 +269,35 @@ void __cdecl16far play_sfxU(byte fid,int type,uint16_t unk,uint16_t arg4,uint16_
   if ((!GameRunning) && (fid != 0xff)) {
     if ((0x89 < fid) || (*(int *)((uint)fid * 4) == 0 && ((int *)((uint)fid * 4))[1] == 0)) {
                     /* WARNING: Subroutine does not return */
-      ovr_stExit(0x22);
+      stExit(0x22);
     }
     if (*(int *)((uint)fid * 2 + 0x114) == 0) {
       audio_textMidiError(fid,type);
     }
     else if ((((AudioAssetsReady1 != '\0') && (SfxRunning != '\0')) &&
              ((CurrentlyPlayingSfx == fid ||
-              ((type != 1 || (playing = ovr_digSoundPlaying(), !playing)))))) &&
+              ((type != 1 || (playing = digSoundPlaying(), !playing)))))) &&
             (((CFG_Sfx != '1' && ((CFG_Sfx != '4' && (CFG_Sfx != '9')))) ||
              ((type != 3 && (type != 4)))))) {
       do {
         if (type != 2) break;
-        playing = ovr_digSoundPlaying();
+        playing = digSoundPlaying();
       } while (playing);
-      playing = ovr_digSoundPlaying();
+      playing = digSoundPlaying();
       if (playing) {
-        ovr_digStopCurrentSound();
+        digStopCurrentSound();
       }
       DIG_2410_07a8 = 1;
       audioBusy = 1;
       if (DIGHandle.ofs != 0 || DIGHandle.seg != 0) {
-        ovr_stshFree(DIGHandle);
+        stshFree(DIGHandle);
       }
       DIGHandle.ofs = 0;
       DIGHandle.seg = 0;
       stashSeg = 0x1703;
       entry.seg = ((uint16_t *)((uint)fid * 4))[1];
       entry.ofs = *(uint16_t *)((uint)fid * 4);
-      DIGHandle.ofs = (uint16_t)ovr_stash_loadFromStrongDat(entry);
+      DIGHandle.ofs = (uint16_t)stash_loadFromStrongDat(entry);
       DIGHandle.seg = stashSeg;
       audioBusy = 0;
       if ((undefined1 *)DIGHandle.ofs != (undefined1 *)0x0 || stashSeg != 0) {
@@ -312,7 +311,7 @@ void __cdecl16far play_sfxU(byte fid,int type,uint16_t unk,uint16_t arg4,uint16_
           sampleLen = *(uint far *)((uint8_t far *)MK_FP(DIGHandle.seg, DIGHandle.ofs) +  5);
         }
         blockSize = sampleLen + 0xd;
-        digBuf = ovr_stshRealloc((uint32_t)CONCAT22(stashSeg,DIGHandle.ofs),
+        digBuf = stshRealloc((uint32_t)CONCAT22(stashSeg,DIGHandle.ofs),
                                  CONCAT22((uint)(0xfff1 < sampleLen) - (uint)(sampleLen == 0xfff2),
                                           blockSize));
         DIGHandle.seg = blockSize;
@@ -325,9 +324,9 @@ void __cdecl16far play_sfxU(byte fid,int type,uint16_t unk,uint16_t arg4,uint16_
         *(uint16_t *)(recOfs + 9) = 0x2410;   /* hand fix: 2-byte segment-half slot; the literal offset is that DGROUP segment value */
         *(uint16_t *)(recOfs + 7) = 0x8f92;
         *(uint far *)((uint8_t far *)MK_FP(DIGHandle.seg, DIGHandle.ofs) +  5) = sampleLen;
-        ovr_digPreformatSound();
-        ovr_digPlayPreformatedSound();
-        ovr_digSetSterioPanning();
+        digPreformatSound();
+        digPlayPreformatedSound();
+        digSetSterioPanning();
         if (type == 3) {
           CurSfxType3 = fid;
         }
@@ -365,37 +364,37 @@ void __cdecl16far audio_textMidiError(byte track,int status)
   
   if (((MusRunning != '\0') && (AudioAssetsReady2 != '\0')) &&
      ((trackState = (uint)CurrentTrack, CurrentTrack == track ||
-      ((status != 1 || (ovr_midGetSequenceStatus(), trackState != 1)))))) {
+      ((status != 1 || (midGetSequenceStatus(), trackState != 1)))))) {
     do {
       if (status != 2) break;
-      ovr_midGetSequenceStatus();
+      midGetSequenceStatus();
       wasPlaying = trackState == 1;
       trackState = 1;
     } while (wasPlaying);
-    ovr_midMidiStop();
+    midMidiStop();
     audioBusy = 1;
     MUS_2410_07a9 = 1;
     if (MUSHandle.ofs != 0 || MUSHandle.seg != 0) {
-      ovr_stshFree(MUSHandle);
+      stshFree(MUSHandle);
     }
     MUSHandle.ofs = 0;
     MUSHandle.seg = 0;
     musSeg = 0x1703;
     entry.seg = ((uint16_t *)((uint)track * 4))[1];
     entry.ofs = *(uint16_t *)((uint)track * 4);
-    MUSHandle.ofs = (uint16_t)ovr_stash_loadFromStrongDat(entry);
+    MUSHandle.ofs = (uint16_t)stash_loadFromStrongDat(entry);
     MUSHandle.seg = musSeg;
     audioBusy = 0;
     if ((undefined1 *)MUSHandle.ofs != (undefined1 *)0x0 || musSeg != 0) {
       MUS_2410_07a9 = 0;
       handleChk = (char)MUSHandle.ofs + '\r';
-      ovr_midRegisterXMIDI();
+      midRegisterXMIDI();
       if (handleChk == '\0') {
         printf("Midi error\r");
       }
       else {
-        ovr_midSetRelativeValue();
-        ovr_midPlaySequence(0);
+        midSetRelativeValue();
+        midPlaySequence(0);
       }
       CurrentTrack = track;
     }
@@ -419,12 +418,12 @@ uint16_t __cdecl16far audio_alignBufferSeg(uint8_t *ofs,uint16_t seg,int size)
   if (((uint)arg04 & 0xf) == 0) {
     ptr.seg = (uint16_t)(uint8_t *)ofs;
     ptr.ofs = (uint16_t)arg04;
-    alignedSeg = ovr_alignToSeg(ptr);
+    alignedSeg = alignToSeg(ptr);
   }
   else {
     _fmemmove((char *)((ulong)CONCAT22((uint8_t *)ofs + 1,arg04) & 0xfffffff0),
               (char far *)MK_FP((uint8_t *)ofs,arg04),(*(uint16_t *)((uint8_t *)&(ofs) + 2)) - 0xf);
-    alignedSeg = ovr_alignToSeg(far_from_u32((uint32_t)((ulong)CONCAT22((uint8_t *)ofs + 1,arg04) &
+    alignedSeg = alignToSeg(far_from_u32((uint32_t)((ulong)CONCAT22((uint8_t *)ofs + 1,arg04) &
                                   0xfffffff0)));
   }
   return alignedSeg;
@@ -471,7 +470,7 @@ void __cdecl16far sfxInit(void)
   int size;
   
   size = sizeArg;
-  installed = ovr_digIsInstalled();
+  installed = digIsInstalled();
   if (installed) {
     SfxRunning = 1;
   }
@@ -489,7 +488,7 @@ void __cdecl16far sfxInit(void)
       (*(uint8_t *)((uint8_t *)&(handle.seg))) = (char)((uint16_t *)&ibmsndComSeg)[sizeArg * 2];
       handle.ofs = ((uint16_t *)&ibmsndComOfs)[sizeArg * 2];
       (*(uint8_t *)((uint8_t *)&(handle.seg) + 1)) = (char)((uint)((uint16_t *)&ibmsndComSeg)[sizeArg * 2] >> 8);
-      SfxGfxOfs = ovr_stshLoadGfx(handle);
+      SfxGfxOfs = stshLoadGfx(handle);
       recSeg = (uint16_t)
               ((ulong)*(uint32_t *)((uint16_t *)&ibmsndComOfs + sizeArg * 2) >> 0x10);
       recOfs = (int)*(uint32_t *)((uint16_t *)&ibmsndComOfs + sizeArg * 2);
@@ -500,14 +499,14 @@ void __cdecl16far sfxInit(void)
                       ,size);
       DIGHandle.seg = (uint16_t)drvSegPtr;
       audio_parseHexDigit((char *)CONCAT22(drvSegPtr,DIGHandle.ofs),CFG_Irq);
-      ovr_ovc20_compute1((char *)((uint16_t *)&ibmsndComOfs)[sizeArg * 2],
+      ovc20_compute1((char *)((uint16_t *)&ibmsndComOfs)[sizeArg * 2],
                          (char)((uint16_t *)&ibmsndComSeg)[sizeArg * 2]);
       installed = audio_init(DIGHandle.seg);
       if (CONCAT11(extraout_AH,installed) == 0) {
         DIGHandle.seg = 0;
         DIGHandle.ofs = 0;
                     /* WARNING: Subroutine does not return */
-        ovr_stExit(0x81);
+        stExit(0x81);
       }
       SfxRunning = 1;
     }
@@ -532,7 +531,7 @@ void __cdecl16far musInit(void)
   int size;
   
   size = sizeArg;
-  installed = ovr_midIsLoaded();
+  installed = midIsLoaded();
   if (CONCAT11(extraout_AH,installed) == 0) {
     if ((CFG_Mus < '1') || ('9' < CFG_Mus)) {
       if (('@' < CFG_Mus) && (CFG_Mus < 'G')) {
@@ -544,17 +543,17 @@ void __cdecl16far musInit(void)
     }
     if (((uint16_t *)&musDriver0Ofs)[sizeArg * 2] != 0 ||
         ((uint16_t *)&musDriver0Seg)[sizeArg * 2] != 0) {
-      MidGfxOfs = ovr_stshLoadGfx(cmidpakComOfs);
+      MidGfxOfs = stshLoadGfx(cmidpakComOfs);
       MidGfxSeg = (uint16_t)drvSegPtr;   /* hand fix: segment is 16-bit */
       MIDHandle.ofs =
            audio_alignBufferSeg
                      ((uint8_t *)CONCAT22(*(uint16_t *)((char *)cmidpakComOfs + 5),drvSegPtr),
                       *(uint16_t *)((char *)cmidpakComOfs + 7),size);
       MIDHandle.seg = (uint16_t)drvSegPtr;
-      ovr_ovc20_compute1(cmidpakComOfs,cmidpakComSeg);
+      ovc20_compute1(cmidpakComOfs,cmidpakComSeg);
       handle.seg = ((uint16_t *)&musDriver0Seg)[sizeArg * 2];
       handle.ofs = ((uint16_t *)&musDriver0Ofs)[sizeArg * 2];
-      MusGfxOfs = ovr_stshLoadGfx(handle);
+      MusGfxOfs = stshLoadGfx(handle);
       recSeg = (uint16_t)
               ((ulong)*(uint32_t *)((uint16_t *)&musDriver0Ofs + sizeArg * 2) >> 0x10);
       recOfs = (int)*(uint32_t *)((uint16_t *)&musDriver0Ofs + sizeArg * 2);
@@ -563,21 +562,21 @@ void __cdecl16far musInit(void)
                             ((uint8_t *)CONCAT22(*(uint16_t *)(recOfs + 5),drvSegPtr),
                              *(uint16_t *)(recOfs + 7),size);
       MusHandleSeg = (uint16_t)drvSegPtr;   /* hand fix: segment is 16-bit */
-      ovr_ovc20_compute1((char *)((uint16_t *)&musDriver0Ofs)[sizeArg * 2],
+      ovc20_compute1((char *)((uint16_t *)&musDriver0Ofs)[sizeArg * 2],
                          ((uint16_t *)&musDriver0Seg)[sizeArg * 2]);
       handle_00.seg = midpakAd.seg;
       handle_00.ofs = midpakAd.ofs;
-      MusDrvOfs = ovr_stshLoadGfx(handle_00);
+      MusDrvOfs = stshLoadGfx(handle_00);
       MusDrvSeg = (uint16_t)drvSegPtr;   /* hand fix: segment is 16-bit */
-      ovr_ovc20_compute1((char *)midpakAd.ofs,midpakAd.seg);
+      ovc20_compute1((char *)midpakAd.ofs,midpakAd.seg);
       installed = audio_init(MIDHandle.seg);
       if (CONCAT11(extraout_AH_00,installed) == 0) {
         MIDHandle.seg = 0;
         MIDHandle.ofs = 0;
                     /* WARNING: Subroutine does not return */
-        ovr_stExit(0x82);
+        stExit(0x82);
       }
-      ovr_midLoadDriver();
+      midLoadDriver();
       MusRunning = 1;
     }
   }

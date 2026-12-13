@@ -31,7 +31,7 @@ int __cdecl16far ovc39_loadArchiveEntry(byte fileId)
     archiveSeg = 0x2410;
     handle.seg = *(uint16_t *)((uint)fileId * 4 + -0x6c6e);
     handle.ofs = *(uint16_t *)((uint)fileId * 4 + -0x6c70);
-    loadedGfx = ovr_stshLoadGfx(handle);
+    loadedGfx = stshLoadGfx(handle);
     entryPtr = *(uint32_t *)((uint)fileId * 4 + -0x6c70);
     entrySeg = (uint16_t)((ulong)entryPtr >> 0x10);
     entryOfs = (int)entryPtr;
@@ -67,7 +67,7 @@ char * __cdecl16far ovc39_lordOrLady(void)
   byte firstLeader;         /* ovr_manage_findFirstLeader's index, or 0xff */
   char *titleStr;           /* "lord" or "lady", which the function returns */
   
-  firstLeader = ovr_manage_findFirstLeader();
+  firstLeader = manage_findFirstLeader();
   if ((firstLeader == 0xff) || ((GLeaderSheets[firstLeader])->gender == '\0')) {
     titleStr = (char *)"lord";
   }
@@ -96,11 +96,11 @@ uint16_t __cdecl16far ovc39_findBuildingAt(int x,uint16_t y)
     if (3 < xBack) {
       return 0;
     }
-    unitType = ovr_ovc45_getUnitType(x - (uint)xBack,y);
+    unitType = ovc45_getUnitType(x - (uint)xBack,y);
     if ((unitType != 0) && (xBack < BuildingTypes[unitType].size)) break;
     xBack = xBack + 1;
   }
-  unitIdx = ovr_ovc45_getUnitIndex(x - (uint)xBack,y);
+  unitIdx = ovc45_getUnitIndex(x - (uint)xBack,y);
   return unitIdx;
 }
 
@@ -143,10 +143,10 @@ void __cdecl16far ovc39_textHalflingCastle(byte partyIndex)
   
   if ((partyIndex != 0xff) &&
      (*((char far *)GLeaderSheets[partyIndex] + 0x3f) == '\0')) {
-    seedAligned = ovr_alignUp4(GfxRndSeed);
+    seedAligned = alignUp4(GfxRndSeed);
     for (slot = 0; slot < 4; slot = slot + 1) {
       for (rowOffset = -2; rowOffset < 2; rowOffset = rowOffset + 1) {
-        recordIdx = ovr_ovc23_findRecordAt(seedAligned + rowOffset,GfxRndSeed2,(char)GfxRndSeed2);
+        recordIdx = ovc23_findRecordAt(seedAligned + rowOffset,GfxRndSeed2,(char)GfxRndSeed2);
         if (recordIdx == 0xffff) {
           unitIndex = ovc39_findBuildingAt(seedAligned + rowOffset,GfxRndSeed2);
           units = GUnits;
@@ -166,13 +166,13 @@ void __cdecl16far ovc39_textHalflingCastle(byte partyIndex)
             }
             name = nameOfs;
             textPtr = ovc39_lordOrLady();
-            textPtr = ovr_stsprintf(msg,(char *)CONCAT22(archEntry,_SS),
+            textPtr = stsprintf(msg,(char *)CONCAT22(archEntry,_SS),
                                    (char *)CONCAT22(textPtr,name),(char)nameOfs);
-            ovr_drawString(textPtr,(uint16_t)nameOfs,(char)nameOfs);
+            drawString(textPtr,(uint16_t)nameOfs,(char)nameOfs);
             (*(uint8_t *)((uint8_t *)&(handle.seg))) = (char)name;
             handle.ofs = archEntry;
             (*(uint8_t *)((uint8_t *)&(handle.seg) + 1)) = (char)((uint)name >> 8);
-            ovr_stshFree(handle);
+            stshFree(handle);
             return;
           }
           if (((slot == 1) && (unitIndex < 0xf8)) &&
@@ -181,13 +181,13 @@ void __cdecl16far ovc39_textHalflingCastle(byte partyIndex)
             archEntry = ovc39_loadArchiveEntry(10);
             name = nameOfs;
             textPtr = ovc39_lordOrLady();
-            textPtr = ovr_stsprintf(msg,(char *)CONCAT22(archEntry,_SS),
+            textPtr = stsprintf(msg,(char *)CONCAT22(archEntry,_SS),
                                    (char *)CONCAT22(textPtr,name),(char)nameOfs);
-            ovr_drawString(textPtr,(uint16_t)nameOfs,(char)nameOfs);
+            drawString(textPtr,(uint16_t)nameOfs,(char)nameOfs);
             (*(uint8_t *)((uint8_t *)&(handle_00.seg))) = (char)name;
             handle_00.ofs = archEntry;
             (*(uint8_t *)((uint8_t *)&(handle_00.seg) + 1)) = (char)((uint)name >> 8);
-            ovr_stshFree(handle_00);
+            stshFree(handle_00);
             return;
           }
           if (((slot == 2) && (unitIndex < 0xf8)) &&
@@ -196,28 +196,28 @@ void __cdecl16far ovc39_textHalflingCastle(byte partyIndex)
             archEntry = ovc39_loadArchiveEntry(0xb);
             name = nameOfs;
             textPtr = ovc39_lordOrLady();
-            textPtr = ovr_stsprintf(msg,(char *)CONCAT22(archEntry,_SS),
+            textPtr = stsprintf(msg,(char *)CONCAT22(archEntry,_SS),
                                    (char *)CONCAT22(textPtr,name),(char)nameOfs);
-            ovr_drawString(textPtr,(uint16_t)nameOfs,(char)nameOfs);
+            drawString(textPtr,(uint16_t)nameOfs,(char)nameOfs);
             (*(uint8_t *)((uint8_t *)&(handle_01.seg))) = (char)name;
             handle_01.ofs = archEntry;
             (*(uint8_t *)((uint8_t *)&(handle_01.seg) + 1)) = (char)((uint)name >> 8);
-            ovr_stshFree(handle_01);
+            stshFree(handle_01);
             return;
           }
           if ((slot == 3) &&
-             (nearFlag = ovr_ovc45_compute4(seedAligned + rowOffset,GfxRndSeed2,(char)GfxRndSeed2),
+             (nearFlag = ovc45_compute4(seedAligned + rowOffset,GfxRndSeed2,(char)GfxRndSeed2),
              (char)nearFlag != '\0')) {
             archEntry = ovc39_loadArchiveEntry(0xc);
             name = nameOfs;
             textPtr = ovc39_lordOrLady();
-            textPtr = ovr_stsprintf(msg,(char *)CONCAT22(archEntry,_SS),
+            textPtr = stsprintf(msg,(char *)CONCAT22(archEntry,_SS),
                                    (char *)CONCAT22(textPtr,name),(char)nameOfs);
-            ovr_drawString(textPtr,(uint16_t)nameOfs,(char)nameOfs);
+            drawString(textPtr,(uint16_t)nameOfs,(char)nameOfs);
             (*(uint8_t *)((uint8_t *)&(handle_02.seg))) = (char)name;
             handle_02.ofs = archEntry;
             (*(uint8_t *)((uint8_t *)&(handle_02.seg) + 1)) = (char)((uint)name >> 8);
-            ovr_stshFree(handle_02);
+            stshFree(handle_02);
             return;
           }
           if (((slot == 4) && (unitIndex < 0xf8)) &&
@@ -226,13 +226,13 @@ void __cdecl16far ovc39_textHalflingCastle(byte partyIndex)
             archEntry = ovc39_loadArchiveEntry(0xd);
             name = nameOfs;
             textPtr = ovc39_lordOrLady();
-            textPtr = ovr_stsprintf(msg,(char *)CONCAT22(archEntry,_SS),
+            textPtr = stsprintf(msg,(char *)CONCAT22(archEntry,_SS),
                                    (char *)CONCAT22(textPtr,name),(char)nameOfs);
-            ovr_drawString(textPtr,(uint16_t)nameOfs,(char)nameOfs);
+            drawString(textPtr,(uint16_t)nameOfs,(char)nameOfs);
             (*(uint8_t *)((uint8_t *)&(handle_03.seg))) = (char)name;
             handle_03.ofs = archEntry;
             (*(uint8_t *)((uint8_t *)&(handle_03.seg) + 1)) = (char)((uint)name >> 8);
-            ovr_stshFree(handle_03);
+            stshFree(handle_03);
             return;
           }
         }
@@ -389,47 +389,47 @@ void __cdecl16far ovc39_textHalflingCastle(byte partyIndex)
       if ((housingLevel == 0) || (housingLevel < incomeLevel)) {
         if (incomeLevel == 0) {
           textPtr = ovc39_lordOrLady();
-          textPtr = ovr_stsprintf(msg,(char *)CONCAT22(msgFormat.ofs,_SS),
+          textPtr = stsprintf(msg,(char *)CONCAT22(msgFormat.ofs,_SS),
                                  (char *)CONCAT22(textPtr,msgFormat.seg),(char)nameOfs);
-          ovr_drawString(textPtr,(uint16_t)nameOfs,(char)nameOfs);
+          drawString(textPtr,(uint16_t)nameOfs,(char)nameOfs);
         }
         else {
           archEntry = ovc39_loadArchiveEntry(incomeLevel + 0x17);
           name = nameOfs;
           textPtr = ovc39_lordOrLady();
-          textPtr = ovr_stsprintf(msg,(char *)CONCAT22(archEntry,_SS),
+          textPtr = stsprintf(msg,(char *)CONCAT22(archEntry,_SS),
                                  (char *)CONCAT22(textPtr,name),(char)nameOfs);
-          ovr_drawString(textPtr,(uint16_t)nameOfs,(char)nameOfs);
+          drawString(textPtr,(uint16_t)nameOfs,(char)nameOfs);
           (*(uint8_t *)((uint8_t *)&(handle_06.seg))) = (char)name;
           handle_06.ofs = archEntry;
           (*(uint8_t *)((uint8_t *)&(handle_06.seg) + 1)) = (char)((uint)name >> 8);
-          ovr_stshFree(handle_06);
+          stshFree(handle_06);
         }
       }
       else {
         archEntry = ovc39_loadArchiveEntry(housingLevel + 0xd);
         name = nameOfs;
         textPtr = ovc39_lordOrLady();
-        textPtr = ovr_stsprintf(msg,(char *)CONCAT22(archEntry,_SS),
+        textPtr = stsprintf(msg,(char *)CONCAT22(archEntry,_SS),
                                (char *)CONCAT22(textPtr,name),(char)nameOfs);
-        ovr_drawString(textPtr,(uint16_t)nameOfs,(char)nameOfs);
+        drawString(textPtr,(uint16_t)nameOfs,(char)nameOfs);
         (*(uint8_t *)((uint8_t *)&(handle_05.seg))) = (char)name;
         handle_05.ofs = archEntry;
         (*(uint8_t *)((uint8_t *)&(handle_05.seg) + 1)) = (char)((uint)name >> 8);
-        ovr_stshFree(handle_05);
+        stshFree(handle_05);
       }
     }
     else {
       archEntry = ovc39_loadArchiveEntry(foodProdLevel + 0x12);
       name = nameOfs;
       textPtr = ovc39_lordOrLady();
-      textPtr = ovr_stsprintf(msg,(char *)CONCAT22(archEntry,_SS),
+      textPtr = stsprintf(msg,(char *)CONCAT22(archEntry,_SS),
                              (char *)CONCAT22(textPtr,name),(char)nameOfs);
-      ovr_drawString(textPtr,(uint16_t)nameOfs,(char)nameOfs);
+      drawString(textPtr,(uint16_t)nameOfs,(char)nameOfs);
       (*(uint8_t *)((uint8_t *)&(handle_04.seg))) = (char)name;
       handle_04.ofs = archEntry;
       (*(uint8_t *)((uint8_t *)&(handle_04.seg) + 1)) = (char)((uint)name >> 8);
-      ovr_stshFree(handle_04);
+      stshFree(handle_04);
     }
   }
   return;

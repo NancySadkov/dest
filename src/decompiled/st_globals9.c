@@ -86,7 +86,7 @@ uint16_t __setargv_SavedDS = 0x0000;
 /* Relocated: none of these exists in the original DGROUP, and in front of the game strings they pushed every string symbol ~1,700 bytes late. */
 extern char stshNamePool[];
 
-char *StshNames[544] = {
+char * far StshNames[544] = {
     stshNamePool + 0x0000, stshNamePool + 0x000B, stshNamePool + 0x0017, stshNamePool + 0x0024,
     stshNamePool + 0x0031, stshNamePool + 0x003E, stshNamePool + 0x004B, stshNamePool + 0x0057,
     stshNamePool + 0x0068, stshNamePool + 0x0075, stshNamePool + 0x007F, stshNamePool + 0x008C,

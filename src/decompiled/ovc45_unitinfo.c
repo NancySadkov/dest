@@ -68,7 +68,7 @@ uint __cdecl16far ovc45_findLowestSlot(int slotMin,int x,uint16_t y,uint *entity
   
   bestSlot = 0xff;
   for (i = 0; i < EntityCount; i = i + 1) {
-    alignedX = ovr_alignUp4((Entities)[i].base.x);
+    alignedX = alignUp4((Entities)[i].base.x);
     if (alignedX == x) {
       if (((((Entities)[i].base.y == y) &&
            (AgntGs[(uint)(Entities)[i].base.gindex].ai == '\0')) &&
@@ -111,13 +111,13 @@ ovc45_findEntityAt(uint16_t x,uint16_t y,uint *foundIndex,uint8_t *foundFlagOut,
   uint fallbackIdx;
 
   *foundFlagOut = 0;
-  alignedX = ovr_alignUp4(x);
+  alignedX = alignUp4(x);
   *foundIndex = 0xffff;
   selIdx = 0xffff;
   fallbackIdx = 0xffff;
   lastParty = 0xffff;
   for (entIdx = 0; entIdx < EntityCount; entIdx = entIdx + 1) {
-    entAlignedX = ovr_alignUp4((Entities)[entIdx].base.x);
+    entAlignedX = alignUp4((Entities)[entIdx].base.x);
     if (entAlignedX == alignedX) {
       entitiesOfs = (int)Entities;
       if (((entity_t *)entitiesOfs)[entIdx].base.y == y) {
@@ -194,7 +194,7 @@ uint16_t __cdecl16far ovc45_textChoosePartyBuild(uint16_t x,uint16_t y,int *enti
   uint8_t entityIndex;
   char choice;             /* the menu's answer */
   
-  x_00 = ovr_alignUp4(x);
+  x_00 = alignUp4(x);
   entityIndex = *entityIndexPtr;
   slotMin = 0xffff;
   for (count = 0; (int)count < 10; count = count + 1) {
@@ -212,10 +212,10 @@ uint16_t __cdecl16far ovc45_textChoosePartyBuild(uint16_t x,uint16_t y,int *enti
                      '\x01' << (*(byte near *)((int)&worldMenuLabels[9].ofs + 1 + clsOfs) & 0x1f));
   }
   else {
-    ovr_ovc22_className(*(byte *)((int)Entities + *entityIndexPtr * 0x37 + 0x1a),0);
+    ovc22_className(*(byte *)((int)Entities + *entityIndexPtr * 0x37 + 0x1a),0);
     sheetSlot = (uint16_t *)((uint)*(byte *)((int)Entities + *entityIndexPtr * 0x37 + 0x1a) * 4);
     hintSeg = _DS;
-    msgPtr = ovr_fmVsprintf((char *)(dgroupStrings_78E0 + 0x0),
+    msgPtr = fmVsprintf((char *)(dgroupStrings_78E0 + 0x0),
                             (char *)CONCAT22(sheetSlot[1],(char *)*sheetSlot));
     ansPtr = &menuItems;
     entries.seg = (uint16_t)_SS;
@@ -223,7 +223,7 @@ uint16_t __cdecl16far ovc45_textChoosePartyBuild(uint16_t x,uint16_t y,int *enti
     (*(uint8_t *)((uint8_t *)&(hint.seg))) = (char)hintSeg;
     hint.ofs = (uint16_t)msgPtr;
     (*(uint8_t *)((uint8_t *)&(hint.seg) + 1)) = (char)((uint)hintSeg >> 8);
-    ovr_ovc28_compute2(entries,count,hint,0,0);
+    ovc28_compute2(entries,count,hint,0,0);
     choice = (char)ansPtr;
     if ((char)ansPtr == '\0') {
       retWord = 0xff;
@@ -518,12 +518,12 @@ uint __cdecl16far ovc45_compute4(int x,uint16_t y,uint16_t arg3)
   byte extraout_AH;
   byte sizeHi;
   
-  flagVal = ovr_constr_checkPlacement(x,y,0);
+  flagVal = constr_checkPlacement(x,y,0);
   if ((flagVal & 0xff) == 0) {
     result = 0;
   }
   else {
-    recIdx = ovr_ovc23_findRecordAt(x,y,0);
+    recIdx = ovc23_findRecordAt(x,y,0);
     if (recIdx == 0xffff) {
       cellType = ovc45_getUnitType(x,y);
       if (CONCAT11(extraout_AH,cellType) == 0) {
@@ -575,7 +575,7 @@ uint __cdecl16far ovc45_compute5(void)
   byte extraout_AH;
   uint result;
   
-  leaderIdx = ovr_manage_findFirstLeader();
+  leaderIdx = manage_findFirstLeader();
   if (leaderIdx == 0xff) {
     result = (uint)extraout_AH << 8;
   }
@@ -696,7 +696,7 @@ ovc45_buildPlacementMessage
   far_t menu[5];
   byte codes[5];
 
-  colOfs = (byte)(x - (byte)((int)ovr_alignUp4(x) - 2));
+  colOfs = (byte)(x - (byte)((int)alignUp4(x) - 2));
   done = 0;
   do {
     party = ((byte far *)&Entities[entityIndex])[0x1a];
@@ -707,12 +707,12 @@ ovc45_buildPlacementMessage
 
     /* The image computes the copied name inside each branch (0x0dfe and 0x0e4e), not once. */
     if (BuildingTypes[bldType].description != (char far *)0) {
-      ovr_stsprintf((char far *)bigBuf,BuildingTypes[bldType].description,
-                    ovr_ovc15_copyTextCapitalized(BuildingTypes[bldType].name));
+      stsprintf((char far *)bigBuf,BuildingTypes[bldType].description,
+                    ovc15_copyTextCapitalized(BuildingTypes[bldType].name));
     }
     else {
-      ovr_stsprintf((char far *)bigBuf,(char far *)"%s:",
-                    ovr_ovc15_copyTextCapitalized(BuildingTypes[bldType].name));
+      stsprintf((char far *)bigBuf,(char far *)"%s:",
+                    ovc15_copyTextCapitalized(BuildingTypes[bldType].name));
     }
 
     count = 0;
@@ -738,7 +738,7 @@ ovc45_buildPlacementMessage
       if (ovc45_compute5() != 0) {
         rankIdx = (uint16_t)ovc45_compute5();
         /* GUESS: 0x4955 is an 8-byte-stride table of far rank names with no audit symbol. */
-        ovr_stsprintf((char far *)buf2,(char far *)(char *)(dgroupStrings_78E0 + 0x84),
+        stsprintf((char far *)buf2,(char far *)(char *)(dgroupStrings_78E0 + 0x84),
                       (char far *)MK_FP(*(uint16_t far *)MK_FP(_DS,0x4957 + rankIdx * 8),
                                         *(uint16_t far *)MK_FP(_DS,0x4955 + rankIdx * 8)));
         strcat(bigBuf,buf2);
@@ -751,13 +751,13 @@ ovc45_buildPlacementMessage
     }
     if ((BuildingTypes[bldType].flags3 & 0x80) != 0) {
       rankIdx = (uint16_t)(BuildingTypes[bldType].flags3 & 0x7f);
-      ovr_stsprintf((char far *)buf2,(char far *)(char *)(dgroupStrings_78E0 + 0xC9),
+      stsprintf((char far *)buf2,(char far *)(char *)(dgroupStrings_78E0 + 0xC9),
                     (char far *)MK_FP(*(uint16_t far *)MK_FP(_DS,0x4957 + rankIdx * 8),
                                       *(uint16_t far *)MK_FP(_DS,0x4955 + rankIdx * 8)));
       strcat(bigBuf,buf2);
     }
     else {
-      ovr_stsprintf((char far *)buf2,(char far *)(char *)(dgroupStrings_78E0 + 0xE1),
+      stsprintf((char far *)buf2,(char far *)(char *)(dgroupStrings_78E0 + 0xE1),
                     (uint16_t)BuildingTypes[bldType].flags3);
       strcat(bigBuf,buf2);
     }
@@ -772,7 +772,7 @@ ovc45_buildPlacementMessage
           (ovc45_compute4((int)(x - colOfs + 3),(int)y,0) != 0)) {
         goto width2;
       }
-      ovr_stsprintf((char far *)buf2,(char far *)(char *)(dgroupStrings_78E0 + 0xFF),
+      stsprintf((char far *)buf2,(char far *)(char *)(dgroupStrings_78E0 + 0xFF),
                     BuildingTypes[bldType].name);
       strcat(bigBuf,buf2);
       rejected = 1;
@@ -788,7 +788,7 @@ ovc45_buildPlacementMessage
         x = x - 1;
         goto land;
       }
-      ovr_stsprintf((char far *)buf2,(char far *)(char *)(dgroupStrings_78E0 + 0x11F),
+      stsprintf((char far *)buf2,(char far *)(char *)(dgroupStrings_78E0 + 0x11F),
                     BuildingTypes[bldType].name);
       strcat(bigBuf,buf2);
       rejected = 1;
@@ -804,12 +804,12 @@ ovc45_buildPlacementMessage
     if (!((BuildingTypes[bldType].kind == 2) ||
           (BuildingTypes[bldType].flags == 1) ||
           (BuildingTypes[bldType].flags == 2) ||
-          (ovr_attact_twoCellsClear(x,(int)y) != 0))) {
+          (attact_twoCellsClear(x,(int)y) != 0))) {
       strcpy(bigBuf,(char *)(dgroupStrings_78E0 + 0x15B));
       rejected = 1;
       goto menu;
     }
-    if ((ovr_constr_checkPlacement(x,(int)y) == 0) &&
+    if ((constr_checkPlacement(x,(int)y) == 0) &&
         ((BuildingTypes[bldType].flags2 & 0x20) == 0) &&
         (BuildingTypes[bldType].flags == 0)) {
       strcpy(bigBuf,(char *)(dgroupStrings_78E0 + 0x182));
@@ -820,17 +820,17 @@ ovc45_buildPlacementMessage
     /* The cost line: ovc45_compute9 writes the party's titled name into buf80 and returns its
        destination (its epilogue is `mov dx,[bp+8]; mov ax,[bp+6]`), and the image then passes that
        return value to the sprintf - i.e. buf80 itself. */
-    cnOfs = (uint16_t)ovr_ovc22_className(party,0);
+    cnOfs = (uint16_t)ovc22_className(party,0);
     asm mov cnSeg, dx;
     className = (char far *)MK_FP(cnSeg,cnOfs);
-    ovr_ovc45_compute9((char far *)buf80,sheet,(char far *)MK_FP(Font03.seg,Font03.ofs),0x55,3);
-    ovr_stsprintf((char far *)buf2,(char far *)(char *)(dgroupStrings_78E0 + 0x1AD),
+    ovc45_compute9((char far *)buf80,sheet,(char far *)MK_FP(Font03.seg,Font03.ofs),0x55,3);
+    stsprintf((char far *)buf2,(char far *)(char *)(dgroupStrings_78E0 + 0x1AD),
                   (char far *)buf80,className,(uint16_t)BuildingTypes[bldType].cost);
     strcat((char *)(bigBuf + strlen(bigBuf)),buf2);
 
   menu:
     if (!rejected) {
-      if ((ovr_constr_checkPlacement(x,(int)y) != 0) ||
+      if ((constr_checkPlacement(x,(int)y) != 0) ||
           ((BuildingTypes[bldType].flags2 & 0x20) != 0) ||
           (BuildingTypes[bldType].flags != 0)) {
         menu[count].seg = _DS;
@@ -855,7 +855,7 @@ ovc45_buildPlacementMessage
     count = count + 1;
 
     goldPartyIndex = party;
-    choice = (byte)ovr_ovc28_compute2((char far *)menu,count,(char far *)bigBuf);
+    choice = (byte)ovc28_compute2((char far *)menu,count,(char far *)bigBuf);
     goldPartyIndex = 0xff;
     code = 0;
     if (choice != 0) {
@@ -876,10 +876,10 @@ ovc45_buildPlacementMessage
       }
     place:
       if (GRecordCount >= 0x32) {
-        ovr_say((char far *)(char *)(dgroupStrings_78E0 + 0x231));
+        say((char far *)(char *)(dgroupStrings_78E0 + 0x231));
         TextBlitCycle = *(uint32_t far *)MK_FP(BDA_DailyTimeCounter.seg,
                                                BDA_DailyTimeCounter.ofs);
-        ovr_inputUpdate((long)(MessageDelay * 2 + 0x24));
+        inputUpdate((long)(MessageDelay * 2 + 0x24));
         break;
       }
       if (BuildingTypes[bldType].size == 2) {
@@ -896,25 +896,25 @@ ovc45_buildPlacementMessage
         x = x - colOfs;
       }
       if ((BuildingTypes[bldType].flags2 & 0x20) != 0) {
-        ovr_play_sfx(0x56,0);
+        play_sfx(0x56,0);
       }
       else {
-        ovr_play_sfx(0x4f,0);
+        play_sfx(0x4f,0);
       }
       ovc45_payFromGold(party,(uint)BuildingTypes[bldType].cost,0);
       /* GAP 0x1649: lcall 0x200,0x2a(sheet->buildType) -> the record type. */
       recType = (uint16_t)bldType;
-      ovr_createConstructionRecordFar(recType,(int)x,(int)y,(uint8_t far *)codes,party);
+      createConstructionRecordFar(recType,(int)x,(int)y,(uint8_t far *)codes,party);
       done = 1;
       break;
     noGold:
-      ovr_stsprintf((char far *)buf2,
+      stsprintf((char far *)buf2,
                     (char far *)(char *)(dgroupStrings_78E0 + 0x1F5),
                     (char far *)GLeaderSheets[party],BuildingTypes[bldType].name);
-      ovr_say((char far *)buf2);
+      say((char far *)buf2);
       TextBlitCycle = *(uint32_t far *)MK_FP(BDA_DailyTimeCounter.seg,
                                              BDA_DailyTimeCounter.ofs);
-      ovr_inputUpdate((long)(MessageDelay * 2 + 0x24));
+      inputUpdate((long)(MessageDelay * 2 + 0x24));
       break;
     case 2:
       /* GAP 0x1666: lcall 0x200,0x20(party) - no visible result; the loop rebuilds the message. */
@@ -957,7 +957,7 @@ uint __cdecl16far ovc45_randomForClass(int entityIndex)
     entityPtr = *(uint32_t *)((uint)AGNT_FIELD(&(Entities)[entityIndex], base.entity, 3) << 2);
     entityClass = *(char *)((int)entityPtr + 0x2f);
     if (entityClass == '\x04') {
-      randDraw = ovr_randBelow(5,0);
+      randDraw = randBelow(5,0);
       drawHi = (byte)(randDraw >> 8);
       if ((byte)randDraw < 4) {
         result = CONCAT11(drawHi,1);
@@ -967,7 +967,7 @@ uint __cdecl16far ovc45_randomForClass(int entityIndex)
       }
     }
     else if (entityClass == '\x05') {
-      randDraw = ovr_randBelow(3,0);
+      randDraw = randBelow(3,0);
       drawHi = (byte)(randDraw >> 8);
       if ((char)randDraw == '\0') {
         result = CONCAT11(drawHi,1);
@@ -977,7 +977,7 @@ uint __cdecl16far ovc45_randomForClass(int entityIndex)
       }
     }
     else {
-      randDraw = ovr_randBelow(4,0);
+      randDraw = randBelow(4,0);
       drawHi = (byte)(randDraw >> 8);
       if ((byte)randDraw < 2) {
         result = CONCAT11(drawHi,1);
@@ -1010,7 +1010,7 @@ ovc45_textDone(char foundFlag,byte bldType,int entityIndex,uint16_t x,uint16_t o
   uint8_t *menuBase;        /* &menuItems, the menu's far offset */
   uint8_t *labelBase;       /* &menuLabel, the label buffer's far offset */
   uint randRes;            /* ovc45_randomForClass(entityIndex) */
-  uint16_t randPick;       /* ovr_randBelow(0x10) */
+  uint16_t randPick;       /* randBelow(0x10) */
   uint16_t dsSeg;           /* _DS, the segment of the static building name */
   uint16_t nameSeg;         /* BuildingTypes[bldType].name's segment half */
   uint16_t choiceRes;       /* ovc45_textChoosePartyBuild's result */
@@ -1059,16 +1059,15 @@ ovc45_textDone(char foundFlag,byte bldType,int entityIndex,uint16_t x,uint16_t o
   didSpend = '\0';
   do {
     widthArg = 0x10;
-    msgPtr = ovr_ovc22_className(AGNT_FIELD(&(Entities)[entityIndex], base.entity, 3),0);
+    msgPtr = ovc22_className(AGNT_FIELD(&(Entities)[entityIndex], base.entity, 3),0);
     sheetSlot = (uint16_t *)((uint)AGNT_FIELD(&(Entities)[entityIndex], base.entity, 3) * 4);
     dsSeg = _DS;
     nameLen = ovc45_compute9((char far *)MK_FP(_SS,(uint16_t)&text),
                            (char far *)CONCAT22(*sheetSlot,_SS),
                            (char far *)CONCAT13((char)(Font03.ofs >> 8),
                                                 CONCAT12((char)Font03.ofs,sheetSlot[1])),0x55,3);
-    namePtr = ovr_ovc15_copyTextCapitalized
-                       ((char *)BLD_WORD(&BuildingTypes[bldType], name, 0),BLD_WORD(&BuildingTypes[bldType], name, 2),(char)nameLen,dsSeg,0,0,0,0);
-    msgPtr = ovr_fmVsprintf((char *)(dgroupStrings_78E0 + 0x26B),
+    namePtr = ovc15_copyTextCapitalized((char *)BLD_WORD(&BuildingTypes[bldType], name, 0),BLD_WORD(&BuildingTypes[bldType], name, 2),(char)nameLen,dsSeg,0,0,0,0);
+    msgPtr = fmVsprintf((char *)(dgroupStrings_78E0 + 0x26B),
                             (char *)CONCAT22(vsSeg,namePtr));
                             asm { mov vsSeg,dx };
     strcpy((char *)CONCAT22(_SS,&msg),
@@ -1083,7 +1082,7 @@ ovc45_textDone(char foundFlag,byte bldType,int entityIndex,uint16_t x,uint16_t o
     (*(uint8_t *)((uint8_t *)&(hint.seg))) = ssLo;
     hint.ofs = (uint16_t)&msg;
     (*(uint8_t *)((uint8_t *)&(hint.seg) + 1)) = ssHi;
-    ovr_ovc28_compute2(entries,menuIdx + 1,hint,0,0);
+    ovc28_compute2(entries,menuIdx + 1,hint,0,0);
     menuCode = (char)menuBase;
     goldPartyIndex = 0xff;
     if (menuCode != '\0') {
@@ -1092,40 +1091,36 @@ ovc45_textDone(char foundFlag,byte bldType,int entityIndex,uint16_t x,uint16_t o
     if (menuCode == '\x01') {
       randRes = ovc45_randomForClass(entityIndex);
       if ((randRes & 0xff) == 0) {
-        ovr_play_sfx(47,0,0);
-        ovr_say((char *)(char *)(dgroupStrings_78E0 + 0x2AE),0x10);
+        play_sfx(47,0,0);
+        say((char *)(char *)(dgroupStrings_78E0 + 0x2AE),0x10);
         partyIdx = AGNT_FIELD(&(Entities)[entityIndex], base.entity, 3);
-        ovr_createConstructionRecordFar
-                  (0,x_00,GfxRndSeed2,(uint8_t *)CONCAT22(outFlagSeg,outFlag),partyIdx,(char)diArg,(char)GfxRndSeed2,partyIdx,0);
+        createConstructionRecordFar(0,x_00,GfxRndSeed2,(uint8_t *)CONCAT22(outFlagSeg,outFlag),partyIdx,(char)diArg,(char)GfxRndSeed2,partyIdx,0);
       }
       else {
-        randPick = ovr_randBelow(0x10,0);
+        randPick = randBelow(0x10,0);
         if ((randPick & 0xff) == 0) {
-          ovr_play_sfx(42,0,0);
-          ovr_say((char *)(char *)(dgroupStrings_78E0 + 0x2C6),0x10);
+          play_sfx(42,0,0);
+          say((char *)(char *)(dgroupStrings_78E0 + 0x2C6),0x10);
           partyIdx = AGNT_FIELD(&(Entities)[entityIndex], base.entity, 3);
-          ovr_createConstructionRecordFar
-                    (0x72,x_00,GfxRndSeed2,(uint8_t *)CONCAT22(outFlagSeg,outFlag),partyIdx,(char)diArg,(char)GfxRndSeed2,partyIdx,0);
+          createConstructionRecordFar(0x72,x_00,GfxRndSeed2,(uint8_t *)CONCAT22(outFlagSeg,outFlag),partyIdx,(char)diArg,(char)GfxRndSeed2,partyIdx,0);
         }
         else {
-          randPick = ovr_randBelow(4,0);
+          randPick = randBelow(4,0);
           if ((char)randPick == '\0') {
-            ovr_play_sfx(43,0,0);
-            ovr_say((char *)(char *)(dgroupStrings_78E0 + 0x2F1),0x10);
+            play_sfx(43,0,0);
+            say((char *)(char *)(dgroupStrings_78E0 + 0x2F1),0x10);
             partyIdx = AGNT_FIELD(&(Entities)[entityIndex], base.entity, 3);
-            ovr_createConstructionRecordFar
-                      (0x71,x_00,GfxRndSeed2,(uint8_t *)CONCAT22(outFlagSeg,outFlag),partyIdx,(char)diArg,(char)GfxRndSeed2,partyIdx,0);
+            createConstructionRecordFar(0x71,x_00,GfxRndSeed2,(uint8_t *)CONCAT22(outFlagSeg,outFlag),partyIdx,(char)diArg,(char)GfxRndSeed2,partyIdx,0);
           }
           else {
-            ovr_play_sfx(42,0,0);
-            ovr_say((char *)(char *)(dgroupStrings_78E0 + 0x2D7),0x10);
+            play_sfx(42,0,0);
+            say((char *)(char *)(dgroupStrings_78E0 + 0x2D7),0x10);
             partyIdx = AGNT_FIELD(&(Entities)[entityIndex], base.entity, 3);
-            ovr_createConstructionRecordFar
-                      (0x70,x_00,GfxRndSeed2,(uint8_t *)CONCAT22(outFlagSeg,outFlag),partyIdx,(char)diArg,(char)GfxRndSeed2,partyIdx,0);
+            createConstructionRecordFar(0x70,x_00,GfxRndSeed2,(uint8_t *)CONCAT22(outFlagSeg,outFlag),partyIdx,(char)diArg,(char)GfxRndSeed2,partyIdx,0);
           }
         }
       }
-      ovr_inputUpdate((ulong)((uint)MessageDelay * 2 + 0x12));
+      inputUpdate((ulong)((uint)MessageDelay * 2 + 0x12));
       didSpend = '\x01';
     }
     else if (menuCode == '\x02') {
@@ -1135,7 +1130,7 @@ ovc45_textDone(char foundFlag,byte bldType,int entityIndex,uint16_t x,uint16_t o
       menuActions[0] = '$';
       fmtOfs = 0x77ba;
       nameSeg = BLD_WORD(&BuildingTypes[bldType], name, 2);
-      msgPtr = ovr_fmVsprintf((char *)(dgroupStrings_78E0 + 0x305),
+      msgPtr = fmVsprintf((char *)(dgroupStrings_78E0 + 0x305),
                               (char *)CONCAT13((char)((uint)nameSeg >> 8),
                                                CONCAT12((char)nameSeg,
                                                         BLD_WORD(&BuildingTypes[bldType], name, 0))));
@@ -1147,12 +1142,11 @@ ovc45_textDone(char foundFlag,byte bldType,int entityIndex,uint16_t x,uint16_t o
       (*(uint8_t *)((uint8_t *)&(hint_00.seg))) = (char)vsSeg;
       hint_00.ofs = (uint16_t)msgPtr;
       (*(uint8_t *)((uint8_t *)&(hint_00.seg) + 1)) = (char)((uint)vsSeg >> 8);
-      ovr_ovc28_compute2(entries_00,2,hint_00,0,0);
+      ovc28_compute2(entries_00,2,hint_00,0,0);
       menuCode = (char)labelBase;
       if (menuCode == '\x01') {
         partyIdx = AGNT_FIELD(&(Entities)[entityIndex], base.entity, 3);
-        ovr_createConstructionRecordFar
-                  (0,x_00,GfxRndSeed2,(uint8_t *)CONCAT22(outFlagSeg,outFlag),partyIdx,(char)diArg,(char)GfxRndSeed2,partyIdx,0);
+        createConstructionRecordFar(0,x_00,GfxRndSeed2,(uint8_t *)CONCAT22(outFlagSeg,outFlag),partyIdx,(char)diArg,(char)GfxRndSeed2,partyIdx,0);
       }
       didSpend = '\x01';
     }
@@ -1255,7 +1249,7 @@ ovc45_textDone2(char foundFlag,byte bldType,int entityIndex,uint16_t x,uint16_t 
   doneFlag = '\0';
   do {
     maxWidth = 0x10;
-    msgPtr = ovr_ovc22_className(AGNT_FIELD(&(Entities)[entityIndex], base.entity, 3),0);
+    msgPtr = ovc22_className(AGNT_FIELD(&(Entities)[entityIndex], base.entity, 3),0);
     classRec = (uint16_t *)((uint)AGNT_FIELD(&(Entities)[entityIndex], base.entity, 3) * 4);
     msgWidth = 0x7a;
     ptrSeg = classRec[1];
@@ -1263,9 +1257,8 @@ ovc45_textDone2(char foundFlag,byte bldType,int entityIndex,uint16_t x,uint16_t 
                            (char far *)CONCAT22(*classRec,_SS),
                            (char far *)CONCAT13((char)(Font03.ofs >> 8),
                                                 CONCAT12((char)Font03.ofs,ptrSeg)),0x55,3);
-    namePtr = ovr_ovc15_copyTextCapitalized
-                       ((char *)BLD_WORD(&BuildingTypes[bldType], name, 0),(char)BLD_WORD(&BuildingTypes[bldType], name, 2),costTenth,(char)compute9Res,msgWidth,0,0,0);
-    msgPtr = ovr_fmVsprintf((char *)(dgroupStrings_78E0 + 0x348)
+    namePtr = ovc15_copyTextCapitalized((char *)BLD_WORD(&BuildingTypes[bldType], name, 0),(char)BLD_WORD(&BuildingTypes[bldType], name, 2),costTenth,(char)compute9Res,msgWidth,0,0,0);
+    msgPtr = fmVsprintf((char *)(dgroupStrings_78E0 + 0x348)
                             ,(char *)CONCAT13((char)((uint)ptrSeg >> 8),CONCAT12((char)ptrSeg,namePtr))
                            );
                            asm { mov ptrSeg,dx };
@@ -1281,14 +1274,14 @@ ovc45_textDone2(char foundFlag,byte bldType,int entityIndex,uint16_t x,uint16_t 
     (*(uint8_t *)((uint8_t *)&(hint.seg))) = maxWidth;
     hint.ofs = (uint16_t)&msg;
     (*(uint8_t *)((uint8_t *)&(hint.seg) + 1)) = ssHiByte;
-    ovr_ovc28_compute2(entries,menuIdx + 1U,hint,(char)(menuIdx + 1U),0);
+    ovc28_compute2(entries,menuIdx + 1U,hint,(char)(menuIdx + 1U),0);
     menuPicked = (uint8_t)namePtr;
     goldPartyIndex = 0xff;
     if ((uint8_t)namePtr != 0x0) {
       menuPicked = actionCodes[((uint)namePtr & 0xff) - 1];
     }
     if (menuPicked == 0x1) {
-      ovr_play_sfx(86,0,0);
+      play_sfx(86,0,0);
       if (BuildingTypes[bldType].resource == '\0') {
         if (AgntGs[(uint)(Entities)[entityIndex].base.gindex].shortName[3] == '\x05') {
           bldIndex = bldType + 0x18;
@@ -1302,30 +1295,28 @@ ovc45_textDone2(char foundFlag,byte bldType,int entityIndex,uint16_t x,uint16_t 
       }
       savedExpinc = (uint)BuildingTypes[bldIndex].expinc;
       BuildingTypes[bldIndex].expinc = 1;
-      ovr_createConstructionRecord
-                (bldIndex,agnt,GfxRndSeed2,(uint8_t *)outFlag,(char)outFlagSeg,(char)agnt,
+      createConstructionRecord(bldIndex,agnt,GfxRndSeed2,(uint8_t *)outFlag,(char)outFlagSeg,(char)agnt,
                  (char)outFlag,(char)outFlagSeg,
                  CONCAT11((char)((uint)(entityIndex * 0x37) >> 8),
                           AGNT_FIELD(&(Entities)[entityIndex], base.entity, 3)),0);
       BuildingTypes[bldIndex].expinc = (undefined1)savedExpinc;
       actorIdx = AGNT_FIELD(&(Entities)[entityIndex], base.entity, 3);
-      popText = ovr_ovc22_textPOPULATION(bldIndex,actorIdx,(agnt_t far *)agnt,actorIdx,(char)GfxRndSeed2);
+      popText = ovc22_textPOPULATION(bldIndex,actorIdx,(agnt_t far *)agnt,actorIdx,(char)GfxRndSeed2);
       maxWidth = 0x10;
       partyIndex = *(char *)((int)&(Entities)[entityIndex].base.entity + 3);
-      incomeRes = ovr_ovc22_seasonalIncome(bldIndex,partyIndex,partyIndex,agnt,(char)GfxRndSeed2);
+      incomeRes = ovc22_seasonalIncome(bldIndex,partyIndex,partyIndex,agnt,(char)GfxRndSeed2);
       ovc45_compute6((uint16_t)popText);
-      msgPtr = ovr_fmVsprintf((char *)(dgroupStrings_78E0 + 0x392)
+      msgPtr = fmVsprintf((char *)(dgroupStrings_78E0 + 0x392)
                               ,(char *)CONCAT13((char)((uint)popText >> 8),
                                                 CONCAT12((char)popText,incomeRes)));
-      ovr_say(msgPtr,maxWidth);
-      ovr_inputUpdate((ulong)MessageDelay << 1);
+      say(msgPtr,maxWidth);
+      inputUpdate((ulong)MessageDelay << 1);
       doneFlag = '\x01';
     }
     else if (menuPicked == 0x2) {
-      ovr_play_sfx(48,0,0);
+      play_sfx(48,0,0);
       actorIdx = AGNT_FIELD(&(Entities)[entityIndex], base.entity, 3);
-      ovr_createConstructionRecordFar
-                (0,agnt,GfxRndSeed2,(uint8_t *)CONCAT22(outFlagSeg,outFlag),actorIdx,(char)diArg,
+      createConstructionRecordFar(0,agnt,GfxRndSeed2,(uint8_t *)CONCAT22(outFlagSeg,outFlag),actorIdx,(char)diArg,
                  (char)GfxRndSeed2,(char)outFlag,actorIdx);
       doneFlag = '\x01';
       partyIdx = AGNT_FIELD(&(Entities)[entityIndex], base.entity, 3);
@@ -1353,9 +1344,9 @@ ovc45_textDone2(char foundFlag,byte bldType,int entityIndex,uint16_t x,uint16_t 
         *(uint *)(sheetOfs + 0x56) = amountLo;
       }
       maxWidth = (undefined1)amountLo;
-      msgPtr = ovr_stsprintf((char *)&text);
-      ovr_say(msgPtr,maxWidth);
-      ovr_inputUpdate((ulong)MessageDelay << 1);
+      msgPtr = stsprintf((char *)&text);
+      say(msgPtr,maxWidth);
+      inputUpdate((ulong)MessageDelay << 1);
     }
     else if (menuPicked == 0x3) {
       ptrSeg = ovc45_textChoosePartyBuild(agnt,GfxRndSeed2,&entityIndex,(char)GfxRndSeed2);
@@ -1478,7 +1469,7 @@ bool __cdecl16far ovc45_showLandInfo(int screenX,uint16_t y)
   hitCode = video_pointInButton(screenX,y);
   hitButton = (char)hitCode != '\0';
   if (hitButton) {
-    ovr_land_info((byte)((screenX - 9U) / 0x30));
+    land_info((byte)((screenX - 9U) / 0x30));
   }
   return hitButton;
 }

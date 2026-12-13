@@ -38,7 +38,7 @@ uint16_t __cdecl16far ovc23_textAdlibNone(void)
   byte mapClass;
 
   flags = 0;
-  alignedX = (int)ovr_alignUp4((uint16_t)GfxRndSeed);
+  alignedX = (int)alignUp4((uint16_t)GfxRndSeed);
   for (i = 0; i < 4; i++) {
     flags = (uint16_t)(flags |
                        (((short (*)[148])GMapFlags)[GfxRndSeed2][alignedX + i - 2] & 0x3000));
@@ -108,8 +108,8 @@ uint16_t __cdecl16far ovc23_textAdlibNone(void)
   minLevel = 0xff;
   sameSfx = 0;
   for (col = -2; col <= 1; col++) {
-    idx = (int)ovr_ovc45_getUnitIndex(GfxRndSeed + col,GfxRndSeed2);
-    bldType = (byte)ovr_ovc45_getUnitType(GfxRndSeed + col,GfxRndSeed2);
+    idx = (int)ovc45_getUnitIndex(GfxRndSeed + col,GfxRndSeed2);
+    bldType = (byte)ovc45_getUnitType(GfxRndSeed + col,GfxRndSeed2);
     unitType = GUnits[idx].unitType;
     if ((idx >= 0xf8) && (unitType != 0xff)) {
       if (((GLeaderSheets[unitType])->faction == 0) &&
@@ -131,7 +131,7 @@ uint16_t __cdecl16far ovc23_textAdlibNone(void)
       if (CurSfxType3 == 0xff) {
         CurSfxType3 = sfx;
       }
-      else if (ovr_randBelow(2) == 0) {
+      else if (randBelow(2) == 0) {
         CurSfxType3 = sfx;
       }
     }
@@ -151,7 +151,7 @@ uint16_t __cdecl16far ovc23_textAdlibNone(void)
   }
   /* 0x03e5..0x0479: the map-flag class picks the cursor sound through the cs:0x47d table
      (0x400=0x80, 0x40d=0x83, 0x41a=GSeason?0x7a:0x76, 0x443=GSeason?0x7a:0x7d, 0x46c=0x7a). */
-  mapClass = (byte)ovr_constr_placementQuality(GfxRndSeed,GfxRndSeed2 + 1);
+  mapClass = (byte)constr_placementQuality(GfxRndSeed,GfxRndSeed2 + 1);
   switch ((uint16_t)mapClass) {
   case 0:
     CurSfxType3 = 0x80;
@@ -184,7 +184,7 @@ bool __cdecl16far ovc23_tickRecordsAt(uint16_t x,int y,char excluded,uint16_t ar
   uint i;
   bool found;
   
-  alignedX = ovr_alignUp4(x);
+  alignedX = alignUp4(x);
   found = 0;
   for (i = 0; i < GRecordCount; i = i + 1) {
     if ((((GRecords[i].y == y) && (GRecords[i].x <= alignedX + 1)) &&
@@ -216,8 +216,8 @@ bool __cdecl16far ovc23_isCursorAt(uint16_t x,int y)
   uint cellX;               /* alignUp4(x) */
   uint retVal;              /* alignUp4(GfxRndSeed), then the packed answer 0x??01 or 0 */
 
-  cellX = ovr_alignUp4(x);
-  retVal = ovr_alignUp4(GfxRndSeed);
+  cellX = alignUp4(x);
+  retVal = alignUp4(GfxRndSeed);
   if ((cellX == retVal) && (retVal = GfxRndSeed2, GfxRndSeed2 == y)) {
     retVal = CONCAT11((char)(GfxRndSeed2 >> 8),1);
   }
@@ -248,19 +248,19 @@ int __cdecl16far ovc23_shadeCornerBR(int x,int bldType)
   static char cornerTL[64];
   int minShade;
   
-  smoothTL = ovr_constr_sampleCorner(x,-1,(int *)&cornerTL,0,0);
-  smoothBL = ovr_constr_sampleCorner(x,0,(int *)&cornerBL,0,0);
+  smoothTL = constr_sampleCorner(x,-1,(int *)&cornerTL,0,0);
+  smoothBL = constr_sampleCorner(x,0,(int *)&cornerBL,0,0);
   if (*(byte *)((uint8_t *)&BuildingTypes[bldType] + 13) < 2) {
-    cornerSample = ovr_constr_sampleCorner(x + 1,-1,(int *)&cornerTR,0,0);
-    cornerSampleBR = ovr_constr_sampleCorner(x + 1,0,(int *)&cornerBR,0,0);
+    cornerSample = constr_sampleCorner(x + 1,-1,(int *)&cornerTR,0,0);
+    cornerSampleBR = constr_sampleCorner(x + 1,0,(int *)&cornerBR,0,0);
   }
   else if (*(byte *)((uint8_t *)&BuildingTypes[bldType] + 13) < 3) {
-    cornerSample = ovr_constr_sampleCorner(x + 2,-1,(int *)&cornerTR,0,0);
-    cornerSampleBR = ovr_constr_sampleCorner(x + 2,0,(int *)&cornerBR,0,0);
+    cornerSample = constr_sampleCorner(x + 2,-1,(int *)&cornerTR,0,0);
+    cornerSampleBR = constr_sampleCorner(x + 2,0,(int *)&cornerBR,0,0);
   }
   else {
-    cornerSample = ovr_constr_sampleCorner(x + 4,-1,(int *)&cornerTR,0,0);
-    cornerSampleBR = ovr_constr_sampleCorner(x + 4,0,(int *)&cornerBR,0,0);
+    cornerSample = constr_sampleCorner(x + 4,-1,(int *)&cornerTR,0,0);
+    cornerSampleBR = constr_sampleCorner(x + 4,0,(int *)&cornerBR,0,0);
   }
   shadeBias = (uint)cornerShadeBias[0];
   minShade = smoothBL + smoothTL + cornerSample + cornerSampleBR >> 2;
@@ -302,16 +302,16 @@ int __cdecl16far ovc23_shadeCornerBR2(int x,int step)
   int cornerSampleBL;
   
   if (step == 4) {
-    cornerSampleTL = ovr_constr_sampleCorner(x + 1,-1,(int *)&cornerTL,0,0);
-    cornerSampleBL = ovr_constr_sampleCorner(x + 1,0,(int *)&cornerBL,0,0);
-    cornerSampleTR = ovr_constr_sampleCorner(x + 2,-1,(int *)&cornerTR,0,0);
-    cornerSampleBR = ovr_constr_sampleCorner(x + 2,0,(int *)&cornerBR,0,0);
+    cornerSampleTL = constr_sampleCorner(x + 1,-1,(int *)&cornerTL,0,0);
+    cornerSampleBL = constr_sampleCorner(x + 1,0,(int *)&cornerBL,0,0);
+    cornerSampleTR = constr_sampleCorner(x + 2,-1,(int *)&cornerTR,0,0);
+    cornerSampleBR = constr_sampleCorner(x + 2,0,(int *)&cornerBR,0,0);
   }
   else {
-    cornerSampleTL = ovr_constr_sampleCorner(x,-1,(int *)&cornerTL,0,0);
-    cornerSampleBL = ovr_constr_sampleCorner(x,0,(int *)&cornerBL,0,0);
-    cornerSampleTR = ovr_constr_sampleCorner(x + step,-1,(int *)&cornerTR,0,0);
-    cornerSampleBR = ovr_constr_sampleCorner(x + step,0,(int *)&cornerBR,0,0);
+    cornerSampleTL = constr_sampleCorner(x,-1,(int *)&cornerTL,0,0);
+    cornerSampleBL = constr_sampleCorner(x,0,(int *)&cornerBL,0,0);
+    cornerSampleTR = constr_sampleCorner(x + step,-1,(int *)&cornerTR,0,0);
+    cornerSampleBR = constr_sampleCorner(x + step,0,(int *)&cornerBR,0,0);
   }
   result = cornerSampleBL + cornerSampleTL + cornerSampleTR + cornerSampleBR >> 2;
   minCorner = cornerSampleTR;
@@ -351,11 +351,11 @@ void __cdecl16far ovc23_textBuildThfres01Lbm(far_t dst)
     if (rowMapSquareEnd[0] <= sq) break;
     play_id = *(uint16_t *)(&mapSquareColumn[sq]);
     if ((-3 < (int)play_id) && ((int)play_id < 2)) {
-      hlRes = ovr_constr_setHighlightAtOffset(play_id,0,0);
+      hlRes = constr_setHighlightAtOffset(play_id,0,0);
       sprIdx = CONCAT11(extraout_AH,hlRes);
       if (((char *)0x28048)[sprIdx * 3 + *(int *)(sq * 2)] != '\0') {
         height = ovc23_shadeCornerBR(play_id,sprIdx);
-        ovr_animAdvance(play_id,((char *)0x28048)
+        animAdvance(play_id,((char *)0x28048)
                                 [sprIdx * 3 + *(int *)(sq * 2)],*(uint16_t *)(&mapSquareLeftX[sq]),
                         (uint)bandOrigin[0] - height,dst);
         drew = true;
@@ -382,7 +382,7 @@ void __cdecl16far ovc23_textBuildThfres01Lbm(far_t dst)
     sq = sq + 1;
   }
   if (drew) {
-    ovr_constr_drawSquare(dst.ofs,dst.seg,0);
+    constr_drawSquare(dst.ofs,dst.seg,0);
   }
   return;
 }
@@ -449,7 +449,7 @@ uint __cdecl16far ovc23_neighbourAllowsDir(int x,int y,byte dir)
   uint idx;
   byte bldType;
 
-  if ((char)ovr_attact_canPlaceUnit(x + *(char *)(dir + 0x885),
+  if ((char)attact_canPlaceUnit(x + *(char *)(dir + 0x885),
                                   y + *(char *)(dir + 0x889)) == '\0') {
     return 1;
   }
@@ -500,7 +500,7 @@ bool __cdecl16far ovc23_textConstructionAbandoned(int x,int y,byte dir)
   byte bldType;
   uint idx;
 
-  if ((char)ovr_attact_canPlaceUnit(x + *(char *)(dir + 0x885),
+  if ((char)attact_canPlaceUnit(x + *(char *)(dir + 0x885),
                                  y + *(char *)(dir + 0x889)) == '\0') {
     return false;
   }
@@ -594,7 +594,7 @@ void __cdecl16far ovc23_placeBuilding(int x,int y,byte bldType,uint8_t unitType)
   if ((BuildingTypes[cellBldType].flags2 & 4) != 0) {
     strongholdCheckPending = 1;
   }
-  newUnitIdx = ovr_ovc18_placeRandomUnit(x,y,bldType,unitType,0,0);
+  newUnitIdx = ovc18_placeRandomUnit(x,y,bldType,unitType,0,0);
   if ((BuildingTypes[bldType].flags & 2) == 2) {
     ovc23_setCursorFlag(x,y);
   }
@@ -674,7 +674,7 @@ void __cdecl16far ovc23_placeBuilding(int x,int y,byte bldType,uint8_t unitType)
       ovc23_drownUnitsAt(x,y);
     }
     if (BuildingTypes[cellBldType].flags == '\x04') {
-      cellType = ovr_ovc45_getUnitType(x + -1,y);
+      cellType = ovc45_getUnitType(x + -1,y);
       if ((cellType == 0) && (((GUnits)[unitIdx].flags & 8) != 0)) {
         ovc23_setCursorFlag(x + -1,y);
         ovc23_drownUnitsAt(x - 1,y);
@@ -682,7 +682,7 @@ void __cdecl16far ovc23_placeBuilding(int x,int y,byte bldType,uint8_t unitType)
         ovc23_rebuildDirectionFlags(x + -1,y + 1);
         ovc23_rebuildDirectionFlags(x + -2,y);
       }
-      cellType = ovr_ovc45_getUnitType(x + 1,y);
+      cellType = ovc45_getUnitType(x + 1,y);
       if ((cellType == 0) && (((GUnits)[unitIdx].flags & 0x10) != 0))
       {
         ovc23_setCursorFlag(x + 1,y);
@@ -693,7 +693,7 @@ void __cdecl16far ovc23_placeBuilding(int x,int y,byte bldType,uint8_t unitType)
       }
     }
     else if (BuildingTypes[cellBldType].flags == '\b') {
-      cellType = ovr_ovc45_getUnitType(x,y + -1);
+      cellType = ovc45_getUnitType(x,y + -1);
       if ((cellType == 0) && (((GUnits)[unitIdx].flags & 8) != 0)) {
         ovc23_setCursorFlag(x,y + -1);
         ovc23_drownUnitsAt(x,y - 1);
@@ -701,7 +701,7 @@ void __cdecl16far ovc23_placeBuilding(int x,int y,byte bldType,uint8_t unitType)
         ovc23_rebuildDirectionFlags(x + 1,y + -1);
         ovc23_rebuildDirectionFlags(x,y + -2);
       }
-      cellType = ovr_ovc45_getUnitType(x,y + 1);
+      cellType = ovc45_getUnitType(x,y + 1);
       if ((cellType == 0) && (((GUnits)[unitIdx].flags & 0x10) != 0))
       {
         ovc23_setCursorFlag(x,y + 1);
@@ -723,7 +723,7 @@ void __cdecl16far ovc23_placeBuilding(int x,int y,byte bldType,uint8_t unitType)
   }
   if ((BuildingTypes[bldType].sight != 0) || (BuildingTypes[cellBldType].sight != 0))
   {
-    ovr_unit_markVisibility();
+    unit_markVisibility();
   }
   return;
 }
@@ -790,7 +790,7 @@ createConstructionRecord(byte bldType,int x,int y,uint8_t *outFlag,char partyInd
   largeRes = ovc23_isLargeBuilding(x,y);
   if ((char)largeRes != '\0') {
     ovc23_placeBuilding(x + -1,y,0,actorIdx);
-    battleRes = ovr_ovc22_isOnScreenRow((byte)x - 1,(byte)y);
+    battleRes = ovc22_isOnScreenRow((byte)x - 1,(byte)y);
     if ((char)battleRes != '\0') {
       *outFlag = 1;
     }
@@ -798,7 +798,7 @@ createConstructionRecord(byte bldType,int x,int y,uint8_t *outFlag,char partyInd
   for (recIdx = 1; (int)recIdx < (int)(uint)BuildingTypes[bldType].size;
       recIdx = recIdx + 1) {
     ovc23_placeBuilding(x + recIdx,y,0,actorIdx);
-    battleRes = ovr_ovc22_isOnScreenRow((byte)x + (char)recIdx,(byte)y);
+    battleRes = ovc22_isOnScreenRow((byte)x + (char)recIdx,(byte)y);
     if ((char)battleRes != '\0') {
       *outFlag = 1;
     }
@@ -808,8 +808,7 @@ createConstructionRecord(byte bldType,int x,int y,uint8_t *outFlag,char partyInd
       bestAge = 0;
       bestIdx = 0xffff;
       for (recIdx = 0; recIdx < GRecordCount; recIdx = recIdx + 1) {
-        battleRes2 = ovr_ovc22_isOnScreenRow
-                          (GREC_FIELD(&GRecords[recIdx], x, 0),GREC_FIELD(&GRecords[recIdx], y, 0));
+        battleRes2 = ovc22_isOnScreenRow(GREC_FIELD(&GRecords[recIdx], x, 0),GREC_FIELD(&GRecords[recIdx], y, 0));
         if (((battleRes2 & 0xff) == 0) && (bestAge <= (uint)(GameTick - GRecords[recIdx].tick)))
         {
           bestAge = GameTick - GRecords[recIdx].tick;
@@ -887,7 +886,7 @@ createConstructionRecord(byte bldType,int x,int y,uint8_t *outFlag,char partyInd
       *(undefined1 *)((uint8_t *)&GRecords[GRecordCount] + 7) = BuildingTypes[bldType].size;
       if (flagArg != '\0') {
         ovc23_placeBuilding(x,y,0,actorIdx);
-        battleRes = ovr_ovc22_isOnScreenRow((byte)x,(byte)y);
+        battleRes = ovc22_isOnScreenRow((byte)x,(byte)y);
         if ((char)battleRes != '\0') {
           *outFlag = 1;
         }
@@ -903,7 +902,7 @@ createConstructionRecord(byte bldType,int x,int y,uint8_t *outFlag,char partyInd
   }
   else {
     ovc23_placeBuilding(x,y,bldType,actorIdx);
-    battleRes = ovr_ovc22_isOnScreenRow((byte)x,(byte)y);
+    battleRes = ovc22_isOnScreenRow((byte)x,(byte)y);
     if ((char)battleRes != '\0') {
       *outFlag = 1;
     }
@@ -993,16 +992,16 @@ void __cdecl16far ovc23_drawBuildingFrame(int x,int y,int recordIndex,brect_t *r
           animPhase = (buildTimer + GfxRndSeed2) % 0xe;
           gfx_01.seg = ((uint16_t *)&tmstrsSprites6Seg)[animPhase * 2];
           gfx_01.ofs = ((uint16_t *)&tmstrsSprites6Ofs)[animPhase * 2];
-          ovr_blitGfxRect(gfx_01,arg04 + 0xe,curY + 0x8b,(brect_t *)recordIndex,typeByte,true,1,0,0,0,0,0);
+          blitGfxRect(gfx_01,arg04 + 0xe,curY + 0x8b,(brect_t *)recordIndex,typeByte,true,1,0,0,0,0,0);
         }
         gfx_02.seg = gfxSeg;
         gfx_02.ofs = gfxOfs;
-        ovr_blitGfxRect(gfx_02,x_00,y_00,(brect_t *)recordIndex,typeByte,true,0,0,0,0,0,0);
+        blitGfxRect(gfx_02,x_00,y_00,(brect_t *)recordIndex,typeByte,true,0,0,0,0,0,0);
         if ((buildTimer + spanLeft + GfxRndSeed2 + x_00 & 0x1f) < 0x11) {
           animPhase = buildTimer + spanLeft + GfxRndSeed2 + x_00 & 0x1f;
           gfx_03.seg = ((uint16_t *)&tmstrsSprites5Seg)[animPhase * 2];
           gfx_03.ofs = ((uint16_t *)&tmstrsSprites5Ofs)[animPhase * 2];
-          ovr_blitGfxRect(gfx_03,x_00 + ((uint)*(byte *)((buildTimer + spanLeft + GfxRndSeed2 + x_00 >> 5
+          blitGfxRect(gfx_03,x_00 + ((uint)*(byte *)((buildTimer + spanLeft + GfxRndSeed2 + x_00 >> 5
                                                          ) + spanLeft + GfxRndSeed2 & 0xff) * 0x50)
                                         / 0x100,curY + 0x66,(brect_t *)recordIndex,typeByte,true,0,0,0,0,0,0);
         }
@@ -1010,34 +1009,34 @@ void __cdecl16far ovc23_drawBuildingFrame(int x,int y,int recordIndex,brect_t *r
           animPhase = ((buildTimer + spanLeft) - GfxRndSeed2) - x_00 & 0xf;
           gfx_04.seg = ((uint16_t *)&tmstrsSprites4Seg)[animPhase * 2];
           gfx_04.ofs = ((uint16_t *)&tmstrsSprites4Ofs)[animPhase * 2];
-          ovr_blitGfxRect(gfx_04,x_00 + ((uint)*(byte *)((((((buildTimer + spanLeft) - GfxRndSeed2) -
+          blitGfxRect(gfx_04,x_00 + ((uint)*(byte *)((((((buildTimer + spanLeft) - GfxRndSeed2) -
                                                             x_00 >> 4) + spanLeft) - GfxRndSeed2) +
                                                          0xe & 0xff) * 0x50) / 0x100,curY + 0x66,(brect_t *)recordIndex,typeByte,true,0,0,0,0,0,0);
         }
         animPhase = (buildTimer + 5) % 7;
         gfx_05.seg = ((uint16_t *)&tmstrsSprites3Seg)[animPhase * 2];
         gfx_05.ofs = ((uint16_t *)&tmstrsSprites3Ofs)[animPhase * 2];
-        ovr_blitGfxRect(gfx_05,arg04 + 9,curY + 0x62,(brect_t *)recordIndex,typeByte,true,0,0,0,0,0,0);
+        blitGfxRect(gfx_05,arg04 + 9,curY + 0x62,(brect_t *)recordIndex,typeByte,true,0,0,0,0,0,0);
         gfx_06.seg = ((uint16_t *)&tmstrsSprites3Seg)[(buildTimer % 7) * 2];
         gfx_06.ofs = ((uint16_t *)&tmstrsSprites3Ofs)[(buildTimer % 7) * 2];
-        ovr_blitGfxRect(gfx_06,arg04 + 0xd,curY + 0x62,(brect_t *)recordIndex,typeByte,true,0,0,0,0,0,0);
+        blitGfxRect(gfx_06,arg04 + 0xd,curY + 0x62,(brect_t *)recordIndex,typeByte,true,0,0,0,0,0,0);
         animPhase = (buildTimer + 2) % 7;
         gfx_07.seg = ((uint16_t *)&tmstrsSprites3Seg)[animPhase * 2];
         gfx_07.ofs = ((uint16_t *)&tmstrsSprites3Ofs)[animPhase * 2];
-        ovr_blitGfxRect(gfx_07,arg04 + 0x31,curY + 0x62,(brect_t *)recordIndex,typeByte,true,0,0,0,0,0,0);
+        blitGfxRect(gfx_07,arg04 + 0x31,curY + 0x62,(brect_t *)recordIndex,typeByte,true,0,0,0,0,0,0);
         animPhase = buildTimer + 3 & 7;
         gfx_08.seg = ((uint16_t *)&tmstrsSprites2Seg)[animPhase * 2];
         gfx_08.ofs = ((uint16_t *)&tmstrsSprites2Ofs)[animPhase * 2];
-        ovr_blitGfxRect(gfx_08,arg04 + 0x45,curY + 0x62,(brect_t *)recordIndex,typeByte,true,0,0,0,0,0,0);
+        blitGfxRect(gfx_08,arg04 + 0x45,curY + 0x62,(brect_t *)recordIndex,typeByte,true,0,0,0,0,0,0);
         gfx_09.seg = ((uint16_t *)&tmstrsSprites2Seg)[(buildTimer & 7) * 2];
         gfx_09.ofs = ((uint16_t *)&tmstrsSprites2Ofs)[(buildTimer & 7) * 2];
-        ovr_blitGfxRect(gfx_09,arg04 + 0x3b,curY + 0x62,(brect_t *)recordIndex,typeByte,true,0,0,0,0,0,0);
+        blitGfxRect(gfx_09,arg04 + 0x3b,curY + 0x62,(brect_t *)recordIndex,typeByte,true,0,0,0,0,0,0);
         gfx_10.seg = ((uint16_t *)&tmstrsSprites1Seg)[(buildTimer % 5) * 2];
         gfx_10.ofs = ((uint16_t *)&tmstrsSprites1Ofs)[(buildTimer % 5) * 2];
-        ovr_blitGfxRect(gfx_10,arg04 + 0x27,curY + 0x62,(brect_t *)recordIndex,typeByte,true,0,0,0,0,0,0);
+        blitGfxRect(gfx_10,arg04 + 0x27,curY + 0x62,(brect_t *)recordIndex,typeByte,true,0,0,0,0,0,0);
         gfx_11.seg = ((uint16_t *)&tmstrsSprites1Seg)[(buildTimer % 5) * 2];
         gfx_11.ofs = ((uint16_t *)&tmstrsSprites1Ofs)[(buildTimer % 5) * 2];
-        ovr_blitGfxRect(gfx_11,arg04 + 0x3f,curY + 0x62,(brect_t *)recordIndex,typeByte,true,0,0,0,0,0,0);
+        blitGfxRect(gfx_11,arg04 + 0x3f,curY + 0x62,(brect_t *)recordIndex,typeByte,true,0,0,0,0,0,0);
         curY = y_00;
       }
       else {
@@ -1051,7 +1050,7 @@ void __cdecl16far ovc23_drawBuildingFrame(int x,int y,int recordIndex,brect_t *r
         }
         gfx_00.seg = gfxSeg;
         gfx_00.ofs = gfxOfs;
-        ovr_blitGfxRect(gfx_00,x_00,y_00,(brect_t *)recordIndex,typeByte,true,0,0,0,0,0,0);
+        blitGfxRect(gfx_00,x_00,y_00,(brect_t *)recordIndex,typeByte,true,0,0,0,0,0,0);
         curY = y_00;
       }
     }
@@ -1066,7 +1065,7 @@ void __cdecl16far ovc23_drawBuildingFrame(int x,int y,int recordIndex,brect_t *r
       }
       gfx.seg = gfxSeg;
       gfx.ofs = gfxOfs;
-      ovr_blitGfxRect(gfx,x_00,y_00,(brect_t *)recordIndex,typeByte,true,0,0,0,0,0,0);
+      blitGfxRect(gfx,x_00,y_00,(brect_t *)recordIndex,typeByte,true,0,0,0,0,0,0);
       curY = y_00;
     }
   }
@@ -1137,16 +1136,16 @@ void __cdecl16far ovc23_drawBuildingFrame2(int x,int y,int recordIndex,brect_t *
             animPhase = (buildTimer + GfxRndSeed2) % 0xe;
             gfx_01.seg = ((uint16_t *)&tmstrsSprites6Seg)[animPhase * 2];
             gfx_01.ofs = ((uint16_t *)&tmstrsSprites6Ofs)[animPhase * 2];
-            ovr_blitGfxRect(gfx_01,xOfs + 0xe,yBase + 0x22,(brect_t *)recordIndex,type_00,true,1,0,0,0,0,0);
+            blitGfxRect(gfx_01,xOfs + 0xe,yBase + 0x22,(brect_t *)recordIndex,type_00,true,1,0,0,0,0,0);
           }
           gfx_02.seg = spriteSeg;
           gfx_02.ofs = spriteOfs;
-          ovr_blitGfxRect(gfx_02,x_00,y_00,(brect_t *)recordIndex,type_00,true,0,0,0,0,0,0);
+          blitGfxRect(gfx_02,x_00,y_00,(brect_t *)recordIndex,type_00,true,0,0,0,0,0,0);
           if ((buildTimer + spanLeft + GfxRndSeed2 + x_00 & 0x1f) < 0x11) {
             animPhase = buildTimer + spanLeft + GfxRndSeed2 + x_00 & 0x1f;
             gfx_03.seg = ((uint16_t *)&tmstrsSprites5Seg)[animPhase * 2];
             gfx_03.ofs = ((uint16_t *)&tmstrsSprites5Ofs)[animPhase * 2];
-            ovr_blitGfxRect(gfx_03,x_00 + ((int)((uint)*(byte *)((buildTimer + spanLeft + GfxRndSeed2 +
+            blitGfxRect(gfx_03,x_00 + ((int)((uint)*(byte *)((buildTimer + spanLeft + GfxRndSeed2 +
                                                                   x_00 >> 5) + spanLeft +
                                                                  GfxRndSeed2 & 0xff) * 0x25) >> 8) +
                                    3,yBase + 0x10,(brect_t *)recordIndex,type_00,true,0,0,0,0,0,0);
@@ -1155,7 +1154,7 @@ void __cdecl16far ovc23_drawBuildingFrame2(int x,int y,int recordIndex,brect_t *
             animPhase = ((buildTimer + spanLeft) - GfxRndSeed2) - x_00 & 0xf;
             gfx_04.seg = ((uint16_t *)&tmstrsSprites4Seg)[animPhase * 2];
             gfx_04.ofs = ((uint16_t *)&tmstrsSprites4Ofs)[animPhase * 2];
-            ovr_blitGfxRect(gfx_04,x_00 + ((int)((uint)*(byte *)((((((buildTimer + spanLeft) -
+            blitGfxRect(gfx_04,x_00 + ((int)((uint)*(byte *)((((((buildTimer + spanLeft) -
                                                                     GfxRndSeed2) - x_00 >> 4) +
                                                                   spanLeft) - GfxRndSeed2) + 0xe &
                                                                 0xff) * 0x25) >> 8) + 3,yBase + 0x10,(brect_t *)recordIndex,type_00,true,0,0,0,0,0,0);
@@ -1163,27 +1162,27 @@ void __cdecl16far ovc23_drawBuildingFrame2(int x,int y,int recordIndex,brect_t *
           animPhase = (buildTimer + 5) % 7;
           gfx_05.seg = ((uint16_t *)&tmstrsSprites3Seg)[animPhase * 2];
           gfx_05.ofs = ((uint16_t *)&tmstrsSprites3Ofs)[animPhase * 2];
-          ovr_blitGfxRect(gfx_05,xOfs + 4,yBase + 0xd,(brect_t *)recordIndex,type_00,true,0,0,0,0,0,0);
+          blitGfxRect(gfx_05,xOfs + 4,yBase + 0xd,(brect_t *)recordIndex,type_00,true,0,0,0,0,0,0);
           gfx_06.seg = ((uint16_t *)&tmstrsSprites3Seg)[(buildTimer % 7) * 2];
           gfx_06.ofs = ((uint16_t *)&tmstrsSprites3Ofs)[(buildTimer % 7) * 2];
-          ovr_blitGfxRect(gfx_06,xOfs + 6,yBase + 0xd,(brect_t *)recordIndex,type_00,true,0,0,0,0,0,0);
+          blitGfxRect(gfx_06,xOfs + 6,yBase + 0xd,(brect_t *)recordIndex,type_00,true,0,0,0,0,0,0);
           animPhase = (buildTimer + 2) % 7;
           gfx_07.seg = ((uint16_t *)&tmstrsSprites3Seg)[animPhase * 2];
           gfx_07.ofs = ((uint16_t *)&tmstrsSprites3Ofs)[animPhase * 2];
-          ovr_blitGfxRect(gfx_07,xOfs + 0x18,yBase + 0xd,(brect_t *)recordIndex,type_00,true,0,0,0,0,0,0);
+          blitGfxRect(gfx_07,xOfs + 0x18,yBase + 0xd,(brect_t *)recordIndex,type_00,true,0,0,0,0,0,0);
           animPhase = buildTimer + 3 & 7;
           gfx_08.seg = ((uint16_t *)&tmstrsSprites2Seg)[animPhase * 2];
           gfx_08.ofs = ((uint16_t *)&tmstrsSprites2Ofs)[animPhase * 2];
-          ovr_blitGfxRect(gfx_08,xOfs + 0x22,yBase + 0xd,(brect_t *)recordIndex,type_00,true,0,0,0,0,0,0);
+          blitGfxRect(gfx_08,xOfs + 0x22,yBase + 0xd,(brect_t *)recordIndex,type_00,true,0,0,0,0,0,0);
           gfx_09.seg = ((uint16_t *)&tmstrsSprites2Seg)[(buildTimer & 7) * 2];
           gfx_09.ofs = ((uint16_t *)&tmstrsSprites2Ofs)[(buildTimer & 7) * 2];
-          ovr_blitGfxRect(gfx_09,xOfs + 0x1d,yBase + 0xd,(brect_t *)recordIndex,type_00,true,0,0,0,0,0,0);
+          blitGfxRect(gfx_09,xOfs + 0x1d,yBase + 0xd,(brect_t *)recordIndex,type_00,true,0,0,0,0,0,0);
           gfx_10.seg = ((uint16_t *)&tmstrsSprites1Seg)[(buildTimer % 5) * 2];
           gfx_10.ofs = ((uint16_t *)&tmstrsSprites1Ofs)[(buildTimer % 5) * 2];
-          ovr_blitGfxRect(gfx_10,xOfs + 0x13,yBase + 0xd,(brect_t *)recordIndex,type_00,true,0,0,0,0,0,0);
+          blitGfxRect(gfx_10,xOfs + 0x13,yBase + 0xd,(brect_t *)recordIndex,type_00,true,0,0,0,0,0,0);
           gfx_11.seg = ((uint16_t *)&tmstrsSprites1Seg)[(buildTimer % 5) * 2];
           gfx_11.ofs = ((uint16_t *)&tmstrsSprites1Ofs)[(buildTimer % 5) * 2];
-          ovr_blitGfxRect(gfx_11,xOfs + 0x1f,yBase + 0xd,(brect_t *)recordIndex,type_00,true,0,0,0,0,0,0);
+          blitGfxRect(gfx_11,xOfs + 0x1f,yBase + 0xd,(brect_t *)recordIndex,type_00,true,0,0,0,0,0,0);
           yBase = y_00;
         }
         else {
@@ -1197,7 +1196,7 @@ void __cdecl16far ovc23_drawBuildingFrame2(int x,int y,int recordIndex,brect_t *
           }
           gfx_00.seg = gfxSeg;
           gfx_00.ofs = gfxOfs;
-          ovr_blitGfxRect(gfx_00,x_00,y_00,(brect_t *)recordIndex,type_00,true,0,0,0,0,0,0);
+          blitGfxRect(gfx_00,x_00,y_00,(brect_t *)recordIndex,type_00,true,0,0,0,0,0,0);
           yBase = y_00;
         }
       }
@@ -1212,7 +1211,7 @@ void __cdecl16far ovc23_drawBuildingFrame2(int x,int y,int recordIndex,brect_t *
         }
         gfx.seg = gfxSeg;
         gfx.ofs = gfxOfs;
-        ovr_blitGfxRect(gfx,x_00,y_00,(brect_t *)recordIndex,type_00,true,0,0,0,0,0,0);
+        blitGfxRect(gfx,x_00,y_00,(brect_t *)recordIndex,type_00,true,0,0,0,0,0,0);
         yBase = y_00;
       }
     }
@@ -1277,7 +1276,7 @@ void __cdecl16far ovc23_abandonConstruction(int recordIndex)
            acc |= word[GMapFlags + y*0x128 + (x+b)*2 - 4] & 0x3000
        if ((kind & 3) == 1 && acc == mask2 &&
            ovc24_textArena(x, y, sheet[0x3f]) == 0) {     ; 0x4A896..0x4A8C9
-           if (ovc23_isCursorAt(x, y)) ovr_say("Construction abandoned.");
+           if (ovc23_isCursorAt(x, y)) say("Construction abandoned.");
   if (idx + 1 < GRecordCount) fmemmove(record, record + 1, (GRecordCount - idx) * 0x13);
            GRecordCount--;
            ovc23_textAdlibNone();                        ; push cs / call, no arguments
@@ -1307,7 +1306,7 @@ void __cdecl16far ovc23_abandonConstruction(int recordIndex)
   party = GRecords[recordIndex].party;
   sheetRef = *(uint32_t *)((uint)party << 2);
   if (*(char *)((int)sheetRef + 0x3f) == '\0') {
-    x = ovr_alignUp4(GRecords[recordIndex].x);
+    x = alignUp4(GRecords[recordIndex].x);
     y = GRecords[recordIndex].y;
     mask1 = 0x1000 << (*(byte *)((int)sheetRef + 0x3f) & 0x1f);
     mask2 = 0x1000 << ((*(byte *)((int)sheetRef + 0x3f) ^ 1) & 0x1f);
@@ -1316,9 +1315,9 @@ void __cdecl16far ovc23_abandonConstruction(int recordIndex)
       acc = acc | ((short (*) [60] [148])GMapFlags)[-1][y + 0x3b][x + b + 0x92] & 0x3000U;
     }
     if (((GRecords[recordIndex].kind & 3) == 1) && (acc == mask2) &&
-        (ovr_ovc24_textArena(x,y,*(char *)((int)sheetRef + 0x3f)) == 0)) {
+        (ovc24_textArena(x,y,*(char *)((int)sheetRef + 0x3f)) == 0)) {
       if ((char)ovc23_isCursorAt(x,y) != '\0') {
-        ovr_say((char *)(char *)(dgroupStrings_564D + 0x0),0x2410);
+        say((char *)(char *)(dgroupStrings_564D + 0x0),0x2410);
       }
       if (recordIndex + 1U < GRecordCount) {
         _fmemmove((char *)CONCAT22(_DS,(char *)&GREC_FIELD(&GRecords[recordIndex], buildTimer, 0)),
@@ -1372,14 +1371,14 @@ uint __cdecl16far ovc23_compute1(int x,int y,byte bldType,uint8_t unitType)
     result = 0;
   }
   else if (bldFlags == '\x01') {
-    neighbourType = ovr_ovc45_getUnitType(x,y + -1);
+    neighbourType = ovc45_getUnitType(x,y + -1);
     if (BuildingTypes[neighbourType].flags == '\x02') {
       ovc23_placeBuilding(x,y,bldType + 2,unitType);
     }
     else {
       ovc23_placeBuilding(x,y,bldType,unitType);
     }
-    neighbourType = ovr_ovc45_getUnitType(x + -1,y);
+    neighbourType = ovc45_getUnitType(x + -1,y);
     if (BuildingTypes[neighbourType].flags == '\x02') {
       stepCoord = x + -1;
       ovc23_placeBuilding(stepCoord,y,neighbourType + 1,unitType);
@@ -1387,14 +1386,14 @@ uint __cdecl16far ovc23_compute1(int x,int y,byte bldType,uint8_t unitType)
     result = CONCAT11((char)((uint)stepCoord >> 8),1);
   }
   else if (bldFlags == '\x02') {
-    neighbourType = ovr_ovc45_getUnitType(x + 1,y);
+    neighbourType = ovc45_getUnitType(x + 1,y);
     if (BuildingTypes[neighbourType].flags == '\x01') {
       ovc23_placeBuilding(x,y,bldType + 1,unitType);
     }
     else {
       ovc23_placeBuilding(x,y,bldType,unitType);
     }
-    neighbourType = ovr_ovc45_getUnitType(x,y + 1);
+    neighbourType = ovc45_getUnitType(x,y + 1);
     if (BuildingTypes[neighbourType].flags == '\x01') {
       stepCoord = y + 1;
       ovc23_placeBuilding(x,stepCoord,neighbourType + 2,unitType);
@@ -1402,7 +1401,7 @@ uint __cdecl16far ovc23_compute1(int x,int y,byte bldType,uint8_t unitType)
     result = CONCAT11((char)((uint)stepCoord >> 8),1);
   }
   else if (bldFlags == '!') {
-    neighbourType = ovr_ovc45_getUnitType(x + -1,y);
+    neighbourType = ovc45_getUnitType(x + -1,y);
     result = (uint)neighbourType * 0x27;
     if (BuildingTypes[neighbourType].flags == '\x02') {
       result = x - 1;
@@ -1411,7 +1410,7 @@ uint __cdecl16far ovc23_compute1(int x,int y,byte bldType,uint8_t unitType)
     result = result & 0xff00;
   }
   else if (bldFlags == '\"') {
-    neighbourType = ovr_ovc45_getUnitType(x,y + 1);
+    neighbourType = ovc45_getUnitType(x,y + 1);
     result = (uint)neighbourType * 0x27;
     if (BuildingTypes[neighbourType].flags == '\x01') {
       result = y + 1;
@@ -1439,7 +1438,7 @@ int __cdecl16far ovc23_findClearColumn(int x,int y)
   int colOff;               /* 0 .. 3, the column tested inside the window */
   
   if (((*(short (*) [60] [148])GMapFlags)[y + 1][x] & 3U) != 0) {
-    colStart = ovr_alignUp4(x);
+    colStart = alignUp4(x);
     for (colOff = 0; colOff < 4; colOff = colOff + 1) {
       if (((*(short (*) [60] [148])GMapFlags)[y][colStart + colOff + 0x92] & 3U) == 0) {
         return colStart + colOff + -2;
@@ -1507,13 +1506,13 @@ void __cdecl16far ovc23_drownUnitsAt(uint16_t x,uint16_t y)
           dst = 0x195d;
           msgX = x;
           msgY = y;
-          entName = ovr_ovc15_capitalize(text2);
-          message = ovr_stsprintf(text,(char *)CONCAT22(0x5665,_SS),
+          entName = ovc15_capitalize(text2);
+          message = stsprintf(text,(char *)CONCAT22(0x5665,_SS),
                                  (char *)CONCAT22(entName,(char *)0x26510),dst,msgX,msgY,
                                  notifySeg);
-          ovr_uiNotify(message,dst,0);
+          uiNotify(message,dst,0);
         }
-        ovr_ovc15_removeEntity(entityIndex);
+        ovc15_removeEntity(entityIndex);
       }
       else {
         (Entities)[entityIndex].base.x = clearCol;

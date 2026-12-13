@@ -53,7 +53,7 @@ far_t * __cdecl16far stshProcessFontSub(far_t *retStorage,far_t hndl,uint16_t ar
   for (line = 320; src[line] != -1; line = line + 0x140) {
     if (height == 200) {
                     /* WARNING: Subroutine does not return */
-      ovr_stExit(1);
+      stExit(1);
     }
     height = height + 1;
   }
@@ -86,7 +86,7 @@ far_t * __cdecl16far stshProcessFontSub(far_t *retStorage,far_t hndl,uint16_t ar
               src[o] != -1; o = o + 0x140) {
             if (64000 < o) {
                     /* WARNING: Subroutine does not return */
-              ovr_stExit(2);
+              stExit(2);
             }
           }
         }
@@ -112,10 +112,10 @@ far_t * __cdecl16far stshProcessFontSub(far_t *retStorage,far_t hndl,uint16_t ar
       i = i + 1;
     }
                     /* WARNING: Subroutine does not return */
-    ovr_stExit(3);
+    stExit(3);
   }
                     /* WARNING: Subroutine does not return */
-  ovr_stExit(1);
+  stExit(1);
 }
 
 
@@ -132,20 +132,20 @@ far_t * __cdecl16far stshProcessFont(far_t *retStorage,int16_t file_id)
   far_t *font;
   uint16_t dxVal;         /* the value the image carries in DX */
   
-  lbm = ovr_grabLbm((int16_t)retStorage,0,0);
+  lbm = grabLbm((int16_t)retStorage,0,0);
   if (lbm == (stg_tmp_t *)0x0 && dxVal == 0) {
                     /* WARNING: Subroutine does not return */
-    ovr_stExit(6);
+    stExit(6);
   }
   hndl.seg = (uint16_t)lbm;
   hndl.ofs = (lbm->aptr).seg;
   font = stshProcessFontSub((far_t *)(&lbm->aptr)->ofs,hndl,0);
   handle.seg = (lbm->bptr).seg;
   handle.ofs = (&lbm->bptr)->ofs;
-  ovr_stshFree(handle);
+  stshFree(handle);
   handle_00.seg = dxVal;
   handle_00.ofs = (uint16_t)lbm;
-  ovr_stshFree(handle_00);
+  stshFree(handle_00);
   return font;
 }
 
@@ -179,7 +179,7 @@ void __cdecl16far blitLetter(char ch,byte far *widths,uint8_t color)
       gfx.ofs = LbxButton2.ofs;
       rle_dst.seg = TextBlitDstSeg;
       rle_dst.ofs = TextBlitY * 0x140 + TextBlitX + 0x140;
-      ovr_blitLoadRleGfx(gfx,rle_dst,0);
+      blitLoadRleGfx(gfx,rle_dst,0);
     }
     else {
       ch_index = ch + 0xe0;
@@ -248,7 +248,7 @@ void __cdecl16far blitLetter(char ch,byte far *widths,uint8_t color)
       }
       else {
         printf("Error 4 %d \r",ch_index);
-        ovr_biosReadKey();
+        biosReadKey();
       }
     }
   }
@@ -410,13 +410,13 @@ uint16_t __cdecl16far inputUpdate(ulong msg_delay)
   mouseDirty = MiceNeedsUpdate != '\0';
   if (mouseDirty) {
     segPack = CONCAT22((int)(segPack >> 0x10),0x2410);
-    ovr_miceBlitRect((brect_t *)(BlitRects + 1),0x2410);
+    miceBlitRect((brect_t *)(BlitRects + 1),0x2410);
   }
   debugFlag = GDebug;
   GDebug = false;
   do {
     segPack = segPack & 0xffff0000;
-    housing = ovr_draw_textProvidesMoreHousing();
+    housing = draw_textProvidesMoreHousing();
   } while (housing);
   do {
     longHi = (uint)(segPack >> 0x10);
@@ -426,20 +426,20 @@ uint16_t __cdecl16far inputUpdate(ulong msg_delay)
       InputEventTime.hi = *(uint16_t far *)((uint8_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs) +  2);
       tickNow = *(uint16_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs);
       InputEventTime.lo = tickNow;
-      ovr_draw_crossBlitUnderMouse();
+      draw_crossBlitUnderMouse();
     }
     lVar6 = (ulong)longHi << 0x10;
-    housing = ovr_draw_textProvidesMoreHousing();
+    housing = draw_textProvidesMoreHousing();
     packHi = (uint16_t)(CONCAT13(housing,(int3)lVar6) >> 0x10);
     if (housing) break;
     tickArg = CONCAT22(packHi,(*(uint16_t *)((uint8_t *)&(TextBlitCycle) + 2)));
-    elapsed = ovr_attact_tickDelta((ulong *)TextBlitCycle,tickArg,0);
+    elapsed = attact_tickDelta((ulong *)TextBlitCycle,tickArg,0);
     packHi = (uint16_t)(tickArg >> 0x10);
   } while ((tickNow < (*(uint16_t *)((uint8_t *)&(msg_delay) + 2))) ||
           ((tickNow == (*(uint16_t *)((uint8_t *)&(msg_delay) + 2)) && (elapsed < (ulong *)msg_delay))));
   retHi = (undefined1)((uint)packHi >> 8);
   if (mouseDirty) {
-    ovr_miceRestoreArea((brect_t *)(BlitRects + 1),0);
+    miceRestoreArea((brect_t *)(BlitRects + 1),0);
   }
   GDebug = debugFlag;
   return CONCAT11(0x24,retHi);
@@ -463,7 +463,7 @@ uint __cdecl16far font_waitMessage(byte msgDelay)
   undefined1 housing;
   
   rightButtonLatch = 0;
-  result = ovr_ovr_midGetSequenceStatus_entry();
+  result = ovr_midGetSequenceStatus_entry();
   if ((result & 0xff) == 0) {
     (*(uint16_t *)((uint8_t *)&(TextBlitCycle) + 2)) = *(uint16_t far *)((uint8_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs) +  2);
     (*(uint16_t *)((uint8_t *)&(TextBlitCycle))) = *(uint16_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs);
@@ -475,27 +475,27 @@ uint __cdecl16far font_waitMessage(byte msgDelay)
       blitted = false;
     }
     else {
-      ovr_miceBlitRect((brect_t *)(BlitRects + 1),0);
+      miceBlitRect((brect_t *)(BlitRects + 1),0);
       blitted = true;
     }
     do {
-      moreHousing = ovr_draw_textProvidesMoreHousing();
+      moreHousing = draw_textProvidesMoreHousing();
     } while (moreHousing);
     do {
-      result = ovr_ovr_midGetSequenceStatus_entry();
+      result = ovr_midGetSequenceStatus_entry();
       if ((char)result == '\0') break;
       if ((*(uint16_t far *)((uint8_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs) +  2) != InputEventTime.hi) ||
          (*(uint16_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs) != InputEventTime.lo)) {
         InputEventTime.hi = *(uint16_t far *)((uint8_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs) +  2);
         InputEventTime.lo = *(uint16_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs);
-        ovr_draw_crossBlitUnderMouse();
+        draw_crossBlitUnderMouse();
       }
-      housing = ovr_draw_textProvidesMoreHousing();
+      housing = draw_textProvidesMoreHousing();
       result = CONCAT11(extraout_AH,housing);
     } while (!(bool)housing);
     retHi = (undefined1)(result >> 8);
     if (blitted) {
-      ovr_miceRestoreArea((brect_t *)(BlitRects + 1),0);
+      miceRestoreArea((brect_t *)(BlitRects + 1),0);
     }
     result = CONCAT11(retHi,housing);
   }
@@ -516,7 +516,7 @@ void __cdecl16far drawTextAt(char *txt,uint16_t dst,uint16_t arg3)
   
   if (GameRunning) {
     if (dst != 0xa000) {
-      ovr_blitRaw(0x1d,0x9c,0xcf,199,0xa000,dst);
+      blitRaw(0x1d,0x9c,0xcf,199,0xa000,dst);
     }
   }
   else {
@@ -528,13 +528,13 @@ void __cdecl16far drawTextAt(char *txt,uint16_t dst,uint16_t arg3)
     dst_00.ofs = 0xc31d;
     gfx.seg = FontHandle.seg;
     gfx.ofs = FontHandle.ofs;
-    ovr_blitLoadRleGfx(gfx,dst_00,0);
+    blitLoadRleGfx(gfx,dst_00,0);
     for (TextBlitY = 0x9c; TextBlitX = 0x1d, TextBlitY + 9 < 200; TextBlitY = TextBlitY + 0xb) {
       ndrawn = blitText((char far *)MK_FP(dst,txt),
                       (byte far *)MK_FP(Font03.seg,Font03.ofs),0xcf,0xed);
       txtsz = strlen((char *)CONCAT22(dst,txt));
       if (txtsz <= ndrawn) {
-        ovr_clean_ring_buffer();
+        clean_ring_buffer();
         return;
       }
       txt = txt + ndrawn;
@@ -599,15 +599,15 @@ void __cdecl16far uiNotify(char *msg,uint16_t dst,uint16_t arg3)
   BlitRects[4].seg = dst;
   mice_no_update = MiceNeedsUpdate == '\0';
   if ((bool)mice_no_update) {
-    ovr_miceRestoreArea((brect_t *)(BlitRects + 4),0);
+    miceRestoreArea((brect_t *)(BlitRects + 4),0);
   }
   drawTextAt(msg,dst,0);
   if ((bool)mice_no_update) {
-    ovr_miceBlitRect((brect_t *)(BlitRects + 4),0);
+    miceBlitRect((brect_t *)(BlitRects + 4),0);
   }
   if (dst != 0xa000) {
-    ovr_blitRect((brect_t *)(BlitRects + 4),0);
-    ovr_miceUpdate();
+    blitRect((brect_t *)(BlitRects + 4),0);
+    miceUpdate();
   }
   BlitRects[4].seg = 0xa000;
   return;

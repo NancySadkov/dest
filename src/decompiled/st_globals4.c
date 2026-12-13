@@ -208,31 +208,31 @@ uint8_t far far miceTileTail[15] = { 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0
 /* __SEGTABLE__: owned by OVERLAY.LIB (VROOMM manager). */
 /* __SEGTABEND__: owned by OVERLAY.LIB (VROOMM manager). */
 /* data_OVR01_0000: owned by OVERLAY.LIB (VROOMM manager). */
-undefined1 bigcompFrame = 0x00;
-undefined1 TextBlitFlag = 0x00;
+undefined1 far bigcompFrame = 0x00;
+undefined1 far TextBlitFlag = 0x00;
 /* GUESS: 0x0da, 5 words with no references in the image; emitted so the
    addresses after it (MouseX at 0x0e4) stay exact. */
 uint16_t textBlitTable[5] = { 0x0086, 0x0093, 0x00A0, 0x00AD, 0x00BA };
-uint16_t MouseX = 0xFFFF;
-uint16_t MouseY = 0xFFFF;
-uint16_t MouseMoved = 0x0000;
-undefined1 MouseBkgPixel = 0x00;
-far_t GUnitDescriptions[28] = { { 0x169, 0x2410 }, { 0x171, 0x2410 }, { 0x176, 0x2410 }, { 0x17D, 0x2410 },
+uint16_t far MouseX = 0xFFFF;
+uint16_t far MouseY = 0xFFFF;
+uint16_t far MouseMoved = 0x0000;
+undefined1 far MouseBkgPixel = 0x00;
+far_t far GUnitDescriptions[28] = { { 0x169, 0x2410 }, { 0x171, 0x2410 }, { 0x176, 0x2410 }, { 0x17D, 0x2410 },
      { 0x183, 0x2410 }, { 0x189, 0x2410 }, { 0x18D, 0x2410 }, { 0x196, 0x2410 }, { 0x19F, 0x2410 }, { 0x1A5,
      0x2410 }, { 0x1AD, 0x2410 }, { 0x1B5, 0x2410 }, { 0x1BD, 0x2410 }, { 0x1C3, 0x2410 }, { 0x1CD, 0x2410 },
      { 0x1D5, 0x2410 }, { 0x1DA, 0x2410 }, { 0x1E1, 0x2410 }, { 0x1E7, 0x2410 }, { 0x1ED, 0x2410 }, { 0x1F1,
      0x2410 }, { 0x1FA, 0x2410 }, { 0x207, 0x2410 }, { 0x211, 0x2410 }, { 0x21F, 0x2410 }, { 0x22A, 0x2410 },
      { 0x235, 0x2410 }, { 0x23E, 0x2410 } };
 far_t BDA_DailyTimeCounter = { 0x6C, 0x40 };
-undefined1 CrossBlitCount = 0x00;
+undefined1 far CrossBlitCount = 0x00;
 undefined1 DrawBusy = 0x00;
 /* 0161: a 2-byte flag (three code references, word sized) */
-uint16_t timePassing = 0x0000;
-undefined1 GCharLevelsInc = 0x00;
-undefined1 destroyLatchSide1 = 0x00;
-undefined1 destroyLatchSide0 = 0x00;
-undefined1 GTimeHi = 0x00;
-uint16_t VideoFlag_2410_0167 = 0x0000;
+uint16_t far timePassing = 0x0000;
+undefined1 far GCharLevelsInc = 0x00;
+undefined1 far destroyLatchSide1 = 0x00;
+undefined1 far destroyLatchSide0 = 0x00;
+undefined1 far GTimeHi = 0x00;
+uint16_t far VideoFlag_2410_0167 = 0x0000;
 /* 0169..02f2: the class-name and UI string block.  The export dropped it because several
    names collide after case folding (mage/cleric/dwarf/elf/halfling appear twice, once
    capitalised and once lower case); GUnitDescriptions' far pointers below name the exact
@@ -272,9 +272,9 @@ uint8_t dgroupStrings_0169[393] = {
     0x00, 0x52, 0x65, 0x63, 0x72, 0x75, 0x69, 0x74, 0x00, 0x54, 0x72, 0x61,
     0x69, 0x6E, 0x00, 0x42, 0x75, 0x69, 0x6C, 0x64, 0x00,
 };
-undefined1 BlitLetterType = 0x00;
-undefined1 MessageDelay = 0x03;
-undefined1 messageDelayTicks = 0x0F;
+undefined1 far BlitLetterType = 0x00;
+undefined1 far MessageDelay = 0x03;
+undefined1 far messageDelayTicks = 0x0F;
 /* 02f5: "Error 4 %d \r" - a 13-byte string the export dropped (no public label kept it), which
    left IdFORM and everything after it 13 bytes early. */
 uint8_t dgroupString_02F5[13] = "Error 4 %d \r";
@@ -325,19 +325,19 @@ uint8_t gErrorText[218] = {
     0x48, 0x20, 0x6E, 0x75, 0x6D, 0x62, 0x65, 0x72, 0x73, 0x2E, 0x29, 0x0A,
     0x00, 0x00,
 };
-uint16_t TextBlitX = 0x0;
-uint16_t TextBlitY = 0x0;
-uint16_t TextBlitDstSeg = 0xA000;
-uint16_t CFG_Mice = 0x1;
-far_t CrossBlitPtr = { 0x0, 0x0 };
-bool DebugVerbose = 0;
-undefined1 GPaused = 0x00;
-bool GDebug = 0;
-uint16_t __ovrbuffer = 0x1100;
-uint16_t __stklen = 0x1400;
+uint16_t far TextBlitX = 0x0;
+uint16_t far TextBlitY = 0x0;
+uint16_t far TextBlitDstSeg = 0xA000;
+uint16_t far CFG_Mice = 0x1;
+far_t far CrossBlitPtr = { 0x0, 0x0 };
+bool far DebugVerbose = 0;
+undefined1 far GPaused = 0x00;
+bool far GDebug = 0;
+uint16_t far __ovrbuffer = 0x1100;
+uint16_t far __stklen = 0x1400;
 /* GUESS: unnamed padding byte at 0x43f (word-aligns BlitRects). */
 uint8_t __stklenPad = 0x00;
-brect_t BlitRects[5] = { { 12, 7, 222, 150, 0xA000 }, { 0, 0, 319, 199, 0xA000 }, { 0, 0, 319, 199, 0xA000 },
+brect_t far BlitRects[5] = { { 12, 7, 222, 150, 0xA000 }, { 0, 0, 319, 199, 0xA000 }, { 0, 0, 319, 199, 0xA000 },
      { 239, 7, 308, 54, 0xA000 }, { 29, 156, 207, 199, 0xA000 } };
 /* GUESS: 0x472, 16 words with no references in the image; emitted so the
    addresses of s_error_27 and everything after stay exact. */
@@ -348,19 +348,19 @@ uint16_t lineMaskTable[16] = { 0x0001, 0x0101, 0x0821, 0x1111, 0x2249, 0x4545,
    the array's own terminator. */
 uint8_t dgroupString_0492[38] = "error(27) \r\0y1 %d yn %d y3 %d yx %d \0";
 /* 049e: 26 bytes - the image carries two terminating NULs */
-uint16_t MiceFlag = 0x0000;
+uint16_t far MiceFlag = 0x0000;
 /* GUESS: 0x4ba, ten words with no symbol of their own; emitted so MiceOfsX
    and everything after stay at the original addresses. */
 uint16_t miceFlagTable[10] = { 0x0000, 0x0000, 0x000A, 0x0010, 0x000D,
     0x000C, 0x000F, 0x0010, 0x0007, 0x000A };
-int16_t MiceOfsX[4] = { 0, 1, 5, 6 };
-int16_t MiceOfsY[4] = { 0, 15, 3, 5 };
-uint16_t MiceIndex = 0x0000;
-undefined1 MiceUnkState = 0x00;
+int16_t far MiceOfsX[4] = { 0, 1, 5, 6 };
+int16_t far MiceOfsY[4] = { 0, 15, 3, 5 };
+uint16_t far MiceIndex = 0x0000;
+undefined1 far MiceUnkState = 0x00;
 /* 04e1: 3 bytes - "\r" plus two NULs.  The export kept the note but dropped the bytes, which
    left StshStrongDatHnd 3 bytes early. */
 uint8_t s__2410_04e1[3] = "\r\0";
-int StshStrongDatHnd = 0xFFFF;
+int far StshStrongDatHnd = 0xFFFF;
 uint16_t GCrLf = 0x0A0D;
 /* 04e8: ten scale bytes */
 uint8_t scaleTable[10] = { 0x10, 0x0C, 0x06, 0x04, 0x02, 0x01, 0x01, 0x01, 0x01, 0x01 };
@@ -423,17 +423,17 @@ uint8_t dgroupStrings_05C7[353] = {
 /* 06b1: "Stronghold copy protection." (28 bytes) */
 /* 06cd: "Turn to page #%d of the manual." (32 bytes) */
 /* 0712: 22 bytes - the image carries one padding NUL */
-uint8_t bandOrigin[10] = { 0x4E, 0x49, 0x47, 0x45, 0x43, 0x41, 0x40, 0x3F, 0x3E, 0x3D };
+uint8_t far bandOrigin[10] = { 0x4E, 0x49, 0x47, 0x45, 0x43, 0x41, 0x40, 0x3F, 0x3E, 0x3D };
 /* GUESS: 0x732, a ten-byte shade ramp with no symbol of its own;
    emitted so cornerShadeBias and everything after stay at the original
    addresses. */
 uint8_t bandShadeTable[10] = { 0x10, 0x0C, 0x06, 0x04, 0x02, 0x01, 0x01, 0x01, 0x01, 0x01 };
-uint8_t cornerShadeBias[6] = { 0xD, 0xA, 0x5, 0x3, 0x2, 0x1 };
+uint8_t far cornerShadeBias[6] = { 0xD, 0xA, 0x5, 0x3, 0x2, 0x1 };
 uint16_t SmoothPrev = 0x0000;
-undefined1 seasonGroupBase = 0x00;
+undefined1 far seasonGroupBase = 0x00;
 /* 0745: six shade bytes */
 uint8_t shadeTable[6] = { 0x10, 0x0C, 0x06, 0x04, 0x02, 0x01 };
-uint8_t rowBandOrigin[10] = { 0x1F, 0x1C, 0x19, 0x16, 0x10, 0xC, 0x6, 0x4, 0x2, 0x1 };
+uint8_t far rowBandOrigin[10] = { 0x1F, 0x1C, 0x19, 0x16, 0x10, 0xC, 0x6, 0x4, 0x2, 0x1 };
 /* 0755..079e: the debug-print formats - "%d \r", "Bad House # %d \r", "(%d, %d)" and the
    x/y hex dump - dropped by the export, which left DIGHandle 73 bytes early.  Byte-exact from
    2410:0755. */
@@ -446,15 +446,15 @@ uint8_t dgroupStrings_0755[73] = {
     0x78, 0x20, 0x25, 0x78, 0x20, 0x25, 0x78, 0x20, 0x20, 0x20, 0x20, 0x0D,
     0x00,
 };
-far_t DIGHandle = { 0x0, 0x0 };
-far_t MUSHandle = { 0x0, 0x0 };
-undefined1 CurMusicType = 0xFF;
-uint8_t CurSfxType3 = 0xFF;
+far_t far DIGHandle = { 0x0, 0x0 };
+far_t far MUSHandle = { 0x0, 0x0 };
+undefined1 far CurMusicType = 0xFF;
+uint8_t far CurSfxType3 = 0xFF;
 undefined1 DIG_2410_07a8 = 0x00;
 undefined1 MUS_2410_07a9 = 0x00;
-undefined1 AudioAssetsReady1 = 0x00;
-undefined1 AudioAssetsReady2 = 0x00;
-undefined1 MusRunning = 0x00;
+undefined1 far AudioAssetsReady1 = 0x00;
+undefined1 far AudioAssetsReady2 = 0x00;
+undefined1 far MusRunning = 0x00;
 undefined1 SfxRunning = 0x00;
 uint16_t sfxTickLo = 0x0000;
 uint16_t sfxTickHi = 0x0000;
@@ -469,7 +469,7 @@ uint16_t DIGHandle_07ba = 0x0000;
 uint16_t DIGHandle_seg_07bc = 0x0000;
 uint16_t MidGfxOfs = 0x0000;
 uint16_t MidGfxSeg = 0x0000;
-far_t MIDHandle = { 0x0, 0x0 };
+far_t far MIDHandle = { 0x0, 0x0 };
 uint16_t MusGfxOfs = 0x0000;
 uint16_t MusGfxSeg = 0x0000;
 /* 07ca: the later MusHandle pair; address-suffixed because TLINK folds
@@ -483,12 +483,12 @@ uint16_t MusDrvSeg = 0x0000;
 uint8_t musDrvExtra[4] = { 0x00, 0x00, 0x00, 0x00 };
 /* 07d6: "Midi error\r" - dropped by the export, which left animBranchCode 12 bytes early. */
 uint8_t dgroupString_07D6[12] = "Midi error\r";
-undefined1 animBranchCode = 0x00;
-uint16_t audioSaveCut1Ofs = 0x0000;
-uint16_t audioSaveCut1Seg = 0x0000;
-uint16_t audioSaveCut2Ofs = 0x0000;
-uint16_t audioSaveCut2Seg = 0x0000;
-bool AgntFlag2 = 0;
+undefined1 far animBranchCode = 0x00;
+uint16_t far audioSaveCut1Ofs = 0x0000;
+uint16_t far audioSaveCut1Seg = 0x0000;
+uint16_t far audioSaveCut2Ofs = 0x0000;
+uint16_t far audioSaveCut2Seg = 0x0000;
+bool far AgntFlag2 = 0;
 /* 07ec: a mouse save rectangle (10-byte brect_t) */
 brect_t mouseSaveRect4 = { 12, 7, 222, 150, 0xA000 };
 uint16_t BattleDelay = 0x0000;
@@ -496,14 +496,14 @@ uint16_t BattleDelay = 0x0000;
    "diseased %s", "paralyzed %s", "sleeping %s", "held %s").  Dropped by the export, which left
    GMenuFlag 76 bytes early.  Byte-exact from 2410:07f8. */
 uint8_t dgroupStrings_07F8[76] = "charmed %s\0turned %s\0stoned %s\0diseased %s\0paralyzed %s\0sleeping %s\0held %s";
-undefined1 GMenuFlag = 0x00;
+undefined1 far GMenuFlag = 0x00;
 uint8_t noAnimBlit = 0x0;
 /* 0846: eighteen palette bytes */
 uint8_t flashPaletteEf[18] = { 0x3F, 0x00, 0x00, 0x3F, 0x3F, 0x3F, 0x20, 0x20, 0x20,
     0x3F, 0x3F, 0x3F, 0x3F, 0x28, 0x00, 0x3F, 0x30, 0x00 };
 /* 0858: a mouse save rectangle (10-byte brect_t) */
 brect_t mouseSaveRect1 = { 211, 175, 223, 178, 0xA000 };
-undefined1 Highlight1 = 0xFF;
+undefined1 far Highlight1 = 0xFF;
 /* GUESS: 0x863, a second Highlight1-labelled byte in the original; only
    the scalar is used by the code. */
 uint8_t highlight1Extra = 0xFF;
@@ -516,8 +516,8 @@ uint16_t SquareRecX = 0x0000;
 uint16_t SquareRecY = 0x0000;
 uint8_t squareRecYExtra[15] = { 0x1C, 0x1C, 0x1C, 0x1C, 0x1C, 0x0E, 0x0E, 0x0E,
     0x0E, 0x0E, 0x00, 0x00, 0x00, 0x00, 0x00 };
-uint16_t SquareRecCount = 0x0000;
-uint16_t SquareRecIndex = 0x0000;
+uint16_t far SquareRecCount = 0x0000;
+uint16_t far SquareRecIndex = 0x0000;
 /* GUESS: 0x885, eight unnamed bytes after the index scalar */
 uint8_t squareRecIndexExtra[8] = { 0x00, 0x01, 0x00, 0xFF, 0xFF, 0x00, 0x01, 0x00 };
 /* 088d: a mouse save rectangle (10-byte brect_t) */

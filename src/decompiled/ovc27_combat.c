@@ -63,7 +63,7 @@ void __cdecl16far ovc27_intelAttackingNotice(int x1,int y1,int x2,int y2,int *re
       remSign = (int)slopeRem >> 0xf;
       errStep = (slopeRem ^ remSign) - remSign;
     }
-    yStep = ovr_ovc07_signum(y2 - y1);
+    yStep = ovc07_signum(y2 - y1);
     err = x2 - x1 >> 1;
     stepIdx = 0;
     for (px = x1; px <= x2; px = px + 1) {
@@ -157,7 +157,7 @@ void __cdecl16far ovc27_drawDitherLine(int x1,int y1,int x2,int y2,brect_t *rect
       plane0Sign = (int)plane0Rem >> 0xf;
       stepFrac = (plane0Rem ^ plane0Sign) - plane0Sign;
     }
-    dirY = ovr_ovc07_signum(y2 - y1);
+    dirY = ovc07_signum(y2 - y1);
     err = x2 - x1 >> 1;
     ditherPhase = rectSeg;
     for (x = x1; x <= x2; x = x + 1) {
@@ -166,17 +166,17 @@ void __cdecl16far ovc27_drawDitherLine(int x1,int y1,int x2,int y2,brect_t *rect
       rowPtr = (uint8_t *)(rowY * 0x140 + x);
       if ((((rect->y <= rowY) && (rowY <= rect->h)) &&
           (*(uint16_t *)(plane0 + (uint)ditherPhase * 2) != 0)) &&
-         (randPick = ovr_randBelow(3,0), (randPick & 0xff) == 0)) {
+         (randPick = randBelow(3,0), (randPick & 0xff) == 0)) {
         *rowPtr = plane0[(uint)ditherPhase * 2];
       }
       if (((rect->y <= y1) && (y1 <= rect->h)) &&
          ((*(uint16_t *)(plane1 + (uint)ditherPhase * 2) != 0 &&
-          (randPick = ovr_randBelow(3,0), (randPick & 0xff) == 0)))) {
+          (randPick = randBelow(3,0), (randPick & 0xff) == 0)))) {
         rowPtr[0x140] = plane1[(uint)ditherPhase * 2];
       }
       if (((rect->y <= y1 + 1) && (y1 + 1 <= rect->h)) &&
          ((*(uint16_t *)(plane2 + (uint)ditherPhase * 2) != 0 &&
-          (randPick = ovr_randBelow(3,0), (randPick & 0xff) == 0)))) {
+          (randPick = randBelow(3,0), (randPick & 0xff) == 0)))) {
         rowPtr[0x280] = plane2[(uint)ditherPhase * 2];
       }
       y1 = y1 + slopeY;
@@ -259,7 +259,7 @@ int __cdecl16far ovc27_rollAgainstStat(agnt_t far *agnt,byte mode,uint16_t arg3,
   else {
     target = *(uint8_t far *)((uint8_t far *)GLeaderSheets[leaderIdx] + 0x29 + mode);
   }
-  roll = ovr_randBelow(0x28,0);
+  roll = randBelow(0x28,0);
   if (target < (uint16_t)((roll & 0xff) + 1)) {
     return 0;
   }
@@ -355,7 +355,7 @@ uint __cdecl16far ovc27_rollAgainstLevel(agnt_t far *agnt,uint32_t reqRecord,int
                 packed = CONCAT11(retHi,entityLevel);
                 if (entityLevel < *(byte far *)(rec + 0xe)) {
                   if ((*(byte far *)(rec + 0xd) < 100) &&
-                     (roll = ovr_randBelow(100,0), *(byte far *)(rec + 0xd) <= (byte)roll)) {
+                     (roll = randBelow(100,0), *(byte far *)(rec + 0xd) <= (byte)roll)) {
                     return roll & 0xff00;
                   }
                   result = CONCAT11((char)(packed >> 8),1);
@@ -413,7 +413,7 @@ int __cdecl16far ovc27_levelRoll(byte level,byte threshold)
     result = (uint)ahByte << 8;
   }
   else if (level == threshold) {
-    randVal = ovr_randBelow(8,0);
+    randVal = randBelow(8,0);
     if ((randVal & 0xff) == 0) {
       result = 1;
     }
@@ -545,7 +545,7 @@ uint __cdecl16far ovc27_pickRandomTarget(agnt_t far *agnt)
       result = 0;
     }
     else {
-      pick = ovr_randBelow((uint)count,0);
+      pick = randBelow((uint)count,0);
       result = CONCAT11((char)((uint)(&indexMap + (pick & 0xff)) >> 8),(&indexMap)[pick & 0xff]);
     }
   }
@@ -561,9 +561,9 @@ uint __cdecl16far ovc27_pickRandomTarget(agnt_t far *agnt)
 uint __cdecl16far ovc27_spellNotice(int agntIndex)
 
 {
-  byte compute9Res;        /* ovr_agnt_compute9(agnt,0)'s result */
+  byte compute9Res;        /* agnt_compute9(agnt,0)'s result */
   byte agntOfsHi;          /* the high byte of the agnt pointer, returned << 8 */
-  uint16_t randRes;         /* ovr_randBelow(2,0)'s result */
+  uint16_t randRes;         /* randBelow(2,0)'s result */
   uint16_t textWidth;       /* 0x90, the notification width */
   uint16_t panRes;          /* ovr_audio_panFromX's result */
   uint16_t destXVal;        /* the destination x the spell frame puts the agent at */
@@ -604,8 +604,8 @@ uint __cdecl16far ovc27_spellNotice(int agntIndex)
     if (((((((agntG_t far *)agnt->gdata)->flags & 0x1000) != 0) &&
          (segB = segTmp, (Agnts[agnt->target].gdata->flags2 & 0x10) == 0))
         && ((segTmp = segA, (Agnts[agnt->target].gdata->flags2 & 8) == 0
-            || (compute9Res = ovr_agnt_compute9(agnt,0), segB = segTmp, '\0' < (char)compute9Res)))) &&
-       (randRes = ovr_randBelow(2,0), segB = segTmp, (randRes & 0xff) == 0)) {
+            || (compute9Res = agnt_compute9(agnt,0), segB = segTmp, '\0' < (char)compute9Res)))) &&
+       (randRes = randBelow(2,0), segB = segTmp, (randRes & 0xff) == 0)) {
       return 0;
     }
     segTmp = segB;
@@ -613,7 +613,7 @@ uint __cdecl16far ovc27_spellNotice(int agntIndex)
     variant = (byte)spellRes;
     retVal = spellRes & 0xff;
     if (retVal == 0) {
-      ovr_agnt_resetRecord(agnt);
+      agnt_resetRecord(agnt);
       retVal = retVal & 0xff00;
     }
     else {
@@ -623,24 +623,23 @@ uint __cdecl16far ovc27_spellNotice(int agntIndex)
       gdataSeg = (uint16_t)((ulong)agnt->gdata >> 0x10);
       paVar9 = (agntG_t far *)agnt->gdata;
                     /* WARNING: Load size is inaccurate */
-      builtName = ovr_ovc15_copyTextCapitalized
-                         (paVar9->name,*(uint16_t *)((int)&paVar9->name + 2),
+      builtName = ovc15_copyTextCapitalized(paVar9->name,*(uint16_t *)((int)&paVar9->name + 2),
                           *(uint16_t *)(spellOfs + -0x21),*(uint16_t *)(spellOfs + -0x1f),
                           *(uint16_t *)(spellOfs + -0x1d),*(uint16_t *)(spellOfs + -0x1b),
                           far_ofs_u32(Agnts[agnt->target].gdata->name),(uint16_t)SEG_OF(Agnts[agnt->target].gdata->name));
-      msg = ovr_stsprintf(text,(char *)CONCAT22(0x5ba4,_SS),
+      msg = stsprintf(text,(char *)CONCAT22(0x5ba4,_SS),
                           (char *)CONCAT22(builtName,(char *)0x26510),textWidth);
-      ovr_uiNotify(msg,textWidth,0);
+      uiNotify(msg,textWidth,0);
       agnt->variant = variant;
       if (*(char *)((uint)variant * 0x21 + -0x17) == '9') {
-        panRes2 = ovr_audio_panFromX(agnt,0);
+        panRes2 = audio_panFromX(agnt,0);
         lVar13 = (ulong)panRes2 << 0x10;
-        randRes = ovr_randBelow(2,0);
-        ovr_play_sfxU((char)randRes + 0x39,(int)lVar13,(uint16_t)((ulong)lVar13 >> 0x10),0,0);
+        randRes = randBelow(2,0);
+        play_sfxU((char)randRes + 0x39,(int)lVar13,(uint16_t)((ulong)lVar13 >> 0x10),0,0);
       }
       else {
-        panRes = ovr_audio_panFromX(agnt,0);
-        ovr_play_sfxU(*(byte *)((uint)variant * 0x21 + -0x17),0,panRes,0,0);
+        panRes = audio_panFromX(agnt,0);
+        play_sfxU(*(byte *)((uint)variant * 0x21 + -0x17),0,panRes,0,0);
       }
       if (*(char *)((uint)variant * 0x21 + -0x16) == '\0') {
         agnt->animFrame = 0xf5;
@@ -655,7 +654,7 @@ uint __cdecl16far ovc27_spellNotice(int agntIndex)
         sprEntryLongDead = CONCAT22(framesSeg,recOfs);
         if (recOfs == 0 && framesSeg == 0) {
                     /* WARNING: Subroutine does not return */
-          ovr_stExit(0x42);
+          stExit(0x42);
         }
         agnt->animFrame = 0x0;
         *(char *)&agnt->destY = *(char *)(recOfs + 0x15) + (char)agnt->screenY;
@@ -742,7 +741,7 @@ void __cdecl16far ovc27_drawAimSprite(int agntIndex,brect_t *rect,uint16_t type)
         xPos = agnt->animFrame & 3;
         gfx.seg = ((uint16_t *)&boltSpritesSeg)[xPos * 2];
         gfx.ofs = ((uint16_t *)&boltSpritesOfs)[xPos * 2];
-        ovr_blitGfxRect(gfx,(int16_t)Agnts[agnt->target].screenX,(int)Agnts[agnt->target].screenY - (*(int *)(spriteSeg + 0xd) >> 1),rect,(uint8_t)type,true,0,0,0,0,0,0);
+        blitGfxRect(gfx,(int16_t)Agnts[agnt->target].screenX,(int)Agnts[agnt->target].screenY - (*(int *)(spriteSeg + 0xd) >> 1),rect,(uint8_t)type,true,0,0,0,0,0,0);
       }
       else {
         if (xPos < (uint)Agnts[agnt->target].screenX) {
@@ -759,16 +758,16 @@ void __cdecl16far ovc27_drawAimSprite(int agntIndex,brect_t *rect,uint16_t type)
                               agnt->animFrame << 1);
         }
         if (0xf8 < agnt->animFrame) {
-          stash = ovr_stash_copyPalette((stg_tmp_t *)*(uint16_t far *)((uint8_t far *)MK_FP(SprProjectiles.seg, SprProjectiles.ofs) +  0x8c),0,0);
+          stash = stash_copyPalette((stg_tmp_t *)*(uint16_t far *)((uint8_t far *)MK_FP(SprProjectiles.seg, SprProjectiles.ofs) +  0x8c),0,0);
           gfx_00.seg = spriteSeg;
           gfx_00.ofs = (uint16_t)(stash->cmap + 6);
-          ovr_blitGfxRect(gfx_00,(int16_t)Agnts[agnt->target].screenX,(int16_t)Agnts[agnt->target].screenY,rect,(uint8_t)type,true,CONCAT11((char)((uint)stash >> 8),(char)agnt->flags32),0,0,0,0,0);
+          blitGfxRect(gfx_00,(int16_t)Agnts[agnt->target].screenX,(int16_t)Agnts[agnt->target].screenY,rect,(uint8_t)type,true,CONCAT11((char)((uint)stash >> 8),(char)agnt->flags32),0,0,0,0,0);
         }
       }
       agnt->animFrame = agnt->animFrame + 0x1;
       agnt->health = 0x2;
       if (agnt->animFrame == 0xff) {
-        ovr_ovc41_resolveSpecialAttack((agnt_t far *)MK_FP(SEG_OF(Agnts),agnt),(uint)agnt->target);
+        ovc41_resolveSpecialAttack((agnt_t far *)MK_FP(SEG_OF(Agnts),agnt),(uint)agnt->target);
         agnt->variant = 0x0;
         agnt->health = 0x0;
       }
@@ -807,11 +806,11 @@ uint __cdecl16far ovc27_spellHalfDamage(agnt_t far *agnt)
      ((((agntG_t far *)agnt->gdata)->shortName[3] == '\x06' &&
       (8 < (((entity_t *)agnt->entity)->base).level)))) {
     blitSeg = GSavedBlitSeg;
-    statusText = ovr_agnt_statusText(agnt,(char *)CONCAT22(&text,agntSegWord),0);
-    stashPtr = ovr_ovc15_copyTextCapitalized(statusText,dxVal,blitSeg,0,0,0,0,0);
-    notifyPtr = ovr_stsprintf(msg,(char *)CONCAT22(0x5bbf,_SS),
+    statusText = agnt_statusText(agnt,(char *)CONCAT22(&text,agntSegWord),0);
+    stashPtr = ovc15_copyTextCapitalized(statusText,dxVal,blitSeg,0,0,0,0,0);
+    notifyPtr = stsprintf(msg,(char *)CONCAT22(0x5bbf,_SS),
                            (char *)CONCAT22(stashPtr,(char *)0x26510),dxVal);
-    ovr_uiNotify(notifyPtr,dxVal,0);
+    uiNotify(notifyPtr,dxVal,0);
     result = CONCAT11((char)((uint)notifyPtr >> 8),1);
   }
   else {
@@ -845,11 +844,11 @@ uint __cdecl16far ovc27_breathHalfDamage(agnt_t far *agnt)
      ((((agntG_t far *)agnt->gdata)->shortName[3] == '\x06' &&
       (0xe < (((entity_t *)agnt->entity)->base).level)))) {
     blitSeg = GSavedBlitSeg;
-    statusPtr = ovr_agnt_statusText(agnt,(char *)CONCAT22(&text,textSeg),0);
-    stashPtr = ovr_ovc15_copyTextCapitalized(statusPtr,dxVal,blitSeg,0,0,0,0,0);
-    msgPtr = ovr_stsprintf(msg,(char *)CONCAT22(0x5be1,_SS),
+    statusPtr = agnt_statusText(agnt,(char *)CONCAT22(&text,textSeg),0);
+    stashPtr = ovc15_copyTextCapitalized(statusPtr,dxVal,blitSeg,0,0,0,0,0);
+    msgPtr = stsprintf(msg,(char *)CONCAT22(0x5be1,_SS),
                            (char *)CONCAT22(stashPtr,(char *)0x26510),dxVal);
-    ovr_uiNotify(msgPtr,dxVal,0);
+    uiNotify(msgPtr,dxVal,0);
     result = CONCAT11((char)((uint)msgPtr >> 8),1);
   }
   else {
@@ -905,34 +904,34 @@ void __cdecl16far ovc27_textTakesHalfDamage3(agnt_t far *agnt,uint16_t agntIndex
       }
     }
     else {
-      halves = (uint16_t)ovr_manage_rollDice(agnt->entity->base.level,6);
+      halves = (uint16_t)manage_rollDice(agnt->entity->base.level,6);
       if (ovc27_spellHalfDamage(victim) != 0) {
         halves = (uint16_t)(halves >> 1);
       }
     }
     if ((victim->gdata->flags3 & 1) != 0) {
       halves = (uint16_t)(halves >> 1);
-      name = ovr_agnt_statusText(victim,bufMid,GSavedBlitSeg);
-      name2 = ovr_ovc15_copyTextCapitalized(name);
-      msg = ovr_stsprintf(bufMsg,(char *)(dgroupStrings_5B07 + 0x103),name2);
-      ovr_uiNotify(msg,0);
+      name = agnt_statusText(victim,bufMid,GSavedBlitSeg);
+      name2 = ovc15_copyTextCapitalized(name);
+      msg = stsprintf(bufMsg,(char *)(dgroupStrings_5B07 + 0x103),name2);
+      uiNotify(msg,0);
       return;
     }
     if (ovc27_rollToHitEntity(*(uint32_t far *)&victim,3) != 0) {
       halves = (uint16_t)(halves >> 1);
     }
-    ovr_ovc41_textParalyzed(agnt,victim,halves,0);
+    ovc41_textParalyzed(agnt,victim,halves,0);
     victim->state = 0xb;
     return;
   }
 
   if (agnt->variant == 2) {
     i = (uint16_t)((agnt->entity->base.level / 5) * 2 + 1);
-    halves = (uint16_t)((uint16_t)ovr_manage_rollDice(i,6) + i);
+    halves = (uint16_t)((uint16_t)manage_rollDice(i,6) + i);
     if (ovc27_spellHalfDamage(victim) != 0) {
       halves = (uint16_t)(halves >> 1);
     }
-    ovr_ovc41_textParalyzed(agnt,victim,halves,0);
+    ovc41_textParalyzed(agnt,victim,halves,0);
     victim->state = 0xb;
     return;
   }
@@ -941,25 +940,25 @@ void __cdecl16far ovc27_textTakesHalfDamage3(agnt_t far *agnt,uint16_t agntIndex
     if ((victim->flags & 0x420) != 0) {
       return;
     }
-    if ((uint16_t)ovr_randBelow(3) == 0) {
+    if ((uint16_t)randBelow(3) == 0) {
       if (ovc27_rollToHitEntity(*(uint32_t far *)&victim,3) != 0) {
         goto charmFails;
       }
-      name = ovr_agnt_statusText(agnt,bufBig,GSavedBlitSeg);
-      name2 = ovr_agnt_statusText(victim,bufMid,GSavedBlitSeg);
-      msg = ovr_stsprintf(bufMsg,(char *)(dgroupStrings_5B07 + 0x128),ovr_ovc15_copyTextCapitalized(name2),name);
-      ovr_uiNotify(msg,0);
-      ovr_OVC41_6a8f_01e7_entry(victim);
+      name = agnt_statusText(agnt,bufBig,GSavedBlitSeg);
+      name2 = agnt_statusText(victim,bufMid,GSavedBlitSeg);
+      msg = stsprintf(bufMsg,(char *)(dgroupStrings_5B07 + 0x128),ovc15_copyTextCapitalized(name2),name);
+      uiNotify(msg,0);
+      OVC41_6a8f_01e7_entry(victim);
       victim->faction = agnt->faction;
       victim->flags = (uint16_t)(victim->flags | 0x20);
-      ovr_play_sfxU(0x1b,0,ovr_audio_panFromX(victim));
+      play_sfxU(0x1b,0,audio_panFromX(victim));
       return;
     }
   charmFails:
-    name = ovr_agnt_statusText(victim,bufBig,GSavedBlitSeg);
-    name2 = ovr_agnt_statusText(agnt,bufMid,GSavedBlitSeg);
-    msg = ovr_stsprintf(bufMsg,(char *)(dgroupStrings_5B07 + 0x13D),ovr_ovc15_copyTextCapitalized(name2),name);
-    ovr_uiNotify(msg,0);
+    name = agnt_statusText(victim,bufBig,GSavedBlitSeg);
+    name2 = agnt_statusText(agnt,bufMid,GSavedBlitSeg);
+    msg = stsprintf(bufMsg,(char *)(dgroupStrings_5B07 + 0x13D),ovc15_copyTextCapitalized(name2),name);
+    uiNotify(msg,0);
     victim->flags = (uint16_t)(victim->flags | 0x400);
     return;
   }
@@ -971,14 +970,14 @@ void __cdecl16far ovc27_textTakesHalfDamage3(agnt_t far *agnt,uint16_t agntIndex
     if (ovc27_rollToHitEntity(*(uint32_t far *)&victim,3) != 0) {
       return;
     }
-    name = ovr_agnt_statusText(agnt,bufBig,GSavedBlitSeg);
-    name2 = ovr_agnt_statusText(victim,bufMid,GSavedBlitSeg);
-    msg = ovr_stsprintf(bufMsg,(char *)(dgroupStrings_5B07 + 0x128),ovr_ovc15_copyTextCapitalized(name2),name);
-    ovr_uiNotify(msg,0);
+    name = agnt_statusText(agnt,bufBig,GSavedBlitSeg);
+    name2 = agnt_statusText(victim,bufMid,GSavedBlitSeg);
+    msg = stsprintf(bufMsg,(char *)(dgroupStrings_5B07 + 0x128),ovc15_copyTextCapitalized(name2),name);
+    uiNotify(msg,0);
     victim->faction = agnt->faction;
-    ovr_OVC41_6a8f_01e7_entry(victim);
+    OVC41_6a8f_01e7_entry(victim);
     victim->flags = (uint16_t)(victim->flags | 0x20);
-    ovr_play_sfxU(0x1b,0,ovr_audio_panFromX(victim));
+    play_sfxU(0x1b,0,audio_panFromX(victim));
     return;
   }
 
@@ -986,15 +985,15 @@ void __cdecl16far ovc27_textTakesHalfDamage3(agnt_t far *agnt,uint16_t agntIndex
      same locals ([bp-8]/[bp-0xa] = victim and the three buffers) and exits through the shared
      epilogue, so it is a continuation of this function rather than a separate one. */
   if (agnt->variant == 4) {
-    ovr_play_sfxU(0x4c,0,ovr_audio_panFromX(victim));
+    play_sfxU(0x4c,0,audio_panFromX(victim));
     if ((victim->gdata->flags3 & 0x20) != 0) {
-      name = ovr_agnt_statusText(victim,bufMid,GSavedBlitSeg);
-      msg = ovr_stsprintf(bufMsg,(char *)(dgroupStrings_5B07 + 0x153),ovr_ovc15_copyTextCapitalized(name));
-      ovr_uiNotify(msg,0);
+      name = agnt_statusText(victim,bufMid,GSavedBlitSeg);
+      msg = stsprintf(bufMsg,(char *)(dgroupStrings_5B07 + 0x153),ovc15_copyTextCapitalized(name));
+      uiNotify(msg,0);
       return;
     }
     /* GAP: `lcall 0x1c8,0x48` with one pushed word (6) sits here; no same-module vote names it. */
-    halves = (uint16_t)((uint16_t)ovr_manage_rollDice(agnt->entity->base.level,6) + 1);
+    halves = (uint16_t)((uint16_t)manage_rollDice(agnt->entity->base.level,6) + 1);
     if (ovc27_rollToHitEntity(*(uint32_t far *)&victim,3) != 0) {
       halves = (uint16_t)(halves >> 1);
     }
@@ -1002,12 +1001,12 @@ void __cdecl16far ovc27_textTakesHalfDamage3(agnt_t far *agnt,uint16_t agntIndex
       halves = (uint16_t)(halves >> 1);
     }
     if ((victim->gdata->flags2 & 0x200) != 0) {
-      name = ovr_agnt_statusText(victim,bufMid,GSavedBlitSeg);
-      msg = ovr_stsprintf(bufMsg,(char *)(dgroupStrings_5B07 + 0x169),ovr_ovc15_copyTextCapitalized(name));
-      ovr_uiNotify(msg,0);
+      name = agnt_statusText(victim,bufMid,GSavedBlitSeg);
+      msg = stsprintf(bufMsg,(char *)(dgroupStrings_5B07 + 0x169),ovc15_copyTextCapitalized(name));
+      uiNotify(msg,0);
       halves = (uint16_t)(halves >> 1);
     }
-    ovr_ovc41_textParalyzed(agnt,victim,halves,0);
+    ovc41_textParalyzed(agnt,victim,halves,0);
     victim->state = 0xa;
     return;
   }
@@ -1022,14 +1021,14 @@ void __cdecl16far ovc27_textTakesHalfDamage3(agnt_t far *agnt,uint16_t agntIndex
     if (ovc27_rollToHitEntity(*(uint32_t far *)&victim,3) != 0) {
       return;
     }
-    name = ovr_agnt_statusText(agnt,bufBig,GSavedBlitSeg);
-    name2 = ovr_agnt_statusText(victim,bufMid,GSavedBlitSeg);
-    msg = ovr_stsprintf(bufMsg,(char *)(dgroupStrings_5B07 + 0x189),ovr_ovc15_copyTextCapitalized(name2),name);
-    ovr_uiNotify(msg,0);
-    ovr_OVC41_6a8f_01e7_entry(victim);
+    name = agnt_statusText(agnt,bufBig,GSavedBlitSeg);
+    name2 = agnt_statusText(victim,bufMid,GSavedBlitSeg);
+    msg = stsprintf(bufMsg,(char *)(dgroupStrings_5B07 + 0x189),ovc15_copyTextCapitalized(name2),name);
+    uiNotify(msg,0);
+    OVC41_6a8f_01e7_entry(victim);
     victim->flags = (uint16_t)(victim->flags | 0x40);
     victim->state = 0x10;
-    ovr_play_sfxU(0x1b,0,ovr_audio_panFromX(victim));
+    play_sfxU(0x1b,0,audio_panFromX(victim));
     return;
   }
 
@@ -1043,13 +1042,13 @@ void __cdecl16far ovc27_textTakesHalfDamage3(agnt_t far *agnt,uint16_t agntIndex
     if (agnt->entity->base.level >= 5) {
       return;
     }
-    name = ovr_agnt_statusText(agnt,bufBig,GSavedBlitSeg);
-    name2 = ovr_agnt_statusText(victim,bufMid,GSavedBlitSeg);
-    msg = ovr_stsprintf(bufMsg,(char *)(dgroupStrings_5B07 + 0x19B),ovr_ovc15_copyTextCapitalized(name2),name);
-    ovr_uiNotify(msg,0);
-    ovr_OVC41_6a8f_01e7_entry(victim);
+    name = agnt_statusText(agnt,bufBig,GSavedBlitSeg);
+    name2 = agnt_statusText(victim,bufMid,GSavedBlitSeg);
+    msg = stsprintf(bufMsg,(char *)(dgroupStrings_5B07 + 0x19B),ovc15_copyTextCapitalized(name2),name);
+    uiNotify(msg,0);
+    OVC41_6a8f_01e7_entry(victim);
     victim->flags = (uint16_t)(victim->flags | 0x80);
-    ovr_play_sfxU(0x1b,0,ovr_audio_panFromX(victim));
+    play_sfxU(0x1b,0,audio_panFromX(victim));
     victim->state = 0xc;
     return;
   }
@@ -1061,15 +1060,15 @@ void __cdecl16far ovc27_textTakesHalfDamage3(agnt_t far *agnt,uint16_t agntIndex
     if ((victim->flags & 0x100) != 0) {
       return;
     }
-    name = ovr_agnt_statusText(agnt,bufBig,GSavedBlitSeg);
-    name2 = ovr_agnt_statusText(victim,bufMid,GSavedBlitSeg);
-    msg = ovr_stsprintf(bufMsg,(char *)(dgroupStrings_5B07 + 0x1B5),ovr_ovc15_copyTextCapitalized(name2),name);
-    ovr_uiNotify(msg,0);
+    name = agnt_statusText(agnt,bufBig,GSavedBlitSeg);
+    name2 = agnt_statusText(victim,bufMid,GSavedBlitSeg);
+    msg = stsprintf(bufMsg,(char *)(dgroupStrings_5B07 + 0x1B5),ovc15_copyTextCapitalized(name2),name);
+    uiNotify(msg,0);
     /* the image copies agnt byte +0x32 into victim byte +0x33 (the high half of flags32) */
     ((uint8_t far *)victim)[0x33] = ((uint8_t far *)agnt)[0x32];
     victim->state = 0x050d;
     victim->flags = (uint16_t)(victim->flags | 0x100);
-    ovr_play_sfxU(0x1b,0,ovr_audio_panFromX(victim));
+    play_sfxU(0x1b,0,audio_panFromX(victim));
     return;
   }
 
@@ -1080,14 +1079,14 @@ void __cdecl16far ovc27_textTakesHalfDamage3(agnt_t far *agnt,uint16_t agntIndex
     if (ovc27_rollToHitEntity(*(uint32_t far *)&victim,3) != 0) {
       return;
     }
-    name = ovr_agnt_statusText(agnt,bufBig,GSavedBlitSeg);
-    name2 = ovr_agnt_statusText(victim,bufMid,GSavedBlitSeg);
-    msg = ovr_stsprintf(bufMsg,(char *)(dgroupStrings_5B07 + 0x189),ovr_ovc15_copyTextCapitalized(name2),name);
-    ovr_uiNotify(msg,0);
-    ovr_OVC41_6a8f_01e7_entry(victim);
+    name = agnt_statusText(agnt,bufBig,GSavedBlitSeg);
+    name2 = agnt_statusText(victim,bufMid,GSavedBlitSeg);
+    msg = stsprintf(bufMsg,(char *)(dgroupStrings_5B07 + 0x189),ovc15_copyTextCapitalized(name2),name);
+    uiNotify(msg,0);
+    OVC41_6a8f_01e7_entry(victim);
     victim->flags = (uint16_t)(victim->flags | 0x40);
     victim->state = 0x10;
-    ovr_play_sfxU(0x1b,0,ovr_audio_panFromX(victim));
+    play_sfxU(0x1b,0,audio_panFromX(victim));
     return;
   }
 
@@ -1096,7 +1095,7 @@ void __cdecl16far ovc27_textTakesHalfDamage3(agnt_t far *agnt,uint16_t agntIndex
       return;
     }
     halves = victim->strength;
-    ovr_ovc41_textParalyzed(agnt,victim,halves,0);
+    ovc41_textParalyzed(agnt,victim,halves,0);
     victim->state = 0xb;
     return;
   }
@@ -1109,7 +1108,7 @@ void __cdecl16far ovc27_textTakesHalfDamage3(agnt_t far *agnt,uint16_t agntIndex
       return;
     }
     halves = victim->strength;
-    ovr_ovc41_textParalyzed(agnt,victim,halves,0);
+    ovc41_textParalyzed(agnt,victim,halves,0);
     victim->state = 0xb;
     return;
   }
@@ -1119,7 +1118,7 @@ void __cdecl16far ovc27_textTakesHalfDamage3(agnt_t far *agnt,uint16_t agntIndex
       return;
     }
     halves = victim->strength;
-    ovr_ovc41_textParalyzed(agnt,victim,halves,0);
+    ovc41_textParalyzed(agnt,victim,halves,0);
     victim->state = 0xb;
     return;
   }
@@ -1131,9 +1130,9 @@ void __cdecl16far ovc27_textTakesHalfDamage3(agnt_t far *agnt,uint16_t agntIndex
     if (ovc27_rollToHitEntity(*(uint32_t far *)&victim,3) != 0) {
       return;
     }
-    ovr_OVC41_6a8f_01e7_entry(victim);
+    OVC41_6a8f_01e7_entry(victim);
     victim->flags = (uint16_t)(victim->flags | 0x800);
-    ovr_play_sfxU(0x1b,0,ovr_audio_panFromX(victim));
+    play_sfxU(0x1b,0,audio_panFromX(victim));
     return;
   }
 
@@ -1143,14 +1142,14 @@ void __cdecl16far ovc27_textTakesHalfDamage3(agnt_t far *agnt,uint16_t agntIndex
     for (;;) {
       if ((victim->flags & 0x20) == 0) {
         if (ovc27_rollToHitEntity(*(uint32_t far *)&victim,3) == 0) {
-          name = ovr_agnt_statusText(agnt,bufBig,GSavedBlitSeg);
-          name2 = ovr_agnt_statusText(victim,bufMid,GSavedBlitSeg);
-          msg = ovr_stsprintf(bufMsg,(char *)(dgroupStrings_5B07 + 0x128),ovr_ovc15_copyTextCapitalized(name2),name);
-          ovr_uiNotify(msg,0);
-          ovr_OVC41_6a8f_01e7_entry(victim);
+          name = agnt_statusText(agnt,bufBig,GSavedBlitSeg);
+          name2 = agnt_statusText(victim,bufMid,GSavedBlitSeg);
+          msg = stsprintf(bufMsg,(char *)(dgroupStrings_5B07 + 0x128),ovc15_copyTextCapitalized(name2),name);
+          uiNotify(msg,0);
+          OVC41_6a8f_01e7_entry(victim);
           victim->faction = agnt->faction;
           victim->flags = (uint16_t)(victim->flags | 0x20);
-          ovr_play_sfxU(0x1b,0,ovr_audio_panFromX(victim));
+          play_sfxU(0x1b,0,audio_panFromX(victim));
         }
       }
       do {
@@ -1236,10 +1235,10 @@ int __cdecl16far ovc27_rollToHitEntity(uint32_t agnt,byte column)
   if ((column == 3) && (*(char *)((int)*(uint32_t *)(agntOfs + 0x17) + 0x1a) != -1)) {
     sheetRef = *(uint32_t *)((uint)*(byte *)((int)*(uint32_t *)(agntOfs + 0x17) + 0x1a)
                              << 2);
-    abilityMod = ovr_manage_abilityModifier(*(byte *)((int)sheetRef + 0x2b));
+    abilityMod = manage_abilityModifier(*(byte *)((int)sheetRef + 0x2b));
     toHit = toHit - abilityMod;
   }
-  roll = ovr_randBelow(0x14,0);
+  roll = randBelow(0x14,0);
   if ((int)((roll & 0xff) + 1) < (int)(char)toHit) {
     result = (uint)(byte)((char)toHit >> 7) << 8;
   }
@@ -1287,10 +1286,10 @@ int __cdecl16far ovc27_rollToHitAgent(uint32_t agnt,byte column)
     sheetRef = *(uint32_t *)((uint)*(byte *)(agntOfs + 0x1a) << 2);
     *(undefined1 *)((int)sheetRef + 0x2b) = 0x12;
     sheetRef = *(uint32_t *)((uint)*(byte *)(agntOfs + 0x1a) << 2);
-    abilityMod = ovr_manage_abilityModifier(*(byte *)((int)sheetRef + 0x2b));
+    abilityMod = manage_abilityModifier(*(byte *)((int)sheetRef + 0x2b));
     toHit = toHit - abilityMod;
   }
-  roll = ovr_randBelow(0x14,0);
+  roll = randBelow(0x14,0);
   if ((int)((roll & 0xff) + 1) < (int)(char)toHit) {
     result = (uint)(byte)((char)toHit >> 7) << 8;
   }
@@ -1323,7 +1322,7 @@ uint16_t __cdecl16far ovc27_compute3(uint32_t view,char frames)
     viewFar = far_from_u32(view);
     viewRec = (uint8_t far *)MK_FP(viewFar.seg,viewFar.ofs);
     if ((frames == '\0') || (*(char far *)(viewRec + 0xf) == '\0')) break;
-    advance = ovr_ovc15_textView(view);
+    advance = ovc15_textView(view);
     total = total + advance;
     *(char far *)(viewRec + 0xf) = *(char far *)(viewRec + 0xf) + -1;
     frames = frames + -1;
@@ -1396,13 +1395,12 @@ ovc27_applyDamageOrSettle(uint16_t ptrOfs,uint16_t ptrSeg,agnt_t far *agnt,uint8
         }
       }
     }
-    pan = ovr_audio_panFromX(a,(char)((ulong)agnt >> 0x10));
-    ovr_play_sfxU(0x1c,0,pan,(char)pan,0);
+    pan = audio_panFromX(a,(char)((ulong)agnt >> 0x10));
+    play_sfxU(0x1c,0,pan,(char)pan,0);
     result = 1;
   }
   else {
-    result = ovr_ovc41_settleAgentCombat
-               ((agnt_t far *)CONCAT13((char)(ptrSeg >> 8),CONCAT12((char)ptrSeg,ptrOfs)),agnt,0);
+    result = ovc41_settleAgentCombat((agnt_t far *)CONCAT13((char)(ptrSeg >> 8),CONCAT12((char)ptrSeg,ptrOfs)),agnt,0);
     result = result & 0xff00;
   }
   return result;

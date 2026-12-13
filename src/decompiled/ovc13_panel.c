@@ -21,7 +21,7 @@ void __cdecl16far ovc13_blitAnimFrame(void)
     }
     gfx.seg = ((uint16_t *)&blitFrameSeg)[(uint)BlitFrame * 2];
     gfx.ofs = ((uint16_t *)&blitFrameOfs)[(uint)BlitFrame * 2];
-    ovr_blitLoadRleGfx(gfx,far_from_u32((uint32_t)(0xa000db93)),0);
+    blitLoadRleGfx(gfx,far_from_u32((uint32_t)(0xa000db93)),0);
     BlitFrame = BlitFrame + 1;
   }
   return;
@@ -50,7 +50,7 @@ void __cdecl16far ovc13_flashPalette(void)
   dst_00.seg = _SS;
   dst_00.ofs = (uint16_t)&rect;
   memcpy((char *)(dst_00).ofs, (char *)(far_from_u32((uint32_t)(0x24100858))).ofs, (10));
-  elapsed = ovr_attact_tickDelta(flashTickLo,CONCAT22(tickSeg,flashTickHi),0);
+  elapsed = attact_tickDelta(flashTickLo,CONCAT22(tickSeg,flashTickHi),0);
   if ((dxVal == 0) && (elapsed <= (byte *)__C0_ASM_CopyRight + 4)) {
     paletteOfs = (uint8_t *)0x0;
   }
@@ -59,18 +59,17 @@ void __cdecl16far ovc13_flashPalette(void)
     flashTickLo = *(uint16_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs)   /* hand fix: the offset half is the address, not the far_t far */;
     FlashToggle = 1 - (FlashToggle != 0);
     paletteSeg = (uint8_t)_SS;
-    ovr_vgaSetPalette(&stk_ffe2 + (uint)FlashToggle * 3,paletteSeg,0xef,1);
-    ovr_vgaSetPalette(&flashPalette1 + (uint)FlashToggle * 3,paletteSeg,0xee,1);
+    vgaSetPalette(&stk_ffe2 + (uint)FlashToggle * 3,paletteSeg,0xef,1);
+    vgaSetPalette(&flashPalette1 + (uint)FlashToggle * 3,paletteSeg,0xee,1);
     paletteOfs = &flashPalette2 + (uint)FlashToggle * 3;
-    ovr_vgaSetPalette(paletteOfs,paletteSeg,0xeb,1);
+    vgaSetPalette(paletteOfs,paletteSeg,0xeb,1);
   }
   if ((((noAnimBlit == 0x0) && (GPaused == '\0')) && (mapViewActive == '\x01')) &&
-     ((elapsed = ovr_attact_tickDelta
-                          (blitFrameTickLo,CONCAT22(tickSeg,blitFrameTickHi),0),
+     ((elapsed = attact_tickDelta(blitFrameTickLo,CONCAT22(tickSeg,blitFrameTickHi),0),
       paletteOfs != (uint8_t *)0x0 || ((ulong *)((int)(uint32_t *)&_DATA + 3U) < elapsed)))) {
-    ovr_miceRestoreArea((brect_t *)&rect,0);
+    miceRestoreArea((brect_t *)&rect,0);
     ovc13_blitAnimFrame();
-    ovr_miceBlitRect((brect_t *)&rect,0);
+    miceBlitRect((brect_t *)&rect,0);
   }
   return;
 }
@@ -199,8 +198,8 @@ void __cdecl16far ovc13_drawPanelEntitiesAll(void)
         pixel = 0xef;
       }
       y = (byte)rowY;
-      ovr_driver_fillSpan(spanX,spanX,y,pixel,&((brect_t *)(BlitRects + 3))->x,0);
-      ovr_driver_fillSpan(xPix + 0xf0,xPix + 0xf0,y,0xec,
+      driver_fillSpan(spanX,spanX,y,pixel,&((brect_t *)(BlitRects + 3))->x,0);
+      driver_fillSpan(xPix + 0xf0,xPix + 0xf0,y,0xec,
                           &((brect_t *)(BlitRects + 3))->x,0);
     }
   }
@@ -268,8 +267,8 @@ void __cdecl16far ovc13_drawPanelEntities(void)
           pixel = 0xef;
         }
         y = (byte)rowY;
-        ovr_driver_fillSpan(spanX,spanX,y,pixel,&((brect_t *)(BlitRects + 3))->x,0);
-        ovr_driver_fillSpan(xPix + 0xf0,xPix + 0xf0,y,0xec,
+        driver_fillSpan(spanX,spanX,y,pixel,&((brect_t *)(BlitRects + 3))->x,0);
+        driver_fillSpan(xPix + 0xf0,xPix + 0xf0,y,0xec,
                             &((brect_t *)(BlitRects + 3))->x,0);
       }
     }
@@ -299,7 +298,7 @@ void __cdecl16far ovc13_drawPanelLeaders(void)
   int leftX;
   byte panelIdx;
 
-  selectedLeader = ovr_manage_findFirstLeader();
+  selectedLeader = manage_findFirstLeader();
   for (panelIdx = 0; panelIdx < GLeaderCount; panelIdx = panelIdx + 1) {
     if ((GLeaderSheets[panelIdx])->active != '\0') {
       leaderX = (GLeaderSheets[panelIdx])->x;
@@ -313,19 +312,19 @@ void __cdecl16far ovc13_drawPanelLeaders(void)
         xPix = (leaderX - PanelGridX) * 2;
         leftX = xPix + 0xed;
         if (selectedLeader == panelIdx) {
-          ovr_driver_fillSpan(xPix + 0xeb,xPix + 0xf2,rowOffset + 9U,0x75,
+          driver_fillSpan(xPix + 0xeb,xPix + 0xf2,rowOffset + 9U,0x75,
                               &((brect_t *)(BlitRects + 3))->x,0x2410);
-          ovr_driver_fillSpan(xPix + 0xeb,xPix + 0xf2,rowOffset + 10,0x75,
+          driver_fillSpan(xPix + 0xeb,xPix + 0xf2,rowOffset + 10,0x75,
                               &((brect_t *)(BlitRects + 3))->x,0x2410);
-          ovr_driver_fillSpan(xPix + 0xeb,xPix + 0xf2,rowOffset + 0xb,0x75,
+          driver_fillSpan(xPix + 0xeb,xPix + 0xf2,rowOffset + 0xb,0x75,
                               &((brect_t *)(BlitRects + 3))->x,0x2410);
         }
         else {
-          ovr_driver_fillSpan(leftX,xPix + 0xf0,rowOffset + 9U,0x75,
+          driver_fillSpan(leftX,xPix + 0xf0,rowOffset + 9U,0x75,
                               &((brect_t *)(BlitRects + 3))->x,0x2410);
-          ovr_driver_fillSpan(leftX,xPix + 0xf0,rowOffset + 10,0x75,
+          driver_fillSpan(leftX,xPix + 0xf0,rowOffset + 10,0x75,
                               &((brect_t *)(BlitRects + 3))->x,0x2410);
-          ovr_driver_fillSpan(leftX,xPix + 0xf0,rowOffset + 0xb,0x75,
+          driver_fillSpan(leftX,xPix + 0xf0,rowOffset + 0xb,0x75,
                               &((brect_t *)(BlitRects + 3))->x,0x2410);
         }
       }
@@ -438,16 +437,16 @@ void __cdecl16far ovc13_drawCells(void)
       flagsAbove = (uint *)CONCAT22(SEG_OF(flagsAbove),flagsAbove + 1);
       flagsLo = (byte)flagsHereWord;
       if ((flagsHereWord & 4) == 0) {
-            edge = ovr_constr_compute1(cornerA,cornerB,cornerC,flagsLo,1,0,0,0);
+            edge = constr_compute1(cornerA,cornerB,cornerC,flagsLo,1,0,0,0);
         edgeVal = (uint8_t)edge;
-        edge = ovr_constr_compute1(cornerC,cornerB_00,cornerB,flagsLo,2,0,0,0);
-        ovr_driver_compute4(destX,(byte)destY,(uint8_t)edge,edgeVal,seg);
+        edge = constr_compute1(cornerC,cornerB_00,cornerB,flagsLo,2,0,0,0);
+        driver_compute4(destX,(byte)destY,(uint8_t)edge,edgeVal,seg);
       }
       else {
-            edge = ovr_constr_compute1(cornerA,cornerB,cornerB_00,flagsLo,2,0,0,0);
+            edge = constr_compute1(cornerA,cornerB,cornerB_00,flagsLo,2,0,0,0);
         edgeVal = (uint8_t)edge;
-        edge = ovr_constr_compute1(cornerC,cornerB_00,cornerA,flagsLo,1,0,0,0);
-        ovr_driver_compute3(destX,(byte)destY,(uint8_t)edge,edgeVal,seg);
+        edge = constr_compute1(cornerC,cornerB_00,cornerA,flagsLo,1,0,0,0);
+        driver_compute3(destX,(byte)destY,(uint8_t)edge,edgeVal,seg);
       }
       if (((flagsHereWord | flagsAboveWord) & 0xc000) != 0) {
         ovc13_compute2(destX,destY,(byte)(flagsAboveWord >> 0xe),(byte)(flagsHereWord >> 0xe),seg);
@@ -463,12 +462,11 @@ void __cdecl16far ovc13_drawCells(void)
   x1 = offX + 0xea;
   offY = (GfxRndSeed2 - PanelGridY) * 3;
   y1 = offY + 8;
-  ovr_driver_fillSpan(x1,offX + 0xf3,(byte)y1,0xe0,&((brect_t *)(BlitRects + 3))->x,0x2410);
-  ovr_driver_fillSpan(x1,offX + 0xf3,(char)offY + 0xc,0xe0,&((brect_t *)(BlitRects + 3))->x,0x2410
+  driver_fillSpan(x1,offX + 0xf3,(byte)y1,0xe0,&((brect_t *)(BlitRects + 3))->x,0x2410);
+  driver_fillSpan(x1,offX + 0xf3,(char)offY + 0xc,0xe0,&((brect_t *)(BlitRects + 3))->x,0x2410
                      );
-  ovr_ovc07_clipFillRect(x1,y1,x1,offY + 0xc,0xe0,(brect_t *)(BlitRects + 3),0x2410);
-  ovr_ovc07_clipFillRect
-            (offX + 0xf3,y1,offX + 0xf3,offY + 0xc,0xe0,(brect_t *)(BlitRects + 3),0x2410);
+  ovc07_clipFillRect(x1,y1,x1,offY + 0xc,0xe0,(brect_t *)(BlitRects + 3),0x2410);
+  ovc07_clipFillRect(offX + 0xf3,y1,offX + 0xf3,offY + 0xc,0xe0,(brect_t *)(BlitRects + 3),0x2410);
   ovc13_drawPanelEntities();
   return;
 }
@@ -511,22 +509,22 @@ void __cdecl16far ovc13_drawPanelCell(int x,int y)
   bottomRight = (uint8_t)cellBottomRight;
   bottomLeft = (uint8_t)cellBottomLeft;
   if ((cellFlags & 4) == 0) {
-    fillColor = ovr_constr_compute1(topLeft,topRight,bottomRight,flags,2,0,0,0);
-    ovr_driver_fillSpan(x1,xTimes2 + 0xd,rowY + 7U,(uint8_t)fillColor,&((brect_t *)BlitRects)->x,0x2410);
-    ovr_driver_fillSpan(xTimes2 + 0xd,xTimes2 + 0xd,rowY + 8,(uint8_t)fillColor,&((brect_t *)BlitRects)->x,
+    fillColor = constr_compute1(topLeft,topRight,bottomRight,flags,2,0,0,0);
+    driver_fillSpan(x1,xTimes2 + 0xd,rowY + 7U,(uint8_t)fillColor,&((brect_t *)BlitRects)->x,0x2410);
+    driver_fillSpan(xTimes2 + 0xd,xTimes2 + 0xd,rowY + 8,(uint8_t)fillColor,&((brect_t *)BlitRects)->x,
                         0x2410);
-    fillColor = ovr_constr_compute1(bottomLeft,bottomRight,topLeft,flags,1,0,0,0);
-    ovr_driver_fillSpan(x1,x1,rowY + 8,(uint8_t)fillColor,&((brect_t *)BlitRects)->x,0x2410);
-    ovr_driver_fillSpan(x1,xTimes2 + 0xd,rowY + 9,(uint8_t)fillColor,&((brect_t *)BlitRects)->x,0x2410);
+    fillColor = constr_compute1(bottomLeft,bottomRight,topLeft,flags,1,0,0,0);
+    driver_fillSpan(x1,x1,rowY + 8,(uint8_t)fillColor,&((brect_t *)BlitRects)->x,0x2410);
+    driver_fillSpan(x1,xTimes2 + 0xd,rowY + 9,(uint8_t)fillColor,&((brect_t *)BlitRects)->x,0x2410);
   }
   else {
-    fillColor = ovr_constr_compute1(topLeft,topRight,bottomLeft,flags,1,0,0,0);
-    ovr_driver_fillSpan(x1,xTimes2 + 0xd,rowY + 7U,(uint8_t)fillColor,&((brect_t *)BlitRects)->x,0x2410);
-    ovr_driver_fillSpan(x1,x1,rowY + 8,(uint8_t)fillColor,&((brect_t *)BlitRects)->x,0x2410);
-    fillColor = ovr_constr_compute1(bottomLeft,bottomRight,topRight,flags,2,0,0,0);
-    ovr_driver_fillSpan(xTimes2 + 0xd,xTimes2 + 0xd,rowY + 8,(uint8_t)fillColor,&((brect_t *)BlitRects)->x,
+    fillColor = constr_compute1(topLeft,topRight,bottomLeft,flags,1,0,0,0);
+    driver_fillSpan(x1,xTimes2 + 0xd,rowY + 7U,(uint8_t)fillColor,&((brect_t *)BlitRects)->x,0x2410);
+    driver_fillSpan(x1,x1,rowY + 8,(uint8_t)fillColor,&((brect_t *)BlitRects)->x,0x2410);
+    fillColor = constr_compute1(bottomLeft,bottomRight,topRight,flags,2,0,0,0);
+    driver_fillSpan(xTimes2 + 0xd,xTimes2 + 0xd,rowY + 8,(uint8_t)fillColor,&((brect_t *)BlitRects)->x,
                         0x2410);
-    ovr_driver_fillSpan(x1,xTimes2 + 0xd,rowY + 9,(uint8_t)fillColor,&((brect_t *)BlitRects)->x,0x2410);
+    driver_fillSpan(x1,xTimes2 + 0xd,rowY + 9,(uint8_t)fillColor,&((brect_t *)BlitRects)->x,0x2410);
   }
   return;
 }
@@ -597,8 +595,8 @@ void __cdecl16far ovc13_drawWindowBars(void)
           pixel = 0xef;
         }
         y = (byte)screenY;
-        ovr_driver_fillSpan(xPix2,xPix2,y,pixel,&((brect_t *)BlitRects)->x,0);
-        ovr_driver_fillSpan(spanX2,spanX2,y,0xec,&((brect_t *)BlitRects)->x,0);
+        driver_fillSpan(xPix2,xPix2,y,pixel,&((brect_t *)BlitRects)->x,0);
+        driver_fillSpan(spanX2,spanX2,y,0xec,&((brect_t *)BlitRects)->x,0);
       }
     }
   }
@@ -729,8 +727,8 @@ void __cdecl16far ovc13_drawWindowEntities(void)
         pixel = 0xef;
       }
       y = (byte)screenY;
-      ovr_driver_fillSpan(spanX1,spanX1,y,pixel,&((brect_t *)BlitRects)->x,0);
-      ovr_driver_fillSpan(spanX2,spanX2,y,0xec,&((brect_t *)BlitRects)->x,0);
+      driver_fillSpan(spanX1,spanX1,y,pixel,&((brect_t *)BlitRects)->x,0);
+      driver_fillSpan(spanX2,spanX2,y,0xec,&((brect_t *)BlitRects)->x,0);
     }
   }
   return;
@@ -756,7 +754,7 @@ void __cdecl16far ovc13_drawPanelHighlight(void)
   byte panelIdx;
 
   if (Highlight1 == -1) {
-    selectedLeader = ovr_manage_findFirstLeader();
+    selectedLeader = manage_findFirstLeader();
     for (panelIdx = 0; panelIdx < GLeaderCount; panelIdx = panelIdx + 1) {
       if ((GLeaderSheets[panelIdx])->active != '\0') {
         leaderX = (GLeaderSheets[panelIdx])->x;
@@ -770,19 +768,19 @@ void __cdecl16far ovc13_drawPanelHighlight(void)
           xPix = (leaderX - Seed_2000_d110) * 2;
           leftX = xPix + 10;
           if (selectedLeader == panelIdx) {
-            ovr_driver_fillSpan(xPix + 8,xPix + 0xf,rowOffset + 9U,0x75,
+            driver_fillSpan(xPix + 8,xPix + 0xf,rowOffset + 9U,0x75,
                                 &((brect_t *)BlitRects)->x,0x2410);
-            ovr_driver_fillSpan(xPix + 8,xPix + 0xf,rowOffset + 10,0x75,
+            driver_fillSpan(xPix + 8,xPix + 0xf,rowOffset + 10,0x75,
                                 &((brect_t *)BlitRects)->x,0x2410);
-            ovr_driver_fillSpan(xPix + 8,xPix + 0xf,rowOffset + 0xb,0x75,
+            driver_fillSpan(xPix + 8,xPix + 0xf,rowOffset + 0xb,0x75,
                                 &((brect_t *)BlitRects)->x,0x2410);
           }
           else {
-            ovr_driver_fillSpan(leftX,xPix + 0xd,rowOffset + 9U,0x75,
+            driver_fillSpan(leftX,xPix + 0xd,rowOffset + 9U,0x75,
                                 &((brect_t *)BlitRects)->x,0x2410);
-            ovr_driver_fillSpan(leftX,xPix + 0xd,rowOffset + 10,0x75,
+            driver_fillSpan(leftX,xPix + 0xd,rowOffset + 10,0x75,
                                 &((brect_t *)BlitRects)->x,0x2410);
-            ovr_driver_fillSpan(leftX,xPix + 0xd,rowOffset + 0xb,0x75,
+            driver_fillSpan(leftX,xPix + 0xd,rowOffset + 0xb,0x75,
                                 &((brect_t *)BlitRects)->x,0x2410);
           }
         }
@@ -917,20 +915,20 @@ void __cdecl16far ovc13_drawTerrainPanel(void)
         drawSeg = blitSeg;
         rowPrev = (int)(char)cornerC;
         rowPrevSaved = savedRow;
-        shadeTop1 = ovr_constr_compute1(belowPrevByte,cornerB,cornerC_00,(byte)flags,1,0,0,0);
+        shadeTop1 = constr_compute1(belowPrevByte,cornerB,cornerC_00,(byte)flags,1,0,0,0);
         corner1 = (uint8_t)shadeTop1;
-        shadePrev1 = ovr_constr_compute1((uint8_t)rowPrevSaved,(uint8_t)rowPrev,
+        shadePrev1 = constr_compute1((uint8_t)rowPrevSaved,(uint8_t)rowPrev,
                                     (uint8_t)belowPrev,(byte)flags,2,0,0,0);
-        ovr_driver_compute4(xPos,(byte)rowY,(uint8_t)shadePrev1,corner1,drawSeg);
+        driver_compute4(xPos,(byte)rowY,(uint8_t)shadePrev1,corner1,drawSeg);
       }
       else {
         drawSeg = blitSeg;
         rowPrev = (int)(char)cornerC;
-        shadeTop2 = ovr_constr_compute1(corner1,cornerB,cornerC,(byte)flags,2,0,0,0);
+        shadeTop2 = constr_compute1(corner1,cornerB,cornerC,(byte)flags,2,0,0,0);
         corner2 = (uint8_t)shadeTop2;
-        shadePrev2 = ovr_constr_compute1((uint8_t)rowPrevSaved,(uint8_t)rowPrev,
+        shadePrev2 = constr_compute1((uint8_t)rowPrevSaved,(uint8_t)rowPrev,
                                     (uint8_t)belowPrevSaved,(byte)flags,1,0,0,0);
-        ovr_driver_compute3(xPos,(byte)rowY,(uint8_t)shadePrev2,corner2,drawSeg);
+        driver_compute3(xPos,(byte)rowY,(uint8_t)shadePrev2,corner2,drawSeg);
       }
       if (((flags | flags2) & 0xc000) != 0) {
         ovc13_compute2(xPos,rowY,(byte)(flags2 >> 0xe),(byte)(flags >> 0xe),blitSeg);
@@ -945,10 +943,10 @@ void __cdecl16far ovc13_drawTerrainPanel(void)
   xPos = (GfxRndSeed - Seed_2000_d110) * 2;
   spanX = xPos + 7;
   spanH = (GfxRndSeed2 - Seed_2000_d10e) * 3 + 8;
-  ovr_driver_fillSpan(spanX,xPos + 0x10,(byte)spanH,0xe0,&((brect_t *)BlitRects)->x,0x2410);
-  ovr_driver_fillSpan(spanX,spanX + 9,(char)spanH + 4,0xe0,&((brect_t *)BlitRects)->x,0x2410);
-  ovr_ovc07_clipFillRect(spanX,spanH,spanX,spanH + 4,0xe0,(brect_t *)BlitRects,0x2410);
-  ovr_ovc07_clipFillRect(spanX + 9,spanH,spanX + 9,spanH + 4,0xe0,(brect_t *)BlitRects,0x2410);
+  driver_fillSpan(spanX,xPos + 0x10,(byte)spanH,0xe0,&((brect_t *)BlitRects)->x,0x2410);
+  driver_fillSpan(spanX,spanX + 9,(char)spanH + 4,0xe0,&((brect_t *)BlitRects)->x,0x2410);
+  ovc07_clipFillRect(spanX,spanH,spanX,spanH + 4,0xe0,(brect_t *)BlitRects,0x2410);
+  ovc07_clipFillRect(spanX + 9,spanH,spanX + 9,spanH + 4,0xe0,(brect_t *)BlitRects,0x2410);
   ovc13_drawWindowBars();
   savedDstSeg = TextBlitDstSeg;
   rowCellPtr = (byte *)((char *)0x26510);
@@ -960,10 +958,10 @@ void __cdecl16far ovc13_drawTerrainPanel(void)
     attr = 0x3f;
     drawSeg = Font02.seg;
     fontOfs = Font02.ofs;
-    alignResult = ovr_alignUp4(GfxRndSeed);
-    text = ovr_stsprintf(msg,(char *)CONCAT22(0x864,_SS),
+    alignResult = alignUp4(GfxRndSeed);
+    text = stsprintf(msg,(char *)CONCAT22(0x864,_SS),
                          (char *)CONCAT22(alignResult,(char *)0x26510));
-    ovr_blitText(text,(byte *)CONCAT22(fontOfs,rowCellPtr),drawSeg,attr,colour);
+    blitText(text,(byte *)CONCAT22(fontOfs,rowCellPtr),drawSeg,attr,colour);
   }
   TextBlitDstSeg = savedDstSeg;
   return;
@@ -999,12 +997,12 @@ void __cdecl16far ovc13_setGridOriginWindow(int x,int y,char force)
   if (((force != '\0') || (GfxRndSeed != cellX)) || (GfxRndSeed2 != cellY)) {
     gfx.seg = FontHandle.seg;
     gfx.ofs = FontHandle.ofs;
-    ovr_blitLoadRleGfx(gfx,far_from_u32((uint32_t)(0xa000c31d)),0);
-    ovr_attact_refreshAgentState();
+    blitLoadRleGfx(gfx,far_from_u32((uint32_t)(0xa000c31d)),0);
+    attact_refreshAgentState();
     AgntFlag1 = false;
     GfxRndSeed2 = cellY;
     GfxRndSeed = cellX;
-    ovr_ovc41_teardownGame('\x01');
+    ovc41_teardownGame('\x01');
   }
   return;
 }
@@ -1039,12 +1037,12 @@ void __cdecl16far ovc13_setGridOrigin(int x,int y,char force)
   if (((force != '\0') || (GfxRndSeed != cellX)) || (GfxRndSeed2 != cellY)) {
     gfx.seg = FontHandle.seg;
     gfx.ofs = FontHandle.ofs;
-    ovr_blitLoadRleGfx(gfx,far_from_u32((uint32_t)(0xa000c31d)),0);
-    ovr_attact_refreshAgentState();
+    blitLoadRleGfx(gfx,far_from_u32((uint32_t)(0xa000c31d)),0);
+    attact_refreshAgentState();
     AgntFlag1 = false;
     GfxRndSeed2 = cellY;
     GfxRndSeed = cellX;
-    ovr_ovc41_teardownGame('\x01');
+    ovc41_teardownGame('\x01');
   }
   return;
 }
@@ -1063,15 +1061,15 @@ void __cdecl16far ovc13_redrawPanelCells(void)
   BlitRects[3].seg = GSavedBlitSeg;
   mouseIdle = MiceNeedsUpdate == '\0';
   if (mouseIdle) {
-    ovr_miceRestoreArea((brect_t *)(BlitRects + 3),0x2410);
+    miceRestoreArea((brect_t *)(BlitRects + 3),0x2410);
   }
   ovc13_drawCells();
   if (mouseIdle) {
-    ovr_miceBlitRect((brect_t *)(BlitRects + 3),0x2410);
+    miceBlitRect((brect_t *)(BlitRects + 3),0x2410);
   }
-  ovr_blitRect((brect_t *)(BlitRects + 3),0x2410);
+  blitRect((brect_t *)(BlitRects + 3),0x2410);
   if (mouseIdle) {
-    ovr_miceUpdate();
+    miceUpdate();
   }
   BlitRects[3].seg = 0xa000;
   return;
@@ -1111,9 +1109,9 @@ void __cdecl16far ovc13_drawHighlightedUnits(void)
           rowY = ((char)uy - (char)Seed_2000_d10e) * '\x03';
           x1 = (ux - Seed_2000_d110) * 2 + 0xc;
           spanW = (uint)BuildingTypes[(uint)(units + unitIndex)->bldType].size * 2 + -1;
-          ovr_driver_fillSpan(x1,x1 + spanW,rowY + 9,0x75,&((brect_t *)BlitRects)->x,0x2410);
-          ovr_driver_fillSpan(x1,x1 + spanW,rowY + 10,0x75,&((brect_t *)BlitRects)->x,0x2410);
-          ovr_driver_fillSpan(x1,x1 + spanW,rowY + 0xb,0x75,&((brect_t *)BlitRects)->x,0x2410);
+          driver_fillSpan(x1,x1 + spanW,rowY + 9,0x75,&((brect_t *)BlitRects)->x,0x2410);
+          driver_fillSpan(x1,x1 + spanW,rowY + 10,0x75,&((brect_t *)BlitRects)->x,0x2410);
+          driver_fillSpan(x1,x1 + spanW,rowY + 0xb,0x75,&((brect_t *)BlitRects)->x,0x2410);
         }
       }
     }

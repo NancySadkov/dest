@@ -29,9 +29,9 @@ char * __cdecl16far ovc42_textProvidesMoreHousing(uint32_t timeoutTicks)
   prevPtr = retStorage;
   do {
     tickHi = (uint16_t)(prevTick >> 0x10);
-    keyAvail = ovr_biosKeyAvail();
+    keyAvail = biosKeyAvail();
     if ((char)keyAvail != '\0') {
-      keyCode = ovr_gameProcessKey();
+      keyCode = gameProcessKey();
       if (keyCode == 0x11b) {
         return (char *)((int)&GUnitDescriptions[5].seg + 1);
       }
@@ -39,7 +39,7 @@ char * __cdecl16far ovc42_textProvidesMoreHousing(uint32_t timeoutTicks)
         return (char *)0x1c01;
       }
     }
-    mouseBtnResult = ovr_init2_updateMouseButtons();
+    mouseBtnResult = init2_updateMouseButtons();
     if ((mouseBtnResult != 0) || (rightButtonLatch != '\0')) {
       if (rightButtonLatch != '\0') {
         return (char *)(char *)(dgroupStrings_1D11 + 0x6F1);
@@ -47,7 +47,7 @@ char * __cdecl16far ovc42_textProvidesMoreHousing(uint32_t timeoutTicks)
       return (char *)0x2401;
     }
     prevTick = CONCAT22(tickHi,tickLo);
-    elapsed = ovr_attact_tickDelta(retStorage,prevTick,0);
+    elapsed = attact_tickDelta(retStorage,prevTick,0);
   } while ((prevPtr < (*(uint16_t *)((uint8_t *)&(timeoutTicks) + 2))) ||
           ((prevPtr == (*(uint16_t *)((uint8_t *)&(timeoutTicks) + 2)) && (elapsed < (ulong *)timeoutTicks))));
   return (char *)((uint)elapsed & 0xff00);
@@ -71,12 +71,12 @@ uint16_t __cdecl16far ovc42_waitForInput(byte timeoutTicks)
     prevTick = 0;
   }
   else {
-    ovr_miceBlitRect((brect_t *)(BlitRects + 1),0x2410);
+    miceBlitRect((brect_t *)(BlitRects + 1),0x2410);
     prevTick = 0x1000000;
   }
   do {
     prevTick = prevTick & 0xffff0000;
-    housingFlag = ovr_draw_textProvidesMoreHousing();
+    housingFlag = draw_textProvidesMoreHousing();
   } while (housingFlag);
   while( true ) {
     resultHi = (undefined1)(prevTick >> 0x18);
@@ -86,19 +86,19 @@ uint16_t __cdecl16far ovc42_waitForInput(byte timeoutTicks)
       InputEventTime.hi = *(uint16_t far *)((uint8_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs) +  2);
       tickLo = *(uint16_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs)   /* hand fix: the offset half is the address, not the far_t struct */;
       InputEventTime.lo = tickLo;
-      ovr_draw_redrawAll();
+      draw_redrawAll();
     }
-    housingFlag = ovr_draw_textProvidesMoreHousing();
+    housingFlag = draw_textProvidesMoreHousing();
     prevTick = (ulong)CONCAT11(resultHi,housingFlag) << 0x10;
     if (housingFlag) break;
     prevTick = CONCAT22(CONCAT11(resultHi,housingFlag),(*(uint16_t *)((uint8_t *)&(TextBlitCycle) + 2)));
-    elapsed = ovr_attact_tickDelta((ulong *)TextBlitCycle,prevTick,0);
+    elapsed = attact_tickDelta((ulong *)TextBlitCycle,prevTick,0);
     if ((tickLo != 0) || ((ulong *)(uint)timeoutTicks <= elapsed)) break;
   }
   resultHi = (undefined1)((uint)elapsed >> 8);
   if ((char)(prevTick >> 0x18) != '\0') {
     prevTick = CONCAT22((int)(prevTick >> 0x10),0x2410);
-    ovr_miceRestoreArea((brect_t *)(BlitRects + 1),0);
+    miceRestoreArea((brect_t *)(BlitRects + 1),0);
   }
   return CONCAT11(resultHi,(char)(prevTick >> 0x10));
 }
@@ -119,42 +119,42 @@ void __cdecl16far ovc42_endDemo(char exitCode,int paletteOfs,int paletteSeg)
   
   if ((exitCode != '\0') && (exitCode != '\x03')) {
     ovc42_drawTextRow("Demo cancelled.",0);
-    ovr_inputUpdate(9);
+    inputUpdate(9);
   }
   if (exitCode != '\x02') {
     if (paletteOfs == 0 && paletteSeg == 0) {
-      ovr_ovc40_loadSeasonPalette('\0');
+      ovc40_loadSeasonPalette('\0');
     }
     else {
       (*(uint8_t *)((uint8_t *)&(palette.seg))) = (char)paletteSeg;
       palette.ofs = paletteOfs;
       (*(uint8_t *)((uint8_t *)&(palette.seg) + 1)) = (char)((uint)paletteSeg >> 8);
-      ovr_ovc40_fadePaletteToBlack(palette);
+      ovc40_fadePaletteToBlack(palette);
     }
   }
-  ovr_miceRestoreArea((brect_t *)(BlitRects + 1),0x10);
-  ovr_init_drawMenuScreen();
+  miceRestoreArea((brect_t *)(BlitRects + 1),0x10);
+  init_drawMenuScreen();
   GameRunning = false;
   gfx_01.seg = nwpanel2Cut1Seg;
   gfx_01.ofs = nwpanel2Cut1Ofs;
-  ovr_blitGfxRect(gfx_01,0,0,(brect_t *)(BlitRects + 1),0x10,true,0x10,0x10,0,0,0,0);
+  blitGfxRect(gfx_01,0,0,(brect_t *)(BlitRects + 1),0x10,true,0x10,0x10,0,0,0,0);
   (*(uint8_t *)((uint8_t *)&(gfx.seg))) = (char)GMenuGfxSeg;
   gfx.ofs = GMenuGfxOfs;
   (*(uint8_t *)((uint8_t *)&(gfx.seg) + 1)) = (char)((uint)GMenuGfxSeg >> 8);
-  ovr_blitLoadRleGfx(gfx,far_from_u32((uint32_t)(0xa00009af)),0xaf);
+  blitLoadRleGfx(gfx,far_from_u32((uint32_t)(0xa00009af)),0xaf);
   (*(uint8_t *)((uint8_t *)&(gfx_00.seg))) = (char)panel01Cut3Seg;
   gfx_00.ofs = panel01Cut3Ofs;
   (*(uint8_t *)((uint8_t *)&(gfx_00.seg) + 1)) = (char)((uint)panel01Cut3Seg >> 8);
-  ovr_blitLoadRleGfx(gfx_00,far_from_u32((uint32_t)(0xa000c51d)),0x1d);
+  blitLoadRleGfx(gfx_00,far_from_u32((uint32_t)(0xa000c51d)),0x1d);
   mapViewActive = 0;
   SaveAuto = 0;
   AgntFlag1 = false;
-  ovr_freeGameResources();
+  freeGameResources();
   CurMusicType = 0xff;
   CurSfxType3 = 0xff;
-  ovr_stop_audio();
+  stop_audio();
   if (exitCode != '\0') {
-    ovr_ovc40_loadSeasonPalette('\x01');
+    ovc40_loadSeasonPalette('\x01');
   }
   return;
 }
@@ -201,12 +201,12 @@ ovc42_showAgentStats(byte gindex,uint8_t partyIndex,char flag,far_t cmap,byte le
   uint8_t rect;
   int16_t deadPause;        /* 150, stored and never read */
   
-  ovr_draw_freeRingBuffers();
+  draw_freeRingBuffers();
   _fmemmove((char far *)MK_FP(_SS,&rect),(char *)(BlitRects + 1),10);
   deadPause = 150;
   gfx.seg = talkwin9Cut1Seg;
   gfx.ofs = talkwin9Cut1Ofs;
-  ovr_blitGfxRect(gfx,0,0,(brect_t *)&rect,(uint8_t)_SS,true,0,0,0,0,0,0);
+  blitGfxRect(gfx,0,0,(brect_t *)&rect,(uint8_t)_SS,true,0,0,0,0,0,0);
   _fmemset(MK_FP(_SS, &agntTmp), 0, 0x34);
   _fmemset(MK_FP(_SS, &agntRec), 0, 0x37);
   peStack_29 = &agntRec;
@@ -239,7 +239,7 @@ ovc42_showAgentStats(byte gindex,uint8_t partyIndex,char flag,far_t cmap,byte le
   }
   cmap_00.seg = cmap.ofs;
   cmap_00.ofs = _SS;
-  ovr_drawAgntStats((agnt_t far *)&agntTmp,cmap_00,cmap.seg);
+  drawAgntStats((agnt_t far *)&agntTmp,cmap_00,cmap.seg);
   return;
 }
 
@@ -280,22 +280,21 @@ void __cdecl16far ovc42_populateArea(byte partyIndex)
     for (colOfs = -0x14; colOfs < 3; colOfs = colOfs + 1) {
       x = GfxRndSeed + rowOfs;
       y = GfxRndSeed2 + colOfs;
-      if ((-0xb < rowOfs) || (randPick = ovr_randBelow(3,0), (randPick & 0xff) == 0)) {
+      if ((-0xb < rowOfs) || (randPick = randBelow(3,0), (randPick & 0xff) == 0)) {
         if (y == 0x24) {
-          alignedX = ovr_alignUp4(x);
-          alignedX48 = ovr_alignUp4(0x48);
+          alignedX = alignUp4(x);
+          alignedX48 = alignUp4(0x48);
           if (alignedX == alignedX48) goto L_OVC42_6d7a_04f2_0627;
         }
         if ((((GfxRndSeed2 != y) || ((int)x < GfxRndSeed + -1)) || (GfxRndSeed + 1 < (int)x)) &&
-           (mapOk = ovr_constr_checkPlacement(x,y,0), (char)mapOk != '\0')) {
-          randPick = ovr_randBelow(0xe,0);
+           (mapOk = constr_checkPlacement(x,y,0), (char)mapOk != '\0')) {
+          randPick = randBelow(0xe,0);
           (*(short (*) [148] [60])GUnitGrid)[x][y] = (uint)(&unitTypeMap)[randPick & 0xff];
-          randPick = ovr_randBelow(5,0);
+          randPick = randBelow(5,0);
           if ((randPick & 0xff) == 0) {
             spawnArg = CONCAT22((uint)partyIndex,1);
-            randPick = ovr_randBelow(8,0);
-            ovr_ovc15_spawnEntity
-                      (x,y,x,y,(&spawnGindexMap)[randPick & 0xff],(uint8_t)spawnArg,(byte)((ulong)spawnArg >> 0x10),0,0,0,0);
+            randPick = randBelow(8,0);
+            ovc15_spawnEntity(x,y,x,y,(&spawnGindexMap)[randPick & 0xff],(uint8_t)spawnArg,(byte)((ulong)spawnArg >> 0x10),0,0,0,0);
           }
         }
       }
@@ -328,7 +327,7 @@ void __cdecl16far ovc42_stampFootprints(void)
     for (dy = -0x14; dy < 3; dy = dy + 1) {
       x = GfxRndSeed + dx;
       y = GfxRndSeed2 + dy;
-      ok = ovr_constr_checkPlacement(x,y,0);
+      ok = constr_checkPlacement(x,y,0);
       if ((char)ok != '\0') {
         bldType = (GUnits + (*(short (*) [148] [60])GUnitGrid)[x][y])->bldType;
         if (BLD_FIELD(&BuildingTypes[bldType], halfWidth, 0) != '\0') {
@@ -383,16 +382,16 @@ void __cdecl16far ovc42_drawTextRow(char *text,byte row)
   if (row == 0) {
     gfx.seg = fullScreenGfxSeg;
     gfx.ofs = fullScreenGfxOfs;
-    ovr_blitGfx10(gfx,0,0,(brect_t *)&dst,SUB21(_SS,0),0,0);
+    blitGfx10(gfx,0,0,(brect_t *)&dst,SUB21(_SS,0),0,0);
   }
   TextBlitY = (uint)row * 0xd + 0x9e;
   max_width = 9232;
   TextBlitX = 0xb;
   handle.seg = demfont1FontSeg;
   handle.ofs = demfont1FontOfs;
-  gfxRec = ovr_stshLoadGfx(handle);
+  gfxRec = stshLoadGfx(handle);
   TextBlitDstSeg = 0xa000;
-  ovr_blitLabel((char *)text,(uint8_t *)CONCAT22(gfxRec,(*(uint16_t *)((uint8_t *)&(text) + 2))),max_width,0x3f);
+  blitLabel((char *)text,(uint8_t *)CONCAT22(gfxRec,(*(uint16_t *)((uint8_t *)&(text) + 2))),max_width,0x3f);
   (*(uint16_t *)((uint8_t *)&(TextBlitCycle) + 2)) = *(uint16_t far *)((uint8_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs) +  2);
   (*(uint16_t *)((uint8_t *)&(TextBlitCycle))) = *(uint16_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs)   /* hand fix: the offset half is the address, not the far_t struct */;
   return;
@@ -414,8 +413,8 @@ void __cdecl16far ovc42_drawCaption(char *text,byte row,uint16_t arg3)
   TextBlitX = 0xb;
   handle.seg = demfont1FontSeg;
   handle.ofs = demfont1FontOfs;
-  loadedGfx = ovr_stshLoadGfx(handle);
-  ovr_blitLabel(text,(uint8_t *)CONCAT22(loadedGfx,row),max_width,0x3f);
+  loadedGfx = stshLoadGfx(handle);
+  blitLabel(text,(uint8_t *)CONCAT22(loadedGfx,row),max_width,0x3f);
   (*(uint16_t *)((uint8_t *)&(TextBlitCycle) + 2)) = *(uint16_t far *)((uint8_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs) +  2);
   (*(uint16_t *)((uint8_t *)&(TextBlitCycle))) = *(uint16_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs)   /* hand fix: the offset half is the address, not the far_t struct */;
   BlitLetterType = 0;
@@ -494,75 +493,69 @@ uint16_t __cdecl16far run_demo(void)
   Difficulty = 0;
   worldIndex = 0;
   GameRunning = true;
-  ovr_init_resetGameState();
+  init_resetGameState();
   GameRunning = false;
   srand8(0xda);
   demoCenterX = 0x58;
   demoCenterY = 0x24;
-  colorB = ovr_ovc30_textDivideError(10,1,'\x02',100,1,2);
+  colorB = ovc30_textDivideError(10,1,'\x02',100,1,2);
   GfxRndSeed = demoCenterX;
   GfxRndSeed2 = demoCenterY;
   nameSeg = ((uint16_t *)((uint)colorB * 4))[1];
   strcpy((char *)CONCAT13((char)((uint)nameSeg >> 8),
                           CONCAT12((char)nameSeg,*(uint16_t *)((uint)colorB * 4))),"Nasher");
-  colorE = ovr_ovc30_textDivideError(10,1,'\x02',100,1,2);
+  colorE = ovc30_textDivideError(10,1,'\x02',100,1,2);
   nameSeg = ((uint16_t *)((uint)colorE * 4))[1];
   strcpy((char *)CONCAT13((char)((uint)nameSeg >> 8),
                           CONCAT12((char)nameSeg,*(uint16_t *)((uint)colorE * 4))),"Fordor");
-  colorC = ovr_ovc30_textDivideError(10,1,'\x02',100,1,2);
+  colorC = ovc30_textDivideError(10,1,'\x02',100,1,2);
   nameSeg = ((uint16_t *)((uint)colorC * 4))[1];
   strcpy((char *)CONCAT13((char)((uint)nameSeg >> 8),
                           CONCAT12((char)nameSeg,*(uint16_t *)((uint)colorC * 4))),"Kaunas");
   ovc42_populateArea(colorB);
   for (jitterY = -2; jitterY < 3; jitterY = jitterY + 1) {
     for (jitterX = -1; jitterX < 1; jitterX = jitterX + 1) {
-      ovr_ovc18_placeRandomUnit(jitterY + 0x48,jitterX + 0x24,0,0xff,(char)(jitterX + 0x24),0);
+      ovc18_placeRandomUnit(jitterY + 0x48,jitterX + 0x24,0,0xff,(char)(jitterX + 0x24),0);
     }
   }
-  ovr_ovc18_placeRandomUnit(0x49,0x24,0x40,0xff,0x24,0x40);
-  ovr_ovc18_placeRandomUnit(0x47,0x23,0x3e,0xff,0x23,0x3e);
-  ovr_ovc18_placeRandomUnit(0x46,0x23,0x26,0xff,0x23,0x26);
-  ovr_ovc18_placeRandomUnit(GfxRndSeed,GfxRndSeed2,0,0xff,(char)GfxRndSeed2,0);
-  ovr_ovc18_placeRandomUnit(GfxRndSeed - 1,GfxRndSeed2,0x8c,0xff,(char)GfxRndSeed2,0x8c);
-  ovr_ovc30_textDivideError(4,1,'\x01',100,1,1);
-  colorA = ovr_ovc30_textDivideError(0x1a,1,'\x01',100,1,1);
+  ovc18_placeRandomUnit(0x49,0x24,0x40,0xff,0x24,0x40);
+  ovc18_placeRandomUnit(0x47,0x23,0x3e,0xff,0x23,0x3e);
+  ovc18_placeRandomUnit(0x46,0x23,0x26,0xff,0x23,0x26);
+  ovc18_placeRandomUnit(GfxRndSeed,GfxRndSeed2,0,0xff,(char)GfxRndSeed2,0);
+  ovc18_placeRandomUnit(GfxRndSeed - 1,GfxRndSeed2,0x8c,0xff,(char)GfxRndSeed2,0x8c);
+  ovc30_textDivideError(4,1,'\x01',100,1,1);
+  colorA = ovc30_textDivideError(0x1a,1,'\x01',100,1,1);
   dsSeg = _DS;
   nameSeg = ((uint16_t *)((uint)colorA * 4))[1];
   strcpy((char *)CONCAT13((char)((uint)nameSeg >> 8),
                           CONCAT12((char)nameSeg,*(uint16_t *)((uint)colorA * 4))),"Mindark");
-  ovr_ovc15_spawnEntity(0x48,0x24,0x48,0x24,1,0x1,1,0x48,0x24,1,1);
-  ovr_ovc15_spawnEntity(0x48,0x24,0x48,0x24,2,0x1,1,0x48,0x24,2,1);
-  ovr_ovc15_spawnEntity(0x48,0x24,0x48,0x24,2,0x1,1,0x48,0x24,2,1);
-  ovr_ovc15_spawnEntity(0x48,0x24,0x48,0x24,0xb,0x1,1,0x48,0x24,0xb,1);
-  ovr_ovc15_spawnEntity
-            (GfxRndSeed - 1,GfxRndSeed2,GfxRndSeed - 1,GfxRndSeed2,10,0x1,1,(char)(GfxRndSeed - 1),
+  ovc15_spawnEntity(0x48,0x24,0x48,0x24,1,0x1,1,0x48,0x24,1,1);
+  ovc15_spawnEntity(0x48,0x24,0x48,0x24,2,0x1,1,0x48,0x24,2,1);
+  ovc15_spawnEntity(0x48,0x24,0x48,0x24,2,0x1,1,0x48,0x24,2,1);
+  ovc15_spawnEntity(0x48,0x24,0x48,0x24,0xb,0x1,1,0x48,0x24,0xb,1);
+  ovc15_spawnEntity(GfxRndSeed - 1,GfxRndSeed2,GfxRndSeed - 1,GfxRndSeed2,10,0x1,1,(char)(GfxRndSeed - 1),
              (char)GfxRndSeed2,10,1);
-  ovr_ovc15_spawnEntity
-            (GfxRndSeed - 1,GfxRndSeed2,GfxRndSeed - 1,GfxRndSeed2,8,0x1,1,(char)(GfxRndSeed - 1),
+  ovc15_spawnEntity(GfxRndSeed - 1,GfxRndSeed2,GfxRndSeed - 1,GfxRndSeed2,8,0x1,1,(char)(GfxRndSeed - 1),
              (char)GfxRndSeed2,8,1);
-  ovr_ovc15_spawnEntity
-            (GfxRndSeed - 1,GfxRndSeed2,GfxRndSeed - 1,GfxRndSeed2,3,0x1,1,(char)(GfxRndSeed - 1),
+  ovc15_spawnEntity(GfxRndSeed - 1,GfxRndSeed2,GfxRndSeed - 1,GfxRndSeed2,3,0x1,1,(char)(GfxRndSeed - 1),
              (char)GfxRndSeed2,3,1);
-  ovr_ovc15_spawnEntity
-            (GfxRndSeed - 5,GfxRndSeed2,GfxRndSeed - 1,GfxRndSeed2,10,0x1,1,(char)(GfxRndSeed - 1),
+  ovc15_spawnEntity(GfxRndSeed - 5,GfxRndSeed2,GfxRndSeed - 1,GfxRndSeed2,10,0x1,1,(char)(GfxRndSeed - 1),
              (char)GfxRndSeed2,10,1);
-  ovr_ovc15_spawnEntity
-            (GfxRndSeed - 5,GfxRndSeed2,GfxRndSeed - 1,GfxRndSeed2,1,0x1,1,(char)(GfxRndSeed - 1),
+  ovc15_spawnEntity(GfxRndSeed - 5,GfxRndSeed2,GfxRndSeed - 1,GfxRndSeed2,1,0x1,1,(char)(GfxRndSeed - 1),
              (char)GfxRndSeed2,1,1);
-  ovr_ovc15_spawnEntity
-            (GfxRndSeed - 5,GfxRndSeed2,GfxRndSeed - 1,GfxRndSeed2,0,0x1,1,(char)(GfxRndSeed - 1),
+  ovc15_spawnEntity(GfxRndSeed - 5,GfxRndSeed2,GfxRndSeed - 1,GfxRndSeed2,0,0x1,1,(char)(GfxRndSeed - 1),
              (char)GfxRndSeed2,0,1);
   GfxRndSeed = GfxRndSeed - 0x10;
   _fmemset(MK_FP(_SS, palette), 0, 0x300);
-  ovr_vgaSetPalette8bit(palette,0);
-  ovr_driver_fillRect(0,0,0x13f,199,0x0,0xa000,0,0x3f,199,0,0);
-  ovr_fmFree();
-  ovr_play_sfx(137,0,0);
+  vgaSetPalette8bit(palette,0);
+  driver_fillRect(0,0,0x13f,199,0x0,0xa000,0,0x3f,199,0,0);
+  fmFree();
+  play_sfx(137,0,0);
   immediateFlag = 0x10;
   (*(uint8_t *)((uint8_t *)&(gfx.seg))) = (char)l9Cut4Seg;
   gfx.ofs = l9Cut4Ofs;
   (*(uint8_t *)((uint8_t *)&(gfx.seg) + 1)) = (char)((uint)l9Cut4Seg >> 8);
-  ovr_ovc43_playArchiveFli(gfx,(uint16_t)palette,(char)palette);
+  ovc43_playArchiveFli(gfx,(uint16_t)palette,(char)palette);
   if (immediateFlag < 2) {
     textPtr = ovc42_textProvidesMoreHousing(0x48);
     if ((byte)textPtr < 2) {
@@ -571,152 +564,152 @@ uint16_t __cdecl16far run_demo(void)
       (*(uint8_t *)((uint8_t *)&(palette_00.seg))) = ssLo;
       palette_00.ofs = (uint16_t)palette;
       (*(uint8_t *)((uint8_t *)&(palette_00.seg) + 1)) = ssHi;
-      ovr_ovc40_fadePaletteToBlack(palette_00);
+      ovc40_fadePaletteToBlack(palette_00);
       (*(uint8_t *)((uint8_t *)&(handle.seg))) = (char)ssilogoCut1Seg;
       handle.ofs = ssilogoCut1Ofs;
       (*(uint8_t *)((uint8_t *)&(handle.seg) + 1)) = (char)((uint)ssilogoCut1Seg >> 8);
-      gfxPtr = ovr_stshLoadGfx(handle);
+      gfxPtr = stshLoadGfx(handle);
       deadStore = dsSeg;
       memcpy((char *)CONCAT13(ssHi,CONCAT12(ssLo,palette)),
              (char *)CONCAT13((char)(dsSeg >> 8),CONCAT12((char)dsSeg,gfxPtr)),0x300);
-      ovr_driver_fillRect(0,0,0x13f,199,0x0,0xa000,0,0x3f,199,0,0);
+      driver_fillRect(0,0,0x13f,199,0x0,0xa000,0,0x3f,199,0,0);
       (*(uint8_t *)((uint8_t *)&(gfx_01.seg))) = (char)ssilogoCut2Seg;
       gfx_01.ofs = ssilogoCut2Ofs;
       (*(uint8_t *)((uint8_t *)&(gfx_01.seg) + 1)) = (char)((uint)ssilogoCut2Seg >> 8);
-      ovr_blitLoadRleGfx(gfx_01,far_from_u32((uint32_t)(0xa0000000)),0);
+      blitLoadRleGfx(gfx_01,far_from_u32((uint32_t)(0xa0000000)),0);
       (*(uint8_t *)((uint8_t *)&(palette_01.seg))) = ssLo;
       palette_01.ofs = (uint16_t)palette;
       (*(uint8_t *)((uint8_t *)&(palette_01.seg) + 1)) = ssHi;
-      ovr_setSeasonPalette(palette_01);
+      setSeasonPalette(palette_01);
       textPtr = ovc42_textProvidesMoreHousing(0x48);
       if ((byte)textPtr < 2) {
         (*(uint8_t *)((uint8_t *)&(palette_02.seg))) = ssLo;
         palette_02.ofs = (uint16_t)palette;
         (*(uint8_t *)((uint8_t *)&(palette_02.seg) + 1)) = ssHi;
-        ovr_ovc40_fadePaletteToBlack(palette_02);
-        ovr_fmFree();
-        ovr_play_sfx(46,3,3);
+        ovc40_fadePaletteToBlack(palette_02);
+        fmFree();
+        play_sfx(46,3,3);
         GameRunning = true;
-        ovr_init_drawMenuScreen();
+        init_drawMenuScreen();
         (*(uint8_t *)((uint8_t *)&(handle_00.seg))) = (char)Lbm_nwpanel1.seg;
         handle_00.ofs = Lbm_nwpanel1.ofs;
         (*(uint8_t *)((uint8_t *)&(handle_00.seg) + 1)) = (char)(Lbm_nwpanel1.seg >> 8);
-        gfxPtr = ovr_stshLoadGfx(handle_00);
+        gfxPtr = stshLoadGfx(handle_00);
         deadStore = dsSeg;
-        ovr_calcSeasonPalette(gfxPtr->cmap,dsSeg,palette,(char)dsSeg,(char)palette,0);
+        calcSeasonPalette(gfxPtr->cmap,dsSeg,palette,(char)dsSeg,(char)palette,0);
         ovc42_copy1((char *)CONCAT13(ssHi,CONCAT12(ssLo,palette)));
-        ovr_driver_fillRect(0,0,0x13f,199,0x0,0xa000,0,0x3f,199,0,0);
-        fliRes = ovr_ovc43_playFli(0x184,(uint16_t)palette,(char)palette);
+        driver_fillRect(0,0,0x13f,199,0x0,0xa000,0,0x3f,199,0,0);
+        fliRes = ovc43_playFli(0x184,(uint16_t)palette,(char)palette);
         if (fliRes < 2) {
           textPtr = ovc42_textProvidesMoreHousing(0x10);
           if ((byte)textPtr < 2) {
             (*(uint8_t *)((uint8_t *)&(palette_03.seg))) = ssLo;
             palette_03.ofs = (uint16_t)palette;
             (*(uint8_t *)((uint8_t *)&(palette_03.seg) + 1)) = ssHi;
-            ovr_ovc40_fadePaletteToBlack(palette_03);
-            ovr_init_drawMenuScreen();
-            ovr_ovc28_textHalflingCastle();
+            ovc40_fadePaletteToBlack(palette_03);
+            init_drawMenuScreen();
+            ovc28_textHalflingCastle();
             AgntFlag1 = false;
-            ovr_ovc41_teardownGame('\0');
+            ovc41_teardownGame('\0');
             ovc42_placeDemoAgents();
             ovc42_drawTextRow((char *)(dgroupStrings_74AC + 0x1D),0);
             ovc42_drawTextRow((char *)(dgroupStrings_74AC + 0x4A),1);
-            ovr_ovc40_loadSeasonPalette('\x01');
-            ovr_miceBlitRect((brect_t *)(BlitRects + 1),0x10);
+            ovc40_loadSeasonPalette('\x01');
+            miceBlitRect((brect_t *)(BlitRects + 1),0x10);
             mouseRes = ovc42_waitForInput(0x32);
             if ((byte)mouseRes < 2) {
-              ovr_miceRestoreArea((brect_t *)(BlitRects + 1),0x10);
+              miceRestoreArea((brect_t *)(BlitRects + 1),0x10);
               GfxRndSeed = GfxRndSeed + 4;
               AgntFlag1 = false;
-              ovr_ovc41_teardownGame('\0');
-              ovr_miceBlitRect((brect_t *)(BlitRects + 1),0x10);
+              ovc41_teardownGame('\0');
+              miceBlitRect((brect_t *)(BlitRects + 1),0x10);
               mouseRes = ovc42_waitForInput(0x32);
               if ((byte)mouseRes < 2) {
-                ovr_miceRestoreArea((brect_t *)(BlitRects + 1),0x10);
+                miceRestoreArea((brect_t *)(BlitRects + 1),0x10);
                 GfxRndSeed = GfxRndSeed + 4;
                 AgntFlag1 = false;
-                ovr_ovc41_teardownGame('\0');
-                ovr_miceBlitRect((brect_t *)(BlitRects + 1),0x10);
+                ovc41_teardownGame('\0');
+                miceBlitRect((brect_t *)(BlitRects + 1),0x10);
                 mouseRes = ovc42_waitForInput(0x32);
                 if ((byte)mouseRes < 2) {
-                  ovr_miceRestoreArea((brect_t *)(BlitRects + 1),0x10);
+                  miceRestoreArea((brect_t *)(BlitRects + 1),0x10);
                   GfxRndSeed = GfxRndSeed + 4;
                   AgntFlag1 = false;
-                  ovr_ovc41_teardownGame('\0');
+                  ovc41_teardownGame('\0');
                   ovc42_drawTextRow((char *)(dgroupStrings_74AC + 0x5C),0);
                   ovc42_drawTextRow((char *)(dgroupStrings_74AC + 0x84),1);
                   ovc42_drawTextRow((char *)(dgroupStrings_74AC + 0xB1),2);
-                  ovr_miceBlitRect((brect_t *)(BlitRects + 1),0x10);
+                  miceBlitRect((brect_t *)(BlitRects + 1),0x10);
                   mouseRes = ovc42_waitForInput(0x32);
                   if ((byte)mouseRes < 2) {
-                    ovr_miceRestoreArea((brect_t *)(BlitRects + 1),0x10);
+                    miceRestoreArea((brect_t *)(BlitRects + 1),0x10);
                     GfxRndSeed = GfxRndSeed + 4;
                     AgntFlag1 = false;
-                    ovr_ovc41_teardownGame('\0');
-                    ovr_miceBlitRect((brect_t *)(BlitRects + 1),0x10);
+                    ovc41_teardownGame('\0');
+                    miceBlitRect((brect_t *)(BlitRects + 1),0x10);
                     mouseRes = ovc42_waitForInput(0x4b);
                     if ((byte)mouseRes < 2) {
-                      ovr_miceRestoreArea((brect_t *)(BlitRects + 1),0x10);
-                      ovr_ovc40_loadSeasonPalette('\0');
+                      miceRestoreArea((brect_t *)(BlitRects + 1),0x10);
+                      ovc40_loadSeasonPalette('\0');
                       ovc42_drawTextRow((char *)(dgroupStrings_74AC + 0xCC),0);
                       ovc42_drawTextRow((char *)(dgroupStrings_74AC + 0xF8),1);
                       (*(uint8_t *)((uint8_t *)&(cmap.seg))) = ssLo;
                       cmap.ofs = (uint16_t)palette;
                       (*(uint8_t *)((uint8_t *)&(cmap.seg) + 1)) = ssHi;
                       ovc42_showAgentStats(0,colorB,'\0',cmap,0);
-                      ovr_miceBlitRect((brect_t *)(BlitRects + 1),0x10);
+                      miceBlitRect((brect_t *)(BlitRects + 1),0x10);
                       MiceUnkState = 0;
                       (*(uint16_t *)((uint8_t *)&(TextBlitCycle) + 2)) = *(uint16_t far *)((uint8_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs) +  2);
                       (*(uint16_t *)((uint8_t *)&(TextBlitCycle))) = *(uint16_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs)   /* hand fix: the offset half is the address, not the far_t struct */;
-                      inputRes = ovr_inputUpdate(0x3c);
+                      inputRes = inputUpdate(0x3c);
                       if ((byte)inputRes < 2) {
-                        ovr_miceRestoreArea((brect_t *)(BlitRects + 1),0x10);
+                        miceRestoreArea((brect_t *)(BlitRects + 1),0x10);
                         (*(uint8_t *)((uint8_t *)&(palette_04.seg))) = ssLo;
                         palette_04.ofs = (uint16_t)palette;
                         (*(uint8_t *)((uint8_t *)&(palette_04.seg) + 1)) = ssHi;
-                        ovr_ovc40_fadePaletteToBlack(palette_04);
+                        ovc40_fadePaletteToBlack(palette_04);
                         (*(uint8_t *)((uint8_t *)&(cmap_00.seg))) = ssLo;
                         cmap_00.ofs = (uint16_t)palette;
                         (*(uint8_t *)((uint8_t *)&(cmap_00.seg) + 1)) = ssHi;
                         ovc42_showAgentStats(3,colorE,'\x01',cmap_00,0);
-                        ovr_miceBlitRect((brect_t *)(BlitRects + 1),0x10);
+                        miceBlitRect((brect_t *)(BlitRects + 1),0x10);
                         (*(uint16_t *)((uint8_t *)&(TextBlitCycle) + 2)) = *(uint16_t far *)((uint8_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs) +  2);
                         (*(uint16_t *)((uint8_t *)&(TextBlitCycle))) = *(uint16_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs)   /* hand fix: the offset half is the address, not the far_t struct */;
-                        inputRes = ovr_inputUpdate(0x32);
+                        inputRes = inputUpdate(0x32);
                         if ((byte)inputRes < 2) {
-                          ovr_miceRestoreArea((brect_t *)(BlitRects + 1),0x10);
+                          miceRestoreArea((brect_t *)(BlitRects + 1),0x10);
                           (*(uint8_t *)((uint8_t *)&(palette_05.seg))) = ssLo;
                           palette_05.ofs = (uint16_t)palette;
                           (*(uint8_t *)((uint8_t *)&(palette_05.seg) + 1)) = ssHi;
-                          ovr_ovc40_fadePaletteToBlack(palette_05);
+                          ovc40_fadePaletteToBlack(palette_05);
                           (*(uint8_t *)((uint8_t *)&(cmap_01.seg))) = ssLo;
                           cmap_01.ofs = (uint16_t)palette;
                           (*(uint8_t *)((uint8_t *)&(cmap_01.seg) + 1)) = ssHi;
                           ovc42_showAgentStats(8,colorC,'\x01',cmap_01,0);
-                          ovr_miceBlitRect((brect_t *)(BlitRects + 1),0x10);
+                          miceBlitRect((brect_t *)(BlitRects + 1),0x10);
                           (*(uint16_t *)((uint8_t *)&(TextBlitCycle) + 2)) = *(uint16_t far *)((uint8_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs) +  2);
                           (*(uint16_t *)((uint8_t *)&(TextBlitCycle))) = *(uint16_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs)   /* hand fix: the offset half is the address, not the far_t struct */;
-                          inputRes = ovr_inputUpdate(0x32);
+                          inputRes = inputUpdate(0x32);
                           if ((byte)inputRes < 2) {
-                            ovr_miceRestoreArea((brect_t *)(BlitRects + 1),0x10);
+                            miceRestoreArea((brect_t *)(BlitRects + 1),0x10);
                             (*(uint8_t *)((uint8_t *)&(palette_06.seg))) = ssLo;
                             palette_06.ofs = (uint16_t)palette;
                             (*(uint8_t *)((uint8_t *)&(palette_06.seg) + 1)) = ssHi;
-                            ovr_ovc40_fadePaletteToBlack(palette_06);
+                            ovc40_fadePaletteToBlack(palette_06);
                             (*(uint8_t *)((uint8_t *)&(cmap_02.seg))) = ssLo;
                             cmap_02.ofs = (uint16_t)palette;
                             (*(uint8_t *)((uint8_t *)&(cmap_02.seg) + 1)) = ssHi;
                             ovc42_showAgentStats(1,colorC,'\0',cmap_02,0xc);
-                            ovr_miceBlitRect((brect_t *)(BlitRects + 1),0x10);
+                            miceBlitRect((brect_t *)(BlitRects + 1),0x10);
                             (*(uint16_t *)((uint8_t *)&(TextBlitCycle) + 2)) = *(uint16_t far *)((uint8_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs) +  2);
                             (*(uint16_t *)((uint8_t *)&(TextBlitCycle))) = *(uint16_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs)   /* hand fix: the offset half is the address, not the far_t struct */;
-                            inputRes = ovr_inputUpdate(0x32);
+                            inputRes = inputUpdate(0x32);
                             if ((byte)inputRes < 2) {
-                              ovr_miceRestoreArea((brect_t *)(BlitRects + 1),0x10);
+                              miceRestoreArea((brect_t *)(BlitRects + 1),0x10);
                               (*(uint8_t *)((uint8_t *)&(palette_07.seg))) = ssLo;
                               palette_07.ofs = (uint16_t)palette;
                               (*(uint8_t *)((uint8_t *)&(palette_07.seg) + 1)) = ssHi;
-                              ovr_ovc40_fadePaletteToBlack(palette_07);
+                              ovc40_fadePaletteToBlack(palette_07);
                               ovc42_drawTextRow((char *)(dgroupStrings_74AC + 0x11A),0);
                               ovc42_drawTextRow((char *)(dgroupStrings_74AC + 0x143),1);
                               ovc42_drawTextRow((char *)(dgroupStrings_74AC + 0x16D),2);
@@ -724,126 +717,115 @@ uint16_t __cdecl16far run_demo(void)
                               cmap_03.ofs = (uint16_t)palette;
                               (*(uint8_t *)((uint8_t *)&(cmap_03.seg) + 1)) = ssHi;
                               ovc42_showAgentStats(0x15,colorA,'\x01',cmap_03,0);
-                              ovr_miceBlitRect((brect_t *)(BlitRects + 1),0x10);
+                              miceBlitRect((brect_t *)(BlitRects + 1),0x10);
                               (*(uint16_t *)((uint8_t *)&(TextBlitCycle) + 2)) = *(uint16_t far *)((uint8_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs) +  2);
                               (*(uint16_t *)((uint8_t *)&(TextBlitCycle))) = *(uint16_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs)   /* hand fix: the offset half is the address, not the far_t struct */;
-                              inputRes = ovr_inputUpdate(0x32);
+                              inputRes = inputUpdate(0x32);
                               if ((byte)inputRes < 2) {
-                                ovr_miceRestoreArea((brect_t *)(BlitRects + 1),0x10);
+                                miceRestoreArea((brect_t *)(BlitRects + 1),0x10);
                                 (*(uint8_t *)((uint8_t *)&(palette_08.seg))) = ssLo;
                                 palette_08.ofs = (uint16_t)palette;
                                 (*(uint8_t *)((uint8_t *)&(palette_08.seg) + 1)) = ssHi;
-                                ovr_ovc40_fadePaletteToBlack(palette_08);
+                                ovc40_fadePaletteToBlack(palette_08);
                                 (*(uint8_t *)((uint8_t *)&(cmap_04.seg))) = ssLo;
                                 cmap_04.ofs = (uint16_t)palette;
                                 (*(uint8_t *)((uint8_t *)&(cmap_04.seg) + 1)) = ssHi;
                                 ovc42_showAgentStats(0x24,colorA,'\x01',cmap_04,0);
-                                ovr_miceBlitRect((brect_t *)(BlitRects + 1),0x10);
+                                miceBlitRect((brect_t *)(BlitRects + 1),0x10);
                                 (*(uint16_t *)((uint8_t *)&(TextBlitCycle) + 2)) = *(uint16_t far *)((uint8_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs) +  2);
                                 (*(uint16_t *)((uint8_t *)&(TextBlitCycle))) = *(uint16_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs)   /* hand fix: the offset half is the address, not the far_t struct */;
-                                inputRes = ovr_inputUpdate(0x32);
+                                inputRes = inputUpdate(0x32);
                                 if ((byte)inputRes < 2) {
-                                  ovr_miceRestoreArea((brect_t *)(BlitRects + 1),0x10);
+                                  miceRestoreArea((brect_t *)(BlitRects + 1),0x10);
                                   (*(uint8_t *)((uint8_t *)&(palette_09.seg))) = ssLo;
                                   palette_09.ofs = (uint16_t)palette;
                                   (*(uint8_t *)((uint8_t *)&(palette_09.seg) + 1)) = ssHi;
-                                  ovr_ovc40_fadePaletteToBlack(palette_09);
+                                  ovc40_fadePaletteToBlack(palette_09);
                                   (*(uint8_t *)((uint8_t *)&(cmap_05.seg))) = ssLo;
                                   cmap_05.ofs = (uint16_t)palette;
                                   (*(uint8_t *)((uint8_t *)&(cmap_05.seg) + 1)) = ssHi;
                                   ovc42_showAgentStats(0xe,colorA,'\x01',cmap_05,0);
-                                  ovr_miceBlitRect((brect_t *)(BlitRects + 1),0x10);
+                                  miceBlitRect((brect_t *)(BlitRects + 1),0x10);
                                   (*(uint16_t *)((uint8_t *)&(TextBlitCycle) + 2)) =
                                        *(uint16_t far *)((uint8_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs) +  2);
                                   (*(uint16_t *)((uint8_t *)&(TextBlitCycle))) = *(uint16_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs)   /* hand fix: the offset half is the address, not the far_t struct */;
-                                  inputRes = ovr_inputUpdate(0x32);
+                                  inputRes = inputUpdate(0x32);
                                   if ((byte)inputRes < 2) {
-                                    ovr_miceRestoreArea((brect_t *)(BlitRects + 1),0x10);
+                                    miceRestoreArea((brect_t *)(BlitRects + 1),0x10);
                                     (*(uint8_t *)((uint8_t *)&(palette_10.seg))) = ssLo;
                                     palette_10.ofs = (uint16_t)palette;
                                     (*(uint8_t *)((uint8_t *)&(palette_10.seg) + 1)) = ssHi;
-                                    ovr_ovc40_fadePaletteToBlack(palette_10);
-                                    ovr_ovc28_textHalflingCastle();
+                                    ovc40_fadePaletteToBlack(palette_10);
+                                    ovc28_textHalflingCastle();
                                     GfxRndSeed = 0x68;
                                     GfxRndSeed2 = 0x10;
-                                    ovr_ovc18_placeRandomUnit(0x68,0x10,0,0xff,0x10,0);
-                                    ovr_ovc18_placeRandomUnit
-                                              (GfxRndSeed - 1,GfxRndSeed2,0x86,0xff,
+                                    ovc18_placeRandomUnit(0x68,0x10,0,0xff,0x10,0);
+                                    ovc18_placeRandomUnit(GfxRndSeed - 1,GfxRndSeed2,0x86,0xff,
                                                (char)GfxRndSeed2,0x86);
-                                    ovr_ovc15_spawnEntity
-                                              (GfxRndSeed - 2,GfxRndSeed2,GfxRndSeed,GfxRndSeed2,0xd
+                                    ovc15_spawnEntity(GfxRndSeed - 2,GfxRndSeed2,GfxRndSeed,GfxRndSeed2,0xd
                                                ,0x1,1,(char)GfxRndSeed,(char)GfxRndSeed2,0xd,1);
-                                    ovr_ovc15_spawnEntity
-                                              (GfxRndSeed - 2,GfxRndSeed2,GfxRndSeed,GfxRndSeed2,
+                                    ovc15_spawnEntity(GfxRndSeed - 2,GfxRndSeed2,GfxRndSeed,GfxRndSeed2,
                                                0x21,0x1,1,(char)GfxRndSeed,(char)GfxRndSeed2,0x21,1)
                                     ;
-                                    ovr_ovc15_spawnEntity
-                                              (GfxRndSeed - 2,GfxRndSeed2,GfxRndSeed,GfxRndSeed2,
+                                    ovc15_spawnEntity(GfxRndSeed - 2,GfxRndSeed2,GfxRndSeed,GfxRndSeed2,
                                                0x16,0x1,1,(char)GfxRndSeed,(char)GfxRndSeed2,0x16,1)
                                     ;
-                                    ovr_ovc15_spawnEntity
-                                              (GfxRndSeed - 2,GfxRndSeed2,GfxRndSeed,GfxRndSeed2,7,
+                                    ovc15_spawnEntity(GfxRndSeed - 2,GfxRndSeed2,GfxRndSeed,GfxRndSeed2,7,
                                                0x1,1,(char)GfxRndSeed,(char)GfxRndSeed2,7,1);
-                                    ovr_ovc15_spawnEntity
-                                              (GfxRndSeed + 1,GfxRndSeed2,GfxRndSeed,GfxRndSeed2,1,
+                                    ovc15_spawnEntity(GfxRndSeed + 1,GfxRndSeed2,GfxRndSeed,GfxRndSeed2,1,
                                                0x1,1,(char)GfxRndSeed,(char)GfxRndSeed2,1,1);
-                                    ovr_ovc15_spawnEntity
-                                              (GfxRndSeed + 1,GfxRndSeed2,GfxRndSeed,GfxRndSeed2,1,
+                                    ovc15_spawnEntity(GfxRndSeed + 1,GfxRndSeed2,GfxRndSeed,GfxRndSeed2,1,
                                                0x1,1,(char)GfxRndSeed,(char)GfxRndSeed2,1,1);
-                                    ovr_ovc15_spawnEntity
-                                              (GfxRndSeed + 1,GfxRndSeed2,GfxRndSeed,GfxRndSeed2,0,
+                                    ovc15_spawnEntity(GfxRndSeed + 1,GfxRndSeed2,GfxRndSeed,GfxRndSeed2,0,
                                                0x1,1,(char)GfxRndSeed,(char)GfxRndSeed2,0,1);
-                                    ovr_ovc15_spawnEntity
-                                              (GfxRndSeed + 1,GfxRndSeed2,GfxRndSeed,GfxRndSeed2,0,
+                                    ovc15_spawnEntity(GfxRndSeed + 1,GfxRndSeed2,GfxRndSeed,GfxRndSeed2,0,
                                                0x1,1,(char)GfxRndSeed,(char)GfxRndSeed2,0,1);
-                                    ovr_ovc15_spawnEntity
-                                              (GfxRndSeed + 1,GfxRndSeed2,GfxRndSeed,GfxRndSeed2,3,
+                                    ovc15_spawnEntity(GfxRndSeed + 1,GfxRndSeed2,GfxRndSeed,GfxRndSeed2,3,
                                                0x1,1,(char)GfxRndSeed,(char)GfxRndSeed2,3,1);
-                                    ovr_ovc15_spawnEntity
-                                              (GfxRndSeed + 1,GfxRndSeed2,GfxRndSeed,GfxRndSeed2,5,
+                                    ovc15_spawnEntity(GfxRndSeed + 1,GfxRndSeed2,GfxRndSeed,GfxRndSeed2,5,
                                                0x1,1,(char)GfxRndSeed,(char)GfxRndSeed2,5,1);
                                     AgntFlag1 = false;
-                                    ovr_ovc41_teardownGame('\0');
+                                    ovc41_teardownGame('\0');
                                     ovc42_drawTextRow((char *)(dgroupStrings_74AC + 0x180),
                                                       0);
                                     ovc42_drawTextRow(
                                                   (char *)(dgroupStrings_74AC + 0x1AC),1)
                                     ;
-                                    ovr_ovc40_loadSeasonPalette('\x01');
+                                    ovc40_loadSeasonPalette('\x01');
                                     mouseRes = ovc42_waitForInput(0xa0);
                                     if ((byte)mouseRes < 2) {
-                                      ovr_ovc40_loadSeasonPalette('\0');
-                                      ovr_miceRestoreArea((brect_t *)(BlitRects + 1),0x10);
+                                      ovc40_loadSeasonPalette('\0');
+                                      miceRestoreArea((brect_t *)(BlitRects + 1),0x10);
                                       ovc42_clearDemoEntities();
                                       GfxRndSeed = 0x58;
                                       GfxRndSeed2 = 0x24;
                                       AgntFlag1 = false;
-                                      ovr_ovc41_teardownGame('\0');
+                                      ovc41_teardownGame('\0');
                                       ovc42_drawTextRow((char *)(dgroupStrings_74AC + 0x1DA),0)
                                       ;
                                       ovc42_drawTextRow((char *)(dgroupStrings_74AC + 0x202),1);
-                                      ovr_ovc40_loadSeasonPalette('\x01');
-                                      ovr_miceBlitRect((brect_t *)(BlitRects + 1),0x10);
+                                      ovc40_loadSeasonPalette('\x01');
+                                      miceBlitRect((brect_t *)(BlitRects + 1),0x10);
                                       mouseRes = ovc42_waitForInput(0x32);
                                       if ((byte)mouseRes < 2) {
-                                        ovr_miceRestoreArea((brect_t *)(BlitRects + 1),0x10);
+                                        miceRestoreArea((brect_t *)(BlitRects + 1),0x10);
                                         ovc42_stampFootprints();
                                         ovc42_drawTextRow((char *)(dgroupStrings_74AC + 0x21F),2);
                                         AgntFlag1 = false;
-                                        ovr_ovc41_teardownGame('\0');
-                                        ovr_miceBlitRect((brect_t *)(BlitRects + 1),0x10);
+                                        ovc41_teardownGame('\0');
+                                        miceBlitRect((brect_t *)(BlitRects + 1),0x10);
                                         mouseRes = ovc42_waitForInput(0x32);
                                         if ((byte)mouseRes < 2) {
-                                          ovr_miceRestoreArea((brect_t *)(BlitRects + 1),0x10);
+                                          miceRestoreArea((brect_t *)(BlitRects + 1),0x10);
                                           ovc42_stampFootprints();
                                           ovc42_drawTextRow((char *)(dgroupStrings_74AC + 0x22B),2);
                                           AgntFlag1 = false;
-                                          ovr_ovc41_teardownGame('\0');
-                                          ovr_miceBlitRect((brect_t *)(BlitRects + 1),0x10);
+                                          ovc41_teardownGame('\0');
+                                          miceBlitRect((brect_t *)(BlitRects + 1),0x10);
                                           mouseRes = ovc42_waitForInput(100);
                                           if ((byte)mouseRes < 2) {
-                                            ovr_miceRestoreArea((brect_t *)(BlitRects + 1),0x10);
-                                            ovr_ovc40_loadSeasonPalette('\0');
+                                            miceRestoreArea((brect_t *)(BlitRects + 1),0x10);
+                                            ovc40_loadSeasonPalette('\0');
                                             ovc42_drawTextRow((char *)(dgroupStrings_74AC + 0x24C),0
                                                              );
                                             ovc42_drawTextRow(
@@ -852,82 +834,75 @@ uint16_t __cdecl16far run_demo(void)
                                             cmap_06.ofs = (uint16_t)palette;
                                             (*(uint8_t *)((uint8_t *)&(cmap_06.seg) + 1)) = ssHi;
                                             ovc42_showAgentStats(0x29,colorA,'\x01',cmap_06,0);
-                                            ovr_miceBlitRect((brect_t *)(BlitRects + 1),0x10);
+                                            miceBlitRect((brect_t *)(BlitRects + 1),0x10);
                                             MiceUnkState = 0;
-                                            inputRes = ovr_inputUpdate(0x78);
+                                            inputRes = inputUpdate(0x78);
                                             if ((byte)inputRes < 2) {
-                                              ovr_miceRestoreArea((brect_t *)(BlitRects + 1),0x10);
+                                              miceRestoreArea((brect_t *)(BlitRects + 1),0x10);
                                               (*(uint8_t *)((uint8_t *)&(palette_11.seg))) = ssLo;
                                               palette_11.ofs = (uint16_t)palette;
                                               (*(uint8_t *)((uint8_t *)&(palette_11.seg) + 1)) = ssHi;
-                                              ovr_ovc40_fadePaletteToBlack(palette_11);
-                                              alignRes = ovr_ovc40_showBackdropScreen
-                                                                ('\x04',(char *)0x7174,0x2410,
+                                              ovc40_fadePaletteToBlack(palette_11);
+                                              alignRes = ovc40_showBackdropScreen('\x04',(char *)0x7174,0x2410,
                                                                  (char *)0x7174,
                                                                  0x2410,2,0x74,0x10,0x74,0x10);
                                               if (alignRes < 2) {
-                                                ovr_miceRestoreArea((brect_t *)(BlitRects + 1),0x10)
+                                                miceRestoreArea((brect_t *)(BlitRects + 1),0x10)
                                                 ;
                                                 demoCenterX = 0x58;
                                                 demoCenterY = 0x1e;
-                                                colorD = ovr_ovc30_textDivideError
-                                                                     (0xb,1,'\x02',100,1,2);
+                                                colorD = ovc30_textDivideError(0xb,1,'\x02',100,1,2);
                                                 GfxRndSeed = demoCenterX;
                                                 GfxRndSeed2 = demoCenterY + 2;
                                                 ovc42_populateArea(colorB);
-                                                ovr_ovc18_placeRandomUnit
-                                                          (GfxRndSeed - 1,GfxRndSeed2 - 2,0,colorD
+                                                ovc18_placeRandomUnit(GfxRndSeed - 1,GfxRndSeed2 - 2,0,colorD
                                                            ,(char)(GfxRndSeed2 - 2),0);
-                                                ovr_ovc18_placeRandomUnit
-                                                          (GfxRndSeed,GfxRndSeed2 - 2,0,colorD,
+                                                ovc18_placeRandomUnit(GfxRndSeed,GfxRndSeed2 - 2,0,colorD,
                                                            (char)(GfxRndSeed2 - 2),0);
-                                                ovr_ovc18_placeRandomUnit
-                                                          (GfxRndSeed + 1,GfxRndSeed2 - 2,0,colorD
+                                                ovc18_placeRandomUnit(GfxRndSeed + 1,GfxRndSeed2 - 2,0,colorD
                                                            ,(char)(GfxRndSeed2 - 2),0);
-                                                ovr_ovc18_placeRandomUnit
-                                                          (GfxRndSeed - 2,GfxRndSeed2 - 2,0x8b,
+                                                ovc18_placeRandomUnit(GfxRndSeed - 2,GfxRndSeed2 - 2,0x8b,
                                                            colorD,(char)(GfxRndSeed2 - 2),0x8b);
                                                 AgntFlag1 = false;
-                                                ovr_ovc41_teardownGame('\0');
-                                                ovr_ovc40_loadSeasonPalette('\x01');
+                                                ovc41_teardownGame('\0');
+                                                ovc40_loadSeasonPalette('\x01');
                                                 ovc42_drawTextRow(
                                                   (char *)(dgroupStrings_74AC + 0x298),0);
-                                                ovr_miceBlitRect((brect_t *)(BlitRects + 1),0x10);
+                                                miceBlitRect((brect_t *)(BlitRects + 1),0x10);
                                                 mouseRes = ovc42_waitForInput(0x3c);
                                                 if ((byte)mouseRes < 2) {
                                                   GfxRndSeed2 = GfxRndSeed2 - 1;
                                                   AgntFlag1 = false;
-                                                  ovr_ovc41_teardownGame('\0');
-                                                  ovr_miceRestoreArea((brect_t *)(BlitRects + 1),
+                                                  ovc41_teardownGame('\0');
+                                                  miceRestoreArea((brect_t *)(BlitRects + 1),
                                                                       0x10);
                                                   ovc42_drawTextRow(
                                                   (char *)(dgroupStrings_74AC + 0x2BF),1);
-                                                  ovr_miceBlitRect((brect_t *)(BlitRects + 1),0x10);
+                                                  miceBlitRect((brect_t *)(BlitRects + 1),0x10);
                                                   mouseRes = ovc42_waitForInput(0x3c);
                                                   if ((byte)mouseRes < 2) {
                                                     GfxRndSeed2 = GfxRndSeed2 - 1;
                                                     AgntFlag1 = false;
-                                                    ovr_ovc41_teardownGame('\0');
-                                                    ovr_miceRestoreArea((brect_t *)(BlitRects + 1),
+                                                    ovc41_teardownGame('\0');
+                                                    miceRestoreArea((brect_t *)(BlitRects + 1),
                                                                         0x10);
                                                     ovc42_drawTextRow(
                                                   (char *)(dgroupStrings_74AC + 0x2E4),2);
-                                                  ovr_miceBlitRect((brect_t *)(BlitRects + 1),0x10);
+                                                  miceBlitRect((brect_t *)(BlitRects + 1),0x10);
                                                   mouseRes = ovc42_waitForInput(0x3c);
                                                   if ((byte)mouseRes < 2) {
-                                                    ovr_miceRestoreArea((brect_t *)(BlitRects + 1),
+                                                    miceRestoreArea((brect_t *)(BlitRects + 1),
                                                                         0x10);
-                                                    ovr_ovc40_loadSeasonPalette('\0');
-                                                    ovr_driver_fillRect(0,0,0x13f,199,0x0,0xa000,0,
+                                                    ovc40_loadSeasonPalette('\0');
+                                                    driver_fillRect(0,0,0x13f,199,0x0,0xa000,0,
                                                                         0x3f,199,0,0);
-                                                    ovr_freeLeaderData();
+                                                    freeLeaderData();
                                                     immediateFlag = 0x10;
                                                     (*(uint8_t *)((uint8_t *)&(gfx_00.seg))) = (char)sky06FliSeg;
                                                     gfx_00.ofs = sky06FliOfs;
                                                     (*(uint8_t *)((uint8_t *)&(gfx_00.seg) + 1)) =
                                                          (char)((uint)sky06FliSeg >> 8);
-                                                    ovr_ovc43_playArchiveFli
-                                                              (gfx_00,(uint16_t)palette,
+                                                    ovc43_playArchiveFli(gfx_00,(uint16_t)palette,
                                                                (char)palette);
                                                     if (immediateFlag < 2) {
                                                       (*(uint16_t *)((uint8_t *)&(TextBlitCycle) + 2)) =
@@ -939,101 +914,101 @@ uint16_t __cdecl16far run_demo(void)
                                                         (*(uint8_t *)((uint8_t *)&(palette_12.seg))) = ssLo;
                                                         palette_12.ofs = (uint16_t)palette;
                                                         (*(uint8_t *)((uint8_t *)&(palette_12.seg) + 1)) = ssHi;
-                                                        ovr_ovc40_fadePaletteToBlack(palette_12);
+                                                        ovc40_fadePaletteToBlack(palette_12);
                                                         (*(uint8_t *)((uint8_t *)&(handle_01.seg))) = (char)cred01Cut1Seg;
                                                         handle_01.ofs = cred01Cut1Ofs;
                                                         (*(uint8_t *)((uint8_t *)&(handle_01.seg) + 1)) =
                                                              (char)((uint)cred01Cut1Seg >> 8);
-                                                        gfxPtr = ovr_stshLoadGfx(handle_01);
+                                                        gfxPtr = stshLoadGfx(handle_01);
                                                         deadStore = tickNow;
                                                         memcpy((char *)CONCAT13(ssHi,CONCAT12(ssLo
                                                   ,palette)),
                                                   (char *)CONCAT13((char)((uint)tickNow >> 8),
                                                                    CONCAT12((char)tickNow,gfxPtr)),
                                                   0x300);
-                                                  ovr_driver_fillRect(0,0,0x13f,199,0x0,0xa000,0,
+                                                  driver_fillRect(0,0,0x13f,199,0x0,0xa000,0,
                                                                       0x3f,199,0,0);
                                                   (*(uint8_t *)((uint8_t *)&(gfx_02.seg))) = (char)cred01Cut2Seg;
                                                   gfx_02.ofs = cred01Cut2Ofs;
                                                   (*(uint8_t *)((uint8_t *)&(gfx_02.seg) + 1)) =
                                                        (char)((uint)cred01Cut2Seg >> 8);
-                                                  ovr_blitLoadRleGfx(gfx_02,far_from_u32((uint32_t)(0xa0000000)),0);
+                                                  blitLoadRleGfx(gfx_02,far_from_u32((uint32_t)(0xa0000000)),0);
                                                   (*(uint8_t *)((uint8_t *)&(palette_13.seg))) = ssLo;
                                                   palette_13.ofs = (uint16_t)palette;
                                                   (*(uint8_t *)((uint8_t *)&(palette_13.seg) + 1)) = ssHi;
-                                                  ovr_setSeasonPalette(palette_13);
+                                                  setSeasonPalette(palette_13);
                                                   (*(uint16_t *)((uint8_t *)&(TextBlitCycle) + 2)) =
                                                        *(uint16_t far *)((uint8_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs) +  2)
                                                   ;
                                                   tickNow = *(uint16_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs)   /* hand fix: the offset half is the address, not the far_t struct */;
                                                   (*(uint16_t *)((uint8_t *)&(TextBlitCycle))) = tickNow;
-                                                  inputRes = ovr_inputUpdate(0xb4);
+                                                  inputRes = inputUpdate(0xb4);
                                                   if ((byte)inputRes < 2) {
                                                     (*(uint8_t *)((uint8_t *)&(palette_14.seg))) = ssLo;
                                                     palette_14.ofs = (uint16_t)palette;
                                                     (*(uint8_t *)((uint8_t *)&(palette_14.seg) + 1)) = ssHi;
-                                                    ovr_ovc40_fadePaletteToBlack(palette_14);
+                                                    ovc40_fadePaletteToBlack(palette_14);
                                                     (*(uint8_t *)((uint8_t *)&(handle_02.seg))) = (char)cred02Cut1Seg;
                                                     handle_02.ofs = cred02Cut1Ofs;
                                                     (*(uint8_t *)((uint8_t *)&(handle_02.seg) + 1)) =
                                                          (char)((uint)cred02Cut1Seg >> 8);
-                                                    gfxPtr = ovr_stshLoadGfx(handle_02);
+                                                    gfxPtr = stshLoadGfx(handle_02);
                                                     deadStore = tickNow;
                                                     memcpy((char *)CONCAT13(ssHi,CONCAT12(ssLo,&
                                                   palette)),
                                                   (char *)CONCAT13((char)((uint)tickNow >> 8),
                                                                    CONCAT12((char)tickNow,gfxPtr)),
                                                   0x300);
-                                                  ovr_driver_fillRect(0,0,0x13f,199,0x0,0xa000,0,
+                                                  driver_fillRect(0,0,0x13f,199,0x0,0xa000,0,
                                                                       0x3f,199,0,0);
                                                   (*(uint8_t *)((uint8_t *)&(gfx_03.seg))) = (char)cred02Cut2Seg;
                                                   gfx_03.ofs = cred02Cut2Ofs;
                                                   (*(uint8_t *)((uint8_t *)&(gfx_03.seg) + 1)) =
                                                        (char)((uint)cred02Cut2Seg >> 8);
-                                                  ovr_blitLoadRleGfx(gfx_03,far_from_u32((uint32_t)(0xa0000000)),0);
+                                                  blitLoadRleGfx(gfx_03,far_from_u32((uint32_t)(0xa0000000)),0);
                                                   (*(uint8_t *)((uint8_t *)&(palette_15.seg))) = ssLo;
                                                   palette_15.ofs = (uint16_t)palette;
                                                   (*(uint8_t *)((uint8_t *)&(palette_15.seg) + 1)) = ssHi;
-                                                  ovr_setSeasonPalette(palette_15);
+                                                  setSeasonPalette(palette_15);
                                                   (*(uint16_t *)((uint8_t *)&(TextBlitCycle) + 2)) =
                                                        *(uint16_t far *)((uint8_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs) +  2)
                                                   ;
                                                   tickNow = *(uint16_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs)   /* hand fix: the offset half is the address, not the far_t struct */;
                                                   (*(uint16_t *)((uint8_t *)&(TextBlitCycle))) = tickNow;
-                                                  inputRes = ovr_inputUpdate(0xb4);
+                                                  inputRes = inputUpdate(0xb4);
                                                   if ((byte)inputRes < 2) {
                                                     (*(uint8_t *)((uint8_t *)&(palette_16.seg))) = ssLo;
                                                     palette_16.ofs = (uint16_t)palette;
                                                     (*(uint8_t *)((uint8_t *)&(palette_16.seg) + 1)) = ssHi;
-                                                    ovr_ovc40_fadePaletteToBlack(palette_16);
+                                                    ovc40_fadePaletteToBlack(palette_16);
                                                     (*(uint8_t *)((uint8_t *)&(handle_03.seg))) = (char)cred03Cut1Seg;
                                                     handle_03.ofs = cred03Cut1Ofs;
                                                     (*(uint8_t *)((uint8_t *)&(handle_03.seg) + 1)) =
                                                          (char)((uint)cred03Cut1Seg >> 8);
-                                                    gfxPtr = ovr_stshLoadGfx(handle_03);
+                                                    gfxPtr = stshLoadGfx(handle_03);
                                                     deadStore = tickNow;
                                                     memcpy((char *)CONCAT13(ssHi,CONCAT12(ssLo,&
                                                   palette)),
                                                   (char *)CONCAT13((char)((uint)tickNow >> 8),
                                                                    CONCAT12((char)tickNow,gfxPtr)),
                                                   0x300);
-                                                  ovr_driver_fillRect(0,0,0x13f,199,0x0,0xa000,0,
+                                                  driver_fillRect(0,0,0x13f,199,0x0,0xa000,0,
                                                                       0x3f,199,0,0);
                                                   (*(uint8_t *)((uint8_t *)&(gfx_04.seg))) = (char)cred03Cut2Seg;
                                                   gfx_04.ofs = cred03Cut2Ofs;
                                                   (*(uint8_t *)((uint8_t *)&(gfx_04.seg) + 1)) =
                                                        (char)((uint)cred03Cut2Seg >> 8);
-                                                  ovr_blitLoadRleGfx(gfx_04,far_from_u32((uint32_t)(0xa0000000)),0);
+                                                  blitLoadRleGfx(gfx_04,far_from_u32((uint32_t)(0xa0000000)),0);
                                                   (*(uint8_t *)((uint8_t *)&(palette_17.seg))) = ssLo;
                                                   palette_17.ofs = (uint16_t)palette;
                                                   (*(uint8_t *)((uint8_t *)&(palette_17.seg) + 1)) = ssHi;
-                                                  ovr_setSeasonPalette(palette_17);
+                                                  setSeasonPalette(palette_17);
                                                   (*(uint16_t *)((uint8_t *)&(TextBlitCycle) + 2)) =
                                                        *(uint16_t far *)((uint8_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs) +  2)
                                                   ;
                                                   (*(uint16_t *)((uint8_t *)&(TextBlitCycle))) =
                                                        *(uint16_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs)   /* hand fix: the offset half is the address, not the far_t struct */;
-                                                  inputRes = ovr_inputUpdate(0xb4);
+                                                  inputRes = inputUpdate(0xb4);
                                                   if ((byte)inputRes < 2) {
                                                     ovc42_endDemo('\0',(int)palette,_SS);
                                                     GameRunning = false;
@@ -1254,10 +1229,10 @@ void __cdecl16far ovc42_placeDemoAgents(void)
       }
     }
   }
-  ovr_agnt_drawCursorFrame();
-  ovr_agnt_drawCursorFrame();
-  ovr_agnt_drawCursorFrame();
-  ovr_agnt_drawCursorFrame();
+  agnt_drawCursorFrame();
+  agnt_drawCursorFrame();
+  agnt_drawCursorFrame();
+  agnt_drawCursorFrame();
   return;
 }
 

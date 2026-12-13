@@ -38,7 +38,7 @@ stshRleSub(far_t *retStorage,uint8_t *src,uint16_t sx,uint16_t sy,uint16_t ex,ui
   rows_left = (ey - sy) + 1;
   dst = blkSize;
   while (rows_left != 0) {
-    rlesz = ovr_rle_line((uint8_t *)prow,(uint8_t *)CONCAT22(dst,src),(*(uint16_t *)((uint8_t *)&(block) + 2)));
+    rlesz = rle_line((uint8_t *)prow,(uint8_t *)CONCAT22(dst,src),(*(uint16_t *)((uint8_t *)&(block) + 2)));
     dst = dst + rlesz;
     prow = prow + 0x140;
     rows_left = rows_left - 1;
@@ -50,12 +50,12 @@ stshRleSub(far_t *retStorage,uint8_t *src,uint16_t sx,uint16_t sy,uint16_t ex,ui
     *(uint16_t *)((int)(void *)block + hdrsz + -5) = width;
     *(int *)((int)(void *)block + hdrsz + -3) = (ey - sy) + 1;
     *blkPtr = 1;
-    (*(uint16_t *)((uint8_t *)&(r))) = (uint16_t)(far_t far *)ovr_stshRealloc((uint32_t)CONCAT22((*(uint16_t *)((uint8_t *)&(block) + 2)),(void *)block),
+    (*(uint16_t *)((uint8_t *)&(r))) = (uint16_t)(far_t far *)stshRealloc((uint32_t)CONCAT22((*(uint16_t *)((uint8_t *)&(block) + 2)),(void *)block),
                                        (ulong)((written + hdrsz) - 1));
     return (far_t far *)r;
   }
                     /* WARNING: Subroutine does not return */
-  ovr_stExit(5);
+  stExit(5);
 }
 
 
@@ -106,12 +106,12 @@ void __cdecl16far blitLoadRleGfx(far_t gfx,far_t dst,uint16_t arg3)
   
   if (gfx.ofs != 0 || gfx.seg != 0) {
     if (*(char *)MK_FP(gfx.seg, gfx.ofs) == '\0') {
-      gfx.ofs = (uint16_t)ovr_stshLoadGfx(gfx);
+      gfx.ofs = (uint16_t)stshLoadGfx(gfx);
       gfx.seg = dxSeg;
     }
     if (*(char *)MK_FP(gfx.seg, gfx.ofs) != '\x01') {
                     /* WARNING: Subroutine does not return */
-      ovr_stExit(0x1a);
+      stExit(0x1a);
     }
                     /* typedef struct { //stronghold graphics
                          uint8_t type;  //0=not loaded, 1=loaded
@@ -123,7 +123,7 @@ void __cdecl16far blitLoadRleGfx(far_t gfx,far_t dst,uint16_t arg3)
     src_ofs = gfx.ofs + 9;
     height = *(uint16_t *)(gfx.ofs + 7);
     while (height != 0) {
-      consumed = ovr_rle_blit_decode((byte *)src_ofs,(byte *)CONCAT22(dst.ofs,gfx.seg),dst.seg);
+      consumed = rle_blit_decode((byte *)src_ofs,(byte *)CONCAT22(dst.ofs,gfx.seg),dst.seg);
       src_ofs = src_ofs + consumed;
       dst.ofs = dst.ofs + 0x140;
       height = height - 1;
@@ -147,7 +147,7 @@ void __cdecl16far drawGfx(far_t gfx,far_t dst,bool type)
     if (gfx.ofs != 0 || gfx.seg != 0) {
       linePtr = (char *)(gfx.ofs + 9);
       for (rows = *(int *)(gfx.ofs + 7); rows != 0; rows = rows + -1) {
-        lineLen = ovr_drawLine2(linePtr,(char *)CONCAT22(dst.ofs,gfx.seg),dst.seg);
+        lineLen = drawLine2(linePtr,(char *)CONCAT22(dst.ofs,gfx.seg),dst.seg);
         linePtr = linePtr + lineLen;
         dst.ofs = dst.ofs + 0x140;
       }
@@ -197,12 +197,12 @@ void __cdecl16far blitGfx10(far_t gfx,uint16_t x,uint16_t y,brect_t *dst,bool ty
   if (gfx.ofs != 0 || gfx.seg != 0) {
     if (*(char *)MK_FP(gfx.seg, gfx.ofs) == '\0') {
       ovlSeg = 0x2337;
-      gfx.ofs = (uint16_t)ovr_stshLoadGfx(gfx);
+      gfx.ofs = (uint16_t)stshLoadGfx(gfx);
       gfx.seg = dxIn;
     }
     if (*(char *)MK_FP(gfx.seg, gfx.ofs) != '\x01') {
                     /* WARNING: Subroutine does not return */
-      ovr_stExit(0x1a);
+      stExit(0x1a);
     }
     dst_x = dst->x;   /* hand fix: read the first field; *dst is the whole structure */
     dst_y = dst->y;
@@ -304,12 +304,12 @@ void __cdecl16far blit_clipBlitGfx(far_t gfx, int x, int y, brect_t far *rect)
   
   if (gfx.ofs != 0 || gfx.seg != 0) {
     if (*(char *)MK_FP(gfx.seg, gfx.ofs) == '\0') {
-      gfx.ofs = (uint16_t)ovr_stshLoadGfx(gfx);
+      gfx.ofs = (uint16_t)stshLoadGfx(gfx);
       gfx.seg = dxSeg;
     }
     if (*(char *)MK_FP(gfx.seg, gfx.ofs) != '\x01') {
                     /* WARNING: Subroutine does not return */
-      ovr_stExit(0x1a);
+      stExit(0x1a);
     }
     rectX = rect->x;
     rectP = (brect_t *)rect;
@@ -350,7 +350,7 @@ void __cdecl16far blit_clipBlitGfx(far_t gfx, int x, int y, brect_t far *rect)
           src.ofs = srcOfs;
           dst_00.seg = _SS;
           dst_00.ofs = (uint16_t)&rowBuf;
-          rowLen = ovr_unrle(src,dst_00,*(uint16_t *)(gfx.ofs + 5),(char)*(uint16_t *)(gfx.ofs + 5),0);
+          rowLen = unrle(src,dst_00,*(uint16_t *)(gfx.ofs + 5),(char)*(uint16_t *)(gfx.ofs + 5),0);
           srcOfs = srcOfs + rowLen;
           if (rectY <= row + y) {
             _fmemmove((char far *)MK_FP(dstSeg,dstOfs),
@@ -393,12 +393,12 @@ void __cdecl16far blitGfxN(far_t gfx,int16_t x,int16_t y,brect_t *dst,uint8_t ty
   
   if ((gfx.ofs != 0 || gfx.seg != 0) && (type != 0x0)) {
     if (*(char *)MK_FP(gfx.seg, gfx.ofs) == '\0') {
-      gfx.ofs = (uint16_t)ovr_stshLoadGfx(gfx);
+      gfx.ofs = (uint16_t)stshLoadGfx(gfx);
       gfx.seg = dxSeg;
     }
     if (*(char *)MK_FP(gfx.seg, gfx.ofs) != '\x01') {
                     /* WARNING: Subroutine does not return */
-      ovr_stExit(0x1a);
+      stExit(0x1a);
     }
     if (type < 0x10) {
       pd = dst->x;
@@ -428,7 +428,7 @@ void __cdecl16far blitGfxN(far_t gfx,int16_t x,int16_t y,brect_t *dst,uint8_t ty
           (*unrleFn)();
           if ((*(uint *)((uint)type * 2 + 0x470) & bitMask) != 0) {
             if (dstY <= (uint)y) {
-              ovr_masked_memcpy((char *)pdst,(char *)CONCAT22(buf,dstSeg),_SS,skip,*(int *)(gfx.ofs + 5),mask,0);
+              masked_memcpy((char *)pdst,(char *)CONCAT22(buf,dstSeg),_SS,skip,*(int *)(gfx.ofs + 5),mask,0);
             }
             pdst = pdst + 0x140;
             y = y + 1;
@@ -459,11 +459,11 @@ void __cdecl16far blitGfxN(far_t gfx,int16_t x,int16_t y,brect_t *dst,uint8_t ty
 void __cdecl16far blit_ditherFill(byte far *buf, uint16_t count, byte value, byte chance)
 
 {
-  uint16_t chanceRoll;       /* ovr_randBelow(0x100), compared with chance */
+  uint16_t chanceRoll;       /* randBelow(0x100), compared with chance */
   
   while (count != 0) {
     if (*buf != 0) {
-      chanceRoll = ovr_randBelow(0x100,0);
+      chanceRoll = randBelow(0x100,0);
       if (chance < (byte)chanceRoll) {
         *buf = 0;
       }
@@ -530,12 +530,12 @@ void __cdecl16far gfxRlePrepare(far_t gfx,int x,int y,int *rectOfs,char scale,ch
   if ((gfx.ofs != 0 || gfx.seg != 0) && (flip != '\0')) {
     if (*(char *)MK_FP(gfx.seg, gfx.ofs) == '\0') {
       ovlSeg = 0x2337;
-      gfx.ofs = (uint16_t)ovr_stshLoadGfx(gfx);
+      gfx.ofs = (uint16_t)stshLoadGfx(gfx);
       gfx.seg = gfxSegIn;
     }
     if (*(char *)MK_FP(gfx.seg, gfx.ofs) != '\x02') {
                     /* WARNING: Subroutine does not return */
-      ovr_stExit(0x1a);
+      stExit(0x1a);
     }
     rectLeft = *rectOfs;
     rectSeg = (uint16_t)((ulong)rectOfs >> 0x10);
@@ -587,7 +587,7 @@ void __cdecl16far gfxRlePrepare(far_t gfx,int x,int y,int *rectOfs,char scale,ch
                         ((uint8_t *)CONCAT22(_SS,&skip + clipLeft),
                          *(int *)(gfx.ofs + 10) - clipLeft);
               ovlSeg = 0x22a6;
-              ovr_masked_memcpy(dstPtr,(char *)CONCAT22(&skip,srcPtr),_SS,clipLeft,
+              masked_memcpy(dstPtr,(char *)CONCAT22(&skip,srcPtr),_SS,clipLeft,
                                 *(int *)(gfx.ofs + 10),spanW,
                                 *(uint16_t *)((uint)(byte)flip * 2 + 0x470));
             }
@@ -612,11 +612,11 @@ void __cdecl16far gfxRlePrepare(far_t gfx,int x,int y,int *rectOfs,char scale,ch
             if (rectTop <= dstRow) {
               buf.seg = _SS;
               buf.ofs = (uint16_t)(&skip + clipLeft);
-              ovr_driver_scan1(buf,*(int *)(gfx.ofs + 10) - clipLeft,flip,
+              driver_scan1(buf,*(int *)(gfx.ofs + 10) - clipLeft,flip,
                                arg16,far_from_u32((uint32_t)(0x15290000)),(uint)arg18);
               arg18 = arg18 + (*(char *)(gfx.ofs + 10) - (char)clipLeft);
               ovlSeg = 0x22a6;
-              ovr_masked_memcpy(dstPtr,(char *)CONCAT22(&skip,srcPtr),_SS,clipLeft,
+              masked_memcpy(dstPtr,(char *)CONCAT22(&skip,srcPtr),_SS,clipLeft,
                                 *(int *)(gfx.ofs + 10),spanW,
                                 *(uint16_t *)((uint)(byte)flip * 2 + 0x470));
             }
@@ -656,7 +656,7 @@ blitGfxRect(far_t gfx,int16_t x,int16_t y,brect_t *dst,uint8_t type,bool mirror,
   
   if (gfx.ofs != 0 || gfx.seg != 0) {
     if (*(char *)MK_FP(gfx.seg, gfx.ofs) == '\0') {
-      gfx.ofs = (uint16_t)ovr_stshLoadGfx(gfx);
+      gfx.ofs = (uint16_t)stshLoadGfx(gfx);
       gfx.seg = dxSeg;
     }
     if (*(char *)MK_FP(gfx.seg, gfx.ofs) == '\x01') {
@@ -697,7 +697,7 @@ blitGfxRect(far_t gfx,int16_t x,int16_t y,brect_t *dst,uint8_t type,bool mirror,
     }
     else {
       printf("error(27) \r");
-      ovr_biosReadKey();
+      biosReadKey();
     }
   }
   return;
@@ -748,7 +748,7 @@ blit_gradientV(far_t gfx,int16_t x,int y,byte shade1,int y2,byte shade2,brect_t 
     remSign = (int)shadeRem >> 0xf;
     shadeFrac = (shadeRem ^ remSign) - remSign;
   }
-  shadeStepSign = ovr_ovc07_signum((uint)shade2 - (uint)shade1);
+  shadeStepSign = ovc07_signum((uint)shade2 - (uint)shade1);
   spanSign = y2 - y >> 0xf;
   spanAbs = (halfSpan ^ spanSign) - spanSign;
   shadeErr = (int)spanAbs >> 1;
@@ -851,7 +851,7 @@ blit_gradientLine(far_t gfx,int x1,int y1,byte shade1,int x2,int y2,byte shade2,
   uint16_t gfxSegArg;       /* gfx.seg, as the decoder's argument */
   int dySpan;              /* vertical span in pixels */
   int dxSpan;              /* horizontal span in pixels */
-  int16_t dySign;           /* ovr_ovc07_signum(dySpan) */
+  int16_t dySign;           /* ovc07_signum(dySpan) */
   int remainder;           /* |dySpan % dxSpan| */
   int slope;               /* dySpan / dxSpan */
   int rectB;               /* rectOfs[3], the clip bottom */
@@ -881,12 +881,12 @@ blit_gradientLine(far_t gfx,int x1,int y1,byte shade1,int x2,int y2,byte shade2,
   }
   if ((gfx.ofs != 0 || gfx.seg != 0) && (shade1 != 0)) {
     if (*(char *)MK_FP(gfx.seg, gfx.ofs) == '\0') {
-      gfx.ofs = (uint16_t)ovr_stshLoadGfx(gfx);
+      gfx.ofs = (uint16_t)stshLoadGfx(gfx);
       gfx.seg = loadedSeg;
     }
     if (*(char *)MK_FP(gfx.seg, gfx.ofs) != '\x01') {
                     /* WARNING: Subroutine does not return */
-      ovr_stExit(0x1a);
+      stExit(0x1a);
     }
     rectL = *rectOfs;
     rectT = rectOfs[1];
@@ -936,7 +936,7 @@ blit_gradientLine(far_t gfx,int x1,int y1,byte shade1,int x2,int y2,byte shade2,
         remainder = (dySpan % dxSpan ^ signMask) - signMask;
       }
       gfxSegArg = gfxSeg;
-      dySign = ovr_ovc07_signum(dySpan);
+      dySign = ovc07_signum(dySpan);
       row = 0;
       while ((row < *(uint *)(gfxOfs + 7) && (rowY <= rectB))) {
         decoded = (*(code *)rowDecode)(0x22da,srcOfs,gfxSegArg,&rowBuf);
@@ -982,7 +982,7 @@ void __cdecl16far gfxInitRand(void)
      toolchain's `_streams` lives.  That is what destroyed the console path: after this call every
      printf passed ___WRITE a garbage length and spun in its copy/flush loop. */
   for (idx = 0; idx < 0x100; idx = idx + 1) {
-    randByte = (uint8_t)ovr_randBelow(0x100,0);
+    randByte = (uint8_t)randBelow(0x100,0);
     GfxRndBytes[idx] = randByte;
   }
   return;
@@ -1027,7 +1027,7 @@ blit_gradientBand(far_t gfx,far_t gfx_00,int x1,int y1,byte shade1,int x2,int y2
   savedShade = shade1;
   y1adj = y1 + ((int)((uint)shade1 * 0x38) >> 4);
   y2 = y2 + ((int)((uint)shade2 * 0x38) >> 4);
-  ovr_ovc07_clipAndDrawLine(x1,y1adj,x2,y2,0x35,rect,type);
+  ovc07_clipAndDrawLine(x1,y1adj,x2,y2,0x35,rect,type);
   y1 = y1adj;
   if (y2 < y1adj) {
     x2 = x1;
@@ -1048,7 +1048,7 @@ blit_gradientBand(far_t gfx,far_t gfx_00,int x1,int y1,byte shade1,int x2,int y2
     remSign = (int)shadeRem >> 0xf;
     shadeFrac = (shadeRem ^ remSign) - remSign;
   }
-  shadeStepSign = ovr_ovc07_signum((uint)shade2 - (uint)shade1);
+  shadeStepSign = ovc07_signum((uint)shade2 - (uint)shade1);
   errInit = bandCount >> 1;
   if (bandCount == 0) {
     xStep = 0;
@@ -1060,7 +1060,7 @@ blit_gradientBand(far_t gfx,far_t gfx_00,int x1,int y1,byte shade1,int x2,int y2
     remSign = (int)shadeRem >> 0xf;
     xFrac = (shadeRem ^ remSign) - remSign;
   }
-  xStepSign = ovr_ovc07_signum(x2 - x1);
+  xStepSign = ovc07_signum(x2 - x1);
   shadeCur = (uint)shade1;
   highlightPtr = (byte *)(x1 << 2);
   xErr = errInit;

@@ -25,8 +25,8 @@ ovc25_findFreeEntity(char partyIndex,uint16_t x,uint16_t y,uint16_t destX,uint16
   int entitiesOfs;
   uint entIdx;
 
-  destAligned = ovr_alignUp4(destX);
-  entAligned = ovr_alignUp4(x);
+  destAligned = alignUp4(destX);
+  entAligned = alignUp4(x);
   entIdx = 0;
   do {
     if (EntityCount <= entIdx) {
@@ -35,11 +35,11 @@ ovc25_findFreeEntity(char partyIndex,uint16_t x,uint16_t y,uint16_t destX,uint16
     entitiesOfs = (int)Entities;
     if ((AGNT_FIELD(&(Entities)[entIdx], base.entity, 3) == partyIndex) &&
        ((AGNT_FIELD(&(Entities)[entIdx], base.flags32, 1) & 2) == 0)) {
-      checkAligned = ovr_alignUp4(*(int *)((entity_t *)entitiesOfs + entIdx));
+      checkAligned = alignUp4(*(int *)((entity_t *)entitiesOfs + entIdx));
       if ((checkAligned == entAligned) && ((Entities)[entIdx].base.y == y)) {
         return entIdx;
       }
-      checkAligned = ovr_alignUp4((Entities)[entIdx].base.destX);
+      checkAligned = alignUp4((Entities)[entIdx].base.destX);
       if (checkAligned != destAligned) {
         return entIdx;
       }
@@ -92,12 +92,12 @@ ovc25_placePartyAt(char partyIndex,byte count,uint16_t destX,uint16_t destY,uint
     }
     if (*(char *)((int)&(Entities)[entIdx].base.entity + 3) == partyIndex) {
       atCell = true;
-      entAligned = ovr_alignUp4((Entities)[entIdx].base.x);
-      destAligned = ovr_alignUp4(destX);
+      entAligned = alignUp4((Entities)[entIdx].base.x);
+      destAligned = alignUp4(destX);
       if ((entAligned != destAligned) ||
          ((Entities)[entIdx].base.y != destY)) {
-        entAligned = ovr_alignUp4((Entities)[entIdx].base.destX);
-        destAligned = ovr_alignUp4(destX);
+        entAligned = alignUp4((Entities)[entIdx].base.destX);
+        destAligned = alignUp4(destX);
         atCell = !((entAligned != destAligned) ||
                    ((Entities)[entIdx].base.destY != destY));
       }
@@ -130,10 +130,10 @@ bool __cdecl16far ovc25_textArena(uint *foundIndexOut,char includeFlag8,uint16_t
   uint bestDist;
   
   bestDist = 0xffff;
-  targetX = ovr_alignUp4(x);
+  targetX = alignUp4(x);
   for (entityIndex = 0; entityIndex < EntityCount; entityIndex = entityIndex + 1) {
     if (*(char *)((int)&(Entities)[entityIndex].base.entity + 3) == (char)partyIndex) {
-      dist = ovr_alignUp4((Entities)[entityIndex].base.x);
+      dist = alignUp4((Entities)[entityIndex].base.x);
       signMaskX = (int)(dist - targetX) >> 0xf;
       dy = (Entities)[entityIndex].base.y - targetY;
       signMaskY = (int)dy >> 0xf;
@@ -175,13 +175,13 @@ ovc25_fillColumn(char partyIndex,byte count,uint16_t destX,uint16_t destY,char s
     for (entityIndex = 0; entityIndex < EntityCount; entityIndex = entityIndex + 1) {
       entSeg = (uint16_t)((ulong)Entities >> 0x10);
       if (*(char *)((int)&(Entities)[entityIndex].base.entity + 3) == partyIndex) {
-        entityX = ovr_alignUp4((Entities)[entityIndex].base.x);
-        wantX = ovr_alignUp4(destX);
+        entityX = alignUp4((Entities)[entityIndex].base.x);
+        wantX = alignUp4(destX);
         entSeg = (uint16_t)((ulong)Entities >> 0x10);
         if ((entityX != wantX) || ((Entities)[entityIndex].base.y != destY))
         {
-          entityDestX = ovr_alignUp4((Entities)[entityIndex].base.destX);
-          wantX = ovr_alignUp4(destX);
+          entityDestX = alignUp4((Entities)[entityIndex].base.destX);
+          wantX = alignUp4(destX);
           if ((entityDestX != wantX) ||
              ((Entities)[entityIndex].base.destY != destY))
           goto L_OVC25_5b66_038d_0482;
@@ -231,8 +231,8 @@ void __cdecl16far ovc25_countAtColumn(char partyIndex,byte count,uint16_t destX,
     placed = 0;
     for (entityIndex = 0; entityIndex < EntityCount; entityIndex = entityIndex + 1) {
       if (*(char *)((int)&(Entities)[entityIndex].base.entity + 3) == partyIndex) {
-        entX = ovr_alignUp4((Entities)[entityIndex].base.destX);
-        wantX = ovr_alignUp4(destX);
+        entX = alignUp4((Entities)[entityIndex].base.destX);
+        wantX = alignUp4(destX);
         if ((entX == wantX) && ((Entities)[entityIndex].base.destY == destY))
         {
           placed = placed + 1;
@@ -306,7 +306,7 @@ uint __cdecl16far ovc25_findUnitCell(int *x,uint *y)
         while ((0x7f < stepY || ((dx != 0 && ((char)stepY < '\x02'))))) {
           stepX = -1;
           while ((stepX < '\0' || ((dy != 0 && (stepX < '\x02'))))) {
-            found = ovr_attact_canPlaceUnit(baseX + dx * (int)stepX,
+            found = attact_canPlaceUnit(baseX + dx * (int)stepX,
                                           baseY + dy * (int)stepX);
             if ((char)found != '\0') {
               *x = baseX + dx * (int)stepX;
@@ -391,7 +391,7 @@ void __cdecl16far ovc25_spyReportNotice(void)
       (GLeaderSheets[leaderIdx])->unitCount = 0;
       enemyDist = 0xffff;
       enemyIdx = 0xffff;
-      leaderX = ovr_alignUp4((GLeaderSheets[leaderIdx])->x);
+      leaderX = alignUp4((GLeaderSheets[leaderIdx])->x);
       for (idx = 0; idx < EntityCount; idx = idx + 1) {
         entitiesSeg = (uint16_t)((ulong)Entities >> 0x10);
         if (AGNT_FIELD(&(Entities)[idx], base.entity, 3) == leaderIdx) {
@@ -409,7 +409,7 @@ void __cdecl16far ovc25_spyReportNotice(void)
             entitiesSeg = (uint16_t)((ulong)Entities >> 0x10);
             if (((GLeaderSheets[leaderIdx])->y ==
                  (Entities)[idx].base.y) &&
-               (alignX = ovr_alignUp4((Entities)[idx].base.x), alignX == leaderX
+               (alignX = alignUp4((Entities)[idx].base.x), alignX == leaderX
                )) {
               counterPtr = (int *)((int)(uint32_t)GLeaderSheets[leaderIdx] + 0x47);
               *counterPtr = *counterPtr + 1;
@@ -489,7 +489,7 @@ void __cdecl16far ovc25_spyReportNotice(void)
             classIdx = (GLeaderSheets[leaderIdx])->classStr;
             classValue = ovc25_compute1(classIdx);
             if ((int)(uint)PlayerCount < classValue) {
-              randPick = ovr_randBelow(0x28,0);
+              randPick = randBelow(0x28,0);
               spawnX = (GLeaderSheets[leaderIdx])->x + -0x14 +
                          (randPick & 0xff);
               if ((int)spawnX < 4) {
@@ -498,7 +498,7 @@ void __cdecl16far ovc25_spyReportNotice(void)
               if (0x8c < (int)spawnX) {
                 spawnX = 0x8b;
               }
-              randPick = ovr_randBelow(0x14,0);
+              randPick = randBelow(0x14,0);
               spawnY = (GLeaderSheets[leaderIdx])->y + -10 + (randPick & 0xff)
               ;
               if ((int)spawnY < 1) {
@@ -521,14 +521,14 @@ void __cdecl16far ovc25_spyReportNotice(void)
                                 (GLeaderSheets[leaderIdx])->x,
                                 (GLeaderSheets[leaderIdx])->y);
             if ((GLeaderSheets[leaderIdx])->reportState != '\x02') {
-              alignX = ovr_alignUp4((GLeaderSheets[otherLeaderIdx])->x);
+              alignX = alignUp4((GLeaderSheets[otherLeaderIdx])->x);
               labelOfs = (uint)(GLeaderSheets[leaderIdx])->classStr * 0x95;
-              msg = ovr_stsprintf(text,(char *)CONCAT22(0x58c0,curSeg),
+              msg = stsprintf(text,(char *)CONCAT22(0x58c0,curSeg),
                                   (char *)CONCAT22(*(uint16_t near *)((int)&worldMenuLabels[0].seg + 1 + labelOfs),
                                                    (char *)0x26510),
                                   *(uint16_t near *)((int)&worldMenuLabels[1].ofs + 1 + labelOfs),alignX);
               asm { mov randPick,dx };
-              ovr_uiNotify(msg,randPick,0);
+              uiNotify(msg,randPick,0);
             }
           }
           ovc25_fillColumn((byte)leaderIdx,0xf,
@@ -575,7 +575,7 @@ uint __cdecl16far ovc25_hasBuildingNear(uint16_t x,int y)
   int unitIdx;
   byte bldType;
 
-  alignedX = ovr_alignUp4(x);
+  alignedX = alignUp4(x);
   alignedEnd = alignedX + 3;
   if (((int)alignedEnd < 0x94) && (-1 < (int)alignedX) && (y < 0x3c) && (-1 < y)) {
     for (gx = -2; gx < 2; gx = gx + 1) {
@@ -607,7 +607,7 @@ int __cdecl16far ovc25_countAtColumnExcluding(uint16_t x,uint16_t y,char exclude
   undefined1 *flagSeg;      /* the segment of the caller's foundFlag */
   int matchCount;           /* how many agents matched but were excluded */
   
-  wantX = ovr_alignUp4(x);
+  wantX = alignUp4(x);
   matchCount = 0;
   *(undefined1 *)CONCAT22((uint8_t *)foundFlag,flagSeg) = 0;
   entIdx = 0;
@@ -617,11 +617,11 @@ int __cdecl16far ovc25_countAtColumnExcluding(uint16_t x,uint16_t y,char exclude
     }
     entSeg = (uint16_t)((ulong)Entities >> 0x10);
     if ((((*((uint8_t far *)&(Entities)[entIdx].base.flags32 + 1) & 2) != 0) &&
-        (targetX2 = ovr_alignUp4((Entities)[entIdx].base.targetX), targetX2 == wantX)) &&
+        (targetX2 = alignUp4((Entities)[entIdx].base.targetX), targetX2 == wantX)) &&
        ((Entities)[entIdx].base.targetY == y)) {
       *(undefined1 *)CONCAT22((uint8_t *)foundFlag,flagSeg) = 1;
     }
-    entityX2 = ovr_alignUp4((Entities)[entIdx].base.x);
+    entityX2 = alignUp4((Entities)[entIdx].base.x);
     if (entityX2 == wantX) {
       entSeg = (uint16_t)((ulong)Entities >> 0x10);
       if ((Entities)[entIdx].base.y == y) {
@@ -721,7 +721,7 @@ void ovc25_claimCell(void)
       return;
     }
   }
-  targetX = ovr_alignUp4(*(int *)&Entities[srcIdx]);
+  targetX = alignUp4(*(int *)&Entities[srcIdx]);
   destX = targetX;
   entSeg = (uint16_t)((ulong)Entities >> 0x10);
   if (((*(int *)(result46 + srcIdx * 0x37 + 8) == 0) &&
@@ -735,7 +735,7 @@ void ovc25_claimCell(void)
   seenCount = 1;
   startIdx = srcIdx;
   while (entIdx = entIdx + 1, entIdx < EntityCount) {
-    alignedX = ovr_alignUp4((Entities)[entIdx].base.x);
+    alignedX = alignUp4((Entities)[entIdx].base.x);
     if (alignedX == destX) {
       entSeg = (uint16_t)((ulong)Entities >> 0x10);
       if (((entity_t far *)Entities)[entIdx].base.y == *(int *)(result46 + srcIdx * 0x37 + 2)
@@ -761,16 +761,16 @@ void ovc25_claimCell(void)
     OVC25_5b66_131f_entry();
     return;
   }
-  randDir = ovr_randBelow(4,0);
+  randDir = randBelow(4,0);
   dirByte = (char)randDir;
   dirCopy = dirByte;
-  alignedX2 = ovr_alignUp4((Entities)[candIdx].base.x +
+  alignedX2 = alignUp4((Entities)[candIdx].base.x +
                        *(char *)(dirByte + 0x885) * 4);
   destX = alignedX2;
   destY =
        (Entities)[candIdx].base.y +
        (int)*(char *)(dirByte + 0x889);
-  unitsRes = ovr_attact_canPlaceUnit(destX,destY);
+  unitsRes = attact_canPlaceUnit(destX,destY);
   if ((char)unitsRes != '\0') {
     result46 = ovc25_countAtColumnExcluding(destX,destY,
                                 aiByte,
@@ -873,13 +873,13 @@ void ovc25_claimNearestCell(void)
   
   dirByte = dirByte + 1U & 3;
   if (dirByte != dirCopy) {
-    alignedX = ovr_alignUp4((Entities)[diArg].base.x +
+    alignedX = alignUp4((Entities)[diArg].base.x +
                          *(char *)(dirByte + 0x885) * 4);
     destX = alignedX;
     destY =
          (Entities)[diArg].base.y +
          (int)*(char *)(dirByte + 0x889);
-    unitsResult = ovr_attact_canPlaceUnit(destX,destY);
+    unitsResult = attact_canPlaceUnit(destX,destY);
     if ((char)unitsResult == '\0') {
       ovc25_claimNearestCell();
       return;
@@ -958,15 +958,14 @@ void __cdecl16far ovc25_attackingNotice(byte partyIndex)
             (uint)AgntGs[(uint)partyClass].shortName[1];
     if (((classWeight < PlayerCount) &&
         (((GLeaderSheets[partyIndex])->flags5d & 1) == 0)) &&
-       (randRoll = ovr_randBelow(100,0), (int)(randRoll & 0xff) < (int)(PlayerCount - classWeight))) {
+       (randRoll = randBelow(100,0), (int)(randRoll & 0xff) < (int)(PlayerCount - classWeight))) {
       *(uint16_t *)((int)*(uint32_t *)((uint)partyIndex << 2) + 0x5e) = 0x19;
-      ovr_play_sfx(82,0,0);
+      play_sfx(82,0,0);
       notifySeg = _DS;
-      stashPtr = ovr_ovc15_copyTextCapitalized
-                         ((char *)*(uint16_t *)((uint)partyIndex * 4),((uint16_t *)((uint)partyIndex * 4))[1],GSavedBlitSeg,0,0,0,0,0);
-      msg = ovr_stsprintf(text,(char *)CONCAT22(0x58f5,curSeg),
+      stashPtr = ovc15_copyTextCapitalized((char *)*(uint16_t *)((uint)partyIndex * 4),((uint16_t *)((uint)partyIndex * 4))[1],GSavedBlitSeg,0,0,0,0,0);
+      msg = stsprintf(text,(char *)CONCAT22(0x58f5,curSeg),
                           (char *)CONCAT22(stashPtr,(char *)0x26510),notifySeg);
-      ovr_uiNotify(msg,notifySeg,0);
+      uiNotify(msg,notifySeg,0);
       flagPtr = (byte *)((int)*(uint32_t *)((uint)partyIndex << 2) + 0x5d);
       *flagPtr = *flagPtr | 1;
     }
@@ -1017,28 +1016,27 @@ void __cdecl16far ovc25_intelAttackingNotice(byte partyIndex)
       ((*(char *)((int)*(uint32_t *)((uint)partyIndex << 2) + 0x49) != -1 &&
        ((partyClass = *(byte *)((int)*(uint32_t *)((uint)partyIndex << 2) + 0x49),
         (GLeaderSheets[partyClass])->unitCount < 0x50 ||
-        (randRoll = ovr_randBelow(0x28,0), (char)randRoll == '\0')))))) &&
+        (randRoll = randBelow(0x28,0), (char)randRoll == '\0')))))) &&
      (8 < ((agnt_t far *)(((uint)partyIndex << 2)))->teamCode)) {
     if ((GLeaderSheets[partyClass])->unitCount < 0x28) {
       if ((GLeaderSheets[partyClass])->unitCount < 0x14) {
         return;
       }
-      randRoll = ovr_randBelow(0x78,0);
+      randRoll = randBelow(0x78,0);
       roll = (char)randRoll;
     }
     else {
-      randRoll = ovr_randBelow(0x50,0);
+      randRoll = randBelow(0x50,0);
       roll = (char)randRoll;
     }
     if (roll == '\0') {
-      ovr_play_sfx(82,0,0);
+      play_sfx(82,0,0);
       *(uint16_t *)((int)*(uint32_t *)((uint)partyIndex << 2) + 0x5e) = 0x19;
       notifySeg = _DS;
-      stashPtr = ovr_ovc15_copyTextCapitalized
-                         ((char *)*(uint16_t *)((uint)partyIndex * 4),((uint16_t *)((uint)partyIndex * 4))[1],GSavedBlitSeg,0,0,0,0,0);
-      msg = ovr_stsprintf(text,(char *)CONCAT22(0x5906,curSeg),
+      stashPtr = ovc15_copyTextCapitalized((char *)*(uint16_t *)((uint)partyIndex * 4),((uint16_t *)((uint)partyIndex * 4))[1],GSavedBlitSeg,0,0,0,0,0);
+      msg = stsprintf(text,(char *)CONCAT22(0x5906,curSeg),
                           (char *)CONCAT22(stashPtr,(char *)0x26510),notifySeg);
-      ovr_uiNotify(msg,notifySeg,0);
+      uiNotify(msg,notifySeg,0);
       flagPtr = (byte *)((int)*(uint32_t *)((uint)partyIndex << 2) + 0x5d);
       *flagPtr = *flagPtr | 1;
     }

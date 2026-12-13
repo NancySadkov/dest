@@ -12,7 +12,9 @@ import shutil
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, "src", "decompiled")
-OUT = os.path.join(ROOT, "tmp", "buildsrc")
+OUT = os.environ.get("STAGE_OUT") or os.path.join(ROOT, "tmp", "buildsrc")
+# STAGE_ONLY=<source.c> stages the headers plus that one module (fncmp's private builds)
+ONLY = os.environ.get("STAGE_ONLY")
 
 # Modules not to stage, from scripts/model/build_skip.txt (one name per line).
 SKIP_MODULES = set()
@@ -56,13 +58,21 @@ def main():
     os.makedirs(OUT)
     mapping = {}
     for src, dst in HEADERS.items():
-        shutil.copyfile(os.path.join(SRC, src), os.path.join(OUT, dst))
+        # DOS tools want CRLF; normalise whatever mix the working tree holds.
+        b = open(os.path.join(SRC, src), "rb").read().replace(b"\r\n", b"\n").replace(b"\n", b"\r\n")
+        open(os.path.join(OUT, dst), "wb").write(b)
+    # per-module prototype headers (pNN.h, putil.h, pmain.h, ...) keep their 8.3 names
+    for name in sorted(os.listdir(SRC)):
+        if re.match(r"^p\w{1,7}\.h$", name):
+            b = open(os.path.join(SRC, name), "rb").read().replace(b"\r\n", b"\n").replace(b"\n", b"\r\n")
+            open(os.path.join(OUT, name), "wb").write(b)
     asm = os.path.join(SRC, "ovr_thunks.asm")
     if os.path.isfile(asm):
         shutil.copyfile(asm, os.path.join(OUT, "ovr.asm"))
-    asm2 = os.path.join(SRC, "ioerr.asm")
+    asm2 = os.path.join(SRC, "gameasm.asm")
     if os.path.isfile(asm2):
-        shutil.copyfile(asm2, os.path.join(OUT, "ioerr.asm"))
+        b = open(asm2, "rb").read().replace(b"\r\n", b"\n").replace(b"\n", b"\r\n")
+        open(os.path.join(OUT, "gameasm.asm"), "wb").write(b)
     with open(os.path.join(OUT, "st.h"), "w", encoding="ascii") as f:
         f.write("/* DOS/TC30 staging aggregate header. */\n")
         f.write("#ifndef ST_AGGREGATE_H\n#define ST_AGGREGATE_H\n")
@@ -73,6 +83,8 @@ def main():
         if not name.endswith(".c"):
             continue
         if name in SKIP_MODULES:
+            continue
+        if ONLY and name != ONLY:
             continue
         short = short_module(name)
         mapping[short] = name
@@ -92,7 +104,9 @@ def main():
             seg = re.sub(r"[^A-Za-z0-9_]", "_", short.rsplit(".", 1)[0]).upper()
             s = s.replace('#include "st.h"',
                           '#include "st.h"\n#pragma codeseg %s_SEG' % seg, 1)
-        with open(os.path.join(OUT, short), "w", encoding="ascii", errors="replace") as f:
+        s = s.replace("\r\n", "\n")
+        with open(os.path.join(OUT, short), "w", encoding="ascii", errors="replace",
+                  newline="\r\n") as f:
             f.write(s)
     with open(os.path.join(OUT, "MAP.TXT"), "w", encoding="ascii") as f:
         for s in sorted(mapping, key=lambda x: (len(x), x)):

@@ -35,11 +35,11 @@ spr_t far * __cdecl16far stshRleAnims(uint8_t far *src,anm_t far *anms,uint16_t 
   
   if (0x4e < StshSprIndex) {
                     /* WARNING: Subroutine does not return */
-    ovr_stExit(0x36);
+    stExit(0x36);
   }
   dst.seg = (uint16_t)((spr_t far *)StshSprites + StshSprIndex);
   StshSprIndex = StshSprIndex + 1;
-  dst.ofs = (uint16_t)ovr_mkp((uint32_t *)dst.seg,(*(uint16_t *)((uint8_t *)&(StshSprites) + 2)),diArg);
+  dst.ofs = (uint16_t)mkp((uint32_t *)dst.seg,(*(uint16_t *)((uint8_t *)&(StshSprites) + 2)),diArg);
   _fsetmem(MK_FP(dst.seg,dst.ofs),0xb0,0);
   i = 0;
   while ((i < (*(uint16_t *)((uint8_t *)&(anms) + 2)) && (*(char *)((*(uint16_t *)((uint8_t *)&(src) + 2)) + i * 0x1e + 0x1b) != '\0'))) {
@@ -55,14 +55,14 @@ spr_t far * __cdecl16far stshRleAnims(uint8_t far *src,anm_t far *anms,uint16_t 
     anim_height = ey - sy;
     if ((int)anim_height < 0) {
                     /* WARNING: Subroutine does not return */
-      ovr_stExit(0x33);
+      stExit(0x33);
     }
     p_ow = 0;
     j = 0;
     while( true ) {
       (*(uint16_t *)((uint8_t *)&(frm) + 2)) = (uint16_t)((ulong)((long)(int)i * 0x1e) >> 0x10);
       if (*(byte *)((*(uint16_t *)((uint8_t *)&(src) + 2)) + (int)((long)(int)i * 0x1e) + 0x1b) <= j) break;
-      (*(uint16_t *)((uint8_t *)&(frm))) =(uint16_t)( (frm_t *)ovr_stshRleSub(arg04,(uint8_t *)src,sx,sy,ex,ey,21));
+      (*(uint16_t *)((uint8_t *)&(frm))) =(uint16_t)( (frm_t *)stshRleSub(arg04,(uint8_t *)src,sx,sy,ex,ey,21));
       pfStack_20 = (frm_t *)CONCAT22((*(uint16_t *)((uint8_t *)&(frm) + 2)),(frm_t *)frm);
       ((frm_t *)frm)->type2 = 2;
       ((frm_t *)frm)->x = *(int16_t *)((*(uint16_t *)((uint8_t *)&(src) + 2)) + i * 0x1e + 0xb);
@@ -81,7 +81,7 @@ spr_t far * __cdecl16far stshRleAnims(uint8_t far *src,anm_t far *anms,uint16_t 
           while (count < 2) {
             if (ex + row < xx) {
                     /* WARNING: Subroutine does not return */
-              ovr_stExit(9);
+              stExit(9);
             }
             if (*(char *)((int)&arg04[ey * 0x50 + 0x50].ofs + xx) == -2) {
               if (count == 0) {
@@ -101,7 +101,7 @@ spr_t far * __cdecl16far stshRleAnims(uint8_t far *src,anm_t far *anms,uint16_t 
               xx = xx + 1) {
             if (ex + row < xx) {
                     /* WARNING: Subroutine does not return */
-              ovr_stExit(9);
+              stExit(9);
             }
           }
           ((frm_t *)frm)->ow = (char)exx - (char)xx;
@@ -155,10 +155,10 @@ spr_t far * __cdecl16far stshSprite(int16_t file_id,anm_t far *anms,uint16_t nan
 
   result = (spr_t far *)0;
   if (grab == 0) {
-    result = (spr_t far *)ovr_stshSpriteStub(anms,nanims);
+    result = (spr_t far *)stshSpriteStub(anms,nanims);
   }
   else {
-    tmp = ovr_grabLbm(file_id,0,0);
+    tmp = grabLbm(file_id,0,0);
     aptr = tmp->aptr;
     grabRemap(aptr,0xff,0);
     result = stshRleAnims((uint8_t far *)MK_FP(aptr.seg,aptr.ofs),anms,nanims);
@@ -286,27 +286,27 @@ void __cdecl16far stshInitSprites(bool grab)
       }
       if (grab) {
         palSrcPtr = (uint8_t *)((int)&BuildingTypes[0x9f].income + 1);
-        gfx = ovr_grabLbm(AgntGs[i].prtfls[j],0,0);
+        gfx = grabLbm(AgntGs[i].prtfls[j],0,0);
         deadPtr = palSrcPtr;
-        ovr_stshUniqueColorsRemap(gfx);
+        stshUniqueColorsRemap(gfx);
         pixels.seg = 0;
         pixels.ofs = (gfx->aptr).seg;
-        pfVar1 = ovr_stshRleType2((far_t far *)(&gfx->aptr)->ofs,0,0,114,103,0,0);
+        pfVar1 = stshRleType2((far_t far *)(&gfx->aptr)->ofs,0,0,114,103,0,0);
         asm { mov segArg,dx };
         AgntGs[i].prts[j] = stsh_store(MK_FP(segArg,pfVar1));
         sz = ZEXT24(diArg) << 0x10;
-        writeRes = ovr_stshWrite((uint32_t *)gfx,sz);
+        writeRes = stshWrite((uint32_t *)gfx,sz);
         diArg = (far_t far *)((ulong)sz >> 0x10);
         AgntGs[i].prtpals[j].seg = prtSeg;
         AgntGs[i].prtpals[j].ofs = (uint16_t)( writeRes);
-        ovr_stgFreeTmp(gfx);
+        stgFreeTmp(gfx);
       }
       else {
-        pfVar1 = ovr_stshAllocStub();
+        pfVar1 = stshAllocStub();
         asm { mov dxSeg,dx };
         AgntGs[i].prts[j].seg = dxSeg;
         AgntGs[i].prts[j].ofs = (uint16_t)( pfVar1);
-        pfVar1 = ovr_stshAllocStub();
+        pfVar1 = stshAllocStub();
         asm { mov palSeg,dx };
         AgntGs[i].prtpals[j].seg = palSeg;
         AgntGs[i].prtpals[j].ofs = (uint16_t)( pfVar1);
@@ -467,7 +467,7 @@ void __cdecl16far ovc15_refreshAgentGrid(void)
       i = i + 1) {
     if (Agnts[i].visited == '\0') {
       i = i - 1;
-      ovr_ovc41_removeAgent(agntIndex,0,0);
+      ovc41_removeAgent(agntIndex,0,0);
     }
   }
   AgntFlag1 = true;
@@ -520,9 +520,9 @@ void __cdecl16far ovc15_removeEntity(uint entityIndex)
   }
   EntityCount = EntityCount + -1;
   if ((aiValue == '\0') && ((x != 0 || (y != 0)))) {
-    ovr_attact_updateSquareCount(x,y,partyIndex,0,partyIndex);
+    attact_updateSquareCount(x,y,partyIndex,0,partyIndex);
   }
-  ovr_attact_reportEngagements();
+  attact_reportEngagements();
   return;
 }
 
@@ -546,7 +546,7 @@ uint __cdecl16far ovc15_findEntityAt(uint16_t x,uint16_t y)
   uint targetAlignedX;
   uint sheetFlag;
 
-  alignedX = ovr_alignUp4(x);
+  alignedX = alignUp4(x);
   i = 0;
   do {
     if (EntityCount <= i) {
@@ -555,7 +555,7 @@ uint __cdecl16far ovc15_findEntityAt(uint16_t x,uint16_t y)
     entOfs = i * 0x37;
     if ((((*(byte *)(entitiesOfs + entOfs + 0x33) & 2) != 0) &&
         (targetY = ((entity_t far *)Entities)[i].base.targetY, targetY == y)) &&
-       (targetAlignedX = ovr_alignUp4(((entity_t far *)Entities)[i].base.targetX),
+       (targetAlignedX = alignUp4(((entity_t far *)Entities)[i].base.targetX),
         targetAlignedX == alignedX)) {
       entOfs = i * 0x37;
       if ((*(char *)((int)Entities + entOfs + 0x1a) != -1) &&
@@ -590,7 +590,7 @@ ovc15_spawnEntity(uint16_t x,uint16_t y,uint16_t destX,uint16_t destY,byte ginde
   int recOfs;               /* level * 4, or class * 0x94 + level * 4 */
   entity_t *peVar7;
   uint16_t entSeg;          /* SEG_OF(Entities) */
-  uint16_t modRes;          /* ovr_agnt_abilityModifier(partyIndex,4) */
+  uint16_t modRes;          /* agnt_abilityModifier(partyIndex,4) */
   long lVar9;
   int finalStrength;        /* strengthVal + modRes, floored at 1 */
   
@@ -642,7 +642,7 @@ ovc15_spawnEntity(uint16_t x,uint16_t y,uint16_t destX,uint16_t destY,byte ginde
          AgntGs[(uint)gindex].strength;
     if (*((char far *)GLeaderSheets[partyIndex] + 0x2f) != -1) {
       strengthVal = (uint)AgntGs[(uint)gindex].strength;
-      modRes = ovr_agnt_abilityModifier(partyIndex,4);
+      modRes = agnt_abilityModifier(partyIndex,4);
       finalStrength = strengthVal + (int)(char)modRes;
       if (finalStrength < 1) {
         finalStrength = 1;
@@ -681,7 +681,7 @@ ovc15_spawnEntity(uint16_t x,uint16_t y,uint16_t destX,uint16_t destY,byte ginde
         (AgntGs[(uint)gindex].shortName[0] < 5)) &&
        (AgntGs[(uint)gindex].shortName[3] != -1)) {
       while ((Entities)[EntityCount].base.level < 5) {
-        levelGain =(uint16_t)( ovr_ovc15_textView()   /* hand fix: args lost by the decompiler */);
+        levelGain =(uint16_t)( ovc15_textView()   /* hand fix: args lost by the decompiler */);
         entSeg = (uint16_t)((ulong)Entities >> 0x10);
         *(char *)((int)&(Entities)[EntityCount].base.state + 1) =
              *(char *)((int)&(Entities)[EntityCount].base.state + 1) + levelGain;
@@ -722,7 +722,7 @@ ovc15_spawnEntity(uint16_t x,uint16_t y,uint16_t destX,uint16_t destY,byte ginde
     }
     newIdx = EntityCount;
     EntityCount = EntityCount + 1;
-    ovr_attact_reportEngagements();
+    attact_reportEngagements();
     if (AgntFlag1 != false) {
       entSeg = (uint16_t)((ulong)Entities >> 0x10);
       peVar7 = Entities;
@@ -736,7 +736,7 @@ ovc15_spawnEntity(uint16_t x,uint16_t y,uint16_t destX,uint16_t destY,byte ginde
     return peVar7;
   }
                     /* WARNING: Subroutine does not return */
-  ovr_stExit(0x26);
+  stExit(0x26);
 }
 
 
@@ -790,7 +790,7 @@ void __cdecl16far ovc15_spawnAgentFromUnit(int entityIndex,byte gindex,char part
       fieldFlags = (uint *)((int)&peVar6[entityIndex].base.frames + 3);
       *fieldFlags = *fieldFlags | 1;
     }
-    ovr_attact_reportEngagements();
+    attact_reportEngagements();
     if (AgntFlag1 != false) {
       peVar9 = Entities;
       if (((GfxRndSeed - 2U <= ((peVar9 + entityIndex)->base).x) &&
@@ -845,11 +845,11 @@ void __cdecl16far ovc15_spawnAgentFromUnit(int entityIndex,byte gindex,char part
               }
             }
             else {
-              animRand = ovr_randBelow(2,0);
+              animRand = randBelow(2,0);
               Agnts[agnt].animVariant = (char)animRand;
             }
-            panVal = ovr_audio_panFromX((agnt_t far *)&Agnts[agnt].x,0);
-            ovr_play_sfxU(0x1b,0,panVal,0,0);
+            panVal = audio_panFromX((agnt_t far *)&Agnts[agnt].x,0);
+            play_sfxU(0x1b,0,panVal,0,0);
           }
         }
       }
@@ -882,7 +882,7 @@ void __cdecl16far ovc15_splitEntity(int entityIndex)
       newIndex = EntityCount;
       remaining = (uint)(Entities)[EntityCount].base.animFrame;
       EntityCount = EntityCount + 1;
-      ovr_attact_reportEngagements();
+      attact_reportEngagements();
       if (AgntFlag1 != false) {
         toggle = '\0';
         agntIdx = 0;
@@ -904,7 +904,7 @@ void __cdecl16far ovc15_splitEntity(int entityIndex)
     return;
   }
                     /* WARNING: Subroutine does not return */
-  ovr_stExit(0x26);
+  stExit(0x26);
 }
 
 
@@ -924,7 +924,7 @@ uint8_t * __cdecl16far ovc15_copyTextCapitalized(char *text,uint16_t arg2,uint16
   uint16_t textSeg;         /* the segment of the input text */
   
   textLen = strlen((char *)CONCAT22(textSeg,text));
-  bufPtr = ovr_stshRealloc((uint32_t)upperTextOfs,(ulong)(textLen + 1));
+  bufPtr = stshRealloc((uint32_t)upperTextOfs,(ulong)(textLen + 1));
   upperTextOfs = (byte *)CONCAT22(dxSeg,bufPtr);
   strcpy((char *)CONCAT22(dxSeg,bufPtr),(char *)CONCAT22(textSeg,text));
   upperCh = toupper((int)(char)*upperTextOfs);
@@ -989,13 +989,13 @@ void __cdecl16far stshStoreSprite(spr_t far *spr,anm_t far *anms,uint16_t nanims
         *(uint16_t *)(pframe.ofs + 1) = 0;
         if (firstFrame) {
           (*(uint16_t *)((uint8_t *)&(cte) + 2)) = frameWord1;
-          (*(uint16_t *)((uint8_t *)&(cte))) = ovr_stshStoreFile((uint8_t *)pframe.ofs,pframe.seg);
+          (*(uint16_t *)((uint8_t *)&(cte))) = stshStoreFile((uint8_t *)pframe.ofs,pframe.seg);
           entryPtr = baseOfs + index * 4;
           *(uint16_t *)(entryPtr + 0x5a) = (*(uint16_t *)((uint8_t *)&(cte) + 2));
           *(uint16_t *)(entryPtr + 0x58) =(uint16_t)( (cte_t *)cte);
         }
         else {
-          ovr_stshStoreFile((uint8_t *)pframe.ofs,pframe.seg);
+          stshStoreFile((uint8_t *)pframe.ofs,pframe.seg);
         }
         firstFrame = false;
         pframe.seg = frameWord3;
@@ -1058,7 +1058,7 @@ uint16_t __cdecl16far ovc15_ownsFullRow(byte agntIndex)
     }
     if (colEnd < colStart) {
                     /* WARNING: Subroutine does not return */
-      ovr_stExit(0x25);
+      stExit(0x25);
     }
     colIdx = colStart;
     if (*(char *)((int)agntBase + 0x11) == '\0') {
@@ -1120,12 +1120,12 @@ uint16_t __cdecl16far ovc15_compute1(uint16_t *agnt)
   frameBase = (int *)CONCAT22(agntSeg,frameOfs);
   if (*(char *)((int)agntWord + 0x11) == '\0') {
     frameWord = *frameBase;
-    clampedX = ovr_agnt_clampX(*agnt);
+    clampedX = agnt_clampX(*agnt);
     yValue = (*(int *)(frameWord + 0xd) - *(int *)(&columnScreenY[clampedX])) + 0x93;
   }
   else {
     frameWord = frameOfs[8];
-    clampedX = ovr_agnt_clampX(*agnt);
+    clampedX = agnt_clampX(*agnt);
     yValue = (*(int *)(frameWord + 0xd) - *(int *)(&columnScreenY[clampedX])) + 0xac;
   }
   return yValue;
@@ -1164,7 +1164,7 @@ int __cdecl16far ovc15_tryRandomMove(agnt_t far *agnt,int xSide,char keepPos,cha
   if (keepPos == '\0') {
     if (xSide < 0) {
       agnt->x = 0;
-      randY = ovr_randBelow(0x14,0);
+      randY = randBelow(0x14,0);
       agnt_00->y = randY & 0xff;
     }
     else if (xSide < 1) {
@@ -1180,13 +1180,13 @@ int __cdecl16far ovc15_tryRandomMove(agnt_t far *agnt,int xSide,char keepPos,cha
         agnt_00->y = 0x20;
       }
       else {
-        randY = ovr_randBelow(0x14,0);
+        randY = randBelow(0x14,0);
         agnt_00->y = randY & 0xff;
       }
     }
     else {
       agnt->x = 0xd2;
-      randY = ovr_randBelow(0x14,0);
+      randY = randBelow(0x14,0);
       agnt_00->y = randY & 0xff;
     }
   }
@@ -1197,16 +1197,16 @@ int __cdecl16far ovc15_tryRandomMove(agnt_t far *agnt,int xSide,char keepPos,cha
   else {
     dirSign = -1;
   }
-  ovr_ovc49_body1(agnt_00,agntSeg);
+  ovc49_body1(agnt_00,agntSeg);
   do {
     if (agnt_00->animVariant == 0x0) {
-      computeRes = ovr_ovc49_compute1(agnt->x);
+      computeRes = ovc49_compute1(agnt->x);
       retHi = (byte)(computeRes >> 8);
       if ((char)computeRes == '\0') goto L_OVC15_4207_1ffe_2193;
     }
     else {
 L_OVC15_4207_1ffe_2193:
-      exitRes = ovr_ovc49_findFreeCell(agnt_00,agntSeg);
+      exitRes = ovc49_findFreeCell(agnt_00,agntSeg);
       retHi = (byte)((uint)exitRes >> 8);
       if ((char)exitRes == '\0') {
         if (agnt_00->y == 0x20) {
@@ -1225,8 +1225,8 @@ L_OVC15_4207_1ffe_2193:
         }
         agnt_00->visited = 0x1;
         _fmemmove((char far *)MK_FP(SEG_OF(Agnts),(char *)&Agnts[agntIndex].x),(char *)agnt,0x34);
-        ovr_agnt_shiftGridIndices(agntIndex + 1);
-        ovr_ovc49_fillGridCells((char)agntIndex + 1,(agnt_t far *)&Agnts[agntIndex].x,SEG_OF(Agnts),0);
+        agnt_shiftGridIndices(agntIndex + 1);
+        ovc49_fillGridCells((char)agntIndex + 1,(agnt_t far *)&Agnts[agntIndex].x,SEG_OF(Agnts),0);
         AgntCount = AgntCount + 1;
         for (agntLoop = 0; agntLoop < (int)(uint)AgntCount; agntLoop = agntLoop + 1) {
           if ((Agnts[agntLoop].target != -1) &&
@@ -1259,10 +1259,10 @@ L_OVC15_4207_1ffe_2193:
       agnt_00->y = 0x20;
     }
     else {
-      randY2 = ovr_randBelow(0x14,0);
+      randY2 = randBelow(0x14,0);
       agnt_00->y = randY2 & 0xff;
     }
-    ovr_ovc49_body1(agnt_00,agntSeg);
+    ovc49_body1(agnt_00,agntSeg);
   } while( true );
 }
 
@@ -1274,7 +1274,7 @@ char * __cdecl16far ovc15_textArena(int owner,uint16_t arg2,uint16_t arg3)
 {
   bool alignRes;           /* ovc15_cellWindowFlagged's result */
   bool frameFlag;          /* the low bit of the frame word: which sprite set to use */
-  uint compute1Res;        /* ovr_ovc49_compute1(Agnts[i].x) */
+  uint compute1Res;        /* ovc49_compute1(Agnts[i].x) */
   uint stExitRes;         /* ovc15_ownsFullRow's result */
   uint16_t randPick;
   char *randPtr;           /* ovc15_tryRandomMove's result inside the agent scan */
@@ -1296,7 +1296,7 @@ char * __cdecl16far ovc15_textArena(int owner,uint16_t arg2,uint16_t arg3)
          ((Agnts[agntIdx].flags & 0xae4) == 0)) {
         Agnts[agntIdx].visited = 1;
         if ((Agnts[agntIdx].animVariant != '\0') ||
-           (compute1Res = ovr_ovc49_compute1(Agnts[agntIdx].x), (char)compute1Res == '\0')) {
+           (compute1Res = ovc49_compute1(Agnts[agntIdx].x), (char)compute1Res == '\0')) {
           stExitRes = ovc15_ownsFullRow((byte)agntIdx);
           if ((stExitRes & 0xff) != 0) {
             return (char *)((int)(uint32_t *)&_DATA + 1);
@@ -1305,7 +1305,7 @@ char * __cdecl16far ovc15_textArena(int owner,uint16_t arg2,uint16_t arg3)
         _fmemmove((char far *)MK_FP(_SS,&agntCopy),
                   (char far *)MK_FP(SEG_OF(Agnts),(char *)&Agnts[agntIdx].x),0x34);
         agntCopy.target = 0xff;
-        ovr_ovc41_removeAgent(agntIdx,0,0);
+        ovc41_removeAgent(agntIdx,0,0);
         randPtr = (char *)ovc15_tryRandomMove((agnt_t far *)MK_FP(_SS,&agntCopy),
                                              owner,'\x01',arg2);
         return randPtr;
@@ -1359,17 +1359,17 @@ char * __cdecl16far ovc15_textArena(int owner,uint16_t arg2,uint16_t arg3)
       }
     }
     else {
-      randPick = ovr_randBelow(2,0);
+      randPick = randBelow(2,0);
       agntCopy.animVariant = (uint8_t)randPick;
     }
-    randPick = ovr_randBelow(2,0);
+    randPick = randBelow(2,0);
     (*(uint8_t *)((uint8_t *)&(agntCopy.targetX))) = (char)randPick * '\x02' + -1;
     if ((char)agntCopy.targetX < '\x01') {
       if ((char)agntCopy.targetX < '\0') {
         agntCopy.level = 0x1;
       }
       else {
-        randPick = ovr_randBelow(2,0);
+        randPick = randBelow(2,0);
         agntCopy.level = (uint8_t)randPick;
       }
     }
@@ -1438,9 +1438,8 @@ uint8_t __cdecl16far ovc15_textView(agnt_t far *agnt)
     height = h;
   }
   else {
-    height = (uint16_t)((ovr_manage_rollDice(1,w) & 0xff) +
-                        (int16_t)ovr_agnt_abilityModifier
-                                   (*(uint8_t far *)((uint8_t far *)agnt + 0x1a),4));
+    height = (uint16_t)((manage_rollDice(1,w) & 0xff) +
+                        (int16_t)agnt_abilityModifier(*(uint8_t far *)((uint8_t far *)agnt + 0x1a),4));
   }
   if ((int)height < 1) {
     height = 1;
@@ -1538,7 +1537,7 @@ bool __cdecl16far ovc15_cellWindowFlagged(void)
   byte k;                    /* 0 .. 3, the cell tested in the window */
   
   flagBits = 0;
-  cellX = ovr_alignUp4(GfxRndSeed);
+  cellX = alignUp4(GfxRndSeed);
   for (k = 0; k < 4; k = k + 1) {
     flagBits = flagBits | ((short (*) [60] [148])GMapFlags)[-1][GfxRndSeed2 + 0x3b]
                     [cellX + k + 0x92] & 0x3000U;
@@ -1741,12 +1740,11 @@ uint __cdecl16far ovc15_pickBusyLeaderEntity(void)
     }
   }
   if ((activeLeader != 0xff) && (0xe < bestActiveCount)) {
-    randPick = ovr_randBelow(EntityCount,0);
+    randPick = randBelow(EntityCount,0);
     entIdx = randPick & 0xff;
     do {
       if ((AGNT_FIELD(&(Entities)[entIdx], base.entity, 3) == activeLeader) &&
-         (cursorFree = ovr_ovc23_isCursorAt
-                         (*(uint16_t *)((entity_t far *)Entities + entIdx),
+         (cursorFree = ovc23_isCursorAt(*(uint16_t *)((entity_t far *)Entities + entIdx),
                           ((entity_t far *)Entities)[entIdx].base.y),
           (cursorFree & 0xff) == 0)) {
         return entIdx;
@@ -1758,12 +1756,11 @@ uint __cdecl16far ovc15_pickBusyLeaderEntity(void)
     } while (entIdx != (randPick & 0xff));
   }
   if ((ownLeader != 0xff) && (0x1d < bestOwnCount)) {
-    randPick = ovr_randBelow(EntityCount,0);
+    randPick = randBelow(EntityCount,0);
     entIdx = randPick & 0xff;
     do {
       if (((AGNT_FIELD(&(Entities)[entIdx], base.entity, 3) == ownLeader) &&
-          (cursorFree = ovr_ovc23_isCursorAt
-                          (*(uint16_t *)((entity_t far *)Entities + entIdx),
+          (cursorFree = ovc23_isCursorAt(*(uint16_t *)((entity_t far *)Entities + entIdx),
                            ((entity_t far *)Entities)[entIdx].base.y),
            (cursorFree & 0xff) == 0)) &&
          ((*((uint8_t far *)&(Entities)[entIdx].base.flags32 + 1) & 3) == 0)) {
@@ -1775,7 +1772,7 @@ uint __cdecl16far ovc15_pickBusyLeaderEntity(void)
       }
     } while (entIdx != (randPick & 0xff));
   }
-  randPick = ovr_randBelow(EntityCount,0);
+  randPick = randBelow(EntityCount,0);
   return randPick & 0xff;
 }
 

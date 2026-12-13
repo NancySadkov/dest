@@ -1,6 +1,19 @@
 /* Compatibility shims for Ghidra's decompiler output. */
 #ifndef ST_COMPAT_H
 #define ST_COMPAT_H
+/* Turbo C++ library headers: the program links CL.LIB, so its prototypes are the real ones. */
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <mem.h>
+#include <io.h>
+#include <fcntl.h>
+#include <dos.h>
+#include <alloc.h>
+#include <dir.h>
+#include <conio.h>
+#include <ctype.h>
+#include <stdarg.h>
 /* Turbo C++ 3.0 defines __TURBOC__, not __BORLANDC__; testing
    only the latter made `far` an empty macro here, so every far
    pointer degraded to a near one.  Turbo C also spells the
@@ -29,25 +42,18 @@ typedef unsigned long undefined3;
 typedef double longdouble;
 code *swi(int vector);
 
-/* Minimal DOS register blocks.  <dos.h> cannot be included: its prototypes for
-   _doserrno / unlink / ... conflict with the recovered CRT declarations. */
-union st_regs {
-    struct { unsigned short ax, bx, cx, dx, si, di, cflag, flags; } x;
-    struct { unsigned char al, ah, bl, bh, cl, ch, dl, dh; } h;
-};
-struct st_sregs { unsigned short es, cs, ss, ds; };
-int int86(int intr, union st_regs *inregs, union st_regs *outregs);
-int int86x(int intr, union st_regs *inregs, union st_regs *outregs,
-           struct st_sregs *segregs);
-#define MK_FP(seg,ofs) ((void far *)(((uint32_t)(seg) << 16) | (uint16_t)(ofs)))
+/* <dos.h>'s MK_FP adds a near pointer to a _seg pointer, which rejects offsets that are themselves
+   (far) pointers; this form accepts any arithmetic or pointer offset. */
+#undef MK_FP
+#define MK_FP(seg,ofs) ((void far *)(((unsigned long)(unsigned)(seg) << 16) | (unsigned)(ofs)))
 #define far_ofs_u32(v) ((uint16_t)((uint32_t)(v)))
 #define CONCAT11(a,b) ((uint16_t)(((uint8_t)(a) << 8) | (uint8_t)(b)))
-#define CONCAT12(a,b) ((uint16_t)(((uint8_t)(a) << 8) | (uint16_t)(b)))
-#define CONCAT13(a,b) ((uint16_t)(((uint8_t)(a) << 8) | (uint16_t)(b)))
+#define CONCAT12(a,b) ((uint32_t)(((uint32_t)(uint8_t)(a) << 16) | (uint16_t)(b)))
+#define CONCAT13(a,b) ((uint32_t)(((uint32_t)(uint8_t)(a) << 24) | ((uint32_t)(b) & 0xFFFFFFUL)))
 #define CONCAT14(a,b) CONCAT12(a,b)
-#define CONCAT21(a,b) ((uint16_t)(((uint16_t)(a) >> 8) | ((uint16_t)(b) << 8)))
-#define CONCAT22(a,b) ((uint32_t)(((uint16_t)(a) << 16) | (uint16_t)(b)))
-#define CONCAT31(a,b) CONCAT22(a,b)
+#define CONCAT21(a,b) ((uint32_t)(((uint32_t)(uint16_t)(a) << 8) | (uint8_t)(b)))
+#define CONCAT22(a,b) ((uint32_t)(((uint32_t)(uint16_t)(a) << 16) | (uint16_t)(b)))
+#define CONCAT31(a,b) ((uint32_t)(((uint32_t)(a) << 8) | (uint8_t)(b)))
 /* segment half of a far pointer value (the far segment of a far object) */
 #define SEG_OF(p) ((uint16_t)((uint32_t)(p) >> 16))
 #define CONCAT44(a,b) ((uint32_t)(((uint32_t)(a) << 16) | (uint16_t)(b)))

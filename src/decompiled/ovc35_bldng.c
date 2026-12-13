@@ -64,7 +64,7 @@ bool __cdecl16far bldng_textArena(byte bldType,char partyIndex)
     }
     return false;
   }
-  leaderIndex = ovr_manage_findFirstLeader();
+  leaderIndex = manage_findFirstLeader();
   if (leaderIndex == 0xff) {
     return false;
   }
@@ -140,7 +140,7 @@ bldng_buildMenuEntries(uint32_t bldTypes,far_t entries,int count,uint8_t partyIn
     entryPair = (uint16_t *)(entries.ofs + i * 4);
     entryOfs = *entryPair;
     entryPtr = (byte *)CONCAT22(entryPair[1],entryOfs);
-    available = ovr_ovc45_compute3(partyIndex);
+    available = ovc45_compute3(partyIndex);
     if (((int)entryOfs < 0) || ((entryOfs == 0) && (available < sortKey))) {
 setUnavailable:
       *entryPtr = 0x25;
@@ -169,7 +169,7 @@ int __cdecl16far bldng_compute2(uint8_t buildType,char leader)
   tableVal = bldng_strangeChar(buildType);
   /* 0x133 with a 0x27 stride is BuildingTypes[k].unitType (base 0x10e + 0x25). */
   if (BuildingTypes[tableVal & 0xff].unitType == '\x17') {
-    leaderIdx = ovr_manage_findFirstLeader();
+    leaderIdx = manage_findFirstLeader();
     if (leaderIdx == leader) {
       retVal = CONCAT11(extraout_AH,1);
     }
@@ -246,7 +246,7 @@ void bldng_selectBuildingType(byte partyIndex)
   recOfs = (classVal & 0xff) * 0x27;
   widthWord = *(uint16_t *)(recOfs + 0x10e);
   widthLo = (undefined1)widthWord;
-  choiceText = ovr_stsprintf(textBuf,(char *)CONCAT22(0x690b,_SS),
+  choiceText = stsprintf(textBuf,(char *)CONCAT22(0x690b,_SS),
                          (char *)CONCAT13((char)((uint)widthWord >> 8),CONCAT12(widthLo,0x2410)),widthLo,
                          (char)*(uint16_t *)(recOfs + 0x110));
   asm { mov textSeg,dx };
@@ -256,7 +256,7 @@ void bldng_selectBuildingType(byte partyIndex)
   (*(uint8_t *)((uint8_t *)&(hint.seg))) = (char)textSeg;
   hint.ofs = (uint16_t)choiceText;
   (*(uint8_t *)((uint8_t *)&(hint.seg) + 1)) = (char)((uint)textSeg >> 8);
-  ovr_ovc28_compute2(entries,count,hint,(char)choiceText,0);
+  ovc28_compute2(entries,count,hint,(char)choiceText,0);
   if ((char)menuBase != '\0') {
     (GLeaderSheets[leaderIdx])->buildType[0] =
          (&stk_fe0a)[((uint)menuBase & 0xff) * 2];
@@ -285,7 +285,7 @@ uint16_t __cdecl16far bldng_randomStrangeChar(byte typeIndex)
   uint16_t randVal;
   int tableOfs;
   
-  randVal = ovr_randBelow((uint)*(byte *)MK_FP(((far_t far *)GStrangeTable)[typeIndex].seg,((far_t far *)GStrangeTable)[typeIndex].ofs),0)   /* hand fix: the entry is a far pointer, not a far_t value */;
+  randVal = randBelow((uint)*(byte *)MK_FP(((far_t far *)GStrangeTable)[typeIndex].seg,((far_t far *)GStrangeTable)[typeIndex].ofs),0)   /* hand fix: the entry is a far pointer, not a far_t value */;
   tableOfs = (randVal & 0xff) + ((far_t far *)GStrangeTable + typeIndex)->ofs;
   return CONCAT11((char)((uint)tableOfs >> 8),*(undefined1 *)(tableOfs + 1));
 }

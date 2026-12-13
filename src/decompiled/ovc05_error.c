@@ -17,9 +17,9 @@ void __cdecl16far stExit(int n)
   
   if ((n != 0) && (n < 0x80)) {
     printf("\n\rError %d\n",n);
-    ovr_biosReadKey();
+    biosReadKey();
   }
-  ovr_biosVideoCall(0x3,n);
+  biosVideoCall(0x3,n);
   if (n < 0x80) {
     if (n != 0) {
       printf("Error %d %d.  (Give Cathryn BOTH numbers.)\n",GGameState,n);
@@ -40,10 +40,10 @@ void __cdecl16far stExit(int n)
     printf("%s\n",GErrorStrings[n - 0x80]);
   }
   if (CFG_Mice != 0) {
-    ovr_miceDisableHandler();
+    miceDisableHandler();
   }
   if (MusRunning != '\0') {
-    ovr_midMidiStop();
+    midMidiStop();
   }
   if (MIDHandle.ofs != 0 || MIDHandle.seg != 0) {
     audio_done(MIDHandle.seg);
@@ -52,13 +52,13 @@ void __cdecl16far stExit(int n)
     audio_done(DIGHandle.seg);
   }
   if (-1 < StshStrongDatHnd) {
-    ovr_stshClose(StshStrongDatHnd);
+    stshClose(StshStrongDatHnd);
   }
   xmsFree();
   emsFree();
   /* 3168:00f4 pushes the DGROUP far pointer 0x280:0x8c28, i.e. GOriginalDir - the directory
      init_paths saved at startup and this exit path restores. */
-  ovr_chpath((char *)GOriginalDir,(uint16_t)_DS);
+  chpath((char *)GOriginalDir,(uint16_t)_DS);
   if (n != 0) {
                     /* WARNING: Subroutine does not return */
     exit(0x80);

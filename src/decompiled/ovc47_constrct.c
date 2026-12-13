@@ -21,11 +21,11 @@ void __cdecl16far constrct_spawnUnits(void)
   outFlag = 0x0;
   for (leaderIdx = 0; leaderIdx < GLeaderCount; leaderIdx = leaderIdx + 1) {
     for (i = 0; i < 10; i = i + 1) {
-      ovr_ovc22_spawnLeaderUnit(leaderIdx,(uint16_t)&outFlag,_SS);
+      ovc22_spawnLeaderUnit(leaderIdx,(uint16_t)&outFlag,_SS);
     }
   }
   if (outFlag != 0x0) {
-    ovr_constr_flushDirtyRects();
+    constr_flushDirtyRects();
   }
   return;
 }
@@ -92,10 +92,10 @@ void __cdecl16far land_info(byte tileOffset)
   uint16_t tableSeg;
   
   gfxOfs = far_t_2410_78e4.ofs;
-  ovr_attact_refreshAgentState();
+  attact_refreshAgentState();
   savedMenuItem = GMenuItem;
   outFlag = 0x0;
-  ovr_ovc18_blitPanelIfNotRunning();
+  ovc18_blitPanelIfNotRunning();
   if ('\x02' < (char)tileOffset) {
     tileOffset = 3;
   }
@@ -105,9 +105,9 @@ void __cdecl16far land_info(byte tileOffset)
   tileIdx = 0xff;
   unitType = 0xff;
   tileX = (GfxRndSeed + (int)(char)tileOffset) - 2;
-  tileVal = ovr_ovc45_unitTypeBelow((int *)&tileX);
+  tileVal = ovc45_unitTypeBelow((int *)&tileX);
   bldType = (byte)tileVal;
-  unitIdx = ovr_ovc45_getUnitIndex(tileX,GfxRndSeed2);
+  unitIdx = ovc45_getUnitIndex(tileX,GfxRndSeed2);
   gUnitsSeg = (uint16_t)((ulong)GUnits >> 0x10);
   if ((GUnits)[unitIdx].unitType != 0xff) {
     unitType = (GUnits)[unitIdx].unitType;
@@ -122,17 +122,16 @@ void __cdecl16far land_info(byte tileOffset)
   if (((BuildingTypes[bldType].flags2 & 0x80) == 0) &&
      ((GUnits)[unitIdx].level < 3)) {
     type = 0;
-    sfxRoll = ovr_randBelow(2,0);
-    ovr_play_sfx(CONCAT11((char)(sfxRoll >> 8),(char)sfxRoll + '?'),type,0);
+    sfxRoll = randBelow(2,0);
+    play_sfx(CONCAT11((char)(sfxRoll >> 8),(char)sfxRoll + '?'),type,0);
   }
   ssLo = SUB21(_SS,0);
   ssHi = (undefined1)((uint)_SS >> 8);
-  textMsg = ovr_ovc45_findEntityAt
-                     (GfxRndSeed,GfxRndSeed2,(uint *)&entityIndex,(char)GfxRndSeed2,
+  textMsg = ovc45_findEntityAt(GfxRndSeed,GfxRndSeed2,(uint *)&entityIndex,(char)GfxRndSeed2,
                       (char)&entityIndex);
   resultCode = (char)textMsg;
   if (resultCode == -1) {
-    ovr_ovc41_enterLeaderView();
+    ovc41_enterLeaderView();
   }
   else {
     if (resultCode == '\0') {
@@ -141,7 +140,7 @@ void __cdecl16far land_info(byte tileOffset)
         units = GUnits;
         if (units[unitIdx].unitType == 0xff) {
           if (bldType == 0) {
-            mapFlag = ovr_ovc45_cellFlagState(tileX,GfxRndSeed2);
+            mapFlag = ovc45_cellFlagState(tileX,GfxRndSeed2);
             tileClass = (char)mapFlag;
           }
           else {
@@ -154,29 +153,26 @@ void __cdecl16far land_info(byte tileOffset)
             strcpy((char *)CONCAT22(_SS,&msg),"Shore:");
           }
           else {
-            stashOfs = ovr_ovc15_copyTextCapitalized
-                               ((char *)BLD_WORD(&BuildingTypes[bldType], name, 0),0,0,0,0,0,0,0);
+            stashOfs = ovc15_copyTextCapitalized((char *)BLD_WORD(&BuildingTypes[bldType], name, 0),0,0,0,0,0,0,0);
             asm { mov retSeg,dx };
-            textMsg = ovr_fmVsprintf("%s:",(char *)CONCAT22(retSeg,stashOfs));
+            textMsg = fmVsprintf("%s:",(char *)CONCAT22(retSeg,stashOfs));
             strcpy((char *)CONCAT22(_SS,&msg),(char *)CONCAT22(retSeg,textMsg));
           }
         }
         else if (BuildingTypes[bldType].durability == 'd') {
-          stashOfs = ovr_ovc15_copyTextCapitalized
-                             ((char *)BLD_WORD(&BuildingTypes[bldType], name, 0),BLD_WORD(&BuildingTypes[bldType], name, 2),*(uint16_t *)((uint)units[unitIdx].unitType * 4),0,0,0,0,0);
+          stashOfs = ovc15_copyTextCapitalized((char *)BLD_WORD(&BuildingTypes[bldType], name, 0),BLD_WORD(&BuildingTypes[bldType], name, 2),*(uint16_t *)((uint)units[unitIdx].unitType * 4),0,0,0,0,0);
           asm { mov retSeg,dx };
-          textMsg = ovr_fmVsprintf((char *)(dgroupStrings_7AF9 + 0x5F),(char *)CONCAT22(retSeg,stashOfs));
+          textMsg = fmVsprintf((char *)(dgroupStrings_7AF9 + 0x5F),(char *)CONCAT22(retSeg,stashOfs));
           strcpy((char *)CONCAT22(_SS,&msg),(char *)CONCAT22(retSeg,textMsg));
         }
         else {
           b = BuildingTypes[bldType].durability;
-          computed = ovr_ovc45_compute7(units[unitIdx].level,b,b,
+          computed = ovc45_compute7(units[unitIdx].level,b,b,
                                       (uint)BuildingTypes[bldType].durability,
                                       *(uint16_t *)((uint)units[unitIdx].unitType * 4));
-          stashOfs = ovr_ovc15_copyTextCapitalized
-                             ((char *)BLD_WORD(&BuildingTypes[bldType], name, 0),(char)BLD_WORD(&BuildingTypes[bldType], name, 2),(char)computed,0,0,0,0,0);
+          stashOfs = ovc15_copyTextCapitalized((char *)BLD_WORD(&BuildingTypes[bldType], name, 0),(char)BLD_WORD(&BuildingTypes[bldType], name, 2),(char)computed,0,0,0,0,0);
           asm { mov retSeg,dx };
-          textMsg = ovr_fmVsprintf((char *)(dgroupStrings_7AF9 + 0x25),
+          textMsg = fmVsprintf((char *)(dgroupStrings_7AF9 + 0x25),
                                   (char *)CONCAT13((char)((uint)retSeg >> 8),
                                                    CONCAT12((char)retSeg,stashOfs)));
           strcpy((char *)CONCAT22(_SS,&msg),(char *)CONCAT22(retSeg,textMsg));
@@ -193,19 +189,18 @@ void __cdecl16far land_info(byte tileOffset)
         entrySeg = wordPair[1];
         entrySeg = *wordPair;
         entryLo = (undefined1)entrySeg;
-        computed = ovr_ovc45_compute9(text1,
+        computed = ovc45_compute9(text1,
                                    (char *)CONCAT13((char)((uint)entrySeg >> 8),
                                                     CONCAT12(entryLo,_SS)),
                                    (char *)CONCAT13((char)(Font03.ofs >> 8),
                                                     CONCAT12((char)Font03.ofs,entrySeg)),Font03.seg,
                                    -0x47,entryLo,(char)entrySeg,(char)Font03.ofs);
-        stashOfs = ovr_ovc15_copyTextCapitalized
-                           ((char *)BLD_WORD(&BuildingTypes[bldType], name, 0),(char)BLD_WORD(&BuildingTypes[bldType], name, 2),100 - ((uint)*(byte *)(GTileRecords[tileIdx] * 0x12 +
+        stashOfs = ovc15_copyTextCapitalized((char *)BLD_WORD(&BuildingTypes[bldType], name, 0),(char)BLD_WORD(&BuildingTypes[bldType], name, 2),100 - ((uint)*(byte *)(GTileRecords[tileIdx] * 0x12 +
                                                   0xb) * 100) /
                                   (uint)*(byte *)(GTileRecords[tileIdx] * 0x12 +
                                                  0xc),computed,0,0,0,0);
         asm { mov retSeg,dx };
-        textMsg = ovr_fmVsprintf((char *)(dgroupStrings_7AF9 + 0x5),
+        textMsg = fmVsprintf((char *)(dgroupStrings_7AF9 + 0x5),
                                 (char *)CONCAT13((char)((uint)retSeg >> 8),
                                                  CONCAT12((char)retSeg,stashOfs)));
         strcpy((char *)CONCAT22(_SS,&msg),(char *)CONCAT22(retSeg,textMsg));
@@ -216,15 +211,14 @@ void __cdecl16far land_info(byte tileOffset)
       (*(uint8_t *)((uint8_t *)&(entries.seg))) = ssLo;
       entries.ofs = (uint16_t)stashOfs;
       (*(uint8_t *)((uint8_t *)&(entries.seg) + 1)) = ssHi;
-      ovr_ovc28_compute2(entries,1,hint,0,0);
+      ovc28_compute2(entries,1,hint,0,0);
       itemCode = (char)stashOfs;
     }
     else if (tileIdx == 0xff) {
       if (((BuildingTypes[bldType].flags2 & 2) == 0) || (0xf7 < unitIdx)) {
         if (((BuildingTypes[bldType].flags2 & 0x20) == 0) || (0xf7 < unitIdx)) {
           if (bldType == 0) {
-            ovr_ovc45_buildPlacementMessage
-                      ((char)(GfxRndSeed + (int)(char)tileOffset + -2),(char)GfxRndSeed2,
+            ovc45_buildPlacementMessage((char)(GfxRndSeed + (int)(char)tileOffset + -2),(char)GfxRndSeed2,
                        entityIndex,(uint)textMsg & 0xff,foundFlag);
           }
           else {
@@ -236,12 +230,12 @@ void __cdecl16far land_info(byte tileOffset)
           }
         }
         else {
-          ovr_ovc45_textDone2(foundFlag,bldType,entityIndex,tileX,(uint16_t)&outFlag,
+          ovc45_textDone2(foundFlag,bldType,entityIndex,tileX,(uint16_t)&outFlag,
                               (uint16_t)_SS,bldType,(char)entityIndex);
         }
       }
       else {
-        ovr_ovc45_textDone(foundFlag,bldType,entityIndex,tileX,(uint16_t)&outFlag,
+        ovc45_textDone(foundFlag,bldType,entityIndex,tileX,(uint16_t)&outFlag,
                            (uint16_t)_SS,bldType,(char)entityIndex);
       }
     }
@@ -266,31 +260,31 @@ void __cdecl16far land_info(byte tileOffset)
       do {
         entitiesSeg = (uint16_t)((ulong)Entities >> 0x10);
         if (bldType == 0) {
-          textMsg = ovr_ovc22_className(AGNT_FIELD(&(Entities)[entityIndex], base.entity, 3),0);
+          textMsg = ovc22_className(AGNT_FIELD(&(Entities)[entityIndex], base.entity, 3),0);
           wordPair = (uint16_t *)((uint)AGNT_FIELD(&(Entities)[entityIndex], base.entity, 3) * 4);
           msgSeg = _DS;
-          computed = ovr_ovc45_compute9(text2,(char *)CONCAT22(*wordPair,_SS),
+          computed = ovc45_compute9(text2,(char *)CONCAT22(*wordPair,_SS),
                                      (char *)CONCAT13((char)(Font03.ofs >> 8),
                                                       CONCAT12((char)Font03.ofs,wordPair[1])),
                                      Font03.seg,'J',(char)Font03.ofs,(char)Font03.seg,0x4a,3,textMsg)
           ;
           wordPair = (uint16_t *)
                    ((uint)*(byte *)(GTileRecords[tileIdx] * 0x12 + 9) * 4);
-          computed = ovr_ovc45_compute9(text1,(char *)CONCAT22(*wordPair,_SS),
+          computed = ovc45_compute9(text1,(char *)CONCAT22(*wordPair,_SS),
                                      (char *)CONCAT22(Font03.ofs,(char *)wordPair[1]),Font03.seg,'J',
                                      0x4a,2,(char)computed,msgSeg);
           pctRemaining = 100 - ((uint)*(byte *)(GTileRecords[tileIdx] * 0x12 + 0xb) * 100
                         ) / (uint)*(byte *)(GTileRecords[tileIdx] * 0x12 + 0xc);
-          textMsg = ovr_fmVsprintf((char *)(dgroupStrings_7AF9 + 0xD1)
+          textMsg = fmVsprintf((char *)(dgroupStrings_7AF9 + 0xD1)
                                   ,(char *)CONCAT13((char)((uint)computed >> 8),
                                                     CONCAT12((char)computed,pctRemaining)));
           strcpy((char *)CONCAT22(_SS,&msg),(char *)CONCAT22(pctRemaining,textMsg));
         }
         else {
-          textMsg = ovr_ovc22_className(AGNT_FIELD(&(Entities)[entityIndex], base.entity, 3),0);
+          textMsg = ovc22_className(AGNT_FIELD(&(Entities)[entityIndex], base.entity, 3),0);
           wordPair = (uint16_t *)((uint)AGNT_FIELD(&(Entities)[entityIndex], base.entity, 3) * 4);
           msgSeg = _DS;
-          computed = ovr_ovc45_compute9(text2,(char *)CONCAT22(*wordPair,_SS),
+          computed = ovc45_compute9(text2,(char *)CONCAT22(*wordPair,_SS),
                                      (char *)CONCAT13((char)(Font03.ofs >> 8),
                                                       CONCAT12((char)Font03.ofs,wordPair[1])),
                                      Font03.seg,'_',(char)Font03.ofs,(char)Font03.seg,0x5f,3,textMsg)
@@ -298,16 +292,15 @@ void __cdecl16far land_info(byte tileOffset)
           wordPair = (uint16_t *)
                    ((uint)*(byte *)(GTileRecords[tileIdx] * 0x12 + 9) * 4);
           delayArg = 0x7a;
-          computed = ovr_ovc45_compute9(text1,(char *)CONCAT22(*wordPair,_SS),
+          computed = ovc45_compute9(text1,(char *)CONCAT22(*wordPair,_SS),
                                      (char *)CONCAT22(Font03.ofs,(char *)wordPair[1]),Font03.seg,'_',
                                      0x5f,2,(char)computed,msgSeg);
-          stashOfs = ovr_ovc15_copyTextCapitalized
-                             ((char *)BLD_WORD(&BuildingTypes[bldType], name, 0),BLD_WORD(&BuildingTypes[bldType], name, 2),100 - ((uint)*(byte *)(GTileRecords[tileIdx] * 0x12
+          stashOfs = ovc15_copyTextCapitalized((char *)BLD_WORD(&BuildingTypes[bldType], name, 0),BLD_WORD(&BuildingTypes[bldType], name, 2),100 - ((uint)*(byte *)(GTileRecords[tileIdx] * 0x12
                                                     + 0xb) * 100) /
                                     (uint)*(byte *)(GTileRecords[tileIdx] * 0x12 +
                                                    0xc),(char)computed,delayArg,0,0,0);
           asm { mov retSeg,dx };
-          textMsg = ovr_fmVsprintf((char *)(dgroupStrings_7AF9 + 0x96),
+          textMsg = fmVsprintf((char *)(dgroupStrings_7AF9 + 0x96),
                                   (char *)CONCAT22(retSeg,stashOfs));
           strcpy((char *)CONCAT22(_SS,&msg),(char *)CONCAT22(retSeg,textMsg));
         }
@@ -318,7 +311,7 @@ void __cdecl16far land_info(byte tileOffset)
         (*(uint8_t *)((uint8_t *)&(entries_00.seg))) = ssLo;
         entries_00.ofs = (uint16_t)stashOfs;
         (*(uint8_t *)((uint8_t *)&(entries_00.seg) + 1)) = ssHi;
-        ovr_ovc28_compute2(entries_00,menuCount + 1,hint_00,0,0);
+        ovc28_compute2(entries_00,menuCount + 1,hint_00,0,0);
         itemCode = (char)stashOfs;
         goldPartyIndex = 0xff;
         if (itemCode != '\0') {
@@ -329,10 +322,9 @@ void __cdecl16far land_info(byte tileOffset)
           menuLabel = menuItems;
           tableSeg = _DS;
           arg2Pair = 0x7a02;
-          stashOfs = ovr_ovc15_copyTextCapitalized
-                             ((char *)BLD_WORD(&BuildingTypes[bldType], name, 0),0,0,0,0,0,0,0);
+          stashOfs = ovc15_copyTextCapitalized((char *)BLD_WORD(&BuildingTypes[bldType], name, 0),0,0,0,0,0,0,0);
           asm { mov retSegB,dx };
-          textMsg = ovr_fmVsprintf((char *)(dgroupStrings_7AF9 + 0x11D),
+          textMsg = fmVsprintf((char *)(dgroupStrings_7AF9 + 0x11D),
                                   (char *)CONCAT22(retSegB,stashOfs));
           hint_01.seg = retSegB;
           hint_01.ofs = (uint16_t)textMsg;
@@ -340,16 +332,15 @@ void __cdecl16far land_info(byte tileOffset)
           (*(uint8_t *)((uint8_t *)&(entries_01.seg))) = ssLo;
           entries_01.ofs = (uint16_t)stashOfs;
           (*(uint8_t *)((uint8_t *)&(entries_01.seg) + 1)) = ssHi;
-          ovr_ovc28_compute2(entries_01,2,hint_01,0,0);
+          ovc28_compute2(entries_01,2,hint_01,0,0);
           itemCode = (char)stashOfs;
           if (itemCode == '\x01') {
-            ovr_ovc23_removeRecord(GTileRecords[tileIdx]);
+            ovc23_removeRecord(GTileRecords[tileIdx]);
           }
           again = '\x01';
         }
         else if (itemCode == '\x02') {
-          choice = ovr_ovc45_textChoosePartyBuild
-                             ((GfxRndSeed + (int)(char)tileOffset) - 2,GfxRndSeed2,(int *)&entityIndex,0);
+          choice = ovc45_textChoosePartyBuild((GfxRndSeed + (int)(char)tileOffset) - 2,GfxRndSeed2,(int *)&entityIndex,0);
           choiceCode = (char)choice;
           if (choiceCode == -1) {
             again = '\x01';
@@ -361,10 +352,10 @@ void __cdecl16far land_info(byte tileOffset)
       } while (again == '\0');
     }
     if (outFlag != 0x0) {
-      ovr_constr_flushDirtyRects();
+      constr_flushDirtyRects();
     }
-    ovr_ovc28_textHalflingCastle();
-    ovr_ovc41_enterLeaderView();
+    ovc28_textHalflingCastle();
+    ovc41_enterLeaderView();
   }
   return;
 }
@@ -380,7 +371,7 @@ int __cdecl16far constrct_compute1(void)
   byte leaderIdx;
   int yOfs;                 /* the label's y offset, title-dependent */
   
-  leaderIdx = ovr_manage_findFirstLeader();
+  leaderIdx = manage_findFirstLeader();
   if (leaderIdx == 0xff) {
     yOfs = 0;
   }
@@ -456,8 +447,8 @@ void __cdecl16far constrct_buildInfoText(int x,byte far *flag,int entityIdx,int 
   done = 0;
   n = 0;
   x = (int)(GfxRndSeed + x - 2);
-  bldType = (byte)ovr_ovc45_unitTypeBelow((void far *)MK_FP(_SS,(uint16_t)&x));
-  unitIdx = (int)ovr_ovc45_getUnitIndex(GfxRndSeed2,x);
+  bldType = (byte)ovc45_unitTypeBelow((void far *)MK_FP(_SS,(uint16_t)&x));
+  unitIdx = (int)ovc45_getUnitIndex(GfxRndSeed2,x);
 
   do {
     /* GUESS: +0x1a of the entity record - agnt_t names +0x17 as `entity` (4 bytes) and +0x1b as
@@ -474,52 +465,52 @@ void __cdecl16far constrct_buildInfoText(int x,byte far *flag,int entityIdx,int 
          reasoning is repeated at each site. */
       if (GUnits[unitIdx].unitType == 0xff) {
         /* leaf 3: the owner's sheet is rendered once, at y = 0x55 */
-        res = ovr_fmVsprintf((char far *)(char *)(dgroupStrings_7AF9 + 0x1BD),
-                             (uint16_t)ovr_ovc15_copyTextCapitalized(
+        res = fmVsprintf((char far *)(char *)(dgroupStrings_7AF9 + 0x1BD),
+                             (uint16_t)ovc15_copyTextCapitalized(
                                  (char far *)MK_FP((uint16_t)((uint32_t)bld->name >> 16),
                                                    (uint16_t)bld->name)),
-                             (uint16_t)ovr_ovc45_compute9(
+                             (uint16_t)ovc45_compute9(
                                  (char far *)MK_FP(_SS,(uint16_t)line2),
                                  (void far *)MK_FP(Font03.seg,Font03.ofs),0x55,3,
                                  (char far *)((char_sheet_t far *)GLeaderSheets[owner])),
-                             (uint16_t)ovr_ovc22_className(owner));
+                             (uint16_t)ovc22_className(owner));
         strcpy(outBuf,res);
       }
       else if (bld->durability == 0x64) {
         /* leaf 2: two line renders at y = 0x46 */
-        res = ovr_fmVsprintf((char far *)(char *)(dgroupStrings_7AF9 + 0x191),
-                             (uint16_t)ovr_ovc15_copyTextCapitalized(
+        res = fmVsprintf((char far *)(char *)(dgroupStrings_7AF9 + 0x191),
+                             (uint16_t)ovc15_copyTextCapitalized(
                                  (char far *)MK_FP((uint16_t)((uint32_t)bld->name >> 16),
                                                    (uint16_t)bld->name)),
-                             (uint16_t)ovr_ovc45_compute9(
+                             (uint16_t)ovc45_compute9(
                                  (char far *)MK_FP(_SS,(uint16_t)line2),
                                  (void far *)MK_FP(Font03.seg,Font03.ofs),0x46,2,
                                  (char far *)((char_sheet_t far *)GLeaderSheets[GUnits[unitIdx].unitType])),
-                             (uint16_t)ovr_ovc45_compute9(
+                             (uint16_t)ovc45_compute9(
                                  (char far *)MK_FP(_SS,(uint16_t)line1),
                                  (void far *)MK_FP(Font03.seg,Font03.ofs),0x46,3,
                                  (char far *)((char_sheet_t far *)GLeaderSheets[owner])),
-                             (uint16_t)ovr_ovc22_className(owner));
+                             (uint16_t)ovc22_className(owner));
         strcpy(outBuf,res);
       }
       else {
         /* leaf 1: the same two renders plus the level/durability pair */
-        res = ovr_fmVsprintf(
+        res = fmVsprintf(
                   (char far *)(char *)(dgroupStrings_7AF9 + 0x15D),
-                  (uint16_t)ovr_ovc15_copyTextCapitalized(
+                  (uint16_t)ovc15_copyTextCapitalized(
                       (char far *)MK_FP((uint16_t)((uint32_t)bld->name >> 16),
                                         (uint16_t)bld->name)),
-                  (uint16_t)ovr_ovc45_compute7(GUnits[unitIdx].level,bld->durability),
+                  (uint16_t)ovc45_compute7(GUnits[unitIdx].level,bld->durability),
                   bld->durability,
-                  (uint16_t)ovr_ovc45_compute9(
+                  (uint16_t)ovc45_compute9(
                       (char far *)MK_FP(_SS,(uint16_t)line2),
                       (void far *)MK_FP(Font03.seg,Font03.ofs),0x46,2,
                       (char far *)((char_sheet_t far *)GLeaderSheets[GUnits[unitIdx].unitType])),
-                  (uint16_t)ovr_ovc45_compute9(
+                  (uint16_t)ovc45_compute9(
                       (char far *)MK_FP(_SS,(uint16_t)line1),
                       (void far *)MK_FP(Font03.seg,Font03.ofs),0x46,3,
                       (char far *)((char_sheet_t far *)GLeaderSheets[owner])),
-                  (uint16_t)ovr_ovc22_className(owner));
+                  (uint16_t)ovc22_className(owner));
         strcpy(outBuf,res);
       }
     }
@@ -534,10 +525,10 @@ void __cdecl16far constrct_buildInfoText(int x,byte far *flag,int entityIdx,int 
            `(agnt_t far *)MK_FP(GUnits[i].y, GUnits[i].x)`.  The population comes back in AX
            ([bp-0x16], v16); the income is kept in DI by the image and has no reader in the
            recovered pass-2 preamble, so it is stored in incomeVal to preserve the call. */
-        v16 = (int)(uint16_t)ovr_ovc22_textPOPULATION(
+        v16 = (int)(uint16_t)ovc22_textPOPULATION(
                   bldType,GUnits[unitIdx].unitType,
                   (agnt_t far *)MK_FP(GUnits[unitIdx].y,GUnits[unitIdx].x));
-        incomeVal = ovr_ovc22_seasonalIncome(
+        incomeVal = ovc22_seasonalIncome(
                         bldType,GUnits[unitIdx].unitType,
                         (agnt_t far *)MK_FP(GUnits[unitIdx].y,GUnits[unitIdx].x));
         v18 = bld->housing;
@@ -550,24 +541,24 @@ void __cdecl16far constrct_buildInfoText(int x,byte far *flag,int entityIdx,int 
 
       /* ---- pass 2: the unitType description arms (leaves 4-23) ---- */
       if (bld->unitType == 6) {
-        ovr_stsprintf((char far *)MK_FP(_SS,(uint16_t)outBuf),
+        stsprintf((char far *)MK_FP(_SS,(uint16_t)outBuf),
                       (char far *)(char *)(dgroupStrings_7AF9 + 0x1DC),
-                      (uint16_t)ovr_ovc15_copyTextCapitalized(
+                      (uint16_t)ovc15_copyTextCapitalized(
                           (char far *)MK_FP((uint16_t)((uint32_t)bld->name >> 16),
                                             (uint16_t)bld->name)),0);
       }
       else if (bld->unitType == 1) {
         if (bld->resource == 1) {
-          res = ovr_fmVsprintf(
+          res = fmVsprintf(
                     (char far *)"%s: Costs %d gold of income. Replaces broken weapons.",
-                    (uint16_t)ovr_ovc15_copyTextCapitalized(
+                    (uint16_t)ovc15_copyTextCapitalized(
                         (char far *)MK_FP((uint16_t)((uint32_t)bld->name >> 16),
                                           (uint16_t)bld->name)),bld->cost);
           strcpy(outBuf,res);
         }
         else {
-          res = ovr_fmVsprintf((char far *)"%s: Costs %d gold of income. Forges +%d weapons.",
-                               (uint16_t)ovr_ovc15_copyTextCapitalized(
+          res = fmVsprintf((char far *)"%s: Costs %d gold of income. Forges +%d weapons.",
+                               (uint16_t)ovc15_copyTextCapitalized(
                                    (char far *)MK_FP((uint16_t)((uint32_t)bld->name >> 16),
                                                      (uint16_t)bld->name)),bld->cost,0);
           strcpy(outBuf,res);
@@ -575,16 +566,16 @@ void __cdecl16far constrct_buildInfoText(int x,byte far *flag,int entityIdx,int 
       }
       else if (bld->unitType == 0x1d) {
         if (bld->resource == 1) {
-          res = ovr_fmVsprintf((char far *)"%s: Costs %d gold of income. Improves armor.",
-                               (uint16_t)ovr_ovc15_copyTextCapitalized(
+          res = fmVsprintf((char far *)"%s: Costs %d gold of income. Improves armor.",
+                               (uint16_t)ovc15_copyTextCapitalized(
                                    (char far *)MK_FP((uint16_t)((uint32_t)bld->name >> 16),
                                                      (uint16_t)bld->name)),bld->cost);
           strcpy(outBuf,res);
         }
         else {
-          res = ovr_fmVsprintf(
+          res = fmVsprintf(
                     (char far *)"%s: Costs %d gold of income. Improves armor class by -%d.",
-                    (uint16_t)ovr_ovc15_copyTextCapitalized(
+                    (uint16_t)ovc15_copyTextCapitalized(
                         (char far *)MK_FP((uint16_t)((uint32_t)bld->name >> 16),
                                           (uint16_t)bld->name)),bld->cost,0);
           strcpy(outBuf,res);
@@ -592,16 +583,16 @@ void __cdecl16far constrct_buildInfoText(int x,byte far *flag,int entityIdx,int 
       }
       else if (bld->unitType == 0xd) {
         if (bld->resource == 1) {
-          res = ovr_fmVsprintf((char far *)"%s: Costs %d gold of income. Replaces broken bows.",
-                               (uint16_t)ovr_ovc15_copyTextCapitalized(
+          res = fmVsprintf((char far *)"%s: Costs %d gold of income. Replaces broken bows.",
+                               (uint16_t)ovc15_copyTextCapitalized(
                                    (char far *)MK_FP((uint16_t)((uint32_t)bld->name >> 16),
                                                      (uint16_t)bld->name)),bld->cost);
           strcpy(outBuf,res);
         }
         else {
-          res = ovr_fmVsprintf(
+          res = fmVsprintf(
                     (char far *)"%s: Costs %d gold of income. Creates +%d bow and arrows.",
-                    (uint16_t)ovr_ovc15_copyTextCapitalized(
+                    (uint16_t)ovc15_copyTextCapitalized(
                         (char far *)MK_FP((uint16_t)((uint32_t)bld->name >> 16),
                                           (uint16_t)bld->name)),bld->cost,0);
           strcpy(outBuf,res);
@@ -609,15 +600,15 @@ void __cdecl16far constrct_buildInfoText(int x,byte far *flag,int entityIdx,int 
       }
       else if (bld->unitType == 0xe) {
         /* GUESS: the trailing %d is an unproven field; the frame carries one extra word. */
-        res = ovr_fmVsprintf((char far *)"%s: Costs %d gold. Increases unit size of five units by %d.",
-                             (uint16_t)ovr_ovc15_copyTextCapitalized(
+        res = fmVsprintf((char far *)"%s: Costs %d gold. Increases unit size of five units by %d.",
+                             (uint16_t)ovc15_copyTextCapitalized(
                                  (char far *)MK_FP((uint16_t)((uint32_t)bld->name >> 16),
                                                    (uint16_t)bld->name)),bld->cost,0);
         strcpy(outBuf,res);
       }
       else if (bld->unitType == 0xf) {
-        res = ovr_fmVsprintf((char far *)"%s: Costs %d gold. Increases building speed by %d0%%.",
-                             (uint16_t)ovr_ovc15_copyTextCapitalized(
+        res = fmVsprintf((char far *)"%s: Costs %d gold. Increases building speed by %d0%%.",
+                             (uint16_t)ovc15_copyTextCapitalized(
                                  (char far *)MK_FP((uint16_t)((uint32_t)bld->name >> 16),
                                                    (uint16_t)bld->name)),bld->cost,0);
         strcpy(outBuf,res);
@@ -625,61 +616,61 @@ void __cdecl16far constrct_buildInfoText(int x,byte far *flag,int entityIdx,int 
       else if (bld->unitType == 0x17) {
         /* 0x14e8 tests unitType == 0x17, then 0x14f0/0x14f1 is `push cs; call 0xb40` - a near
            call to this module's own constrct_compute1 - whose AX is pushed as the trailing %d. */
-        res = ovr_fmVsprintf((char far *)"%s: Costs %d gold. Enhances training by %d%%.",
-                             (uint16_t)ovr_ovc15_copyTextCapitalized(
+        res = fmVsprintf((char far *)"%s: Costs %d gold. Enhances training by %d%%.",
+                             (uint16_t)ovc15_copyTextCapitalized(
                                  (char far *)MK_FP((uint16_t)((uint32_t)bld->name >> 16),
                                                    (uint16_t)bld->name)),bld->cost,
                              constrct_compute1());
         strcpy(outBuf,res);
       }
       else if (bld->unitType == 0x10) {
-        res = ovr_fmVsprintf((char far *)"%s: Costs %d gold. Produces +%d rings of protection.",
-                             (uint16_t)ovr_ovc15_copyTextCapitalized(
+        res = fmVsprintf((char far *)"%s: Costs %d gold. Produces +%d rings of protection.",
+                             (uint16_t)ovc15_copyTextCapitalized(
                                  (char far *)MK_FP((uint16_t)((uint32_t)bld->name >> 16),
                                                    (uint16_t)bld->name)),bld->cost,0);
         strcpy(outBuf,res);
       }
       else if (bld->unitType == 0x11) {
-        res = ovr_fmVsprintf(
+        res = fmVsprintf(
                   (char far *)"%s: Costs %d gold. Produces mirrors for medusae combat. Increases tower range by %d%%.",
-                  (uint16_t)ovr_ovc15_copyTextCapitalized(
+                  (uint16_t)ovc15_copyTextCapitalized(
                       (char far *)MK_FP((uint16_t)((uint32_t)bld->name >> 16),
                                         (uint16_t)bld->name)),bld->cost,0);
         strcpy(outBuf,res);
       }
       else if (bld->unitType == 0x12) {
-        res = ovr_fmVsprintf((char far *)"%s: Costs %d gold. Attracts new units to this location.",
-                             (uint16_t)ovr_ovc15_copyTextCapitalized(
+        res = fmVsprintf((char far *)"%s: Costs %d gold. Attracts new units to this location.",
+                             (uint16_t)ovc15_copyTextCapitalized(
                                  (char far *)MK_FP((uint16_t)((uint32_t)bld->name >> 16),
                                                    (uint16_t)bld->name)),bld->cost);
         strcpy(outBuf,res);
       }
       else if (bld->unitType == 0x13) {
-        res = ovr_fmVsprintf((char far *)"%s: Costs %d gold. Provides %u units of gold storage.",
-                             (uint16_t)ovr_ovc15_copyTextCapitalized(
+        res = fmVsprintf((char far *)"%s: Costs %d gold. Provides %u units of gold storage.",
+                             (uint16_t)ovc15_copyTextCapitalized(
                                  (char far *)MK_FP((uint16_t)((uint32_t)bld->name >> 16),
                                                    (uint16_t)bld->name)),bld->cost,bld->storage);
         strcpy(outBuf,res);
       }
       else if (bld->unitType == 0x14) {
-        res = ovr_fmVsprintf((char far *)(char *)(dgroupStrings_7FB5 + 0x0),
-                             (uint16_t)ovr_ovc15_copyTextCapitalized(
+        res = fmVsprintf((char far *)(char *)(dgroupStrings_7FB5 + 0x0),
+                             (uint16_t)ovc15_copyTextCapitalized(
                                  (char far *)MK_FP((uint16_t)((uint32_t)bld->name >> 16),
                                                    (uint16_t)bld->name)),bld->cost);
         strcpy(outBuf,res);
       }
       else if (bld->unitType == 0x15) {
-        res = ovr_fmVsprintf((char far *)(char *)(dgroupStrings_7FB5 + 0x2E),
-                             (uint16_t)ovr_ovc15_copyTextCapitalized(
+        res = fmVsprintf((char far *)(char *)(dgroupStrings_7FB5 + 0x2E),
+                             (uint16_t)ovc15_copyTextCapitalized(
                                  (char far *)MK_FP((uint16_t)((uint32_t)bld->name >> 16),
                                                    (uint16_t)bld->name)),bld->cost);
         strcpy(outBuf,res);
       }
       else if (bld->unitType == 0x16) {
         /* GUESS: the second %d is unproven; the frame carries one extra word (bld byte +0xa0?). */
-        res = ovr_fmVsprintf(
+        res = fmVsprintf(
                   (char far *)(char *)(dgroupStrings_7FB5 + 0x66),
-                  (uint16_t)ovr_ovc15_copyTextCapitalized(
+                  (uint16_t)ovc15_copyTextCapitalized(
                       (char far *)MK_FP((uint16_t)((uint32_t)bld->name >> 16),
                                         (uint16_t)bld->name)),bld->cost,0);
         strcpy(outBuf,res);
@@ -687,12 +678,12 @@ void __cdecl16far constrct_buildInfoText(int x,byte far *flag,int entityIdx,int 
       else if (bld->unitType == 4) {
         /* 0x1859 tests unitType == 4; 0x1875/0x187a push GUnits[unitIdx].unitType and call
            0x250,0x61 = ovc45_rankPercent, whose AX becomes the trailing %d. */
-        res = ovr_fmVsprintf(
+        res = fmVsprintf(
                   (char far *)(char *)(dgroupStrings_7FB5 + 0x9B),
-                  (uint16_t)ovr_ovc15_copyTextCapitalized(
+                  (uint16_t)ovc15_copyTextCapitalized(
                       (char far *)MK_FP((uint16_t)((uint32_t)bld->name >> 16),
                                         (uint16_t)bld->name)),bld->cost,
-                  (uint16_t)ovr_ovc45_rankPercent(GUnits[unitIdx].unitType));
+                  (uint16_t)ovc45_rankPercent(GUnits[unitIdx].unitType));
         strcpy(outBuf,res);
       }
       else if (bld->unitType == 2) {
@@ -705,28 +696,28 @@ void __cdecl16far constrct_buildInfoText(int x,byte far *flag,int entityIdx,int 
            unitIndex) - one word of arguments, which is the only reachable candidate with that
            arity.  Turbo C evaluates the arguments right to left, so the doubled call is the
            first one in the image order. */
-        res = ovr_fmVsprintf(
+        res = fmVsprintf(
                   (char far *)(char *)(dgroupStrings_7FB5 + 0xE0),
-                  (uint16_t)ovr_ovc15_copyTextCapitalized(
+                  (uint16_t)ovc15_copyTextCapitalized(
                       (char far *)MK_FP((uint16_t)((uint32_t)bld->name >> 16),
                                         (uint16_t)bld->name)),
                   (uint16_t)-incomeVal,
-                  (uint16_t)ovr_unit_buildingValue(unitIdx),
-                  (uint16_t)(2 * ovr_unit_buildingValue(unitIdx)));
+                  (uint16_t)unit_buildingValue(unitIdx),
+                  (uint16_t)(2 * unit_buildingValue(unitIdx)));
         strcpy(outBuf,res);
       }
       else if (bld->unitType == 5) {
-        res = ovr_fmVsprintf(
+        res = fmVsprintf(
                   (char far *)(char *)(dgroupStrings_7FB5 + 0x137),
-                  (uint16_t)ovr_ovc15_copyTextCapitalized(
+                  (uint16_t)ovc15_copyTextCapitalized(
                       (char far *)MK_FP((uint16_t)((uint32_t)bld->name >> 16),
                                         (uint16_t)bld->name)),bld->cost,bld->storage);
         strcpy(outBuf,res);
       }
       else if (bld->unitType == 0x13) {
-        res = ovr_fmVsprintf(
+        res = fmVsprintf(
                   (char far *)(char *)(dgroupStrings_7FB5 + 0x175),
-                  (uint16_t)ovr_ovc15_copyTextCapitalized(
+                  (uint16_t)ovc15_copyTextCapitalized(
                       (char far *)MK_FP((uint16_t)((uint32_t)bld->name >> 16),
                                         (uint16_t)bld->name)),bld->cost,bld->storage);
         strcpy(outBuf,res);
@@ -736,21 +727,21 @@ void __cdecl16far constrct_buildInfoText(int x,byte far *flag,int entityIdx,int 
            ovc45_compute6(v18, bld->storage); the image calls it once inside each branch
            (0x1a82 / 0x1ae7 for type 0, 0x1b85 / 0x1c05 for type 8). */
         if (bld->storage != 0) {
-          nounIdx = (uint16_t)ovr_ovc45_compute6(v18,bld->storage);
+          nounIdx = (uint16_t)ovc45_compute6(v18,bld->storage);
           noun = (nounIdx != 0) ? (char far *)"people" : (char far *)"person";
-          res = ovr_fmVsprintf(
+          res = fmVsprintf(
                     (char far *)(char *)(dgroupStrings_7FB5 + 0x1B3),
-                    (uint16_t)ovr_ovc15_copyTextCapitalized(
+                    (uint16_t)ovc15_copyTextCapitalized(
                         (char far *)MK_FP((uint16_t)((uint32_t)bld->name >> 16),
                                           (uint16_t)bld->name)),v18,(uint16_t)noun,
                     bld->storage);
           strcpy(outBuf,res);
         }
         else {
-          nounIdx = (uint16_t)ovr_ovc45_compute6(v18,bld->storage);
+          nounIdx = (uint16_t)ovc45_compute6(v18,bld->storage);
           noun = (nounIdx != 0) ? (char far *)"people" : (char far *)"person";
-          res = ovr_fmVsprintf((char far *)"%s: Provides housing for %d %s.",
-                               (uint16_t)ovr_ovc15_copyTextCapitalized(
+          res = fmVsprintf((char far *)"%s: Provides housing for %d %s.",
+                               (uint16_t)ovc15_copyTextCapitalized(
                                    (char far *)MK_FP((uint16_t)((uint32_t)bld->name >> 16),
                                                      (uint16_t)bld->name)),v18,(uint16_t)noun);
           strcpy(outBuf,res);
@@ -761,21 +752,21 @@ void __cdecl16far constrct_buildInfoText(int x,byte far *flag,int entityIdx,int 
            ovc45_compute6(v18, bld->storage); the image calls it once inside each branch
            (0x1a82 / 0x1ae7 for type 0, 0x1b85 / 0x1c05 for type 8). */
         if (bld->storage != 0) {
-          nounIdx = (uint16_t)ovr_ovc45_compute6(v18,bld->storage);
+          nounIdx = (uint16_t)ovc45_compute6(v18,bld->storage);
           noun = (nounIdx != 0) ? (char far *)"people" : (char far *)"person";
-          res = ovr_fmVsprintf(
+          res = fmVsprintf(
                     (char far *)(char *)(dgroupStrings_7FB5 + 0x1B3),
-                    (uint16_t)ovr_ovc15_copyTextCapitalized(
+                    (uint16_t)ovc15_copyTextCapitalized(
                         (char far *)MK_FP((uint16_t)((uint32_t)bld->name >> 16),
                                           (uint16_t)bld->name)),v18,(uint16_t)noun,
                     bld->storage);
           strcpy(outBuf,res);
         }
         else {
-          nounIdx = (uint16_t)ovr_ovc45_compute6(v18,bld->storage);
+          nounIdx = (uint16_t)ovc45_compute6(v18,bld->storage);
           noun = (nounIdx != 0) ? (char far *)"people" : (char far *)"person";
-          res = ovr_fmVsprintf((char far *)"%s: Provides housing for %d %s.",
-                               (uint16_t)ovr_ovc15_copyTextCapitalized(
+          res = fmVsprintf((char far *)"%s: Provides housing for %d %s.",
+                               (uint16_t)ovc15_copyTextCapitalized(
                                    (char far *)MK_FP((uint16_t)((uint32_t)bld->name >> 16),
                                                      (uint16_t)bld->name)),v18,(uint16_t)noun);
           strcpy(outBuf,res);
@@ -788,11 +779,11 @@ void __cdecl16far constrct_buildInfoText(int x,byte far *flag,int entityIdx,int 
            0x1d7a/0x1df5/0x1e79/0x1ecf - so they are repeated per branch here too. */
         /* The arm opens with the plain "Feeds" form before the v16/v18 dispatch refines it
            (0x1c87..0x1f02: compute6, costOrIncomeLabel, fmVsprintf 0x7fd5, strcpy). */
-        nounIdx = (uint16_t)ovr_ovc45_compute6(v18,bld->storage);
+        nounIdx = (uint16_t)ovc45_compute6(v18,bld->storage);
         noun = (nounIdx != 0) ? (char far *)"people" : (char far *)"person";
-        gold = (uint16_t)ovr_ovc45_costOrIncomeLabel(v16,(uint16_t)(v16 < 0 ? -v16 : v16));
-        res = ovr_fmVsprintf((char far *)"%s: %s %d gold. Feeds %d %s.",
-                             (uint16_t)ovr_ovc15_copyTextCapitalized(
+        gold = (uint16_t)ovc45_costOrIncomeLabel(v16,(uint16_t)(v16 < 0 ? -v16 : v16));
+        res = fmVsprintf((char far *)"%s: %s %d gold. Feeds %d %s.",
+                             (uint16_t)ovc15_copyTextCapitalized(
                                  (char far *)MK_FP((uint16_t)((uint32_t)bld->name >> 16),
                                                    (uint16_t)bld->name)),(uint16_t)noun,gold,
                              v16,(uint16_t)noun);
@@ -802,23 +793,23 @@ void __cdecl16far constrct_buildInfoText(int x,byte far *flag,int entityIdx,int 
         }
         else if (v16 > 0) {
           if (v18 > 0) {
-            nounIdx = (uint16_t)ovr_ovc45_compute6(v18,bld->storage);
+            nounIdx = (uint16_t)ovc45_compute6(v18,bld->storage);
             noun = (nounIdx != 0) ? (char far *)"people" : (char far *)"person";
-            gold = (uint16_t)ovr_ovc45_costOrIncomeLabel(v16,(uint16_t)(v16 < 0 ? -v16 : v16));
-            res = ovr_fmVsprintf(
+            gold = (uint16_t)ovc45_costOrIncomeLabel(v16,(uint16_t)(v16 < 0 ? -v16 : v16));
+            res = fmVsprintf(
                       (char far *)"%s: %s %d gold. provides housing for %d %s and feeds %d %s.",
-                      (uint16_t)ovr_ovc15_copyTextCapitalized(
+                      (uint16_t)ovc15_copyTextCapitalized(
                           (char far *)MK_FP((uint16_t)((uint32_t)bld->name >> 16),
                                             (uint16_t)bld->name)),(uint16_t)noun,gold,
                       v18,(uint16_t)noun,v16,(uint16_t)noun);
             strcpy(outBuf,res);
           }
           else {
-            nounIdx = (uint16_t)ovr_ovc45_compute6(v18,bld->storage);
+            nounIdx = (uint16_t)ovc45_compute6(v18,bld->storage);
             noun = (nounIdx != 0) ? (char far *)"people" : (char far *)"person";
-            gold = (uint16_t)ovr_ovc45_costOrIncomeLabel(v16,(uint16_t)(v16 < 0 ? -v16 : v16));
-            res = ovr_fmVsprintf((char far *)"%s: %s %d gold. Feeds %d %s.",
-                                 (uint16_t)ovr_ovc15_copyTextCapitalized(
+            gold = (uint16_t)ovc45_costOrIncomeLabel(v16,(uint16_t)(v16 < 0 ? -v16 : v16));
+            res = fmVsprintf((char far *)"%s: %s %d gold. Feeds %d %s.",
+                                 (uint16_t)ovc15_copyTextCapitalized(
                                      (char far *)MK_FP((uint16_t)((uint32_t)bld->name >> 16),
                                                        (uint16_t)bld->name)),(uint16_t)noun,gold,
                                  v16,(uint16_t)noun);
@@ -827,22 +818,22 @@ void __cdecl16far constrct_buildInfoText(int x,byte far *flag,int entityIdx,int 
         }
         else {
           if (v18 > 0) {
-            nounIdx = (uint16_t)ovr_ovc45_compute6(v18,bld->storage);
+            nounIdx = (uint16_t)ovc45_compute6(v18,bld->storage);
             noun = (nounIdx != 0) ? (char far *)"people" : (char far *)"person";
-            gold = (uint16_t)ovr_ovc45_costOrIncomeLabel(v16,(uint16_t)(v16 < 0 ? -v16 : v16));
-            res = ovr_fmVsprintf((char far *)"%s: %s %d gold. Provides housing for %d %s.",
-                                 (uint16_t)ovr_ovc15_copyTextCapitalized(
+            gold = (uint16_t)ovc45_costOrIncomeLabel(v16,(uint16_t)(v16 < 0 ? -v16 : v16));
+            res = fmVsprintf((char far *)"%s: %s %d gold. Provides housing for %d %s.",
+                                 (uint16_t)ovc15_copyTextCapitalized(
                                      (char far *)MK_FP((uint16_t)((uint32_t)bld->name >> 16),
                                                        (uint16_t)bld->name)),(uint16_t)noun,gold,
                                  v18,(uint16_t)noun);
             strcpy(outBuf,res);
           }
           else {
-            nounIdx = (uint16_t)ovr_ovc45_compute6(v18,bld->storage);
+            nounIdx = (uint16_t)ovc45_compute6(v18,bld->storage);
             noun = (nounIdx != 0) ? (char far *)"people" : (char far *)"person";
-            gold = (uint16_t)ovr_ovc45_costOrIncomeLabel(v16,(uint16_t)(v16 < 0 ? -v16 : v16));
-            res = ovr_fmVsprintf((char far *)"%s: %s %d gold.",
-                                 (uint16_t)ovr_ovc15_copyTextCapitalized(
+            gold = (uint16_t)ovc45_costOrIncomeLabel(v16,(uint16_t)(v16 < 0 ? -v16 : v16));
+            res = fmVsprintf((char far *)"%s: %s %d gold.",
+                                 (uint16_t)ovc15_copyTextCapitalized(
                                      (char far *)MK_FP((uint16_t)((uint32_t)bld->name >> 16),
                                                        (uint16_t)bld->name)),(uint16_t)noun,
                                  gold);
@@ -869,7 +860,7 @@ void __cdecl16far constrct_buildInfoText(int x,byte far *flag,int entityIdx,int 
       list[n].ofs = (uint16_t)"Salvage";
       n++;
       /* leaf 34: the salvage value line is appended to the message (0x2007) */
-      res = ovr_fmVsprintf((char far *)(char *)(dgroupStrings_80F0 + 0x8),cost);
+      res = fmVsprintf((char far *)(char *)(dgroupStrings_80F0 + 0x8),cost);
       strcat(outBuf,res);
     }
       /* ---- the action menu (0x2000..0x2b38) ---- */
@@ -887,7 +878,7 @@ void __cdecl16far constrct_buildInfoText(int x,byte far *flag,int entityIdx,int 
       }
       /* The image calls compute8 twice - once for the Repair entry (0x20ea) and once for the
          Upgrade entry (0x2170) - so it is evaluated per entry, not once for both. */
-      if (ovr_ovc45_compute8(GUnits[unitIdx].unitType) != 0) {
+      if (ovc45_compute8(GUnits[unitIdx].unitType) != 0) {
         if (GUnits[unitIdx].level < 8) {
           codes[n] = 2;
           list[n].seg = (uint16_t)_DS;
@@ -895,12 +886,12 @@ void __cdecl16far constrct_buildInfoText(int x,byte far *flag,int entityIdx,int 
           n++;
           if (done == 0) {
             /* leaf 35 (0x2137) */
-            res = ovr_fmVsprintf((char far *)(char *)(dgroupStrings_80F0 + 0x30),repairCost);
+            res = fmVsprintf((char far *)(char *)(dgroupStrings_80F0 + 0x30),repairCost);
             strcat(outBuf,res);
           }
         }
       }
-      if (ovr_ovc45_compute8(GUnits[unitIdx].unitType) != 0) {
+      if (ovc45_compute8(GUnits[unitIdx].unitType) != 0) {
         if (bld->halfWidth != 0) {
           codes[n] = 3;
           list[n].seg = (uint16_t)_DS;
@@ -908,7 +899,7 @@ void __cdecl16far constrct_buildInfoText(int x,byte far *flag,int entityIdx,int 
           n++;
           if (done == 0) {
             /* leaf 36 (0x21ff) */
-            res = ovr_fmVsprintf((char far *)(char *)(dgroupStrings_80F0 + 0x4D),upgradeCost);
+            res = fmVsprintf((char far *)(char *)(dgroupStrings_80F0 + 0x4D),upgradeCost);
             strcat(outBuf,res);
           }
         }
@@ -939,7 +930,7 @@ void __cdecl16far constrct_buildInfoText(int x,byte far *flag,int entityIdx,int 
       /* Show the list and dispatch the choice through the cs:0x2b3c table.  Cases 1/2/3/6/7 carry
          the action bodies (salvage value, repair, upgrade, new owner, information); 0 and 5 leave
          the routine. */
-      choice = (int)ovr_ovc28_compute2(list,(uint16_t)n,
+      choice = (int)ovc28_compute2(list,(uint16_t)n,
                                        (char far *)MK_FP(_SS,(uint16_t)outBuf));
       switch (choice) {
       case 1:
@@ -947,8 +938,8 @@ void __cdecl16far constrct_buildInfoText(int x,byte far *flag,int entityIdx,int 
         if (unitIdx >= 0xf8) {
           res = (char far *)0;
           if (cost != 0) {
-            res = ovr_fmVsprintf((char far *)"%s will be salvaged for %d gold. Are you sure?",
-                                 (uint16_t)ovr_ovc15_copyTextCapitalized(
+            res = fmVsprintf((char far *)"%s will be salvaged for %d gold. Are you sure?",
+                                 (uint16_t)ovc15_copyTextCapitalized(
                                      (char far *)MK_FP((uint16_t)((uint32_t)bld->name >> 16),
                                                        (uint16_t)bld->name)),cost);
           }
@@ -960,13 +951,13 @@ void __cdecl16far constrct_buildInfoText(int x,byte far *flag,int entityIdx,int 
                0x2417/0x241c push es:[bx+0x110] (name.seg) and es:[bx+0x10e] (name.ofs)
                directly into the formatter at 0x2425, with no lcall 0x160,0x25 beforehand.
                That was the one surplus ovc15_copyTextCapitalized in this function. */
-            res = ovr_fmVsprintf((char far *)"Get rid of %s permanently. Are you sure?",
+            res = fmVsprintf((char far *)"Get rid of %s permanently. Are you sure?",
                                  (uint16_t)bld->name);
             /* the second prompt variant has its own list call (image 0x2436) */
-            choice = (int)ovr_ovc28_compute2(&list[n],2,res);
+            choice = (int)ovc28_compute2(&list[n],2,res);
           }
           if (res != (char far *)0) {
-            choice = (int)ovr_ovc28_compute2(&list[n],2,res);
+            choice = (int)ovc28_compute2(&list[n],2,res);
           }
           if (choice != 1) {
             return;
@@ -979,45 +970,45 @@ void __cdecl16far constrct_buildInfoText(int x,byte far *flag,int entityIdx,int 
         if ((bld->flags2 & 4) != 0) {
           constrct_payTrainCost((byte)entityIdx,GUnits[unitIdx].unitType);
           /* 0x24bd: the demolish path also creates the record, before the flags2&0x400 pair below */
-          ovr_createConstructionRecordFar(0,x,GfxRndSeed2,arg4,arg5,owner);
+          createConstructionRecordFar(0,x,GfxRndSeed2,arg4,arg5,owner);
           *flag = 1;
         }
         /* ---- shared action tail (0x24cd..0x278b) ---- */
         if ((bld->flags2 & 0x400) != 0) {
-          ovr_createConstructionRecord(0,x,GfxRndSeed2,arg4,owner,3);
+          createConstructionRecord(0,x,GfxRndSeed2,arg4,owner,3);
         }
         else {
-          ovr_createConstructionRecordFar(0,x,GfxRndSeed2,arg4,owner,3);
+          createConstructionRecordFar(0,x,GfxRndSeed2,arg4,owner,3);
         }
         if ((bld->flags2 & 0x20) != 0) {
-          ovr_play_sfx(0,0x56);
+          play_sfx(0,0x56);
         }
         else {
-          ovr_play_sfx(0,0x4f);
+          play_sfx(0,0x4f);
         }
         if ((bld->flags2 & 0x400) != 0) {
-          res = ovr_fmVsprintf((char far *)"%s is being filled.",
-                               (uint16_t)ovr_ovc15_copyTextCapitalized(
+          res = fmVsprintf((char far *)"%s is being filled.",
+                               (uint16_t)ovc15_copyTextCapitalized(
                                    (char far *)MK_FP((uint16_t)((uint32_t)bld->name >> 16),
                                                      (uint16_t)bld->name)));
-          ovr_say(res);
-          ovr_inputUpdate(MessageDelay);
+          say(res);
+          inputUpdate(MessageDelay);
         }
         else if (cost > 0) {
-          res = ovr_fmVsprintf((char far *)"%s salvaged for %d gold.",
-                               (uint16_t)ovr_ovc15_copyTextCapitalized(
+          res = fmVsprintf((char far *)"%s salvaged for %d gold.",
+                               (uint16_t)ovc15_copyTextCapitalized(
                                    (char far *)MK_FP((uint16_t)((uint32_t)bld->name >> 16),
                                                      (uint16_t)bld->name)),cost);
-          ovr_say(res);
-          ovr_inputUpdate(MessageDelay);
+          say(res);
+          inputUpdate(MessageDelay);
         }
         else {
-          res = ovr_fmVsprintf((char far *)"%s is demolished.",
-                               (uint16_t)ovr_ovc15_copyTextCapitalized(
+          res = fmVsprintf((char far *)"%s is demolished.",
+                               (uint16_t)ovc15_copyTextCapitalized(
                                    (char far *)MK_FP((uint16_t)((uint32_t)bld->name >> 16),
                                                      (uint16_t)bld->name)));
-          ovr_say(res);
-          ovr_inputUpdate(MessageDelay);
+          say(res);
+          inputUpdate(MessageDelay);
         }
         /* 0x2774/0x2780: `test word ptr es:[bx+0x121], 4` - BuildingTypes[..].flags2 bit 2, the
            word at struct offset 0x13 - then `lcall 0x1a8,0x2a` with no arguments pushed and no
@@ -1026,46 +1017,46 @@ void __cdecl16far constrct_buildInfoText(int x,byte far *flag,int entityIdx,int 
            5943:112E = ovc24_checkStrongholds(void) - the only reachable candidate with that
            arity (2342 is ovc18_textTypeLen, four arguments). */
         if ((bld->flags2 & 4) != 0) {
-          ovr_ovc24_checkStrongholds();
+          ovc24_checkStrongholds();
         }
         return;
       case 2:
         /* ---- repair (0x278b..0x291e) ---- */
-        ovr_ovc45_compute3(unitIdx,entityIdx);
-        res = ovr_fmVsprintf((char far *)"%s does not have enough gold.",
-                             (uint16_t)ovr_ovc15_copyTextCapitalized(
+        ovc45_compute3(unitIdx,entityIdx);
+        res = fmVsprintf((char far *)"%s does not have enough gold.",
+                             (uint16_t)ovc15_copyTextCapitalized(
                                  (char far *)MK_FP((uint16_t)((uint32_t)bld->name >> 16),
                                                    (uint16_t)bld->name)));
-        ovr_say(res);
-        ovr_inputUpdate(MessageDelay);
-        ovr_play_sfx(0,0);
-        res = ovr_fmVsprintf((char far *)"%s repaired.",
-                             (uint16_t)ovr_ovc15_copyTextCapitalized(
+        say(res);
+        inputUpdate(MessageDelay);
+        play_sfx(0,0);
+        res = fmVsprintf((char far *)"%s repaired.",
+                             (uint16_t)ovc15_copyTextCapitalized(
                                  (char far *)MK_FP((uint16_t)((uint32_t)bld->name >> 16),
                                                    (uint16_t)bld->name)));
-        ovr_say(res);
-        ovr_ovc45_payFromGold(owner,0,0);
-        ovr_inputUpdate(MessageDelay);
+        say(res);
+        ovc45_payFromGold(owner,0,0);
+        inputUpdate(MessageDelay);
         break;
       case 3:
         /* ---- upgrade (0x291e..0x2ab4) ---- */
-        ovr_ovc45_compute3(unitIdx,entityIdx);
-        res = ovr_fmVsprintf((char far *)"%s does not have enough gold.",
-                             (uint16_t)ovr_ovc15_copyTextCapitalized(
+        ovc45_compute3(unitIdx,entityIdx);
+        res = fmVsprintf((char far *)"%s does not have enough gold.",
+                             (uint16_t)ovc15_copyTextCapitalized(
                                  (char far *)MK_FP((uint16_t)((uint32_t)bld->name >> 16),
                                                    (uint16_t)bld->name)));
-        ovr_say(res);
-        ovr_say((char far *)(char *)(dgroupStrings_78E0 + 0x231));
-        ovr_inputUpdate(MessageDelay);
-        ovr_play_sfx(0,0);
-        res = ovr_fmVsprintf((char far *)"%s upgraded.",
-                             (uint16_t)ovr_ovc15_copyTextCapitalized(
+        say(res);
+        say((char far *)(char *)(dgroupStrings_78E0 + 0x231));
+        inputUpdate(MessageDelay);
+        play_sfx(0,0);
+        res = fmVsprintf((char far *)"%s upgraded.",
+                             (uint16_t)ovc15_copyTextCapitalized(
                                  (char far *)MK_FP((uint16_t)((uint32_t)bld->name >> 16),
                                                    (uint16_t)bld->name)));
-        ovr_say(res);
-        (void)ovr_createConstructionRecord(owner,unitIdx,0);
-        ovr_ovc45_payFromGold(owner,0,0);
-        ovr_inputUpdate(MessageDelay);
+        say(res);
+        (void)createConstructionRecord(owner,unitIdx,0);
+        ovc45_payFromGold(owner,0,0);
+        inputUpdate(MessageDelay);
         *flag = 1;
         break;
       case 4:
@@ -1079,7 +1070,7 @@ void __cdecl16far constrct_buildInfoText(int x,byte far *flag,int entityIdx,int 
            ovc45_textChoosePartyBuild(arg4, arg5, &entityIdx, _SS); a result of 0xff leaves the
            routine, otherwise the party is re-read from the (possibly updated) entityIdx and the
            loop restarts at 0x0be8, the top of the do-body. */
-        retry = (char)ovr_ovc45_textChoosePartyBuild((uint16_t)arg4,(uint16_t)arg5,
+        retry = (char)ovc45_textChoosePartyBuild((uint16_t)arg4,(uint16_t)arg5,
                                                      &entityIdx,(uint16_t)_SS);
         if (retry == -1) {
           return;
@@ -1147,8 +1138,7 @@ void __cdecl16far constrct_payTrainCost(byte partyIndex,int entityIndex)
     trainCount = 0;
     for (scanIdx = 0; scanIdx < EntityCount; scanIdx = scanIdx + 1) {
       entSegTmp = (uint16_t)((ulong)Entities >> 0x10);
-      atCursor = ovr_ovc23_isCursorAt
-                         ((Entities)[scanIdx].base.x,(Entities)[scanIdx].base.y,0);
+      atCursor = ovc23_isCursorAt((Entities)[scanIdx].base.x,(Entities)[scanIdx].base.y,0);
       if (((char)atCursor != '\0') &&
          (AgntGs[(uint)(Entities)[scanIdx].base.gindex].ai == '\0')) {
         trainCount = trainCount + 1;
@@ -1159,10 +1149,10 @@ void __cdecl16far constrct_payTrainCost(byte partyIndex,int entityIndex)
     costHi = countHi;
     plVar6 = LXMUL_at_(mulOperand,lVar17,mulRet);
     count = (uint16_t)(lVar16 + 1);
-    msg = ovr_stsprintf(&stk_ff60,(char *)CONCAT22(0x81dc,_SS),
+    msg = stsprintf(&stk_ff60,(char *)CONCAT22(0x81dc,_SS),
                         (char *)CONCAT22(plVar6,(char *)0x2410),costHi,count,countHi,
                         classCost);
-    ovr_say(msg,0);
+    say(msg,0);
     lVar17 = ((long)((ulong)classCost) / (long)(10));
     recSeg = (uint16_t)((ulong)*(uint32_t *)((uint)entityIdx << 2) >> 0x10);
     entRecA = (int)*(uint32_t *)((uint)entityIdx << 2);
@@ -1197,7 +1187,7 @@ void __cdecl16far constrct_payTrainCost(byte partyIndex,int entityIndex)
     GPopulationLo = (uint16_t)lVar17;
     (*(uint16_t *)((uint8_t *)&(TextBlitCycle) + 2)) = *(uint16_t far *)((uint8_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs) +  2);
     (*(uint16_t *)((uint8_t *)&(TextBlitCycle))) = *(uint16_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs);   /* hand fix: the offset half is the address, not the far_t struct */
-    ovr_inputUpdate(0x36);
+    inputUpdate(0x36);
   }
   return;
 }
@@ -1231,7 +1221,7 @@ byte __cdecl16far constrct_unitFlagsClear(int unitIndex)
   if (GLeaderSheets[units[unitIndex].unitType]->faction != 0) {
     return 0;
   }
-  alignedX = ovr_alignUp4(units[unitIndex].x);
+  alignedX = alignUp4(units[unitIndex].x);
   entY = (GUnits)[unitIndex].y;
   flags = 0;
   for (k = 0; k < 4; k = k + 1) {

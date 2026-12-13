@@ -97,7 +97,7 @@ void __cdecl16far ovc41_compute3(uint32_t view)
       *(int far *)(viewRec + 0x12) = entry[1] + (uint)(0xfffe < entryLo);
       *(int far *)(viewRec + 0x10) = entryLo + 1;
       *(char far *)(viewRec + 0xf) = *(char far *)(viewRec + 0xf) + '\x01';
-      panDelta = ovr_ovc15_textView(view);
+      panDelta = ovc15_textView(view);
       *(char far *)(viewRec + 0x31) = *(char far *)(viewRec + 0x31) + panDelta;
       *(char far *)(viewRec + 0x32) = *(char far *)(viewRec + 0x32) + panDelta;
     }
@@ -131,7 +131,7 @@ void __cdecl16far ovc41_compute4(agnt_t far *agnt,byte flag,byte pad,agnt_t far 
       ovc41_growthForLevel(agnt,0);
       carryIn = 0;
       paVar3 = (agnt_t far *)LXMUL_at_(retStorage,CONCAT22(mulHi,bpArg),b);
-      paVar3 = ovr_ovc15_textError((agnt_t far *)CONCAT22(otherSeg,other),paVar3);
+      paVar3 = ovc15_textError((agnt_t far *)CONCAT22(otherSeg,other),paVar3);
       healthPtr = (uint *)&other->health;
       healthOld = *healthPtr;
       *healthPtr = (int)&paVar3->x + *healthPtr;
@@ -219,7 +219,7 @@ void __cdecl16far ovc41_removeAgent(uint agntIndex,int notify,uint16_t arg3)
 
   ent = Agnts[agntIndex].entity;
   owner = Agnts[agntIndex].owner;
-  ovr_agnt_removeFromGrid(agntIndex + 1);
+  agnt_removeFromGrid(agntIndex + 1);
   sharedOwner = false;
   for (i = 0; (int)i < (int)(uint)AgntCount; i = i + 1) {
     if ((i != agntIndex) && (Agnts[i].owner == owner)) {
@@ -245,7 +245,7 @@ void __cdecl16far ovc41_removeAgent(uint agntIndex,int notify,uint16_t arg3)
      ((GfxRndSeed - 2U <= ent->base.x && (GfxRndSeed - 2U <= ent->base.x)))) {
     ent->base.destX = ent->base.targetX;
     ent->base.destY = ent->base.targetY;
-    ovr_attact_stepRandomDir((agnt_t far *)ent,(byte)ent->base.target,0,0);
+    attact_stepRandomDir((agnt_t far *)ent,(byte)ent->base.target,0,0);
   }
   return;
 }
@@ -340,16 +340,16 @@ void __cdecl16far ovc41_unitStatusText(byte menuIndex)
     remainderOut.ofs = (uint16_t)&remainder;
     pctOut.seg = (uint16_t)_SS;
     pctOut.ofs = (uint16_t)&pct;
-    ovr_attact_compute2(CONCAT11((char)((uint)&pct >> 8),menuIndex),pctOut,remainderOut,partOut);
+    attact_compute2(CONCAT11((char)((uint)&pct >> 8),menuIndex),pctOut,remainderOut,partOut);
     screenAddr = CONCAT22(0xa000,(uint)pct);
     packedValue = (ulong)CONCAT12(remainder,(uint)part);
     isAreText = ovc41_isAre(count);
     itemPtr = (uint16_t *)((uint)((uint8_t *)MenuItemEnabled)[menuIndex] * 4);
     dst = _DS;
     ovc41_pluralSuffix(count);
-    statusText = ovr_stsprintf(msg,(char *)CONCAT22(0x6e86,_SS),
+    statusText = stsprintf(msg,(char *)CONCAT22(0x6e86,_SS),
                            (char *)CONCAT22(count,(char *)0x26510),agntSeg,dst);
-    ovr_drawTextAt(statusText,dst,0);
+    drawTextAt(statusText,dst,0);
   }
   return;
 }
@@ -420,10 +420,10 @@ uint __cdecl16far ovc41_settleAgentCombat(agnt_t far *a,agnt_t far *b,uint16_t a
       agnt->combatState = 0x1;
       agnt->targetY = 0;
     }
-    ovr_agnt_resetRecord(agnt);
+    agnt_resetRecord(agnt);
     ownerOfs = agnt->owner * 0x37;
     ofsHi = (byte)((uint)ownerOfs >> 8);
-    ovr_ovc25_attackingNotice(*(byte *)((int)Entities + ownerOfs + 0x1a));
+    ovc25_attackingNotice(*(byte *)((int)Entities + ownerOfs + 0x1a));
     if ((agnt->flags & 0xae4) == 0) {
       ovc41_markAgentDead(b);
       retVal = CONCAT11(ofsHi,1);
@@ -454,9 +454,9 @@ void __cdecl16far ovc41_flagAgents(void)
         OVC41_6a8f_01e7_entry((agnt_t far *)&Agnts[agntIdx].x,SEG_OF(Agnts));
         flagsPtr = (uint *)&Agnts[agntIdx].flags;
         *flagsPtr = *flagsPtr | 0x800;
-        unk = ovr_audio_panFromX((agnt_t far *)&Agnts[agntIdx].x,SEG_OF(Agnts));
-        ovr_play_sfxU(0x1b,0,unk,0,0);
-        ovr_attact_markCursorEntities();
+        unk = audio_panFromX((agnt_t far *)&Agnts[agntIdx].x,SEG_OF(Agnts));
+        play_sfxU(0x1b,0,unk,0,0);
+        attact_markCursorEntities();
         return;
       }
     }
@@ -489,9 +489,9 @@ void __cdecl16far ovc41_paralyzeNearbyAgents(int agntIndex)
       if ((otherIdx != agntIndex) &&
          (dx = agntPtr->base.x - Agnts[otherIdx].x, dxSign = (int)dx >> 0xf,
          (int)((dx ^ dxSign) - dxSign) < 0x32)) {
-        diceRoll = ovr_manage_rollDice('\x06','\x06');
+        diceRoll = manage_rollDice('\x06','\x06');
         rollVal = (uint)diceRoll;
-        hitResult = ovr_ovc27_rollToHitEntity(CONCAT22(SEG_OF(Agnts),otherIdx * 0x34),1);
+        hitResult = ovc27_rollToHitEntity(CONCAT22(SEG_OF(Agnts),otherIdx * 0x34),1);
         if ((char)hitResult != '\0') {
           rollVal = (int)rollVal >> 1;
         }
@@ -556,7 +556,7 @@ uint16_t __cdecl16far ovc41_compute6(byte rank,uint8_t level)
   uint16_t packed;
   undefined1 packHi;
   
-  baseRank = ovr_agnt_compute14(level);
+  baseRank = agnt_compute14(level);
   if (baseRank + 2 < (uint)rank) {
     packed = CONCAT11((char)(baseRank + 2 >> 8),0xd);
   }
@@ -589,17 +589,17 @@ void __cdecl16far ovc41_rollStatDice(byte rank,uint8_t level)
 {
   byte rankVal;             /* ovr_agnt_compute14's rank byte */
   
-  rankVal = ovr_agnt_compute14(level);
+  rankVal = agnt_compute14(level);
   if (rankVal + 1 < rank + 0xf) {
     if (rankVal + 1 < rank + 10) {
-      ovr_manage_rollDice('\x02','\x06');
+      manage_rollDice('\x02','\x06');
     }
     else {
-      ovr_manage_rollDice('\x03','\x06');
+      manage_rollDice('\x03','\x06');
     }
   }
   else {
-    ovr_manage_rollDice('\x04','\x06');
+    manage_rollDice('\x04','\x06');
   }
   return;
 }
@@ -617,7 +617,7 @@ int __cdecl16far ovc41_compute8(byte rank,uint8_t level)
   byte packHi;
   int retVal;               /* the packed value every return path produces */
   
-  baseRank = ovr_agnt_compute14(level);
+  baseRank = agnt_compute14(level);
   packHi = (byte)(rank + 4 >> 8);
   if (baseRank + 1 < rank + 4) {
     retVal = (uint)packHi << 8;
@@ -680,20 +680,20 @@ int __cdecl16far ovc41_turnUndeadNotice(agnt_t far *agnt)
   if (targetRank == 0) {
     return 0;
   }
-  diceRoll = ovr_manage_rollDice('\x02','\x06');
+  diceRoll = manage_rollDice('\x02','\x06');
   roll = (uint16_t)(uint8_t)diceRoll;
   diceTarget = ovc41_compute6(Agnts[agnt->target].gdata->rank,
                               agnt->entity->base.level);
   if ((byte)roll < (byte)diceTarget) {
-    textPtr = ovr_agnt_statusText(agnt,(char *)CONCAT13((char)((uint)&text >> 8),
+    textPtr = agnt_statusText(agnt,(char *)CONCAT13((char)((uint)&text >> 8),
                                                         CONCAT12((char)&text,textPtr)),0);
-    allocPtr = ovr_ovc15_copyTextCapitalized(textPtr,roll,0,0,0,0,0,0);
-    textPtr = ovr_stsprintf(msg,(char *)CONCAT22(0x6ed6,_SS),
+    allocPtr = ovc15_copyTextCapitalized(textPtr,roll,0,0,0,0,0,0);
+    textPtr = stsprintf(msg,(char *)CONCAT22(0x6ed6,_SS),
                             (char *)CONCAT13((char)((uint)allocPtr >> 8),
                                              CONCAT12((char)allocPtr,0x2410)),(char)allocPtr,roll
                            );
-    ovr_uiNotify(textPtr,roll,0);
-    ovr_agnt_resetRecord(agnt);
+    uiNotify(textPtr,roll,0);
+    agnt_resetRecord(agnt);
     return 1;
   }
   targetRank = Agnts[agnt->target].gdata->rank;
@@ -728,7 +728,7 @@ int __cdecl16far ovc41_turnUndeadNotice(agnt_t far *agnt)
           Agnts[i].combatState = 1;
           Agnts[i].targetY = 0;
           Agnts[i].timer = 5;
-          ovr_agnt_resetRecord((agnt_t far *)&Agnts[i].x);
+          agnt_resetRecord((agnt_t far *)&Agnts[i].x);
         }
         else {
           ovc41_settleAgentCombat(agnt,(agnt_t far *)MK_FP(SEG_OF(Agnts),(agnt_t far *)&Agnts[i].x),0);
@@ -747,38 +747,38 @@ int __cdecl16far ovc41_turnUndeadNotice(agnt_t far *agnt)
     i = i + 1;
   }
   if (hitCount == 0) {
-    textPtr = ovr_agnt_statusText(agnt,(char *)CONCAT13((char)((uint)&text >> 8),
+    textPtr = agnt_statusText(agnt,(char *)CONCAT13((char)((uint)&text >> 8),
                                                         CONCAT12((char)&text,textPtr)),0);
-    allocPtr = ovr_ovc15_copyTextCapitalized(textPtr,notifyValue,0,0,0,0,0,0);
-    textPtr = ovr_stsprintf(msg,(char *)CONCAT22(0x6ee8,_SS),
+    allocPtr = ovc15_copyTextCapitalized(textPtr,notifyValue,0,0,0,0,0,0);
+    textPtr = stsprintf(msg,(char *)CONCAT22(0x6ee8,_SS),
                             (char *)CONCAT13((char)((uint)allocPtr >> 8),
                                              CONCAT12((char)allocPtr,0x2410)),(char)allocPtr,
                             notifyValue);
-    ovr_uiNotify(textPtr,notifyValue,0);
+    uiNotify(textPtr,notifyValue,0);
   }
   else {
     if (spotResult == '\0') {
       extraArg = CONCAT22(GSavedBlitSeg,(uint)hitCount);
-      textPtr = ovr_agnt_statusText(agnt,(char *)CONCAT22(&text,textPtr),0);
-      allocPtr = ovr_ovc15_copyTextCapitalized(textPtr,(char)notifyValue,extraArg,0,0,0,0,0);
-      textPtr = ovr_stsprintf(msg,(char *)CONCAT22(0x6f0f,_SS),
+      textPtr = agnt_statusText(agnt,(char *)CONCAT22(&text,textPtr),0);
+      allocPtr = ovc15_copyTextCapitalized(textPtr,(char)notifyValue,extraArg,0,0,0,0,0);
+      textPtr = stsprintf(msg,(char *)CONCAT22(0x6f0f,_SS),
                               (char *)CONCAT22(allocPtr,(char *)0x26510),(char)notifyValue
                              );
-      ovr_uiNotify(textPtr,notifyValue,0);
+      uiNotify(textPtr,notifyValue,0);
     }
     else {
       extraArg = CONCAT22(GSavedBlitSeg,(uint)hitCount);
-      textPtr = ovr_agnt_statusText(agnt,(char *)CONCAT22(&text,textPtr),0);
-      allocPtr = ovr_ovc15_copyTextCapitalized(textPtr,(char)notifyValue,extraArg,0,0,0,0,0);
-      textPtr = ovr_stsprintf(msg,(char *)CONCAT22(0x6ef8,_SS),
+      textPtr = agnt_statusText(agnt,(char *)CONCAT22(&text,textPtr),0);
+      allocPtr = ovc15_copyTextCapitalized(textPtr,(char)notifyValue,extraArg,0,0,0,0,0);
+      textPtr = stsprintf(msg,(char *)CONCAT22(0x6ef8,_SS),
                               (char *)CONCAT22(allocPtr,(char *)0x26510),(char)notifyValue
                              );
-      ovr_uiNotify(textPtr,notifyValue,0);
+      uiNotify(textPtr,notifyValue,0);
     }
-    notifyValue = ovr_audio_panFromX(agnt,0);
-    ovr_play_sfxU(0x3b,0,notifyValue,0,0);
+    notifyValue = audio_panFromX(agnt,0);
+    play_sfxU(0x3b,0,notifyValue,0,0);
   }
-  ovr_agnt_resetRecord(agnt);
+  agnt_resetRecord(agnt);
   return 1;
 }
 
@@ -805,13 +805,13 @@ void __cdecl16far ovc41_buildingNotice(char delta)
       newType = 0;
     }
     (GUnits + unitIdx)->bldType = newType;
-    ovr_constr_flushDirtyRects();
-    msg = ovr_stsprintf(text,(char *)CONCAT22(0x6f23,_SS),
+    constr_flushDirtyRects();
+    msg = stsprintf(text,(char *)CONCAT22(0x6f23,_SS),
                         (char *)(ulong)CONCAT12(newType,(char *)0x26510),
                         BLD_WORD(&BuildingTypes[newType], name, 0),
                         BLD_WORD(&BuildingTypes[newType], name, 2));
     asm { mov unitsSeg,dx };
-    ovr_say(msg,unitsSeg);
+    say(msg,unitsSeg);
   }
   return;
 }
@@ -842,10 +842,10 @@ void __cdecl16far dbgPromoteEnemy(void)
       if (0x29 < (Entities)[i].base.gindex) {
         (Entities)[i].base.gindex = 0;
       }
-      msg = ovr_stsprintf((char far *)buf,(char far *)(char *)(dgroupStrings_7144 + 0xBC),
+      msg = stsprintf((char far *)buf,(char far *)(char *)(dgroupStrings_7144 + 0xBC),
                           AgntGs[(Entities)[i].base.gindex].name);
       asm { mov entSeg,dx };
-      ovr_say(msg,entSeg);
+      say(msg,entSeg);
     }
   }
   TextBlitFlag = 0;
@@ -866,41 +866,41 @@ void __cdecl16far ovc41_teardownGame(char playSound)
   bool arenaRes;            /* ovr_draw_textArena's verdict */
   int menuIndex;
   
-  ovr_draw_freeRingBuffers();
-  ovr_stop_audio();
+  draw_freeRingBuffers();
+  stop_audio();
   if (((playSound != '\0') && (CFG_Sfx != '1')) && (CFG_Sfx != '4')) {
-    ovr_play_sfx(6,0,0);
+    play_sfx(6,0,0);
   }
-  ovr_unit_markVisibility();
+  unit_markVisibility();
   GOngoingBattle = GBattleMode;
   if (GBattleMode == '\0') {
-    arenaRes = ovr_draw_textArena();
+    arenaRes = draw_textArena();
     if (!arenaRes) {
       GOngoingBattle = '\x01';
     }
   }
-  ovr_ovc28_drawButtons();
-  ovr_gfxInitRand();
+  ovc28_drawButtons();
+  gfxInitRand();
   GGameState = 9;
   if (DebugVerbose != false) {
     printf("%d \r",GGameState);
   }
-  ovr_resetTextBlitCycle();
+  resetTextBlitCycle();
   GGameState = 10;
   if (DebugVerbose != false) {
     printf("%d \r",GGameState);
   }
-  ovr_agnt_clear();
+  agnt_clear();
   GGameState = 0xb;
   if (DebugVerbose != false) {
     printf("%d \r",GGameState);
   }
-  ovr_constr_drawBuildScreen();
+  constr_drawBuildScreen();
   GGameState = 0xc;
   if (DebugVerbose != false) {
     printf("%d \r",GGameState);
   }
-  ovr_attact_findSquareRecord();
+  attact_findSquareRecord();
   GGameState = 0xd;
   if (DebugVerbose != false) {
     printf("%d \r",GGameState);
@@ -908,8 +908,8 @@ void __cdecl16far ovc41_teardownGame(char playSound)
   TextBlitDstSeg = 0xa000;
   if (GameRunning == false) {
     for (menuIndex = 0; menuIndex < 5; menuIndex = menuIndex + 1) {
-      ovr_draw_menuRowPanel(menuIndex);
-      ovr_draw_menuRowBar(menuIndex,0xa000);
+      draw_menuRowPanel(menuIndex);
+      draw_menuRowBar(menuIndex,0xa000);
     }
     GGameState = 0xe;
     if (DebugVerbose != false) {
@@ -920,7 +920,7 @@ void __cdecl16far ovc41_teardownGame(char playSound)
   if (DebugVerbose != false) {
     printf("%d \r",GGameState);
   }
-  ovr_ovc18_showLeaderView();
+  ovc18_showLeaderView();
   GGameState = 0x10;
   if (DebugVerbose != false) {
     printf("%d \r",GGameState);
@@ -941,13 +941,13 @@ void __cdecl16far ovc41_teardownGame(char playSound)
   if (DebugVerbose != false) {
     printf("%d \r",GGameState);
   }
-  ovr_draw_toolbarLabels();
+  draw_toolbarLabels();
   GGameState = 0x14;
   if (DebugVerbose != false) {
     printf("%d \r",GGameState);
   }
   if ((GPaused != '\0') && (GOngoingBattle == '\0')) {
-    ovr_update_pause_button();
+    update_pause_button();
   }
   return;
 }
@@ -963,22 +963,22 @@ void __cdecl16far ovc41_enterLeaderView(void)
 {
   int menuIndex;
   
-  ovr_gfxInitRand();
-  ovr_resetTextBlitCycle();
-  ovr_agnt_clear();
-  ovr_attact_findSquareRecord();
+  gfxInitRand();
+  resetTextBlitCycle();
+  agnt_clear();
+  attact_findSquareRecord();
   TextBlitDstSeg = 0xa000;
   for (menuIndex = 0; menuIndex < 5; menuIndex = menuIndex + 1) {
-    ovr_draw_menuRowPanel(menuIndex);
-    ovr_draw_menuRowBar(menuIndex,0xa000);
+    draw_menuRowPanel(menuIndex);
+    draw_menuRowBar(menuIndex,0xa000);
   }
-  ovr_ovc18_showLeaderView();
+  ovc18_showLeaderView();
   ovc41_initIndexPerms();
   if (trianglesShown == '\0') {
     ovc41_removeIndexPerm(8);
   }
   GMenuItem = savedMenuItem;
-  ovr_draw_toolbarLabels();
+  draw_toolbarLabels();
   return;
 }
 
@@ -995,14 +995,14 @@ void __cdecl16far ovc41_scrollBackdrop(uint8_t dir,uint16_t coarse)
      bigcompFrame to 0/2/4/6 (left/up/right/down) and redraws the toolbar labels and the agent flag
      view.  The tail emits the pending text, clears TextBlitFlag/AgntFlag1 and re-enters the main
      loop by way of GGameState 0x33 -> ovc41_teardownGame(1) -> 0x35. */
-  ovr_blitLoadRleGfx(FontHandle,0xc31d,0xa000);
+  blitLoadRleGfx(FontHandle,0xc31d,0xa000);
   if (coarse != 0 && dir <= 3) {
     switch (dir) {
     case 0:
       if (8 < GfxRndSeed2) {
         bigcompFrame = 0;
-        ovr_draw_toolbarLabels();
-        ovr_attact_refreshAgentState();
+        draw_toolbarLabels();
+        attact_refreshAgentState();
         GfxRndSeed2 = GfxRndSeed2 - 8;
         dir = 0xff;
       }
@@ -1010,8 +1010,8 @@ void __cdecl16far ovc41_scrollBackdrop(uint8_t dir,uint16_t coarse)
     case 1:
       if ((int16_t)(GfxRndSeed + 0x11) < 0x94) {
         bigcompFrame = 2;
-        ovr_draw_toolbarLabels();
-        ovr_attact_refreshAgentState();
+        draw_toolbarLabels();
+        attact_refreshAgentState();
         GfxRndSeed = GfxRndSeed + 0x10;
         dir = 0xff;
       }
@@ -1019,8 +1019,8 @@ void __cdecl16far ovc41_scrollBackdrop(uint8_t dir,uint16_t coarse)
     case 2:
       if ((int16_t)(GfxRndSeed2 + 8) <= 0x39) {
         bigcompFrame = 4;
-        ovr_draw_toolbarLabels();
-        ovr_attact_refreshAgentState();
+        draw_toolbarLabels();
+        attact_refreshAgentState();
         GfxRndSeed2 = GfxRndSeed2 + 8;
         dir = 0xff;
       }
@@ -1028,8 +1028,8 @@ void __cdecl16far ovc41_scrollBackdrop(uint8_t dir,uint16_t coarse)
     case 3:
       if ((int16_t)(GfxRndSeed + 0xffef) >= 0) {
         bigcompFrame = 6;
-        ovr_draw_toolbarLabels();
-        ovr_attact_refreshAgentState();
+        draw_toolbarLabels();
+        attact_refreshAgentState();
         GfxRndSeed = GfxRndSeed - 0x10;
         dir = 0xff;
       }
@@ -1041,35 +1041,35 @@ void __cdecl16far ovc41_scrollBackdrop(uint8_t dir,uint16_t coarse)
     case 0:
       if (GfxRndSeed2 == 0) return;
       bigcompFrame = 0;
-      ovr_draw_toolbarLabels();
-      ovr_attact_refreshAgentState();
+      draw_toolbarLabels();
+      attact_refreshAgentState();
       GfxRndSeed2--;
       break;
     case 1:
       if (0x94 <= (int16_t)(GfxRndSeed + 5)) return;
       bigcompFrame = 2;
-      ovr_draw_toolbarLabels();
-      ovr_attact_refreshAgentState();
+      draw_toolbarLabels();
+      attact_refreshAgentState();
       GfxRndSeed = GfxRndSeed + 4;
       break;
     case 2:
       if (0x39 < (int16_t)(GfxRndSeed2 + 1)) return;
       bigcompFrame = 4;
-      ovr_draw_toolbarLabels();
-      ovr_attact_refreshAgentState();
+      draw_toolbarLabels();
+      attact_refreshAgentState();
       GfxRndSeed2++;
       break;
     case 3:
       if ((int16_t)GfxRndSeed < 6) return;
       bigcompFrame = 6;
-      ovr_draw_toolbarLabels();
-      ovr_attact_refreshAgentState();
+      draw_toolbarLabels();
+      attact_refreshAgentState();
       GfxRndSeed = GfxRndSeed - 4;
       break;
     }
   }
   if (TextBlitFlag != 0) {
-    ovr_say((char *)0x6e74,0);
+    say((char *)0x6e74,0);
   }
   TextBlitFlag = 0;
   AgntFlag1 = false;
@@ -1097,20 +1097,20 @@ void __cdecl16far ovc41_cannotSeeTerrainNotice(void)
   
   GBattleMode = '\x01' - (GBattleMode != '\0');
   GOngoingBattle = GBattleMode;
-  ovr_ovc28_blitButton();
-  arenaRes = ovr_draw_textArena();
+  ovc28_blitButton();
+  arenaRes = draw_textArena();
   if (arenaRes) {
-    ovr_agnt_clear();
-    ovr_constr_drawBuildScreen();
+    agnt_clear();
+    constr_drawBuildScreen();
     if (GOngoingBattle != '\0') {
-      ovr_stop_audio();
+      stop_audio();
     }
-    ovr_update_pause_button();
+    update_pause_button();
   }
   else {
     GOngoingBattle = '\x01';
-    ovr_say((char *)(char *)(dgroupStrings_7144 + 0xCB),0x2410);
-    ovr_stop_audio();
+    say((char *)(char *)(dgroupStrings_7144 + 0xCB),0x2410);
+    stop_audio();
   }
   return;
 }
@@ -1121,7 +1121,7 @@ void __cdecl16far ovc41_cannotSeeTerrainNotice(void)
 void __cdecl16far ovc41_closeMenu(void)
 
 {
-  ovr_draw_flushCrossBlit();
+  draw_flushCrossBlit();
   GMenuItem = savedMenuItem;
   MenuMode = MenuModeSaved;
   ovc41_teardownGame('\0');
@@ -1137,9 +1137,9 @@ void __cdecl16far ovc41_closeMenu(void)
     }
   }
   if (GameRunning == false) {
-    ovr_draw_toolbarLabels();
+    draw_toolbarLabels();
   }
-  ovr_draw_textTalkwin9Lbm();
+  draw_textTalkwin9Lbm();
   (*(uint16_t *)((uint8_t *)&(GDailyTimeCounter) + 2)) = *(uint16_t far *)((uint8_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs) +  2);
   (*(uint16_t *)((uint8_t *)&(GDailyTimeCounter))) = *(uint16_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs);
   return;
@@ -1156,23 +1156,23 @@ void __cdecl16far uiMainMenu(void)
   far_t gfx_01;
   far_t gfx_02;
   
-  ovr_draw_freeRingBuffers();
-  ovr_stop_audio();
+  draw_freeRingBuffers();
+  stop_audio();
   savedMenuItem = GMenuItem;
   MenuModeSaved = MenuMode;
   gfx.seg = nwpanel1Cut2Seg;
   gfx.ofs = nwpanel1Cut2Ofs;
-  ovr_blitLoadRleGfx(gfx,far_from_u32((uint32_t)(0xa000e249)),0);
+  blitLoadRleGfx(gfx,far_from_u32((uint32_t)(0xa000e249)),0);
   gfx_00.seg = trianglsCut6Seg;
   gfx_00.ofs = trianglsCut6Ofs;
-  ovr_blitLoadRleGfx(gfx_00,far_from_u32((uint32_t)(0xa000e249)),0);
-  ovr_uiMainMenuLoop();
+  blitLoadRleGfx(gfx_00,far_from_u32((uint32_t)(0xa000e249)),0);
+  uiMainMenuLoop();
   gfx_01.seg = nwpanel1Cut2Seg;
   gfx_01.ofs = nwpanel1Cut2Ofs;
-  ovr_blitLoadRleGfx(gfx_01,far_from_u32((uint32_t)(0xa000e249)),0);
+  blitLoadRleGfx(gfx_01,far_from_u32((uint32_t)(0xa000e249)),0);
   gfx_02.seg = trianglsCut5Seg;
   gfx_02.ofs = trianglsCut5Ofs;
-  ovr_blitLoadRleGfx(gfx_02,far_from_u32((uint32_t)(0xa000e249)),0);
+  blitLoadRleGfx(gfx_02,far_from_u32((uint32_t)(0xa000e249)),0);
   ovc41_closeMenu();
   return;
 }
@@ -1258,15 +1258,15 @@ void __cdecl16far ovc41_redrawMenuRow(uint menuIndex)
   
   needUpdate = MiceNeedsUpdate == '\0';
   if (needUpdate) {
-    ovr_miceRestoreArea((brect_t *)(BlitRects + 1),0x2410);
+    miceRestoreArea((brect_t *)(BlitRects + 1),0x2410);
   }
   TextBlitDstSeg = 0xa000;
   if (GMenuItem == menuIndex) {
-    ovr_draw_updateRowBar((uint)((uint8_t *)menuItemRow)[GMenuItem],-0x6000);
+    draw_updateRowBar((uint)((uint8_t *)menuItemRow)[GMenuItem],-0x6000);
   }
-  ovr_draw_menuRowBar(menuIndex,0xa000);
+  draw_menuRowBar(menuIndex,0xa000);
   if (needUpdate) {
-    ovr_miceBlitRect((brect_t *)(BlitRects + 1),0x2410);
+    miceBlitRect((brect_t *)(BlitRects + 1),0x2410);
   }
   return;
 }
@@ -1318,114 +1318,114 @@ undefined1 __cdecl16far ovc41_textParalyzed(agnt_t far *source,agnt_t far *victi
     agnt->timer = 0x6;
     agnt->combatState = 0x1;
     agnt->targetY = 0;
-    ovr_agnt_resetRecord(agnt,victimSeg);
+    agnt_resetRecord(agnt,victimSeg);
     if (((agnt->animVariant == 0x0) && ((agnt->flags & 0x200) == 0)) &&
        ((((agntG_t far *)agnt_00->gdata)->flags & 0x40) != 0)) {
       savedSeg = (undefined1)GSavedBlitSeg;
-      textPtr = ovr_agnt_statusText(agnt_00,(char *)CONCAT13((char)((uint)&victimName >> 8),
+      textPtr = agnt_statusText(agnt_00,(char *)CONCAT13((char)((uint)&victimName >> 8),
                                                             CONCAT12((char)&victimName,sourceSeg)),0);
       textLo = SUB21(textPtr,0);
       stashSeg = dxVal;
-      textPtr = ovr_agnt_statusText(agnt,(char *)CONCAT22(&sourceName,victimSegWord),0);
-      stashOfs = ovr_ovc15_copyTextCapitalized(textPtr,dxVal,textLo,stashSeg,savedSeg,0,0,0);
-      textPtr = ovr_stsprintf(msg,(char *)CONCAT22(0x6f63,_SS),
+      textPtr = agnt_statusText(agnt,(char *)CONCAT22(&sourceName,victimSegWord),0);
+      stashOfs = ovc15_copyTextCapitalized(textPtr,dxVal,textLo,stashSeg,savedSeg,0,0,0);
+      textPtr = stsprintf(msg,(char *)CONCAT22(0x6f63,_SS),
                              (char *)CONCAT22(stashOfs,(char *)0x26510),dxVal);
-      ovr_uiNotify(textPtr,dxVal,0);
-      sfxPan = ovr_audio_panFromX(agnt,victimSeg);
-      ovr_play_sfxU(3,0,sfxPan,(char)sfxPan,0);
+      uiNotify(textPtr,dxVal,0);
+      sfxPan = audio_panFromX(agnt,victimSeg);
+      play_sfxU(3,0,sfxPan,(char)sfxPan,0);
       OVC41_6a8f_01e7_entry(agnt,victimSeg);
       agnt->flags = agnt->flags | 0x200;
-      ovr_attact_drawAverageBar();
+      attact_drawAverageBar();
       return resolved;
     }
     if (((agnt->animVariant == 0x0) && ((agnt->flags & 0x800) == 0)) &&
        (((((agntG_t far *)agnt_00->gdata)->flags3 & 0x100) != 0 &&
-        (hitResult = ovr_ovc27_rollToHitEntity((uint32_t)victim,2), (hitResult & 0xff) == 0)))) {
+        (hitResult = ovc27_rollToHitEntity((uint32_t)victim,2), (hitResult & 0xff) == 0)))) {
       savedSeg = (undefined1)GSavedBlitSeg;
-      textPtr = ovr_agnt_statusText(agnt_00,(char *)CONCAT13((char)((uint)&victimName >> 8),
+      textPtr = agnt_statusText(agnt_00,(char *)CONCAT13((char)((uint)&victimName >> 8),
                                                             CONCAT12((char)&victimName,sourceSeg)),0);
       textLo = SUB21(textPtr,0);
       stashSeg = dxVal;
-      textPtr = ovr_agnt_statusText(agnt,(char *)CONCAT22(&sourceName,victimSegWord),0);
-      stashOfs = ovr_ovc15_copyTextCapitalized(textPtr,dxVal,textLo,stashSeg,savedSeg,0,0,0);
-      textPtr = ovr_stsprintf(msg,(char *)CONCAT22(0x6f7a,_SS),
+      textPtr = agnt_statusText(agnt,(char *)CONCAT22(&sourceName,victimSegWord),0);
+      stashOfs = ovc15_copyTextCapitalized(textPtr,dxVal,textLo,stashSeg,savedSeg,0,0,0);
+      textPtr = stsprintf(msg,(char *)CONCAT22(0x6f7a,_SS),
                              (char *)CONCAT22(stashOfs,(char *)0x26510),dxVal);
-      ovr_uiNotify(textPtr,dxVal,0);
+      uiNotify(textPtr,dxVal,0);
       agnt->flags = agnt->flags | 0x800;
-      sfxPan = ovr_audio_panFromX(agnt,victimSeg);
-      ovr_play_sfxU(0x1b,0,sfxPan,(char)sfxPan,0);
+      sfxPan = audio_panFromX(agnt,victimSeg);
+      play_sfxU(0x1b,0,sfxPan,(char)sfxPan,0);
       OVC41_6a8f_01e7_entry(agnt,victimSeg);
-      ovr_attact_drawAverageBar();
+      attact_drawAverageBar();
       return resolved;
     }
     agnt->strength = agnt->strength - (char)strength;
     if (((((agntG_t far *)agnt_00->gdata)->flags & 0x8000) == 0) ||
        ((((agntG_t far *)agnt->gdata)->flags & 0x8000) == 0)) {
       if (((agntG_t far *)agnt_00->gdata)->hitSound == 0) {
-        pan = ovr_audio_panFromX(agnt,victimSeg);
+        pan = audio_panFromX(agnt,victimSeg);
         panLo = (undefined1)pan;
         panHi = (undefined1)((uint)pan >> 8);
         pan = 0;
-        roll = ovr_randBelow(2,0);
-        ovr_play_sfxU((char)roll + 0x3d,pan,CONCAT11(panHi,panLo),panLo,0);
+        roll = randBelow(2,0);
+        play_sfxU((char)roll + 0x3d,pan,CONCAT11(panHi,panLo),panLo,0);
       }
       else if (((agntG_t far *)agnt_00->gdata)->hitSound == 0x15) {
-        roll = ovr_randBelow(2,0);
+        roll = randBelow(2,0);
         if ((roll & 0xff) == 0) {
-          ovr_play_sfx(21,0,0);
+          play_sfx(21,0,0);
         }
         else {
-          ovr_play_sfx(71,0,0);
+          play_sfx(71,0,0);
         }
       }
       else if (((agntG_t far *)agnt_00->gdata)->hitSound == 3) {
-        pan = ovr_audio_panFromX(agnt,panLo);
+        pan = audio_panFromX(agnt,panLo);
         panLo = (undefined1)pan;
         panHi = (undefined1)((uint)pan >> 8);
         pan = 0;
-        roll = ovr_randBelow(2,0);
-        ovr_play_sfxU((char)roll + 0x14,pan,CONCAT11(panHi,panLo),panLo,0);
+        roll = randBelow(2,0);
+        play_sfxU((char)roll + 0x14,pan,CONCAT11(panHi,panLo),panLo,0);
       }
       else {
-        ovr_play_sfx((uint)((agntG_t far *)agnt_00->gdata)->hitSound,0,0);
+        play_sfx((uint)((agntG_t far *)agnt_00->gdata)->hitSound,0,0);
       }
     }
     else {
-      pan = ovr_audio_panFromX(agnt,panLo);
+      pan = audio_panFromX(agnt,panLo);
       panLo = (undefined1)pan;
       panHi = (undefined1)((uint)pan >> 8);
       pan = 0;
-      roll = ovr_randBelow(2,0);
-      ovr_play_sfxU((char)roll + 0x14,pan,CONCAT11(panHi,panLo),panLo,0);
+      roll = randBelow(2,0);
+      play_sfxU((char)roll + 0x14,pan,CONCAT11(panHi,panLo),panLo,0);
     }
     if ((agnt_00->flags & 0x20) != 0) {
       agnt_00->flags = agnt_00->flags & 0xffdf;
       blitSegLo = (undefined1)GSavedBlitSeg;
-      statusText = ovr_agnt_statusText(agnt,(char *)CONCAT13((char)((uint)&sourceName >> 8),
+      statusText = agnt_statusText(agnt,(char *)CONCAT13((char)((uint)&sourceName >> 8),
                                                          CONCAT12((char)&sourceName,victimSegWord)),0);
-      stashOfs = ovr_ovc15_copyTextCapitalized(statusText,dxVal,blitSegLo,0,0,0,0,0);
-      notifyText = ovr_stsprintf(msg,(char *)CONCAT22(0x6f8e,_SS),
+      stashOfs = ovc15_copyTextCapitalized(statusText,dxVal,blitSegLo,0,0,0,0,0);
+      notifyText = stsprintf(msg,(char *)CONCAT22(0x6f8e,_SS),
                              (char *)CONCAT13((char)((uint)stashOfs >> 8),
                                               CONCAT12((char)stashOfs,0x2410)),(char)stashOfs,dxVal);
-      ovr_uiNotify(notifyText,dxVal,0);
+      uiNotify(notifyText,dxVal,0);
       agnt_00->faction = agnt_00->gdata->ai;
       ovc41_advanceAnimFrame(agnt_00,(char)((ulong)source >> 0x10));
-      ovr_attact_drawAverageBar();
+      attact_drawAverageBar();
     }
   }
   else {
     if (((agntG_t far *)agnt->gdata)->actSound == 0xff) {
-      sfxPan = ovr_audio_panFromX(agnt,blitSegLo);
-      ovr_play_sfxU(4,0,sfxPan,(char)sfxPan,0);
+      sfxPan = audio_panFromX(agnt,blitSegLo);
+      play_sfxU(4,0,sfxPan,(char)sfxPan,0);
     }
     else {
-      sfxPan = ovr_audio_panFromX(agnt,blitSegLo);
-      ovr_play_sfxU(((agntG_t far *)agnt->gdata)->actSound,0,sfxPan,(char)sfxPan,0);
+      sfxPan = audio_panFromX(agnt,blitSegLo);
+      play_sfxU(((agntG_t far *)agnt->gdata)->actSound,0,sfxPan,(char)sfxPan,0);
     }
     ovc41_settleAgentCombat(source,victim,0);
     resolved = 1;
   }
-  ovr_attact_drawAverageBar();
+  attact_drawAverageBar();
   return resolved;
 }
 
@@ -1480,19 +1480,19 @@ byte * __cdecl16far ovc41_textOnlyPlaceSingle(agnt_t far *agnt,int entityIndex)
   }
   switch (level) {
   case 0:
-    healed = (uint16_t)((ovr_manage_rollDice(1,6) & 0xff) + 1);
+    healed = (uint16_t)((manage_rollDice(1,6) & 0xff) + 1);
     break;
   case 1:
-    healed = (uint16_t)((ovr_manage_rollDice(2,6) & 0xff) + 2);
+    healed = (uint16_t)((manage_rollDice(2,6) & 0xff) + 2);
     break;
   case 2:
-    healed = (uint16_t)((ovr_manage_rollDice(3,6) & 0xff) + 3);
+    healed = (uint16_t)((manage_rollDice(3,6) & 0xff) + 3);
     break;
   default:
     healed = (uint16_t)((ent->strengthMax - ent->strength) -
-                        (ovr_manage_rollDice(1,6) & 0xff));
+                        (manage_rollDice(1,6) & 0xff));
     if ((int)healed < 6) {
-      healed = (uint16_t)((ovr_manage_rollDice(3,6) & 0xff) + 3);
+      healed = (uint16_t)((manage_rollDice(3,6) & 0xff) + 3);
       level = 2;
     }
     break;
@@ -1507,21 +1507,21 @@ byte * __cdecl16far ovc41_textOnlyPlaceSingle(agnt_t far *agnt,int entityIndex)
   if (total == old) {
     return (byte *)ent;
   }
-  pan = (uint16_t)ovr_audio_panFromX(agnt,0);
-  ovr_play_sfxU(0x3b,0,pan);
+  pan = (uint16_t)audio_panFromX(agnt,0);
+  play_sfxU(0x3b,0,pan);
   pluralA = (char far *)ovc41_pluralSuffix((uint16_t)total);
   pluralB = (char far *)ovc41_pluralSuffix(delta);
-  text1 = (char far *)ovr_agnt_statusText(ent,
+  text1 = (char far *)agnt_statusText(ent,
                                           (char far *)MK_FP(_SS,&buf1));
-  text2 = (char far *)ovr_agnt_statusText(agnt,(char far *)MK_FP(_SS,&buf2));
-  stash = (char far *)ovr_ovc15_copyTextCapitalized(text2);
-  msg = (char far *)ovr_stsprintf((char far *)MK_FP(_SS,&buf3),
+  text2 = (char far *)agnt_statusText(agnt,(char far *)MK_FP(_SS,&buf2));
+  stash = (char far *)ovc15_copyTextCapitalized(text2);
+  msg = (char far *)stsprintf((char far *)MK_FP(_SS,&buf3),
                                   (char far *)MK_FP(_DS,0x6feb),
                                   stash,curePtrs[level],text1,delta,pluralB,total,
                                   pluralA);
   /* GUESS: ds:[0x8ff7] is anonymous in the original; GSavedBlitSeg is the tree's name for the saved
      blit segment that uiNotify takes as its second argument. */
-  ovr_uiNotify(msg,GSavedBlitSeg,0);
+  uiNotify(msg,GSavedBlitSeg,0);
   return (byte *)ent;
 }
 
@@ -1535,7 +1535,7 @@ void __cdecl16far ovc41_specialAttack(agnt_t far *agnt,int targetIndex,uint16_t 
   entity_t *targetEnt;
   byte strength;            /* agnt->strength, the breath-weapon damage base */
   byte rollRes;             /* ovr_manage_rollDice's result */
-  byte compute9Res;         /* ovr_agnt_compute9(agnt,targetIndex)'s result */
+  byte compute9Res;         /* agnt_compute9(agnt,targetIndex)'s result */
   uint16_t turnRes;         /* ovc41_turnUndeadNotice's result */
   uint16_t halfRes;         /* ovr_ovc27_breathHalfDamage's result */
   uint16_t modRes;          /* ovr_agnt_abilityModifier's result */
@@ -1548,7 +1548,7 @@ void __cdecl16far ovc41_specialAttack(agnt_t far *agnt,int targetIndex,uint16_t 
   char *textPtr;
   uint8_t *stashOfs;
   uint16_t panRes;          /* ovr_audio_panFromX's result, fed to play_sfxU */
-  uint16_t randRes;         /* ovr_randBelow(animFrame)'s result, tested for zero */
+  uint16_t randRes;         /* randBelow(animFrame)'s result, tested for zero */
   uint16_t deadTgtHi;       /* the target index times 0x34, high word: never read */
   uint16_t dmgOut;          /* the damage figure carried to the message calls */
   uint16_t panOut;          /* ovr_audio_panFromX's result in the notice branches */
@@ -1582,23 +1582,22 @@ void __cdecl16far ovc41_specialAttack(agnt_t far *agnt,int targetIndex,uint16_t 
       if (agnt->variant == 0x0) {
         if ((agnt->gindex == 0x4) && ((((agntG_t far *)agnt->gdata)->flags2 & 0x200) != 0)) {
           strength = agnt->strength;
-          halfRes = ovr_ovc27_breathHalfDamage(targetAgnt);
+          halfRes = ovc27_breathHalfDamage(targetAgnt);
           damage = (uint)strength;
           if ((char)halfRes != '\0') {
             damage = (int)(uint)strength >> 1;
           }
         }
         else {
-          rollRes = ovr_manage_rollDice(((agntG_t far *)agnt->gdata)->dmgDice,
+          rollRes = manage_rollDice(((agntG_t far *)agnt->gdata)->dmgDice,
                                       ((agntG_t far *)agnt->gdata)->dmgSides);
           damageTotal = (uint)rollRes + (uint)((agntG_t far *)agnt->gdata)->dmgBonus;
-          compute9Res = ovr_agnt_compute9(agnt,targetIdxLo);
+          compute9Res = agnt_compute9(agnt,targetIdxLo);
           dmgOut = damageTotal + (char)compute9Res;
           damage = dmgOut;
         }
         if ((damage != 0) && ((((agntG_t far *)agnt->gdata)->flags3 & 8) != 0)) {
-          modRes = ovr_agnt_abilityModifier
-                            (*(byte *)((int)&(((entity_t *)agnt->entity)->base).entity + 3),0);
+          modRes = agnt_abilityModifier(*(byte *)((int)&(((entity_t *)agnt->entity)->base).entity + 3),0);
           damage = damage + (int)(char)modRes;
           if ((int)damage < 1) {
             damage = 1;
@@ -1606,10 +1605,10 @@ void __cdecl16far ovc41_specialAttack(agnt_t far *agnt,int targetIndex,uint16_t 
         }
         targetGdata = ((agnt_t far *)agntPtr)->gdata;
         if (((((agntG_t *)targetGdata)->flags2 & 8) == 0) ||
-           (compute9Res = ovr_agnt_compute9(agnt,targetIdxLo), '\0' < (char)compute9Res)) {
+           (compute9Res = agnt_compute9(agnt,targetIdxLo), '\0' < (char)compute9Res)) {
           targetGdata = ((agnt_t far *)agntPtr)->gdata;
           if (((((agntG_t *)targetGdata)->flags3 & 0x40) == 0) ||
-             (compute9Res = ovr_agnt_compute9(agnt,targetIdxLo), '\x01' < (char)compute9Res)) {
+             (compute9Res = agnt_compute9(agnt,targetIdxLo), '\x01' < (char)compute9Res)) {
             agntSegDead = (uint16_t)((ulong)agntPtr >> 0x10);
             targetGdata = ((agnt_t far *)agntPtr)->gdata;
             if (((((agntG_t *)targetGdata)->flags2 & 0x10) == 0) || (agnt->gindex != 0x2)) {
@@ -1618,159 +1617,157 @@ void __cdecl16far ovc41_specialAttack(agnt_t far *agnt,int targetIndex,uint16_t 
                                              (char)damage);
               if ((resolved == '\0') &&
                  (((agnt->gindex == 0x0 && ((((agntG_t far *)agnt->gdata)->flags2 & 2) != 0)) &&
-                  (damage = ovr_ovc27_rollToHitEntity((uint32_t)agntPtr,0), (damage & 0xff) == 0)))
+                  (damage = ovc27_rollToHitEntity((uint32_t)agntPtr,0), (damage & 0xff) == 0)))
                  ) {
                 blitSegLo = (undefined1)GSavedBlitSeg;
-                textPtr = ovr_agnt_statusText((agnt_t far *)agntPtr,(char *)CONCAT13((char)((uint)&actorName >> 8),
+                textPtr = agnt_statusText((agnt_t far *)agntPtr,(char *)CONCAT13((char)((uint)&actorName >> 8),
                                                               CONCAT12((char)&actorName,
                                                                        (*(uint16_t *)((uint8_t *)&(agntPtr) + 2)))),0);
                 dmgLo = (undefined1)dmgOut;
                 textOfsLo = SUB21(textPtr,0);
-                textPtr = ovr_agnt_statusText(agnt,(char *)CONCAT22(&targetName,targetIndex),0);
-                stashOfs = ovr_ovc15_copyTextCapitalized(textPtr,dmgOut,textOfsLo,dmgLo,blitSegLo,0,0,0);
-                textPtr = ovr_stsprintf(msg,(char *)CONCAT22(0x70b5,_SS),
+                textPtr = agnt_statusText(agnt,(char *)CONCAT22(&targetName,targetIndex),0);
+                stashOfs = ovc15_copyTextCapitalized(textPtr,dmgOut,textOfsLo,dmgLo,blitSegLo,0,0,0);
+                textPtr = stsprintf(msg,(char *)CONCAT22(0x70b5,_SS),
                                        (char *)CONCAT22(stashOfs,(char *)0x2410),dmgOut);
-                ovr_uiNotify(textPtr,dmgOut,(char)dmgOut);
-                panRes = ovr_audio_panFromX(agnt,targetIdxLo);
-                ovr_play_sfxU(0x55,0,panRes,0,(char)panRes);
+                uiNotify(textPtr,dmgOut,(char)dmgOut);
+                panRes = audio_panFromX(agnt,targetIdxLo);
+                play_sfxU(0x55,0,panRes,0,(char)panRes);
                 ovc41_settleAgentCombat
                           ((agnt_t far *)CONCAT13(targetIdxHi,CONCAT12(targetIdxLo,agnt)),(agnt_t far *)agntPtr,(char)agntPtr)
                 ;
                 resolved = '\x01';
               }
               if (((resolved == '\0') && ((((agntG_t far *)agnt->gdata)->flags2 & 4) != 0)) &&
-                 (damage = ovr_ovc27_rollToHitEntity((uint32_t)agntPtr,0), (damage & 0xff) == 0)) {
+                 (damage = ovc27_rollToHitEntity((uint32_t)agntPtr,0), (damage & 0xff) == 0)) {
                 agntSeg = (uint16_t)((ulong)agntPtr >> 0x10);
                 targetEnt = ((agnt_t far *)agntPtr)->entity;
                 if ((*(uint *)((int)&(((entity_t *)targetEnt)->base).frames + 1) & 1) == 0) {
                   gSavedSegLo = (undefined1)GSavedBlitSeg;
-                  textPtr = ovr_agnt_statusText((agnt_t far *)agntPtr,(char *)CONCAT13((char)((uint)&actorName >> 8),
+                  textPtr = agnt_statusText((agnt_t far *)agntPtr,(char *)CONCAT13((char)((uint)&actorName >> 8),
                                                                 CONCAT12((char)&actorName,agntSeg)),0);
                   dmgLo = (undefined1)dmgOut;
                   textOfsLo = SUB21(textPtr,0);
-                  textPtr = ovr_agnt_statusText(agnt,(char *)CONCAT22(&targetName,targetIndex),0);
-                  stashOfs = ovr_ovc15_copyTextCapitalized(textPtr,dmgOut,textOfsLo,dmgLo,gSavedSegLo,0,0,0);
-                  textPtr = ovr_stsprintf(msg,(char *)CONCAT22(0x70c4,_SS),
+                  textPtr = agnt_statusText(agnt,(char *)CONCAT22(&targetName,targetIndex),0);
+                  stashOfs = ovc15_copyTextCapitalized(textPtr,dmgOut,textOfsLo,dmgLo,gSavedSegLo,0,0,0);
+                  textPtr = stsprintf(msg,(char *)CONCAT22(0x70c4,_SS),
                                          (char *)CONCAT22(stashOfs,(char *)0x2410),dmgOut);
-                  ovr_uiNotify(textPtr,dmgOut,(char)dmgOut);
-                  panRes = ovr_audio_panFromX((agnt_t far *)agntPtr,(char)((ulong)agntPtr >> 0x10));
-                  ovr_play_sfxU(5,0,panRes,0,(char)panRes);
+                  uiNotify(textPtr,dmgOut,(char)dmgOut);
+                  panRes = audio_panFromX((agnt_t far *)agntPtr,(char)((ulong)agntPtr >> 0x10));
+                  play_sfxU(5,0,panRes,0,(char)panRes);
                   targetEnt = ((agnt_t far *)agntPtr)->entity;
                   flagsPtr = (uint *)((int)&(((entity_t *)targetEnt)->base).frames + 1);
                   *flagsPtr = *flagsPtr | 1;
                 }
               }
               if (((resolved == '\0') && ((((agntG_t far *)agnt->gdata)->flags2 & 0x400) != 0)) &&
-                 (randRes = ovr_randBelow((uint)(((entity_t *)agnt->entity)->base).animFrame,0),
+                 (randRes = randBelow((uint)(((entity_t *)agnt->entity)->base).animFrame,0),
                  (randRes & 0xff) == 0)) {
-                sfxResA = ovr_ovc27_applyDamageOrSettle
-                                  ((uint16_t)agnt,targetIndex,agntPtr,0x1,(char)agntPtr,
+                sfxResA = ovc27_applyDamageOrSettle((uint16_t)agnt,targetIndex,agntPtr,0x1,(char)agntPtr,
                                    (char)((ulong)agntPtr >> 0x10));
                 gSavedSegLo = (undefined1)GSavedBlitSeg;
                 if ((char)sfxResA == '\0') {
-                  textPtr = ovr_agnt_statusText((agnt_t far *)agntPtr,(char *)CONCAT13((char)((uint)&actorName >> 8),
+                  textPtr = agnt_statusText((agnt_t far *)agntPtr,(char *)CONCAT13((char)((uint)&actorName >> 8),
                                                                 CONCAT12((char)&actorName,
                                                                          (*(uint16_t *)((uint8_t *)&(agntPtr) + 2)))),0);
                   dmgLo = (undefined1)dmgOut;
                   textOfsLo = SUB21(textPtr,0);
-                  textPtr = ovr_agnt_statusText(agnt,(char *)CONCAT22(&targetName,targetIndex),0);
-                  stashOfs = ovr_ovc15_copyTextCapitalized(textPtr,dmgOut,textOfsLo,dmgLo,gSavedSegLo,0,0,0);
-                  textPtr = ovr_stsprintf(msg,(char *)CONCAT22(0x7107,_SS),
+                  textPtr = agnt_statusText(agnt,(char *)CONCAT22(&targetName,targetIndex),0);
+                  stashOfs = ovc15_copyTextCapitalized(textPtr,dmgOut,textOfsLo,dmgLo,gSavedSegLo,0,0,0);
+                  textPtr = stsprintf(msg,(char *)CONCAT22(0x7107,_SS),
                                          (char *)CONCAT22(stashOfs,(char *)0x2410),dmgOut);
-                  ovr_uiNotify(textPtr,dmgOut,(char)dmgOut);
+                  uiNotify(textPtr,dmgOut,(char)dmgOut);
                 }
                 else {
-                  textPtr = ovr_agnt_statusText((agnt_t far *)agntPtr,(char *)CONCAT13((char)((uint)&actorName >> 8),
+                  textPtr = agnt_statusText((agnt_t far *)agntPtr,(char *)CONCAT13((char)((uint)&actorName >> 8),
                                                                 CONCAT12((char)&actorName,
                                                                          (*(uint16_t *)((uint8_t *)&(agntPtr) + 2)))),0);
                   dmgLo = (undefined1)dmgOut;
                   textOfsLo = SUB21(textPtr,0);
-                  textPtr = ovr_agnt_statusText(agnt,(char *)CONCAT22(&targetName,targetIndex),0);
-                  stashOfs = ovr_ovc15_copyTextCapitalized(textPtr,dmgOut,textOfsLo,dmgLo,gSavedSegLo,0,0,0);
-                  textPtr = ovr_stsprintf(msg,(char *)CONCAT22(0x70ec,_SS),
+                  textPtr = agnt_statusText(agnt,(char *)CONCAT22(&targetName,targetIndex),0);
+                  stashOfs = ovc15_copyTextCapitalized(textPtr,dmgOut,textOfsLo,dmgLo,gSavedSegLo,0,0,0);
+                  textPtr = stsprintf(msg,(char *)CONCAT22(0x70ec,_SS),
                                          (char *)CONCAT22(stashOfs,(char *)0x2410),dmgOut);
-                  ovr_uiNotify(textPtr,dmgOut,(char)dmgOut);
+                  uiNotify(textPtr,dmgOut,(char)dmgOut);
                 }
               }
               if (((resolved == '\0') && ((((agntG_t far *)agnt->gdata)->flags2 & 0x800) != 0)) &&
-                 (randRes = ovr_randBelow((uint)(((entity_t *)agnt->entity)->base).animFrame,0),
+                 (randRes = randBelow((uint)(((entity_t *)agnt->entity)->base).animFrame,0),
                  (randRes & 0xff) == 0)) {
-                sfxResB = ovr_ovc27_applyDamageOrSettle
-                                  ((uint16_t)agnt,targetIndex,agntPtr,0x2,(char)agntPtr,
+                sfxResB = ovc27_applyDamageOrSettle((uint16_t)agnt,targetIndex,agntPtr,0x2,(char)agntPtr,
                                    (char)((ulong)agntPtr >> 0x10));
                 gSavedSegLo = (undefined1)GSavedBlitSeg;
                 if ((char)sfxResB == '\0') {
-                  textPtr = ovr_agnt_statusText((agnt_t far *)agntPtr,(char *)CONCAT13((char)((uint)&actorName >> 8),
+                  textPtr = agnt_statusText((agnt_t far *)agntPtr,(char *)CONCAT13((char)((uint)&actorName >> 8),
                                                                 CONCAT12((char)&actorName,
                                                                          (*(uint16_t *)((uint8_t *)&(agntPtr) + 2)))),0);
                   dmgLo = (undefined1)dmgOut;
                   textOfsLo = SUB21(textPtr,0);
-                  textPtr = ovr_agnt_statusText(agnt,(char *)CONCAT22(&targetName,targetIndex),0);
-                  stashOfs = ovr_ovc15_copyTextCapitalized(textPtr,dmgOut,textOfsLo,dmgLo,gSavedSegLo,0,0,0);
-                  textPtr = ovr_stsprintf(msg,(char *)CONCAT22(0x7107,_SS),
+                  textPtr = agnt_statusText(agnt,(char *)CONCAT22(&targetName,targetIndex),0);
+                  stashOfs = ovc15_copyTextCapitalized(textPtr,dmgOut,textOfsLo,dmgLo,gSavedSegLo,0,0,0);
+                  textPtr = stsprintf(msg,(char *)CONCAT22(0x7107,_SS),
                                          (char *)CONCAT22(stashOfs,(char *)0x2410),dmgOut);
-                  ovr_uiNotify(textPtr,dmgOut,(char)dmgOut);
+                  uiNotify(textPtr,dmgOut,(char)dmgOut);
                 }
                 else {
-                  textPtr = ovr_agnt_statusText((agnt_t far *)agntPtr,(char *)CONCAT13((char)((uint)&actorName >> 8),
+                  textPtr = agnt_statusText((agnt_t far *)agntPtr,(char *)CONCAT13((char)((uint)&actorName >> 8),
                                                                 CONCAT12((char)&actorName,
                                                                          (*(uint16_t *)((uint8_t *)&(agntPtr) + 2)))),0);
                   dmgLo = (undefined1)dmgOut;
                   textOfsLo = SUB21(textPtr,0);
-                  textPtr = ovr_agnt_statusText(agnt,(char *)CONCAT22(&targetName,targetIndex),0);
-                  stashOfs = ovr_ovc15_copyTextCapitalized(textPtr,dmgOut,textOfsLo,dmgLo,gSavedSegLo,0,0,0);
-                  textPtr = ovr_stsprintf(msg,(char *)CONCAT22(0x7125,_SS),
+                  textPtr = agnt_statusText(agnt,(char *)CONCAT22(&targetName,targetIndex),0);
+                  stashOfs = ovc15_copyTextCapitalized(textPtr,dmgOut,textOfsLo,dmgLo,gSavedSegLo,0,0,0);
+                  textPtr = stsprintf(msg,(char *)CONCAT22(0x7125,_SS),
                                          (char *)CONCAT22(stashOfs,(char *)0x2410),dmgOut);
-                  ovr_uiNotify(textPtr,dmgOut,(char)dmgOut);
+                  uiNotify(textPtr,dmgOut,(char)dmgOut);
                 }
               }
             }
             else {
               gSavedSegLo = (undefined1)GSavedBlitSeg;
-              textPtr = ovr_agnt_statusText((agnt_t far *)agntPtr,(char *)CONCAT13((char)((uint)&targetName >> 8),
+              textPtr = agnt_statusText((agnt_t far *)agntPtr,(char *)CONCAT13((char)((uint)&targetName >> 8),
                                                             CONCAT12((char)&targetName,sfxResB)),0);
-              stashOfs = ovr_ovc15_copyTextCapitalized(textPtr,(char)dmgOut,gSavedSegLo,0,0,0,0,0);
-              textPtr = ovr_stsprintf(msg,(char *)CONCAT22(0x708c,_SS),
+              stashOfs = ovc15_copyTextCapitalized(textPtr,(char)dmgOut,gSavedSegLo,0,0,0,0,0);
+              textPtr = stsprintf(msg,(char *)CONCAT22(0x708c,_SS),
                                      (char *)CONCAT13((char)((uint)stashOfs >> 8),
                                                       CONCAT12((char)stashOfs,0x2410)),(char)stashOfs,
                                      (char)dmgOut);
-              ovr_uiNotify(textPtr,dmgOut,(char)dmgOut);
-              panOut = ovr_audio_panFromX((agnt_t far *)agntPtr,(char)((ulong)agntPtr >> 0x10));
-              ovr_play_sfxU(0x16,0,panOut,0,(char)panOut);
+              uiNotify(textPtr,dmgOut,(char)dmgOut);
+              panOut = audio_panFromX((agnt_t far *)agntPtr,(char)((ulong)agntPtr >> 0x10));
+              play_sfxU(0x16,0,panOut,0,(char)panOut);
             }
           }
           else {
             gSavedSegLo = (undefined1)GSavedBlitSeg;
-            textPtr = ovr_agnt_statusText((agnt_t far *)agntPtr,(char *)CONCAT13((char)((uint)&targetName >> 8),
+            textPtr = agnt_statusText((agnt_t far *)agntPtr,(char *)CONCAT13((char)((uint)&targetName >> 8),
                                                           CONCAT12((char)&targetName,(*(uint16_t *)((uint8_t *)&(agntPtr) + 2)))
                                                          ),0);
-            stashOfs = ovr_ovc15_copyTextCapitalized(textPtr,(char)dmgOut,gSavedSegLo,0,0,0,0,0);
-            textPtr = ovr_stsprintf(msg,(char *)CONCAT22(0x705e,_SS),
+            stashOfs = ovc15_copyTextCapitalized(textPtr,(char)dmgOut,gSavedSegLo,0,0,0,0,0);
+            textPtr = stsprintf(msg,(char *)CONCAT22(0x705e,_SS),
                                    (char *)CONCAT13((char)((uint)stashOfs >> 8),
                                                     CONCAT12((char)stashOfs,0x2410)),(char)stashOfs,
                                    (char)dmgOut);
-            ovr_uiNotify(textPtr,dmgOut,(char)dmgOut);
-            panOut = ovr_audio_panFromX((agnt_t far *)agntPtr,(char)((ulong)agntPtr >> 0x10));
-            ovr_play_sfxU(0x16,0,panOut,0,(char)panOut);
+            uiNotify(textPtr,dmgOut,(char)dmgOut);
+            panOut = audio_panFromX((agnt_t far *)agntPtr,(char)((ulong)agntPtr >> 0x10));
+            play_sfxU(0x16,0,panOut,0,(char)panOut);
           }
         }
         else {
           gSavedSegLo = (undefined1)GSavedBlitSeg;
-          textPtr = ovr_agnt_statusText((agnt_t far *)agntPtr,(char *)CONCAT13((char)((uint)&targetName >> 8),
+          textPtr = agnt_statusText((agnt_t far *)agntPtr,(char *)CONCAT13((char)((uint)&targetName >> 8),
                                                         CONCAT12((char)&targetName,(*(uint16_t *)((uint8_t *)&(agntPtr) + 2)))),0)
           ;
-          stashOfs = ovr_ovc15_copyTextCapitalized(textPtr,(char)dmgOut,gSavedSegLo,0,0,0,0,0);
-          textPtr = ovr_stsprintf(msg,(char *)CONCAT22(0x7031,_SS),
+          stashOfs = ovc15_copyTextCapitalized(textPtr,(char)dmgOut,gSavedSegLo,0,0,0,0,0);
+          textPtr = stsprintf(msg,(char *)CONCAT22(0x7031,_SS),
                                  (char *)CONCAT13((char)((uint)stashOfs >> 8),
                                                   CONCAT12((char)stashOfs,0x2410)),(char)stashOfs,
                                  (char)dmgOut);
-          ovr_uiNotify(textPtr,dmgOut,(char)dmgOut);
-          panOut = ovr_audio_panFromX((agnt_t far *)agntPtr,(char)((ulong)agntPtr >> 0x10));
-          ovr_play_sfxU(0x16,0,panOut,0,(char)panOut);
+          uiNotify(textPtr,dmgOut,(char)dmgOut);
+          panOut = audio_panFromX((agnt_t far *)agntPtr,(char)((ulong)agntPtr >> 0x10));
+          play_sfxU(0x16,0,panOut,0,(char)panOut);
         }
       }
       else {
-        ovr_ovc27_textTakesHalfDamage3(agnt,targetIndex,targetIdxLo,(char)targetAgentIdx);
+        ovc27_textTakesHalfDamage3(agnt,targetIndex,targetIdxLo,(char)targetAgentIdx);
       }
     }
     else {
@@ -1789,7 +1786,7 @@ void __cdecl16far ovc41_resolveSpecialAttack(agnt_t far *agnt,uint16_t param)
 
 {
   ovc41_specialAttack((agnt_t far *)agnt,(*(uint16_t *)((uint8_t *)&(agnt) + 2)),param,0);
-  ovr_agnt_advanceAnimFrame((agnt_t far *)agnt,(*(uint16_t *)((uint8_t *)&(agnt) + 2)));
+  agnt_advanceAnimFrame((agnt_t far *)agnt,(*(uint16_t *)((uint8_t *)&(agnt) + 2)));
   return;
 }
 

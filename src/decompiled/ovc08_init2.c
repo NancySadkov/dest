@@ -110,7 +110,7 @@ void __cdecl16far miceUpdate(void)
 
 {
   if (MiceNeedsUpdate != '\0') {
-    ovr_miceSetPosition(MiceX << 1,MiceY);
+    miceSetPosition(MiceX << 1,MiceY);
     MiceNeedsUpdate = '\0';
   }
   return;
@@ -171,7 +171,7 @@ void __cdecl16far miceInit(void)
     error = miceInitDriver();
     if ((bool)error) {
                     /* WARNING: Subroutine does not return */
-      ovr_stExit(0x84);
+      stExit(0x84);
     }
     MiceX = 0;
     MiceY = 0;
@@ -192,7 +192,7 @@ byte __cdecl16far init2_pollMouse(uint16_t *mouseX,uint16_t *mouseY,uint16_t arg
   uint btnRes;              /* init2_updateMouseButtons' result */
   uint16_t dstSegArg;       /* the segment of the caller's mouse pair */
   
-  ovr_audio_scheduleAmbient();
+  audio_scheduleAmbient();
   if (CFG_Mice == 0) {
     btnMask = 0;
   }
@@ -224,7 +224,7 @@ void __cdecl16far ovr_miceButton0PressStates_entry(void)
 {
   rightButtonLatch = 0;
   middleButtonLatch = 0;
-  ovr_miceButton0PressStates();
+  miceButton0PressStates();
   return;
 }
 
@@ -239,7 +239,7 @@ uint __cdecl16far init2_updateMouseButtons(void)
 {
   uint16_t pressStates;
   
-  pressStates = ovr_miceButton0PressStates();
+  pressStates = miceButton0PressStates();
   if ((pressStates & 2) != 0) {
     rightButtonLatch = 1;
   }

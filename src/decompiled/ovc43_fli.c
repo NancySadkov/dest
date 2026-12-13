@@ -14,7 +14,7 @@ ovc43_walkSheetChain(uint32_t gindex,char_sheet_t *sheet,uint16_t sheetSeg)
 {
   char *statPtrA;          /* &stat byte, from the level-scaled index */
   char *statPtrB;          /* the same, from the class-scaled index */
-  uint16_t randVal;         /* ovr_randBelow(1,0) */
+  uint16_t randVal;         /* randBelow(1,0) */
   far_t far *protPtr;       /* ovr_ovc22_textRingProt's result */
   char_sheet_t *resultSheet;   /* what the loop returns when it stops */
   char_sheet_t *nextSheet;     /* the sheet the chain step found */
@@ -47,7 +47,7 @@ ovc43_walkSheetChain(uint32_t gindex,char_sheet_t *sheet,uint16_t sheetSeg)
     opcode = *(int *)(sheet->nameText + 4) - 0xb;
     if (opcode < 6) break;
     nextSheet = (char_sheet_t *)
-             ovr_lowNibble((uint)(sheet->nameText + *(int *)curSheet->nameText),sheetSeg);
+             lowNibble((uint)(sheet->nameText + *(int *)curSheet->nameText),sheetSeg);
     scanIdx = scanIdx + 1;
     sheet = nextSheet;
     sheetSeg = (uint16_t)nameEnd;
@@ -68,12 +68,12 @@ ovc43_walkSheetChain(uint32_t gindex,char_sheet_t *sheet,uint16_t sheetSeg)
   case 4:
     if (-1 < (int)opcode) {
                     /* WARNING: Subroutine does not return */
-      ovr_stExit(0x21,sheetSeg);
+      stExit(0x21,sheetSeg);
     }
     sheetSeg = 0x2410;
 code_r0x00061d78:
     if (*(bool *)&GameRunning == false) {
-      ovr_fmFreeAudio(1);
+      fmFreeAudio(1);
     }
 L_OVC30_619c_0339_03CE:
     allocSheet = stshAlloc(0xae);
@@ -99,10 +99,10 @@ L_OVC30_619c_0339_03CE:
   *(byte *)((int)(char_sheet_t *)newSheet + 0x3e) = (byte)gindex;
   *(undefined1 *)((int)(char_sheet_t *)newSheet + 0x2f) = 0xff;
   *(undefined1 *)((int)(char_sheet_t *)newSheet + 0x30) = 3;
-  randVal = ovr_randBelow(1,0);
+  randVal = randBelow(1,0);
   *(undefined1 *)((int)(char_sheet_t *)newSheet + 0x34) = (char)randVal;
 code_r0x00061e64:
-  ovr_manage_rollStats((char_sheet_t *)newSheet,0);
+  manage_rollStats((char_sheet_t *)newSheet,0);
   sheetSegHi = (uint16_t)((ulong)newSheet >> 0x10);
   if (*(char near *)((int)&worldMenuLabels[0xc].seg + (uint)(byte)gindex * 0x95) != -1) {
     ((char_sheet_t *)newSheet)->stats[1] =
@@ -123,7 +123,7 @@ code_r0x00061e64:
   *(uint16_t *)((int)&((char_sheet_t *)newSheet)->gold + 2) = 0;
   *(uint16_t *)&((char_sheet_t *)newSheet)->gold = 100;
   ((char_sheet_t *)newSheet)->partySlot = 0xff;
-  protPtr = ovr_ovc22_textRingProt(selByte);
+  protPtr = ovc22_textRingProt(selByte);
   return (char_sheet_t *)CONCAT11((char)((uint)protPtr >> 8),selByte);
 }
 
@@ -144,7 +144,7 @@ void __cdecl16far ovc43_readSheetBlock(uint32_t gindex,uint16_t hnd,uint16_t she
   errCode = stshRead(hnd,(void far *)0,0);
   if (errCode != -0xe06) {
                     /* WARNING: Subroutine does not return */
-    ovr_stExit(0x46);
+    stExit(0x46);
   }
   borrow = remainingLo < 0x10;
   remainingLo = remainingLo - 0x10;
@@ -183,7 +183,7 @@ ovc43_playFliFrames(uint16_t handle,uint16_t paletteOfs,uint16_t paletteSeg,byte
   readHdr = stshRead(handle,&readHdr,2);
   if (readHdr != -0x50ef) {
                     /* WARNING: Subroutine does not return */
-    ovr_stExit(0x47);
+    stExit(0x47);
   }
   {
     void far *p = stshAlloc(0xfa0f);
@@ -191,16 +191,16 @@ ovc43_playFliFrames(uint16_t handle,uint16_t paletteOfs,uint16_t paletteSeg,byte
     tempScreenSeg = ST_SEG(p);
   }
   ovc43_readSheetBlock(CONCAT22(paletteSeg,paletteOfs),handle,tempScreenOfs,tempScreenSeg);
-  ovr_ovr_miceButton0PressStates_entry();
+  ovr_miceButton0PressStates_entry();
   tickHi = *(uint16_t far *)((uint8_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs) +  2);
   tickPtr = *(ulong * far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs);   /* hand fix: the offset half is the address, not the far_t struct */
   exitCode = '\0';
   curTick = tickPtr;
   for (frameIdx = 0; frameIdx < frameCount - 1U; frameIdx = frameIdx + 1) {
     do {
-      keyAvail = ovr_biosKeyAvail();
+      keyAvail = biosKeyAvail();
       if ((char)keyAvail != '\0') {
-        keyCode = ovr_gameProcessKey();
+        keyCode = gameProcessKey();
         if (keyCode == 0x11b) {
           exitCode = '\x02';
         }
@@ -208,13 +208,13 @@ ovc43_playFliFrames(uint16_t handle,uint16_t paletteOfs,uint16_t paletteSeg,byte
           exitCode = '\x01';
         }
       }
-      mouseRes = ovr_init2_updateMouseButtons();
+      mouseRes = init2_updateMouseButtons();
       if (((mouseRes != 0) || (rightButtonLatch != '\0')) &&
          (exitCode = '\x01', rightButtonLatch != '\0')) {
         exitCode = '\x02';
       }
       if (exitCode != '\0') goto L_OVC43_6fbe_01a9_02C7;
-      elapsed = ovr_attact_tickDelta(curTick,CONCAT22(diArg,tickHi),0);
+      elapsed = attact_tickDelta(curTick,CONCAT22(diArg,tickHi),0);
     } while ((tickPtr == (ulong *)0x0) && (tickPtr = (ulong *)0x0, elapsed < (ulong *)(uint)delayTicks)
             );
     tickHi = *(uint16_t far *)((uint8_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs) +  2);
@@ -227,7 +227,7 @@ L_OVC43_6fbe_01a9_02C7:
   TextBlitDstSeg = 0xa000;
   handle_00.seg = tempScreenSeg;
   handle_00.ofs = (uint16_t)tempScreenOfs;
-  ovr_stshFree(handle_00);
+  stshFree(handle_00);
   return exitCode;
 }
 
@@ -240,7 +240,7 @@ void __cdecl16far
 ovc43_playArchiveFli(far_t gfx,uint16_t paletteOfs,uint16_t paletteSeg,uint8_t delayTicks)
 
 {
-  ovr_stshSeek(StshStrongDatHnd,CONCAT22(*(uint16_t *)(gfx.ofs + 3),*(uint16_t *)(gfx.ofs + 1)))
+  stshSeek(StshStrongDatHnd,CONCAT22(*(uint16_t *)(gfx.ofs + 3),*(uint16_t *)(gfx.ofs + 1)))
   ;
   ovc43_playFliFrames(StshStrongDatHnd,paletteOfs,paletteSeg,delayTicks);
   return;
@@ -259,13 +259,13 @@ char __cdecl16far ovc43_playFli(uint16_t fileId,uint16_t paletteOfs,uint16_t pal
   char playRes;             /* the frame player's verdict */
   uint16_t handle;
   
-  handle = ovr_stshOpen(fileId);
+  handle = stshOpen(fileId);
   if (*(int *)((char *)0x2420 + handle * 2) < 0) {
     playRes = '\x01';
   }
   else {
     playRes = ovc43_playFliFrames(handle,paletteOfs,paletteSeg,4);
-    ovr_stshClose(handle);
+    stshClose(handle);
   }
   return playRes;
 }

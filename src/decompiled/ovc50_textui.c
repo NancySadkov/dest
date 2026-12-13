@@ -25,7 +25,7 @@ void __cdecl16far ovc50_blitWrappedText(char *text,uint16_t widths)
       TextBlitX = 0x13;
       return;
     }
-    blitRes = ovr_blitText(textPtr,(byte *)CONCAT22(Font03.ofs,(char *)text),Font03.seg,0xd7
+    blitRes = blitText(textPtr,(byte *)CONCAT22(Font03.ofs,(char *)text),Font03.seg,0xd7
                         );
     textLen = strlen((char *)CONCAT22((char *)text,textPtr));
     if (textLen <= blitRes) break;
@@ -54,7 +54,7 @@ void __cdecl16far ovc50_loadTextGfx(byte gfxIndex)
   textPtr = (char *)0x26510;
   handle.seg = *(uint16_t *)((uint)gfxIndex * 4 + -0x6c6e);
   handle.ofs = *(uint16_t *)((uint)gfxIndex * 4 + -0x6c70);
-  widths = ovr_stshLoadGfx(handle);
+  widths = stshLoadGfx(handle);
   gfxPtr = *(uint32_t *)((uint)gfxIndex * 4 + -0x6c70);
   gfxField = *(int *)((int)gfxPtr + 5);
   if (gfxField != 0) {
@@ -87,11 +87,11 @@ void __cdecl16far ovc50_runTextUi(void)
   memcpy((char *)(dst).ofs, (char *)(far_from_u32((uint32_t)(0x241084a8))).ofs, (36));
   pageIdx = 0;
   do {
-    ovr_manage_openTalkWindow();
+    manage_openTalkWindow();
     ovc50_loadTextGfx(pageIdx);
     entries.seg = _SS;
     entries.ofs = (uint16_t)&tabPtrs;
-    inputResult = ovr_uiInputText(entries,9,far_from_u32((uint32_t)(0x0)),0x0,0);
+    inputResult = uiInputText(entries,9,far_from_u32((uint32_t)(0x0)),0x0,0);
     keyChar = (char)inputResult;
     if ((keyChar == '\t') || (keyChar == '\0')) {
       done = '\x01';

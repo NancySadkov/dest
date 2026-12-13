@@ -23,9 +23,9 @@ void __cdecl16far ovc38_loadHighScores(far_t entries)
   int slotIdx;
   static char msg[64];   /* file path; DGROUP so the near buffer is valid */
   
-  filename = ovr_stsprintf(msg,(char *)CONCAT22(0x6a89,_SS),(char *)MK_FP(0x2410, 0x8c6c),0x2410)
+  filename = stsprintf(msg,(char *)CONCAT22(0x6a89,_SS),(char *)MK_FP(0x2410, 0x8c6c),0x2410)
   ;
-  fileHnd = ovr_open_wait_unlock_and_disk(filename,dxVal);
+  fileHnd = open_wait_unlock_and_disk(filename,dxVal);
   if (fileHnd < 0) {
     for (entryIdx = 0; entryIdx < 6; entryIdx = entryIdx + 1) {
       entryPtr = (uint16_t *)(entries.ofs + entryIdx * 4);
@@ -35,7 +35,7 @@ void __cdecl16far ovc38_loadHighScores(far_t entries)
   }
   else {
     for (slotIdx = 0; slotIdx < 6; slotIdx = slotIdx + 1) {
-      lineOfs = ovr_saveui_readLine(fileHnd);
+      lineOfs = saveui_readLine(fileHnd);
       entryPtr = (uint16_t *)(entries.ofs + slotIdx * 4);
       entryPtr[1] = dxVal;
       *entryPtr = lineOfs;
@@ -62,14 +62,14 @@ void __cdecl16far ovc38_saveHighScores(far_t entries)
   int idx;
   static char msg[64];   /* file path; DGROUP so the near buffer is valid */
   
-  path = ovr_stsprintf(msg,(char *)CONCAT22(0x6a89,_SS),(char *)MK_FP(0x2410, 0x8c6c),0x2410);
-  handle = ovr_creat_wait_unlock_and_disk(path,dxVal);
+  path = stsprintf(msg,(char *)CONCAT22(0x6a89,_SS),(char *)MK_FP(0x2410, 0x8c6c),0x2410);
+  handle = creat_wait_unlock_and_disk(path,dxVal);
   if (-1 < handle) {
     for (idx = 0; idx < 6; idx = idx + 1) {
       entryPtr = (int *)(entries.ofs + idx * 4);
       if (*entryPtr != 0 || entryPtr[1] != 0) {
         entryWords = (uint16_t *)(entries.ofs + idx * 4);
-        ovr_saveui_writeLine(handle,(char *)*entryWords,entryWords[1]);
+        saveui_writeLine(handle,(char *)*entryWords,entryWords[1]);
       }
     }
     close(handle);
@@ -97,10 +97,10 @@ void __cdecl16far ovc38_freeScoreTable(far_t handle)
       entryWords = (uint16_t *)(handle.ofs + idx * 4);
       handle_00.seg = entryWords[1];
       handle_00.ofs = *entryWords;
-      ovr_stshFree(handle_00);
+      stshFree(handle_00);
     }
   }
-  ovr_stshFree(handle);
+  stshFree(handle);
   return;
 }
 
@@ -130,17 +130,17 @@ void __cdecl16far ovc38_showAchievements(void)
   entries.seg = block.seg;
   entries.ofs = block.ofs;
   ovc38_loadHighScores(entries);
-  ovr_saveui_blitPanel();
+  saveui_blitPanel();
   TextBlitX = 0x16;
   TextBlitY = 0xb;
-  ovr_blitText((char *)(char *)(dgroupStrings_6AC4 + 0xB),(byte *)CONCAT22(Font03.ofs,(char *)0x2410),
+  blitText((char *)(char *)(dgroupStrings_6AC4 + 0xB),(byte *)CONCAT22(Font03.ofs,(char *)0x2410),
                Font03.seg,0xde,0xde,7);
   TextBlitX = 0x16;
   TextBlitY = 0x1a;
-  ovr_blitText((char *)"Name",(byte *)CONCAT22(Font03.ofs,(char *)0x2410),Font03.seg,0xde
+  blitText((char *)"Name",(byte *)CONCAT22(Font03.ofs,(char *)0x2410),Font03.seg,0xde
                ,0xde,7);
   TextBlitX = 0xae;
-  ovr_blitText((char *)"Enemies",(byte *)CONCAT22(Font03.ofs,(char *)0x2410),Font03.seg,
+  blitText((char *)"Enemies",(byte *)CONCAT22(Font03.ofs,(char *)0x2410),Font03.seg,
                0xde,0xde,7);
   for (row = 0; row < 6; row = row + 1) {
     TextBlitX = 0x16;
@@ -157,13 +157,13 @@ void __cdecl16far ovc38_showAchievements(void)
                                       (uint8_t *)namePtr + 1);
       }
       (&nameBuf)[nameLen] = 0x0;
-      ovr_blitText((char *)&nameBuf,(byte *)CONCAT22(Font03.ofs,_SS),Font03.seg,0xde,0xde,8);
+      blitText((char *)&nameBuf,(byte *)CONCAT22(Font03.ofs,_SS),Font03.seg,0xde,0xde,8);
       TextBlitX = 0xc2;
       if (*namePtr == 0x40) {
         namePtr = (uint8_t *)CONCAT22((*(uint16_t *)((uint8_t *)&(namePtr) + 2)),
                                       (uint8_t *)namePtr + 1);
       }
-      ovr_blitText((char *)(uint8_t *)namePtr,
+      blitText((char *)(uint8_t *)namePtr,
                    (byte *)CONCAT22(Font03.ofs,
                                     (*(uint16_t *)((uint8_t *)&(namePtr) + 2))),
                    Font03.seg,0xde,0xde,8);
@@ -172,9 +172,9 @@ void __cdecl16far ovc38_showAchievements(void)
   _fmemset(MK_FP(_SS, menuItems), 0, 0x28);
   menuItems[7].ofs = (uint16_t)"Done";        /* 0x6AB4 */
   menuItems[7].seg = (uint16_t)_DS;
-  ovr_uiMenu(0, 0, (uint16_t)menuItems, (uint16_t)_SS, 8);
+  uiMenu(0, 0, (uint16_t)menuItems, (uint16_t)_SS, 8);
   ovc38_freeScoreTable(block);
-  ovr_saveui_blitPanel();
+  saveui_blitPanel();
   return;
 }
 
@@ -255,7 +255,7 @@ void __cdecl16far ovc38_storeScoreEntry(void)
   uint16_t blkSeg;
   byte leaderIdx;
   
-  if ((GHighScoreSaved == '\0') && (leaderIdx = ovr_manage_findFirstLeader(), leaderIdx != 0xff)) {
+  if ((GHighScoreSaved == '\0') && (leaderIdx = manage_findFirstLeader(), leaderIdx != 0xff)) {
     pvStack_8 = stshAlloc(0x18);
     blkSeg = dxSeg;
     blk = (uint8_t far *)MK_FP(blkSeg,(uint16_t)pvStack_8);
@@ -265,10 +265,9 @@ void __cdecl16far ovc38_storeScoreEntry(void)
     if (*(int far *)(blk + 0x14) != 0 || *(int far *)(blk + 0x16) != 0) {
       handle.seg = *(uint16_t far *)(blk + 0x16);
       handle.ofs = *(uint16_t far *)(blk + 0x14);
-      ovr_stshFree(handle);
+      stshFree(handle);
     }
-    ovr_manage_playerTitle
-              ((char_sheet_t *)far_ofs_u32(GLeaderSheets[leaderIdx]),
+    manage_playerTitle((char_sheet_t *)far_ofs_u32(GLeaderSheets[leaderIdx]),
                (uint16_t)SEG_OF(GLeaderSheets[leaderIdx]),far_ofs_u32(GLeaderSheets[leaderIdx]),
                (uint16_t)SEG_OF(GLeaderSheets[leaderIdx]));
     slotWord = _DS;

@@ -21,17 +21,17 @@ void __cdecl16far init_drawMenuScreen(void)
   
   gfx_00.seg = fullScreenGfxSeg;
   gfx_00.ofs = fullScreenGfxOfs;
-  ovr_blitLoadRleGfx(gfx_00,far_from_u32((uint32_t)(0xa0000000)),0);
+  blitLoadRleGfx(gfx_00,far_from_u32((uint32_t)(0xa0000000)),0);
   gfx_01.seg = GMenuGfxSeg;
   gfx_01.ofs = GMenuGfxOfs;
-  ovr_blitLoadRleGfx(gfx_01,far_from_u32((uint32_t)(0xa00009af)),0);
+  blitLoadRleGfx(gfx_01,far_from_u32((uint32_t)(0xa00009af)),0);
   gfx.seg = nwpanel2Cut1Seg;
   gfx.ofs = nwpanel2Cut1Ofs;
-  ovr_blitGfxRect(gfx,0,0,(brect_t *)(BlitRects + 1),0x10,true,0,0,0,0,0,0);
+  blitGfxRect(gfx,0,0,(brect_t *)(BlitRects + 1),0x10,true,0,0,0,0,0,0);
   if (GameRunning == false) {
     gfx_02.seg = panel01Cut3Seg;
     gfx_02.ofs = panel01Cut3Ofs;
-    ovr_blitLoadRleGfx(gfx_02,far_from_u32((uint32_t)(0xa000c51d)),0);
+    blitLoadRleGfx(gfx_02,far_from_u32((uint32_t)(0xa000c51d)),0);
     mapViewActive = 0;
   }
   return;
@@ -222,50 +222,50 @@ void __cdecl16far init_cfg(void)
      init_cfg took its stExit(0x80) arm, which is what parked the rebuild in the BIOS key wait
      with a cleared screen.  Taking the array's own address yields the SS-relative far pointer. */
   path = (char *)lbuf;
-  fh = ovr_open_wait_unlock_and_disk(path,dxVal);
+  fh = open_wait_unlock_and_disk(path,dxVal);
   if ((int)fh < 0) {
                     /* WARNING: Subroutine does not return */
-    ovr_stExit(0x80);
+    stExit(0x80);
   }
-  c = ovr_read_cfg(fh);
+  c = read_cfg(fh);
   if (c == 0x0) {
                     /* WARNING: Subroutine does not return */
-    ovr_stExit(0x80);
+    stExit(0x80);
   }
   cfgChar = c;
   if ((((char)c < '1') || ('9' < (char)c)) && (((char)c < 'A' || ('B' < (char)c)))) {
     if (((char)c < 'a') || ('b' < (char)c)) {
                     /* WARNING: Subroutine does not return */
-      ovr_stExit(0x80);
+      stExit(0x80);
     }
     cfgChar = toupper((int)(char)c);
   }
   CFG_Sfx = cfgChar;
-  c = ovr_read_cfg(fh);
+  c = read_cfg(fh);
   if (c == 0x0) {
                     /* WARNING: Subroutine does not return */
-    ovr_stExit(0x80);
+    stExit(0x80);
   }
   cfgChar = c;
   if ((((char)c < '1') || ('9' < (char)c)) && (((char)c < 'A' || ('B' < (char)c)))) {
     if (((char)c < 'a') || ('b' < (char)c)) {
                     /* WARNING: Subroutine does not return */
-      ovr_stExit(0x80);
+      stExit(0x80);
     }
     cfgChar = toupper((int)(char)c);
   }
   CFG_Mus = cfgChar;
-  c = ovr_read_cfg(fh);
+  c = read_cfg(fh);
   if (c == 0x0) {
                     /* WARNING: Subroutine does not return */
-    ovr_stExit(0x80);
+    stExit(0x80);
   }
   if ((((char)c < '0') || ('9' < (char)c)) && (((char)c < 'A' || ('F' < (char)c)))) {
                     /* WARNING: Subroutine does not return */
-    ovr_stExit(0x80);
+    stExit(0x80);
   }
   CFG_Irq = c;
-  mice = ovr_read_cfg(fh);
+  mice = read_cfg(fh);
   if ((mice < '1') || ('2' < mice)) {
     init_cfg_mice();
     needWrite = true;
@@ -284,10 +284,10 @@ void __cdecl16far init_cfg(void)
   if (needWrite) {
     sprintf(lbuf,(char *)GCfgFileName,(char *)&GWorkDir);
   path = (char *)lbuf;
-    writeHnd = ovr_creat_wait_unlock_and_disk(path,dxVal);
+    writeHnd = creat_wait_unlock_and_disk(path,dxVal);
     if (writeHnd < 0) {
                     /* WARNING: Subroutine does not return */
-      ovr_stExit(0x83);
+      stExit(0x83);
     }
     write(writeHnd,&CFG_Sfx,1);
     write(writeHnd,(void *)&crlf,2);
@@ -300,7 +300,7 @@ void __cdecl16far init_cfg(void)
     closeResult = close(writeHnd);
     if ((((wroteSfx != 1 || wroteCrlf1 != 2) || wroteIrq != 1) || wroteCrlf2 != 2) || (char)closeResult != '\0') {
                     /* WARNING: Subroutine does not return */
-      ovr_stExit(0x80);
+      stExit(0x80);
     }
     clrscr();
   }
@@ -319,7 +319,7 @@ void __cdecl16far init_game(void)
   
   _OvrInitExt(0,0);
   _OvrInitEms(0,0,0);
-  ovr_init_base();
+  init_base();
   init_paths();
   init_cfg();
   clrscr();
@@ -333,24 +333,24 @@ void __cdecl16far init_game(void)
   cmpRes = strcmp((char *)MK_FP(GExeArg.seg,GExeArg.ofs),"grab");
   if (cmpRes == 0) {
     GDebug = true;
-    ovr_init_assets();
+    init_assets();
   }
   else {
-    ovr_init_assets();
+    init_assets();
   }
-  ovr_stshInit();
-  StshStrongDatHnd = ovr_stshOpen(0);
-  ovr_sfxInit();
-  ovr_musInit();
-  ovr_gfxInitRand();
-  ovr_miceInit();
-  ovr_biosVideoCall(0x13,bpArg);
+  stshInit();
+  StshStrongDatHnd = stshOpen(0);
+  sfxInit();
+  musInit();
+  gfxInitRand();
+  miceInit();
+  biosVideoCall(0x13,bpArg);
   init_grayscale_palette();
-  ovr_init_ui_gfxes();
+  init_ui_gfxes();
   init_buffers();
-  ovr_clean_ring_buffer();
-  ovr_heapInit();
-  ovr_play_sfx(83,0,0);
+  clean_ring_buffer();
+  heapInit();
+  play_sfx(83,0,0);
   return;
 }
 
@@ -436,8 +436,8 @@ void __cdecl16far init_textFilename(void)
   /* 1. height profile: a random walk clamped to [-1,1], flat at both ends. */
   v = 0;
   for (i = 0; i < 0x94; i++) {
-    if ((uint16_t)ovr_randBelow(10) == 0) {
-      v = (signed char)((int)v + (int)(uint16_t)ovr_randBelow(2) * 2 - 1);
+    if ((uint16_t)randBelow(10) == 0) {
+      v = (signed char)((int)v + (int)(uint16_t)randBelow(2) * 2 - 1);
       if (v < -1) {
         v = -1;
       }
@@ -470,7 +470,7 @@ void __cdecl16far init_textFilename(void)
       h = (int16_t)(h >> 1);
 
       if (hasNb && profile[nb] != profile[col]) {
-        r = (uint16_t)ovr_randBelow((row & 1) ? 0x10 : 8);
+        r = (uint16_t)randBelow((row & 1) ? 0x10 : 8);
         if (r == 1) {
           profile[col] = profile[nb];
         }
@@ -479,9 +479,9 @@ void __cdecl16far init_textFilename(void)
         }
       }
 
-      if ((uint16_t)ovr_randBelow(0x10) == 0) {
+      if ((uint16_t)randBelow(0x10) == 0) {
         if (hasNb) {
-          v = (signed char)((int)profile[nb] + (int)(uint16_t)ovr_randBelow(2) * 2 - 1);
+          v = (signed char)((int)profile[nb] + (int)(uint16_t)randBelow(2) * 2 - 1);
           if (v < -1) {
             v = -1;
           }
@@ -491,22 +491,22 @@ void __cdecl16far init_textFilename(void)
           profile[col] = v;
         }
         if (h > 0x55) {
-          dy = (int16_t)((uint16_t)ovr_randBelow(0x11) - 8);
+          dy = (int16_t)((uint16_t)randBelow(0x11) - 8);
         }
         else if (h > 0x40) {
-          dy = (int16_t)((uint16_t)ovr_randBelow(8) - 4);
+          dy = (int16_t)((uint16_t)randBelow(8) - 4);
         }
         else if (h > 0x2a) {
-          dy = (int16_t)((uint16_t)ovr_randBelow(0xb) - 5);
+          dy = (int16_t)((uint16_t)randBelow(0xb) - 5);
         }
         else if (h > 0x15) {
-          dy = (int16_t)((uint16_t)ovr_randBelow(0x10) - 8);
+          dy = (int16_t)((uint16_t)randBelow(0x10) - 8);
         }
         else if (h > 0) {
-          dy = (int16_t)((uint16_t)ovr_randBelow(8) - 5);
+          dy = (int16_t)((uint16_t)randBelow(8) - 5);
         }
         else {
-          dy = (int16_t)((uint16_t)ovr_randBelow(9) - 2);
+          dy = (int16_t)((uint16_t)randBelow(9) - 2);
         }
       }
 
@@ -530,7 +530,7 @@ void __cdecl16far init_textFilename(void)
         spread = 0xb;
       }
 
-      h = (int16_t)(h + ((int16_t)(uint16_t)ovr_randBelow(spread) - (spread >> 1) + dy + 1));
+      h = (int16_t)(h + ((int16_t)(uint16_t)randBelow(spread) - (spread >> 1) + dy + 1));
       if (h < -0x23) {
         h = -0x23;
         dy = (int16_t)(dy < 0 ? -dy : dy);
@@ -570,63 +570,63 @@ void __cdecl16far init_textFilename(void)
       h = (int16_t)(signed char)GMapCells[row][col];
 
       if (h > 0x6a) {
-        r = (uint16_t)ovr_randBelow(4);
+        r = (uint16_t)randBelow(4);
         if ((r == 2 || r == 3) && constr_checkPlacement((int)row,(int)col) != 0) {
-          GUnitGrid[col][row] = (short)((uint16_t)ovr_randBelow(9) + 0x67);
+          GUnitGrid[col][row] = (short)((uint16_t)randBelow(9) + 0x67);
         }
       }
       else if (h > 0x55) {
-        r = (uint16_t)ovr_randBelow(4);
+        r = (uint16_t)randBelow(4);
         if (r == 1) {
           if (constr_checkPlacement((int)row,(int)col) != 0) {
-            if ((uint16_t)ovr_randBelow(2) == 0) {
-              GUnitGrid[col][row] = (short)((uint16_t)ovr_randBelow(6) + 0x3d);
+            if ((uint16_t)randBelow(2) == 0) {
+              GUnitGrid[col][row] = (short)((uint16_t)randBelow(6) + 0x3d);
             }
             else {
-              GUnitGrid[col][row] = (short)((uint16_t)ovr_randBelow(9) + 0x67);
+              GUnitGrid[col][row] = (short)((uint16_t)randBelow(9) + 0x67);
             }
           }
         }
         else if (r == 3) {
           if (constr_checkPlacement((int)row,(int)col) != 0) {
-            GUnitGrid[col][row] = (short)((uint16_t)ovr_randBelow(9) + 0x67);
+            GUnitGrid[col][row] = (short)((uint16_t)randBelow(9) + 0x67);
           }
         }
       }
       else if (h > 0x3f) {
         /* 0x113e..0x1180: three tests in sequence - randBelow(4) == 3, the placement check,
            then randBelow(2) != 0.  The third test was missing from this body. */
-        if (((uint16_t)ovr_randBelow(4) == 3) &&
+        if (((uint16_t)randBelow(4) == 3) &&
             (constr_checkPlacement((int)row,(int)col) != 0) &&
-            ((uint16_t)ovr_randBelow(2) != 0)) {
-          GUnitGrid[col][row] = (short)((uint16_t)ovr_randBelow(9) + 0x67);
+            ((uint16_t)randBelow(2) != 0)) {
+          GUnitGrid[col][row] = (short)((uint16_t)randBelow(9) + 0x67);
         }
       }
       else if (h > 0x2a) {
-        r = (uint16_t)ovr_randBelow(4);
+        r = (uint16_t)randBelow(4);
         if (r == 1) {
-          GUnitGrid[col][row] = (short)((uint16_t)ovr_randBelow(6) + 0x3d);
+          GUnitGrid[col][row] = (short)((uint16_t)randBelow(6) + 0x3d);
         }
         else if (r == 3 && constr_checkPlacement((int)row,(int)col) != 0) {
-          GUnitGrid[col][row] = (short)((uint16_t)ovr_randBelow(9) + 0x67);
+          GUnitGrid[col][row] = (short)((uint16_t)randBelow(9) + 0x67);
         }
       }
       else if (h > 0x15) {
         /* the image's four-way switch at cs:0x168f has all four arms at the same target */
-        if ((uint16_t)ovr_randBelow(4) <= 3) {
-          GUnitGrid[col][row] = (short)((uint16_t)ovr_randBelow(6) + 0x3d);
+        if ((uint16_t)randBelow(4) <= 3) {
+          GUnitGrid[col][row] = (short)((uint16_t)randBelow(6) + 0x3d);
         }
       }
       else {
-        r = (uint16_t)ovr_randBelow(4);
+        r = (uint16_t)randBelow(4);
         if (r == 2) {
-          GUnitGrid[col][row] = (short)((uint16_t)ovr_randBelow(6) + 0x3d);
+          GUnitGrid[col][row] = (short)((uint16_t)randBelow(6) + 0x3d);
         }
         /* 0x12df: r == 3 tests the placement first, then a randBelow(2) == 0 gate, and only then
            draws the tile; the gate was missing from this body. */
         else if ((r == 3) && (constr_checkPlacement((int)row,(int)col) != 0) &&
-                 ((uint16_t)ovr_randBelow(2) == 0)) {
-          GUnitGrid[col][row] = (short)((uint16_t)ovr_randBelow(9) + 0x67);
+                 ((uint16_t)randBelow(2) == 0)) {
+          GUnitGrid[col][row] = (short)((uint16_t)randBelow(9) + 0x67);
         }
       }
     }
@@ -635,7 +635,7 @@ void __cdecl16far init_textFilename(void)
   /* 6. shore pass: a lake/coast cell next to a small building becomes 0x92..0x96. */
   for (row = 1; row < 0x3a; row++) {
     for (col = 1; col < 0x92; col++) {
-      if ((uint16_t)ovr_randBelow(2) != 0) {
+      if ((uint16_t)randBelow(2) != 0) {
         continue;
       }
       if (GMapCells[row][col - 1] == 0) {
@@ -691,7 +691,7 @@ void __cdecl16far init_textFilename(void)
       if (constr_placementQuality((int)row,(int)col) >= 3) {
         continue;
       }
-      GUnitGrid[col - 1][row] = (short)((uint16_t)ovr_randBelow(5) + 0x92);
+      GUnitGrid[col - 1][row] = (short)((uint16_t)randBelow(5) + 0x92);
       GUnitGrid[col][row] = 0;
     }
   }
@@ -778,7 +778,7 @@ void __cdecl16far init_computeMaxSquares(void)
     if (row < '\0') {
       if (GMaxSquare != 0x1b0) {
         printf((char *)"NEW MAXSQUARE %d \r");
-        ovr_gameProcessKey();
+        gameProcessKey();
       }
       GSMaxSquare = 0;
       row = '\x02';
@@ -786,7 +786,7 @@ void __cdecl16far init_computeMaxSquares(void)
         if (row < '\0') {
           if (GSMaxSquare != 0x24) {
             printf((char *)"NEW SMAXSQUARE %d \r");
-            ovr_gameProcessKey();
+            gameProcessKey();
           }
           return;
         }
@@ -809,7 +809,7 @@ void __cdecl16far init_computeMaxSquares(void)
         for (; 0x7fff < sqColUp; sqColUp = sqColUp + 1) {
           if (0x23 < (int)GSMaxSquare) {
                     /* WARNING: Subroutine does not return */
-            ovr_stExit(8);
+            stExit(8);
           }
           ((uint16_t *)SquareTopY)[GSMaxSquare] = topY + xOffset;
           ((uint16_t *)SquareBottomY)[GSMaxSquare] =
@@ -838,7 +838,7 @@ void __cdecl16far init_computeMaxSquares(void)
         for (; -1 < (int)sqColDown; sqColDown = sqColDown - 1) {
           if (0x23 < (int)GSMaxSquare) {
                     /* WARNING: Subroutine does not return */
-            ovr_stExit(8);
+            stExit(8);
           }
           ((uint16_t *)SquareTopY)[GSMaxSquare] = topY + xOffset;
           ((uint16_t *)SquareBottomY)[GSMaxSquare] =
@@ -890,7 +890,7 @@ void __cdecl16far init_computeMaxSquares(void)
       if ((int)colUp < 0) {
         if (0x1af < (int)GMaxSquare) {
                     /* WARNING: Subroutine does not return */
-          ovr_stExit(7);
+          stExit(7);
         }
         *(int near *)((int)&AgntAnms[0x5d].sx + 1 + GMaxSquare * 2) = mapTopY + xOffset;
         *(int *)(&mapSquareBottomY[GMaxSquare]) =
@@ -912,7 +912,7 @@ void __cdecl16far init_computeMaxSquares(void)
       if (-1 < colDown) {
         if (0x1af < (int)GMaxSquare) {
                     /* WARNING: Subroutine does not return */
-          ovr_stExit(7);
+          stExit(7);
         }
         *(int near *)((int)&AgntAnms[0x5d].sx + 1 + GMaxSquare * 2) = topY + xOffset;
         *(int *)(&mapSquareBottomY[GMaxSquare]) =
@@ -1008,23 +1008,23 @@ void __cdecl16far freeLeaderData(void)
      * the runtime's free(), which then walked a corrupt heap and returned into that same value. */
     handle.ofs = ST_OFF(GLeaderSheets[leaderIdx]);
     handle.seg = ST_SEG(GLeaderSheets[leaderIdx]);
-    ovr_stshFree(handle);
+    stshFree(handle);
   }
   GLeaderCount = 0;
   if (audioSaveCut1Ofs != 0 || audioSaveCut1Seg != 0) {
     handle_00.seg = audioSaveCut1Seg;
     handle_00.ofs = audioSaveCut1Ofs;
-    ovr_stshFree(handle_00);
+    stshFree(handle_00);
   }
   if (audioSaveCut2Ofs != 0 || audioSaveCut2Seg != 0) {
     handle_01.seg = audioSaveCut2Seg;
     handle_01.ofs = audioSaveCut2Ofs;
-    ovr_stshFree(handle_01);
+    stshFree(handle_01);
   }
   if (upperTextOfs != (byte *)0x0 || upperTextSeg != 0) {
     handle_02.seg = upperTextSeg;
     handle_02.ofs = (uint16_t)upperTextOfs;
-    ovr_stshFree(handle_02);
+    stshFree(handle_02);
   }
   upperTextSeg = 0;
   upperTextOfs = (byte *)0x0;
@@ -1032,15 +1032,15 @@ void __cdecl16far freeLeaderData(void)
   audioSaveCut1Ofs = 0;
   audioSaveCut2Seg = 0;
   audioSaveCut2Ofs = 0;
-  ovr_clean_ring_buffer();
+  clean_ring_buffer();
   if (CrossBlitPtr.ofs != 0 || CrossBlitPtr.seg != 0) {
     handle_03.seg = CrossBlitPtr.seg;
     handle_03.ofs = CrossBlitPtr.ofs;
-    ovr_stshFree(handle_03);
+    stshFree(handle_03);
   }
   CrossBlitPtr.seg = 0;
   CrossBlitPtr.ofs = 0;
-  ovr_clearMiceProcessed();
+  clearMiceProcessed();
   return;
 }
 
@@ -1053,7 +1053,7 @@ void __cdecl16far freeLeaderData(void)
 void __cdecl16far freeGameResources(void)
 
 {
-  ovr_fmFreeAudio(1);
+  fmFreeAudio(1);
   freeLeaderData();
   return;
 }
@@ -1089,11 +1089,11 @@ void __cdecl16far init_resetGameState(void)
   tickCountHi = 0;
   tickCountLo = 0;
   PlayerIndex = 0;
-  groupOfs = ovr_randBelow(3,0);
+  groupOfs = randBelow(3,0);
   groupOfs = (groupOfs & 0xff) * 3;
   seasonGroupBase = (undefined1)groupOfs;
   if (GameRunning == false) {
-    featureCount = ovr_randBelow(0x14,0);
+    featureCount = randBelow(0x14,0);
     randomFeatureCount = (undefined1)featureCount;
   }
   else {
@@ -1101,9 +1101,9 @@ void __cdecl16far init_resetGameState(void)
     randomFeatureCount = 0x14;
   }
   init_textFilename();
-  ovr_clearSquareRecords();
+  clearSquareRecords();
   clearEntities();
-  ovr_ovc24_flagSharedCells();
+  ovc24_flagSharedCells();
   GfxRndSeed = 0x48;
   GfxRndSeed2 = 0x1e;
   SaveAuto = 1;
@@ -1128,12 +1128,12 @@ void __cdecl16far init_resetGameState(void)
   strongholdCheckPending = 0;
   handle.seg = Lbm_nwpanel1.seg;
   handle.ofs = Lbm_nwpanel1.ofs;
-  srcOfs = ovr_stshLoadGfx(handle);
-  ovr_calcSeasonPalette(srcOfs->cmap,groupOfs,palette,_SS,0,0);
+  srcOfs = stshLoadGfx(handle);
+  calcSeasonPalette(srcOfs->cmap,groupOfs,palette,_SS,0,0);
   if (GameRunning == false) {
-    ovr_vgaSetPalette8bit(palette,0);
+    vgaSetPalette8bit(palette,0);
   }
-  ovr_manage_mapPartySlots();
+  manage_mapPartySlots();
   return;
 }
 
@@ -1258,7 +1258,7 @@ init_pickDirection(int16_t x,int16_t y,uint8_t dir,uint8_t *lastDir,uint8_t *sam
   uint8_t tryDirLow;        /* packedDir & 0xff, the candidate direction */
   byte newDir;              /* tryDir - dir & 3, the turn taken */
   int sum2x2;               /* init_sumMapCells2x2(x,y) */
-  uint16_t randPick;        /* ovr_randBelow(4,0) */
+  uint16_t randPick;        /* randBelow(4,0) */
   undefined1 packHi;        /* the high byte of packedDir, re-fed into each CONCAT11 */
   uint cellSum;             /* init_sumMapCells2x2 for the neighbour tested */
   uint packedDir;           /* the direction word the CONCAT11 chain passes along */
@@ -1277,7 +1277,7 @@ init_pickDirection(int16_t x,int16_t y,uint8_t dir,uint8_t *lastDir,uint8_t *sam
   bestDirA = 0xff;
   passableDir = 0xff;
   lastCandidate = 0xff;
-  randPick = ovr_randBelow(4,0);
+  randPick = randBelow(4,0);
   packHi = (undefined1)(randPick >> 8);
   bestScore = bestScore2;
   tryDir = (byte)randPick;
@@ -1433,9 +1433,9 @@ void __cdecl16far init_seedRandomEdges(void)
     if ((int)(uint)randomFeatureCount <= featureIdx) {
       return;
     }
-    randVal = ovr_randBelow(0x93,0);
+    randVal = randBelow(0x93,0);
     x = randVal & 0xff;
-    randVal = ovr_randBelow(0x3b,0);
+    randVal = randBelow(0x3b,0);
     y = randVal & 0xff;
     minCell = 100;
     cellValue = init_getMapCell(x,randVal & 0xff,(char)randVal);
@@ -1471,7 +1471,7 @@ void __cdecl16far init_seedRandomEdges(void)
     }
     lastDir = 0x0;
     sameDirCount = 0x0;
-    randVal = ovr_randBelow(4,0);
+    randVal = randBelow(4,0);
     prevDir = (byte)randVal;
     for (; ((((int)x < 0x93 && (-1 < (int)x)) && ((int)y < 0x3b)) && (-1 < (int)y));
         y = y + (int)*(char *)(dir + 0x889)) {
@@ -1541,7 +1541,7 @@ void __cdecl16far init_rebuildAllDirectionFlags(void)
   for (x = 0; x < 0x94; x = x + 1) {
     for (unitIndex = 0; (int)unitIndex < 0x3c; unitIndex = unitIndex + 1) {
       for (dir = 0; dir < 4; dir = dir + 1) {
-        slotUsed = ovr_ovc23_neighbourAllowsDir(x,unitIndex,dir);
+        slotUsed = ovc23_neighbourAllowsDir(x,unitIndex,dir);
         if ((char)slotUsed != '\0') {
           flagPtr = (uint16_t *)((*(short (*) [60] [148])GMapFlags)[unitIndex] + x);
           *flagPtr = *flagPtr | 0x10 << (dir & 0x1f);
@@ -1579,7 +1579,7 @@ void __cdecl16far init_grayscale_palette(void)
   }
   handle.seg = Lbm_nwpanel1.seg;
   handle.ofs = Lbm_nwpanel1.ofs;
-  loadedGfx = ovr_stshLoadGfx(handle);
+  loadedGfx = stshLoadGfx(handle);
   *(undefined1 far *)MK_FP(GrayscalePalette.seg, GrayscalePalette.ofs) = 0;
   for (i = 1; (int)i < 0x100; i = i + 1) {
     max_c = (uint16_t)loadedGfx->cmap[i * 3];
@@ -1627,7 +1627,7 @@ void __cdecl16far init_normalizeName(uint32_t s)
 void __cdecl16far copyProtectionCheck(void)
 
 {
-  uint16_t randCode;        /* ovr_randBelow(0x19,0): which code word to ask for */
+  uint16_t randCode;        /* randBelow(0x19,0): which code word to ask for */
   uint16_t fontOfs;         /* Font03.ofs, the text font's offset */
   char *msgPtr;             /* ovr_stsprintf's result, handed to blitText */
   char *bufPtr;             /* stshAlloc(2), the answer buffer */
@@ -1643,41 +1643,41 @@ void __cdecl16far copyProtectionCheck(void)
   uint8_t codes;
   
   if (CopyProtectionDone == '\0') {
-    randCode = ovr_randBelow(0x19,0);
+    randCode = randBelow(0x19,0);
     codes = (uint8_t)randCode;
     attempts = 0x0;
     while( true ) {
       if (3 < attempts) {
         if (SaveAuto != '\0') {
-          ovr_stSave();
+          stSave();
         }
                     /* WARNING: Subroutine does not return */
-        ovr_stExit(0);
+        stExit(0);
       }
-      ovr_saveui_blitPanel();
+      saveui_blitPanel();
       TextBlitX = 0x16;
       TextBlitY = 0xc;
-      ovr_blitText((char *)(char *)(dgroupStrings_05C7 + 0xEA),
+      blitText((char *)(char *)(dgroupStrings_05C7 + 0xEA),
                    (byte *)CONCAT22(Font03.ofs,(char *)0x26510),Font03.seg,0xde);
       TextBlitX = 0x16;
       TextBlitY = 0x2f;
       colour = 0xde;
       fontOfs = Font03.ofs;
       fontSeg = Font03.seg;
-      msgPtr = ovr_stsprintf(msg,(char *)CONCAT22(0x6cd,_SS),
+      msgPtr = stsprintf(msg,(char *)CONCAT22(0x6cd,_SS),
                              (char *)(ulong)CONCAT12(*(undefined1 *)(codes + 0x51a),0x2410));
-      ovr_blitText(msgPtr,(byte *)CONCAT22(fontOfs,dxOfs),fontSeg,colour);
+      blitText(msgPtr,(byte *)CONCAT22(fontOfs,dxOfs),fontSeg,colour);
       TextBlitX = 0x16;
       TextBlitY = 0x43;
       colour = 0xde;
       fontOfs = Font03.ofs;
       fontSeg = Font03.seg;
-      msgPtr = ovr_stsprintf(msg,(char *)CONCAT22(0x6ed,_SS),
+      msgPtr = stsprintf(msg,(char *)CONCAT22(0x6ed,_SS),
                              (char *)(ulong)CONCAT12(*(undefined1 *)(codes + 0x533),0x2410));
-      ovr_blitText(msgPtr,(byte *)CONCAT22(fontOfs,dxOfs),fontSeg,colour);
+      blitText(msgPtr,(byte *)CONCAT22(fontOfs,dxOfs),fontSeg,colour);
       TextBlitX = 0x16;
       TextBlitY = 0x57;
-      ovr_blitText((char *)(char *)(char *)(dgroupStrings_05C7 + 0x14B),
+      blitText((char *)(char *)(char *)(dgroupStrings_05C7 + 0x14B),
                    (byte *)CONCAT22(Font03.ofs,(char *)0x26510),Font03.seg,0xde);
       dxSpare = (byte *)0x0;
       input = 0;
@@ -1685,15 +1685,15 @@ void __cdecl16far copyProtectionCheck(void)
       bufW = (char *)CONCAT22(dxOfs,bufPtr);
       *bufW = *(char *)*(uint32_t *)((uint)codes * 4 + 0x54c);
       bufPtr[1] = '\0';
-      input = (uint16_t)ovr_uiReadString((char *)0x0,0,6,bufPtr,(uint16_t)dxOfs,0);
+      input = (uint16_t)uiReadString((char *)0x0,0,6,bufPtr,(uint16_t)dxOfs,0);
       dxSpare = dxOfs;
       init_normalizeName((uint32_t)CONCAT22(dxOfs,input));
       if (UserWantsExit != '\0') {
         if (SaveAuto != '\0') {
-          ovr_stSave();
+          stSave();
         }
                     /* WARNING: Subroutine does not return */
-        ovr_stExit(0);
+        stExit(0);
       }
       if (input != 0 || dxSpare != (byte *)0x0) break;
       attempts = attempts + 0x1;
@@ -1703,8 +1703,8 @@ void __cdecl16far copyProtectionCheck(void)
                                (char *)*(uint16_t *)((uint)codes * 4 + 0x54c)));
     handle.seg = (uint16_t)dxSpare;
     handle.ofs = input;
-    ovr_stshFree(handle);
-    ovr_saveui_blitPanel();
+    stshFree(handle);
+    saveui_blitPanel();
     CopyProtectionDone = '\x01';
   }
   return;

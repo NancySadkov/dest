@@ -125,7 +125,7 @@ ovc07_fillTriangle(int x1,int y1,int x2,int y2,int x3,int y3,uint16_t rectSeg,br
        ((x1 <= clipW || ((x2 <= clipW || (x3 <= clipW)))))) {
       if (199 < y1) {
         printf("y1 %d yn %d y3 %d yx %d ");
-        ovr_biosReadKey();
+        biosReadKey();
       }
       xEdge = x1;
       if (y1 != yB) {
@@ -152,7 +152,7 @@ ovc07_fillTriangle(int x1,int y1,int x2,int y2,int x3,int y3,uint16_t rectSeg,br
       }
       for (; rowY < y2; rowY = rowY + 1) {
         if ((clipY <= rowY) && (rowY <= clipH)) {
-          ovr_driver_fillSpan(curX,xEdge,(byte)rowY,(uint8_t)rectSeg,&clip->x,clipSeg);
+          driver_fillSpan(curX,xEdge,(byte)rowY,(uint8_t)rectSeg,&clip->x,clipSeg);
         }
         curX = curX + slope2;
         err2 = err2 + frac2;
@@ -182,7 +182,7 @@ ovc07_fillTriangle(int x1,int y1,int x2,int y2,int x3,int y3,uint16_t rectSeg,br
       }
       for (rowY = y2; rowY <= yB; rowY = rowY + 1) {
         if ((clipY <= rowY) && (rowY <= clipH)) {
-          ovr_driver_fillSpan(curX,xEdge,(byte)rowY,(uint8_t)rectSeg,&clip->x,clipSeg);
+          driver_fillSpan(curX,xEdge,(byte)rowY,(uint8_t)rectSeg,&clip->x,clipSeg);
         }
         curX = curX + slope2;
         err2 = err2 + frac2;
@@ -200,7 +200,7 @@ ovc07_fillTriangle(int x1,int y1,int x2,int y2,int x3,int y3,uint16_t rectSeg,br
     }
   }
   else {
-    ovr_driver_compute5(x1,(byte)y1,x2,(byte)y2,x3,(byte)y3,rectSeg,clip->seg);
+    driver_compute5(x1,(byte)y1,x2,(byte)y2,x3,(byte)y3,rectSeg,clip->seg);
   }
   return;
 }
@@ -240,7 +240,7 @@ void __cdecl16far ovc07_clipFillRect(int x1, int y1, int x2, int y2, uint16_t co
     y2 = rect->h;
   }
   if ((x1 <= x2) && (y1 <= y2)) {
-    ovr_driver_fillRect(x1,y1,x2,y2,(uint8_t)colour,rect->seg,0,0,0,0,0);
+    driver_fillRect(x1,y1,x2,y2,(uint8_t)colour,rect->seg,0,0,0,0,0);
   }
   return;
 }
@@ -371,7 +371,7 @@ ovc07_clipAndDrawLine(int ofs1,int row1,int ofs2,int row2,uint8_t colour,brect_t
     outcodeA = outcodeA & outcodeB;
   }
   if (!anyOut) {
-    ovr_driver_drawLine((uint8_t *)ofs1,row1,(uint8_t *)ofs2,row2,colour,colour,rect->seg,0,0);
+    driver_drawLine((uint8_t *)ofs1,row1,(uint8_t *)ofs2,row2,colour,colour,rect->seg,0,0);
   }
   return;
 }

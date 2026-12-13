@@ -79,7 +79,7 @@ undefined1 __cdecl16far agnt_compute3(agnt_t far *agnt)
   agnt_00 = (agnt_t far *)agnt;
   if (((((int)agnt_00->y < 0x15) || (agnt_00->moveState == 0x1)) && ((int)agnt->x < 0xd3)) &&
      (-1 < (int)agnt->x)) {
-    exitVal = ovr_ovc49_findFreeCell(agnt_00,agntSeg);
+    exitVal = ovc49_findFreeCell(agnt_00,agntSeg);
     retVal = (undefined1)exitVal;
   }
   else {
@@ -368,9 +368,9 @@ agnt_directionTo(agnt_t far *agnt,uint16_t *xDir,uint16_t *yDir,uint16_t *distan
        dist = ((dx ^ dxSign) - dxSign) + ((dy ^ dySign) - dySign),
        dist < *distance)) {
       *distance = dist;
-      dirVal = ovr_ovc07_signum(Agnts[agntIdx].x - agnt->x);
+      dirVal = ovc07_signum(Agnts[agntIdx].x - agnt->x);
       *xDir = dirVal;
-      dirVal = ovr_ovc07_signum(Agnts[agntIdx].y - agnt->y);
+      dirVal = ovc07_signum(Agnts[agntIdx].y - agnt->y);
       *yDir = dirVal;
     }
     agntIdx = agntIdx + 1;
@@ -461,7 +461,7 @@ char far * __cdecl16far agnt_statusText(agnt_t far *agnt,char *text,uint16_t arg
               else {
                 gdataSeg = (uint16_t)((ulong)agnt->gdata >> 0x10);
                 paVar2 = (agntG_t far *)agnt->gdata;
-                nameOrMsg = ovr_stsprintf((*(uint16_t *)((uint8_t *)&(text) + 2)),(char *)CONCAT22(0x83c,fmtSeg),
+                nameOrMsg = stsprintf((*(uint16_t *)((uint8_t *)&(text) + 2)),(char *)CONCAT22(0x83c,fmtSeg),
                                        (char *)CONCAT22(*(uint16_t *)&paVar2->name,
                                                         (char *)0x26510),
                                        *(uint16_t *)((int)&paVar2->name + 2));
@@ -470,7 +470,7 @@ char far * __cdecl16far agnt_statusText(agnt_t far *agnt,char *text,uint16_t arg
             else {
               gdataSeg = (uint16_t)((ulong)agnt->gdata >> 0x10);
               paVar2 = (agntG_t far *)agnt->gdata;
-              nameOrMsg = ovr_stsprintf((*(uint16_t *)((uint8_t *)&(text) + 2)),(char *)CONCAT22(0x830,fmtSeg),
+              nameOrMsg = stsprintf((*(uint16_t *)((uint8_t *)&(text) + 2)),(char *)CONCAT22(0x830,fmtSeg),
                                      (char *)CONCAT22(*(uint16_t *)&paVar2->name,
                                                       (char *)0x26510),
                                      *(uint16_t *)((int)&paVar2->name + 2));
@@ -479,7 +479,7 @@ char far * __cdecl16far agnt_statusText(agnt_t far *agnt,char *text,uint16_t arg
           else {
             gdataSeg = (uint16_t)((ulong)agnt->gdata >> 0x10);
             paVar2 = (agntG_t far *)agnt->gdata;
-            nameOrMsg = ovr_stsprintf((*(uint16_t *)((uint8_t *)&(text) + 2)),(char *)CONCAT22(0x823,fmtSeg),
+            nameOrMsg = stsprintf((*(uint16_t *)((uint8_t *)&(text) + 2)),(char *)CONCAT22(0x823,fmtSeg),
                                    (char *)CONCAT22(*(uint16_t *)&paVar2->name,
                                                     (char *)0x26510),
                                    *(uint16_t *)((int)&paVar2->name + 2));
@@ -488,7 +488,7 @@ char far * __cdecl16far agnt_statusText(agnt_t far *agnt,char *text,uint16_t arg
         else {
           gdataSeg = (uint16_t)((ulong)agnt->gdata >> 0x10);
           paVar2 = (agntG_t far *)agnt->gdata;
-          nameOrMsg = ovr_stsprintf((*(uint16_t *)((uint8_t *)&(text) + 2)),(char *)CONCAT22(0x817,fmtSeg),
+          nameOrMsg = stsprintf((*(uint16_t *)((uint8_t *)&(text) + 2)),(char *)CONCAT22(0x817,fmtSeg),
                                  (char *)CONCAT22(*(uint16_t *)&paVar2->name,
                                                   (char *)0x26510),
                                  *(uint16_t *)((int)&paVar2->name + 2));
@@ -497,7 +497,7 @@ char far * __cdecl16far agnt_statusText(agnt_t far *agnt,char *text,uint16_t arg
       else {
         gdataSeg = (uint16_t)((ulong)agnt->gdata >> 0x10);
         paVar2 = (agntG_t far *)agnt->gdata;
-        nameOrMsg = ovr_stsprintf((*(uint16_t *)((uint8_t *)&(text) + 2)),(char *)CONCAT22(0x80d,fmtSeg),
+        nameOrMsg = stsprintf((*(uint16_t *)((uint8_t *)&(text) + 2)),(char *)CONCAT22(0x80d,fmtSeg),
                                (char *)CONCAT22(*(uint16_t *)&paVar2->name,
                                                 (char *)0x26510),
                                *(uint16_t *)((int)&paVar2->name + 2));
@@ -506,7 +506,7 @@ char far * __cdecl16far agnt_statusText(agnt_t far *agnt,char *text,uint16_t arg
     else {
       gdataSeg = (uint16_t)((ulong)agnt->gdata >> 0x10);
       paVar2 = (agntG_t far *)agnt->gdata;
-      nameOrMsg = ovr_stsprintf((*(uint16_t *)((uint8_t *)&(text) + 2)),(char *)CONCAT22(0x803,fmtSeg),
+      nameOrMsg = stsprintf((*(uint16_t *)((uint8_t *)&(text) + 2)),(char *)CONCAT22(0x803,fmtSeg),
                              (char *)CONCAT22(*(uint16_t *)&paVar2->name,(char *)0x26510
                                              ),*(uint16_t *)((int)&paVar2->name + 2));
     }
@@ -514,7 +514,7 @@ char far * __cdecl16far agnt_statusText(agnt_t far *agnt,char *text,uint16_t arg
   else {
     gdataSeg = (uint16_t)((ulong)agnt->gdata >> 0x10);
     paVar2 = (agntG_t far *)agnt->gdata;
-    nameOrMsg = ovr_stsprintf((*(uint16_t *)((uint8_t *)&(text) + 2)),(char *)CONCAT22(0x7f8,fmtSeg),
+    nameOrMsg = stsprintf((*(uint16_t *)((uint8_t *)&(text) + 2)),(char *)CONCAT22(0x7f8,fmtSeg),
                            (char *)CONCAT22(*(uint16_t *)&paVar2->name,(char *)0x26510),
                            *(uint16_t *)((int)&paVar2->name + 2));
   }
@@ -711,13 +711,13 @@ void __cdecl16far agnt_setAnimation(agnt_t far *agnt, anm_t far *anim, stg_tmp_t
   frameRec = (uint8_t far *)MK_FP(frameSeg,frameOfs);
   if (frameOfs == 0 && frameSeg == 0) {
                     /* WARNING: Subroutine does not return */
-    ovr_stExit(0x12);
+    stExit(0x12);
   }
   dx = (int)Agnts[agnt->target].screenX - agnt->destX;
   dy = ((int)Agnts[agnt->target].screenY - (uint)(byte)agnt->destY) - (*(int far *)(frameRec + 0xd) >> 1);
   if (((int)((dx ^ (int)dx >> 0xf) - ((int)dx >> 0xf)) < 4) &&
      ((int)((dy ^ (int)dy >> 0xf) - ((int)dy >> 0xf)) < 4)) {
-    ovr_ovc41_resolveSpecialAttack((agnt_t far *)CONCAT22((anm_t *)anim,agnt),(uint)agnt->target);
+    ovc41_resolveSpecialAttack((agnt_t far *)CONCAT22((anm_t *)anim,agnt),(uint)agnt->target);
     animBranchCode = 3;
     agnt_resetRecord(agnt);
   }
@@ -759,7 +759,7 @@ void __cdecl16far agnt_setAnimation(agnt_t far *agnt, anm_t far *anim, stg_tmp_t
     dxSign = (int)dx >> 0xf;
     if (((int)((dx ^ dxSign) - dxSign) < 4) &&
        (dx = (int)dyStep >> 0xf, (int)((dyStep ^ dx) - dx) < 4)) {
-      ovr_ovc41_resolveSpecialAttack((agnt_t far *)CONCAT22((anm_t *)anim,agnt),(uint)agnt->target);
+      ovc41_resolveSpecialAttack((agnt_t far *)CONCAT22((anm_t *)anim,agnt),(uint)agnt->target);
       animBranchCode = 5;
       agnt_resetRecord(agnt);
     }
@@ -822,7 +822,7 @@ void __cdecl16far agnt_drawSpriteFrame(byte index,brect_t *rect,uint16_t type)
     framesSeg = SprProjectiles.seg;
   }
   stateFrameOfs = *(int *)(framesOfs + (uint)(byte)agnt->state * 4);
-  stash = ovr_stash_copyPalette(
+  stash = stash_copyPalette(
               (stg_tmp_t *)*(uint16_t *)(framesOfs + (uint)(byte)agnt->state * 4 + 0x58),
               *(uint16_t *)(framesOfs + (uint)(byte)agnt->state * 4 + 0x5a),
               CONCAT11((char)((uint)index * 0x34 >> 8),
@@ -841,7 +841,7 @@ void __cdecl16far agnt_drawSpriteFrame(byte index,brect_t *rect,uint16_t type)
   }
   gfx.seg = SEG_OF(Agnts);
   gfx.ofs = (uint16_t)(stash->cmap + 6);
-  ovr_blitGfxRect(gfx,agnt->screenX,(int16_t)y,rect,0x10,true,
+  blitGfxRect(gfx,agnt->screenX,(int16_t)y,rect,0x10,true,
                   CONCAT11((char)((uint)offsetY >> 8),
                            *(undefined1 *)((int)&agnt->flags32 + 1)),0,0,0,0,0);
   animPtr = (char *)((int)&agnt->state + 1);
@@ -1153,36 +1153,36 @@ void __cdecl16far agnt_freeAudioCuts(void)
   if (audioSaveCut1Ofs != (far_t *)0x0 || audioSaveCut1Seg != 0) {
     handle.seg = audioSaveCut1Seg;
     handle.ofs = (uint16_t)audioSaveCut1Ofs;
-    ovr_stshFree(handle);
+    stshFree(handle);
   }
   if (audioSaveCut2Ofs != (far_t *)0x0 || audioSaveCut2Seg != 0) {
     handle_00.seg = audioSaveCut2Seg;
     handle_00.ofs = (uint16_t)audioSaveCut2Ofs;
-    ovr_stshFree(handle_00);
+    stshFree(handle_00);
   }
   GGameState = 0x28;
   if (GameRunning == false) {
-    ovr_fmFreeAudio(1);
+    fmFreeAudio(1);
   }
   else {
-    ovr_fmFreeAudio(0);
+    fmFreeAudio(0);
   }
   src.seg = 0xc;
   src.ofs = BlitRects[0].seg;
-  audioSaveCut1Ofs = ovr_stshRleCut((far_t *)0x0,src,7,222,77,bpArg,0,0,0);
+  audioSaveCut1Ofs = stshRleCut((far_t *)0x0,src,7,222,77,bpArg,0,0,0);
   src_00.seg = 0xc;
   src_00.ofs = BlitRects[0].seg;
   audioSaveCut1Seg = dxSeg;
-  audioSaveCut2Ofs = ovr_stshRleCut((far_t *)0x0,src_00,78,222,150,bpArg,0,0,0);
+  audioSaveCut2Ofs = stshRleCut((far_t *)0x0,src_00,78,222,150,bpArg,0,0,0);
   GGameState = 0x29;
   audioSaveCut2Seg = dxSeg;
   if (AgntFlag2 != false) {
-    ovr_ovc15_refreshAgentGrid();
+    ovc15_refreshAgentGrid();
   }
   AgntFlag2 = false;
   GSavedBlitSeg = BlitRects[0].seg;
   GGameState = 0x2a;
-  ovr_ovc49_drawAgents();
+  ovc49_drawAgents();
   animating = agnt_isAnimating();
   if (animating) {
     AnimActive = 1;
@@ -1223,23 +1223,23 @@ void __cdecl16far agnt_drawCursorFrame(void)
     }
     tempScreenOfs = ptr.ofs;
     tempScreenSeg = ptr.seg;
-    ovr_alignToSeg(ptr);
+    alignToSeg(ptr);
     GSavedBlitSeg = dxSeg;
     animating = agnt_isAnimating();
     if (!animating) {
       AnimActive = '\0';
     }
-    ovr_ovc49_drawAgents();
+    ovc49_drawAgents();
     BattleDelay = 0;
     agnt_blitCrossFrame();
-    ovr_miceBlitRect(&mouseRect,0);
-    ovr_blitRaw(0xc,7,0xde,0x96,GSavedBlitSeg,0xa000);
-    ovr_miceUpdate();
+    miceBlitRect(&mouseRect,0);
+    blitRaw(0xc,7,0xde,0x96,GSavedBlitSeg,0xa000);
+    miceUpdate();
     handle.seg = tempScreenSeg;
     handle.ofs = (uint16_t)tempScreenOfs;
-    ovr_stshFree(handle);
+    stshFree(handle);
     if (constructionDirty != '\0') {
-      ovr_constr_redrawBattleView();
+      constr_redrawBattleView();
     }
   }
   return;
@@ -1319,8 +1319,8 @@ uint __cdecl16far agnt_acquireTarget(agnt_t far *agnt,char *agntIndex,uint16_t a
                                 (((entity_t *)agnt->entity)->base).level), (char)rankOk != '\0')) {
         agnt->flags = agnt->flags | 3;
         *(char *)CONCAT22(flagSeg,(*(uint16_t *)((uint8_t *)&(agntIndex) + 2))) = (char)otherIdx + '\x01';
-        unk = ovr_audio_panFromX(agnt,(char *)agntIndex);
-        ovr_play_sfxU(0x3b,0,unk,0,0);
+        unk = audio_panFromX(agnt,(char *)agntIndex);
+        play_sfxU(0x3b,0,unk,0,0);
         return CONCAT11((char)(unk >> 8),1);
       }
     }
@@ -1350,7 +1350,7 @@ void __cdecl16far agnt_blitCrossFrame(void)
     dst.ofs = CrossBlitX + CrossBlitY * 0x140;
     gfx.seg = *(uint16_t *)((uint)CrossBlitCount * 4 + -0x748d);
     gfx.ofs = *(uint16_t *)((uint)CrossBlitCount * 4 + -0x748f);
-    ovr_blitLoadRleGfx(gfx,dst,0);
+    blitLoadRleGfx(gfx,dst,0);
     CrossBlitCount = CrossBlitCount + 1;
     if (4 < CrossBlitCount) {
       CrossBlitCount = 0;

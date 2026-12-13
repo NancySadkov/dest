@@ -52,19 +52,19 @@ void __cdecl16far manage_openTalkWindow(void)
   ScreenMode = 1;
   handle.seg = talkwin9Cut5Seg;
   handle.ofs = talkwin9Cut5Ofs;
-  palRec = ovr_stshLoadGfx(handle);
-  ovr_calcSeasonPalette(palRec->cmap,dxVal,&palette,_SS,0,0);
-  ovr_driver_fillRect(0xc,7,0xde,0x96,0xec,0xa000,0,0,0,0,0);
-  ovr_vgaSetPalette8bit(&palette,0);
+  palRec = stshLoadGfx(handle);
+  calcSeasonPalette(palRec->cmap,dxVal,&palette,_SS,0,0);
+  driver_fillRect(0xc,7,0xde,0x96,0xec,0xa000,0,0,0,0,0);
+  vgaSetPalette8bit(&palette,0);
   gfx.seg = talkwin9Cut1Seg;
   gfx.ofs = talkwin9Cut1Ofs;
-  ovr_blitGfxRect(gfx,0,0,(brect_t *)(BlitRects + 1),0x10,true,0,0,0,0,0,0);
+  blitGfxRect(gfx,0,0,(brect_t *)(BlitRects + 1),0x10,true,0,0,0,0,0,0);
   gfx_00.seg = talkwin9Cut2Seg;
   gfx_00.ofs = talkwin9Cut2Ofs;
-  ovr_blitGfxRect(gfx_00,0,0,(brect_t *)(BlitRects + 1),0x10,true,0,0,0,0,0,0);
+  blitGfxRect(gfx_00,0,0,(brect_t *)(BlitRects + 1),0x10,true,0,0,0,0,0,0);
   gfx_01.seg = talkwin9Cut3Seg;
   gfx_01.ofs = talkwin9Cut3Ofs;
-  ovr_blitGfxRect(gfx_01,0,0,(brect_t *)(BlitRects + 1),0x10,true,0,0,0,0,0,0);
+  blitGfxRect(gfx_01,0,0,(brect_t *)(BlitRects + 1),0x10,true,0,0,0,0,0,0);
   return;
 }
 
@@ -86,7 +86,7 @@ void __cdecl16far manage_blitTalkWindow(void)
   memcpy((char *)(dst).ofs, (char *)(far_from_u32((uint32_t)(0x2410493b))).ofs, (10));
   gfx.seg = talkwin9Cut1Seg;
   gfx.ofs = talkwin9Cut1Ofs;
-  ovr_blitGfxRect(gfx,0,0,(brect_t *)&rect,(uint8_t)_SS,true,0,0,0,0,0,0);
+  blitGfxRect(gfx,0,0,(brect_t *)&rect,(uint8_t)_SS,true,0,0,0,0,0,0);
   return;
 }
 
@@ -104,7 +104,7 @@ char __cdecl16far manage_rollDice(char count,char sides)
   
   total = '\0';
   while (count != '\0') {
-    rollRes = ovr_randBelow((uint)(byte)sides,0);
+    rollRes = randBelow((uint)(byte)sides,0);
     total = (char)rollRes + total + '\x01';
     count = count + -1;
   }
@@ -126,7 +126,7 @@ void __cdecl16far manage_rollStats(char_sheet_t *sheet,uint16_t arg2)
   
   for (statSlot = 0; statSlot < 6; statSlot = statSlot + 1) {
     diceRoll = manage_rollDice('\x03','\x06');
-    randIdx = ovr_randBelow(4,0);
+    randIdx = randBelow(4,0);
     sheet->stats[statSlot] = diceRoll + (char)randIdx;
     if (0x11 < sheet->stats[statSlot]) {
       sheet->stats[statSlot] = 0x12;
@@ -322,9 +322,9 @@ void __cdecl16far manage_blitLabelRight(char far *text,int x)
 {
   int textW;                /* ovr_font_textWidth's result */
   
-  textW = ovr_font_textWidth((char *)text,(char *)CONCAT22(Font02.ofs,(*(uint16_t *)((uint8_t *)&(text) + 2))),Font02.seg,0,0);
+  textW = font_textWidth((char *)text,(char *)CONCAT22(Font02.ofs,(*(uint16_t *)((uint8_t *)&(text) + 2))),Font02.seg,0,0);
   TextBlitX = x - textW;
-  ovr_blitLabel((char *)text,(uint8_t *)CONCAT22(Font02.ofs,(*(uint16_t *)((uint8_t *)&(text) + 2))),Font02.seg,0xde,0x50);
+  blitLabel((char *)text,(uint8_t *)CONCAT22(Font02.ofs,(*(uint16_t *)((uint8_t *)&(text) + 2))),Font02.seg,0xde,0x50);
   return;
 }
 
@@ -340,9 +340,9 @@ void __cdecl16far manage_drawLabelEndingAt(char far *text,int x,uint16_t colour)
   int textW;                /* ovr_font_textWidth's result */
   undefined1 argA;          /* the caller's trailing byte */
   
-  textW = ovr_font_textWidth((char *)text,(char *)CONCAT22(Font02.ofs,(*(uint16_t *)((uint8_t *)&(text) + 2))),Font02.seg,0,0);
+  textW = font_textWidth((char *)text,(char *)CONCAT22(Font02.ofs,(*(uint16_t *)((uint8_t *)&(text) + 2))),Font02.seg,0,0);
   TextBlitX = x - textW;
-  ovr_blitLabel((char *)text,(uint8_t *)CONCAT22(Font02.ofs,(*(uint16_t *)((uint8_t *)&(text) + 2))),Font02.seg,0xde,
+  blitLabel((char *)text,(uint8_t *)CONCAT22(Font02.ofs,(*(uint16_t *)((uint8_t *)&(text) + 2))),Font02.seg,0xde,
                 CONCAT11(0x24,argA));
   return;
 }
@@ -393,12 +393,12 @@ void __cdecl16far manage_drawStatPanel(char_sheet_t far *sheet)
     for (statIndex = 0; statIndex < 6; statIndex = statIndex + 1) {
       TextBlitX = 0x15;
       TextBlitY = textY;
-      ovr_blitLabel((char *)((far_t *)GStatsLabels + statIndex)->ofs,
+      blitLabel((char *)((far_t *)GStatsLabels + statIndex)->ofs,
                     (uint8_t *)
                     CONCAT22(Font02.ofs,
                              (uint8_t *)*(uint16_t near *)((int)&GStatsLabels[0].seg + statIndex * 4)),
                     Font02.seg,0xde,0xde,0xe0);
-      ovr_stsprintf((char *)&msg,(char *)CONCAT22(0x4cd1,_SS),
+      stsprintf((char *)&msg,(char *)CONCAT22(0x4cd1,_SS),
                     (char *)(ulong)CONCAT12(sheet_00->stats[statIndex],0x2410),0x10);
       manage_blitLabelRight
                 ((char *)CONCAT13((char)((uint)_SS >> 8),CONCAT12((char)_SS,&msg)),0x31);
@@ -411,29 +411,29 @@ void __cdecl16far manage_drawStatPanel(char_sheet_t far *sheet)
     loByte = (undefined1)Font02.ofs;
     hiByte = (undefined1)(Font02.ofs >> 8);
     textPtr = manage_playerTitle(sheet_00);
-    textWidth = ovr_font_textWidth(textPtr,(char *)CONCAT13(hiByte,CONCAT12(loByte,dxOfs)),0,0,0);
+    textWidth = font_textWidth(textPtr,(char *)CONCAT13(hiByte,CONCAT12(loByte,dxOfs)),0,0,0);
     loByte = 0x50;
     attr = 0xde;
     xOffset = (char)(0x7d - textWidth);
     fontOfs = Font02.ofs;
     fontSegment = Font02.seg;
-    titleResult = ovr_ovc45_compute9((char *)&msg,(char *)CONCAT22(sheet_00,_SS),
+    titleResult = ovc45_compute9((char *)&msg,(char *)CONCAT22(sheet_00,_SS),
                                (char *)CONCAT22(Font02.ofs,sheetWord),Font02.seg,xOffset,xOffset,3);
     titleWord = manage_playerTitle(sheet_00);
-    textPtr = ovr_stsprintf(textBuf,(char *)CONCAT22(0x4cd4,_SS),
+    textPtr = stsprintf(textBuf,(char *)CONCAT22(0x4cd4,_SS),
                            (char *)CONCAT22(titleWord,(char *)0x26510),dxOfs);
-    ovr_blitLabel(textPtr,(uint8_t *)CONCAT22(fontOfs,dxOfs),fontSegment,attr,attr,loByte);
+    blitLabel(textPtr,(uint8_t *)CONCAT22(fontOfs,dxOfs),fontSegment,attr,attr,loByte);
   }
   if ((statMask & 4) != 0) {
     loByte = 0x50;
     attr = 0xde;
     fontOfs = Font02.ofs;
     fontSegment = Font02.seg;
-    textPtr = ovr_fmVsprintf("%s ",(char *)CONCAT22(*(uint16_t near *)((int)&GAlignmentsNames[0].seg +
+    textPtr = fmVsprintf("%s ",(char *)CONCAT22(*(uint16_t near *)((int)&GAlignmentsNames[0].seg +
                                                     (uint)sheet_00->alignment * 4),
                                                    (char *)((far_t *)GAlignmentsNames +
                                                            sheet_00->alignment)->ofs));
-    ovr_blitLabel(textPtr,(uint8_t *)CONCAT22(fontOfs,dxOfs),fontSegment,attr,attr,loByte);
+    blitLabel(textPtr,(uint8_t *)CONCAT22(fontOfs,dxOfs),fontSegment,attr,attr,loByte);
   }
   if ((statMask & 1) != 0) {
     loByte = 0x50;
@@ -442,26 +442,26 @@ void __cdecl16far manage_drawStatPanel(char_sheet_t far *sheet)
     dxOfs = (uint8_t *)((char *)0x26510);
     fontOfs = Font02.ofs;
     fontSegment = Font02.seg;
-    textPtr = ovr_fmVsprintf("%s",(char *)CONCAT22(*(uint16_t *)(classOfs + 0xed),
+    textPtr = fmVsprintf("%s",(char *)CONCAT22(*(uint16_t *)(classOfs + 0xed),
                                                   (char *)*(uint16_t *)(classOfs + 0xeb)));
-    ovr_blitLabel(textPtr,(uint8_t *)CONCAT22(fontOfs,dxOfs),fontSegment,attr,attr,loByte);
+    blitLabel(textPtr,(uint8_t *)CONCAT22(fontOfs,dxOfs),fontSegment,attr,attr,loByte);
   }
   TextBlitY = TextBlitY + 10;
   if (((statMask & 0x40) != 0) || (DebugVerbose != false)) {
     TextBlitX = 0x37;
-    ovr_blitLabel((char *)(char *)(dgroupStrings_4B6F + 0x173),(uint8_t *)CONCAT22(Font02.ofs,(char *)0x26510),
+    blitLabel((char *)(char *)(dgroupStrings_4B6F + 0x173),(uint8_t *)CONCAT22(Font02.ofs,(char *)0x26510),
                   Font02.seg,0xde,0xde,0xe0);
     loByte = 0x7d;
     hiByte = 0;
-    textPtr = ovr_stsprintf((char *)&msg,(char *)CONCAT22(0x4cd1,_SS),
+    textPtr = stsprintf((char *)&msg,(char *)CONCAT22(0x4cd1,_SS),
                            (char *)CONCAT13((char)((uint)sheet_00->population >> 8),
                                             CONCAT12((char)sheet_00->population,0x2410)));
     manage_blitLabelRight
               ((char *)CONCAT13((char)((uint)dxOfs >> 8),CONCAT12((char)dxOfs,textPtr)),
                CONCAT11(hiByte,loByte));
     TextBlitX = 0x82;
-    ovr_ovc22_textRingProt(sheet_00->charIndex);
-    ovr_blitLabel((char *)(char *)(dgroupStrings_4B6F + 0x17E),(uint8_t *)CONCAT22(Font02.ofs,(char *)0x26510),
+    ovc22_textRingProt(sheet_00->charIndex);
+    blitLabel((char *)(char *)(dgroupStrings_4B6F + 0x17E),(uint8_t *)CONCAT22(Font02.ofs,(char *)0x26510),
                   Font02.seg,0xde,0xde,0xe0);
     loByte = 0xdc;
     hiByte = 0;
@@ -471,7 +471,7 @@ void __cdecl16far manage_drawStatPanel(char_sheet_t far *sheet)
                CONCAT11(hiByte,loByte));
     TextBlitY = TextBlitY + 10;
     TextBlitX = 0x82;
-    ovr_blitLabel((char *)(char *)(dgroupStrings_4B6F + 0x189),(uint8_t *)CONCAT22(Font02.ofs,(char *)0x26510),
+    blitLabel((char *)(char *)(dgroupStrings_4B6F + 0x189),(uint8_t *)CONCAT22(Font02.ofs,(char *)0x26510),
                   Font02.seg,0xde,0xde,0xe0);
     loByte = 0xdc;
     hiByte = 0;
@@ -481,18 +481,18 @@ void __cdecl16far manage_drawStatPanel(char_sheet_t far *sheet)
                CONCAT11(hiByte,loByte));
     TextBlitY = TextBlitY + 10;
     TextBlitX = 0x37;
-    ovr_blitLabel((char *)"Housing",(uint8_t *)CONCAT22(Font02.ofs,(char *)0x26510),
+    blitLabel((char *)"Housing",(uint8_t *)CONCAT22(Font02.ofs,(char *)0x26510),
                   Font02.seg,0xde,0xde,0xe0);
     loByte = 0x7d;
     hiByte = 0;
-    textPtr = ovr_stsprintf((char *)&msg,(char *)CONCAT22(0x4cd1,_SS),
+    textPtr = stsprintf((char *)&msg,(char *)CONCAT22(0x4cd1,_SS),
                            (char *)CONCAT13((char)((uint)sheet_00->housing >> 8),
                                             CONCAT12((char)sheet_00->housing,0x2410)));
     manage_blitLabelRight
               ((char *)CONCAT13((char)((uint)dxOfs >> 8),CONCAT12((char)dxOfs,textPtr)),
                CONCAT11(hiByte,loByte));
     TextBlitX = 0x82;
-    ovr_blitLabel((char *)(char *)(dgroupStrings_4B6F + 0x19D),(uint8_t *)CONCAT22(Font02.ofs,(char *)0x26510),
+    blitLabel((char *)(char *)(dgroupStrings_4B6F + 0x19D),(uint8_t *)CONCAT22(Font02.ofs,(char *)0x26510),
                   Font02.seg,0xde,0xde,0xe0);
     loByte = 0xdc;
     hiByte = 0;
@@ -504,7 +504,7 @@ void __cdecl16far manage_drawStatPanel(char_sheet_t far *sheet)
     if (sheet_00->maxTrade != 0) {
       TextBlitX = 0x37;
       if (sheet_00->foodSold < 0) {
-        ovr_blitLabel((char *)(char *)(dgroupStrings_4B6F + 0x1B6),(uint8_t *)CONCAT22(Font02.ofs,(char *)0x26510),
+        blitLabel((char *)(char *)(dgroupStrings_4B6F + 0x1B6),(uint8_t *)CONCAT22(Font02.ofs,(char *)0x26510),
                       Font02.seg,0xde,0xde,0xe0);
         loByte = 0x7d;
         hiByte = 0;
@@ -516,7 +516,7 @@ void __cdecl16far manage_drawStatPanel(char_sheet_t far *sheet)
                    CONCAT11(hiByte,loByte));
       }
       else {
-        ovr_blitLabel((char *)(char *)(dgroupStrings_4B6F + 0x1AA),
+        blitLabel((char *)(char *)(dgroupStrings_4B6F + 0x1AA),
                       (uint8_t *)CONCAT22(Font02.ofs,(char *)0x26510),Font02.seg,0xde,0xde
                       ,0xe0);
         loByte = 0x7d;
@@ -529,7 +529,7 @@ void __cdecl16far manage_drawStatPanel(char_sheet_t far *sheet)
                    CONCAT11(hiByte,loByte));
       }
       TextBlitX = 0x82;
-      ovr_blitLabel((char *)(char *)(dgroupStrings_4B6F + 0x1C0),(uint8_t *)CONCAT22(Font02.ofs,(char *)0x26510),
+      blitLabel((char *)(char *)(dgroupStrings_4B6F + 0x1C0),(uint8_t *)CONCAT22(Font02.ofs,(char *)0x26510),
                     Font02.seg,0xde,0xde,0xe0);
       loByte = 0xdc;
       hiByte = 0;
@@ -540,7 +540,7 @@ void __cdecl16far manage_drawStatPanel(char_sheet_t far *sheet)
     }
     TextBlitY = TextBlitY + 0xf;
     TextBlitX = 0x37;
-    ovr_blitLabel((char *)"Income",(uint8_t *)CONCAT22(Font02.ofs,(char *)0x26510),
+    blitLabel((char *)"Income",(uint8_t *)CONCAT22(Font02.ofs,(char *)0x26510),
                   Font02.seg,0xde,0xde,0xe0);
     loByte = 0xdc;
     hiByte = 0;
@@ -552,7 +552,7 @@ void __cdecl16far manage_drawStatPanel(char_sheet_t far *sheet)
                CONCAT11(hiByte,loByte));
     TextBlitY = TextBlitY + 10;
     TextBlitX = 0x37;
-    ovr_blitLabel((char *)"Gold",(uint8_t *)CONCAT22(Font02.ofs,(char *)0x26510),
+    blitLabel((char *)"Gold",(uint8_t *)CONCAT22(Font02.ofs,(char *)0x26510),
                   Font02.seg,0xde,0xde,0xe0);
     loByte = 0xdc;
     hiByte = 0;
@@ -562,7 +562,7 @@ void __cdecl16far manage_drawStatPanel(char_sheet_t far *sheet)
                CONCAT11(hiByte,loByte));
     TextBlitY = TextBlitY + 10;
     TextBlitX = 0x37;
-    ovr_blitLabel((char *)(char *)(dgroupStrings_4B6F + 0x1D7),(uint8_t *)CONCAT22(Font02.ofs,(char *)0x26510),
+    blitLabel((char *)(char *)(dgroupStrings_4B6F + 0x1D7),(uint8_t *)CONCAT22(Font02.ofs,(char *)0x26510),
                   Font02.seg,0xde,0xde,0xe0);
     loByte = 0xdc;
     hiByte = 0;
@@ -572,18 +572,18 @@ void __cdecl16far manage_drawStatPanel(char_sheet_t far *sheet)
                CONCAT11(hiByte,loByte));
     TextBlitY = TextBlitY + 10;
     TextBlitX = 0x37;
-    ovr_blitLabel((char *)(char *)(dgroupStrings_4B6F + 0x1E5),(uint8_t *)CONCAT22(Font02.ofs,(char *)0x26510),
+    blitLabel((char *)(char *)(dgroupStrings_4B6F + 0x1E5),(uint8_t *)CONCAT22(Font02.ofs,(char *)0x26510),
                   Font02.seg,0xde,0xde,0xe0);
     loByte = 0xdc;
     hiByte = 0;
-    diffValue = ovr_ovc45_scaleTenth(sheet_00->charIndex,0,0);
+    diffValue = ovc45_scaleTenth(sheet_00->charIndex,0,0);
     textPtr = litoa10(textBuf,(long)CONCAT22(diffValue,_SS));
     manage_blitLabelRight
               ((char *)CONCAT13((char)((uint)signWord >> 8),CONCAT12((char)signWord,textPtr)),
                CONCAT11(hiByte,loByte));
     TextBlitY = TextBlitY + 10;
     TextBlitX = 0x37;
-    ovr_blitLabel((char *)(char *)(dgroupStrings_4B6F + 0x1F1),(uint8_t *)CONCAT22(Font02.ofs,(char *)0x26510),
+    blitLabel((char *)(char *)(dgroupStrings_4B6F + 0x1F1),(uint8_t *)CONCAT22(Font02.ofs,(char *)0x26510),
                   Font02.seg,0xde,0xde,0xe0);
     loByte = 0xdc;
     hiByte = 0;
@@ -599,19 +599,19 @@ void __cdecl16far manage_drawStatPanel(char_sheet_t far *sheet)
       manage_drawLabelEndingAt((char *)(dgroupStrings_4B6F + 0x208),0xdc,0xe0);
       TextBlitY = TextBlitY + 10;
       TextBlitX = 0x11;
-      ovr_blitLabel((char *)"Current",(uint8_t *)CONCAT22(Font02.ofs,(char *)0x26510),
+      blitLabel((char *)"Current",(uint8_t *)CONCAT22(Font02.ofs,(char *)0x26510),
                     Font02.seg,0xde,0xde,0xe0);
       loByte = 0x7d;
       hiByte = 0;
       leaderCount = manage_meanPopularity();
-      labelText = ovr_stsprintf((char *)&msg,(char *)CONCAT22(0x4d8b,_SS),
+      labelText = stsprintf((char *)&msg,(char *)CONCAT22(0x4d8b,_SS),
                              (char *)CONCAT13((char)(leaderCount >> 8),CONCAT12((char)leaderCount,0x2410)));
       manage_blitLabelRight
                 ((char *)CONCAT13((char)((uint)dsSegment >> 8),CONCAT12((char)dsSegment,labelText)),
                  CONCAT11(hiByte,loByte));
       loByte = 0xdc;
       hiByte = 0;
-      labelText = ovr_stsprintf((char *)&msg,(char *)CONCAT22(0x4cd1,_SS),
+      labelText = stsprintf((char *)&msg,(char *)CONCAT22(0x4cd1,_SS),
                              (char *)CONCAT13((char)((uint)GPromotableCount >> 8),
                                               CONCAT12((char)GPromotableCount,0x2410)));
       manage_blitLabelRight
@@ -619,20 +619,20 @@ void __cdecl16far manage_drawStatPanel(char_sheet_t far *sheet)
                  CONCAT11(hiByte,loByte));
       TextBlitY = TextBlitY + 10;
       TextBlitX = 0x11;
-      ovr_blitLabel((char *)(char *)(dgroupStrings_4B6F + 0x221),(uint8_t *)CONCAT22(Font02.ofs,(char *)0x26510),
+      blitLabel((char *)(char *)(dgroupStrings_4B6F + 0x221),(uint8_t *)CONCAT22(Font02.ofs,(char *)0x26510),
                     Font02.seg,0xde,0xde,0xe0);
       loByte = 0x7d;
       hiByte = 0;
-      difficulty = ovr_season_getDifficulty();
-      labelText = ovr_stsprintf((char *)&msg,(char *)CONCAT22(0x4d8b,_SS),
+      difficulty = season_getDifficulty();
+      labelText = stsprintf((char *)&msg,(char *)CONCAT22(0x4d8b,_SS),
                              (char *)(ulong)CONCAT12(difficulty,0x2410));
       manage_blitLabelRight
                 ((char *)CONCAT13((char)((uint)dsSegment >> 8),CONCAT12((char)dsSegment,labelText)),
                  CONCAT11(hiByte,loByte));
       loByte = 0xdc;
       hiByte = 0;
-      promotableCount = ovr_season_promotableThreshold();
-      labelText = ovr_stsprintf((char *)&msg,(char *)CONCAT22(0x4cd1,_SS),
+      promotableCount = season_promotableThreshold();
+      labelText = stsprintf((char *)&msg,(char *)CONCAT22(0x4cd1,_SS),
                              (char *)CONCAT13((char)((uint)promotableCount >> 8),CONCAT12((char)promotableCount,0x2410))
                             );
       manage_blitLabelRight
@@ -741,19 +741,19 @@ uint16_t __cdecl16far abilitiesDlg(char_sheet_t *sheet)
     if (itemCount == 1) {
       return CONCAT11((char)((uint)stat2Entry >> 8),1);
     }
-    ovr_drawString((char *)
+    drawString((char *)
                    (char *)(dgroupStrings_4B6F + 0x233)
                    ,0x2410,0x10);
     entries.seg = _SS;
     entries.ofs = (uint16_t)&menuItems;
-    inputResult = ovr_uiInputText(entries,(uint)itemCount,far_from_u32((uint32_t)(0x0)),0x0,0);
+    inputResult = uiInputText(entries,(uint)itemCount,far_from_u32((uint32_t)(0x0)),0x0,0);
     inputCode = (char)inputResult;
     if (inputCode == '\0') {
       return 0;
     }
     if (inputCode == '\x01') break;
     statChoices[0] = statChoices[((uint)inputResult & 0xff) - 1];
-    ovr_drawString((char *)(char *)(dgroupStrings_4B6F + 0x299),0x2410,0x10);
+    drawString((char *)(char *)(dgroupStrings_4B6F + 0x299),0x2410,0x10);
     _fsetmem(MK_FP(_SS,&menuItems),0x10,0);
     entrySegs[0] = 0x2410;
     menuItems = 0x4e3a;
@@ -770,7 +770,7 @@ uint16_t __cdecl16far abilitiesDlg(char_sheet_t *sheet)
     }
     entries_00.seg = _SS;
     entries_00.ofs = (uint16_t)&menuItems;
-    inputResult = ovr_uiInputText(entries_00,(uint)itemCount,far_from_u32((uint32_t)(0x0)),0x0,0);
+    inputResult = uiInputText(entries_00,(uint)itemCount,far_from_u32((uint32_t)(0x0)),0x0,0);
     inputCode = (char)inputResult;
     if (inputCode == '\0') {
       return 0;
@@ -807,8 +807,8 @@ uint16_t __cdecl16far alignmentDlg(char_sheet_t *sheet)
   (*(uint8_t *)((uint8_t *)&(dst.seg) + 1)) = (char)(_SS >> 8);
   memcpy((char *)(dst).ofs, (char *)(far_from_u32((uint32_t)(0x24104a03))).ofs, (8));
   do {
-    ovr_drawString((char *)"Select an alignment.",0x2410,0x10);
-    inputResult = ovr_uiInputText(far_from_u32((uint32_t)(0x24104927)),3,far_from_u32((uint32_t)(0x0)),0x0,0);
+    drawString((char *)"Select an alignment.",0x2410,0x10);
+    inputResult = uiInputText(far_from_u32((uint32_t)(0x24104927)),3,far_from_u32((uint32_t)(0x0)),0x0,0);
     choice = (uint)inputResult & 0xff;
     if (choice == 0) {
       return 0;
@@ -821,10 +821,10 @@ uint16_t __cdecl16far alignmentDlg(char_sheet_t *sheet)
       return 1;
     }
     widths = *(uint16_t near *)((int)&GAlignmentString.seg + choice * 4);
-    ovr_drawString((char *)((far_t *)&GAlignmentString + choice)->ofs,widths,(char)widths);
+    drawString((char *)((far_t *)&GAlignmentString + choice)->ofs,widths,(char)widths);
     entries.seg = _SS;
     entries.ofs = (uint16_t)&inputBuf;
-    inputResult = ovr_uiInputText(entries,2,far_from_u32((uint32_t)(0x0)),0x0,0);
+    inputResult = uiInputText(entries,2,far_from_u32((uint32_t)(0x0)),0x0,0);
     if (((uint)inputResult & 0xff) == 0) {
       return 0;
     }
@@ -843,8 +843,8 @@ bool __cdecl16far uiPickGender(char_sheet_t *sheet)
   bool gotInput;            /* whether the input was non-empty */
   char gender;
   
-  ovr_drawString((char *)(char *)(dgroupStrings_4FB1 + 0x0),0x2410,0);
-  inputStr = ovr_uiInputText(far_from_u32((uint32_t)(0x24104933)),2,far_from_u32((uint32_t)(0x0)),0x0,0);
+  drawString((char *)(char *)(dgroupStrings_4FB1 + 0x0),0x2410,0);
+  inputStr = uiInputText(far_from_u32((uint32_t)(0x24104933)),2,far_from_u32((uint32_t)(0x0)),0x0,0);
   gotInput = ((uint)inputStr & 0xff) != 0;
   if (gotInput) {
     gender = (char)inputStr;
@@ -915,7 +915,7 @@ void __cdecl16far manage_rollHitPoints(char_sheet_t *sheet)
   memcpy((char *)(dst).ofs, (char *)(far_from_u32((uint32_t)(0x24104a0b))).ofs, (7));
   total = 0;
   for (i = 0; sh = (char_sheet_t *)sheet, i < (int)(uint)sh->race; i = i + 1) {
-    roll = ovr_randBelow((uint)(&classLimits)[sh->cls],0);
+    roll = randBelow((uint)(&classLimits)[sh->cls],0);
     rollLo = roll & 0xff;
     conBonus = manage_abilityModifier(sh->stats[4]);
     addend = rollLo + (int)conBonus + 1;
@@ -997,8 +997,8 @@ char_sheet_t * __cdecl16far chargen(void)
   dst.ofs = (uint16_t)&keepDiscard;
   (*(uint8_t *)((uint8_t *)&(dst.seg) + 1)) = (char)((uint)_SS >> 8);
   memcpy((char *)(dst).ofs, (char *)(far_from_u32((uint32_t)(0x24104a16))).ofs, (8));
-  ovr_fmFreeAudio(1);
-  ovr_ovc13_redrawPanelCells();
+  fmFreeAudio(1);
+  ovc13_redrawPanelCells();
   sheet = stshAlloc(0xae);
   sheetSeg = dxSeg;
   do {
@@ -1060,11 +1060,11 @@ char_sheet_t * __cdecl16far chargen(void)
           itemSegs[entryIdx * 2] = GUnitDescriptions[6].seg;
           *(uint16_t *)(&menuItems + entryIdx * 4) = GUnitDescriptions[6].ofs;
         }
-        ovr_drawString((char *)"Reroll ability scores, or select the character\'s class.",0x2410,
+        drawString((char *)"Reroll ability scores, or select the character\'s class.",0x2410,
                        0x10);
         entries.seg = (uint16_t)_SS;
         entries.ofs = (uint16_t)&menuItems;
-        textInput = ovr_uiInputText(entries,9,far_from_u32((uint32_t)(0x0)),0x0,0);
+        textInput = uiInputText(entries,9,far_from_u32((uint32_t)(0x0)),0x0,0);
         choice = (uint)textInput & 0xff;
         if (choice != 0) {
           choice = (uint)(char)(&stk_ff61)[choice];
@@ -1128,30 +1128,30 @@ L_chargen_1661:
         if (genderPicked) {
           do {
             manage_blitTalkWindow();
-            ovr_drawString((char *)"Select the character\'s name.",0x2410,0x10);
-            while (inputText = ovr_uiReadString((char *)0x0,0,6,(char *)0x0,0,0), widSeg = widths,
+            drawString((char *)"Select the character\'s name.",0x2410,0x10);
+            while (inputText = uiReadString((char *)0x0,0,6,(char *)0x0,0,0), widSeg = widths,
                   inputText == (char *)0x0 && widths == 0) {
               if (inputCancelled != '\0') {
                 if (UserWantsExit == '\0') goto L_chargen_1661;
                 goto L_chargen_17B2;
               }
               manage_blitTalkWindow();
-              ovr_drawString((char *)"Please type your character\'s name. Esc go back.",0x2410,0x10)
+              drawString((char *)"Please type your character\'s name. Esc go back.",0x2410,0x10)
               ;
             }
-            ovr_drawString((char *)0x28c75,0x2410,0x10);
+            drawString((char *)0x28c75,0x2410,0x10);
             strncpy((char *)((char *)CONCAT22(sheetSeg,sheet)), (char *)((char *)CONCAT22(widSeg,inputText)), (0x27));
             (*(uint8_t *)((uint8_t *)&(handle.seg))) = (char)widSeg;
             handle.ofs = (uint16_t)inputText;
             (*(uint8_t *)((uint8_t *)&(handle.seg) + 1)) = (char)(widSeg >> 8);
-            ovr_stshFree(handle);
-            statusText = ovr_stsprintf(msg,(char *)CONCAT22(0x505a,_SS),
+            stshFree(handle);
+            statusText = stsprintf(msg,(char *)CONCAT22(0x505a,_SS),
                                    (char *)CONCAT22(sheet,(char *)0x26510),
                                    (char)sheetSeg);
-            ovr_drawString(statusText,widths,(char)widths);
+            drawString(statusText,widths,(char)widths);
             entries_00.seg = (uint16_t)_SS;
             entries_00.ofs = (uint16_t)&keepDiscard;
-            textInput = ovr_uiInputText(entries_00,2,far_from_u32((uint32_t)(0x0)),0x0,0);
+            textInput = uiInputText(entries_00,2,far_from_u32((uint32_t)(0x0)),0x0,0);
             choice = (uint)textInput & 0xff;
             if (choice != 0) {
               if (choice != 2) {
@@ -1178,7 +1178,7 @@ L_chargen_17B2:
   (*(uint8_t *)((uint8_t *)&(handle_00.seg))) = (char)sheetSeg;
   handle_00.ofs = (uint16_t)sheet;
   (*(uint8_t *)((uint8_t *)&(handle_00.seg) + 1)) = (char)(sheetSeg >> 8);
-  ovr_stshFree(handle_00);
+  stshFree(handle_00);
   return (char_sheet_t *)0x0;
 }
 
@@ -1192,17 +1192,17 @@ L_chargen_17B2:
 void __cdecl16far manage_showSettlementScreen(uint8_t partySlot)
 
 {
-  ovr_attact_refreshAgentState();
-  ovr_draw_freeRingBuffers();
-  ovr_stop_audio();
+  attact_refreshAgentState();
+  draw_freeRingBuffers();
+  stop_audio();
   CurMusicType = 0xff;
   savedMenuItem = GMenuItem;
   MenuModeSaved = MenuMode;
   TextBlitDstSeg = 0xa000;
   manage_settlementScreen(partySlot);
   if (Cancelled == '\0') {
-    ovr_stats_openCastlePanel();
-    ovr_ovc41_closeMenu();
+    stats_openCastlePanel();
+    ovc41_closeMenu();
   }
   return;
 }
@@ -1232,10 +1232,10 @@ void __cdecl16far manage_textHalflingCastle(void)
   memcpy((char *)(dst).ofs, (char *)(far_from_u32((uint32_t)(0x24104a1e))).ofs, (8));
   gfx.seg = FontHandle.seg;
   gfx.ofs = FontHandle.ofs;
-  ovr_blitLoadRleGfx(gfx,far_from_u32((uint32_t)(0xa000c31d)),0);
-  ovr_attact_refreshAgentState();
-  ovr_draw_freeRingBuffers();
-  ovr_stop_audio();
+  blitLoadRleGfx(gfx,far_from_u32((uint32_t)(0xa000c31d)),0);
+  attact_refreshAgentState();
+  draw_freeRingBuffers();
+  stop_audio();
   CurMusicType = 0xff;
   savedMenuItem = GMenuItem;
   MenuModeSaved = MenuMode;
@@ -1250,21 +1250,21 @@ void __cdecl16far manage_textHalflingCastle(void)
         GCharLevelsInc = '\0';
       }
       manage_settlementScreen((byte)leaderIdx);
-      ovr_stats_openCastlePanel();
-      ovr_ovc41_closeMenu();
+      stats_openCastlePanel();
+      ovc41_closeMenu();
       return;
     }
   }
-  ovr_stats_drawStatsPanel();
+  stats_drawStatsPanel();
   if (PartyCount == 0) {
     if (PartySize <= CurPartySlot) {
-      ovr_ovc41_closeMenu();
+      ovc41_closeMenu();
       return;
     }
     newLeader = chargen();
     if (newLeader == (char_sheet_t *)0x0 && sheetSeg == 0) {
-      ovr_stats_openCastlePanel();
-      ovr_ovc41_closeMenu();
+      stats_openCastlePanel();
+      ovc41_closeMenu();
       return;
     }
     leaderIdx = 0;
@@ -1276,12 +1276,12 @@ void __cdecl16far manage_textHalflingCastle(void)
       PartyCount = (byte)leaderIdx + 1;
       handle.ofs = far_ofs_u32(GLeaderSheets[PartyCount - 1]);
       handle.seg = (uint16_t)SEG_OF(GLeaderSheets[PartyCount - 1]);
-      ovr_stshFree(handle);
+      stshFree(handle);
     }
     else {
       if (0x4f < GLeaderCount) {
                     /* WARNING: Subroutine does not return */
-        ovr_stExit(0x1d);
+        stExit(0x1d);
       }
       PartyCount = GLeaderCount + 1;
       GLeaderCount = PartyCount;
@@ -1304,27 +1304,27 @@ void __cdecl16far manage_textHalflingCastle(void)
     manage_drawStatPanel((char_sheet_t far *)
                        CONCAT13((char)((uint)sheetSeg >> 8),CONCAT12((char)sheetSeg,newLeader)));
   }
-  sayText = ovr_fmVsprintf((char *)(dgroupStrings_5063 + 0xF),
+  sayText = fmVsprintf((char *)(dgroupStrings_5063 + 0xF),
                           (char *)CONCAT13((char)((uint)sheetSeg >> 8),
                                            CONCAT12((char)sheetSeg,newLeader)));
-  ovr_drawString(sayText,(uint16_t)widths,(char)widths);
+  drawString(sayText,(uint16_t)widths,(char)widths);
   entries.seg = _SS;
   entries.ofs = (uint16_t)&inputBuf;
-  inputText = ovr_uiInputText(entries,2,far_from_u32((uint32_t)(0x0)),0x0,0);
+  inputText = uiInputText(entries,2,far_from_u32((uint32_t)(0x0)),0x0,0);
   inputResult = (uint)inputText & 0xff;
   if (inputResult == 1) {
     leaderIdx = PartyCount - 1;
     if (CurPartySlot == 1) {
-      ovr_ovc18_checkFortressPlacement('\x02');
+      ovc18_checkFortressPlacement('\x02');
     }
     else {
-      ovr_ovc18_checkFortressPlacement('\x01');
+      ovc18_checkFortressPlacement('\x01');
     }
-    ovr_ovc41_closeMenu();
+    ovc41_closeMenu();
   }
   else {
-    ovr_stats_openCastlePanel();
-    ovr_ovc41_closeMenu();
+    stats_openCastlePanel();
+    ovc41_closeMenu();
   }
   return;
 }
@@ -1419,9 +1419,9 @@ void __cdecl16far manage_settlementScreen(byte partyIndex)
   byte sel;
   byte n;
 
-  ovr_stshAlloc();
+  stshAlloc();
   popularity = manage_meanPopularity();
-  ovr_ovc41_closeMenu();
+  ovc41_closeMenu();
   Seed_2000_d1da = GfxRndSeed;
   Seed_2000_d1d8 = GfxRndSeed2;
   firstPass = 0;
@@ -1441,7 +1441,7 @@ void __cdecl16far manage_settlementScreen(byte partyIndex)
     }
     partyFilter = partyIndex;
     unitTypeFilter = 0xfe;
-    ovr_stshAlloc();
+    stshAlloc();
     unitTypeFilter = 0xff;
     partyFilter = 0xff;
     manage_drawStatPanel(sheet);
@@ -1450,11 +1450,11 @@ void __cdecl16far manage_settlementScreen(byte partyIndex)
     if (titleKept == 0) {
       if (found == partyIndex) {
         if (GHighScoreSaved == 0) {
-          ovr_stsprintf((char far *)MK_FP(_SS,title),(char far *)MK_FP(_DS,(char *)(dgroupStrings_5063 + 0x1E)),
+          stsprintf((char far *)MK_FP(_SS,title),(char far *)MK_FP(_DS,(char *)(dgroupStrings_5063 + 0x1E)),
                         (uint16_t)(GYear + 1),RankReqMsgPtrs[sheet->alignment]);
         }
         else {
-          ovr_stsprintf((char far *)MK_FP(_SS,title),
+          stsprintf((char far *)MK_FP(_SS,title),
                         (char far *)MK_FP(_DS,(char *)(dgroupStrings_5063 + 0x2A)),
                         (uint16_t)(GYear + 1),
                         (char far *)MK_FP(menuHighlightTable[sheet->alignment].seg,
@@ -1541,7 +1541,7 @@ void __cdecl16far manage_settlementScreen(byte partyIndex)
 
     /* one-shot sound selection on the first draw */
     if ((sheet->faction == 0) && (firstPass == 0)) {
-      if ((uint8_t)ovr_season_getDifficulty() <= popularity) {
+      if ((uint8_t)season_getDifficulty() <= popularity) {
         SfxPending = 0x41;
       }
       else if (popularity <= 0x1e) {
@@ -1554,7 +1554,7 @@ void __cdecl16far manage_settlementScreen(byte partyIndex)
       firstPass = 1;
     }
 
-    sel = ovr_uiInputText(items,n,(char far *)MK_FP(_SS,title),0);
+    sel = uiInputText(items,n,(char far *)MK_FP(_SS,title),0);
     if (sel != 0) {
       sel = codes[sel - 1];
     }
@@ -1596,14 +1596,14 @@ void __cdecl16far manage_settlementScreen(byte partyIndex)
     case 6:
       sheet->flags5d = (byte)(sheet->flags5d ^ 2);
       if ((sheet->flags5d & 2) == 0) {
-        ovr_stsprintf((char far *)MK_FP(_SS,title),
+        stsprintf((char far *)MK_FP(_SS,title),
                       (char far *)MK_FP(_DS,(char *)(dgroupStrings_5063 + 0x9D)),
-                      ovr_ovc15_capitalize((char far *)MK_FP(_SS,nameBuf),sheet));
+                      ovc15_capitalize((char far *)MK_FP(_SS,nameBuf),sheet));
       }
       else {
-        ovr_stsprintf((char far *)MK_FP(_SS,title),
+        stsprintf((char far *)MK_FP(_SS,title),
                       (char far *)MK_FP(_DS,(char *)(dgroupStrings_5063 + 0xC4)),
-                      ovr_ovc15_capitalize((char far *)MK_FP(_SS,nameBuf),sheet));
+                      ovc15_capitalize((char far *)MK_FP(_SS,nameBuf),sheet));
       }
       titleKept = 1;
       redraw = 1;
@@ -1622,8 +1622,8 @@ void __cdecl16far manage_settlementScreen(byte partyIndex)
   if (Cancelled == 0) {
     GfxRndSeed = Seed_2000_d1da;
     GfxRndSeed2 = Seed_2000_d1d8;
-    ovr_stshAlloc();
-    ovr_stop_audio();
+    stshAlloc();
+    stop_audio();
   }
 }
 
@@ -2101,11 +2101,11 @@ L_menuLoop:
   else {
     gfx.seg = talkwin9Cut1Seg;
     gfx.ofs = talkwin9Cut1Ofs;
-  ovr_blitGfxRect(gfx,(uint16_t)0,(uint16_t)0,(brect_t far *)MK_FP(0x280,0x44a),0x10,0);
+  blitGfxRect(gfx,(uint16_t)0,(uint16_t)0,(brect_t far *)MK_FP(0x280,0x44a),0x10,0);
   }
   TextBlitY = 0xc;
   TextBlitX = 0x11;
-  if (partyArg == -1) { ovr_blitLabel((char far *)(char *)(dgroupStrings_5063 + 0x230),(byte far *)MK_FP(Font02.seg,Font02.ofs),0xde,0x50);
+  if (partyArg == -1) { blitLabel((char far *)(char *)(dgroupStrings_5063 + 0x230),(byte far *)MK_FP(Font02.seg,Font02.ofs),0xde,0x50);
   }
   else {
     sheetSlot = (uint16_t *)((uint)partyArg * 4);
@@ -2117,14 +2117,14 @@ L_menuLoop:
     fontSegLo = (undefined1)Font02.seg;
     fontSegHi = (undefined1)(Font02.seg >> 8);
     fontOfs = Font02.ofs;
-  apNameText = (char far *)ovr_ovc45_compute9((char far *)MK_FP(_SS,apNum),(char far *)MK_FP(apNameSeg,apNameOfs),(char far *)MK_FP(Font02.seg,Font02.ofs),0x69,3);
+  apNameText = (char far *)ovc45_compute9((char far *)MK_FP(_SS,apNum),(char far *)MK_FP(apNameSeg,apNameOfs),(char far *)MK_FP(Font02.seg,Font02.ofs),0x69,3);
   pvVar3 = manage_playerTitle((char_sheet_t far *)MK_FP(apNameSeg,apNameOfs));
-  numText = ovr_stsprintf((char far *)MK_FP(_SS,apMsg),(char far *)MK_FP(_DS,0x52a1),(char far *)pvVar3,apNameText);
-  ovr_blitLabel((char far *)numText,(byte far *)MK_FP(Font02.seg,Font02.ofs),0xde,0x50);
+  numText = stsprintf((char far *)MK_FP(_SS,apMsg),(char far *)MK_FP(_DS,0x52a1),(char far *)pvVar3,apNameText);
+  blitLabel((char far *)numText,(byte far *)MK_FP(Font02.seg,Font02.ofs),0xde,0x50);
   }
   TextBlitY = TextBlitY + 0xc;
   TextBlitX = 0x11;
-  ovr_blitLabel((char far *)(char *)(dgroupStrings_5063 + 0x25A),(byte far *)MK_FP(Font02.seg,Font02.ofs),0xde,0xe0);
+  blitLabel((char far *)(char *)(dgroupStrings_5063 + 0x25A),(byte far *)MK_FP(Font02.seg,Font02.ofs),0xde,0xe0);
   manage_drawLabelEndingAt("Total",100,0xe0);
   manage_drawLabelEndingAt("Level 1",0x8c,0xe0);
   manage_drawLabelEndingAt("Level 2",0xb4,0xe0);
@@ -2145,7 +2145,7 @@ L_menuLoop:
     if (row + sectBase < 0x1e) {
       TextBlitX = 0x11;
       recOfs = (row + sectBase) * 6;
-  ovr_blitLabel((char far *)MK_FP(GStructures[row + sectBase].name.seg,GStructures[row + sectBase].name.ofs),(byte far *)MK_FP(Font02.seg,Font02.ofs),0xde,0xe0);
+  blitLabel((char far *)MK_FP(GStructures[row + sectBase].name.seg,GStructures[row + sectBase].name.ofs),(byte far *)MK_FP(Font02.seg,Font02.ofs),0xde,0xe0);
   statValue = manage_structureStat(partyArg,GStructures[row + sectBase].type,(int far *)&apLvl1Value,(int far *)&apLvl2Value,(int far *)&apUnitTotal,(int far *)&apLvl3Value,(int far *)&apLvl1Shown,(int far *)&apLvl2Shown,(int far *)&apLvl3Shown);
       apUnitCount = (uint16_t)statValue;
       apUnitTotal = statValue;
@@ -2157,7 +2157,7 @@ L_menuLoop:
       }
       else {
         statValue = 100;
-  numText = ovr_stsprintf((char far *)MK_FP(_SS,apMsg),(char far *)MK_FP(_DS,0x52e5),apUnitCount,(uint16_t)apUnitCount);
+  numText = stsprintf((char far *)MK_FP(_SS,apMsg),(char far *)MK_FP(_DS,0x52e5),apUnitCount,(uint16_t)apUnitCount);
         manage_blitLabelRight(numText,statValue);
       }
       lVar1 = (long)((row + sectBase) * 6);
@@ -2170,7 +2170,7 @@ L_menuLoop:
         }
         else {
           statValue = 0x8c;
-  numText = ovr_stsprintf((char far *)MK_FP(_SS,apMsg),(char far *)MK_FP(_DS,0x52e5),apUnitCount,(uint16_t)apUnitCount);
+  numText = stsprintf((char far *)MK_FP(_SS,apMsg),(char far *)MK_FP(_DS,0x52e5),apUnitCount,(uint16_t)apUnitCount);
           manage_blitLabelRight(numText,statValue);
         }
         if (apLvl2Shown == 0) {
@@ -2181,7 +2181,7 @@ L_menuLoop:
         }
         else {
           statValue = 0xb4;
-  numText = ovr_stsprintf((char far *)MK_FP(_SS,apMsg),(char far *)MK_FP(_DS,0x52e5),apUnitCount,(uint16_t)apUnitCount);
+  numText = stsprintf((char far *)MK_FP(_SS,apMsg),(char far *)MK_FP(_DS,0x52e5),apUnitCount,(uint16_t)apUnitCount);
           manage_blitLabelRight(numText,statValue);
         }
         if (apLvl3Shown == 0) {
@@ -2192,7 +2192,7 @@ L_menuLoop:
         }
         else {
           statValue = 0xdc;
-  numText = ovr_stsprintf((char far *)MK_FP(_SS,apMsg),(char far *)MK_FP(_DS,0x52e5),apUnitCount,(uint16_t)apUnitCount);
+  numText = stsprintf((char far *)MK_FP(_SS,apMsg),(char far *)MK_FP(_DS,0x52e5),apUnitCount,(uint16_t)apUnitCount);
           manage_blitLabelRight(numText,statValue);
         }
       }
@@ -2214,7 +2214,7 @@ L_menuTail:
   (*(uint8_t *)((uint8_t *)&(entries.seg))) = (char)_SS;
   entries.ofs = (uint16_t)apList;
   (*(uint8_t *)((uint8_t *)&(entries.seg) + 1)) = (char)((uint)_SS >> 8);
-  inputCode = ovr_ovc28_choosePagedEntry(entries,0x23,(uint16_t)0,0,(uint8_t far *)&apFlag);
+  inputCode = ovc28_choosePagedEntry(entries,0x23,(uint16_t)0,0,(uint8_t far *)&apFlag);
   *(undefined1 *)((int)&apSel) = (char)inputCode;
   keyboardInputMode = 0;
   if (((apSel != '\0') && (apSel != '\x01')) &&
@@ -2268,7 +2268,7 @@ int owner;
     if (row + sectBase < 0x1e) {
       TextBlitX = 0x11;
       nameOfs = (row + sectBase) * 6;
-      ovr_blitLabel((char *)*(uint16_t near *)((int)&GStructures[0].name + nameOfs),
+      blitLabel((char *)*(uint16_t near *)((int)&GStructures[0].name + nameOfs),
                     (uint8_t *)
                     CONCAT22(Font02.ofs,
                              (uint8_t *)*(uint16_t near *)((int)&GStructures[0].name + 2 + nameOfs)),
@@ -2291,7 +2291,7 @@ int owner;
         manage_blitLabelRight((char *)CONCAT13(segHi,CONCAT12(segLo,numText)),100);
       }
       else {
-        numText = ovr_stsprintf((char *)(bpArg + -0xb6),(char *)CONCAT22(0x52e5,_SS),
+        numText = stsprintf((char *)(bpArg + -0xb6),(char *)CONCAT22(0x52e5,_SS),
                                (char *)CONCAT22(*(uint16_t *)
                                                  ((char *)init_textFilename + bpArg),
                                                 (char *)0x26510));
@@ -2309,7 +2309,7 @@ int owner;
           manage_blitLabelRight((char *)CONCAT13(segHi,CONCAT12(segLo,numText)),0x8c);
         }
         else {
-          numText = ovr_stsprintf((char *)(bpArg + -0xb6),(char *)CONCAT22(0x52e5,_SS),
+          numText = stsprintf((char *)(bpArg + -0xb6),(char *)CONCAT22(0x52e5,_SS),
                                  (char *)CONCAT22(*(uint16_t *)(bpArg + -6),
                                                   (char *)0x26510));
           segLo = (undefined1)valueSeg;
@@ -2323,7 +2323,7 @@ int owner;
           manage_blitLabelRight((char *)CONCAT13(segHi,CONCAT12(segLo,numText)),0xb4);
         }
         else {
-          numText = ovr_stsprintf((char *)(bpArg + -0xb6),(char *)CONCAT22(0x52e5,_SS),
+          numText = stsprintf((char *)(bpArg + -0xb6),(char *)CONCAT22(0x52e5,_SS),
                                  (char *)CONCAT22(*(uint16_t *)(bpArg + -8),
                                                   (char *)0x26510));
           segLo = (undefined1)valueSeg;
@@ -2337,7 +2337,7 @@ int owner;
           manage_blitLabelRight((char *)CONCAT13(segHi,CONCAT12(segLo,numText)),0xdc);
         }
         else {
-          numText = ovr_stsprintf((char *)(bpArg + -0xb6),(char *)CONCAT22(0x52e5,_SS),
+          numText = stsprintf((char *)(bpArg + -0xb6),(char *)CONCAT22(0x52e5,_SS),
                                  (char *)CONCAT22(*(uint16_t *)(bpArg + -10),
                                                   (char *)0x26510));
           segLo = (undefined1)valueSeg;
@@ -2351,7 +2351,7 @@ int owner;
   CurSfxType3 = 0x3c;
   entries.seg = (uint16_t)_SS;
   entries.ofs = bpArg - 0x142;
-  valueSeg = ovr_ovc28_choosePagedEntry(entries,0x23,far_from_u32((uint32_t)(0x0)),0,0,0);
+  valueSeg = ovc28_choosePagedEntry(entries,0x23,far_from_u32((uint32_t)(0x0)),0,0,0);
   *(undefined1 *)(bpArg + -0x15) = (char)valueSeg;
   keyboardInputMode = 0;
   if (((*(char *)(bpArg + -0x15) != '\0') && (*(char *)(bpArg + -0x15) != '\x01')) &&
@@ -2387,7 +2387,7 @@ uint16_t __cdecl16far manage_sfxTypeMenu()
   CurSfxType3 = 0x3c;
   entries.seg = _SS;
   entries.ofs = bpArg - 0x142;
-  inputRes = ovr_ovc28_choosePagedEntry(entries,0x23,far_from_u32((uint32_t)(0x0)),(uint8_t *)(bpArg + -0x16),0,0);
+  inputRes = ovc28_choosePagedEntry(entries,0x23,far_from_u32((uint32_t)(0x0)),(uint8_t *)(bpArg + -0x16),0,0);
   *(undefined1 *)(bpArg + -0x15) = (char)inputRes;
   keyboardInputMode = 0;
   if (((*(char *)(bpArg + -0x15) != '\0') && (*(char *)(bpArg + -0x15) != '\x01')) &&
@@ -2427,31 +2427,31 @@ void __cdecl16far manage_highlightStructures(uint8_t partyIndex,int structType)
   Highlight1 = (undefined1)structType;
   Highlight1 = partyIndex;
   if (ScreenMode != '\0') {
-    ovr_stats_openCastlePanel();
+    stats_openCastlePanel();
   }
   savedSeed2 = GfxRndSeed;
   savedSeed = GfxRndSeed2;
   GfxRndSeed = Seed_2000_d1da;
   GfxRndSeed2 = Seed_2000_d1d8;
-  ovr_ovc13_drawTerrainPanel();
+  ovc13_drawTerrainPanel();
   GfxRndSeed = savedSeed2;
   GfxRndSeed2 = savedSeed;
   Highlight1 = 0xff;
   Highlight1 = 0xff;
   if (structType == 0xfe) {
     if (partyIndex == 0xff) {
-      ovr_say((char *)(char *)(dgroupStrings_5063 + 0x33E),
+      say((char *)(char *)(dgroupStrings_5063 + 0x33E),
               0x2410);
     }
     else {
       seedArg = savedSeed;
-      className = ovr_ovc22_className(partyIndex,0);
+      className = ovc22_className(partyIndex,0);
       saySeg = _DS;
-      sayText = ovr_stsprintf(msg,(char *)CONCAT22(0x535b,_SS),
+      sayText = stsprintf(msg,(char *)CONCAT22(0x535b,_SS),
                              (char *)CONCAT22(*(uint16_t *)((uint)partyIndex * 4),
                                               (char *)0x26510),
                              ((uint16_t *)((uint)partyIndex * 4))[1],className,seedArg);
-      ovr_say(sayText,saySeg);
+      say(sayText,saySeg);
     }
   }
   else {
@@ -2466,23 +2466,23 @@ void __cdecl16far manage_highlightStructures(uint8_t partyIndex,int structType)
       if (partyIndex == 0xff) {
         strSeg = (uint16_t)((ulong)((long)structIdx * 6) >> 0x10);
         nameOfs = (int)((long)nameOfs * 6);
-        sayText = ovr_stsprintf(msg,(char *)CONCAT22(0x5323,_SS),
+        sayText = stsprintf(msg,(char *)CONCAT22(0x5323,_SS),
                                (char *)CONCAT22(*(uint16_t near *)((int)&GStructures[0].name + nameOfs),
                                                 (char *)0x26510),
                                *(uint16_t near *)((int)&GStructures[0].name + 2 + nameOfs));
-        ovr_say(sayText,strSeg);
+        say(sayText,strSeg);
       }
       else {
-        className = ovr_ovc22_className(partyIndex,0);
+        className = ovc22_className(partyIndex,0);
         saySeg = (uint16_t)((ulong)((long)structIdx * 6) >> 0x10);
         nameOfs = (int)((long)nameOfs * 6);
-        sayText = ovr_stsprintf(msg,(char *)CONCAT22(0x52ed,_SS),
+        sayText = stsprintf(msg,(char *)CONCAT22(0x52ed,_SS),
                                (char *)CONCAT22(*(uint16_t near *)((int)&GStructures[0].name + nameOfs),
                                                 (char *)0x26510),
                                *(uint16_t near *)((int)&GStructures[0].name + 2 + nameOfs),
                                *(uint16_t *)((uint)partyIndex * 4),
                                ((uint16_t *)((uint)partyIndex * 4))[1],className,strSeg);
-        ovr_say(sayText,saySeg);
+        say(sayText,saySeg);
       }
     }
   }
@@ -2565,32 +2565,32 @@ char * __cdecl16far manage_textTotalPopulation(byte charIndex)
       TextBlitY = 0xc;
       TextBlitX = 0x11;
       if (charIndex == 0xff) {
-        ovr_blitLabel((char far *)MK_FP(_DS,(uint16_t)(char *)(dgroupStrings_5063 + 0x495)),
+        blitLabel((char far *)MK_FP(_DS,(uint16_t)(char *)(dgroupStrings_5063 + 0x495)),
                       (byte far *)MK_FP(Font02.seg,Font02.ofs),0xde,0x50);
       }
       else {
         sheetPtr = GLeaderSheets[charIndex];
-        ovr_stsprintf((char far *)MK_FP(_SS,textBuf),
+        stsprintf((char far *)MK_FP(_SS,textBuf),
                       (char far *)MK_FP(_DS,(uint16_t)(char *)(dgroupStrings_5063 + 0x4A7)),
                       (char far *)MK_FP(GUnitDescriptions[cls].seg,GUnitDescriptions[cls].ofs),
                       (char far *)MK_FP(_DS,(uint16_t)manage_playerTitle(sheetPtr)),
-                      (char far *)ovr_ovc45_compute9((char far *)MK_FP(_SS,bandBuf),
+                      (char far *)ovc45_compute9((char far *)MK_FP(_SS,bandBuf),
                                                     (char far *)sheetPtr,
                                                     (char far *)MK_FP(Font02.seg,Font02.ofs),
                                                     0x4b,3));
-        ovr_blitLabel((char far *)MK_FP(_SS,textBuf),
+        blitLabel((char far *)MK_FP(_SS,textBuf),
                       (byte far *)MK_FP(Font02.seg,Font02.ofs),0xde,0x50);
       }
       TextBlitY = TextBlitY + 0xc;
       TextBlitX = (uint16_t)(0x89 -
-                  (int)ovr_font_textWidth((char far *)MK_FP(_DS,(uint16_t)"UNITS"),
+                  (int)font_textWidth((char far *)MK_FP(_DS,(uint16_t)"UNITS"),
                                           (char far *)MK_FP(Font02.seg,Font02.ofs)));
-      ovr_blitLabel((char far *)MK_FP(_DS,(uint16_t)"UNITS"),
+      blitLabel((char far *)MK_FP(_DS,(uint16_t)"UNITS"),
                     (byte far *)MK_FP(Font02.seg,Font02.ofs),0xde,0xe0);
       TextBlitX = (uint16_t)(0xd4 -
-                  (int)ovr_font_textWidth((char far *)MK_FP(_DS,(uint16_t)(char *)(dgroupStrings_5063 + 0x4CA)),
+                  (int)font_textWidth((char far *)MK_FP(_DS,(uint16_t)(char *)(dgroupStrings_5063 + 0x4CA)),
                                           (char far *)MK_FP(Font02.seg,Font02.ofs)));
-      ovr_blitLabel((char far *)MK_FP(_DS,(uint16_t)(char *)(dgroupStrings_5063 + 0x4CA)),
+      blitLabel((char far *)MK_FP(_DS,(uint16_t)(char *)(dgroupStrings_5063 + 0x4CA)),
                     (byte far *)MK_FP(Font02.seg,Font02.ofs),0xde,0xe0);
       TextBlitY = TextBlitY + 0xc;
       for (n = 0; n < count; n++) {
@@ -2601,23 +2601,23 @@ char * __cdecl16far manage_textTotalPopulation(byte charIndex)
         else {
           bandIdx = 12 + n;
         }
-        ovr_blitLabel((char far *)MK_FP(bands[bandIdx].seg,bands[bandIdx].ofs),
+        blitLabel((char far *)MK_FP(bands[bandIdx].seg,bands[bandIdx].ofs),
                       (byte far *)MK_FP(Font02.seg,Font02.ofs),0x13f,0xe0);
         manage_4d05_22cf_entry(charIndex,LevelRangeMin[n],LevelRangeMax[n],
                                &units,&population);
-        ovr_stsprintf((char far *)MK_FP(_SS,textBuf),
+        stsprintf((char far *)MK_FP(_SS,textBuf),
                       (char far *)MK_FP(_DS,(uint16_t)"%d"),(uint16_t)units);
         TextBlitX = (uint16_t)(0x89 -
-                    (int)ovr_font_textWidth((char far *)MK_FP(_SS,textBuf),
+                    (int)font_textWidth((char far *)MK_FP(_SS,textBuf),
                                             (char far *)MK_FP(Font02.seg,Font02.ofs)));
-        ovr_blitLabel((char far *)MK_FP(_SS,textBuf),
+        blitLabel((char far *)MK_FP(_SS,textBuf),
                       (byte far *)MK_FP(Font02.seg,Font02.ofs),0xde,0x50);
-        ovr_stsprintf((char far *)MK_FP(_SS,textBuf),
+        stsprintf((char far *)MK_FP(_SS,textBuf),
                       (char far *)MK_FP(_DS,(uint16_t)"%d"),(uint16_t)population);
         TextBlitX = (uint16_t)(0xd4 -
-                    (int)ovr_font_textWidth((char far *)MK_FP(_SS,textBuf),
+                    (int)font_textWidth((char far *)MK_FP(_SS,textBuf),
                                             (char far *)MK_FP(Font02.seg,Font02.ofs)));
-        ovr_blitLabel((char far *)MK_FP(_SS,textBuf),
+        blitLabel((char far *)MK_FP(_SS,textBuf),
                       (byte far *)MK_FP(Font02.seg,Font02.ofs),0xde,0x50);
         TextBlitY = TextBlitY + 0xc;
       }
@@ -2636,7 +2636,7 @@ char * __cdecl16far manage_textTotalPopulation(byte charIndex)
     CurSfxType3 = 0x3c;
     list.ofs = (uint16_t)items;
     list.seg = _SS;
-    retVal = (uint16_t)ovr_ovc28_choosePagedEntry(list,(uint16_t)itemCount,0,0,
+    retVal = (uint16_t)ovc28_choosePagedEntry(list,(uint16_t)itemCount,0,0,
                                                 (uint8_t far *)&result);
     sel = (uint8_t)retVal;
     keyboardInputMode = 0;
@@ -2669,48 +2669,48 @@ void __cdecl16far manage_applyUnitFilter(uint8_t partyIndex,uint16_t unitType,ch
   unitTypeFilter = (undefined1)unitType;
   partyFilter = partyIndex;
   if (ScreenMode != '\0') {
-    ovr_stats_openCastlePanel();
+    stats_openCastlePanel();
   }
   savedSeed3 = GfxRndSeed;
   savedSeed = GfxRndSeed2;
   GfxRndSeed = Seed_2000_d1da;
   GfxRndSeed2 = Seed_2000_d1d8;
-  ovr_ovc13_drawTerrainPanel();
+  ovc13_drawTerrainPanel();
   GfxRndSeed = savedSeed3;
   GfxRndSeed2 = savedSeed;
   unitTypeFilter = 0xff;
   partyFilter = 0xff;
   if (unitType == 0xfe) {
     if (partyIndex == 0xff) {
-      ovr_say((char *)(char *)(dgroupStrings_5063 + 0x501),0x2410);
+      say((char *)(char *)(dgroupStrings_5063 + 0x501),0x2410);
     }
     else {
       seedCopy = savedSeed;
-      className = ovr_ovc22_className(partyIndex,0);
+      className = ovc22_className(partyIndex,0);
       saySeg = _DS;
-      sayText = ovr_stsprintf(msg,(char *)CONCAT22(0x5538,_SS),
+      sayText = stsprintf(msg,(char *)CONCAT22(0x5538,_SS),
                              (char *)CONCAT22(*(uint16_t *)((uint)partyIndex * 4),
                                               (char *)0x26510),
                              ((uint16_t *)((uint)partyIndex * 4))[1],className,seedCopy);
-      ovr_say(sayText,saySeg);
+      say(sayText,saySeg);
     }
   }
   else if (partyIndex == 0xff) {
     seedCopy = savedSeed;
-    sayText = ovr_stsprintf(msg,(char *)CONCAT22(0x55b0,_SS),
+    sayText = stsprintf(msg,(char *)CONCAT22(0x55b0,_SS),
                            (char *)CONCAT22((char *)unitName,(char *)0x26510),
                            (*(uint16_t *)((uint8_t *)&(unitName) + 2)));
-    ovr_say(sayText,seedCopy);
+    say(sayText,seedCopy);
   }
   else {
     seedCopy = savedSeed;
-    className = ovr_ovc22_className(partyIndex,0);
+    className = ovc22_className(partyIndex,0);
     saySeg = _DS;
-    sayText = ovr_stsprintf(msg,(char *)CONCAT22(0x557d,_SS),
+    sayText = stsprintf(msg,(char *)CONCAT22(0x557d,_SS),
                            (char *)CONCAT22((char *)unitName,(char *)0x26510),
                            (*(uint16_t *)((uint8_t *)&(unitName) + 2)),*(uint16_t *)((uint)partyIndex * 4),
                            ((uint16_t *)((uint)partyIndex * 4))[1],className,seedCopy);
-    ovr_say(sayText,saySeg);
+    say(sayText,saySeg);
   }
   return;
 }

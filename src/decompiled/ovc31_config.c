@@ -199,7 +199,7 @@ void __cdecl16far input_folder_name(char *result)
   len = 0;
   *result = '\0';
   while( true ) {
-    key = ovr_biosReadKey();
+    key = biosReadKey();
     if (key == 0x11b) {
       printf("\n");
                     /* WARNING: Subroutine does not return */
@@ -271,8 +271,8 @@ l_made_new_strong_sav:
     clrscr();
     printf("Path to write game data:\n");
     input_folder_name((char *)CONCAT22(_SS,path_buffer));
-    path = ovr_path_strip_tail_slash(path_buffer,0);
-    ovr_chpath(path,dxVal);
+    path = path_strip_tail_slash(path_buffer,0);
+    chpath(path,dxVal);
   } while( true );
 }
 
@@ -296,13 +296,13 @@ void __cdecl16far init_base(void)
   getcwd((char *)MK_FP(0x2410, 0x50),siArg);
   haveConfig = init_strong_sav();
   if (haveConfig != 0) {
-    while (key = ovr_biosKeyAvail(), (char)key != '\0') {
-      ovr_biosReadKey();
+    while (key = biosKeyAvail(), (char)key != '\0') {
+      biosReadKey();
     }
     while( true ) {
       clrscr();
       printf((char *)(dgroupStrings_5EA3 + 0x1A));
-      key = ovr_biosReadKey();
+      key = biosReadKey();
                     /* Is ESC key? */
       if ((key & 0xff) == 0x1b) {
         printf("\n");
@@ -323,17 +323,17 @@ void __cdecl16far init_base(void)
   printf((char *)s_4__Adlib_5__Rola_2410_5f3f);
   irq = 0x30;
   do {
-    while (key = ovr_biosKeyAvail(), (char)key != '\0') {
-      ovr_biosReadKey();
+    while (key = biosKeyAvail(), (char)key != '\0') {
+      biosReadKey();
     }
-    key = ovr_biosReadKey();
+    key = biosReadKey();
     if ((key & 0xff) == 0x1b) {
       printf("\n");
                     /* WARNING: Subroutine does not return */
       exit(0);
     }
     if ((key & 0xff) == 0x31) {
-      vdaMode = ovr_vda_query();
+      vdaMode = vda_query();
       if ((vdaMode == 0x0) || (vdaMode == 0x80)) {
         sfx = 0x31;
       }
@@ -381,10 +381,10 @@ setup_pc_speaker:
     if ((key & 0xff) == 0x33) break;
 setup_soundblaster:
     irq = 0x37;
-    while (key = ovr_biosKeyAvail(), (char)key != '\0') {
-      ovr_biosReadKey();
+    while (key = biosKeyAvail(), (char)key != '\0') {
+      biosReadKey();
     }
-    key = ovr_biosReadKey();
+    key = biosReadKey();
     if ((key & 0xff) == 0x1b) {
       printf("\n");
                     /* WARNING: Subroutine does not return */
@@ -401,10 +401,10 @@ setup_soundblaster:
   goto pick_irq;
   while ((key & 0xff) != 0x32) {
 setup_pro_audio_spectrum:
-    while (key = ovr_biosKeyAvail(), (char)key != '\0') {
-      ovr_biosReadKey();
+    while (key = biosKeyAvail(), (char)key != '\0') {
+      biosReadKey();
     }
-    key = ovr_biosReadKey();
+    key = biosReadKey();
     if ((key & 0xff) == 0x1b) {
       printf("\n");
                     /* WARNING: Subroutine does not return */
@@ -422,10 +422,10 @@ setup_pro_audio_spectrum:
   goto pick_irq;
   while ((key & 0xff) != 0x32) {
 setup_adlib:
-    while (key = ovr_biosKeyAvail(), (char)key != '\0') {
-      ovr_biosReadKey();
+    while (key = biosKeyAvail(), (char)key != '\0') {
+      biosReadKey();
     }
-    key = ovr_biosReadKey();
+    key = biosReadKey();
     if ((key & 0xff) == 0x1b) {
       printf("\n");
                     /* WARNING: Subroutine does not return */
@@ -458,17 +458,17 @@ setup_adlib:
     }
     if ((key & 0xff) == 0x35) break;
 pick_sfx_card:
-    while (key = ovr_biosKeyAvail(), (char)key != '\0') {
-      ovr_biosReadKey();
+    while (key = biosKeyAvail(), (char)key != '\0') {
+      biosReadKey();
     }
-    key = ovr_biosReadKey();
+    key = biosReadKey();
     if ((key & 0xff) == 0x1b) {
       printf("\n");
                     /* WARNING: Subroutine does not return */
       exit(0);
     }
     if ((key & 0xff) == 0x31) {
-      vdaMode = ovr_vda_query();
+      vdaMode = vda_query();
       if ((vdaMode == 0x0) || (vdaMode == 0x80)) {
         sfx = 0x31;
       }
@@ -483,10 +483,10 @@ pick_sfx_card:
   while ((key & 0xff) != 0x32) {
 pick_sb_type:
     irq = 0x37;
-    while (key = ovr_biosKeyAvail(), (char)key != '\0') {
-      ovr_biosReadKey();
+    while (key = biosKeyAvail(), (char)key != '\0') {
+      biosReadKey();
     }
-    key = ovr_biosReadKey();
+    key = biosReadKey();
     if ((key & 0xff) == 0x1b) {
       printf("\n");
                     /* WARNING: Subroutine does not return */
@@ -501,10 +501,10 @@ pick_sb_type:
   goto pick_irq;
   while ((key & 0xff) != 0x32) {
 pick_spectrum_type:
-    while (key = ovr_biosKeyAvail(), (char)key != '\0') {
-      ovr_biosReadKey();
+    while (key = biosKeyAvail(), (char)key != '\0') {
+      biosReadKey();
     }
-    key = ovr_biosReadKey();
+    key = biosReadKey();
     if ((key & 0xff) == 0x1b) {
       printf("\n");
                     /* WARNING: Subroutine does not return */
@@ -520,10 +520,10 @@ pick_spectrum_type:
   goto pick_irq;
   while ((key & 0xff) != 0x32) {
 pick_adlib_type:
-    while (key = ovr_biosKeyAvail(), (char)key != '\0') {
-      ovr_biosReadKey();
+    while (key = biosKeyAvail(), (char)key != '\0') {
+      biosReadKey();
     }
-    key = ovr_biosReadKey();
+    key = biosReadKey();
     if ((key & 0xff) == 0x1b) {
       printf("\n");
                     /* WARNING: Subroutine does not return */
@@ -541,10 +541,10 @@ pick_irq:
     printf("Sound IRQ is %c (1. Don\'t change  2. IRQ 2  3. IRQ 5\n");
     printf("                                 ");
     do {
-      while (key = ovr_biosKeyAvail(), (char)key != '\0') {
-        ovr_biosReadKey();
+      while (key = biosKeyAvail(), (char)key != '\0') {
+        biosReadKey();
       }
-      key = ovr_biosReadKey();
+      key = biosReadKey();
       if ((key & 0xff) == 0x1b) {
         printf("\n");
                     /* WARNING: Subroutine does not return */

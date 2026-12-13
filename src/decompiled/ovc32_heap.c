@@ -18,9 +18,9 @@ bool __cdecl16far heapIsBadPtr(far_t ptr)
     isValid = false;
   }
   else {
-    ovr_biosReadKey();
+    biosReadKey();
     printf("Bad Pointer %lx \r",ptr.seg);
-    ovr_biosReadKey();
+    biosReadKey();
     isValid = true;
   }
   return isValid;
@@ -43,9 +43,9 @@ heapMemmove(uint8_t *dstOfs,uint16_t dstSeg,uint8_t *srcOfs,uint16_t srcSeg,uint
   uint count;
   
   for (; (dstSegTmp = dxVal, countLo != 0 || (srcSeg != 0)); srcSeg = srcSeg - count) {
-    dstPtr = ovr_mkp((uint32_t *)dstOfs,dstSeg,siArg);
+    dstPtr = mkp((uint32_t *)dstOfs,dstSeg,siArg);
     srcSegTmp = dstSegTmp;
-    srcPtr = ovr_mkp((uint32_t *)srcOfs,(*(uint16_t *)((uint8_t *)&(srcOfs) + 2)),siArg);
+    srcPtr = mkp((uint32_t *)srcOfs,(*(uint16_t *)((uint8_t *)&(srcOfs) + 2)),siArg);
     if ((countLo != 0) || (count = srcSeg, 0xff00 < srcSeg)) {
       count = 0xff00;
     }
@@ -138,10 +138,10 @@ uint16_t __cdecl16far heapValidate(int entry)
     }
     else if ((blockEnd < HeapMin) || (HeapMax < blockEnd)) {
       printf("Str %x %x  \r",entry,blockSize);
-      ovr_biosReadKey();
+      biosReadKey();
       printf("Bad heap @%x S%x Z%x P%x  \r",entry,blockSize,
              *(uint16_t far *)MK_FP(entry,2),*(uint16_t far *)MK_FP(entry,8));
-      ovr_biosReadKey();
+      biosReadKey();
       blockEnd = 0;
     }
   }
@@ -442,7 +442,7 @@ void __cdecl16far heapValidateAll(void)
     if (entry == 0) break;
     if (*(int *)((int)(uint32_t *)&_DATA + 2) == 0) {
       printf("@%x S%x Z%x P%x  \r");
-      ovr_biosReadKey();
+      biosReadKey();
     }
   }
   return;
@@ -492,7 +492,7 @@ void __cdecl16far heapFree(far_t ptr)
   nextBlk = *(uint16_t far *)MK_FP(freeSeg,2);
   if (nextBlk == 0) {
     printf("%lx already free \r",ptr.ofs,ptr.seg);
-    ovr_biosReadKey();
+    biosReadKey();
     return;
   }
   if ((freeSeg + size < HeapMax) && (*(uint16_t far *)MK_FP(freeSeg + size,2) == 0)) {

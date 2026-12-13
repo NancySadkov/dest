@@ -18,14 +18,14 @@ void __cdecl16far draw_menuRowBar(int menuItem,uint16_t dstSeg)
   uint y1;
   
   if ((menuItem < 5) && (((uint8_t *)MenuItemEnabled)[menuItem] != 0xff)) {
-    barOfs = ovr_attact_statPercent((uint8_t)menuItem);
+    barOfs = attact_statPercent((uint8_t)menuItem);
     barOfs = ((barOfs & 0xff) * 0x17) / 0x51;
     y1 = menuItem * 0xd + 0x91;
     if (barOfs != 0) {
-      ovr_driver_fillRect(0x124,y1,barOfs + 0x123,y1,SpecialColors[6],dstSeg,0,0,0,0,0);
+      driver_fillRect(0x124,y1,barOfs + 0x123,y1,SpecialColors[6],dstSeg,0,0,0,0,0);
     }
     if (barOfs < 0x16) {
-      ovr_driver_fillRect(barOfs + 0x124,y1,0x139,y1,SpecialColors[7],dstSeg,0,0,0,0,0);
+      driver_fillRect(barOfs + 0x124,y1,0x139,y1,SpecialColors[7],dstSeg,0,0,0,0,0);
     }
   }
   return;
@@ -42,14 +42,14 @@ void __cdecl16far draw_updateRowBar(uint value,int dstSeg)
 {
   int clearCol;             /* ovr_ovc23_findClearColumn's result */
   uint barLen;              /* ovr_attact_statPercent's low byte */
-  uint partyUnits;          /* ovr_attact_countPartyUnits(GMenuItem) */
+  uint partyUnits;          /* attact_countPartyUnits(GMenuItem) */
   
   if (GMenuItem < 5) {
     if (dstSeg == -0x6000) {
       draw_flushCrossBlit();
     }
-    partyUnits = ovr_attact_countPartyUnits(GMenuItem);
-    clearCol = ovr_ovc23_findClearColumn(GfxRndSeed,GfxRndSeed2);
+    partyUnits = attact_countPartyUnits(GMenuItem);
+    clearCol = ovc23_findClearColumn(GfxRndSeed,GfxRndSeed2);
     if (clearCol < 0) {
       partyUnits = 0;
     }
@@ -60,13 +60,13 @@ void __cdecl16far draw_updateRowBar(uint value,int dstSeg)
       value = partyUnits;
     }
     ((uint8_t *)menuItemRow)[GMenuItem] = (uint8_t)value;
-    barLen = ovr_attact_statPercent(GMenuItem);
+    barLen = attact_statPercent(GMenuItem);
     barLen = barLen & 0xff;
     if (barLen != 0) {
-      ovr_driver_fillRect(0xea,0x6d,barLen + 0xe9,0x6f,SpecialColors[6],dstSeg,0,0,0,0,0);
+      driver_fillRect(0xea,0x6d,barLen + 0xe9,0x6f,SpecialColors[6],dstSeg,0,0,0,0,0);
     }
     if (barLen < 0x50) {
-      ovr_driver_fillRect(barLen + 0xea,0x6d,0x139,0x6f,SpecialColors[7],dstSeg,0,0,0,0,0);
+      driver_fillRect(barLen + 0xea,0x6d,0x139,0x6f,SpecialColors[7],dstSeg,0,0,0,0,0);
     }
     draw_menuRowBar((uint)GMenuItem,dstSeg);
   }
@@ -161,7 +161,7 @@ void __cdecl16far draw_textTalkwin9Lbm(void)
   CrossBlitCount2 = 0;
   CrossBlitCount = 1;
   if (CrossBlitPtr.seg != 0 || CrossBlitPtr.ofs != 0) {
-    ovr_stshFree(CrossBlitPtr);
+    stshFree(CrossBlitPtr);
   }
   CrossBlitPtr.seg = 0;
   CrossBlitPtr.ofs = 0;
@@ -197,7 +197,7 @@ void __cdecl16far draw_textTalkwin9Lbm(void)
       CrossBlitY = 0x73;
     }
     else {
-      CrossBlitX = ovr_attact_statPercent(GMenuItem) + 0xe4;
+      CrossBlitX = attact_statPercent(GMenuItem) + 0xe4;
       CrossBlitY = 0x68;
     }
   }
@@ -211,15 +211,15 @@ void __cdecl16far draw_textTalkwin9Lbm(void)
   }
   if (CrossBlitFlag == 0) {
     CrossBlitPtr.ofs =
-         (uint16_t)ovr_stshRleCut(0,0xa000,CrossBlitX,CrossBlitY,CrossBlitX + 0xd,CrossBlitY + 9);
+         (uint16_t)stshRleCut(0,0xa000,CrossBlitX,CrossBlitY,CrossBlitX + 0xd,CrossBlitY + 9);
     asm { mov resultSeg,dx };
     CrossBlitPtr.seg = resultSeg;
     dst.seg = 0xa000;
     dst.ofs = CrossBlitY * 0x140 + CrossBlitX;
-    ovr_blitLoadRleGfx(CrossBlitGfx,dst);
+    blitLoadRleGfx(CrossBlitGfx,dst);
   }
   if (MouseMoved == 0) {
-    ovr_play_sfxU(0,1,draw_compute3(CrossBlitX));
+    play_sfxU(0,1,draw_compute3(CrossBlitX));
   }
   return;
 }
@@ -246,18 +246,18 @@ void __cdecl16far draw_crossBlitUnderMouse(void)
       rect.w = CrossBlitX + *(int far *)((uint8_t far *)MK_FP(CrossBlitPtr.seg, CrossBlitPtr.ofs) +  5) + -1;
       rect.h = CrossBlitY + *(int far *)((uint8_t far *)MK_FP(CrossBlitPtr.seg, CrossBlitPtr.ofs) +  7) + -1;
       rect.seg = 0xa000;
-      ovr_miceRestoreArea(&rect,0);
+      miceRestoreArea(&rect,0);
       dst.seg = 0xa000;
       dst.ofs = CrossBlitX + CrossBlitY * 0x140;
-      ovr_blitLoadRleGfx(CrossBlitPtr,dst,0);
+      blitLoadRleGfx(CrossBlitPtr,dst,0);
       if (CrossBlitCount < 4) {
         dst_00.seg = 0xa000;
         dst_00.ofs = CrossBlitX + CrossBlitY * 0x140;
         gfx.seg = *(uint16_t near *)((int)&CrossBlitGfx.seg + (uint)CrossBlitCount * 4);
         gfx.ofs = ((far_t *)&CrossBlitGfx + CrossBlitCount)->ofs;
-        ovr_blitLoadRleGfx(gfx,dst_00,0);
+        blitLoadRleGfx(gfx,dst_00,0);
       }
-      ovr_miceBlitRect(&rect,0);
+      miceBlitRect(&rect,0);
       CrossBlitCount = CrossBlitCount + 1;
     }
   }
@@ -283,10 +283,10 @@ void __cdecl16far draw_flushCrossBlit(void)
     dst.ofs = CrossBlitX + CrossBlitY * 0x140;
     gfx.seg = CrossBlitPtr.seg;
     gfx.ofs = CrossBlitPtr.ofs;
-    ovr_blitLoadRleGfx(gfx,dst,0);
+    blitLoadRleGfx(gfx,dst,0);
     handle.seg = CrossBlitPtr.seg;
     handle.ofs = CrossBlitPtr.ofs;
-    ovr_stshFree(handle);
+    stshFree(handle);
     CrossBlitPtr.seg = 0;
     CrossBlitPtr.ofs = 0;
   }
@@ -318,7 +318,7 @@ void __cdecl16far draw_advanceRecordFrames(void)
   byte col;
   
   prevTick = CONCAT22(siArg,(*(uint16_t *)((uint8_t *)&(recordUpdateTick) + 2)));
-  tickRes = ovr_attact_tickDelta((ulong *)recordUpdateTick,prevTick,0);
+  tickRes = attact_tickDelta((ulong *)recordUpdateTick,prevTick,0);
   if ((dxVal != 0) || ((ulong *)((int)(uint32_t *)&_DATA + 1U) < tickRes)) {
     (*(uint16_t *)((uint8_t *)&(recordUpdateTick) + 2)) = (uint16_t)*(uint16_t far *)((uint8_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs) +  2);
     (*(uint16_t *)((uint8_t *)&(recordUpdateTick))) = (uint16_t)*(ulong * far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs);
@@ -352,22 +352,21 @@ void __cdecl16far draw_advanceRecordFrames(void)
           GRecords[rec].state = 2;
           x = GRecords[rec].x;
           recY = (agnt_t far *)GRecords[rec].y;
-          cursorRes = ovr_ovc23_isCursorAt(x,(int)recY,0);
+          cursorRes = ovc23_isCursorAt(x,(int)recY,0);
           if (((char)cursorRes != '\0') && (GRecords[rec].reserved08 != '\0')) {
-            ovr_play_sfx(80,0,0);
+            play_sfx(80,0,0);
           }
           col = (byte)x;
-          battleRes = ovr_ovc22_isOnScreenRow(col,(byte)recY);
+          battleRes = ovc22_isOnScreenRow(col,(byte)recY);
           if ((char)battleRes != '\0') {
             outFlag = CONCAT11(1,(char)outFlag);
           }
           prevTick = (ulong)prevTickHi << 0x10;
-          compute1Res = ovr_ovc23_compute1(x,(int)recY,GRecords[rec].reserved08,
+          compute1Res = ovc23_compute1(x,(int)recY,GRecords[rec].reserved08,
                                      GRecords[rec].party);
           if ((compute1Res & 0xff) == 0) {
             prevTick = prevTick & 0xffff0000;
-            ovr_ovc23_placeBuilding
-                      (x,(int)recY,GRecords[rec].reserved08,
+            ovc23_placeBuilding(x,(int)recY,GRecords[rec].reserved08,
                        GRecords[rec].party);
           }
           GRecords[rec].buildTimer = (uint16_t)0;
@@ -386,10 +385,10 @@ void __cdecl16far draw_advanceRecordFrames(void)
       }
     }
     if ((char)outFlag != '\0') {
-      ovr_ovc23_textAdlibNone(prevTickHi,outFlag,recY);
+      ovc23_textAdlibNone(prevTickHi,outFlag,recY);
     }
     if ((char)(outFlag >> 8) != '\0') {
-      ovr_constr_flushDirtyRects();
+      constr_flushDirtyRects();
     }
   }
   return;
@@ -419,20 +418,19 @@ void __cdecl16far draw_redrawAll(void)
   if (DebugVerbose != false) {
     printf("%d \r",GGameState);
   }
-  ovr_agnt_drawCursorFrame();
+  agnt_drawCursorFrame();
   if ((timePassing != '\0') ||
-     (((GPaused == '\0' || ((alignRes = ovr_ovc15_cellWindowFlagged(), alignRes && (GOngoingBattle == '\0'))))
-      && ((elapsed = ovr_attact_tickDelta
-                              ((ulong *)GDailyTimeCounter,CONCAT22(bpArg,(*(uint16_t *)((uint8_t *)&(GDailyTimeCounter) + 2))),0), dxVal != 0 ||
+     (((GPaused == '\0' || ((alignRes = ovc15_cellWindowFlagged(), alignRes && (GOngoingBattle == '\0'))))
+      && ((elapsed = attact_tickDelta((ulong *)GDailyTimeCounter,CONCAT22(bpArg,(*(uint16_t *)((uint8_t *)&(GDailyTimeCounter) + 2))),0), dxVal != 0 ||
           ((char *)0x2415a < elapsed)))))) {
-    ovr_attact_startTurn();
+    attact_startTurn();
   }
   if (GGameInProgress == '\0') {
     GGameState = 4;
     if (DebugVerbose != false) {
       printf("%d \r",GGameState);
     }
-    ovr_ovc13_flashPalette();
+    ovc13_flashPalette();
     GGameState = 6;
     if (DebugVerbose != false) {
       printf("%d \r",GGameState);
@@ -443,7 +441,7 @@ void __cdecl16far draw_redrawAll(void)
       printf("%d \r",GGameState);
     }
     if (strongholdCheckPending != '\0') {
-      ovr_ovc24_checkStrongholds();
+      ovc24_checkStrongholds();
     }
   }
   DrawBusy = 0;
@@ -460,7 +458,7 @@ void __cdecl16far draw_resetTextCycle(void)
 
 {
   draw_flushCrossBlit();
-  ovr_resetTextBlitCycle();
+  resetTextBlitCycle();
   return;
 }
 
@@ -472,45 +470,44 @@ uint16_t __cdecl16far gameProcessKey(void)
 
 {
   uint16_t key;
-  uint16_t rollVal;          /* ovr_randBelow(2,0), handed to the castle text */
+  uint16_t rollVal;          /* randBelow(2,0), handed to the castle text */
   char *msgPtr;
   undefined1 sayAttr;       /* the attribute handed to ovr_say */
   static char msg[64];   /* DGROUP-backed formatting buffer */
   
-  key = ovr_biosReadKey();
+  key = biosReadKey();
   if (key == 0x320d) {
     if (AudioAssetsReady2 != '\0') {
-      ovr_stop_audio();
+      stop_audio();
     }
     AudioAssetsReady2 = '\x01' - (AudioAssetsReady2 != '\0');
   }
   else if (key == 0x1f13) {
     if (AudioAssetsReady1 != '\0') {
-      ovr_stop_audio();
+      stop_audio();
     }
     AudioAssetsReady1 = '\x01' - (AudioAssetsReady1 != '\0');
   }
   else if (GDebug != false) {
     if (key == 0x1000) {
-      ovr_ovc30_ditherUnitCells(GfxRndSeed,GfxRndSeed2,(char)GfxRndSeed2);
+      ovc30_ditherUnitCells(GfxRndSeed,GfxRndSeed2,(char)GfxRndSeed2);
     }
     else if ((key == 0x1300) && (VideoFlag_2410_0167 == 0)) {
       VideoFlag_2410_0167 = 1;
-      ovr_miceBlitRect((brect_t *)(BlitRects + 1),0x10);
-      ovr_ovc40_showBackdropScreen
-                ('\0',(char *)(char *)(dgroupStrings_0169 + 0xE8),0x2410,(char *)(char *)(dgroupStrings_0169 + 0x111),0x2410,0,0,0,0,0);
-      ovr_miceRestoreArea((brect_t *)(BlitRects + 1),0x10);
+      miceBlitRect((brect_t *)(BlitRects + 1),0x10);
+      ovc40_showBackdropScreen('\0',(char *)(char *)(dgroupStrings_0169 + 0xE8),0x2410,(char *)(char *)(dgroupStrings_0169 + 0x111),0x2410,0,0,0,0,0);
+      miceRestoreArea((brect_t *)(BlitRects + 1),0x10);
       VideoFlag_2410_0167 = 0;
     }
     else if (key == 0x1500) {
-      ovr_ovc41_flagAgents();
+      ovc41_flagAgents();
     }
     else if ((key == 0x1900) && (VideoFlag_2410_0167 == 0)) {
       VideoFlag_2410_0167 = 1;
-      ovr_miceBlitRect((brect_t *)(BlitRects + 1),0x10);
-      rollVal = ovr_randBelow(2,0);
-      ovr_season_textHalflingCastle((uint8_t)rollVal);
-      ovr_miceRestoreArea((brect_t *)(BlitRects + 1),0x10);
+      miceBlitRect((brect_t *)(BlitRects + 1),0x10);
+      rollVal = randBelow(2,0);
+      season_textHalflingCastle((uint8_t)rollVal);
+      miceRestoreArea((brect_t *)(BlitRects + 1),0x10);
       VideoFlag_2410_0167 = 0;
     }
     else if (key == 0x1f00) {
@@ -520,39 +517,39 @@ uint16_t __cdecl16far gameProcessKey(void)
       DebugVerbose = (bool)('\x01' - (DebugVerbose != false));
     }
     else if (key == 0x2100) {
-      ovr_ovc41_buildingNotice('\n');
+      ovc41_buildingNotice('\n');
     }
     else if (key == 0x2200) {
       destroyLatchSide0 = 1;
     }
     else if (key == 0x2300) {
-      msgPtr = ovr_stsprintf(msg,(char *)CONCAT22(0x286,_SS),
+      msgPtr = stsprintf(msg,(char *)CONCAT22(0x286,_SS),
                              (char *)CONCAT22(GSeed,(char *)0x26510),(char)SeedHi);
-      ovr_say(msgPtr,sayAttr);
+      say(msgPtr,sayAttr);
     }
     else if (key == 0x2400) {
-      ovr_constrct_spawnUnits();
+      constrct_spawnUnits();
     }
     else if (key == 0x2500) {
       destroyLatchSide1 = 1;
     }
     else if (key == 0x2600) {
       GCharLevelsInc = GCharLevelsInc + '\x01';
-      msgPtr = ovr_stsprintf(msg,(char *)CONCAT22(0x297,_SS),
+      msgPtr = stsprintf(msg,(char *)CONCAT22(0x297,_SS),
                              (char *)(ulong)CONCAT12(GCharLevelsInc,0x2410));
-      ovr_say(msgPtr,sayAttr);
+      say(msgPtr,sayAttr);
     }
     else if (key == 0x2c00) {
-      ovr_ovc41_settleAgents();
+      ovc41_settleAgents();
     }
     else if (key == 0x2e00) {
-      ovr_dbgPromoteEnemy();
+      dbgPromoteEnemy();
     }
     else if (key == 0x3000) {
-      ovr_ovc41_buildingNotice('\x01');
+      ovc41_buildingNotice('\x01');
     }
     else if (key == 0x3200) {
-      ovr_ovc20_textLenLoc();
+      ovc20_textLenLoc();
     }
   }
   return key;
@@ -577,7 +574,7 @@ uint16_t __cdecl16far draw_waitForInput(void)
   
   lastCounterHi = -1;
   lastCounterLo = -1;
-  ovr_miceBlitRect((brect_t *)(BlitRects + 1),0x2410);
+  miceBlitRect((brect_t *)(BlitRects + 1),0x2410);
   startY = MouseY;
   startX = MouseX;
   firstPass = false;
@@ -589,14 +586,14 @@ uint16_t __cdecl16far draw_waitForInput(void)
       lastCounterLo = *(int far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs);
       draw_redrawAll();
       if (GGameInProgress != '\0') {
-        ovr_miceRestoreArea((brect_t *)(BlitRects + 1),0x2410);
+        miceRestoreArea((brect_t *)(BlitRects + 1),0x2410);
         draw_resetTextCycle();
         return 0;
       }
     }
-    keyAvail = ovr_biosKeyAvail();
+    keyAvail = biosKeyAvail();
     if ((char)keyAvail != '\0') break;
-    miceResult = ovr_init2_pollMouse((uint16_t *)&MouseX,(uint16_t *)&MouseY,0x2410);
+    miceResult = init2_pollMouse((uint16_t *)&MouseX,(uint16_t *)&MouseY,0x2410);
     if (CONCAT11(extraout_AH,miceResult) == 0) {
       firstPass = true;
     }
@@ -604,7 +601,7 @@ uint16_t __cdecl16far draw_waitForInput(void)
       if (!firstPass) {
         MouseMoved = 1;
       }
-      ovr_miceRestoreArea((brect_t *)(BlitRects + 1),0x2410);
+      miceRestoreArea((brect_t *)(BlitRects + 1),0x2410);
       MouseBkgPixel = *(undefined1 *)(MouseY * 0x140 + MouseX);
       draw_resetTextCycle();
       GGameState = 0x36;
@@ -618,10 +615,10 @@ uint16_t __cdecl16far draw_waitForInput(void)
   if (DebugVerbose != false) {
     printf("%d \r",GGameState);
   }
-  ovr_miceRestoreArea((brect_t *)(BlitRects + 1),0x2410);
+  miceRestoreArea((brect_t *)(BlitRects + 1),0x2410);
   draw_resetTextCycle();
   key = gameProcessKey();
-  while (drainKey = ovr_biosKeyAvail(), (char)drainKey != '\0') {
+  while (drainKey = biosKeyAvail(), (char)drainKey != '\0') {
     key = gameProcessKey();
   }
   GGameState = 0x35;
@@ -656,19 +653,19 @@ void __cdecl16far draw_menuRowPanel(int menuIndex)
     dst.ofs = row1 * 0x140 + 0x124;
     gfx.seg = panel01Cut1Seg;
     gfx.ofs = panel01Cut1Ofs;
-    ovr_blitLoadRleGfx(gfx,dst,0);
+    blitLoadRleGfx(gfx,dst,0);
     rowOfs = draw_compute1(menuIndex);
     ofs2 = (uint8_t *)(rowOfs + 2);
     y1_00 = draw_compute2(menuIndex);
     y1 = (byte)row1;
     y2 = (byte)y1_00;
-    ovr_driver_compute5(0x12e,y1,(uint16_t)ofs2,y2,0x126,y1 + 8,(uint)SpecialColors[0],0);
-    ovr_driver_compute5(0x12e,y1,(uint16_t)ofs2,y2,0x136,y1 + 8,(uint)SpecialColors[1],0);
-    ovr_driver_compute5((uint16_t)ofs2,y2,0x126,y1 + 8,0x136,y1 + 8,(uint)SpecialColors[2],0);
-    ovr_driver_drawLine((uint8_t *)((int)&GUnitDescriptions[0x10].seg + 1),row1,ofs2,y1_00,SpecialColors[3],0,0,0,0);
-    ovr_driver_drawLine(ofs2,y1_00,(uint8_t *)((int)&GUnitDescriptions[0x12].seg + 1),row1 + 8,SpecialColors[4],0,0,0,0);
-    ovr_driver_drawLine((uint8_t *)((int)&GUnitDescriptions[0xe].seg + 1),row1 + 8,ofs2,y1_00,SpecialColors[5],0,0,0,0);
-    ovr_driver_fillRect((uint)ofs2,y1_00,(uint)ofs2,y1_00,0x6c,TextBlitDstSeg,0,0,0,0,0);
+    driver_compute5(0x12e,y1,(uint16_t)ofs2,y2,0x126,y1 + 8,(uint)SpecialColors[0],0);
+    driver_compute5(0x12e,y1,(uint16_t)ofs2,y2,0x136,y1 + 8,(uint)SpecialColors[1],0);
+    driver_compute5((uint16_t)ofs2,y2,0x126,y1 + 8,0x136,y1 + 8,(uint)SpecialColors[2],0);
+    driver_drawLine((uint8_t *)((int)&GUnitDescriptions[0x10].seg + 1),row1,ofs2,y1_00,SpecialColors[3],0,0,0,0);
+    driver_drawLine(ofs2,y1_00,(uint8_t *)((int)&GUnitDescriptions[0x12].seg + 1),row1 + 8,SpecialColors[4],0,0,0,0);
+    driver_drawLine((uint8_t *)((int)&GUnitDescriptions[0xe].seg + 1),row1 + 8,ofs2,y1_00,SpecialColors[5],0,0,0,0);
+    driver_fillRect((uint)ofs2,y1_00,(uint)ofs2,y1_00,0x6c,TextBlitDstSeg,0,0,0,0,0);
     draw_menuRowBar((uint)GMenuItem,TextBlitDstSeg);
   }
   return;
@@ -707,16 +704,16 @@ void __cdecl16far draw_menuCursor(int x,int y)
   }
   ((undefined *)&menuCursorX)[GMenuItem] = (undefined1)x;
   ((undefined *)&menuCursorY)[GMenuItem] = (char)y;
-  ovr_driver_compute5(0x10f,0x3b,x + 0xf3,(char)y + 0x3b,0xf3,0x57,(uint)SpecialColors[0],
+  driver_compute5(0x10f,0x3b,x + 0xf3,(char)y + 0x3b,0xf3,0x57,(uint)SpecialColors[0],
                       TextBlitDstSeg);
-  ovr_driver_compute5(0x10f,0x3b,x + 0xf3,(char)y + 0x3b,299,0x57,(uint)SpecialColors[1],
+  driver_compute5(0x10f,0x3b,x + 0xf3,(char)y + 0x3b,299,0x57,(uint)SpecialColors[1],
                       TextBlitDstSeg);
-  ovr_driver_compute5(x + 0xf3,(char)y + 0x3b,0xf3,0x57,299,0x57,(uint)SpecialColors[2],
+  driver_compute5(x + 0xf3,(char)y + 0x3b,0xf3,0x57,299,0x57,(uint)SpecialColors[2],
                       TextBlitDstSeg);
-  ovr_driver_drawLine((uint8_t *)(far_t *)(GUnitDescriptions + 9),0x3b,(uint8_t *)(x + 0xf3),y + 0x3b,SpecialColors[3],TextBlitDstSeg,0,0,0);
-  ovr_driver_drawLine((uint8_t *)(x + 0xf3),y + 0x3b,(uint8_t *)(far_t *)(GUnitDescriptions + 0x10),0x57,SpecialColors[4],TextBlitDstSeg,0,0,0);
-  ovr_driver_drawLine((uint8_t *)(x + 0xf3),y + 0x3b,(uint8_t *)(far_t *)(GUnitDescriptions + 2),0x57,SpecialColors[5],TextBlitDstSeg,0,0,0);
-  ovr_driver_fillRect(x + 0xf3,y + 0x3b,x + 0xf3,y + 0x3b,0x6c,TextBlitDstSeg,0,0,0,0,0);
+  driver_drawLine((uint8_t *)(far_t *)(GUnitDescriptions + 9),0x3b,(uint8_t *)(x + 0xf3),y + 0x3b,SpecialColors[3],TextBlitDstSeg,0,0,0);
+  driver_drawLine((uint8_t *)(x + 0xf3),y + 0x3b,(uint8_t *)(far_t *)(GUnitDescriptions + 0x10),0x57,SpecialColors[4],TextBlitDstSeg,0,0,0);
+  driver_drawLine((uint8_t *)(x + 0xf3),y + 0x3b,(uint8_t *)(far_t *)(GUnitDescriptions + 2),0x57,SpecialColors[5],TextBlitDstSeg,0,0,0);
+  driver_fillRect(x + 0xf3,y + 0x3b,x + 0xf3,y + 0x3b,0x6c,TextBlitDstSeg,0,0,0,0,0);
   draw_menuRowPanel((uint)GMenuItem);
   return;
 }
@@ -753,22 +750,22 @@ void __cdecl16far draw_toolbarLabels(void)
     ptr.seg = dxSeg;
     ptr.ofs = (uint16_t)blitBuf;
     segWord = dxSeg;
-    ovr_alignToSeg(ptr);
+    alignToSeg(ptr);
     dst.seg = segWord;
     dst.ofs = 0x4826;
     gfx.seg = nwpanel1Cut1Seg;
     gfx.ofs = nwpanel1Cut1Ofs;
     TextBlitDstSeg = segWord;
-    ovr_blitLoadRleGfx(gfx,dst,0);
+    blitLoadRleGfx(gfx,dst,0);
     if (GMenuItem == 5) {
       dst_00.seg = TextBlitDstSeg;
       dst_00.ofs = 0x4975;
       gfx_00.seg = *(uint16_t near *)((int)&LbmBigcomp50x42.seg + (uint)bigcompFrame * 4);
       gfx_00.ofs = ((far_t near *)&LbmBigcomp50x42 + bigcompFrame)->ofs;
-      ovr_blitLoadRleGfx(gfx_00,dst_00,0);
+      blitLoadRleGfx(gfx_00,dst_00,0);
       TextBlitX = 0xea;
       TextBlitY = 0x62;
-      ovr_blitText((char *)(char *)(dgroupStrings_0169 + 0x16C),(byte *)CONCAT22(Font03.ofs,(char *)0x26510),
+      blitText((char *)(char *)(dgroupStrings_0169 + 0x16C),(byte *)CONCAT22(Font03.ofs,(char *)0x26510),
                    Font03.seg,0x3f);
     }
     else if ((GMenuItem < 5) && (((uint8_t *)MenuItemEnabled)[GMenuItem] != 0xff)) {
@@ -776,18 +773,18 @@ void __cdecl16far draw_toolbarLabels(void)
       dst_01.ofs = 0x482a;
       gfx_01.seg = trianglsCut1Seg;
       gfx_01.ofs = trianglsCut1Ofs;
-      ovr_blitLoadRleGfx(gfx_01,dst_01,0);
+      blitLoadRleGfx(gfx_01,dst_01,0);
       TextBlitX = 0xe6;
       TextBlitY = 0x3e;
-      ovr_blitText((char *)"Recruit",(byte *)CONCAT22(Font02.ofs,(char *)0x26510),
+      blitText((char *)"Recruit",(byte *)CONCAT22(Font02.ofs,(char *)0x26510),
                    Font02.seg,0x3f);
       TextBlitX = 0x11e;
       TextBlitY = 0x3e;
-      ovr_blitText((char *)"Train",(byte *)CONCAT22(Font02.ofs,(char *)0x26510),Font02.seg
+      blitText((char *)"Train",(byte *)CONCAT22(Font02.ofs,(char *)0x26510),Font02.seg
                    ,0x3f);
       TextBlitX = 0x104;
       TextBlitY = 0x5b;
-      ovr_blitText((char *)"Build",(byte *)CONCAT22(Font02.ofs,(char *)0x26510),Font02.seg
+      blitText((char *)"Build",(byte *)CONCAT22(Font02.ofs,(char *)0x26510),Font02.seg
                    ,0x3f);
       TextBlitX = 0xea;
       TextBlitY = 0x62;
@@ -796,19 +793,19 @@ void __cdecl16far draw_toolbarLabels(void)
       textOfs = (byte *)((char *)0x2627a);
       segWord = Font03.ofs;
       seg = Font03.seg;
-      text = (char *)ovr_ovc45_compute9(textBuf,(char *)CONCAT22(*menuEntry,_SS),
+      text = (char *)ovc45_compute9(textBuf,(char *)CONCAT22(*menuEntry,_SS),
                                         (char *)CONCAT22(Font03.ofs,(char *)menuEntry[1]),Font03.seg,
                                         'T',3);
-      ovr_blitText(text,(byte *)CONCAT22(segWord,textOfs),seg,term);
+      blitText(text,(byte *)CONCAT22(segWord,textOfs),seg,term);
       draw_menuCursor((int)(char)((undefined *)&menuCursorX)[GMenuItem],
                       (int)(char)((undefined *)&menuCursorY)[GMenuItem]);
       draw_updateRowBar((uint)((uint8_t *)menuItemRow)[GMenuItem],TextBlitDstSeg);
     }
-    ovr_blitRaw(0xe6,0x39,0x13a,0x71,TextBlitDstSeg,0xa000);
+    blitRaw(0xe6,0x39,0x13a,0x71,TextBlitDstSeg,0xa000);
     TextBlitDstSeg = 0xa000;
     handle.seg = dxSeg;
     handle.ofs = (uint16_t)blitBuf;
-    ovr_stshFree(handle);
+    stshFree(handle);
   }
   return;
 }
@@ -863,33 +860,33 @@ void __cdecl16far draw_freeRingBuffers(void)
   if (audioSaveCut1Ofs != 0 || audioSaveCut1Seg != 0) {
     handle.seg = audioSaveCut1Seg;
     handle.ofs = audioSaveCut1Ofs;
-    ovr_stshFree(handle);
+    stshFree(handle);
   }
   audioSaveCut1Seg = 0;
   audioSaveCut1Ofs = 0;
   if (audioSaveCut2Ofs != 0 || audioSaveCut2Seg != 0) {
     handle_00.seg = audioSaveCut2Seg;
     handle_00.ofs = audioSaveCut2Ofs;
-    ovr_stshFree(handle_00);
+    stshFree(handle_00);
   }
   audioSaveCut2Seg = 0;
   audioSaveCut2Ofs = 0;
   if (upperTextOfs != (byte *)0x0 || upperTextSeg != 0) {
     handle_01.seg = upperTextSeg;
     handle_01.ofs = (uint16_t)upperTextOfs;
-    ovr_stshFree(handle_01);
+    stshFree(handle_01);
   }
   upperTextSeg = 0;
   upperTextOfs = (byte *)0x0;
-  ovr_clean_ring_buffer();
+  clean_ring_buffer();
   if (CrossBlitPtr.ofs != 0 || CrossBlitPtr.seg != 0) {
     handle_02.seg = CrossBlitPtr.seg;
     handle_02.ofs = CrossBlitPtr.ofs;
-    ovr_stshFree(handle_02);
+    stshFree(handle_02);
   }
   CrossBlitPtr.seg = 0;
   CrossBlitPtr.ofs = 0;
-  ovr_clearMiceProcessed();
+  clearMiceProcessed();
   return;
 }
 
@@ -958,7 +955,7 @@ void __cdecl16far draw_pauseMenu(void)
        ((((0xde < MouseX && (MouseX < 0xee)) && ((7 < MouseY && (MouseY < 0x33)))) ||
         ((((GOngoingBattle != '\0' && (0xee < MouseX)) && (MouseX < 0x135)) &&
          (((6 < MouseY && (MouseY < 0x37)) && (ok = draw_textArena(), ok)))))))) {
-      ovr_ovc41_cannotSeeTerrainNotice();
+      ovc41_cannotSeeTerrainNotice();
     }
     else if ((((MouseMoved != 0) || (MouseX < 0xef)) ||
              ((0x134 < MouseX || ((MouseY < 7 || (0x36 < MouseY)))))) ||
@@ -983,7 +980,7 @@ void __cdecl16far draw_pauseMenu(void)
             else if (choice == '\x02') {
               choice = '\x03';
             }
-            ovr_ovc41_scrollBackdrop(choice,0);
+            ovc41_scrollBackdrop(choice,0);
             draw_textTalkwin9Lbm();
           }
           else if (((GMenuItem < 5) &&
@@ -993,7 +990,7 @@ void __cdecl16far draw_pauseMenu(void)
             draw_menuCursor(MouseX - 0xf3,MouseY - 0x3b);
             MenuMode = '\x01';
             draw_textTalkwin9Lbm();
-            ovr_ovc41_unitStatusText(GMenuItem);
+            ovc41_unitStatusText(GMenuItem);
           }
           else if ((((MouseX < 0xea) || (0x13a < MouseX)) || (MouseY < 0x6d)) ||
                   ((0x6f < MouseY || (4 < GMenuItem)))) {
@@ -1009,18 +1006,18 @@ void __cdecl16far draw_pauseMenu(void)
                   GMenuItem = menuItem;
                   MenuMode = 1;
                   draw_toolbarLabels();
-                  ovr_ovc41_unitStatusText(GMenuItem);
+                  ovc41_unitStatusText(GMenuItem);
                   draw_textTalkwin9Lbm();
                   return;
                 }
                 if (GOngoingBattle != '\0') {
-                  ovr_ui_textDefineRegionCommand(menuItem);
+                  ui_textDefineRegionCommand(menuItem);
                   return;
                 }
                 MenuMode = 1;
                 draw_toolbarLabels();
                 draw_textTalkwin9Lbm();
-                ovr_ovc41_unitStatusText(GMenuItem);
+                ovc41_unitStatusText(GMenuItem);
                 return;
               }
               if (menuRow2 == 0xb) {
@@ -1033,7 +1030,7 @@ void __cdecl16far draw_pauseMenu(void)
                 MenuMode = 2;
                 draw_toolbarLabels();
                 draw_textTalkwin9Lbm();
-                ovr_attact_updateAttractEntry((uint)GMenuItem,1);
+                attact_updateAttractEntry((uint)GMenuItem,1);
                 return;
               }
             }
@@ -1046,7 +1043,7 @@ void __cdecl16far draw_pauseMenu(void)
                    (hit = draw_compute4(MouseBkgPixel), (char)hit == '\0')))))) {
                 if (((MouseMoved == 0) && (0xea < MouseX)) &&
                    ((MouseX < 0x115 && ((0x73 < MouseY && (MouseY < 0x80)))))) {
-                  ovr_toggle_pause();
+                  toggle_pause();
                   draw_toolbarLabels();
                 }
               }
@@ -1058,44 +1055,44 @@ void __cdecl16far draw_pauseMenu(void)
               }
             }
             else {
-              ovr_manage_showSettlementScreen(((uint8_t *)MenuItemEnabled)[menuRow2]);
+              manage_showSettlementScreen(((uint8_t *)MenuItemEnabled)[menuRow2]);
             }
           }
           else {
             dstSeg = -0x6000;
-            value = ovr_attact_textAbnormalProgramTermination(MouseX - 0xea,GMenuItem);
+            value = attact_textAbnormalProgramTermination(MouseX - 0xea,GMenuItem);
             draw_updateRowBar(value,dstSeg);
             if (MenuMode == '\x02') {
-              ovr_attact_updateAttractEntry((uint)GMenuItem,0);
+              attact_updateAttractEntry((uint)GMenuItem,0);
             }
             else {
-              ovr_attact_updateAttractEntry((uint)GMenuItem,1);
+              attact_updateAttractEntry((uint)GMenuItem,1);
             }
             MenuMode = '\x02';
             draw_textTalkwin9Lbm();
           }
         }
         else {
-          ovr_manage_textHalflingCastle();
+          manage_textHalflingCastle();
         }
       }
       else {
-        ovr_attact_refreshAgentState();
-        ovr_uiMainMenu();
+        attact_refreshAgentState();
+        uiMainMenu();
       }
     }
     else {
-      ovr_ovc13_setGridOrigin(MouseX - 0xef >> 1,MouseY - 7,'\0');
+      ovc13_setGridOrigin(MouseX - 0xef >> 1,MouseY - 7,'\0');
     }
   }
   else if (GOngoingBattle == '\0') {
-    ok = ovr_stats_selectAgentAt(MouseX - 0xc,MouseY - 7);
+    ok = stats_selectAgentAt(MouseX - 0xc,MouseY - 7);
     if (!ok) {
-      ovr_ovc45_showLandInfo(MouseX - 0xc,MouseY - 7);
+      ovc45_showLandInfo(MouseX - 0xc,MouseY - 7);
     }
   }
   else {
-    ovr_ovc13_setGridOriginWindow(MouseX - 0xc >> 1,MouseY - 7,'\0');
+    ovc13_setGridOriginWindow(MouseX - 0xc >> 1,MouseY - 7,'\0');
   }
   return;
 }
@@ -1114,10 +1111,10 @@ bool __cdecl16far draw_textProvidesMoreHousing(void)
   uint16_t keyAvail;        /* ovr_biosKeyAvail's verdict */
   uint16_t keyCode;         /* gameProcessKey's key */
   
-  btnState = ovr_miceButtonsStates();
+  btnState = miceButtonsStates();
   if ((btnState & 1) == 0) {
     if ((btnState & 2) == 0) {
-      keyAvail = ovr_biosKeyAvail();
+      keyAvail = biosKeyAvail();
       if ((char)keyAvail != '\0') {
         keyCode = gameProcessKey();
         if (keyCode == 0x11b) {
@@ -1127,7 +1124,7 @@ bool __cdecl16far draw_textProvidesMoreHousing(void)
           return true;
         }
       }
-      ovr_audio_scheduleAmbient();
+      audio_scheduleAmbient();
       result = 0;
     }
     else {

@@ -76,7 +76,7 @@ void __cdecl16far ovc26_floodFill(int x,int y,uint8_t ignoreBlocked)
       cellY = curYQueue[queueIndex];
       curYQueue = savedCurY;
       if (((*(char *)((cellX + xOfs) * 0xa1 + (int)FillGrid + cellY + yOfs + -0xa1) == '\0') &&
-          (blockedFlag = ovr_attact_isBlocked(cellX,cellY,3,ignoreBlocked,0,0), (blockedFlag & 0xff) == 0)) &&
+          (blockedFlag = attact_isBlocked(cellX,cellY,3,ignoreBlocked,0,0), (blockedFlag & 0xff) == 0)) &&
          (nextCount < 300)) {
         *(byte *)((cellX + xOfs) * 0xa1 + (int)FillGrid + cellY + yOfs + -0xa1) = depth;
         nextXQueue[nextCount] = cellX + -1;
@@ -84,7 +84,7 @@ void __cdecl16far ovc26_floodFill(int x,int y,uint8_t ignoreBlocked)
         nextCount = nextCount + 1;
       }
       if (((*(char *)((cellX + xOfs) * 0xa1 + (int)FillGrid + cellY + yOfs + 0xa1) == '\0') &&
-          (blockedFlag = ovr_attact_isBlocked(cellX,cellY,1,ignoreBlocked,0,0), (blockedFlag & 0xff) == 0)) &&
+          (blockedFlag = attact_isBlocked(cellX,cellY,1,ignoreBlocked,0,0), (blockedFlag & 0xff) == 0)) &&
          (nextCount < 300)) {
         *(byte *)((cellX + xOfs) * 0xa1 + (int)FillGrid + cellY + yOfs + 0xa1) = depth;
         nextXQueue[nextCount] = cellX + 1;
@@ -92,7 +92,7 @@ void __cdecl16far ovc26_floodFill(int x,int y,uint8_t ignoreBlocked)
         nextCount = nextCount + 1;
       }
       if (((*(char *)((int)FillGrid + (cellX + xOfs) * 0xa1 + cellY + yOfs + -1) == '\0') &&
-          (blockedFlag = ovr_attact_isBlocked(cellX,cellY,0,ignoreBlocked,0,0), (blockedFlag & 0xff) == 0)) &&
+          (blockedFlag = attact_isBlocked(cellX,cellY,0,ignoreBlocked,0,0), (blockedFlag & 0xff) == 0)) &&
          (nextCount < 300)) {
         *(byte *)((int)FillGrid + (cellX + xOfs) * 0xa1 + cellY + yOfs + -1) = depth;
         nextXQueue[nextCount] = cellX;
@@ -100,7 +100,7 @@ void __cdecl16far ovc26_floodFill(int x,int y,uint8_t ignoreBlocked)
         nextCount = nextCount + 1;
       }
       if (((*(char *)((int)FillGrid + (cellX + xOfs) * 0xa1 + cellY + yOfs + 1) == '\0') &&
-          (blockedFlag = ovr_attact_isBlocked(cellX,cellY,2,ignoreBlocked,0,0), (blockedFlag & 0xff) == 0)) &&
+          (blockedFlag = attact_isBlocked(cellX,cellY,2,ignoreBlocked,0,0), (blockedFlag & 0xff) == 0)) &&
          (nextCount < 300)) {
         *(byte *)((int)FillGrid + (cellX + xOfs) * 0xa1 + cellY + yOfs + 1) = depth;
         nextXQueue[nextCount] = cellX;
@@ -234,7 +234,7 @@ uint __cdecl16far ovc26_nearestCursorCell(int entityIndex)
         }
         if (3 < dirIndex) {
                     /* WARNING: Subroutine does not return */
-          ovr_stExit(0x19);
+          stExit(0x19);
         }
         pathDirs[dirCount] = dirIndex ^ 2;
         dirCount = dirCount + 1;
@@ -287,10 +287,10 @@ ovc26_randomStepToDest(int entityIndex,uint16_t outFlag,uint16_t outFlagSeg,uint
   uint classOfs;            /* gindex * 0x95, the class record offset */
   uint result;              /* the value every return path produces */
   short *mapPtr;            /* a cell in the GMapFlags grid being probed */
-  uint16_t randVal;         /* ovr_randBelow(2,0) */
+  uint16_t randVal;         /* randBelow(2,0) */
   undefined1 packHi;        /* the high byte of the packed return */
   int entitiesOfs;          /* (int)Entities, the base the body reads through */
-  int stepX;                /* ovr_ovc07_signum(destX - x): -1, 0 or 1 */
+  int stepX;                /* ovc07_signum(destX - x): -1, 0 or 1 */
   char diArg;
   short *signPtr;           /* ovr_ovc07_signum's result, the row delta */
   byte sprIdx;               /* 0xa0 or 0xa1, the sprite stamped on the cell */
@@ -307,8 +307,8 @@ ovc26_randomStepToDest(int entityIndex,uint16_t outFlag,uint16_t outFlagSeg,uint
         entY = ((entity_t *)entitiesOfs)[entityIndex].base.y;
         destX = ((entity_t *)entitiesOfs)[entityIndex].base.destX;
         destY = ((entity_t *)entitiesOfs)[entityIndex].base.destY;
-        stepX = ovr_ovc07_signum(((entity_t *)stepX)[entityIndex].base.destX - entX);
-        signPtr = (short *)ovr_ovc07_signum((Entities)[entityIndex].base.destY -
+        stepX = ovc07_signum(((entity_t *)stepX)[entityIndex].base.destX - entX);
+        signPtr = (short *)ovc07_signum((Entities)[entityIndex].base.destY -
                                               entY);
         mapPtr = signPtr;
         if ((stepX != 0) &&
@@ -326,7 +326,7 @@ ovc26_randomStepToDest(int entityIndex,uint16_t outFlag,uint16_t outFlagSeg,uint
         }
         else {
           if ((stepX != 0) && (stepX != 0)) {
-            randVal = ovr_randBelow(2,0);
+            randVal = randBelow(2,0);
             if ((randVal & 0xff) == 0) {
               stepX = 0;
             }
@@ -340,12 +340,10 @@ ovc26_randomStepToDest(int entityIndex,uint16_t outFlag,uint16_t outFlagSeg,uint
           else {
             sprIdx = 0xa0;
           }
-          unitType = ovr_ovc45_getUnitType(entX + stepX,entY + (int)signPtr);
+          unitType = ovc45_getUnitType(entX + stepX,entY + (int)signPtr);
           if ((BuildingTypes[unitType].flags & 0xc) == 0) {
-            ovr_createConstructionRecordFar
-                      (sprIdx,entX + stepX,entY + (int)signPtr,(uint8_t *)CONCAT22(outFlagSeg,outFlag),AGNT_FIELD(&(Entities)[entityIndex], base.entity, 3),diArg,0,0,0);
-            ovr_attact_initEntity
-                      (entityIndex,entX + stepX,entY + (int)signPtr,flagsOfs,flagsSeg,0,0,0,0);
+            createConstructionRecordFar(sprIdx,entX + stepX,entY + (int)signPtr,(uint8_t *)CONCAT22(outFlagSeg,outFlag),AGNT_FIELD(&(Entities)[entityIndex], base.entity, 3),diArg,0,0,0);
+            attact_initEntity(entityIndex,entX + stepX,entY + (int)signPtr,flagsOfs,flagsSeg,0,0,0,0);
             (Entities)[entityIndex].base.targetX = entX + stepX;
             (Entities)[entityIndex].base.targetY = entY + (int)signPtr;
             flagPtr = (byte *)((uint8_t *)&(Entities)[entityIndex] + 0x33);
@@ -353,8 +351,7 @@ ovc26_randomStepToDest(int entityIndex,uint16_t outFlag,uint16_t outFlagSeg,uint
             flagPtr = (byte *)((uint8_t *)&(Entities)[entityIndex] + 0x33);
             *flagPtr = *flagPtr & 0xfa;
             packHi = (undefined1)((uint)(entityIndex * 0x37) >> 8);
-            ovr_ovc25_countAtColumn
-                      (*(char *)((int)&(Entities)[entityIndex].base.entity + 3),1,destX,destY);
+            ovc25_countAtColumn(*(char *)((int)&(Entities)[entityIndex].base.entity + 3),1,destX,destY);
             result = CONCAT11(packHi,1);
           }
           else {

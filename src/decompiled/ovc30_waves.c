@@ -59,19 +59,19 @@ void __cdecl16far ovc30_nextWave(byte flags)
     PlayerIndex = PlayerIndex + 1;
     if (PlayerIndex == 1) {
       pending = enemyBaseLow[Difficulty] +
-                (byte)ovr_randBelow((byte)lowIntelEnemies[Difficulty] + 1,0);
+                (byte)randBelow((byte)lowIntelEnemies[Difficulty] + 1,0);
       while (pending != '\0') {
         pending = pending - 1;
         ovc30_textDivideError((byte)ovc30_randomInBand(0),1,1,0x19,0,0);
       }
       pending = enemyBaseMed[Difficulty] +
-                (byte)ovr_randBelow((byte)lowIntelEnemies[Difficulty] + 1,0);
+                (byte)randBelow((byte)lowIntelEnemies[Difficulty] + 1,0);
       while (pending != '\0') {
         pending = pending - 1;
         ovc30_textDivideError((byte)ovc30_randomInBand(1),1,1,0x19,0,0);
       }
       pending = enemyBaseHigh[Difficulty] +
-                (byte)ovr_randBelow((byte)highIntelEnemies[Difficulty] + 1,0);
+                (byte)randBelow((byte)highIntelEnemies[Difficulty] + 1,0);
       while (pending != '\0') {
         pending = pending - 1;
         ovc30_textDivideError((byte)ovc30_randomInBand(2),1,1,0,0,0);
@@ -87,16 +87,16 @@ void __cdecl16far ovc30_nextWave(byte flags)
         ovc30_textDivideError((byte)ovc30_randomInBand(4),1,1,0,0,0);
       }
       if ((flags & 1) != 0) {
-        ovr_uiNotify((char far *)(char *)(dgroupStrings_5DF8 + 0x0),0xa000,0);
-        ovr_inputUpdate((ulong)((uint)MessageDelay * 2 + 0x36));
+        uiNotify((char far *)(char *)(dgroupStrings_5DF8 + 0x0),0xa000,0);
+        inputUpdate((ulong)((uint)MessageDelay * 2 + 0x36));
       }
       line = ((stsprintf_far_t *)ovr_stsprintf)
                  (msg,(char far *)(char *)(dgroupStrings_5DF8 + 0x17),PlayerIndex + 1);
-      ovr_uiNotify(line,0xa000,0);
-      ovr_inputUpdate((ulong)((uint)MessageDelay * 2 + 0x36));
+      uiNotify(line,0xa000,0);
+      inputUpdate((ulong)((uint)MessageDelay * 2 + 0x36));
     }
     if ((flags & 2) == 0) {
-      ovr_constr_redrawBattleView();
+      constr_redrawBattleView();
     }
   }
   return;
@@ -128,7 +128,7 @@ uint16_t __cdecl16far ovc30_randomInBand(byte band)
   else {
     do {
       do {
-        randVal = ovr_randBelow(0x2a,0);
+        randVal = randBelow(0x2a,0);
       } while ((char)randVal == ')');
     } while (((AgntGs[(randVal & 0xff)].ai == '\0') ||
              (*(byte near *)((int)&worldMenuLabels[0xc].seg + (randVal & 0xff) * 0x95) < (&bandMin)[band]))
@@ -189,10 +189,10 @@ uint __cdecl16far ovc30_createLeader(byte gindex,uint16_t x,uint16_t y)
   else {
     if (0x4f < GLeaderCount) {
                     /* WARNING: Subroutine does not return */
-      ovr_stExit(0x21);
+      stExit(0x21);
     }
     if (!GameRunning) {
-      ovr_fmFreeAudio(1);
+      fmFreeAudio(1);
     }
     sheet = stshAlloc(0xae);
     count = (uint)GLeaderCount;
@@ -215,9 +215,9 @@ uint __cdecl16far ovc30_createLeader(byte gindex,uint16_t x,uint16_t y)
   sheet->classStr = gindex;
   sheet->cls = 0xff;
   sheet->race = 3;
-  genderRoll = ovr_randBelow(1,0);
+  genderRoll = randBelow(1,0);
   sheet->gender = (byte)genderRoll;
-  ovr_manage_rollStats(sheet,(char)sheetSeg);
+  manage_rollStats(sheet,(char)sheetSeg);
   if (*(char near *)((int)&worldMenuLabels[0xc].seg + (uint)gindex * 0x95) != -1) {
     sheet->stats[1] = *(byte near *)((int)&worldMenuLabels[0xc].seg + (uint)gindex * 0x95);
   }
@@ -233,7 +233,7 @@ uint __cdecl16far ovc30_createLeader(byte gindex,uint16_t x,uint16_t y)
   *(uint16_t *)((int)&sheet->gold + 2) = 0;
   *(uint16_t *)&sheet->gold = 100;
   sheet->partySlot = 0xff;
-  ringText = ovr_ovc22_textRingProt(partyIndex);
+  ringText = ovc22_textRingProt(partyIndex);
   return CONCAT11((char)((uint)ringText >> 8),partyIndex);
 }
 
@@ -273,7 +273,7 @@ byte __cdecl16far ovc30_textDivideError(byte gindex,int frames,char mode,byte pe
   
   tries = 1;
   leaderIndex = 0xff;
-  baseDist = ovr_ovc25_compute1(gindex);
+  baseDist = ovc25_compute1(gindex);
   maxDist = baseDist * 3 + 0xf;
   if (0x31 < maxDist) {
     maxDist = 0x32;
@@ -296,7 +296,7 @@ byte __cdecl16far ovc30_textDivideError(byte gindex,int frames,char mode,byte pe
       if (0x8c < maxBound) {
         maxBound = 0x8c;
       }
-      spawnX = ovr_randBelow((maxBound - minBound) + 1,0);
+      spawnX = randBelow((maxBound - minBound) + 1,0);
       spawnX = (spawnX & 0xff) + minBound & 0xfffc;
       minBound = demoCenterY + tries * -4;
       maxBound = demoCenterY + tries * 4;
@@ -306,16 +306,16 @@ byte __cdecl16far ovc30_textDivideError(byte gindex,int frames,char mode,byte pe
       if (0x34 < maxBound) {
         maxBound = 0x34;
       }
-      yRoll = ovr_randBelow((maxBound - minBound) + 1,0);
+      yRoll = randBelow((maxBound - minBound) + 1,0);
       spawnY = (yRoll & 0xff) + minBound;
     }
     else {
       retries = 0;
       do {
         rejected = false;
-        spawnX = ovr_randBelow(0x8c,0);
+        spawnX = randBelow(0x8c,0);
         spawnX = (spawnX & 0xff) + 4 & 0xfffc;
-        spawnY = ovr_randBelow(0x3a,0);
+        spawnY = randBelow(0x3a,0);
         spawnY = spawnY & 0xff;
         for (scanIdx = 0; scanIdx < (int)(uint)GLeaderCount; scanIdx = scanIdx + 1) {
           if ((((GLeaderSheets[scanIdx])->active != '\0') &&
@@ -343,10 +343,10 @@ byte __cdecl16far ovc30_textDivideError(byte gindex,int frames,char mode,byte pe
         }
       } while ((rejected) && (retries < 100));
     }
-    mapOk = ovr_constr_checkPlacement(spawnX - 1,spawnY,0);
+    mapOk = constr_checkPlacement(spawnX - 1,spawnY,0);
     if ((((char)mapOk == '\0') ||
-        (mapOk = ovr_constr_checkPlacement(spawnX,spawnY,0), (char)mapOk == '\0')) ||
-       (inArena = ovr_ovc18_textArena(spawnX,spawnY), inArena)) {
+        (mapOk = constr_checkPlacement(spawnX,spawnY,0), (char)mapOk == '\0')) ||
+       (inArena = ovc18_textArena(spawnX,spawnY), inArena)) {
       tries = tries + 1;
       if (500 < tries) {
         return leaderIndex;
@@ -363,22 +363,21 @@ byte __cdecl16far ovc30_textDivideError(byte gindex,int frames,char mode,byte pe
       if ((AgntGs[(uint)gindex].flags3 & 0x800) == 0) {
         if (PlayerIndex < 2) {
           sheet = *(uint32_t *)((newLeader & 0xff) << 2);
-          ovr_ovc15_spawnEntity
-                    (spawnX,spawnY,spawnX,spawnY,gindex,*(uint8_t *)((int)sheet + 0xa4),leaderIndex,0,0,0,0)
+          ovc15_spawnEntity(spawnX,spawnY,spawnX,spawnY,gindex,*(uint8_t *)((int)sheet + 0xa4),leaderIndex,0,0,0,0)
           ;
         }
         else {
           for (count = 0; factor = ovc30_difficultyFactor(), count < (int)(factor & 0xff);
               count = count + 1) {
-            ovr_ovc15_spawnEntity(spawnX,spawnY,spawnX,spawnY,gindex,0xa,leaderIndex,0,0,0,0);
+            ovc15_spawnEntity(spawnX,spawnY,spawnX,spawnY,gindex,0xa,leaderIndex,0,0,0,0);
           }
         }
       }
       else {
-        ovr_ovc15_spawnEntity(spawnX,spawnY,spawnX,spawnY,gindex,0x1,leaderIndex,0,0,0,0);
+        ovc15_spawnEntity(spawnX,spawnY,spawnX,spawnY,gindex,0x1,leaderIndex,0,0,0,0);
         for (count = 0; factor = ovc30_difficultyFactor(), twiceFactor = (factor & 0xff) * 2,
             twiceFactor - count != 0 && count <= twiceFactor; count = count + 1) {
-          ovr_ovc18_textTypeLen(leaderIndex,spawnX,spawnY,0x2,0,0);
+          ovc18_textTypeLen(leaderIndex,spawnX,spawnY,0x2,0,0);
         }
       }
       if ((AgntGs[(uint)gindex].flags3 & 0x1000) != 0) {
@@ -388,16 +387,15 @@ byte __cdecl16far ovc30_textDivideError(byte gindex,int frames,char mode,byte pe
       *(undefined1 *)((int)sheet + 0x5a) = 0;
       ((short (*) [148] [60])GUnitGrid)[-1][spawnX + 0x93][spawnY] =
            (uint)*(byte *)((int)(far_t *)(worldMenuLabels + 0xb) + (uint)gindex * 0x95);
-      ovr_ovc23_placeBuilding
-                (spawnX - 1,spawnY,
+      ovc23_placeBuilding(spawnX - 1,spawnY,
                  *(byte *)(((short (*) [148] [60])GUnitGrid)[-1][spawnX + 0x93] + spawnY),leaderIndex
                 );
-      ovr_ovc23_placeBuilding(spawnX,spawnY,0,leaderIndex);
+      ovc23_placeBuilding(spawnX,spawnY,0,leaderIndex);
       (*(short (*) [148] [60])GUnitGrid)[spawnX][spawnY] = 0;
       frames = frames + -1;
       demoCenterY = spawnY;
       demoCenterX = spawnX;
-      roll = ovr_randBelow(100,0);
+      roll = randBelow(100,0);
       mode = (byte)roll < percent;
       tries = 0;
     }
@@ -420,11 +418,11 @@ void __cdecl16far ovc30_ditherUnitCells(int centerX,int centerY,uint16_t arg3)
   
   for (dx = -0xc; dx < 0xd; dx = dx + 1) {
     for (dy = -8; dy < 9; dy = dy + 1) {
-      randPick = ovr_randBelow(2,0);
+      randPick = randBelow(2,0);
       if ((randPick & 0xff) == 0) {
-        cellRes = ovr_ovc45_compute4(centerX + dx,centerY + dy,0);
+        cellRes = ovc45_compute4(centerX + dx,centerY + dy,0);
         if ((char)cellRes != '\0') {
-          randPick = ovr_randBelow(9,0);
+          randPick = randBelow(9,0);
           (*(short (*) [148] [60])GUnitGrid)[centerX + dx][centerY + dy] =
                (randPick & 0xff) + 0xef;
         }

@@ -18,7 +18,7 @@ void __cdecl16far ovc18_blitTriangles(void)
   
   gfx.seg = trianglsCut4Seg;
   gfx.ofs = trianglsCut4Ofs;
-  ovr_blitLoadRleGfx(gfx,far_from_u32((uint32_t)(0xa000c306)),0);
+  blitLoadRleGfx(gfx,far_from_u32((uint32_t)(0xa000c306)),0);
   trianglesShown = 1;
   return;
 }
@@ -37,7 +37,7 @@ void __cdecl16far ovc18_blitPanelIfNotRunning(void)
   if (!GameRunning) {
     gfx.seg = nwpanel1Cut4Seg;
     gfx.ofs = nwpanel1Cut4Ofs;
-    ovr_blitLoadRleGfx(gfx,far_from_u32((uint32_t)(0xa000c306)),0);
+    blitLoadRleGfx(gfx,far_from_u32((uint32_t)(0xa000c306)),0);
   }
   return;
 }
@@ -72,7 +72,7 @@ void __cdecl16far ovc18_showLeaderView(void)
                 (&partyCounts)[*((uint8_t far *)GLeaderSheets[leaderIdx] + 0x3f)] + 0x1,
           (GLeaderSheets[leaderIdx])->x == GfxRndSeed)) &&
          ((GLeaderSheets[leaderIdx])->y == GfxRndSeed2)) {
-        arenaReady = ovr_draw_textArena();
+        arenaReady = draw_textArena();
         if (!arenaReady) {
           return;
         }
@@ -80,8 +80,8 @@ void __cdecl16far ovc18_showLeaderView(void)
         nameOfs = (char *)far_ofs_u32(GLeaderSheets[leaderIdx]);
         savedNameOfs = nameOfs;
         if (GameRunning == false) {
-          msg = ovr_fmVsprintf((char *)(dgroupStrings_45C5 + 0x0),(char *)CONCAT22(nameSeg,nameOfs));
-          ovr_say(msg,nameOfs);
+          msg = fmVsprintf((char *)(dgroupStrings_45C5 + 0x0),(char *)CONCAT22(nameSeg,nameOfs));
+          say(msg,nameOfs);
         }
         ovc18_blitTriangles();
         return;
@@ -93,12 +93,12 @@ void __cdecl16far ovc18_showLeaderView(void)
       savedNameOfs = nameOfs;
       placeResult = ovc18_canPlaceUnit();
       if ((char)placeResult == '\0') {
-        msg = ovr_fmVsprintf((char *)(dgroupStrings_45C5 + 0x13),(char *)CONCAT22(nameSeg,savedNameOfs));
-        ovr_say(msg,nameOfs);
+        msg = fmVsprintf((char *)(dgroupStrings_45C5 + 0x13),(char *)CONCAT22(nameSeg,savedNameOfs));
+        say(msg,nameOfs);
       }
       else {
-        msg = ovr_fmVsprintf((char *)(dgroupStrings_45C5 + 0x9),(char *)CONCAT22(nameSeg,savedNameOfs));
-        ovr_say(msg,nameOfs);
+        msg = fmVsprintf((char *)(dgroupStrings_45C5 + 0x9),(char *)CONCAT22(nameSeg,savedNameOfs));
+        say(msg,nameOfs);
       }
       trianglesShown = 1;
       ovc18_blitTriangles();
@@ -107,10 +107,10 @@ void __cdecl16far ovc18_showLeaderView(void)
     if (CurPartySlot < PartySize) {
       if (GameRunning == false) {
         if (CurPartySlot == 0) {
-          ovr_say((char *)(char *)(dgroupStrings_45C5 + 0x2B),0x2410);
+          say((char *)(char *)(dgroupStrings_45C5 + 0x2B),0x2410);
         }
         else {
-          ovr_say((char *)(char *)(dgroupStrings_45C5 + 0x45),0x2410);
+          say((char *)(char *)(dgroupStrings_45C5 + 0x45),0x2410);
         }
       }
       trianglesShown = 1;
@@ -137,7 +137,7 @@ ovc18_spawnClassAgent
   leaderClass = (GLeaderSheets[partyIndex])->classStr;
   if ((AgntGs[(uint)leaderClass].flags3 & 0x800) != 0) {
     /* random sprite index; 0x13/0x19/6/0x1a as the image's five-entry jump table stores them */
-    switch ((uint16_t)(ovr_randBelow(5,0) & 0xff)) {
+    switch ((uint16_t)(randBelow(5,0) & 0xff)) {
     case 0:
       sprite = 0x13;
       break;
@@ -163,11 +163,10 @@ ovc18_spawnClassAgent
   }
   if ((byte)mode == 2) {
     return (uint8_t *)
-           ovr_ovc15_spawnEntity(x,y,destX,destY,sprite,0xa,partyIndex);
+           ovc15_spawnEntity(x,y,destX,destY,sprite,0xa,partyIndex);
   }
   return (uint8_t *)
-         ovr_ovc15_spawnEntity
-                   (x,y,destX,destY,sprite,
+         ovc15_spawnEntity(x,y,destX,destY,sprite,
                     *(uint8_t *)((int)*(uint32_t *)((uint)partyIndex << 2) + 0xa4),partyIndex);
 }
 
@@ -194,41 +193,41 @@ ovc18_textTypeLen
   sheetY = sheet->y;
   switch (sheet->cls) {
   case 0:
-    if ((ovr_randBelow(2,0) & 0xff) == 0) {
-      ovr_ovc15_spawnEntity(sheetX,sheetY,destX,destY,0,1,partyIndex);
-      if ((ovr_randBelow(2,0) & 0xff) == 0) {
-        ovr_ovc15_spawnEntity(sheetX,sheetY,destX,destY,5,1,partyIndex);
+    if ((randBelow(2,0) & 0xff) == 0) {
+      ovc15_spawnEntity(sheetX,sheetY,destX,destY,0,1,partyIndex);
+      if ((randBelow(2,0) & 0xff) == 0) {
+        ovc15_spawnEntity(sheetX,sheetY,destX,destY,5,1,partyIndex);
       }
     }
     else {
-      ovr_ovc15_spawnEntity(sheetX,sheetY,destX,destY,5,1,partyIndex);
-      if ((ovr_randBelow(2,0) & 0xff) == 0) {
-        ovr_ovc15_spawnEntity(sheetX,sheetY,destX,destY,0,1,partyIndex);
+      ovc15_spawnEntity(sheetX,sheetY,destX,destY,5,1,partyIndex);
+      if ((randBelow(2,0) & 0xff) == 0) {
+        ovc15_spawnEntity(sheetX,sheetY,destX,destY,0,1,partyIndex);
       }
     }
     break;
   case 1:
-    ovr_ovc15_spawnEntity(sheetX,sheetY,destX,destY,1,1,partyIndex);
+    ovc15_spawnEntity(sheetX,sheetY,destX,destY,1,1,partyIndex);
     break;
   case 2:
-    ovr_ovc15_spawnEntity(sheetX,sheetY,destX,destY,2,1,partyIndex);
+    ovc15_spawnEntity(sheetX,sheetY,destX,destY,2,1,partyIndex);
     break;
   case 3:
-    ovr_ovc15_spawnEntity(sheetX,sheetY,destX,destY,3,1,partyIndex);
+    ovc15_spawnEntity(sheetX,sheetY,destX,destY,3,1,partyIndex);
     break;
   case 4:
-    ovr_ovc15_spawnEntity(sheetX,sheetY,destX,destY,0xa,1,partyIndex);
+    ovc15_spawnEntity(sheetX,sheetY,destX,destY,0xa,1,partyIndex);
     break;
   case 5:
-    ovr_ovc15_spawnEntity(sheetX,sheetY,destX,destY,8,1,partyIndex);
+    ovc15_spawnEntity(sheetX,sheetY,destX,destY,8,1,partyIndex);
     break;
   case 6:
-    ovr_ovc15_spawnEntity(sheetX,sheetY,destX,destY,0xb,1,partyIndex);
+    ovc15_spawnEntity(sheetX,sheetY,destX,destY,0xb,1,partyIndex);
     break;
   case 0xff:
     classStr = sheet->classStr;
     if ((AgntGs[(uint)classStr].flags3 & 0x800) == 0) {
-      ovr_ovc15_spawnEntity(sheetX,sheetY,destX,destY,sheet->classStr,1,partyIndex);
+      ovc15_spawnEntity(sheetX,sheetY,destX,destY,sheet->classStr,1,partyIndex);
     }
     break;
   }
@@ -277,14 +276,14 @@ void __cdecl16far ovc18_checkFortressPlacement(char strongholdKind)
   memcpy((char *)(dst).ofs, (char *)(far_from_u32((uint32_t)(0x241045b9))).ofs, (12));
   for (entityIndex = 0; partyIndex = (char)diArg, entityIndex < EntityCount; entityIndex = entityIndex + 1) {
     if (AgntGs[(uint)(Entities)[entityIndex].base.gindex].ai != '\0') {
-      entXAligned = ovr_alignUp4((Entities)[entityIndex].base.x);
+      entXAligned = alignUp4((Entities)[entityIndex].base.x);
       xLo = (undefined1)entXAligned;
       xHi = (undefined1)(entXAligned >> 8);
-      cursorAligned = ovr_alignUp4(GfxRndSeed);
+      cursorAligned = alignUp4(GfxRndSeed);
       if ((CONCAT11(xHi,xLo) == cursorAligned) &&
          ((Entities)[entityIndex].base.y == GfxRndSeed2)) {
-        ovr_stats_openCastlePanel();
-        ovr_say((char *)(char *)(dgroupStrings_45C5 + 0xC4),0x10);
+        stats_openCastlePanel();
+        say((char *)(char *)(dgroupStrings_45C5 + 0xC4),0x10);
         MsgShown = 1;
         return;
       }
@@ -294,24 +293,24 @@ void __cdecl16far ovc18_checkFortressPlacement(char strongholdKind)
     if ((((GLeaderSheets[leaderIndex])->active != '\0') &&
         ((GLeaderSheets[leaderIndex])->x == GfxRndSeed)) &&
        ((GLeaderSheets[leaderIndex])->y == GfxRndSeed2)) {
-      ovr_stats_openCastlePanel();
-      ovr_say((char *)(char *)(dgroupStrings_45C5 + 0xF3),0x10);
+      stats_openCastlePanel();
+      say((char *)(char *)(dgroupStrings_45C5 + 0xF3),0x10);
       MsgShown = 1;
       return;
     }
   }
   if (strongholdKind == '\x02') {
-    entityIndex = ovr_constr_checkPlacement(GfxRndSeed - 2,GfxRndSeed2,(char)GfxRndSeed2);
+    entityIndex = constr_checkPlacement(GfxRndSeed - 2,GfxRndSeed2,(char)GfxRndSeed2);
     if ((((entityIndex & 0xff) == 0) ||
-        (entityIndex = ovr_constr_checkPlacement(GfxRndSeed - 1,GfxRndSeed2,(char)GfxRndSeed2),
+        (entityIndex = constr_checkPlacement(GfxRndSeed - 1,GfxRndSeed2,(char)GfxRndSeed2),
         (entityIndex & 0xff) == 0)) ||
-       ((entityIndex = ovr_constr_checkPlacement(GfxRndSeed,GfxRndSeed2,(char)GfxRndSeed2),
+       ((entityIndex = constr_checkPlacement(GfxRndSeed,GfxRndSeed2,(char)GfxRndSeed2),
         (entityIndex & 0xff) == 0 ||
-        (entityIndex = ovr_constr_checkPlacement(GfxRndSeed + 1,GfxRndSeed2,(char)GfxRndSeed2),
+        (entityIndex = constr_checkPlacement(GfxRndSeed + 1,GfxRndSeed2,(char)GfxRndSeed2),
         (entityIndex & 0xff) == 0)))) {
-      ovr_stats_openCastlePanel();
+      stats_openCastlePanel();
       bufPtr = &stk_ffea;
-      textPtr = ovr_fmVsprintf((char *)(dgroupStrings_45C5 + 0x117),
+      textPtr = fmVsprintf((char *)(dgroupStrings_45C5 + 0x117),
                               (char *)CONCAT13((char)((uint)*(uint16_t *)
                                                              (&stk_ffec +
                                                              (uint)placementStatus * 4) >> 8),
@@ -320,19 +319,19 @@ void __cdecl16far ovc18_checkFortressPlacement(char strongholdKind)
                                                                (uint)placementStatus * 4),
                                                         *(uint16_t *)
                                                          (bufPtr + (uint)placementStatus * 4))));
-      ovr_say(textPtr,(char)bufPtr);
+      say(textPtr,(char)bufPtr);
       MsgShown = 1;
       return;
     }
   }
   else {
-    entityIndex = ovr_constr_checkPlacement(GfxRndSeed - 1,GfxRndSeed2,(char)GfxRndSeed2);
+    entityIndex = constr_checkPlacement(GfxRndSeed - 1,GfxRndSeed2,(char)GfxRndSeed2);
     if (((entityIndex & 0xff) == 0) ||
-       (entityIndex = ovr_constr_checkPlacement(GfxRndSeed,GfxRndSeed2,(char)GfxRndSeed2),
+       (entityIndex = constr_checkPlacement(GfxRndSeed,GfxRndSeed2,(char)GfxRndSeed2),
        (entityIndex & 0xff) == 0)) {
-      ovr_stats_openCastlePanel();
+      stats_openCastlePanel();
       bufPtr = &stk_ffea;
-      textPtr = ovr_fmVsprintf((char *)(dgroupStrings_45C5 + 0x14E),
+      textPtr = fmVsprintf((char *)(dgroupStrings_45C5 + 0x14E),
                               (char *)CONCAT13((char)((uint)*(uint16_t *)
                                                              (&stk_ffec +
                                                              (uint)placementStatus * 4) >> 8),
@@ -341,12 +340,12 @@ void __cdecl16far ovc18_checkFortressPlacement(char strongholdKind)
                                                                (uint)placementStatus * 4),
                                                         *(uint16_t *)
                                                          (bufPtr + (uint)placementStatus * 4))));
-      ovr_say(textPtr,(char)bufPtr);
+      say(textPtr,(char)bufPtr);
       MsgShown = 1;
       return;
     }
   }
-  arenaDrawn = ovr_draw_textArena();
+  arenaDrawn = draw_textArena();
   if (arenaDrawn) {
     if (1 < CurPartySlot) {
       foundIdx = 0xffff;
@@ -362,8 +361,8 @@ void __cdecl16far ovc18_checkFortressPlacement(char strongholdKind)
         }
       }
       if (0x1e < foundIdx) {
-        ovr_stats_openCastlePanel();
-        ovr_say((char *)(char *)(dgroupStrings_45C5 + 0x16F),0x10);
+        stats_openCastlePanel();
+        say((char *)(char *)(dgroupStrings_45C5 + 0x16F),0x10);
         MsgShown = 1;
         return;
       }
@@ -379,39 +378,37 @@ void __cdecl16far ovc18_checkFortressPlacement(char strongholdKind)
     if (strongholdKind == '\x02') {
       lastPartyPtr = *(uint32_t *)((uint)PartyCount * 4 + -4);
       *(undefined1 *)((int)lastPartyPtr + 0x5a) = 1;
-      ovr_createConstructionRecordFar
-                (0x89,GfxRndSeed - 2,GfxRndSeed2,(uint8_t *)CONCAT22(_SS,&scratchByte),
+      createConstructionRecordFar(0x89,GfxRndSeed - 2,GfxRndSeed2,(uint8_t *)CONCAT22(_SS,&scratchByte),
                  PartyCount - 1,partyIndex,(char)GfxRndSeed2,(char)&scratchByte,PartyCount - 1);
       ovc18_textTypeLen(PartyCount - 1,GfxRndSeed,GfxRndSeed2,0x0);
-      ovr_ovc22_spawnLeaderUnit(PartyCount - 1,(uint16_t)&scratchByte);
+      ovc22_spawnLeaderUnit(PartyCount - 1,(uint16_t)&scratchByte);
     }
     else {
       lastPartyPtr = *(uint32_t *)((uint)PartyCount * 4 + -4);
       *(char *)((int)lastPartyPtr + 0x5a) = strongholdKind;
       lastPartyPtr = *(uint32_t *)((uint)PartyCount * 4 + -4);
-      ovr_createConstructionRecordFar
-                (*(byte *)((int)(far_t *)(worldMenuLabels + 0xb) +
+      createConstructionRecordFar(*(byte *)((int)(far_t *)(worldMenuLabels + 0xb) +
                           (uint)*(byte *)((int)lastPartyPtr + 0x3e) * 0x95),GfxRndSeed - 1,GfxRndSeed2,
                  (uint8_t *)CONCAT22(_SS,&scratchByte),PartyCount - 1,partyIndex,(char)GfxRndSeed2
                  ,(char)&scratchByte,PartyCount - 1);
       ovc18_textTypeLen(PartyCount - 1,GfxRndSeed,GfxRndSeed2,0x0);
     }
     if (2 < Difficulty) {
-      ovr_ovc22_spawnLeaderUnit(PartyCount - 1,(uint16_t)&scratchByte);
+      ovc22_spawnLeaderUnit(PartyCount - 1,(uint16_t)&scratchByte);
     }
-    ovr_ovc22_textRingProt(PartyCount - 1);
+    ovc22_textRingProt(PartyCount - 1);
     PartyCount = 0;
-    ovr_manage_mapPartySlots();
-    ovr_stats_openCastlePanel();
-    ovr_unit_markVisibility();
-    ovr_say((char *)0x286cd,0x10);
+    manage_mapPartySlots();
+    stats_openCastlePanel();
+    unit_markVisibility();
+    say((char *)0x286cd,0x10);
     if (PlayerIndex == '\0') {
-      ovr_ovc30_nextWave(2);
+      ovc30_nextWave(2);
     }
   }
   else {
-    ovr_stats_openCastlePanel();
-    ovr_say((char *)(char *)(dgroupStrings_45C5 + 0x16F),0x10);
+    stats_openCastlePanel();
+    say((char *)(char *)(dgroupStrings_45C5 + 0x16F),0x10);
     MsgShown = 1;
   }
   return;
@@ -429,7 +426,7 @@ uint __cdecl16far ovc18_placeRandomUnit(int x,int y,byte bldType,byte unitType,u
   uint16_t *flagCell;       /* &GMapFlags[y][x] */
   uint unitIdx;            /* (randDraw & 0xff) + 0xf8, the unit slot chosen */
   uint col;                /* the grid column scanned for the evicted unit */
-  uint flagKind;           /* ovr_constr_placementQuality(x,y) */
+  uint flagKind;           /* constr_placementQuality(x,y) */
   uint16_t randDraw;
   short (*unitGrid) [148] [60];  /* GUnitGrid, the unit grid being cleared */
   uint siArg;
@@ -463,7 +460,7 @@ uint __cdecl16far ovc18_placeRandomUnit(int x,int y,byte bldType,byte unitType,u
           GUnitCount = GUnitCount + 1;
         }
         else {
-          randDraw = ovr_randBelow(0x3b8,0);
+          randDraw = randBelow(0x3b8,0);
           unitIdx = (randDraw & 0xff) + 0xf8;
           siArg = unitIdx;
           do {
@@ -503,17 +500,17 @@ uint __cdecl16far ovc18_placeRandomUnit(int x,int y,byte bldType,byte unitType,u
       (GUnits)[siArg].timer = 0;
     }
     else {
-      flagKind = ovr_constr_placementQuality(x,y);
+      flagKind = constr_placementQuality(x,y);
       if ((flagKind & 0xff) == 3) {
-        randDraw = ovr_randBelow(0x28,0);
+        randDraw = randBelow(0x28,0);
         (GUnits)[siArg].timer = (char)randDraw + 0x1e;
       }
       else if ((flagKind & 0xff) == 4) {
-        randDraw = ovr_randBelow(0x50,0);
+        randDraw = randBelow(0x50,0);
         (GUnits)[siArg].timer = (char)randDraw + 0x3c;
       }
       else {
-        randDraw = ovr_randBelow(0x14,0);
+        randDraw = randBelow(0x14,0);
         (GUnits)[siArg].timer = (char)randDraw + 0xf;
       }
     }
@@ -535,13 +532,13 @@ bool __cdecl16far ovc18_textArena(uint16_t x,uint16_t y)
   uint entX;
   uint entIdx;              /* 0 .. EntityCount, the entity being matched */
   
-  xAligned = ovr_alignUp4(x);
+  xAligned = alignUp4(x);
   entIdx = 0;
   while( true ) {
     if (EntityCount <= entIdx) {
       return false;
     }
-    entX = ovr_alignUp4((Entities)[entIdx].base.x);
+    entX = alignUp4((Entities)[entIdx].base.x);
     if ((entX == xAligned) && ((Entities)[entIdx].base.y == y)) break;
     entIdx = entIdx + 1;
   }
@@ -575,14 +572,14 @@ byte __cdecl16far ovc18_canPlaceUnit(void)
   uint ok;
   int leaderIdx;
 
-  inArena = ovr_draw_textArena();
+  inArena = draw_textArena();
   if (inArena == false) {
     return 0;
   }
   for (leaderIdx = 0; leaderIdx < (int)(uint)EntityCount; leaderIdx = leaderIdx + 1) {
     if (AgntGs[(uint)(Entities)[leaderIdx].base.gindex].ai != '\0') {
-      entAlignedX = ovr_alignUp4((Entities)[leaderIdx].base.x);
-      cursorAlignedX = ovr_alignUp4(GfxRndSeed);
+      entAlignedX = alignUp4((Entities)[leaderIdx].base.x);
+      cursorAlignedX = alignUp4(GfxRndSeed);
       if ((entAlignedX == cursorAlignedX) &&
          ((uint)(Entities)[leaderIdx].base.y == (uint)GfxRndSeed2)) {
         return 0;
@@ -596,20 +593,20 @@ byte __cdecl16far ovc18_canPlaceUnit(void)
       return 0;
     }
   }
-  ok = ovr_constr_checkPlacement(GfxRndSeed + -1,GfxRndSeed2,0);
+  ok = constr_checkPlacement(GfxRndSeed + -1,GfxRndSeed2,0);
   blocked = ((ok & 0xff) == 0);
   if (blocked == false) {
-    ok = ovr_constr_checkPlacement(GfxRndSeed,GfxRndSeed2,0);
+    ok = constr_checkPlacement(GfxRndSeed,GfxRndSeed2,0);
     blocked = ((ok & 0xff) == 0);
   }
   if (blocked) {
     return 0;
   }
   if (CurPartySlot == 1) {
-    ok = ovr_constr_checkPlacement(GfxRndSeed + -2,GfxRndSeed2,0);
+    ok = constr_checkPlacement(GfxRndSeed + -2,GfxRndSeed2,0);
     blocked = ((ok & 0xff) == 0);
     if (blocked == false) {
-      ok = ovr_constr_checkPlacement(GfxRndSeed + 1,GfxRndSeed2,0);
+      ok = constr_checkPlacement(GfxRndSeed + 1,GfxRndSeed2,0);
       blocked = ((ok & 0xff) == 0);
     }
     if (blocked) {

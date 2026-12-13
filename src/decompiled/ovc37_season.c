@@ -55,7 +55,7 @@ uint __cdecl16far season_textHalflingCastle(uint8_t formatIndex)
   char mayContinue;
   byte leaderIdx;
   
-  leaderIdx = ovr_manage_findFirstLeader();
+  leaderIdx = manage_findFirstLeader();
   if (leaderIdx == 0xff) {
     result = (uint)extraout_AH << 8;
   }
@@ -94,32 +94,30 @@ uint __cdecl16far season_textHalflingCastle(uint8_t formatIndex)
       if (mayContinue == '\0') {
         packed = (ulong)CONCAT12(formatIndex,_SS);
         textPtr = &text;
-        capText = ovr_ovc15_capitalize(text2);
-        ovr_ovc40_showBackdropScreen
-                  ('\0',capText,(uint16_t)capTextSeg,(char *)textPtr,(uint16_t)packed,(byte)(packed >> 0x10),0,0,0,0);
+        capText = ovc15_capitalize(text2);
+        ovc40_showBackdropScreen('\0',capText,(uint16_t)capTextSeg,(char *)textPtr,(uint16_t)packed,(byte)(packed >> 0x10),0,0,0,0);
         retHi = extraout_AH_01;
       }
       else {
         packed = (ulong)CONCAT12(formatIndex,_SS);
         textPtr = &text;
-        capText = ovr_ovc15_capitalize(text2);
-        ovr_ovc40_showBackdropScreen
-                  ('\x02',capText,(uint16_t)capTextSeg,(char *)textPtr,(uint16_t)packed,(byte)(packed >> 0x10),0,0,0,0);
+        capText = ovc15_capitalize(text2);
+        ovc40_showBackdropScreen('\x02',capText,(uint16_t)capTextSeg,(char *)textPtr,(uint16_t)packed,(byte)(packed >> 0x10),0,0,0,0);
         retHi = extraout_AH_00;
       }
       if (mayContinue != '\0') {
-        ovr_stop_audio();
+        stop_audio();
         CurMusicType = 0x54;
-        ovr_play_sfx(84,0,0);
-        ovr_ovc38_storeScoreEntry();
-        ovr_miceRestoreArea((brect_t *)(BlitRects + 1),0);
-        ovr_stats_drawStatsPanel();
-        ovr_say((char *)(char *)(dgroupStrings_6A86 + 0x0),0);
-        ovr_ovc38_showAchievements();
-        ovr_ovc28_textHalflingCastle();
-        ovr_ovc41_closeMenu();
-        ovr_miceBlitRect((brect_t *)(BlitRects + 1),0);
-        ovr_stop_audio();
+        play_sfx(84,0,0);
+        ovc38_storeScoreEntry();
+        miceRestoreArea((brect_t *)(BlitRects + 1),0);
+        stats_drawStatsPanel();
+        say((char *)(char *)(dgroupStrings_6A86 + 0x0),0);
+        ovc38_showAchievements();
+        ovc28_textHalflingCastle();
+        ovc41_closeMenu();
+        miceBlitRect((brect_t *)(BlitRects + 1),0);
+        stop_audio();
         retHi = 0x24;
         CurMusicType = 0xff;
       }
@@ -148,7 +146,7 @@ uint __cdecl16far season_checkEndGame(byte leaderIndex)
     castleRes = 0;
   }
   else {
-    bandIndex = ovr_ovc30_compute1(*(byte near *)((int)&worldMenuLabels[0xc].seg +
+    bandIndex = ovc30_compute1(*(byte near *)((int)&worldMenuLabels[0xc].seg +
                                         (uint)(GLeaderSheets[leaderIndex])->classStr * 0x95));
     if (bandIndex < 2) {
       if (((byte *)promotionBandUsed)[bandIndex] != 0) {
@@ -188,7 +186,7 @@ void __cdecl16far season_countPromotable(void)
         (units[unitIdx].unitType != 0xff)) &&
        (sheetRef = *(uint32_t *)((uint)units[unitIdx].unitType << 2),
         *(char *)((int)sheetRef + 0x3f) == '\0')) {
-      alignedX = ovr_alignUp4(units[unitIdx].x);
+      alignedX = alignUp4(units[unitIdx].x);
       flagAcc = 0;
       for (k = 0; k < 4; k = k + 1) {
         flagAcc = flagAcc |
@@ -219,9 +217,9 @@ void __cdecl16far season_maybePromote(void)
   uint halflingOk;          /* season_textHalflingCastle's verdict */
   
   season_countPromotable();
-  firstLeader = ovr_manage_findFirstLeader();
+  firstLeader = manage_findFirstLeader();
   if ((firstLeader != 0xff) && ((GLeaderSheets[firstLeader])->titleIndex < 9)) {
-    leaderCount = ovr_manage_meanPopularity();
+    leaderCount = manage_meanPopularity();
     difficulty = season_getDifficulty();
     if (difficulty <= leaderCount) {
       promotable = season_promotableThreshold();
@@ -248,7 +246,7 @@ int __cdecl16far season_promotableThreshold(void)
   byte firstLeader;         /* ovr_manage_findFirstLeader's index, or 0xff */
   int result;               /* the value every return path produces */
   
-  firstLeader = ovr_manage_findFirstLeader();
+  firstLeader = manage_findFirstLeader();
   if (firstLeader == 0xff) {
     result = 0;
   }
@@ -274,7 +272,7 @@ char __cdecl16far season_getDifficulty(void)
   byte leaderIdx;
   char grade;
   
-  leaderIdx = ovr_manage_findFirstLeader();
+  leaderIdx = manage_findFirstLeader();
   if (leaderIdx == 0xff) {
     grade = 'd';
   }
@@ -345,7 +343,7 @@ calcSeasonPalette(uint8_t *srcOfs,uint16_t srcSeg,uint8_t *dstOfs,uint16_t dstSe
   handle.seg = cutSeg;
   handle.ofs = cutOfs;
   retOfs = cutOfs;
-  cutRec = ovr_stshLoadGfx(handle);
+  cutRec = stshLoadGfx(handle);
   deadOfs = cutOfs;
   _fmemmove((char far *)MK_FP(dstSeg,dstOfs + 0x1e0),(char far *)MK_FP(cutOfs,cutRec),0x90);
   _fmemmove((char far *)MK_FP(dstSeg,dstOfs + 0x2d0),
@@ -413,34 +411,34 @@ void __cdecl16far updSeason(void)
     }
     handle.seg = Lbm_nwpanel1.seg;
     handle.ofs = Lbm_nwpanel1.ofs;
-    gfxRec = ovr_stshLoadGfx(handle);
+    gfxRec = stshLoadGfx(handle);
     calcSeasonPalette(gfxRec->cmap,(uint16_t)seasonNames,palette,(uint16_t)_SS,0,0);
     palette_00.seg = (uint16_t)_SS;
     palette_00.ofs = (uint16_t)palette;
-    ovr_ovc40_fadePaletteToBlack(palette_00);
-    ovr_miceRestoreArea((brect_t *)(BlitRects + 1),0);
+    ovc40_fadePaletteToBlack(palette_00);
+    miceRestoreArea((brect_t *)(BlitRects + 1),0);
     GSeason = season;
-    ovr_ovc41_teardownGame('\0');
-    ovr_miceBlitRect((brect_t *)(BlitRects + 1),0);
+    ovc41_teardownGame('\0');
+    miceBlitRect((brect_t *)(BlitRects + 1),0);
     if ((season == 0x0) && (GTimeLo == 0xf)) {
-      ovr_uiNotify((char *)(char *)(dgroupStrings_6A86 + 0x53),0x2410,0);
+      uiNotify((char *)(char *)(dgroupStrings_6A86 + 0x53),0x2410,0);
     }
     else {
       seasonNames = snames;
-      msg = ovr_stsprintf(text,(char *)CONCAT22(0x6a50,_SS),
+      msg = stsprintf(text,(char *)CONCAT22(0x6a50,_SS),
                           (char *)CONCAT22(*(uint16_t *)(seasonNames + (uint)season * 4),
                                            (char *)0x26510),
                           *(uint16_t *)(snames + (uint)season * 4 + 2));
-      ovr_uiNotify(msg,(uint16_t)seasonNames,0);
+      uiNotify(msg,(uint16_t)seasonNames,0);
     }
     handle_00.seg = Lbm_nwpanel1.seg;
     handle_00.ofs = Lbm_nwpanel1.ofs;
-    gfxRec = ovr_stshLoadGfx(handle_00);
+    gfxRec = stshLoadGfx(handle_00);
     nameTableTmp = seasonNames;
     calcSeasonPalette(gfxRec->cmap,(uint16_t)seasonNames,palette,(uint16_t)_SS,0,0);
     palette_01.seg = (uint16_t)_SS;
     palette_01.ofs = (uint16_t)palette;
-    ovr_setSeasonPalette(palette_01);
+    setSeasonPalette(palette_01);
     GTimeHi = '\0';
     if ((season == 0x0) && (GTimeLo == 0xf)) {
       s = 0x1;
@@ -487,7 +485,7 @@ int __cdecl16far season_unitInsideTerritory(int unitIndex,byte partyIndex)
   uint expected;
   int k;
 
-  alignedX = ovr_alignUp4((GUnits)[unitIndex].x);
+  alignedX = alignUp4((GUnits)[unitIndex].x);
   flags = 0;
   for (k = 0; k < 4; k = k + 1) {
     flags = flags |
@@ -547,11 +545,11 @@ void __cdecl16far season_repairBuildings(byte rank)
     }
   }
   if (count != 0) {
-    ovr_inputUpdate(0x24);
-    suffix = ovr_ovc41_pluralSuffix(count);
-    msg = ovr_stsprintf(text,(char *)CONCAT22(0x6a6e,_SS),
+    inputUpdate(0x24);
+    suffix = ovc41_pluralSuffix(count);
+    msg = stsprintf(text,(char *)CONCAT22(0x6a6e,_SS),
                         (char *)CONCAT22(count,(char *)0x26510),suffix,dst);
-    ovr_uiNotify(msg,(uint16_t)dst,0);
+    uiNotify(msg,(uint16_t)dst,0);
   }
   return;
 }

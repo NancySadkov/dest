@@ -41,7 +41,7 @@ REPORT = os.path.join(ROOT, "tmp", "build_report.tsv")
 # its own 0x11d0f-byte stash-index stshAlloc is only just satisfied there.  With -G the image
 # measured 517,306 bytes (segment total 485,344) and that allocation failed by 5,727 bytes; with
 # -G- the same sources give 493,530 bytes (463,247), smaller than the original STRONG.EXE.
-CFLAGS = os.environ.get("TCFLAGS") or "-ml -1 -G- -O -Z -d -c -w- -a- -I. -ID:\\INCLUDE"
+CFLAGS = os.environ.get("TCFLAGS") or "-ml -1 -G -O -d -c -w- -a- -I. -ID:\\INCLUDE"
 
 
 def stage():
@@ -61,13 +61,16 @@ def write_batch(mods, asm_mode=False):
     bat = ["@echo off", "set INCLUDE=D:\\INCLUDE", "set PATH=D:\\BIN"]
     for m in mods:
         stem = m[:-2]
-        bat.append('D:\\BIN\\BCC.EXE %s %s > %s.log' % (flags, m, stem))
+        f = flags
+        if m.lower() == "o31.c":     # ovc31 was compiled for size (pop cx cleanups)
+            f = f.replace(" -G ", " ")
+        bat.append('D:\\BIN\\BCC.EXE %s %s > %s.log' % (f, m, stem))
     # overlay thunks are assembly (jmp far to the resident routine)
     if os.path.isfile(os.path.join(BUILDSRC, "ovr.asm")):
         bat.append('E:\\BIN\\TASM.EXE /zi /m2 ovr.asm > ovr.log')
-    # the INT 24h handler has to be a naked procedure, so it is hand-written assembly
-    if os.path.isfile(os.path.join(BUILDSRC, "ioerr.asm")):
-        bat.append('E:\\BIN\\TASM.EXE /zi /m2 ioerr.asm > ioerr.log')
+    # the original's hand-written helpers (audio hooks, XMS/EMS, rand8, INT 24h handler)
+    if os.path.isfile(os.path.join(BUILDSRC, "gameasm.asm")):
+        bat.append('E:\\BIN\\TASM.EXE /mx /m2 gameasm.asm > gameasm.log')
     bat.append("echo done > DONE.FLG")
     with open(os.path.join(BUILDSRC, "BUILD.BAT"), "w", encoding="ascii",
               newline="\r\n") as f:

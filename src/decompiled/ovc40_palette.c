@@ -14,24 +14,24 @@ void __cdecl16far ovc40_drawLabelRow(far_t text1,far_t text2,byte row,byte term)
   TextBlitFlag = 1;
   TextBlitDstSeg = 0xa000;
   if (GameRunning) {
-    ovr_ovc42_drawCaption((char *)text1.ofs,(byte)text1.seg,CONCAT11(0x24,row));
+    ovc42_drawCaption((char *)text1.ofs,(byte)text1.seg,CONCAT11(0x24,row));
   }
   else {
     TextBlitX = 0;
     TextBlitY = (uint)row * 0xb + 0x98;
-    textWidth2 = ovr_font_textWidth((char *)text1.ofs,(char *)CONCAT22(Font03.ofs,text1.seg),Font03.seg,0,0);
+    textWidth2 = font_textWidth((char *)text1.ofs,(char *)CONCAT22(Font03.ofs,text1.seg),Font03.seg,0,0);
     if ((text2.ofs == 0 && text2.seg == 0) || (textWidth2 < 0x140)) {
       TextBlitX = TextBlitX + (0x140U - textWidth2 >> 1);
     }
     else {
       text1 = text2;
-      textWidth2 = ovr_font_textWidth((char *)text2.ofs,(char *)CONCAT22(Font03.ofs,text2.seg),Font03.seg,0,0);
+      textWidth2 = font_textWidth((char *)text2.ofs,(char *)CONCAT22(Font03.ofs,text2.seg),Font03.seg,0,0);
       if (textWidth2 < 0x140) {
         TextBlitX = TextBlitX + (0x140U - textWidth2 >> 1);
       }
     }
     BlitLetterType = 1;
-    ovr_blitLabel((char *)text1.ofs,(uint8_t *)CONCAT22(Font03.ofs,text1.seg),Font03.seg,0x3f,
+    blitLabel((char *)text1.ofs,(uint8_t *)CONCAT22(Font03.ofs,text1.seg),Font03.seg,0x3f,
                   CONCAT11(0x24,term));
     BlitLetterType = 0;
   }
@@ -59,7 +59,7 @@ void __cdecl16far ovc40_fadePaletteToBlack(far_t palette)
           (uint8_t)(((long)(int)(uint)*(byte *)(palette.ofs + palIndex) * (long)factor & 0xffffU)
                     / 10);
     }
-    ovr_vgaSetPalette8bit(pal,0);
+    vgaSetPalette8bit(pal,0);
     do {
       if (*(int far *)((uint8_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs) +  2) != savedHi) break;
     } while (*(int far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs) == savedLo);
@@ -92,7 +92,7 @@ void __cdecl16far setSeasonPalette(far_t palette)
           (uint8_t)(((long)(int)(uint)*(byte *)(palette.ofs + palIndex) * (long)(int)factor &
                      0xffffU) / 10);
     }
-    ovr_vgaSetPalette8bit(pal,0);
+    vgaSetPalette8bit(pal,0);
     do {
       if (*(int far *)((uint8_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs) +  2) != savedHi) break;
     } while (*(int far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs) == savedLo);
@@ -118,25 +118,25 @@ stg_tmp_t * __cdecl16far ovc40_loadBackdropRecord(byte backdropIndex)
   
   handle.seg = marbleCut1Seg;
   handle.ofs = marbleCut1Ofs;
-  gfxRec = ovr_stshLoadGfx(handle);
+  gfxRec = stshLoadGfx(handle);
   _fmemmove(cmapBackupB,(char far *)MK_FP(gfxSeg,gfxRec->cmap + 0x231),
             0xcf);
   handle_00.seg = Lbm_nwpanel1.seg;
   handle_00.ofs = Lbm_nwpanel1.ofs;
-  gfxRec = ovr_stshLoadGfx(handle_00);
+  gfxRec = stshLoadGfx(handle_00);
   _fmemmove(cmapBackupA,(char far *)MK_FP(gfxSeg,gfxRec->cmap + 0x2ac),
             0xc);
   if (backdropIndex == 4) {
     handle_01.seg = youlose1Cut1Seg;
     handle_01.ofs = youlose1Cut1Ofs;
-    gfxRec = ovr_stshLoadGfx(handle_01);
+    gfxRec = stshLoadGfx(handle_01);
     cmapSeg = gfxSeg;
   }
   else {
     segConst = 0x2410;
     handle_02.seg = ((uint16_t *)&back03Cut1Seg)[(uint)backdropIndex * 2];
     handle_02.ofs = ((uint16_t *)&back03Cut1Ofs)[(uint)backdropIndex * 2];
-    gfxRec = ovr_stshLoadGfx(handle_02);
+    gfxRec = stshLoadGfx(handle_02);
     cmapSeg = segConst;
   }
   _fmemmove((char far *)MK_FP(cmapSeg,gfxRec->cmap + 0x231),
@@ -156,8 +156,8 @@ void __cdecl16far ovc40_loadSeasonPalette(char useVgaPalette)
   
   handle.seg = Lbm_nwpanel1.seg;
   handle.ofs = Lbm_nwpanel1.ofs;
-  palRec = ovr_stshLoadGfx(handle);
-  ovr_calcSeasonPalette(palRec->cmap,inDX,&pal,_SS,0,0);
+  palRec = stshLoadGfx(handle);
+  calcSeasonPalette(palRec->cmap,inDX,&pal,_SS,0,0);
   if (useVgaPalette == '\0') {
     palette_00.seg = _SS;
     palette_00.ofs = (uint16_t)&pal;
@@ -185,21 +185,21 @@ void __cdecl16far ovc40_drawBackdrop(byte backdropIndex,int scrollOffset,brect_t
   dst = (brect_t *)rect;
   gfx_03.seg = ((uint16_t *)&back03Cut2Seg)[(uint)backdropIndex * 2];
   gfx_03.ofs = ((uint16_t *)&back03Cut2Ofs)[(uint)backdropIndex * 2];
-  ovr_blitLoadRleGfx(gfx_03,far_from_u32((uint32_t)((ulong)dst->seg << 0x10)),0);
+  blitLoadRleGfx(gfx_03,far_from_u32((uint32_t)((ulong)dst->seg << 0x10)),0);
   gfx.seg = ((uint16_t *)&midgrnd5Cut1Seg)[(uint)backdropIndex * 2];
   gfx.ofs = ((uint16_t *)&midgrnd5Cut1Ofs)[(uint)backdropIndex * 2];
   type = SUB41((ulong)rect >> 0x10,0);
-  ovr_blitGfx10(gfx,-(scrollOffset >> 1),0,dst,type,0,0);
+  blitGfx10(gfx,-(scrollOffset >> 1),0,dst,type,0,0);
   gfx_00.seg = ((uint16_t *)&midgrnd5Cut2Seg)[(uint)backdropIndex * 2];
   gfx_00.ofs = ((uint16_t *)&midgrnd5Cut2Ofs)[(uint)backdropIndex * 2];
-  ovr_blitGfx10(gfx_00,0xdc - (scrollOffset >> 1),0,dst,type,0,0);
+  blitGfx10(gfx_00,0xdc - (scrollOffset >> 1),0,dst,type,0,0);
   gfx_01.seg = ((uint16_t *)&strong4Cut1Seg)[(uint)backdropIndex * 2];
   gfx_01.ofs = ((uint16_t *)&strong4Cut1Ofs)[(uint)backdropIndex * 2];
-  ovr_blitGfx10(gfx_01,-scrollOffset,0,dst,type,0,0);
+  blitGfx10(gfx_01,-scrollOffset,0,dst,type,0,0);
   gfx_02.seg = ((uint16_t *)&strong4Cut2Seg)[(uint)backdropIndex * 2];
   gfx_02.ofs = ((uint16_t *)&strong4Cut2Ofs)[(uint)backdropIndex * 2];
-  ovr_blitGfx10(gfx_02,0x118 - scrollOffset,0,dst,type,0,0);
-  ovr_blitRect(dst,0);
+  blitGfx10(gfx_02,0x118 - scrollOffset,0,dst,type,0,0);
+  blitRect(dst,0);
   return;
 }
 /* 69c8:047f */
@@ -210,12 +210,12 @@ void __cdecl16far ovc40_flushInput(void)
   bool pending;            /* either source still has input */
   
   do {
-    keyOrMouse = ovr_biosKeyAvail();
+    keyOrMouse = biosKeyAvail();
     pending = (char)keyOrMouse != '\0';
     if (pending) {
-      ovr_gameProcessKey();
+      gameProcessKey();
     }
-    keyOrMouse = ovr_miceButtonsStates();
+    keyOrMouse = miceButtonsStates();
     pending = keyOrMouse != 0 || pending;
   } while (pending);
   rightButtonLatch = 0;
@@ -329,24 +329,24 @@ ovc40_showBackdropScreen
   (*(uint8_t *)((uint8_t *)&(dst_02.seg) + 1)) = ssHi;
   memcpy((char *)(dst_02).ofs, (char *)(far_from_u32((uint32_t)(0x24106b86))).ofs, (10));
   result = '\0';
-  ovr_stop_audio();
+  stop_audio();
   ovc40_flushInput();
-  ovr_draw_freeRingBuffers();
+  draw_freeRingBuffers();
   MiceUnkState = 0;
   stashMem = stshAlloc(0xfa0f);
   (*(uint8_t *)((uint8_t *)&(ptr.seg))) = (char)dxIn;
   ptr.ofs = (uint16_t)stashMem;
   (*(uint8_t *)((uint8_t *)&(ptr.seg) + 1)) = (char)(dxIn >> 8);
   handleSeg = dxIn;
-  ovr_alignToSeg(ptr);
+  alignToSeg(ptr);
   if (GameRunning == false) {
     ovc40_loadSeasonPalette('\0');
   }
   MiceNeedsUpdate = 1;
-  ovr_driver_fillRect(0,0,0x13f,199,0xec,0xa000,0x3f,0xec,0,0,0);
+  driver_fillRect(0,0,0x13f,199,0xec,0xa000,0x3f,0xec,0,0,0);
   gfx.seg = marbleCut2Seg;
   gfx.ofs = marbleCut2Ofs;
-  ovr_blitLoadRleGfx(gfx,far_from_u32((uint32_t)(0xa000b400)),0);
+  blitLoadRleGfx(gfx,far_from_u32((uint32_t)(0xa000b400)),0);
   if (backdropIndex == '\x02') {
     backKind = '\x02';
   }
@@ -356,7 +356,7 @@ ovc40_showBackdropScreen
   if (backdropIndex == '\x04') {
     gfx_00.seg = youlose1Cut2Seg;
     gfx_00.ofs = youlose1Cut2Ofs;
-    ovr_blitLoadRleGfx(gfx_00,far_from_u32((uint32_t)(0xa0000000)),0);
+    blitLoadRleGfx(gfx_00,far_from_u32((uint32_t)(0xa0000000)),0);
   }
   else if (backKind < '\0') {
     ovc40_drawBackdrop(backdropIndex,0xef,(brect_t *)CONCAT13(ssHi,CONCAT12(ssLo,&rect)));
@@ -375,7 +375,7 @@ ovc40_showBackdropScreen
     CurMusicType = 0x2d;
   }
   palSeg = dxIn;
-  ovr_play_sfx(CONCAT11(0x24,CurMusicType),0,0);
+  play_sfx(CONCAT11(0x24,CurMusicType),0,0);
   (*(uint8_t *)((uint8_t *)&(palette.seg))) = (char)palSeg;
   palette.ofs = (uint16_t)palRec;
   (*(uint8_t *)((uint8_t *)&(palette.seg) + 1)) = (char)(palSeg >> 8);
@@ -409,13 +409,13 @@ ovc40_showBackdropScreen
     ovc40_drawLabelRow(text1_05,text2_05,2,0xf2);
   }
   else if ((formatIndex == 4) || (formatIndex == 6)) {
-    ovr_ovc15_capitalize((char *)&text1);
+    ovc15_capitalize((char *)&text1);
     blitColour = 0xf2;
     labelIdx = 1;
     segTmp = 0;
     ofsLo = 0;
     ofsHi = 0;
-    msgPtr = ovr_stsprintf((char *)&text2,(char far *)MK_FP(rankNames[12].seg,rankNames[12].ofs),
+    msgPtr = stsprintf((char *)&text2,(char far *)MK_FP(rankNames[12].seg,rankNames[12].ofs),
                            (char *)CONCAT22(&text1,text1Seg));
     text1_06.seg = dxIn;
     text1_06.ofs = (uint16_t)msgPtr;
@@ -425,13 +425,13 @@ ovc40_showBackdropScreen
     ovc40_drawLabelRow(text1_06,text2_06,labelIdx,blitColour);
   }
   else if (formatIndex == 5) {
-    ovr_ovc15_capitalize((char *)&text1);
+    ovc15_capitalize((char *)&text1);
     blitColour = 0xf2;
     labelIdx = 0;
     segTmp = 0;
     ofsLo = 0;
     ofsHi = 0;
-    msgPtr = ovr_stsprintf((char *)&text2,(char far *)MK_FP(rankNames[12].seg,rankNames[12].ofs),
+    msgPtr = stsprintf((char *)&text2,(char far *)MK_FP(rankNames[12].seg,rankNames[12].ofs),
                            (char *)CONCAT22(&text1,text1Seg));
     text1_07.seg = dxIn;
     text1_07.ofs = (uint16_t)msgPtr;
@@ -451,14 +451,14 @@ ovc40_showBackdropScreen
     ovc40_drawLabelRow(text1_09,text2_08,0,0xf2);
     blitColour = 0xf2;
     labelIdx = 1;
-    msgPtr = ovr_stsprintf((char *)&text1,(char far *)MK_FP(groupNames[1].seg,groupNames[1].ofs),
+    msgPtr = stsprintf((char *)&text1,(char far *)MK_FP(groupNames[1].seg,groupNames[1].ofs),
                            (char *)CONCAT13((char)((uint)capTextOfs >> 8),
                                             CONCAT12((char)capTextOfs,groupNames[1].ofs)),(char)capTextOfs,
                            capTextSeg);
     ofsLo = SUB21(msgPtr,0);
     ofsHi = (undefined1)((uint)msgPtr >> 8);
     segTmp = dxIn;
-    msgPtr = ovr_stsprintf((char *)&text2,(char far *)MK_FP(rankNames[1].seg,rankNames[1].ofs),
+    msgPtr = stsprintf((char *)&text2,(char far *)MK_FP(rankNames[1].seg,rankNames[1].ofs),
                            (char *)CONCAT22(capTextOfs,capTextShownSeg),capTextSeg);
     /* 0x0912: row 1, both pointers rankNames[10]. */
     text1_10 = rankNames[10];
@@ -467,7 +467,7 @@ ovc40_showBackdropScreen
     blitColour = 0xf2;
     labelIdx = 2;
     format1Tab = &format1;
-    msgPtr = ovr_stsprintf((char *)&text1,
+    msgPtr = stsprintf((char *)&text1,
                            (char far *)MK_FP(groupNames[2 + (uint)formatIndex].seg,groupNames[2 + (uint)formatIndex].ofs),
                            (char *)CONCAT13((char)((uint)textOfs >> 8),
                                             CONCAT12((char)textOfs,fmtOfsA[(uint)formatIndex * 2]
@@ -475,7 +475,7 @@ ovc40_showBackdropScreen
     ofsLo = SUB21(msgPtr,0);
     ofsHi = (undefined1)((uint)msgPtr >> 8);
     format2Tab = &format2;
-    msgPtr = ovr_stsprintf((char *)&text2,
+    msgPtr = stsprintf((char *)&text2,
                            (char far *)MK_FP(rankNames[2 + (uint)formatIndex].seg,rankNames[2 + (uint)formatIndex].ofs),
                            (char *)CONCAT22(textOfs,(char *)fmtOfsB[(uint)formatIndex * 2]),
                            textSeg);
@@ -485,12 +485,12 @@ ovc40_showBackdropScreen
     ovc40_drawLabelRow(text1_11,text2_10,labelIdx,blitColour);
   }
   ovc40_flushInput();
-  ovr_ovr_miceButton0PressStates_entry();
+  ovr_miceButton0PressStates_entry();
   tickMark = *(int far *)((uint8_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs) +  2);
   timeStamp = *(int far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs)   /* hand fix: the offset half is the address, not the far_t struct */;
   if (backdropIndex == '\x04') {
     waitStart = timeStamp;
-    segTmp = ovr_inputUpdate(0xb4);
+    segTmp = inputUpdate(0xb4);
     if (1 < (byte)segTmp) {
       result = '\x02';
     }
@@ -508,7 +508,7 @@ ovc40_showBackdropScreen
       if ((scrollOffset == 100) && (formatIndex == 2)) {
         gfx_01.seg = marbleCut2Seg;
         gfx_01.ofs = marbleCut2Ofs;
-        ovr_blitLoadRleGfx(gfx_01,far_from_u32((uint32_t)(0xa000b400)),0);
+        blitLoadRleGfx(gfx_01,far_from_u32((uint32_t)(0xa000b400)),0);
         text1_12.seg = cap1Seg;
         text1_12.ofs = cap1Ofs;
         text2_11.seg = cap1Seg;
@@ -527,23 +527,23 @@ ovc40_showBackdropScreen
       }
       ovc40_drawBackdrop(backdropIndex,scrollOffset,
                           (brect_t *)CONCAT13(ssHi,CONCAT12(ssLo,&rect)));
-      segTmp = ovr_biosKeyAvail();
+      segTmp = biosKeyAvail();
       if ((char)segTmp != '\0') {
-        segTmp = ovr_gameProcessKey();
+        segTmp = gameProcessKey();
         if (segTmp == 0x11b) {
           result = '\x02';
           break;
         }
         if (segTmp == 0x1c0d) break;
       }
-      mouseButtons = ovr_init2_updateMouseButtons();
+      mouseButtons = init2_updateMouseButtons();
       if (mouseButtons != 0) break;
       if (rightButtonLatch != '\0') {
         result = '\x02';
         break;
       }
       do {
-        ovr_audio_scheduleAmbient();
+        audio_scheduleAmbient();
         if (*(int far *)((uint8_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs) +  2) != tickMark) break;
       } while (*(int far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs)   /* hand fix: the offset half is the address, not the far_t struct */ == waitStart);
       tickMark = *(int far *)((uint8_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs) +  2);
@@ -563,21 +563,20 @@ ovc40_showBackdropScreen
       timeStamp = *(int far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs)   /* hand fix: the offset half is the address, not the far_t struct */;
       (*(uint16_t *)((uint8_t *)&(TextBlitCycle))) = timeStamp;
       if (result == '\0') {
-        segTmp = ovr_inputUpdate(0x48);
+        segTmp = inputUpdate(0x48);
         result = (char)segTmp;
       }
     }
     else {
       gfx_02.seg = far_t_2000_d3e4.seg;
       gfx_02.ofs = far_t_2000_d3e4.ofs;
-      ovr_blitLoadRleGfx(gfx_02,far_from_u32((uint32_t)(0xa000e908)),8);
+      blitLoadRleGfx(gfx_02,far_from_u32((uint32_t)(0xa000e908)),8);
       MiceProcessed = 0;
-      ovr_miceBlitRect((brect_t *)(BlitRects + 1),0x10);
+      miceBlitRect((brect_t *)(BlitRects + 1),0x10);
       do {
         do {
-          ovr_audio_scheduleAmbient();
-          mouseCfg = ovr_init2_pollMouse
-                            ((uint16_t *)&clickX,(uint16_t *)
+          audio_scheduleAmbient();
+          mouseCfg = init2_pollMouse((uint16_t *)&clickX,(uint16_t *)
                              CONCAT13((char)((uint)&clickY >> 8),CONCAT12((char)&clickY,_SS)),0);
           if ((((CONCAT11(axHigh,mouseCfg) != 0) && (0x87 < clickX)) && (0xb9 < clickY)) &&
              ((clickX < 0xd6 && (clickY < 0xc6)))) goto L_OVC40_69c8_04c6_0AF0;
@@ -585,9 +584,9 @@ ovc40_showBackdropScreen
             result = '\x02';
             goto L_OVC40_69c8_04c6_0AF0;
           }
-          segTmp = ovr_biosKeyAvail();
+          segTmp = biosKeyAvail();
         } while ((char)segTmp == '\0');
-        segTmp = ovr_gameProcessKey();
+        segTmp = gameProcessKey();
         if (segTmp == 0x11b) {
           result = '\x02';
           break;
@@ -596,26 +595,26 @@ ovc40_showBackdropScreen
     }
   }
 L_OVC40_69c8_04c6_0AF0:
-  ovr_miceRestoreArea((brect_t *)(BlitRects + 1),0x10);
-  ovr_clearMiceProcessed();
+  miceRestoreArea((brect_t *)(BlitRects + 1),0x10);
+  clearMiceProcessed();
   (*(uint8_t *)((uint8_t *)&(handle.seg))) = (char)handleSeg;
   handle.ofs = (uint16_t)stashMem;
   (*(uint8_t *)((uint8_t *)&(handle.seg) + 1)) = (char)(handleSeg >> 8);
-  ovr_stshFree(handle);
+  stshFree(handle);
   palRec = ovc40_loadBackdropRecord(backdropIndex);
   (*(uint8_t *)((uint8_t *)&(palette_00.seg))) = (char)timeStamp;
   palette_00.ofs = (uint16_t)palRec;
   (*(uint8_t *)((uint8_t *)&(palette_00.seg) + 1)) = (char)((uint)timeStamp >> 8);
   palSeg = timeStamp;
   ovc40_fadePaletteToBlack(palette_00);
-  ovr_stop_audio();
+  stop_audio();
   CurMusicType = 0xff;
-  ovr_init_drawMenuScreen();
+  init_drawMenuScreen();
   if (GameRunning == false) {
     ovc40_loadSeasonPalette('\x01');
   }
-  ovr_ovc28_textHalflingCastle();
-  ovr_ovc41_closeMenu();
-  ovr_miceBlitRect((brect_t *)(BlitRects + 1),0x10);
+  ovc28_textHalflingCastle();
+  ovc41_closeMenu();
+  miceBlitRect((brect_t *)(BlitRects + 1),0x10);
   return result;
 }

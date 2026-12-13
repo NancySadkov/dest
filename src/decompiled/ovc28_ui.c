@@ -36,10 +36,10 @@ void __cdecl16far ovc28_redrawPanel(void)
   far_t gfx;
   
   if (ScreenMode == '\0') {
-    ovr_ovc18_blitPanelIfNotRunning();
+    ovc18_blitPanelIfNotRunning();
     gfx.seg = FontHandle.seg;
     gfx.ofs = FontHandle.ofs;
-    ovr_blitLoadRleGfx(gfx,far_from_u32((uint32_t)(0xa000c31d)),0);
+    blitLoadRleGfx(gfx,far_from_u32((uint32_t)(0xa000c31d)),0);
   }
   return;
 }
@@ -56,23 +56,23 @@ void __cdecl16far update_pause_button(void)
   far_t gfx_00;
   
   TextBlitDstSeg = 0xa000;
-  if ((GPaused != '\0') && ((alignRes = ovr_ovc15_cellWindowFlagged(), !alignRes || (GOngoingBattle != '\0')))
+  if ((GPaused != '\0') && ((alignRes = ovc15_cellWindowFlagged(), !alignRes || (GOngoingBattle != '\0')))
      ) {
     gfx_00.seg = butt01Cut2Seg;
     gfx_00.ofs = butt01Cut2Ofs;
-    ovr_blitGfxRect(gfx_00,235,116,(brect_t *)(BlitRects + 1),0x10,true,0,0,0,0,0,0);
+    blitGfxRect(gfx_00,235,116,(brect_t *)(BlitRects + 1),0x10,true,0,0,0,0,0,0);
     TextBlitY = 0x76;
     TextBlitX = 0xf1;
-    ovr_blitLabel((char *)"Resume",(uint8_t *)CONCAT22(FontMain.ofs,(char *)0x26510),
+    blitLabel((char *)"Resume",(uint8_t *)CONCAT22(FontMain.ofs,(char *)0x26510),
                   FontMain.seg,0x3f,0xe0);
     return;
   }
   gfx.seg = butt01Cut1Seg;
   gfx.ofs = butt01Cut1Ofs;
-  ovr_blitGfxRect(gfx,235,116,(brect_t *)(BlitRects + 1),0x10,true,0,0,0,0,0,0);
+  blitGfxRect(gfx,235,116,(brect_t *)(BlitRects + 1),0x10,true,0,0,0,0,0,0);
   TextBlitY = 0x76;
   TextBlitX = 0xf0;
-  ovr_blitLabel((char *)"Pause",(uint8_t *)CONCAT22(Font01.ofs,(char *)0x26510),Font01.seg
+  blitLabel((char *)"Pause",(uint8_t *)CONCAT22(Font01.ofs,(char *)0x26510),Font01.seg
                 ,0x3f,0xe0);
   return;
 }
@@ -90,7 +90,7 @@ void __cdecl16far ovc28_blitButton(void)
   
   gfx.seg = button1Cut3Seg;
   gfx.ofs = button1Cut3Ofs;
-  ovr_blitGfxRect(gfx,223,8,(brect_t *)(BlitRects + 1),0x10,true,0,0,0,0,0,0);
+  blitGfxRect(gfx,223,8,(brect_t *)(BlitRects + 1),0x10,true,0,0,0,0,0,0);
   ovc28_waitTicks(3);
   ovc28_drawButtons();
   return;
@@ -110,23 +110,23 @@ void __cdecl16far ovc28_drawButtons(void)
   far_t gfx_00;
   far_t gfx_01;
   
-  arenaRes = ovr_draw_textArena();
+  arenaRes = draw_textArena();
   if ((arenaRes) && (GameRunning == false)) {
     if (GOngoingBattle == '\0') {
       gfx_00.seg = button1Cut1Seg;
       gfx_00.ofs = button1Cut1Ofs;
-      ovr_blitGfxRect(gfx_00,223,8,(brect_t *)(BlitRects + 1),0x10,true,0,0,0,0,0,0);
+      blitGfxRect(gfx_00,223,8,(brect_t *)(BlitRects + 1),0x10,true,0,0,0,0,0,0);
     }
     else {
       gfx_01.seg = button1Cut2Seg;
       gfx_01.ofs = button1Cut2Ofs;
-      ovr_blitGfxRect(gfx_01,223,8,(brect_t *)(BlitRects + 1),0x10,true,0,0,0,0,0,0);
+      blitGfxRect(gfx_01,223,8,(brect_t *)(BlitRects + 1),0x10,true,0,0,0,0,0,0);
     }
   }
   else {
     gfx.seg = button1Cut3Seg;
     gfx.ofs = button1Cut3Ofs;
-    ovr_blitGfxRect(gfx,223,8,(brect_t *)(BlitRects + 1),0x10,true,0,0,0,0,0,0);
+    blitGfxRect(gfx,223,8,(brect_t *)(BlitRects + 1),0x10,true,0,0,0,0,0,0);
   }
   return;
 }
@@ -157,17 +157,17 @@ void __cdecl16far ovc28_textHalflingCastle(void)
   char initial;
   byte cls;
   
-  ovr_ovc18_blitPanelIfNotRunning();
+  ovc18_blitPanelIfNotRunning();
   gfx.seg = fullScreenGfxSeg;
   gfx.ofs = fullScreenGfxOfs;
-  ovr_blitGfx10(gfx,0,0,(brect_t *)0x5ce5,true,0,0);
+  blitGfx10(gfx,0,0,(brect_t *)0x5ce5,true,0,0);
   if (GameRunning == false) {
     gfx_00.seg = panel01Cut2Seg;
     gfx_00.ofs = panel01Cut2Ofs;
-    ovr_blitLoadRleGfx(gfx_00,far_from_u32((uint32_t)(0xa0008fa4)),0);
+    blitLoadRleGfx(gfx_00,far_from_u32((uint32_t)(0xa0008fa4)),0);
     gfx_01.seg = trianglsCut5Seg;
     gfx_01.ofs = trianglsCut5Ofs;
-    ovr_blitLoadRleGfx(gfx_01,far_from_u32((uint32_t)(0xa000e249)),0);
+    blitLoadRleGfx(gfx_01,far_from_u32((uint32_t)(0xa000e249)),0);
     for (itemIdx = 0; itemIdx < 5; itemIdx = itemIdx + 1) {
       if (((uint8_t *)MenuItemEnabled)[itemIdx] != 0xff) {
         TextBlitX = 0xea;
@@ -185,13 +185,13 @@ void __cdecl16far ovc28_textHalflingCastle(void)
         labelPtr = (byte *)((char *)0x2627a);
         fontOfs = Font03.ofs;
         fontSeg = Font03.seg;
-        titleLen = ovr_ovc45_compute9(text,(char *)CONCAT22(*itemPtr,_SS),
+        titleLen = ovc45_compute9(text,(char *)CONCAT22(*itemPtr,_SS),
                                    (char *)CONCAT22(Font03.ofs,(char *)itemPtr[1]),Font03.seg,'*',
                                    0x2a,3,(int)initial);
-        titleText = ovr_stsprintf(msg,(char *)CONCAT22(0x5cff,_SS),
+        titleText = stsprintf(msg,(char *)CONCAT22(0x5cff,_SS),
                                 (char *)CONCAT13((char)((uint)titleLen >> 8),
                                                  CONCAT12((char)titleLen,0x2410)),(char)titleLen,labelPtr);
-        ovr_blitText(titleText,(byte *)CONCAT22(fontOfs,labelPtr),fontSeg,term);
+        blitText(titleText,(byte *)CONCAT22(fontOfs,labelPtr),fontSeg,term);
       }
     }
     update_pause_button();
@@ -209,18 +209,18 @@ void __cdecl16far toggle_pause(void)
 {
   bool alignRes;            /* ovr_ovc15_cellWindowFlagged's verdict */
   
-  alignRes = ovr_ovc15_cellWindowFlagged();
+  alignRes = ovc15_cellWindowFlagged();
   if ((alignRes) && (GOngoingBattle == '\0')) {
-    ovr_drawTextAt((char *)(char *)(dgroupStrings_5CF2 + 0x13),0x2410,0xa000);
+    drawTextAt((char *)(char *)(dgroupStrings_5CF2 + 0x13),0x2410,0xa000);
     GPaused = '\0';
   }
   else {
     GPaused = '\x01' - (GPaused != '\0');
     if (GPaused == '\0') {
-      ovr_drawTextAt((char *)(char *)(dgroupStrings_5CF2 + 0x90),0x2410,0xa000);
+      drawTextAt((char *)(char *)(dgroupStrings_5CF2 + 0x90),0x2410,0xa000);
     }
     else {
-      ovr_drawTextAt((char *)
+      drawTextAt((char *)
                      "Pause. Select \'Resume\' to enable game events. Press SPACE for a single game event."
                      ,0x2410,0xa000);
     }
@@ -256,7 +256,7 @@ void __cdecl16far ovc28_drawMenuList(far_t entries,int count)
 
   screenGfx.seg = fullScreenGfxSeg;
   screenGfx.ofs = fullScreenGfxOfs;
-  ovr_blitGfx10(screenGfx,0,0,(brect_t *)0x5ce5,true,0,0);
+  blitGfx10(screenGfx,0,0,(brect_t *)0x5ce5,true,0,0);
   x = 0xeb;
   y = 0x3c;
   for (entryIdx = 0; entryIdx < count; entryIdx = entryIdx + 1) {
@@ -268,7 +268,7 @@ void __cdecl16far ovc28_drawMenuList(far_t entries,int count)
       dst.ofs = x + y * 0x140;
       gfx.seg = butt01Cut5Seg;
       gfx.ofs = butt01Cut5Ofs;
-      ovr_blitLoadRleGfx(gfx,dst,0);
+      blitLoadRleGfx(gfx,dst,0);
       TextBlitDstSeg = 0xa000;
       TextBlitX = x + 6;
       TextBlitY = y + 2;
@@ -278,31 +278,31 @@ void __cdecl16far ovc28_drawMenuList(far_t entries,int count)
       if (*entryText == 0x25) {
         BlitLetterType = 2;
         textAttr = 0x3f;
-        labelText = (char *)ovr_ovc45_compute9(textBuf,
+        labelText = (char *)ovc45_compute9(textBuf,
                                                (char *)CONCAT22(entryOfs + 1,_SS),
                                                (char *)CONCAT22(FontMain.ofs,entrySeg),
                                                FontMain.seg,'E',3);
-        ovr_blitLabel(labelText,(uint8_t *)CONCAT22(FontMain.ofs,entryOfs),FontMain.seg,textAttr);
+        blitLabel(labelText,(uint8_t *)CONCAT22(FontMain.ofs,entryOfs),FontMain.seg,textAttr);
         BlitLetterType = 0;
       }
       else if (*entryText == 0x40) {
         textAttr = 0x3f;
-        labelText = (char *)ovr_ovc45_compute9(textBuf,
+        labelText = (char *)ovc45_compute9(textBuf,
                                                (char *)CONCAT22(entryOfs + 1,_SS),
                                                (char *)CONCAT22(FontMain.ofs,entrySeg),
                                                FontMain.seg,'E',3);
-        ovr_blitLabel(labelText,(uint8_t *)CONCAT22(FontMain.ofs,entryOfs),FontMain.seg,textAttr);
+        blitLabel(labelText,(uint8_t *)CONCAT22(FontMain.ofs,entryOfs),FontMain.seg,textAttr);
       }
       else {
         textAttr = 0x3f;
         fontSeg = FontMain.seg;
-        labelText = (char *)ovr_ovc45_compute9(
+        labelText = (char *)ovc45_compute9(
                         textBuf,
                         (char *)CONCAT22(*(uint16_t *)(entriesFar.ofs + entryIdx * 4),_SS),
                         (char *)CONCAT22(FontMain.ofs,
                                          (char *)*(uint16_t *)(entriesFar.ofs + entryIdx * 4 + 2)),
                         FontMain.seg,'E',3);
-        ovr_blitLabel(labelText,(uint8_t *)CONCAT22(FontMain.ofs,entryOfs),fontSeg,textAttr);
+        blitLabel(labelText,(uint8_t *)CONCAT22(FontMain.ofs,entryOfs),fontSeg,textAttr);
       }
     }
     y = y + 0xe;
@@ -337,42 +337,42 @@ void __cdecl16far ovc28_drawGold(byte partyIndex)
   uint32_t blitArgs;
   uint16_t blitColor;
 
-  width = ovr_font_textWidth((char *)"Gold",(char *)CONCAT22(Font03.ofs,(char *)0x26510),
+  width = font_textWidth((char *)"Gold",(char *)CONCAT22(Font03.ofs,(char *)0x26510),
                              Font03.seg,0,0);
   TextBlitX = 0x10e - (width >> 1);
   TextBlitY = 0x9c;
-  ovr_blitText((char *)"Gold",(byte *)CONCAT22(Font03.ofs,(char *)0x26510),Font03.seg,0x3f
+  blitText((char *)"Gold",(byte *)CONCAT22(Font03.ofs,(char *)0x26510),Font03.seg,0x3f
                ,0xed);
   goldSeg = (uint16_t)((ulong)(uint32_t)GLeaderSheets[partyIndex] >> 0x10);
   sheetOfs = (int)(uint32_t)GLeaderSheets[partyIndex];
-  ovr_litoa10((char *)&numText,(long)CONCAT22(*(uint16_t *)(sheetOfs + 0x56),_SS),
+  litoa10((char *)&numText,(long)CONCAT22(*(uint16_t *)(sheetOfs + 0x56),_SS),
               *(uint16_t *)(sheetOfs + 0x58),0);
-  width = ovr_font_textWidth((char *)&numText,(char *)CONCAT22(Font03.ofs,_SS),Font03.seg,0,0);
+  width = font_textWidth((char *)&numText,(char *)CONCAT22(Font03.ofs,_SS),Font03.seg,0,0);
   fundX = 0x10e - (width >> 1);
   TextBlitY = 0xa7;
   TextBlitX = fundX;
-  ovr_blitText((char *)&numText,(byte *)CONCAT22(Font03.ofs,_SS),Font03.seg,0x3f,0xed);
-  goldResult = ovr_ovc45_scaleTenth(partyIndex,0,0);
+  blitText((char *)&numText,(byte *)CONCAT22(Font03.ofs,_SS),Font03.seg,0x3f,0xed);
+  goldResult = ovc45_scaleTenth(partyIndex,0,0);
   if (goldResult != 0 || fundX != 0) {
-    width = ovr_font_textWidth((char *)"Fund",(char *)CONCAT22(Font03.ofs,(char *)0x26510),
+    width = font_textWidth((char *)"Fund",(char *)CONCAT22(Font03.ofs,(char *)0x26510),
                                Font03.seg,0,0);
     fundX = 0x10e - (width >> 1);
     TextBlitY = 0xb2;
     TextBlitX = fundX;
-    ovr_blitText((char *)"Fund",(byte *)CONCAT22(Font03.ofs,(char *)0x26510),Font03.seg,
+    blitText((char *)"Fund",(byte *)CONCAT22(Font03.ofs,(char *)0x26510),Font03.seg,
                  0x3f,0xed);
-    goldSeg = ovr_ovc45_scaleTenth(partyIndex,0,0);
-    ovr_litoa10((char *)&numText,(long)CONCAT22(goldSeg,_SS),fundX,0);
-    width = ovr_font_textWidth((char *)&numText,(char *)CONCAT22(Font03.ofs,_SS),Font03.seg,0,0);
+    goldSeg = ovc45_scaleTenth(partyIndex,0,0);
+    litoa10((char *)&numText,(long)CONCAT22(goldSeg,_SS),fundX,0);
+    width = font_textWidth((char *)&numText,(char *)CONCAT22(Font03.ofs,_SS),Font03.seg,0,0);
     textXPtr = (byte *)(0x10e - (width >> 1));
     TextBlitY = 0xbd;
     blitColor = 0xed;
     blitArgs = CONCAT22(0x13f,Font03.seg);
     TextBlitX = (uint16_t)textXPtr;
     goldSeg = Font03.ofs;
-    goldResult = ovr_ovc45_scaleTenth(partyIndex,0,0);
-    text = ovr_litoa10((char *)&numText,(long)CONCAT22(goldResult,_SS),textXPtr,0);
-    ovr_blitText(text,(byte *)CONCAT22(goldSeg,textXPtr),(uint16_t)blitArgs,
+    goldResult = ovc45_scaleTenth(partyIndex,0,0);
+    text = litoa10((char *)&numText,(long)CONCAT22(goldResult,_SS),textXPtr,0);
+    blitText(text,(byte *)CONCAT22(goldSeg,textXPtr),(uint16_t)blitArgs,
                  (uint8_t)((ulong)blitArgs >> 0x10),blitColor);
   }
   return;
@@ -402,7 +402,7 @@ void __cdecl16far ovc28_drawButton(int x,int y,char *label)
   dst.ofs = x + y * 0x140;
   gfx.seg = butt01Cut6Seg;
   gfx.ofs = butt01Cut6Ofs;
-  ovr_blitLoadRleGfx(gfx,dst,0);
+  blitLoadRleGfx(gfx,dst,0);
   TextBlitX = x + 6;
   TextBlitY = y + 2;
   blitOfs = (byte *)((char *)0x26510);
@@ -411,34 +411,34 @@ void __cdecl16far ovc28_drawButton(int x,int y,char *label)
     color = 0x3f;
     fontOfs = Font01.ofs;
     fontSeg = Font01.seg;
-    labelText = (char *)ovr_ovc45_compute9(text,(char *)CONCAT22((char *)label + 1,_SS),
+    labelText = (char *)ovc45_compute9(text,(char *)CONCAT22((char *)label + 1,_SS),
                                         (char *)CONCAT22(Font01.ofs,(*(uint16_t *)((uint8_t *)&(label) + 2))),Font01.seg,'E',3);
-    ovr_blitLabel(labelText,(byte *)CONCAT22(fontOfs,blitOfs),fontSeg,color);
+    blitLabel(labelText,(byte *)CONCAT22(fontOfs,blitOfs),fontSeg,color);
     BlitLetterType = 0;
   }
   else if (*label == '@') {
     color = 0x3f;
     fontOfs = Font01.ofs;
     fontSeg = Font01.seg;
-    labelText = (char *)ovr_ovc45_compute9(text,(char *)CONCAT22((char *)label + 1,_SS),
+    labelText = (char *)ovc45_compute9(text,(char *)CONCAT22((char *)label + 1,_SS),
                                         (char *)CONCAT22(Font01.ofs,(*(uint16_t *)((uint8_t *)&(label) + 2))),Font01.seg,'E',3);
-    ovr_blitLabel(labelText,(byte *)CONCAT22(fontOfs,blitOfs),fontSeg,color);
+    blitLabel(labelText,(byte *)CONCAT22(fontOfs,blitOfs),fontSeg,color);
   }
   else {
     color = 0x3f;
     fontOfs = Font01.ofs;
     fontSeg = Font01.seg;
-    labelText = (char *)ovr_ovc45_compute9(text,(char *)CONCAT22((char *)label,_SS),
+    labelText = (char *)ovc45_compute9(text,(char *)CONCAT22((char *)label,_SS),
                                         (char *)CONCAT22(FontMain.ofs,(*(uint16_t *)((uint8_t *)&(label) + 2))),FontMain.seg,'E',
                                         3);
-    ovr_blitText(labelText,(byte *)CONCAT22(fontOfs,blitOfs),fontSeg,color);
+    blitText(labelText,(byte *)CONCAT22(fontOfs,blitOfs),fontSeg,color);
   }
   ovc28_waitTicks(3);
   dst_00.seg = 0xa000;
   dst_00.ofs = x + y * 0x140;
   gfx_00.seg = butt01Cut5Seg;
   gfx_00.ofs = butt01Cut5Ofs;
-  ovr_blitLoadRleGfx(gfx_00,dst_00,0);
+  blitLoadRleGfx(gfx_00,dst_00,0);
   TextBlitX = x + 6;
   TextBlitY = y + 2;
   blitOfs = (byte *)((char *)0x26510);
@@ -447,29 +447,29 @@ void __cdecl16far ovc28_drawButton(int x,int y,char *label)
     color = 0x3f;
     fontOfs = FontMain.ofs;
     fontSeg = FontMain.seg;
-    labelText = (char *)ovr_ovc45_compute9(text,(char *)CONCAT22((char *)label + 1,_SS),
+    labelText = (char *)ovc45_compute9(text,(char *)CONCAT22((char *)label + 1,_SS),
                                         (char *)CONCAT22(FontMain.ofs,(*(uint16_t *)((uint8_t *)&(label) + 2))),FontMain.seg,'E',
                                         3);
-    ovr_blitLabel(labelText,(byte *)CONCAT22(fontOfs,blitOfs),fontSeg,color);
+    blitLabel(labelText,(byte *)CONCAT22(fontOfs,blitOfs),fontSeg,color);
     BlitLetterType = 0;
   }
   else if (*label == '@') {
     color = 0x3f;
     fontOfs = FontMain.ofs;
     fontSeg = FontMain.seg;
-    labelText = (char *)ovr_ovc45_compute9(text,(char *)CONCAT22((char *)label + 1,_SS),
+    labelText = (char *)ovc45_compute9(text,(char *)CONCAT22((char *)label + 1,_SS),
                                         (char *)CONCAT22(FontMain.ofs,(*(uint16_t *)((uint8_t *)&(label) + 2))),FontMain.seg,'E',
                                         3);
-    ovr_blitLabel(labelText,(byte *)CONCAT22(fontOfs,blitOfs),fontSeg,color);
+    blitLabel(labelText,(byte *)CONCAT22(fontOfs,blitOfs),fontSeg,color);
   }
   else {
     color = 0x3f;
     fontOfs = FontMain.ofs;
     fontSeg = FontMain.seg;
-    labelText = (char *)ovr_ovc45_compute9(text,(char *)CONCAT22((char *)label,_SS),
+    labelText = (char *)ovc45_compute9(text,(char *)CONCAT22((char *)label,_SS),
                                         (char *)CONCAT22(FontMain.ofs,(*(uint16_t *)((uint8_t *)&(label) + 2))),FontMain.seg,'E',
                                         3);
-    ovr_blitText(labelText,(byte *)CONCAT22(fontOfs,blitOfs),fontSeg,color);
+    blitText(labelText,(byte *)CONCAT22(fontOfs,blitOfs),fontSeg,color);
   }
   return;
 }
@@ -529,23 +529,23 @@ void __cdecl16far ovc28_startCrossBlit(void)
   if (CrossBlitPtr.ofs != 0 || CrossBlitPtr.seg != 0) {
     handle.seg = CrossBlitPtr.seg;
     handle.ofs = CrossBlitPtr.ofs;
-    ovr_stshFree(handle);
+    stshFree(handle);
   }
   src.seg = 0xa000;
   src.ofs = CrossBlitX;
   CrossBlitPtr.ofs =
        (uint16_t)
-       ovr_stshRleCut((far_t *)0x0,src,CrossBlitY,CrossBlitX + 0xd,CrossBlitY + 9,bpArg,(char)CrossBlitY,0,0);
+       stshRleCut((far_t *)0x0,src,CrossBlitY,CrossBlitX + 0xd,CrossBlitY + 9,bpArg,(char)CrossBlitY,0,0);
   dst.seg = 0xa000;
   dst.ofs = CrossBlitX + CrossBlitY * 0x140;
   (*(uint8_t *)((uint8_t *)&(gfx.seg))) = (char)CrossBlitGfx.seg;
   gfx.ofs = CrossBlitGfx.ofs;
   (*(uint8_t *)((uint8_t *)&(gfx.seg) + 1)) = (char)(CrossBlitGfx.seg >> 8);
   CrossBlitPtr.seg = dxVal;
-  ovr_blitLoadRleGfx(gfx,dst,0);
+  blitLoadRleGfx(gfx,dst,0);
   if (MouseMoved == 0) {
-    unk = ovr_draw_compute3(CrossBlitX);
-    ovr_play_sfxU(0,1,unk,0,0);
+    unk = draw_compute3(CrossBlitX);
+    play_sfxU(0,1,unk,0,0);
   }
   return;
 }
@@ -605,14 +605,14 @@ uint16_t __cdecl16far ovc28_hitTestMenu(far_t entries,uint count)
       else {
         ovc28_textHalflingCastle();
         index = MouseX - 0xef >> 1;
-        ovr_ovc13_setGridOrigin(index,MouseY - 7,'\x01');
+        ovc13_setGridOrigin(index,MouseY - 7,'\x01');
         result = 0xfe;
       }
     }
     else {
       ovc28_textHalflingCastle();
       index = MouseX - 0xc >> 1;
-      ovr_ovc13_setGridOriginWindow(index,MouseY - 7,'\x01');
+      ovc13_setGridOriginWindow(index,MouseY - 7,'\x01');
       result = 0xfe;
     }
   }
@@ -636,10 +636,10 @@ char * __cdecl16far uiInputText(far_t entries,uint16_t count,far_t hint,uint8_t 
   UserWantsExit = 0;
   if (hint.ofs != 0 || hint.seg != 0) {
     if (ScreenMode == '\0') {
-      ovr_drawTextAt((char *)hint.ofs,hint.seg,0xa000);
+      drawTextAt((char *)hint.ofs,hint.seg,0xa000);
     }
     else {
-      ovr_drawString((char *)hint.ofs,hint.seg,0);
+      drawString((char *)hint.ofs,hint.seg,0);
     }
   }
   ovc28_drawMenuList(entries,count);
@@ -655,16 +655,16 @@ char * __cdecl16far uiInputText(far_t entries,uint16_t count,far_t hint,uint8_t 
     GMenuItem = 0;
   }
   segHi = (undefined1)(segConst >> 8);
-  ovr_ovc40_flushInput();
+  ovc40_flushInput();
   if (SfxPending != '\0') {
-    ovr_play_sfx(CONCAT11(segHi,SfxPending),0,0);
+    play_sfx(CONCAT11(segHi,SfxPending),0,0);
     SfxPending = '\0';
   }
   GMenuFlag = 1;
 L_uiInputText_1007:
   do {
     while( true ) {
-      key = ovr_uiReadKey2();
+      key = uiReadKey2();
       if (key != 0x4838) break;
 L_uiInputText_110E:
       do {

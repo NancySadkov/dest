@@ -67,13 +67,13 @@ char __cdecl16far ovc24_adjustedLevel(int entityIndex)
   uint16_t entitiesSeg;
   char levelAdj;            /* the level plus the rank bonus, then clamped at 0 */
   
-  rankBonus = ovr_agnt_compute8(&Entities[entityIndex].base,DAT_2000_d190);
+  rankBonus = agnt_compute8(&Entities[entityIndex].base,DAT_2000_d190);
   entitiesSeg = (uint16_t)((ulong)Entities >> 0x10);
   peVar3 = Entities;
   levelAdj = peVar3[entityIndex].base.level + rankBonus +
              AgntGs[(uint)peVar3[entityIndex].base.gindex].rank +
              AgntGs[(uint)peVar3[entityIndex].base.gindex].shortName[1] + '\t';
-  statResult = ovr_stats_compute4(&peVar3[entityIndex].base,entitiesSeg);
+  statResult = stats_compute4(&peVar3[entityIndex].base,entitiesSeg);
   levelAdj = levelAdj - statResult;
   if (levelAdj < '\0') {
     levelAdj = '\0';
@@ -166,20 +166,20 @@ void __cdecl16far ovc24_textKill(uint entityIndex)
     if (((AgntGs[(uint)gindex].flags & 8) == 0) &&
        ((AgntGs[(uint)gindex].flags2 & 0x20) == 0)) {
       maxSlot = factionMax + agentAI;
-      candVal = ovr_agnt_compute8(&(Entities)[entityIndex_00].base,
+      candVal = agnt_compute8(&(Entities)[entityIndex_00].base,
                                 (char)((ulong)Entities >> 0x10));
       if ((char)*maxSlot < (char)candVal) {
         maxSlot = factionMax + agentAI;
-        candVal = ovr_agnt_compute8(&Entities[entityIndex_00].base,(char)((ulong)Entities >> 0x10));
+        candVal = agnt_compute8(&Entities[entityIndex_00].base,(char)((ulong)Entities >> 0x10));
         *maxSlot = candVal;
       }
     }
     if ((AgntGs[(uint)gindex].flags & 8) == 0) {
       maxSlot = factionMax + agentAI + 2;
-      candVal = ovr_agnt_compute8(&Entities[entityIndex_00].base,(char)((ulong)Entities >> 0x10));
+      candVal = agnt_compute8(&Entities[entityIndex_00].base,(char)((ulong)Entities >> 0x10));
       if ((char)*maxSlot < (char)candVal) {
         maxSlot = factionMax + agentAI + 2;
-        candVal = ovr_agnt_compute8(&Entities[entityIndex_00].base,(char)((ulong)Entities >> 0x10));
+        candVal = agnt_compute8(&Entities[entityIndex_00].base,(char)((ulong)Entities >> 0x10));
         *maxSlot = candVal;
       }
     }
@@ -228,11 +228,11 @@ void __cdecl16far ovc24_textKill(uint entityIndex)
   plVar8 = LXMUL_at_(plStack_18,CONCAT22(mulHi,timerHi),lVar29);
   factionTimer[1] = ((long)(CONCAT13((char)((uint)entitiesSeg >> 8),CONCAT12((char)entitiesSeg,plVar8))) / (long)(CONCAT13(timerB3,CONCAT12(timerB2,CONCAT11(timerB1,timerB0)))));
   factionTimer[1] = factionTimer[1] + 0x14;
-  randPick = ovr_randBelow((uint16_t)(long *)factionTimer[0],0);
-  randPickB = ovr_randBelow((uint16_t)(long *)factionTimer[1],0);
-  randPick2 = ovr_randBelow((uint16_t)(long *)factionTimer[0],0);
+  randPick = randBelow((uint16_t)(long *)factionTimer[0],0);
+  randPickB = randBelow((uint16_t)(long *)factionTimer[1],0);
+  randPick2 = randBelow((uint16_t)(long *)factionTimer[0],0);
   dmgShare = randPick2 & 0xff;
-  randPick2 = ovr_randBelow((uint16_t)(long *)factionTimer[1],0);
+  randPick2 = randBelow((uint16_t)(long *)factionTimer[1],0);
   pickLo = randPick2 & 0xff;
   if ((randPickB & 0xff) < (randPick & 0xff)) {
     dmgShare = dmgShare / (pickLo + 1);
@@ -257,9 +257,8 @@ void __cdecl16far ovc24_textKill(uint entityIndex)
       if (otherIdx != 0xffff) {
         if (candIdx == 0xffff) {
           gindex = (byte)((ulong)Entities >> 0x10);
-          ovr_attact_stepRandomDir
-                    (&Entities[otherIdx].base,gindex,gindex,Entities[otherIdx].base.target);
-          ovr_attact_initEntity(otherIdx,0,0,0,0,0,0,0,0);
+          attact_stepRandomDir(&Entities[otherIdx].base,gindex,gindex,Entities[otherIdx].base.target);
+          attact_initEntity(otherIdx,0,0,0,0,0,0,0,0);
           entitiesSeg = (uint16_t)((ulong)Entities >> 0x10);
           peVar15 = Entities;
           gindex = peVar15[otherIdx].base.gindex;
@@ -267,13 +266,13 @@ void __cdecl16far ovc24_textKill(uint entityIndex)
             alignUp4(((peVar15 + entityIndex)->base).x);
             gOfs = (uint)gindex * 0x95;
             entitiesSeg = *(uint16_t near *)((int)&worldMenuLabels[1].ofs + 1 + gOfs);
-            msg = ovr_fmVsprintf((char *)(dgroupStrings_564D + 0x33),
+            msg = fmVsprintf((char *)(dgroupStrings_564D + 0x33),
                                      (char *)CONCAT13((char)((uint)entitiesSeg >> 8),
                                                       CONCAT12((char)entitiesSeg,
                                                                *(uint16_t near *)((int)&worldMenuLabels[0].seg + 1 +
                                                                 gOfs))));
             asm { mov startY,dx };
-            ovr_uiNotify(msg,startY,(char)startY);
+            uiNotify(msg,startY,(char)startY);
           }
         }
         else {
@@ -282,18 +281,16 @@ void __cdecl16far ovc24_textKill(uint entityIndex)
           }
           Entities[candIdx].base.animFrame = Entities[candIdx].base.animFrame - (byte)dmgShare;
           gindex = (byte)((ulong)Entities >> 0x10);
-          ovr_ovc41_compute4(&Entities[candIdx].base,gindex,(byte)dmgShare,&Entities[otherIdx].base,
+          ovc41_compute4(&Entities[candIdx].base,gindex,(byte)dmgShare,&Entities[otherIdx].base,
                              gindex,(byte)dmgShare,(char)(Entities + otherIdx),gindex);
-          ovr_ovc25_attackingNotice
-                    (*(byte *)((int)&(Entities)[candIdx].base.entity + 3));
+          ovc25_attackingNotice(*(byte *)((int)&(Entities)[candIdx].base.entity + 3));
           if ((Entities)[candIdx].base.animFrame != 0x0) {
             ovc24_stepEntity(candIdx);
             entitiesSeg = (uint16_t)((ulong)Entities >> 0x10);
             peVar15 = Entities;
             if (((AgntGs[(uint)peVar15[otherIdx].base.gindex].flags2 & 4) != 0) &&
                ((*(uint *)((int)&peVar15[candIdx].base.frames + 1) & 1) == 0)) {
-              rollRes = ovr_ovc27_rollToHitAgent
-                                (CONCAT13((char)((ulong)Entities >> 0x18),
+              rollRes = ovc27_rollToHitAgent(CONCAT13((char)((ulong)Entities >> 0x18),
                                           CONCAT12((char)((ulong)Entities >> 0x10),peVar15 + candIdx
                                                   )),0);
               if ((rollRes & 0xff) == 0) {
@@ -303,19 +300,18 @@ void __cdecl16far ovc24_textKill(uint entityIndex)
                 alignUp4(((Entities + entityIndex)->base).x);
                 gOfs = (uint)(Entities)[candIdx].base.gindex * 0x95;
                 entitiesSeg = *(uint16_t near *)((int)&worldMenuLabels[1].ofs + 1 + gOfs);
-                msg = ovr_fmVsprintf((char *)(dgroupStrings_564D + 0x6E)
+                msg = fmVsprintf((char *)(dgroupStrings_564D + 0x6E)
                                          ,(char *)CONCAT13((char)((uint)entitiesSeg >> 8),
                                                            CONCAT12((char)entitiesSeg,
                                                                     *(uint16_t near *)((int)&worldMenuLabels[0].seg +
                                                                       1 + gOfs))));
                 asm { mov startY,dx };
-                ovr_uiNotify(msg,startY,(char)startY);
+                uiNotify(msg,startY,(char)startY);
               }
             }
             if ((AgntGs[(uint)(Entities)[otherIdx].base.gindex].flags2 & 0xc00) != 0)
             {
-              rollRes = ovr_ovc27_rollToHitAgent
-                                (CONCAT13((char)((ulong)Entities >> 0x18),
+              rollRes = ovc27_rollToHitAgent(CONCAT13((char)((ulong)Entities >> 0x18),
                                           CONCAT12((char)((ulong)Entities >> 0x10),
                                                    Entities + candIdx)),3);
               if ((rollRes & 0xff) == 0) {
@@ -326,7 +322,7 @@ void __cdecl16far ovc24_textKill(uint entityIndex)
                 else {
                   attackMode = '\x02';
                 }
-                entitiesSeg = ovr_ovc27_compute3(CONCAT13((char)((ulong)Entities >> 0x18),
+                entitiesSeg = ovc27_compute3(CONCAT13((char)((ulong)Entities >> 0x18),
                                                      CONCAT12((char)((ulong)Entities >> 0x10),
                                                               Entities + candIdx)),
                                             attackMode);
@@ -344,13 +340,13 @@ void __cdecl16far ovc24_textKill(uint entityIndex)
                 alignUp4(((Entities + entityIndex)->base).x);
                 gOfs = (uint)(Entities)[candIdx].base.gindex * 0x95;
                 entitiesSeg = *(uint16_t near *)((int)&worldMenuLabels[1].ofs + 1 + gOfs);
-                msg = ovr_fmVsprintf((char *)(dgroupStrings_564D + 0xB3),
+                msg = fmVsprintf((char *)(dgroupStrings_564D + 0xB3),
                                          (char *)CONCAT13((char)((uint)entitiesSeg >> 8),
                                                           CONCAT12((char)entitiesSeg,
                                                                    *(uint16_t near *)((int)&worldMenuLabels[0].seg +
                                                                      1 + gOfs))));
                 asm { mov startY,dx };
-                ovr_uiNotify(msg,startY,(char)startY);
+                uiNotify(msg,startY,(char)startY);
               }
             }
           }
@@ -380,7 +376,7 @@ L_OVC24_5943_026e_0772:
             }
           }
           else if (peVar15[entityIndex].base.level == gindex) {
-            randPick = ovr_randBelow(3,0);
+            randPick = randBelow(3,0);
             if ((randPick & 0xff) == 0) goto L_OVC24_5943_026e_0772;
           }
         }
@@ -393,7 +389,7 @@ L_OVC24_5943_026e_088A:
             otherIdx = entityIndex;
           }
           else if (peVar15[entityIndex].base.level == gindex) {
-            randPick = ovr_randBelow(3,0);
+            randPick = randBelow(3,0);
             if ((randPick & 0xff) == 0) goto L_OVC24_5943_026e_088A;
           }
         }
@@ -444,8 +440,7 @@ L_OVC24_5943_0d5a_0E37:
     while (ent = ent - 1, -1 < (int)ent) {
       if (((entity_t far *)Entities)[ent].base.animFrame == '\0') {
         if ((GOngoingBattle == '\0') &&
-           (cursorHit = ovr_ovc23_isCursorAt
-                              (*(uint16_t *)((entity_t far *)Entities + ent),((entity_t far *)Entities)[ent].base.y,0), (char)cursorHit != '\0')) {
+           (cursorHit = ovc23_isCursorAt(*(uint16_t *)((entity_t far *)Entities + ent),((entity_t far *)Entities)[ent].base.y,0), (char)cursorHit != '\0')) {
           agntIdx = (uint)AgntCount;
           do {
             agntIdx = agntIdx - 1;
@@ -454,24 +449,24 @@ L_OVC24_5943_0d5a_0E37:
           if ((int)agntIdx < 0) {
             if (AgntGs[(uint)(Entities)[ent].base.gindex].ai == '\0'
                ) {
-              ovr_play_sfx(8,0,0);
+              play_sfx(8,0,0);
             }
             else {
-              ovr_play_sfx(11,0,0);
+              play_sfx(11,0,0);
             }
-            ovr_ovc15_removeEntity(ent);
+            ovc15_removeEntity(ent);
           }
         }
         else {
           alignUp4((Entities)[ent].base.x);
           labelOfs = (uint)(Entities)[ent].base.gindex * 0x95;
-          msg = ovr_fmVsprintf((char *)(dgroupStrings_564D + 0xEC),
+          msg = fmVsprintf((char *)(dgroupStrings_564D + 0xEC),
                                (char *)CONCAT22(*(uint16_t near *)((int)&worldMenuLabels[1].ofs + 1 + labelOfs),
                                                 (char *)*(uint16_t near *)((int)&worldMenuLabels[0].seg + 1 + labelOfs))
                               );
           asm { mov dst,dx };
-          ovr_uiNotify(msg,dst,0);
-          ovr_ovc15_removeEntity(ent);
+          uiNotify(msg,dst,0);
+          ovc15_removeEntity(ent);
         }
         *reportedOut = 0x1;
       }
@@ -500,7 +495,7 @@ uint16_t __cdecl16far ovc24_unitAtLeader(byte leaderIndex)
 
   leaderX = (GLeaderSheets[leaderIndex])->x;
   leaderY = (GLeaderSheets[leaderIndex])->y;
-  firstLeader = ovr_manage_findFirstLeader();
+  firstLeader = manage_findFirstLeader();
   if (leaderIndex == firstLeader) {
     unitIdx = ((short (*) [148] [60])GUnitGrid)[-1][leaderX + 0x92][leaderY];
   }
@@ -584,53 +579,50 @@ L_OVC24_5943_112e_1255:
           if (((destroyLatchSide1 == '\0') || (side == 0)) &&
              ((destroyLatchSide0 == '\0' || (side != 0)))) goto L_OVC24_5943_112e_15E7;
         }
-        ovr_stop_audio();
+        stop_audio();
         destroyLatchSide1 = '\0';
         destroyLatchSide0 = '\0';
-        firstLeader = ovr_manage_findFirstLeader();
+        firstLeader = manage_findFirstLeader();
         if (side == 0) {
-          ovr_play_sfx(68,0,0);
+          play_sfx(68,0,0);
         }
         else {
-          ovr_play_sfx(44,0,0);
+          play_sfx(44,0,0);
           strongholdsDestroyed = strongholdsDestroyed + 1;
           flagA = '\x01';
         }
         textSeg = 0x195d;
         if ((AgntGs[(uint)leaderClass].flags3 & 0x800) == 0) {
           aligned = alignUp4((GLeaderSheets[leaderIndex])->x);
-          capPtr = ovr_ovc15_capitalize(text);
-          msgPtr = ovr_stsprintf(sbuf,(char *)CONCAT22(0x578d,_SS),
+          capPtr = ovc15_capitalize(text);
+          msgPtr = stsprintf(sbuf,(char *)CONCAT22(0x578d,_SS),
                                  (char *)CONCAT22(msgPtr,(char *)0x26510),textSeg,aligned);
-          ovr_uiNotify(msgPtr,textSeg,0);
+          uiNotify(msgPtr,textSeg,0);
         }
         else {
           aligned = alignUp4((GLeaderSheets[leaderIndex])->x);
-          msgPtr = ovr_stsprintf(sbuf,(char *)CONCAT22(0x576a,_SS),
+          msgPtr = stsprintf(sbuf,(char *)CONCAT22(0x576a,_SS),
                                  (char *)CONCAT22(aligned,(char *)0x26510));
-          ovr_uiNotify(msgPtr,textSeg,0);
+          uiNotify(msgPtr,textSeg,0);
         }
         if (firstLeader == leaderIndex) {
-          ovr_createConstructionRecordFar
-                    (0,(GLeaderSheets[leaderIndex])->x + -2,leaderY,(uint8_t *)outFlag,0xff,(char)diArg,0xff,0,0);
+          createConstructionRecordFar(0,(GLeaderSheets[leaderIndex])->x + -2,leaderY,(uint8_t *)outFlag,0xff,(char)diArg,0xff,0,0);
         }
         else {
-          ovr_createConstructionRecordFar
-                    (0,(GLeaderSheets[leaderIndex])->x + -1,leaderY,(uint8_t *)outFlag,0xff,(char)diArg,0xff,0,0);
+          createConstructionRecordFar(0,(GLeaderSheets[leaderIndex])->x + -1,leaderY,(uint8_t *)outFlag,0xff,(char)diArg,0xff,0,0);
         }
         CurSfxType3 = 0xff;
         (GLeaderSheets[leaderIndex])->active = 0;
         flagB = true;
-        ovr_manage_mapPartySlots();
-        ovr_font_waitMessage(0x5a);
+        manage_mapPartySlots();
+        font_waitMessage(0x5a);
         _fmemset(MK_FP(_SS, &flagMask), 0, 2);
         if (side == 0) {
           probeOfs = (uint)(GLeaderSheets[leaderIndex])->classStr * 0x95;
-          ovr_ovc40_showBackdropScreen
-                    ('\x01',(char *)*(uint16_t near *)((int)&worldMenuLabels[0].seg + 1 + probeOfs),*(uint16_t near *)((int)&worldMenuLabels[1].ofs + 1 + probeOfs),(char *)0x0,0,4,0,0,0,0);
+          ovc40_showBackdropScreen('\x01',(char *)*(uint16_t near *)((int)&worldMenuLabels[0].seg + 1 + probeOfs),*(uint16_t near *)((int)&worldMenuLabels[1].ofs + 1 + probeOfs),(char *)0x0,0,4,0,0,0,0);
         }
         else {
-          endRes = ovr_season_checkEndGame((byte)leaderIndex);
+          endRes = season_checkEndGame((byte)leaderIndex);
           if ((endRes & 0xff) == 0) {
             for (probeOfs = 0; probeOfs < (int)(uint)GLeaderCount; probeOfs = probeOfs + 1) {
               if ((GLeaderSheets[probeOfs])->active != '\0') {
@@ -645,13 +637,11 @@ L_OVC24_5943_112e_1255:
             }
             if (gameOver == '\0') {
               probeOfs = (uint)(GLeaderSheets[leaderIndex])->classStr * 0x95;
-              ovr_ovc40_showBackdropScreen
-                        ('\x03',(char *)*(uint16_t near *)((int)&worldMenuLabels[0].seg + 1 + probeOfs),*(uint16_t near *)((int)&worldMenuLabels[1].ofs + 1 + probeOfs),(char *)0x0,0,6,0,0,0,0);
+              ovc40_showBackdropScreen('\x03',(char *)*(uint16_t near *)((int)&worldMenuLabels[0].seg + 1 + probeOfs),*(uint16_t near *)((int)&worldMenuLabels[1].ofs + 1 + probeOfs),(char *)0x0,0,6,0,0,0,0);
             }
             else {
               probeOfs = (uint)(GLeaderSheets[leaderIndex])->classStr * 0x95;
-              ovr_ovc40_showBackdropScreen
-                        ('\x02',(char *)*(uint16_t near *)((int)&worldMenuLabels[0].seg + 1 + probeOfs),*(uint16_t near *)((int)&worldMenuLabels[1].ofs + 1 + probeOfs),(char *)0x0,0,5,0,0,0,0);
+              ovc40_showBackdropScreen('\x02',(char *)*(uint16_t near *)((int)&worldMenuLabels[0].seg + 1 + probeOfs),*(uint16_t near *)((int)&worldMenuLabels[1].ofs + 1 + probeOfs),(char *)0x0,0,5,0,0,0,0);
             }
           }
         }
@@ -660,7 +650,7 @@ L_OVC24_5943_112e_1255:
 L_OVC24_5943_112e_15E7:
     }
     if (flagB) {
-      firstLeader = ovr_manage_findFirstLeader();
+      firstLeader = manage_findFirstLeader();
       _fmemset(MK_FP(_SS, &flagMask), 0, 2);
       for (leaderIndex = 0; (int)leaderIndex < (int)(uint)GLeaderCount; leaderIndex = leaderIndex + 1) {
         if ((GLeaderSheets[leaderIndex])->active != '\0') {
@@ -669,45 +659,45 @@ L_OVC24_5943_112e_15E7:
       }
       if ((firstLeader == 0xff) ||
          ((GLeaderSheets[firstLeader])->active == '\0')) {
-        ovr_play_sfx(68,0,0);
+        play_sfx(68,0,0);
         CurMusicType = 0x44;
-        ovr_uiNotify((char *)(char *)(dgroupStrings_564D + 0x162),0x2410,0);
+        uiNotify((char *)(char *)(dgroupStrings_564D + 0x162),0x2410,0);
         GGameInProgress = 1;
-        ovr_ovc38_storeScoreEntry();
-        ovr_miceRestoreArea((brect_t *)(BlitRects + 1),0x10);
-        ovr_stats_drawStatsPanel();
-        ovr_ovc38_showAchievements();
-        ovr_clearMiceProcessed();
-        ovr_miceBlitRect((brect_t *)(BlitRects + 1),0x10);
-        ovr_stop_audio();
+        ovc38_storeScoreEntry();
+        miceRestoreArea((brect_t *)(BlitRects + 1),0x10);
+        stats_drawStatsPanel();
+        ovc38_showAchievements();
+        clearMiceProcessed();
+        miceBlitRect((brect_t *)(BlitRects + 1),0x10);
+        stop_audio();
         CurMusicType = 0xff;
       }
       else if ((flagUnset == '\0') && (PlayerIndex == 1)) {
-        ovr_ovc30_nextWave(1);
+        ovc30_nextWave(1);
       }
       else if ((flagA != '\0') && ((flagUnset == '\0' && (1 < PlayerIndex)))) {
-        ovr_stop_audio();
+        stop_audio();
         CurMusicType = 0x54;
-        ovr_play_sfx(84,0,0);
-        ovr_uiNotify((char *)(char *)(dgroupStrings_564D + 0x196),0x2410,0);
-        ovr_font_waitMessage(messageDelayTicks << 4);
+        play_sfx(84,0,0);
+        uiNotify((char *)(char *)(dgroupStrings_564D + 0x196),0x2410,0);
+        font_waitMessage(messageDelayTicks << 4);
         if (gameOver == '\0') {
-          ovr_inputUpdate((ulong)messageDelayTicks << 4);
+          inputUpdate((ulong)messageDelayTicks << 4);
         }
         else {
-          ovr_ovc38_storeScoreEntry();
-          ovr_miceRestoreArea((brect_t *)(BlitRects + 1),0x10);
-          ovr_stats_drawStatsPanel();
-          ovr_uiNotify((char *)(char *)(dgroupStrings_564D + 0x1B5),
+          ovc38_storeScoreEntry();
+          miceRestoreArea((brect_t *)(BlitRects + 1),0x10);
+          stats_drawStatsPanel();
+          uiNotify((char *)(char *)(dgroupStrings_564D + 0x1B5),
                        0x2410,0);
-          ovr_ovc38_showAchievements();
-          ovr_clearMiceProcessed();
-          ovr_ovc28_textHalflingCastle();
-          ovr_ovc41_closeMenu();
-          ovr_miceBlitRect((brect_t *)(BlitRects + 1),0x10);
+          ovc38_showAchievements();
+          clearMiceProcessed();
+          ovc28_textHalflingCastle();
+          ovc41_closeMenu();
+          miceBlitRect((brect_t *)(BlitRects + 1),0x10);
         }
         CurMusicType = 0xff;
-        ovr_stop_audio();
+        stop_audio();
       }
     }
   }
@@ -748,12 +738,12 @@ void __cdecl16far ovc24_stepEntity(int entityIndex)
   if ((int)lVar7 == 0) {
     entSeg = (uint16_t)((ulong)Entities >> 0x10);
     if (((AgntGs[(uint)(Entities)[entityIndex].base.gindex].flags & 0x2000) != 0
-        ) && (stepVal = ovr_agnt_compute8((agnt_t far *)((uint8_t *)&(Entities)[entityIndex]),entSeg),
+        ) && (stepVal = agnt_compute8((agnt_t far *)((uint8_t *)&(Entities)[entityIndex]),entSeg),
              -1 < (char)stepVal)) {
       entSeg = (uint16_t)((ulong)Entities >> 0x10);
       dirBase = (Entities)[entityIndex].dir -
               (Entities)[entityIndex].dir % 6;
-      dirStep = ovr_ovc22_compute3(stepVal - 1);
+      dirStep = ovc22_compute3(stepVal - 1);
       (Entities)[entityIndex].dir = dirBase + dirStep;
     }
   }
@@ -882,7 +872,7 @@ void __cdecl16far ovc24_intelUnitReport(int entityIndex)
       }
       if (!found) {
         for (dirOfs = 0; dirOfs < 4; dirOfs = dirOfs + 1) {
-          bldType = ovr_ovc45_getUnitType(alignedX + dirOfs + -2,entY);
+          bldType = ovc45_getUnitType(alignedX + dirOfs + -2,entY);
           if ((BuildingTypes[bldType].flags2 & 0x100) != 0) {
             found = true;
             break;
@@ -894,16 +884,16 @@ void __cdecl16far ovc24_intelUnitReport(int entityIndex)
         *framesWordPtr = *framesWordPtr & 0xfffe;
         alignUp4((Entities)[entityIndex].base.x);
         gindexOfs = (uint)(Entities)[entityIndex].base.gindex * 0x95;
-        msg = ovr_fmVsprintf((char *)(dgroupStrings_564D + 0x1F4),
+        msg = fmVsprintf((char *)(dgroupStrings_564D + 0x1F4),
                                 (char *)CONCAT22(*(uint16_t near *)((int)&worldMenuLabels[1].ofs + 1 + gindexOfs),
                                                  (char *)*(uint16_t near *)((int)&worldMenuLabels[0].seg + 1 + gindexOfs)
                                                 ));
         asm { mov msgSeg,dx };
-        ovr_uiNotify(msg,msgSeg,0);
+        uiNotify(msg,msgSeg,0);
         return;
       }
     }
-    randPick = ovr_randBelow(0x28,0);
+    randPick = randBelow(0x28,0);
     if ((randPick & 0xff) == 0) {
       sporeIdx = 0;
       while( true ) {
@@ -914,14 +904,13 @@ void __cdecl16far ovc24_intelUnitReport(int entityIndex)
       if (sporeIdx < EntityCount) {
         alignUp4(*(int *)((entity_t far *)Entities + entityIndex));
         gindexOfs = (uint)(Entities)[entityIndex].base.gindex * 0x95;
-        msg = ovr_fmVsprintf((char *)(dgroupStrings_564D + 0x22C)
+        msg = fmVsprintf((char *)(dgroupStrings_564D + 0x22C)
                                 ,(char *)CONCAT22(*(uint16_t near *)((int)&worldMenuLabels[1].ofs + 1 + gindexOfs),
                                                   (char *)*(uint16_t near *)((int)&worldMenuLabels[0].seg + 1 + gindexOfs
                                                            )));
         asm { mov msgSeg,dx };
-        ovr_uiNotify(msg,msgSeg,0);
-        ovr_ovc15_spawnAgentFromUnit
-                  (entityIndex,(Entities)[sporeIdx].base.gindex,
+        uiNotify(msg,msgSeg,0);
+        ovc15_spawnAgentFromUnit(entityIndex,(Entities)[sporeIdx].base.gindex,
                    *(char *)((int)&(Entities)[sporeIdx].base.entity + 3));
       }
     }

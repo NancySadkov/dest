@@ -358,11 +358,20 @@ struct squarerec_t {
 
 typedef struct cte_t cte_t, *Pcte_t;
 
+/* A STRONG.DAT resource record (0x15 bytes).  Records that are backed by the data file sit on
+   an LRU list (StshCacheHead = most recently used, StshCacheTail = least) while their bytes are
+   cached in `data`.  A record with `inlined` set is not file-backed; it is the start of a chain
+   linked through `u.link`. */
 struct cte_t {
-    uint8_t state;
-    struct DW ofs;
-    struct DW sz;
-    uint8_t info[12];
+    uint8_t inlined;                 /* +0x00 */
+    union {
+        long ofs;                    /* +0x01 offset in STRONG.DAT */
+        struct cte_t far *link;      /* +0x01 next entry of an inlined chain */
+    } u;
+    long sz;                         /* +0x05 */
+    struct cte_t far *prev;          /* +0x09 toward the most recently used */
+    struct cte_t far *next;          /* +0x0D toward the least recently used */
+    void far *data;                  /* +0x11 cached bytes, or NULL */
 };
 
 typedef enum lbm_type_t {
@@ -528,19 +537,7 @@ struct bosh_t {
     uint8_t user[6];
 };
 
-typedef struct FILE FILE, *PFILE;
 
-struct FILE {
-    int16_t level;
-    uint16_t flags;
-    int8_t fd;
-    uint8_t hold;
-    uint16_t bsize;
-    uint32_t buffer;
-    uint32_t curp;
-    uint16_t istemp;
-    int16_t token;
-};
 
 typedef struct VIDEOREC VIDEOREC, *PVIDEOREC;
 

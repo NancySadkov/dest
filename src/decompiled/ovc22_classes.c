@@ -164,7 +164,7 @@ char * __cdecl16far ovc22_textPOPULATION(byte bldType,byte partyIndex,agnt_t far
     return (char *)(uint)value;
   }
   if ((BuildingTypes[bldType].flags2 & 0x80) != 0) {
-    code = (uint8_t)ovr_constr_placementQuality(agnt);
+    code = (uint8_t)constr_placementQuality(agnt);
     switch ((uint16_t)(code - 1)) {
     case 0:
       value = (uint16_t)(value << 1);
@@ -268,7 +268,7 @@ uint __cdecl16far ovc22_seasonalIncome(byte bldType,uint8_t partyIndex,agnt_t fa
 
    Per-unit pass, `for (si = 0xf8; si < GUnitCount; si++)`, skipping units whose `unitType`
    (+2) differs from partyIndex:
-     - bldType = GUnits[si].bldType (+0); alignX = ovr_alignUp4(GUnits[si].x (+4));
+     - bldType = GUnits[si].bldType (+0); alignX = alignUp4(GUnits[si].x (+4));
        y = GUnits[si].y (+6);
      - bitsA = OR over k = 0..3 of word[ GMapFlags + y*0x128 + 2*(alignX+k) - 4 ] & 0x3000;
      - bitsB = 0; if ((bt->flags & 3) == 1) bitsB = OR over k = 0..3 of
@@ -469,7 +469,7 @@ void __cdecl16far ovc22_textRingProt(byte partyIndex)
     }
     bldType = GUnits[i].bldType;
     bt = &BuildingTypes[bldType];
-    alignX = (uint16_t)ovr_alignUp4(GUnits[i].x);
+    alignX = (uint16_t)alignUp4(GUnits[i].x);
     y = GUnits[i].y;
 
     bitsA = 0;
@@ -834,17 +834,13 @@ void __cdecl16far ovc22_createUnitRecords(int unitIndex,uint8_t *outFlag)
     if ((char)ovc22_isOnScreenRow(*(byte *)&u->x,*(byte *)&u->y) != '\0') {
       *(uint8_t *)CONCAT22((uint8_t *)outFlag,outFlagSeg) = 0x1;
     }
-    ovr_createConstructionRecordFar
-              (0,u->x,u->y,(uint8_t *)CONCAT22((uint8_t *)outFlag,outFlagSeg),(*(uint8_t *)((uint8_t *)&(outFlag) + 2)),diArg,0,0,0)
+    createConstructionRecordFar(0,u->x,u->y,(uint8_t *)CONCAT22((uint8_t *)outFlag,outFlagSeg),(*(uint8_t *)((uint8_t *)&(outFlag) + 2)),diArg,0,0,0)
     ;
     if (1 < BuildingTypes[bldType].size) {
-      ovr_createConstructionRecordFar
-                (0,u->x + 1,u->y,(uint8_t *)CONCAT22((uint8_t *)outFlag,outFlagSeg),(*(uint8_t *)((uint8_t *)&(outFlag) + 2)),diArg,0,0,0);
+      createConstructionRecordFar(0,u->x + 1,u->y,(uint8_t *)CONCAT22((uint8_t *)outFlag,outFlagSeg),(*(uint8_t *)((uint8_t *)&(outFlag) + 2)),diArg,0,0,0);
       if (3 < BuildingTypes[bldType].size) {
-        ovr_createConstructionRecordFar
-                  (0,u->x + 2,u->y,(uint8_t *)CONCAT22((uint8_t *)outFlag,outFlagSeg),(*(uint8_t *)((uint8_t *)&(outFlag) + 2)),diArg,0,0,0);
-        ovr_createConstructionRecordFar
-                  (0,u->x + 3,u->y,(uint8_t *)CONCAT22((uint8_t *)outFlag,outFlagSeg),(*(uint8_t *)((uint8_t *)&(outFlag) + 2)),diArg,0,0,0);
+        createConstructionRecordFar(0,u->x + 2,u->y,(uint8_t *)CONCAT22((uint8_t *)outFlag,outFlagSeg),(*(uint8_t *)((uint8_t *)&(outFlag) + 2)),diArg,0,0,0);
+        createConstructionRecordFar(0,u->x + 3,u->y,(uint8_t *)CONCAT22((uint8_t *)outFlag,outFlagSeg),(*(uint8_t *)((uint8_t *)&(outFlag) + 2)),diArg,0,0,0);
       }
     }
   }
@@ -929,7 +925,7 @@ void __cdecl16far ovc22_assignBuildBudget(int entityIndex)
   
   entSeg = (uint16_t)((ulong)Entities >> 0x10);
   if (*(char *)((int)&(Entities)[entityIndex].base.entity + 3) != -1) {
-    dirLevel = ovr_agnt_compute8((agnt_t far *)((uint8_t *)&(Entities)[entityIndex]),entSeg);
+    dirLevel = agnt_compute8((agnt_t far *)((uint8_t *)&(Entities)[entityIndex]),entSeg);
     partyId = AGNT_FIELD(&(Entities)[entityIndex], base.entity, 3);
     for (budgetIdx = '\0'; budgetIdx < '\x03'; budgetIdx = budgetIdx + '\x01') {
       gdataPtr = *(uint32_t *)((uint)partyId << 2);
@@ -971,7 +967,7 @@ void __cdecl16far ovc22_assignBuildBudget4(int entityIndex)
   
   entSeg = (uint16_t)((ulong)Entities >> 0x10);
   if (*(char *)((int)&(Entities)[entityIndex].base.entity + 3) != -1) {
-    dirLevel = ovr_agnt_compute10((agnt_t far *)((uint8_t *)&(Entities)[entityIndex]),entSeg);
+    dirLevel = agnt_compute10((agnt_t far *)((uint8_t *)&(Entities)[entityIndex]),entSeg);
     slot = AGNT_FIELD(&(Entities)[entityIndex], base.entity, 3);
     for (budgetIdx = '\0'; budgetIdx < '\x04'; budgetIdx = budgetIdx + '\x01') {
       sheet = GLeaderSheets[slot];
@@ -1200,7 +1196,7 @@ void __cdecl16far upd_updateUnits(void)
           randRange = 0x5dc;
         }
         if (units[unitIdx].level != 0) {
-          randVal = ovr_randBelow(randRange,0);
+          randVal = randBelow(randRange,0);
           unitsSeg = (uint16_t)((ulong)GUnits >> 0x10);
           units = GUnits;
           if ((int)(randVal & 0xff) <
@@ -1261,7 +1257,7 @@ void __cdecl16far upd_updateUnits(void)
                        (uint)CARRY2(*(uint far *)((uint8_t far *)GLeaderSheets[idx] + 0x56),incomeVal);
               if ((goldHi < 1) && (goldHi < 0)) {
                 if ((sheetFaction == '\0') && (units[unitIdx].level != 0)) {
-                  randVal = ovr_randBelow(100,0);
+                  randVal = randBelow(100,0);
                   unitsSeg = (uint16_t)((ulong)GUnits >> 0x10);
                   units = GUnits;
                   if (BuildingTypes[(uint)(units + unitIdx)->bldType].durability <= (byte)randVal) {
@@ -1492,10 +1488,10 @@ void __cdecl16far upd_updateUnits(void)
             entIdx = entIdx + 1;
           }
         }
-        ovr_ovc25_tickCountdown(idx);
+        ovc25_tickCountdown(idx);
         _fmemset((char far *)GLeaderSheets[idx] + 0x6a, 0, 6);
         _fmemset((char far *)GLeaderSheets[idx] + 0x76, 0, 6);
-        randVal = ovr_randBelow(100,0);
+        randVal = randBelow(100,0);
         if ((byte)randVal < *((byte far *)GLeaderSheets[idx] + 0xa9)) {
           *((uint16_t far *)GLeaderSheets[idx] + 0x6c) =
                *((uint16_t far *)GLeaderSheets[idx] + 100);
@@ -1504,7 +1500,7 @@ void __cdecl16far upd_updateUnits(void)
           (GLeaderSheets[idx])->dirBudget[0] =
                *((uint16_t far *)GLeaderSheets[idx] + 100);
         }
-        randVal = ovr_randBelow(100,0);
+        randVal = randBelow(100,0);
         if ((byte)randVal < *((byte far *)GLeaderSheets[idx] + 0xa9)) {
           *((uint16_t far *)GLeaderSheets[idx] + 0x6e) =
                *((uint16_t far *)GLeaderSheets[idx] + 0x66);
@@ -1515,7 +1511,7 @@ void __cdecl16far upd_updateUnits(void)
         }
         accHi = (int *)((int)(uint32_t)GLeaderSheets[idx] + 0x6e);
         *accHi = *accHi + *((int far *)GLeaderSheets[idx] + 0x68);
-        randVal = ovr_randBelow(100,0);
+        randVal = randBelow(100,0);
         if ((byte)randVal < *((byte far *)GLeaderSheets[idx] + 0xa9)) {
           *((uint16_t far *)GLeaderSheets[idx] + 0x78) =
                (GLeaderSheets[idx])->ringBudgetIn[0];
@@ -1524,7 +1520,7 @@ void __cdecl16far upd_updateUnits(void)
           (GLeaderSheets[idx])->ringBudget[0] =
                (GLeaderSheets[idx])->ringBudgetIn[0];
         }
-        randVal = ovr_randBelow(100,0);
+        randVal = randBelow(100,0);
         if ((byte)randVal < *((byte far *)GLeaderSheets[idx] + 0xa9)) {
           *((uint16_t far *)GLeaderSheets[idx] + 0x7a) =
                *((uint16_t far *)GLeaderSheets[idx] + 0x72);
@@ -1533,7 +1529,7 @@ void __cdecl16far upd_updateUnits(void)
           accHi = (int *)((int)(uint32_t)GLeaderSheets[idx] + 0x78);
           *accHi = *accHi + *((int far *)GLeaderSheets[idx] + 0x72);
         }
-        randVal = ovr_randBelow(100,0);
+        randVal = randBelow(100,0);
         if ((byte)randVal < *((byte far *)GLeaderSheets[idx] + 0xa9)) {
           *((uint16_t far *)GLeaderSheets[idx] + 0x7c) =
                *((uint16_t far *)GLeaderSheets[idx] + 0x74);
@@ -1657,17 +1653,17 @@ void __cdecl16far upd_updateUnits(void)
         if ((GUnits)[unitIdx].timer == 0) {
           typeRecPtr = *(uint32_t *)((uint)(GUnits)[unitIdx].unitType << 2);
           if (*(char *)((int)typeRecPtr + 0x3f) == '\0') {
-            ovr_play_sfx(81,0,0);
+            play_sfx(81,0,0);
             unitsSeg = (uint16_t)((ulong)GUnits >> 0x10);
             unitY = (GUnits)[unitIdx].y;
             packHi = (undefined1)unitY;
             ptrSegHi = (undefined1)((uint)unitY >> 8);
             sayPause = 0x10;
-            unitXAligned = ovr_alignUp4((GUnits)[unitIdx].x);
-            msg = ovr_fmVsprintf((char *)(dgroupStrings_55D8 + 0x1E),
+            unitXAligned = alignUp4((GUnits)[unitIdx].x);
+            msg = fmVsprintf((char *)(dgroupStrings_55D8 + 0x1E),
                                      (char *)CONCAT13(ptrSegHi,CONCAT12(packHi,unitXAligned)));
-            ovr_say(msg,sayPause);
-            ovr_inputUpdate((ulong)((uint)MessageDelay * 2 + 0x24));
+            say(msg,sayPause);
+            inputUpdate((ulong)((uint)MessageDelay * 2 + 0x24));
           }
           ovc22_createUnitRecords(unitIdx,(uint8_t *)
                                   CONCAT13((char)(unitIdx * 9 >> 8),
@@ -1679,7 +1675,7 @@ void __cdecl16far upd_updateUnits(void)
     if (DebugVerbose != false) {
       printf("%d \r",GGameState);
     }
-    ovr_driver_clearMapFlagsRect((uint32_t)GMapFlags,0,0,0x93,0x3b,0xfff7,0x3b,0xf7);
+    driver_clearMapFlagsRect((uint32_t)GMapFlags,0,0,0x93,0x3b,0xfff7,0x3b,0xf7);
     for (idx = 0; idx < SquareRecCount; idx = idx + 1) {
       flagWord = (uint16_t *)((*(short (*) [60] [148])GMapFlags)[*(int *)((uint8_t *)&SquareRecs[idx] + 2)]
                              + *(int *)(idx * 0x13));
@@ -1698,7 +1694,7 @@ void __cdecl16far upd_updateUnits(void)
       }
     }
     waitTicks = 0;
-    firstLeader = ovr_manage_findFirstLeader();
+    firstLeader = manage_findFirstLeader();
     if ((firstLeader == 0xff) || (GCanPromote == '\0')) {
       promoteValue = 0;
     }
@@ -1726,7 +1722,7 @@ void __cdecl16far upd_updateUnits(void)
           partySlot = (GLeaderSheets[leaderIdx])->partySlot;
           if (partySlot < 5) {
             entY = peVar20[idx].base.y;
-            entX = ovr_alignUp4(((peVar20 + idx)->base).x);
+            entX = alignUp4(((peVar20 + idx)->base).x);
             randVal = 0x2410;
             if (((*(short (*) [60] [148])GMapFlags)[entY][entX] & 8U) == 0) {
               successWeight = 0x22;
@@ -1742,7 +1738,7 @@ void __cdecl16far upd_updateUnits(void)
               index = CONCAT11((char)((uint)bldTypePtr >> 8),partySlot);
               pctSeg = _SS;
               remainderSeg = _SS;
-              tableOfs = ovr_attact_lookupSquareRecord(entX,entY);
+              tableOfs = attact_lookupSquareRecord(entX,entY);
               table.seg = randVal;
               table.ofs = tableOfs;
               pctOut.seg = pctSeg;
@@ -1752,7 +1748,7 @@ void __cdecl16far upd_updateUnits(void)
               (*(uint8_t *)((uint8_t *)&(partOut.seg))) = packLo;
               partOut.ofs = (uint16_t)successPtr;
               (*(uint8_t *)((uint8_t *)&(partOut.seg) + 1)) = packHi;
-              ovr_attact_compute3(table,index,pctOut,remainderOut,partOut);
+              attact_compute3(table,index,pctOut,remainderOut,partOut);
             }
           }
           else {
@@ -1760,7 +1756,7 @@ void __cdecl16far upd_updateUnits(void)
             partialWeight = 0x21;
             bldType = 0x22;
           }
-          randVal = ovr_randBelow(100,0);
+          randVal = randBelow(100,0);
           if ((byte)randVal < successWeight) {
             successFlag = true;
           }
@@ -1774,11 +1770,10 @@ void __cdecl16far upd_updateUnits(void)
         if ((totalFail) &&
            (unitsSeg = (uint16_t)((ulong)Entities >> 0x10),
            randVal = (Entities)[idx].base.y,
-           sheetFaction = ovr_ovc23_tickRecordsAt
-                              (((Entities + idx)->base).x,randVal,sheetFaction,
+           sheetFaction = ovc23_tickRecordsAt(((Entities + idx)->base).x,randVal,sheetFaction,
                                (char)randVal), sheetFaction == '\0')) {
           if ((partialWeight == 0x0) && (successWeight == 0x0)) {
-            randVal = ovr_randBelow(2,0);
+            randVal = randBelow(2,0);
             if ((randVal & 0xff) == 0) {
               successFlag = true;
             }
@@ -1787,7 +1782,7 @@ void __cdecl16far upd_updateUnits(void)
             }
           }
           else {
-            randVal = ovr_randBelow((uint)partialWeight + (uint)successWeight,0);
+            randVal = randBelow((uint)partialWeight + (uint)successWeight,0);
             if ((byte)randVal < successWeight) {
               successFlag = true;
             }
@@ -1814,7 +1809,7 @@ void __cdecl16far upd_updateUnits(void)
               carryBit = 0;
               plVar15 = LXMUL_at_((long *)CONCAT11(packHi,packLo),a,transferAmount);
               peVar20 = Entities + idx;
-              valueLo = ovr_ovc15_textError((entity_t *)CONCAT22(DAT_2000_d190,peVar20),
+              valueLo = ovc15_textError((entity_t *)CONCAT22(DAT_2000_d190,peVar20),
                                             (agnt_t far *)(CONCAT12((carryBit & 1) != 0,plVar15) >> 1));
               damage = ovc22_applyPercent
                                  ((uint16_t)valueLo,(uint16_t)peVar20,CONCAT11(packHi,packLo));
@@ -1825,7 +1820,7 @@ void __cdecl16far upd_updateUnits(void)
                    (int)&(peVar20->base).x +
                    (uint)CARRY2(healthWord,damage) + *(int *)&peVar22[idx].base.frameIndex;
               *(uint *)&peVar22[idx].base.health = healthWord + damage;
-              ovr_ovc41_compute3(CONCAT13((char)((ulong)Entities >> 0x18),
+              ovc41_compute3(CONCAT13((char)((ulong)Entities >> 0x18),
                                           CONCAT12((char)((ulong)Entities >> 0x10),
                                                    Entities + idx)));
             }
@@ -1876,7 +1871,7 @@ void __cdecl16far upd_updateUnits(void)
     }
     EntityScanPos = idx;
     mapDirty = 1;
-    ovr_unit_markVisibility();
+    unit_markVisibility();
     GGameState = 0x44;
     if (DebugVerbose != false) {
       printf("%d \r",GGameState);
@@ -1889,22 +1884,22 @@ void __cdecl16far upd_updateUnits(void)
         scanPos = idx;
         if (peVar20[idx].base.animFrame == 0x0) {
           if (AgntGs[(uint)peVar20[idx].base.gindex].ai == '\0') {
-            ovr_alignUp4(((peVar20 + idx)->base).x);
+            alignUp4(((peVar20 + idx)->base).x);
             classOfs = (uint)(Entities)[idx].base.gindex * 0x95;
-            msg = ovr_fmVsprintf((char *)(dgroupStrings_55D8 + 0x3A),
+            msg = fmVsprintf((char *)(dgroupStrings_55D8 + 0x3A),
                                      (char *)CONCAT22(*(uint16_t near *)((int)&worldMenuLabels[1].ofs + 1 + classOfs),
                                                       (char *)*(uint16_t near *)((int)&worldMenuLabels[0].seg + 1 +
                                                                classOfs)));
             asm { mov randVal,dx };
-            ovr_uiNotify(msg,randVal,(char)randVal);
+            uiNotify(msg,randVal,(char)randVal);
           }
-          ovr_ovc15_removeEntity(idx);
+          ovc15_removeEntity(idx);
           scanPos = idx;
         }
       }
     }
     if (found != 0x0) {
-      ovr_constr_flushDirtyRects();
+      constr_flushDirtyRects();
     }
   }
   return;
@@ -1980,7 +1975,7 @@ uint __cdecl16far ovc22_cellMatchesType(int x,int y,byte unitType,uint mask)
   unitIdx = (*(short (*) [148] [60])GUnitGrid)[x][y];
   cellUnitType = (GUnits)[unitIdx].unitType;
   if (cellUnitType == unitType) {
-    alignedX = ovr_alignUp4(x);
+    alignedX = alignUp4(x);
     acc = 0;
     for (k = -2; k < 2; k = k + 1) {
       acc = acc | (*(short (*) [60] [148])GMapFlags)[y][alignedX + k];
@@ -2008,7 +2003,7 @@ uint __cdecl16far ovc22_canClearUnitCell(int x,int y)
   
   gridVal = (*(short (*) [148] [60])GUnitGrid)[x][y];
   if (gridVal < 0xf8) {
-    recIdx = ovr_ovc23_findRecordAt(x,y,0);
+    recIdx = ovc23_findRecordAt(x,y,0);
     if (recIdx == 0xffff) {
       btype = (uint)(GUnits + btype)->bldType;
       if (((*(uint *)((uint8_t *)&BuildingTypes[btype] + 19) & 2) == 0) &&
@@ -2043,7 +2038,7 @@ uint __cdecl16far ovc22_canClearUnitCellFor(int x,int y,byte partyIndex)
   if (((GLeaderSheets[partyIndex])->flags5d & 4) == 0) {
     gridVal = (*(short (*) [148] [60])GUnitGrid)[x][y];
     if (gridVal < 0xf8) {
-      recIdx = ovr_ovc23_findRecordAt(x,y,0);
+      recIdx = ovc23_findRecordAt(x,y,0);
       if (recIdx == 0xffff) {
         btype = (uint)(GUnits + btype)->bldType;
         if ((*(uint *)((uint8_t *)&BuildingTypes[btype] + 19) & 0x20) == 0) {
@@ -2088,7 +2083,7 @@ uint __cdecl16far ovc22_buildingTypeAt(int x,int y)
   
   gridVal = (*(short (*) [148] [60])GUnitGrid)[x][y];
   if (gridVal < 0xf8) {
-    recIdx = ovr_ovc23_findRecordAt(x,y,0);
+    recIdx = ovc23_findRecordAt(x,y,0);
     if (recIdx == 0xffff) {
       btype = (uint)(GUnits + btype)->bldType;
       if ((*(uint *)((uint8_t *)&BuildingTypes[btype] + 19) & 0x20) == 0) {
@@ -2154,8 +2149,8 @@ uint16_t __cdecl16far ovc22_flagLine(char skipCheck,int x1,int y1,int x2,int y2)
   char toggle;
   
   if (skipCheck == '\0') {
-    stepX = ovr_ovc07_signum(x2 - x1);
-    stepY = ovr_ovc07_signum(y2 - y1);
+    stepX = ovc07_signum(x2 - x1);
+    stepY = ovc07_signum(y2 - y1);
     if ((stepX != 0) || (stepY != 0)) {
       toggle = '\0';
       while( true ) {
@@ -2230,7 +2225,7 @@ ovc22_findRecordForClass(uint16_t *xOut,uint16_t *yOut,uint8_t classIndex,uint16
       return 0;
     }
     if (GRecords[recIdx].party == classIndex) {
-      recX = ovr_alignUp4(GRecords[recIdx].x);
+      recX = alignUp4(GRecords[recIdx].x);
       recY = GRecords[recIdx].y;
       flagAcc = 0;
       for (k = -2; k < 2; k = k + 1) {
@@ -2457,8 +2452,8 @@ uint __cdecl16far ovc22_pickBuildingType(byte partyIndex,uint16_t x,uint16_t y)
               bldType = 0;
             }
             else {
-              classId = ovr_bldng_getClass(partyIndex);
-              bldType = ovr_bldng_randomStrangeChar((byte)classId);
+              classId = bldng_getClass(partyIndex);
+              bldType = bldng_randomStrangeChar((byte)classId);
               bldType = bldType & 0xff;
               goldHi = (int)((GLeaderSheets[partyIndex])->gold >> 16);
               if ((goldHi < 0) ||
@@ -2476,25 +2471,25 @@ uint __cdecl16far ovc22_pickBuildingType(byte partyIndex,uint16_t x,uint16_t y)
     else {
       bldType = ovc22_canClearUnitCell(x,y);
       if ((*(uint *)((uint8_t *)&BuildingTypes[bldType] + 19) & 2) == 0) {
-        roll = ovr_randBelow(2,0);
+        roll = randBelow(2,0);
         if (((roll & 0xff) == 0) && ((*(uint *)((uint8_t *)&BuildingTypes[bldType] + 19) & 0x20) != 0)) {
           if (*(char *)((uint8_t *)&BuildingTypes[bldType] + 35) == '\0') {
             bldType = bldType + 6;
           }
         }
         else {
-          roll = ovr_randBelow(8,0);
+          roll = randBelow(8,0);
           if (((roll & 0xff) == 0) ||
-             ((roll = ovr_randBelow(3,0), (roll & 0xff) == 0 &&
+             ((roll = randBelow(3,0), (roll & 0xff) == 0 &&
               ((GLeaderSheets[partyIndex])->foodProd <
                (GLeaderSheets[partyIndex])->population)))) {
-            roll = ovr_randBelow(3,0);
+            roll = randBelow(3,0);
             bldType = (roll & 0xff) + 1;
           }
           else {
-            roll = ovr_randBelow(0xc,0);
+            roll = randBelow(0xc,0);
             if ((roll & 0xff) == 0) {
-              roll = ovr_randBelow(3,0);
+              roll = randBelow(3,0);
               bldType = (roll & 0xff) + 0x2b;
               goldHi = (int)((GLeaderSheets[partyIndex])->gold >> 16);
               if (-1 < goldHi) {
@@ -2506,9 +2501,9 @@ uint __cdecl16far ovc22_pickBuildingType(byte partyIndex,uint16_t x,uint16_t y)
                 }
               }
             }
-            roll = ovr_randBelow(0xc,0);
+            roll = randBelow(0xc,0);
             if ((roll & 0xff) == 0) {
-              roll = ovr_randBelow(3,0);
+              roll = randBelow(3,0);
               bldType = (roll & 0xff) + 0xec;
               goldHi = (int)((GLeaderSheets[partyIndex])->gold >> 16);
               if (-1 < goldHi) {
@@ -2521,7 +2516,7 @@ uint __cdecl16far ovc22_pickBuildingType(byte partyIndex,uint16_t x,uint16_t y)
               }
             }
             classStr = (GLeaderSheets[partyIndex])->classStr;
-            roll = ovr_randBelow(3,0);
+            roll = randBelow(3,0);
             bldType = (roll & 0xff) +
                     (uint)*(byte near *)((int)&worldMenuLabels[0xb].ofs + 1 + (uint)classStr * 0x95);
             goldHi = (int)((GLeaderSheets[partyIndex])->gold >> 16);
@@ -2533,12 +2528,12 @@ uint __cdecl16far ovc22_pickBuildingType(byte partyIndex,uint16_t x,uint16_t y)
         }
       }
       else {
-        roll = ovr_randBelow(0x14,0);
+        roll = randBelow(0x14,0);
         if ((roll & 0xff) == 0) {
           bldType = 0x72;
         }
         else {
-          roll = ovr_randBelow(4,0);
+          roll = randBelow(4,0);
           if ((roll & 0xff) == 0) {
             bldType = 0x71;
           }
@@ -2588,12 +2583,12 @@ void __cdecl16far ovc22_spawnLeaderUnit(byte partyIndex,uint16_t outFlag,uint16_
   
   listIndex = ListCount;
   if (*((char far *)GLeaderSheets[partyIndex] + 0xa8) != '\0') {
-    randPick = ovr_randBelow(100,0);
+    randPick = randBelow(100,0);
     roll = (undefined1)randPick;
     if ((randPick & 0xff) <
         ((uint)*((byte far *)GLeaderSheets[partyIndex] + 0xa8) * 100) /
         (*((byte far *)GLeaderSheets[partyIndex] + 0xa8) + 1)) {
-      randPick = ovr_randBelow((uint)*((byte far *)GLeaderSheets[partyIndex] + 0xa8),0);
+      randPick = randBelow((uint)*((byte far *)GLeaderSheets[partyIndex] + 0xa8),0);
       targetIdx = (char)randPick;
       matchIdx = '\0';
       for (listIndex = 0; listIndex < ListCount; listIndex = listIndex + 1) {
@@ -2675,8 +2670,7 @@ void __cdecl16far ovc22_spawnLeaderUnit(byte partyIndex,uint16_t outFlag,uint16_
         }
       }
       bldType = (byte)bldPick;
-      ovr_createConstructionRecordFar
-                (bldType,x,y,
+      createConstructionRecordFar(bldType,x,y,
                  (uint8_t *)CONCAT13((char)(outFlagSeg >> 8),CONCAT12((char)outFlagSeg,outFlag)),
                  partyIndex,siArg,(char)y,(char)outFlag,(char)outFlagSeg);
     }
@@ -2684,14 +2678,14 @@ void __cdecl16far ovc22_spawnLeaderUnit(byte partyIndex,uint16_t outFlag,uint16_
   if (*((char far *)GLeaderSheets[partyIndex] + 0x3f) == '\0') {
     if ((GLeaderSheets[partyIndex])->housing <
         (GLeaderSheets[partyIndex])->population) {
-      ovr_ovc18_textTypeLen(partyIndex,x,y,0x1,(char)x,(char)y);
+      ovc18_textTypeLen(partyIndex,x,y,0x1,(char)x,(char)y);
     }
     else {
-      ovr_ovc18_textTypeLen(partyIndex,x,y,0x0,(char)x,(char)y);
+      ovc18_textTypeLen(partyIndex,x,y,0x0,(char)x,(char)y);
     }
   }
   else {
-    ovr_ovc18_textTypeLen(partyIndex,0,0,0x0,0,0);
+    ovc18_textTypeLen(partyIndex,0,0,0x0,0,0);
   }
   return;
 }
@@ -2712,7 +2706,7 @@ void __cdecl16far ovc22_spawnForLeaders(void)
   outFlag = 0x0;
   for (leader = 0; leader < (int)(uint)GLeaderCount; leader = leader + 1) {
     if ((((GLeaderSheets[leader])->active != '\0') &&
-        (randPick = ovr_randBelow((uint)(byte)((char *)0x2686a)
+        (randPick = randBelow((uint)(byte)((char *)0x2686a)
                                            [(uint)(GLeaderSheets[leader])->classStr * 0x95],0),
         (byte)randPick < ((agnt_t far *)((leader << 2)))->variant)) &&
        ((*((char far *)GLeaderSheets[leader] + 0x3f) != '\0' ||
@@ -2726,13 +2720,13 @@ void __cdecl16far ovc22_spawnForLeaders(void)
           ovc22_spawnLeaderUnit((byte)leader,(uint16_t)&outFlag,_SS);
         }
         else if ((GLeaderSheets[leader])->unitCount < 0x4b) {
-          randPick = ovr_randBelow(8,0);
+          randPick = randBelow(8,0);
           if ((randPick & 0xff) == 0) {
             ovc22_spawnLeaderUnit((byte)leader,(uint16_t)&outFlag,_SS);
           }
         }
         else {
-          randPick = ovr_randBelow(0x10,0);
+          randPick = randBelow(0x10,0);
           if ((randPick & 0xff) == 0) {
             ovc22_spawnLeaderUnit((byte)leader,(uint16_t)&outFlag,_SS);
           }
@@ -2745,13 +2739,13 @@ void __cdecl16far ovc22_spawnForLeaders(void)
         ovc22_spawnLeaderUnit((byte)leader,(uint16_t)&outFlag,_SS);
       }
       else if ((GLeaderSheets[leader])->unitCount < 0x32) {
-        randPick = ovr_randBelow(8,0);
+        randPick = randBelow(8,0);
         if ((randPick & 0xff) == 0) {
           ovc22_spawnLeaderUnit((byte)leader,(uint16_t)&outFlag,_SS);
         }
       }
       else {
-        randPick = ovr_randBelow(0x10,0);
+        randPick = randBelow(0x10,0);
         if ((randPick & 0xff) == 0) {
           ovc22_spawnLeaderUnit((byte)leader,(uint16_t)&outFlag,_SS);
         }
@@ -2759,10 +2753,10 @@ void __cdecl16far ovc22_spawnForLeaders(void)
     }
   }
   if (outFlag == 0x0) {
-    ovr_constr_redrawBattleView();
+    constr_redrawBattleView();
   }
   else {
-    ovr_constr_flushDirtyRects();
+    constr_flushDirtyRects();
   }
   return;
 }

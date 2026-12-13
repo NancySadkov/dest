@@ -56,8 +56,8 @@ void __cdecl16far stshUniqueColorsRemap(stg_tmp_t *gfx,uint16_t arg2)
 /* 4b0a:010c */
 
 /* Walk both stash chains and print each node.  Re-derived from the image: the head of the first
-   chain is StshCtPtr2 (47fa/47fc) and its link is at +9/+0xb; the second chain starts at
-   Stsh_2410_47f6 (47f6/47f8) and links through +0xd/+0xf.  Each node is a cte_t: `ofs` at +1,
+   chain is StshCacheTail (47fa/47fc) and its link is at +9/+0xb; the second chain starts at
+   StshCacheHead (47f6/47f8) and links through +0xd/+0xf.  Each node is a cte_t: `ofs` at +1,
    `sz` at +5, `info[12]` at +9 (the long at +0x11 is printed as "@%lx").  The count of nodes is
    printed after each pass and the key wait comes from the overlay manager. */
 void __cdecl16far ovc20_textLenLoc(void)
@@ -67,7 +67,7 @@ void __cdecl16far ovc20_textLenLoc(void)
   uint16_t count;
 
   count = 0;
-  node = (cte_t far *)MK_FP(StshCtPtr2.seg,StshCtPtr2.ofs);
+  node = (cte_t far *)MK_FP(StshCacheTail.seg,StshCacheTail.ofs);
   while (node != (cte_t far *)0) {
     printf("uc%lx %d len %ld loc %ld \r",(uint32_t)node,count,node->sz,node->ofs,
            *(uint32_t far *)(node->info + 8));
@@ -76,9 +76,9 @@ void __cdecl16far ovc20_textLenLoc(void)
                               *(uint16_t far *)(node->info + 0));
   }
   printf("N UP = %d \r",count);
-  ovr_gameProcessKey();
+  gameProcessKey();
   count = 0;
-  node = (cte_t far *)MK_FP(Stsh_2410_47f6.seg,Stsh_2410_47f6.ofs);
+  node = (cte_t far *)MK_FP(StshCacheHead.seg,StshCacheHead.ofs);
   while (node != (cte_t far *)0) {
     printf("dc%lx %d ln %ld lc %ld @%lx \r",(uint32_t)node,count,node->sz,node->ofs,
            *(uint32_t far *)(node->info + 8));
@@ -87,7 +87,7 @@ void __cdecl16far ovc20_textLenLoc(void)
                               *(uint16_t far *)(node->info + 4));
   }
   printf("N DOWN = %d \r",count);
-  ovr_gameProcessKey();
+  gameProcessKey();
   return;
 }
 
@@ -104,13 +104,13 @@ stg_tmp_t * __cdecl16far grabLbmTR(int16_t file_id)
   far_t pixels;
   far_t pixels_00;
   
-  (*(uint16_t *)((uint8_t *)&(r))) = ovr_grabLbm(file_id,0,0);
+  (*(uint16_t *)((uint8_t *)&(r))) = grabLbm(file_id,0,0);
   pixels.seg = (((stg_tmp_t *)r)->aptr).seg;
   pixels.ofs = (&((stg_tmp_t *)r)->aptr)->ofs;
-  ovr_grabRemap(pixels,0x14,0x0);
+  grabRemap(pixels,0x14,0x0);
   pixels_00.seg = (((stg_tmp_t *)r)->aptr).seg;
   pixels_00.ofs = (&((stg_tmp_t *)r)->aptr)->ofs;
-  ovr_grabRemap(pixels_00,0xff,0x0);
+  grabRemap(pixels_00,0xff,0x0);
   return (stg_tmp_t *)r;
 }
 
@@ -127,10 +127,10 @@ void __cdecl16far stgFreeTmp(stg_tmp_t *tg,uint16_t arg2)
   
   handle.seg = (tg->bptr).seg;
   handle.ofs = (&tg->bptr)->ofs;
-  ovr_stshFree(handle);
+  stshFree(handle);
   handle_00.seg = arg06;
   handle_00.ofs = (uint16_t)tg;
-  ovr_stshFree(handle_00);
+  stshFree(handle_00);
   return;
 }
 
@@ -418,7 +418,7 @@ spr_t * __cdecl16far stshSpriteStub(anm_t *anms,uint16_t nanims)
     return (spr_t *)dst.ofs;
   }
                     /* WARNING: Subroutine does not return */
-  ovr_stExit(0x36);
+  stExit(0x36);
 }
 
 
@@ -451,7 +451,7 @@ undefined1 * __cdecl16far ovc20_allocBlock(far_t buf,DW sz)
     padOfs.ofs = mulLo;
     fVar3 = PADD_at_(fVar3,padOfs);
     fVar3.seg = fVar3.seg;
-    newRec = ovr_mkp((uint32_t *)fVar3.ofs,fVar3.seg,const1000);
+    newRec = mkp((uint32_t *)fVar3.ofs,fVar3.seg,const1000);
     *(uint16_t *)((int)newRec + 7) = sz.hi;
     *(uint16_t *)((int)newRec + 5) = sz.lo;
     *(undefined1 *)CONCAT22(fVar3.seg,newRec) = 0;
@@ -468,11 +468,11 @@ undefined1 * __cdecl16far ovc20_allocBlock(far_t buf,DW sz)
     *(uint16_t *)((int)newRec + 0xf) = 0;
     *(uint16_t *)((int)newRec + 0xd) = 0;
     stshWriteFile(StshFile,buf,sz,0,0);
-    ovr_stshFree(buf);
+    stshFree(buf);
     return (undefined1 *)newRec;
   }
                     /* WARNING: Subroutine does not return */
-  ovr_stExit(0x24);
+  stExit(0x24);
 }
 
 
@@ -499,7 +499,7 @@ cte_t * __cdecl16far stshStoreFile(uint8_t *data,uint16_t arg2)
   
   if (5 < *data) {
                     /* WARNING: Subroutine does not return */
-    ovr_stExit(0x18);
+    stExit(0x18);
   }
                     /* WARNING: Switch is manually overridden */
   switch((uint32_t)*(uint16_t *)((uint)*data * 2 + 0xb69)) {
@@ -530,7 +530,7 @@ cte_t * __cdecl16far stshStoreFile(uint8_t *data,uint16_t arg2)
     fVar4.ofs = sz.hi;
     fVar4 = PADD_at_(far_from_u32(CONCAT22(DStack_c.hi, DStack_c.lo)),fVar4);
     ofs = fVar4.seg;
-    newRec = (cte_t *)ovr_mkp((uint32_t *)fVar4.ofs,ofs,0x1000);
+    newRec = (cte_t *)mkp((uint32_t *)fVar4.ofs,ofs,0x1000);
     (newRec->sz).hi = sz.hi;
     (&newRec->sz)->lo = sizeLo;
     ((cte_t *)CONCAT22(ofs,newRec))->state = 0x0;
@@ -554,7 +554,7 @@ cte_t * __cdecl16far stshStoreFile(uint8_t *data,uint16_t arg2)
     (newRec->info + 4)[1] = 0x0;
     if (DebugVerbose != false) {
       printf("type %d len %ld \r",*data,sz);
-      ovr_biosReadKey();
+      biosReadKey();
     }
     sz_00.hi = sz.hi;
     sz_00.lo = sizeLo;
@@ -563,11 +563,11 @@ cte_t * __cdecl16far stshStoreFile(uint8_t *data,uint16_t arg2)
     stshWriteFile(StshFile,buf,sz_00,0,0);
     handle.seg = recSeg;
     handle.ofs = (uint16_t)data;
-    ovr_stshFree(handle);
+    stshFree(handle);
     return newRec;
   }
                     /* WARNING: Subroutine does not return */
-  ovr_stExit(0x24);
+  stExit(0x24);
 }
 
 
@@ -659,7 +659,7 @@ void __cdecl16far stshInitAudioAssets(char grab)
     }
     else {
       if (*(int *)(&AudioHandles[i]) == 0) {
-        fileSizePtr = ovr_stshFilesize((uint32_t *)*(uint16_t near *)(i * 2),(uint16_t)diArg);
+        fileSizePtr = stshFilesize((uint32_t *)*(uint16_t near *)(i * 2),(uint16_t)diArg);
         sizeLowA = (int)fileSizePtr + 0xd;
         sizeHighA = ((uint16_t)((uint32_t)fileSizePtr >> 16)) + (uint)((uint32_t *)0xfff2 < fileSizePtr);
         pvVar5 = stshAlloc(CONCAT13((char)((uint)sizeHighA >> 8),CONCAT12((char)sizeHighA,sizeLowA)));
@@ -674,20 +674,20 @@ void __cdecl16far stshInitAudioAssets(char grab)
           *(uint16_t far *)(handle + 1) = 0;
           *(uint16_t far *)(handle + 5) = (uint16_t)fileSizePtr;
         }
-        file_id = ovr_stshOpen((uint16_t)AudioFileIds[i]);
+        file_id = stshOpen((uint16_t)AudioFileIds[i]);
         readA = stshRead(file_id,&voc,0x20);
         if (readA != 0 || sizeLowA != 0) {
                     /* WARNING: Subroutine does not return */
-          ovr_stExit(0x20);
+          stExit(0x20);
         }
         ((anm_t *)((i << 2)))->x = 0;
       }
       else {
-        file_id = ovr_stshOpen((uint16_t)AudioFileIds[i]);
+        file_id = stshOpen((uint16_t)AudioFileIds[i]);
         readB = stshRead(file_id,&voc,0x20);
         if (readB != 0 || dxVal != 0) {
                     /* WARNING: Subroutine does not return */
-          ovr_stExit(0x20);
+          stExit(0x20);
         }
         blkSizeHi = 0;
         zeroA = 0;
@@ -718,13 +718,13 @@ void __cdecl16far stshInitAudioAssets(char grab)
         readC = stshRead(file_id,(uint8_t far *)pvVar5 + 0xd,sizeLowB);
         if (readC != 0 || blkLen != 0) {
                     /* WARNING: Subroutine does not return */
-          ovr_stExit(0x20);
+          stExit(0x20);
         }
         freq = stshDecVocSampleRate(voc.freq);
         handleSeg = 0x1703;
         ((anm_t *)((i << 2)))->x = freq;
       }
-      ovr_stshClose(file_id);
+      stshClose(file_id);
       storedPtr = stshStoreFile((uint8_t *)*(uint16_t *)(i * 4),(char)((uint16_t *)(i * 4))[1]);
       ((uint16_t *)(i * 4))[1] = handleSeg;
       *(uint16_t *)(i * 4) =(uint16_t)( storedPtr);
@@ -760,7 +760,7 @@ long * __cdecl16far stshAlloc_2(long *retStorage,DW sz)
     padOfs.ofs = mulLo;
     fVar3 = PADD_at_(fVar3,padOfs);
     fVar3.seg = fVar3.seg;
-    newRec = ovr_mkp((uint32_t *)fVar3.ofs,fVar3.seg,const1000);
+    newRec = mkp((uint32_t *)fVar3.ofs,fVar3.seg,const1000);
     *(uint16_t *)((int)newRec + 7) = sz.lo;
     *(uint16_t *)((int)newRec + 5) =(uint16_t)( retStorage);
     *(undefined1 *)CONCAT22(fVar3.seg,newRec) = 0;
@@ -779,7 +779,7 @@ long * __cdecl16far stshAlloc_2(long *retStorage,DW sz)
     return (long *)newRec;
   }
                     /* WARNING: Subroutine does not return */
-  ovr_stExit(0x24);
+  stExit(0x24);
 }
 
 
@@ -795,7 +795,7 @@ uint32_t * __cdecl16far stshWrite(uint32_t *retStorage,uint8_t *data,long sz,uin
   
   if ((*(uint16_t *)((uint8_t *)&(data) + 2)) == (long *)0x0 && (uint16_t)sz == 0) {
                     /* WARNING: Subroutine does not return */
-    ovr_stExit(0x58);
+    stExit(0x58);
   }
   buf.seg = (uint16_t)(uint8_t *)data;
   buf.ofs = (uint16_t)retStorage;
@@ -826,13 +826,13 @@ far_t * __cdecl16far stshStoreFile_2(far_t *retStorage,char *filename,uint16_t f
   uint v;
   uint16_t diArg;           /* the value the image leaves in DI */
   uint16_t pbuf;
-  void far *p;   /* buffer returned by ovr_stshAlloc (DX:AX) */
+  void far *p;   /* buffer returned by stshAlloc(DX:AX) */
   long *plStack_c;
   uint16_t len;
   uint16_t lenHi;           /* the high word of the file length */
   
   retStorage2 =
-       (long *)ovr_open_wait_unlock_and_disk((char *)retStorage,(char *)filename);
+       (long *)open_wait_unlock_and_disk((char *)retStorage,(char *)filename);
   if (-1 < (int)retStorage2) {
     plStack_c = filelength(retStorage2,diArg);
     len = (uint16_t)plStack_c;
@@ -868,11 +868,11 @@ far_t * __cdecl16far stshStoreFile_2(far_t *retStorage,char *filename,uint16_t f
     close((int)retStorage2);
     handle.seg = (uint16_t)plStack_c;
     handle.ofs = pbuf;
-    ovr_stshFree(handle);
+    stshFree(handle);
     return pfVar1;
   }
                     /* WARNING: Subroutine does not return */
-  ovr_stExit(0x23);
+  stExit(0x23);
 }
 
 
@@ -887,7 +887,7 @@ void __cdecl16far init_special_graphics(char *gfxBlock)
   if (*(int *)((char *)gfxBlock + 0x11) != 0 || *(int *)((char *)gfxBlock + 0x13) != 0) {
     handle.seg = *(uint16_t *)((char *)gfxBlock + 0x13);
     handle.ofs = *(uint16_t *)((char *)gfxBlock + 0x11);
-    ovr_stshFree(handle);
+    stshFree(handle);
     ((char *)gfxBlock + 0x13)[0] = '\0';
     ((char *)gfxBlock + 0x13)[1] = '\0';
     ((char *)gfxBlock + 0x11)[0] = '\0';
@@ -945,14 +945,14 @@ void __cdecl16far init_ui_gfxes(void)
   
   handle.seg = Lbm_nwpanel1.seg;
   handle.ofs = Lbm_nwpanel1.ofs;
-  palRec = ovr_stshLoadGfx(handle);
-  palRes = (char *)ovr_calcSeasonPalette(palRec->cmap,dxSeg,&palette,_SS,(char)&palette,0);
+  palRec = stshLoadGfx(handle);
+  palRes = (char *)calcSeasonPalette(palRec->cmap,dxSeg,&palette,_SS,(char)&palette,0);
   init_special_graphics((char *)CONCAT22(dxSeg,palRes));
-  ovr_vgaSetPalette8bit(&palette,0);
+  vgaSetPalette8bit(&palette,0);
   init_special_graphics((char *)CONCAT22(Lbm_nwpanel1.seg,Lbm_nwpanel1.ofs));
   handle_00.seg = specialColorsSeg;
   handle_00.ofs = (uint16_t)specialColorsOfs;
-  gfxRec = ovr_stshLoadGfx(handle_00);
+  gfxRec = stshLoadGfx(handle_00);
   memcpy((char *)SpecialColors,(char *)CONCAT13((char)(dxSeg >> 8),CONCAT12((char)dxSeg,gfxRec)),
          8);
   init_special_graphics((char *)CONCAT22(specialColorsSeg,specialColorsOfs));
@@ -969,41 +969,41 @@ void __cdecl16far init_ui_gfxes(void)
   dxSeg = alignToSeg(ptr);
   gfxSeg = dxSeg;
   fontSeg = dxSeg;
-  ovr_driver_fillRect(0,0,0x13f,199,0x0,dxSeg,0,0,0,0,0);
+  driver_fillRect(0,0,0x13f,199,0x0,dxSeg,0,0,0,0,0);
   gfx.seg = gamfont1Cut1Seg;
   gfx.ofs = (uint16_t)gamfont1Cut1Ofs;
-  ovr_blitLoadRleGfx(gfx,far_from_u32((uint32_t)((ulong)dxSeg << 0x10)),0);
+  blitLoadRleGfx(gfx,far_from_u32((uint32_t)((ulong)dxSeg << 0x10)),0);
   init_special_graphics((char *)CONCAT22(gamfont1Cut1Seg,gamfont1Cut1Ofs));
   hndl.seg = diArg;
   hndl.ofs = dxSeg;
-  Font03.ofs = (uint16_t)ovr_stshProcessFontSub((far_t far *)MK_FP(dxSeg,0),hndl,0);
+  Font03.ofs = (uint16_t)stshProcessFontSub((far_t far *)MK_FP(dxSeg,0),hndl,0);
   Font03.seg = fontSeg;
-  ovr_driver_fillRect(0,0,0x13f,199,0x0,dxSeg,0,0,0,0,0);
+  driver_fillRect(0,0,0x13f,199,0x0,dxSeg,0,0,0,0,0);
   gfx_00.seg = davfontCut1Seg;
   gfx_00.ofs = (uint16_t)davfontCut1Ofs;
-  ovr_blitLoadRleGfx(gfx_00,far_from_u32((uint32_t)((ulong)dxSeg << 0x10)),0);
+  blitLoadRleGfx(gfx_00,far_from_u32((uint32_t)((ulong)dxSeg << 0x10)),0);
   init_special_graphics((char *)CONCAT22(davfontCut1Seg,davfontCut1Ofs));
   hndl_00.seg = diArg;
   hndl_00.ofs = dxSeg;
-  Font02.ofs = (uint16_t)ovr_stshProcessFontSub((far_t far *)MK_FP(dxSeg,0),hndl_00,0);
+  Font02.ofs = (uint16_t)stshProcessFontSub((far_t far *)MK_FP(dxSeg,0),hndl_00,0);
   Font02.seg = fontSeg;
-  ovr_driver_fillRect(0,0,0x13f,199,0x0,dxSeg,0,0,0,0,0);
+  driver_fillRect(0,0,0x13f,199,0x0,dxSeg,0,0,0,0,0);
   gfx_01.seg = davfont2Cut1Seg;
   gfx_01.ofs = (uint16_t)davfont2Cut1Ofs;
-  ovr_blitLoadRleGfx(gfx_01,far_from_u32((uint32_t)((ulong)dxSeg << 0x10)),0);
+  blitLoadRleGfx(gfx_01,far_from_u32((uint32_t)((ulong)dxSeg << 0x10)),0);
   init_special_graphics((char *)CONCAT22(davfont2Cut1Seg,davfont2Cut1Ofs));
   hndl_01.seg = diArg;
   hndl_01.ofs = dxSeg;
-  pfVar2 = ovr_stshProcessFontSub((far_t far *)MK_FP(dxSeg,0),hndl_01,0);
+  pfVar2 = stshProcessFontSub((far_t far *)MK_FP(dxSeg,0),hndl_01,0);
   FontMain.ofs = (uint16_t)pfVar2;
   FontMain.seg = fontSeg;
   Font01.ofs = (uint16_t)pfVar2;
   Font01.seg = fontSeg;
   for (i = 0; (int)i < 4; i = i + 1) {
-    ovr_driver_fillRect(0,0,0x11,0x11,0x0,dxSeg,0,0,0,0,0);
+    driver_fillRect(0,0,0x11,0x11,0x0,dxSeg,0,0,0,0,0);
     gfx_02.seg = *(uint16_t near *)((int)&MiceCursors[0].seg + i * 4);
     gfx_02.ofs = ((far_t far *)MiceCursors + i)->ofs;
-    ovr_blitLoadRleGfx(gfx_02,far_from_u32((uint32_t)((ulong)dxSeg << 0x10)),0);
+    blitLoadRleGfx(gfx_02,far_from_u32((uint32_t)((ulong)dxSeg << 0x10)),0);
     init_special_graphics
               ((char *)CONCAT22(*(uint16_t near *)((int)&MiceCursors[0].seg + i * 4),
                                 (char *)((far_t far *)MiceCursors + i)->ofs));
@@ -1016,7 +1016,7 @@ void __cdecl16far init_ui_gfxes(void)
   }
   handle_01.seg = gfxSeg;
   handle_01.ofs = (uint16_t)pvStack_6;
-  ovr_stshFree(handle_01);
+  stshFree(handle_01);
   return;
 }
 
@@ -1084,55 +1084,55 @@ void __cdecl16far stshLoadAudioDrivers(bool grab)
     mt32mpuAdvSeg =(uint16_t)( pfVar2);
   }
   else {
-    midpakAd.ofs = (uint16_t)ovr_stshAllocStub();
+    midpakAd.ofs = (uint16_t)stshAllocStub();
     midpakAd.seg = dxSeg;
-    cmidpakComOfs = ovr_stshAllocStub();
+    cmidpakComOfs = stshAllocStub();
     cmidpakComSeg = dxSeg;
-    ibmsndComOfs = ovr_stshAllocStub();
+    ibmsndComOfs = stshAllocStub();
     ibmsndComSeg = dxSeg;
-    sblasterComOfs = ovr_stshAllocStub();
+    sblasterComOfs = stshAllocStub();
     audioPlaceholder2.seg = 0;
     audioPlaceholder2.ofs = 0;
     sblasterComSeg = dxSeg;
-    fibmbakComOfs = ovr_stshAllocStub();
+    fibmbakComOfs = stshAllocStub();
     fibmbakComSeg = dxSeg;
-    pfVar1 = ovr_stshAllocStub();
+    pfVar1 = stshAllocStub();
     sbproComOfs =(uint16_t)( pfVar1);
     sbproComSeg = dxSeg;
     sbproComCopyOfs =(uint16_t)( pfVar1);
     sbproComCopySeg = dxSeg;
-    paudioComOfs = ovr_stshAllocStub();
+    paudioComOfs = stshAllocStub();
     sblasterComCopySeg = sblasterComSeg;
     sblasterComCopyOfs = sblasterComOfs;
     pfVar2 = sblasterComOfs;
     paudioComSeg =(uint16_t)( pfVar1);
-    adlibComOfs = ovr_stshAllocStub();
+    adlibComOfs = stshAllocStub();
     adlibComSeg =(uint16_t)( pfVar2);
-    adlibgComOfs = ovr_stshAllocStub();
+    adlibgComOfs = stshAllocStub();
     audioPlaceholder3.seg = 0;
     audioPlaceholder3.ofs = 0;
     musDriver0Seg = 0;
     musDriver0Ofs = 0;
     adlibgComSeg =(uint16_t)( pfVar2);
-    sbfmAdvOfs = ovr_stshAllocStub();
+    sbfmAdvOfs = stshAllocStub();
     audioPlaceholder0.seg = 0;
     audioPlaceholder0.ofs = 0;
     audioPlaceholder1.seg = 0;
     audioPlaceholder1.ofs = 0;
     sbfmAdvSeg =(uint16_t)( pfVar2);
-    sbp2fmAdvOfs = ovr_stshAllocStub();
+    sbp2fmAdvOfs = stshAllocStub();
     sbp2fmAdvSeg =(uint16_t)( pfVar2);
-    sbp1fmAdvOfs = ovr_stshAllocStub();
+    sbp1fmAdvOfs = stshAllocStub();
     sbp1fmAdvSeg =(uint16_t)( pfVar2);
-    pasfmAdvOfs = ovr_stshAllocStub();
+    pasfmAdvOfs = stshAllocStub();
     pasfmAdvSeg =(uint16_t)( pfVar2);
-    pasoplAdvOfs = ovr_stshAllocStub();
+    pasoplAdvOfs = stshAllocStub();
     pasoplAdvSeg =(uint16_t)( pfVar2);
-    adlibAdvOfs = ovr_stshAllocStub();
+    adlibAdvOfs = stshAllocStub();
     adlibAdvSeg =(uint16_t)( pfVar2);
-    adlibgAdvOfs = ovr_stshAllocStub();
+    adlibgAdvOfs = stshAllocStub();
     adlibgAdvSeg =(uint16_t)( pfVar2);
-    mt32mpuAdvOfs = ovr_stshAllocStub();
+    mt32mpuAdvOfs = stshAllocStub();
     mt32mpuAdvSeg =(uint16_t)( pfVar2);
   }
   return;
@@ -1176,47 +1176,47 @@ void __cdecl16far grabBldLbm(int16_t file_normal,int16_t file_ruin,uint16_t inde
   tg = grabLbmTR(file_normal);
   pixels.seg = 0;
   pixels.ofs = (tg->aptr).seg;
-  pfVar1 = ovr_stshRleType2((far_t *)(&tg->aptr)->ofs,0,130,99,194,26,-1);
+  pfVar1 = stshRleType2((far_t *)(&tg->aptr)->ofs,0,130,99,194,26,-1);
   asm { mov segArg,dx };
   BldGfxNormal[index * 3] = stsh_store(MK_FP(segArg,pfVar1));
   pixels_00.seg = 100;
   pixels_00.ofs = (tg->aptr).seg;
-  pfVar1 = ovr_stshRleType2((far_t *)(&tg->aptr)->ofs,0,130,199,194,26,-1);
+  pfVar1 = stshRleType2((far_t *)(&tg->aptr)->ofs,0,130,199,194,26,-1);
   asm { mov segArg,dx };
   BldGfxNormal[1 + index * 3] = stsh_store(MK_FP(segArg,pfVar1));
   pixels_01.seg = 200;
   pixels_01.ofs = (tg->aptr).seg;
-  pfVar1 = ovr_stshRleType2((far_t *)(&tg->aptr)->ofs,0,130,299,194,26,-1);
+  pfVar1 = stshRleType2((far_t *)(&tg->aptr)->ofs,0,130,299,194,26,-1);
   asm { mov segArg,dx };
   BldGfxNormal[2 + index * 3] = stsh_store(MK_FP(segArg,pfVar1));
   pixels_02.seg = 0;
   pixels_02.ofs = (tg->aptr).seg;
-  pfVar1 = ovr_stshRleType2((far_t *)(&tg->aptr)->ofs,0,65,99,129,26,-1);
+  pfVar1 = stshRleType2((far_t *)(&tg->aptr)->ofs,0,65,99,129,26,-1);
   asm { mov segArg,dx };
   BldGfxNormal[3 + index * 3] = stsh_store(MK_FP(segArg,pfVar1));
   pixels_03.seg = 100;
   pixels_03.ofs = (tg->aptr).seg;
-  pfVar1 = ovr_stshRleType2((far_t *)(&tg->aptr)->ofs,0,65,199,129,26,-1);
+  pfVar1 = stshRleType2((far_t *)(&tg->aptr)->ofs,0,65,199,129,26,-1);
   asm { mov segArg,dx };
   BldGfxNormal[4 + index * 3] = stsh_store(MK_FP(segArg,pfVar1));
   pixels_04.seg = 200;
   pixels_04.ofs = (tg->aptr).seg;
-  pfVar1 = ovr_stshRleType2((far_t *)(&tg->aptr)->ofs,0,65,299,129,26,-1);
+  pfVar1 = stshRleType2((far_t *)(&tg->aptr)->ofs,0,65,299,129,26,-1);
   asm { mov segArg,dx };
   BldGfxNormal[5 + index * 3] = stsh_store(MK_FP(segArg,pfVar1));
   pixels_05.seg = 0;
   pixels_05.ofs = (tg->aptr).seg;
-  pfVar1 = ovr_stshRleType2((far_t *)(&tg->aptr)->ofs,0,0,99,64,26,-1);
+  pfVar1 = stshRleType2((far_t *)(&tg->aptr)->ofs,0,0,99,64,26,-1);
   asm { mov segArg,dx };
   BldGfxNormal[6 + index * 3] = stsh_store(MK_FP(segArg,pfVar1));
   pixels_06.seg = 100;
   pixels_06.ofs = (tg->aptr).seg;
-  pfVar1 = ovr_stshRleType2((far_t *)(&tg->aptr)->ofs,0,0,199,64,26,-1);
+  pfVar1 = stshRleType2((far_t *)(&tg->aptr)->ofs,0,0,199,64,26,-1);
   asm { mov segArg,dx };
   BldGfxNormal[7 + index * 3] = stsh_store(MK_FP(segArg,pfVar1));
   pixels_07.seg = 200;
   pixels_07.ofs = (tg->aptr).seg;
-  pfVar1 = ovr_stshRleType2((far_t *)(&tg->aptr)->ofs,0,0,299,64,26,-1);
+  pfVar1 = stshRleType2((far_t *)(&tg->aptr)->ofs,0,0,299,64,26,-1);
   asm { mov segArg,dx };
   BldGfxNormal[8 + index * 3] = stsh_store(MK_FP(segArg,pfVar1));
   stgFreeTmp(tg,dxVal);
@@ -1224,48 +1224,48 @@ void __cdecl16far grabBldLbm(int16_t file_normal,int16_t file_ruin,uint16_t inde
     pg = (uint16_t)grabLbmTR(file_ruin);
     pixels_08.seg = 0;
     pixels_08.ofs = *(uint *)(pg + 0x302);
-    (*(uint16_t *)((uint8_t *)&(p))) = (uint16_t)ovr_stshRleType2((far_t *)MK_FP(_DS,(uint16_t)(*(uint16_t *)(pg + 0x300))),0,130,99,194,26,-1);
+    (*(uint16_t *)((uint8_t *)&(p))) = (uint16_t)stshRleType2((far_t *)MK_FP(_DS,(uint16_t)(*(uint16_t *)(pg + 0x300))),0,130,99,194,26,-1);
     asm { mov ruinSeg,dx };
     (*(uint16_t *)((uint8_t *)&(p) + 2)) = ruinSeg;
     BldGfxRuin[index * 3] = stsh_store(MK_FP(ruinSeg,(far_t *)p));
     pixels_09.seg = 100;
     pixels_09.ofs = *(uint16_t *)(pg + 0x302);
-    pfVar1 = ovr_stshRleType2((far_t *)*(uint16_t *)(pg + 0x300),0,130,199,194,26,-1);
+    pfVar1 = stshRleType2((far_t *)*(uint16_t *)(pg + 0x300),0,130,199,194,26,-1);
     asm { mov segArg,dx };
     BldGfxRuin[1 + index * 3] = stsh_store(MK_FP(segArg,pfVar1));
     pixels_10.seg = 200;
     pixels_10.ofs = *(uint16_t *)(pg + 0x302);
-    pfVar1 = ovr_stshRleType2((far_t *)*(uint16_t *)(pg + 0x300),0,130,299,194,26,-1);
+    pfVar1 = stshRleType2((far_t *)*(uint16_t *)(pg + 0x300),0,130,299,194,26,-1);
     asm { mov segArg,dx };
     BldGfxRuin[2 + index * 3] = stsh_store(MK_FP(segArg,pfVar1));
     pixels_11.seg = 0;
     pixels_11.ofs = *(uint *)(pg + 0x302);
-    pfVar1 = ovr_stshRleType2((far_t *)*(uint16_t *)(pg + 0x300),0,65,99,129,26,-1);
+    pfVar1 = stshRleType2((far_t *)*(uint16_t *)(pg + 0x300),0,65,99,129,26,-1);
     asm { mov segArg,dx };
     BldGfxRuin[3 + index * 3] = stsh_store(MK_FP(segArg,pfVar1));
     pixels_12.seg = 100;
     pixels_12.ofs = *(uint16_t *)(pg + 0x302);
-    pfVar1 = ovr_stshRleType2((far_t *)*(uint16_t *)(pg + 0x300),0,65,199,129,26,-1);
+    pfVar1 = stshRleType2((far_t *)*(uint16_t *)(pg + 0x300),0,65,199,129,26,-1);
     asm { mov segArg,dx };
     BldGfxRuin[4 + index * 3] = stsh_store(MK_FP(segArg,pfVar1));
     pixels_13.seg = 200;
     pixels_13.ofs = *(uint16_t *)(pg + 0x302);
-    pfVar1 = ovr_stshRleType2((far_t *)*(uint16_t *)(pg + 0x300),0,65,299,129,26,-1);
+    pfVar1 = stshRleType2((far_t *)*(uint16_t *)(pg + 0x300),0,65,299,129,26,-1);
     asm { mov segArg,dx };
     BldGfxRuin[5 + index * 3] = stsh_store(MK_FP(segArg,pfVar1));
     pixels_14.seg = 0;
     pixels_14.ofs = *(uint *)(pg + 0x302);
-    pfVar1 = ovr_stshRleType2((far_t *)*(uint16_t *)(pg + 0x300),0,0,99,64,26,-1);
+    pfVar1 = stshRleType2((far_t *)*(uint16_t *)(pg + 0x300),0,0,99,64,26,-1);
     asm { mov ruinSeg2,dx };
     BldGfxRuin[6 + index * 3] = stsh_store(MK_FP(ruinSeg2,pfVar1));
     pixels_15.seg = 100;
     pixels_15.ofs = *(uint16_t *)(pg + 0x302);
-    pfVar1 = ovr_stshRleType2((far_t *)*(uint16_t *)(pg + 0x300),0,0,199,64,26,-1);
+    pfVar1 = stshRleType2((far_t *)*(uint16_t *)(pg + 0x300),0,0,199,64,26,-1);
     asm { mov segArg,dx };
     BldGfxRuin[7 + index * 3] = stsh_store(MK_FP(segArg,pfVar1));
     pixels_16.seg = 200;
     pixels_16.ofs = *(uint16_t *)(pg + 0x302);
-    pfVar1 = ovr_stshRleType2((far_t *)*(uint16_t *)(pg + 0x300),0,0,299,64,26,-1);
+    pfVar1 = stshRleType2((far_t *)*(uint16_t *)(pg + 0x300),0,0,299,64,26,-1);
     asm { mov segArg,dx };
     BldGfxRuin[8 + index * 3] = stsh_store(MK_FP(segArg,pfVar1));
     stgFreeTmp((stg_tmp_t *)pg,ruinSeg);

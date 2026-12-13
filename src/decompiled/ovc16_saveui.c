@@ -23,9 +23,9 @@ uint16_t __cdecl16far uiReadKey2(void)
   int prevTick;
   
   MiceUnkState = 0;
-  ovr_ovr_miceButton0PressStates_entry();
+  ovr_miceButton0PressStates_entry();
   MiceProcessed = 0;
-  ovr_miceBlitRect((brect_t *)(BlitRects + 1),0x2410);
+  miceBlitRect((brect_t *)(BlitRects + 1),0x2410);
   startY = MouseY;
   startX = MouseX;
   firstPass = false;
@@ -35,12 +35,12 @@ uint16_t __cdecl16far uiReadKey2(void)
        (*(int far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs) != startTick)) {
       prevTick = *(int far *)((uint8_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs) +  2);
       startTick = *(int far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs);
-      ovr_draw_crossBlitUnderMouse();
-      ovr_ovc13_flashPalette();
+      draw_crossBlitUnderMouse();
+      ovc13_flashPalette();
     }
-    keyAvail = ovr_biosKeyAvail();
+    keyAvail = biosKeyAvail();
     if ((char)keyAvail != '\0') break;
-    miceResult = ovr_init2_pollMouse((uint16_t *)&MouseX,(uint16_t *)&MouseY,0x2410);
+    miceResult = init2_pollMouse((uint16_t *)&MouseX,(uint16_t *)&MouseY,0x2410);
     if (CONCAT11(extraout_AH,miceResult) == 0) {
       firstPass = true;
     }
@@ -48,24 +48,24 @@ uint16_t __cdecl16far uiReadKey2(void)
       if (!firstPass) {
         MouseMoved = 1;
       }
-      ovr_miceRestoreArea((brect_t *)(BlitRects + 1),0x2410);
+      miceRestoreArea((brect_t *)(BlitRects + 1),0x2410);
       MouseBkgPixel = *(undefined1 *)(MouseY * 0x140 + MouseX);
-      ovr_draw_flushCrossBlit();
-      ovr_resetTextBlitCycle();
+      draw_flushCrossBlit();
+      resetTextBlitCycle();
       return 0xffff;
     }
     if (rightButtonLatch != '\0') {
-      ovr_miceRestoreArea((brect_t *)(BlitRects + 1),0x2410);
+      miceRestoreArea((brect_t *)(BlitRects + 1),0x2410);
       MouseBkgPixel = *(undefined1 *)(MouseY * 0x140 + MouseX);
-      ovr_draw_flushCrossBlit();
-      ovr_resetTextBlitCycle();
+      draw_flushCrossBlit();
+      resetTextBlitCycle();
       return 0xfffe;
     }
   }
-  ovr_miceRestoreArea((brect_t *)(BlitRects + 1),0x2410);
-  ovr_draw_flushCrossBlit();
-  ovr_resetTextBlitCycle();
-  key = ovr_gameProcessKey();
+  miceRestoreArea((brect_t *)(BlitRects + 1),0x2410);
+  draw_flushCrossBlit();
+  resetTextBlitCycle();
+  key = gameProcessKey();
   return key;
 }
 
@@ -101,23 +101,23 @@ void __cdecl16far saveui_startCrossBlit(void)
   if (CrossBlitPtr.ofs != 0 || CrossBlitPtr.seg != 0) {
     handle.seg = CrossBlitPtr.seg;
     handle.ofs = CrossBlitPtr.ofs;
-    ovr_stshFree(handle);
+    stshFree(handle);
   }
   src.seg = 0xa000;
   src.ofs = CrossBlitX;
   CrossBlitPtr.ofs =
        (uint16_t)
-       ovr_stshRleCut((far_t *)0x0,src,CrossBlitY,CrossBlitX + 0xd,CrossBlitY + 9,bpArg,(char)CrossBlitY,0,0);
+       stshRleCut((far_t *)0x0,src,CrossBlitY,CrossBlitX + 0xd,CrossBlitY + 9,bpArg,(char)CrossBlitY,0,0);
   dst.seg = 0xa000;
   dst.ofs = CrossBlitX + CrossBlitY * 0x140;
   (*(uint8_t *)((uint8_t *)&(gfx.seg))) = (char)CrossBlitGfx.seg;
   gfx.ofs = CrossBlitGfx.ofs;
   (*(uint8_t *)((uint8_t *)&(gfx.seg) + 1)) = (char)(CrossBlitGfx.seg >> 8);
   CrossBlitPtr.seg = dxVal;
-  ovr_blitLoadRleGfx(gfx,dst,0);
+  blitLoadRleGfx(gfx,dst,0);
   if (MouseMoved == 0) {
-    unk = ovr_draw_compute3(CrossBlitX);
-    ovr_play_sfxU(0,1,unk,0,0);
+    unk = draw_compute3(CrossBlitX);
+    play_sfxU(0,1,unk,0,0);
   }
   return;
 }
@@ -141,21 +141,21 @@ void __cdecl16far saveui_drawRowPanel(far_t textTable,int rowIndex,int itemOffse
   dst.ofs = rowIndex * 0x12c0 + 0x2096;
   gfx.seg = trianglsCut3Seg;
   gfx.ofs = trianglsCut3Ofs;
-  ovr_blitLoadRleGfx(gfx,dst,0);
+  blitLoadRleGfx(gfx,dst,0);
   TextBlitX = 0x2a;
   TextBlitY = rowIndex * 0xf + 0x1d;
   entryPtr = (uint16_t *)(textTable.ofs + (rowIndex + itemOffset) * 4);
-  ovr_blitText((char *)*entryPtr,(byte *)CONCAT22(Font03.ofs,(byte *)entryPtr[1]),Font03.seg,0xde);
-  ovr_ovc28_waitTicks(3);
+  blitText((char *)*entryPtr,(byte *)CONCAT22(Font03.ofs,(byte *)entryPtr[1]),Font03.seg,0xde);
+  ovc28_waitTicks(3);
   dst_00.seg = 0xa000;
   dst_00.ofs = rowIndex * 0x12c0 + 0x2096;
   gfx_00.seg = trianglsCut4Seg;
   gfx_00.ofs = trianglsCut4Ofs;
-  ovr_blitLoadRleGfx(gfx_00,dst_00,0);
+  blitLoadRleGfx(gfx_00,dst_00,0);
   TextBlitX = 0x2a;
   TextBlitY = rowIndex * 0xf + 0x1d;
   entryPtr = (uint16_t *)(textTable.ofs + (rowIndex + itemOffset) * 4);
-  ovr_blitText((char *)*entryPtr,(byte *)CONCAT22(Font03.ofs,(byte *)entryPtr[1]),Font03.seg,0xde);
+  blitText((char *)*entryPtr,(byte *)CONCAT22(Font03.ofs,(byte *)entryPtr[1]),Font03.seg,0xde);
   return;
 }
 
@@ -210,10 +210,10 @@ void __cdecl16far saveui_blitPanel(void)
 {
   far_t gfx;
   
-  ovr_ovc18_blitPanelIfNotRunning();
+  ovc18_blitPanelIfNotRunning();
   gfx.seg = nwpanel2Cut1Seg;
   gfx.ofs = nwpanel2Cut1Ofs;
-  ovr_blitGfxRect(gfx,0,0,(brect_t *)(BlitRects + 1),0x10,true,0,0,0,0,0,0);
+  blitGfxRect(gfx,0,0,(brect_t *)(BlitRects + 1),0x10,true,0,0,0,0,0,0);
   return;
 }
 
@@ -240,10 +240,10 @@ void __cdecl16far saveui_blitRow(far_t gfx,char *text,byte *widths,uint *cursorX
   textY = (*(uint16_t *)((uint8_t *)&(widths) + 2)) * 0xf + 0x1d;
   gfx_00.seg = gfx.ofs;
   gfx_00.ofs = gfxOfs;
-  ovr_blitGfx10(gfx_00,0x16,textY,(brect_t *)&rect,SUB21(_SS,0),(char)textY,0);
+  blitGfx10(gfx_00,0x16,textY,(brect_t *)&rect,SUB21(_SS,0),(char)textY,0);
   TextBlitX = 0x2a;
   TextBlitY = (*(uint16_t *)((uint8_t *)&(widths) + 2)) * 0xf + 0x1d;
-  ovr_blitText((char *)gfx.seg,
+  blitText((char *)gfx.seg,
                (byte *)CONCAT13((char)(Font03.ofs >> 8),CONCAT12((char)Font03.ofs,(char *)text)),
                Font03.seg,0xde,(char)Font03.ofs);
   if (TextBlitX < *(uint *)CONCAT22((byte *)widths,(*(uint16_t *)((uint8_t *)&(text) + 2)))) {
@@ -251,10 +251,10 @@ void __cdecl16far saveui_blitRow(far_t gfx,char *text,byte *widths,uint *cursorX
     textY = (*(uint16_t *)((uint8_t *)&(widths) + 2)) * 0xf + 0x1d;
     gfx_01.seg = gfx.ofs;
     gfx_01.ofs = gfxOfs;
-    ovr_blitGfx10(gfx_01,0x16,textY,(brect_t *)&rect,SUB21(_SS,0),(char)textY,0);
+    blitGfx10(gfx_01,0x16,textY,(brect_t *)&rect,SUB21(_SS,0),(char)textY,0);
   }
   *(uint16_t *)CONCAT22((byte *)widths,(*(uint16_t *)((uint8_t *)&(text) + 2))) = TextBlitX;
-  ovr_blitLetter('_',(byte *)Font03.ofs,(uint8_t)Font03.seg,0xf);
+  blitLetter('_',(byte *)Font03.ofs,(uint8_t)Font03.seg,0xf);
   return;
 }
 
@@ -280,11 +280,11 @@ void __cdecl16far saveui_blitEntries(far_t entries,int count)
       dst.ofs = idx * 0x12c0 + 0x2096;
       gfx.seg = trianglsCut4Seg;
       gfx.ofs = trianglsCut4Ofs;
-      ovr_blitLoadRleGfx(gfx,dst,0);
+      blitLoadRleGfx(gfx,dst,0);
       TextBlitX = 0x2a;
       TextBlitY = idx * 0xf + 0x1d;
       entryWords = (uint16_t *)(entries.ofs + idx * 4);
-      ovr_blitText((char *)*entryWords,(byte *)CONCAT22(Font03.ofs,(byte *)entryWords[1]),Font03.seg,0xde);
+      blitText((char *)*entryWords,(byte *)CONCAT22(Font03.ofs,(byte *)entryWords[1]),Font03.seg,0xde);
     }
   }
   return;
@@ -325,7 +325,7 @@ uint16_t __cdecl16far uiMenuSub(char far *title,far_t items,uint16_t nitems,uint
   if ((char *)far_ofs_u32(title) != (char *)0x0 || (char *)title != (char *)0x0) {
     TextBlitX = 0x16;
     TextBlitY = 0xb;
-    ovr_blitText(title,(byte far *)MK_FP(Font03.seg,Font03.ofs),0xde,7);
+    blitText(title,(byte far *)MK_FP(Font03.seg,Font03.ofs),0xde,7);
   }
   scrollOfs = 0;
   if ((int)nitems < 9) {
@@ -361,7 +361,7 @@ uint16_t __cdecl16far uiMenuSub(char far *title,far_t items,uint16_t nitems,uint
     GMenuItem = 0;
   }
   saveui_startCrossBlit();
-  ovr_ovc40_flushInput();
+  ovc40_flushInput();
   GMenuFlag = 1;
 L_uiMenuSub_0840:
   do {
@@ -421,7 +421,7 @@ L_uiMenuSub_0B46:
               if ((char *)far_ofs_u32(title) != (char *)0x0 || (char *)title != (char *)0x0) {
                 TextBlitX = 0x16;
                 TextBlitY = 0xb;
-                ovr_blitText(title,(byte far *)MK_FP(Font03.seg,Font03.ofs),0xde,7);
+                blitText(title,(byte far *)MK_FP(Font03.seg,Font03.ofs),0xde,7);
               }
               (*(uint8_t *)((uint8_t *)&(entries_02.seg))) = ssLow;
               entries_02.ofs = (uint16_t)&dest;
@@ -455,7 +455,7 @@ L_uiMenuSub_0B46:
         if ((char *)far_ofs_u32(title) != (char *)0x0 || (char *)title != (char *)0x0) {
           TextBlitX = 0x16;
           TextBlitY = 0xb;
-          ovr_blitText(title,(byte far *)MK_FP(Font03.seg,Font03.ofs),0xde,7);
+          blitText(title,(byte far *)MK_FP(Font03.seg,Font03.ofs),0xde,7);
         }
         (*(uint8_t *)((uint8_t *)&(entries_01.seg))) = ssLow;
         entries_01.ofs = (uint16_t)&dest;
@@ -507,7 +507,7 @@ L_uiMenuSub_08AD:
       if ((char *)far_ofs_u32(title) != (char *)0x0 || (char *)title != (char *)0x0) {
         TextBlitX = 0x16;
         TextBlitY = 0xb;
-        ovr_blitText(title,(byte far *)MK_FP(Font03.seg,Font03.ofs),0xde,7);
+        blitText(title,(byte far *)MK_FP(Font03.seg,Font03.ofs),0xde,7);
       }
       (*(uint8_t *)((uint8_t *)&(entries_00.seg))) = ssLow;
       entries_00.ofs = (uint16_t)&dest;
@@ -564,7 +564,7 @@ char * __cdecl16far uiReadString(char *textOfs,int textSeg,int row,char *gfxOfs,
   if (textOfs != (char *)0x0 || textSeg != 0) {
     TextBlitX = 0x16;
     TextBlitY = 0xb;
-    ovr_blitText(textOfs,(byte *)CONCAT22(Font03.ofs,textSeg),Font03.seg,0xde,0xde,7);
+    blitText(textOfs,(byte *)CONCAT22(Font03.ofs,textSeg),Font03.seg,0xde,0xde,7);
   }
   if (gfxOfs == (char *)0x0 && gfxSeg == 0) {
     blitBufPtr = ZEXT23(ey);
@@ -575,7 +575,7 @@ char * __cdecl16far uiReadString(char *textOfs,int textSeg,int row,char *gfxOfs,
   textLen = strlen((char *)CONCAT22(_SS,&text));
   lenCur = (byte)textLen;
   rowSegHi = (uint16_t)((ulong)((long)row * 0xf) >> 0x10);
-  pfVar2 = ovr_stshRleCut((far_t far *)0x0,far_from_u32((uint32_t)(0x16a000)),(int)((long)row * 0xf) + 0x1d,222,row * 0xf + 0x29,(int16_t)ey,0xde,0,0);
+  pfVar2 = stshRleCut((far_t far *)0x0,far_from_u32((uint32_t)(0x16a000)),(int)((long)row * 0xf) + 0x1d,222,row * 0xf + 0x29,(int16_t)ey,0xde,0,0);
   TextBlitX = 0x2a;
   TextBlitY = row * 0xf + 0x1d;
   cursorX = 0;
@@ -589,8 +589,8 @@ char * __cdecl16far uiReadString(char *textOfs,int textSeg,int row,char *gfxOfs,
   gfx_02.ofs = trianglsCut4Ofs;
   dst.seg = 0xa000;
   dst.ofs = rowOfs;
-  ovr_blitLoadRleGfx(gfx_02,dst,(char)rowOfs);
-  ovr_ovc40_flushInput();
+  blitLoadRleGfx(gfx_02,dst,(char)rowOfs);
+  ovc40_flushInput();
   GMenuFlag = 1;
 L_uiReadString_0DC9:
   do {
@@ -599,9 +599,9 @@ L_uiReadString_0DC9:
               (lenCur < 0x4f)) && ((keyCode & 0xff) != 0x40))) {
         (&text)[lenCur] = (uint8_t)keyCode;
         (&bufTail)[lenCur] = 0;
-        textW = ovr_font_textWidth((char *)&text,(char *)CONCAT13((char)(Font03.ofs >> 8),
+        textW = font_textWidth((char *)&text,(char *)CONCAT13((char)(Font03.ofs >> 8),
                                                     CONCAT12((char)Font03.ofs,_SS)),(char)Font03.ofs,Font03.seg,0);
-        underscoreW = ovr_font_textWidth((char *)"_",(char *)CONCAT22(Font03.ofs,(char *)0x26510),(char)Font03.seg,0,0);
+        underscoreW = font_textWidth((char *)"_",(char *)CONCAT22(Font03.ofs,(char *)0x26510),(char)Font03.seg,0,0);
         if (textW + underscoreW + 0x2aU < 0xe0) {
           lenCur = lenCur + 1;
         }
@@ -631,11 +631,11 @@ L_uiReadString_1068:
         inputCancelled = 1;
         handle_03.seg = rowSegHi;
         handle_03.ofs = (uint16_t)pfVar2;
-        ovr_stshFree(handle_03);
+        stshFree(handle_03);
         if (gfxOfs != (char *)0x0 || gfxSeg != 0) {
           handle_04.seg = gfxSeg;
           handle_04.ofs = (uint16_t)gfxOfs;
-          ovr_stshFree(handle_04);
+          stshFree(handle_04);
         }
         GMenuFlag = 0;
         return (char *)0x0;
@@ -652,11 +652,11 @@ L_uiReadString_1068:
         inputCancelled = 1;
         handle.seg = rowSegHi;
         handle.ofs = (uint16_t)pfVar2;
-        ovr_stshFree(handle);
+        stshFree(handle);
         if (gfxOfs != (char *)0x0 || gfxSeg != 0) {
           handle_00.seg = gfxSeg;
           handle_00.ofs = (uint16_t)gfxOfs;
-          ovr_stshFree(handle_00);
+          stshFree(handle_00);
         }
         GMenuFlag = 0;
         return (char *)0x0;
@@ -666,20 +666,20 @@ L_uiReadString_1068:
 L_uiReadString_0FF7:
         handle_01.seg = rowSegHi;
         handle_01.ofs = (uint16_t)pfVar2;
-        ovr_stshFree(handle_01);
+        stshFree(handle_01);
         GMenuFlag = 0;
         if (lenCur == 0) {
           if (gfxOfs != (char *)0x0 || gfxSeg != 0) {
             handle_02.seg = gfxSeg;
             handle_02.ofs = (uint16_t)gfxOfs;
-            ovr_stshFree(handle_02);
+            stshFree(handle_02);
           }
           result = (char *)0x0;
         }
         else {
           textPtr = &text;
           bufSeg = 0;
-          bufPtr = ovr_stshRealloc((uint32_t)CONCAT22(gfxSeg,gfxOfs),(ulong)(lenCur + 1));
+          bufPtr = stshRealloc((uint32_t)CONCAT22(gfxSeg,gfxOfs),(ulong)(lenCur + 1));
           result = strcpy((char *)CONCAT22(bufSeg,bufPtr),(char *)CONCAT22(_SS,textPtr));
         }
         return result;
@@ -778,15 +778,15 @@ uint __cdecl16far saveui_readSavesList(int entries,uint16_t entriesSeg)
   uint16_t entryCount;
   
   entryCount = 0;
-  path = ovr_fmVsprintf("%ssaves.txt",&GWorkDir);
-  fd = ovr_open_wait_unlock_and_disk(path,0);
+  path = fmVsprintf("%ssaves.txt",&GWorkDir);
+  fd = open_wait_unlock_and_disk(path,0);
   if (-1 < fd) {
     linePtr = (char *)saveui_readLine(fd);
     lineSeg = dxSeg;
     entryCount = atol((char *)CONCAT22(dxSeg,linePtr));
     handle.seg = dxSeg;
     handle.ofs = (uint16_t)linePtr;
-    ovr_stshFree(handle);
+    stshFree(handle);
     for (entryIdx = 0; entryIdx < entryCount; entryIdx = entryIdx + 1) {
       lineOfs =(uint16_t)( saveui_readLine(fd));
       entryPtr = (uint16_t *)(entries + entryIdx * 4);
@@ -813,8 +813,8 @@ void __cdecl16far saveui_writeSavesList(far_t entries,uint count)
   uint i;                   /* 0 .. count, the entry being written */
   static char msg[64];   /* DGROUP-backed formatting buffer */
   
-  path = ovr_fmVsprintf("%ssaves.txt",&GWorkDir);
-  handle = ovr_creat_wait_unlock_and_disk(path,dxVal);
+  path = fmVsprintf("%ssaves.txt",&GWorkDir);
+  handle = creat_wait_unlock_and_disk(path,dxVal);
   if (-1 < handle) {
     sprintf(msg,"%u");
     saveui_writeLine(handle,msg,_SS);
@@ -855,7 +855,7 @@ void __cdecl16far saveui_freeLines(far_t entries,uint count)
       if (cmpResult != 0) {
         handle.seg = entryW[1];
         handle.ofs = *entryW;
-        ovr_stshFree(handle);
+        stshFree(handle);
       }
     }
     entryW = (uint16_t *)(entriesOfs + entryIdx * 4);
@@ -885,12 +885,12 @@ char * __cdecl16far saveui_configureMessageDelay(void)
   done = 0;
   GMenuItem = 1;
   while (done == 0) {
-    ovr_resetTextBlitCycle();
+    resetTextBlitCycle();
     saveui_blitPanel();
     msg = (char far *)
-          ovr_fmVsprintf((char far *)MK_FP(_DS,(uint16_t)"Message delay is now %d."),
+          fmVsprintf((char far *)MK_FP(_DS,(uint16_t)"Message delay is now %d."),
                          (uint16_t)MessageDelay);
-    ovr_say(msg);
+    say(msg);
     items[0].ofs = 0;
     items[0].seg = 0;
     if (MessageDelay != 0) {
@@ -924,12 +924,12 @@ char * __cdecl16far saveui_configureMessageDelay(void)
       }
       break;
     case 3:
-      ovr_resetTextBlitCycle();
+      resetTextBlitCycle();
       msg = (char far *)
-            ovr_fmVsprintf((char far *)MK_FP(_DS,(uint16_t)"This message appears at the message delay of %d."),
+            fmVsprintf((char far *)MK_FP(_DS,(uint16_t)"This message appears at the message delay of %d."),
                            (uint16_t)MessageDelay);
-      ovr_say(msg);
-      ovr_say((char far *)MK_FP(_DS,(uint16_t)("")));
+      say(msg);
+      say((char far *)MK_FP(_DS,(uint16_t)("")));
       break;
     default:
       done = 1;
@@ -951,7 +951,7 @@ void __cdecl16far saveui_drawFontHandle(void)
   
   gfx.seg = FontHandle.seg;
   gfx.ofs = FontHandle.ofs;
-  ovr_blitLoadRleGfx(gfx,far_from_u32((uint32_t)(0xa000c31d)),0);
+  blitLoadRleGfx(gfx,far_from_u32((uint32_t)(0xa000c31d)),0);
   return;
 }
 
@@ -967,7 +967,7 @@ void __cdecl16far saveui_drawCancel(void)
   saveui_drawFontHandle();
   TextBlitX = 0x1d;
   TextBlitY = 0xb7;
-  ovr_blitText((char *)"Cancel",(byte *)CONCAT22(Font03.ofs,(char *)0x26510),Font03.seg,
+  blitText((char *)"Cancel",(byte *)CONCAT22(Font03.ofs,(char *)0x26510),Font03.seg,
                0xcf,0xf);
   return;
 }
@@ -1044,11 +1044,11 @@ void __cdecl16far uiMainMenuLoop(void)
   src.seg = _DS;
   src.ofs = (uint16_t)&GYesNo;
   memcpy((char *)(dst_00).ofs, (char *)(src).ofs, (8));
-  ovr_say((char *)"Stronghold V 1.00",_DS);
+  say((char *)"Stronghold V 1.00",_DS);
   gfx.seg = GMenuGfxSeg;
   gfx.ofs = GMenuGfxOfs;
-  ovr_blitLoadRleGfx(gfx,far_from_u32((uint32_t)(0xa00009af)),0);
-  ovr_stats_drawStatsPanel();
+  blitLoadRleGfx(gfx,far_from_u32((uint32_t)(0xa00009af)),0);
+  stats_drawStatsPanel();
   saveui_blitPanel();
   entries_05 = stshAlloc(400);
   savesSeg = SEG_OF(entries_05);
@@ -1078,7 +1078,7 @@ void __cdecl16far uiMainMenuLoop(void)
     items.seg = _SS;
     items.ofs = pmenu;
     pmenuIdx = (byte)uiMenu((char far *)"Select an option:",items,8);
-    ovr_say((char *)0x26832,0x2410);
+    say((char *)0x26832,0x2410);
     if (pmenuIdx < 9) {
                     /* WARNING: Switch is manually overridden */
       switch((uint32_t)
@@ -1100,7 +1100,7 @@ void __cdecl16far uiMainMenuLoop(void)
         }
         saveui_blitPanel();
         if (changed) {
-          ovr_copyProtectionCheck();
+          copyProtectionCheck();
           saveui_configureNewWorld();
         }
         break;
@@ -1165,13 +1165,13 @@ void __cdecl16far uiMainMenuLoop(void)
                              (char *)CONCAT22(GSPEmpty.seg,GSPEmpty.ofs)), cmpResult == 0)) {
             handle.seg = saves[(uint)slotNo - 1].seg;
             handle.ofs = saves[(uint)slotNo - 1].ofs;
-            ovr_stshFree(handle);
+            stshFree(handle);
             saves[(uint)slotNo - 1].seg = 0;
             saves[(uint)slotNo - 1].ofs = 0;
           }
           if (saves[(uint)slotNo - 1].ofs != 0 ||
               saves[(uint)slotNo - 1].seg != 0) {
-            saveOk = ovr_stSave();
+            saveOk = stSave();
             if ((char)saveOk == '\0') {
               saves[(uint)slotNo - 1].seg = 0;
               saves[(uint)slotNo - 1].ofs = 0;
@@ -1231,7 +1231,7 @@ void __cdecl16far uiMainMenuLoop(void)
           }
           saveui_blitPanel();
           if (changed) {
-            ovr_save_loadGameFile();
+            save_loadGameFile();
             GWantsExit2 = '\0';
           }
         }
@@ -1255,7 +1255,7 @@ void __cdecl16far uiMainMenuLoop(void)
           menuCount = 2;
           yesnoSel = yesno;
           ssVal = _SS;
-          title = ovr_fmVsprintf("Delete %s: Are you sure?",
+          title = fmVsprintf("Delete %s: Are you sure?",
                                  (char *)CONCAT22(saves[(uint)slotNo - 1].seg,
                                                   (char *)saves[(uint)slotNo - 1].ofs)
                                 );
@@ -1263,10 +1263,10 @@ void __cdecl16far uiMainMenuLoop(void)
           items_05.ofs = ofsCopy;
           uiMenu(title,items_05,menuCount);
           if ((char)title == '\x01') {
-            ovr_save_deleteGameFile();
+            save_deleteGameFile();
             handle_00.seg = saves[(uint)slotNo - 1].seg;
             handle_00.ofs = saves[(uint)slotNo - 1].ofs;
-            ovr_stshFree(handle_00);
+            stshFree(handle_00);
             saves[(uint)slotNo - 1].seg = 0;
             saves[(uint)slotNo - 1].ofs = 0;
             while ((saveCount != 0 &&
@@ -1284,16 +1284,16 @@ void __cdecl16far uiMainMenuLoop(void)
       case 289977:
         saveui_blitPanel();
         if (SaveAuto != '\0') {
-          ovr_stSave();
+          stSave();
         }
                     /* WARNING: Subroutine does not return */
-        ovr_stExit(0);
+        stExit(0);
       case 290016:
         saveui_configureMessageDelay();
         saveui_blitPanel();
         break;
       case 290026:
-        ovr_ovc38_showAchievements();
+        ovc38_showAchievements();
         break;
       case 290033:
         if ((GGameInProgress == '\0') && (SaveAuto != '\0')) {
@@ -1307,8 +1307,8 @@ void __cdecl16far uiMainMenuLoop(void)
   saveui_freeLines(entries_04,saveCount);
   handle_01.seg = savesSeg;
   handle_01.ofs = far_ofs_u32(entries_05);
-  ovr_stshFree(handle_01);
-  ovr_ovc28_textHalflingCastle();
+  stshFree(handle_01);
+  ovc28_textHalflingCastle();
   return;
 }
 
@@ -1364,7 +1364,7 @@ void __cdecl16far saveui_configureNewWorld(void)
     }
     else {
       if (selIdx == 1) {
-        ovr_save_loadArchiveGame();
+        save_loadArchiveGame();
         return;
       }
       SeedHi = seedWords[(uint)selIdx * 2];
@@ -1413,7 +1413,7 @@ void __cdecl16far saveui_configureNewWorld(void)
           waveCount = 0;
         }
         if (0x3c < lowCount + medCount + highCount + waveCount) {
-          ovr_say((char *)"Too many enemies. 60 enemies maximum.",0);
+          say((char *)"Too many enemies. 60 enemies maximum.",0);
           return;
         }
         lowIntelEnemies[0] = (uint8_t)lowCount;
@@ -1423,9 +1423,9 @@ void __cdecl16far saveui_configureNewWorld(void)
       }
       Difficulty = selIdx;
       worldIndex = worldIdx;
-      ovr_say((char *)"Resetting game...",0);
-      ovr_init_resetGameState();
-      ovr_say((char *)"New world complete.",0);
+      say((char *)"Resetting game...",0);
+      init_resetGameState();
+      say((char *)"New world complete.",0);
     }
   }
   return;
@@ -1485,14 +1485,14 @@ int __cdecl16far saveui_readNumberPrompt(char *prompt,int textSeg,int row)
   if (promptOfs != (char *)0x0 || (char *)prompt != (char *)0x0) {
     TextBlitX = 0x16;
     TextBlitY = 0xb;
-    ovr_blitText(promptOfs,(byte *)CONCAT22(Font03.ofs,(char *)prompt),Font03.seg,0xde,0xde,
+    blitText(promptOfs,(byte *)CONCAT22(Font03.ofs,(char *)prompt),Font03.seg,0xde,0xde,
                  7);
   }
   digitCount = 0;
   ey = (uint)blitBufPtr;
   blitBufPtr = (uint3)(uint)blitBufPtr;
   rowOfs = (uint16_t)((ulong)((long)(*(uint16_t *)((uint8_t *)&(prompt) + 2)) * 0xf) >> 0x10);
-  pfVar1 = ovr_stshRleCut((far_t far *)0x0,far_from_u32((uint32_t)(0x16a000)),(int)((long)(*(uint16_t *)((uint8_t *)&(prompt) + 2)) * 0xf) + 0x1d,222,(*(uint16_t *)((uint8_t *)&(prompt) + 2)) * 0xf + 0x27,ey,0xde,0,0);
+  pfVar1 = stshRleCut((far_t far *)0x0,far_from_u32((uint32_t)(0x16a000)),(int)((long)(*(uint16_t *)((uint8_t *)&(prompt) + 2)) * 0xf) + 0x1d,222,(*(uint16_t *)((uint8_t *)&(prompt) + 2)) * 0xf + 0x27,ey,0xde,0,0);
   TextBlitX = 0x2a;
   TextBlitY = (*(uint16_t *)((uint8_t *)&(prompt) + 2)) * 0xf + 0x1d;
   cursorX = 0;
@@ -1501,7 +1501,7 @@ int __cdecl16far saveui_readNumberPrompt(char *prompt,int textSeg,int row)
   saveui_blitRow
             (gfx,(char *)CONCAT22(&cursorX,_SS),(byte *)CONCAT22((*(uint16_t *)((uint8_t *)&(prompt) + 2)),_SS),
              (uint *)blitBufPtr,argA);
-  ovr_ovc40_flushInput();
+  ovc40_flushInput();
 L_saveui_4528_1d55_1E1D:
   do {
     while( true ) {
@@ -1509,9 +1509,9 @@ L_saveui_4528_1d55_1E1D:
              (digitCount < 2))) {
         (&text)[digitCount] = (uint8_t)keyCode;
         (&bufTail)[digitCount] = 0;
-        textWidth = ovr_font_textWidth((char *)&text,(char *)CONCAT13((char)(Font03.ofs >> 8),
+        textWidth = font_textWidth((char *)&text,(char *)CONCAT13((char)(Font03.ofs >> 8),
                                                     CONCAT12((char)Font03.ofs,_SS)),(char)Font03.ofs,Font03.seg,0);
-        underscoreW = ovr_font_textWidth((char *)"_",(char *)CONCAT22(Font03.ofs,(char *)0x26510),(char)Font03.seg,0,0);
+        underscoreW = font_textWidth((char *)"_",(char *)CONCAT22(Font03.ofs,(char *)0x26510),(char)Font03.seg,0,0);
         if (textWidth + underscoreW + 0x2aU < 0xe0) {
           digitCount = digitCount + 1;
         }
@@ -1541,7 +1541,7 @@ L_saveui_4528_1d55_1F83:
         inputCancelled = 1;
         handle_00.seg = rowOfs;
         handle_00.ofs = (uint16_t)pfVar1;
-        ovr_stshFree(handle_00);
+        stshFree(handle_00);
         return 0xffff;
       }
       if ((keyCode == 0xffff) && (MouseMoved == 0)) goto L_saveui_4528_1d55_1F59;
@@ -1553,7 +1553,7 @@ L_saveui_4528_1d55_1F83:
 L_saveui_4528_1d55_1F59:
       handle.seg = rowOfs;
       handle.ofs = (uint16_t)pfVar1;
-      ovr_stshFree(handle);
+      stshFree(handle);
       if (digitCount == 0) {
         result = -1;
       }
