@@ -22,7 +22,6 @@ void miceRestoreArea(brect_t far *rect)
 {
   int x;
   int y;
-  uint8_t far *saveArea;
 
   if (CFG_Mice != 0 && rect->seg == VGA_SEG) {
     MiceNeedsUpdate = 1;
@@ -40,8 +39,7 @@ void miceRestoreArea(brect_t far *rect)
         if (y < 0) {
           y = 0;
         }
-        saveArea = MiceSaveAreaVar;    /* miceBlitAtSeg takes the pointer as a far_t */
-        miceBlitAtSeg(VGA_SEG, *(far_t *)&saveArea, x, y);
+        miceBlitAtSeg(VGA_SEG, MiceSaveAreaVar, x, y);
         MiceProcessed = 0;
       }
     }
@@ -145,7 +143,7 @@ void miceBlitRect(brect_t far *rect)
       if (x + 16 >= rect->x && rect->y <= y + 16 && rect->w >= x && rect->h >= y &&
           MiceProcessed) {
         miceSaveArea(x, y, rect);
-        miceBlitAtSeg(rect->seg, (&MicePtrs)[MiceIndex], x, y);
+        miceBlitAtSeg(rect->seg, MicePtrs[MiceIndex], x, y);
       }
     }
   }

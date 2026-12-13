@@ -34,8 +34,7 @@
 
 #define NO_AGENT        (-1)
 
-/* Cursor image `i` (MicePtrs is an array of far pointers). */
-#define MICE_IMAGE(i) FAR_T_AS(unsigned char, (&MicePtrs)[i])
+#define MICE_IMAGE(i) MicePtrs[i]
 
 
 /* 13aa:000b */

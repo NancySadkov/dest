@@ -25,8 +25,7 @@
 #define BLD_NORMAL          ((void far * (far *)[3])BldGfxNormal)
 #define BLD_RUIN            ((void far * (far *)[3])BldGfxRuin)
 
-/* The four mouse cursor images (MicePtrs is really a 4-entry array of far pointers). */
-#define MICE_IMAGE(i)       FAR_T_AS(unsigned char, (&MicePtrs)[i])
+#define MICE_IMAGE(i)       MicePtrs[i]
 
 /* The audio driver records (the same views as ovc11_audio.c). */
 #define MusDrivers          ((cte_t far * far *)&musDriver0Ofs)

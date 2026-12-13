@@ -104,7 +104,7 @@ void init_assets(char updateFile)
   int x;
   int y;
   stg_tmp_t far *lbm;
-  int row;                      /* the building row being filled */
+  unsigned row;                 /* the building row being filled */
   int blk;
 
   animInitSeqs();

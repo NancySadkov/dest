@@ -452,7 +452,7 @@ extern uint16_t DGFAR talkwin9Cut1Ofs;
 extern uint16_t DGFAR talkwin9Cut1Seg;
 extern int16_t DGFAR MiceY;
 extern int16_t DGFAR MiceX;
-extern far_t MicePtrs;
+extern unsigned char far *MicePtrs[4];
 extern far_t DGFAR MiceCursors[4];
 extern undefined1 DGFAR middleButtonLatch;
 extern undefined1 DGFAR rightButtonLatch;

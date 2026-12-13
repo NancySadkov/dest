@@ -399,16 +399,7 @@ void ovc49_thinkAgent(agnt_t far *agnt, unsigned char index)
     return;
   }
 
-  if (agnt->animVariant) {
-    return;
-  }
-  if (!agnt_canAct(agnt)) {
-    return;
-  }
-  if (agnt->moveState) {
-    return;
-  }
-  if (agnt->animFrame != 0xFF) {
+  if (agnt->animVariant || !agnt_canAct(agnt) || agnt->moveState || agnt->animFrame != 0xFF) {
     return;
   }
   /* a walker */
@@ -621,10 +612,10 @@ void ovc49_fillGridCells(unsigned char value, agnt_t far *agnt)
    the chosen animation. */
 unsigned char ovc49_pickAnimation(agnt_t far *agnt)
 {
-  spr_t far *sprite;
-  anm_t far *anim;
   unsigned char frame;
   unsigned char facing;
+  spr_t far *sprite;
+  anm_t far *anim;
   register int step;
   register int slope;
 
@@ -808,7 +799,7 @@ unsigned char ovc49_pickAnimation(agnt_t far *agnt)
   agnt->frameIndex = frame;
   anim = sprite->anms[frame];
   if (anim->startFrame == 0xFF) {
-    if (anim->nframes > agnt->targetY + 1) {
+    if (anim->nframes > (int)agnt->targetY + 1) {
       return frame;
     }
     if (agnt->gdata->flags3 & 4) {
@@ -821,10 +812,10 @@ unsigned char ovc49_pickAnimation(agnt_t far *agnt)
     } else {
       agnt->health = ACT_IDLE;
     }
-    if (anim->nframes <= agnt->targetY) {
+    if (anim->nframes <= (int)agnt->targetY) {
       agnt->targetY = 0;
     }
-  } else if (anim->nframes <= agnt->targetY) {
+  } else if (anim->nframes <= (int)agnt->targetY) {
     agnt->targetY = anim->startFrame;
   }
   return frame;

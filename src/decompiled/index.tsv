@@ -989,8 +989,8 @@ ovc47_constrct	7e7c:2b4c	constrct_rewardStrongholdCapture	834	ok	ovc47_constrct.
 ovc47_constrct	7e7c:2e8e	constrct_needsHomedUnit	224	ok	ovc47_constrct.c	unsigned char constrct_needsHomedUnit(int unitIdx);
 ovc48_assets2	81b9:0000	stshInitTxtFiles	134	ok	ovc48_assets2.c	void __cdecl16far stshInitTxtFiles(char grab,...);
 ovc48_assets2	81b9:0086	init_assets2	15870	ok	ovc48_assets2.c	void __cdecl16far init_assets2(bool grab,...);
-ovc48_assets2	81b9:3e84	grabBldLbm2	1389	ok	ovc48_assets2.c	void __cdecl16far grabBldLbm2(int16_t index,int16_t normal,int16_t ruin,...);
-ovc48_assets2	81b9:43f1	stshAllocBldStubs2	604	ok	ovc48_assets2.c	void __cdecl16far stshAllocBldStubs2(int16_t index,...);
+ovc48_assets2	81b9:3e84	grabBldMiddleCells	1389	ok	ovc48_assets2.c	void __cdecl16far grabBldLbm2(int16_t index,int16_t normal,int16_t ruin,...);
+ovc48_assets2	81b9:43f1	stshStubBldMiddleCells	604	ok	ovc48_assets2.c	void __cdecl16far stshAllocBldStubs2(int16_t index,...);
 ovc49_agents	8699:0000	ovc49_findEnemyInReach1	878	ok	ovc49_agents.c	undefined1 __cdecl16far ovc49_findEnemyInReach1(agnt_t *agnt,byte *out);
 ovc49_agents	8699:036e	ovc49_findEnemyInReach0	878	ok	ovc49_agents.c	undefined1 __cdecl16far ovc49_findEnemyInReach0(agnt_t *agnt,byte *out);
 ovc49_agents	8699:06dc	ovc49_isSpotTaken	365	ok	ovc49_agents.c	int __cdecl16far ovc49_isSpotTaken(agnt_t *agnt,...);

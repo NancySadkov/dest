@@ -2799,10 +2799,8 @@ uint16_t talkwin9Cut1Seg = 0x0000;
 uint8_t pad_8b89[1] = { 0 };   /* unreferenced */
 int16_t MiceY = 0x0;
 int16_t MiceX = 0x0;
-far_t MicePtrs = { 0x0, 0x0 };
-/* cc92: MicePtrs is really far_t[4] (the four cursor images, indexed by MiceIndex); these are
-   its elements 1..3, kept apart so that the existing (&MicePtrs)[i] uses stay valid. */
-far_t MicePtrsRest[3] = { { 0x0, 0x0 }, { 0x0, 0x0 }, { 0x0, 0x0 } };
+/* The four mouse cursor images, indexed by MiceIndex. */
+unsigned char far *MicePtrs[4] = { 0, 0, 0, 0 };
 far_t MiceCursors[4] = { { 0x0, 0x0 }, { 0x0, 0x0 }, { 0x0, 0x0 }, { 0x0, 0x0 } };
 undefined1 middleButtonLatch = 0x00;
 undefined1 rightButtonLatch = 0x00;
