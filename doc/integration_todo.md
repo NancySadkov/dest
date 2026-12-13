@@ -108,3 +108,14 @@ is one of these.
   and dgroupStrings_0755: drop those copies from st_globals4.c.
 - Misread globals: mapSquareTopY/BottomY and SquareTopY/BottomY are x coordinates; ScreenOriginX and
   RowScreenX are y values; GfxRndSeed/GfxRndSeed2 are the map cursor x/y. Rename them across modules.
+- FIRST ORIGINAL-VS-REBUILD RUN (2026-12-13), scripts/scenarios/demo.scn:
+  * Non-overlay link (default): the rebuild stops at start-up with "Error 20" = stExit(0x14) in
+    ovc17_stash.c (stash cache cannot free memory). Everything resident leaves too little far heap;
+    the original is a VROOMM overlay build. See doc/dgroup_heap_limit.md and the -G/-G- note in
+    build_standalone.py.
+  * Overlay link (WITH_OVERLAY=1): links clean (537,040 bytes) but hangs after the config sample (no
+    timer halt within 180 s; harness log tmp/sh/rb2/harn.log). Next: find where it hangs (trace the
+    overlay manager start-up in init_game: O09/O18 resident, _OvrInitExt/_OvrInitEms) and make the overlay
+    link run; then re-run `stateharn.py pair` and fix divergences.
+- 92 unreferenced string blobs in st_globals4/5.c (s_*, dgroupStrings_*) are now emitted by the modules'
+  own literals: remove them (the AGENTS.md "char X[] = \"...\"" check still flags 14).

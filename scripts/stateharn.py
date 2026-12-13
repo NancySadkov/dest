@@ -57,6 +57,7 @@ class Emu:
         self.sock = None
         self.lines = queue.Queue()
         self.halts = queue.Queue()
+        self.dump_done = threading.Event()
         self.log = log
         self.halted = False
         self._pending = []          # lines read while waiting for something else
@@ -120,8 +121,11 @@ class Emu:
                 if self.log:
                     self.log.write("< " + s + "\n")
                 if s.startswith("HALT:"):
+                    self.dump_done.clear()
                     self.halts.put(s)
                 self.lines.put(s)
+                if "(send 'run' to continue" in s:
+                    self.dump_done.set()
         self.lines.put(None)
 
     def _wait_line(self, pred, timeout):
@@ -217,6 +221,9 @@ class Emu:
             try:
                 s = self.halts.get(timeout=min(1.0, max(0.01, deadline - time.time())))
                 self.halted = True
+                # The register dump that follows HALT arrives a little later and could interleave
+                # with the next command's reply: wait for its closing "(send 'run' ...)" line.
+                self.dump_done.wait(2.0)
                 return s
             except queue.Empty:
                 if time.time() > deadline:
