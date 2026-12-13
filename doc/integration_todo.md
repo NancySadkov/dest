@@ -92,3 +92,4 @@ is one of these.
 - `brect_t` fields are x1,y1,x2,y2 (inclusive corners), not x,y,w,h: rename.
 - `BuildingTypes[].halfWidth` (+0x1e) is read as a byte growth step in the demo; check its type.
 - fncmp names the original's ui_drawLeaderPanel call `ovc28_textHalflingCastle` (stale stub map name).
+- Rename `init_assets1` (ovc46; loads building graphics for types 0xab..0xd9) to e.g. `loadBuildingGfxAB_D9` once ovc44 is done (caller ovc44_strong_dat.c).

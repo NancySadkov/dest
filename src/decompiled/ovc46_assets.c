@@ -22,7 +22,8 @@
 
 void init_assets1(char grab)
 {
-  int bt;                       /* the first building type (row) of the current block */
+  unsigned bt;                  /* the first building type (row) of the current block */
+  stg_tmp_t far *lbm;
 
   bt = 0xab;
   if (grab) {
@@ -254,6 +255,7 @@ void init_assets1(char grab)
     stshStubifyBld(bt);
   }
 
+  bt += 3;                      /* dead: the original steps past the 0xc4 rows, then reloads */
   bt = 0xc7;
   if (grab) {
     lbm = grabLbmTR(0x1ef);
@@ -404,4 +406,5 @@ void init_assets1(char grab)
     grabBldLbm(0x1fa, 0x1fb, bt);
   } else {
     stshStubifyBld(bt);
+  }
 }
