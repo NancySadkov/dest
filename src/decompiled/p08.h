@@ -7,7 +7,7 @@ void miceUpdate(void);
 void miceBlitRect(brect_t far *rect);
 void miceInit(void);
 int init2_pollMouse(int far *mouseX, int far *mouseY);
-void ovr_miceButton0PressStates_entry(void);
+void init2_clearButtonLatches(void);
 unsigned init2_updateMouseButtons(void);
 void clearMiceProcessed(void);
 #endif

@@ -297,9 +297,9 @@ _DATA ends
     extrn _init_ui_gfxes:far
     extrn _StubifyCopy1to0_alt:far
     extrn _stshSpriteStub:far
-    extrn _manage_textHalflingCastle:far
+    extrn _manage_leaderMenu:far
     extrn _manage_rollStats:far
-    extrn _manage_compute1:far
+    extrn _manage_ordinalSuffix:far
     extrn _manage_settlementScreen:far
     extrn _manage_findFirstLeader:far
     extrn _manage_playerTitle:far
@@ -319,21 +319,21 @@ _DATA ends
     extrn _ovc22_className:far
     extrn _ovc22_textPOPULATION:far
     extrn _ovc22_seasonalIncome:far
-    extrn _ovc23_textBuildThfres01Lbm:far
-    extrn _ovc23_textAdlibNone:far
+    extrn _bldrec_drawCursorRow:far
+    extrn _bldrec_updateCursorColumns:far
     extrn _createConstructionRecordFar:far
-    extrn _ovc23_removeRecord:far
-    extrn _ovc23_isCursorAt:far
-    extrn _ovc23_findRecordAt:far
+    extrn _bldrec_removeRecord:far
+    extrn _bldrec_isCursorCell:far
+    extrn _bldrec_findRecordAt:far
     extrn _createConstructionRecord:far
-    extrn _ovc23_rebuildDirectionFlags:far
-    extrn _ovc23_neighbourAllowsDir:far
-    extrn _OVC23_55fe_29a2_entry:far
-    extrn _ovc23_placeBuilding:far
-    extrn _ovc23_compute1:far
-    extrn _ovc23_tickRecordsAt:far
-    extrn _ovc23_findClearColumn:far
-    extrn _ovc23_compute2:far
+    extrn _bldrec_updateLinkFlags:far
+    extrn _bldrec_linksInDir:far
+    extrn _bldrec_checkAllAbandoned:far
+    extrn _bldrec_placeBuilding:far
+    extrn _bldrec_placeJoined:far
+    extrn _bldrec_tickRecordsAt:far
+    extrn _bldrec_findDryColumn:far
+    extrn _bldrec_nearestDryColumn:far
     extrn _ovc24_flagSharedCells:far
     extrn _ovc24_removeOtherEntities:far
     extrn _ovc24_checkStrongholds:far
@@ -358,14 +358,14 @@ _DATA ends
     extrn _ovc27_breathHalfDamage:far
     extrn _ovc27_compute3:far
     extrn _uiInputText:far
-    extrn _ovc28_compute2:far
+    extrn _ui_chooseFromList:far
     extrn _toggle_pause:far
     extrn _ovc28_drawButtons:far
-    extrn _ovc28_blitButton:far
+    extrn _ui_flashArenaButton:far
     extrn _ovc28_choosePagedEntry:far
     extrn _ovc28_waitTicks:far
     extrn _update_pause_button:far
-    extrn _ovc28_textHalflingCastle:far
+    extrn _ui_drawLeaderPanel:far
     extrn _animInitSeqs:far
     extrn _animAdvance:far
     extrn _ovc30_nextWave:far
@@ -389,8 +389,8 @@ _DATA ends
     extrn _stats_openCastlePanel:far
     extrn _stats_compute4:far
     extrn _unit_markVisibility:far
-    extrn _ui_textDefineRegionCommand:far
-    extrn _unit_buildingValue:far
+    extrn _unit_defineRegionCommand:far
+    extrn _unit_sightRadius:far
     extrn _bldng_strangeChar:far
     extrn _bldng_randomStrangeChar:far
     extrn _bldng_getClass:far
@@ -1874,20 +1874,20 @@ _ovr_stshSpriteStub proc far
     jmp _stshSpriteStub
 _ovr_stshSpriteStub endp
 
-    public _ovr_manage_textHalflingCastle
-_ovr_manage_textHalflingCastle proc far
-    jmp _manage_textHalflingCastle
-_ovr_manage_textHalflingCastle endp
+    public _ovr_manage_leaderMenu
+_ovr_manage_leaderMenu proc far
+    jmp _manage_leaderMenu
+_ovr_manage_leaderMenu endp
 
     public _ovr_manage_rollStats
 _ovr_manage_rollStats proc far
     jmp _manage_rollStats
 _ovr_manage_rollStats endp
 
-    public _ovr_manage_compute1
-_ovr_manage_compute1 proc far
-    jmp _manage_compute1
-_ovr_manage_compute1 endp
+    public _ovr_manage_ordinalSuffix
+_ovr_manage_ordinalSuffix proc far
+    jmp _manage_ordinalSuffix
+_ovr_manage_ordinalSuffix endp
 
     public _ovr_manage_settlementScreen
 _ovr_manage_settlementScreen proc far
@@ -1986,12 +1986,12 @@ _ovr_ovc22_seasonalIncome endp
 
     public _ovr_ovc23_textBuildThfres01Lbm
 _ovr_ovc23_textBuildThfres01Lbm proc far
-    jmp _ovc23_textBuildThfres01Lbm
+    jmp _bldrec_drawCursorRow
 _ovr_ovc23_textBuildThfres01Lbm endp
 
     public _ovr_ovc23_textAdlibNone
 _ovr_ovc23_textAdlibNone proc far
-    jmp _ovc23_textAdlibNone
+    jmp _bldrec_updateCursorColumns
 _ovr_ovc23_textAdlibNone endp
 
     public _ovr_createConstructionRecordFar
@@ -2001,17 +2001,17 @@ _ovr_createConstructionRecordFar endp
 
     public _ovr_ovc23_removeRecord
 _ovr_ovc23_removeRecord proc far
-    jmp _ovc23_removeRecord
+    jmp _bldrec_removeRecord
 _ovr_ovc23_removeRecord endp
 
     public _ovr_ovc23_isCursorAt
 _ovr_ovc23_isCursorAt proc far
-    jmp _ovc23_isCursorAt
+    jmp _bldrec_isCursorCell
 _ovr_ovc23_isCursorAt endp
 
     public _ovr_ovc23_findRecordAt
 _ovr_ovc23_findRecordAt proc far
-    jmp _ovc23_findRecordAt
+    jmp _bldrec_findRecordAt
 _ovr_ovc23_findRecordAt endp
 
     public _ovr_createConstructionRecord
@@ -2021,42 +2021,42 @@ _ovr_createConstructionRecord endp
 
     public _ovr_ovc23_rebuildDirectionFlags
 _ovr_ovc23_rebuildDirectionFlags proc far
-    jmp _ovc23_rebuildDirectionFlags
+    jmp _bldrec_updateLinkFlags
 _ovr_ovc23_rebuildDirectionFlags endp
 
     public _ovr_ovc23_neighbourAllowsDir
 _ovr_ovc23_neighbourAllowsDir proc far
-    jmp _ovc23_neighbourAllowsDir
+    jmp _bldrec_linksInDir
 _ovr_ovc23_neighbourAllowsDir endp
 
     public _ovr_OVC23_55fe_29a2_entry
 _ovr_OVC23_55fe_29a2_entry proc far
-    jmp _OVC23_55fe_29a2_entry
+    jmp _bldrec_checkAllAbandoned
 _ovr_OVC23_55fe_29a2_entry endp
 
     public _ovr_ovc23_placeBuilding
 _ovr_ovc23_placeBuilding proc far
-    jmp _ovc23_placeBuilding
+    jmp _bldrec_placeBuilding
 _ovr_ovc23_placeBuilding endp
 
     public _ovr_ovc23_compute1
 _ovr_ovc23_compute1 proc far
-    jmp _ovc23_compute1
+    jmp _bldrec_placeJoined
 _ovr_ovc23_compute1 endp
 
     public _ovr_ovc23_tickRecordsAt
 _ovr_ovc23_tickRecordsAt proc far
-    jmp _ovc23_tickRecordsAt
+    jmp _bldrec_tickRecordsAt
 _ovr_ovc23_tickRecordsAt endp
 
     public _ovr_ovc23_findClearColumn
 _ovr_ovc23_findClearColumn proc far
-    jmp _ovc23_findClearColumn
+    jmp _bldrec_findDryColumn
 _ovr_ovc23_findClearColumn endp
 
     public _ovr_ovc23_compute2
 _ovr_ovc23_compute2 proc far
-    jmp _ovc23_compute2
+    jmp _bldrec_nearestDryColumn
 _ovr_ovc23_compute2 endp
 
     public _ovr_ovc24_flagSharedCells
@@ -2179,10 +2179,10 @@ _ovr_uiInputText proc far
     jmp _uiInputText
 _ovr_uiInputText endp
 
-    public _ovr_ovc28_compute2
-_ovr_ovc28_compute2 proc far
-    jmp _ovc28_compute2
-_ovr_ovc28_compute2 endp
+    public _ovr_ui_chooseFromList
+_ovr_ui_chooseFromList proc far
+    jmp _ui_chooseFromList
+_ovr_ui_chooseFromList endp
 
     public _ovr_toggle_pause
 _ovr_toggle_pause proc far
@@ -2194,10 +2194,10 @@ _ovr_ovc28_drawButtons proc far
     jmp _ovc28_drawButtons
 _ovr_ovc28_drawButtons endp
 
-    public _ovr_ovc28_blitButton
-_ovr_ovc28_blitButton proc far
-    jmp _ovc28_blitButton
-_ovr_ovc28_blitButton endp
+    public _ovr_ui_flashArenaButton
+_ovr_ui_flashArenaButton proc far
+    jmp _ui_flashArenaButton
+_ovr_ui_flashArenaButton endp
 
     public _ovr_ovc28_choosePagedEntry
 _ovr_ovc28_choosePagedEntry proc far
@@ -2214,10 +2214,10 @@ _ovr_update_pause_button proc far
     jmp _update_pause_button
 _ovr_update_pause_button endp
 
-    public _ovr_ovc28_textHalflingCastle
-_ovr_ovc28_textHalflingCastle proc far
-    jmp _ovc28_textHalflingCastle
-_ovr_ovc28_textHalflingCastle endp
+    public _ovr_ui_drawLeaderPanel
+_ovr_ui_drawLeaderPanel proc far
+    jmp _ui_drawLeaderPanel
+_ovr_ui_drawLeaderPanel endp
 
     public _ovr_animInitSeqs
 _ovr_animInitSeqs proc far
@@ -2334,15 +2334,15 @@ _ovr_unit_markVisibility proc far
     jmp _unit_markVisibility
 _ovr_unit_markVisibility endp
 
-    public _ovr_ui_textDefineRegionCommand
-_ovr_ui_textDefineRegionCommand proc far
-    jmp _ui_textDefineRegionCommand
-_ovr_ui_textDefineRegionCommand endp
+    public _ovr_unit_defineRegionCommand
+_ovr_unit_defineRegionCommand proc far
+    jmp _unit_defineRegionCommand
+_ovr_unit_defineRegionCommand endp
 
-    public _ovr_unit_buildingValue
-_ovr_unit_buildingValue proc far
-    jmp _unit_buildingValue
-_ovr_unit_buildingValue endp
+    public _ovr_unit_sightRadius
+_ovr_unit_sightRadius proc far
+    jmp _unit_sightRadius
+_ovr_unit_sightRadius endp
 
     public _ovr_bldng_strangeChar
 _ovr_bldng_strangeChar proc far

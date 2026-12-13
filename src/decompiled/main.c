@@ -278,14 +278,14 @@ void main(int argc, char far * far *argv)
         if (!GOngoingBattle) {
           ovc41_cannotSeeTerrainNotice();
         }
-        ui_textDefineRegionCommand(GMenuItem);
+        unit_defineRegionCommand(GMenuItem);
       }
       break;
 
     case KEY_O:
     case KEY_o:
       if (trianglesShown) {
-        manage_textHalflingCastle();
+        manage_leaderMenu();
       }
       break;
 

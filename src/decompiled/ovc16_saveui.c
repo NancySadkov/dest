@@ -11,14 +11,14 @@
 #include "recovered.h"
 
 #define VGA_SEG             0xA000u
-#define SCREEN_W            320
+#define SCREEN_W            320u
 
 #define ROW_H               15          /* height of a menu row */
 #define ROW_X               0x16        /* left edge of the rows */
+#define ROW_TOP             0x1Au       /* top of row 0 */
 #define ROW_TEXT_X          0x2A        /* where a row's text starts */
 #define ROW_TEXT_Y          0x1D        /* text y of row 0 */
 #define ROW_RIGHT           0xDE        /* right edge of the rows */
-#define ROW_TRIANGLE_OFS    (0x1A * SCREEN_W + ROW_X)  /* screen offset of row 0's triangle */
 #define TITLE_X             0x16
 #define TITLE_Y             0x0B
 
@@ -57,6 +57,11 @@
 #define BIOS_TICKS          (**(unsigned long far * far *)&BDA_DailyTimeCounter)
 #define SEED                (*(unsigned long far *)&GSeed)
 
+/* A pointer into the VGA frame buffer (<dos.h>'s own MK_FP form: a _seg base plus a near
+   offset, which evaluates the segment first). */
+#define VGA_PTR(ofs)        ((void _seg *)VGA_SEG + (void near *)(ofs))
+#define ROW_TRIANGLE(row)   VGA_PTR((row) * ROW_H * SCREEN_W + (ROW_TOP * SCREEN_W + ROW_X))
+
 /* The "Cancel" button left of the panel's bottom row.  The original's y test reads
    `MouseY <= 0xB5 | 0x0E`, which C parses as `(MouseY <= 0xB5) | 0x0E` - always true, so
    any y from 0xB5 down counts. */
@@ -86,7 +91,7 @@ unsigned uiReadKey2(void)
   int startY;
 
   MiceUnkState = 0;
-  ovr_miceButton0PressStates_entry();
+  init2_clearButtonLatches();
   MiceProcessed = 0;
   miceBlitRect(&BlitRects[1]);
   released = 0;
@@ -105,17 +110,19 @@ unsigned uiReadKey2(void)
       resetTextBlitCycle();
       return gameProcessKey();
     }
-    if (init2_pollMouse(&MouseX, &MouseY) == 0) {
-      released = 1;
-    } else if (released || MouseX != startX || MouseY != startY) {
-      if (!released) {
-        MouseMoved = 1;
+    if (init2_pollMouse(&MouseX, &MouseY) != 0) {
+      if (released || MouseX != startX || MouseY != startY) {
+        if (!released) {
+          MouseMoved = 1;
+        }
+        miceRestoreArea(&BlitRects[1]);
+        MouseBkgPixel = *(unsigned char far *)MK_FP(VGA_SEG, MouseY * SCREEN_W + MouseX);
+        draw_flushCrossBlit();
+        resetTextBlitCycle();
+        return KEY_MOUSE;
       }
-      miceRestoreArea(&BlitRects[1]);
-      MouseBkgPixel = *(unsigned char far *)MK_FP(VGA_SEG, MouseY * SCREEN_W + MouseX);
-      draw_flushCrossBlit();
-      resetTextBlitCycle();
-      return KEY_MOUSE;
+    } else {
+      released = 1;
     }
     if (rightButtonLatch) {
       miceRestoreArea(&BlitRects[1]);
@@ -141,14 +148,14 @@ void saveui_startCrossBlit(void)
     CrossBlitY = 0xB0;
   } else {
     CrossBlitX = ROW_X;
-    CrossBlitY = (GMenuItem - 1) * ROW_H + 0x1A;
+    CrossBlitY = (GMenuItem - 1) * ROW_H + ROW_TOP;
   }
   if (CROSS_PTR != NULL) {
     stshFree(CROSS_PTR);
   }
   CROSS_PTR = stshRleCut(MK_FP(VGA_SEG, 0), CrossBlitX, CrossBlitY, CrossBlitX + 0xD,
                          CrossBlitY + 9);
-  blitLoadRleGfx(CUT(CrossBlitGfx), MK_FP(VGA_SEG, CrossBlitX + CrossBlitY * SCREEN_W));
+  blitLoadRleGfx(CUT(CrossBlitGfx), VGA_PTR(CrossBlitX + CrossBlitY * SCREEN_W));
   if (MouseMoved == 0) {
     play_sfxU(0, 1, draw_sfxPan(CrossBlitX));
   }
@@ -161,12 +168,12 @@ void saveui_startCrossBlit(void)
    back to normal. */
 void saveui_drawRowPanel(char far * far *rows, int row, int itemOffset)
 {
-  blitLoadRleGfx(CUT(trianglsCut3Ofs), MK_FP(VGA_SEG, row * ROW_H * SCREEN_W + ROW_TRIANGLE_OFS));
+  blitLoadRleGfx(CUT(trianglsCut3Ofs), ROW_TRIANGLE(row));
   TextBlitX = ROW_TEXT_X;
   TextBlitY = row * ROW_H + ROW_TEXT_Y;
   blitText(rows[row + itemOffset], FONT03, ROW_RIGHT, 8);
   ovc28_waitTicks(3);
-  blitLoadRleGfx(CUT(trianglsCut4Ofs), MK_FP(VGA_SEG, row * ROW_H * SCREEN_W + ROW_TRIANGLE_OFS));
+  blitLoadRleGfx(CUT(trianglsCut4Ofs), ROW_TRIANGLE(row));
   TextBlitX = ROW_TEXT_X;
   TextBlitY = row * ROW_H + ROW_TEXT_Y;
   blitText(rows[row + itemOffset], FONT03, ROW_RIGHT, 0xF);
@@ -185,11 +192,12 @@ unsigned char saveui_hitTestRow(char far * far *rows, int count, int itemOffset)
     return 0;
   }
   if (MouseMoved == 0 && MouseX >= 0x16 && MouseX <= 0x25 && MouseY >= 0x1A &&
-      MouseY <= (count - 1) * ROW_H + 0x28) {
+      MouseY <= (count - 1) * ROW_H + 0x28u) {
     row = (MouseY - 0x1A) / ROW_H;
     if (MouseY - (row * ROW_H + 0x1A) <= 0xE && rows[row + itemOffset] != NULL) {
       saveui_drawRowPanel(rows, row, itemOffset);
-      return GMenuItem = row + 1;
+      GMenuItem = row + 1;
+      return GMenuItem;
     }
   }
   return MENU_NONE;
@@ -239,7 +247,7 @@ void saveui_blitEntries(char far * far *rows, int count)
 
   for (i = 0; i < count; i++) {
     if (rows[i] != NULL) {
-      blitLoadRleGfx(CUT(trianglsCut4Ofs), MK_FP(VGA_SEG, i * ROW_H * SCREEN_W + ROW_TRIANGLE_OFS));
+      blitLoadRleGfx(CUT(trianglsCut4Ofs), ROW_TRIANGLE(i));
       TextBlitX = ROW_TEXT_X;
       TextBlitY = i * ROW_H + ROW_TEXT_Y;
       blitText(rows[i], FONT03, ROW_RIGHT, 0xF);
@@ -409,7 +417,7 @@ char far *uiReadString(char far *prompt, int row, char far *initial)
   TextBlitY = row * ROW_H + ROW_TEXT_Y;
   clearX = 0;
   saveui_blitRow(bg, buf, &clearX, row);
-  blitLoadRleGfx(CUT(trianglsCut4Ofs), MK_FP(VGA_SEG, row * ROW_H * SCREEN_W + ROW_TRIANGLE_OFS));
+  blitLoadRleGfx(CUT(trianglsCut4Ofs), ROW_TRIANGLE(row));
   ovc40_flushInput();
   for (;;) {
     GMenuFlag = 1;
@@ -452,7 +460,7 @@ char far *uiReadString(char far *prompt, int row, char far *initial)
     case KEY_ENTER:
       stshFree(bg);
       GMenuFlag = 0;
-      if (len == 0) {
+      if (!len) {
         if (initial != NULL) {
           stshFree(initial);
         }
@@ -532,8 +540,8 @@ unsigned saveui_readSavesList(char far * far *names)
 {
   unsigned count;
   char far *line;
-  unsigned i;
   int fd;
+  unsigned i;
 
   count = 0;
   fd = open_wait_unlock_and_disk(fmVsprintf("%ssaves.txt", GWorkDir));
@@ -602,8 +610,16 @@ void saveui_configureMessageDelay(void)
     resetTextBlitCycle();
     saveui_blitPanel();
     say(fmVsprintf("Message delay is now %d.", MessageDelay));
-    items[0] = MessageDelay != 0 ? "Decrease message delay" : NULL;
-    items[1] = MessageDelay < MAX_MESSAGE_DELAY ? "Increase message delay" : NULL;
+    if (MessageDelay != 0) {
+      items[0] = "Decrease message delay";
+    } else {
+      items[0] = NULL;
+    }
+    if (MessageDelay < MAX_MESSAGE_DELAY) {
+      items[1] = "Increase message delay";
+    } else {
+      items[1] = NULL;
+    }
     items[2] = "Test";
     items[3] = "Done";
     choice = uiMenuSub("Change message delay:", items, 4, GMenuItem);
@@ -678,8 +694,16 @@ void uiMainMenuLoop(void)
   count = 0;
   resume = 0;
   do {
-    menu[1] = SaveAuto ? "Save Game" : NULL;
-    menu[7] = (!GGameInProgress && SaveAuto) ? "Begin Play" : NULL;
+    if (SaveAuto) {
+      menu[1] = "Save Game";
+    } else {
+      menu[1] = NULL;
+    }
+    if (!GGameInProgress && SaveAuto) {
+      menu[7] = "Begin Play";
+    } else {
+      menu[7] = NULL;
+    }
     choice = uiMenu("Select an option:", menu, 8);
     say("");
     switch (choice) {
@@ -828,7 +852,7 @@ void uiMainMenuLoop(void)
   } while (!SaveAuto || !resume);
   saveui_freeLines(saves, count);
   stshFree(saves);
-  ovc28_textHalflingCastle();
+  ui_drawLeaderPanel();
 }
 
 
@@ -852,7 +876,7 @@ void saveui_configureNewWorld(void)
 
   choice = uiMenu("Which new world:", worlds, 7);
   saveui_blitPanel();
-  if (choice == 8 || choice == 0) {
+  if (choice == 8 || !choice) {
     return;
   }
   if (choice == 7) {
@@ -867,7 +891,7 @@ void saveui_configureNewWorld(void)
   world = choice - 1;
   choice = uiMenu("Hostility level:", levels, 5);
   saveui_blitPanel();
-  if (choice == 5 || choice == 0) {
+  if (choice == 5 || !choice) {
     return;
   }
   if (choice == 4) {
@@ -988,7 +1012,7 @@ int saveui_readNumberPrompt(char far *prompt, int row)
       /* fall through: a click accepts */
     case KEY_ENTER:
       stshFree(bg);
-      if (len == 0) {
+      if (!len) {
         return -1;
       }
       return saveui_parseNumber(buf);

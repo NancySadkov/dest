@@ -2,26 +2,26 @@
 #ifndef P20_H
 #define P20_H
 void stshUniqueColorsRemap(stg_tmp_t far *gfx);
-void __cdecl16far ovc20_textLenLoc(void);
-stg_tmp_t * __cdecl16far grabLbmTR(int16_t file_id);
+void stshDumpCacheLists(void);
+stg_tmp_t far *grabLbmTR(int file_id);
 void stgFreeTmp(stg_tmp_t far *tg);
-void __cdecl16far stubyBufSrcToDst(int src,int dst,uint16_t arg3);
-void __cdecl16far stshStubifyFromSrc(int src,int dst,uint16_t arg3);
-void __cdecl16far StubifyCopy1to0_alt(int index);
-void __cdecl16far stshStubifyCopy1to0(int index);
-void __cdecl16far stshWriteFile(int fhandle,far_t buf,DW sz,uint16_t arg4,uint16_t arg5);
-void __cdecl16far stshReadFile(int handle,far_t dst,DW nbytes,uint16_t arg4);
-spr_t * __cdecl16far stshSpriteStub(anm_t *anms,uint16_t nanims);
-undefined1 * __cdecl16far ovc20_allocBlock(far_t buf,DW sz);
+void bldGfxCopy3Rows(int src, int dst);
+void bldGfxCopyRow(int src, int dst);
+void bldGfxSpreadRow(int index);
+void bldGfxSpread3Rows(int index);
+void stshWriteFile(int fd, char far *buf, long sz);
+void stshReadFile(int fd, char far *buf, long sz);
+spr_t far *stshSpriteStub(anm_t far *anms, unsigned nanims);
+cte_t far *stshStoreBlock(void far *buf, long sz);
 void far *stshStoreFile(void far *data);
-uint16_t __cdecl16far stshDecVocSampleRate(uint8_t encfreq);
-void __cdecl16far stshInitAudioAssets(char grab);
-long * __cdecl16far stshAlloc_2(long *__return_storage_ptr__,DW sz);
-void far *stshWrite(void far *data,long sz);
-far_t * __cdecl16far stshStoreFile_2(far_t *__return_storage_ptr__,char *filename,uint16_t flag);
-void __cdecl16far init_special_graphics(char *gfxBlock);
-void ovc20_compute1(cte_t far *rec);
-void __cdecl16far init_ui_gfxes(void);
-void __cdecl16far stshLoadAudioDrivers(bool grab);
-void __cdecl16far grabBldLbm(int16_t file_normal,int16_t file_ruin,uint16_t index,uint16_t arg4,uint16_t arg5);
+unsigned stshDecVocSampleRate(unsigned char encfreq);
+void stshInitAudioAssets(char grab);
+cte_t far *stshNewRecord(long sz);
+void far *stshWrite(void far *data, long sz);
+cte_t far *stshStoreDosFile(char far *filename, char pad);
+void stshFreeCached(cte_t far *rec);
+void stshForgetCached(cte_t far *rec);
+void init_ui_gfxes(void);
+void stshLoadAudioDrivers(char grab);
+void grabBldLbm(int file_normal, int file_ruin, int index);
 #endif

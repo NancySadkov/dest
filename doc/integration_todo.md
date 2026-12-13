@@ -42,3 +42,33 @@ is one of these.
 - `grec_t.reserved08` is the building type: rename to `bldType` (ovc02/21/22/45).
 - `bldng_textArena` should be renamed (e.g. `bldng_canBuild`).
 - `timePassing` (2410:0161) is used as a byte everywhere: retype it to `unsigned char`.
+- The rebuild's DGROUP drops several of the original's BSS gaps (e.g. 0x92a8..0x92c5 was restored for
+  `LeaderSpawnUnits`; `talkwin9Cut5..2` sit at 0x9284..0x92a8 in the original). Part of the layout audit.
+- Compiler-flag question (non-semantic): several originals call `F_SCOPY` for small struct copies and
+  push `lea ax; push ss` where BCC -G inlines `rep movsw`. Check whether those modules used other flags.
+- `ovc22`/`ovc23` reach `LeaderSpawnUnits` through raw `-0x6d44`; `ovc22`/`ovc24` index from the wrong
+  base `worldMenuLabels`. Their rewrites should fix this; verify.
+- `AudioSeg` (218e:0000, int16_t[276]) is two tables: words 0..137 and the is-sample flags at
+  218e:0114 (words 138..275). Split it into two named arrays and drop the `AudioIsSample` defines in
+  ovc11/ovc20. The comment in st_globals4.c above it is wrong.
+- `digsnd_t` is defined locally in both ovc11 and ovc20, and ovc20 has a local `stgx_t`: move them to
+  st_types.h.
+- `stshAllocStub` (p44.h) returns `far_t`; make it `void far *` (removes casts in ovc20).
+- Duplicated data to drop from st_globals5.c: `PlaceErrPtrs` (2410:45b9) and `dgroupStrings_45C5`
+  (now ovc18 locals), and the strings at 0x4802..0x4925 (ovc20).
+- `GPopulationLo/Hi` is one `long` (the common fund) and `TimerSeed` is `unsigned long`. Retype both and
+  remove the local cast macros in ovc21/ovc09.
+- `GUnits[].unitType` is the owning leader for building units: rename the field (ovc09/13/18/22 use it).
+- More initialised locals now duplicated (ovc21): the class titles `GPlayerTitles[18..31]`, the abilities
+  tables, `GKeepDiscardStrings`, `AlignmentVictories[3..4]`, `LevelBandLabels`, `LevelRangeLabels`,
+  `levelRangeTails`, `panelClipRect`.
+- Delete `ovr_thunks.asm` (staged as ovr.asm, OVR.OBJ in the link) and `ovr_stubs.c`'s role in the
+  build once no module references `ovr_*` names. The thunks jump to old names that the rewrites renamed,
+  so they will fail to link. `ovr_stubs.c` stays as documentation for fncmp's stub map.
+- `bldng_randomStrangeChar` really picks a building type from a class list; rename it.
+- `agntG_t.shortName[11]` (+0x4e) holds codes; byte 0 is the class's first building type.
+- `ovc41_compute3` takes `uint32_t` but is passed an entity pointer (check in the ovc41 rewrite).
+- Six DGROUP blobs are named after the *following* symbol, not their own start: dgroupStrings_7144
+  (really 0x6e77), 74AC (0x7175), 78E0 (0x74b8), 7AF9 (0x78e8), 7FB5 (0x7dca), 80F0 (0x806a). Rename once
+  ovc41/42/45/47 are rewritten.
+- `GStrangeTable[0..48]` point at odd byte offsets inside `uint16_t strangeTableData[55]`; retype that as bytes.

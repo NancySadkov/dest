@@ -553,12 +553,12 @@ void __cdecl16far init_assets1(bool grab)
   BldGfxRuin[0x22a].seg = BldGfxRuin[0x229].seg;
   BldGfxRuin[0x22a].ofs = BldGfxRuin[0x229].ofs;
   rleSeg = BldGfxRuin[0x229].seg;
-  stshStubifyFromSrc(0xb8,0xb9,0);
-  stshStubifyFromSrc(0xb8,0xba,0);
-  stshStubifyFromSrc(0xb8,0xbb,0);
-  stshStubifyFromSrc(0xb8,0xbc,0);
-  stshStubifyFromSrc(0xb8,0xbd,0);
-  stshStubifyFromSrc(0xb8,0xbe,0);
+  bldGfxCopyRow(0xb8,0xb9,0);
+  bldGfxCopyRow(0xb8,0xba,0);
+  bldGfxCopyRow(0xb8,0xbb,0);
+  bldGfxCopyRow(0xb8,0xbc,0);
+  bldGfxCopyRow(0xb8,0xbd,0);
+  bldGfxCopyRow(0xb8,0xbe,0);
   if (grab) {
     lbmTmp = grabLbmTR(471);
     pixels_61.seg = 0x6e;
@@ -890,7 +890,7 @@ void __cdecl16far init_assets1(bool grab)
     BldGfxRuin[0x25f].ofs = (uint16_t)stshAllocStub();
     BldGfxRuin[0x25f].seg = rleSeg3;
   }
-  stshStubifyCopy1to0(200);
+  bldGfxSpread3Rows(200);
   if (grab) {
     lbmTmp = grabLbmTR(479);
     pixels_97.seg = 2;
@@ -943,7 +943,7 @@ void __cdecl16far init_assets1(bool grab)
     BldGfxRuin[0x268].ofs = (uint16_t)stshAllocStub();
     BldGfxRuin[0x268].seg = rleSeg;
   }
-  stshStubifyCopy1to0(0xcb);
+  bldGfxSpread3Rows(0xcb);
   if (grab) {
     lbmTmp = grabLbmTR(486);
     pixels_x00103.seg = 2;

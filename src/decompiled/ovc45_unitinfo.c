@@ -158,7 +158,7 @@ ovc45_findEntityAt(uint16_t x,uint16_t y,uint *foundIndex,uint8_t *foundFlagOut,
   grpOfs = (uint)*(byte *)((int)Entities + *foundIndex * 0x37 + 0xd) * 0x95;
   selectedPartyIndex = *(undefined1 *)((int)Entities + *foundIndex * 0x37 + 0x1a);
   return (char *)CONCAT11((char)((uint)grpOfs >> 8),
-                          '\x01' << (*(byte near *)((int)&worldMenuLabels[9].ofs + 1 + grpOfs) &
+                          '\x01' << (*(byte near *)((int)&worldMenuLabels[9] + 1 + grpOfs) &
                                       0x1f));
 }
 
@@ -209,7 +209,7 @@ uint16_t __cdecl16far ovc45_textChoosePartyBuild(uint16_t x,uint16_t y,int *enti
     *entityIndexPtr = entityIndex;
     clsOfs = (uint)*(byte *)((int)Entities + *entityIndexPtr * 0x37 + 0xd) * 0x95;
     retWord = CONCAT11((char)((uint)clsOfs >> 8),
-                     '\x01' << (*(byte near *)((int)&worldMenuLabels[9].ofs + 1 + clsOfs) & 0x1f));
+                     '\x01' << (*(byte near *)((int)&worldMenuLabels[9] + 1 + clsOfs) & 0x1f));
   }
   else {
     ovc22_className(*(byte *)((int)Entities + *entityIndexPtr * 0x37 + 0x1a),0);
@@ -223,7 +223,7 @@ uint16_t __cdecl16far ovc45_textChoosePartyBuild(uint16_t x,uint16_t y,int *enti
     (*(uint8_t *)((uint8_t *)&(hint.seg))) = (char)hintSeg;
     hint.ofs = (uint16_t)msgPtr;
     (*(uint8_t *)((uint8_t *)&(hint.seg) + 1)) = (char)((uint)hintSeg >> 8);
-    ovc28_compute2(entries,count,hint,0,0);
+    ui_chooseFromList(entries,count,hint,0,0);
     choice = (char)ansPtr;
     if ((char)ansPtr == '\0') {
       retWord = 0xff;
@@ -234,7 +234,7 @@ uint16_t __cdecl16far ovc45_textChoosePartyBuild(uint16_t x,uint16_t y,int *enti
       selectedPartyIndex = *(undefined1 *)((int)Entities + *entityIndexPtr * 0x37 + 0x1a);
       clsOfs = (uint)*(byte *)((int)Entities + *entityIndexPtr * 0x37 + 0xd) * 0x95;
       retWord = CONCAT11((char)((uint)clsOfs >> 8),
-                       '\x01' << (*(byte near *)((int)&worldMenuLabels[9].ofs + 1 + clsOfs) & 0x1f));
+                       '\x01' << (*(byte near *)((int)&worldMenuLabels[9] + 1 + clsOfs) & 0x1f));
     }
   }
   return retWord;
@@ -523,7 +523,7 @@ uint __cdecl16far ovc45_compute4(int x,uint16_t y,uint16_t arg3)
     result = 0;
   }
   else {
-    recIdx = ovc23_findRecordAt(x,y,0);
+    recIdx = bldrec_findRecordAt(x,y,0);
     if (recIdx == 0xffff) {
       cellType = ovc45_getUnitType(x,y);
       if (CONCAT11(extraout_AH,cellType) == 0) {
@@ -855,7 +855,7 @@ ovc45_buildPlacementMessage
     count = count + 1;
 
     goldPartyIndex = party;
-    choice = (byte)ovc28_compute2((char far *)menu,count,(char far *)bigBuf);
+    choice = (byte)ui_chooseFromList((char far *)menu,count,(char far *)bigBuf);
     goldPartyIndex = 0xff;
     code = 0;
     if (choice != 0) {
@@ -1026,7 +1026,7 @@ ovc45_textDone(char foundFlag,byte bldType,int entityIndex,uint16_t x,uint16_t o
   uint8_t text;
   char loopState;          /* (char)choiceRes, -1 ends the loop */
   char didSpend;           /* 0, set to 1 when the action is taken */
-  char menuCode;           /* the code ovc28_compute2 returns */
+  char menuCode;           /* the code ui_chooseFromList returns */
   uint8_t menuLabel;
   uint16_t dgroupSeg;      /* 0x2410, the DATA segment argument */
   uint16_t fmtOfs;         /* 0x77ba, a DGROUP format string */
@@ -1082,7 +1082,7 @@ ovc45_textDone(char foundFlag,byte bldType,int entityIndex,uint16_t x,uint16_t o
     (*(uint8_t *)((uint8_t *)&(hint.seg))) = ssLo;
     hint.ofs = (uint16_t)&msg;
     (*(uint8_t *)((uint8_t *)&(hint.seg) + 1)) = ssHi;
-    ovc28_compute2(entries,menuIdx + 1,hint,0,0);
+    ui_chooseFromList(entries,menuIdx + 1,hint,0,0);
     menuCode = (char)menuBase;
     goldPartyIndex = 0xff;
     if (menuCode != '\0') {
@@ -1142,7 +1142,7 @@ ovc45_textDone(char foundFlag,byte bldType,int entityIndex,uint16_t x,uint16_t o
       (*(uint8_t *)((uint8_t *)&(hint_00.seg))) = (char)vsSeg;
       hint_00.ofs = (uint16_t)msgPtr;
       (*(uint8_t *)((uint8_t *)&(hint_00.seg) + 1)) = (char)((uint)vsSeg >> 8);
-      ovc28_compute2(entries_00,2,hint_00,0,0);
+      ui_chooseFromList(entries_00,2,hint_00,0,0);
       menuCode = (char)labelBase;
       if (menuCode == '\x01') {
         partyIdx = AGNT_FIELD(&(Entities)[entityIndex], base.entity, 3);
@@ -1274,7 +1274,7 @@ ovc45_textDone2(char foundFlag,byte bldType,int entityIndex,uint16_t x,uint16_t 
     (*(uint8_t *)((uint8_t *)&(hint.seg))) = maxWidth;
     hint.ofs = (uint16_t)&msg;
     (*(uint8_t *)((uint8_t *)&(hint.seg) + 1)) = ssHiByte;
-    ovc28_compute2(entries,menuIdx + 1U,hint,(char)(menuIdx + 1U),0);
+    ui_chooseFromList(entries,menuIdx + 1U,hint,(char)(menuIdx + 1U),0);
     menuPicked = (uint8_t)namePtr;
     goldPartyIndex = 0xff;
     if ((uint8_t)namePtr != 0x0) {
@@ -1301,7 +1301,7 @@ ovc45_textDone2(char foundFlag,byte bldType,int entityIndex,uint16_t x,uint16_t 
                           AGNT_FIELD(&(Entities)[entityIndex], base.entity, 3)),0);
       BuildingTypes[bldIndex].expinc = (undefined1)savedExpinc;
       actorIdx = AGNT_FIELD(&(Entities)[entityIndex], base.entity, 3);
-      popText = ovc22_textPOPULATION(bldIndex,actorIdx,(agnt_t far *)agnt,actorIdx,(char)GfxRndSeed2);
+      popText = ovc22_buildingFoodOutput(bldIndex,actorIdx,(agnt_t far *)agnt,actorIdx,(char)GfxRndSeed2);
       maxWidth = 0x10;
       partyIndex = *(char *)((int)&(Entities)[entityIndex].base.entity + 3);
       incomeRes = ovc22_seasonalIncome(bldIndex,partyIndex,partyIndex,agnt,(char)GfxRndSeed2);

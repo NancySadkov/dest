@@ -488,7 +488,7 @@ void attact_reportEngagements(void)
                            alignUp4(Entities[i].base.x), Entities[i].base.y), 0xa000);
       }
       ENT_ENGAGED(&Entities[i].base) = 1;
-      if (!ovc23_isCursorAt(Entities[i].base.x, Entities[i].base.y)) {
+      if (!bldrec_isCursorCell(Entities[i].base.x, Entities[i].base.y)) {
         continue;
       }
       if (AgntGs[Entities[i].base.gindex].ai != 0) {
@@ -500,7 +500,7 @@ void attact_reportEngagements(void)
       if (!ENT_ENGAGED(&Entities[i].base)) {
         continue;
       }
-      if (ovc23_isCursorAt(Entities[i].base.x, Entities[i].base.y)) {
+      if (bldrec_isCursorCell(Entities[i].base.x, Entities[i].base.y)) {
         if (AgntGs[Entities[i].base.gindex].ai != 0) {
           play_sfx(0x24, 0);
         } else {
@@ -526,7 +526,7 @@ void attact_reportEngagements(void)
   if (DebugVerbose) {
     printf("%d \r", GGameState);
   }
-  OVC23_55fe_29a2_entry();
+  bldrec_checkAllAbandoned();
 }
 
 
@@ -607,7 +607,7 @@ void attact_advanceWorld(void)
                  !attact_isBlockedDir(startX, startY, 2 - stepX, side, mapOnly)) {
         e->x += stepX;
         e->target = 2 - stepX;
-      } else if (ovc26_nearestCursorCell(i)) {
+      } else if (ovc26_planPath(i)) {
         /* a path was planned: take its first step */
         e->target = ENT_PATH_STEP(e, ENT_PATHPOS(e));
         if (!attact_isBlocked(startX, startY, e->target, side)) {
@@ -615,7 +615,7 @@ void attact_advanceWorld(void)
           e->y += DirStepY[e->target];
           ENT_PATHPOS(e)++;
         }
-      } else if (!ovc26_randomStepToDest(i, &moved, dirtyRows) &&
+      } else if (!ovc26_buildPathStep(i, &moved, dirtyRows) &&
                  AgntGs[e->gindex].ai == 0) {
         attact_initEntity(i, e->targetX, e->targetY, dirtyRows);
       }
@@ -684,12 +684,12 @@ void attact_advanceWorld(void)
   if (DebugVerbose) {
     printf("%d %d %d  \r", GGameState, debugEmptyCellCount, debugStaleTickCount);
   }
-  OVC23_55fe_29a2_entry();
+  bldrec_checkAllAbandoned();
   GGameState = 0xc;
   if (DebugVerbose) {
     printf("%d %d %d  \r", GGameState, debugEmptyCellCount, debugStaleTickCount);
   }
-  ovc24_removeOtherEntities(&moved);
+  ovc24_runBattles(&moved);
   GGameState = 0x1f;
   if (moved) {
     constr_redrawBattleView();
@@ -737,7 +737,7 @@ void attact_updateAttractEntry(int slot, int force)
   if (party == NO_PARTY) {
     return;
   }
-  if (ovc23_findClearColumn(GfxRndSeed, GfxRndSeed2) < 0) {
+  if (bldrec_findDryColumn(GfxRndSeed, GfxRndSeed2) < 0) {
     drawTextAt("You cannot attract units to this location.", 0xa000);
     CurSquareRec.count[slot] = 0;
     return;
@@ -753,7 +753,7 @@ void attact_updateAttractEntry(int slot, int force)
   }
   drawTextAt(stsprintf(msg, "Attracting %d of a possible %d %s%s to this location.", count,
                        callResultTemp,
-                       (char far *)FAR_PTR_AT(GUnitDescriptions[kind + 21]),
+                       GUnitDescriptions[kind + 21],
                        ovc41_pluralSuffix(count)), 0xa000);
 }
 
@@ -1038,7 +1038,7 @@ void attact_stepRandomDir(agnt_t far *e, uint8_t dir)
     dir ^= 2;
   }
   e->y += DirStepY[dir];
-  e->x = ovc23_compute2(x + DirStepX[dir], e->y);
+  e->x = bldrec_nearestDryColumn(x + DirStepX[dir], e->y);
   attact_reportEngagements();
   constructionDirty = 1;
 }
@@ -1067,7 +1067,7 @@ void attact_startTurn(void)
     if (DebugVerbose) {
       printf("%d \r", GGameState);
     }
-    ovc25_spyReportNotice();
+    ovc25_runLeaderAi();
   }
   if (++seasonTimer >= 15) {
     seasonTimer = 0;
@@ -1110,7 +1110,7 @@ void attact_markCursorEntities(void)
   uint8_t dir;
 
   for (i = 0; i < EntityCount; i++) {
-    if (!ovc23_isCursorAt(Entities[i].base.x, Entities[i].base.y)) {
+    if (!bldrec_isCursorCell(Entities[i].base.x, Entities[i].base.y)) {
       continue;
     }
     for (n = attact_spareUnitSlots(i); n != 0; n--) {
@@ -1134,7 +1134,7 @@ void attact_sumCursorStrength(long far *own, long far *enemy)
   *enemy = 0;
   *own = 0;
   for (i = 0; i < EntityCount; i++) {
-    if (!ovc23_isCursorAt(Entities[i].base.x, Entities[i].base.y)) {
+    if (!bldrec_isCursorCell(Entities[i].base.x, Entities[i].base.y)) {
       continue;
     }
     side = AgntGs[Entities[i].base.gindex].ai;

@@ -26,7 +26,7 @@ int ovc49_drawagents() { return 0; }
 int ovc49_fillgridcells() { return 0; }
 int ovc49_findfreecell() { return 0; }
 int ovc22_classname() { return 0; }
-int ovc22_compute3() { return 0; }
+int ovc22_wrapDirection() { return 0; }
 int ovc22_searchcellsaround() { return 0; }
 int ovc22_seasonalincome() { return 0; }
 int ovc22_spawnforleaders() { return 0; }

@@ -196,7 +196,7 @@ int init2_pollMouse(int far *mouseX, int far *mouseY)
 /* 3338:0401 */
 
 /* Forget the latched right/middle presses and reset the driver's press counters. */
-void ovr_miceButton0PressStates_entry(void)
+void init2_clearButtonLatches(void)
 {
   rightButtonLatch = 0;
   middleButtonLatch = 0;

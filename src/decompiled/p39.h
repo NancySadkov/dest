@@ -1,8 +1,8 @@
 /* Prototypes of ovc39_archive. */
 #ifndef P39_H
 #define P39_H
-int __cdecl16far ovc39_loadArchiveEntry(byte fileId);
-char * __cdecl16far ovc39_lordOrLady(void);
-uint16_t __cdecl16far ovc39_findBuildingAt(int x,uint16_t y);
-void __cdecl16far ovc39_textHalflingCastle(byte partyIndex);
+char far *ovc39_loadTextFile(unsigned char fileId);
+char far *ovc39_lordOrLady(void);
+int ovc39_findBuildingAt(int x, int y);
+void ovc39_showAdvisorReport(unsigned char partyIndex);
 #endif

@@ -1,14 +1,14 @@
 /* Prototypes of ovc24_entities. */
 #ifndef P24_H
 #define P24_H
-void __cdecl16far ovc24_flagSharedCells(void);
-char __cdecl16far ovc24_adjustedLevel(int entityIndex);
-void __cdecl16far ovc24_textKill(uint entityIndex);
-void __cdecl16far ovc24_removeOtherEntities(uint8_t far *reportedOut);
-uint16_t __cdecl16far ovc24_unitAtLeader(byte leaderIndex);
-void __cdecl16far ovc24_checkStrongholds(void);
-void __cdecl16far ovc24_stepEntity(int entityIndex);
-void __cdecl16far ovc24_nearestToLeader(byte leaderIndex);
-void __cdecl16far ovc24_intelUnitReport(int entityIndex);
-bool __cdecl16far ovc24_textArena(uint16_t x,uint y,char faction);
+void ovc24_markEngagedEntities(void);
+char ovc24_combatLevel(int index);
+void ovc24_resolveBattle(int index);
+void ovc24_runBattles(uint8_t far *changed);
+bool ovc24_strongholdLost(uint8_t leader);
+void ovc24_checkStrongholds(void);
+void ovc24_turnEntity(int index);
+void ovc24_reassignLeaderUnits(uint8_t leader);
+void ovc24_updateDisease(int index);
+bool ovc24_cursorBattleHasFaction(unsigned x, int y, uint8_t faction);
 #endif

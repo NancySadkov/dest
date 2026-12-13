@@ -62,8 +62,9 @@ class Emu:
         self._pending = []          # lines read while waiting for something else
 
     # -- process ---------------------------------------------------------------------------
-    def launch(self, conf, cwd):
+    def launch(self, conf, cwd, extra_env=None):
         env = os.environ.copy()
+        env.update(extra_env or {})
         env["SDL_VIDEODRIVER"] = "dummy"
         env["SDL_AUDIODRIVER"] = "dummy"
         env["HARNPORT"] = str(self.port)
@@ -227,15 +228,16 @@ class Emu:
 
 GAME_FILES = ("STRONG.DAT", "STRONG.FLI", "DIR.TXT", "debug.txt")
 
-# HWAIT.COM: busy-wait N BIOS ticks, then INT 20h.  It is the start barrier: the machine boots and
-# runs to the game's entry without any host interaction, so the game starts at the same emulated
-# instant in every run (PIT, VGA and mixer phases included); the harness only has to arm its
-# INT 21h breakpoint while HWAIT spins.
-#   xor ax,ax / mov es,ax / mov cx,N / l1: mov bx,es:[46C] / l2: cmp bx,es:[46C] / je l2 /
-#   loop l1 / int 20h
-def hwait_com(ticks):
-    return (b"\x31\xC0\x8E\xC0\xB9" + struct.pack("<H", ticks) +
-            b"\x26\x8B\x1E\x6C\x04\x26\x3B\x1E\x6C\x04\x74\xF9\xE2\xF2\xCD\x20")
+# HGATE.COM: the start barrier.  It sleeps in HLT until the harness sets the word at 0000:04F0
+# (BIOS inter-application area) during an IRQ0, then exits to let the shell start the game.  The
+# harness releases it at a fixed IRQ0 index counted from power-on (see Runner.boot), so the game
+# starts at the same absolute emulated instant in every run: PIT, VGA, mixer and DSP phases match.
+#   xor ax,ax / mov es,ax / l: sti / hlt / cmp word es:[4F0],0 / je l / mov word es:[4F0],0 /
+#   int 20h
+HGATE_COM = (b"\x31\xC0\x8E\xC0\xFB\xF4\x26\x83\x3E\xF0\x04\x00\x74\xF6"
+             b"\x26\xC7\x06\xF0\x04\x00\x00\xCD\x20")
+GATE_FLAG = 0x4F0
+PIT_PERIOD = 65536.0 / 1193182.0            # seconds between IRQ0s at the BIOS rate
 
 
 CONF = """[sdl]
@@ -246,6 +248,7 @@ machine = svga_s3
 memsize = 16
 vmemsize = 1
 synchronize time = false
+fastbioslogo = true
 [cpu]
 core = normal
 cputype = 386
@@ -256,6 +259,7 @@ stop turbo on key = false
 xms = false
 ems = false
 umb = false
+hard drive data rate limit = 0
 [mixer]
 nosound = true
 rate = 22050
@@ -274,13 +278,13 @@ pcspeaker = true
 mount c {drive}
 c:
 echo HARNESS-WAIT
-HWAIT.COM
+HGATE.COM
 STRONG.EXE {args}
 echo done > DONE.FLG
 """
 
 
-def prepare_rundir(out, exe, cycles, args, turbo=True, bootwait=180):
+def prepare_rundir(out, exe, cycles, args, turbo=True):
     drive = os.path.join(out, "drive")
     if os.path.isdir(drive):
         shutil.rmtree(drive)
@@ -290,7 +294,7 @@ def prepare_rundir(out, exe, cycles, args, turbo=True, bootwait=180):
         p = os.path.join(GAME, n)
         if os.path.exists(p):
             shutil.copy2(p, os.path.join(drive, n))
-    open(os.path.join(drive, "HWAIT.COM"), "wb").write(hwait_com(bootwait))
+    open(os.path.join(drive, "HGATE.COM"), "wb").write(HGATE_COM)
     shutil.copytree(os.path.join(GAME, "STRONG.SAV"), os.path.join(drive, "STRONG.SAV"))
     conf = os.path.join(out, "dosbox.conf")
     io.open(conf, "w", encoding="ascii", newline="\r\n").write(
@@ -404,7 +408,7 @@ def categorize(seg, name, kind):
             or name.startswith(("vprint", "InitStart", "ExitStart", "InitEnd", "crtInit",
                                 "edata", "FBOV_header")):
         return "runtime"
-    if kind == "string" and name.startswith(("s_", "u_")):
+    if name.startswith(("s_", "u_")):          # string literals (and words inside them)
         return "const"
     if TIMING_RE.search(name):
         return "timing"
@@ -642,6 +646,11 @@ class Runner:
         return None if o is None else self.lin(o)
 
     def routine_lin(self, name):
+        if name.startswith("int:"):                # the handler an interrupt vector points at now
+            iv = self.emu.peek(int(name[4:], 16) * 4, 4)
+            return (iv[2] | iv[3] << 8) * 16 + (iv[0] | iv[1] << 8)
+        if name.startswith("@"):                   # raw linear address
+            return int(name[1:], 16)
         o = self.layout.routine(name)
         if o is None:
             raise HarnError("routine %s not found for %s" % (name, self.kind))
@@ -722,31 +731,51 @@ class Runner:
     def boot(self):
         os.makedirs(self.out, exist_ok=True)
         self.drive, conf = prepare_rundir(self.out, self.exe, self.scn["cycles"], self.scn["args"],
-                                            bool(self.scn["turbo"]), self.scn["bootwait"])
+                                            bool(self.scn["turbo"]))
         self.emu = Emu(self.port, log=io.open(os.path.join(self.out, "harn.log"), "w"))
-        self.emu.launch(conf, self.out)
+        boot_wav = os.path.join(self.out, "boot.wav")
+        self.emu.launch(conf, self.out, {"HARNESS_WAV": boot_wav})   # mixer capture from power-on
         t0 = time.time()
         p = os.path.join(self.out, "txt.bin")
-        while True:            # wait (without halting) until the shell has started HWAIT.COM
+        while True:            # wait (without halting) until the shell sits in HGATE.COM
             self.emu.dump(0xB8000, 4000, p)
             if b"HARNESS-WAIT" in open(p, "rb").read()[::2]:
                 break
             if time.time() - t0 > 60:
                 raise HarnError("DOS shell never reached the start barrier")
             time.sleep(0.05)
+        # Absolute emulated time at an IRQ0: the power-on capture holds exactly 22050 frames/s.
+        self.emu.cmd("bpwritel %X" % BDA_TICKS)
+        self.emu.wait_halt(60)
+        self.emu.cmd("wavstop")
+        frames = len(wav_data(boot_wav) or b"") // 4
+        t_abs = frames / 22050.0
+        irq = int(round((t_abs - self.scn["pitphase"]) / PIT_PERIOD))
+        resid = t_abs - self.scn["pitphase"] - irq * PIT_PERIOD
+        self.say("start barrier: IRQ0 #%d at %.4f s since power-on (residual %+.1f ms)" %
+                 (irq, t_abs, resid * 1000))
+        if irq >= self.scn["startirq"]:
+            raise HarnError("boot took too long: IRQ0 #%d already past `set startirq %d`" %
+                            (irq, self.scn["startirq"]))
+        while irq < self.scn["startirq"]:          # count IRQ0s up to the release instant
+            self.emu.run()
+            h = self.emu.wait_halt(60)
+            if "MEMWRITE" in h:
+                irq += 1
+        self.emu.poke16(GATE_FLAG, 1)
+        self.emu.cmd("bpwriteclear")
         iv = self.emu.peek(0x84, 4)
         lin21 = (iv[2] | iv[3] << 8) * 16 + (iv[0] | iv[1] << 8)
         self.emu.cmd("bp %X" % lin21)
         for _ in range(50):                        # the game's first INT 21h: DS = its PSP
+            self.emu.run()
             self.emu.wait_halt(120)
             r = self.emu.regs()
             ah = (r["EAX"] >> 8) & 0xFF
             if self.emu.peek(r["DS"] * 16, 2) == b"\xCD\x20" and ah not in (0x00, 0x4B, 0x4C):
                 if ah != 0x30:
-                    raise HarnError("first game INT 21h has AH=%02x, not 30h: the start barrier "
-                                    "was missed (raise `set bootwait`)" % ah)
+                    raise HarnError("first game INT 21h has AH=%02x, expected 30h" % ah)
                 break
-            self.emu.run()
         else:
             raise HarnError("never saw the game's first INT 21h")
         self.psp = r["DS"]
@@ -890,7 +919,7 @@ class Runner:
 
 def parse_scenario(path):
     scn = {"cycles": 20000, "args": "", "tick0": 0x10000, "timeseed": 0x00012345, "turbo": 1,
-           "bootwait": 180,
+           "startirq": 600, "pitphase": 0.0,
            "timeout": 180, "mouse_xscale": 2, "steps": []}
     for n, line in enumerate(io.open(path, encoding="utf-8").read().splitlines(), 1):
         line = line.split("#", 1)[0].strip() if not line.lstrip().startswith("type") else line.strip()
@@ -900,7 +929,7 @@ def parse_scenario(path):
         if w[0] == "set":
             k = w[1]
             v = " ".join(w[2:])
-            scn[k] = int(v, 0) if k in ("cycles", "tick0", "timeseed", "timeout", "mouse_xscale", "turbo", "bootwait") else v
+            scn[k] = float(v) if k == "pitphase" else int(v, 0) if k in ("cycles", "tick0", "timeseed", "timeout", "mouse_xscale", "turbo", "startirq") else v
         else:
             scn["steps"].append((n, w[0], w[1:]))
     return scn
@@ -931,6 +960,7 @@ class Snapshot:
         self.base = self.loadseg * 16
         self.dgroup_seg = self.loadseg + layout.dgroup_para
         self.heap = self._walk_heap()
+        self.ovrbuf = self._take_overlay_buffer()
         self.dos = self._walk_dos()
         self._hstarts = [b[0] * 16 for b in self.heap]
 
@@ -957,6 +987,25 @@ class Snapshot:
                 break
             seg += size
         return blocks
+
+    def _take_overlay_buffer(self):
+        """The VROOMM overlay buffer (__ovrbuffer paragraphs) is the first far-heap block of an
+        overlaid executable.  It is runtime state (which overlays happen to be resident), so it is
+        taken out of the heap list: the block indices then line up with a non-overlaid rebuild."""
+        for r in ROWS:
+            if r.name == "__ovrbuffer":
+                o, how = self.L.resolve(r)
+                break
+        else:
+            return None
+        if o is None or not self.heap:
+            return None
+        paras = u16(self.mem, self.base + o)
+        seg, size, used = self.heap[0]
+        if paras and used and paras <= size <= paras + 2:
+            self.heap = self.heap[1:]
+            return (seg, size)
+        return None
 
     def _walk_dos(self):
         """DOS memory blocks after the program's own (MCB chain from PSP-1)."""
@@ -997,6 +1046,8 @@ class Snapshot:
         i = self.heap_block(lin)
         if i is not None:
             return "heap[%d]+%x" % (i, lin - self.heap[i][0] * 16)
+        if self.ovrbuf and self.ovrbuf[0] * 16 <= lin < sum(self.ovrbuf) * 16:
+            return "ovrbuf+%x" % (lin - self.ovrbuf[0] * 16)
         for j, (seg, size, owner) in enumerate(self.dos):
             if seg * 16 <= lin < (seg + size) * 16:
                 return "dos[%d]+%x" % (j, lin - seg * 16)
@@ -1231,8 +1282,8 @@ def compare(da, db, out=None, max_list=40):
             if r.key in unmatched_keys:
                 continue
             a, b = sa.row_bytes(r), sb.row_bytes(r)
-            if r.size >= 4:                        # remember which global owns which heap block
-                for o in range(0, r.size - 3):
+            if r.size >= 4 and (r.size == 4 or r.kind in ("farptr", "table")):
+                for o in range(0, r.size - 3, 4):      # remember which global owns which heap block
                     nm = sa.norm_far(u32(a, o)) or ""
                     if nm.startswith("heap[") and nm.split("+")[0] not in owners:
                         owners[nm.split("+")[0]] = (r.name if o == 0 else "%s+%d" % (r.name, o), r.cat)
@@ -1336,7 +1387,8 @@ def compare(da, db, out=None, max_list=40):
         # (d) audio output: the mixer capture for the interval that ends at this sample
         wa = wav_data(os.path.join(ra["_dir"], "wav_%03d.wav" % k))
         wb = wav_data(os.path.join(rb["_dir"], "wav_%03d.wav" % k))
-        if wa is not None and wb is not None and wa != wb:
+        if (wa is not None or wb is not None) and wa != wb:
+            wa, wb = wa or b"", wb or b""
             m = min(len(wa), len(wb))
             j = next((i for i in range(0, m, 4) if wa[i:i + 4] != wb[i:i + 4]), m)
             hit(Divergence("audio", k, label, "mixer output (wav)", "frame %d (%.3f s into the interval)" % (j // 4, j / 4 / 22050.0),
@@ -1374,6 +1426,12 @@ def compare(da, db, out=None, max_list=40):
     um = sum(len(v) for v in unmatched.values())
     P("unmatched state rows (name resolves in one executable only): %d  %s" % (
         um, ", ".join("%s %d" % (c, len(v)) for c, v in sorted(unmatched.items()))))
+    for tag, r in (("A", ra), ("B", rb)):
+        if r["status"] != "ok":
+            verdict = "DIVERGED"
+            P("run %s did not complete: %s" % (tag, r["events"][-1] if r.get("events") else r["status"]))
+    if len(ra["samples"]) != len(rb["samples"]) or n == 0:
+        verdict = "DIVERGED"
     P("RESULT: %s" % verdict)
     text = "\n".join(lines)
     if out:

@@ -4,7 +4,7 @@
 undefined1 __cdecl16far ovc49_agentAtCell(agnt_t far *agnt,byte *out);
 undefined1 __cdecl16far ovc49_agentAtCell2(agnt_t far *agnt,byte *out);
 char __cdecl16far ovc49_findFreeCell(agnt_t far *agnt);
-bool __cdecl16far ovc49_compute1(int x);
+char __cdecl16far ovc49_compute1(int x);
 void __cdecl16far ovc49_textLongerParalyzed(agnt_t far *agnt,byte param);
 uint16_t __cdecl16far ovc49_agentIsActive(agnt_t far *agnt);
 void * __cdecl16far ovc49_fillGridCells(byte count,agnt_t far *agnt);

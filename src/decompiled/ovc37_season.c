@@ -104,7 +104,7 @@ char season_textHalflingCastle(unsigned char formatIndex)
     stats_drawStatsPanel();
     say("Your may continue playing, but your score will not be recorded.");
     ovc38_showAchievements();
-    ovc28_textHalflingCastle();
+    ui_drawLeaderPanel();
     ovc41_closeMenu();
     miceBlitRect(&BlitRects[1]);
     stop_audio();
@@ -128,7 +128,7 @@ char season_checkEndGame(unsigned char leaderIndex)
     return 0;
   }
   cls = GLeaderSheets[leaderIndex]->classStr;
-  band = ovc30_compute1(AgntGs[cls].levelLimit);
+  band = ovc30_levelBand(AgntGs[cls].levelLimit);
   if (band <= 1) {
     if (promotionBandUsed[band] != 0) {
       return 0;

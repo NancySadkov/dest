@@ -33,7 +33,7 @@ char * __cdecl16far ovc42_textProvidesMoreHousing(uint32_t timeoutTicks)
     if ((char)keyAvail != '\0') {
       keyCode = gameProcessKey();
       if (keyCode == 0x11b) {
-        return (char *)((int)&GUnitDescriptions[5].seg + 1);
+        return (char *)((int)&GUnitDescriptions[5] + 3);
       }
       if (keyCode == 0x1c0d) {
         return (char *)0x1c01;
@@ -498,17 +498,17 @@ uint16_t __cdecl16far run_demo(void)
   srand8(0xda);
   demoCenterX = 0x58;
   demoCenterY = 0x24;
-  colorB = ovc30_textDivideError(10,1,'\x02',100,1,2);
+  colorB = ovc30_spawnLeaders(10,1,'\x02',100);
   GfxRndSeed = demoCenterX;
   GfxRndSeed2 = demoCenterY;
   nameSeg = ((uint16_t *)((uint)colorB * 4))[1];
   strcpy((char *)CONCAT13((char)((uint)nameSeg >> 8),
                           CONCAT12((char)nameSeg,*(uint16_t *)((uint)colorB * 4))),"Nasher");
-  colorE = ovc30_textDivideError(10,1,'\x02',100,1,2);
+  colorE = ovc30_spawnLeaders(10,1,'\x02',100);
   nameSeg = ((uint16_t *)((uint)colorE * 4))[1];
   strcpy((char *)CONCAT13((char)((uint)nameSeg >> 8),
                           CONCAT12((char)nameSeg,*(uint16_t *)((uint)colorE * 4))),"Fordor");
-  colorC = ovc30_textDivideError(10,1,'\x02',100,1,2);
+  colorC = ovc30_spawnLeaders(10,1,'\x02',100);
   nameSeg = ((uint16_t *)((uint)colorC * 4))[1];
   strcpy((char *)CONCAT13((char)((uint)nameSeg >> 8),
                           CONCAT12((char)nameSeg,*(uint16_t *)((uint)colorC * 4))),"Kaunas");
@@ -523,8 +523,8 @@ uint16_t __cdecl16far run_demo(void)
   setCellUnit(0x46,0x23,0x26,0xff,0x23,0x26);
   setCellUnit(GfxRndSeed,GfxRndSeed2,0,0xff,(char)GfxRndSeed2,0);
   setCellUnit(GfxRndSeed - 1,GfxRndSeed2,0x8c,0xff,(char)GfxRndSeed2,0x8c);
-  ovc30_textDivideError(4,1,'\x01',100,1,1);
-  colorA = ovc30_textDivideError(0x1a,1,'\x01',100,1,1);
+  ovc30_spawnLeaders(4,1,'\x01',100);
+  colorA = ovc30_spawnLeaders(0x1a,1,'\x01',100);
   dsSeg = _DS;
   nameSeg = ((uint16_t *)((uint)colorA * 4))[1];
   strcpy((char *)CONCAT13((char)((uint)nameSeg >> 8),
@@ -608,7 +608,7 @@ uint16_t __cdecl16far run_demo(void)
             (*(uint8_t *)((uint8_t *)&(palette_03.seg) + 1)) = ssHi;
             ovc40_fadePaletteToBlack(palette_03);
             init_drawMenuScreen();
-            ovc28_textHalflingCastle();
+            ui_drawLeaderPanel();
             AgntFlag1 = false;
             ovc41_teardownGame('\0');
             ovc42_placeDemoAgents();
@@ -756,7 +756,7 @@ uint16_t __cdecl16far run_demo(void)
                                     palette_10.ofs = (uint16_t)palette;
                                     (*(uint8_t *)((uint8_t *)&(palette_10.seg) + 1)) = ssHi;
                                     ovc40_fadePaletteToBlack(palette_10);
-                                    ovc28_textHalflingCastle();
+                                    ui_drawLeaderPanel();
                                     GfxRndSeed = 0x68;
                                     GfxRndSeed2 = 0x10;
                                     setCellUnit(0x68,0x10,0,0xff,0x10,0);
@@ -851,7 +851,7 @@ uint16_t __cdecl16far run_demo(void)
                                                 ;
                                                 demoCenterX = 0x58;
                                                 demoCenterY = 0x1e;
-                                                colorD = ovc30_textDivideError(0xb,1,'\x02',100,1,2);
+                                                colorD = ovc30_spawnLeaders(0xb,1,'\x02',100);
                                                 GfxRndSeed = demoCenterX;
                                                 GfxRndSeed2 = demoCenterY + 2;
                                                 ovc42_populateArea(colorB);

@@ -217,12 +217,21 @@ uint16_t MouseX = 0xFFFF;
 uint16_t MouseY = 0xFFFF;
 uint16_t MouseMoved = 0x0000;
 undefined1 MouseBkgPixel = 0x00;
-far_t GUnitDescriptions[28] = { { 0x169, 0x2410 }, { 0x171, 0x2410 }, { 0x176, 0x2410 }, { 0x17D, 0x2410 },
-     { 0x183, 0x2410 }, { 0x189, 0x2410 }, { 0x18D, 0x2410 }, { 0x196, 0x2410 }, { 0x19F, 0x2410 }, { 0x1A5,
-     0x2410 }, { 0x1AD, 0x2410 }, { 0x1B5, 0x2410 }, { 0x1BD, 0x2410 }, { 0x1C3, 0x2410 }, { 0x1CD, 0x2410 },
-     { 0x1D5, 0x2410 }, { 0x1DA, 0x2410 }, { 0x1E1, 0x2410 }, { 0x1E7, 0x2410 }, { 0x1ED, 0x2410 }, { 0x1F1,
-     0x2410 }, { 0x1FA, 0x2410 }, { 0x207, 0x2410 }, { 0x211, 0x2410 }, { 0x21F, 0x2410 }, { 0x22A, 0x2410 },
-     { 0x235, 0x2410 }, { 0x23E, 0x2410 } };
+char far *GUnitDescriptions[28] = { (char far *)dgroupStrings_0169,
+    (char far *)(dgroupStrings_0169 + 0x8), (char far *)(dgroupStrings_0169 + 0xd),
+    (char far *)(dgroupStrings_0169 + 0x14), (char far *)(dgroupStrings_0169 + 0x1a),
+    (char far *)(dgroupStrings_0169 + 0x20), (char far *)(dgroupStrings_0169 + 0x24),
+    (char far *)(dgroupStrings_0169 + 0x2d), (char far *)(dgroupStrings_0169 + 0x36),
+    (char far *)(dgroupStrings_0169 + 0x3c), (char far *)(dgroupStrings_0169 + 0x44),
+    (char far *)(dgroupStrings_0169 + 0x4c), (char far *)(dgroupStrings_0169 + 0x54),
+    (char far *)(dgroupStrings_0169 + 0x5a), (char far *)(dgroupStrings_0169 + 0x64),
+    (char far *)(dgroupStrings_0169 + 0x6c), (char far *)(dgroupStrings_0169 + 0x71),
+    (char far *)(dgroupStrings_0169 + 0x78), (char far *)(dgroupStrings_0169 + 0x7e),
+    (char far *)(dgroupStrings_0169 + 0x84), (char far *)(dgroupStrings_0169 + 0x88),
+    (char far *)(dgroupStrings_0169 + 0x91), (char far *)(dgroupStrings_0169 + 0x9e),
+    (char far *)(dgroupStrings_0169 + 0xa8), (char far *)(dgroupStrings_0169 + 0xb6),
+    (char far *)(dgroupStrings_0169 + 0xc1), (char far *)(dgroupStrings_0169 + 0xcc),
+    (char far *)(dgroupStrings_0169 + 0xd5) };
 far_t BDA_DailyTimeCounter = { 0x6C, 0x40 };
 undefined1 CrossBlitCount = 0x00;
 undefined1 DrawBusy = 0x00;
@@ -377,11 +386,19 @@ undefined CpPages[25] = { 0x02, 0x03, 0x10, 0x14, 0x1B, 0x05, 0x09, 0x0A, 0x0B, 
      0x10, 0x11, 0x12, 0x13, 0x15, 0x16, 0x1A, 0x02, 0x04, 0x06, 0x06, 0x08 };
 undefined CpLines[25] = { 0x01, 0x01, 0x02, 0x02, 0x01, 0x01, 0x02, 0x01, 0x02, 0x02, 0x01, 0x01, 0x02,
      0x01, 0x01, 0x02, 0x02, 0x01, 0x01, 0x01, 0x02, 0x03, 0x01, 0x02, 0x01 };
-far_t CPKeys[25] = { { 0x5F9, 0x2410 }, { 0x600, 0x2410 }, { 0x609, 0x2410 }, { 0x610, 0x2410 }, { 0x615,
-     0x2410 }, { 0x61A, 0x2410 }, { 0x61E, 0x2410 }, { 0x626, 0x2410 }, { 0x62D, 0x2410 }, { 0x633, 0x2410 },
-     { 0x63A, 0x2410 }, { 0x646, 0x2410 }, { 0x64E, 0x2410 }, { 0x653, 0x2410 }, { 0x658, 0x2410 }, { 0x65D,
-     0x2410 }, { 0x664, 0x2410 }, { 0x66B, 0x2410 }, { 0x678, 0x2410 }, { 0x682, 0x2410 }, { 0x68A, 0x2410 },
-     { 0x690, 0x2410 }, { 0x695, 0x2410 }, { 0x69D, 0x2410 }, { 0x6A4, 0x2410 } };
+char far *CPKeys[25] = { (char far *)(dgroupStrings_05C7 + 0x32),
+    (char far *)(dgroupStrings_05C7 + 0x39), (char far *)(dgroupStrings_05C7 + 0x42),
+    (char far *)(dgroupStrings_05C7 + 0x49), (char far *)(dgroupStrings_05C7 + 0x4e),
+    (char far *)(dgroupStrings_05C7 + 0x53), (char far *)(dgroupStrings_05C7 + 0x57),
+    (char far *)(dgroupStrings_05C7 + 0x5f), (char far *)(dgroupStrings_05C7 + 0x66),
+    (char far *)(dgroupStrings_05C7 + 0x6c), (char far *)(dgroupStrings_05C7 + 0x73),
+    (char far *)(dgroupStrings_05C7 + 0x7f), (char far *)(dgroupStrings_05C7 + 0x87),
+    (char far *)(dgroupStrings_05C7 + 0x8c), (char far *)(dgroupStrings_05C7 + 0x91),
+    (char far *)(dgroupStrings_05C7 + 0x96), (char far *)(dgroupStrings_05C7 + 0x9d),
+    (char far *)(dgroupStrings_05C7 + 0xa4), (char far *)(dgroupStrings_05C7 + 0xb1),
+    (char far *)(dgroupStrings_05C7 + 0xbb), (char far *)(dgroupStrings_05C7 + 0xc3),
+    (char far *)(dgroupStrings_05C7 + 0xc9), (char far *)(dgroupStrings_05C7 + 0xce),
+    (char far *)(dgroupStrings_05C7 + 0xd6), (char far *)(dgroupStrings_05C7 + 0xdd) };
 undefined GSaveFileName[] = "strong.sav\\";
 undefined GCfgFileName[] = "%sgame.cfg";
 /* 05c7..0728: the CPKeys/menu string block.  Its far pointers (CPKeys above) name

@@ -73,7 +73,7 @@ void draw_updateRowBar(int count, unsigned dstSeg)
       draw_flushCrossBlit();
     }
     maxUnits = attact_countPartyUnits(GMenuItem);
-    if (ovc23_findClearColumn(GfxRndSeed, GfxRndSeed2) < 0) {
+    if (bldrec_findDryColumn(GfxRndSeed, GfxRndSeed2) < 0) {
       maxUnits = 0;
     }
     if (count < 0) {
@@ -304,14 +304,14 @@ void draw_advanceRecordFrames(void)
         GRecords[i].state = 2;
         x = GRecords[i].x;
         y = GRecords[i].y;
-        if (ovc23_isCursorAt(x, y) && GRecords[i].bldType) {
+        if (bldrec_isCursorCell(x, y) && GRecords[i].bldType) {
           play_sfx(80, 0);
         }
         if (ovc22_isOnScreenRow(x, y)) {
           redraw = 1;
         }
-        if (!ovc23_compute1(x, y, GRecords[i].bldType, GRecords[i].party)) {
-          ovc23_placeBuilding(x, y, GRecords[i].bldType, GRecords[i].party);
+        if (!bldrec_placeJoined(x, y, GRecords[i].bldType, GRecords[i].party)) {
+          bldrec_placeBuilding(x, y, GRecords[i].bldType, GRecords[i].party);
         }
         GRecords[i].buildTimer = 0;
       }
@@ -329,7 +329,7 @@ void draw_advanceRecordFrames(void)
     }
   }
   if (removed) {
-    ovc23_textAdlibNone();
+    bldrec_updateCursorColumns();
   }
   if (redraw) {
     constr_flushDirtyRects();
@@ -441,7 +441,7 @@ unsigned gameProcessKey(void)
     } else if (key == 0x3000) {         /* Alt-B */
       ovc41_buildingNotice(1);
     } else if (key == 0x3200) {         /* Alt-M */
-      ovc20_textLenLoc();
+      stshDumpCacheLists();
     }
   }
   return key;
@@ -743,7 +743,7 @@ void draw_pauseMenu(void)
   /* the halfling castle button */
   if (trianglesShown && MouseX >= 0x0A && MouseX <= 0x16 && MouseY >= 0x9E && MouseY <= 0xAA &&
       MouseMoved == 0) {
-    manage_textHalflingCastle();
+    manage_leaderMenu();
     return;
   }
   /* a compass arrow */
@@ -799,7 +799,7 @@ void draw_pauseMenu(void)
       if (row <= 4 && MenuItemEnabled[row] != MENU_DISABLED) {
         if (GMenuItem == row) {
           if (GOngoingBattle) {
-            ui_textDefineRegionCommand(row);
+            unit_defineRegionCommand(row);
             return;
           }
           MenuMode = 1;

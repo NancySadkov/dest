@@ -30,8 +30,8 @@
 #define MENU_DISABLED   '%'
 
 /* Type list / menu label `i` of GStrangeTable. */
-#define STRANGE_LIST(i)  FAR_T_AS(unsigned char, GStrangeTable[i])
-#define STRANGE_LABEL(i) FAR_T_AS(char, GStrangeTable[LABELS_FIRST + (i)])
+#define STRANGE_LIST(i)  ((unsigned char far *)GStrangeTable[i])
+#define STRANGE_LABEL(i) (GStrangeTable[LABELS_FIRST + (i)])
 
 /* An entity's owning leader (+0x1a). */
 #define ENT_PARTY(e) AGNT_FIELD(&(e)->base, entity, 3)
@@ -201,7 +201,7 @@ void bldng_selectBuildingType(unsigned char party)
     }
   }
   bldng_buildMenuEntries(selectors, labels, count, party);
-  choice = ovc28_compute2(labels, count,
+  choice = ui_chooseFromList(labels, count,
              stsprintf(prompt, "Building is now %s.  Select type of building.",
                        BuildingTypes[bldng_strangeChar(GLeaderSheets[party]->buildType[0])].name));
   if (choice != 0) {

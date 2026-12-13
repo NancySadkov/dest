@@ -91,7 +91,7 @@ void __cdecl16far land_info(byte tileOffset)
   uint16_t arg2Pair;
   uint16_t tableSeg;
   
-  gfxOfs = far_t_2410_78e4.ofs;
+  gfxOfs = FP_OFF(far_t_2410_78e4);
   attact_refreshAgentState();
   savedMenuItem = GMenuItem;
   outFlag = 0x0;
@@ -211,7 +211,7 @@ void __cdecl16far land_info(byte tileOffset)
       (*(uint8_t *)((uint8_t *)&(entries.seg))) = ssLo;
       entries.ofs = (uint16_t)stashOfs;
       (*(uint8_t *)((uint8_t *)&(entries.seg) + 1)) = ssHi;
-      ovc28_compute2(entries,1,hint,0,0);
+      ui_chooseFromList(entries,1,hint,0,0);
       itemCode = (char)stashOfs;
     }
     else if (tileIdx == 0xff) {
@@ -311,7 +311,7 @@ void __cdecl16far land_info(byte tileOffset)
         (*(uint8_t *)((uint8_t *)&(entries_00.seg))) = ssLo;
         entries_00.ofs = (uint16_t)stashOfs;
         (*(uint8_t *)((uint8_t *)&(entries_00.seg) + 1)) = ssHi;
-        ovc28_compute2(entries_00,menuCount + 1,hint_00,0,0);
+        ui_chooseFromList(entries_00,menuCount + 1,hint_00,0,0);
         itemCode = (char)stashOfs;
         goldPartyIndex = 0xff;
         if (itemCode != '\0') {
@@ -332,10 +332,10 @@ void __cdecl16far land_info(byte tileOffset)
           (*(uint8_t *)((uint8_t *)&(entries_01.seg))) = ssLo;
           entries_01.ofs = (uint16_t)stashOfs;
           (*(uint8_t *)((uint8_t *)&(entries_01.seg) + 1)) = ssHi;
-          ovc28_compute2(entries_01,2,hint_01,0,0);
+          ui_chooseFromList(entries_01,2,hint_01,0,0);
           itemCode = (char)stashOfs;
           if (itemCode == '\x01') {
-            ovc23_removeRecord(GTileRecords[tileIdx]);
+            bldrec_removeRecord(GTileRecords[tileIdx]);
           }
           again = '\x01';
         }
@@ -354,7 +354,7 @@ void __cdecl16far land_info(byte tileOffset)
     if (outFlag != 0x0) {
       constr_flushDirtyRects();
     }
-    ovc28_textHalflingCastle();
+    ui_drawLeaderPanel();
     ovc41_enterLeaderView();
   }
   return;
@@ -459,7 +459,7 @@ void __cdecl16far constrct_buildInfoText(int x,byte far *flag,int entityIdx,int 
     if (done == 0) {
       /* ---- pass 1: ownership only (leaves 1-3), decoded exactly ---- */
       /* Three image call sites in this function were the last to be closed: 0x18e4/0x18f2
-         (ovr_unit_buildingValue, the two %d values of the unitType == 2 arm) and 0x2780
+         (ovr_unit_sightRadius, the two %d values of the unitType == 2 arm) and 0x2780
          (ovr_ovc24_checkStrongholds, gated on flags2 bit 2).  Their overlay windows resolve
          through audit/overlay_slots.csv, which records the `int 3Fh` payload of each slot; the
          reasoning is repeated at each site. */
@@ -519,13 +519,13 @@ void __cdecl16far constrct_buildInfoText(int x,byte far *flag,int entityIdx,int 
       if (GUnits[unitIdx].unitType != 0xff) {
         /* The image pushes four words - GUnits[unitIdx].y, .x, .unitType, bldType - then
            `lcall 0x198,0x57` / `0x198,0x5c`.  Window 0x198 is segment 2363 here (see
-           audit/overlay_segments.csv), so these are ovc22_textPOPULATION (0x57) and
+           audit/overlay_segments.csv), so these are ovc22_buildingFoodOutput (0x57) and
            ovc22_seasonalIncome (0x5c); both take (bldType, partyIndex, agnt) and the caller packs
            x/y into the agnt parameter, the same idiom ovc22_createUnitRecords uses at 0x...:
            `(agnt_t far *)MK_FP(GUnits[i].y, GUnits[i].x)`.  The population comes back in AX
            ([bp-0x16], v16); the income is kept in DI by the image and has no reader in the
            recovered pass-2 preamble, so it is stored in incomeVal to preserve the call. */
-        v16 = (int)(uint16_t)ovc22_textPOPULATION(
+        v16 = (int)(uint16_t)ovc22_buildingFoodOutput(
                   bldType,GUnits[unitIdx].unitType,
                   (agnt_t far *)MK_FP(GUnits[unitIdx].y,GUnits[unitIdx].x));
         incomeVal = ovc22_seasonalIncome(
@@ -692,7 +692,7 @@ void __cdecl16far constrct_buildInfoText(int x,byte far *flag,int entityIdx,int 
            again for the n/s value; then `mov ax,di / neg ax`, so the first %d is -incomeVal
            (di is the ovc22_seasonalIncome result, written once at 0x0fe1 and zeroed at
            0x1005).  Window 0x1f8 resolves to 23B6 per audit/overlay_slots.csv: its slot 0x2a
-           is `int 3Fh` with payload 0000, i.e. 6616:0000 = unit_buildingValue(int
+           is `int 3Fh` with payload 0000, i.e. 6616:0000 = unit_sightRadius(int
            unitIndex) - one word of arguments, which is the only reachable candidate with that
            arity.  Turbo C evaluates the arguments right to left, so the doubled call is the
            first one in the image order. */
@@ -702,8 +702,8 @@ void __cdecl16far constrct_buildInfoText(int x,byte far *flag,int entityIdx,int 
                       (char far *)MK_FP((uint16_t)((uint32_t)bld->name >> 16),
                                         (uint16_t)bld->name)),
                   (uint16_t)-incomeVal,
-                  (uint16_t)unit_buildingValue(unitIdx),
-                  (uint16_t)(2 * unit_buildingValue(unitIdx)));
+                  (uint16_t)unit_sightRadius(unitIdx),
+                  (uint16_t)(2 * unit_sightRadius(unitIdx)));
         strcpy(outBuf,res);
       }
       else if (bld->unitType == 5) {
@@ -930,7 +930,7 @@ void __cdecl16far constrct_buildInfoText(int x,byte far *flag,int entityIdx,int 
       /* Show the list and dispatch the choice through the cs:0x2b3c table.  Cases 1/2/3/6/7 carry
          the action bodies (salvage value, repair, upgrade, new owner, information); 0 and 5 leave
          the routine. */
-      choice = (int)ovc28_compute2(list,(uint16_t)n,
+      choice = (int)ui_chooseFromList(list,(uint16_t)n,
                                        (char far *)MK_FP(_SS,(uint16_t)outBuf));
       switch (choice) {
       case 1:
@@ -954,10 +954,10 @@ void __cdecl16far constrct_buildInfoText(int x,byte far *flag,int entityIdx,int 
             res = fmVsprintf((char far *)"Get rid of %s permanently. Are you sure?",
                                  (uint16_t)bld->name);
             /* the second prompt variant has its own list call (image 0x2436) */
-            choice = (int)ovc28_compute2(&list[n],2,res);
+            choice = (int)ui_chooseFromList(&list[n],2,res);
           }
           if (res != (char far *)0) {
-            choice = (int)ovc28_compute2(&list[n],2,res);
+            choice = (int)ui_chooseFromList(&list[n],2,res);
           }
           if (choice != 1) {
             return;
@@ -1138,7 +1138,7 @@ void __cdecl16far constrct_payTrainCost(byte partyIndex,int entityIndex)
     trainCount = 0;
     for (scanIdx = 0; scanIdx < EntityCount; scanIdx = scanIdx + 1) {
       entSegTmp = (uint16_t)((ulong)Entities >> 0x10);
-      atCursor = ovc23_isCursorAt((Entities)[scanIdx].base.x,(Entities)[scanIdx].base.y,0);
+      atCursor = bldrec_isCursorCell((Entities)[scanIdx].base.x,(Entities)[scanIdx].base.y,0);
       if (((char)atCursor != '\0') &&
          (AgntGs[(uint)(Entities)[scanIdx].base.gindex].ai == '\0')) {
         trainCount = trainCount + 1;

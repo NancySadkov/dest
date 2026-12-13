@@ -1097,7 +1097,7 @@ void __cdecl16far ovc41_cannotSeeTerrainNotice(void)
   
   GBattleMode = '\x01' - (GBattleMode != '\0');
   GOngoingBattle = GBattleMode;
-  ovc28_blitButton();
+  ui_flashArenaButton();
   arenaRes = draw_textArena();
   if (arenaRes) {
     agnt_clear();
@@ -1439,7 +1439,7 @@ undefined1 __cdecl16far ovc41_textParalyzed(agnt_t far *source,agnt_t far *victi
 byte * __cdecl16far ovc41_textOnlyPlaceSingle(agnt_t far *agnt,int entityIndex)
 
 {
-  far_t curePtrs[4];
+  char far *curePtrs[4];
   agnt_t far *ent;
   uint8_t level;
   uint16_t healed;

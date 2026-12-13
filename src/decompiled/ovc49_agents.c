@@ -1212,7 +1212,7 @@ void __cdecl16far ovc49_drawAgents(void)
   (*(uint8_t *)((uint8_t *)&(dst_02.seg))) = type;
   dst_02.ofs = (uint16_t)&agentRect;
   (*(uint8_t *)((uint8_t *)&(dst_02.seg) + 1)) = ssHi;
-  ovc23_textBuildThfres01Lbm(dst_02);
+  bldrec_drawCursorRow(dst_02);
   _fmemset(MK_FP(_SS, &recPtr), 0, 4);
   for (agentIndex = 0; (int)agentIndex < (int)(uint)AgntCount; agentIndex = agentIndex + 1) {
     (&factionSeen)[Agnts[agentIndex].faction] = 0x1;
@@ -1854,7 +1854,7 @@ L_OVC49_8699_1e09_3CF7:
       ptrHi = (uint16_t)((ulong)Entities >> 0x10);
     } while ((((entity_t far *)Entities)[entScan].base.animFrame != '\0') ||
             (entY = ((entity_t far *)Entities)[entScan].base.y,
-            cursorRes = ovc23_isCursorAt(*(uint16_t *)((entity_t far *)Entities + entScan),entY,(char)entY)
+            cursorRes = bldrec_isCursorCell(*(uint16_t *)((entity_t far *)Entities + entScan),entY,(char)entY)
             , (char)cursorRes == '\0'));
     agentIndex = (uint)AgntCount;
     do {

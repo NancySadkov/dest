@@ -61,9 +61,9 @@ void save_rebuildAfterLoad(void)
   }
   for (i = 0xf8; i < GUnitCount; i++) {
     if (BuildingTypes[GUnits[i].bldType].flags & 3) {
-      ovc23_rebuildDirectionFlags(GUnits[i].x, GUnits[i].y);
-      ovc23_rebuildDirectionFlags(GUnits[i].x - 1, GUnits[i].y);
-      ovc23_rebuildDirectionFlags(GUnits[i].x, GUnits[i].y + 1);
+      bldrec_updateLinkFlags(GUnits[i].x, GUnits[i].y);
+      bldrec_updateLinkFlags(GUnits[i].x - 1, GUnits[i].y);
+      bldrec_updateLinkFlags(GUnits[i].x, GUnits[i].y + 1);
     }
   }
   attact_reportEngagements();
@@ -151,7 +151,7 @@ unsigned char stLoad(int handle)
   if (strcmp(header, SaveHeader) != 0) goto failed;
   drawTextAt("Load complete.", SCREEN_SEG);
   SaveAuto = 1;
-  ovc24_flagSharedCells();
+  ovc24_markEngagedEntities();
   save_rebuildAfterLoad();
   return 1;
 

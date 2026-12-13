@@ -1044,7 +1044,7 @@ void __cdecl16far getcache(bool updateFile)
     BldGfxRuin[0x52] = stsh_store(MK_FP((uint16_t)(char)rleSeg3,pfVar1));
     stgFreeTmp((stg_tmp_t far *)tg);
   }
-  stshStubifyCopy1to0(0x19);
+  bldGfxSpread3Rows(0x19);
   if (updateFile != false) {
     (*(uint16_t *)((uint8_t *)&(tg))) = grabLbmTR(172);
     asm { mov word ptr [(tg) + 2], dx };
@@ -1152,7 +1152,7 @@ void __cdecl16far getcache(bool updateFile)
     BldGfxRuin[100] = stsh_store(MK_FP((uint16_t)(char)rleSeg,pfVar1));
     stgFreeTmp((stg_tmp_t far *)tg);
   }
-  stshStubifyCopy1to0(0x1f);
+  bldGfxSpread3Rows(0x1f);
   if (updateFile == false) {
     stshStubifyBld(0x22);
     stshStubifyBld(0x25);
@@ -1300,8 +1300,8 @@ void __cdecl16far getcache(bool updateFile)
     BldGfxNormal[0x9a] = stsh_store(MK_FP((uint16_t)(char)rleSeg2,pfVar1));
     stgFreeTmp((stg_tmp_t far *)tg);
   }
-  stshStubifyCopy1to0(0x2e);
-  stshStubifyCopy1to0(0x31);
+  bldGfxSpread3Rows(0x2e);
+  bldGfxSpread3Rows(0x31);
   if (updateFile == false) {
     stshStubifyBld(0x34);
     stshStubifyBld(0x37);
@@ -1353,7 +1353,7 @@ void __cdecl16far getcache(bool updateFile)
     BldGfxRuin[0xb5] = stsh_store(MK_FP((uint16_t)(char)rleSeg3,pfVar1));
     stgFreeTmp((stg_tmp_t far *)tg);
   }
-  stshStubifyCopy1to0(0x3a);
+  bldGfxSpread3Rows(0x3a);
   if (updateFile != false) {
     (*(uint16_t *)((uint8_t *)&(tg))) = grabLbmTR(500);
     asm { mov word ptr [(tg) + 2], dx };
@@ -1609,7 +1609,7 @@ void __cdecl16far getcache(bool updateFile)
     stgFreeTmp((stg_tmp_t far *)tg);
   }
   for (cc = 0; (int)cc < 0x12; cc = cc + 1) {
-    stshStubifyFromSrc(cc + 0x43,cc + 0x55,(char)(cc + 0x55));
+    bldGfxCopyRow(cc + 0x43,cc + 0x55,(char)(cc + 0x55));
   }
   if (updateFile != false) {
     (*(uint16_t *)((uint8_t *)&(tg))) = grabLbmTR(11);
@@ -1665,7 +1665,7 @@ void __cdecl16far getcache(bool updateFile)
     (*(uint16_t *)((uint8_t *)&(tg) + 2)) = rleSeg;
   }
   rleSeg = BldGfxNormal[0x151].seg;
-  StubifyCopy1to0_alt(0x70);
+  bldGfxSpreadRow(0x70);
   if (updateFile == false) {
     BldGfxNormal[0x154] = far_from_u32((uint32_t)(func_0x0007ffe0(0x4c)));
   }
@@ -1678,7 +1678,7 @@ void __cdecl16far getcache(bool updateFile)
     BldGfxNormal[0x154].ofs = (uint16_t)stored;
   }
   rleSeg = BldGfxNormal[0x154].seg;
-  StubifyCopy1to0_alt(0x71);
+  bldGfxSpreadRow(0x71);
   if (updateFile == false) {
     BldGfxNormal[0x157] = far_from_u32((uint32_t)(func_0x0007ffe0(0x4c)));
   }
@@ -1691,7 +1691,7 @@ void __cdecl16far getcache(bool updateFile)
     BldGfxNormal[0x157].ofs = (uint16_t)stored;
   }
   rleSeg = BldGfxNormal[0x157].seg;
-  StubifyCopy1to0_alt(0x72);
+  bldGfxSpreadRow(0x72);
   if (updateFile == false) {
     for (cc = 0; (int)cc < 6; cc = cc + 1) {
       farPtr = func_0x0007ffe0(0x4c);
@@ -1804,7 +1804,7 @@ void __cdecl16far getcache(bool updateFile)
     BldGfxRuin[0x160] = stsh_store(MK_FP((uint16_t)(char)rleSeg,pfVar1));
     stgFreeTmp((stg_tmp_t far *)tg);
   }
-  stshStubifyCopy1to0(0x73);
+  bldGfxSpread3Rows(0x73);
   if (updateFile == false) {
     BldGfxNormal[0x163] = far_from_u32((uint32_t)(func_0x0007ffe0(0x4c)));
     BldGfxNormal[0x166] = far_from_u32((uint32_t)(func_0x0007ffe0(0x4c)));
@@ -1852,10 +1852,10 @@ void __cdecl16far getcache(bool updateFile)
     BldGfxRuin[0x169] = stsh_store(MK_FP((uint16_t)(char)rleSeg,pfVar1));
     stgFreeTmp((stg_tmp_t far *)tg);
   }
-  stshStubifyCopy1to0(0x76);
-  stubyBufSrcToDst(0x76,0x79,0x79);
-  stubyBufSrcToDst(0x73,0x7c,0x7c);
-  stubyBufSrcToDst(0x76,0x7f,0x7f);
+  bldGfxSpread3Rows(0x76);
+  bldGfxCopy3Rows(0x76,0x79,0x79);
+  bldGfxCopy3Rows(0x73,0x7c,0x7c);
+  bldGfxCopy3Rows(0x76,0x7f,0x7f);
   if (updateFile == false) {
     BldGfxNormal[0x186] = far_from_u32((uint32_t)(func_0x0007ffe0(0x4c)));
     BldGfxNormal[0x187] = far_from_u32((uint32_t)(func_0x0007ffe0(0x4c)));
@@ -2116,7 +2116,7 @@ void __cdecl16far getcache(bool updateFile)
     BldGfxRuin[0x199] = stsh_store(MK_FP((uint16_t)(char)rleSeg,pfVar1));
     stgFreeTmp((stg_tmp_t far *)tg);
   }
-  StubifyCopy1to0_alt(0x88);
+  bldGfxSpreadRow(0x88);
   BldFlags[0x198] = 0x1;
   BldFlags[0x199] = 0x1;
   BldFlags[0x19a] = 0x1;
@@ -2174,8 +2174,8 @@ void __cdecl16far getcache(bool updateFile)
     BldGfxRuin[0x1a2] = stsh_store(MK_FP((uint16_t)(char)rleSeg,pfVar1));
     stgFreeTmp((stg_tmp_t far *)tg);
   }
-  stshStubifyCopy1to0(0x89);
-  stubyBufSrcToDst(0x73,0x8c,0x8c);
+  bldGfxSpread3Rows(0x89);
+  bldGfxCopy3Rows(0x73,0x8c,0x8c);
   if (updateFile == false) {
     BldGfxNormal[0x1ae] = far_from_u32((uint32_t)(func_0x0007ffe0(0x4c)));
     BldGfxNormal[0x1b1] = far_from_u32((uint32_t)(func_0x0007ffe0(0x4c)));
@@ -2224,7 +2224,7 @@ void __cdecl16far getcache(bool updateFile)
     stgFreeTmp((stg_tmp_t far *)tg);
   }
   resId = 0x4c;
-  stshStubifyCopy1to0(0x8f);
+  bldGfxSpread3Rows(0x8f);
   cnt = 0x92;
   rleSeg = rleSeg2;
   if (updateFile != false) {
@@ -2506,7 +2506,7 @@ void __cdecl16far getcache(bool updateFile)
     BldGfxRuin[0x1ff] = stsh_store(MK_FP((uint16_t)(char)rleSeg,pfVar1));
     stgFreeTmp((stg_tmp_t far *)tg);
   }
-  stshStubifyCopy1to0(0xa8);
+  bldGfxSpread3Rows(0xa8);
   init_assets1(updateFile);
   init_assets2(updateFile);
   if (updateFile != false) {

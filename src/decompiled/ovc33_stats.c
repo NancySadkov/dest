@@ -411,7 +411,7 @@ void __cdecl16far drawAgntStats(agnt_t far *agnt,far_t cmap,uint16_t arg3)
   uint slotProbe;          /* result of stats_isCursorUnitAtRest(agnt->owner) */
   int *namePairPtr;        /* (low, high) pair at shortName[3]*0x94 */
   uint16_t *strRef;
-  int attrInt;             /* textAttr widened, passed to ovr_manage_compute1 */
+  int attrInt;             /* textAttr widened, passed to ovr_manage_ordinalSuffix */
   int growthValue;         /* result of ovr_ovc41_growthForLevel */
   far_t *text_00;
   uint8_t *fontDataOfs;     /* the font data's offset half (0x2627a) */
@@ -613,7 +613,7 @@ void __cdecl16far drawAgntStats(agnt_t far *agnt,far_t cmap,uint16_t arg3)
       colourA = 0xde;
       fontOfs = Font02.ofs;
       value = stats_compute2(agnt);
-      textPtr = manage_compute1((uint)value,0);
+      textPtr = manage_ordinalSuffix((uint)value,0);
       fontSegLow = SUB21(textPtr,0);
       nameOfs = fontDataOfs;
       statValue = stats_compute2(agnt);
@@ -628,7 +628,7 @@ void __cdecl16far drawAgntStats(agnt_t far *agnt,far_t cmap,uint16_t arg3)
       textAttr = stats_compute1(agnt);
       attrInt = (int)textAttr;
       value = stats_compute2(agnt);
-      textPtr = manage_compute1((uint)value,attrInt);
+      textPtr = manage_ordinalSuffix((uint)value,attrInt);
       fontSegHigh = SUB21(fontDataOfs,0);
       fontSegLow = SUB21(textPtr,0);
       statValue = stats_compute2(agnt);
@@ -641,10 +641,10 @@ void __cdecl16far drawAgntStats(agnt_t far *agnt,far_t cmap,uint16_t arg3)
      (*(char *)((int)&(((entity_t *)agnt->entity)->base).entity + 3) == -1)) {
     slotProbe = (uint)(byte)((agntG_t far *)agnt->gdata)->shortName[2];
     nameOfs = (uint8_t *)((char *)0x26510);
-    blitLabel((char *)((far_t *)GAlignmentsNames + slotProbe)->ofs,
+    blitLabel((char *)FP_OFF(GAlignmentsNames[slotProbe]),
                   (uint8_t *)
                   CONCAT22(Font02.ofs,
-                           (uint8_t *)*(uint16_t near *)((int)&GAlignmentsNames[0].seg + slotProbe * 4)),
+                           (uint8_t *)*(uint16_t near *)(((int)&GAlignmentsNames[0] + 2) + slotProbe * 4)),
                   Font02.seg,0xde,(char)Font02.seg,0xde,0xe0);
   }
   else {
@@ -652,10 +652,10 @@ void __cdecl16far drawAgntStats(agnt_t far *agnt,far_t cmap,uint16_t arg3)
              ((uint)*(byte *)((int)&(((entity_t *)agnt->entity)->base).entity + 3) << 2);
     slotProbe = (uint)*(byte *)((int)entPtr + 0x33);
     nameOfs = (uint8_t *)((char *)0x26510);
-    blitLabel((char *)((far_t *)GAlignmentsNames + slotProbe)->ofs,
+    blitLabel((char *)FP_OFF(GAlignmentsNames[slotProbe]),
                   (uint8_t *)
                   CONCAT22(Font02.ofs,
-                           (uint8_t *)*(uint16_t near *)((int)&GAlignmentsNames[0].seg + slotProbe * 4)),
+                           (uint8_t *)*(uint16_t near *)(((int)&GAlignmentsNames[0] + 2) + slotProbe * 4)),
                   Font02.seg,0xde,(char)Font02.seg,0xde,0xe0);
   }
   TextBlitY = 0x2f;
@@ -1029,7 +1029,7 @@ void __cdecl16far stats_setAgentBase(byte agntIndex)
   
   entityIndex = Agnts[agntIndex].owner;
   agntData = AGNT_WORD(&Agnts[agntIndex], gdata, 0);
-  newX = ovc23_compute2(GfxRndSeed,GfxRndSeed2);
+  newX = bldrec_nearestDryColumn(GfxRndSeed,GfxRndSeed2);
   (Entities)[entityIndex].base.x = newX;
   (Entities)[entityIndex].base.y = GfxRndSeed2;
   (Entities)[entityIndex].base.targetX =
@@ -1072,7 +1072,7 @@ void __cdecl16far stats_calledAwayNotice(byte agntIndex)
   
   entityIndex = Agnts[agntIndex].owner;
   agntData = AGNT_WORD(&Agnts[agntIndex], gdata, 0);
-  foundX = ovc23_compute2(GfxRndSeed,GfxRndSeed2);
+  foundX = bldrec_nearestDryColumn(GfxRndSeed,GfxRndSeed2);
   (Entities)[entityIndex].base.x = foundX;
   (Entities)[entityIndex].base.y = GfxRndSeed2;
   (Entities)[entityIndex].base.targetX =
@@ -1311,7 +1311,7 @@ L_stats_6386_1c9f_1E1D:
     slotHi = (undefined1)(aligned >> 8);
     aligned = alignUp4(GfxRndSeed);
     if (CONCAT11(slotHi,slotLo) == aligned) {
-      ovc39_textHalflingCastle(AGNT_FIELD(Agnts[agntIndex].entity, base.entity, 3));
+      ovc39_showAdvisorReport(AGNT_FIELD(Agnts[agntIndex].entity, base.entity, 3));
     }
   }
 L_stats_6386_1c9f_1ECD:
@@ -1498,7 +1498,7 @@ switchD_6000_58bf_caseD_5:
             slotHi = (undefined1)(aligned >> 8);
             aligned = alignUp4(GfxRndSeed);
             if (CONCAT11(slotHi,slotLo) == aligned) {
-              ovc39_textHalflingCastle(AGNT_FIELD(Agnts[agntIndex].entity, base.entity, 3));
+              ovc39_showAdvisorReport(AGNT_FIELD(Agnts[agntIndex].entity, base.entity, 3));
             }
           }
         }
@@ -1618,7 +1618,7 @@ void __cdecl16far stats_openCastlePanel(void)
   vgaSetPalette8bit(&palette,0);
   blitRect((brect_t *)&dst,0);
   TextBlitDstSeg = 0xa000;
-  ovc28_textHalflingCastle();
+  ui_drawLeaderPanel();
   for (menuIndex = 0; menuIndex < 5; menuIndex = menuIndex + 1) {
     draw_menuRowPanel(menuIndex);
     draw_menuRowBar(menuIndex,0xa000);

@@ -909,7 +909,7 @@ void init_resetGameState(void)
   init_generateMap();
   clearSquareRecords();
   clearEntities();
-  ovc24_flagSharedCells();
+  ovc24_markEngagedEntities();
   GfxRndSeed = 0x48;
   GfxRndSeed2 = 0x1E;
   SaveAuto = 1;
@@ -1222,7 +1222,7 @@ void init_rebuildAllDirectionFlags(void)
   for (x = 0; x < MAP_COLS; x++) {
     for (y = 0; y < MAP_ROWS; y++) {
       for (dir = 0; dir < 4; dir++) {
-        if ((unsigned char)ovc23_neighbourAllowsDir(x, y, dir)) {
+        if ((unsigned char)bldrec_linksInDir(x, y, dir)) {
           GMapFlags[y][x] |= MAPF_EXIT(dir);
         }
       }
@@ -1326,7 +1326,7 @@ void copyProtectionCheck(void)
     blitText("Enter the first word.", FAR_PTR(byte, Font03), 0xDE, 8);
     answer = NULL;
     buf = stshAlloc(2);
-    buf[0] = FAR_PTR(char, CPKeys[code])[0];
+    buf[0] = CPKeys[code][0];
     buf[1] = '\0';
     answer = uiReadString(NULL, 6, buf);
     init_normalizeName(answer);
@@ -1336,7 +1336,7 @@ void copyProtectionCheck(void)
       }
       stExit(0);
     }
-    if (answer != NULL && (_fstricmp(answer, FAR_PTR(char, CPKeys[code])) & 0) == 0) {
+    if (answer != NULL && (_fstricmp(answer, CPKeys[code]) & 0) == 0) {
       stshFree(answer);
       break;
     }

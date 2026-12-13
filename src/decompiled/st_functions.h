@@ -4,7 +4,7 @@
 /* Ghidra's spelling of the compiler's long-arithmetic helpers (rtc.c).  Every call site still
    using these is unrewritten decompiler output and must become a plain C operator. */
 
-int __cdecl16far constr_sampleCorner(uint16_t dx,int dy,int *cell,uint16_t arg4,uint16_t arg5);
+int constr_sampleCorner(int dx, int dy, int far *cell);
 uint __cdecl16far constr_checkPlacement(int x,int y);
 
 void switchD_6000_3cd8__caseD_0_3(void);

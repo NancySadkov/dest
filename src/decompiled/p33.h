@@ -9,7 +9,7 @@ void __cdecl16far stats_drawPortrait(agntG_t far *gdata,byte portraitIndex,int p
 char * __cdecl16far agntCopyNthField(uint8_t filed_index,char *dst,char *src);
 char * __cdecl16far agntGetWeaponName(char *dst,uint8_t atype,bool magical,uint8_t field_index,int32_t agent);
 far_t * __cdecl16far stats_textRingProt(char *dst,uint16_t src,uint16_t term,far_t ringValue);
-char __cdecl16far stats_compute4(agnt_t far *agnt,uint16_t arg2);
+char __cdecl16far stats_compute4(agnt_t far *agnt);
 char * __cdecl16far stats_formatThousands(char *text,uint32_t value);
 void __cdecl16far drawAgntStats(agnt_t far *agnt,far_t cmap,uint16_t arg3);
 char * __cdecl16far stats_readyStatusText(byte agntIndex,char *text);
@@ -25,5 +25,5 @@ void __cdecl16far stats_openAgentDetail(int agntIndex);
 byte __cdecl16far stats_agentActionMenu(byte agntIndex,byte gfxIndex,int16_t x,int16_t y,brect_t *rect,uint16_t type);
 bool __cdecl16far stats_selectAgentAt(uint16_t x,uint16_t y);
 void __cdecl16far stats_openCastlePanel(void);
-void __cdecl16far drawString(char *text,uint16_t widths,uint16_t arg3);
+void drawString(char far *text);
 #endif

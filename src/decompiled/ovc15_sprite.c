@@ -66,6 +66,8 @@ typedef struct {
    row below the frames. */
 spr_t far *stshRleAnims(uint8_t far *pic, anm_t far *anms, unsigned nanims)
 {
+  unsigned marks;
+  unsigned i;
   unsigned sx;
   unsigned sy;
   unsigned ex;
@@ -81,8 +83,6 @@ spr_t far *stshRleAnims(uint8_t far *pic, anm_t far *anms, unsigned nanims)
   frm_t far *frm;
   frm_t far * far *link;
   spr_t far *spr;
-  unsigned i;
-  unsigned marks;
 
   if (StshSprIndex < MAX_SPRITE_SETS) {
     spr = mkp(StshSprites + StshSprIndex++);
@@ -90,7 +90,10 @@ spr_t far *stshRleAnims(uint8_t far *pic, anm_t far *anms, unsigned nanims)
     stExit(0x36);
   }
   _fsetmem(spr, sizeof(spr_t), 0);
-  for (i = 0; i < nanims && anms[i].nframes != 0; i++) {
+  for (i = 0; i < nanims; i++) {
+    if (!anms[i].nframes) {
+      break;
+    }
     id = anms[i].frmid;
     link = &spr->frames[id];
     spr->anms[id] = &anms[i];
@@ -129,6 +132,7 @@ spr_t far *stshRleAnims(uint8_t far *pic, anm_t far *anms, unsigned nanims)
           }
           firstStep = &frm->ow;
         } else {
+          marks = 0;
           for (x = sx; pic[x + markRow] != FRAME_MARK; x++) {
             if (ex + markRow < x) {
               stExit(9);
@@ -278,8 +282,8 @@ void agnt_clear(void)
 /* Fill the column of the agent grid that holds arena x `x` with 0xff. */
 void ovc15_fillGridColumn(unsigned x)
 {
-  register unsigned row;
-  register unsigned col;
+  unsigned row;
+  unsigned col;
 
   col = x >> 1;
   if (col < GRID_COLS) {
@@ -361,7 +365,7 @@ void ovc15_refreshAgentGrid(void)
     }
   }
   for (i = 0; i < AgntCount; i++) {
-    if (Agnts[i].visited == 0) {
+    if (!Agnts[i].visited) {
       ovc41_removeAgent(i--, 0);
     }
   }
@@ -406,7 +410,7 @@ void ovc15_removeEntity(unsigned index)
     }
   }
   EntityCount--;
-  if (ai == 0 && (x != 0 || y != 0)) {
+  if (!ai && (x != 0 || y != 0)) {
     attact_updateSquareCount(x, y, party, 0);
   }
   attact_reportEngagements();
@@ -424,7 +428,7 @@ bool ovc15_findEntityAt(int x, unsigned y)
   for (i = 0; i < EntityCount; i++) {
     if ((ENT_ORDERS(&Entities[i].base) & ENTO_STAY) && Entities[i].base.targetY == y &&
         alignUp4(Entities[i].base.targetX) == x && ENT_PARTY(&Entities[i].base) != 0xff &&
-        GLeaderSheets[ENT_PARTY(&Entities[i].base)]->faction == 0) {
+        !GLeaderSheets[ENT_PARTY(&Entities[i].base)]->faction) {
       return 1;
     }
   }
@@ -483,7 +487,7 @@ entity_t far *ovc15_spawnEntity(unsigned x, unsigned y, unsigned destX, unsigned
     ENT_HP(&Entities[EntityCount].base) = hp;
     ENT_HP_MAX(&Entities[EntityCount].base) = hp;
   }
-  if (AgntGs[gindex].ai == 0) {
+  if (!AgntGs[gindex].ai) {
     if (!ovc15_findEntityAt(destX, destY)) {
       ENT_ORDERS(&Entities[EntityCount].base) = ENTO_STAY;
     }
@@ -564,7 +568,11 @@ void ovc15_spawnAgentFromUnit(int index, uint8_t gindex, char party)
       Agnts[i].gdata = &AgntGs[ent->gindex];
       Agnts[i].strength = ENT_HP(ent);
       Agnts[i].strengthMax = ENT_HP_MAX(ent);
-      alt = (ENT_FLAGS(ent) & ENTFL_ALT_SPRITES) ? 1 : 0;
+      if (ENT_FLAGS(ent) & ENTFL_ALT_SPRITES) {
+        alt = 1;
+      } else {
+        alt = 0;
+      }
       if (ent->level >= 10) {
         Agnts[i].frames = (far_t far *)Agnts[i].gdata->sprs[alt * 3 + 2];
       } else if (ent->level >= 4) {
@@ -609,18 +617,17 @@ void ovc15_splitEntity(int index)
   remaining = Entities[EntityCount].base.animFrame;
   newIndex = EntityCount++;
   attact_reportEngagements();
-  if (!AgntFlag1) {
-    return;
-  }
-  toggle = 0;
-  for (i = 0; i < AgntCount && remaining != 0; i++) {
-    if (Agnts[i].owner == index) {
-      if (!toggle) {
-        Agnts[i].owner = newIndex;
-        Agnts[i].entity = &Entities[newIndex];
-        remaining--;
+  if (AgntFlag1) {
+    toggle = 0;
+    for (i = 0; i < AgntCount && remaining != 0; i++) {
+      if (Agnts[i].owner == index) {
+        if (!toggle) {
+          Agnts[i].owner = newIndex;
+          Agnts[i].entity = &Entities[newIndex];
+          remaining--;
+        }
+        toggle = !toggle;
       }
-      toggle = !toggle;
     }
   }
 }
@@ -727,7 +734,7 @@ bool ovc15_ownsFullRow(uint8_t index)
   if (right < left) {
     stExit(0x25);
   }
-  if (a->animVariant == 0) {
+  if (!a->animVariant) {
     for (x = left; x <= right; x++) {
       if (index + 1 != AgntArrayA[row][x]) {
         return 0;
@@ -819,7 +826,7 @@ bool ovc15_tryRandomMove(agnt_t far *a, int side, bool keepPos, bool randomY)
     dir = 1;
   }
   ovc49_body1(a);
-  while ((a->animVariant == 0 && ovc49_compute1(a->x)) || ovc49_findFreeCell(a)) {
+  while ((!a->animVariant && ovc49_compute1(a->x)) || ovc49_findFreeCell(a)) {
     if (dir < 0) {
       if (a->x == 0) {
         a->x = ARENA_MAX_X;
@@ -877,9 +884,9 @@ bool ovc15_addEntityAgent(int owner, int side, bool randomY)
 
   if (AgntFlag1) {
     for (i = 0; i < AgntCount; i++) {
-      if (Agnts[i].visited == 0 && Agnts[i].owner == owner && !(Agnts[i].flags & 0xae4)) {
+      if (!Agnts[i].visited && Agnts[i].owner == owner && !(Agnts[i].flags & 0xae4)) {
         Agnts[i].visited = 1;
-        if ((Agnts[i].animVariant != 0 || !ovc49_compute1(Agnts[i].x)) &&
+        if ((Agnts[i].animVariant || !ovc49_compute1(Agnts[i].x)) &&
             ovc15_ownsFullRow(i)) {
           return 1;
         }
@@ -904,7 +911,11 @@ bool ovc15_addEntityAgent(int owner, int side, bool randomY)
   }
   a.strengthMax = ENT_HP_MAX(ent);
   a.strength = ENT_HP(ent);
-  alt = (ENT_FLAGS(ent) & ENTFL_ALT_SPRITES) ? 1 : 0;
+  if (ENT_FLAGS(ent) & ENTFL_ALT_SPRITES) {
+    alt = 1;
+  } else {
+    alt = 0;
+  }
   if (ent->level >= 10) {
     a.frames = (far_t far *)a.gdata->sprs[alt * 3 + 2];
   } else if (ent->level >= 4) {
@@ -1077,7 +1088,10 @@ bool ovc15_cellWindowFlagged(void)
   for (k = 0; k < 4; k++) {
     flags |= GMapFlags[GfxRndSeed2][x + k - 2] & 0x3000;
   }
-  return flags == 0x3000;
+  if (flags == 0x3000) {
+    return 1;
+  }
+  return 0;
 }
 
 
@@ -1233,7 +1247,7 @@ unsigned ovc15_pickBusyLeaderEntity(void)
   bestEnemy = 0;
   enemyLeader = 0xff;
   for (leader = 0; leader < GLeaderCount; leader++) {
-    if (GLeaderSheets[leader]->faction == 0 && GLeaderSheets[leader]->unitCount > bestOwn) {
+    if (!GLeaderSheets[leader]->faction && GLeaderSheets[leader]->unitCount > bestOwn) {
       ownLeader = leader;
       bestOwn = GLeaderSheets[leader]->unitCount;
     }
@@ -1247,7 +1261,7 @@ unsigned ovc15_pickBusyLeaderEntity(void)
     i = start;
     do {
       if (ENT_PARTY(&Entities[i].base) == enemyLeader &&
-          !ovc23_isCursorAt(Entities[i].base.x, Entities[i].base.y)) {
+          !bldrec_isCursorCell(Entities[i].base.x, Entities[i].base.y)) {
         return i;
       }
       if (++i >= EntityCount) {
@@ -1260,7 +1274,7 @@ unsigned ovc15_pickBusyLeaderEntity(void)
     i = start;
     do {
       if (ENT_PARTY(&Entities[i].base) == ownLeader &&
-          !ovc23_isCursorAt(Entities[i].base.x, Entities[i].base.y) &&
+          !bldrec_isCursorCell(Entities[i].base.x, Entities[i].base.y) &&
           (ENT_ORDERS(&Entities[i].base) & ENTO_HELD) == 0) {
         return i;
       }

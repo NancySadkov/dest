@@ -292,7 +292,7 @@ unsigned char ovc40_showBackdropScreen(char backdrop, char far *name, char far *
   }
 
   ovc40_flushInput();
-  ovr_miceButton0PressStates_entry();
+  init2_clearButtonLatches();
   tick = BIOS_TICKS;
   if (backdrop == BACKDROP_YOU_LOSE) {
     if (inputUpdate(0xB4) >= 2) {
@@ -392,7 +392,7 @@ done:
   if (!GameRunning) {
     ovc40_loadSeasonPalette(1);
   }
-  ovc28_textHalflingCastle();
+  ui_drawLeaderPanel();
   ovc41_closeMenu();
   miceBlitRect(&BlitRects[1]);
   return result;

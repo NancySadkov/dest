@@ -30,7 +30,7 @@ void __cdecl16far stshInitTxtFiles(char grab)
     }
     else {
       entryBase = &stk_ff74;
-      pfVar1 = stshStoreFile_2(*(far_t far **)(entryBase + (uint)i * 4),
+      pfVar1 = stshStoreDosFile(*(far_t far **)(entryBase + (uint)i * 4),
                                    (char *)(ulong)ptrList[(uint)i * 2],
                                    (uint16_t)stkEntry);
       *(int *)((uint)i * 4 + -0x6c6e) = (int)entryBase;
@@ -196,18 +196,18 @@ void __cdecl16far init_assets2(bool grab)
   else {
     stshAllocBldStubs2(218);
   }
-  stshStubifyCopy1to0(0xda);
-  stshStubifyCopy1to0(0xdd);
-  stshStubifyCopy1to0(0xe0);
+  bldGfxSpread3Rows(0xda);
+  bldGfxSpread3Rows(0xdd);
+  bldGfxSpread3Rows(0xe0);
   if (grab) {
     grabBldLbm2(227,511,512,0);
   }
   else {
     stshAllocBldStubs2(227);
   }
-  stshStubifyCopy1to0(0xe3);
-  stshStubifyCopy1to0(0xe6);
-  stshStubifyCopy1to0(0xe9);
+  bldGfxSpread3Rows(0xe3);
+  bldGfxSpread3Rows(0xe6);
+  bldGfxSpread3Rows(0xe9);
   if (grab) {
     lbmTmp = grabLbmTR(527);
     lbmFar = (stg_tmp_t *)CONCAT22(storeSeg,lbmTmp);
@@ -268,7 +268,7 @@ void __cdecl16far init_assets2(bool grab)
   if (grab) {
     stgFreeTmp(lbmFar);
   }
-  stshStubifyCopy1to0(0xec);
+  bldGfxSpread3Rows(0xec);
   if (grab) {
     lbmTmp = grabLbmTR(529);
     asm { mov storeSeg,dx };
@@ -343,9 +343,9 @@ void __cdecl16far init_assets2(bool grab)
     segArg = (uint16_t)((int)&BuildingTypes[0x9f].income + 1);
     BldGfxNormal[0x2ce].seg = rleSeg;
   }
-  stshStubifyCopy1to0(0xef);
-  stshStubifyCopy1to0(0xf2);
-  stshStubifyCopy1to0(0xf5);
+  bldGfxSpread3Rows(0xef);
+  bldGfxSpread3Rows(0xf2);
+  bldGfxSpread3Rows(0xf5);
   for (i = 0; i < 3; i = i + 1) {
     BldGfxNormal[i].seg = 0;
     ((far_t far *)BldGfxNormal + i)->ofs = 0;
@@ -366,14 +366,14 @@ void __cdecl16far init_assets2(bool grab)
     GMenuGfxSeg =(uint16_t)( tmpSeg);
     stgFreeTmp(lbmTmp);
     lbmTmp = grabLbmTR(14);
-    SpecialColors[0] = *(uint8_t near *)((int)&GStrangeTable[0x12].ofs + 1 + (lbmTmp->aptr).ofs);
+    SpecialColors[0] = *(uint8_t near *)((int)&GStrangeTable[0x12] + 1 + (lbmTmp->aptr).ofs);
     SpecialColors[1] = ((char *)0x2b021)[(lbmTmp->aptr).ofs];
     SpecialColors[2] = ((char *)0x2b516)[(lbmTmp->aptr).ofs];
     SpecialColors[3] =
          ((char *)0x29fcf)
          [(lbmTmp->aptr).ofs];
     SpecialColors[4] = ((char *)0x2b01f)[(lbmTmp->aptr).ofs];
-    SpecialColors[5] = *(uint8_t near *)((int)&GStrangeTable[0x12].seg + 1 + (lbmTmp->aptr).ofs);
+    SpecialColors[5] = *(uint8_t near *)(((int)&GStrangeTable[0x12] + 2) + 1 + (lbmTmp->aptr).ofs);
     SpecialColors[6] = *(uint8_t *)((int)(uint16_t *)&youlose1Cut1Seg + (lbmTmp->aptr).ofs);
     SpecialColors[7] = *(uint8_t *)((lbmTmp->aptr).ofs + 0x936e);
     segArg2 = (uint8_t *)((char *)0x26510);
@@ -440,7 +440,7 @@ void __cdecl16far init_assets2(bool grab)
          (uint16_t)
          stshWrite((uint32_t *)lbmTmp,ZEXT24(diArg) << 0x10);
     /* stshWrite (4B0A:0F95) returns a far pointer in DX:AX - it ends with
-       `push [bp+0xc] / push [bp+0xa] / call stshAlloc_2 / pop bp / retf`, so the segment half
+       `push [bp+0xc] / push [bp+0xa] / call stshNewRecord / pop bp / retf`, so the segment half
        comes back in DX.  `ovr_stshWrite` is an unprototyped `undefined` wrapper, so only AX
        survives the call; the recovered code then took the segment from a stack local that this
        call never set.  Measured: the handle handed to ovr_stshLoadGfx became segment 0x0004,
@@ -1608,10 +1608,10 @@ void __cdecl16far init_assets2(bool grab)
   stshInitSprites(grab);
   stshInitTxtFiles(grab);
   if (grab) {
-    sky06FliOfs = stshStoreFile_2((far_t far *)(char *)StshNames[0x19f],
+    sky06FliOfs = stshStoreDosFile((far_t far *)(char *)StshNames[0x19f],
                                       (char *)(ulong)(*(uint16_t *)((uint8_t *)&(StshNames[0x19f]) + 2)),(uint16_t)diArg);
     sky06FliSeg = (uint16_t)(segArg);
-    l9Cut4Ofs = stshStoreFile_2((far_t far *)(char *)(dgroupStrings_82B4 + 0x163),(char *)0x2410,(uint16_t)diArg);
+    l9Cut4Ofs = stshStoreDosFile((far_t far *)(char *)(dgroupStrings_82B4 + 0x163),(char *)0x2410,(uint16_t)diArg);
     l9Cut4Seg = (uint16_t)(segArg);
     lbmTmp = grabLbm(417,0,0);
     tmpSeg = (uint16_t)(segArg);
@@ -1668,7 +1668,7 @@ void __cdecl16far init_assets2(bool grab)
     cred03Cut2Ofs = stshStoreFile((uint8_t *)pfVar2,(char)tmpSeg);
     cred03Cut2Seg = (uint16_t)(tmpSeg);
     stgFreeTmp(lbmTmp);
-    cred03Cut3Ofs = stshStoreFile_2((far_t far *)(char *)(dgroupStrings_82B4 + 0x16E),(char *)0x2410,(uint16_t)diArg);
+    cred03Cut3Ofs = stshStoreDosFile((far_t far *)(char *)(dgroupStrings_82B4 + 0x16E),(char *)0x2410,(uint16_t)diArg);
     cred03Cut3Seg = (uint16_t)(tmpSeg);
   }
   else {

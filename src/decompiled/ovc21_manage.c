@@ -1,1196 +1,805 @@
 /*
- * ovc21_manage.c - recovered from STRONG.EXE
- * memory block: OVC21_manage.c
- * range: 4d05:0000 - 4d05:381f
- * functions: 43
+ * ovc21_manage.c - leaders: character generation, the leader's stat panel, the settlement
+ * screen with its census / property reports, and the map highlights they drive.
+ * original: 4d05:0000 - 4d05:3466 (34 functions)
+ *
+ * A leader is a char_sheet_t in GLeaderSheets[].  The stat panel and every dialog here are
+ * drawn in the "talk window" (talkwin9 cuts) to the right of the map.
  */
 #include "recovered.h"
+
+/* Classes (char_sheet_t.cls); 4..6 are the demi-humans with a level limit. */
+#define CLASS_DWARF     4
+#define CLASS_ELF       5
+#define CLASS_HALFLING  6
+#define NO_CLASS        0xFF
+
+/* char_sheet_t.statMask: which parts of the sheet are filled in (and drawn). */
+#define SHEET_CLASS     0x01
+#define SHEET_NAME      0x02
+#define SHEET_ALIGNMENT 0x04
+#define SHEET_LEVEL     0x08
+#define SHEET_HP        0x10
+#define SHEET_STATS     0x20
+#define SHEET_LEADER    0x40    /* a placed leader: also show the economy */
+
+/* char_sheet_t.flags5d */
+#define LEADER_NO_AUTOBUILD 0x02
+
+#define STAT_INT        1
+#define STAT_DEX        3
+#define STAT_CON        4
+#define STAT_MAX        18
+
+#define NO_LEADER       0xFF
+#define ALL_LEADERS     0xFF
+#define MAX_LEADERS     80
+#define FIRST_BUILDING_UNIT 0xF8    /* GUnits[] below this are not buildings */
+#define STRUCTURE_KINDS 30          /* GStructures[] */
+#define SHOW_DAMAGED    0xFE        /* structType: damaged buildings; band: all units */
+#define MENU_CANCELLED  0xFE        /* ovc28_choosePagedEntry: Esc */
+
+#define FONT02          (*(void far * far *)&Font02)
+#define FAR_PTR_AT(v)   (*(void far * far *)&(v))
+#define STAT_LABELS     GStatsLabels
+#define ALIGN_NAMES     GAlignmentsNames
+#define CLASS_NAMES     GUnitDescriptions
+/* GPlayerTitles as [titleIndex - 1][gender]: "Baron ", "Baroness ", ... */
+/* the victory messages, by alignment */
+#define VICTORY_TEXTS   AlignmentVictories
+#define TITLE_NAMES     ((char far * (far *)[2])GPlayerTitles)
+#define STRUCTURE_NAME(i) (GStructures[i].name)
+/* expThresholds as one row of 37 level thresholds per class. */
+#define EXP_BY_CLASS    ((uint32_t (far *)[37])expThresholds)
+#define TIMER_SEED      (*(unsigned long far *)&TimerSeed)
+#define BIOS_TICKS      (**(unsigned long far * far *)&BDA_DailyTimeCounter)
+/* GPopulationLo/Hi hold one long: the common fund shown on the stat panel. */
+#define COMMON_FUND     (*(long far *)&GPopulationLo)
+/* +0x1a of an entity record: the owning leader. */
+#define ENT_PARTY(e)    AGNT_FIELD(e, entity, 3)
 
 
 /* 4d05:0000 */
 
-/* Builds MenuItemEnabled: partySlot -> leader index for the active leaders, 0xff elsewhere. */
-
-void __cdecl16far manage_mapPartySlots(void)
-
+/* Builds MenuItemEnabled: party slot -> leader index for the active leaders, 0xff elsewhere. */
+void manage_mapPartySlots(void)
 {
-  int slot;                 /* 0 .. 5, the party slot being cleared */
-  int leaderIdx;            /* 0 .. GLeaderCount, the leader being placed */
-  
-  for (slot = 0; slot < 5; slot = slot + 1) {
-    ((uint8_t *)MenuItemEnabled)[slot] = 0xff;
+  int slot;
+  int i;
+
+  for (slot = 0; slot <= 4; slot++) {
+    MenuItemEnabled[slot] = 0xff;
   }
-  for (leaderIdx = 0; leaderIdx < (int)(uint)GLeaderCount; leaderIdx = leaderIdx + 1) {
-    if (((GLeaderSheets[leaderIdx])->active != '\0') &&
-       ((GLeaderSheets[leaderIdx])->partySlot != -1)) {
-      ((uint8_t *)MenuItemEnabled)[(GLeaderSheets[leaderIdx])->partySlot] =
-           (uint8_t)leaderIdx;
+  for (i = 0; i < GLeaderCount; i++) {
+    if (GLeaderSheets[i]->active && GLeaderSheets[i]->partySlot != 0xff) {
+      MenuItemEnabled[GLeaderSheets[i]->partySlot] = i;
     }
   }
-  return;
 }
-
 
 
 /* 4d05:0081 */
 
-/* Opens the talk window: sets ScreenMode, installs the talkwin9 palette, fills the panel and blits
-   the three window cuts. */
-
-void __cdecl16far manage_openTalkWindow(void)
-
+/* Opens the talk window: installs the talkwin9 palette, clears the panel and blits the three
+   window cuts. */
+void manage_openTalkWindow(void)
 {
-  uint16_t dxVal;         /* the value the image carries in DX */
-  far_t gfx;
-  far_t gfx_00;
-  far_t gfx_01;
-  far_t handle;
-  uint8_t palette;
-  stg_tmp_t *palRec;
-  
+  unsigned char palette[768];
+  void far *gfx;
+
   mapViewActive = 0xff;
   ScreenMode = 1;
-  handle.seg = talkwin9Cut5Seg;
-  handle.ofs = talkwin9Cut5Ofs;
-  palRec = stshLoadGfx(handle);
-  calcSeasonPalette(palRec->cmap,dxVal,&palette,_SS,0,0);
-  driver_fillRect(0xc,7,0xde,0x96,0xec,0xa000,0,0,0,0,0);
-  vgaSetPalette8bit(&palette,0);
-  gfx.seg = talkwin9Cut1Seg;
-  gfx.ofs = talkwin9Cut1Ofs;
-  blitGfxRect(gfx,0,0,(brect_t *)(BlitRects + 1),0x10,true,0,0,0,0,0,0);
-  gfx_00.seg = talkwin9Cut2Seg;
-  gfx_00.ofs = talkwin9Cut2Ofs;
-  blitGfxRect(gfx_00,0,0,(brect_t *)(BlitRects + 1),0x10,true,0,0,0,0,0,0);
-  gfx_01.seg = talkwin9Cut3Seg;
-  gfx_01.ofs = talkwin9Cut3Ofs;
-  blitGfxRect(gfx_01,0,0,(brect_t *)(BlitRects + 1),0x10,true,0,0,0,0,0,0);
-  return;
+  gfx = stshLoadGfx(FAR_PTR_AT(talkwin9Cut5Ofs));
+  calcSeasonPalette(gfx, palette);
+  driver_fillRect(12, 7, 222, 150, 0xec, 0xa000);
+  vgaSetPalette8bit(palette);
+  blitGfxRect(FAR_PTR_AT(talkwin9Cut1Ofs), 0, 0, &BlitRects[1], 0x10, 0);
+  blitGfxRect(FAR_PTR_AT(talkwin9Cut2Ofs), 0, 0, &BlitRects[1], 0x10, 0);
+  blitGfxRect(FAR_PTR_AT(talkwin9Cut3Ofs), 0, 0, &BlitRects[1], 0x10, 0);
 }
-
 
 
 /* 4d05:0166 */
 
-/* Blits the talkwin9Cut1 window graphic at the origin, clipped by panelClipRect. */
-
-void __cdecl16far manage_blitTalkWindow(void)
-
+/* Redraws the lower part of the talk window (the prompt area). */
+void manage_blitTalkWindow(void)
 {
-  far_t gfx;
-  far_t dst;
-  uint8_t rect;
-  
-  dst.seg = _SS;
-  dst.ofs = (uint16_t)&rect;
-  memcpy((char *)(dst).ofs, (char *)(far_from_u32((uint32_t)(0x2410493b))).ofs, (10));
-  gfx.seg = talkwin9Cut1Seg;
-  gfx.ofs = talkwin9Cut1Ofs;
-  blitGfxRect(gfx,0,0,(brect_t *)&rect,(uint8_t)_SS,true,0,0,0,0,0,0);
-  return;
-}
+  brect_t clip[1] = { { 12, 99, 222, 150, 0xA000 } };
 
+  blitGfxRect(FAR_PTR_AT(talkwin9Cut1Ofs), 0, 0, clip, 0x10, 0);
+}
 
 
 /* 4d05:01a3 */
 
-/* Rolls count dice of the given number of sides and returns the sum. */
-
-char __cdecl16far manage_rollDice(char count,char sides)
-
+/* Rolls `count` dice of `sides` sides and returns the sum. */
+unsigned char manage_rollDice(unsigned char count, unsigned char sides)
 {
-  uint16_t rollRes;         /* ovr_randBelow's roll */
-  undefined1 total;         /* the accumulated dice total */
-  
-  total = '\0';
-  while (count != '\0') {
-    rollRes = randBelow((uint)(byte)sides,0);
-    total = (char)rollRes + total + '\x01';
-    count = count + -1;
+  unsigned char total;
+
+  total = 0;
+  while (count--) {
+    total = randBelow(sides) + total + 1;
   }
   return total;
 }
 
 
-
 /* 4d05:01d4 */
 
-/* Rolls the six stats (3d6 + randBelow(4), capped at 18) and marks statMask bit 5. */
-
-void __cdecl16far manage_rollStats(char_sheet_t *sheet,uint16_t arg2)
-
+/* Rolls the six abilities: 3d6 + 0..3, at most 18. */
+void manage_rollStats(char_sheet_t far *sheet)
 {
-  char diceRoll;
-  uint16_t randIdx;
-  byte statSlot;             /* 0 .. 6, the stat being rolled */
-  
-  for (statSlot = 0; statSlot < 6; statSlot = statSlot + 1) {
-    diceRoll = manage_rollDice('\x03','\x06');
-    randIdx = randBelow(4,0);
-    sheet->stats[statSlot] = diceRoll + (char)randIdx;
-    if (0x11 < sheet->stats[statSlot]) {
-      sheet->stats[statSlot] = 0x12;
+  unsigned char i;
+
+  for (i = 0; i < 6; i++) {
+    sheet->stats[i] = manage_rollDice(3, 6) + randBelow(4);
+    if (sheet->stats[i] >= STAT_MAX) {
+      sheet->stats[i] = STAT_MAX;
     }
   }
-  sheet->statMask = sheet->statMask | 0x20;
-  return;
+  sheet->statMask |= SHEET_STATS;
 }
-
 
 
 /* 4d05:023a */
 
-/* [R7] body shape: compute */
-
-char * __cdecl16far manage_compute1(int n,uint16_t arg2)
-
+/* "st", "nd", "rd" or "th" for the number n. */
+char far *manage_ordinalSuffix(int n)
 {
-  int lastDigit;
-  char *ordSuffix;           /* "st", "nd", "rd" or "th" */
-  
-  lastDigit = n % 10;
-  if ((lastDigit == 1) && (n != 0xb)) {
-    ordSuffix = (char *)"st";
-  }
-  else if ((lastDigit == 2) && (n != 0xc)) {
-    ordSuffix = (char *)"nd";
-  }
-  else if ((lastDigit == 3) && (n != 0xd)) {
-    ordSuffix = (char *)"rd";
-  }
-  else {
-    ordSuffix = (char *)"th";
-  }
-  return ordSuffix;
-}
+  char far *suffix;
+  int digit;
 
+  digit = n % 10;
+  if (digit == 1 && n != 11) {
+    suffix = "st";
+  } else if (digit == 2 && n != 12) {
+    suffix = "nd";
+  } else if (digit == 3 && n != 13) {
+    suffix = "rd";
+  } else {
+    suffix = "th";
+  }
+  return suffix;
+}
 
 
 /* 4d05:029d */
 
-/* [R7] body shape: compute */
-
-byte __cdecl16far manage_compute2(char_sheet_t far *sheet)
-
+/* The leader's level, clipped to the demi-human level limits (dwarf 12, elf 10, halfling 8). */
+unsigned char manage_effectiveLevel(char_sheet_t far *sheet)
 {
-  byte result;
-  
-  if ((sheet->cls == 4) && (0xc < sheet->race)) {
-    result = 0xc;
+  if (sheet->cls == CLASS_DWARF && sheet->charLevel > 12) {
+    return 12;
   }
-  else if ((sheet->cls == 5) && (10 < sheet->race)) {
-    result = 10;
+  if (sheet->cls == CLASS_ELF && sheet->charLevel > 10) {
+    return 10;
   }
-  else if ((sheet->cls == 6) && (8 < sheet->race)) {
-    result = 8;
+  if (sheet->cls == CLASS_HALFLING && sheet->charLevel > 8) {
+    return 8;
   }
-  else {
-    result = sheet->race;
-  }
-  return result;
+  return sheet->charLevel;
 }
-
 
 
 /* 4d05:02f1 */
 
-/* [R7] body shape: compute */
-
-byte __cdecl16far manage_compute3(char_sheet_t far *sheet)
-
+/* Whether a demi-human leader has reached the level limit of its class (and advances by attack
+   rank from there on). */
+unsigned char manage_hasAttackRank(char_sheet_t far *sheet)
 {
-  byte result;
-  
-  if ((sheet->cls == 4) && (0xb < sheet->race)) {
-    result = 1;
+  if (sheet->cls == CLASS_DWARF && sheet->charLevel >= 12) {
+    return 1;
   }
-  else if ((sheet->cls == 5) && (9 < sheet->race)) {
-    result = 1;
+  if (sheet->cls == CLASS_ELF && sheet->charLevel >= 10) {
+    return 1;
   }
-  else if ((sheet->cls == 6) && (7 < sheet->race)) {
-    result = 1;
+  if (sheet->cls == CLASS_HALFLING && sheet->charLevel >= 8) {
+    return 1;
   }
-  else {
-    result = 0;
-  }
-  return result;
+  return 0;
 }
-
 
 
 /* 4d05:0340 */
 
-/* [R7] body shape: compute */
-
-byte __cdecl16far manage_compute4(char_sheet_t far *sheet)
-
+/* The attack rank letter of a demi-human at or past its level limit ('C' at the limit for dwarves
+   and elves, 'A' for halflings), or '0' when there is none. */
+char manage_attackRankChar(char_sheet_t far *sheet)
 {
-  byte result;
-  
-  if ((sheet->cls == 4) && (0xb < sheet->race)) {
-    result = sheet->race + 0x37;
+  if (sheet->cls == CLASS_DWARF && sheet->charLevel >= 12) {
+    return sheet->charLevel + ('C' - 12);
   }
-  else if ((sheet->cls == 5) && (9 < sheet->race)) {
-    result = sheet->race + 0x39;
+  if (sheet->cls == CLASS_ELF && sheet->charLevel >= 10) {
+    return sheet->charLevel + ('C' - 10);
   }
-  else if ((sheet->cls == 6) && (7 < sheet->race)) {
-    result = sheet->race + 0x39;
+  if (sheet->cls == CLASS_HALFLING && sheet->charLevel >= 8) {
+    return sheet->charLevel + ('A' - 8);
   }
-  else {
-    result = 0x30;
-  }
-  return result;
+  return '0';
 }
-
 
 
 /* 4d05:03a4 */
 
-/* Returns the player title for a character sheet from GPlayerTitles (indexed by gender and class).
-    */
-
-/* 4d05:03a4 reads only [bp+6]/[bp+8] - the far pointer sheet - and returns the label through
-   DX:AX.  The ellipsis was residue: the two recovered call sites passed the live AH/DX leftovers
-   as extra arguments, while the other two passed the single far pointer. */
-
-void * __cdecl16far manage_playerTitle(char_sheet_t far *sheet)
-
+/* The title in front of a leader's name: the noble rank once promoted, else the class title from
+   name level (9, halflings 8) on, else "". */
+char far *manage_playerTitle(char_sheet_t far *sheet)
 {
-  char *labelStr;           /* the title or stat label, which the function returns */
-  far_t dst;
-  uint8_t titlesMap;
-  
-  dst.seg = _SS;
-  dst.ofs = (uint16_t)&titlesMap;
-  memcpy((char *)(dst).ofs, (char *)(far_from_u32((uint32_t)(0x241049a5))).ofs, (56));
-  if (sheet->cls == 0xff) {
-    labelStr = (char *)0x28c75;
-  }
-  else if (sheet->titleIndex == 0) {
-    if ((sheet->race < 9) && ((sheet->cls != 6 || (sheet->race < 8)))) {
-      labelStr = (char *)0x28c75;
-    }
-    else {
-      labelStr = *(char **)(&titlesMap + (uint)sheet->cls * 8 + (uint)sheet->gender * 4);
-    }
-  }
-  else {
-    labelStr = (char *)((far_t *)(GStatsLabels + 4) +
-                     (uint)sheet->gender + (uint)sheet->titleIndex * 2)->ofs;
-  }
-  return labelStr;
-}
+  char far *classTitles[7][2] = {
+    { "Lord ", "Lady " },
+    { "Wizard ", "Maga " },
+    { "Patriarch ", "Matriarch " },
+    { "Master Thief ", "Master Thief " },
+    { "Dwarf Lord ", "Dwarf Lady " },
+    { "Lord Wizard ", "Lady Maga " },
+    { "Sheriff ", "Sheriff " }
+  };
 
+  if (sheet->cls == NO_CLASS) {
+    return "";
+  }
+  if (sheet->titleIndex != 0) {
+    return TITLE_NAMES[sheet->titleIndex - 1][sheet->gender];
+  }
+  if (sheet->charLevel >= 9 || (sheet->cls == CLASS_HALFLING && sheet->charLevel >= 8)) {
+    return classTitles[sheet->cls][sheet->gender];
+  }
+  return "";
+}
 
 
 /* 4d05:044e */
 
-/* [R6] touches GLeaderCount */
-
-uint __cdecl16far manage_meanPopularity(void)
-
+/* The mean popularity of the active player leaders, 0 when there are none. */
+unsigned manage_meanPopularity(void)
 {
-  /* Re-derived: the mean popularity of the active leaders whose sheet +0x3f byte is clear,
-     or 0 when there are none. */
-  byte activeCount;
-  int leaderIdx;
-  uint sum;
+  int i;
+  unsigned sum;
+  unsigned char count;
 
   sum = 0;
-  activeCount = 0;
-  for (leaderIdx = 0; leaderIdx < (int)(uint)GLeaderCount; leaderIdx = leaderIdx + 1) {
-    if (((GLeaderSheets[leaderIdx])->active != '\0') &&
-       (*((char far *)GLeaderSheets[leaderIdx] + 0x3f) == '\0')) {
-      sum = sum + (GLeaderSheets[leaderIdx])->popularity;
-      activeCount = activeCount + 1;
+  count = 0;
+  for (i = 0; i < GLeaderCount; i++) {
+    if (GLeaderSheets[i]->active && !GLeaderSheets[i]->faction) {
+      sum += GLeaderSheets[i]->popularity;
+      count++;
     }
   }
-  if (activeCount != 0) {
-    sum = sum / activeCount;
+  if (count != 0) {
+    sum /= count;
   }
   return sum;
 }
 
 
-
 /* 4d05:04c6 */
 
-/* Right-aligns text at x (TextBlitX = x - text width) and blits it with Font02. */
-
-void __cdecl16far manage_blitLabelRight(char far *text,int x)
-
+/* Draws a value right-aligned to end at x. */
+void manage_blitLabelRight(char far *text, int x)
 {
-  int textW;                /* ovr_font_textWidth's result */
-  
-  textW = font_textWidth((char *)text,(char *)CONCAT22(Font02.ofs,(*(uint16_t *)((uint8_t *)&(text) + 2))),Font02.seg,0,0);
-  TextBlitX = x - textW;
-  blitLabel((char *)text,(uint8_t *)CONCAT22(Font02.ofs,(*(uint16_t *)((uint8_t *)&(text) + 2))),Font02.seg,0xde,0x50);
-  return;
+  TextBlitX = x - font_textWidth(text, FONT02);
+  blitLabel(text, FONT02, 0xde, 0x50);
 }
-
 
 
 /* 4d05:0519 */
 
-/* [R4] calls ovr_blitLabel */
-
-void __cdecl16far manage_drawLabelEndingAt(char far *text,int x,uint16_t colour)
-
+/* Draws a label in `colour` right-aligned to end at x. */
+void manage_drawLabelEndingAt(char far *text, int x, unsigned char colour)
 {
-  int textW;                /* ovr_font_textWidth's result */
-  undefined1 argA;          /* the caller's trailing byte */
-  
-  textW = font_textWidth((char *)text,(char *)CONCAT22(Font02.ofs,(*(uint16_t *)((uint8_t *)&(text) + 2))),Font02.seg,0,0);
-  TextBlitX = x - textW;
-  blitLabel((char *)text,(uint8_t *)CONCAT22(Font02.ofs,(*(uint16_t *)((uint8_t *)&(text) + 2))),Font02.seg,0xde,
-                CONCAT11(0x24,argA));
-  return;
+  TextBlitX = x - font_textWidth(text, FONT02);
+  blitLabel(text, FONT02, 0xde, colour);
 }
-
 
 
 /* 4d05:056e */
 
-/* [R4] calls litoa10 */
-
-void __cdecl16far manage_drawStatPanel(char_sheet_t far *sheet)
-
+/* Draws a leader's sheet in the talk window: abilities, title, name, alignment and class, and for
+   a placed leader (or in debug mode) the economy and the promotion figures. */
+void manage_drawStatPanel(char_sheet_t far *sheet)
 {
-  char xOffset;
-  char difficulty;
-  void *titleWord;
-  char *textPtr;
-  uint16_t diffValue;
-  uint16_t dsSegment;
-  uint leaderCount;
-  uint8_t *dxOfs;           /* the offset half the image holds in DX at entry */
-  int signWord;
-  char_sheet_t *sheet_00;
-  int statIndex;
-  int titleResult;
-  int classOfs;
-  int statValue;
-  int promotableCount;
-  uint16_t textY;
-  uint16_t fontOfs;
-  char *sheetWord;
-  char *labelText;
-  uint16_t fontSegment;
-  undefined1 loByte;
-  uint8_t attr;
-  undefined1 hiByte;
-  char textBuf [120];
-  uint8_t msg;
-  byte statMask;
-  byte firstLeader;
-  int textWidth;
-  
-  sheetWord = (char *)((ulong)sheet >> 0x10);
-  sheet_00 = (char_sheet_t *)sheet;
-  statMask = sheet_00->statMask;
-  if ((statMask & 0x20) != 0) {
-    textY = 0x1b;
-    for (statIndex = 0; statIndex < 6; statIndex = statIndex + 1) {
-      TextBlitX = 0x15;
-      TextBlitY = textY;
-      blitLabel((char *)((far_t *)GStatsLabels + statIndex)->ofs,
-                    (uint8_t *)
-                    CONCAT22(Font02.ofs,
-                             (uint8_t *)*(uint16_t near *)((int)&GStatsLabels[0].seg + statIndex * 4)),
-                    Font02.seg,0xde,0xde,0xe0);
-      stsprintf((char *)&msg,(char *)CONCAT22(0x4cd1,_SS),
-                    (char *)(ulong)CONCAT12(sheet_00->stats[statIndex],0x2410),0x10);
-      manage_blitLabelRight
-                ((char *)CONCAT13((char)((uint)_SS >> 8),CONCAT12((char)_SS,&msg)),0x31);
-      textY = textY + 10;
-    }
-  }
-  TextBlitY = 0xc;
-  if ((statMask & 2) != 0) {
-    TextBlitX = 0x15;
-    loByte = (undefined1)Font02.ofs;
-    hiByte = (undefined1)(Font02.ofs >> 8);
-    textPtr = manage_playerTitle(sheet_00);
-    textWidth = font_textWidth(textPtr,(char *)CONCAT13(hiByte,CONCAT12(loByte,dxOfs)),0,0,0);
-    loByte = 0x50;
-    attr = 0xde;
-    xOffset = (char)(0x7d - textWidth);
-    fontOfs = Font02.ofs;
-    fontSegment = Font02.seg;
-    titleResult = ovc45_compute9((char *)&msg,(char *)CONCAT22(sheet_00,_SS),
-                               (char *)CONCAT22(Font02.ofs,sheetWord),Font02.seg,xOffset,xOffset,3);
-    titleWord = manage_playerTitle(sheet_00);
-    textPtr = stsprintf(textBuf,(char *)CONCAT22(0x4cd4,_SS),
-                           (char *)CONCAT22(titleWord,(char *)0x26510),dxOfs);
-    blitLabel(textPtr,(uint8_t *)CONCAT22(fontOfs,dxOfs),fontSegment,attr,attr,loByte);
-  }
-  if ((statMask & 4) != 0) {
-    loByte = 0x50;
-    attr = 0xde;
-    fontOfs = Font02.ofs;
-    fontSegment = Font02.seg;
-    textPtr = fmVsprintf("%s ",(char *)CONCAT22(*(uint16_t near *)((int)&GAlignmentsNames[0].seg +
-                                                    (uint)sheet_00->alignment * 4),
-                                                   (char *)((far_t *)GAlignmentsNames +
-                                                           sheet_00->alignment)->ofs));
-    blitLabel(textPtr,(uint8_t *)CONCAT22(fontOfs,dxOfs),fontSegment,attr,attr,loByte);
-  }
-  if ((statMask & 1) != 0) {
-    loByte = 0x50;
-    attr = 0xde;
-    classOfs = (uint)sheet_00->cls * 4;
-    dxOfs = (uint8_t *)((char *)0x26510);
-    fontOfs = Font02.ofs;
-    fontSegment = Font02.seg;
-    textPtr = fmVsprintf("%s",(char *)CONCAT22(*(uint16_t *)(classOfs + 0xed),
-                                                  (char *)*(uint16_t *)(classOfs + 0xeb)));
-    blitLabel(textPtr,(uint8_t *)CONCAT22(fontOfs,dxOfs),fontSegment,attr,attr,loByte);
-  }
-  TextBlitY = TextBlitY + 10;
-  if (((statMask & 0x40) != 0) || (DebugVerbose != false)) {
-    TextBlitX = 0x37;
-    blitLabel((char *)(char *)(dgroupStrings_4B6F + 0x173),(uint8_t *)CONCAT22(Font02.ofs,(char *)0x26510),
-                  Font02.seg,0xde,0xde,0xe0);
-    loByte = 0x7d;
-    hiByte = 0;
-    textPtr = stsprintf((char *)&msg,(char *)CONCAT22(0x4cd1,_SS),
-                           (char *)CONCAT13((char)((uint)sheet_00->population >> 8),
-                                            CONCAT12((char)sheet_00->population,0x2410)));
-    manage_blitLabelRight
-              ((char *)CONCAT13((char)((uint)dxOfs >> 8),CONCAT12((char)dxOfs,textPtr)),
-               CONCAT11(hiByte,loByte));
-    TextBlitX = 0x82;
-    ovc22_textRingProt(sheet_00->charIndex);
-    blitLabel((char *)(char *)(dgroupStrings_4B6F + 0x17E),(uint8_t *)CONCAT22(Font02.ofs,(char *)0x26510),
-                  Font02.seg,0xde,0xde,0xe0);
-    loByte = 0xdc;
-    hiByte = 0;
-    textPtr = litoa10(textBuf,(long)CONCAT22(sheet_00->foodProd,_SS));
-    manage_blitLabelRight
-              ((char *)CONCAT13((char)((uint)dxOfs >> 8),CONCAT12((char)dxOfs,textPtr)),
-               CONCAT11(hiByte,loByte));
-    TextBlitY = TextBlitY + 10;
-    TextBlitX = 0x82;
-    blitLabel((char *)(char *)(dgroupStrings_4B6F + 0x189),(uint8_t *)CONCAT22(Font02.ofs,(char *)0x26510),
-                  Font02.seg,0xde,0xde,0xe0);
-    loByte = 0xdc;
-    hiByte = 0;
-    textPtr = litoa10(textBuf,(long)CONCAT22((int)sheet_00->foodStored,_SS));
-    manage_blitLabelRight
-              ((char *)CONCAT13((char)((uint)dxOfs >> 8),CONCAT12((char)dxOfs,textPtr)),
-               CONCAT11(hiByte,loByte));
-    TextBlitY = TextBlitY + 10;
-    TextBlitX = 0x37;
-    blitLabel((char *)"Housing",(uint8_t *)CONCAT22(Font02.ofs,(char *)0x26510),
-                  Font02.seg,0xde,0xde,0xe0);
-    loByte = 0x7d;
-    hiByte = 0;
-    textPtr = stsprintf((char *)&msg,(char *)CONCAT22(0x4cd1,_SS),
-                           (char *)CONCAT13((char)((uint)sheet_00->housing >> 8),
-                                            CONCAT12((char)sheet_00->housing,0x2410)));
-    manage_blitLabelRight
-              ((char *)CONCAT13((char)((uint)dxOfs >> 8),CONCAT12((char)dxOfs,textPtr)),
-               CONCAT11(hiByte,loByte));
-    TextBlitX = 0x82;
-    blitLabel((char *)(char *)(dgroupStrings_4B6F + 0x19D),(uint8_t *)CONCAT22(Font02.ofs,(char *)0x26510),
-                  Font02.seg,0xde,0xde,0xe0);
-    loByte = 0xdc;
-    hiByte = 0;
-    textPtr = litoa10(textBuf,(long)CONCAT22((int)sheet_00->foodStorage,_SS));
-    manage_blitLabelRight
-              ((char *)CONCAT13((char)((uint)dxOfs >> 8),CONCAT12((char)dxOfs,textPtr)),
-               CONCAT11(hiByte,loByte));
-    TextBlitY = TextBlitY + 0xf;
-    if (sheet_00->maxTrade != 0) {
-      TextBlitX = 0x37;
-      if (sheet_00->foodSold < 0) {
-        blitLabel((char *)(char *)(dgroupStrings_4B6F + 0x1B6),(uint8_t *)CONCAT22(Font02.ofs,(char *)0x26510),
-                      Font02.seg,0xde,0xde,0xe0);
-        loByte = 0x7d;
-        hiByte = 0;
-        statValue = -sheet_00->foodSold;
-        signWord = statValue >> 0xf;
-        textPtr = litoa10(textBuf,(long)CONCAT22(statValue,_SS));
-        manage_blitLabelRight
-                  ((char *)CONCAT13((char)((uint)signWord >> 8),CONCAT12((char)signWord,textPtr)),
-                   CONCAT11(hiByte,loByte));
-      }
-      else {
-        blitLabel((char *)(char *)(dgroupStrings_4B6F + 0x1AA),
-                      (uint8_t *)CONCAT22(Font02.ofs,(char *)0x26510),Font02.seg,0xde,0xde
-                      ,0xe0);
-        loByte = 0x7d;
-        hiByte = 0;
-        statValue = sheet_00->foodSold;
-        signWord = statValue >> 0xf;
-        textPtr = litoa10(textBuf,(long)CONCAT22(statValue,_SS));
-        manage_blitLabelRight
-                  ((char *)CONCAT13((char)((uint)signWord >> 8),CONCAT12((char)signWord,textPtr)),
-                   CONCAT11(hiByte,loByte));
-      }
-      TextBlitX = 0x82;
-      blitLabel((char *)(char *)(dgroupStrings_4B6F + 0x1C0),(uint8_t *)CONCAT22(Font02.ofs,(char *)0x26510),
-                    Font02.seg,0xde,0xde,0xe0);
-      loByte = 0xdc;
-      hiByte = 0;
-      textPtr = litoa10(textBuf,(long)CONCAT22(sheet_00->maxTrade,_SS));
-      manage_blitLabelRight
-                ((char *)CONCAT13((char)((uint)signWord >> 8),CONCAT12((char)signWord,textPtr)),
-                 CONCAT11(hiByte,loByte));
-    }
-    TextBlitY = TextBlitY + 0xf;
-    TextBlitX = 0x37;
-    blitLabel((char *)"Income",(uint8_t *)CONCAT22(Font02.ofs,(char *)0x26510),
-                  Font02.seg,0xde,0xde,0xe0);
-    loByte = 0xdc;
-    hiByte = 0;
-    statValue = sheet_00->income;
-    signWord = statValue >> 0xf;
-    textPtr = litoa10((char *)&msg,(long)CONCAT22(statValue,_SS));
-    manage_blitLabelRight
-              ((char *)CONCAT13((char)((uint)signWord >> 8),CONCAT12((char)signWord,textPtr)),
-               CONCAT11(hiByte,loByte));
-    TextBlitY = TextBlitY + 10;
-    TextBlitX = 0x37;
-    blitLabel((char *)"Gold",(uint8_t *)CONCAT22(Font02.ofs,(char *)0x26510),
-                  Font02.seg,0xde,0xde,0xe0);
-    loByte = 0xdc;
-    hiByte = 0;
-    textPtr = litoa10((char *)&msg,(long)CONCAT22((int)sheet_00->gold,_SS));
-    manage_blitLabelRight
-              ((char *)CONCAT13((char)((uint)signWord >> 8),CONCAT12((char)signWord,textPtr)),
-               CONCAT11(hiByte,loByte));
-    TextBlitY = TextBlitY + 10;
-    TextBlitX = 0x37;
-    blitLabel((char *)(char *)(dgroupStrings_4B6F + 0x1D7),(uint8_t *)CONCAT22(Font02.ofs,(char *)0x26510),
-                  Font02.seg,0xde,0xde,0xe0);
-    loByte = 0xdc;
-    hiByte = 0;
-    textPtr = litoa10((char *)&msg,(long)CONCAT22((int)sheet_00->vaultStorage,_SS));
-    manage_blitLabelRight
-              ((char *)CONCAT13((char)((uint)signWord >> 8),CONCAT12((char)signWord,textPtr)),
-               CONCAT11(hiByte,loByte));
-    TextBlitY = TextBlitY + 10;
-    TextBlitX = 0x37;
-    blitLabel((char *)(char *)(dgroupStrings_4B6F + 0x1E5),(uint8_t *)CONCAT22(Font02.ofs,(char *)0x26510),
-                  Font02.seg,0xde,0xde,0xe0);
-    loByte = 0xdc;
-    hiByte = 0;
-    diffValue = ovc45_scaleTenth(sheet_00->charIndex,0,0);
-    textPtr = litoa10(textBuf,(long)CONCAT22(diffValue,_SS));
-    manage_blitLabelRight
-              ((char *)CONCAT13((char)((uint)signWord >> 8),CONCAT12((char)signWord,textPtr)),
-               CONCAT11(hiByte,loByte));
-    TextBlitY = TextBlitY + 10;
-    TextBlitX = 0x37;
-    blitLabel((char *)(char *)(dgroupStrings_4B6F + 0x1F1),(uint8_t *)CONCAT22(Font02.ofs,(char *)0x26510),
-                  Font02.seg,0xde,0xde,0xe0);
-    loByte = 0xdc;
-    hiByte = 0;
-    textPtr = litoa10(textBuf,(long)CONCAT22(GPopulationLo,_SS));
-    manage_blitLabelRight
-              ((char *)CONCAT13((char)((uint)signWord >> 8),CONCAT12((char)signWord,textPtr)),
-               CONCAT11(hiByte,loByte));
-    firstLeader = manage_findFirstLeader();
-    TextBlitY = TextBlitY + 0xf;
-    if (((sheet_00->titleIndex != 0) && (firstLeader != 0xff)) &&
-       (dsSegment = _DS, (GLeaderSheets[firstLeader])->titleIndex < 9)) {
-      manage_drawLabelEndingAt((char *)(dgroupStrings_4B6F + 0x1FD),0x7d,0xe0);
-      manage_drawLabelEndingAt((char *)(dgroupStrings_4B6F + 0x208),0xdc,0xe0);
-      TextBlitY = TextBlitY + 10;
-      TextBlitX = 0x11;
-      blitLabel((char *)"Current",(uint8_t *)CONCAT22(Font02.ofs,(char *)0x26510),
-                    Font02.seg,0xde,0xde,0xe0);
-      loByte = 0x7d;
-      hiByte = 0;
-      leaderCount = manage_meanPopularity();
-      labelText = stsprintf((char *)&msg,(char *)CONCAT22(0x4d8b,_SS),
-                             (char *)CONCAT13((char)(leaderCount >> 8),CONCAT12((char)leaderCount,0x2410)));
-      manage_blitLabelRight
-                ((char *)CONCAT13((char)((uint)dsSegment >> 8),CONCAT12((char)dsSegment,labelText)),
-                 CONCAT11(hiByte,loByte));
-      loByte = 0xdc;
-      hiByte = 0;
-      labelText = stsprintf((char *)&msg,(char *)CONCAT22(0x4cd1,_SS),
-                             (char *)CONCAT13((char)((uint)GPromotableCount >> 8),
-                                              CONCAT12((char)GPromotableCount,0x2410)));
-      manage_blitLabelRight
-                ((char *)CONCAT13((char)((uint)dsSegment >> 8),CONCAT12((char)dsSegment,labelText)),
-                 CONCAT11(hiByte,loByte));
-      TextBlitY = TextBlitY + 10;
-      TextBlitX = 0x11;
-      blitLabel((char *)(char *)(dgroupStrings_4B6F + 0x221),(uint8_t *)CONCAT22(Font02.ofs,(char *)0x26510),
-                    Font02.seg,0xde,0xde,0xe0);
-      loByte = 0x7d;
-      hiByte = 0;
-      difficulty = season_getDifficulty();
-      labelText = stsprintf((char *)&msg,(char *)CONCAT22(0x4d8b,_SS),
-                             (char *)(ulong)CONCAT12(difficulty,0x2410));
-      manage_blitLabelRight
-                ((char *)CONCAT13((char)((uint)dsSegment >> 8),CONCAT12((char)dsSegment,labelText)),
-                 CONCAT11(hiByte,loByte));
-      loByte = 0xdc;
-      hiByte = 0;
-      promotableCount = season_promotableThreshold();
-      labelText = stsprintf((char *)&msg,(char *)CONCAT22(0x4cd1,_SS),
-                             (char *)CONCAT13((char)((uint)promotableCount >> 8),CONCAT12((char)promotableCount,0x2410))
-                            );
-      manage_blitLabelRight
-                ((char *)CONCAT13((char)((uint)dsSegment >> 8),CONCAT12((char)dsSegment,labelText)),
-                 CONCAT11(hiByte,loByte));
-    }
-  }
-  return;
-}
+  char number[120];
+  char text[120];
+  int titleWidth;
+  unsigned char firstLeader;
+  unsigned char mask;
+  int i;
+  int y;
 
+  mask = sheet->statMask;
+  if (mask & SHEET_STATS) {
+    y = 27;
+    for (i = 0; i < 6; i++) {
+      TextBlitX = 21;
+      TextBlitY = y;
+      blitLabel(STAT_LABELS[i], FONT02, 0xde, 0xe0);
+      stsprintf(number, "%d", sheet->stats[i]);
+      manage_blitLabelRight(number, 49);
+      y += 10;
+    }
+  }
+  TextBlitY = 12;
+  if (mask & SHEET_NAME) {
+    TextBlitX = 21;
+    titleWidth = font_textWidth(manage_playerTitle(sheet), FONT02);
+    blitLabel(stsprintf(text, "%s%s, ", manage_playerTitle(sheet),
+                        ovc45_compute9(number, (char far *)sheet, FONT02, 125 - titleWidth, 3)),
+              FONT02, 0xde, 0x50);
+  }
+  if (mask & SHEET_ALIGNMENT) {
+    blitLabel(fmVsprintf("%s ", ALIGN_NAMES[sheet->alignment]), FONT02, 0xde, 0x50);
+  }
+  if (mask & SHEET_CLASS) {
+    blitLabel(fmVsprintf("%s", CLASS_NAMES[sheet->cls]), FONT02, 0xde, 0x50);
+  }
+  TextBlitY += 10;
+  if (!(mask & SHEET_LEADER) && !DebugVerbose) {
+    return;
+  }
+
+  TextBlitX = 55;
+  blitLabel("Population", FONT02, 0xde, 0xe0);
+  manage_blitLabelRight(stsprintf(number, "%d", sheet->population), 125);
+  TextBlitX = 130;
+  ovc22_recomputePartyStats(sheet->charIndex);
+  blitLabel("Food prod.", FONT02, 0xde, 0xe0);
+  manage_blitLabelRight(litoa10(text, (unsigned)sheet->foodProd), 220);
+  TextBlitY += 10;
+  TextBlitX = 130;
+  blitLabel("Food stored", FONT02, 0xde, 0xe0);
+  manage_blitLabelRight(litoa10(text, sheet->foodStored), 220);
+  TextBlitY += 10;
+  TextBlitX = 55;
+  blitLabel("Housing", FONT02, 0xde, 0xe0);
+  manage_blitLabelRight(stsprintf(number, "%d", sheet->housing), 125);
+  TextBlitX = 130;
+  blitLabel("Food storage", FONT02, 0xde, 0xe0);
+  manage_blitLabelRight(litoa10(text, sheet->foodStorage), 220);
+  TextBlitY += 15;
+
+  if (sheet->maxTrade != 0) {
+    TextBlitX = 55;
+    if (sheet->foodSold >= 0) {
+      blitLabel("Food bought", FONT02, 0xde, 0xe0);
+      manage_blitLabelRight(litoa10(text, sheet->foodSold), 125);
+    } else {
+      blitLabel("Food sold", FONT02, 0xde, 0xe0);
+      manage_blitLabelRight(litoa10(text, -sheet->foodSold), 125);
+    }
+    TextBlitX = 130;
+    blitLabel("Max. trade", FONT02, 0xde, 0xe0);
+    manage_blitLabelRight(litoa10(text, (unsigned)sheet->maxTrade), 220);
+    TextBlitY += 15;
+  }
+
+  TextBlitX = 55;
+  blitLabel("Income", FONT02, 0xde, 0xe0);
+  manage_blitLabelRight(litoa10(number, sheet->income), 220);
+  TextBlitY += 10;
+  TextBlitX = 55;
+  blitLabel("Gold", FONT02, 0xde, 0xe0);
+  manage_blitLabelRight(litoa10(number, sheet->gold), 220);
+  TextBlitY += 10;
+  TextBlitX = 55;
+  blitLabel("Vault storage", FONT02, 0xde, 0xe0);
+  manage_blitLabelRight(litoa10(number, sheet->vaultStorage), 220);
+  TextBlitY += 10;
+  TextBlitX = 55;
+  blitLabel("Fund Access", FONT02, 0xde, 0xe0);
+  manage_blitLabelRight(litoa10(text, ovc45_scaleTenth(sheet->charIndex)), 220);
+  TextBlitY += 10;
+  TextBlitX = 55;
+  blitLabel("Common fund", FONT02, 0xde, 0xe0);
+  manage_blitLabelRight(litoa10(text, COMMON_FUND), 220);
+
+  firstLeader = manage_findFirstLeader();
+  TextBlitY += 15;
+  if (sheet->titleIndex == 0 || firstLeader == NO_LEADER ||
+      GLeaderSheets[firstLeader]->titleIndex > 8) {
+    return;
+  }
+  manage_drawLabelEndingAt("popularity", 125, 0xe0);
+  manage_drawLabelEndingAt("city blocks", 220, 0xe0);
+  TextBlitY += 10;
+  TextBlitX = 17;
+  blitLabel("Current", FONT02, 0xde, 0xe0);
+  manage_blitLabelRight(stsprintf(number, "%d%%", manage_meanPopularity()), 125);
+  manage_blitLabelRight(stsprintf(number, "%d", GPromotableCount), 220);
+  TextBlitY += 10;
+  TextBlitX = 17;
+  blitLabel("to promote", FONT02, 0xde, 0xe0);
+  manage_blitLabelRight(stsprintf(number, "%d%%", season_getDifficulty()), 125);
+  manage_blitLabelRight(stsprintf(number, "%d", season_promotableThreshold()), 220);
+}
 
 
 /* 4d05:0d7b */
 
-/* Decides whether a class stat is offered in the abilities dialog: returns 1 when the stat is below
-   18 and another of the first three stats is above 10. */
-
-byte __cdecl16far manage_statSelectable(byte statIndex,char_sheet_t *sheet)
-
+/* Whether ability `stat` may be raised: it is below 18 and another of STR/INT/WIS is above 10
+   (and so can give two points). */
+unsigned char manage_statSelectable(unsigned char stat, char_sheet_t far *sheet)
 {
-  byte slot;                /* 0 .. 3, the leader slot tested */
-  int basePtr;              /* the leader array the stats are read from */
-  
-  if (*(byte *)(basePtr + (uint)statIndex + 0x29) < 0x12) {
-    for (slot = 0; slot < 3; slot = slot + 1) {
-      if ((10 < *(byte *)(basePtr + (uint)slot + 0x29)) && (statIndex != slot)) {
-        return 1;
-      }
+  unsigned char i;
+
+  if (sheet->stats[stat] >= STAT_MAX) {
+    return 0;
+  }
+  for (i = 0; i <= 2; i++) {
+    if (sheet->stats[i] > 10 && stat != i) {
+      return 1;
     }
   }
   return 0;
 }
 
 
-
 /* 4d05:0dbe */
-uint16_t __cdecl16far abilitiesDlg(char_sheet_t *sheet)
 
+/* Lets the player raise the class's primary abilities by one for two points of another.
+   Returns 0 when cancelled, 1 when accepted. */
+unsigned char abilitiesDlg(char_sheet_t far *sheet)
 {
-  uint16_t labelOfs;
-  far_t dst;
-  far_t dst_00;
-  byte selectable;
-  undefined1 extraout_AH;
-  uint8_t *stat2Entry;
-  char *inputResult;
-  uint itemIndex;
-  far_t entries;
-  far_t entries_00;
-  undefined1 ssLo;
-  undefined1 ssHi;
-  uint8_t menuItems;
-  uint16_t entrySegs [7];
-  char inputCode;
-  byte itemCount;
-  uint8_t statIndex;
-  byte statChoices [5];
-  uint8_t classStatMap2;
-  uint8_t classStatMap1;
-  
-  ssLo = (undefined1)_SS;
-  ssHi = (undefined1)(_SS >> 8);
-  (*(uint8_t *)((uint8_t *)&(dst.seg))) = ssLo;
-  dst.ofs = (uint16_t)&classStatMap1;
-  (*(uint8_t *)((uint8_t *)&(dst.seg) + 1)) = ssHi;
-  memcpy((char *)(dst).ofs, (char *)(far_from_u32((uint32_t)(0x241049dd))).ofs, (7));
-  (*(uint8_t *)((uint8_t *)&(dst_00.seg))) = ssLo;
-  dst_00.ofs = (uint16_t)&classStatMap2;
-  (*(uint8_t *)((uint8_t *)&(dst_00.seg) + 1)) = ssHi;
-  memcpy((char *)(dst_00).ofs, (char *)(far_from_u32((uint32_t)(0x241049e4))).ofs, (7));
-  while( true ) {
-    _fsetmem(MK_FP(_SS,&menuItems),0x10,0);
-    entrySegs[0] = 0x2410;
-    menuItems = 0x4d9b;
-    itemCount = 1;
-    selectable = manage_statSelectable
-                      ((&classStatMap1)[((char_sheet_t *)sheet)->cls],
-                       (char_sheet_t *)CONCAT22(0x4d9b,(*(uint16_t *)((uint8_t *)&(sheet) + 2))));
-    if (selectable != 0) {
-      statChoices[itemCount] = (&classStatMap1)[((char_sheet_t *)sheet)->cls];
-      labelOfs = ((far_t far *)GStatsLabels + (&classStatMap1)[((char_sheet_t *)sheet)->cls])->ofs;
-      itemIndex = (uint)itemCount;
-      entrySegs[itemIndex * 2] =
-           *(uint16_t near *)((int)&GStatsLabels[0].seg + (uint)(&classStatMap1)[((char_sheet_t *)sheet)->cls] * 4);
-      *(uint16_t *)(&menuItems + itemIndex * 4) = labelOfs;
-      itemCount = itemCount + 1;
+  unsigned char primaryStat[7] = { 0, 1, 2, 3, 0, 0, 0 };
+  unsigned char secondaryStat[7] = { 0xff, 0xff, 0xff, 0xff, 0xff, 1, 3 };
+  unsigned char statOf[5];    /* [0]: the ability to raise; [n]: the ability of menu item n+1 */
+  unsigned char i;
+  unsigned char count;
+  unsigned char choice;
+  char far *items[4];
+
+  for (;;) {
+    _fsetmem(items, sizeof(items), 0);
+    items[0] = "Accept";
+    count = 1;
+    if (manage_statSelectable(primaryStat[sheet->cls], sheet)) {
+      statOf[count] = primaryStat[sheet->cls];
+      items[count] = STAT_LABELS[primaryStat[sheet->cls]];
+      count++;
     }
-    stat2Entry = &classStatMap2 + ((char_sheet_t *)sheet)->cls;
-    if (*stat2Entry != 0xff) {
-      selectable = manage_statSelectable
-                        ((&classStatMap2)[((char_sheet_t *)sheet)->cls],
-                         (char_sheet_t *)CONCAT22(menuItems,(*(uint16_t *)((uint8_t *)&(sheet) + 2))));
-      stat2Entry = (uint8_t *)CONCAT11(extraout_AH,selectable);
-      if (selectable != 0) {
-        statChoices[itemCount] = (&classStatMap2)[((char_sheet_t *)sheet)->cls];
-        stat2Entry = (uint8_t *)
-                 *(uint16_t near *)((int)&GStatsLabels[0].seg +
-                  (uint)(&classStatMap2)[((char_sheet_t *)sheet)->cls] * 4);
-        labelOfs = ((far_t far *)GStatsLabels + (&classStatMap2)[((char_sheet_t *)sheet)->cls])->ofs;
-        itemIndex = (uint)itemCount;
-        entrySegs[itemIndex * 2] =(uint16_t)( stat2Entry);
-        *(uint16_t *)(&menuItems + itemIndex * 4) = labelOfs;
-        itemCount = itemCount + 1;
-      }
+    if (secondaryStat[sheet->cls] != 0xff &&
+        manage_statSelectable(secondaryStat[sheet->cls], sheet)) {
+      statOf[count] = secondaryStat[sheet->cls];
+      items[count] = STAT_LABELS[secondaryStat[sheet->cls]];
+      count++;
     }
-    if (itemCount == 1) {
-      return CONCAT11((char)((uint)stat2Entry >> 8),1);
+    if (count == 1) {
+      return 1;
     }
-    drawString((char *)
-                   (char *)(dgroupStrings_4B6F + 0x233)
-                   ,0x2410,0x10);
-    entries.seg = _SS;
-    entries.ofs = (uint16_t)&menuItems;
-    inputResult = uiInputText(entries,(uint)itemCount,far_from_u32((uint32_t)(0x0)),0x0,0);
-    inputCode = (char)inputResult;
-    if (inputCode == '\0') {
+    drawString("You may raise a primary ability by trading two points of another ability. "
+               "Select ability to increase.");
+    choice = uiInputText(items, count, 0, 0);
+    if (!choice) {
       return 0;
     }
-    if (inputCode == '\x01') break;
-    statChoices[0] = statChoices[((uint)inputResult & 0xff) - 1];
-    drawString((char *)(char *)(dgroupStrings_4B6F + 0x299),0x2410,0x10);
-    _fsetmem(MK_FP(_SS,&menuItems),0x10,0);
-    entrySegs[0] = 0x2410;
-    menuItems = 0x4e3a;
-    itemCount = 1;
-    for (statIndex = 0x0; statIndex < 3; statIndex = statIndex + 0x1) {
-      if ((10 < ((char_sheet_t *)sheet)->stats[statIndex]) && (statChoices[0] != statIndex)) {
-        statChoices[itemCount] = statIndex;
-        labelOfs = ((far_t far *)GStatsLabels + statIndex)->ofs;
-        itemIndex = (uint)itemCount;
-        entrySegs[itemIndex * 2] = *(uint16_t near *)((int)&GStatsLabels[0].seg + (uint)statIndex * 4);
-        *(uint16_t *)(&menuItems + itemIndex * 4) = labelOfs;
-        itemCount = itemCount + 1;
+    if (choice == 1) {
+      return 1;
+    }
+    statOf[0] = statOf[choice - 1];
+
+    drawString("Select ability to adjust downwards by two points.");
+    _fsetmem(items, sizeof(items), 0);
+    items[0] = "Cancel";
+    count = 1;
+    for (i = 0; i <= 2; i++) {
+      if (sheet->stats[i] > 10 && statOf[0] != i) {
+        statOf[count] = i;
+        items[count] = STAT_LABELS[i];
+        count++;
       }
     }
-    entries_00.seg = _SS;
-    entries_00.ofs = (uint16_t)&menuItems;
-    inputResult = uiInputText(entries_00,(uint)itemCount,far_from_u32((uint32_t)(0x0)),0x0,0);
-    inputCode = (char)inputResult;
-    if (inputCode == '\0') {
+    choice = uiInputText(items, count, 0, 0);
+    if (!choice) {
       return 0;
     }
-    if (inputCode != '\x01') {
-      ((char_sheet_t *)sheet)->stats[statChoices[0]] =
-           ((char_sheet_t *)sheet)->stats[statChoices[0]] + 1;
-      ((char_sheet_t *)sheet)->stats[statChoices[((uint)inputResult & 0xff) - 1]] =
-           ((char_sheet_t *)sheet)->stats[statChoices[((uint)inputResult & 0xff) - 1]] - 2;
-      manage_openTalkWindow();
-      manage_drawStatPanel(sheet);
+    if (choice == 1) {
+      continue;
     }
+    sheet->stats[statOf[0]]++;
+    sheet->stats[statOf[choice - 1]] = sheet->stats[statOf[choice - 1]] - 2;
+    manage_openTalkWindow();
+    manage_drawStatPanel(sheet);
   }
-  return 1;
 }
 
 
 /* 4d05:1095 */
 
-uint16_t __cdecl16far alignmentDlg(char_sheet_t *sheet)
-
+/* Asks for the alignment; the first leader also gets its victory condition to confirm.
+   Returns 0 when cancelled. */
+unsigned char alignmentDlg(char_sheet_t far *sheet)
 {
-  byte *maskPtr;            /* &sheet->statMask, the flag byte set */
-  uint16_t widths;
-  far_t dst;
-  char *inputResult;
-  uint choice;
-  far_t entries;
-  char align;
-  uint8_t inputBuf;
-  
-  (*(uint8_t *)((uint8_t *)&(dst.seg))) = (char)_SS;
-  dst.ofs = (uint16_t)&inputBuf;
-  (*(uint8_t *)((uint8_t *)&(dst.seg) + 1)) = (char)(_SS >> 8);
-  memcpy((char *)(dst).ofs, (char *)(far_from_u32((uint32_t)(0x24104a03))).ofs, (8));
-  do {
-    drawString((char *)"Select an alignment.",0x2410,0x10);
-    inputResult = uiInputText(far_from_u32((uint32_t)(0x24104927)),3,far_from_u32((uint32_t)(0x0)),0x0,0);
-    choice = (uint)inputResult & 0xff;
+  char far *confirmItems[2] = { "OK", "Try Again" };
+  int choice;
+
+  for (;;) {
+    drawString("Select an alignment.");
+    choice = uiInputText(ALIGN_NAMES, 3, 0, 0);
     if (choice == 0) {
       return 0;
     }
-    align = (char)inputResult;
-    ((char_sheet_t *)sheet)->alignment = align - 1;
-    maskPtr = &((char_sheet_t *)sheet)->statMask;
-    *maskPtr = *maskPtr | 4;
-    if (CurPartySlot != '\0') {
+    sheet->alignment = choice - 1;
+    sheet->statMask |= SHEET_ALIGNMENT;
+    if (CurPartySlot != 0) {
       return 1;
     }
-    widths = *(uint16_t near *)((int)&GAlignmentString.seg + choice * 4);
-    drawString((char *)((far_t *)&GAlignmentString + choice)->ofs,widths,(char)widths);
-    entries.seg = _SS;
-    entries.ofs = (uint16_t)&inputBuf;
-    inputResult = uiInputText(entries,2,far_from_u32((uint32_t)(0x0)),0x0,0);
-    if (((uint)inputResult & 0xff) == 0) {
+    drawString(AlignmentGoals[choice - 1]);
+    choice = uiInputText(confirmItems, 2, 0, 0);
+    if (choice == 0) {
       return 0;
     }
-  } while (((uint)inputResult & 0xff) != 1);
-  return 1;
+    if (choice == 1) {
+      return 1;
+    }
+  }
 }
-
 
 
 /* 4d05:1146 */
 
-bool __cdecl16far uiPickGender(char_sheet_t *sheet)
-
+/* Asks for the leader's gender.  Returns 0 when cancelled. */
+unsigned char uiPickGender(char_sheet_t far *sheet)
 {
-  char *inputStr;           /* ovr_uiInputText's result */
-  bool gotInput;            /* whether the input was non-empty */
-  char gender;
-  
-  drawString((char *)(char *)(dgroupStrings_4FB1 + 0x0),0x2410,0);
-  inputStr = uiInputText(far_from_u32((uint32_t)(0x24104933)),2,far_from_u32((uint32_t)(0x0)),0x0,0);
-  gotInput = ((uint)inputStr & 0xff) != 0;
-  if (gotInput) {
-    gender = (char)inputStr;
-    ((char_sheet_t *)sheet)->gender = gender - 1;
-  }
-  return gotInput;
-}
+  int choice;
 
+  drawString("Male or female?");
+  choice = uiInputText(GGenderNames, 2, 0, 0);
+  if (choice == 0) {
+    return 0;
+  }
+  sheet->gender = choice - 1;
+  return 1;
+}
 
 
 /* 4d05:118b */
 
-/* Returns the AD&D ability modifier for a score (-3..+3 at the 4/6/9/13/16/18 thresholds). */
-
-undefined1 __cdecl16far manage_abilityModifier(byte abilityScore)
-
+/* The ability score adjustment: -3 (3) .. +3 (18). */
+signed char manage_abilityModifier(unsigned char score)
 {
-  undefined1 modifier;
-  
-  if (abilityScore < 4) {
-    modifier = 0xfd;
+  if (score <= 3) {
+    return -3;
   }
-  else if (abilityScore < 6) {
-    modifier = 0xfe;
+  if (score <= 5) {
+    return -2;
   }
-  else if (abilityScore < 9) {
-    modifier = 0xff;
+  if (score <= 8) {
+    return -1;
   }
-  else if (abilityScore < 0xd) {
-    modifier = 0;
+  if (score <= 12) {
+    return 0;
   }
-  else if (abilityScore < 0x10) {
-    modifier = 1;
+  if (score <= 15) {
+    return 1;
   }
-  else if (abilityScore < 0x12) {
-    modifier = 2;
+  if (score <= 17) {
+    return 2;
   }
-  else {
-    modifier = 3;
-  }
-  return modifier;
+  return 3;
 }
-
 
 
 /* 4d05:11cb */
 
-/* Rolls and stores the party member's hit points, then sets statMask bit 4. */
-
-void __cdecl16far manage_rollHitPoints(char_sheet_t *sheet)
-
+/* Rolls the hit points: one class hit die plus the CON adjustment (at least 1) per level. */
+void manage_rollHitPoints(char_sheet_t far *sheet)
 {
-  /* Re-derived: one hit die per race, rolled below the class limit, plus the constitution
-     modifier and one, floored at 1; the total goes into both hp bytes and the 0x10 stat
-     mask bit is set. */
-  char conBonus;
-  uint16_t roll;
-  uint rollLo;
-  int addend;
-  char_sheet_t *sh;
-  int i;
-  far_t dst;
-  uint8_t classLimits;
+  unsigned char hitDie[7] = { 8, 4, 6, 4, 8, 6, 6 };
   int total;
+  int level;
+  int roll;
 
-  dst.seg = _SS;
-  dst.ofs = (uint16_t)&classLimits;
-  memcpy((char *)(dst).ofs, (char *)(far_from_u32((uint32_t)(0x24104a0b))).ofs, (7));
   total = 0;
-  for (i = 0; sh = (char_sheet_t *)sheet, i < (int)(uint)sh->race; i = i + 1) {
-    roll = randBelow((uint)(&classLimits)[sh->cls],0);
-    rollLo = roll & 0xff;
-    conBonus = manage_abilityModifier(sh->stats[4]);
-    addend = rollLo + (int)conBonus + 1;
-    if (addend < 1) {
-      addend = 1;
+  for (level = 0; level < sheet->charLevel; level++) {
+    roll = randBelow(hitDie[sheet->cls]) + manage_abilityModifier(sheet->stats[STAT_CON]) + 1;
+    if (roll <= 0) {
+      roll = 1;
     }
-    total = total + addend;
+    total += roll;
   }
-  sh->hp[0] = (byte)total;
-  sh->hp[1] = (byte)total;
-  sh->statMask = sh->statMask | 0x10;
-  return;
+  sheet->hp[0] = total;
+  sheet->hp[1] = total;
+  sheet->statMask |= SHEET_HP;
 }
-
 
 
 /* 4d05:125c */
 
-/* Class code -> the character's animation/sprite index: classes 0..3 keep their own index,
-   4/5/6 map to 0xa/8/0xb, anything else to 0.  Re-derived from the image (seven-entry jump
-   table at CS:0x1288); the former body was another screen's text code. */
-
-byte __cdecl16far chargen_switch(uint16_t index)
-
+/* The generic agent record (AgntGs index) of a leader of class `cls`. */
+unsigned char manage_classUnitType(unsigned char cls)
 {
-  switch (index & 0xff) {
+  switch (cls) {
   case 0:
   case 1:
   case 2:
   case 3:
-    return (byte)index;
-  case 4:
-    return 0xa;
-  case 5:
+    return cls;
+  case CLASS_DWARF:
+    return 10;
+  case CLASS_ELF:
     return 8;
-  case 6:
-    return 0xb;
-  default:
-    return 0;
+  case CLASS_HALFLING:
+    return 11;
   }
+  return 0;
 }
 
 
 /* 4d05:1296 */
 
-char_sheet_t * __cdecl16far chargen(void)
-
+/* Creates a leader: abilities, class, ability trades, hit points, alignment, gender and name.
+   Returns the new sheet, or 0 when the player gave up. */
+char_sheet_t far *chargen(void)
 {
-  undefined1 stk_ff61;   /* stack slot ff61 */
-  uint16_t descWord;
-  far_t entries;
-  far_t entries_00;
-  far_t dst;
-  far_t handle;
-  far_t handle_00;
-  bool genderPicked;
-  char *textInput;
-  char *switchVal;
-  char *statusText;
-  int entryPos;
-  int nameOfs;
-  uint dlgResult;
-  uint dxSeg;             /* the segment the image holds in DX at entry */
-  uint16_t widths;
-  int entryIdx;
-  char itemHotkeys [11];
-  uint8_t menuItems;
-  uint16_t itemSegs [21];
-  static char msg[64];   /* DGROUP-backed formatting buffer */
-  char_sheet_t *sheet;
-  uint sheetSeg;
-  int statIdx;
-  uint choice;
-  char *inputText;
-  uint16_t widSeg;
-  uint8_t keepDiscard;
-  
-  (*(uint8_t *)((uint8_t *)&(dst.seg))) = (char)_SS;
-  dst.ofs = (uint16_t)&keepDiscard;
-  (*(uint8_t *)((uint8_t *)&(dst.seg) + 1)) = (char)((uint)_SS >> 8);
-  memcpy((char *)(dst).ofs, (char *)(far_from_u32((uint32_t)(0x24104a16))).ofs, (8));
+  char far *keepItems[2] = { "Keep", "Discard" };
+  char far *name;
+  int choice;
+  int i;
+  char_sheet_t far *sheet;
+  char text[80];
+  char far *items[9];
+  signed char codes[9];
+  int count;
+
   fmFreeAudio(1);
   ovc13_redrawPanelCells();
-  sheet = stshAlloc(0xae);
-  sheetSeg = dxSeg;
-  do {
-    while( true ) {
-      _fmemset(MK_FP(sheetSeg, (uint16_t)sheet), 0, 0xae);
-      sheet->charIndex = 0xff;
-      while( true ) {
-        if (TimerSeed.lo == 0 && TimerSeed.hi == 0) {
-          TimerSeed.hi = *(uint16_t far *)((uint8_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs) +  2);
-          TimerSeed.lo = *(uint16_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs);
-        }
-        srand8(CONCAT13((char)(TimerSeed.hi >> 8),CONCAT12((char)TimerSeed.hi,TimerSeed.lo)));
-        manage_openTalkWindow();
-        manage_rollStats(sheet,(char)sheetSeg);
-        manage_drawStatPanel((char_sheet_t far *)
-                           CONCAT13((char)(sheetSeg >> 8),CONCAT12((char)sheetSeg,sheet)));
-        itemSegs[0] = 0x2410;
-        menuItems = 0x4fce;
-        itemHotkeys[0] = '\0';
-        itemSegs[2] = 0;
-        itemSegs[1] = 0;
-        entryPos = 1;
-        for (statIdx = 0; entryIdx = entryPos + 1, statIdx < 4; statIdx = statIdx + 1) {
-          itemHotkeys[entryPos] = (char)statIdx + '\x02';
-          descWord = *(uint16_t *)(&GUnitDescriptions[statIdx]);
-          itemSegs[entryIdx * 2] = *(uint16_t *)((uint8_t *)&GUnitDescriptions[statIdx] + 2);
-          *(uint16_t *)(&menuItems + entryIdx * 4) = descWord;
-          entryPos = entryIdx;
-        }
-        itemHotkeys[entryPos] = '\x06';
-        if (sheet->stats[4] < 9) {
-          itemSegs[entryIdx * 2] = 0;
-          (&menuItems + entryIdx * 4)[0] = 0x0;
-          (&menuItems + entryIdx * 4)[1] = 0x0;
-        }
-        else {
-          itemSegs[entryIdx * 2] = GUnitDescriptions[4].seg;
-          *(uint16_t *)(&menuItems + entryIdx * 4) = GUnitDescriptions[4].ofs;
-        }
-        entryIdx = entryPos + 2;
-        itemHotkeys[entryPos + 1] = '\a';
-        if (sheet->stats[1] < 9) {
-          itemSegs[entryIdx * 2] = 0;
-          (&menuItems + entryIdx * 4)[0] = 0x0;
-          (&menuItems + entryIdx * 4)[1] = 0x0;
-        }
-        else {
-          itemSegs[entryIdx * 2] = GUnitDescriptions[5].seg;
-          *(uint16_t *)(&menuItems + entryIdx * 4) = GUnitDescriptions[5].ofs;
-        }
-        entryIdx = entryPos + 3;
-        itemHotkeys[entryPos + 2] = '\b';
-        if ((sheet->stats[4] < 9) || (sheet->stats[3] < 9)) {
-          itemSegs[entryIdx * 2] = 0;
-          (&menuItems + entryIdx * 4)[0] = 0x0;
-          (&menuItems + entryIdx * 4)[1] = 0x0;
-        }
-        else {
-          itemSegs[entryIdx * 2] = GUnitDescriptions[6].seg;
-          *(uint16_t *)(&menuItems + entryIdx * 4) = GUnitDescriptions[6].ofs;
-        }
-        drawString((char *)"Reroll ability scores, or select the character\'s class.",0x2410,
-                       0x10);
-        entries.seg = (uint16_t)_SS;
-        entries.ofs = (uint16_t)&menuItems;
-        textInput = uiInputText(entries,9,far_from_u32((uint32_t)(0x0)),0x0,0);
-        choice = (uint)textInput & 0xff;
-        if (choice != 0) {
-          choice = (uint)(char)(&stk_ff61)[choice];
-        }
-        if (choice == 0) goto L_chargen_17B2;
-        if (choice != 1) break;
-        TimerSeed.hi = 0;
-        TimerSeed.lo = 0;
-      }
-      choice = choice - 1;
-      if (Difficulty < 2) {
-        sheet->flags5d = sheet->flags5d | 4;
-      }
-      else {
-        sheet->flags5d = sheet->flags5d | 6;
-      }
-      sheet->cls = (char)choice - 1;
-      switchVal = chargen_switch(CONCAT11(0x24,sheet->cls));
-      sheet->classStr = (byte)switchVal;
-      sheet->race = 6;
-      nameOfs = (uint)sheet->cls * 0x94 + (uint)sheet->race * 4;
-      widths = *(uint16_t *)(nameOfs + -4);
-      (sheet->name).seg = *(uint16_t *)(nameOfs + -2);
-      (&sheet->name)->ofs = widths;
-      sheet->statMask = sheet->statMask | 8;
-      sheet->statMask = sheet->statMask | 1;
-      if (Difficulty == 1) {
-        *(uint16_t *)((int)&sheet->gold + 2) = 0;
-        *(uint16_t *)&sheet->gold = 500;
-      }
-      else if (Difficulty == 2) {
-        *(uint16_t *)((int)&sheet->gold + 2) = 0;
-        *(uint16_t *)&sheet->gold = 300;
-      }
-      else {
-        *(uint16_t *)((int)&sheet->gold + 2) = 0;
-        *(uint16_t *)&sheet->gold = 100;
-      }
-      sheet->buildType[0] = 7;
-      sheet->partySlot = 0xff;
-      manage_drawStatPanel((char_sheet_t far *)
-                         CONCAT13((char)(sheetSeg >> 8),CONCAT12((char)sheetSeg,sheet)));
-      dlgResult = abilitiesDlg((char_sheet_t *)
-                           CONCAT13((char)(sheetSeg >> 8),CONCAT12((char)sheetSeg,sheet)));
-      if ((dlgResult & 0xff) == 0) break;
-      manage_rollHitPoints
-                ((char_sheet_t *)
-                 CONCAT13((char)(sheetSeg >> 8),CONCAT12((char)sheetSeg,sheet)));
-      while( true ) {
-        manage_drawStatPanel((char_sheet_t far *)
-                           CONCAT13((char)(sheetSeg >> 8),CONCAT12((char)sheetSeg,sheet)));
-        dlgResult = alignmentDlg((char_sheet_t *)
-                             CONCAT13((char)(sheetSeg >> 8),CONCAT12((char)sheetSeg,sheet)));
-        if ((dlgResult & 0xff) == 0) break;
-L_chargen_1661:
-        manage_openTalkWindow();
-        manage_drawStatPanel((char_sheet_t far *)
-                           CONCAT13((char)(sheetSeg >> 8),CONCAT12((char)sheetSeg,sheet)));
-        genderPicked = uiPickGender((char_sheet_t *)
-                             CONCAT13((char)(sheetSeg >> 8),CONCAT12((char)sheetSeg,sheet)));
-        if (genderPicked) {
-          do {
-            manage_blitTalkWindow();
-            drawString((char *)"Select the character\'s name.",0x2410,0x10);
-            while (inputText = uiReadString((char *)0x0,0,6,(char *)0x0,0,0), widSeg = widths,
-                  inputText == (char *)0x0 && widths == 0) {
-              if (inputCancelled != '\0') {
-                if (UserWantsExit == '\0') goto L_chargen_1661;
-                goto L_chargen_17B2;
-              }
-              manage_blitTalkWindow();
-              drawString((char *)"Please type your character\'s name. Esc go back.",0x2410,0x10)
-              ;
-            }
-            drawString((char *)0x28c75,0x2410,0x10);
-            strncpy((char *)((char *)CONCAT22(sheetSeg,sheet)), (char *)((char *)CONCAT22(widSeg,inputText)), (0x27));
-            (*(uint8_t *)((uint8_t *)&(handle.seg))) = (char)widSeg;
-            handle.ofs = (uint16_t)inputText;
-            (*(uint8_t *)((uint8_t *)&(handle.seg) + 1)) = (char)(widSeg >> 8);
-            stshFree(handle);
-            statusText = stsprintf(msg,(char *)CONCAT22(0x505a,_SS),
-                                   (char *)CONCAT22(sheet,(char *)0x26510),
-                                   (char)sheetSeg);
-            drawString(statusText,widths,(char)widths);
-            entries_00.seg = (uint16_t)_SS;
-            entries_00.ofs = (uint16_t)&keepDiscard;
-            textInput = uiInputText(entries_00,2,far_from_u32((uint32_t)(0x0)),0x0,0);
-            choice = (uint)textInput & 0xff;
-            if (choice != 0) {
-              if (choice != 2) {
-                sheet->statMask = sheet->statMask | 2;
-                manage_openTalkWindow();
-                manage_drawStatPanel((char_sheet_t far *)
-                                   CONCAT13((char)(sheetSeg >> 8),
-                                            CONCAT12((char)sheetSeg,sheet)));
-                TimerSeed.lo = 0;
-                TimerSeed.hi = 0;
-                return sheet;
-              }
-              break;
-            }
-          } while (UserWantsExit == '\0');
-          goto L_chargen_17B2;
-        }
-        if (UserWantsExit != '\0') goto L_chargen_17B2;
-      }
-      if (UserWantsExit != '\0') goto L_chargen_17B2;
-    }
-  } while (UserWantsExit == '\0');
-L_chargen_17B2:
-  (*(uint8_t *)((uint8_t *)&(handle_00.seg))) = (char)sheetSeg;
-  handle_00.ofs = (uint16_t)sheet;
-  (*(uint8_t *)((uint8_t *)&(handle_00.seg) + 1)) = (char)(sheetSeg >> 8);
-  stshFree(handle_00);
-  return (char_sheet_t *)0x0;
-}
+  sheet = stshAlloc(sizeof(char_sheet_t));
 
+restart:
+  _fmemset(sheet, 0, sizeof(char_sheet_t));
+  sheet->charIndex = 0xff;
+
+reroll:
+  if (TIMER_SEED == 0) {
+    TIMER_SEED = BIOS_TICKS;
+  }
+  srand8(TIMER_SEED);
+  manage_openTalkWindow();
+  manage_rollStats(sheet);
+  manage_drawStatPanel(sheet);
+
+  count = 0;
+  codes[count] = 1;
+  items[count++] = "Reroll";
+  codes[count] = 0;
+  items[count++] = 0;
+  for (i = 0; i <= 3; i++) {
+    codes[count] = i + 2;
+    items[count++] = CLASS_NAMES[i];
+  }
+  codes[count] = CLASS_DWARF + 2;
+  if (sheet->stats[STAT_CON] >= 9) {
+    items[count++] = CLASS_NAMES[CLASS_DWARF];
+  } else {
+    items[count++] = 0;
+  }
+  codes[count] = CLASS_ELF + 2;
+  if (sheet->stats[STAT_INT] >= 9) {
+    items[count++] = CLASS_NAMES[CLASS_ELF];
+  } else {
+    items[count++] = 0;
+  }
+  codes[count] = CLASS_HALFLING + 2;
+  if (sheet->stats[STAT_CON] >= 9 && sheet->stats[STAT_DEX] >= 9) {
+    items[count++] = CLASS_NAMES[CLASS_HALFLING];
+  } else {
+    items[count++] = 0;
+  }
+  drawString("Reroll ability scores, or select the character's class.");
+  choice = uiInputText(items, 9, 0, 0);
+  if (choice != 0) {
+    choice = codes[choice - 1];
+  }
+  if (choice == 0) {
+    goto discard;
+  }
+  if (choice == 1) {
+    TIMER_SEED = 0;
+  }
+  if (choice == 1) {
+    goto reroll;
+  }
+
+  choice--;
+  if (Difficulty <= 1) {
+    sheet->flags5d |= 4;
+  } else {
+    sheet->flags5d |= 6;
+  }
+  sheet->cls = choice - 1;
+  sheet->classStr = manage_classUnitType(sheet->cls);
+  sheet->charLevel = 6;
+  sheet->experience = EXP_BY_CLASS[sheet->cls][sheet->charLevel - 1];
+  sheet->statMask |= SHEET_LEVEL;
+  sheet->statMask |= SHEET_CLASS;
+  switch (Difficulty) {
+  case 1:
+    sheet->gold = 500;
+    break;
+  case 2:
+    sheet->gold = 300;
+    break;
+  default:
+    sheet->gold = 100;
+    break;
+  }
+  sheet->buildType[0] = 7;
+  sheet->partySlot = 0xff;
+  manage_drawStatPanel(sheet);
+  if (!abilitiesDlg(sheet)) {
+    if (!UserWantsExit) {
+      goto restart;
+    }
+    goto discard;
+  }
+  manage_rollHitPoints(sheet);
+
+alignment:
+  manage_drawStatPanel(sheet);
+  if (!alignmentDlg(sheet)) {
+    if (!UserWantsExit) {
+      goto restart;
+    }
+    goto discard;
+  }
+
+gender:
+  manage_openTalkWindow();
+  manage_drawStatPanel(sheet);
+  if (!uiPickGender(sheet)) {
+    if (!UserWantsExit) {
+      goto alignment;
+    }
+    goto discard;
+  }
+
+askName:
+  manage_blitTalkWindow();
+  drawString("Select the character's name.");
+  for (;;) {
+    name = uiReadString(0, 6, 0);
+    if (name != 0) {
+      break;
+    }
+    if (inputCancelled) {
+      if (!UserWantsExit) {
+        goto gender;
+      }
+      goto discard;
+    }
+    manage_blitTalkWindow();
+    drawString("Please type your character's name. Esc go back.");
+  }
+  drawString("");
+  _fstrncpy(sheet->nameText, name, sizeof(sheet->nameText) - 1);
+  stshFree(name);
+  drawString(stsprintf(text, "Keep %s.", sheet));
+  choice = uiInputText(keepItems, 2, 0, 0);
+  if (choice == 0) {
+    if (!UserWantsExit) {
+      goto askName;
+    }
+    goto discard;
+  }
+  if (choice == 2) {
+    goto discard;
+  }
+  sheet->statMask |= SHEET_NAME;
+  manage_openTalkWindow();
+  manage_drawStatPanel(sheet);
+  TIMER_SEED = 0;
+  return sheet;
+
+discard:
+  stshFree(sheet);
+  return 0;
+}
 
 
 /* 4d05:17c7 */
 
-/* Stops music/agents and opens the settlement screen for a party slot (manage_settlementScreen),
-   restoring the menu afterwards. */
-
-void __cdecl16far manage_showSettlementScreen(uint8_t partySlot)
-
+/* Menu entry: the settlement screen of the leader in party slot `slot`. */
+void manage_showSettlementScreen(unsigned char slot)
 {
   attact_refreshAgentState();
   draw_freeRingBuffers();
@@ -1199,40 +808,26 @@ void __cdecl16far manage_showSettlementScreen(uint8_t partySlot)
   savedMenuItem = GMenuItem;
   MenuModeSaved = MenuMode;
   TextBlitDstSeg = 0xa000;
-  manage_settlementScreen(partySlot);
-  if (Cancelled == '\0') {
+  manage_settlementScreen(slot);
+  if (!Cancelled) {
     stats_openCastlePanel();
     ovc41_closeMenu();
   }
-  return;
 }
 
 
-
 /* 4d05:1835 */
-void __cdecl16far manage_textHalflingCastle(void)
 
+/* The castle command on the map: opens the settlement screen of the leader standing at the view
+   centre, or else creates a new leader (or takes the last unplaced one) and offers to place it. */
+void manage_leaderMenu(void)
 {
-  far_t gfx;
-  far_t dst;
-  far_t handle;
-  char *sayText;
-  char *inputText;
-  char_sheet_t *widths;
-  far_t entries;
-  char_sheet_t *newLeader;
-  int sheetSeg;
-  uint8_t inputBuf;
-  uint inputResult;
-  int leaderIdx;
-  
-  (*(uint8_t *)((uint8_t *)&(dst.seg))) = (char)_SS;
-  dst.ofs = (uint16_t)&inputBuf;
-  (*(uint8_t *)((uint8_t *)&(dst.seg) + 1)) = (char)(_SS >> 8);
-  memcpy((char *)(dst).ofs, (char *)(far_from_u32((uint32_t)(0x24104a1e))).ofs, (8));
-  gfx.seg = FontHandle.seg;
-  gfx.ofs = FontHandle.ofs;
-  blitLoadRleGfx(gfx,far_from_u32((uint32_t)(0xa000c31d)),0);
+  char far *placeItems[2] = { "Place", "Continue" };
+  char_sheet_t far *sheet;
+  int choice;
+  int i;
+
+  blitLoadRleGfx(FAR_PTR_AT(FontHandle), MK_FP(0xa000, 0xc31d));
   attact_refreshAgentState();
   draw_freeRingBuffers();
   stop_audio();
@@ -1240,1479 +835,782 @@ void __cdecl16far manage_textHalflingCastle(void)
   savedMenuItem = GMenuItem;
   MenuModeSaved = MenuMode;
   TextBlitDstSeg = 0xa000;
-  for (leaderIdx = 0; sheetSeg = 0x2410, leaderIdx < (int)(uint)GLeaderCount; leaderIdx = leaderIdx + 1
-      ) {
-    if ((((GLeaderSheets[leaderIdx])->active != '\0') &&
-        ((GLeaderSheets[leaderIdx])->x == GfxRndSeed)) &&
-       ((GLeaderSheets[leaderIdx])->y == GfxRndSeed2)) {
-      if (GCharLevelsInc != '\0') {
-        GLeaderSheets[leaderIdx]->gold = GLeaderSheets[leaderIdx]->gold + 10000;
-        GCharLevelsInc = '\0';
+  for (i = 0; i < GLeaderCount; i++) {
+    if (GLeaderSheets[i]->active && GLeaderSheets[i]->x == GfxRndSeed &&
+        GLeaderSheets[i]->y == GfxRndSeed2) {
+      if (GCharLevelsInc) {
+        GLeaderSheets[i]->gold += 10000;
+        GCharLevelsInc = 0;
       }
-      manage_settlementScreen((byte)leaderIdx);
+      manage_settlementScreen(i);
       stats_openCastlePanel();
       ovc41_closeMenu();
       return;
     }
   }
+
   stats_drawStatsPanel();
   if (PartyCount == 0) {
-    if (PartySize <= CurPartySlot) {
+    if (CurPartySlot >= PartySize) {
       ovc41_closeMenu();
       return;
     }
-    newLeader = chargen();
-    if (newLeader == (char_sheet_t *)0x0 && sheetSeg == 0) {
+    sheet = chargen();
+    if (sheet == 0) {
       stats_openCastlePanel();
       ovc41_closeMenu();
       return;
     }
-    leaderIdx = 0;
-    while ((leaderIdx < (int)(uint)GLeaderCount &&
-           ((GLeaderSheets[leaderIdx])->statMask != '\0'))) {
-      leaderIdx = leaderIdx + 1;
+    /* reuse the first empty sheet, else append one */
+    for (i = 0; i < GLeaderCount; i++) {
+      if (GLeaderSheets[i]->statMask == 0) {
+        break;
+      }
     }
-    if (leaderIdx < (int)(uint)GLeaderCount) {
-      PartyCount = (byte)leaderIdx + 1;
-      handle.ofs = far_ofs_u32(GLeaderSheets[PartyCount - 1]);
-      handle.seg = (uint16_t)SEG_OF(GLeaderSheets[PartyCount - 1]);
-      stshFree(handle);
-    }
-    else {
-      if (0x4f < GLeaderCount) {
-                    /* WARNING: Subroutine does not return */
+    if (i < GLeaderCount) {
+      PartyCount = i + 1;
+      stshFree(GLeaderSheets[PartyCount - 1]);
+    } else {
+      if (GLeaderCount >= MAX_LEADERS) {
         stExit(0x1d);
       }
-      PartyCount = GLeaderCount + 1;
-      GLeaderCount = PartyCount;
+      GLeaderCount++;
+      PartyCount = GLeaderCount;
     }
-    newLeader->statMask = newLeader->statMask | 0x40;
-    newLeader->charIndex = PartyCount - 1;
-    widths = (char_sheet_t *)((char *)0x2627a);
-    GLeaderSheets[PartyCount - 1] =
-        (char_sheet_t far *)MK_FP((uint16_t)sheetSeg, (uint16_t)newLeader);
+    sheet->statMask |= SHEET_LEADER;
+    sheet->charIndex = PartyCount - 1;
+    GLeaderSheets[PartyCount - 1] = sheet;
     if (CurPartySlot == 0) {
-      newLeader->titleIndex = 1;
+      sheet->titleIndex = 1;
     }
-    CurPartySlot = CurPartySlot + 1;
-  }
-  else {
+    CurPartySlot++;
+  } else {
     manage_openTalkWindow();
-    sheetSeg = (int)SEG_OF(GLeaderSheets[PartyCount - 1]);
-    newLeader = (char_sheet_t *)far_ofs_u32(GLeaderSheets[PartyCount - 1]);
-    widths = newLeader;
-    manage_drawStatPanel((char_sheet_t far *)
-                       CONCAT13((char)((uint)sheetSeg >> 8),CONCAT12((char)sheetSeg,newLeader)));
+    sheet = GLeaderSheets[PartyCount - 1];
+    manage_drawStatPanel(sheet);
   }
-  sayText = fmVsprintf((char *)(dgroupStrings_5063 + 0xF),
-                          (char *)CONCAT13((char)((uint)sheetSeg >> 8),
-                                           CONCAT12((char)sheetSeg,newLeader)));
-  drawString(sayText,(uint16_t)widths,(char)widths);
-  entries.seg = _SS;
-  entries.ofs = (uint16_t)&inputBuf;
-  inputText = uiInputText(entries,2,far_from_u32((uint32_t)(0x0)),0x0,0);
-  inputResult = (uint)inputText & 0xff;
-  if (inputResult == 1) {
-    leaderIdx = PartyCount - 1;
-    if (CurPartySlot == 1) {
-      placeStronghold('\x02');
-    }
-    else {
-      placeStronghold('\x01');
-    }
-    ovc41_closeMenu();
-  }
-  else {
+  drawString(fmVsprintf("Place %s here.", sheet));
+  choice = uiInputText(placeItems, 2, 0, 0);
+  if (choice != 1) {
     stats_openCastlePanel();
     ovc41_closeMenu();
+    return;
   }
-  return;
+  i = PartyCount - 1;
+  if (CurPartySlot == 1) {
+    placeStronghold(2);
+  } else {
+    placeStronghold(1);
+  }
+  ovc41_closeMenu();
 }
 
 
 /* 4d05:1b1d */
 
-/* Returns the index of the first leader with a non-zero level, or 0xff. */
-
-byte __cdecl16far manage_findFirstLeader(void)
-
+/* The index of the first leader with a noble title (the player's ruler), or NO_LEADER. */
+unsigned char manage_findFirstLeader(void)
 {
-  byte leaderIdx;           /* 0 .. GLeaderCount, the leader with a title */
-  
-  leaderIdx = 0;
-  while( true ) {
-    if (GLeaderCount <= leaderIdx) {
-      return 0xff;
-    }
-    if ((GLeaderSheets[leaderIdx])->titleIndex != '\0') break;
-    leaderIdx = leaderIdx + 1;
-  }
-  return leaderIdx;
-}
+  unsigned char i;
 
+  for (i = 0; i < GLeaderCount; i++) {
+    if (GLeaderSheets[i]->titleIndex != 0) {
+      return i;
+    }
+  }
+  return NO_LEADER;
+}
 
 
 /* 4d05:1b51 */
 
-/* [R6] touches GLeaderCount */
-
-byte __cdecl16far manage_findNextLeaderFor(byte partyIndex)
-
+/* The next active leader of the same faction after `party` (cyclically), skipping the ruler;
+   NO_LEADER when there is none. */
+unsigned char manage_findNextLeaderFor(unsigned char party)
 {
-  /* Re-derived from 4d05:1b51: scan leader indices from partyIndex, wrapping at
-     GLeaderCount, skipping the first leader and partyIndex itself, and return the first
-     leader whose sheet byte +0x3d is set and whose +0x3f byte equals the party's own.
-     0xff means none.  The original writes only AL (mov al,[bp-2] at 0x40A1A, mov al,0xff
-     at 0x40A3A), so the exported CONCAT11 high bytes were stale-AH noise. */
-  byte firstLeader;
-  byte leaderIdx;
-  uint32_t sheetRef;
+  unsigned char first;
+  unsigned char i;
 
-  firstLeader = manage_findFirstLeader();
-  leaderIdx = partyIndex;
+  first = manage_findFirstLeader();
+  i = party;
   do {
-    if ((((leaderIdx < GLeaderCount) && (leaderIdx != firstLeader)) &&
-        (leaderIdx != partyIndex)) &&
-       (*((char far *)GLeaderSheets[leaderIdx] + 0x3d) != '\0')) {
-      sheetRef = (uint32_t)GLeaderSheets[leaderIdx];
-      if (*(char *)((int)sheetRef + 0x3f) ==
-          *((char far *)GLeaderSheets[partyIndex] + 0x3f)) {
-        return leaderIdx;
-      }
+    if (i < GLeaderCount && i != first && i != party && GLeaderSheets[i]->active &&
+        GLeaderSheets[i]->faction == GLeaderSheets[party]->faction) {
+      return i;
     }
-    leaderIdx = leaderIdx + 1;
-    if (GLeaderCount <= leaderIdx) {
-      leaderIdx = 0;
+    i++;
+    if (i >= GLeaderCount) {
+      i = 0;
     }
-  } while (leaderIdx != partyIndex);
-  return 0xff;
+  } while (i != party);
+  return NO_LEADER;
 }
-
 
 
 /* 4d05:1bee */
 
-/* Settlement screen: a redraw loop that rebuilds the menu for the current leader and dispatches the
-   chosen entry.  500 instructions, 14 overlay + 10 near calls (C 24, image 24).
+/* Menu codes of the settlement screen. */
+#define SETTLE_DONE         1
+#define SETTLE_RULER        2
+#define SETTLE_NEXT_LEADER  3
+#define SETTLE_CENSUS       4
+#define SETTLE_PROPERTY     5
+#define SETTLE_TOTAL_CENSUS 6
+#define SETTLE_ALL_PROPERTY 7
+#define SETTLE_AUTOBUILD    8
+#define SETTLE_HELP         10
 
-   Overlay pairs are named from this module's own derived code and checked against their pushed-word
-   counts at every site: 0x150,0x34 = ovr_stshAlloc, 0x1f0,0x34 = ovr_ovc41_closeMenu,
-   0x210,0x39 = ovr_season_getDifficulty, 0x1c8,0x20 = ovr_uiInputText, 0x170,0x7a = ovr_stsprintf,
-   0x160,0x2a = ovr_ovc15_capitalize, 0x140,0x2a = ovr_stop_audio.  `0x278,0x20` (Help) has no entry
-   in audit/overlay_segments.csv and no same-module vote, so it stays a documented gap.
-
-   `items[]` holds the menu far pointers and `codes[]` the per-item code at the same index; the codes
-   are dispatched through the nine-entry jump table at cs:0x2168 (codes 2..0xa). */
-void __cdecl16far manage_settlementScreen(byte partyIndex)
-
+/* The settlement screen of leader `party`: its sheet in the talk window, its units highlighted on
+   the map, and a menu to switch leader, toggle auto-build or open the census and property
+   reports.  Sets Cancelled when left with Esc. */
+void manage_settlementScreen(unsigned char party)
 {
+  char far *items[10];
+  char message[400];
+  char name[80];
+  unsigned char soundPlayed;
+  unsigned char redraw;
+  unsigned char choice;
+  signed char codes[10];
   char_sheet_t far *sheet;
-  far_t items[9];
-  byte codes[13];
-  char title[0x190];
-  char nameBuf[0x54];
-  uint16_t popularity;
-  byte found;
-  byte firstPass;
-  byte titleKept;
-  byte redraw;
-  byte sel;
-  byte n;
+  unsigned char keepMessage;
+  unsigned char firstLeader;
+  int count;
+  int popularity;
 
-  stshAlloc();
+  ovc13_redrawPanelCells();
   popularity = manage_meanPopularity();
-  ovc41_closeMenu();
+  stats_drawStatsPanel();
   Seed_2000_d1da = GfxRndSeed;
   Seed_2000_d1d8 = GfxRndSeed2;
-  firstPass = 0;
+  soundPlayed = 0;
   Cancelled = 0;
-  titleKept = 0;
-
+  keepMessage = 0;
   do {
     manage_openTalkWindow();
-    sheet = GLeaderSheets[partyIndex];
+    sheet = GLeaderSheets[party];
     if (sheet->faction == 0) {
       GfxRndSeed = sheet->x;
       GfxRndSeed2 = sheet->y;
-    }
-    else {
+    } else {
       GfxRndSeed = Seed_2000_d1da;
       GfxRndSeed2 = Seed_2000_d1d8;
     }
-    partyFilter = partyIndex;
-    unitTypeFilter = 0xfe;
-    stshAlloc();
-    unitTypeFilter = 0xff;
+    partyFilter = party;
+    unitTypeFilter = SHOW_DAMAGED;
+    ovc13_redrawPanelCells();
     partyFilter = 0xff;
+    unitTypeFilter = 0xff;
     manage_drawStatPanel(sheet);
-    found = manage_findFirstLeader();
-
-    if (titleKept == 0) {
-      if (found == partyIndex) {
+    firstLeader = manage_findFirstLeader();
+    if (keepMessage == 0) {
+      if (firstLeader == party) {
         if (GHighScoreSaved == 0) {
-          stsprintf((char far *)MK_FP(_SS,title),(char far *)MK_FP(_DS,(char *)(dgroupStrings_5063 + 0x1E)),
-                        (uint16_t)(GYear + 1),RankReqMsgPtrs[sheet->alignment]);
+          stsprintf(message, "Year %d. %s", GYear + 1, AlignmentGoals[sheet->alignment]);
+        } else {
+          stsprintf(message, "Year %d. This leader %s", GYear + 1,
+                    VICTORY_TEXTS[sheet->alignment]);
         }
-        else {
-          stsprintf((char far *)MK_FP(_SS,title),
-                        (char far *)MK_FP(_DS,(char *)(dgroupStrings_5063 + 0x2A)),
-                        (uint16_t)(GYear + 1),
-                        (char far *)MK_FP(menuHighlightTable[sheet->alignment].seg,
-                                          menuHighlightTable[sheet->alignment].ofs));
-        }
-      }
-      else {
-        title[0] = 0;
+      } else {
+        message[0] = 0;
       }
     }
 
-    n = 0;
-    /* the other leader seen by findFirstLeader: its title far pointer, read from the table based at
-       GStatsLabels[4] (0x4955 in the original DGROUP, the same base manage_playerTitle uses). */
-    if ((sheet->faction == 0) && (found != 0xff) && (found != partyIndex)) {
-      items[n] = (GStatsLabels + 4)[GLeaderSheets[found]->titleIndex * 2 +
-                                    GLeaderSheets[found]->gender];
+    count = 0;
+    if (sheet->faction == 0 && firstLeader != NO_LEADER && firstLeader != party) {
+      items[count] = TITLE_NAMES[GLeaderSheets[firstLeader]->titleIndex - 1]
+                                [GLeaderSheets[firstLeader]->gender];
+      codes[count++] = SETTLE_RULER;
+    } else {
+      items[count] = 0;
+      codes[count++] = SETTLE_RULER;
     }
-    else {
-      items[n].seg = 0;
-      items[n].ofs = 0;
+    if (sheet->faction == 0 && manage_findNextLeaderFor(party) != NO_LEADER) {
+      items[count] = "Next Leader";
+    } else {
+      items[count] = 0;
     }
-    codes[n] = 2;
-    n++;
-
-    if ((sheet->faction == 0) && (manage_findNextLeaderFor(partyIndex) != 0xff)) {
-      items[n].seg = (uint16_t)_DS;
-      items[n].ofs = (uint16_t)(char *)(dgroupStrings_5063 + 0x42);
-    }
-    else {
-      items[n].seg = 0;
-      items[n].ofs = 0;
-    }
-    codes[n] = 3;
-    n++;
-
+    codes[count++] = SETTLE_NEXT_LEADER;
     if (sheet->faction == 0) {
-      if ((sheet->flags5d & 2) == 0) {
-        items[n].seg = (uint16_t)_DS;
-        items[n].ofs = (uint16_t)"Auto-build    \x7f";
+      if (!(sheet->flags5d & LEADER_NO_AUTOBUILD)) {
+        items[count] = "Auto-build    \x7f";
+      } else {
+        items[count] = "Auto-build";
       }
-      else {
-        items[n].seg = (uint16_t)_DS;
-        items[n].ofs = (uint16_t)(char *)(dgroupStrings_5063 + 0x5E);
-      }
+      codes[count++] = SETTLE_AUTOBUILD;
+      items[count] = "Census";
+      codes[count++] = SETTLE_CENSUS;
+      items[count] = "Property";
+      codes[count++] = SETTLE_PROPERTY;
     }
-    else {
-      items[n].seg = 0;
-      items[n].ofs = 0;
+    if (sheet->faction == 0 && firstLeader == party) {
+      items[count] = "Total Census";
+      codes[count++] = SETTLE_TOTAL_CENSUS;
+      items[count] = "All Property";
+      codes[count++] = SETTLE_ALL_PROPERTY;
     }
-    codes[n] = 8;
-    n++;
+    items[count] = "Help";
+    codes[count++] = SETTLE_HELP;
+    items[count] = "Done";
+    codes[count++] = SETTLE_DONE;
 
-    items[n].seg = (uint16_t)_DS;
-    items[n].ofs = (uint16_t)"Census";
-    codes[n] = 4;
-    n++;
-
-    items[n].seg = (uint16_t)_DS;
-    items[n].ofs = (uint16_t)(char *)(dgroupStrings_5063 + 0x70);
-    codes[n] = 5;
-    n++;
-
-    if ((sheet->faction == 0) && (found == partyIndex)) {
-      items[n].seg = (uint16_t)_DS;
-      items[n].ofs = (uint16_t)(char *)(dgroupStrings_5063 + 0x79);
-      codes[n] = 6;
-      n++;
-      items[n].seg = (uint16_t)_DS;
-      items[n].ofs = (uint16_t)(char *)(dgroupStrings_5063 + 0x86);
-      codes[n] = 7;
-      n++;
-    }
-
-    items[n].seg = (uint16_t)_DS;
-    items[n].ofs = (uint16_t)"Help";
-    codes[n] = 0xa;
-    n++;
-
-    items[n].seg = (uint16_t)_DS;
-    items[n].ofs = (uint16_t)"Done";
-    codes[n] = 1;
-    n++;
-
-    /* one-shot sound selection on the first draw */
-    if ((sheet->faction == 0) && (firstPass == 0)) {
-      if ((uint8_t)season_getDifficulty() <= popularity) {
+    /* greet the player's leader once, by how popular the leaders are */
+    if (GLeaderSheets[party]->faction == 0 && !soundPlayed) {
+      if (season_getDifficulty() <= popularity) {
         SfxPending = 0x41;
-      }
-      else if (popularity <= 0x1e) {
+      } else if (popularity <= 30) {
         SfxPending = 0x5b;
-      }
-      else {
+      } else {
         SfxPending = 0x3c;
       }
       CurSfxType3 = 0x3c;
-      firstPass = 1;
+      soundPlayed = 1;
     }
 
-    sel = uiInputText(items,n,(char far *)MK_FP(_SS,title),0);
-    if (sel != 0) {
-      sel = codes[sel - 1];
+    choice = uiInputText(items, count, message, 0);
+    if (choice != 0) {
+      choice = codes[choice - 1];
     }
     redraw = 0;
-    titleKept = 0;
-    switch (sel - 2) {
-    case 0:
-      partyIndex = found;
+    keepMessage = 0;
+    switch (choice) {
+    case SETTLE_RULER:
+      party = firstLeader;
       redraw = 1;
       break;
-    case 1:
-      partyIndex = manage_findNextLeaderFor(partyIndex);
+    case SETTLE_NEXT_LEADER:
+      party = manage_findNextLeaderFor(party);
       redraw = 1;
       break;
-    case 2:
-      manage_textTotalPopulation(partyIndex);
-      if (Cancelled == 0) {
+    case SETTLE_CENSUS:
+      manage_censusScreen(party);
+      if (!Cancelled) {
         redraw = 1;
       }
       break;
-    case 3:
-      manage_textAllProperty(partyIndex);
-      if (Cancelled == 0) {
+    case SETTLE_PROPERTY:
+      manage_propertyScreen(party);
+      if (!Cancelled) {
         redraw = 1;
       }
       break;
-    case 4:
-      manage_textTotalPopulation(0xff);
-      if (Cancelled == 0) {
+    case SETTLE_TOTAL_CENSUS:
+      manage_censusScreen(ALL_LEADERS);
+      if (!Cancelled) {
         redraw = 1;
       }
       break;
-    case 5:
-      manage_textAllProperty(0xff);
-      if (Cancelled == 0) {
+    case SETTLE_ALL_PROPERTY:
+      manage_propertyScreen(ALL_LEADERS);
+      if (!Cancelled) {
         redraw = 1;
       }
       break;
-    case 6:
-      sheet->flags5d = (byte)(sheet->flags5d ^ 2);
-      if ((sheet->flags5d & 2) == 0) {
-        stsprintf((char far *)MK_FP(_SS,title),
-                      (char far *)MK_FP(_DS,(char *)(dgroupStrings_5063 + 0x9D)),
-                      ovc15_capitalize((char far *)MK_FP(_SS,nameBuf),sheet));
+    case SETTLE_AUTOBUILD:
+      sheet->flags5d ^= LEADER_NO_AUTOBUILD;
+      if (!(sheet->flags5d & LEADER_NO_AUTOBUILD)) {
+        stsprintf(message, "%s will now build homes automatically.",
+                  ovc15_capitalize(name, sheet->nameText));
+      } else {
+        stsprintf(message, "%s will no longer build houses automatically.",
+                  ovc15_capitalize(name, sheet->nameText));
       }
-      else {
-        stsprintf((char far *)MK_FP(_SS,title),
-                      (char far *)MK_FP(_DS,(char *)(dgroupStrings_5063 + 0xC4)),
-                      ovc15_capitalize((char far *)MK_FP(_SS,nameBuf),sheet));
-      }
-      titleKept = 1;
+      keepMessage = 1;
       redraw = 1;
       break;
-    case 7:
-      /* code 9: the jump table's seventh entry is the loop tail itself, i.e. no action */
-      break;
-    case 8:
-      /* GAP: `lcall 0x278,0x20` - the selector has no entry in audit/overlay_segments.csv and no
-         same-module vote names it, so no call can be emitted. */
+    case SETTLE_HELP:
+      ovc50_runTextUi();
       redraw = 1;
       break;
     }
-  } while (redraw != 0);
+  } while (redraw);
 
-  if (Cancelled == 0) {
+  if (!Cancelled) {
     GfxRndSeed = Seed_2000_d1da;
     GfxRndSeed2 = Seed_2000_d1d8;
-    stshAlloc();
+    ovc13_redrawPanelCells();
     stop_audio();
   }
 }
 
+
 /* 4d05:217a */
 
-/* Long itoa in base 10 */
-
-char far * __cdecl16far litoa10(char far *buf,long n)
-
+/* Formats n in decimal with thousands commas into buf; returns buf. */
+char far *litoa10(char far *buf, long n)
 {
-  bool negative;            /* set when the value was negated */
-  size_t textLen;
-  uint16_t len;
-  bool borrow;              /* the borrow out of the low word's negation */
-  uint32_t digit;
-  long dividend;
-  long lVar4;
-  int valueArg;            /* the caller's value, negated when negative */
-  
-  if ((valueArg < 1) && (valueArg < 0)) {
-    negative = true;
-    borrow = (*(uint16_t *)((uint8_t *)&(n) + 2)) != 0;
-    (*(uint16_t *)((uint8_t *)&(n) + 2)) = -(*(uint16_t *)((uint8_t *)&(n) + 2));
-    valueArg = -(uint)borrow - valueArg;
+  char negative;
+
+  if (n < 0) {
+    negative = 1;
+    n = -n;
+  } else {
+    negative = 0;
   }
-  else {
-    negative = false;
-  }
-  dividend = CONCAT22(valueArg,(*(uint16_t *)((uint8_t *)&(n) + 2)));
-  digit = ((long)(dividend) % (long)(10));
-  *(char *)CONCAT22((uint16_t)n,buf) = (char)digit + '0';
-  buf[1] = '\0';
-  while (lVar4 = ((long)(dividend) / (long)(10)), lVar4 != 0) {
-    textLen = strlen((char *)CONCAT22((uint16_t)n,buf));
-    if ((textLen & 3) == 3) {
-      textLen = strlen((char *)CONCAT22((uint16_t)n,buf));
-      _fmemmove((char far *)MK_FP((uint16_t)n,buf + 1),(char far *)MK_FP((uint16_t)n,buf),len + 1)
-      ;
-      *(char *)CONCAT22((uint16_t)n,buf) = ',';
+  buf[0] = n % 10 + '0';
+  buf[1] = 0;
+  while (n / 10 != 0) {
+    if (strlen(buf) % 4 == 3) {
+      _fmemmove(buf + 1, buf, strlen(buf) + 1);
+      buf[0] = ',';
     }
-    textLen = strlen((char *)CONCAT22((uint16_t)n,buf));
-    _fmemmove((char far *)MK_FP((uint16_t)n,buf + 1),(char far *)MK_FP((uint16_t)n,buf),len + 1)
-    ;
-    dividend = ((long)(dividend) / (long)(10));
-    lVar4 = ((long)(dividend) % (long)(10));
-    *(char *)CONCAT22((uint16_t)n,buf) = (char)lVar4 + '0';
+    _fmemmove(buf + 1, buf, strlen(buf) + 1);
+    n /= 10;
+    buf[0] = n % 10 + '0';
   }
   if (negative) {
-    textLen = strlen((char *)CONCAT22((uint16_t)n,buf));
-    _fmemmove((char far *)MK_FP((uint16_t)n,buf + 1),(char far *)MK_FP((uint16_t)n,buf),len + 1)
-    ;
-    *(char *)CONCAT22((uint16_t)n,buf) = '-';
+    _fmemmove(buf + 1, buf, strlen(buf) + 1);
+    buf[0] = '-';
   }
   return buf;
 }
 
 
-
 /* 4d05:22b3 */
 
-/* [R1] forwards to manage_4d05_22cf */
-
-void __cdecl16far manage_4d05_22cf_entry(byte charIndex,uint16_t minLevel,uint16_t maxLevel,
-                                          uint16_t far *units,uint16_t far *population)
-
+/* Counts the units of `party` (ALL_LEADERS: of the player) whose level is in minLevel..maxLevel,
+   and their head count. */
+void manage_countPopulation(unsigned char party, unsigned char minLevel, unsigned char maxLevel,
+                            int far *units, int far *population)
 {
-  (void)charIndex;
-  (void)minLevel;
-  (void)maxLevel;
+  unsigned i;
+
   *units = 0;
   *population = 0;
-  if (EntityCount != 0) {
-    manage_countEntitiesInRange();
+  for (i = 0; i < EntityCount; i++) {
+    if (party == ALL_LEADERS) {
+      if (!AgntGs[Entities[i].base.gindex].ai &&
+          Entities[i].base.level >= minLevel && Entities[i].base.level <= maxLevel) {
+        (*units)++;
+        *population += Entities[i].base.animFrame;
+      }
+    } else {
+      if (ENT_PARTY(&Entities[i].base) == party &&
+          Entities[i].base.level >= minLevel && Entities[i].base.level <= maxLevel) {
+        (*units)++;
+        *population += Entities[i].base.animFrame;
+      }
+    }
   }
-  return;
 }
-
-
-
-/* 4d05:22cf */
-
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
-/* WARNING: Unknown calling convention -- yet parameter storage is locked */
-/* [R6] touches Entities, GMenuStrings */
-
-void manage_countEntitiesInRange(void)
-
-{
-  char clParty;              /* the party index the image carries in CL */
-  int bpArg;
-  int siArg;
-  
-  if (clParty != -1) {
-    manage_countEntitiesInRange2();
-    return;
-  }
-  if (((AgntGs[(uint)(Entities)[siArg].base.gindex].ai == '\0') &&
-      (*(byte *)(bpArg + 8) <= (Entities)[siArg].base.level)) &&
-     ((Entities)[siArg].base.level <= *(byte *)(bpArg + 10))) {
-    *(int *)*(uint32_t *)(bpArg + 0xc) = *(int *)*(uint32_t *)(bpArg + 0xc) + 1;
-    *(int *)*(uint32_t *)(bpArg + 0x10) =
-         *(int *)*(uint32_t *)(bpArg + 0x10) +
-         (uint)(Entities)[siArg].base.animFrame;
-  }
-  if (EntityCount <= siArg + 1U) {
-    return;
-  }
-  manage_countEntitiesInRange();
-  return;
-}
-
-
-
-/* 4d05:2371 */
-
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
-/* [R6] touches Entities, animFrame */
-
-void __cdecl16far manage_countEntitiesInRange2(void)
-
-{
-  char clParty;              /* the party index the image carries in CL */
-  int bpArg;
-  int siArg;
-  
-  if (((AGNT_FIELD(&(Entities)[siArg], base.entity, 3) == clParty) &&
-      (*(byte *)(bpArg + 8) <= (Entities)[siArg].base.level)) &&
-     ((Entities)[siArg].base.level <= *(byte *)(bpArg + 10))) {
-    *(int *)*(uint32_t *)(bpArg + 0xc) = *(int *)*(uint32_t *)(bpArg + 0xc) + 1;
-    *(int *)*(uint32_t *)(bpArg + 0x10) =
-         *(int *)*(uint32_t *)(bpArg + 0x10) +
-         (uint)(Entities)[siArg].base.animFrame;
-  }
-  if (siArg + 1U < EntityCount) {
-    manage_countEntitiesInRange();
-    return;
-  }
-  return;
-}
-
-
-
-/* 4d05:23c2 */
-
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
-
-uint16_t __cdecl16far sub_OVC21_manage_c_23C2()
-
-{
-  int bpArg;
-  int siArg;
-  bool cfFlag;               /* the carry the image carries in CF */
-  bool zfFlag;               /* the zero flag the image carries in ZF */
-  
-  if (cfFlag || zfFlag) {
-    *(int *)*(uint32_t *)(bpArg + 0xc) = *(int *)*(uint32_t *)(bpArg + 0xc) + 1;
-    *(int *)*(uint32_t *)(bpArg + 0x10) =
-         *(int *)*(uint32_t *)(bpArg + 0x10) +
-         (uint)(Entities)[siArg].base.animFrame;
-  }
-  if (siArg + 1U < EntityCount) {
-    manage_countEntitiesInRange();
-    return;
-  }
-  return;
-}
-
 
 
 /* 4d05:23fc */
 
-/* [R6] touches GUnitCount, GRecordCount */
-
-int __cdecl16far
-manage_structureStat
-          (char partyIndex,char unitType,int far *gucA,int far *gucB,int far *gucC
-          ,int far *gucD,int far *gucE,int far *gucF,int far *gucG)
-
+/* Counts the buildings of kind `structType` that belong to `party` (ALL_LEADERS: to the player's
+   leaders): per level in level1..3, and the ones under construction (from GRecords) in
+   building/building1..3.  A building being upgraded still stands at its old level, so the
+   upgrades are taken off level1/level2 and the total.  Returns the number of buildings. */
+unsigned manage_countBuildings(unsigned char party, unsigned char structType, unsigned far *level1,
+                          unsigned far *level2, unsigned far *level3, unsigned far *building, unsigned far *building1,
+                          unsigned far *building2, unsigned far *building3)
 {
-  byte bldType;            /* GRecords[i].bldType, a building type */
-  int valueB;              /* the second value summed before the subtraction */
-  int valueA;              /* the first value summed */
-  unit_t *units;           /* a copy of GUnits */
-  uint unitIdx;            /* 0xf8..GUnitCount loop index */
-  int *outA;                /* the caller's first out-parameter */
-  int *outB;                /* the caller's second out-parameter */
-  int *outC;                /* the caller's third out-parameter */
-  int moveCount;            /* moves that succeeded */
-  
-  moveCount = 0;
-  *gucA = 0;
-  *gucB = 0;
-  *gucC = 0;
-  *gucD = 0;
-  *outA = 0;
-  *outB = 0;
-  *outC = 0;
-  unitIdx = 0xf8;
-  while( true ) {
-    if (GUnitCount <= unitIdx) {
-      for (unitIdx = 0; unitIdx < GRecordCount; unitIdx = unitIdx + 1) {
-        if ((GRecords[unitIdx].party == partyIndex) &&
-           (bldType = GRecords[unitIdx].bldType, BuildingTypes[bldType].unitType == unitType))
-        {
-          *gucD = *gucD + 1;
-          if (BuildingTypes[bldType].resource == '\x01') {
-            *outA = *outA + 1;
-          }
-          else if (BuildingTypes[bldType].resource == '\x02') {
-            *outB = *outB + 1;
-          }
-          else if (BuildingTypes[bldType].resource == '\x03') {
-            *outC = *outC + 1;
-          }
-        }
-      }
-      valueA = *outB;
-      valueB = *outC;
-      *gucA = *gucA - *outB;
-      *gucB = *gucB - *outC;
-      return moveCount - (valueA + valueB);
-    }
-    if (partyIndex != -1) break;
-    units = GUnits;
-    if (((units[unitIdx].unitType != 0xff) &&
-        (GLeaderSheets[units[unitIdx].unitType]->faction == '\0')) &&
-       (bldType = (units + unitIdx)->bldType, BuildingTypes[bldType].unitType == unitType)) {
-      moveCount = moveCount + 1;
-      if (BuildingTypes[bldType].resource == '\x01') {
-        *gucA = *gucA + 1;
-      }
-      else if (BuildingTypes[bldType].resource == '\x02') {
-        *gucB = *gucB + 1;
-      }
-      else if (BuildingTypes[bldType].resource == '\x03') {
-        *gucC = *gucC + 1;
-      }
-    }
-    unitIdx = unitIdx + 1;
-  }
-  valueA = manage_findUnitRecord();
-  return valueA;
-}
+  unsigned count;
+  unsigned i;
+  unsigned j;
+  unsigned char type;
 
-
-
-/* 4d05:24b1 */
-
-/* WARNING: Instruction at (ram,0x0004f503) overlaps instruction at (ram,0x0004f502)
-    */
-
-uint16_t __cdecl16far sub_OVC21_manage_c_24B1()
-
-{
-  byte bldTypeVal;
-  uint32_t unitPtr;
-  uint16_t result;          /* manage_findUnitRecord' result */
-  uint16_t unitsSegDead;    /* GUnits' segment, stored and never read */
-  uint axVal;             /* the value the image carries in AX */
-  uint tallyPtr;
-  unit_t *units;            /* a copy of GUnits */
-  uint bpArg;
-  uint siArg;
-  int diArg;
-  uint recIdx;              /* 0 .. GRecordCount */
-  
-  do {
-    tallyPtr = axVal;
-    *(uint *)(tallyPtr + diArg) = bpArg;
-    if (BuildingTypes[(bpArg & 0xff)].unitType == *(char *)(tallyPtr + 8)) {
-      *(int *)(tallyPtr - 2) = *(int *)(tallyPtr - 2) + 1;
-      if (BuildingTypes[(bpArg & 0xff)].resource == '\x01') {
-        *(int *)*(uint32_t *)(tallyPtr + 10) = *(int *)*(uint32_t *)(tallyPtr + 10) + 1;
+  count = 0;
+  *level1 = 0;
+  *level2 = 0;
+  *level3 = 0;
+  *building = 0;
+  *building1 = 0;
+  *building2 = 0;
+  *building3 = 0;
+  for (i = FIRST_BUILDING_UNIT; i < GUnitCount; i++) {
+    if (party == ALL_LEADERS) {
+      /* GUnits[].unitType is the owning leader */
+      if (GUnits[i].unitType == NO_LEADER || GLeaderSheets[GUnits[i].unitType]->faction != 0) {
+        continue;
       }
-      else if (BuildingTypes[(bpArg & 0xff)].resource == '\x02') {
-        *(int *)*(uint32_t *)(tallyPtr + 0xe) = *(int *)*(uint32_t *)(tallyPtr + 0xe) + 1;
+      type = GUnits[i].bldType;
+      if (BuildingTypes[type].unitType != structType) {
+        continue;
       }
-      else if (BuildingTypes[(bpArg & 0xff)].resource == '\x03') {
-        *(int *)*(uint32_t *)(tallyPtr + 0x12) = *(int *)*(uint32_t *)(tallyPtr + 0x12) + 1;
+      count++;
+      if (BuildingTypes[type].resource == 1) {
+        (*level1)++;
+      } else if (BuildingTypes[type].resource == 2) {
+        (*level2)++;
+      } else if (BuildingTypes[type].resource == 3) {
+        (*level3)++;
       }
-    }
-    do {
-      siArg = siArg + 1;
-      if (GUnitCount <= siArg) {
-        for (recIdx = 0; recIdx < GRecordCount; recIdx = recIdx + 1) {
-          if ((GRecords[recIdx].party == *(char *)(tallyPtr + 6)) &&
-             (bldTypeVal = GRecords[recIdx].bldType,
-             BuildingTypes[bldTypeVal].unitType == *(char *)(tallyPtr + 8))) {
-            *(int *)*(uint32_t *)(tallyPtr + 0x16) = *(int *)*(uint32_t *)(tallyPtr + 0x16) + 1;
-            if (BuildingTypes[bldTypeVal].resource == '\x01') {
-              *(int *)*(uint32_t *)(tallyPtr + 0x1a) = *(int *)*(uint32_t *)(tallyPtr + 0x1a) + 1;
-            }
-            else if (BuildingTypes[bldTypeVal].resource == '\x02') {
-              *(int *)*(uint32_t *)(tallyPtr + 0x1e) = *(int *)*(uint32_t *)(tallyPtr + 0x1e) + 1;
-            }
-            else if (BuildingTypes[bldTypeVal].resource == '\x03') {
-              *(int *)*(uint32_t *)(tallyPtr + 0x22) = *(int *)*(uint32_t *)(tallyPtr + 0x22) + 1;
-            }
-          }
-        }
-        *(int *)(tallyPtr - 2) =
-             *(int *)(tallyPtr - 2) -
-             (*(int *)*(uint32_t *)(tallyPtr + 0x1e) + *(int *)*(uint32_t *)(tallyPtr + 0x22));
-        *(int *)*(uint32_t *)(tallyPtr + 10) =
-             *(int *)*(uint32_t *)(tallyPtr + 10) - *(int *)*(uint32_t *)(tallyPtr + 0x1e);
-        *(int *)*(uint32_t *)(tallyPtr + 0xe) =
-             *(int *)*(uint32_t *)(tallyPtr + 0xe) - *(int *)*(uint32_t *)(tallyPtr + 0x22);
-        return *(uint16_t *)(tallyPtr - 2);
+    } else {
+      if (GUnits[i].unitType != party) {
+        continue;
       }
-      if (*(char *)(tallyPtr + 6) != -1) {
-        result = manage_findUnitRecord();
-        return result;
+      type = GUnits[i].bldType;
+      if (BuildingTypes[type].unitType != structType) {
+        continue;
       }
-      unitsSegDead = (uint16_t)((ulong)GUnits >> 0x10);
-      units = GUnits;
-    } while ((units[siArg].unitType == 0xff) ||
-            (unitPtr = *(uint32_t *)((uint)units[siArg].unitType << 2),
-            *(char *)((int)unitPtr + 0x3f) != '\0'));
-    axVal = CONCAT11((char)(siArg * 9 >> 8),(units + siArg)->bldType);
-    bpArg = tallyPtr;
-  } while( true );
-}
-
-
-
-/* 4d05:2543 */
-
-/* [R6] touches GUnits, unitType */
-
-uint16_t __cdecl16far manage_findUnitRecord(void)
-
-{
-  byte bldType;            /* the unit's building type, fetched repeatedly */
-  uint32_t sheetRef;       /* the leader sheet a unit type points at */
-  unit_t *units;           /* a copy of GUnits */
-  int bpArg;
-  uint siArg;
-  uint rec;                /* GRecords index */
-  uint16_t unitsSeg;       /* segment half of GUnits */
-  uint16_t retVal;         /* the value the tail call returns */
-  
-  unitsSeg = (uint16_t)((ulong)GUnits >> 0x10);
-  if (((GUnits)[siArg].unitType == *(byte *)(bpArg + 6)) &&
-     (bldType = (GUnits + siArg)->bldType,
-     BuildingTypes[bldType].unitType == *(char *)(bpArg + 8))) {
-    *(int *)(bpArg + -2) = *(int *)(bpArg + -2) + 1;
-    if (BuildingTypes[bldType].resource == '\x01') {
-      *(int *)*(uint32_t *)(bpArg + 10) = *(int *)*(uint32_t *)(bpArg + 10) + 1;
-    }
-    else if (BuildingTypes[bldType].resource == '\x02') {
-      *(int *)*(uint32_t *)(bpArg + 0xe) = *(int *)*(uint32_t *)(bpArg + 0xe) + 1;
-    }
-    else if (BuildingTypes[bldType].resource == '\x03') {
-      *(int *)*(uint32_t *)(bpArg + 0x12) = *(int *)*(uint32_t *)(bpArg + 0x12) + 1;
-    }
-  }
-  while( true ) {
-    siArg = siArg + 1;
-    if (GUnitCount <= siArg) {
-      for (rec = 0; rec < GRecordCount; rec = rec + 1) {
-        if ((GRecords[rec].party == *(char *)(bpArg + 6)) &&
-           (bldType = GRecords[rec].bldType,
-           BuildingTypes[bldType].unitType == *(char *)(bpArg + 8))) {
-          *(int *)*(uint32_t *)(bpArg + 0x16) = *(int *)*(uint32_t *)(bpArg + 0x16) + 1;
-          if (BuildingTypes[bldType].resource == '\x01') {
-            *(int *)*(uint32_t *)(bpArg + 0x1a) = *(int *)*(uint32_t *)(bpArg + 0x1a) + 1;
-          }
-          else if (BuildingTypes[bldType].resource == '\x02') {
-            *(int *)*(uint32_t *)(bpArg + 0x1e) = *(int *)*(uint32_t *)(bpArg + 0x1e) + 1;
-          }
-          else if (BuildingTypes[bldType].resource == '\x03') {
-            *(int *)*(uint32_t *)(bpArg + 0x22) = *(int *)*(uint32_t *)(bpArg + 0x22) + 1;
-          }
-        }
-      }
-      *(int *)(bpArg + -2) =
-           *(int *)(bpArg + -2) -
-           (*(int *)*(uint32_t *)(bpArg + 0x1e) + *(int *)*(uint32_t *)(bpArg + 0x22));
-      *(int *)*(uint32_t *)(bpArg + 10) =
-           *(int *)*(uint32_t *)(bpArg + 10) - *(int *)*(uint32_t *)(bpArg + 0x1e);
-      *(int *)*(uint32_t *)(bpArg + 0xe) =
-           *(int *)*(uint32_t *)(bpArg + 0xe) - *(int *)*(uint32_t *)(bpArg + 0x22);
-      return *(uint16_t *)(bpArg + -2);
-    }
-    if (*(char *)(bpArg + 6) != -1) break;
-    unitsSeg = (uint16_t)((ulong)GUnits >> 0x10);
-    units = GUnits;
-    if (((units[siArg].unitType != 0xff) &&
-        (sheetRef = *(uint32_t *)((uint)units[siArg].unitType << 2),
-        *(char *)((int)sheetRef + 0x3f) == '\0')) &&
-       (bldType = (units + siArg)->bldType,
-       BuildingTypes[bldType].unitType == *(char *)(bpArg + 8))) {
-      *(int *)(bpArg + -2) = *(int *)(bpArg + -2) + 1;
-      if (BuildingTypes[bldType].resource == '\x01') {
-        *(int *)*(uint32_t *)(bpArg + 10) = *(int *)*(uint32_t *)(bpArg + 10) + 1;
-      }
-      else if (BuildingTypes[bldType].resource == '\x02') {
-        *(int *)*(uint32_t *)(bpArg + 0xe) = *(int *)*(uint32_t *)(bpArg + 0xe) + 1;
-      }
-      else if (BuildingTypes[bldType].resource == '\x03') {
-        *(int *)*(uint32_t *)(bpArg + 0x12) = *(int *)*(uint32_t *)(bpArg + 0x12) + 1;
+      count++;
+      if (BuildingTypes[type].resource == 1) {
+        (*level1)++;
+      } else if (BuildingTypes[type].resource == 2) {
+        (*level2)++;
+      } else if (BuildingTypes[type].resource == 3) {
+        (*level3)++;
       }
     }
   }
-  retVal = manage_findUnitRecord();
-  return retVal;
+  for (j = 0; j < GRecordCount; j++) {
+    if (GRecords[j].party != party) {
+      continue;
+    }
+    type = GRecords[j].bldType;
+    if (BuildingTypes[type].unitType != structType) {
+      continue;
+    }
+    (*building)++;
+    if (BuildingTypes[type].resource == 1) {
+      (*building1)++;
+    } else if (BuildingTypes[type].resource == 2) {
+      (*building2)++;
+    } else if (BuildingTypes[type].resource == 3) {
+      (*building3)++;
+    }
+  }
+  count -= *building2 + *building3;
+  *level1 -= *building2;
+  *level2 -= *building3;
+  return count;
 }
-
 
 
 /* 4d05:26f6 */
 
-/* The entry at 0x277a that Ghidra filed separately is the continuation of this function:
-   it has no prologue, reuses this frame and is reached by fall-through, so 0x26f6..0x2b08
-   is one routine.  (The table's 129-byte size for 0x26f6 stops mid-instruction at 0x2777; the
-   `mov byte ptr [bp-0x16],0` at 0x2776 runs to 0x2779.) */
-void __cdecl16near manage_textAllProperty(uint16_t partyArg)
+/* Menu codes of the property report. */
+#define PROPERTY_DONE       1
+#define PROPERTY_SUMMARY1   2
+#define PROPERTY_SUMMARY2   3
+#define PROPERTY_SUMMARY3   4
+#define PROPERTY_DAMAGE     5       /* then 6.. : one structure kind each */
+#define PROPERTY_LINES      13
 
+/* The property report of `party` (ALL_LEADERS: of all player leaders): three pages of building
+   counts per level, or one kind of structure (or the damaged ones) highlighted on the map.
+   Sets Cancelled when left with Esc. */
+void manage_propertyScreen(unsigned char party)
 {
-  long lVar1;
-  far_t gfx;
-  far_t entries;
-  uint16_t *sheetSlot;     /* &GLeaderSheets[partyArg] as a word pair */
-  void *pvVar3;
-  int statValue;           /* manage_structureStat's result */
-  int recOfs;              /* (row + sectBase) * 6 */
-  char far *numText;
-  uint8_t *sheetPtr;       /* the sheet the slot points at */
-  uint16_t inputCode;      /* ovc28_choosePagedEntry's result */
-  uint16_t textWidth;      /* 0x50 */
-  char apMsg[80];
-  char apNum[80];
-  uint16_t apNameOfs;
-  uint16_t apNameSeg;
-  int apUnitTotal;
-  int apLvl1Value;
-  int apLvl2Value;
-  int apLvl3Value;
-  int apLvl1Shown;
-  int apLvl2Shown;
-  int apLvl3Shown;
-  uint16_t apUnitCount;
-  char far *apNameText;
-  int row;                 /* 0..0xc row of the section */
-  int sectBase;            /* 0x1a, 0xd or 0 */
-  uint16_t fontOfs;
-  undefined1 totalLo;      /* low byte of apUnitTotal */
-  undefined1 fontSegLo;    /* low byte of Font02.seg */
-  undefined1 fontSegHi;
-  uint8_t term;
-  
-  far_t apList[35];
-  uint8_t apSel;
-  uint8_t apFlag;
-  int apI;
+  char far *summaryItems[5] = { "Done", "Summary 1", "Summary 2", "Summary 3", "Damage" };
+  char far *items[5 + STRUCTURE_KINDS];
+  char text[80];
+  char number[80];
+  unsigned char page;
+  unsigned char choice;
+  unsigned total;
+  unsigned building3;
+  unsigned building2;
+  unsigned building1;
+  unsigned building;
+  unsigned level3;
+  unsigned level2;
+  unsigned level1;
+  char_sheet_t far *sheet;
+  int i;
+  int first;
 
-  /* The five menu results, then one entry per structure type. */
-  for (apI = 0; apI < 5; apI++) {
-    apList[apI] = ManageResultPtrs[apI];
+  for (i = 0; i < 5; i++) {
+    items[i] = summaryItems[i];
   }
-  for (apI = 0; apI < 30; apI++) {
-    apList[5 + apI] = GStructures[apI].name;
+  for (i = 0; i < STRUCTURE_KINDS; i++) {
+    items[i + 5] = STRUCTURE_NAME(i);
   }
-  apSel = 2;
+  choice = PROPERTY_SUMMARY1;
   manage_openTalkWindow();
-  apFlag = 0;
-L_menuLoop:
-  if (((apSel != '\x02') && (apSel != '\x03')) &&
-     (apSel != '\x04')) {
-  goto L_menuTail;
-  }
-  if (ScreenMode == '\0') {
-    manage_openTalkWindow();
-  }
-  else {
-    gfx.seg = talkwin9Cut1Seg;
-    gfx.ofs = talkwin9Cut1Ofs;
-  blitGfxRect(gfx,(uint16_t)0,(uint16_t)0,(brect_t far *)MK_FP(0x280,0x44a),0x10,0);
-  }
-  TextBlitY = 0xc;
-  TextBlitX = 0x11;
-  if (partyArg == -1) { blitLabel((char far *)(char *)(dgroupStrings_5063 + 0x230),(byte far *)MK_FP(Font02.seg,Font02.ofs),0xde,0x50);
-  }
-  else {
-    sheetSlot = (uint16_t *)((uint)partyArg * 4);
-    sheetPtr = (uint8_t *)*sheetSlot;
-    apNameSeg = sheetSlot[1];
-    apNameOfs =(uint16_t)( sheetPtr);
-    textWidth = 0x50;
-    term = 0xde;
-    fontSegLo = (undefined1)Font02.seg;
-    fontSegHi = (undefined1)(Font02.seg >> 8);
-    fontOfs = Font02.ofs;
-  apNameText = (char far *)ovc45_compute9((char far *)MK_FP(_SS,apNum),(char far *)MK_FP(apNameSeg,apNameOfs),(char far *)MK_FP(Font02.seg,Font02.ofs),0x69,3);
-  pvVar3 = manage_playerTitle((char_sheet_t far *)MK_FP(apNameSeg,apNameOfs));
-  numText = stsprintf((char far *)MK_FP(_SS,apMsg),(char far *)MK_FP(_DS,0x52a1),(char far *)pvVar3,apNameText);
-  blitLabel((char far *)numText,(byte far *)MK_FP(Font02.seg,Font02.ofs),0xde,0x50);
-  }
-  TextBlitY = TextBlitY + 0xc;
-  TextBlitX = 0x11;
-  blitLabel((char far *)(char *)(dgroupStrings_5063 + 0x25A),(byte far *)MK_FP(Font02.seg,Font02.ofs),0xde,0xe0);
-  manage_drawLabelEndingAt("Total",100,0xe0);
-  manage_drawLabelEndingAt("Level 1",0x8c,0xe0);
-  manage_drawLabelEndingAt("Level 2",0xb4,0xe0);
-  manage_drawLabelEndingAt("Level 3",0xdc,0xe0);
-  TextBlitY = TextBlitY + 0xc;
-  if (apSel == '\x04') {
-    sectBase = 0x1a;
-  }
-  else if (apSel == '\x03') {
-    sectBase = 0xd;
-  }
-  else {
-    sectBase = 0;
-  }
-  row = 0;
-  while( true ) {
-    if (0xc < row) break;
-    if (row + sectBase < 0x1e) {
-      TextBlitX = 0x11;
-      recOfs = (row + sectBase) * 6;
-  blitLabel((char far *)MK_FP(GStructures[row + sectBase].name.seg,GStructures[row + sectBase].name.ofs),(byte far *)MK_FP(Font02.seg,Font02.ofs),0xde,0xe0);
-  statValue = manage_structureStat(partyArg,GStructures[row + sectBase].type,(int far *)&apLvl1Value,(int far *)&apLvl2Value,(int far *)&apUnitTotal,(int far *)&apLvl3Value,(int far *)&apLvl1Shown,(int far *)&apLvl2Shown,(int far *)&apLvl3Shown);
-      apUnitCount = (uint16_t)statValue;
-      apUnitTotal = statValue;
-      if (apLvl3Value == 0) {
-        statValue = 100;
-        totalLo = (undefined1)apUnitTotal;
-  numText = litoa10((char *)&apNum,(long)apUnitTotal);
-        manage_blitLabelRight(numText,statValue);
+  page = 0;
+  do {
+    if (choice == PROPERTY_SUMMARY1 || choice == PROPERTY_SUMMARY2 ||
+        choice == PROPERTY_SUMMARY3) {
+      if (ScreenMode == 0) {
+        manage_openTalkWindow();
+      } else {
+        blitGfxRect(FAR_PTR_AT(talkwin9Cut1Ofs), 0, 0, &BlitRects[1], 0x10, 0);
       }
-      else {
-        statValue = 100;
-  numText = stsprintf((char far *)MK_FP(_SS,apMsg),(char far *)MK_FP(_DS,0x52e5),apUnitCount,(uint16_t)apUnitCount);
-        manage_blitLabelRight(numText,statValue);
+      TextBlitY = 12;
+      TextBlitX = 17;
+      if (party == ALL_LEADERS) {
+        blitLabel("All property.", FONT02, 0xde, 0x50);
+      } else {
+        sheet = GLeaderSheets[party];
+        blitLabel(stsprintf(text, "Buildings belonging to %s%s", manage_playerTitle(sheet),
+                            ovc45_compute9(number, (char far *)sheet, FONT02, 105, 3)),
+                  FONT02, 0xde, 0x50);
       }
-      lVar1 = (long)((row + sectBase) * 6);
-      if (*(char near *)((int)&GStructures[0].pad + (int)lVar1) != '\0') {
-        if (apLvl1Shown == 0) {
-          statValue = 0x8c;
-          totalLo = (undefined1)apLvl1Value;
-  numText = litoa10((char *)&apNum,(long)apLvl1Value);
-          manage_blitLabelRight(numText,statValue);
-        }
-        else {
-          statValue = 0x8c;
-  numText = stsprintf((char far *)MK_FP(_SS,apMsg),(char far *)MK_FP(_DS,0x52e5),apUnitCount,(uint16_t)apUnitCount);
-          manage_blitLabelRight(numText,statValue);
-        }
-        if (apLvl2Shown == 0) {
-          statValue = 0xb4;
-          totalLo = (undefined1)apLvl2Value;
-  numText = litoa10((char *)&apNum,(long)apLvl2Value);
-          manage_blitLabelRight(numText,statValue);
-        }
-        else {
-          statValue = 0xb4;
-  numText = stsprintf((char far *)MK_FP(_SS,apMsg),(char far *)MK_FP(_DS,0x52e5),apUnitCount,(uint16_t)apUnitCount);
-          manage_blitLabelRight(numText,statValue);
-        }
-        if (apLvl3Shown == 0) {
-          statValue = 0xdc;
-          totalLo = (undefined1)apUnitTotal;
-  numText = litoa10((char *)&apNum,(long)apUnitTotal);
-          manage_blitLabelRight(numText,statValue);
-        }
-        else {
-          statValue = 0xdc;
-  numText = stsprintf((char far *)MK_FP(_SS,apMsg),(char far *)MK_FP(_DS,0x52e5),apUnitCount,(uint16_t)apUnitCount);
-          manage_blitLabelRight(numText,statValue);
-        }
+      TextBlitY += 12;
+      TextBlitX = 17;
+      blitLabel("Buildings", FONT02, 0xde, 0xe0);
+      manage_drawLabelEndingAt("Total", 100, 0xe0);
+      manage_drawLabelEndingAt("Level 1", 140, 0xe0);
+      manage_drawLabelEndingAt("Level 2", 180, 0xe0);
+      manage_drawLabelEndingAt("Level 3", 220, 0xe0);
+      TextBlitY += 12;
+      if (choice == PROPERTY_SUMMARY3) {
+        first = 2 * PROPERTY_LINES;
+      } else if (choice == PROPERTY_SUMMARY2) {
+        first = PROPERTY_LINES;
+      } else {
+        first = 0;
       }
-      TextBlitY = TextBlitY + 0xc;
+      for (i = 0; i < PROPERTY_LINES; i++) {
+        if (i + first >= STRUCTURE_KINDS) {
+          continue;
+        }
+        TextBlitX = 17;
+        blitLabel(STRUCTURE_NAME(i + first), FONT02, 0xde, 0xe0);
+        total = manage_countBuildings(party, GStructures[i + first].type, &level1, &level2,
+                                      &level3, &building, &building1, &building2, &building3);
+        if (building == 0) {
+          manage_blitLabelRight(litoa10(number, total), 100);
+        } else {
+          manage_blitLabelRight(stsprintf(text, "%d (%d)", total, building), 100);
+        }
+        if (GStructures[i + first].hasLevels) {
+          if (building1 == 0) {
+            manage_blitLabelRight(litoa10(number, level1), 140);
+          } else {
+            manage_blitLabelRight(stsprintf(text, "%d (%d)", level1, building1), 140);
+          }
+          if (building2 == 0) {
+            manage_blitLabelRight(litoa10(number, level2), 180);
+          } else {
+            manage_blitLabelRight(stsprintf(text, "%d (%d)", level2, building2), 180);
+          }
+          if (building3 == 0) {
+            manage_blitLabelRight(litoa10(number, level3), 220);
+          } else {
+            manage_blitLabelRight(stsprintf(text, "%d (%d)", level3, building3), 220);
+          }
+        }
+        TextBlitY += 12;
+      }
+    } else if (choice == PROPERTY_DAMAGE) {
+      manage_highlightStructures(party, SHOW_DAMAGED);
+      keyboardInputMode = 1;
+    } else {
+      manage_highlightStructures(party, GStructures[choice - (PROPERTY_DAMAGE + 1)].type);
+      keyboardInputMode = 1;
     }
-    row = row + 1;
-  }
-L_menuTail:
-  if (apSel == 0x5) {
-    manage_highlightStructures(partyArg,0xfe);
-  }
-  else {
-    manage_highlightStructures(partyArg,
-        (uint16_t)*(uint8_t *)((uint16_t)&menuHighlightTable[2].seg + 1 +
-                               (uint16_t)apSel * 6));
-  }
-  keyboardInputMode = 1;
-  CurSfxType3 = 0x3c;
-  (*(uint8_t *)((uint8_t *)&(entries.seg))) = (char)_SS;
-  entries.ofs = (uint16_t)apList;
-  (*(uint8_t *)((uint8_t *)&(entries.seg) + 1)) = (char)((uint)_SS >> 8);
-  inputCode = ovc28_choosePagedEntry(entries,0x23,(uint16_t)0,0,(uint8_t far *)&apFlag);
-  *(undefined1 *)((int)&apSel) = (char)inputCode;
-  keyboardInputMode = 0;
-  if (((apSel != '\0') && (apSel != '\x01')) &&
-     (apSel != -2)) {
-  goto L_menuLoop;
-  }
-  if ((ScreenMode == '\0') && (apSel != -2)) {
+    CurSfxType3 = 0x3c;
+    choice = ovc28_choosePagedEntry(items, 5 + STRUCTURE_KINDS, 0, &page);
+    keyboardInputMode = 0;
+  } while (choice != 0 && choice != PROPERTY_DONE && choice != MENU_CANCELLED);
+
+  if (ScreenMode == 0 && choice != MENU_CANCELLED) {
     manage_openTalkWindow();
   }
-  if (apSel == -2) {
+  if (choice == MENU_CANCELLED) {
     Cancelled = 1;
   }
-  return;
 }
-
-
-/* 4d05:28f4 */
-
-/* [R4] calls litoa10 */
-
-uint16_t __cdecl16far manage_formatNumber(textSeg,owner)
-uint16_t textSeg;
-int owner;
-
-{
-  long lVar1;
-  far_t entries;
-  int nameOfs;              /* the structure name's offset in GStructures */
-  char *numText;           /* litoa10 / ovr_stsprintf's result */
-  uint16_t valueSeg;       /* the segment half of the formatted value */
-  int bpArg;
-  int row;                 /* the 0..0xc row of the section being scanned */
-  int sectBase;            /* 0x1a, 0xd or 0: the section's first row */
-  char *textOfsArg;        /* the text offset passed on the stack */
-  undefined1 segLo;        /* low byte of valueSeg */
-  undefined1 segHi;        /* high byte of valueSeg */
-  
-  manage_drawLabelEndingAt((char *)CONCAT22(textSeg,textOfsArg),segLo,0xe0);
-  manage_drawLabelEndingAt("Level 3",0xdc,0xe0);
-  TextBlitY = TextBlitY + 0xc;
-  if (*(char *)(bpArg + -0x15) == '\x04') {
-    sectBase = 0x1a;
-  }
-  else if (*(char *)(bpArg + -0x15) == '\x03') {
-    sectBase = 0xd;
-  }
-  else {
-    sectBase = 0;
-  }
-  for (row = 0; row < 0xd; row = row + 1) {
-    if (row + sectBase < 0x1e) {
-      TextBlitX = 0x11;
-      nameOfs = (row + sectBase) * 6;
-      blitLabel((char *)*(uint16_t near *)((int)&GStructures[0].name + nameOfs),
-                    (uint8_t *)
-                    CONCAT22(Font02.ofs,
-                             (uint8_t *)*(uint16_t near *)((int)&GStructures[0].name + 2 + nameOfs)),
-                    Font02.seg,0xde);
-      lVar1 = (long)(row + sectBase) * 6;
-      valueSeg = (uint16_t)((ulong)lVar1 >> 0x10);
-      nameOfs = manage_structureStat
-                        (*(char *)(bpArg + 6),(&((unk01_t *)GStructures)->type)[(int)lVar1],
-                         (int *)CONCAT22(_SS,(int *)(bpArg + -6)),
-                         (int *)CONCAT22(_SS,(int *)(bpArg + -8)),
-                         (int *)CONCAT22(_SS,(int *)(bpArg + -10)),
-                         (int *)CONCAT22(_SS,(int *)(bpArg + -0xc)),
-                         (int far *)0,(int far *)0,(int far *)0);
-      *(int *)((char *)init_generateMap + bpArg) = nameOfs;
-      if (*(int *)(bpArg + -0xc) == 0) {
-        numText = litoa10((char *)(bpArg + -0x66),(long)CONCAT22(*(uint16_t *)((char *)init_generateMap + bpArg),
-                                        _SS));
-        segLo = (undefined1)valueSeg;
-        segHi = (undefined1)((uint)valueSeg >> 8);
-        manage_blitLabelRight((char *)CONCAT13(segHi,CONCAT12(segLo,numText)),100);
-      }
-      else {
-        numText = stsprintf((char *)(bpArg + -0xb6),(char *)CONCAT22(0x52e5,_SS),
-                               (char *)CONCAT22(*(uint16_t *)
-                                                 ((char *)init_generateMap + bpArg),
-                                                (char *)0x26510));
-        segLo = (undefined1)valueSeg;
-        segHi = (undefined1)((uint)valueSeg >> 8);
-        manage_blitLabelRight((char *)CONCAT13(segHi,CONCAT12(segLo,numText)),100);
-      }
-      lVar1 = (long)(row + sectBase) * 6;
-      valueSeg = (uint16_t)((ulong)lVar1 >> 0x10);
-      if (*(char near *)((int)&GStructures[0].pad + (int)lVar1) != '\0') {
-        if (*(int *)(bpArg + -0xe) == 0) {
-          numText = litoa10((char *)(bpArg + -0x66),(long)CONCAT22(*(uint16_t *)(bpArg + -6),_SS));
-          segLo = (undefined1)valueSeg;
-          segHi = (undefined1)((uint)valueSeg >> 8);
-          manage_blitLabelRight((char *)CONCAT13(segHi,CONCAT12(segLo,numText)),0x8c);
-        }
-        else {
-          numText = stsprintf((char *)(bpArg + -0xb6),(char *)CONCAT22(0x52e5,_SS),
-                                 (char *)CONCAT22(*(uint16_t *)(bpArg + -6),
-                                                  (char *)0x26510));
-          segLo = (undefined1)valueSeg;
-          segHi = (undefined1)((uint)valueSeg >> 8);
-          manage_blitLabelRight((char *)CONCAT13(segHi,CONCAT12(segLo,numText)),0x8c);
-        }
-        if (*(int *)(bpArg + -0x10) == 0) {
-          numText = litoa10((char *)(bpArg + -0x66),(long)CONCAT22(*(uint16_t *)(bpArg + -8),_SS));
-          segLo = (undefined1)valueSeg;
-          segHi = (undefined1)((uint)valueSeg >> 8);
-          manage_blitLabelRight((char *)CONCAT13(segHi,CONCAT12(segLo,numText)),0xb4);
-        }
-        else {
-          numText = stsprintf((char *)(bpArg + -0xb6),(char *)CONCAT22(0x52e5,_SS),
-                                 (char *)CONCAT22(*(uint16_t *)(bpArg + -8),
-                                                  (char *)0x26510));
-          segLo = (undefined1)valueSeg;
-          segHi = (undefined1)((uint)valueSeg >> 8);
-          manage_blitLabelRight((char *)CONCAT13(segHi,CONCAT12(segLo,numText)),0xb4);
-        }
-        if (*(int *)(bpArg + -0x12) == 0) {
-          numText = litoa10((char *)(bpArg + -0x66),(long)CONCAT22(*(uint16_t *)(bpArg + -10),_SS));
-          segLo = (undefined1)valueSeg;
-          segHi = (undefined1)((uint)valueSeg >> 8);
-          manage_blitLabelRight((char *)CONCAT13(segHi,CONCAT12(segLo,numText)),0xdc);
-        }
-        else {
-          numText = stsprintf((char *)(bpArg + -0xb6),(char *)CONCAT22(0x52e5,_SS),
-                                 (char *)CONCAT22(*(uint16_t *)(bpArg + -10),
-                                                  (char *)0x26510));
-          segLo = (undefined1)valueSeg;
-          segHi = (undefined1)((uint)valueSeg >> 8);
-          manage_blitLabelRight((char *)CONCAT13(segHi,CONCAT12(segLo,numText)),0xdc);
-        }
-      }
-      TextBlitY = TextBlitY + 0xc;
-    }
-  }
-  CurSfxType3 = 0x3c;
-  entries.seg = (uint16_t)_SS;
-  entries.ofs = bpArg - 0x142;
-  valueSeg = ovc28_choosePagedEntry(entries,0x23,far_from_u32((uint32_t)(0x0)),0,0,0);
-  *(undefined1 *)(bpArg + -0x15) = (char)valueSeg;
-  keyboardInputMode = 0;
-  if (((*(char *)(bpArg + -0x15) != '\0') && (*(char *)(bpArg + -0x15) != '\x01')) &&
-     (*(char *)(bpArg + -0x15) != -2)) {
-    manage_textAllProperty(0);   /* GUESS: the duplicate fragment below has no frame argument to forward */
-    return;
-  }
-  if ((ScreenMode == '\0') && (*(char *)(bpArg + -0x15) != -2)) {
-    manage_openTalkWindow();
-  }
-  if (*(char *)(bpArg + -0x15) == -2) {
-    Cancelled = 1;
-  }
-  return;
-}
-
-
-
-/* 4d05:2b3e */
-
-/* [R6] touches CurSfxType3, __C0_ASM_CopyRight */
-
-uint16_t __cdecl16far manage_sfxTypeMenu()
-
-{
-  uint16_t inputRes;        /* ovr_ovc28_choosePagedEntry's result */
-  int bpArg;
-  int arg0;                 /* the caller's first argument */
-  far_t entries;
-  
-  manage_highlightStructures(*(uint8_t *)(bpArg + 6),arg0);
-  keyboardInputMode = 1;
-  CurSfxType3 = 0x3c;
-  entries.seg = _SS;
-  entries.ofs = bpArg - 0x142;
-  inputRes = ovc28_choosePagedEntry(entries,0x23,far_from_u32((uint32_t)(0x0)),(uint8_t *)(bpArg + -0x16),0,0);
-  *(undefined1 *)(bpArg + -0x15) = (char)inputRes;
-  keyboardInputMode = 0;
-  if (((*(char *)(bpArg + -0x15) != '\0') && (*(char *)(bpArg + -0x15) != '\x01')) &&
-     (*(char *)(bpArg + -0x15) != -2)) {
-    manage_textAllProperty(0);   /* GUESS: the duplicate fragment below has no frame argument to forward */
-    return;
-  }
-  if ((ScreenMode == '\0') && (*(char *)(bpArg + -0x15) != -2)) {
-    manage_openTalkWindow();
-  }
-  if (*(char *)(bpArg + -0x15) == -2) {
-    Cancelled = 1;
-  }
-  return;
-}
-
 
 
 /* 4d05:2bc4 */
 
-/* Applies the damaged-structure highlight filter for a party/type and reports it. */
-
-void __cdecl16far manage_highlightStructures(uint8_t partyIndex,int structType)
-
+/* Redraws the map with the structures of kind `structType` (SHOW_DAMAGED: the damaged ones) of
+   `party` (ALL_LEADERS: of every player leader) highlighted, and says so. */
+void manage_highlightStructures(unsigned char party, int structType)
 {
-  char *className;
-  char *sayText;
-  uint16_t seedArg;
-  uint16_t strSeg;
-  uint16_t saySeg;
-  int structIdx;
-  int nameOfs;
-  static char msg[64];   /* DGROUP-backed formatting buffer */
-  uint16_t savedSeed;
-  uint16_t savedSeed2;
-  
-  Highlight1 = (undefined1)structType;
-  Highlight1 = partyIndex;
-  if (ScreenMode != '\0') {
+  char text[256];
+  int savedX;
+  int savedY;
+  int i;
+
+  Highlight1 = structType;
+  highlight1Extra = party;
+  if (ScreenMode != 0) {
     stats_openCastlePanel();
   }
-  savedSeed2 = GfxRndSeed;
-  savedSeed = GfxRndSeed2;
+  savedX = GfxRndSeed;
+  savedY = GfxRndSeed2;
   GfxRndSeed = Seed_2000_d1da;
   GfxRndSeed2 = Seed_2000_d1d8;
   ovc13_drawTerrainPanel();
-  GfxRndSeed = savedSeed2;
-  GfxRndSeed2 = savedSeed;
+  GfxRndSeed = savedX;
+  GfxRndSeed2 = savedY;
   Highlight1 = 0xff;
-  Highlight1 = 0xff;
-  if (structType == 0xfe) {
-    if (partyIndex == 0xff) {
-      say((char *)(char *)(dgroupStrings_5063 + 0x33E),
-              0x2410);
-    }
-    else {
-      seedArg = savedSeed;
-      className = ovc22_className(partyIndex,0);
-      saySeg = _DS;
-      sayText = stsprintf(msg,(char *)CONCAT22(0x535b,_SS),
-                             (char *)CONCAT22(*(uint16_t *)((uint)partyIndex * 4),
-                                              (char *)0x26510),
-                             ((uint16_t *)((uint)partyIndex * 4))[1],className,seedArg);
-      say(sayText,saySeg);
-    }
-  }
-  else {
-    structIdx = 0;
-    strSeg = savedSeed;
-    while ((structIdx < 0x1e &&
-           (strSeg = (uint16_t)((ulong)((long)structIdx * 6) >> 0x10),
-           (uint)(&((unk01_t *)GStructures)->type)[(int)((long)structIdx * 6)] != structType))) {
-      structIdx = structIdx + 1;
-    }
-    if (structIdx != 0x1e) {
-      if (partyIndex == 0xff) {
-        strSeg = (uint16_t)((ulong)((long)structIdx * 6) >> 0x10);
-        nameOfs = (int)((long)nameOfs * 6);
-        sayText = stsprintf(msg,(char *)CONCAT22(0x5323,_SS),
-                               (char *)CONCAT22(*(uint16_t near *)((int)&GStructures[0].name + nameOfs),
-                                                (char *)0x26510),
-                               *(uint16_t near *)((int)&GStructures[0].name + 2 + nameOfs));
-        say(sayText,strSeg);
-      }
-      else {
-        className = ovc22_className(partyIndex,0);
-        saySeg = (uint16_t)((ulong)((long)structIdx * 6) >> 0x10);
-        nameOfs = (int)((long)nameOfs * 6);
-        sayText = stsprintf(msg,(char *)CONCAT22(0x52ed,_SS),
-                               (char *)CONCAT22(*(uint16_t near *)((int)&GStructures[0].name + nameOfs),
-                                                (char *)0x26510),
-                               *(uint16_t near *)((int)&GStructures[0].name + 2 + nameOfs),
-                               *(uint16_t *)((uint)partyIndex * 4),
-                               ((uint16_t *)((uint)partyIndex * 4))[1],className,strSeg);
-        say(sayText,saySeg);
+  highlight1Extra = 0xff;
+  if (structType != SHOW_DAMAGED) {
+    for (i = 0; i < STRUCTURE_KINDS; i++) {
+      if (GStructures[i].type == structType) {
+        break;
       }
     }
+    if (i == STRUCTURE_KINDS) {
+      return;
+    }
+    if (party != ALL_LEADERS) {
+      /* a sheet starts with the leader's name */
+      say(stsprintf(text, "The %s belonging to %s the %s are highlighted in red.",
+                    STRUCTURE_NAME(i), GLeaderSheets[party], ovc22_className(party)));
+    } else {
+      say(stsprintf(text, "The %s belonging to all leaders are highlighted in red.",
+                    STRUCTURE_NAME(i)));
+    }
+  } else if (party != ALL_LEADERS) {
+    say(stsprintf(text, "The damaged structures belonging to %s the %s are highlighted in red.",
+                  GLeaderSheets[party], ovc22_className(party)));
+  } else {
+    say("The damaged structures belonging to all leaders are highlighted in red.");
   }
-  return;
 }
-
 
 
 /* 4d05:2d79 */
 
-/* "Total population" panel for one leader: a filtered list of level bands (Done /
-   Summary / All levels plus one entry per band), a header line naming the leader, a
-   UNITS and a POPULATION column per band, and a menu returning the chosen entry.
-   Re-derived from the image; the former body carried another screen's text code. */
+/* Menu codes of the census. */
+#define CENSUS_DONE         1
+#define CENSUS_SUMMARY      2
+#define CENSUS_ALL_LEVELS   3       /* then 4.. : one level band each */
+#define LEVEL_BANDS         12
 
-char * __cdecl16far manage_textTotalPopulation(byte charIndex)
-
+/* The census of `party` (ALL_LEADERS: of all player leaders): units and population per level
+   band, or the units of one band shown on the map.  Sets Cancelled when left with Esc. */
+void manage_censusScreen(unsigned char party)
 {
-  far_t bands[24];
-  far_t items[16];
-  uint8_t bandCounts[7];
-  uint8_t count;
-  uint8_t extraBands;
-  uint8_t sel;
-  uint8_t result;
-  uint8_t cls;
-  char_sheet_t far *sheetPtr;
-  char bandBuf[120];
-  char textBuf[56];
-  far_t list;
-  uint16_t units;
-  uint16_t population;
-  uint16_t retVal;
-  int itemCount;
-  int bandIdx;
-  int n;
+  char far *bandLabels[LEVEL_BANDS] = {
+    "level 1", "level 2", "level 3", "level 4", "level 5", "levels 6-10",
+    "levels 11-15", "levels 16-20", "levels 20-25", "levels 26-30", "levels 31-35",
+    "level 36"
+  };
+  /* bands 5.. of the demi-humans: past the level limit they advance by attack rank */
+  char far *demiLabels[3][4] = {
+    { "levels 6-10", "levels 11-12f", "levels 12g-12k", "levels 12l-12m" },
+    { "levels 6-10c", "levels 10d-10h", "levels 10i- 10m", 0 },
+    { "levels 6-8c", "levels 8d-8h", "levels 8i-8k", 0 }
+  };
+  unsigned char bandCount[7] = { 12, 12, 12, 12, 9, 8, 8 };
+  char text[120];
+  char name[120];
+  int population;
+  int units;
+  char_sheet_t far *sheet;
+  unsigned char page;
+  unsigned char choice;
+  unsigned char bands;
+  unsigned char demiHuman;
+  char far *items[3 + LEVEL_BANDS];
+  int i;
+  int count;
 
-  /* bands[12..23] are the twelve level labels; bands[0..11] the per-class continua
-     (class 4, class 5, class 6 - four entries each, the last of 5 and 6 null). */
-  memcpy(&bands[12],LevelBandLabels,0x30);
-  memcpy(&bands[0],&LevelBandLabels[12],8 * 4);
-  memcpy(&bands[8],LevelRangeLabels,4 * 4);
-  memcpy(bandCounts,levelRangeTails,7);
-  extraBands = 0;
-  cls = 0;
-  if (charIndex == 0xff) {
-    count = 0xc;
-  }
-  else {
-    cls = GLeaderSheets[charIndex]->cls;
-    count = bandCounts[cls];
-    if (cls >= 4) {
-      extraBands = 1;
+  demiHuman = 0;
+  if (party == ALL_LEADERS) {
+    bands = LEVEL_BANDS;
+  } else if (GLeaderSheets[party]->cls == NO_CLASS) {
+    bands = LEVEL_BANDS;
+  } else {
+    bands = bandCount[GLeaderSheets[party]->cls];
+    if (GLeaderSheets[party]->cls >= CLASS_DWARF) {
+      demiHuman = 1;
     }
   }
-  items[0].ofs = (uint16_t)"Done";
-  items[0].seg = _DS;
-  items[1].ofs = (uint16_t)"Summary";
-  items[1].seg = _DS;
-  items[2].ofs = (uint16_t)(char *)(dgroupStrings_5063 + 0x48A);
-  items[2].seg = _DS;
-  itemCount = 3;
-  for (n = 0; n < count; n++) {
-    if (n >= 5 && extraBands) {
-      items[itemCount] = bands[(cls - 4) * 4 + (n - 5)];
+  count = 0;
+  items[count++] = "Done";
+  items[count++] = "Summary";
+  items[count++] = "All levels";
+  for (i = 0; i < bands; i++) {
+    if (i >= 5 && demiHuman) {
+      items[count++] = demiLabels[GLeaderSheets[party]->cls - CLASS_DWARF][i - 5];
+    } else {
+      items[count++] = bandLabels[i];
     }
-    else {
-      items[itemCount] = bands[12 + n];
-    }
-    itemCount = itemCount + 1;
   }
-  sel = 2;
+
+  choice = CENSUS_SUMMARY;
   manage_openTalkWindow();
-  result = 0;
-  for (;;) {
-    if (sel == 2) {
+  page = 0;
+  do {
+    if (choice == CENSUS_SUMMARY) {
       if (ScreenMode == 0) {
         manage_openTalkWindow();
       }
-      TextBlitY = 0xc;
-      TextBlitX = 0x11;
-      if (charIndex == 0xff) {
-        blitLabel((char far *)MK_FP(_DS,(uint16_t)(char *)(dgroupStrings_5063 + 0x495)),
-                      (byte far *)MK_FP(Font02.seg,Font02.ofs),0xde,0x50);
+      TextBlitY = 12;
+      TextBlitX = 17;
+      if (party == ALL_LEADERS) {
+        blitLabel("Total population.", FONT02, 0xde, 0x50);
+      } else {
+        sheet = GLeaderSheets[party];
+        blitLabel(stsprintf(text, "%s population, loyal to %s%s", CLASS_NAMES[sheet->cls],
+                            manage_playerTitle(sheet),
+                            ovc45_compute9(name, (char far *)sheet, FONT02, 75, 3)),
+                  FONT02, 0xde, 0x50);
       }
-      else {
-        sheetPtr = GLeaderSheets[charIndex];
-        stsprintf((char far *)MK_FP(_SS,textBuf),
-                      (char far *)MK_FP(_DS,(uint16_t)(char *)(dgroupStrings_5063 + 0x4A7)),
-                      (char far *)MK_FP(GUnitDescriptions[cls].seg,GUnitDescriptions[cls].ofs),
-                      (char far *)MK_FP(_DS,(uint16_t)manage_playerTitle(sheetPtr)),
-                      (char far *)ovc45_compute9((char far *)MK_FP(_SS,bandBuf),
-                                                    (char far *)sheetPtr,
-                                                    (char far *)MK_FP(Font02.seg,Font02.ofs),
-                                                    0x4b,3));
-        blitLabel((char far *)MK_FP(_SS,textBuf),
-                      (byte far *)MK_FP(Font02.seg,Font02.ofs),0xde,0x50);
-      }
-      TextBlitY = TextBlitY + 0xc;
-      TextBlitX = (uint16_t)(0x89 -
-                  (int)font_textWidth((char far *)MK_FP(_DS,(uint16_t)"UNITS"),
-                                          (char far *)MK_FP(Font02.seg,Font02.ofs)));
-      blitLabel((char far *)MK_FP(_DS,(uint16_t)"UNITS"),
-                    (byte far *)MK_FP(Font02.seg,Font02.ofs),0xde,0xe0);
-      TextBlitX = (uint16_t)(0xd4 -
-                  (int)font_textWidth((char far *)MK_FP(_DS,(uint16_t)(char *)(dgroupStrings_5063 + 0x4CA)),
-                                          (char far *)MK_FP(Font02.seg,Font02.ofs)));
-      blitLabel((char far *)MK_FP(_DS,(uint16_t)(char *)(dgroupStrings_5063 + 0x4CA)),
-                    (byte far *)MK_FP(Font02.seg,Font02.ofs),0xde,0xe0);
-      TextBlitY = TextBlitY + 0xc;
-      for (n = 0; n < count; n++) {
-        TextBlitX = 0x11;
-        if (n >= 5 && extraBands) {
-          bandIdx = (cls - 4) * 4 + (n - 5);
+      TextBlitY += 12;
+      TextBlitX = 137 - font_textWidth("UNITS", FONT02);
+      blitLabel("UNITS", FONT02, 0xde, 0xe0);
+      TextBlitX = 212 - font_textWidth("POPULATION", FONT02);
+      blitLabel("POPULATION", FONT02, 0xde, 0xe0);
+      TextBlitY += 12;
+      for (i = 0; i < bands; i++) {
+        TextBlitX = 17;
+        if (i >= 5 && demiHuman) {
+          blitLabel(demiLabels[GLeaderSheets[party]->cls - CLASS_DWARF][i - 5], FONT02, 319, 0xe0);
+        } else {
+          blitLabel(bandLabels[i], FONT02, 319, 0xe0);
         }
-        else {
-          bandIdx = 12 + n;
-        }
-        blitLabel((char far *)MK_FP(bands[bandIdx].seg,bands[bandIdx].ofs),
-                      (byte far *)MK_FP(Font02.seg,Font02.ofs),0x13f,0xe0);
-        manage_4d05_22cf_entry(charIndex,LevelRangeMin[n],LevelRangeMax[n],
-                               &units,&population);
-        stsprintf((char far *)MK_FP(_SS,textBuf),
-                      (char far *)MK_FP(_DS,(uint16_t)"%d"),(uint16_t)units);
-        TextBlitX = (uint16_t)(0x89 -
-                    (int)font_textWidth((char far *)MK_FP(_SS,textBuf),
-                                            (char far *)MK_FP(Font02.seg,Font02.ofs)));
-        blitLabel((char far *)MK_FP(_SS,textBuf),
-                      (byte far *)MK_FP(Font02.seg,Font02.ofs),0xde,0x50);
-        stsprintf((char far *)MK_FP(_SS,textBuf),
-                      (char far *)MK_FP(_DS,(uint16_t)"%d"),(uint16_t)population);
-        TextBlitX = (uint16_t)(0xd4 -
-                    (int)font_textWidth((char far *)MK_FP(_SS,textBuf),
-                                            (char far *)MK_FP(Font02.seg,Font02.ofs)));
-        blitLabel((char far *)MK_FP(_SS,textBuf),
-                      (byte far *)MK_FP(Font02.seg,Font02.ofs),0xde,0x50);
-        TextBlitY = TextBlitY + 0xc;
+        manage_countPopulation(party, LevelRangeMin[i], LevelRangeMax[i], &units, &population);
+        stsprintf(text, "%d", units);
+        TextBlitX = 137 - font_textWidth(text, FONT02);
+        blitLabel(text, FONT02, 0xde, 0x50);
+        stsprintf(text, "%d", population);
+        TextBlitX = 212 - font_textWidth(text, FONT02);
+        blitLabel(text, FONT02, 0xde, 0x50);
+        TextBlitY += 12;
       }
-    }
-    else {
+    } else if (choice == CENSUS_ALL_LEVELS) {
       keyboardInputMode = 1;
-      if (sel == 3) {
-        manage_applyUnitFilter(charIndex,0xfe,
-                               (char far *)MK_FP(items[sel - 1].seg,items[sel - 1].ofs));
-      }
-      else {
-        manage_applyUnitFilter(charIndex,(uint16_t)(sel - 4),
-                               (char far *)MK_FP(items[sel - 1].seg,items[sel - 1].ofs));
-      }
+      manage_applyUnitFilter(party, SHOW_DAMAGED, items[choice - 1]);
+    } else {
+      keyboardInputMode = 1;
+      manage_applyUnitFilter(party, choice - (CENSUS_ALL_LEVELS + 1), items[choice - 1]);
     }
     CurSfxType3 = 0x3c;
-    list.ofs = (uint16_t)items;
-    list.seg = _SS;
-    retVal = (uint16_t)ovc28_choosePagedEntry(list,(uint16_t)itemCount,0,0,
-                                                (uint8_t far *)&result);
-    sel = (uint8_t)retVal;
+    choice = ovc28_choosePagedEntry(items, count, 0, &page);
     keyboardInputMode = 0;
-    if (sel == 0 || sel == 1 || sel == 0xfe) {
-      break;
-    }
-  }
-  if (sel == 0xfe) {
+  } while (choice != 0 && choice != CENSUS_DONE && choice != MENU_CANCELLED);
+
+  if (choice == MENU_CANCELLED) {
     Cancelled = 1;
   }
-  return (char *)(uint)retVal;
 }
 
 
 /* 4d05:330c */
 
-/* Applies a party/type display filter to the unit list and reports which filter is active. */
-
-void __cdecl16far manage_applyUnitFilter(uint8_t partyIndex,uint16_t unitType,char far *unitName)
-
+/* Redraws the map showing only the units of level band `band` (SHOW_DAMAGED: all units) of
+   `party` (ALL_LEADERS: of everyone), and says so. */
+void manage_applyUnitFilter(unsigned char party, int band, char far *bandName)
 {
-  char *className;
-  char *sayText;
-  uint16_t saySeg;
-  uint16_t seedCopy;
-  static char msg[64];   /* DGROUP-backed formatting buffer */
-  uint16_t savedSeed;
-  uint16_t savedSeed3;
-  
-  unitTypeFilter = (undefined1)unitType;
-  partyFilter = partyIndex;
-  if (ScreenMode != '\0') {
+  char text[256];
+  int savedX;
+  int savedY;
+
+  unitTypeFilter = band;
+  partyFilter = party;
+  if (ScreenMode != 0) {
     stats_openCastlePanel();
   }
-  savedSeed3 = GfxRndSeed;
-  savedSeed = GfxRndSeed2;
+  savedX = GfxRndSeed;
+  savedY = GfxRndSeed2;
   GfxRndSeed = Seed_2000_d1da;
   GfxRndSeed2 = Seed_2000_d1d8;
   ovc13_drawTerrainPanel();
-  GfxRndSeed = savedSeed3;
-  GfxRndSeed2 = savedSeed;
+  GfxRndSeed = savedX;
+  GfxRndSeed2 = savedY;
   unitTypeFilter = 0xff;
   partyFilter = 0xff;
-  if (unitType == 0xfe) {
-    if (partyIndex == 0xff) {
-      say((char *)(char *)(dgroupStrings_5063 + 0x501),0x2410);
+  if (band == SHOW_DAMAGED) {
+    if (party != ALL_LEADERS) {
+      say(stsprintf(text, "All units loyal to %s the %s are displayed.", GLeaderSheets[party],
+                    ovc22_className(party)));
+    } else {
+      say("All units are displayed.");
     }
-    else {
-      seedCopy = savedSeed;
-      className = ovc22_className(partyIndex,0);
-      saySeg = _DS;
-      sayText = stsprintf(msg,(char *)CONCAT22(0x5538,_SS),
-                             (char *)CONCAT22(*(uint16_t *)((uint)partyIndex * 4),
-                                              (char *)0x26510),
-                             ((uint16_t *)((uint)partyIndex * 4))[1],className,seedCopy);
-      say(sayText,saySeg);
-    }
+  } else if (party != ALL_LEADERS) {
+    say(stsprintf(text, "Only units of %s loyal to %s the %s are displayed.", bandName,
+                  GLeaderSheets[party], ovc22_className(party)));
+  } else {
+    say(stsprintf(text, "Only units of %s are displayed.", bandName));
   }
-  else if (partyIndex == 0xff) {
-    seedCopy = savedSeed;
-    sayText = stsprintf(msg,(char *)CONCAT22(0x55b0,_SS),
-                           (char *)CONCAT22((char *)unitName,(char *)0x26510),
-                           (*(uint16_t *)((uint8_t *)&(unitName) + 2)));
-    say(sayText,seedCopy);
-  }
-  else {
-    seedCopy = savedSeed;
-    className = ovc22_className(partyIndex,0);
-    saySeg = _DS;
-    sayText = stsprintf(msg,(char *)CONCAT22(0x557d,_SS),
-                           (char *)CONCAT22((char *)unitName,(char *)0x26510),
-                           (*(uint16_t *)((uint8_t *)&(unitName) + 2)),*(uint16_t *)((uint)partyIndex * 4),
-                           ((uint16_t *)((uint)partyIndex * 4))[1],className,seedCopy);
-    say(sayText,saySeg);
-  }
-  return;
 }
-
-

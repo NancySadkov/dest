@@ -4,13 +4,12 @@
  *
  * ovc26_floodFill runs a breadth-first search over the map around a start cell and writes each
  * reached cell's distance (1 for the start cell, 2 for its neighbours, ...) into FillGrid, a
- * FILL_SIZE x FILL_SIZE window centred on the start cell.  ovc26_nearestCursorCell walks that
- * grid back from the entity's destination to plan its path; ovc26_randomStepToDest instead
+ * FILL_SIZE x FILL_SIZE window centred on the start cell.  ovc26_planPath walks that
+ * grid back from the entity's destination to plan its path; ovc26_buildPathStep instead
  * makes a computer-controlled entity build its way one step toward its destination.
  */
 #include "recovered.h"
 
-#define FillGrid (*(unsigned char far * near *)(unsigned)&FillGrid)
 #define FILL_SIZE       161             /* the fill grid is FILL_SIZE x FILL_SIZE cells */
 #define FILL_CENTRE     80              /* grid coordinate of the start cell */
 #define FILL_MAX_DEPTH  80              /* the search stops after this many rings */
@@ -38,7 +37,7 @@
 #define ENT_ORDERS(e)   AGNT_FIELD(e, flags32, 1)   /* +0x33: order bits */
 
 /* Fill grid cell (gx, gy). */
-#define FILL_CELL(gx, gy) (((unsigned char (far *)[FILL_SIZE])FillGrid)[gx][gy])
+#define FILL_CELL(gx, gy) (*((gx) * FILL_SIZE + FillGrid + (gy)))
 
 
 /* 5d45:0000 */
@@ -129,7 +128,7 @@ void ovc26_floodFill(int x, int y, uint8_t ignoreBlocked)
    fill grid back from the destination (or, if that is unreachable, from the reachable cell
    nearest to it).  Returns 1 when a path was stored, 0 when the entity was replanned too
    recently or there is nowhere to go (its order is then dropped). */
-bool ovc26_nearestCursorCell(int entityIndex)
+bool ovc26_planPath(int entityIndex)
 {
   uint8_t far *cell;
   agnt_t far *e;
@@ -145,8 +144,8 @@ bool ovc26_nearestCursorCell(int entityIndex)
   int bitPos;
   int i;
   uint8_t path[PATH_MAX];
-  register int gx;
-  register int gy;
+  int gx;
+  int gy;
 
   e = &Entities[entityIndex].base;
   gindex = e->gindex;
@@ -156,14 +155,14 @@ bool ovc26_nearestCursorCell(int entityIndex)
   debugStaleTickCount++;
   ovc26_floodFill(e->x, e->y, AgntGs[gindex].ai);
 
-  gx = e->destX - (e->x - FILL_CENTRE);
+  gx = e->destX - (e->x - (unsigned)FILL_CENTRE);
   if (gx < 0) {
     gx = 0;
   }
   if (gx >= FILL_SIZE) {
     gx = FILL_SIZE - 1;
   }
-  gy = e->destY - (e->y - FILL_CENTRE);
+  gy = e->destY - (e->y - (unsigned)FILL_CENTRE);
   if (gy < 0) {
     gy = 0;
   }
@@ -171,12 +170,12 @@ bool ovc26_nearestCursorCell(int entityIndex)
     gy = FILL_SIZE - 1;
   }
 
-  if (FILL_CELL(gx, gy) == 0) {
+  if (!FILL_CELL(gx, gy)) {
     /* the destination was not reached: head for the reached cell nearest to it */
     debugEmptyCellCount++;
     bestDist = 0xFFFF;
-    destOfsX = (e->x - FILL_CENTRE) - e->destX;
-    destOfsY = (e->y - FILL_CENTRE) - e->destY;
+    destOfsX = (e->x - (unsigned)FILL_CENTRE) - e->destX;
+    destOfsY = (e->y - (unsigned)FILL_CENTRE) - e->destY;
     cell = FillGrid;
     for (gx = 0; gx < FILL_SIZE; gx++) {
       for (gy = 0; gy < FILL_SIZE; gy++) {
@@ -225,7 +224,7 @@ bool ovc26_nearestCursorCell(int entityIndex)
     gx += DirStepX[dir];
     gy += DirStepY[dir];
   }
-  if (steps == 0) {
+  if (!steps) {
     ENT_PATHPOS(e) = 0;
     ENT_PATHLEN(e) = 0;
     ((entity_t far *)e)->tick = GameTick;
@@ -248,7 +247,7 @@ bool ovc26_nearestCursorCell(int entityIndex)
 /* Make a computer-controlled, mobile, unengaged entity take one step toward its destination by
    laying a path construction on the next cell (randomly east/west or north/south when both
    would do) and sending it there.  Returns 1 when the step was taken. */
-bool ovc26_randomStepToDest(int entityIndex, uint8_t far *moved, uint8_t far *dirtyRows)
+bool ovc26_buildPathStep(int entityIndex, uint8_t far *moved, uint8_t far *dirtyRows)
 {
   unsigned destX;
   unsigned destY;
@@ -258,9 +257,9 @@ bool ovc26_randomStepToDest(int entityIndex, uint8_t far *moved, uint8_t far *di
   int stepY;
   int x;
   int y;
-  register int stepX;
+  int stepX;
 
-  if (AgntGs[Entities[entityIndex].base.gindex].ai == 0) {
+  if (!AgntGs[Entities[entityIndex].base.gindex].ai) {
     return 0;
   }
   if (AgntGs[Entities[entityIndex].base.gindex].flags & AGF_STATIONARY) {
@@ -284,11 +283,11 @@ bool ovc26_randomStepToDest(int entityIndex, uint8_t far *moved, uint8_t far *di
   if (stepX == 0 && stepY == 0) {
     return 0;
   }
-  /* the original tests stepX twice here (stepY was surely meant), so a diagonal step is
-     only thinned out when stepX is set - which it always is, making this a coin toss
-     between the two axes whenever stepX != 0 */
+  /* The original tests stepX twice (stepY was surely meant): whenever stepX is set, a coin
+     toss keeps only one of the two axes, so a purely horizontal step is dropped half of the
+     time (the entity then "steps" onto its own cell). */
   if (stepX != 0 && stepX != 0) {
-    if (randBelow(2) == 0) {
+    if (!randBelow(2)) {
       stepX = 0;
     } else {
       stepY = 0;
@@ -301,7 +300,7 @@ bool ovc26_randomStepToDest(int entityIndex, uint8_t far *moved, uint8_t far *di
   }
   unitType = ovc45_getUnitType(x + stepX, y + stepY);
   placed = 0;
-  if ((BuildingTypes[unitType].flags & BLDF_BLOCKS_PATH) == 0) {
+  if (!(BuildingTypes[unitType].flags & BLDF_BLOCKS_PATH)) {
     createConstructionRecordFar(sprite, x + stepX, y + stepY, moved,
                                 ENT_PARTY(&Entities[entityIndex].base));
     placed = 1;
@@ -314,6 +313,6 @@ bool ovc26_randomStepToDest(int entityIndex, uint8_t far *moved, uint8_t far *di
   Entities[entityIndex].base.targetY = y + stepY;
   ENT_ORDERS(&Entities[entityIndex].base) |= 2;
   ENT_ORDERS(&Entities[entityIndex].base) &= 0xFA;
-  ovc25_countAtColumn(ENT_PARTY(&Entities[entityIndex].base), 1, destX, destY);
+  ovc25_sendUnits(ENT_PARTY(&Entities[entityIndex].base), 1, destX, destY);
   return 1;
 }

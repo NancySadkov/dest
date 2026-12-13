@@ -16,7 +16,7 @@ uint __cdecl16far ovc27_breathHalfDamage(agnt_t far *agnt);
 void __cdecl16far ovc27_textTakesHalfDamage3(agnt_t far *agnt,uint16_t agntIndex,uint16_t arg3,uint16_t arg4);
 agnt_t far * __cdecl16far ovc27_findMatchingAgent(agnt_t far *agnt,byte recIndex,byte maxLevel,int far *cursor);
 int __cdecl16far ovc27_rollToHitEntity(uint32_t agnt,byte column);
-int __cdecl16far ovc27_rollToHitAgent(uint32_t agnt,byte column);
-uint16_t __cdecl16far ovc27_compute3(uint32_t view,char frames);
+bool __cdecl16far ovc27_rollToHitAgent(agnt_t far *agnt,byte column);
+char __cdecl16far ovc27_compute3(agnt_t far *agnt,char frames);
 uint __cdecl16far ovc27_applyDamageOrSettle(uint16_t ptrOfs,uint16_t ptrSeg,agnt_t far *agnt,uint8_t frames,uint16_t arg5,uint16_t arg6);
 #endif

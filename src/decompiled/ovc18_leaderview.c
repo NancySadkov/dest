@@ -122,7 +122,7 @@ void spawnLeaderEscort(int x, int y, int destX, int destY, unsigned char tier,
 
   cls = GLeaderSheets[partyIndex]->classStr;
   if (AgntGs[cls].flags3 & 0x800) {
-    switch ((unsigned char)randBelow(5)) {
+    switch (randBelow(5)) {
     case 0:
       gindex = 0x13;
       break;
@@ -176,14 +176,14 @@ void spawnLeaderParty(unsigned char partyIndex, int destX, int destY, unsigned c
   y = sheet->y;
   switch (sheet->cls) {
   case 0:
-    if (!(unsigned char)randBelow(2)) {
+    if (!randBelow(2)) {
       ovc15_spawnEntity(x, y, destX, destY, 0, 1, partyIndex);
-      if (!(unsigned char)randBelow(2)) {
+      if (!randBelow(2)) {
         ovc15_spawnEntity(x, y, destX, destY, 5, 1, partyIndex);
       }
     } else {
       ovc15_spawnEntity(x, y, destX, destY, 5, 1, partyIndex);
-      if (!(unsigned char)randBelow(2)) {
+      if (!randBelow(2)) {
         ovc15_spawnEntity(x, y, destX, destY, 0, 1, partyIndex);
       }
     }
@@ -307,13 +307,13 @@ void placeStronghold(char kind)
   GLeaderSheets[PartyCount - 1]->active = 1;
   GLeaderSheets[PartyCount - 1]->partySlot = CurPartySlot - 1;
   if (kind == MAIN_STRONGHOLD) {
-    GLeaderSheets[PartyCount - 1]->pad_5a[0] = 1;
+    GLeaderSheets[PartyCount - 1]->strongholdKind = 1;
     createConstructionRecordFar(BLD_MAIN_STRONGHOLD, GfxRndSeed + -2, GfxRndSeed2, &flag,
                                 PartyCount - 1);
     spawnLeaderParty(PartyCount - 1, GfxRndSeed, GfxRndSeed2, 0);
     ovc22_spawnLeaderUnit(PartyCount - 1, &flag);
   } else {
-    GLeaderSheets[PartyCount - 1]->pad_5a[0] = kind;
+    GLeaderSheets[PartyCount - 1]->strongholdKind = kind;
     createConstructionRecordFar(CLASS_STRONGHOLD_TYPE(GLeaderSheets[PartyCount - 1]->classStr),
                                 GfxRndSeed - 1, GfxRndSeed2, &flag, PartyCount - 1);
     spawnLeaderParty(PartyCount - 1, GfxRndSeed, GfxRndSeed2, 0);
@@ -321,7 +321,7 @@ void placeStronghold(char kind)
   if (Difficulty >= 3) {
     ovc22_spawnLeaderUnit(PartyCount - 1, &flag);
   }
-  ovc22_textRingProt(PartyCount - 1);
+  ovc22_recomputePartyStats(PartyCount - 1);
   PartyCount = 0;
   manage_mapPartySlots();
   stats_openCastlePanel();
@@ -359,7 +359,7 @@ unsigned setCellUnit(int x, int y, unsigned char bldType, unsigned char unitType
         if (GUnitCount + 1 < MAX_CELL_UNITS) {
           GUnitCount++;
         } else {
-          slot = (unsigned char)randBelow(MAX_CELL_UNITS - FIRST_CELL_UNIT) + FIRST_CELL_UNIT;
+          slot = randBelow(MAX_CELL_UNITS - FIRST_CELL_UNIT) + FIRST_CELL_UNIT;
           start = slot;
           /* The original tests BuildingTypes[slot] here (not GUnits[slot]), reading past the
              end of the 248-entry table. */

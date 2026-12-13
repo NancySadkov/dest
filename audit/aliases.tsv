@@ -20,3 +20,35 @@ AnimPlaySteps	2410:91fe
 GTxtHandles	2410:9390
 MicePtrsRest	2410:8b92
 s__2410_0094	2410:0094
+LeaderSpawnUnits	2410:92bc
+GTileRecords	2410:91d7
+CursorColTail	2410:90ea
+AdvisorAllWellMsg	2410:6ac4
+menuBarRect	2410:5ce5
+bldrec_updateCursorColumns	55fe:0000	ovc23_textAdlibNone
+bldrec_tickRecordsAt	55fe:0487	ovc23_tickRecordsAt
+bldrec_isCursorCell	55fe:05db	ovc23_isCursorAt
+bldrec_siteGroundLevel	55fe:0768	ovc23_shadeCornerBR2
+bldrec_buildingGroundLevel	55fe:0617	ovc23_shadeCornerBR
+bldrec_drawCursorRow	55fe:0863	ovc23_textBuildThfres01Lbm
+bldrec_leftIsWide	55fe:0a56	ovc23_isLargeBuilding
+bldrec_markCursorDirty	55fe:0aba	ovc23_setCursorFlag
+bldrec_linksInDir	55fe:0af5	ovc23_neighbourAllowsDir
+bldrec_linksFlag20InDir	55fe:0cdf	ovc23_textConstructionAbandoned
+bldrec_updateLinkFlags	55fe:0f39	ovc23_rebuildDirectionFlags
+bldrec_placeBuilding	55fe:1005	ovc23_placeBuilding
+bldrec_removeRecord	55fe:1803	ovc23_removeRecord
+bldrec_drawSite	55fe:23d8	ovc23_drawBuildingFrame2
+bldrec_drawLargeSite	55fe:1ea9	ovc23_drawBuildingFrame
+bldrec_findRecordAt	55fe:2937	ovc23_findRecordAt
+bldrec_checkAbandoned	55fe:29a2	ovc23_abandonConstruction
+bldrec_checkAllAbandoned	55fe:2b82	OVC23_55fe_29a2_entry
+bldrec_placeJoined	55fe:2b9e	ovc23_compute1
+bldrec_findDryColumn	55fe:2da3	ovc23_findClearColumn
+bldrec_nearestDryColumn	55fe:2e2b	ovc23_compute2
+bldrec_floodCell	55fe:2e4c	ovc23_drownUnitsAt
+bldrec_applyBuildBonus	55fe:2f90	ovc23_countRecordsByKind
+DirStepX	2410:0885
+DirStepY	2410:0889
+tmstrsSprites8Ofs	2410:919e
+tmstrsSprites8Seg	2410:91a0

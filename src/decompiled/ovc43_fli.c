@@ -135,7 +135,7 @@ unsigned char fli_play(int fd, unsigned char far *palette, unsigned char delay)
   }
   FRAME_BUF = stshAlloc(FRAME_BUF_SIZE);
   fli_readFrame(palette, fd, FRAME_BUF);
-  ovr_miceButton0PressStates_entry();
+  init2_clearButtonLatches();
   start = BIOS_TICKS;
   result = FLI_PLAYING;
   for (frame = 0; frame < header.frames - 1; frame++) {

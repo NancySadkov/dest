@@ -1,438 +1,241 @@
 /*
- * ovc39_archive.c - recovered from STRONG.EXE
- * memory block: OVC39_archive.c
- * range: 690b:0000 - 690b:0bcf
- * functions: 4
+ * ovc39_archive.c - the advisor's report on the player's realm.
+ * original: 690b:0000 - 690b:0bcf (4 functions)
+ *
+ * The advisor texts are the GTxtFiles text files: text1..text6 comment on the building under
+ * the view centre, house1..5, hung1..5 and incom1..5 complain about housing, food and income
+ * (1 = mild .. 5 = dire).  Each is a printf format taking the "lord"/"lady" form of address.
  */
 #include "recovered.h"
 
+#define TXT_FILES       34              /* entries of GTxtFiles / GTxtHandles */
+#define TXT_TEXT1       8               /* text1.txt .. text6.txt: building remarks */
+#define TXT_HOUSE0      13              /* + level 1..5: house1.txt .. house5.txt */
+#define TXT_HUNG0       18              /* + level 1..5: hung1.txt .. hung5.txt */
+#define TXT_INCOM0      23              /* + level 1..5: incom1.txt .. incom5.txt */
+#define FIRST_FREE_UNIT 0xF8            /* GUnits[0 .. 0xF7] are the building-type templates */
 
 /* 690b:0000 */
 
-/* Loads an archive entry, allocates a buffer of its recorded size and copies it there. */
+/* Load text file `fileId` and return a NUL-terminated copy of it on the heap (free it with
+   stshFree).  The file's last byte is replaced by the NUL.  An invalid id gives "". */
 
-int __cdecl16far ovc39_loadArchiveEntry(byte fileId)
-
+char far *ovc39_loadTextFile(unsigned char fileId)
 {
-  uint32_t entryPtr;
-  far_t handle;
-  stg_tmp_t *loadedGfx;     /* the archive record ovr_stshLoadGfx returns */
-  stg_tmp_t *dxGfx;          /* the record pointer the image holds in DX at entry */
-  uint16_t archiveSeg;
-  int entryOfs;
-  uint16_t entrySeg;
-  bool carry;
-  word wStack_e;
-  int sizeHi;               /* the high word of the record's size */
-  char *buf;
-  stg_tmp_t *gfxSegTmp;      /* the record whose segment the copies use */
-  
-  if (fileId < 0x22) {
-    archiveSeg = 0x2410;
-    handle.seg = *(uint16_t *)((uint)fileId * 4 + -0x6c6e);
-    handle.ofs = *(uint16_t *)((uint)fileId * 4 + -0x6c70);
-    loadedGfx = stshLoadGfx(handle);
-    entryPtr = *(uint32_t *)((uint)fileId * 4 + -0x6c70);
-    entrySeg = (uint16_t)((ulong)entryPtr >> 0x10);
-    entryOfs = (int)entryPtr;
-    sizeHi = *(int *)(entryOfs + 7);
-    wStack_e = *(uint *)(entryOfs + 5);
-    if (wStack_e == 0 && sizeHi == 0) {
-      carry = 0xfffe < wStack_e;
-      wStack_e = wStack_e + 1;
-      sizeHi = sizeHi + (uint)carry;
-    }
-    gfxSegTmp = loadedGfx;
-    buf = stshAlloc(CONCAT22(sizeHi,wStack_e));
-    _fmemmove((char far *)MK_FP(gfxSegTmp,buf),(char far *)MK_FP(archiveSeg,loadedGfx),wStack_e);
-  }
-  else {
-    buf = stshAlloc(1);
-    wStack_e = 1;
-    gfxSegTmp = dxGfx;
-  }
-  buf[wStack_e - 1] = '\0';
-  return (int)buf;
-}
+  char far *src;
+  char far *text;
+  long size;
+  void far *data;
 
+  if (fileId >= TXT_FILES) {
+    text = stshAlloc(1);
+    size = 1;
+  } else {
+    data = stshLoadGfx(GTxtHandles[fileId]);
+    size = GTxtHandles[fileId]->sz;
+    src = data;
+    if (size == 0) {
+      size++;
+    }
+    text = stshAlloc(size);
+    memcpy(text, src, (unsigned)size);
+  }
+  text[size - 1] = '\0';
+  return text;
+}
 
 
 /* 690b:00d1 */
 
-/* Returns "lord" or "lady" for the first leader with a level, from the sheet's gender byte. */
-
-char * __cdecl16far ovc39_lordOrLady(void)
-
+/* The form of address of the player: "lord", or "lady" for a female first leader. */
+char far *ovc39_lordOrLady(void)
 {
-  byte firstLeader;         /* ovr_manage_findFirstLeader's index, or 0xff */
-  char *titleStr;           /* "lord" or "lady", which the function returns */
-  
-  firstLeader = manage_findFirstLeader();
-  if ((firstLeader == 0xff) || ((GLeaderSheets[firstLeader])->gender == '\0')) {
-    titleStr = (char *)"lord";
-  }
-  else {
-    titleStr = (char *)"lady";
-  }
-  return titleStr;
-}
+  unsigned char leader;
 
+  leader = manage_findFirstLeader();
+  return (leader == 0xFF || !GLeaderSheets[leader]->gender) ? "lord" : "lady";
+}
 
 
 /* 690b:0111 */
 
-/* Finds the building covering (x,y) by scanning left up to four columns for a unit whose
-   bldtp_t.size spans it. */
-
-uint16_t __cdecl16far ovc39_findBuildingAt(int x,uint16_t y)
-
+/* The unit index of the building covering map cell (x, y): probes up to three cells to the
+   left for a building whose type is wide enough to reach (x, y).  0 when there is none. */
+int ovc39_findBuildingAt(int x, int y)
 {
-  byte unitType;            /* ovr_ovc45_getUnitType's type byte */
-  short unitIdx;            /* ovr_ovc45_getUnitIndex's result */
-  byte xBack;                /* 0 .. 3, how far left the cell is probed */
-  
-  xBack = 0;
-  while( true ) {
-    if (3 < xBack) {
-      return 0;
+  unsigned char type;
+  unsigned char back;
+
+  for (back = 0; back < 4; back++) {
+    type = ovc45_getUnitType(x - back, y);
+    if (type != 0 && back < BuildingTypes[type].size) {
+      return ovc45_getUnitIndex(x - back, y);
     }
-    unitType = ovc45_getUnitType(x - (uint)xBack,y);
-    if ((unitType != 0) && (xBack < BuildingTypes[unitType].size)) break;
-    xBack = xBack + 1;
   }
-  unitIdx = ovc45_getUnitIndex(x - (uint)xBack,y);
-  return unitIdx;
+  return 0;
 }
 
 
+/* Load advisor text `fileId`, format it with the player's form of address and show it. */
+#define ADVISE(fileId) {                                        \
+    text = ovc39_loadTextFile(fileId);                          \
+    drawString(stsprintf(msg, text, ovc39_lordOrLady()));       \
+    stshFree(text);                                             \
+  }
 
 /* 690b:0180 */
 
-/* [R2] string "halfling castle" */
-
-void __cdecl16far ovc39_textHalflingCastle(byte partyIndex)
-
+/* The advisor's report for leader `partyIndex` (only for the player's own faction): first a
+   remark on a building near the view centre, otherwise the worst of the food, housing and
+   income complaints, or "all is well". */
+void ovc39_showAdvisorReport(unsigned char partyIndex)
 {
-  far_t handle;
-  far_t handle_00;
-  far_t handle_01;
-  far_t handle_02;
-  far_t handle_03;
-  far_t handle_04;
-  far_t handle_05;
-  far_t handle_06;
-  uint recordIdx;
-  uint nearFlag;
-  int unitIndex;
-  char *textPtr;
-  char *nameOfs;
-  unit_t *units;
-  int rowOffset;
-  int storedHi;
-  static char msg[64];   /* DGROUP-backed formatting buffer */
-  byte foodStoredLevel;
-  byte housingLevel;
-  byte incomeLevel;
-  byte foodProdLevel;
-  byte slot;
-  byte unitType;
-  byte unitBldType;
-  uint seedAligned;
-  int archEntry;
-  char *name;
-  
-  if ((partyIndex != 0xff) &&
-     (*((char far *)GLeaderSheets[partyIndex] + 0x3f) == '\0')) {
-    seedAligned = alignUp4(GfxRndSeed);
-    for (slot = 0; slot < 4; slot = slot + 1) {
-      for (rowOffset = -2; rowOffset < 2; rowOffset = rowOffset + 1) {
-        recordIdx = ovc23_findRecordAt(seedAligned + rowOffset,GfxRndSeed2,(char)GfxRndSeed2);
-        if (recordIdx == 0xffff) {
-          unitIndex = ovc39_findBuildingAt(seedAligned + rowOffset,GfxRndSeed2);
-          units = GUnits;
-          unitBldType = (units + unitIndex)->bldType;
-          nameOfs = (char *)0x26510;
-          unitType = units[unitIndex].unitType;
-          if ((((slot == 0) &&
-               (nameOfs = (char *)0x2627a,
-               *(char *)((int)*(uint32_t *)((uint)unitType << 2) + 0x3f) == '\0')) &&
-              (0xf7 < unitIndex)) && (nameOfs = (char *)0x26510, units[unitIndex].level < 8)) {
-            nameOfs = (char *)&AgntAnms[0x88].missileDy;
-            if ((BuildingTypes[unitBldType].flags2 & 0x80) == 0) {
-              archEntry = ovc39_loadArchiveEntry(8);
-            }
-            else {
-              archEntry = ovc39_loadArchiveEntry(9);
-            }
-            name = nameOfs;
-            textPtr = ovc39_lordOrLady();
-            textPtr = stsprintf(msg,(char *)CONCAT22(archEntry,_SS),
-                                   (char *)CONCAT22(textPtr,name),(char)nameOfs);
-            drawString(textPtr,(uint16_t)nameOfs,(char)nameOfs);
-            (*(uint8_t *)((uint8_t *)&(handle.seg))) = (char)name;
-            handle.ofs = archEntry;
-            (*(uint8_t *)((uint8_t *)&(handle.seg) + 1)) = (char)((uint)name >> 8);
-            stshFree(handle);
-            return;
-          }
-          if (((slot == 1) && (unitIndex < 0xf8)) &&
-             (nameOfs = (char *)&AgntAnms[0x88].missileDy,
-             (BuildingTypes[unitBldType].flags2 & 2) != 0)) {
-            archEntry = ovc39_loadArchiveEntry(10);
-            name = nameOfs;
-            textPtr = ovc39_lordOrLady();
-            textPtr = stsprintf(msg,(char *)CONCAT22(archEntry,_SS),
-                                   (char *)CONCAT22(textPtr,name),(char)nameOfs);
-            drawString(textPtr,(uint16_t)nameOfs,(char)nameOfs);
-            (*(uint8_t *)((uint8_t *)&(handle_00.seg))) = (char)name;
-            handle_00.ofs = archEntry;
-            (*(uint8_t *)((uint8_t *)&(handle_00.seg) + 1)) = (char)((uint)name >> 8);
-            stshFree(handle_00);
-            return;
-          }
-          if (((slot == 2) && (unitIndex < 0xf8)) &&
-             (nameOfs = (char *)&AgntAnms[0x88].missileDy,
-             (BuildingTypes[unitBldType].flags2 & 0x20) != 0)) {
-            archEntry = ovc39_loadArchiveEntry(0xb);
-            name = nameOfs;
-            textPtr = ovc39_lordOrLady();
-            textPtr = stsprintf(msg,(char *)CONCAT22(archEntry,_SS),
-                                   (char *)CONCAT22(textPtr,name),(char)nameOfs);
-            drawString(textPtr,(uint16_t)nameOfs,(char)nameOfs);
-            (*(uint8_t *)((uint8_t *)&(handle_01.seg))) = (char)name;
-            handle_01.ofs = archEntry;
-            (*(uint8_t *)((uint8_t *)&(handle_01.seg) + 1)) = (char)((uint)name >> 8);
-            stshFree(handle_01);
-            return;
-          }
-          if ((slot == 3) &&
-             (nearFlag = ovc45_compute4(seedAligned + rowOffset,GfxRndSeed2,(char)GfxRndSeed2),
-             (char)nearFlag != '\0')) {
-            archEntry = ovc39_loadArchiveEntry(0xc);
-            name = nameOfs;
-            textPtr = ovc39_lordOrLady();
-            textPtr = stsprintf(msg,(char *)CONCAT22(archEntry,_SS),
-                                   (char *)CONCAT22(textPtr,name),(char)nameOfs);
-            drawString(textPtr,(uint16_t)nameOfs,(char)nameOfs);
-            (*(uint8_t *)((uint8_t *)&(handle_02.seg))) = (char)name;
-            handle_02.ofs = archEntry;
-            (*(uint8_t *)((uint8_t *)&(handle_02.seg) + 1)) = (char)((uint)name >> 8);
-            stshFree(handle_02);
-            return;
-          }
-          if (((slot == 4) && (unitIndex < 0xf8)) &&
-             (nameOfs = (char *)&AgntAnms[0x88].missileDy,
-             (BuildingTypes[unitBldType].flags2 & 0x400) != 0)) {
-            archEntry = ovc39_loadArchiveEntry(0xd);
-            name = nameOfs;
-            textPtr = ovc39_lordOrLady();
-            textPtr = stsprintf(msg,(char *)CONCAT22(archEntry,_SS),
-                                   (char *)CONCAT22(textPtr,name),(char)nameOfs);
-            drawString(textPtr,(uint16_t)nameOfs,(char)nameOfs);
-            (*(uint8_t *)((uint8_t *)&(handle_03.seg))) = (char)name;
-            handle_03.ofs = archEntry;
-            (*(uint8_t *)((uint8_t *)&(handle_03.seg) + 1)) = (char)((uint)name >> 8);
-            stshFree(handle_03);
-            return;
-          }
-        }
+  register int offset;
+  register int unitIndex;
+  char far *text;
+  unsigned centreX;
+  unsigned char bldType;
+  unsigned char owner;
+  unsigned char remark;
+  unsigned char foodLevel;
+  unsigned char incomeLevel;
+  unsigned char housingLevel;
+  unsigned char storedLevel;
+  char msg[701];
+
+  if (partyIndex == 0xFF || GLeaderSheets[partyIndex]->faction != 0) {
+    return;
+  }
+
+  centreX = alignUp4(GfxRndSeed);
+  for (remark = 0; remark < 4; remark++) {
+    for (offset = -2; offset <= 1; offset++) {
+      if (bldrec_findRecordAt(centreX + offset, GfxRndSeed2) != -1) {
+        continue;               /* a construction site */
       }
-    }
-    if ((GLeaderSheets[partyIndex])->foodProd <
-        (uint)((int)(GLeaderSheets[partyIndex])->population * 2 + (int)(GLeaderSheets[partyIndex])->population) >> 1) {
-      if ((GLeaderSheets[partyIndex])->foodProd <
-          (GLeaderSheets[partyIndex])->population) {
-        if ((GLeaderSheets[partyIndex])->foodProd <
-            (uint)((int)(GLeaderSheets[partyIndex])->population * 2 + (int)(GLeaderSheets[partyIndex])->population) >> 2) {
-          if ((GLeaderSheets[partyIndex])->foodProd <
-              (GLeaderSheets[partyIndex])->population >> 1) {
-            if ((GLeaderSheets[partyIndex])->foodProd <
-                (GLeaderSheets[partyIndex])->population >> 2) {
-              foodProdLevel = 5;
-            }
-            else {
-              foodProdLevel = 4;
-            }
-          }
-          else {
-            foodProdLevel = 3;
-          }
+      unitIndex = ovc39_findBuildingAt(centreX + offset, GfxRndSeed2);
+      bldType = GUnits[unitIndex].bldType;
+      owner = GUnits[unitIndex].unitType;
+      if (!remark && !GLeaderSheets[owner]->faction &&
+          unitIndex >= FIRST_FREE_UNIT && GUnits[unitIndex].level < 8) {
+        if (BuildingTypes[bldType].flags2 & 0x80) {
+          text = ovc39_loadTextFile(TXT_TEXT1 + 1);
+        } else {
+          text = ovc39_loadTextFile(TXT_TEXT1);
         }
-        else {
-          foodProdLevel = 2;
-        }
+        drawString(stsprintf(msg, text, ovc39_lordOrLady()));
+        stshFree(text);
+        return;
       }
-      else {
-        foodProdLevel = 1;
+      if (remark == 1 && unitIndex < FIRST_FREE_UNIT && (BuildingTypes[bldType].flags2 & 0x02)) {
+        ADVISE(TXT_TEXT1 + 2);
+        return;
       }
-    }
-    else {
-      foodProdLevel = 0;
-    }
-    storedHi = (int)((GLeaderSheets[partyIndex])->foodStored >> 16);
-    if ((storedHi < 0) ||
-       ((storedHi == 0 &&
-        ((uint16_t)(GLeaderSheets[partyIndex])->foodStored <
-         (uint)((GLeaderSheets[partyIndex])->population * 0x28))))) {
-      storedHi = (int)((GLeaderSheets[partyIndex])->foodStored >> 16);
-      if ((storedHi < 0) ||
-         ((storedHi == 0 &&
-          ((uint16_t)(GLeaderSheets[partyIndex])->foodStored <
-           (uint)((GLeaderSheets[partyIndex])->population * 0x14))))) {
-        storedHi = (int)((GLeaderSheets[partyIndex])->foodStored >> 16);
-        if ((storedHi < 0) ||
-           ((storedHi == 0 &&
-            ((uint16_t)(GLeaderSheets[partyIndex])->foodStored <
-             (uint)((GLeaderSheets[partyIndex])->population * 0x3c) >> 2)))) {
-          storedHi = (int)((GLeaderSheets[partyIndex])->foodStored >> 16);
-          if ((storedHi < 0) ||
-             ((storedHi == 0 &&
-              ((uint16_t)(GLeaderSheets[partyIndex])->foodStored <
-               (uint)((GLeaderSheets[partyIndex])->population * 0x14) >> 1))))
-          {
-            storedHi = (int)((GLeaderSheets[partyIndex])->foodStored >> 16);
-            if ((storedHi < 0) ||
-               ((storedHi == 0 &&
-                ((uint16_t)(GLeaderSheets[partyIndex])->foodStored <
-                 (uint)((GLeaderSheets[partyIndex])->population * 0x14) >> 2)))
-               ) {
-              foodStoredLevel = 5;
-            }
-            else {
-              foodStoredLevel = 4;
-            }
-          }
-          else {
-            foodStoredLevel = 3;
-          }
-        }
-        else {
-          foodStoredLevel = 2;
-        }
+      if (remark == 2 && unitIndex < FIRST_FREE_UNIT && (BuildingTypes[bldType].flags2 & 0x20)) {
+        ADVISE(TXT_TEXT1 + 3);
+        return;
       }
-      else {
-        foodStoredLevel = 1;
+      if (remark == 3 && ovc45_compute4(centreX + offset, GfxRndSeed2) != 0) {
+        ADVISE(TXT_TEXT1 + 4);
+        return;
       }
-    }
-    else {
-      foodStoredLevel = 0;
-    }
-    if (foodStoredLevel < foodProdLevel) {
-      foodProdLevel = foodStoredLevel;
-    }
-    if ((GLeaderSheets[partyIndex])->housing <
-        (uint)((int)(GLeaderSheets[partyIndex])->population * 2 + (int)(GLeaderSheets[partyIndex])->population) >> 1) {
-      if ((GLeaderSheets[partyIndex])->housing <
-          (GLeaderSheets[partyIndex])->population) {
-        if ((GLeaderSheets[partyIndex])->housing <
-            (uint)((int)(GLeaderSheets[partyIndex])->population * 2 + (int)(GLeaderSheets[partyIndex])->population) >> 2) {
-          if ((GLeaderSheets[partyIndex])->housing <
-              (GLeaderSheets[partyIndex])->population >> 1) {
-            if ((GLeaderSheets[partyIndex])->housing <
-                (GLeaderSheets[partyIndex])->population >> 2) {
-              housingLevel = 5;
-            }
-            else {
-              housingLevel = 4;
-            }
-          }
-          else {
-            housingLevel = 3;
-          }
-        }
-        else {
-          housingLevel = 2;
-        }
+      /* never reached: the loop stops after remark 3 */
+      if (remark == 4 && unitIndex < FIRST_FREE_UNIT && (BuildingTypes[bldType].flags2 & 0x400)) {
+        ADVISE(TXT_TEXT1 + 5);
+        return;
       }
-      else {
-        housingLevel = 1;
-      }
-    }
-    else {
-      housingLevel = 0;
-    }
-    nameOfs = (char *)0x2627a;
-    if ((uint)(GLeaderSheets[partyIndex])->income <
-        (uint)((GLeaderSheets[partyIndex])->population << 1)) {
-      if ((uint)(GLeaderSheets[partyIndex])->income <
-          (GLeaderSheets[partyIndex])->population) {
-        nameOfs = (char *)0x2627a;
-        if ((uint)(GLeaderSheets[partyIndex])->income <
-            (GLeaderSheets[partyIndex])->population >> 1) {
-          nameOfs = (char *)0x2627a;
-          if ((int)(GLeaderSheets[partyIndex])->income < 0) {
-            nameOfs = (char *)0x2627a;
-            if ((uint)(GLeaderSheets[partyIndex])->income <
-                (uint)-(GLeaderSheets[partyIndex])->population) {
-              incomeLevel = 5;
-            }
-            else {
-              incomeLevel = 4;
-            }
-          }
-          else {
-            incomeLevel = 3;
-          }
-        }
-        else {
-          incomeLevel = 2;
-        }
-      }
-      else {
-        incomeLevel = 1;
-      }
-    }
-    else {
-      incomeLevel = 0;
-    }
-    if (((foodProdLevel == 0) || (foodProdLevel < housingLevel)) || (foodProdLevel < incomeLevel)) {
-      if ((housingLevel == 0) || (housingLevel < incomeLevel)) {
-        if (incomeLevel == 0) {
-          textPtr = ovc39_lordOrLady();
-          textPtr = stsprintf(msg,(char *)CONCAT22(msgFormat.ofs,_SS),
-                                 (char *)CONCAT22(textPtr,msgFormat.seg),(char)nameOfs);
-          drawString(textPtr,(uint16_t)nameOfs,(char)nameOfs);
-        }
-        else {
-          archEntry = ovc39_loadArchiveEntry(incomeLevel + 0x17);
-          name = nameOfs;
-          textPtr = ovc39_lordOrLady();
-          textPtr = stsprintf(msg,(char *)CONCAT22(archEntry,_SS),
-                                 (char *)CONCAT22(textPtr,name),(char)nameOfs);
-          drawString(textPtr,(uint16_t)nameOfs,(char)nameOfs);
-          (*(uint8_t *)((uint8_t *)&(handle_06.seg))) = (char)name;
-          handle_06.ofs = archEntry;
-          (*(uint8_t *)((uint8_t *)&(handle_06.seg) + 1)) = (char)((uint)name >> 8);
-          stshFree(handle_06);
-        }
-      }
-      else {
-        archEntry = ovc39_loadArchiveEntry(housingLevel + 0xd);
-        name = nameOfs;
-        textPtr = ovc39_lordOrLady();
-        textPtr = stsprintf(msg,(char *)CONCAT22(archEntry,_SS),
-                               (char *)CONCAT22(textPtr,name),(char)nameOfs);
-        drawString(textPtr,(uint16_t)nameOfs,(char)nameOfs);
-        (*(uint8_t *)((uint8_t *)&(handle_05.seg))) = (char)name;
-        handle_05.ofs = archEntry;
-        (*(uint8_t *)((uint8_t *)&(handle_05.seg) + 1)) = (char)((uint)name >> 8);
-        stshFree(handle_05);
-      }
-    }
-    else {
-      archEntry = ovc39_loadArchiveEntry(foodProdLevel + 0x12);
-      name = nameOfs;
-      textPtr = ovc39_lordOrLady();
-      textPtr = stsprintf(msg,(char *)CONCAT22(archEntry,_SS),
-                             (char *)CONCAT22(textPtr,name),(char)nameOfs);
-      drawString(textPtr,(uint16_t)nameOfs,(char)nameOfs);
-      (*(uint8_t *)((uint8_t *)&(handle_04.seg))) = (char)name;
-      handle_04.ofs = archEntry;
-      (*(uint8_t *)((uint8_t *)&(handle_04.seg) + 1)) = (char)((uint)name >> 8);
-      stshFree(handle_04);
     }
   }
-  return;
+
+  /* food production against the population */
+  if (GLeaderSheets[partyIndex]->foodProd >=
+      GLeaderSheets[partyIndex]->population * 3 >> 1) {
+    foodLevel = 0;
+  } else if (GLeaderSheets[partyIndex]->foodProd >=
+             GLeaderSheets[partyIndex]->population) {
+    foodLevel = 1;
+  } else if (GLeaderSheets[partyIndex]->foodProd >=
+             GLeaderSheets[partyIndex]->population * 3 >> 2) {
+    foodLevel = 2;
+  } else if (GLeaderSheets[partyIndex]->foodProd >=
+             GLeaderSheets[partyIndex]->population >> 1) {
+    foodLevel = 3;
+  } else if (GLeaderSheets[partyIndex]->foodProd >=
+             GLeaderSheets[partyIndex]->population >> 2) {
+    foodLevel = 4;
+  } else {
+    foodLevel = 5;
+  }
+
+  /* food in store; a full store makes up for poor production */
+  if (GLeaderSheets[partyIndex]->foodStored >=
+      GLeaderSheets[partyIndex]->population * 40) {
+    storedLevel = 0;
+  } else if (GLeaderSheets[partyIndex]->foodStored >=
+             GLeaderSheets[partyIndex]->population * 20) {
+    storedLevel = 1;
+  } else if (GLeaderSheets[partyIndex]->foodStored >=
+             GLeaderSheets[partyIndex]->population * 60 >> 2) {
+    storedLevel = 2;
+  } else if (GLeaderSheets[partyIndex]->foodStored >=
+             GLeaderSheets[partyIndex]->population * 20 >> 1) {
+    storedLevel = 3;
+  } else if (GLeaderSheets[partyIndex]->foodStored >=
+             GLeaderSheets[partyIndex]->population * 20 >> 2) {
+    storedLevel = 4;
+  } else {
+    storedLevel = 5;
+  }
+  if (storedLevel < foodLevel) {
+    foodLevel = storedLevel;
+  }
+
+  /* housing against the population */
+  if (GLeaderSheets[partyIndex]->housing >=
+      GLeaderSheets[partyIndex]->population * 3 >> 1) {
+    housingLevel = 0;
+  } else if (GLeaderSheets[partyIndex]->housing >=
+             GLeaderSheets[partyIndex]->population) {
+    housingLevel = 1;
+  } else if (GLeaderSheets[partyIndex]->housing >=
+             GLeaderSheets[partyIndex]->population * 3 >> 2) {
+    housingLevel = 2;
+  } else if (GLeaderSheets[partyIndex]->housing >=
+             GLeaderSheets[partyIndex]->population >> 1) {
+    housingLevel = 3;
+  } else if (GLeaderSheets[partyIndex]->housing >=
+             GLeaderSheets[partyIndex]->population >> 2) {
+    housingLevel = 4;
+  } else {
+    housingLevel = 5;
+  }
+
+  /* income against the population */
+  if ((unsigned)GLeaderSheets[partyIndex]->income >=
+      GLeaderSheets[partyIndex]->population * 2) {
+    incomeLevel = 0;
+  } else if ((unsigned)GLeaderSheets[partyIndex]->income >=
+             GLeaderSheets[partyIndex]->population) {
+    incomeLevel = 1;
+  } else if ((unsigned)GLeaderSheets[partyIndex]->income >=
+             GLeaderSheets[partyIndex]->population >> 1) {
+    incomeLevel = 2;
+  } else if (GLeaderSheets[partyIndex]->income >= 0) {
+    incomeLevel = 3;
+  } else if ((unsigned)GLeaderSheets[partyIndex]->income >=
+             (unsigned)-GLeaderSheets[partyIndex]->population) {
+    incomeLevel = 4;
+  } else {
+    incomeLevel = 5;
+  }
+
+  if (foodLevel > 0 && foodLevel >= housingLevel && foodLevel >= incomeLevel) {
+    ADVISE(TXT_HUNG0 + foodLevel);
+  } else if (housingLevel > 0 && housingLevel >= incomeLevel) {
+    ADVISE(TXT_HOUSE0 + housingLevel);
+  } else if (incomeLevel > 0) {
+    ADVISE(TXT_INCOM0 + incomeLevel);
+  } else {
+    drawString(stsprintf(msg, AdvisorAllWellMsg, ovc39_lordOrLady()));
+  }
 }
-
-

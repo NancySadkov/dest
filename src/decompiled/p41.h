@@ -4,7 +4,7 @@
 char far * __cdecl16far ovc41_pluralSuffix(int count);
 uint16_t __cdecl16far ovc41_compute2(int count);
 void __cdecl16far ovc41_compute3(uint32_t view);
-void __cdecl16far ovc41_compute4(agnt_t far *agnt,byte flag,byte pad,agnt_t far *other,uint16_t arg5,uint16_t arg6,uint16_t arg7,uint16_t arg8);
+void __cdecl16far ovc41_compute4(agnt_t far *agnt,byte amount,agnt_t far *other);
 void __cdecl16far ovc41_markAgentDead(agnt_t far *agnt);
 void __cdecl16far OVC41_6a8f_01e7_entry(agnt_t far *agnt,uint16_t arg2);
 void __cdecl16far ovc41_advanceAnimFrame(agnt_t far *agnt,uint16_t arg2);

@@ -395,7 +395,7 @@ void sfxInit(void)
   SfxDrvImage = stshLoadGfx(SfxDrivers[choice]);
   DIG_DRIVER = audio_alignBufferSeg(SfxDrvImage, SfxDrivers[choice]->sz);
   audio_parseHexDigit(DIG_DRIVER, CFG_Irq);
-  ovc20_compute1(SfxDrivers[choice]);
+  stshForgetCached(SfxDrivers[choice]);
   if (audio_init(FP_SEG(DIG_DRIVER))) {
     SfxRunning = 1;
   } else {
@@ -427,12 +427,12 @@ void musInit(void)
   }
   MidpakImage = stshLoadGfx(CMIDPAK_COM);
   MIDPAK_DRIVER = audio_alignBufferSeg(MidpakImage, CMIDPAK_COM->sz);
-  ovc20_compute1(CMIDPAK_COM);
+  stshForgetCached(CMIDPAK_COM);
   MusAdvImage = stshLoadGfx(MusDrivers[choice]);
   MusAdvDriver = audio_alignBufferSeg(MusAdvImage, MusDrivers[choice]->sz);
-  ovc20_compute1(MusDrivers[choice]);
+  stshForgetCached(MusDrivers[choice]);
   MidpakAdImage = stshLoadGfx(MIDPAK_AD);
-  ovc20_compute1(MIDPAK_AD);
+  stshForgetCached(MIDPAK_AD);
   if (!audio_init(FP_SEG(MIDPAK_DRIVER))) {
     MIDPAK_DRIVER = NULL;
     stExit(0x82);

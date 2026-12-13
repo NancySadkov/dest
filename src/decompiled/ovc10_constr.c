@@ -504,7 +504,7 @@ void __cdecl16far constr_drawPieceIcons(void)
   if (GOngoingBattle == '\0') {
     ovc13_drawCells();
     constr_recomputeSmoothPrev();
-    ovc23_textAdlibNone(diArg,siArg,(agnt_t far *)(*(uint16_t *)((uint8_t *)&(buf))));
+    bldrec_updateCursorColumns(diArg,siArg,(agnt_t far *)(*(uint16_t *)((uint8_t *)&(buf))));
     GGameState = 0x24;
     if (DebugVerbose != false) {
       printf("%d \r",GGameState);
