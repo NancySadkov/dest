@@ -359,11 +359,11 @@ void ovc13_drawCells(void)
       f = *flags++;
       fa = *above++;
       if (f & CELL_TRIANGLES) {
-        driver_compute3(pixX, pixY, constr_compute1(curPrev, curNext, belowPrev, f, 1),
-                        constr_compute1(belowPrev, belowNext, curNext, f, 2), seg);
+        driver_compute3(pixX, pixY, constr_shadeTriangle(curPrev, curNext, belowPrev, f, 1),
+                        constr_shadeTriangle(belowPrev, belowNext, curNext, f, 2), seg);
       } else {
-        driver_compute4(pixX, pixY, constr_compute1(curPrev, curNext, belowNext, f, 2),
-                        constr_compute1(belowPrev, belowNext, curPrev, f, 1), seg);
+        driver_compute4(pixX, pixY, constr_shadeTriangle(curPrev, curNext, belowNext, f, 2),
+                        constr_shadeTriangle(belowPrev, belowNext, curPrev, f, 1), seg);
       }
       if ((f | fa) & CELL_BORDERS) {
         ovc13_drawCellBorder(pixX, pixY, (fa >> 14) & 3, (f >> 14) & 3, seg);
@@ -405,17 +405,17 @@ void ovc13_drawWindowCell(int x, int y)
   c10 = ovc13_cellAt(x + 1, y);
   flags = ovc13_cellFlagsAt(x, y);
   if (flags & CELL_TRIANGLES) {
-    colour = constr_compute1(c00, c10, c01, flags, 1);
+    colour = constr_shadeTriangle(c00, c10, c01, flags, 1);
     driver_fillSpan(pixX, pixX + 1, pixY, colour, &BlitRects[0]);
     driver_fillSpan(pixX, pixX, pixY + 1, colour, &BlitRects[0]);
-    colour = constr_compute1(c01, c11, c10, flags, 2);
+    colour = constr_shadeTriangle(c01, c11, c10, flags, 2);
     driver_fillSpan(pixX + 1, pixX + 1, pixY + 1, colour, &BlitRects[0]);
     driver_fillSpan(pixX, pixX + 1, pixY + 2, colour, &BlitRects[0]);
   } else {
-    colour = constr_compute1(c00, c10, c11, flags, 2);
+    colour = constr_shadeTriangle(c00, c10, c11, flags, 2);
     driver_fillSpan(pixX, pixX + 1, pixY, colour, &BlitRects[0]);
     driver_fillSpan(pixX + 1, pixX + 1, pixY + 1, colour, &BlitRects[0]);
-    colour = constr_compute1(c01, c11, c00, flags, 1);
+    colour = constr_shadeTriangle(c01, c11, c00, flags, 1);
     driver_fillSpan(pixX, pixX, pixY + 1, colour, &BlitRects[0]);
     driver_fillSpan(pixX, pixX + 1, pixY + 2, colour, &BlitRects[0]);
   }
@@ -645,11 +645,11 @@ void ovc13_drawTerrainPanel(void)
       f = *flags++;
       fa = *above++;
       if (f & CELL_TRIANGLES) {
-        driver_compute3(pixX, pixY, constr_compute1(curPrev, curNext, belowPrev, f, 1),
-                        constr_compute1(belowPrev, belowNext, curNext, f, 2), seg);
+        driver_compute3(pixX, pixY, constr_shadeTriangle(curPrev, curNext, belowPrev, f, 1),
+                        constr_shadeTriangle(belowPrev, belowNext, curNext, f, 2), seg);
       } else {
-        driver_compute4(pixX, pixY, constr_compute1(curPrev, curNext, belowNext, f, 2),
-                        constr_compute1(belowPrev, belowNext, curPrev, f, 1), seg);
+        driver_compute4(pixX, pixY, constr_shadeTriangle(curPrev, curNext, belowNext, f, 2),
+                        constr_shadeTriangle(belowPrev, belowNext, curPrev, f, 1), seg);
       }
       if ((f | fa) & CELL_BORDERS) {
         ovc13_drawCellBorder(pixX, pixY, (fa >> 14) & 3, (f >> 14) & 3, seg);

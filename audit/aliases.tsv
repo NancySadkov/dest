@@ -93,3 +93,15 @@ constrct_trainingBonus	7e7c:0b40	constrct_compute1
 constrct_buildingMenu	7e7c:0b9c	constrct_buildInfoText
 constrct_rewardStrongholdCapture	7e7c:2b4c	constrct_payTrainCost
 constrct_needsHomedUnit	7e7c:2e8e	constrct_unitFlagsClear
+ViewBaseHeight	2410:0742
+CellBuildingLevel	2410:8f22
+constr_sampleCorner	36ce:0101	constr_usesSmoothPrev
+constr_buildingAtOffset	36ce:0159	constr_setHighlightAtOffset
+constr_computeViewBaseHeight	36ce:023c	constr_recomputeSmoothPrev
+constr_shadeTriangle	36ce:049f	constr_compute1
+constr_shadeFrontTriangle	36ce:04c4	constr_compute2
+constr_drawFrontRow	36ce:04e9	constr_drawSquare
+constr_drawMapView	36ce:0995	constr_drawPieceIcons
+constr_redrawBandView	36ce:1e76	constr_redrawTiles
+constr_drawBandView	36ce:1f99	constr_drawTiles
+constr_checkPlacement	36ce:306b	constr_usesGMapFlags

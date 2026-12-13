@@ -8,8 +8,8 @@
  * the three nearest rows larger, with the band arrays Square*.  Every square is drawn as two
  * shaded triangles between its four corners; buildings are drawn on top of their squares.
  *
- * Corner heights come from GMapCells relative to SmoothPrev, the base height of the view
- * around the cursor (constr_recomputeSmoothPrev), and are scaled by depth (bandShadeTable).
+ * Corner heights come from GMapCells relative to ViewBaseHeight, the base height of the view
+ * around the cursor (constr_computeViewBaseHeight), and are scaled by depth (bandShadeTable).
  */
 #include "recovered.h"
 
@@ -95,13 +95,13 @@ unsigned char constr_getFlagsAtOffset(int col, int row)
 /* 36ce:0101 */
 
 /* Store the cell height at (col, row) in *cell and return the corner's screen height: three
-   pixels per step above SmoothPrev, scaled for the depth of view row `row`. */
+   pixels per step above ViewBaseHeight, scaled for the depth of view row `row`. */
 int constr_sampleCorner(int col, int row, int far *cell)
 {
   int height;
 
   *cell = constr_getCellAtOffset(col, row);
-  height = *cell - (int)SmoothPrev;
+  height = *cell - ViewBaseHeight;
   height = height * 3;
   return height >= 0 ? height * bandShadeTable[row + 1] >> 4
                      : height * bandShadeTable[row + 1] / 16;
@@ -111,30 +111,30 @@ int constr_sampleCorner(int col, int row, int far *cell)
 /* 36ce:0159 */
 
 /* The building type of the unit at (col, row) from the cursor (0 outside the map); stores
-   its level in HighlightLevel. */
-int constr_setHighlightAtOffset(int col, int row)
+   its level in CellBuildingLevel. */
+int constr_buildingAtOffset(int col, int row)
 {
   if (col + CURSOR_X >= MAP_W || col + CURSOR_X < 0 ||
       CURSOR_Y - row >= MAP_H || CURSOR_Y - row < 0) {
     return 0;
   }
-  HighlightLevel = GUnits[GUnitGrid[col + CURSOR_X][CURSOR_Y - row]].level;
+  CellBuildingLevel = GUnits[GUnitGrid[col + CURSOR_X][CURSOR_Y - row]].level;
   return GUnits[GUnitGrid[col + CURSOR_X][CURSOR_Y - row]].bldType;
 }
 
 
 /* 36ce:023c */
 
-/* Set SmoothPrev, the base height of the view, from the cells around the cursor: the lowest
+/* Set ViewBaseHeight, the base height of the view, from the cells around the cursor: the lowest
    of five, but at most 90 pixels below the highest of three. */
-void constr_recomputeSmoothPrev(void)
+void constr_computeViewBaseHeight(void)
 {
   int highest;
   int cell;
   int lowest;
   int height;
 
-  SmoothPrev = 0;
+  ViewBaseHeight = 0;
   lowest = constr_sampleCorner(-1, -1, &cell);
   highest = lowest;
   height = constr_sampleCorner(0, -1, &cell);
@@ -162,7 +162,7 @@ void constr_recomputeSmoothPrev(void)
   if (highest - lowest > 90) {
     lowest = highest - 90;
   }
-  SmoothPrev = lowest / 3;
+  ViewBaseHeight = lowest / 3;
 }
 
 
@@ -241,7 +241,7 @@ void constr_redrawBattleView(void)
 
 /* The colour of a terrain triangle with corner heights a, b, c, shaded by its slope;
    COL_WATER if its half of the cell (`half` of `flags`) is flooded. */
-unsigned char constr_compute1(unsigned char a, unsigned char b, unsigned char c,
+unsigned char constr_shadeTriangle(unsigned char a, unsigned char b, unsigned char c,
                               unsigned char flags, unsigned char half)
 {
   return (flags & half) ? COL_WATER : driver_compute1(a, b, c);
@@ -250,8 +250,8 @@ unsigned char constr_compute1(unsigned char a, unsigned char b, unsigned char c,
 
 /* 36ce:04c4 */
 
-/* As constr_compute1, without the slope term (for the front faces). */
-unsigned char constr_compute2(unsigned char a, unsigned char b, unsigned char c,
+/* As constr_shadeTriangle, without the slope term (for the front faces). */
+unsigned char constr_shadeFrontTriangle(unsigned char a, unsigned char b, unsigned char c,
                               unsigned char flags, unsigned char half)
 {
   return (flags & half) ? COL_WATER : driver_compute2(a, b, c);
@@ -262,7 +262,7 @@ unsigned char constr_compute2(unsigned char a, unsigned char b, unsigned char c,
 
 /* Draw the front faces of the nearest map row (row 0) down to the bottom of the view, the
    placement outline along their top edge, and the fences/walls (building flag 2) of the row. */
-void constr_drawSquare(brect_t far *clip)
+void constr_drawFrontRow(brect_t far *clip)
 {
   int bldType;
   int frontL;
@@ -288,17 +288,17 @@ void constr_drawSquare(brect_t far *clip)
     heightR = constr_sampleCorner(col + 1, -1, &cellR);
     flags = constr_getFlagsAtOffset(col, -1);
     if (flags & MAPF_DIAGONAL) {
-      colourA = constr_compute2(cellL, cellR, frontL, flags, 1);
+      colourA = constr_shadeFrontTriangle(cellL, cellR, frontL, flags, 1);
       ovc07_fillTriangle(MAP_FAR_LX(sq), MAP_FAR_Y(0) - heightL, MAP_FAR_RX(sq),
                          MAP_FAR_Y(0) - heightR, MAP_FAR_LX(sq), 150, colourA, clip);
-      colourB = constr_compute2(frontL, frontR, cellR, flags, 2);
+      colourB = constr_shadeFrontTriangle(frontL, frontR, cellR, flags, 2);
       ovc07_fillTriangle(MAP_FAR_RX(sq), MAP_FAR_Y(0) - heightR, MAP_FAR_LX(sq), 150,
                          MAP_FAR_RX(sq), 150, colourB, clip);
     } else {
-      colourA = constr_compute2(cellL, cellR, frontR, flags, 2);
+      colourA = constr_shadeFrontTriangle(cellL, cellR, frontR, flags, 2);
       ovc07_fillTriangle(MAP_FAR_LX(sq), MAP_FAR_Y(0) - heightL, MAP_FAR_RX(sq),
                          MAP_FAR_Y(0) - heightR, MAP_FAR_RX(sq), 150, colourA, clip);
-      colourB = constr_compute2(frontL, frontR, cellL, flags, 1);
+      colourB = constr_shadeFrontTriangle(frontL, frontR, cellL, flags, 1);
       ovc07_fillTriangle(MAP_FAR_LX(sq), MAP_FAR_Y(0) - heightL, MAP_FAR_LX(sq), 150,
                          MAP_FAR_RX(sq), 150, colourB, clip);
     }
@@ -311,7 +311,7 @@ void constr_drawSquare(brect_t far *clip)
   }
   for (sq = rowMapSquareFirst[0]; sq < (int)rowMapSquareEnd[0]; sq++) {
     col = mapSquareColumn[sq];
-    bldType = constr_setHighlightAtOffset(col, 0);
+    bldType = constr_buildingAtOffset(col, 0);
     if (bldType == 0) {
       continue;
     }
@@ -339,7 +339,7 @@ void constr_blitRowObjects(brect_t far *rect)
     if (col + 47 < VIEW_LEFT || col > VIEW_RIGHT) {
       continue;
     }
-    bldType = constr_setHighlightAtOffset(col, 0);
+    bldType = constr_buildingAtOffset(col, 0);
     if (BuildingTypes[bldType].flags & 5) {
       blitGfxRect(BLD_GFX[bldType][2], MAP_FAR_LX(sq), 144, rect, 16, 0);
     }
@@ -352,7 +352,7 @@ void constr_blitRowObjects(brect_t far *rect)
 /* Draw the map view into BlitRects[0] (the band view and terrain panel in battle): the
    landscape backdrop, the terrain of the nine rows from back to front with their buildings,
    the front faces of row 0, the per-x tables of the front row and the cursor position. */
-void constr_drawPieceIcons(void)
+void constr_drawMapView(void)
 {
   unsigned savedSeg;
   int step;
@@ -386,13 +386,13 @@ void constr_drawPieceIcons(void)
   int row;
 
   if (GOngoingBattle) {
-    constr_drawTiles();
+    constr_drawBandView();
     ovc13_drawTerrainPanel();
     attact_drawAverageBar();
     return;
   }
   ovc13_drawCells();
-  constr_recomputeSmoothPrev();
+  constr_computeViewBaseHeight();
   bldrec_updateCursorColumns();
   SET_GAME_STATE(0x24);
 
@@ -424,26 +424,26 @@ void constr_drawPieceIcons(void)
       flags = constr_getFlagsAtOffset(col, row);
       if (!(flags & MAPF_DIAGONAL)) {
         if (col < 0) {
-          colour = constr_compute1(cellTL, cellTR, cellBL, flags, 1);
+          colour = constr_shadeTriangle(cellTL, cellTR, cellBL, flags, 1);
           ovc07_fillTriangle(PT_BL, PT_TL, PT_TR, colour, &BlitRects[0]);
-          colour = constr_compute1(cellBL, cellBR, cellTR, flags, 2);
+          colour = constr_shadeTriangle(cellBL, cellBR, cellTR, flags, 2);
           ovc07_fillTriangle(PT_BL, PT_BR, PT_TR, colour, &BlitRects[0]);
         } else {
-          colour = constr_compute1(cellBL, cellBR, cellTR, flags, 2);
+          colour = constr_shadeTriangle(cellBL, cellBR, cellTR, flags, 2);
           ovc07_fillTriangle(PT_BL, PT_BR, PT_TR, colour, &BlitRects[0]);
-          colour = constr_compute1(cellTL, cellTR, cellBL, flags, 1);
+          colour = constr_shadeTriangle(cellTL, cellTR, cellBL, flags, 1);
           ovc07_fillTriangle(PT_BL, PT_TL, PT_TR, colour, &BlitRects[0]);
         }
       } else {
         if (col < 0) {
-          colour = constr_compute1(cellBL, cellBR, cellTL, flags, 1);
+          colour = constr_shadeTriangle(cellBL, cellBR, cellTL, flags, 1);
           ovc07_fillTriangle(PT_BL, PT_BR, PT_TL, colour, &BlitRects[0]);
-          colour = constr_compute1(cellTL, cellTR, cellBR, flags, 2);
+          colour = constr_shadeTriangle(cellTL, cellTR, cellBR, flags, 2);
           ovc07_fillTriangle(PT_BR, PT_TL, PT_TR, colour, &BlitRects[0]);
         } else {
-          colour = constr_compute1(cellTL, cellTR, cellBR, flags, 2);
+          colour = constr_shadeTriangle(cellTL, cellTR, cellBR, flags, 2);
           ovc07_fillTriangle(PT_BR, PT_TL, PT_TR, colour, &BlitRects[0]);
-          colour = constr_compute1(cellBL, cellBR, cellTL, flags, 1);
+          colour = constr_shadeTriangle(cellBL, cellBR, cellTL, flags, 1);
           ovc07_fillTriangle(PT_BL, PT_BR, PT_TL, colour, &BlitRects[0]);
         }
       }
@@ -455,7 +455,7 @@ void constr_drawPieceIcons(void)
     for (pass = 0; pass <= 1; pass++) {
       for (sq = rowMapSquareFirst[row]; sq < (int)rowMapSquareEnd[row]; sq++) {
         col = mapSquareColumn[sq];
-        bldType = constr_setHighlightAtOffset(col, row);
+        bldType = constr_buildingAtOffset(col, row);
         SET_GAME_STATE(0x37);
         if (bldType >= 248) {
           printf("Bad House # %d \r", bldType);
@@ -497,14 +497,14 @@ void constr_drawPieceIcons(void)
           if (BuildingTypes[bldType].flags2 & 0x20) {
             blitGfxRect(BLD_GFX[bldType][GSeason], MAP_FAR_LX(sq), bandOrigin[row] - lowest,
                         &BlitRects[0], shades[row], 0);
-          } else if (BLD_RUIN[bldType][mapSquareSide[sq]] && row <= 2 && HighlightLevel < 8) {
+          } else if (BLD_RUIN[bldType][mapSquareSide[sq]] && row <= 2 && CellBuildingLevel < 8) {
             /* a damaged building: the ruin, with the intact sprite dithered over it */
             blitGfxRect(BLD_RUIN[bldType][mapSquareSide[sq]], MAP_FAR_LX(sq),
                         bandOrigin[row] - lowest, &BlitRects[0], shades[row], 0);
-            if (HighlightLevel > 1) {
+            if (CellBuildingLevel > 1) {
               gfxRlePrepare(BLD_GFX[bldType][mapSquareSide[sq]], MAP_FAR_LX(sq),
                             bandOrigin[row] - lowest, &BlitRects[0], shades[row], 0, 0,
-                            HighlightLevel * 255 / 8, 0);
+                            CellBuildingLevel * 255 / 8, 0);
             }
           } else {
             blitGfxRect(BLD_GFX[bldType][mapSquareSide[sq]], MAP_FAR_LX(sq),
@@ -523,7 +523,7 @@ void constr_drawPieceIcons(void)
                               MAP_NEAR_LX(sq) * (5 - step) / 5 + MAP_NEAR_RX(sq) * step / 5,
                               (bandOrigin[row + 1] - heightBL) * (5 - step) / 5 +
                                   (bandOrigin[row + 1] - heightBR) * step / 5,
-                              shades[row + 1], &BlitRects[0], HighlightLevel);
+                              shades[row + 1], &BlitRects[0], CellBuildingLevel);
           }
         }
         if (BuildingTypes[bldType].flags & 0x0A) {
@@ -559,7 +559,7 @@ void constr_drawPieceIcons(void)
 #undef PT_BL
 #undef PT_BR
   SET_GAME_STATE(0x25);
-  constr_drawSquare(&BlitRects[0]);
+  constr_drawFrontRow(&BlitRects[0]);
 
   /* the screen y, slope and walkability of every x column of the front row */
   total = 0;
@@ -640,7 +640,7 @@ void constr_flushDirtyRects(void)
   BlitRects[3].seg = stageSeg;
   miceRestoreArea(&BlitRects[0]);
   miceRestoreArea(&BlitRects[3]);
-  constr_drawPieceIcons();
+  constr_drawMapView();
   miceBlitRect(&BlitRects[0]);
   blitRect(&BlitRects[0]);
   miceUpdate();
@@ -655,7 +655,7 @@ void constr_flushDirtyRects(void)
 /* 36ce:1e76 */
 
 /* Redraw the band view through a staging buffer. */
-void constr_redrawTiles(void)
+void constr_redrawBandView(void)
 {
   void far *buf;
   unsigned stageSeg;
@@ -664,7 +664,7 @@ void constr_redrawTiles(void)
   stageSeg = FP_SEG(alignToSeg(buf));
   BlitRects[3].seg = stageSeg;
   miceRestoreArea(&BlitRects[3]);
-  constr_drawTiles();
+  constr_drawBandView();
   miceBlitRect(&BlitRects[3]);
   blitRect(&BlitRects[3]);
   miceUpdate();
@@ -686,7 +686,7 @@ void constr_drawBuildScreen(void)
   BlitRects[0].seg = stageSeg;
   BlitRects[3].seg = stageSeg;
   GGameState = 0x22;
-  constr_drawPieceIcons();
+  constr_drawMapView();
   GGameState = 0x23;
   blitRect(&BlitRects[0]);
   blitRect(&BlitRects[3]);
@@ -700,7 +700,7 @@ void constr_drawBuildScreen(void)
 
 /* Draw the band view (the three nearest rows, close up) into BlitRects[3]; while an arena
    text is up, the map overview instead. */
-void constr_drawTiles(void)
+void constr_drawBandView(void)
 {
   int bias;
   int scroll;
@@ -738,7 +738,7 @@ void constr_drawTiles(void)
                 &BlitRects[3], 6, 0);
   }
   driver_fillRect(BAND_LEFT, 0x1D, BAND_RIGHT, 0x24, 0xF0, BlitRects[3].seg);
-  constr_recomputeSmoothPrev();
+  constr_computeViewBaseHeight();
 
 #define PT_TL  BAND_FAR_LX(sq), BAND_FAR_Y(row) - heightTL
 #define PT_TR  BAND_FAR_RX(sq), BAND_FAR_Y(row) - heightTR
@@ -754,33 +754,33 @@ void constr_drawTiles(void)
       flags = constr_getFlagsAtOffset(col, row);
       if (!(flags & MAPF_DIAGONAL)) {
         if (col < 0) {
-          colour = constr_compute1(cellTL, cellTR, cellBL, flags, 1);
+          colour = constr_shadeTriangle(cellTL, cellTR, cellBL, flags, 1);
           ovc07_fillTriangle(PT_BL, PT_TL, PT_TR, colour, &BlitRects[3]);
-          colour = constr_compute1(cellBL, cellBR, cellTR, flags, 2);
+          colour = constr_shadeTriangle(cellBL, cellBR, cellTR, flags, 2);
           ovc07_fillTriangle(PT_BL, PT_BR, PT_TR, colour, &BlitRects[3]);
         } else {
-          colour = constr_compute1(cellBL, cellBR, cellTR, flags, 2);
+          colour = constr_shadeTriangle(cellBL, cellBR, cellTR, flags, 2);
           ovc07_fillTriangle(PT_BL, PT_BR, PT_TR, colour, &BlitRects[3]);
-          colour = constr_compute1(cellTL, cellTR, cellBL, flags, 1);
+          colour = constr_shadeTriangle(cellTL, cellTR, cellBL, flags, 1);
           ovc07_fillTriangle(PT_BL, PT_TL, PT_TR, colour, &BlitRects[3]);
         }
       } else {
         if (col < 0) {
-          colour = constr_compute1(cellBL, cellBR, cellTL, flags, 1);
+          colour = constr_shadeTriangle(cellBL, cellBR, cellTL, flags, 1);
           ovc07_fillTriangle(PT_BL, PT_BR, PT_TL, colour, &BlitRects[3]);
-          colour = constr_compute1(cellTL, cellTR, cellBR, flags, 2);
+          colour = constr_shadeTriangle(cellTL, cellTR, cellBR, flags, 2);
           ovc07_fillTriangle(PT_BR, PT_TL, PT_TR, colour, &BlitRects[3]);
         } else {
-          colour = constr_compute1(cellTL, cellTR, cellBR, flags, 2);
+          colour = constr_shadeTriangle(cellTL, cellTR, cellBR, flags, 2);
           ovc07_fillTriangle(PT_BR, PT_TL, PT_TR, colour, &BlitRects[3]);
-          colour = constr_compute1(cellBL, cellBR, cellTL, flags, 1);
+          colour = constr_shadeTriangle(cellBL, cellBR, cellTL, flags, 1);
           ovc07_fillTriangle(PT_BL, PT_BR, PT_TL, colour, &BlitRects[3]);
         }
       }
     }
     for (sq = rowBandSquareFirst[row]; sq < (int)rowBandSquareEnd[row]; sq++) {
       col = squareColumn[sq];
-      bldType = constr_setHighlightAtOffset(col, row);
+      bldType = constr_buildingAtOffset(col, row);
       if (bldType == 0) {
         continue;
       }
@@ -805,13 +805,13 @@ void constr_drawTiles(void)
         if (BuildingTypes[bldType].flags2 & 0x20) {
           blitGfxRect(BLD_GFX[bldType][GSeason], BAND_FAR_LX(sq), rowBandOrigin[row] - lowest,
                       &BlitRects[3], shades[row + 2], 0);
-        } else if (BLD_RUIN[bldType][squareSide[sq]] && row <= 1 && HighlightLevel <= 7) {
+        } else if (BLD_RUIN[bldType][squareSide[sq]] && row <= 1 && CellBuildingLevel <= 7) {
           blitGfxRect(BLD_RUIN[bldType][squareSide[sq]], BAND_FAR_LX(sq),
                       rowBandOrigin[row] - lowest, &BlitRects[3], shades[row + 2], 0);
-          if (HighlightLevel > 1) {
+          if (CellBuildingLevel > 1) {
             gfxRlePrepare(BLD_GFX[bldType][squareSide[sq]], BAND_FAR_LX(sq),
                           rowBandOrigin[row] - lowest, &BlitRects[3], shades[row + 2], 0, 0,
-                          HighlightLevel * 255 / 8, 0);
+                          CellBuildingLevel * 255 / 8, 0);
           }
         } else {
           blitGfxRect(BLD_GFX[bldType][squareSide[sq]], BAND_FAR_LX(sq),
@@ -863,17 +863,17 @@ void constr_drawTiles(void)
     heightR = constr_sampleCorner(col + 1, -1, &cellBR) / 3;
     flags = constr_getFlagsAtOffset(col, -1);
     if (flags & MAPF_DIAGONAL) {
-      topColour = constr_compute2(cellBL, cellBR, cellTL, flags, 1);
+      topColour = constr_shadeFrontTriangle(cellBL, cellBR, cellTL, flags, 1);
       ovc07_fillTriangle(BAND_FAR_LX(sq), BAND_FAR_Y(0) - heightL, BAND_FAR_RX(sq),
                          BAND_FAR_Y(0) - heightR, BAND_FAR_LX(sq), 54, topColour, &BlitRects[3]);
-      colour = constr_compute2(cellTL, cellTR, cellBR, flags, 2);
+      colour = constr_shadeFrontTriangle(cellTL, cellTR, cellBR, flags, 2);
       ovc07_fillTriangle(BAND_FAR_RX(sq), BAND_FAR_Y(0) - heightR, BAND_FAR_LX(sq), 54,
                          BAND_FAR_RX(sq), 54, colour, &BlitRects[3]);
     } else {
-      topColour = constr_compute2(cellBL, cellBR, cellTR, flags, 2);
+      topColour = constr_shadeFrontTriangle(cellBL, cellBR, cellTR, flags, 2);
       ovc07_fillTriangle(BAND_FAR_LX(sq), BAND_FAR_Y(0) - heightL, BAND_FAR_RX(sq),
                          BAND_FAR_Y(0) - heightR, BAND_FAR_RX(sq), 54, topColour, &BlitRects[3]);
-      colour = constr_compute2(cellTL, cellTR, cellBL, flags, 1);
+      colour = constr_shadeFrontTriangle(cellTL, cellTR, cellBL, flags, 1);
       ovc07_fillTriangle(BAND_FAR_LX(sq), BAND_FAR_Y(0) - heightL, BAND_FAR_LX(sq), 54,
                          BAND_FAR_RX(sq), 54, colour, &BlitRects[3]);
     }
@@ -884,7 +884,7 @@ void constr_drawTiles(void)
   }
   for (sq = rowBandSquareFirst[0]; sq < (int)rowBandSquareEnd[0]; sq++) {
     col = squareColumn[sq];
-    bldType = constr_setHighlightAtOffset(col, 0);
+    bldType = constr_buildingAtOffset(col, 0);
     if (BuildingTypes[bldType].flags & 2) {
       heightL = constr_sampleCorner(col, -1, &cellBL) / 3;
       blit_gradientV(BLD_GFX[bldType][1], BAND_FAR_LX(sq), rowBandOrigin[0] - heightL, 6, 39,

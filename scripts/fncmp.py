@@ -38,9 +38,8 @@ BUILDSRC = os.path.join(ROOT, "tmp", "buildsrc")
 TC = os.path.join(ROOT, "tools", "BC30")
 CFLAGS = os.environ.get("TCFLAGS") or "-ml -1 -G -O -d -c -w- -a- -I. -ID:\\INCLUDE"
 # modules the original compiled differently (ovc31 was optimised for size: pop cx cleanups)
-MODULE_CFLAGS = {
-    "ovc31": "-ml -1 -O -d -c -w- -a- -I. -ID:\\INCLUDE",
-}
+# Per-module options go in the source as `#pragma option` (see ovc31_config.c).
+MODULE_CFLAGS = {}
 
 EXE = open(os.path.join(ROOT, "game", "STRONG.EXE"), "rb").read()
 IMG = struct.unpack("<H", EXE[8:10])[0] * 16

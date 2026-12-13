@@ -140,12 +140,12 @@
 /* 22ef:0039 -> constr_flushDirtyRects */
 /* 22ef:003e -> blitRect */
 /* 22ef:0048 -> constr_drawBuildScreen */
-/* 22ef:004d -> constr_drawSquare */
-/* 22ef:0057 -> constr_compute1 */
+/* 22ef:004d -> constr_drawFrontRow */
+/* 22ef:0057 -> constr_shadeTriangle */
 /* 22ef:005c -> constr_blitRowObjects */
 /* 22ef:0061 -> constr_placementQuality */
 /* 22ef:0070 -> constr_sampleCorner */
-/* 22ef:0075 -> constr_setHighlightAtOffset */
+/* 22ef:0075 -> constr_buildingAtOffset */
 /* 22f8:0020 -> play_sfx */
 /* 22f8:0025 -> sfxInit */
 /* 22f8:002a -> stop_audio */

@@ -3,7 +3,7 @@
 #define DGFAR
 #include "recovered.h"
 /* 16b3:0000, 16b3:01a6: per battle-view column (agent x), filled with columnScreenY by
-   constr_drawPieceIcons: 1 where the ground is dry land, 0 over water; and the ground slope
+   constr_drawMapView: 1 where the ground is dry land, 0 over water; and the ground slope
    there (negated height step), which picks the uphill/downhill walking frames. */
 uint16_t far far columnIsLand[211] = { 0 };
 int16_t far far columnSlope[211] = { 0 };

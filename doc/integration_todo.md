@@ -97,3 +97,4 @@ is one of these.
 - `GfxRndSeed` (2410:899f) is a signed int cursor x: retype and rename it after checking every user.
 - Make the entity-index pointer type the same in `ovc45_findEntityAt` and `ovc45_choosePartyAt`.
 - `unit_t.unitType` is the owning leader index (reported by 3 agents): rename it to `owner` across the modules.
+- BoltSprites widened to 4 far pointers (2410:91ec..91fb): check with the layout audit.

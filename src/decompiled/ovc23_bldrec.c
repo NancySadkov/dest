@@ -330,7 +330,7 @@ void bldrec_drawCursorRow(brect_t far *clip)
     if (col < -2 || col > 1) {
       continue;
     }
-    bldType = constr_setHighlightAtOffset(col, 0);
+    bldType = constr_buildingAtOffset(col, 0);
     if (BldAnims[bldType][mapSquareSide[sq]]) {
       level = bldrec_buildingGroundLevel(col, bldType);
       animAdvance(col, BldAnims[bldType][mapSquareSide[sq]], mapSquareLeftX[sq],
@@ -354,7 +354,7 @@ void bldrec_drawCursorRow(brect_t far *clip)
     }
   }
   if (drew) {
-    constr_drawSquare(clip);
+    constr_drawFrontRow(clip);
   }
 }
 

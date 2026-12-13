@@ -998,8 +998,10 @@ char far *ovc45_fitText(char far *dest, char far *src, font_t far *font, unsigne
 
 /* 77eb:234a */
 
-/* 1 when a wall of kind `mode` at (x, y) would not stand at a shoreline: mode 1 needs the
-   water triangle on its side of the cell, mode 2 needs water in the cell and land beside it. */
+/* 1 when a wall of kind `mode` (bldtp_t.flags 1 or 2) at (x, y) would stand in the water
+   rather than at the shore: mode 1 looks at the water triangle on its side of the cell, mode 2
+   at the cell's first triangle in rows y and y+1 and the second triangle of the cells to the
+   left. */
 unsigned char ovc45_wallAwayFromLand(char mode, int x, int y)
 {
   unsigned flags;

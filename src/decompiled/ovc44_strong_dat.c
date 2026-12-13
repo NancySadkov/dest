@@ -635,19 +635,19 @@ void init_assets(char updateFile)
   bldGfxSpreadRow(0x72);
   if (updateFile) {
     for (i = 0; i < 6; i++) {
-      stshStoreFile(stshRleType2(PIXELS(lbm), 0xd, i * 0x21 + 0x14, 0x10, i * 0x21 + 0x20, -0x16, -0x2c));
-      stshStoreFile(stshRleType2(PIXELS(lbm), 0x5f, i * 0x21 + 0x14, 0x62, i * 0x21 + 0x20, -0x16, -0x2c));
+      ANIM_SEQ(1)[i] = stshStoreFile(stshRleType2(PIXELS(lbm), 0xd, i * 0x21 + 0x14, 0x10, i * 0x21 + 0x20, -0x16, -0x2c));
+      ANIM_SEQ(2)[i] = stshStoreFile(stshRleType2(PIXELS(lbm), 0x5f, i * 0x21 + 0x14, 0x62, i * 0x21 + 0x20, -0x16, -0x2c));
     }
-    stshStoreFile(stshRleType2(PIXELS(lbm), 0x2b, 0x14, 0x2e, 0x20, -0x16, -0x2c));
-    stshStoreFile(stshRleType2(PIXELS(lbm), 0x7d, 0x14, 0x80, 0x20, -0x16, -0x2c));
+    ANIM_SEQ(1)[6] = stshStoreFile(stshRleType2(PIXELS(lbm), 0x2b, 0x14, 0x2e, 0x20, -0x16, -0x2c));
+    ANIM_SEQ(2)[6] = stshStoreFile(stshRleType2(PIXELS(lbm), 0x7d, 0x14, 0x80, 0x20, -0x16, -0x2c));
     stgFreeTmp(lbm);
   } else {
     for (i = 0; i < 6; i++) {
-      stshAllocStub();
-      stshAllocStub();
+      ANIM_SEQ(1)[i] = stshAllocStub();
+      ANIM_SEQ(2)[i] = stshAllocStub();
     }
-    stshAllocStub();
-    stshAllocStub();
+    ANIM_SEQ(1)[6] = stshAllocStub();
+    ANIM_SEQ(2)[6] = stshAllocStub();
   }
   BLD_FLAGS[0x71][0] = 2;
   BLD_FLAGS[0x71][1] = 2;
