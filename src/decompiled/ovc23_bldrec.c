@@ -155,7 +155,7 @@ void bldrec_updateCursorColumns(void)
   if (CurSfxType3 != 0xFF) {
     return;
   }
-  switch ((unsigned char)constr_placementQuality(GfxRndSeed, GfxRndSeed2 + 1)) {
+  switch (constr_placementQuality(GfxRndSeed, GfxRndSeed2 + 1)) {
   case 0:
     CurSfxType3 = 0x80;
     break;

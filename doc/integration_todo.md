@@ -101,3 +101,6 @@ is one of these.
 - ovc45 module data: "person"/"people" (14 bytes, PersonWordPtrs' strings) are missing from its string pool;
   place them in the DGROUP layout. 23ba:0020 is presumed to be `bldng_selectBuildingType` (unconfirmed).
 - `GPopulationLo/Hi` is the common treasury (COMMON_FUND): make it one `long` and rename it.
+- Layout audit done (scripts/dgroup_layout.py: st_globals5 clean). Still to do: drop
+  init_textFilenameJumpTable, audioCommandSwitch and ovc28_codeOffsetTable from _DATA (they are code-segment
+  switch tables in the original); after the full link, check absolute DGROUP offsets with scripts/diff_dgroup.py.

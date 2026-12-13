@@ -152,7 +152,7 @@ uint ovc22_buildingFoodOutput(byte bldType, byte partyIndex, int x, int y)
     return food;
   }
   if (BuildingTypes[bldType].flags2 & 0x80) {
-    switch ((byte)constr_placementQuality(x, y)) {
+    switch (constr_placementQuality(x, y)) {
     case 1:
       food = food * 2;
       break;

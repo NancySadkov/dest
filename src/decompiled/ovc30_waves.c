@@ -284,9 +284,8 @@ unsigned char ovc30_spawnLeaders(unsigned char gindex, int count, char mode,
       }
       y = randBelow(hi - lo + 1) + lo;
     }
-    /* constr_checkPlacement returns its verdict in AL only (st_functions.h declares uint) */
-    if ((unsigned char)constr_checkPlacement(x - 1, y) &&
-        (unsigned char)constr_checkPlacement(x, y) &&
+    if (constr_checkPlacement(x - 1, y) &&
+        constr_checkPlacement(x, y) &&
         !isEntityAtCell(x, y)) {
       leader = ovc30_createLeader(gindex, x, y);
       if (PlayerIndex >= 2) {

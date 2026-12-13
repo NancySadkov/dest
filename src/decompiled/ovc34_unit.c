@@ -91,7 +91,7 @@ int unit_sightRadius(int unit)
   x = GUnits[unit].x;
   y = GUnits[unit].y;
   radius = BuildingTypes[GUnits[unit].bldType].sight;
-  switch ((unsigned char)constr_placementQuality(x, y)) {
+  switch (constr_placementQuality(x, y)) {
   case 3:
     radius = (radius + radius + radius) >> 1;
     break;

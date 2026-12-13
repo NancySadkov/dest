@@ -260,10 +260,10 @@ void placeStronghold(char kind)
     }
   }
   if (kind == MAIN_STRONGHOLD) {
-    if (!(unsigned char)constr_checkPlacement(GfxRndSeed + -2, GfxRndSeed2) ||
-        !(unsigned char)constr_checkPlacement(GfxRndSeed - 1, GfxRndSeed2) ||
-        !(unsigned char)constr_checkPlacement(GfxRndSeed, GfxRndSeed2) ||
-        !(unsigned char)constr_checkPlacement(GfxRndSeed + 1, GfxRndSeed2)) {
+    if (!constr_checkPlacement(GfxRndSeed + -2, GfxRndSeed2) ||
+        !constr_checkPlacement(GfxRndSeed - 1, GfxRndSeed2) ||
+        !constr_checkPlacement(GfxRndSeed, GfxRndSeed2) ||
+        !constr_checkPlacement(GfxRndSeed + 1, GfxRndSeed2)) {
       stats_openCastlePanel();
       say(fmVsprintf("This location is unsuitable for a main stronghold.  %s",
                      unsuitable[placementStatus - 1]));
@@ -271,8 +271,8 @@ void placeStronghold(char kind)
       return;
     }
   } else {
-    if (!(unsigned char)constr_checkPlacement(GfxRndSeed - 1, GfxRndSeed2) ||
-        !(unsigned char)constr_checkPlacement(GfxRndSeed, GfxRndSeed2)) {
+    if (!constr_checkPlacement(GfxRndSeed - 1, GfxRndSeed2) ||
+        !constr_checkPlacement(GfxRndSeed, GfxRndSeed2)) {
       stats_openCastlePanel();
       say(fmVsprintf("This location is unsuitable.  %s", unsuitable[placementStatus - 1]));
       MsgShown = 1;
@@ -391,7 +391,7 @@ unsigned setCellUnit(int x, int y, unsigned char bldType, unsigned char unitType
     GUnitGrid[x][y] = slot;
     GMapFlags[y][x] = GMapFlags[y][x] & CELL_UNIT_FLAGS | BuildingTypes[bldType].flags << 14;
     if (BuildingTypes[bldType].flags2 & 0x40) {
-      switch ((unsigned char)constr_placementQuality(x, y)) {
+      switch (constr_placementQuality(x, y)) {
       default:
         GUnits[slot].timer = randBelow(20) + 15;
         break;
@@ -466,13 +466,13 @@ bool canPlaceStronghold(void)
       return 0;
     }
   }
-  if (!(unsigned char)constr_checkPlacement(GfxRndSeed - 1, GfxRndSeed2) ||
-      !(unsigned char)constr_checkPlacement(GfxRndSeed, GfxRndSeed2)) {
+  if (!constr_checkPlacement(GfxRndSeed - 1, GfxRndSeed2) ||
+      !constr_checkPlacement(GfxRndSeed, GfxRndSeed2)) {
     return 0;
   }
   if (CurPartySlot == 1) {
-    if (!(unsigned char)constr_checkPlacement(GfxRndSeed + -2, GfxRndSeed2) ||
-        !(unsigned char)constr_checkPlacement(GfxRndSeed + 1, GfxRndSeed2)) {
+    if (!constr_checkPlacement(GfxRndSeed + -2, GfxRndSeed2) ||
+        !constr_checkPlacement(GfxRndSeed + 1, GfxRndSeed2)) {
       return 0;
     }
   }

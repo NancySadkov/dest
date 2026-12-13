@@ -515,7 +515,7 @@ void init_generateMap(void)
           switch (randBelow(4)) {
           case 2:
           case 3:
-            if ((unsigned char)constr_checkPlacement(col, row)) {
+            if (constr_checkPlacement(col, row)) {
               GUnitGrid[col][row] = randBelow(9) + 0x67;
             }
             break;
@@ -523,7 +523,7 @@ void init_generateMap(void)
         } else if (height > 0x55) {
           switch (randBelow(4)) {
           case 1:
-            if ((unsigned char)constr_checkPlacement(col, row)) {
+            if (constr_checkPlacement(col, row)) {
               if (!randBelow(2)) {
                 GUnitGrid[col][row] = randBelow(6) + 0x3D;
               } else {
@@ -532,7 +532,7 @@ void init_generateMap(void)
             }
             break;
           case 3:
-            if ((unsigned char)constr_checkPlacement(col, row)) {
+            if (constr_checkPlacement(col, row)) {
               GUnitGrid[col][row] = randBelow(9) + 0x67;
             }
             break;
@@ -540,7 +540,7 @@ void init_generateMap(void)
         } else if (height > 0x3F) {
           switch (randBelow(4)) {
           case 3:
-            if ((unsigned char)constr_checkPlacement(col, row) && randBelow(2)) {
+            if (constr_checkPlacement(col, row) && randBelow(2)) {
               GUnitGrid[col][row] = randBelow(9) + 0x67;
             }
             break;
@@ -551,7 +551,7 @@ void init_generateMap(void)
             GUnitGrid[col][row] = randBelow(6) + 0x3D;
             break;
           case 3:
-            if ((unsigned char)constr_checkPlacement(col, row)) {
+            if (constr_checkPlacement(col, row)) {
               GUnitGrid[col][row] = randBelow(9) + 0x67;
             }
             break;
@@ -571,7 +571,7 @@ void init_generateMap(void)
             GUnitGrid[col][row] = randBelow(6) + 0x3D;
             break;
           case 3:
-            if ((unsigned char)constr_checkPlacement(col, row) && !randBelow(2)) {
+            if (constr_checkPlacement(col, row) && !randBelow(2)) {
               GUnitGrid[col][row] = randBelow(9) + 0x67;
             }
             break;
@@ -596,11 +596,11 @@ void init_generateMap(void)
           GMapCells[row][col] <= GMapCells[row + 1][col] &&
           GMapCells[row][col + 1] <= GMapCells[row + 1][col + 1] &&
           !init_getMapFlags(col, row) && !init_getMapFlags(col - 1, row) &&
-          (unsigned char)constr_placementQuality(col, row) == 2) {
+          constr_placementQuality(col, row) == 2) {
         unitIdx = GUnitGrid[col - 2][row];
         bldType = GUnits[unitIdx].bldType;
         if (BuildingTypes[bldType].size < 2 &&
-            (unsigned char)constr_placementQuality(col, row) < 3) {
+            constr_placementQuality(col, row) < 3) {
           GUnitGrid[col - 1][row] = randBelow(5) + 0x92;
           GUnitGrid[col][row] = 0;
         }

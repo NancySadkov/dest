@@ -290,20 +290,20 @@ char ovc49_isOverWater(int x)
    does next - flee, attack an enemy in reach, use a special ability, regenerate, or wander. */
 void ovc49_thinkAgent(agnt_t far *agnt, unsigned char index)
 {
-  char name[0x50];
-  char msg[0x50];
-  int dirY;
-  int dirX;
-  unsigned char found;
   unsigned distance;
+  unsigned char found;
+  int dirX;
+  int dirY;
+  char msg[0x50];
+  char name[0x50];
 
-  if (agnt->combatState != 0) {
+  if (agnt->combatState) {
     return;
   }
   if (agnt->animFrame != 0xFF) {
     return;
   }
-  if ((agnt->flags & 0x200) && randBelow(12) == 0) {
+  if ((agnt->flags & 0x200) && !randBelow(12)) {
     agnt->flags &= ~0x200;
     uiNotify(stsprintf(msg, "%s is no longer paralyzed.",
                        ovc15_copyTextCapitalized(agnt_statusText(agnt, name))),
