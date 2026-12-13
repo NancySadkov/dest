@@ -458,8 +458,8 @@
 /* 2400:0020 -> land_info */
 /* 2400:0025 -> constrct_spawnUnits */
 /* 2404:0020 -> init_assets2 */
-/* 2404:0025 -> grabBldLbm2 */
-/* 2404:002a -> stshAllocBldStubs2 */
+/* 2404:0025 -> grabBldMiddleCells */
+/* 2404:002a -> stshStubBldMiddleCells */
 /* 2404:002f -> stshInitTxtFiles */
 /* 2408:0020 -> ovc49_fillGridCells */
 /* 2408:0025 -> ovc49_pickAnimation */

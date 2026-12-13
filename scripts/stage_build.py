@@ -17,7 +17,7 @@ OUT = os.environ.get("STAGE_OUT") or os.path.join(ROOT, "tmp", "buildsrc")
 ONLY = os.environ.get("STAGE_ONLY")
 
 # Modules not to stage, from scripts/model/build_skip.txt (one name per line).
-SKIP_MODULES = set()
+SKIP_MODULES = {"ovr_stubs.c"}   # comments only: the stub map fncmp reads
 _skip = os.path.join(os.path.dirname(os.path.abspath(__file__)), "model",
                      "build_skip.txt")
 if os.path.isfile(_skip):
@@ -32,7 +32,6 @@ HEADERS = {
     "st_globals.h": "glob.h",
     "st_artifacts.h": "art.h",
     "st_functions.h": "func.h",
-    "st_intrinsics.h": "intrin.h",
 }
 
 def short_module(name):
@@ -41,10 +40,6 @@ def short_module(name):
         return "glob%s.c" % (m.group(1) or "")
     if name == "ovr_stubs.c":
         return "ovrstub.c"
-    if name == "st_intrinsics.c":
-        return "intrins.c"
-    if name == "st_stubs.c":
-        return "stubs.c"
     if name in ("crtl.c", "main.c", "mouse.c", "video.c", "ovl.c"):
         return name
     m = re.match(r"ovc(\d+).*\.c$", name)
@@ -66,12 +61,9 @@ def main():
         if re.match(r"^p\w{1,7}\.h$", name):
             b = open(os.path.join(SRC, name), "rb").read().replace(b"\r\n", b"\n").replace(b"\n", b"\r\n")
             open(os.path.join(OUT, name), "wb").write(b)
-    asm = os.path.join(SRC, "ovr_thunks.asm")
-    if os.path.isfile(asm):
-        shutil.copyfile(asm, os.path.join(OUT, "ovr.asm"))
     # hand-written assembly: gameasm.asm and the modules' ovcNNasm.asm (-> oNNasm.asm)
     for name in sorted(os.listdir(SRC)):
-        if not name.endswith(".asm") or name == "ovr_thunks.asm" or ONLY:
+        if not name.endswith(".asm") or ONLY:
             continue
         m = re.match(r"ovc(\d+)asm\.asm$", name)
         short = "o%sasm.asm" % m.group(1) if m else name
@@ -80,7 +72,7 @@ def main():
     with open(os.path.join(OUT, "st.h"), "w", encoding="ascii") as f:
         f.write("/* DOS/TC30 staging aggregate header. */\n")
         f.write("#ifndef ST_AGGREGATE_H\n#define ST_AGGREGATE_H\n")
-        for dst in ("compat.h", "types.h", "intrin.h", "glob.h", "art.h", "func.h"):
+        for dst in ("compat.h", "types.h", "glob.h", "art.h", "func.h"):
             f.write('#include "%s"\n' % dst)
         f.write("#endif\n")
     for name in sorted(os.listdir(SRC)):

@@ -79,10 +79,10 @@ void stshInitTxtFiles(char grab)
 
 void init_assets2(char grab)
 {
-  stg_tmp_t far *lbm;
   font_t far *font;
+  stg_tmp_t far *lbm;
   int i;
-  int bt;                       /* the first building type (row) of the current block */
+  unsigned bt;                      /* the first building type (row) of the current block */
 
   /* Building types 0xda..0xe2 and 0xe3..0xeb: one cut per type, used for all three columns. */
   bt = 0xda;

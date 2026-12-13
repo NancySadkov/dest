@@ -105,7 +105,7 @@ struct agnt_t {
     uint8_t health; /* hit points, initialised to 100 and per type */
     uint8_t animVariant;
     uint8_t frameIndex; /* index into the frame table pointed to by agnt_t+0x13 */
-    struct far_t far *frames; /* CONCAT22(*(u16*)(i*0x34+0x15), *(u16*)(i*0x34+0x13)) is indexed by a frame id ((int)p + id*4) */
+    struct far_t far *frames; /* frame pointer table, indexed by frame id */
     struct entity_t far *entity; /* far pointer to this agent's entity record */
     uint16_t owner; /* index of the entity that owns this agent */
     struct agntG_t far *gdata; /* far pointer to this agent's generic record */

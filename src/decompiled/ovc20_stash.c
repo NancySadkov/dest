@@ -273,7 +273,7 @@ spr_t far *stshSpriteStub(anm_t far *anms, unsigned nanims)
     spr->anms[id] = &anms[i];
     for (frame = 0; frame < anms[i].nframes; frame++) {
       if (frame == 0) {
-        *(void far * far *)&spr->frames[id] = stshAllocStub();
+        spr->frames[id] = stshAllocStub();
       } else {
         stshAllocStub();
       }

@@ -687,7 +687,6 @@ extern void far *tmstrsSprites8[14];
 extern undefined1 DGFAR cursorRecordFound;
 extern uint16_t DGFAR GRecordCount;
 extern uint16_t stshSegTmp;
-far_t stsh_store(void far *data);
 extern undefined1 DGFAR strongholdCheckPending;
 extern uint16_t DGFAR GYear;
 extern undefined1 DGFAR PlayerCount;

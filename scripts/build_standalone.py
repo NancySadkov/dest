@@ -62,16 +62,11 @@ def write_batch(mods, asm_mode=False):
     for m in mods:
         stem = m[:-2]
         f = flags
-        if m.lower() == "o31.c":     # ovc31 was compiled for size (pop cx cleanups)
-            f = f.replace(" -G ", " ")
         bat.append('D:\\BIN\\BCC.EXE %s %s > %s.log' % (f, m, stem))
-    # overlay thunks are assembly (jmp far to the resident routine)
-    if os.path.isfile(os.path.join(BUILDSRC, "ovr.asm")):
-        bat.append('E:\\BIN\\TASM.EXE /zi /m2 ovr.asm > ovr.log')
     # the original's hand-written helpers (audio hooks, XMS/EMS, rand8, INT 24h handler)
     # (TASM without /m: forward jumps assemble as the original's jmp+nop pairs)
     for name in sorted(os.listdir(BUILDSRC)):
-        if name.lower().endswith(".asm") and name.lower() != "ovr.asm" and not asm_mode:
+        if name.lower().endswith(".asm") and not asm_mode:
             stem = name[:-4]
             bat.append('E:\\BIN\\TASM.EXE /mx %s > %s.log' % (name, stem))
     bat.append("echo done > DONE.FLG")

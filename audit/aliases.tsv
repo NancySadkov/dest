@@ -104,3 +104,5 @@ constr_drawMapView	36ce:0995	constr_drawPieceIcons
 constr_redrawBandView	36ce:1e76	constr_redrawTiles
 constr_drawBandView	36ce:1f99	constr_drawTiles
 constr_checkPlacement	36ce:306b	constr_usesGMapFlags
+grabBldMiddleCells	81b9:3e84	grabBldLbm2
+stshStubBldMiddleCells	81b9:43f1	stshAllocBldStubs2

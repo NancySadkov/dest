@@ -1,15 +1,6 @@
 /* Recovered function prototypes. */
 #ifndef ST_FUNCTIONS_H
 #define ST_FUNCTIONS_H
-/* Ghidra's spelling of the compiler's long-arithmetic helpers (rtc.c).  Every call site still
-   using these is unrewritten decompiler output and must become a plain C operator. */
-
-
-void switchD_6000_3cd8__caseD_0_3(void);
-void __cdecl16far ovc41_closeMenu(void);
-uint32_t __cdecl16far func_0x0007ffe0();
-/* helper for Ghidra's (far_t) scalar casts */
-far_t far_from_u32(uint32_t v);
 #include "putil.h"
 #include "pmain.h"
 #include "pmouse.h"
