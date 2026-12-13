@@ -825,8 +825,8 @@ bool ovc15_tryRandomMove(agnt_t far *a, int side, bool keepPos, bool randomY)
   } else {
     dir = 1;
   }
-  ovc49_body1(a);
-  while ((!a->animVariant && ovc49_compute1(a->x)) || ovc49_findFreeCell(a)) {
+  ovc49_pickAnimation(a);
+  while ((!a->animVariant && ovc49_isOverWater(a->x)) || ovc49_isSpotTaken(a)) {
     if (dir < 0) {
       if (a->x == 0) {
         a->x = ARENA_MAX_X;
@@ -846,7 +846,7 @@ bool ovc15_tryRandomMove(agnt_t far *a, int side, bool keepPos, bool randomY)
     } else {
       a->y = ARENA_FREE_Y;
     }
-    ovc49_body1(a);
+    ovc49_pickAnimation(a);
   }
   if (a->y == ARENA_FREE_Y) {
     a->y = ovc15_agentBaseY(a);
@@ -886,7 +886,7 @@ bool ovc15_addEntityAgent(int owner, int side, bool randomY)
     for (i = 0; i < AgntCount; i++) {
       if (!Agnts[i].visited && Agnts[i].owner == owner && !(Agnts[i].flags & 0xae4)) {
         Agnts[i].visited = 1;
-        if ((Agnts[i].animVariant || !ovc49_compute1(Agnts[i].x)) &&
+        if ((Agnts[i].animVariant || !ovc49_isOverWater(Agnts[i].x)) &&
             ovc15_ownsFullRow(i)) {
           return 1;
         }

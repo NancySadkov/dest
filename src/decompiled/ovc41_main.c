@@ -383,7 +383,7 @@ void ovc41_blastNearbyAgents(int index)
     for (i = 0; i < AgntCount; i++) {
       if (i != index && abs(agnt->x - Agnts[i].x) < 50) {
         damage = manage_rollDice(6, 6);
-        if (ovc27_rollToHitEntity(&Agnts[i], 1)) {
+        if (ovc27_savingThrow(&Agnts[i], 1)) {
           damage >>= 1;
         }
         ovc41_applyDamage(agnt, &Agnts[i], damage);
@@ -587,7 +587,7 @@ void ovc41_debugCycleBuilding(char delta)
   uint8_t type;
   int unit;
 
-  unit = (*(GUnitGrid + GfxRndSeed - 1))[GfxRndSeed2];
+  unit = GUnitGrid[GfxRndSeed - 1][GfxRndSeed2];
   if (unit >= FIRST_BUILDING_UNIT) {
     type = GUnits[unit].bldType;
     type += delta;
@@ -719,31 +719,34 @@ void ovc41_scrollBackdrop(uint8_t dir, uint8_t coarse)
   if (coarse) {
     switch (dir) {
     case 0:
-      if ((int)GfxRndSeed2 > 8) {
-        bigcompFrame = 0;
-        draw_toolbarLabels();
-        attact_refreshAgentState();
-        GfxRndSeed2 -= 8;
-        dir = 0xFF;
+      if ((int)GfxRndSeed2 <= 8) {
+        break;
       }
+      bigcompFrame = 0;
+      draw_toolbarLabels();
+      attact_refreshAgentState();
+      GfxRndSeed2 -= 8;
+      dir = 0xFF;
       break;
     case 1:
-      if ((int)(GfxRndSeed + 0x11) < MAP_COLS) {
-        bigcompFrame = 2;
-        draw_toolbarLabels();
-        attact_refreshAgentState();
-        GfxRndSeed += 0x10;
-        dir = 0xFF;
+      if ((int)(GfxRndSeed + 0x11) >= MAP_COLS) {
+        break;
       }
+      bigcompFrame = 2;
+      draw_toolbarLabels();
+      attact_refreshAgentState();
+      GfxRndSeed += 0x10;
+      dir = 0xFF;
       break;
     case 2:
-      if ((int)(GfxRndSeed2 + 8) <= MAP_ROWS - 1) {
-        bigcompFrame = 4;
-        draw_toolbarLabels();
-        attact_refreshAgentState();
-        GfxRndSeed2 += 8;
-        dir = 0xFF;
+      if ((int)(GfxRndSeed2 + 8) > MAP_ROWS - 1) {
+        break;
       }
+      bigcompFrame = 4;
+      draw_toolbarLabels();
+      attact_refreshAgentState();
+      GfxRndSeed2 += 8;
+      dir = 0xFF;
       break;
     case 3:
       if ((int)GfxRndSeed - 0x11 >= 0) {
@@ -792,6 +795,8 @@ void ovc41_scrollBackdrop(uint8_t dir, uint8_t coarse)
     draw_toolbarLabels();
     attact_refreshAgentState();
     GfxRndSeed -= 4;
+    break;
+  default:
     break;
   }
   if (TextBlitFlag) {
@@ -980,7 +985,7 @@ bool ovc41_applyDamage(agnt_t far *source, agnt_t far *victim, int damage)
     victim->combatState = COMBAT_HIT;
     victim->targetY = 0;
     agnt_resetRecord(victim);
-    if (victim->animVariant == 0 && (victim->flags & AF_PARALYZED) == 0 &&
+    if (!victim->animVariant && (victim->flags & AF_PARALYZED) == 0 &&
         (source->gdata->flags & GF_PARALYZES) != 0) {
       uiNotify(stsprintf(text, "%s is paralyzed by %s.",
                          ovc15_copyTextCapitalized(agnt_statusText(victim, victimName)),
@@ -992,8 +997,8 @@ bool ovc41_applyDamage(agnt_t far *source, agnt_t far *victim, int damage)
       attact_drawAverageBar();
       return fell;
     }
-    if (victim->animVariant == 0 && (victim->flags & AF_STONED) == 0 &&
-        (source->gdata->flags3 & G3_STONES) != 0 && ovc27_rollToHitEntity(victim, 2) == 0) {
+    if (!victim->animVariant && (victim->flags & AF_STONED) == 0 &&
+        (source->gdata->flags3 & G3_STONES) != 0 && !ovc27_savingThrow(victim, 2)) {
       uiNotify(stsprintf(text, "%s is stoned by %s.",
                          ovc15_copyTextCapitalized(agnt_statusText(victim, victimName)),
                          agnt_statusText(source, sourceName)),
@@ -1009,7 +1014,7 @@ bool ovc41_applyDamage(agnt_t far *source, agnt_t far *victim, int damage)
       play_sfxU(randBelow(2) + 0x14, 0, audio_panFromX(&victim->x));
     } else if (source->gdata->hitSound != 0) {
       if (source->gdata->hitSound == 0x15) {
-        if (randBelow(2) == 0) {
+        if (!randBelow(2)) {
           play_sfx(0x15, 0);
         } else {
           play_sfx(0x47, 0);
@@ -1142,12 +1147,12 @@ void ovc41_specialAttack(agnt_t far *agnt, int targetIndex)
     return;
   }
   if (agnt->variant != 0) {
-    ovc27_textTakesHalfDamage3(agnt, targetIndex);
+    ovc27_applySpellEffect(agnt, targetIndex);
     return;
   }
   if (agnt->gindex == KIND_DRAGON && (agnt->gdata->flags2 & G2_BREATH)) {
     damage = agnt->strength;
-    if (ovc27_breathHalfDamage(target)) {
+    if (ovc27_resistsBreath(target)) {
       damage >>= 1;
     }
   } else {
@@ -1183,7 +1188,7 @@ void ovc41_specialAttack(agnt_t far *agnt, int targetIndex)
   }
   fell = ovc41_applyDamage(agnt, target, damage);
   if (fell == 0 && agnt->gindex == KIND_FIGHTER && (agnt->gdata->flags2 & G2_POISONS) &&
-      ovc27_rollToHitEntity(target, 0) == 0) {
+      ovc27_savingThrow(target, 0) == 0) {
     uiNotify(stsprintf(text, "%s poisons %s.",
                        ovc15_copyTextCapitalized(agnt_statusText(agnt, targetName)),
                        agnt_statusText(target, agntName)),
@@ -1193,7 +1198,7 @@ void ovc41_specialAttack(agnt_t far *agnt, int targetIndex)
     fell = 1;
   }
   if (fell == 0 && (agnt->gdata->flags2 & G2_DIES_OUTRIGHT) &&
-      ovc27_rollToHitEntity(target, 0) == 0 && (ENT_DISEASED(target->entity) & 1) == 0) {
+      ovc27_savingThrow(target, 0) == 0 && (ENT_DISEASED(target->entity) & 1) == 0) {
     uiNotify(stsprintf(text, "%s infects %s with blast spore disease.",
                        ovc15_copyTextCapitalized(agnt_statusText(agnt, targetName)),
                        agnt_statusText(target, agntName)),
@@ -1203,7 +1208,7 @@ void ovc41_specialAttack(agnt_t far *agnt, int targetIndex)
   }
   if (fell == 0 && (agnt->gdata->flags2 & G2_DRAINS_LEVEL) &&
       randBelow(ENT_UNITS(agnt->entity)) == 0) {
-    if (ovc27_applyDamageOrSettle(agnt, target, 1)) {
+    if (ovc27_energyDrain(agnt, target, 1)) {
       uiNotify(stsprintf(text, "%s drains a level from %s.",
                          ovc15_copyTextCapitalized(agnt_statusText(agnt, targetName)),
                          agnt_statusText(target, agntName)),
@@ -1217,7 +1222,7 @@ void ovc41_specialAttack(agnt_t far *agnt, int targetIndex)
   }
   if (fell == 0 && (agnt->gdata->flags2 & G2_DRAINS_TWO) &&
       randBelow(ENT_UNITS(agnt->entity)) == 0) {
-    if (ovc27_applyDamageOrSettle(agnt, target, 2)) {
+    if (ovc27_energyDrain(agnt, target, 2)) {
       uiNotify(stsprintf(text, "%s drains two levels from %s.",
                          ovc15_copyTextCapitalized(agnt_statusText(agnt, targetName)),
                          agnt_statusText(target, agntName)),

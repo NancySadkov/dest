@@ -7,8 +7,6 @@
 
 void switchD_6000_3cd8__caseD_0_3(void);
 void __cdecl16far ovc41_closeMenu(void);
-void __cdecl16far constrct_buildInfoText(int x,byte far *flag,int entityIdx,int arg4,int arg5,
-                                         int arg6);
 uint32_t __cdecl16far func_0x0007ffe0();
 /* helper for Ghidra's (far_t) scalar casts */
 far_t far_from_u32(uint32_t v);

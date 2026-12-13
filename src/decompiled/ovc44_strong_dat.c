@@ -99,12 +99,12 @@ void stshStubifyBld(int index)
    `updateFile`) rebuild STRONG.DAT from the LBM files, and give every image its record. */
 void init_assets(char updateFile)
 {
-  int row;                      /* the building row being filled */
-  int blk;
   int i;
   int x;
   int y;
   stg_tmp_t far *lbm;
+  int row;                      /* the building row being filled */
+  int blk;
 
   animInitSeqs();
   FAR_T_AS(cte_t, StshCtPtr) = stshAlloc(STSH_TABLE_SIZE);
@@ -635,19 +635,19 @@ void init_assets(char updateFile)
   bldGfxSpreadRow(0x72);
   if (updateFile) {
     for (i = 0; i < 6; i++) {
-      FAR_T_AS(void, AnimSeqPtr[1]) = stshStoreFile(stshRleType2(PIXELS(lbm), 0xd, i * 0x21 + 0x14, 0x10, i * 0x21 + 0x20, -0x16, -0x2c));
-      FAR_T_AS(void, AnimSeqPtr[2]) = stshStoreFile(stshRleType2(PIXELS(lbm), 0x5f, i * 0x21 + 0x14, 0x62, i * 0x21 + 0x20, -0x16, -0x2c));
+      ANIM_SEQ(1)[i] = stshStoreFile(stshRleType2(PIXELS(lbm), 0xd, i * 0x21 + 0x14, 0x10, i * 0x21 + 0x20, -0x16, -0x2c));
+      ANIM_SEQ(2)[i] = stshStoreFile(stshRleType2(PIXELS(lbm), 0x5f, i * 0x21 + 0x14, 0x62, i * 0x21 + 0x20, -0x16, -0x2c));
     }
-    FAR_T_AS(void, AnimSeqPtr[1]) = stshStoreFile(stshRleType2(PIXELS(lbm), 0x2b, 0x14, 0x2e, 0x20, -0x16, -0x2c));
-    FAR_T_AS(void, AnimSeqPtr[2]) = stshStoreFile(stshRleType2(PIXELS(lbm), 0x7d, 0x14, 0x80, 0x20, -0x16, -0x2c));
+    ANIM_SEQ(1)[6] = stshStoreFile(stshRleType2(PIXELS(lbm), 0x2b, 0x14, 0x2e, 0x20, -0x16, -0x2c));
+    ANIM_SEQ(2)[6] = stshStoreFile(stshRleType2(PIXELS(lbm), 0x7d, 0x14, 0x80, 0x20, -0x16, -0x2c));
     stgFreeTmp(lbm);
   } else {
     for (i = 0; i < 6; i++) {
-      FAR_T_AS(void, AnimSeqPtr[1]) = stshAllocStub();
-      FAR_T_AS(void, AnimSeqPtr[2]) = stshAllocStub();
+      ANIM_SEQ(1)[i] = stshAllocStub();
+      ANIM_SEQ(2)[i] = stshAllocStub();
     }
-    FAR_T_AS(void, AnimSeqPtr[1]) = stshAllocStub();
-    FAR_T_AS(void, AnimSeqPtr[2]) = stshAllocStub();
+    ANIM_SEQ(1)[6] = stshAllocStub();
+    ANIM_SEQ(2)[6] = stshAllocStub();
   }
   BLD_FLAGS[0x71][0] = 2;
   BLD_FLAGS[0x71][1] = 2;
@@ -812,7 +812,7 @@ void init_assets(char updateFile)
   if (updateFile) {
     lbm = grabLbmTR(0x20b);
     for (i = 0; i < 5; i++) {
-      FAR_T_AS(void, AnimSeqPtr[0]) = stshStoreFile(stshRleType2(PIXELS(lbm), i * 0x22 + 0x50, 0x27, i * 0x22 + 0x68, 0x3a, -0x44, 0x16));
+      ANIM_SEQ(0)[i] = stshStoreFile(stshRleType2(PIXELS(lbm), i * 0x22 + 0x50, 0x27, i * 0x22 + 0x68, 0x3a, -0x44, 0x16));
     }
     BLD_NORMAL[row][1] = stshStoreFile(stshRleType2(PIXELS(lbm), 0x52, 0x57, 0xde, 0xb5, 0x16, 0x20));
     stgFreeTmp(lbm);
@@ -821,7 +821,7 @@ void init_assets(char updateFile)
     stgFreeTmp(lbm);
   } else {
     for (i = 0; i < 5; i++) {
-      FAR_T_AS(void, AnimSeqPtr[0]) = stshAllocStub();
+      ANIM_SEQ(0)[i] = stshAllocStub();
     }
     BLD_NORMAL[row][1] = stshAllocStub();
     BLD_RUIN[row][1] = stshAllocStub();

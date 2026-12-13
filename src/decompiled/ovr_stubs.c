@@ -462,9 +462,9 @@
 /* 2404:002a -> stshAllocBldStubs2 */
 /* 2404:002f -> stshInitTxtFiles */
 /* 2408:0020 -> ovc49_fillGridCells */
-/* 2408:0025 -> ovc49_body1 */
-/* 2408:002a -> ovc49_findFreeCell */
-/* 2408:002f -> ovc49_compute1 */
+/* 2408:0025 -> ovc49_pickAnimation */
+/* 2408:002a -> ovc49_isSpotTaken */
+/* 2408:002f -> ovc49_isOverWater */
 /* 2408:0039 -> ovc49_drawAgents */
 /* 240d:0020 -> ovc50_runTextUi */
 /* 4d05:22dd -> EXT_FUN_8000_f2fa */

@@ -1,13 +1,13 @@
 /* Prototypes of ovc49_agents. */
 #ifndef P49_H
 #define P49_H
-undefined1 __cdecl16far ovc49_agentAtCell(agnt_t far *agnt,byte *out);
-undefined1 __cdecl16far ovc49_agentAtCell2(agnt_t far *agnt,byte *out);
-char __cdecl16far ovc49_findFreeCell(agnt_t far *agnt);
-char __cdecl16far ovc49_compute1(int x);
-void __cdecl16far ovc49_textLongerParalyzed(agnt_t far *agnt,byte param);
-uint16_t __cdecl16far ovc49_agentIsActive(agnt_t far *agnt);
-void * __cdecl16far ovc49_fillGridCells(byte count,agnt_t far *agnt);
-uint __cdecl16far ovc49_body1(agnt_t far *agnt);
-void __cdecl16far ovc49_drawAgents(void);
+char ovc49_findEnemyInReach1(agnt_t far *agnt, unsigned char far *found);
+char ovc49_findEnemyInReach0(agnt_t far *agnt, unsigned char far *found);
+char ovc49_isSpotTaken(agnt_t far *agnt);
+char ovc49_isOverWater(int x);
+void ovc49_thinkAgent(agnt_t far *agnt, unsigned char index);
+unsigned char ovc49_isFleeing(agnt_t far *agnt);
+void ovc49_fillGridCells(unsigned char value, agnt_t far *agnt);
+unsigned char ovc49_pickAnimation(agnt_t far *agnt);
+void ovc49_drawAgents(void);
 #endif

@@ -3199,10 +3199,8 @@ uint16_t MiceClickY = 0x0000;
 uint16_t MiceClickX = 0x0000;
 /* 9390: the stash records of the 34 text files named in GTxtFiles (stshInitTxtFiles). */
 cte_t far * GTxtHandles[34] = { 0 };
-undefined _atexittbl = 0x00;
-undefined1 _fputc_c = 0x00;
-undefined edata_at_ = 0x00;
-undefined _stack_end = 0x00;
+/* 9418..949a: _atexittbl[32] and fputc's _fputc_c belong to the C runtime (CL.LIB), which
+   supplies them; edata@ and _stack_end are its end-of-data labels. */
 bofh_t FBOV_header = { 0x0, 0x0, 0x5D910, 0x14570, 0x5B };
 uint16_t init_textFilenameJumpTable[4] = { 0x1263, 0x1263, 0x1263, 0x1263 };
 uint16_t audioCommandSwitch[6] = { 0x9F4, 0x9FD, 0xA16, 0xA2F, 0xA43, 0xA5C };

@@ -82,3 +82,10 @@ tmstrsSprites4	2410:913e
 tmstrsSprites5	2410:915a
 tmstrsSprites8	2410:919e
 cfgStartDir	2410:9212
+ovc49_findEnemyInReach1	8699:0000	ovc49_agentAtCell
+ovc49_findEnemyInReach0	8699:036e	ovc49_agentAtCell2
+ovc49_isSpotTaken	8699:06dc	ovc49_findFreeCell
+ovc49_isOverWater	8699:0849	ovc49_compute1
+ovc49_thinkAgent	8699:0874	ovc49_textLongerParalyzed
+ovc49_isFleeing	8699:1711	ovc49_agentIsActive
+ovc49_pickAnimation	8699:18c4	ovc49_body1

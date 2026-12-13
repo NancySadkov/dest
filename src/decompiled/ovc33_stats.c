@@ -33,7 +33,7 @@
 #define ENT_FLAG_ALT      0x0001
 
 /* agntG_t bytes read as small codes (see the shortName comment in st_types.h). */
-#define G_ALIGNMENT(g)  ((g)->shortName[2])     /* +0x45: alignment of a party-less kind */
+#define G_ALIGNMENT(g)  ((unsigned char)(g)->shortName[2]) /* +0x45: alignment, no party */
 #define G_KIND(g)       ((unsigned char)(g)->shortName[3]) /* +0x46: 0xff = not a class */
 #define G_BASE_AC(g)    ((g)->shortName[4])     /* +0x47: base armour class */
 
@@ -504,9 +504,9 @@ char far *stats_readyStatusText(unsigned char agntIndex, char far *text)
 /* 6386:1353 */
 
 /* Clear ORDERS_FIRST on every unit of party `party`. */
-void stats_clearPartyFirst(register char party)
+void stats_clearPartyFirst(char party)
 {
-  register unsigned i;
+  unsigned i;
 
   for (i = 0; i < EntityCount; i++) {
     if (ENT_PARTY(&Entities[i]) == party) {

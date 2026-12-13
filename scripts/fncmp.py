@@ -152,6 +152,25 @@ FUNC_ALIAS = {}
 ADDR = _load_addr()
 
 
+_SHOWN = {}
+
+
+def shown(name):
+    """Both sides compare by the original's function names; display our current name instead."""
+    if name is None:
+        return None
+    rev = _SHOWN.get(len(FUNC_ALIAS))
+    if rev is None:
+        rev = {}
+        for new, old in FUNC_ALIAS.items():
+            if old != new:
+                rev.setdefault(old, new)
+        _SHOWN.clear()
+        _SHOWN[len(FUNC_ALIAS)] = rev
+    base = name[4:] if name.startswith("ovr_") else name
+    return rev.get(name) or rev.get(base) or name
+
+
 def canon(name):
     if name is None:
         return None
@@ -404,7 +423,7 @@ def orig_function(seg, off, size):
                 tseg = struct.unpack("<H", code[j:j + 2])[0] + 0x1000
             if j >= 3 and code[j - 3] == 0x9A:
                 tofs = struct.unpack("<H", code[j - 2:j])[0]
-                marks[j - 2] = ("far", canon(orig_fname(tseg, tofs)))
+                marks[j - 2] = ("far", shown(canon(orig_fname(tseg, tofs))))
                 code[j - 2:j + 2] = b"\0\0\0\0"
             else:
                 marks[j] = ("seg", None)
@@ -414,7 +433,7 @@ def orig_function(seg, off, size):
         if mn == "call" and sz == 3 and code[a - off] == 0xE8:
             tgt = (a + 3 + struct.unpack("<h", code[a - off + 1:a - off + 3])[0]) & 0xFFFF
             if not (off <= tgt < off + size):
-                marks[a - off + 1] = ("near", canon(orig_fname(seg, tgt)))
+                marks[a - off + 1] = ("near", shown(canon(orig_fname(seg, tgt))))
     return render(code, off, marks)
 
 
@@ -445,7 +464,7 @@ def compiled_function(data, pubs, fix, segnames, name):
             if kind == "seg":
                 tofs = struct.unpack("<H", code[j:j + 2])[0] + tdisp
                 tname = pub_at.get((tv, tofs), target)
-            marks[j] = ("far", canon(FUNC_ALIAS.get(canon(tname), tname)))
+            marks[j] = ("far", shown(canon(FUNC_ALIAS.get(canon(tname), tname))))
             code[j:j + 4] = b"\0\0\0\0"
         elif loc == 2:                                # segment word
             marks[j] = ("seg", None)
@@ -453,7 +472,7 @@ def compiled_function(data, pubs, fix, segnames, name):
         elif selfrel:                                 # near call
             tgt = tdisp
             nm = target if kind == "ext" else pub_at.get((tv, tgt), "%s:%04x" % (target, tgt))
-            marks[j] = ("near", canon(FUNC_ALIAS.get(canon(nm), nm)))
+            marks[j] = ("near", shown(canon(FUNC_ALIAS.get(canon(nm), nm))))
         else:                                         # offset of a data symbol
             v = struct.unpack("<H", code[j:j + 2])[0]
             mapped = None

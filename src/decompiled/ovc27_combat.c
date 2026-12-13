@@ -296,7 +296,7 @@ char ovc27_canAffectTarget(agnt_t far *agnt, register int target)
 /* 5ded:04cd */
 
 /* Roll 1..40 against stat `stat` of the leader that owns `agnt` (6 without a leader). */
-char ovc27_leaderStatCheck(agnt_t far *agnt, unsigned char stat)
+unsigned char ovc27_leaderStatCheck(agnt_t far *agnt, unsigned char stat)
 {
   unsigned char leader;
   unsigned char value;
@@ -387,7 +387,7 @@ char ovc27_canCastSpell(agnt_t far *agnt, spell_t far *spell, int target)
 /* 5ded:079d */
 
 /* A level check: below `required` fails, at it succeeds one time in eight, above it always. */
-char ovc27_levelCheck(unsigned char level, unsigned char required)
+unsigned char ovc27_levelCheck(unsigned char level, unsigned char required)
 {
   return level < required ? 0
        : level == required ? (!randBelow(8) ? 1 : 0)
@@ -403,13 +403,13 @@ char ovc27_rollSpecialAction(agnt_t far *agnt, register int target)
   unsigned char required;
 
   if (agnt->gdata->flags & AGF_CLERIC) {
-    if (ovc27_levelCheck(agnt->entity->base.level, 1) == 0) {
+    if (!ovc27_levelCheck(agnt->entity->base.level, 1)) {
       return 0;
     }
     if ((Agnts[target].gdata->flags2 & AGF2_UNDEAD) && agnt->entity->base.level < 3) {
       return 0;
     }
-    if (ovc27_leaderStatCheck(agnt, 1) == 0) {
+    if (!ovc27_leaderStatCheck(agnt, 1)) {
       return 0;
     }
     return 1;
@@ -422,10 +422,10 @@ char ovc27_rollSpecialAction(agnt_t far *agnt, register int target)
     } else {
       return 0;
     }
-    if (ovc27_levelCheck(agnt->entity->base.level, required) == 0) {
+    if (!ovc27_levelCheck(agnt->entity->base.level, required)) {
       return 0;
     }
-    if (ovc27_leaderStatCheck(agnt, 2) == 0) {
+    if (!ovc27_leaderStatCheck(agnt, 2)) {
       return 0;
     }
     return 1;
@@ -461,7 +461,7 @@ unsigned char ovc27_pickSpell(agnt_t far *agnt)
       count++;
     }
   }
-  if (count == 0) {
+  if (!count) {
     return 0;
   }
   return castable[randBelow(count)];
@@ -491,11 +491,11 @@ char ovc27_castSpell(int index)
   target = &Agnts[agnt->target];
   if ((agnt->gdata->flags & AGF_HESITANT) && !(target->gdata->flags2 & AGF2_UNDEAD) &&
       (!(target->gdata->flags2 & AGF2_MINDLESS) || agnt_compute9(agnt) > 0) &&
-      randBelow(2) == 0) {
+      !randBelow(2)) {
     return 0;
   }
   spell = ovc27_pickSpell(agnt);
-  if (spell == 0) {
+  if (!spell) {
     agnt_resetRecord(agnt);
     return 0;
   }
@@ -509,7 +509,7 @@ char ovc27_castSpell(int index)
   } else {
     play_sfxU(Spells[spell - 1].sfx, 0, audio_panFromX(&agnt->x));
   }
-  if (Spells[spell - 1].missileAnim == 0) {
+  if (!Spells[spell - 1].missileAnim) {
     agnt->animFrame = FRAME_EFFECT;
     return 1;
   }

@@ -108,8 +108,8 @@ unsigned char ovc45_findEntityAt(int x, int y, unsigned far *found, unsigned cha
 {
   unsigned i;
   unsigned last;
-  unsigned selected;
   unsigned lastParty;
+  unsigned selected;
 
   *mixedParties = 0;
   x = alignUp4(x);
@@ -846,8 +846,8 @@ void ovc45_treeMenu(char allowPartyChange, unsigned char bldType, int entityInde
    the left; *x is moved to the building's first column.  0 when there is none. */
 unsigned char ovc45_buildingAtColumn(int far *x)
 {
-  unsigned char back;
   unsigned char bldType;
+  unsigned char back;
 
   for (back = 0; back < 4; back++) {
     bldType = ovc45_getUnitType(*x - back, GfxRndSeed2);

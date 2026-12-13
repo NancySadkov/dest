@@ -80,14 +80,14 @@ int agnt_clampX(register int x)
 
 /* 3b1d:0079 */
 
-/* 1 when the agent is off the field (or still above it); otherwise whether ovc49_findFreeCell
+/* 1 when the agent is off the field (or still above it); otherwise whether ovc49_isSpotTaken
    finds it a cell. */
 char agnt_compute3(agnt_t far *agnt)
 {
   if ((agnt->y > 20 && agnt->moveState != 1) || agnt->x > 0xD2 || agnt->x < 0) {
     return 1;
   }
-  return ovc49_findFreeCell(agnt);
+  return ovc49_isSpotTaken(agnt);
 }
 
 

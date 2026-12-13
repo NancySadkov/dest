@@ -387,7 +387,7 @@ _DATA ends
     extrn _drawString:far
     extrn _stats_drawStatsPanel:far
     extrn _stats_openCastlePanel:far
-    extrn _stats_compute4:far
+    extrn _stats_armorClass:far
     extrn _unit_markVisibility:far
     extrn _unit_defineRegionCommand:far
     extrn _unit_sightRadius:far
@@ -406,7 +406,7 @@ _DATA ends
     extrn _updSeason:far
     extrn _ovc38_storeScoreEntry:far
     extrn _ovc38_showAchievements:far
-    extrn _ovc39_textHalflingCastle:far
+    extrn _ovc39_showAdvisorReport:far
     extrn _ovc40_showBackdropScreen:far
     extrn _setSeasonPalette:far
     extrn _ovc40_fadePaletteToBlack:far
@@ -2324,10 +2324,10 @@ _ovr_stats_openCastlePanel proc far
     jmp _stats_openCastlePanel
 _ovr_stats_openCastlePanel endp
 
-    public _ovr_stats_compute4
-_ovr_stats_compute4 proc far
-    jmp _stats_compute4
-_ovr_stats_compute4 endp
+    public _ovr_stats_armorClass
+_ovr_stats_armorClass proc far
+    jmp _stats_armorClass
+_ovr_stats_armorClass endp
 
     public _ovr_unit_markVisibility
 _ovr_unit_markVisibility proc far
@@ -2419,10 +2419,10 @@ _ovr_ovc38_showAchievements proc far
     jmp _ovc38_showAchievements
 _ovr_ovc38_showAchievements endp
 
-    public _ovr_ovc39_textHalflingCastle
-_ovr_ovc39_textHalflingCastle proc far
-    jmp _ovc39_textHalflingCastle
-_ovr_ovc39_textHalflingCastle endp
+    public _ovr_ovc39_showAdvisorReport
+_ovr_ovc39_showAdvisorReport proc far
+    jmp _ovc39_showAdvisorReport
+_ovr_ovc39_showAdvisorReport endp
 
     public _ovr_ovc40_showBackdropScreen
 _ovr_ovc40_showBackdropScreen proc far

@@ -810,10 +810,6 @@ extern uint16_t DGFAR sky06FliSeg;
 extern uint16_t DGFAR MiceClickY;
 extern uint16_t DGFAR MiceClickX;
 extern cte_t far * DGFAR GTxtHandles[34];   /* 2410:9390, stash records of the GTxtFiles */
-extern undefined _atexittbl;
-extern undefined1 _fputc_c;
-extern undefined edata_at_;
-extern undefined _stack_end;
 extern bofh_t FBOV_header;
 extern uint16_t init_textFilenameJumpTable[4];
 extern uint16_t audioCommandSwitch[6];

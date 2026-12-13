@@ -116,7 +116,7 @@ struct agnt_t {
     uint8_t moveState;
     uint16_t screenX; /* agent screen x, read into CrossBlitX */
     uint16_t screenY; /* agent screen y, read into CrossBlitY */
-    uint8_t teamCode; /* GUESS: byte between screenY and flags, read only as ==2 in the BothFactions branch of ovc49_agentIsActive; no writer exists. Inferred as a team/side code because the only test compares it with 2. Zero assignments; all five live agents read 0. */
+    uint8_t teamCode; /* GUESS: byte between screenY and flags, read only as ==2 in the BothFactions branch of ovc49_isFleeing; no writer exists. Inferred as a team/side code because the only test compares it with 2. Zero assignments; all five live agents read 0. */
     uint16_t flags; /* bit flags */
     uint8_t visited; /* set while a search pass has already examined this agent */
     uint8_t variant; /* 0/1 selector into a 0x21-stride record table */

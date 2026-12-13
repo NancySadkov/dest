@@ -6,9 +6,9 @@ void ovc27_drawLightningLine(int x1, int y1, int x2, int y2, brect_t far *rect,
 void ovc27_drawDitherLine(int x1, int y1, int x2, int y2, brect_t far *rect,
                           unsigned char phase);
 char ovc27_canAffectTarget(agnt_t far *agnt, int target);
-char ovc27_leaderStatCheck(agnt_t far *agnt, unsigned char stat);
+unsigned char ovc27_leaderStatCheck(agnt_t far *agnt, unsigned char stat);
 char ovc27_canCastSpell(agnt_t far *agnt, spell_t far *spell, int target);
-char ovc27_levelCheck(unsigned char level, unsigned char required);
+unsigned char ovc27_levelCheck(unsigned char level, unsigned char required);
 char ovc27_rollSpecialAction(agnt_t far *agnt, int target);
 unsigned char ovc27_pickSpell(agnt_t far *agnt);
 char ovc27_castSpell(int index);
