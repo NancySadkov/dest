@@ -231,14 +231,14 @@ uint8_t far far miceTileTail[15] = { 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0
 /* __SEGTABLE__: owned by OVERLAY.LIB (VROOMM manager). */
 /* __SEGTABEND__: owned by OVERLAY.LIB (VROOMM manager). */
 /* data_OVR01_0000: owned by OVERLAY.LIB (VROOMM manager). */
-undefined1 bigcompFrame = 0x00;
-undefined1 TextBlitFlag = 0x00;
+uint8_t bigcompFrame = 0x00;
+uint8_t TextBlitFlag = 0x00;
 /* 0x0da: the screen y of each of the five menu rows of the side panel (ovc02_draw). */
 int MenuRowY[5] = { 0x0086, 0x0093, 0x00A0, 0x00AD, 0x00BA };
 uint16_t MouseX = 0xFFFF;
 uint16_t MouseY = 0xFFFF;
 uint16_t MouseMoved = 0x0000;
-undefined1 MouseBkgPixel = 0x00;
+uint8_t MouseBkgPixel = 0x00;
 char far *GUnitDescriptions[28] = { (char far *)dgroupStrings_0169,
     (char far *)(dgroupStrings_0169 + 0x8), (char far *)(dgroupStrings_0169 + 0xd),
     (char far *)(dgroupStrings_0169 + 0x14), (char far *)(dgroupStrings_0169 + 0x1a),
@@ -255,14 +255,14 @@ char far *GUnitDescriptions[28] = { (char far *)dgroupStrings_0169,
     (char far *)(dgroupStrings_0169 + 0xc1), (char far *)(dgroupStrings_0169 + 0xcc),
     (char far *)(dgroupStrings_0169 + 0xd5) };
 far_t BDA_DailyTimeCounter = { 0x6C, 0x40 };
-undefined1 CrossBlitCount = 0x00;
-undefined1 DrawBusy = 0x00;
+uint8_t CrossBlitCount = 0x00;
+uint8_t DrawBusy = 0x00;
 /* 0161: a 2-byte flag (three code references, word sized) */
 uint16_t timePassing = 0x0000;
-undefined1 GCharLevelsInc = 0x00;
-undefined1 destroyLatchSide1 = 0x00;
-undefined1 destroyLatchSide0 = 0x00;
-undefined1 GTimeHi = 0x00;
+uint8_t GCharLevelsInc = 0x00;
+uint8_t destroyLatchSide1 = 0x00;
+uint8_t destroyLatchSide0 = 0x00;
+uint8_t GTimeHi = 0x00;
 uint16_t VideoFlag_2410_0167 = 0x0000;
 /* 0169..02f2: the class-name and UI string block.  The export dropped it because several
    names collide after case folding (mage/cleric/dwarf/elf/halfling appear twice, once
@@ -303,9 +303,9 @@ uint8_t dgroupStrings_0169[393] = {
     0x00, 0x52, 0x65, 0x63, 0x72, 0x75, 0x69, 0x74, 0x00, 0x54, 0x72, 0x61,
     0x69, 0x6E, 0x00, 0x42, 0x75, 0x69, 0x6C, 0x64, 0x00,
 };
-undefined1 BlitLetterType = 0x00;
-undefined1 MessageDelay = 0x03;
-undefined1 messageDelayTicks = 0x0F;
+uint8_t BlitLetterType = 0x00;
+uint8_t MessageDelay = 0x03;
+uint8_t messageDelayTicks = 0x0F;
 /* 02f5: "Error 4 %d \r" - a 13-byte string the export dropped (no public label kept it), which
    left IdFORM and everything after it 13 bytes early. */
 uint8_t dgroupString_02F5[13] = "Error 4 %d \r";
@@ -362,7 +362,7 @@ uint16_t TextBlitDstSeg = 0xA000;
 uint16_t CFG_Mice = 0x1;
 far_t CrossBlitPtr = { 0x0, 0x0 };
 bool DebugVerbose = 0;
-undefined1 GPaused = 0x00;
+uint8_t GPaused = 0x00;
 bool GDebug = 0;
 uint16_t __ovrbuffer = 0x1100;
 uint16_t __stklen = 0x1400;
@@ -388,7 +388,7 @@ int16_t MiceCursorH[4] = { 15, 16, 7, 10 };
 int16_t MiceOfsX[4] = { 0, 1, 5, 6 };
 int16_t MiceOfsY[4] = { 0, 15, 3, 5 };
 uint16_t MiceIndex = 0x0000;
-undefined1 MiceUnkState = 0x00;
+uint8_t MiceUnkState = 0x00;
 /* 04e1: 3 bytes - "\r" plus two NULs.  The export kept the note but dropped the bytes, which
    left StshStrongDatHnd 3 bytes early. */
 uint8_t s__2410_04e1[3] = "\r\0";
@@ -403,10 +403,10 @@ uint8_t edgeMaskTable[16] = { 0x03, 0x06, 0x00, 0x01, 0x05, 0x03, 0x01, 0x00,
 uint8_t neighbourOfsTable[8] = { 0x00, 0x01, 0x01, 0x02, 0x02, 0x03, 0x03, 0x00 };
 far_t GrayscalePalette = { 0x0, 0x0 };
 uint8_t GrayscaleIndices[11] = { 0x1, 0xDF, 0xDE, 0xDD, 0x2, 0x3, 0x4, 0x5, 0x6, 0x7, 0x8 };
-undefined1 CopyProtectionDone = 0x00;
-undefined CpPages[25] = { 0x02, 0x03, 0x10, 0x14, 0x1B, 0x05, 0x09, 0x0A, 0x0B, 0x0C, 0x0D, 0x0E, 0x0F,
+uint8_t CopyProtectionDone = 0x00;
+uint8_t CpPages[25] = { 0x02, 0x03, 0x10, 0x14, 0x1B, 0x05, 0x09, 0x0A, 0x0B, 0x0C, 0x0D, 0x0E, 0x0F,
      0x10, 0x11, 0x12, 0x13, 0x15, 0x16, 0x1A, 0x02, 0x04, 0x06, 0x06, 0x08 };
-undefined CpLines[25] = { 0x01, 0x01, 0x02, 0x02, 0x01, 0x01, 0x02, 0x01, 0x02, 0x02, 0x01, 0x01, 0x02,
+uint8_t CpLines[25] = { 0x01, 0x01, 0x02, 0x02, 0x01, 0x01, 0x02, 0x01, 0x02, 0x02, 0x01, 0x01, 0x02,
      0x01, 0x01, 0x02, 0x02, 0x01, 0x01, 0x01, 0x02, 0x03, 0x01, 0x02, 0x01 };
 char far *CPKeys[25] = { (char far *)(dgroupStrings_05C7 + 0x32),
     (char far *)(dgroupStrings_05C7 + 0x39), (char far *)(dgroupStrings_05C7 + 0x42),
@@ -421,8 +421,8 @@ char far *CPKeys[25] = { (char far *)(dgroupStrings_05C7 + 0x32),
     (char far *)(dgroupStrings_05C7 + 0xbb), (char far *)(dgroupStrings_05C7 + 0xc3),
     (char far *)(dgroupStrings_05C7 + 0xc9), (char far *)(dgroupStrings_05C7 + 0xce),
     (char far *)(dgroupStrings_05C7 + 0xd6), (char far *)(dgroupStrings_05C7 + 0xdd) };
-undefined GSaveFileName[] = "strong.sav\\";
-undefined GCfgFileName[] = "%sgame.cfg";
+char GSaveFileName[] = "strong.sav\\";
+char GCfgFileName[] = "%sgame.cfg";
 /* 05c7..0728: the CPKeys/menu string block.  Its far pointers (CPKeys above) name
    0x05f9, 0x0600, ...; the block also carries "debug", "grab", the two MAXSQUARE
    messages, "Stronghold copy protection.", "Turn to page #%d of the manual." and a
@@ -470,7 +470,7 @@ uint8_t bandOrigin[10] = { 0x4E, 0x49, 0x47, 0x45, 0x43, 0x41, 0x40, 0x3F, 0x3E,
 uint8_t bandShadeTable[10] = { 0x10, 0x0C, 0x06, 0x04, 0x02, 0x01, 0x01, 0x01, 0x01, 0x01 };
 uint8_t cornerShadeBias[6] = { 0xD, 0xA, 0x5, 0x3, 0x2, 0x1 };
 int ViewBaseHeight = 0x0000;
-undefined1 seasonGroupBase = 0x00;
+uint8_t seasonGroupBase = 0x00;
 /* 0745: six shade bytes */
 uint8_t shadeTable[6] = { 0x10, 0x0C, 0x06, 0x04, 0x02, 0x01 };
 uint8_t rowBandOrigin[10] = { 0x1F, 0x1C, 0x19, 0x16, 0x10, 0xC, 0x6, 0x4, 0x2, 0x1 };
@@ -488,21 +488,21 @@ uint8_t dgroupStrings_0755[73] = {
 };
 far_t DIGHandle = { 0x0, 0x0 };
 far_t MUSHandle = { 0x0, 0x0 };
-undefined1 CurMusicType = 0xFF;
+uint8_t CurMusicType = 0xFF;
 uint8_t CurSfxType3 = 0xFF;
 /* 07a8/07a9: set while play_sfxU / audio_playMusic replace the sample / music buffer, so that
    fmFreeAudio leaves it alone. */
 unsigned char DigLoading = 0x00;
 unsigned char MusLoading = 0x00;
-undefined1 AudioAssetsReady1 = 0x00;
-undefined1 AudioAssetsReady2 = 0x00;
-undefined1 MusRunning = 0x00;
-undefined1 SfxRunning = 0x00;
+uint8_t AudioAssetsReady1 = 0x00;
+uint8_t AudioAssetsReady2 = 0x00;
+uint8_t MusRunning = 0x00;
+uint8_t SfxRunning = 0x00;
 /* 07ae: BIOS tick of the last ambient sound of type 0x76 (audio_scheduleAmbient). */
 unsigned long SfxTick = 0;
 uint16_t SfxDeadline = 0x0000;
-undefined1 CurrentlyPlayingSfx = 0x00;
-undefined1 CurrentTrack = 0x00;
+uint8_t CurrentlyPlayingSfx = 0x00;
+uint8_t CurrentTrack = 0x00;
 /* 07b6: the digital-sound driver as loaded from STRONG.DAT (sfxInit). */
 void far *SfxDrvImage = 0;
 /* 07ba: the loaded digital-audio driver (sfxInit installs it, stExit unloads it).  The
@@ -521,7 +521,7 @@ void far *MidpakAdImage = 0;
 uint8_t musDrvExtra[4] = { 0x00, 0x00, 0x00, 0x00 };
 /* 07d6: "Midi error\r" - dropped by the export, which left animBranchCode 12 bytes early. */
 uint8_t dgroupString_07D6[12] = "Midi error\r";
-undefined1 animBranchCode = 0x00;
+uint8_t animBranchCode = 0x00;
 uint16_t audioSaveCut1Ofs = 0x0000;
 uint16_t audioSaveCut1Seg = 0x0000;
 uint16_t audioSaveCut2Ofs = 0x0000;
@@ -534,14 +534,14 @@ uint16_t BattleDelay = 0x0000;
    "diseased %s", "paralyzed %s", "sleeping %s", "held %s").  Dropped by the export, which left
    GMenuFlag 76 bytes early.  Byte-exact from 2410:07f8. */
 uint8_t dgroupStrings_07F8[76] = "charmed %s\0turned %s\0stoned %s\0diseased %s\0paralyzed %s\0sleeping %s\0held %s";
-undefined1 GMenuFlag = 0x00;
+uint8_t GMenuFlag = 0x00;
 uint8_t noAnimBlit = 0x0;
 /* 0846: eighteen palette bytes */
 uint8_t flashPaletteEf[18] = { 0x3F, 0x00, 0x00, 0x3F, 0x3F, 0x3F, 0x20, 0x20, 0x20,
     0x3F, 0x3F, 0x3F, 0x3F, 0x28, 0x00, 0x3F, 0x30, 0x00 };
 /* 0858: a mouse save rectangle (10-byte brect_t) */
 brect_t mouseSaveRect1 = { 211, 175, 223, 178, 0xA000 };
-undefined1 Highlight1 = 0xFF;
+uint8_t Highlight1 = 0xFF;
 /* GUESS: 0x863, a second Highlight1-labelled byte in the original; only
    the scalar is used by the code. */
 uint8_t highlight1Extra = 0xFF;

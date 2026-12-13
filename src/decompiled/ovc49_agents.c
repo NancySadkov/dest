@@ -36,8 +36,26 @@
 #define AGNT_DIR_X(a)   (((signed char far *)&(a)->targetX)[0])
 #define AGNT_DIR_Y(a)   (((signed char far *)&(a)->targetX)[1])
 
-/* An entity record's +0x18: it is engaged in combat. */
+/* A missile reuses its agent's record: destX is its screen x, the low byte of destY its screen
+   y and the high byte its facing (non-zero = flying left). */
+#define MISSILE_Y(a)    AGNT_FIELD(a, destY, 0)
+#define MISSILE_LEFT(a) AGNT_FIELD(a, destY, 1)
+
+/* An entity record's +0x14 status word (bit 1: protected by a mirror image) and +0x18 byte
+   (engaged in combat). */
+#define ENT_STATUS(e)   AGNT_WORD(e, frames, 1)
 #define ENT_ENGAGED(e)  AGNT_FIELD(e, entity, 1)
+
+/* The two halves of the battle view saved before the agents are drawn (ovc12). */
+#define SAVED_CUT_TOP     (*(stg_t far * far *)&audioSaveCut1Ofs)
+#define SAVED_CUT_BOTTOM  (*(stg_t far * far *)&audioSaveCut2Ofs)
+
+/* Pixel (x, y) of a 320-wide screen buffer in segment `seg`. */
+#define SCREEN_AT(seg, x, y) \
+  ((unsigned char far *)MK_FP(seg, 0) + (y) * 320 + (x))
+
+/* A flyer is drawn this far above the ground. */
+#define FLYER_Y_OFS     (-22)
 
 /* An agent's `frames` pointer addresses its kind's sprite set: an animation definition and a
    frame chain per animation id. */
@@ -824,6 +842,483 @@ unsigned char ovc49_pickAnimation(agnt_t far *agnt)
 
 /* 8699:1e09 */
 
-void ovc49_drawAgents(void)
+/* One battle frame: let every agent think, move it (stepping back from water, the field's
+   edges and occupied cells), then draw it with its state effects, fire the event of its
+   current action, fly its missile or spell, and finally remove the dead and the departed,
+   release the charmed once a side is beaten and drop entities that no longer field anyone. */
+void ovc49_stepAgents(void)
 {
+  char side0;               /* a free faction-0 agent is still fighting */
+  char side1;               /* ... a faction-1 agent */
+  char beaten;              /* one side has no free agent left */
+  char released;            /* a charmed agent was released this frame */
+  spr_t far *sprite;
+  spr_t far *missileSprite;
+  anm_t far *anim;
+  char sides[2];            /* the factions on the field */
+  frm_t far *gfx;
+  int frameNo;
+  unsigned char frame;
+  unsigned char victim;
+  char moved;
+  unsigned char missileAnim;
+  char onLand;              /* inside the field and not over water */
+  char onField;             /* ... and up on the field */
+  int i;
+  int oldX;
+  int oldY;
+  int screenY;
+  brect_t clip[1] = { { 12, 7, 222, 150, 0xA000 } };   /* the battle view (an array: the
+                                                           original copies it with SCOPY) */
+  register int screenX;
+  register int e;
+
+  AgentsChanged = 0;
+  clip->seg = GSavedBlitSeg;
+  GGameState = 0x2B;
+  if (DebugVerbose) {
+    printf("%d \r", GGameState);
+  }
+  blitLoadRleGfx(SAVED_CUT_TOP, SCREEN_AT(clip->seg, 12, 7));
+  blitLoadRleGfx(SAVED_CUT_BOTTOM, SCREEN_AT(clip->seg, 12, 78));
+  GGameState = 0x2C;
+  bldrec_drawCursorRow(clip);
+  _fmemset(sides, 0, 2);
+  for (i = 0; i < AgntCount; i++) {
+    sides[Agnts[i].faction] = 1;
+  }
+  if (sides[0] != 0 && sides[1] != 0) {
+    BothFactions = 1;
+  } else {
+    BothFactions = 0;
+  }
+  GGameState = 0x2D;
+  if (DebugVerbose) {
+    printf("%d \r", GGameState);
+  }
+
+  /* think and move */
+  for (i = 0; i < AgntCount; i++) {
+    sprite = AGNT_SPRITE(&Agnts[i]);
+    ovc49_fillGridCells(0, &Agnts[i]);
+    ovc49_thinkAgent(&Agnts[i], i);
+    oldX = Agnts[i].x;
+    oldY = Agnts[i].y;
+    frame = ovc49_pickAnimation(&Agnts[i]);
+    anim = sprite->anms[frame];
+    gfx = stash_copyPalette((cte_t far *)sprite->frames[frame], Agnts[i].targetY);
+    if (AGNT_DIR_X(&Agnts[i]) > 0) {
+      Agnts[i].x += (signed char)gfx->ow;
+    } else if (AGNT_DIR_X(&Agnts[i]) < 0) {
+      Agnts[i].x -= (signed char)gfx->ow;
+    }
+    moved = 1;
+    if (AGNT_DIR_Y(&Agnts[i]) > 0) {
+      Agnts[i].y += anim->maxDy;
+    } else if (AGNT_DIR_Y(&Agnts[i]) < 0) {
+      Agnts[i].y -= anim->maxDy;
+    } else {
+      moved = 0;
+    }
+    if (Agnts[i].y > FIELD_TOP_Y) {
+      /* twice as fast off the field */
+      if (AGNT_DIR_Y(&Agnts[i]) > 0) {
+        Agnts[i].y += anim->maxDy;
+      } else if (AGNT_DIR_Y(&Agnts[i]) < 0) {
+        Agnts[i].y -= anim->maxDy;
+      }
+    }
+    onLand = Agnts[i].x >= 0 && Agnts[i].x <= ARENA_MAX_X && Agnts[i].y >= 0 &&
+             (Agnts[i].animVariant || !ovc49_isOverWater(Agnts[i].x));
+    onField = onLand != 0 && Agnts[i].y <= FIELD_TOP_Y;
+    if (Agnts[i].animVariant != 0) {
+      screenY = columnScreenY[agnt_clampX(Agnts[i].x)] + Agnts[i].y + FLYER_Y_OFS;
+    } else {
+      screenY = columnScreenY[agnt_clampX(Agnts[i].x)] + Agnts[i].y + 3;
+    }
+    Agnts[i].screenY = screenY;
+    if (Agnts[i].health == ACT_SPECIAL5 && Agnts[i].target != 0xFF) {
+      ovc41_placeTargetOf(i);
+    }
+
+    if (ovc49_isFleeing(&Agnts[i]) && Agnts[i].y >= 0 &&
+        (Agnts[i].x < 0 || Agnts[i].x > ARENA_MAX_X || Agnts[i].screenY - gfx->y >= 0x96)) {
+      /* fled off the field */
+      Agnts[i].moveState = 2;
+    } else if (!Agnts[i].animVariant && ovc49_isOverWater(Agnts[i].x)) {
+      /* walked into water: back off */
+      Agnts[i].x = oldX;
+      Agnts[i].y = oldY;
+      if (!AGNT_DIR_X(&Agnts[i])) {
+        AGNT_DIR_X(&Agnts[i]) = randBelow(3) - 1;
+      } else {
+        AGNT_DIR_X(&Agnts[i]) = -AGNT_DIR_X(&Agnts[i]);
+      }
+      if (ovc49_isFleeing(&Agnts[i])) {
+        AGNT_DIR_Y(&Agnts[i]) = randBelow(2);
+      } else {
+        AGNT_DIR_Y(&Agnts[i]) = randBelow(3) - 1;
+      }
+      if (!AGNT_DIR_X(&Agnts[i])) {
+        AGNT_DIR_Y(&Agnts[i]) = 0;
+      }
+      if ((AGNT_DIR_X(&Agnts[i]) > 0 && Agnts[i].level != 0) ||
+          (AGNT_DIR_X(&Agnts[i]) < 0 && !(char)Agnts[i].level)) {
+        Agnts[i].health = ACT_BACK_OFF;
+      }
+      moved = 0;
+      Agnts[i].targetY = 0;
+      ovc49_pickAnimation(&Agnts[i]);
+    } else if (!onLand ||
+               (!onField && AGNT_DIR_Y(&Agnts[i]) >= 0 && ovc49_isFleeing(&Agnts[i]) == 0)) {
+      /* left the field without fleeing: turn round */
+      if (Agnts[i].moveState != 2) {
+        Agnts[i].x = oldX;
+        Agnts[i].y = oldY;
+        if (!(Agnts[i].flags & 0xBC0)) {
+          if (AGNT_DIR_X(&Agnts[i]) != 0) {
+            AGNT_DIR_X(&Agnts[i]) = -AGNT_DIR_X(&Agnts[i]);
+          } else {
+            AGNT_DIR_X(&Agnts[i]) = randBelow(2) * 2 - 1;
+          }
+          AGNT_DIR_Y(&Agnts[i]) = randBelow(3) - 1;
+        }
+        if ((AGNT_DIR_X(&Agnts[i]) > 0 && Agnts[i].level != 0) ||
+            (AGNT_DIR_X(&Agnts[i]) < 0 && !(char)Agnts[i].level)) {
+          Agnts[i].health = ACT_BACK_OFF;
+        }
+        moved = 0;
+        Agnts[i].targetY = 0;
+        ovc49_pickAnimation(&Agnts[i]);
+      }
+    } else if (ovc49_isSpotTaken(&Agnts[i])) {
+      /* bumped into another agent */
+      Agnts[i].x = oldX;
+      Agnts[i].y = oldY;
+      if (Agnts[i].animVariant != 0 && !AGNT_DIR_X(&Agnts[i])) {
+        AGNT_DIR_X(&Agnts[i]) = randBelow(2) * 2 - 1;
+      } else if (Agnts[i].animVariant != 0) {
+        AGNT_DIR_X(&Agnts[i]) = -AGNT_DIR_X(&Agnts[i]);
+      } else {
+        AGNT_DIR_X(&Agnts[i]) = 0;
+      }
+      AGNT_DIR_Y(&Agnts[i]) = 0;
+      Agnts[i].targetY = 0;
+      if ((AGNT_DIR_X(&Agnts[i]) > 0 && Agnts[i].level != 0) ||
+          (AGNT_DIR_X(&Agnts[i]) < 0 && !(char)Agnts[i].level)) {
+        Agnts[i].health = ACT_BACK_OFF;
+      }
+      moved = 0;
+      ovc49_pickAnimation(&Agnts[i]);
+    }
+    ovc49_fillGridCells(i + 1, &Agnts[i]);
+    if (moved != 0 && agnt_sortByY(i)) {
+      i--;
+    }
+  }
+  GGameState = 0x2E;
+  if (DebugVerbose) {
+    printf("%d \r", GGameState);
+  }
+
+  /* draw and act */
+  for (i = 0; i < AgntCount; i++) {
+    sprite = AGNT_SPRITE(&Agnts[i]);
+    frameNo = Agnts[i].targetY;
+    frame = Agnts[i].frameIndex;
+    anim = sprite->anms[frame];
+    GGameState = 0x37;
+    if (DebugVerbose) {
+      printf("%d \r", GGameState);
+    }
+    gfx = stash_copyPalette((cte_t far *)sprite->frames[frame], Agnts[i].targetY);
+    GGameState = 0x38;
+    if (DebugVerbose) {
+      printf("%d \r", GGameState);
+    }
+    screenX = Agnts[i].x + 12;
+    if (Agnts[i].animVariant != 0) {
+      screenY = columnScreenY[agnt_clampX(Agnts[i].x)] + Agnts[i].y + Agnts[i].gdata->yOffset +
+                FLYER_Y_OFS;
+    } else {
+      screenY = columnScreenY[agnt_clampX(Agnts[i].x)] + Agnts[i].y + 3;
+    }
+    Agnts[i].screenX = screenX;
+    Agnts[i].screenY = screenY;
+
+    if (Agnts[i].flags & 0x800) {
+      /* drawn dissolving */
+      gfxRlePrepare((stgo_t far *)&gfx->type2, screenX, screenY, clip, 0x10, Agnts[i].level,
+                    0xFF, 0, 0);
+    } else if (!Agnts[i].combatState) {
+      GGameState = 0x32;
+      blitGfxRect((stgo_t far *)&gfx->type2, screenX, screenY, clip, 0x10, Agnts[i].level);
+      GGameState = 0x33;
+      if (Agnts[i].flags & 0x64) {
+        blitGfxRect((stgo_t far *)crossBlitType2[Agnts[i].timer-- & 3], screenX,
+                    screenY - anim->y, clip, 0x10, Agnts[i].level);
+      }
+    } else if (Agnts[i].combatState == 1) {
+      /* hit */
+      if (Agnts[i].gdata->flags3 & 2) {
+        blitGfxRect((stgo_t far *)&gfx->type2, screenX, screenY, clip, 0x10, Agnts[i].level);
+        if (anim->nframes <= (int)Agnts[i].targetY + 1) {
+          Agnts[i].combatState = 0;
+        }
+      } else {
+        blitGfxRect((stgo_t far *)&gfx->type2, screenX, screenY, clip, 0x10, Agnts[i].level);
+        blitGfxRect((stgo_t far *)crossBlitType2[Agnts[i].timer & 3], screenX,
+                    screenY - anim->y, clip, 0x10, Agnts[i].level);
+        if (Agnts[i].timer != 0) {
+          Agnts[i].timer--;
+        } else {
+          Agnts[i].combatState = 0;
+        }
+      }
+    } else if (Agnts[i].combatState == 2) {
+      /* dying: fade out, or play the death animation */
+      if (frame != 0x12) {
+        gfxRlePrepare((stgo_t far *)&gfx->type2, screenX, screenY, clip, 0x10, Agnts[i].level,
+                      1, Agnts[i].timer * 25, randBelow(0x100));
+        if (Agnts[i].timer != 0) {
+          Agnts[i].timer--;
+        } else {
+          Agnts[i].moveState = 2;
+          ovc41_blastNearbyAgents(i);
+        }
+      } else {
+        blitGfxRect((stgo_t far *)&gfx->type2, screenX, screenY, clip, 0x10, Agnts[i].level);
+        if (anim->nframes <= (int)Agnts[i].targetY + 1) {
+          Agnts[i].moveState = 2;
+          ovc41_blastNearbyAgents(i);
+        }
+      }
+    }
+    if (AGNT_FIELD(&Agnts[i], state, 0) != 0) {
+      agnt_drawSpriteFrame(i, clip);
+    }
+
+    if ((Agnts[i].flags & 8) && anim->eventFrame == Agnts[i].targetY) {
+      ovc41_resolveSpecialAttack(&Agnts[i], Agnts[i].target);
+    } else if (anim->eventFrame == Agnts[i].targetY && !Agnts[i].combatState &&
+               Agnts[i].animFrame == 0xFF) {
+      /* the event frame of the action: check the victim is still in reach */
+      if (!Agnts[i].gindex) {
+        if (ovc49_findEnemyInReach0(&Agnts[i], &victim)) {
+          Agnts[i].target = victim - 1;
+        } else {
+          if (Agnts[i].frameIndex == 3 || Agnts[i].frameIndex == 0xF) {
+            play_sfxU(0x33, 0, audio_panFromX(&Agnts[i].x));
+          }
+          animBranchCode = 9;
+          agnt_advanceAnimFrame(&Agnts[i]);
+        }
+      } else if (Agnts[i].gindex == 1) {
+        if (ovc49_findEnemyInReach1(&Agnts[i], &victim) &&
+            ovc27_canAffectTarget(&Agnts[i], victim - 1)) {
+          Agnts[i].target = victim - 1;
+        } else {
+          animBranchCode = 10;
+          agnt_advanceAnimFrame(&Agnts[i]);
+        }
+      } else if (Agnts[i].gindex == 2 || Agnts[i].gindex == 4 || Agnts[i].gindex == 5) {
+        if (agnt_computeFrameExtents(&Agnts[i], &victim)) {
+          Agnts[i].target = victim - 1;
+        } else {
+          animBranchCode = 11;
+          agnt_advanceAnimFrame(&Agnts[i]);
+        }
+      }
+      victim = Agnts[i].target + 1;
+      if (!victim || Agnts[victim - 1].combatState != 0 ||
+          (Agnts[i].gindex != 6 &&
+           (Agnts[i].y > FIELD_TOP_Y || Agnts[victim - 1].y > FIELD_TOP_Y))) {
+        animBranchCode = 12;
+        agnt_advanceAnimFrame(&Agnts[i]);
+      } else if (Agnts[i].gindex == 1) {
+        if (!ovc27_castSpell(i)) {
+          animBranchCode = 15;
+          agnt_advanceAnimFrame(&Agnts[i]);
+        }
+      } else if ((Agnts[i].gindex == 2 || Agnts[i].gindex == 4) && Agnts[i].animFrame == 0xFF) {
+        /* launch a missile */
+        play_sfxU(anim->sfxId, 0, audio_panFromX(&Agnts[i].x));
+        Agnts[i].animFrame = 0;
+        Agnts[i].variant = 0;
+        MISSILE_Y(&Agnts[i]) = anim->missileDy + screenY;
+        if (!(char)Agnts[i].level) {
+          Agnts[i].destX = anim->missileDx + screenX;
+        } else {
+          Agnts[i].destX = screenX - anim->missileDx;
+        }
+        MISSILE_LEFT(&Agnts[i]) = Agnts[i].level;
+      } else if (Agnts[i].gindex == 0 && !(Agnts[i].gdata->flags & 8)) {
+        play_sfxU(anim->sfxId, 0, audio_panFromX(&Agnts[i].x));
+        ovc41_resolveSpecialAttack(&Agnts[i], Agnts[i].target);
+      } else if (Agnts[i].gindex == 3) {
+        /* a deadly touch */
+        if (agnt_compute12(&Agnts[i], &Agnts[victim - 1]) &&
+            !(Agnts[victim - 1].flags & 0x800)) {
+          if ((ENT_STATUS(&Agnts[victim - 1].entity->base) & 2) && !randBelow(2) &&
+              (Agnts[i].flags & 0x800)) {
+            play_sfxU(0x1B, 0, audio_panFromX(&Agnts[i].x));
+            ovc41_killAgent(&Agnts[victim - 1]);
+            Agnts[i].flags |= 0x800;
+          } else {
+            ovc41_killAgent(&Agnts[victim - 1]);
+            Agnts[victim - 1].flags |= 0x800;
+            play_sfxU(0x1B, 0, audio_panFromX(&Agnts[victim - 1].x));
+          }
+        }
+        animBranchCode = 13;
+        agnt_advanceAnimFrame(&Agnts[i]);
+      } else if (Agnts[i].gindex == 5) {
+        play_sfxU(anim->sfxId, 0, audio_panFromX(&Agnts[i].x));
+        Agnts[i].animFrame = 0xF5;
+        Agnts[i].variant = 1;
+      } else if (Agnts[i].gindex == 6) {
+        play_sfxU(anim->sfxId, 0, audio_panFromX(&Agnts[i].x));
+        ovc41_resolveSpecialAttack(&Agnts[i], Agnts[i].target);
+      } else {
+        animBranchCode = 14;
+        agnt_advanceAnimFrame(&Agnts[i]);
+      }
+    }
+    GGameState = 0x39;
+    if (DebugVerbose) {
+      printf("%d \r", GGameState);
+    }
+    Agnts[i].targetY++;
+
+    /* the agent's missile or spell (animFrame is its frame, variant its spell) */
+    if (Agnts[i].animFrame == 0xFF) {
+      continue;
+    }
+    if (Agnts[i].target == 0xFF) {
+      agnt_resetRecord(&Agnts[i]);
+      animBranchCode = 7;
+    } else if (Agnts[i].variant != 0 && !Spells[Agnts[i].variant - 1].missileAnim) {
+      ovc27_drawSpell(i, clip);
+    } else {
+      frameNo = Agnts[i].animFrame;
+      missileSprite = sprite;
+      if (Agnts[i].variant != 0) {
+        missileAnim = Spells[Agnts[i].variant - 1].missileAnim;
+      } else {
+        missileAnim = 6;
+      }
+      if (missileSprite->anms[missileAnim] == NULL) {
+        missileSprite = FAR_T_AS(spr_t, SprProjectiles);
+      }
+      anim = missileSprite->anms[missileAnim];
+      if (missileSprite->anms[missileAnim] == NULL) {
+        stExit(0xF);
+      }
+      gfx = stash_copyPalette((cte_t far *)missileSprite->frames[missileAnim], frameNo);
+      GGameState = 0x30;
+      blitGfxRect((stgo_t far *)&gfx->type2, Agnts[i].destX, MISSILE_Y(&Agnts[i]), clip, 0x10,
+                  MISSILE_LEFT(&Agnts[i]));
+      GGameState = 0x31;
+      if (anim->flags & 2) {
+        agnt_setAnimation(&Agnts[i], anim, (unsigned char far *)gfx);
+      } else {
+        if (!(signed char)MISSILE_LEFT(&Agnts[i])) {
+          Agnts[i].destX += (signed char)gfx->ow;
+        } else {
+          Agnts[i].destX -= (signed char)gfx->ow;
+        }
+        frameNo++;
+        if (anim->eventFrame + 1 == frameNo) {
+          ovc41_specialAttack(&Agnts[i], Agnts[i].target);
+        }
+        if (anim->nframes <= frameNo) {
+          animBranchCode = 8;
+          agnt_resetRecord(&Agnts[i]);
+        } else {
+          Agnts[i].animFrame = frameNo;
+        }
+      }
+    }
+  }
+  GGameState = 0x3A;
+  if (DebugVerbose) {
+    printf("%d \r", GGameState);
+  }
+  constr_blitRowObjects(clip);
+  GGameState = 0x2F;
+  if (DebugVerbose) {
+    printf("%d \r", GGameState);
+  }
+  if (AgentsChanged) {
+    attact_markCursorEntities();
+    AgentsChanged = 0;
+  }
+
+  /* is one side beaten? */
+  side0 = 0;
+  side1 = 0;
+  for (i = AgntCount - 1; i >= 0; i--) {
+    if (!(Agnts[i].flags & 0xAE4) && Agnts[i].moveState != 2) {
+      if (Agnts[i].faction != 0) {
+        side1 = 1;
+      } else {
+        side0 = 1;
+      }
+      if (side1 != 0 && side0 != 0) {
+        break;
+      }
+    }
+  }
+  if (!side0 || !side1) {
+    beaten = 1;
+  } else {
+    beaten = 0;
+  }
+  released = 0;
+  for (i = AgntCount - 1; i >= 0; i--) {
+    if (Agnts[i].moveState == 2) {
+      ovc41_removeAgent(i, 0);
+      AgentsChanged = 1;
+    } else if (beaten != 0 && (Agnts[i].flags & 0xAE4)) {
+      /* the charmed and held come free: back to their own side, or they die when it is gone */
+      released = 1;
+      AGNT_FIELD(&Agnts[i], state, 0) = 0;
+      if ((Agnts[i].flags & 0x800) || (Agnts[i].gdata->ai != 0 && !side1) ||
+          (!Agnts[i].gdata->ai && !side0)) {
+        Agnts[i].flags &= 0xF51B;
+        Agnts[i].strength = 0;
+        Agnts[i].timer = 10;
+        Agnts[i].combatState = 2;
+        Agnts[i].targetY = 0;
+      } else {
+        Agnts[i].flags &= 0xF51B;
+        Agnts[i].faction = Agnts[i].gdata->ai;
+        ovc41_advanceAnimFrame(&Agnts[i]);
+      }
+      AgentsChanged = 1;
+    }
+  }
+  if (AgentsChanged) {
+    attact_markCursorEntities();
+    AgentsChanged = 0;
+  }
+  if (released != 0) {
+    play_sfxU(0x3B, 0, 0x80);
+  }
+
+  /* entities under the cursor columns that no longer field an agent leave the battle */
+  for (e = EntityCount - 1; e >= 0; e--) {
+    if (!Entities[e].base.animFrame && bldrec_isCursorCell(Entities[e].base.x, Entities[e].base.y)) {
+      for (i = AgntCount - 1; i >= 0; i--) {
+        if (Agnts[i].owner == e) {
+          break;
+        }
+      }
+      if (i < 0) {
+        ovc15_removeEntity(e);
+        constructionDirty = 1;
+      }
+    }
+  }
+  ovc41_debugDumpGrids();
 }

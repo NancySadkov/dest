@@ -68,11 +68,11 @@ void ovc13_blitAnimFrame(void)
 {
   if (GMenuFlag == 0) {
     blitFrameTick = BDA_TICKS;
-    if (BlitFrame >= 6) {
-      BlitFrame = 0;
+    if (blitFrameIndex >= 6) {
+      blitFrameIndex = 0;
     }
-    blitLoadRleGfx(ANIM_FRAMES[BlitFrame], MK_FP(SCREEN_SEG, 175 * SCREEN_W + 211));
-    BlitFrame++;
+    blitLoadRleGfx(ANIM_FRAMES[blitFrameIndex], MK_FP(SCREEN_SEG, 175 * SCREEN_W + 211));
+    blitFrameIndex++;
   }
 }
 

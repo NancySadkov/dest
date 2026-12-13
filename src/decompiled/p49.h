@@ -9,5 +9,5 @@ void ovc49_thinkAgent(agnt_t far *agnt, unsigned char index);
 unsigned char ovc49_isFleeing(agnt_t far *agnt);
 void ovc49_fillGridCells(unsigned char value, agnt_t far *agnt);
 unsigned char ovc49_pickAnimation(agnt_t far *agnt);
-void ovc49_drawAgents(void);
+void ovc49_stepAgents(void);
 #endif

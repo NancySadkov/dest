@@ -1,4 +1,3 @@
-typedef unsigned char   undefined;
 
 typedef unsigned char    bool;
 typedef unsigned char    byte;
@@ -10,9 +9,6 @@ typedef unsigned int    uint;
 typedef unsigned long    uint16;
 typedef unsigned long    ulong;
 typedef unsigned long    ulonglong;
-typedef unsigned char    undefined1;
-typedef unsigned int    undefined2;
-typedef unsigned long    undefined4;
 typedef unsigned short    ushort;
 typedef unsigned int    word;
 typedef struct ui_menu_t ui_menu_t, *Pui_menu_t;

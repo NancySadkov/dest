@@ -821,7 +821,7 @@ void agnt_freeAudioCuts(void)
   AgntFlag2 = 0;
   GSavedBlitSeg = BlitRects[0].seg;
   GGameState = 0x2A;
-  ovc49_drawAgents();
+  ovc49_stepAgents();
   if (agnt_isAnimating()) {
     AnimActive = 1;
   }
@@ -857,7 +857,7 @@ void agnt_drawCursorFrame(void)
   if (!agnt_isAnimating()) {
     AnimActive = 0;
   }
-  ovc49_drawAgents();
+  ovc49_stepAgents();
   BattleDelay = 0;
   agnt_blitCrossFrame();
   miceBlitRect(view);

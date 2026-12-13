@@ -133,7 +133,8 @@ def main():
     # o45 (unitinfo) and o49 (agents) are excluded so the resident image fits
     # below the 640 KiB conventional-memory limit; stexcl.c supplies their
     # symbols as return-0 stand-ins.
-    DEFAULT_EXCLUDE = "OVL.OBJ"
+    # noovl.c stands in for OVERLAY.LIB's _OvrInitEms/_OvrInitExt in the ordinary link only.
+    DEFAULT_EXCLUDE = "OVL.OBJ,NOOVL.OBJ" if os.environ.get("WITH_OVERLAY") else "OVL.OBJ"
     _excl = [x.strip().upper() for x in
              (os.environ.get("EXCLUDE_OBJS", DEFAULT_EXCLUDE)).split(",")
              if x.strip()]
@@ -207,8 +208,7 @@ def main():
     res.sort(key=lambda n: (n.upper() == "CRTL.OBJ", n.upper() != "MAIN.OBJ", n))
     # C0L.OBJ supplies the startup's data symbols (_psp, errno, _StartTime, the
     # heap variables, _terminate) that CM.LIB and OVERLAY.LIB expect.  The
-    # original's entry is startx (CRTL), not C0's _startup, so the linked EXE's
-    # entry is moved to _STARTX below.
+    # program starts at C0's own _startup, as the original's Turbo C runtime did.
     rsp = ((os.environ.get("C0OBJ") or "D:\\LIB\\C0L.OBJ") + " " + " ".join(res) + " /o " + " ".join(ovl) +
            " /m /s" + ",REBUILT.EXE,REBUILT.MAP,D:\\LIB\\OVERLAY.LIB D:\\LIB\\" + LIBNAME + "")
     if not os.environ.get("WITH_OVERLAY"):
@@ -270,17 +270,6 @@ def main():
     if os.path.exists(exe) and os.path.exists(mapf):
         n = 0 if os.environ.get("NO_RELOC_FIX") else add_missing_relocations(exe, mapf)
         print("relocations added for cross-segment far transfers:", n)
-        m = None if os.environ.get("STOCK_STARTUP") else re.search(
-            r"^\s*([0-9A-F]{4}):([0-9A-F]{4})\s+(?:idle\s+)?_STARTX\s*$",
-            open(mapf, encoding="latin-1", errors="replace").read(), re.M)
-        if m:
-            cs, ip = int(m.group(1), 16), int(m.group(2), 16)
-            with open(exe, "r+b") as f:
-                f.seek(0x14)
-                f.write(struct.pack("<HH", ip, cs))
-            print("entry patched to _STARTX %04X:%04X" % (cs, ip))
-        else:
-            print("WARNING: _STARTX not found in the map; entry left at C0's _startup")
     print("REBUILT.EXE exists:", os.path.exists(exe),
           os.path.getsize(exe) if os.path.exists(exe) else "")
 

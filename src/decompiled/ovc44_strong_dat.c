@@ -26,8 +26,7 @@
 
 /* The other image tables filled here. */
 #define MOUSE_CURSORS       ((void far * far *)MiceCursors)
-#define BIGCOMP_GFX         ((void far * far *)&LbmBigcomp50x42)   /* the 8 big compass frames */
-#define ANIM_FRAMES         ((void far * far *)&blitFrameOfs)      /* 6 panel animation frames */
+#define BIGCOMP_GFX         ((void far * far *)LbmBigcomp50x42)    /* the 8 big compass frames */
 #define TIME_OF_DAY_GFX     ((void far * far *)timeOfDayGfx)
 #define ANIM_SEQ(k)         (((void far * far * far *)AnimSeqPtr)[k])
 
@@ -103,7 +102,8 @@ void init_assets(char updateFile)
   int x;
   int y;
   stg_tmp_t far *lbm;
-  unsigned row;                 /* the building row being filled */
+  unsigned row;                 /* the building row being filled (unsigned: the image scales
+                                   row + n as a whole instead of folding n into the offset) */
   int blk;
 
   animInitSeqs();
@@ -173,9 +173,9 @@ void init_assets(char updateFile)
   }
   for (i = 0; i < 6; i++) {
     if (updateFile) {
-      ANIM_FRAMES[i] = stshStoreFile(stshRleCut(PIXELS(lbm), i * 23 + 9, 72, i * 23 + 22, 75));
+      blitFrame[i] = stshStoreFile(stshRleCut(PIXELS(lbm), i * 23 + 9, 72, i * 23 + 22, 75));
     } else {
-      ANIM_FRAMES[i] = stshAllocStub();
+      blitFrame[i] = stshAllocStub();
     }
   }
   if (updateFile) {
