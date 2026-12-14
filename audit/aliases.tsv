@@ -108,3 +108,23 @@ grabBldMiddleCells	81b9:3e84	grabBldLbm2
 stshStubBldMiddleCells	81b9:43f1	stshAllocBldStubs2
 ovc49_stepAgents	8699:1e09	ovc49_drawAgents
 blitFrameIndex	2410:9000
+AudioFileIds	218e:0000
+AudioIsSample	218e:0114
+MiceSaveAreaVar	224a:0000
+_ovrbuffer	2410:043b
+_stklen	2410:043d
+StshUnused	1ef4:1ba0
+mapSquareUnused	1539:10e0
+AlignmentGoals	2410:49eb
+AlignmentVictories	2410:49f7
+GGenderNames	2410:4933
+MenuRowY	2410:00da
+MiceCursorW	2410:04be
+MiceCursorH	2410:04c6
+arenaEntryX	2410:1d09
+enemyBaseLow	2410:5dcb
+enemyBaseMed	2410:5dd3
+enemyBaseHigh	2410:5ddb
+enemyBaseWave	2410:5de3
+highlight1Extra	2410:0863
+lineMaskTable	2410:0472

@@ -315,7 +315,7 @@ unsigned blitLabel(unsigned char far *text, font_t far *font, unsigned right, un
 /* 302d:06ea */
 
 /* Pixel width of `text` in `font`. */
-int font_textWidth(unsigned char far *text, font_t far *font)
+unsigned font_textWidth(unsigned char far *text, font_t far *font)
 {
   int total;
   int i;
@@ -335,7 +335,7 @@ int font_textWidth(unsigned char far *text, font_t far *font)
 
 /* Wait until a key/click confirms or `delay` ticks have passed since TextBlitCycle, keeping
    the cursor animated.  Returns the draw_pollConfirm result (0 on timeout). */
-char inputUpdate(unsigned long delay)
+unsigned char inputUpdate(unsigned long delay)
 {
   char savedDebug;
   char miceShown;

@@ -50,8 +50,6 @@
 /* The sprite set an agent's `frames` pointer addresses. */
 #define SPRITE_SET(a)      ((spr_t far *)(a)->frames)
 
-/* expThresholds as one row of 37 level thresholds per class. */
-#define EXP_BY_CLASS       ((uint32_t (far *)[37])expThresholds)
 
 typedef struct {
   int x[4];
@@ -512,10 +510,10 @@ entity_t far *ovc15_spawnEntity(unsigned x, unsigned y, unsigned destX, unsigned
     }
   }
   if (GEN_CLASS(&AgntGs[gindex]) == NO_CLASS) {
-    ENT_EXP(&Entities[EntityCount].base) = expThresholds[Entities[EntityCount].base.level - 1];
+    ENT_EXP(&Entities[EntityCount].base) = expThresholds[0][Entities[EntityCount].base.level - 1];
   } else {
     ENT_EXP(&Entities[EntityCount].base) =
-        EXP_BY_CLASS[GEN_CLASS(&AgntGs[gindex])][Entities[EntityCount].base.level - 1];
+        expThresholds[GEN_CLASS(&AgntGs[gindex])][Entities[EntityCount].base.level - 1];
   }
   if (ENT_EXP(&Entities[EntityCount].base) == 0) {
     ENT_EXP(&Entities[EntityCount].base) = 100;

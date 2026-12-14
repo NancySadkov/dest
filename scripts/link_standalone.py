@@ -183,16 +183,9 @@ def main():
     # an overlay - TLINK's /o applies to the modules that follow it.
     RESIDENT = ("CRTL.OBJ", "MAIN.OBJ", "MOUSE.OBJ", "VIDEO.OBJ", "OVL.OBJ",
                 "GAMEASM.OBJ", "RTC.OBJ", "MOUSEASM.OBJ")
-    # With /o a module that init_game calls *before* VROOMM exists cannot be an overlay: main
-    # reaches it through an INT 3Fh stub and, with no manager installed yet, lands in segment 0.
-    # O09 carries init_game itself (which performs _OvrInitExt/_OvrInitEms), so it is resident in
-    # the overlay link only - the ordinary link's object order is deliberately left untouched.
-    OVERLAY_RESIDENT = ("O09.OBJ", "O18.OBJ")
     def is_resident(n):
         u = n.upper()
-        if u in RESIDENT or u.startswith("GLOB"):
-            return True
-        return bool(os.environ.get("WITH_OVERLAY")) and u in OVERLAY_RESIDENT
+        return u in RESIDENT or u.startswith("GLOB")
 
     res = [o for o in objs if is_resident(o)]
     ovl = [o for o in objs if not is_resident(o)]

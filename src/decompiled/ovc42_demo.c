@@ -53,8 +53,6 @@
 /* The generic agent record's default level and class (see agntG_t.shortName). */
 #define GDATA_LEVEL(g)  ((g)->shortName[0])
 #define GDATA_CLASS(g)  ((unsigned char)(g)->shortName[3])
-/* expThresholds as one row of 37 level thresholds per class. */
-#define EXP_BY_CLASS    ((uint32_t (far *)[37])expThresholds)
 /* BuildingTypes[t] byte +0x1e: added to the type to grow the building to its next stage. */
 #define BLD_GROWTH(t)   BLD_FIELD(&BuildingTypes[t], halfWidth, 0)
 
@@ -219,9 +217,9 @@ void ovc42_showAgentStats(unsigned char gindex, unsigned char party, char flag,
   }
   agnt.strengthMax = agnt.strength;
   if (GDATA_CLASS(&AgntGs[gindex]) == NO_CLASS) {
-    ENT_EXP(&ent.base) = expThresholds[ent.base.level - 1];
+    ENT_EXP(&ent.base) = expThresholds[0][ent.base.level - 1];
   } else {
-    ENT_EXP(&ent.base) = EXP_BY_CLASS[GDATA_CLASS(&AgntGs[gindex])][ent.base.level - 1];
+    ENT_EXP(&ent.base) = expThresholds[GDATA_CLASS(&AgntGs[gindex])][ent.base.level - 1];
   }
   if (ENT_EXP(&ent.base) == 0) {
     ENT_EXP(&ent.base) = 100;

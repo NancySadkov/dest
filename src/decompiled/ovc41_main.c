@@ -74,8 +74,6 @@
 /* An arena agent's facing: +0x0f, 0 = facing right. */
 #define AGNT_FACES_LEFT(a)  ((signed char)(a)->level)
 
-/* expThresholds as one row of 37 level thresholds per class. */
-#define EXP_BY_CLASS        ((uint32_t (far *)[37])expThresholds)
 #define CUT(ofsWord)        (*(stg_t far * far *)&(ofsWord))
 #define BIOS_TICKS          (**(unsigned long far * far *)&BDA_DailyTimeCounter)
 
@@ -123,10 +121,10 @@ void ovc41_checkLevelUp(agnt_t far *e)
   if (cls == NO_CLASS) {
     cls = 0;
   }
-  if (EXP_BY_CLASS[cls][e->level] == 0) {
-    ENT_EXP(e) = EXP_BY_CLASS[cls][e->level - 1] + 1;
-  } else if (EXP_BY_CLASS[cls][e->level] <= ENT_EXP(e)) {
-    ENT_EXP(e) = EXP_BY_CLASS[cls][e->level] + 1;
+  if (expThresholds[cls][e->level] == 0) {
+    ENT_EXP(e) = expThresholds[cls][e->level - 1] + 1;
+  } else if (expThresholds[cls][e->level] <= ENT_EXP(e)) {
+    ENT_EXP(e) = expThresholds[cls][e->level] + 1;
     e->level++;
     hp = ovc15_rollLevelHitPoints(e);
     ENT_HP(e) += hp;

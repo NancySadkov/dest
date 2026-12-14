@@ -380,6 +380,7 @@
 /* 23b6:0020 -> unit_markVisibility */
 /* 23b6:0025 -> unit_defineRegionCommand */
 /* 23b6:002a -> unit_sightRadius */
+/* 23ba:0020 -> bldng_selectBuildingType */
 /* 23ba:0025 -> bldng_strangeChar */
 /* 23ba:002a -> bldng_randomStrangeChar */
 /* 23ba:002f -> bldng_getClass */

@@ -1103,7 +1103,7 @@ void init_carveRivers(void)
   unsigned char bendFlags[16] = { 0x03, 0x06, 0x00, 0x01, 0x05, 0x03, 0x01, 0x00,
                                   0x00, 0x02, 0x03, 0x05, 0x02, 0x00, 0x06, 0x03 };
   /* [dir][2]: the two corners on the side of a cell facing `dir` (bit 0 = +x, bit 1 = +y) */
-  unsigned char sideCorners[8] = { 0, 1, 1, 3, 3, 2, 2, 0 };
+  unsigned char sideCorners[8] = { 0, 1, 1, 2, 2, 3, 3, 0 };
   unsigned char level;
   unsigned char corner;
   unsigned char cornerB;

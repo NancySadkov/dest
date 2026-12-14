@@ -31,8 +31,6 @@
 #define MusDrivers          ((cte_t far * far *)&musDriver0Ofs)
 #define SfxDrivers          ((cte_t far * far *)&ibmsndComOfs)
 
-/* AudioSeg[id] (218e:0114): nonzero for a digitised sound, 0 for music. */
-#define AudioIsSample       AudioSeg
 #define AUDIO_FILES         0x8a
 
 /* A sound or music buffer: a 13-byte header in front of the data (see ovc11_audio.c). */

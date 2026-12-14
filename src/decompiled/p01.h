@@ -8,7 +8,7 @@ unsigned biosReadKey(void);
 char __cdecl16far biosKeyAvail(void);
 uint16_t __cdecl16far miceButtonsStates(void);
 void __cdecl16far blitRaw(uint16_t x1,uint16_t y1,uint16_t x2,uint16_t y2,uint16_t srcSeg,uint16_t dstSeg);
-void __cdecl16far lbm_combine_bitplanes(far_t src,far_t dst,uint16_t npixels,uint8_t nplanes,uint16_t plane_sz);
+void __cdecl16far lbm_combine_bitplanes(far_t src,far_t dst,uint16_t npixels,uint16_t nplanes,uint16_t plane_sz);
 uint32_t __cdecl16far be4(uint32_t be);
 uint16_t __cdecl16far be2(uint16_t w);
 char __cdecl16far driver_compute1(char cornerA,byte cornerB,char cornerC);

@@ -2,7 +2,7 @@
  * ovc11_audio.c - sound effects and music through the DIGPAK / MIDPAK drivers.
  * original: 3a5b:0000 - 3a5b:0c1f (13 functions)
  *
- * Every audio file of STRONG.DAT has a record in AudioHandles[id]; AudioSeg[id] (the word table
+ * Every audio file of STRONG.DAT has a record in AudioHandles[id]; AudioIsSample[id] (the word table
  * at 218e:0114) is nonzero for digitised sound effects and 0 for XMIDI music.  The sample that
  * is playing lives in DIGHandle, the music sequence in MUSHandle; both are private copies made
  * by stash_loadFromStrongDat and are given back by fmFreeAudio when memory runs out.
@@ -44,8 +44,6 @@ typedef struct digsnd {
 #define MusDrivers      ((cte_t far * far *)&musDriver0Ofs)
 #define SfxDrivers      ((cte_t far * far *)&ibmsndComOfs)
 
-/* AudioSeg[id]: nonzero for a digitised sound, 0 for music. */
-#define AudioIsSample   AudioSeg
 
 /* The sound setups that cannot play several sound kinds: samples are cut to SAMPLE_MAX_SB and
    the ambient (3) and background (4) sounds are skipped. */

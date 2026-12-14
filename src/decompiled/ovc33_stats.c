@@ -37,8 +37,6 @@
 #define G_KIND(g)       ((unsigned char)(g)->shortName[3]) /* +0x46: 0xff = not a class */
 #define G_BASE_AC(g)    ((g)->shortName[4])     /* +0x47: base armour class */
 
-/* expThresholds as one row of 37 level thresholds per class. */
-#define EXP_BY_CLASS    ((uint32_t (far *)[37])expThresholds)
 
 #define CUT(ofsWord)    (*(void far * far *)&(ofsWord))
 #define FONT(f)         FAR_T_AS(font_t, f)
@@ -418,10 +416,10 @@ void drawAgntStats(agnt_t far *agnt, unsigned char far *palette)
     blitLabel("Experience points", FONT(Font02), 0xDE, 0xE0);
     TextBlitY = 0x36;
     TextBlitX = 0x87;
-    if (EXP_BY_CLASS[G_KIND(agnt->gdata)][ENT_LEVEL(agnt->entity)] != 0) {
+    if (expThresholds[G_KIND(agnt->gdata)][ENT_LEVEL(agnt->entity)] != 0) {
       blitLabel(stsprintf(text, "%s/%s", stats_formatThousands(line, ENT_EXP(agnt->entity)),
                           stats_formatThousands(number,
-                              EXP_BY_CLASS[G_KIND(agnt->gdata)][ENT_LEVEL(agnt->entity)])),
+                              expThresholds[G_KIND(agnt->gdata)][ENT_LEVEL(agnt->entity)])),
                 FONT(Font02), 0xDE, 0xE0);
     } else {
       blitLabel(stsprintf(text, "%s", litoa10(line, ENT_EXP(agnt->entity))),
@@ -770,8 +768,8 @@ void stats_agentActionMenu(unsigned char agntIndex)
       if (kind == 0xFF) {
         kind = 0;
       }
-      if (EXP_BY_CLASS[kind][ENT_LEVEL(Agnts[agntIndex].entity)] != 0) {
-        ENT_EXP(Agnts[agntIndex].entity) = EXP_BY_CLASS[kind][ENT_LEVEL(Agnts[agntIndex].entity)];
+      if (expThresholds[kind][ENT_LEVEL(Agnts[agntIndex].entity)] != 0) {
+        ENT_EXP(Agnts[agntIndex].entity) = expThresholds[kind][ENT_LEVEL(Agnts[agntIndex].entity)];
         ovc41_checkLevelUp(&Agnts[agntIndex].entity->base);
       }
     }

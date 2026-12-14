@@ -127,7 +127,7 @@ void stshInit(void)
   int fd;
   long size;
 
-  _fmemset(StshHandles, 0xFF, sizeof(StshHandles));
+  _fmemset(StshHandles, -1, sizeof(StshHandles));
   _fmemset(StshBytes, 0, sizeof(StshBytes));
   for (i = 0; i < STSH_FILES; i++) {
     fd = open_wait_unlock_and_disk(StshNames[i]);

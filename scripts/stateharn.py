@@ -504,6 +504,21 @@ def exe_image_size(path):
     return cp * 512 - ((512 - cblp) if cblp else 0) - cparhdr * 16
 
 
+def _load_aliases():
+    out = {}
+    p = os.path.join(ROOT, "audit", "aliases.tsv")
+    if os.path.exists(p):
+        for line in io.open(p, encoding="latin-1"):
+            f = line.split()
+            if len(f) == 2 and not line.startswith("#") and f[1].count(":") == 1:
+                sg, of = (int(x, 16) for x in f[1].split(":"))
+                out[(sg, of)] = f[0]
+    return out
+
+
+ALIASES = _load_aliases()
+
+
 class Layout:
     def __init__(self, kind, exe, mapfile=None):
         self.kind = kind
@@ -545,9 +560,10 @@ class Layout:
     def _load_map(self, mapfile):
         text = io.open(mapfile, encoding="latin-1", errors="replace").read()
         stop = 0
-        for m in re.finditer(r"^\s*([0-9A-F]{5})H\s+([0-9A-F]{5})H\s+([0-9A-F]{5})H\s+(\S+)",
+        for m in re.finditer(r"^\s*([0-9A-F]{5})H\s+([0-9A-F]{5})H\s+([0-9A-F]{5})H\s+(\S+)[ \t]+(\S+)",
                              text, re.M):
-            stop = max(stop, int(m.group(2), 16) + 1)
+            if m.group(5) != ":OVY":           # overlay code is not part of the loaded image
+                stop = max(stop, int(m.group(2), 16) + 1)
         sect = text.split("Publics by Value")[-1] if "Publics by Value" in text else text
         for m in re.finditer(r"^\s*([0-9A-F]{4}):([0-9A-F]{4})\s+((?:Abs|idle)\s+)*(\S+)\s*$",
                              sect, re.M):
@@ -582,6 +598,9 @@ class Layout:
                 return None, None
             return a + (ofs - orig_anchor), "anchor:" + anchor
         n = row.name.upper()
+        al = ALIASES.get((row.seg, row.ofs))         # audit/aliases.tsv: our name for that address
+        if al and al.upper() in self.sym:
+            return self.sym[al.upper()], "alias"
         if (row.base or row.name).upper() in AMBIGUOUS:
             return None, None
         if n in self.sym:
@@ -978,6 +997,14 @@ class Snapshot:
         self.loadseg = run["loadseg"]
         self.base = self.loadseg * 16
         self.dgroup_seg = self.loadseg + layout.dgroup_para
+        self.stack = None                      # (linear start, size) from the EXE header's SS:SP
+        try:
+            import struct
+            hdr = open(run["exe"], "rb").read(0x1C)
+            ss, sp = struct.unpack_from("<HH", hdr, 0x0E)
+            self.stack = ((self.loadseg + ss) * 16, sp)
+        except (OSError, KeyError, struct.error):
+            pass
         self.heap = self._walk_heap()
         self.ovrbuf = self._take_overlay_buffer()
         self.dos = self._walk_dos()
@@ -1012,7 +1039,7 @@ class Snapshot:
         overlaid executable.  It is runtime state (which overlays happen to be resident), so it is
         taken out of the heap list: the block indices then line up with a non-overlaid rebuild."""
         for r in ROWS:
-            if r.name == "__ovrbuffer":
+            if r.name in ("__ovrbuffer", "_ovrbuffer"):
                 o, how = self.L.resolve(r)
                 break
         else:
@@ -1059,6 +1086,8 @@ class Snapshot:
             return "bios:%03x" % lin
         if lin >= 0xA0000:
             return "hw:%05x" % lin
+        if self.stack and self.stack[0] <= lin < self.stack[0] + self.stack[1]:
+            return "stack+%x" % (lin - self.stack[0])
         rel = lin - self.base
         if 0 <= rel < self.L.static_end:
             return self.L.symbolize(rel)
@@ -1089,6 +1118,8 @@ class Snapshot:
             return "LOADSEG"
         if s == self.psp:
             return "PSP"
+        if self.stack and s * 16 == self.stack[0]:
+            return "SS"
         if not self.psp <= s < 0xA000:
             return None
         n = self.norm_lin(s * 16)
@@ -1124,6 +1155,13 @@ class Snapshot:
             return None
         lin = self.base + o
         return self.mem[lin:lin + row.size]
+
+    def row_window(self, row, pad):
+        o, how = self.L.resolve(row)
+        if o is None or o < pad:
+            return None
+        lin = self.base + o
+        return self.mem[lin - pad:lin + row.size + pad]
 
     def row_lin(self, name):
         for r in ROWS:
@@ -1275,6 +1313,7 @@ def compare(da, db, out=None, max_list=40):
     first = {c: None for c in cats}
     counts = {c: [] for c in cats}                 # per sample: diverging items
     details = {c: [] for c in cats}                # every divergence at the first diverging sample
+    everything = []                                # every divergence at every sample (all.txt)
     unmatched = {}
     for r in ROWS:
         if la.resolve(r)[0] is None or lb.resolve(r)[0] is None:
@@ -1287,6 +1326,7 @@ def compare(da, db, out=None, max_list=40):
             if first[c] is None:
                 first[c] = dv
             details[c].append(dv)
+        everything.append(dv)
         cur[c] += 1
 
     for k in range(n):
@@ -1307,6 +1347,19 @@ def compare(da, db, out=None, max_list=40):
                     if nm.startswith("heap[") and nm.split("+")[0] not in owners:
                         owners[nm.split("+")[0]] = (r.name if o == 0 else "%s+%d" % (r.name, o), r.cat)
             i = first_diff(a, b, sa, sb)
+            if i is not None:
+                # a far pointer may straddle this row and its neighbours (rows follow symbol
+                # labels, not types): retry with 3 bytes of context on each side
+                wa, wb = sa.row_window(r, 3), sb.row_window(r, 3)
+                if wa is not None and wb is not None:
+                    j = first_diff(wa, wb, sa, sb)
+                    while j is not None and not (3 <= j < 3 + r.size):
+                        if j >= 3 + r.size:
+                            j = None
+                            break
+                        nj = first_diff(wa[j + 1:], wb[j + 1:], sa, sb)
+                        j = None if nj is None else j + 1 + nj
+                    i = None if j is None else j - 3
             if i is not None:
                 w = 4 if r.size >= 4 and r.kind in ("farptr", "table") else min(r.size, 2) if r.size <= 2 else 1
                 s0 = i - i % w if w > 1 else i
@@ -1456,6 +1509,10 @@ def compare(da, db, out=None, max_list=40):
     if out:
         os.makedirs(out, exist_ok=True)
         io.open(os.path.join(out, "report.txt"), "w", encoding="utf-8").write(text + "\n")
+        with io.open(os.path.join(out, "all.txt"), "w", encoding="utf-8") as f:
+            for dv in everything:
+                f.write("%-7s %d %-8s %s %s | A %s | B %s | %s\n"
+                        % (dv.cat, dv.k, dv.label, dv.item, dv.field, dv.a, dv.b, dv.extra))
         json.dump({"verdict": verdict, "samples": n, "counts": counts,
                    "first": {c: (first[c].json() if first[c] else None) for c in cats},
                    "details": {c: [d.json() for d in details[c]] for c in cats}},

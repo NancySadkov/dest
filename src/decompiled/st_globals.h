@@ -9,41 +9,41 @@
 #endif
 
 extern dos_psp_t _pspseg;
-extern uint16_t DGROUP_at__at_;
 extern uint8_t far GfxRndBytes[256];   /* 1529:0000, own far segment */
-extern uint16_t far far mapSquareSide[432];
-extern uint16_t far far mapSquareColumn[432];
-extern uint16_t far far mapSquareRightX[432];
-extern uint16_t far far mapSquareLeftX[432];
-extern uint16_t far far mapSquareBottomY[432];
-extern uint16_t far far mapSquareTopY[432];
-extern uint16_t far far columnIsLand[211];
-extern int16_t far far columnSlope[211];
-extern uint16_t far far columnScreenY[211];
+extern uint16_t far mapSquareSide[432];
+extern uint16_t far mapSquareColumn[432];
+extern uint16_t far mapSquareRightX[432];
+extern uint16_t far mapSquareLeftX[432];
+extern uint16_t far mapSquareBottomY[432];
+extern uint16_t far mapSquareTopY[432];
+extern uint16_t far columnIsLand[211];
+extern int16_t far columnSlope[211];
+extern uint16_t far columnScreenY[211];
 extern cte_t far * far AudioHandles[140];
-extern agnt_t far far Agnts[24];
-extern uint8_t far far AgntArrayB[10][0x69];
-extern uint8_t far far AgntArrayA[10][0x69];
-extern squarerec_t far far SquareRecs[300];
-extern anm_t far far ProjectileAnms[9];
-extern bldtp_t far far BuildingTypes[248];
-extern agntG_t far far AgntGs[42];
-extern uint8_t far far BldFlags[744];
-extern far_t far far BldGfxRuin[744];
-extern far_t far far BldGfxNormal[744];
+extern agnt_t far Agnts[24];
+extern uint8_t far AgntArrayB[10][0x69];
+extern uint8_t far AgntArrayA[10][0x69];
+extern squarerec_t far SquareRecs[300];
+extern anm_t far ProjectileAnms[9];
+extern bldtp_t far BuildingTypes[248];
+extern agntG_t far AgntGs[42];
+extern uint8_t far BldFlags[744];
+extern far_t far BldGfxRuin[744];
+extern far_t far BldGfxNormal[744];
 extern char * far StshNames[544];
-extern uint8_t far far StshBytes[544];
-extern uint32_t far far StshSizes[544];
-extern long far far StshPtrs[544];
-extern int far far StshHandles[544];
+extern uint8_t far StshBytes[544];
+extern uint32_t far StshSizes[544];
+extern long far StshPtrs[544];
+extern long far StshUnused[544];   /* 1ef4:1ba0, never used */
+extern int far StshHandles[544];
 extern char_sheet_t far * far GLeaderSheets[80];
-extern uint16_t far far AudioFileIds[138];   /* 218e:0000, the audio index list */
-extern int16_t far far AudioSeg[276];   /* 138 records x {offset, segment} words */
-extern uint32_t far far expThresholds[240];
+extern uint16_t far AudioFileIds[138];   /* 218e:0000, the audio index list */
+extern int16_t far AudioIsSample[142];   /* 218e:0114, 1 = digitised sound, 0 = music */
+extern uint32_t far expThresholds[7][37];   /* 21b1:0000, [class][level - 1] */
 extern grec_t far GRecords[0x32];
 extern spell_t far Spells[15];   /* 222b:0000, the battle spells */
-extern uint8_t far far MiceSaveAreaVar[289];
-extern uint8_t far far miceTileTail[15];
+extern uint8_t far MiceSaveAreaVar[289];
+extern uint8_t far miceTileTail[15];
 extern uint8_t DGFAR bigcompFrame;
 extern uint8_t DGFAR TextBlitFlag;
 extern int MenuRowY[5];
@@ -81,9 +81,7 @@ extern far_t DGFAR CrossBlitPtr;
 extern bool DGFAR DebugVerbose;
 extern uint8_t DGFAR GPaused;
 extern bool DGFAR GDebug;
-extern uint16_t DGFAR __ovrbuffer;
-extern uint16_t DGFAR __stklen;
-extern uint8_t __stklenPad;
+extern uint8_t pad_043f;
 extern uint16_t lineMaskTable[16];
 
 extern brect_t DGFAR BlitRects[5];
@@ -146,7 +144,7 @@ extern uint16_t DGFAR audioSaveCut2Ofs;
 extern uint16_t DGFAR audioSaveCut2Seg;
 extern bool DGFAR AgntFlag2;
 extern brect_t mouseSaveRect4;
-extern uint16_t BattleDelay;
+extern int16_t BattleDelay;
 extern uint8_t DGFAR GMenuFlag;
 extern uint8_t noAnimBlit;
 extern uint8_t flashPaletteEf[18];

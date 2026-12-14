@@ -106,8 +106,6 @@
 
 #define STAT_WISDOM     2
 
-/* expThresholds as one row of 37 level thresholds per class. */
-#define EXP_BY_CLASS    ((uint32_t (far *)[37])expThresholds)
 
 #define SPRITE_SET(a)   ((spr_t far *)(a)->frames)
 #define ANM_CAST        3               /* the sprite set's casting animations */
@@ -1018,7 +1016,7 @@ char ovc27_drainLevels(agnt_t far *e, unsigned char levels)
   if (saveClass == NO_SAVE_CLASS) {
     saveClass = 0;
   }
-  ENT_EXP(e) = EXP_BY_CLASS[saveClass][e->level - 1];
+  ENT_EXP(e) = expThresholds[saveClass][e->level - 1];
   return drained;
 }
 

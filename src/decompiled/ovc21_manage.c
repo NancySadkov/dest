@@ -49,8 +49,6 @@
 #define VICTORY_TEXTS   AlignmentVictories
 #define TITLE_NAMES     ((char far * (far *)[2])GPlayerTitles)
 #define STRUCTURE_NAME(i) (GStructures[i].name)
-/* expThresholds as one row of 37 level thresholds per class. */
-#define EXP_BY_CLASS    ((uint32_t (far *)[37])expThresholds)
 #define TIMER_SEED      (*(unsigned long far *)&TimerSeed)
 #define BIOS_TICKS      (**(unsigned long far * far *)&BDA_DailyTimeCounter)
 /* GPopulationLo/Hi hold one long: the common fund shown on the stat panel. */
@@ -709,7 +707,7 @@ reroll:
   sheet->cls = choice - 1;
   sheet->classStr = manage_classUnitType(sheet->cls);
   sheet->charLevel = 6;
-  sheet->experience = EXP_BY_CLASS[sheet->cls][sheet->charLevel - 1];
+  sheet->experience = expThresholds[sheet->cls][sheet->charLevel - 1];
   sheet->statMask |= SHEET_LEVEL;
   sheet->statMask |= SHEET_CLASS;
   switch (Difficulty) {

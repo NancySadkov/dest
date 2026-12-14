@@ -11,8 +11,6 @@
 #define ENT_PARTY(e)    AGNT_FIELD(e, entity, 3)    /* +0x1a: owning leader, NO_PARTY if none */
 #define ENT_EXP(e)      (*(long far *)&(e)->health) /* +0x10: experience */
 
-/* expThresholds as one row of 37 level thresholds per class. */
-#define EXP_BY_CLASS    ((uint32_t (far *)[37])expThresholds)
 
 #define NO_PARTY        0xff
 #define FIRST_BUILDING  0xf8        /* GUnits[] below this index are not buildings */
@@ -615,10 +613,10 @@ unsigned long ovc22_expPerTick(entity_t far *entity)
   if (cls == 0xff) {
     cls = 0;
   }
-  while (EXP_BY_CLASS[cls][level] == 0 && level > 0) {
+  while (expThresholds[cls][level] == 0 && level > 0) {
     level--;
   }
-  return EXP_BY_CLASS[cls][level] / 30;
+  return expThresholds[cls][level] / 30;
 }
 
 

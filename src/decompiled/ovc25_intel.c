@@ -274,7 +274,7 @@ void ovc25_runLeaderAi(void)
   int scoutX;
   int scoutY;
   int leader;
-  unsigned i;
+  int i;
   unsigned nearestDist;
   unsigned leaderDist;
   unsigned column;
