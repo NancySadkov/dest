@@ -104,8 +104,8 @@ extern uint8_t CopyProtectionDone;
 extern uint8_t CpPages[25];
 extern uint8_t CpLines[25];
 extern char far * CPKeys[25];
-extern char GSaveFileName[];
-extern char GCfgFileName[];
+extern uint8_t GSaveFileName[12];
+extern uint8_t GCfgFileName[11];
 
 extern uint8_t DGFAR bandOrigin[10];
 extern uint8_t bandShadeTable[10];
@@ -208,8 +208,8 @@ extern uint8_t classStatTable2[3];
 extern far_t GAlignmentString;
 extern char far *AlignmentGoals[3];
 extern char far * AlignmentVictories[5];
-extern char s_has_destroyed_all_enemies_and_ha_2410_4f1d[69];  /* AlignmentVictories[1] */
-extern char s_has_destroyed_all_enemies__congr_2410_4f62[45];  /* AlignmentVictories[2] */
+extern uint8_t s_has_destroyed_all_enemies_and_ha_2410_4f1d[69];  /* AlignmentVictories[1] */
+extern uint8_t s_has_destroyed_all_enemies__congr_2410_4f62[45];  /* AlignmentVictories[2] */
 extern uint8_t classLimitTable[7];
 extern DW DGFAR TimerSeed;
 extern char far *GKeepDiscardStrings[4];
@@ -262,13 +262,13 @@ extern char DGFAR HeapReady;
 extern char far * GDoneStrPtr;
 extern char s__2410_62db[2];
 extern uint8_t DGFAR mapDirty;
-extern char s_Define_region_to_command__s_loya_2410_648f[];
-extern char s__d__s_s_loyal_to__s_found__Left_c_2410_64b8[];
-extern char s_Priorities_adjusted_for__d__s_s__2410_6522[];
-extern char s__d__s_s_unassigned__2410_6543[];
-extern char s__d__s_s_readied__2410_6557[];
-extern char s__d__s_s_homed__2410_6568[];
-extern char s_Region_selection_aborted__2410_6577[];
+extern uint8_t s_Define_region_to_command__s_loya_2410_648f[41];
+extern uint8_t s__d__s_s_loyal_to__s_found__Left_c_2410_64b8[106];
+extern uint8_t s_Priorities_adjusted_for__d__s_s__2410_6522[33];
+extern uint8_t s__d__s_s_unassigned__2410_6543[20];
+extern uint8_t s__d__s_s_readied__2410_6557[17];
+extern uint8_t s__d__s_s_homed__2410_6568[15];
+extern uint8_t s_Region_selection_aborted__2410_6577[27];
 extern uint16_t strangeTableData[55];
 extern uint8_t s_strangeTableTail[1];
 extern char far * GStrangeTable[98];

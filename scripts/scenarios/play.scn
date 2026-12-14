@@ -2,7 +2,7 @@
 # leave the demo, New Game, copy protection prompt, world choice, Begin Play, then leader
 # selection, scrolling, mouse clicks on the control panel and the map, and passing time.
 # In the game every sample is taken at an exact game event (the main loop asking for input, or
-# a turn starting), never at a tick count.
+# a turn ending), never at a tick count.
 set cycles 20000
 set tick0 0x10000
 set timeseed 0x12345
@@ -48,7 +48,8 @@ key down
 keyread
 key enter                # Begin Play
 call draw_waitForInput 1 2000
-tickjump 2000            # restart the game's tick pacing in step (see stateharn.py)
+clock stop               # from here on time moves only by tickjump (see stateharn.py)
+tickjump 2000
 sample begin
 key enter                # next leader
 call draw_waitForInput 1 600
@@ -60,29 +61,38 @@ call draw_waitForInput 1 600
 key right
 call draw_waitForInput 1 600
 sample scrolled
-key space                # pass time
-call attact_startTurn 1 600
+key space                # pass time: the turn is over when it stamps GDailyTimeCounter
+onwrite GDailyTimeCounter 1 900
 sample turn1
 key space
-call attact_startTurn 1 600
+onwrite GDailyTimeCounter 1 900
+tickjump 6
 key space
-call attact_startTurn 1 600
+onwrite GDailyTimeCounter 1 900
+tickjump 6
 sample turn3
 click 262 62             # control triangle: recruit / train / build balance
 ticks 12
+tickjump 5
 click 120 110            # the map
 ticks 12
+tickjump 5
 key tab
 call draw_waitForInput 1 600
 sample clicked
 key space
-call attact_startTurn 1 600
+onwrite GDailyTimeCounter 1 900
+tickjump 6
 key space
-call attact_startTurn 1 600
+onwrite GDailyTimeCounter 1 900
+tickjump 6
 key space
-call attact_startTurn 1 600
+onwrite GDailyTimeCounter 1 900
+tickjump 6
 key space
-call attact_startTurn 1 600
+onwrite GDailyTimeCounter 1 900
+tickjump 6
 key space
-call attact_startTurn 1 600
+onwrite GDailyTimeCounter 1 900
+tickjump 6
 sample turn8

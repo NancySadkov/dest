@@ -1,0 +1,227 @@
+# A longer game on "World 1": map view, a leader's recruit / train / build orders, 40 turns of
+# passing time, then the main menu and Save Game.  The save file the game writes is compared
+# like the rest of the state (files on the drive at the end of the run).
+set cycles 20000
+set tick0 0x10000
+set timeseed 0x12345
+set iotrace 1
+
+ticks 20
+key enter                # use the previous configuration
+keyread
+until GGameState == 8 4000
+call ovc49_stepAgents 1 2000
+key esc                  # cancel the demo: main menu
+keyread
+ticks 200
+sample menu
+key enter                # New Game
+keyread
+ticks 30
+key enter                # "Game not saved: are you sure?" Yes
+keyread
+ticks 30
+sample protect
+key enter                # copy protection: the offered letter is accepted
+keyread
+ticks 30
+sample worlds
+key down
+keyread
+key enter                # World 1
+keyread
+ticks 40
+sample hostility
+key down
+keyread
+key down
+keyread
+key enter                # Hostile
+keyread
+ticks 300
+sample loaded
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key enter                # Begin Play
+call draw_waitForInput 1 2000
+tickjump 2000            # restart the game's tick pacing in step (see stateharn.py)
+sample begin
+key v                    # overhead map in the main view
+call draw_waitForInput 1 600
+sample mapview
+key v
+call draw_waitForInput 1 600
+clock stop               # from here on time moves only by tickjump (the view change above waits on the clock)
+key enter                # first leader
+call draw_waitForInput 1 600
+key t
+call draw_waitForInput 1 600
+key t
+call draw_waitForInput 1 600
+key t
+call draw_waitForInput 1 600
+key r
+call draw_waitForInput 1 600
+key r
+call draw_waitForInput 1 600
+key b
+call draw_waitForInput 1 600
+key c
+call draw_waitForInput 1 600
+key l
+call draw_waitForInput 1 600
+sample orders
+key space
+onwrite GDailyTimeCounter 1 900
+tickjump 6
+key space
+onwrite GDailyTimeCounter 1 900
+tickjump 6
+key space
+onwrite GDailyTimeCounter 1 900
+tickjump 6
+key space
+onwrite GDailyTimeCounter 1 900
+tickjump 6
+key space
+onwrite GDailyTimeCounter 1 900
+tickjump 6
+key space
+onwrite GDailyTimeCounter 1 900
+tickjump 6
+key space
+onwrite GDailyTimeCounter 1 900
+tickjump 6
+key space
+onwrite GDailyTimeCounter 1 900
+tickjump 6
+key space
+onwrite GDailyTimeCounter 1 900
+tickjump 6
+key space
+onwrite GDailyTimeCounter 1 900
+tickjump 6
+sample turn10
+key space
+onwrite GDailyTimeCounter 1 900
+tickjump 6
+key space
+onwrite GDailyTimeCounter 1 900
+tickjump 6
+key space
+onwrite GDailyTimeCounter 1 900
+tickjump 6
+key space
+onwrite GDailyTimeCounter 1 900
+tickjump 6
+key space
+onwrite GDailyTimeCounter 1 900
+tickjump 6
+key space
+onwrite GDailyTimeCounter 1 900
+tickjump 6
+key space
+onwrite GDailyTimeCounter 1 900
+tickjump 6
+key space
+onwrite GDailyTimeCounter 1 900
+tickjump 6
+key space
+onwrite GDailyTimeCounter 1 900
+tickjump 6
+key space
+onwrite GDailyTimeCounter 1 900
+tickjump 6
+sample turn20
+key space
+onwrite GDailyTimeCounter 1 900
+tickjump 6
+key space
+onwrite GDailyTimeCounter 1 900
+tickjump 6
+key space
+onwrite GDailyTimeCounter 1 900
+tickjump 6
+key space
+onwrite GDailyTimeCounter 1 900
+tickjump 6
+key space
+onwrite GDailyTimeCounter 1 900
+tickjump 6
+key space
+onwrite GDailyTimeCounter 1 900
+tickjump 6
+key space
+onwrite GDailyTimeCounter 1 900
+tickjump 6
+key space
+onwrite GDailyTimeCounter 1 900
+tickjump 6
+key space
+onwrite GDailyTimeCounter 1 900
+tickjump 6
+key space
+onwrite GDailyTimeCounter 1 900
+tickjump 6
+sample turn30
+key space
+onwrite GDailyTimeCounter 1 900
+tickjump 6
+key space
+onwrite GDailyTimeCounter 1 900
+tickjump 6
+key space
+onwrite GDailyTimeCounter 1 900
+tickjump 6
+key space
+onwrite GDailyTimeCounter 1 900
+tickjump 6
+key space
+onwrite GDailyTimeCounter 1 900
+tickjump 6
+key space
+onwrite GDailyTimeCounter 1 900
+tickjump 6
+key space
+onwrite GDailyTimeCounter 1 900
+tickjump 6
+key space
+onwrite GDailyTimeCounter 1 900
+tickjump 6
+key space
+onwrite GDailyTimeCounter 1 900
+tickjump 6
+key space
+onwrite GDailyTimeCounter 1 900
+tickjump 6
+sample turn40
+clock run
+key esc                  # main menu
+keyread
+ticks 40
+key down
+keyread
+key enter                # Save Game
+keyread
+ticks 40
+sample save1
+key enter
+keyread
+ticks 60
+sample save2
+key enter
+keyread
+ticks 80
+sample save3

@@ -468,8 +468,14 @@ char far *CPKeys[25] = { (char far *)(dgroupStrings_05C7 + 0x32),
     (char far *)(dgroupStrings_05C7 + 0xbb), (char far *)(dgroupStrings_05C7 + 0xc3),
     (char far *)(dgroupStrings_05C7 + 0xc9), (char far *)(dgroupStrings_05C7 + 0xce),
     (char far *)(dgroupStrings_05C7 + 0xd6), (char far *)(dgroupStrings_05C7 + 0xdd) };
-char GSaveFileName[] = "strong.sav\\";
-char GCfgFileName[] = "%sgame.cfg";
+/* "strong.sav\\" */
+uint8_t GSaveFileName[12] = {
+    0x73, 0x74, 0x72, 0x6F, 0x6E, 0x67, 0x2E, 0x73, 0x61, 0x76, 0x5C, 0x00,
+};
+/* "%sgame.cfg" */
+uint8_t GCfgFileName[11] = {
+    0x25, 0x73, 0x67, 0x61, 0x6D, 0x65, 0x2E, 0x63, 0x66, 0x67, 0x00,
+};
 /* 05c7..0728: the CPKeys/menu string block.  Its far pointers (CPKeys above) name
    0x05f9, 0x0600, ...; the block also carries "debug", "grab", the two MAXSQUARE
    messages, "Stronghold copy protection.", "Turn to page #%d of the manual." and a

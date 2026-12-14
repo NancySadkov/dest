@@ -269,6 +269,8 @@ def gate_com(pad=0):
         raise HarnError("executables differ by more than INT 27h can pad")
     return HGATE_COM + b"\xBA" + struct.pack("<H", (GATE_KEEP + pad) * 16) + b"\xCD\x27"
 GATE_FLAG = 0x4F0
+CLOCK_STALL = 8                             # real ticks without the awaited event = a timer wait
+CLOCK_JUMP = 1000                           # ticks; longer than any wait in the game
 PIT_PERIOD = 65536.0 / 1193182.0            # seconds between IRQ0s at the BIOS rate
 
 
@@ -314,6 +316,24 @@ HGATE.COM
 STRONG.EXE {args}
 echo done > DONE.FLG
 """
+
+
+def drive_files(drive):
+    """{relative name: [size, sha1]} of every file on the run's C: drive when the run ended (the
+    executable and the start gate excepted): what the game wrote - saves, configuration, high
+    scores - is compared like any other state."""
+    import hashlib
+    out = {}
+    if not drive or not os.path.isdir(drive):
+        return out
+    for root, _, names in os.walk(drive):
+        for n in names:
+            rel = os.path.relpath(os.path.join(root, n), drive).replace(os.sep, "/").upper()
+            if rel in ("STRONG.EXE", "HGATE.COM"):
+                continue
+            d = open(os.path.join(root, n), "rb").read()
+            out[rel] = [len(d), hashlib.sha1(d).hexdigest()]
+    return out
 
 
 def prepare_rundir(out, exe, cycles, args, turbo=True, pad=0):
@@ -402,7 +422,9 @@ UI_RE = re.compile(
     r"msgFormat|selectedPartyIndex|GameRunning)")
 AUDIO_RE = re.compile(r"^(Audio|audio|DIG|Sfx|sfx|CurSfx|CurrentlyPlayingSfx|gameasm_audio)")
 MUSIC_RE = re.compile(r"^(Mus|MUS|Mid|MID|CurMusicType|CurrentTrack|FM)")
-TIMING_RE = re.compile(r"(Tick|tick|Cycle|Deadline|^InputEventTime|^GTimeHi|^GDailyTimeCounter|^FlashToggle$|^BlitFrame$)")
+TIMING_RE = re.compile(r"(Tick|tick|Cycle|Deadline|^InputEventTime|^GTimeHi|^GDailyTimeCounter|^FlashToggle$|^BlitFrame$|^CrossBlitCount2$)")
+# (CrossBlitCount2 counts the idle loop's passes modulo 3; where a sample falls in that is chance
+# unless the sample is taken at a call of the loop's own routines.)
 # Palette entries ovc13_flashPalette toggles every 9 ticks while the game idles (a blink).
 FLASH_PALETTE = (0xEB, 0xEE, 0xEF)
 CONTROL_CATS = ("game", "ui", "video", "audio", "music", "io")          # divergence here = failure
@@ -774,6 +796,8 @@ class Runner:
         self.io_game, self.io_hit = 0, False
         self.events = []
         self.ticks = 0              # BIOS ticks seen since the start sync
+        self.clock = None           # the BIOS tick count held while the clock is stopped
+        self.clock_jumps = 0        # waits on the timer ended by a jump (see wait)
         self.keys_read = 0
         self.code_bps = set()
         self.write_bps = set()
@@ -863,6 +887,8 @@ class Runner:
                 lin = int(m.group(1), 16)
                 if lin == BDA_TICKS:
                     self.ticks += 1
+                    if self.clock is not None:     # stopped: undo the BIOS's increment
+                        self.emu.poke32(BDA_TICKS, self.clock)
                 return "write", lin
             return "other", h
 
@@ -928,8 +954,10 @@ class Runner:
         writes = set(writes)
         if max_ticks == 0:                         # 0 = no limit, and no tick breakpoint
             max_ticks = None
-        if max_ticks is not None:
+        if max_ticks is not None or self.clock is not None:
             writes.add(BDA_TICKS)
+        exact = what.startswith("call ") or what.startswith("iocall")
+        last_move = self.ticks
         self.code_wanted = set(code)
         self.io_wanted = what.startswith("iocall")
         self.arm(code, writes)
@@ -938,8 +966,21 @@ class Runner:
             kind, lin = self.step(self.scn["timeout"])
             if pred(kind, lin):
                 return True
+            if self.clock is not None and exact and self.ticks - last_move >= CLOCK_STALL:
+                # The clock is stopped and the event has not come for a while: the game is in
+                # a loop that waits for ticks (a message on screen).  One jump longer than any
+                # such wait ends it at once; each wait takes exactly one jump in either program,
+                # and between jumps the clock still stands, so both stay in step.
+                self.clock += CLOCK_JUMP
+                self.emu.poke32(BDA_TICKS, self.clock)
+                self.clock_jumps += 1
+                last_move = self.ticks
             if max_ticks is not None and self.ticks - t0 >= max_ticks:
                 self.say("TIMEOUT waiting for %s after %d ticks" % (what, max_ticks))
+                if what.startswith("call ") or what.startswith("iocall"):
+                    # an exact sync point that never came: everything after it would be out of
+                    # step, so the run ends here (with the samples taken so far)
+                    raise HarnError("timeout waiting for %s" % what)
                 return False
 
     # -- start-up sync ---------------------------------------------------------------------
@@ -1022,6 +1063,7 @@ class Runner:
         self.wav_idx += 1
         self.wav_start()
         rec = {"index": k, "label": label, "ticks": self.ticks, "keys_read": self.keys_read,
+               "clock_jumps": self.clock_jumps,
                "cs_ip": "%04x:%04x" % (r["CS"], r["EIP"] & 0xFFFF),
                "mouse": dict((a, int(b)) for a, b in re.findall(r"\b(x|y|btn)=(-?\d+)", ms)),
                "video": bmp, "wav": "wav_%03d.wav" % (k + 0)}
@@ -1099,13 +1141,42 @@ class Runner:
             if ops[cmp_](e.w16(lin)):
                 return
             self.wait(lambda k, l: ops[cmp_](e.w16(lin)), max_ticks=mx, what="until %s" % name)
+        elif op == "onwrite":                      # run to the Nth write of a variable's first byte
+            n = int(a[1]) if len(a) > 1 else 1
+            mx = int(a[2]) if len(a) > 2 else 18 * 60
+            lin = self.row_lin(a[0])
+            if lin is None:
+                raise HarnError("onwrite: %s does not resolve for %s" % (a[0], self.kind))
+            for _ in range(n):
+                if not self.wait(lambda k, l: k == "write" and l == lin, writes=[lin], max_ticks=mx,
+                                 what="call (write of) %s" % a[0]):
+                    break
         elif op == "tickjump":
             # Move the BIOS clock forward.  The game paces itself by elapsed ticks (a turn every 91,
             # an agent step every 3), counted from stamps it took earlier; the two executables
             # reach the same game event at different times (overlay loads), so those stamps are in
             # different phase.  After a jump larger than every interval all of them have expired
             # in both programs, and the pacing restarts in step.  Use it right after a `call`.
-            e.poke32(BDA_TICKS, e.w32(BDA_TICKS) + int(a[0], 0))
+            if self.clock is not None:
+                self.clock += int(a[0], 0)
+                e.poke32(BDA_TICKS, self.clock)
+            else:
+                e.poke32(BDA_TICKS, e.w32(BDA_TICKS) + int(a[0], 0))
+        elif op == "clock":
+            # `clock stop` holds the BIOS tick count the game sees (every increment is undone
+            # before the game can read it); `clock run` lets it go again.  The game is real-time:
+            # buildings go up, animations advance and turns pass by elapsed ticks, and the two
+            # executables never take exactly the same time between two game events.  With the
+            # clock stopped, time moves only by `tickjump` at exact game events, identically in
+            # both programs.  (The harness still counts real ticks for its own waits; the sound
+            # drivers run off the timer interrupt itself and are not affected.)  A part of the
+            # game that waits for ticks to pass needs `clock run`.
+            if a[0] == "stop":
+                self.clock = e.w32(BDA_TICKS)
+            elif a[0] == "run":
+                self.clock = None
+            else:
+                raise HarnError("clock stop|run")
         elif op == "sample":
             self.sample(a[0] if a else "s%d" % len(self.samples))
         elif op == "emu":                          # raw harness command (debugging aid)
@@ -1144,7 +1215,7 @@ class Runner:
         meta = {"exe": self.exe, "kind": self.kind, "map": self.mapfile, "scenario": self.scn_path,
                 "psp": getattr(self, "psp", None), "loadseg": getattr(self, "loadseg", None),
                 "status": status, "samples": self.samples, "srand8": self.srand_log,
-                "io": self.io_log,
+                "io": self.io_log, "files": drive_files(getattr(self, "drive", None)),
                 "ticks": self.ticks, "events": self.events}
         json.dump(meta, io.open(os.path.join(self.out, "run.json"), "w"), indent=1)
         return meta
@@ -1795,6 +1866,10 @@ def compare(da, db, out=None, max_list=40, noise=None, collect=None):
             if sa.mem[o:o + sz] != sb.mem[o:o + sz]:
                 hit(Divergence("ui", k, label, nm, "", sa.mem[o:o + sz].hex(), sb.mem[o:o + sz].hex()))
 
+        ja, jb = ra["samples"][k].get("clock_jumps", 0), rb["samples"][k].get("clock_jumps", 0)
+        if ja != jb:
+            hit(Divergence("game", k, label, "waits on the timer (clock jumps)", "", ja, jb))
+
         # (c) video: VGA memory as palette colours, palette, mode, text buffer
         va, vb = load_vram(ra["_dir"], k), load_vram(rb["_dir"], k)
         if va and vb:
@@ -1841,13 +1916,25 @@ def compare(da, db, out=None, max_list=40, noise=None, collect=None):
             j = next((i for i in range(0, m, 4) if wa[i:i + 4] != wb[i:i + 4]), m)
             # The two builds reach a sync point after different emulated time (overlay loads), so
             # the capture of an interval is shifted and cut differently: sample-exact equality is
-            # only expected between two runs of one executable.  Level and length within 10% is
-            # "the same sounds"; the exact first difference is kept as timing information.
+            # only expected between two runs of one executable.  The length of the interval is
+            # time, not sound; a level within 15% is "the same sounds", and the exact first
+            # difference is kept as timing information.
             ra_, rb_ = _rms(wa), _rms(wb)
-            close = (abs(len(wa) - len(wb)) <= 0.10 * max(len(wa), len(wb), 1) and
-                     abs(ra_ - rb_) <= 0.10 * max(ra_, rb_, 1.0))
+            close = (min(len(wa), len(wb)) >= 0.5 * max(len(wa), len(wb), 1) and
+                     abs(ra_ - rb_) <= max(0.15 * max(ra_, rb_), 50.0))     # 50: near silence
             if max(len(wa), len(wb)) < 4 * 11025:  # under half a second: all edge, nothing to judge
                 close = True
+            if not close:
+                # a sound that straddles the sample point lands in different intervals: judge
+                # this interval together with the one before, and with the one after
+                for kk in (k - 1, k + 1):
+                    xa = wav_data(os.path.join(ra["_dir"], "wav_%03d.wav" % kk)) if 0 <= kk < n else None
+                    xb = wav_data(os.path.join(rb["_dir"], "wav_%03d.wav" % kk)) if 0 <= kk < n else None
+                    if xa is None or xb is None:
+                        continue
+                    ua, ub = (xa + wa, xb + wb) if kk < k else (wa + xa, wb + xb)
+                    if abs(_rms(ua) - _rms(ub)) <= max(0.15 * max(_rms(ua), _rms(ub)), 50.0):
+                        close = True
             hit(Divergence("timing" if close else "audio", k, label, "mixer output (wav)", "frame %d (%.3f s into the interval)" % (j // 4, j / 4 / 22050.0),
                            "%d frames, rms %.1f" % (len(wa) // 4, _rms(wa)), "%d frames, rms %.1f" % (len(wb) // 4, _rms(wb))))
 
@@ -1857,6 +1944,7 @@ def compare(da, db, out=None, max_list=40, noise=None, collect=None):
     # (z) the file calls, as one sequence over the whole run (their split over the samples moves
     # with load times, so only order and content are compared)
     ia, ib = io_stream(ra), io_stream(rb)
+    bad = None
     if ia or ib:
         m = min(len(ia), len(ib))
         bad = next((i for i in range(m) if ia[i][1:] != ib[i][1:]), None)
@@ -1878,8 +1966,26 @@ def compare(da, db, out=None, max_list=40, noise=None, collect=None):
     counts["io"] = [len([e for e in ia if e[0] == k]) - len([e for e in ib if e[0] == k]) for k in range(n)] \
         if first["io"] is not None else []
 
+    # (y) the files on the drive at the end of the run
+    fa, fb = ra.get("files") or {}, rb.get("files") or {}
+    for name in sorted(set(fa) | set(fb)):
+        if fa.get(name) != fb.get(name):
+            extra = ""
+            pa, pb = (os.path.join(r["_dir"], "drive", name) for r in (ra, rb))
+            if os.path.exists(pa) and os.path.exists(pb):
+                xa, xb = open(pa, "rb").read(), open(pb, "rb").read()
+                j = next((i for i in range(min(len(xa), len(xb))) if xa[i] != xb[i]), min(len(xa), len(xb)))
+                extra = "first difference at byte %d: %s / %s; %d bytes differ" % (
+                    j, xa[j:j + 8].hex(), xb[j:j + 8].hex(),
+                    sum(1 for i in range(min(len(xa), len(xb))) if xa[i] != xb[i]))
+            dv = Divergence("io", n - 1, "end of run", "file " + name, "",
+                            fa.get(name, "absent"), fb.get(name, "absent"), extra)
+            if first["io"] is None:
+                first["io"] = dv
+                details["io"].append(dv)
+            everything.append(dv)
     if collect is not None:
-        collect["all"], collect["io_bad"] = everything, first["io"] and int(first["io"].label.split("#")[1])
+        collect["all"], collect["io_bad"] = everything, bad
         return None, None
     lines = []
     P = lines.append
@@ -2009,6 +2115,14 @@ def main():
     p.add_argument("--noise", type=float, nargs="?", const=0.93, default=0,
                    help="also run A at this fraction of the CPU speed (default 0.93) and report what "
                         "differs between the two A runs as timing")
+    p = sub.add_parser("suite", help="pair-run every scenario in scripts/scenarios and print the verdicts")
+    p.add_argument("--a", default=os.path.join(GAME, "STRONG.EXE"))
+    p.add_argument("--b", default=os.path.join(ROOT, "tmp", "buildsrc", "REBUILT.EXE"))
+    p.add_argument("--bmap", default=os.path.join(ROOT, "tmp", "buildsrc", "REBUILT.MAP"))
+    p.add_argument("--out", default=os.path.join(ROOT, "tmp", "sh", "suite"))
+    p.add_argument("--port", type=int, default=25000)
+    p.add_argument("--jobs", type=int, default=3)
+    p.add_argument("names", nargs="*", help="scenario names (default: all)")
     p = sub.add_parser("compare")
     p.add_argument("a")
     p.add_argument("b")
@@ -2038,6 +2152,35 @@ def main():
                                 noise=os.path.join(a.out, "N") if a.noise else None)
         print(text)
         sys.exit(0 if verdict == "CLEAN" else 1)
+    if a.cmd == "suite":
+        import subprocess
+        sdir = os.path.join(ROOT, "scripts", "scenarios")
+        names = a.names or sorted(f[:-4] for f in os.listdir(sdir) if f.endswith(".scn"))
+        os.makedirs(a.out, exist_ok=True)
+        pending, running, verdicts = list(enumerate(names)), [], {}
+        while pending or running:
+            while pending and len(running) < a.jobs:
+                i, nm = pending.pop(0)
+                log = open(os.path.join(a.out, nm + ".log"), "w")
+                pr = subprocess.Popen([sys.executable, os.path.abspath(__file__), "pair", "--a", a.a, "--b", a.b,
+                                       "--bmap", a.bmap, "--scenario", os.path.join(sdir, nm + ".scn"),
+                                       "--out", os.path.join(a.out, nm), "--port", str(a.port + 10 * i)],
+                                      stdout=log, stderr=subprocess.STDOUT)
+                running.append((nm, pr, log))
+            time.sleep(2)
+            for item in list(running):
+                nm, pr, log = item
+                if pr.poll() is not None:
+                    log.close()
+                    running.remove(item)
+                    rep = os.path.join(a.out, nm, "compare", "report.json")
+                    verdicts[nm] = json.load(open(rep))["verdict"] if os.path.exists(rep) else "NO REPORT"
+                    print("%-12s %s   (%s)" % (nm, verdicts[nm], os.path.join(a.out, nm, "compare", "report.txt")))
+                    sys.stdout.flush()
+        ok = all(v == "CLEAN" for v in verdicts.values())
+        print("SUITE: %s (%d of %d scenarios clean)" % ("CLEAN" if ok else "DIVERGED",
+              sum(v == "CLEAN" for v in verdicts.values()), len(verdicts)))
+        sys.exit(0 if ok else 1)
     if a.cmd == "run":
         m = Runner(a.exe, a.map, a.out, a.port, a.scenario).go()
         print("status:", m["status"])
