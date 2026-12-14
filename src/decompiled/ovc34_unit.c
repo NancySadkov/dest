@@ -124,6 +124,11 @@ void unit_markVisibility(void)
   int bottom;
   int radius;
 
+  /* driver_setMapFlagsRect destroys SI.  Naming the two pseudo-registers keeps the compiler from
+     putting locals in them and makes it save both for the caller, as the original does. */
+  _SI;
+  _DI;
+
   if (!mapDirty) {
     return;
   }

@@ -381,8 +381,8 @@ UI_RE = re.compile(
     r"msgFormat|selectedPartyIndex|GameRunning)")
 AUDIO_RE = re.compile(r"^(Audio|audio|DIG|Sfx|sfx|CurSfx|CurrentlyPlayingSfx|gameasm_audio)")
 MUSIC_RE = re.compile(r"^(Mus|MUS|Mid|MID|CurMusicType|CurrentTrack|FM)")
-TIMING_RE = re.compile(r"(Tick|tick|Cycle|Deadline|^InputEventTime|^GTimeHi)")
-CONTROL_CATS = ("game", "ui", "video", "audio", "music")          # divergence here = failure
+TIMING_RE = re.compile(r"(Tick|tick|Cycle|Deadline|^InputEventTime|^GTimeHi|^GDailyTimeCounter)")
+CONTROL_CATS = ("game", "ui", "video", "audio", "music", "io")          # divergence here = failure
 INFO_CATS = ("timing", "runtime", "const")                          # reported, not a failure
 
 # The original's hand-written helpers keep state in code segment 1000 (src/decompiled/gameasm.asm);
@@ -496,6 +496,15 @@ def code_state_row(name):
 # load image base (run-time linear = load segment * 16 + image offset)
 
 AUTOGEN = re.compile(r"^(DAT|LAB|PTR|FUN|SUB|switchD|caseD|s|u|ram|BYTE|WORD|DWORD|EXT)_")
+
+
+def exe_need(path):
+    """Paragraphs the executable occupies once loaded (load image + minimum allocation)."""
+    import struct
+    d = open(path, "rb").read(0x1C)
+    lastp, pages, nrel, hdr, minal = struct.unpack_from("<HHHHH", d, 2)
+    img = pages * 512 - ((512 - lastp) if lastp else 0) - hdr * 16
+    return (img + 15) // 16 + minal
 
 
 def exe_image_size(path):
@@ -639,7 +648,8 @@ class Runner:
     value at the game's first INT 21h, and every time-derived srand8 seed replaced by a constant.
     """
 
-    def __init__(self, exe, mapfile, out, port, scenario, verbose=True):
+    def __init__(self, exe, mapfile, out, port, scenario, verbose=True, memcut=0):
+        self.memcut = memcut       # paragraphs to take off the top of the program's memory
         self.exe = os.path.abspath(exe)
         self.kind = "map" if mapfile else "orig"
         self.mapfile = os.path.abspath(mapfile) if mapfile else None
@@ -651,6 +661,9 @@ class Runner:
         self.layout = Layout(self.kind, self.exe, self.mapfile)
         self.samples = []
         self.srand_log = []
+        self.io_log = []
+        self.io_names, self.io_pending, self.io_prev_used = {}, None, []
+        self.io_game, self.io_hit = 0, False
         self.events = []
         self.ticks = 0              # BIOS ticks seen since the start sync
         self.keys_read = 0
@@ -691,6 +704,8 @@ class Runner:
     # -- breakpoints -----------------------------------------------------------------------
     def arm(self, code, writes):
         code = set(code) | {self.srand_lin}
+        if self.scn["iotrace"]:
+            code.add(self.lin21)
         writes = set(writes)
         if self.armed == (code, writes):
             return
@@ -716,6 +731,12 @@ class Runner:
                     if self.srand_lin in self.code_wanted:
                         return "code", lin
                     continue
+                if lin == getattr(self, "lin21", None) and self.scn["iotrace"]:
+                    self.io_hit = False
+                    self.on_int21()
+                    if self.io_hit and self.io_wanted:
+                        return "io", lin
+                    continue
                 return "code", lin
             m = re.search(r"MEMWRITE hit: bp#\d+ phys=([0-9A-F]+)", h)
             if m:
@@ -724,6 +745,47 @@ class Runner:
                     self.ticks += 1
                 return "write", lin
             return "other", h
+
+    # File calls of DOS (INT 21h), logged at entry.  The handle an open returns is not known yet at
+    # that point, so every entry also records which handles the PSP's handle table has in use:
+    # the compare step pairs each open with the handle that appears before the next call.
+    IO_CALLS = {0x3C: "create", 0x3D: "open", 0x3E: "close", 0x3F: "read", 0x40: "write",
+                0x41: "delete", 0x42: "seek", 0x4E: "findfirst", 0x56: "rename", 0x3B: "chdir"}
+
+    def on_int21(self):
+        r = self.emu.regs()
+        ax = r["EAX"] & 0xFFFF
+        ah = ax >> 8
+        if ah not in self.IO_CALLS:
+            return
+        jft = self.emu.peek(self.psp * 16 + 0x18, 20)
+        used = [i for i in range(20) if jft[i] != 0xFF]
+        ev = {"k": len(self.samples), "op": self.IO_CALLS[ah], "al": ax & 0xFF,
+              "bx": r["EBX"] & 0xFFFF, "cx": r["ECX"] & 0xFFFF, "dx": r["EDX"] & 0xFFFF,
+              "used": used, "t": self.emu.w32(BDA_TICKS) - self.scn["tick0"]}
+        if ah in (0x3C, 0x3D, 0x41, 0x4E, 0x56, 0x3B):
+            raw = self.emu.peek(r["DS"] * 16 + (r["EDX"] & 0xFFFF), 80)
+            ev["name"] = raw.split(b"\0")[0].decode("latin-1")
+        self.io_log.append(ev)
+        # live count of the game's own file calls (everything but the overlay manager's reads of
+        # the executable): the scenario's `iocall N` syncs on it
+        if self.io_pending is not None:
+            new = [h for h in used if h not in self.io_prev_used]
+            if new:
+                self.io_names[new[0]] = self.io_pending
+            self.io_pending = None
+        self.io_prev_used = used
+        if "name" in ev:
+            if ah in (0x3C, 0x3D):
+                self.io_pending = ev["name"].upper()
+            mine = not ev["name"].upper().endswith(".EXE")
+        else:
+            mine = not self.io_names.get(ev["bx"], "").endswith(".EXE") and ev["bx"] >= 5
+            if ah == 0x3E:
+                self.io_names.pop(ev["bx"], None)
+        if mine:
+            self.io_game += 1
+            self.io_hit = True
 
     def on_srand8(self):
         r = self.emu.regs()
@@ -749,6 +811,7 @@ class Runner:
         if max_ticks is not None:
             writes.add(BDA_TICKS)
         self.code_wanted = set(code)
+        self.io_wanted = what.startswith("iocall")
         self.arm(code, writes)
         t0 = self.ticks
         while True:
@@ -758,6 +821,24 @@ class Runner:
             if max_ticks is not None and self.ticks - t0 >= max_ticks:
                 self.say("TIMEOUT waiting for %s after %d ticks" % (what, max_ticks))
                 return False
+
+    def cut_memory(self, paras):
+        """Take `paras` paragraphs off the top of the program's memory block, before the C start-up
+        reads its size (PSP:0002).  The two executables of a pair differ in resident size; this
+        gives both the same amount of free memory, so memory-driven behaviour (how much the
+        resource cache can keep) is comparable.  The cut-off part becomes a block of its own."""
+        e = self.emu
+        mcb = (self.psp - 1) * 16
+        sig, size = e.peek(mcb, 1)[0], e.w16(mcb + 3)
+        new = size - paras
+        e.poke16(mcb + 3, new)
+        e.poke8(mcb, 0x4D)
+        nxt = (self.psp + new) * 16
+        e.poke8(nxt, sig)
+        e.poke16(nxt + 1, 8)                       # owner: system, so DOS never merges it back
+        e.poke16(nxt + 3, paras - 1)
+        e.poke16(self.psp * 16 + 2, self.psp + new)
+        self.say("memory: %d paragraphs taken off the top (block %04x -> %04x)" % (paras, size, new))
 
     # -- start-up sync ---------------------------------------------------------------------
     def boot(self):
@@ -798,6 +879,7 @@ class Runner:
         self.emu.cmd("bpwriteclear")
         iv = self.emu.peek(0x84, 4)
         lin21 = (iv[2] | iv[3] << 8) * 16 + (iv[0] | iv[1] << 8)
+        self.lin21 = lin21
         self.emu.cmd("bp %X" % lin21)
         for _ in range(50):                        # the game's first INT 21h: DS = its PSP
             self.emu.run()
@@ -812,6 +894,8 @@ class Runner:
             raise HarnError("never saw the game's first INT 21h")
         self.psp = r["DS"]
         self.loadseg = self.psp + 0x10
+        if self.memcut:
+            self.cut_memory(self.memcut)
         self.emu.cmd("bpclear")
         self.emu.poke32(BDA_TICKS, self.scn["tick0"])
         self.emu.poke8(0x470, 0)
@@ -897,6 +981,13 @@ class Runner:
                     got[0] += 1
                 return got[0] >= n
             self.wait(pred, code=[lin], max_ticks=mx, what="call %s" % a[0])
+        elif op == "iocall":                       # run to the game's Nth file call (needs iotrace)
+            n = int(a[0])
+            mx = int(a[1]) if len(a) > 1 else 18 * 60
+            if not self.scn["iotrace"]:
+                raise HarnError("iocall needs `set iotrace 1`")
+            if self.io_game < n:
+                self.wait(lambda k, l: self.io_game >= n, max_ticks=mx, what="iocall %d" % n)
         elif op == "until":
             name, cmp_, val = a[0], a[1], int(a[2], 0)
             mx = int(a[3]) if len(a) > 3 else 18 * 60
@@ -946,6 +1037,7 @@ class Runner:
         meta = {"exe": self.exe, "kind": self.kind, "map": self.mapfile, "scenario": self.scn_path,
                 "psp": getattr(self, "psp", None), "loadseg": getattr(self, "loadseg", None),
                 "status": status, "samples": self.samples, "srand8": self.srand_log,
+                "io": self.io_log,
                 "ticks": self.ticks, "events": self.events}
         json.dump(meta, io.open(os.path.join(self.out, "run.json"), "w"), indent=1)
         return meta
@@ -953,7 +1045,7 @@ class Runner:
 
 def parse_scenario(path):
     scn = {"cycles": 20000, "args": "", "tick0": 0x10000, "timeseed": 0x00012345, "turbo": 1,
-           "startirq": 600, "pitphase": 0.0,
+           "startirq": 600, "pitphase": 0.0, "iotrace": 0,
            "timeout": 180, "mouse_xscale": 2, "steps": []}
     for n, line in enumerate(io.open(path, encoding="utf-8").read().splitlines(), 1):
         line = line.split("#", 1)[0].strip() if not line.lstrip().startswith("type") else line.strip()
@@ -963,7 +1055,7 @@ def parse_scenario(path):
         if w[0] == "set":
             k = w[1]
             v = " ".join(w[2:])
-            scn[k] = float(v) if k == "pitphase" else int(v, 0) if k in ("cycles", "tick0", "timeseed", "timeout", "mouse_xscale", "turbo", "startirq") else v
+            scn[k] = float(v) if k == "pitphase" else int(v, 0) if k in ("cycles", "tick0", "timeseed", "timeout", "mouse_xscale", "turbo", "startirq", "iotrace") else v
         else:
             scn["steps"].append((n, w[0], w[1:]))
     return scn
@@ -1122,7 +1214,12 @@ class Snapshot:
             return "SS"
         if not self.psp <= s < 0xA000:
             return None
+        top = u16(self.mem, self.psp * 16 + 2)
+        if top - 16 <= s <= top:
+            return "MEMTOP-%d" % (top - s)
         n = self.norm_lin(s * 16)
+        if n and n.startswith("heap["):            # a paragraph inside a heap block (the game's
+            return n                               # own allocator hands out segments)
         return n if n and n.endswith("+0") else None
 
     def cstr(self, d):
@@ -1305,6 +1402,45 @@ def load_run(d):
     return run, lay
 
 
+def io_stream(run):
+    """The run's file calls as comparable tuples: handles become file names, and the calls on the
+    executable itself (the overlay manager loading code) are left out."""
+    names = {}                     # handle -> name
+    out = []
+    pending = None                 # name of an open whose handle is not known yet
+    prev_used = None
+    for ev in run.get("io", []):
+        if pending is not None and prev_used is not None:
+            new = [h for h in ev["used"] if h not in prev_used]
+            if new:
+                names[new[0]] = pending
+            pending = None
+        prev_used = ev["used"]
+        op = ev["op"]
+        if op in ("open", "create"):
+            nm = ev["name"].replace("/", "\\").split("\\")[-1].upper()
+            pending = nm
+            if not nm.endswith(".EXE"):
+                out.append((ev["k"], op, nm, ev["al"]))
+        elif op in ("delete", "findfirst", "rename", "chdir"):
+            out.append((ev["k"], op, ev["name"].replace("/", "\\").split("\\")[-1].upper(), 0))
+        else:
+            h = ev["bx"]
+            nm = names.get(h, "handle%d" % h)
+            if nm.endswith(".EXE"):
+                continue
+            if h < 5:
+                continue                           # console
+            if op == "seek":
+                out.append((ev["k"], op, nm, (ev["al"], ev["cx"] << 16 | ev["dx"])))
+            elif op in ("read", "write"):
+                out.append((ev["k"], op, nm, ev["cx"]))
+            else:
+                out.append((ev["k"], op, nm, 0))
+                names.pop(h, None)
+    return out
+
+
 def compare(da, db, out=None, max_list=40):
     ra, la = load_run(da)
     rb, lb = load_run(db)
@@ -1469,6 +1605,25 @@ def compare(da, db, out=None, max_list=40):
         for c in cats:
             counts[c].append(cur[c])
 
+    # (z) the file calls, as one sequence over the whole run (their split over the samples moves
+    # with load times, so only order and content are compared)
+    ia, ib = io_stream(ra), io_stream(rb)
+    if ia or ib:
+        m = min(len(ia), len(ib))
+        bad = next((i for i in range(m) if ia[i][1:] != ib[i][1:]), None)
+        if bad is not None:
+            dv = Divergence("io", ia[bad][0], "file call #%d" % bad, "%s %s" % ia[bad][1:3], "",
+                            str(ia[bad][3]), "%s %s %s" % ib[bad][1:], "of %d / %d calls" % (len(ia), len(ib)))
+            first["io"] = dv
+            details["io"].append(dv)
+            everything.append(dv)
+        io_note = "%d / %d file calls, %s" % (len(ia), len(ib),
+                  "identical over the first %d" % m if bad is None else "first difference at #%d" % bad)
+    else:
+        io_note = None
+    counts["io"] = [len([e for e in ia if e[0] == k]) - len([e for e in ib if e[0] == k]) for k in range(n)] \
+        if first["io"] is not None else []
+
     lines = []
     P = lines.append
     P("A: %s  [%s, %s, %d samples]" % (da, os.path.basename(ra["exe"]), ra["status"], len(ra["samples"])))
@@ -1495,6 +1650,8 @@ def compare(da, db, out=None, max_list=40):
                     len(details[c]) - 1, ", ".join(d.item + ((" " + d.field) if d.field else "") for d in more),
                     " ..." if len(details[c]) > max_list else ""))
     P("")
+    if io_note:
+        P("file I/O: " + io_note)
     um = sum(len(v) for v in unmatched.values())
     P("unmatched state rows (name resolves in one executable only): %d  %s" % (
         um, ", ".join("%s %d" % (c, len(v)) for c, v in sorted(unmatched.items()))))
@@ -1595,8 +1752,10 @@ def main():
         print(text)
         sys.exit(0 if verdict == "CLEAN" else 1)
     if a.cmd == "pair":
-        runs = [Runner(a.a, a.amap, os.path.join(a.out, "A"), a.port, a.scenario),
-                Runner(a.b, a.bmap, os.path.join(a.out, "B"), a.port + 1, a.scenario)]
+        na, nb = exe_need(a.a), exe_need(a.b)      # equal free memory for both (see cut_memory)
+        top = max(na, nb)
+        runs = [Runner(a.a, a.amap, os.path.join(a.out, "A"), a.port, a.scenario, memcut=top - na),
+                Runner(a.b, a.bmap, os.path.join(a.out, "B"), a.port + 1, a.scenario, memcut=top - nb)]
         th = [threading.Thread(target=r.go) for r in runs]
         for t in th:
             t.start()

@@ -648,6 +648,21 @@ def audit_one(fname, seg, off, size, data, pubs, fix, segnames):
             out.append("CALLS  orig-only %s  rebuilt-only %s" % (dict(ma - mb), dict(mb - ma)))
         else:
             out.append("call order differs")
+    # A function that saves SI/DI without using them was written that way on purpose (`_SI; _DI;`):
+    # one of its callees destroys them.  The rebuilt function must not keep locals there.
+    def reg_use(lines):
+        use = {}
+        for r in ("si", "di"):
+            body = [l for l in lines if re.search(r"\b%s\b" % r, l)]
+            saved = any(l.strip() == "push " + r for l in body)
+            used = any(l.strip() not in ("push " + r, "pop " + r) for l in body)
+            use[r] = (saved, used)
+        return use
+    ua, ub = reg_use(a), reg_use(b)
+    for r in ("si", "di"):
+        if ua[r] == (True, False) and ub[r] != (True, False):
+            out.append("REGS   original reserves %s (saved, never used); rebuilt %s" % (
+                r, "uses it" if ub[r][1] else "does not save it"))
     if ka != kb:
         da = {hex(k): n for k, n in (ka - kb).items()}
         db = {hex(k): n for k, n in (kb - ka).items()}

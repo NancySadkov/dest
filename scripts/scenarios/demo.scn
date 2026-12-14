@@ -4,6 +4,7 @@
 set cycles 20000
 set tick0 0x10000
 set timeseed 0x12345
+set iotrace 1           # log the game's DOS file calls; compared as one sequence
 
 ticks 20
 sample config            # text-mode "ENTER: use previous configuration" prompt
@@ -11,8 +12,8 @@ key enter
 keyread                  # the game consumed the key
 ticks 120
 sample intro1
-ticks 240
-sample intro2
+iocall 800               # the intro streams its pictures from disk: sync on the 800th file call
+sample intro2            # (the two builds spend different time in the overlay manager)
 until GGameState == 8 4000
 ticks 30
 sample demo1
