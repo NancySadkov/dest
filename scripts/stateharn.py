@@ -1838,7 +1838,7 @@ def compare(da, db, out=None, max_list=40, noise=None, collect=None):
             # pointer: the high byte of a segment whose low byte was overwritten.  It differs by
             # the high byte of the distance between the two programs' heaps (or one more, carry).
             stale = ()
-            if arena_a is not None and sga * 16 <= arena_a < (sga + sza) * 16:
+            if arena_a is not None and sga != sgb and sga * 16 <= arena_a < (sga + sza) * 16:
                 d = (sgb - sga) >> 8 & 0xFF
                 stale = (d, (d + 1) & 0xFF)
             a, b = bytes(a), bytes(b)
