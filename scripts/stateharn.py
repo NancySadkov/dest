@@ -402,7 +402,7 @@ UI_RE = re.compile(
     r"msgFormat|selectedPartyIndex|GameRunning)")
 AUDIO_RE = re.compile(r"^(Audio|audio|DIG|Sfx|sfx|CurSfx|CurrentlyPlayingSfx|gameasm_audio)")
 MUSIC_RE = re.compile(r"^(Mus|MUS|Mid|MID|CurMusicType|CurrentTrack|FM)")
-TIMING_RE = re.compile(r"(Tick|tick|Cycle|Deadline|^InputEventTime|^GTimeHi|^GDailyTimeCounter|^FlashToggle$)")
+TIMING_RE = re.compile(r"(Tick|tick|Cycle|Deadline|^InputEventTime|^GTimeHi|^GDailyTimeCounter|^FlashToggle$|^BlitFrame$)")
 # Palette entries ovc13_flashPalette toggles every 9 ticks while the game idles (a blink).
 FLASH_PALETTE = (0xEB, 0xEE, 0xEF)
 CONTROL_CATS = ("game", "ui", "video", "audio", "music", "io")          # divergence here = failure
@@ -1575,6 +1575,31 @@ LAYOUT_DEPENDENT = [
 
 ENTITY_SIZE = 0x37             # sizeof(entity_t)
 
+# State the game advances by the BIOS clock, not by its own events.  The two programs reach a
+# game event after slightly different emulated time (the original spends longer loading overlays),
+# so these may differ by the ticks that lag is worth; such a difference is reported as timing.
+#  - grec_t.buildTimer (GRecords, 21f2:0000, 18-byte records): +1 every 2 ticks while a building
+#    goes up (draw_advanceRecordFrames)
+#  - BlitFrame: the idle animation in the control panel, a frame every 4 ticks
+#    (ovc13_flashPalette); it is drawn in ANIM_RECT and touches its picture in the resource
+#    cache, which moves that record in the cache's use order (cte_t.prev/next)
+GREC_SEG, GREC_SIZE, GREC_TIMER_TOL = 0x21F2, 18, 4
+ANIM_RECT = (211, 175, 223, 178)
+CTE_SIZE, CTE_LINKS = 21, (9, 17)
+
+
+def mask_build_timers(r, a, b):
+    """Make grec_t.buildTimer words that differ by at most GREC_TIMER_TOL equal.  Returns
+    (a, b, index of the first record masked or None)."""
+    a, b, first = bytearray(a), bytearray(b), None
+    for o in range((-r.ofs) % GREC_SIZE, len(a) - 1, GREC_SIZE):
+        x, y = u16(a, o), u16(b, o)
+        if x != y and abs(x - y) <= GREC_TIMER_TOL:
+            b[o:o + 2] = a[o:o + 2]
+            if first is None:
+                first = (r.ofs + o) // GREC_SIZE
+    return bytes(a), bytes(b), first
+
 
 def compare(da, db, out=None, max_list=40, noise=None, collect=None):
     """Compare two runs.  `noise` is a third run: the executable of `da` again at another CPU
@@ -1627,6 +1652,13 @@ def compare(da, db, out=None, max_list=40, noise=None, collect=None):
             if r.key in unmatched_keys:
                 continue
             a, b = sa.row_bytes(r), sb.row_bytes(r)
+            if r.seg == GREC_SEG and a != b:
+                a, b, rec = mask_build_timers(r, a, b)
+                if rec is not None:
+                    hit(Divergence("timing", k, label, "GRecords[%d].buildTimer" % rec, "",
+                                   "", "", "wall-clock counter, within %d" % GREC_TIMER_TOL))
+                if a == b:
+                    continue
             if r.size >= 4 and (r.size == 4 or r.kind in ("farptr", "table")):
                 for o in range(0, r.size - 3, 4):      # remember which global owns which heap block
                     nm = sa.norm_far(u32(a, o)) or ""
@@ -1677,6 +1709,10 @@ def compare(da, db, out=None, max_list=40, noise=None, collect=None):
 
         # far heap, block by block (contents of used blocks; free blocks by size only)
         ent_a, ent_b = sa.far_at("Entities"), sb.far_at("Entities")
+        fa_, fb_ = sa.row_lin("BlitFrame"), sb.row_lin("BlitFrame")
+        anim_shift = None not in (fa_, fb_) and sa.mem[fa_] != sb.mem[fb_]
+        cte_a = sa.far_at("LbmBigcomp50x42") if anim_shift else None     # a record of the table
+        anim_noted = False
         arena_a = sa.row_lin("HeapMin")
         arena_a = None if arena_a is None else u16(sa.mem, arena_a) * 16
         if len(sa.heap) != len(sb.heap):
@@ -1719,6 +1755,14 @@ def compare(da, db, out=None, max_list=40, noise=None, collect=None):
                     for x in (a, b):
                         if u16(x, o) < 2 and u16(x, o + 2) == 0:
                             a[o + 0x18] = b[o + 0x18] = 0
+            if cte_a is not None and sga * 16 <= cte_a < (sga + sza) * 16:      # see ANIM_RECT
+                for o in range(0, len(a) - CTE_SIZE + 1, CTE_SIZE):
+                    if a[o + CTE_LINKS[0]:o + CTE_LINKS[1]] != b[o + CTE_LINKS[0]:o + CTE_LINKS[1]]:
+                        if not anim_noted:
+                            anim_noted = True
+                            hit(Divergence("timing", k, label, item, "record %d use order" % (o // CTE_SIZE),
+                                           "", "", "the idle animation is in another frame"))
+                        b[o + CTE_LINKS[0]:o + CTE_LINKS[1]] = a[o + CTE_LINKS[0]:o + CTE_LINKS[1]]
             # The stash arena is reused without clearing, so a block can keep half of an old far
             # pointer: the high byte of a segment whose low byte was overwritten.  It differs by
             # the high byte of the distance between the two programs' heaps (or one more, carry).
@@ -1775,7 +1819,7 @@ def compare(da, db, out=None, max_list=40, noise=None, collect=None):
                 ta = bytes(_rgb_table(va["pal"]))
                 tb = bytes(_rgb_table(vb["pal"]))
                 if va["fb"] != vb["fb"] or ta != tb:
-                    diff = _first_pixel_diff(va, vb)
+                    diff = _first_pixel_diff(va, vb, ANIM_RECT if anim_shift else None)
                     if diff is not None:
                         j, cnt = diff
                         lay = vram_layout(va["fb"])
@@ -1911,12 +1955,13 @@ def _rgb_table(pal):
         yield b
 
 
-def _first_pixel_diff(va, vb):
+def _first_pixel_diff(va, vb, skip=None):
     pa, pb = va["pal"], vb["pal"]
     fa, fb = va["fb"], vb["fb"]
     same_idx = [pa[i] == pb[i] for i in range(256)]
     first, cnt = None, 0
     m = min(len(fa), len(fb))
+    lay = vram_layout(fa) if skip else None
     # fast path: chunked compare, then per byte inside differing chunks
     for c in range(0, m, 4096):
         x, y = fa[c:c + 4096], fb[c:c + 4096]
@@ -1924,6 +1969,11 @@ def _first_pixel_diff(va, vb):
             continue
         for i in range(len(x)):
             if pa[x[i]] != pb[y[i]]:
+                if skip:
+                    o = c + i
+                    o = (o >> 4) * 4 + (o & 3) if lay == "chain4" else o
+                    if skip[0] <= o % 320 <= skip[2] and skip[1] <= (o % 64000) // 320 <= skip[3]:
+                        continue
                 cnt += 1
                 if first is None:
                     first = c + i
