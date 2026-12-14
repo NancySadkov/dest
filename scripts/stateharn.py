@@ -558,6 +558,7 @@ class Layout:
         self.far = {}            # upper-case name -> (segment paragraph in the image, offset)
         self.tags = {}           # "_2410_XXXX" address tags (rebuild names carrying them)
         self._stubs = None       # original: overlay stub of each function (see stub())
+        self._cache, self._anchors = {}, None      # resolve() results; named rows per segment
         self.stubsegs = {}       # rebuild: paragraph -> size of each overlay stub segment
         if kind == "orig":
             self._load_orig()
@@ -642,6 +643,39 @@ class Layout:
         """(image offset, how) for a state row, or (None, None)."""
         if self.kind == "orig":
             return (row.seg - 0x1000) * 16 + row.ofs, "orig"
+        hit = self._cache.get(row.key)
+        if hit is None:
+            hit = self._resolve_named(row)
+            if hit[0] is None:
+                hit = self._resolve_between(row)
+            self._cache[row.key] = hit
+        return hit
+
+    def _resolve_between(self, row):
+        """A row whose name the rebuild does not have: when the nearest named rows below and
+        above it (same segment) lie exactly as far apart in the rebuild as in the original, the
+        data between them was laid out alike, and the row sits at the same distance from both."""
+        import bisect
+        if self._anchors is None:
+            self._anchors = {}
+            for r in ROWS:
+                o = self._resolve_named(r)[0]
+                if o is not None and r.seg != 0x1000:
+                    self._anchors.setdefault(r.seg, []).append((r.ofs, o))
+            for v in self._anchors.values():
+                v.sort()
+        v = self._anchors.get(row.seg, [])
+        i = bisect.bisect_right(v, (row.ofs, 1 << 30))
+        if 0 < i < len(v):
+            (o1, r1), (o2, r2) = v[i - 1], v[i]
+            if r2 - r1 == o2 - o1:
+                return r1 + (row.ofs - o1), "between"
+        elif v and row.seg != DG_ORIG:             # edge of a far data segment (these are laid
+            o1, r1 = v[0] if i == 0 else v[-1]     # out like the original: fardata_layout.py)
+            return r1 + (row.ofs - o1), "beside"
+        return None, None
+
+    def _resolve_named(self, row):
         if row.seg == 0x1000 and row.name.startswith("gameasm_"):
             ofs, anchor = code_state_row(row.name)
             a = self.sym.get(anchor.upper())
