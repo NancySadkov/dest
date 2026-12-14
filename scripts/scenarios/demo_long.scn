@@ -1,0 +1,30 @@
+# Long run of the self-running demo without input: 350 agent steps (about 65 s of demo).
+# Sync is game-level throughout: BIOS ticks (emulated time), key consumption (BIOS ring head
+# pointer), a resident routine call, and a game global reaching a value.
+set cycles 20000
+set tick0 0x10000
+set timeseed 0x12345
+set iotrace 1           # log the game's DOS file calls; compared as one sequence
+
+ticks 20
+sample config            # text-mode "ENTER: use previous configuration" prompt
+key enter
+keyread                  # the game consumed the key
+ticks 120
+sample intro1
+iocall 800               # the intro streams its pictures from disk: sync on the 800th file call
+sample intro2            # (the two builds spend different time in the overlay manager)
+until GGameState == 8 4000
+# game steps, not BIOS ticks: see demo.scn
+call ovc49_stepAgents 1 2000
+tickjump 2000            # restart the game's tick pacing in step (see stateharn.py)
+call ovc49_stepAgents 4 2000
+sample step5
+call ovc49_stepAgents 70 3000
+sample step75
+call ovc49_stepAgents 100 4000
+sample step175
+call ovc49_stepAgents 75 4000
+sample step250
+call ovc49_stepAgents 100 4000
+sample step350

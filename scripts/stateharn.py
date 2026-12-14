@@ -244,9 +244,30 @@ GAME_FILES = ("STRONG.DAT", "STRONG.FLI", "DIR.TXT", "debug.txt")
 # harness releases it at a fixed IRQ0 index counted from power-on (see Runner.boot), so the game
 # starts at the same absolute emulated instant in every run: PIT, VGA, mixer and DSP phases match.
 #   xor ax,ax / mov es,ax / l: sti / hlt / cmp word es:[4F0],0 / je l / mov word es:[4F0],0 /
-#   int 20h
+# Before it exits it clears all memory from 64K above itself to the top of conventional memory
+# (the game's image covers what is below), so heap bytes the game allocates and never writes hold
+# zero in every run instead of whatever the boot left there:
+#   cli / mov bx,cs / add bx,1000h / mov dx,[2] / xor ax,ax / cld /
+#   f: cmp bx,dx / jae d / mov es,bx / xor di,di / mov cx,8 / rep stosw / inc bx / jmp f /
+#   d: sti / mov dx,<bytes> / int 27h      (not INT 21h: the harness watches that for the game)
+# It ends by staying resident with a chosen size (gate_com).  The two executables of a pair differ
+# in size; the smaller one gets the difference as padding below it, so both programs end at the
+# same address: the far heap that follows has the same segment numbers and the same free memory
+# in both runs.  That matters beyond tidiness - the game reads a few words outside its arrays
+# (far-heap block headers, which hold segment numbers) and acts on them.
 HGATE_COM = (b"\x31\xC0\x8E\xC0\xFB\xF4\x26\x83\x3E\xF0\x04\x00\x74\xF6"
-             b"\x26\xC7\x06\xF0\x04\x00\x00\xCD\x20")
+             b"\x26\xC7\x06\xF0\x04\x00\x00"
+             b"\xFA\x8C\xCB\x81\xC3\x00\x10\x8B\x16\x02\x00\x31\xC0\xFC"
+             b"\x3B\xDA\x73\x0C\x8E\xC3\x31\xFF\xB9\x08\x00\xF3\xAB\x43\xEB\xF0"
+             b"\xFB")
+GATE_KEEP = 0x20                            # paragraphs HGATE itself needs (PSP + code)
+
+
+def gate_com(pad=0):
+    """HGATE.COM that stays resident with `pad` extra paragraphs."""
+    if GATE_KEEP + pad > 0xFFF:
+        raise HarnError("executables differ by more than INT 27h can pad")
+    return HGATE_COM + b"\xBA" + struct.pack("<H", (GATE_KEEP + pad) * 16) + b"\xCD\x27"
 GATE_FLAG = 0x4F0
 PIT_PERIOD = 65536.0 / 1193182.0            # seconds between IRQ0s at the BIOS rate
 
@@ -295,7 +316,7 @@ echo done > DONE.FLG
 """
 
 
-def prepare_rundir(out, exe, cycles, args, turbo=True):
+def prepare_rundir(out, exe, cycles, args, turbo=True, pad=0):
     drive = os.path.join(out, "drive")
     if os.path.isdir(drive):
         shutil.rmtree(drive)
@@ -305,7 +326,7 @@ def prepare_rundir(out, exe, cycles, args, turbo=True):
         p = os.path.join(GAME, n)
         if os.path.exists(p):
             shutil.copy2(p, os.path.join(drive, n))
-    open(os.path.join(drive, "HGATE.COM"), "wb").write(HGATE_COM)
+    open(os.path.join(drive, "HGATE.COM"), "wb").write(gate_com(pad))
     shutil.copytree(os.path.join(GAME, "STRONG.SAV"), os.path.join(drive, "STRONG.SAV"))
     conf = os.path.join(out, "dosbox.conf")
     io.open(conf, "w", encoding="ascii", newline="\r\n").write(
@@ -381,9 +402,11 @@ UI_RE = re.compile(
     r"msgFormat|selectedPartyIndex|GameRunning)")
 AUDIO_RE = re.compile(r"^(Audio|audio|DIG|Sfx|sfx|CurSfx|CurrentlyPlayingSfx|gameasm_audio)")
 MUSIC_RE = re.compile(r"^(Mus|MUS|Mid|MID|CurMusicType|CurrentTrack|FM)")
-TIMING_RE = re.compile(r"(Tick|tick|Cycle|Deadline|^InputEventTime|^GTimeHi|^GDailyTimeCounter)")
+TIMING_RE = re.compile(r"(Tick|tick|Cycle|Deadline|^InputEventTime|^GTimeHi|^GDailyTimeCounter|^FlashToggle$)")
+# Palette entries ovc13_flashPalette toggles every 9 ticks while the game idles (a blink).
+FLASH_PALETTE = (0xEB, 0xEE, 0xEF)
 CONTROL_CATS = ("game", "ui", "video", "audio", "music", "io")          # divergence here = failure
-INFO_CATS = ("timing", "runtime", "const")                          # reported, not a failure
+INFO_CATS = ("timing", "runtime", "const", "driver")                          # reported, not a failure
 
 # The original's hand-written helpers keep state in code segment 1000 (src/decompiled/gameasm.asm);
 # each item is located in the other executable relative to the public routine that follows it.
@@ -534,6 +557,8 @@ class Layout:
         self.sym = {}            # upper-case name -> image offset (data + code)
         self.far = {}            # upper-case name -> (segment paragraph in the image, offset)
         self.tags = {}           # "_2410_XXXX" address tags (rebuild names carrying them)
+        self._stubs = None       # original: overlay stub of each function (see stub())
+        self.stubsegs = {}       # rebuild: paragraph -> size of each overlay stub segment
         if kind == "orig":
             self._load_orig()
         else:
@@ -573,6 +598,8 @@ class Layout:
                              text, re.M):
             if m.group(5) != ":OVY":           # overlay code is not part of the loaded image
                 stop = max(stop, int(m.group(2), 16) + 1)
+            if m.group(5) == "STUBSEG" and int(m.group(3), 16) > 0x20:
+                self.stubsegs[int(m.group(1), 16) >> 4] = int(m.group(3), 16)
         sect = text.split("Publics by Value")[-1] if "Publics by Value" in text else text
         for m in re.finditer(r"^\s*([0-9A-F]{4}):([0-9A-F]{4})\s+((?:Abs|idle)\s+)*(\S+)\s*$",
                              sect, re.M):
@@ -591,6 +618,25 @@ class Layout:
 
     def routine(self, name):
         return self.sym.get(name.upper())
+
+    def stub(self, name):
+        """Where an overlaid function is entered from outside its module: the image offset of its
+        stub (original, from the stub map in ovr_stubs.c), or (stub segment paragraph, size,
+        function offset) for a rebuild, whose 5-byte stub entries are read from memory.  None for
+        resident code."""
+        if self.kind == "orig":
+            if self._stubs is None:
+                self._stubs = {}
+                p = os.path.join(ROOT, "src", "decompiled", "ovr_stubs.c")
+                for m in re.finditer(r"/\* ([0-9a-f]{4}):([0-9a-f]{4}) -> (\w+) \*/",
+                                     io.open(p, encoding="latin-1").read()):
+                    self._stubs.setdefault(m.group(3).upper(),
+                                           (int(m.group(1), 16) - 0x1000) * 16 + int(m.group(2), 16))
+            return self._stubs.get(name.upper())
+        f = self.far.get(name.upper())
+        if f and f[0] in self.stubsegs:
+            return (f[0], self.stubsegs[f[0]], f[1])
+        return None
 
     def resolve(self, row):
         """(image offset, how) for a state row, or (None, None)."""
@@ -648,14 +694,15 @@ class Runner:
     value at the game's first INT 21h, and every time-derived srand8 seed replaced by a constant.
     """
 
-    def __init__(self, exe, mapfile, out, port, scenario, verbose=True, memcut=0):
-        self.memcut = memcut       # paragraphs to take off the top of the program's memory
+    def __init__(self, exe, mapfile, out, port, scenario, verbose=True, pad=0, speed=1.0):
+        self.pad = pad             # paragraphs of padding below the program (see gate_com)
         self.exe = os.path.abspath(exe)
         self.kind = "map" if mapfile else "orig"
         self.mapfile = os.path.abspath(mapfile) if mapfile else None
         self.out = os.path.abspath(out)
         self.port = port
         self.scn = parse_scenario(scenario)
+        self.scn["cycles"] = int(self.scn["cycles"] * speed)    # the noise run of a pair is slower
         self.scn_path = scenario
         self.verbose = verbose
         self.layout = Layout(self.kind, self.exe, self.mapfile)
@@ -696,6 +743,18 @@ class Runner:
             return (iv[2] | iv[3] << 8) * 16 + (iv[0] | iv[1] << 8)
         if name.startswith("@"):                   # raw linear address
             return int(name[1:], 16)
+        st = self.layout.stub(name)                # overlaid: break on its resident entry stub
+        if st is not None:
+            if isinstance(st, int):
+                return self.lin(st)
+            seg, size, off = st                    # rebuild: find the entry that names the offset
+            base = self.lin(seg * 16)
+            raw = self.emu.peek(base, size)
+            for e in range(0x20, size - 4, 5):
+                tgt = u16(raw, e + 2) if raw[e] == 0xCD else u16(raw, e + 1) if raw[e] == 0xEA else None
+                if tgt == off:
+                    return base + e
+            raise HarnError("no overlay stub for %s (only cross-module calls have one)" % name)
         o = self.layout.routine(name)
         if o is None:
             raise HarnError("routine %s not found for %s" % (name, self.kind))
@@ -822,29 +881,11 @@ class Runner:
                 self.say("TIMEOUT waiting for %s after %d ticks" % (what, max_ticks))
                 return False
 
-    def cut_memory(self, paras):
-        """Take `paras` paragraphs off the top of the program's memory block, before the C start-up
-        reads its size (PSP:0002).  The two executables of a pair differ in resident size; this
-        gives both the same amount of free memory, so memory-driven behaviour (how much the
-        resource cache can keep) is comparable.  The cut-off part becomes a block of its own."""
-        e = self.emu
-        mcb = (self.psp - 1) * 16
-        sig, size = e.peek(mcb, 1)[0], e.w16(mcb + 3)
-        new = size - paras
-        e.poke16(mcb + 3, new)
-        e.poke8(mcb, 0x4D)
-        nxt = (self.psp + new) * 16
-        e.poke8(nxt, sig)
-        e.poke16(nxt + 1, 8)                       # owner: system, so DOS never merges it back
-        e.poke16(nxt + 3, paras - 1)
-        e.poke16(self.psp * 16 + 2, self.psp + new)
-        self.say("memory: %d paragraphs taken off the top (block %04x -> %04x)" % (paras, size, new))
-
     # -- start-up sync ---------------------------------------------------------------------
     def boot(self):
         os.makedirs(self.out, exist_ok=True)
         self.drive, conf = prepare_rundir(self.out, self.exe, self.scn["cycles"], self.scn["args"],
-                                            bool(self.scn["turbo"]))
+                                            bool(self.scn["turbo"]), pad=self.pad)
         self.emu = Emu(self.port, log=io.open(os.path.join(self.out, "harn.log"), "w"))
         boot_wav = os.path.join(self.out, "boot.wav")
         self.emu.launch(conf, self.out, {"HARNESS_WAV": boot_wav})   # mixer capture from power-on
@@ -894,8 +935,6 @@ class Runner:
             raise HarnError("never saw the game's first INT 21h")
         self.psp = r["DS"]
         self.loadseg = self.psp + 0x10
-        if self.memcut:
-            self.cut_memory(self.memcut)
         self.emu.cmd("bpclear")
         self.emu.poke32(BDA_TICKS, self.scn["tick0"])
         self.emu.poke8(0x470, 0)
@@ -999,6 +1038,13 @@ class Runner:
             if ops[cmp_](e.w16(lin)):
                 return
             self.wait(lambda k, l: ops[cmp_](e.w16(lin)), max_ticks=mx, what="until %s" % name)
+        elif op == "tickjump":
+            # Move the BIOS clock forward.  The game paces itself by elapsed ticks (a turn every 91,
+            # an agent step every 3), counted from stamps it took earlier; the two executables
+            # reach the same game event at different times (overlay loads), so those stamps are in
+            # different phase.  After a jump larger than every interval all of them have expired
+            # in both programs, and the pacing restarts in step.  Use it right after a `call`.
+            e.poke32(BDA_TICKS, e.w32(BDA_TICKS) + int(a[0], 0))
         elif op == "sample":
             self.sample(a[0] if a else "s%d" % len(self.samples))
         elif op == "emu":                          # raw harness command (debugging aid)
@@ -1265,7 +1311,16 @@ class Snapshot:
             if r.name == name:
                 o, _ = self.L.resolve(r)
                 return None if o is None else self.base + o
-        return None
+        o = self.L.sym.get(name.upper())
+        return None if o is None else self.base + o
+
+    def far_at(self, name):
+        """Linear address the far pointer variable `name` points to, or None."""
+        p = self.row_lin(name)
+        if p is None:
+            return None
+        v = u32(self.mem, p)
+        return ((v >> 16) * 16 + (v & 0xFFFF)) if v else None
 
 
 def ptr_equal(sa, sb, x, y):
@@ -1281,8 +1336,9 @@ def ptr_equal(sa, sb, x, y):
     return False
 
 
-def first_diff(a, b, sa, sb):
-    """Offset of the first difference that pointer normalisation cannot explain, or None."""
+def first_diff(a, b, sa, sb, stale=()):
+    """Offset of the first difference that pointer normalisation cannot explain, or None.
+    `stale`: high-byte differences of relocated segments to accept on a lone byte (see compare)."""
     if a == b:
         return None
     n = min(len(a), len(b))
@@ -1303,6 +1359,9 @@ def first_diff(a, b, sa, sb):
                     if x is not None and x == y:
                         nxt = s + 2
                         break
+        if nxt is None and stale and (b[i] - a[i]) & 0xFF in stale and \
+                (i + 1 >= n or a[i + 1] == b[i + 1]):
+            nxt = i + 1
         if nxt is None:
             return i
         i = nxt
@@ -1441,7 +1500,34 @@ def io_stream(run):
     return out
 
 
-def compare(da, db, out=None, max_list=40):
+# State that depends on where things lie in memory even in the original, so it cannot be compared:
+# (owning global of the heap block, byte offset in the block's data, bits to ignore, why).
+LAYOUT_DEPENDENT = [
+    # init_generateMap decides MAPF_FLIPPED (0x04) from the heights of the row below; for the last
+    # row (59) that is one row past GMapCells: the header of the next far-heap block, whose second
+    # word is a segment number.  Cells 13..15 of row 59 read it.
+    ("GMapFlags", (59 * 148 + 13) * 2, 0x04, "reads the next heap block's header"),
+    ("GMapFlags", (59 * 148 + 14) * 2, 0x04, "reads the next heap block's header"),
+    ("GMapFlags", (59 * 148 + 15) * 2, 0x04, "reads the next heap block's header"),
+]
+
+
+ENTITY_SIZE = 0x37             # sizeof(entity_t)
+
+
+def compare(da, db, out=None, max_list=40, noise=None, collect=None):
+    """Compare two runs.  `noise` is a third run: the executable of `da` again at another CPU
+    speed.  The game free-runs against the BIOS clock in places (a turn every 91 ticks, redraws
+    throttled to 2 ticks), so some state - which animation frames were drawn, hence the order of
+    resource loads and the cache - depends on speed in the original itself.  Whatever differs
+    between `da` and `noise` at a sample is not determined by the game and is reported as timing.
+    `collect`: internal, receives the raw divergences instead of a report."""
+    noise_keys, noise_io = set(), None
+    if noise:
+        got = {}
+        compare(da, noise, noise=None, collect=got)
+        noise_keys = set((dv.k, dv.item) for dv in got["all"] if dv.cat in CONTROL_CATS)
+        noise_io = got["io_bad"]
     ra, la = load_run(da)
     rb, lb = load_run(db)
     n = min(len(ra["samples"]), len(rb["samples"]))
@@ -1457,6 +1543,9 @@ def compare(da, db, out=None, max_list=40):
     unmatched_keys = set(r.key for v in unmatched.values() for r in v)
 
     def hit(dv):
+        if (dv.k, dv.item) in noise_keys and dv.cat in CONTROL_CATS:
+            dv.extra = ("%s (%s; the original varies here with CPU speed)" % (dv.extra, dv.cat)).strip()
+            dv.cat = "timing"
         c = dv.cat
         if first[c] is None or first[c].k == dv.k:
             if first[c] is None:
@@ -1526,6 +1615,9 @@ def compare(da, db, out=None, max_list=40):
                             break
 
         # far heap, block by block (contents of used blocks; free blocks by size only)
+        ent_a, ent_b = sa.far_at("Entities"), sb.far_at("Entities")
+        arena_a = sa.row_lin("HeapMin")
+        arena_a = None if arena_a is None else u16(sa.mem, arena_a) * 16
         if len(sa.heap) != len(sb.heap):
             hit(Divergence("game", k, label, "far heap", "block count", len(sa.heap), len(sb.heap)))
         for i in range(min(len(sa.heap), len(sb.heap))):
@@ -1540,7 +1632,41 @@ def compare(da, db, out=None, max_list=40):
                 continue
             a = sa.mem[sga * 16 + 4:(sga + sza) * 16]
             b = sb.mem[sgb * 16 + 4:(sgb + szb) * 16]
-            j = first_diff(a, b, sa, sb)
+            # The sound drivers (DIGPAK, MIDPAK and its .ADV) are third-party images loaded from
+            # disk; their private state follows the sound card and the timer, not the game.
+            if any(sig in a[:64] for sig in (b"DIGPAK", b"MIDPAK", b"Copyright")):
+                cat = "driver"
+            # DOS leaves the first five bytes of a memory control block wherever the program's
+            # block once ended (the C runtime grows it step by step).  Heap bytes the game never
+            # wrote keep them; where they lie depends on the executable's size, not on the game.
+            a, b = bytearray(a), bytearray(b)
+            for o in range(12, len(a) - 5, 16):
+                for x, y in ((a, b), (b, a)):      # one side: a free block's header; other: nothing
+                    if x[o] in (0x4D, 0x5A) and x[o + 1] == 0 and x[o + 2] == 0 and not any(y[o:o + 5]):
+                        x[o:o + 5] = b"\0" * 5
+                        break
+            for name, o, bits, why in LAYOUT_DEPENDENT:
+                if own == name and o < len(a):
+                    a[o] &= ~bits & 0xFF
+                    b[o] &= ~bits & 0xFF
+            # attact_updateEngaged ORs the flags of the four cells around alignUp4(x) - 2; for an
+            # entity at x < 2 in row 0 (unused records sit at 0,0) those are the two words before
+            # GMapFlags: the far-heap header, whose second word is a segment number.  The
+            # "engaged" byte (+0x18) of such records follows the memory layout, in the original too.
+            if ent_a is not None and ent_a == sga * 16 + 4 and ent_b == sgb * 16 + 4:
+                for o in range(0, len(a) - ENTITY_SIZE + 1, ENTITY_SIZE):
+                    for x in (a, b):
+                        if u16(x, o) < 2 and u16(x, o + 2) == 0:
+                            a[o + 0x18] = b[o + 0x18] = 0
+            # The stash arena is reused without clearing, so a block can keep half of an old far
+            # pointer: the high byte of a segment whose low byte was overwritten.  It differs by
+            # the high byte of the distance between the two programs' heaps (or one more, carry).
+            stale = ()
+            if arena_a is not None and sga * 16 <= arena_a < (sga + sza) * 16:
+                d = (sgb - sga) >> 8 & 0xFF
+                stale = (d, (d + 1) & 0xFF)
+            a, b = bytes(a), bytes(b)
+            j = first_diff(a, b, sa, sb, stale)
             if j is not None:
                 hit(Divergence(cat, k, label, item, "+%d" % (j + 4), sa.describe(a[j:j + 4]),
                                sb.describe(b[j:j + 4])))
@@ -1576,6 +1702,15 @@ def compare(da, db, out=None, max_list=40):
                     hit(Divergence("video", k, label, "text screen", "row %d col %d" % (j // 160, j % 160 // 2),
                                    va["text"][j - j % 2:j - j % 2 + 2].hex(), vb["text"][j - j % 2:j - j % 2 + 2].hex()))
             else:
+                # the blink phase follows the clock, not the game: reported as timing, and the
+                # pixels are compared as if both were in A's phase
+                fl = [i for i in FLASH_PALETTE if va["pal"][i] != vb["pal"][i]]
+                if fl:
+                    hit(Divergence("timing", k, label, "flash palette phase", "[%d]" % fl[0],
+                                   va["pal"][fl[0]], vb["pal"][fl[0]]))
+                    vb["pal"] = list(vb["pal"])
+                    for i in fl:
+                        vb["pal"][i] = va["pal"][i]
                 ta = bytes(_rgb_table(va["pal"]))
                 tb = bytes(_rgb_table(vb["pal"]))
                 if va["fb"] != vb["fb"] or ta != tb:
@@ -1599,7 +1734,16 @@ def compare(da, db, out=None, max_list=40):
             wa, wb = wa or b"", wb or b""
             m = min(len(wa), len(wb))
             j = next((i for i in range(0, m, 4) if wa[i:i + 4] != wb[i:i + 4]), m)
-            hit(Divergence("audio", k, label, "mixer output (wav)", "frame %d (%.3f s into the interval)" % (j // 4, j / 4 / 22050.0),
+            # The two builds reach a sync point after different emulated time (overlay loads), so
+            # the capture of an interval is shifted and cut differently: sample-exact equality is
+            # only expected between two runs of one executable.  Level and length within 10% is
+            # "the same sounds"; the exact first difference is kept as timing information.
+            ra_, rb_ = _rms(wa), _rms(wb)
+            close = (abs(len(wa) - len(wb)) <= 0.10 * max(len(wa), len(wb), 1) and
+                     abs(ra_ - rb_) <= 0.10 * max(ra_, rb_, 1.0))
+            if max(len(wa), len(wb)) < 4 * 11025:  # under half a second: all edge, nothing to judge
+                close = True
+            hit(Divergence("timing" if close else "audio", k, label, "mixer output (wav)", "frame %d (%.3f s into the interval)" % (j // 4, j / 4 / 22050.0),
                            "%d frames, rms %.1f" % (len(wa) // 4, _rms(wa)), "%d frames, rms %.1f" % (len(wb) // 4, _rms(wb))))
 
         for c in cats:
@@ -1611,21 +1755,31 @@ def compare(da, db, out=None, max_list=40):
     if ia or ib:
         m = min(len(ia), len(ib))
         bad = next((i for i in range(m) if ia[i][1:] != ib[i][1:]), None)
-        if bad is not None:
+        if bad is not None and noise_io is not None and noise_io <= bad:
+            io_note = ("%d / %d file calls, first difference at #%d; the original's own order varies "
+                       "with CPU speed from #%d on (timing)" % (len(ia), len(ib), bad, noise_io))
+            bad = None
+        elif bad is not None:
             dv = Divergence("io", ia[bad][0], "file call #%d" % bad, "%s %s" % ia[bad][1:3], "",
                             str(ia[bad][3]), "%s %s %s" % ib[bad][1:], "of %d / %d calls" % (len(ia), len(ib)))
             first["io"] = dv
             details["io"].append(dv)
             everything.append(dv)
-        io_note = "%d / %d file calls, %s" % (len(ia), len(ib),
-                  "identical over the first %d" % m if bad is None else "first difference at #%d" % bad)
+            io_note = "%d / %d file calls, first difference at #%d" % (len(ia), len(ib), bad)
+        else:
+            io_note = "%d / %d file calls, identical over the first %d" % (len(ia), len(ib), m)
     else:
         io_note = None
     counts["io"] = [len([e for e in ia if e[0] == k]) - len([e for e in ib if e[0] == k]) for k in range(n)] \
         if first["io"] is not None else []
 
+    if collect is not None:
+        collect["all"], collect["io_bad"] = everything, first["io"] and int(first["io"].label.split("#")[1])
+        return None, None
     lines = []
     P = lines.append
+    if noise:
+        P("noise: %s  (A's executable at another speed; %d sample items vary)" % (noise, len(noise_keys)))
     P("A: %s  [%s, %s, %d samples]" % (da, os.path.basename(ra["exe"]), ra["status"], len(ra["samples"])))
     P("B: %s  [%s, %s, %d samples]" % (db, os.path.basename(rb["exe"]), rb["status"], len(rb["samples"])))
     if len(ra["samples"]) != len(rb["samples"]):
@@ -1741,28 +1895,36 @@ def main():
     p.add_argument("--scenario", required=True)
     p.add_argument("--out", required=True)
     p.add_argument("--port", type=int, default=24000)
+    p.add_argument("--noise", type=float, nargs="?", const=0.93, default=0,
+                   help="also run A at this fraction of the CPU speed (default 0.93) and report what "
+                        "differs between the two A runs as timing")
     p = sub.add_parser("compare")
     p.add_argument("a")
     p.add_argument("b")
+    p.add_argument("--noise", help="run directory of A's executable at another speed")
     p.add_argument("--out")
     a = ap.parse_args()
     if a.cmd == "compare":
-        verdict, text = compare(a.a, a.b, a.out or os.path.join(os.path.dirname(os.path.abspath(a.a)),
+        verdict, text = compare(a.a, a.b, noise=a.noise, out=a.out or os.path.join(os.path.dirname(os.path.abspath(a.a)),
                                 "cmp_%s_%s" % (os.path.basename(a.a), os.path.basename(a.b))))
         print(text)
         sys.exit(0 if verdict == "CLEAN" else 1)
     if a.cmd == "pair":
-        na, nb = exe_need(a.a), exe_need(a.b)      # equal free memory for both (see cut_memory)
+        na, nb = exe_need(a.a), exe_need(a.b)      # both programs end at the same address (gate_com)
         top = max(na, nb)
-        runs = [Runner(a.a, a.amap, os.path.join(a.out, "A"), a.port, a.scenario, memcut=top - na),
-                Runner(a.b, a.bmap, os.path.join(a.out, "B"), a.port + 1, a.scenario, memcut=top - nb)]
+        runs = [Runner(a.a, a.amap, os.path.join(a.out, "A"), a.port, a.scenario, pad=top - na),
+                Runner(a.b, a.bmap, os.path.join(a.out, "B"), a.port + 1, a.scenario, pad=top - nb)]
+        if a.noise:
+            runs.append(Runner(a.a, a.amap, os.path.join(a.out, "N"), a.port + 2, a.scenario,
+                               pad=top - na, speed=a.noise))
         th = [threading.Thread(target=r.go) for r in runs]
         for t in th:
             t.start()
         for t in th:
             t.join()
         verdict, text = compare(os.path.join(a.out, "A"), os.path.join(a.out, "B"),
-                                os.path.join(a.out, "compare"))
+                                os.path.join(a.out, "compare"),
+                                noise=os.path.join(a.out, "N") if a.noise else None)
         print(text)
         sys.exit(0 if verdict == "CLEAN" else 1)
     if a.cmd == "run":

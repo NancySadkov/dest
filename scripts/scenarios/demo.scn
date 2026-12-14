@@ -15,20 +15,26 @@ sample intro1
 iocall 800               # the intro streams its pictures from disk: sync on the 800th file call
 sample intro2            # (the two builds spend different time in the overlay manager)
 until GGameState == 8 4000
-ticks 30
+# The demo free-runs against the wall clock, and the two builds spend different time in the
+# overlay manager: from here on the sync points are game steps (the Nth call of the agent step
+# routine through its overlay stub), not BIOS ticks.
+call ovc49_stepAgents 1 2000
+tickjump 2000            # restart the game's tick pacing in step (see stateharn.py)
+call ovc49_stepAgents 4 2000
 sample demo1
 mouse 160 100
 call videoMiceEvent      # the game's INT 33h event handler ran for the move
-ticks 10
+call ovc49_stepAgents 5 2000
 sample mouse
 click 200 120
-ticks 30
+call ovc49_stepAgents 10 2000
 sample click
-key enter
-keyread 1 600
-ticks 60
+call ovc49_stepAgents 55 3000
 sample demo2
-ticks 180
+call ovc49_stepAgents 50 3000
 sample demo3
-ticks 180
-sample demo4
+key enter                # leaves the demo
+keyread 1 600
+until GGameState != 8 2000
+call ovc13_flashPalette 1 600    # an exact point in the idle loop that follows
+sample left
