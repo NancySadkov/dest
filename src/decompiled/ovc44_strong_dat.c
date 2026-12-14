@@ -56,8 +56,8 @@ void far *stshAllocStub(void)
 
 /* 6ffe:009b */
 
-/* Ten stubs for the building cells BLD_NORMAL[index][0..9], i.e. the rows index..index+2 and
-   the first cell of row index+3 (the image addresses them as one run of cells). */
+/* Nine stubs for the building cells of the three rows from `index`: BLD_NORMAL[index][0..8]
+   (the image addresses the three rows as one run of cells). */
 void stshTR_S_stubify0(int index)
 {
   BLD_NORMAL[index][0] = stshAllocStub();
@@ -69,13 +69,12 @@ void stshTR_S_stubify0(int index)
   BLD_NORMAL[index][6] = stshAllocStub();
   BLD_NORMAL[index][7] = stshAllocStub();
   BLD_NORMAL[index][8] = stshAllocStub();
-  BLD_NORMAL[index][9] = stshAllocStub();
 }
 
 
 /* 6ffe:01c5 */
 
-/* Stubs for the building graphics of the three rows from `index`: ten normal cells (see
+/* Stubs for the building graphics of the three rows from `index`: the nine normal cells (see
    stshTR_S_stubify0) and the nine ruin cells. */
 void stshStubifyBld(int index)
 {

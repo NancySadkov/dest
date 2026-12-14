@@ -891,6 +891,8 @@ class Runner:
             self.wait(lambda k, l: ops[cmp_](e.w16(lin)), max_ticks=mx, what="until %s" % name)
         elif op == "sample":
             self.sample(a[0] if a else "s%d" % len(self.samples))
+        elif op == "emu":                          # raw harness command (debugging aid)
+            self.say(e.cmd(" ".join(a), expect=("OK", "DATA")))
         elif op == "shot":
             e.cmd("bmp %s" % os.path.join(self.out, "shot_%s.bmp" % (a[0] if a else "x")))
         else:

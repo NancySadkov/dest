@@ -21,6 +21,7 @@ The result per function is `match` (identical normalised streams), or a similari
 with a function name, a unified diff.  Symbol-name disagreements are listed separately.
 """
 import csv
+import collections
 import difflib
 import io
 import os
@@ -495,6 +496,13 @@ def compiled_function(data, pubs, fix, segnames, name):
                     marks[j] = ("unres", "%s+%x" % (target, v))
             if mapped is not None:
                 code[j:j + 2] = struct.pack("<H", mapped)
+    # near calls to other functions of the same segment carry no fixup: name them here
+    for (a, sz, mn, ops) in MD.disasm_lite(bytes(code), off):
+        if mn == "call" and sz == 3 and code[a - off] == 0xE8 and (a - off + 1) not in marks:
+            tgt = (a + 3 + struct.unpack("<h", code[a - off + 1:a - off + 3])[0]) & 0xFFFF
+            if not (off <= tgt < end) and (seg, tgt) in pub_at:
+                nm = pub_at[(seg, tgt)]
+                marks[a - off + 1] = ("near", shown(canon(FUNC_ALIAS.get(canon(nm), nm))))
     return render(code, off, marks)
 
 
@@ -570,6 +578,83 @@ def compare_one(fname, seg, off, size, data, pubs, fix, segnames, show):
     return ("match" if a == b else "diff"), ratio
 
 
+_NAME2ADDR = {}
+
+
+def target_key(name):
+    """A call target as the original's address, whatever name either side knows it by."""
+    if not _NAME2ADDR:
+        for (sg, of), (nm, _) in FUNCS.items():
+            _NAME2ADDR.setdefault(canon(nm), (sg, of))
+        for mod in INDEX.values():
+            for nm, sg, of, _ in mod:
+                _NAME2ADDR[canon(nm)] = (sg, of)
+        for new, old in FUNC_ALIAS.items():
+            if canon(old) in _NAME2ADDR:
+                _NAME2ADDR.setdefault(canon(new), _NAME2ADDR[canon(old)])
+        for (sg, of), nm in STUB.items():        # a stub is its target
+            if canon(nm) in _NAME2ADDR:
+                _NAME2ADDR["%04x:%04x" % (sg, of)] = _NAME2ADDR[canon(nm)]
+    n = name[4:] if name.startswith("ovr_") else name
+    k = _NAME2ADDR.get(n) or _NAME2ADDR.get(name)
+    if k is None:
+        m = re.match(r"^([0-9a-f]{4}):([0-9a-f]{4})$", name)
+        if m:
+            k = (int(m.group(1), 16), int(m.group(2), 16))
+    return "%04x:%04x" % k if k else name
+
+
+HELPERS = re.compile(r"^(F_|N_)?(SCOPY|LXMUL|LDIV|LUDIV|LMOD|LUMOD|LXLSH|LXRSH|LXURSH|PADD|PSUB|PCMP|PADA|PSBP|SPUSH)")
+
+
+def audit_features(lines):
+    """What a function does, independent of register allocation and code layout: the calls it
+    makes (in order) and the constants / absolute addresses it uses."""
+    calls = []
+    consts = collections.Counter()
+    for ln in lines:
+        mn, _, ops = ln.partition(" ")
+        if mn in ("fcall", "call"):
+            t = ops.strip()
+            if not HELPERS.match(t.replace("_at_", "")):
+                calls.append(target_key(t))
+            continue
+        if mn in JUMPS or mn in ("enter", "lea", "ret", "retf", "leave"):
+            continue
+        if mn in ("sub", "add") and ops.startswith("sp,"):
+            continue
+        ops = re.sub(r"\[bp [+-] 0x[0-9a-f]+\]|\[bp [+-] \d+\]", "", ops)
+        ops = re.sub(r";.*", "", ops)
+        for h in re.findall(r"0x[0-9a-f]+|\b\d+\b", ops):
+            v = int(h, 0) & 0xFFFF
+            if v >= 0x8000:
+                v = 0x10000 - v
+            if v > 4:
+                consts[v] += 1
+    return calls, consts
+
+
+def audit_one(fname, seg, off, size, data, pubs, fix, segnames):
+    a = orig_function(seg, off, size)
+    b = compiled_function(data, pubs, fix, segnames, fname)
+    if b is None:
+        return ["MISSING"]
+    ca, ka = audit_features(a)
+    cb, kb = audit_features(b)
+    out = []
+    if ca != cb:
+        ma, mb = collections.Counter(ca), collections.Counter(cb)
+        if ma != mb:
+            out.append("CALLS  orig-only %s  rebuilt-only %s" % (dict(ma - mb), dict(mb - ma)))
+        else:
+            out.append("call order differs")
+    if ka != kb:
+        da = {hex(k): n for k, n in (ka - kb).items()}
+        db = {hex(k): n for k, n in (kb - ka).items()}
+        out.append("consts orig-only %s  rebuilt-only %s" % (da, db))
+    return out
+
+
 def main():
     args = [x for x in sys.argv[1:] if not x.startswith("--")]
     keep = "--keep" in sys.argv
@@ -606,6 +691,10 @@ def main():
             if name in o[2] or "_" + name in o[2]:
                 data, segnames, pubs, fix = o
                 break
+        if "--audit" in sys.argv:
+            for msg in audit_one(name, seg, off, size, data, pubs, fix, segnames):
+                print("AUDIT %s %04x:%04x %s: %s" % (module, seg, off, name, msg))
+            continue
         st, ratio = compare_one(name, seg, off, size, data, pubs, fix, segnames, bool(only))
         total += 1
         good += st == "match"
