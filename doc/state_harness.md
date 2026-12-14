@@ -15,6 +15,9 @@ points and report the first divergence per category.
         --b tmp/buildsrc/REBUILT.EXE --bmap tmp/buildsrc/REBUILT.MAP \
         --scenario scripts/scenarios/demo.scn --out tmp/sh/or --port 24110
 
+    # every scenario in scripts/scenarios, three pairs at a time; exit 0 when all are CLEAN
+    python scripts/stateharn.py suite [NAME...] [--out tmp/sh/suite] [--jobs 3]
+
     # single run, and comparing two finished runs again (no emulator needed)
     python scripts/stateharn.py run --exe X.EXE [--map X.MAP] --scenario S --out DIR --port P
     python scripts/stateharn.py compare DIR_A DIR_B [--out DIR]
@@ -53,6 +56,60 @@ Result: two original runs of `demo.scn` (9 samples: config prompt, intro, self-r
 mouse move, click, keys) are byte-identical in every memory dump, VRAM dump and WAV interval,
 both run sequentially and in parallel.
 
+## Making two different executables comparable
+
+The original and the rebuild are different programs: other segment addresses, another overlay
+split, a few paragraphs more of code.  Four things had to be equalised or modelled before their
+state could be compared; each was found as a "divergence" and traced to its cause.
+
+* **Same heap addresses.**  `HGATE.COM` ends by staying resident (INT 27h), and for the smaller
+  executable it keeps `max(need) - need` extra paragraphs (need = load image + minimum allocation
+  from the EXE header).  Both programs then end at the same address, so the far heap that follows
+  has the same segment numbers and the same free memory in both runs.  This is not cosmetic: the
+  game reads words outside its arrays and acts on them.  `attact_updateEngaged` reads the two
+  words before `GMapFlags` for an entity at x < 2, y = 0 (the far-heap block header, whose second
+  word is a segment number) and from that decides whether the entity is "engaged", which costs it
+  morale; `init_generateMap` reads the header of the block after `GMapCells` for the last map row.
+  With equal segments these reads return the same values in both programs.
+* **Zeroed free memory.**  Before it goes resident the gate clears conventional memory above
+  itself, so heap bytes the game allocates and never writes are equal.
+* **Sync on game events.**  The original spends longer in the overlay manager (about 750 EXE
+  seeks against 130 in the first 160 ticks), so the rebuild reaches the same game event some ticks
+  earlier.  Samples are therefore taken at game events: the Nth call of a routine (`call`, which
+  for an overlaid function breaks on its resident overlay stub in either program), the Nth file
+  call (`iocall`), the Nth write of a variable (`onwrite`).
+* **The clock.**  The game is real-time: a turn passes every 91 ticks, buildings go up by a
+  counter that runs every 2 ticks, the idle animation advances every 4, messages stay up for a
+  number of ticks.  Two programs that do not take exactly the same time between two game events
+  drift apart in all of that.  `tickjump N` moves the BIOS clock forward at an exact game event
+  (after a jump longer than every interval, all of the game's time stamps have expired in both
+  programs and its pacing restarts in step); `clock stop` holds the tick count the game sees, so
+  that time moves only by `tickjump`.  While the clock is stopped and an awaited event does not
+  come for 8 real ticks, the game is in a loop waiting for ticks; the harness then jumps the clock
+  by 1000 ticks, which ends that wait at once.  Each such wait takes exactly one jump in either
+  program; the number of jumps is recorded per sample and compared.
+
+`pair --noise [F]` runs A's executable a third time at F (default 0.93) of the CPU speed; whatever
+differs between the two A runs at a sample is then reported as timing rather than as a failure.
+(For the scenarios here it finds nothing: the original at 93% speed is identical to itself, which
+is how a suspected "timing" difference in file order was shown to be real and traced to the
+clock phase above.)
+
+## Scenarios
+
+| scenario | what it covers | samples |
+|---|---|---|
+| `demo` | configuration prompt, intro animations, the self-running demo with mouse move and click, leaving it | 9 |
+| `demo_long` | 350 agent steps of the demo (about 65 s) without input | 8 |
+| `play` | new game on "First City": menus, copy protection prompt, leader selection, scrolling, clicks, 8 turns | 11 |
+| `play_long` | new game on "World 1", hostile: map view, recruit/train/build orders, 40 turns, Save Game (the save file is compared) | 15 |
+| `load` | Load Game (second save), 30 turns of an advanced game with its messages, Quit Game | 10 |
+| `load2` | the same with the fifth save | 10 |
+
+All six compare CLEAN: every control category at every sample, the file-call sequences
+(1500 to 2500 calls each) and the files left on the drive, including the save written by
+`play_long` (46785 bytes, identical).
+
 ## Scenario language (`scripts/scenarios/*.scn`)
 
 One op per line, `#` comments. Ticks are BIOS ticks (18.2 Hz emulated time).
@@ -69,10 +126,16 @@ One op per line, `#` comments. Ticks are BIOS ticks (18.2 Hz emulated time).
 | `click X Y [HOLD]` | move, 1 tick, press, HOLD ticks (default 2), release |
 | `call ROUTINE [N] [MAXTICKS]` | run until ROUTINE was entered N times; ROUTINE is a function name (resolved per exe: audit tables / map file), `int:XX` (current handler of vector XX) or `@LINEAR` |
 | `until GLOBAL OP VALUE [MAXTICKS]` | run until the 16-bit global satisfies `==`, `!=`, `>=`, `<=` (tested at every BIOS tick) |
+| `iocall N [MAXTICKS]` | run until the game's Nth DOS file call (needs `set iotrace 1`) |
+| `onwrite GLOBAL [N] [MAXTICKS]` | run until the Nth write of the global's first byte (e.g. `GDailyTimeCounter`, stamped at the end of every turn) |
+| `tickjump N` | add N to the BIOS tick count |
+| `clock stop` / `clock run` | hold / release the tick count the game sees (see above) |
 | `sample [LABEL]` | take a sample |
 
-MAXTICKS defaults to 1080 (one minute); 0 means unlimited. A wait that does not complete stops the
-run (`status` in run.json); the comparison then reports DIVERGED and the reason.
+MAXTICKS defaults to 1080 (one minute); 0 means unlimited. An exact wait (`call`, `iocall`,
+`onwrite`) that does not complete stops the run (`status` in run.json); the comparison then
+reports DIVERGED and the reason.  Samples taken after `ticks`/`keyread`/`until` are only as exact
+as a tick; use them where the game is idle (menus).
 
 ## What is compared
 
@@ -97,8 +160,21 @@ diverging items.
   and the mixer output: a WAV per sample interval (wavstop/wavstart at each sample), compared
   frame by frame (first differing frame and time, frame counts, RMS).
 * **music** - music driver globals (`MUSIC_RE`).
-* informational, never fail a comparison: **timing** (tick-derived globals), **runtime** (CRT,
-  VROOMM, startup segments), **const** (string literals and other data that must never change).
+* **io** - with `set iotrace 1`, every DOS file call of the game (create/open/close/read/write/
+  seek/delete with file name, sizes and positions; the overlay manager's reads of the EXE are left
+  out) as one sequence over the run, and the files on the drive when the run ends (size and
+  SHA-1; the first differing byte is reported).
+* informational, never fail a comparison: **timing** (tick stamps; the blink phase
+  `FlashToggle` and the three palette entries it drives; `BlitFrame`, the idle animation frame,
+  with its 13x4 screen rectangle and the use order it gives its picture in the resource cache;
+  `grec_t.buildTimer` within 4; mixer intervals whose level agrees within 15%), **runtime** (CRT,
+  VROOMM, startup segments), **const** (string literals and other data that must never change),
+  **driver** (the DIGPAK/MIDPAK images loaded from disk and their private state).
+
+Every byte of the 14 far data segments and of DGROUP is compared: bytes that no audit row names
+become `unnamed_SEG_OFS` rows.  A row whose name the rebuild does not have is located between its
+nearest named neighbours when those lie exactly as far apart in the rebuild as in the original
+(`between`; about 1640 rows).  113 rows remain unmatched, all C runtime or constants.
 
 Normalisation: a 4-byte far pointer (or a 2-byte segment word) compares equal when both sides name
 the same thing: `Symbol+offset` inside the image, `heap[i]+offset`, `dos[i]+offset` (DOS MCB
@@ -131,5 +207,10 @@ the original run as "rebuild" against itself compares CLEAN apart from those amb
 * `until` reads a 16-bit value and is tested once per tick.
 * The rebuild's heap must allocate blocks in the same order and sizes for block-by-block
   comparison to line up; a size difference is reported at the first block that differs.
+* In the stash arena a lone byte that differs by the high byte of the distance between the two
+  heaps is taken for half of a stale far pointer (the arena is reused without clearing).  With the
+  padding above that distance is 0 and the rule is inert.
+* Battles, the spell and leader screens, the other four worlds and a random one, Delete Game and
+  Great Achievements are not driven by any scenario yet.
 * The first divergence of the original against an unfinished rebuild will often be in startup
   (a crash or missing symbols shows up as a stopped run or a large unmatched count).
