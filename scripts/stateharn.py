@@ -455,6 +455,12 @@ def categorize(seg, name, kind):
     return "game"
 
 
+# The original's far data segments (each paragraph aligned, DGROUP follows the last).
+FAR_DATA_SEGS = (0x1529, 0x1539, 0x16B3, 0x1703, 0x1726, 0x17F8, 0x195D, 0x1EF4, 0x217A, 0x218E,
+                 0x21B1, 0x21F2, 0x222B, 0x224A)
+DG_STATE_START = 0x94          # DGROUP below this is the C start-up's own (copyright, vectors)
+
+
 class Row:
     __slots__ = ("key", "seg", "ofs", "size", "name", "kind", "cat", "base", "delta")
 
@@ -484,6 +490,27 @@ def load_rows():
         if ofs >= 0x8900 and ofs not in seen_dg:        # BSS that state_map does not list
             kind = "farptr" if "*" in r["decl"] or "far_t" in r["decl"] else "scalar"
             rows.append(Row(DG_ORIG, ofs, max(1, int(r["length"])), r["name"], kind))
+    # bytes of the data segments that no row names: compared all the same
+    cover = {}
+    for r in rows:
+        cover.setdefault(r.seg, []).append((r.ofs, r.size))
+    for i, seg in enumerate(FAR_DATA_SEGS):
+        end = ((FAR_DATA_SEGS[i + 1] if i + 1 < len(FAR_DATA_SEGS) else DG_ORIG) - seg) * 16
+        if seg == 0x224A:
+            end = 0x130                            # the overlay manager's own data follows
+        pos = 0
+        for o, n in sorted(cover.get(seg, [])) + [(end, 0)]:
+            if o > pos:
+                rows.append(Row(seg, pos, o - pos, "unnamed_%04x_%04x" % (seg, pos), "scalar",
+                                "audio" if seg in (0x1703, 0x218E) else "game"))
+            pos = max(pos, o + n)
+    pos, before = 0, None                          # a gap after a C runtime item is its tail
+    for r in sorted((r for r in rows if r.seg == DG_ORIG), key=lambda r: r.ofs):
+        if r.ofs > pos and pos >= DG_STATE_START:
+            rows.append(Row(DG_ORIG, pos, r.ofs - pos, "unnamed_2410_%04x" % pos, "scalar",
+                            "runtime" if before == "runtime" else None))
+        if r.ofs + r.size >= pos:
+            pos, before = r.ofs + r.size, r.cat
     for name, ofs, size, anchor, cat in CODE_STATE:
         rows.append(Row(0x1000, ofs, size, name, "scalar", cat))
     # base-relative offsets (element views such as `Agnts[0].y` resolve through `Agnts`)
