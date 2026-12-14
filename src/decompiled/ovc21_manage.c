@@ -49,13 +49,7 @@
 #define VICTORY_TEXTS   AlignmentVictories
 #define TITLE_NAMES     ((char far * (far *)[2])GPlayerTitles)
 #define STRUCTURE_NAME(i) (GStructures[i].name)
-#define TIMER_SEED      (*(unsigned long far *)&TimerSeed)
 #define BIOS_TICKS      (**(unsigned long far * far *)&BDA_DailyTimeCounter)
-/* GPopulationLo/Hi hold one long: the common fund shown on the stat panel. */
-#define COMMON_FUND     (*(long far *)&GPopulationLo)
-/* +0x1a of an entity record: the owning leader. */
-#define ENT_PARTY(e)    AGNT_FIELD(e, entity, 3)
-
 
 /* 4d05:0000 */
 
@@ -368,8 +362,8 @@ void manage_drawStatPanel(char_sheet_t far *sheet)
     TextBlitX = 130;
     blitLabel("Max. trade", FONT02, 0xde, 0xe0);
     manage_blitLabelRight(litoa10(text, (unsigned)sheet->maxTrade), 220);
-    TextBlitY += 15;
   }
+  TextBlitY += 15;              /* the trade line's space is left blank without trade */
 
   TextBlitX = 55;
   blitLabel("Income", FONT02, 0xde, 0xe0);
@@ -389,7 +383,7 @@ void manage_drawStatPanel(char_sheet_t far *sheet)
   TextBlitY += 10;
   TextBlitX = 55;
   blitLabel("Common fund", FONT02, 0xde, 0xe0);
-  manage_blitLabelRight(litoa10(text, COMMON_FUND), 220);
+  manage_blitLabelRight(litoa10(text, GCommonFund), 220);
 
   firstLeader = manage_findFirstLeader();
   TextBlitY += 15;
@@ -648,10 +642,10 @@ restart:
   sheet->charIndex = 0xff;
 
 reroll:
-  if (TIMER_SEED == 0) {
-    TIMER_SEED = BIOS_TICKS;
+  if (TimerSeed == 0) {
+    TimerSeed = BIOS_TICKS;
   }
-  srand8(TIMER_SEED);
+  srand8(TimerSeed);
   manage_openTalkWindow();
   manage_rollStats(sheet);
   manage_drawStatPanel(sheet);
@@ -692,7 +686,7 @@ reroll:
     goto discard;
   }
   if (choice == 1) {
-    TIMER_SEED = 0;
+    TimerSeed = 0;
   }
   if (choice == 1) {
     goto reroll;
@@ -785,7 +779,7 @@ askName:
   sheet->statMask |= SHEET_NAME;
   manage_openTalkWindow();
   manage_drawStatPanel(sheet);
-  TIMER_SEED = 0;
+  TimerSeed = 0;
   return sheet;
 
 discard:
@@ -834,8 +828,8 @@ void manage_leaderMenu(void)
   MenuModeSaved = MenuMode;
   TextBlitDstSeg = 0xa000;
   for (i = 0; i < GLeaderCount; i++) {
-    if (GLeaderSheets[i]->active && GLeaderSheets[i]->x == GfxRndSeed &&
-        GLeaderSheets[i]->y == GfxRndSeed2) {
+    if (GLeaderSheets[i]->active && GLeaderSheets[i]->x == GViewMapX &&
+        GLeaderSheets[i]->y == GViewMapY) {
       if (GCharLevelsInc) {
         GLeaderSheets[i]->gold += 10000;
         GCharLevelsInc = 0;
@@ -979,8 +973,8 @@ void manage_settlementScreen(unsigned char party)
   ovc13_redrawPanelCells();
   popularity = manage_meanPopularity();
   stats_drawStatsPanel();
-  Seed_2000_d1da = GfxRndSeed;
-  Seed_2000_d1d8 = GfxRndSeed2;
+  Seed_2000_d1da = GViewMapX;
+  Seed_2000_d1d8 = GViewMapY;
   soundPlayed = 0;
   Cancelled = 0;
   keepMessage = 0;
@@ -988,11 +982,11 @@ void manage_settlementScreen(unsigned char party)
     manage_openTalkWindow();
     sheet = GLeaderSheets[party];
     if (sheet->faction == 0) {
-      GfxRndSeed = sheet->x;
-      GfxRndSeed2 = sheet->y;
+      GViewMapX = sheet->x;
+      GViewMapY = sheet->y;
     } else {
-      GfxRndSeed = Seed_2000_d1da;
-      GfxRndSeed2 = Seed_2000_d1d8;
+      GViewMapX = Seed_2000_d1da;
+      GViewMapY = Seed_2000_d1d8;
     }
     partyFilter = party;
     unitTypeFilter = SHOW_DAMAGED;
@@ -1124,8 +1118,8 @@ void manage_settlementScreen(unsigned char party)
   } while (redraw);
 
   if (!Cancelled) {
-    GfxRndSeed = Seed_2000_d1da;
-    GfxRndSeed2 = Seed_2000_d1d8;
+    GViewMapX = Seed_2000_d1da;
+    GViewMapY = Seed_2000_d1d8;
     ovc13_redrawPanelCells();
     stop_audio();
   }
@@ -1177,16 +1171,16 @@ void manage_countPopulation(unsigned char party, unsigned char minLevel, unsigne
   *population = 0;
   for (i = 0; i < EntityCount; i++) {
     if (party == ALL_LEADERS) {
-      if (!AgntGs[Entities[i].base.gindex].ai &&
-          Entities[i].base.level >= minLevel && Entities[i].base.level <= maxLevel) {
+      if (!AgntGs[Entities[i].gindex].ai &&
+          Entities[i].level >= minLevel && Entities[i].level <= maxLevel) {
         (*units)++;
-        *population += Entities[i].base.animFrame;
+        *population += Entities[i].troops;
       }
     } else {
-      if (ENT_PARTY(&Entities[i].base) == party &&
-          Entities[i].base.level >= minLevel && Entities[i].base.level <= maxLevel) {
+      if (Entities[i].party == party &&
+          Entities[i].level >= minLevel && Entities[i].level <= maxLevel) {
         (*units)++;
-        *population += Entities[i].base.animFrame;
+        *population += Entities[i].troops;
       }
     }
   }
@@ -1218,8 +1212,8 @@ unsigned manage_countBuildings(unsigned char party, unsigned char structType, un
   *building3 = 0;
   for (i = FIRST_BUILDING_UNIT; i < GUnitCount; i++) {
     if (party == ALL_LEADERS) {
-      /* GUnits[].unitType is the owning leader */
-      if (GUnits[i].unitType == NO_LEADER || GLeaderSheets[GUnits[i].unitType]->faction != 0) {
+      /* GUnits[].owner is the owning leader */
+      if (GUnits[i].owner == NO_LEADER || GLeaderSheets[GUnits[i].owner]->faction != 0) {
         continue;
       }
       type = GUnits[i].bldType;
@@ -1235,7 +1229,7 @@ unsigned manage_countBuildings(unsigned char party, unsigned char structType, un
         (*level3)++;
       }
     } else {
-      if (GUnits[i].unitType != party) {
+      if (GUnits[i].owner != party) {
         continue;
       }
       type = GUnits[i].bldType;
@@ -1420,13 +1414,13 @@ void manage_highlightStructures(unsigned char party, int structType)
   if (ScreenMode != 0) {
     stats_openCastlePanel();
   }
-  savedX = GfxRndSeed;
-  savedY = GfxRndSeed2;
-  GfxRndSeed = Seed_2000_d1da;
-  GfxRndSeed2 = Seed_2000_d1d8;
+  savedX = GViewMapX;
+  savedY = GViewMapY;
+  GViewMapX = Seed_2000_d1da;
+  GViewMapY = Seed_2000_d1d8;
   ovc13_drawTerrainPanel();
-  GfxRndSeed = savedX;
-  GfxRndSeed2 = savedY;
+  GViewMapX = savedX;
+  GViewMapY = savedY;
   Highlight1 = 0xff;
   highlight1Extra = 0xff;
   if (structType != SHOW_DAMAGED) {
@@ -1589,13 +1583,13 @@ void manage_applyUnitFilter(unsigned char party, int band, char far *bandName)
   if (ScreenMode != 0) {
     stats_openCastlePanel();
   }
-  savedX = GfxRndSeed;
-  savedY = GfxRndSeed2;
-  GfxRndSeed = Seed_2000_d1da;
-  GfxRndSeed2 = Seed_2000_d1d8;
+  savedX = GViewMapX;
+  savedY = GViewMapY;
+  GViewMapX = Seed_2000_d1da;
+  GViewMapY = Seed_2000_d1d8;
   ovc13_drawTerrainPanel();
-  GfxRndSeed = savedX;
-  GfxRndSeed2 = savedY;
+  GViewMapX = savedX;
+  GViewMapY = savedY;
   unitTypeFilter = 0xff;
   partyFilter = 0xff;
   if (band == SHOW_DAMAGED) {

@@ -1,0 +1,168 @@
+# The main menu without playing: Message Delay (down to 0, up to 2, test), Great Achievements,
+# Save Game (over the third save), Delete Game (the fifth save; then the first one, answered No),
+# Load Game (the third save), Quit Game.  Menus are idle, so samples are taken after tick waits.
+# The files left on the drive (saves, configuration) are compared.
+set cycles 20000
+set tick0 0x10000
+set timeseed 0x12345
+set iotrace 1
+
+ticks 20
+key enter                # use the previous configuration
+keyread
+until GGameState == 8 4000
+call ovc49_stepAgents 1 2000
+key esc                  # cancel the demo: main menu
+keyread
+ticks 200
+sample menu
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key enter
+keyread
+ticks 20
+sample delay
+key enter
+keyread
+ticks 20
+sample delay0
+key enter
+keyread
+ticks 20
+key enter
+keyread
+ticks 20
+sample delay2
+key down
+keyread
+key enter
+keyread
+ticks 120
+sample delaytest
+key down
+keyread
+key enter
+keyread
+ticks 20
+sample menu2
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key enter
+keyread
+ticks 40
+sample achievements
+key enter
+keyread
+ticks 30
+sample menu3
+key down
+keyread
+key enter
+keyread
+ticks 30
+sample savelist
+key down
+keyread
+key down
+keyread
+key enter
+keyread
+ticks 30
+sample savename
+key enter
+keyread
+ticks 60
+sample saved
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key enter
+keyread
+ticks 30
+sample delete
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key enter
+keyread
+ticks 40
+sample deletesure
+key enter
+keyread
+ticks 60
+sample deleted
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key enter
+keyread
+ticks 30
+key enter
+keyread
+ticks 30
+key down
+keyread
+key enter
+keyread
+ticks 30
+sample deleteno
+key down
+keyread
+key down
+keyread
+key enter
+keyread
+ticks 30
+sample loadlist
+key down
+keyread
+key down
+keyread
+key enter
+keyread
+ticks 300
+sample loaded
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key enter
+keyread
+ticks 40
+sample quit
+key enter
+keyread
+ticks 80

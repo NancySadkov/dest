@@ -130,3 +130,61 @@ highlight1Extra	2410:0863
 lineMaskTable	2410:0472
 AudioHandles	1703:0000
 Spells	222b:0000
+GViewMapX	2410:899f
+GViewMapY	2410:899d
+GCommonFund	2410:8991
+bldng_requirementMet	676c:003d	bldng_textArena
+bldng_firstTypeOfList	676c:05ac	bldng_strangeChar
+bldng_randomTypeOfList	676c:05c3	bldng_randomStrangeChar
+mapSquareNearLeftX	1539:1440
+mapSquareNearRightX	1539:0d80
+mapSquareFarLeftX	1539:0a20
+mapSquareFarRightX	1539:06c0
+bandSquareNearLeftX	2410:8e8e
+bandSquareNearRightX	2410:8dfe
+bandSquareFarLeftX	2410:8db6
+bandSquareFarRightX	2410:8d6e
+mapRowNearY	2410:8f0e
+mapRowFarY	2410:8efc
+bandRowNearY	2410:8cd8
+bandRowFarY	2410:8cd2
+ems_initKeepBx	1000:0532	ems_init2
+ems_read	1000:05c5	ems_memmove1
+ems_write	1000:0632	ems_memmove2
+swapBytes32	2d63:00eb	be4
+swapBytes16	2d63:00fc	be2
+driver_terrainShadeSloped	2d63:0107	driver_compute1
+driver_terrainShadeFlat	2d63:014b	driver_compute2
+unrle_mirrorTransparent	2d63:03fc	drawLine2
+driver_ditherRun	2d63:044e	driver_scan1
+driver_pixelOffset	2d63:0599	driver_drawLine_compute
+driver_hLine	2d63:05a9	driver_loop1
+driver_cornerPattern	2d63:0652	driver_compute3
+driver_cornerPatternMirrored	2d63:0687	driver_compute4
+driver_fillTriangle	2d63:0846	driver_compute5
+driver_fillTriangleSpans	2d63:098a	driver_scan2
+fli_readColorChunk	2d63:0bde	driver_loop3
+stshRleCutHotspot	317e:0168	stshRleType2
+blit_plotRowSloped	317e:0ebe	blit_compute1
+agnt_groundYAtColumn	3b1d:0032	agnt_compute1
+agnt_spotUnavailable	3b1d:0079	agnt_compute3
+agnt_cellOccupied	3b1d:00b7	agnt_compute4
+agnt_zeroHealth	3b1d:0a8d	agnt_compute5
+agnt_entityWeaponBonus	3b1d:0c7c	agnt_compute8
+agnt_weaponBonus	3b1d:0c9f	agnt_compute9
+agnt_entityArmorBonus	3b1d:0cc6	agnt_compute10
+agnt_armorBonus	3b1d:0cef	agnt_compute11
+agnt_isFacedBy	3b1d:0d4d	agnt_compute12
+agnt_startHeldOrSleeping	3b1d:11c1	agnt_compute13
+agnt_rankBand	3b1d:1bc1	agnt_compute14
+agnt_canFaceRank	3b1d:1bf5	agnt_compute15
+agnt_weaponCanHurt	3b1d:1da5	agnt_compute16
+uiWaitKeyOrMouse	4528:0000	uiReadKey2
+ovc22_bonusCode	5087:197d	ovc22_wrapDirection
+ovc22_issueWeapon	5087:1991	ovc22_assignBuildBudget
+ovc22_issueArmor	5087:1ac1	ovc22_assignBuildBudget4
+ovc22_isOnScreenRowNear	5087:510e	ovc22_isOnScreenRow2
+ovc24_wearWeapon	5943:181d	ovc24_turnEntity
+stshStubBuildingCells	6ffe:009b	stshTR_S_stubify0
+init_lateBuildingGfx	7a57:0000	init_assets1
+init_remainingAssets	81b9:0086	init_assets2

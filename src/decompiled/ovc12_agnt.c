@@ -21,15 +21,6 @@ typedef struct {
 
 #define AGNT_SPRITE(a)  ((agnt_sprite_t far *)(a)->frames)
 
-/* The agent record's state byte (+0x30) and its frame counter (+0x31). */
-#define AGNT_STATE(a)        AGNT_FIELD(a, state, 0)
-#define AGNT_STATE_FRAME(a)  AGNT_FIELD(a, state, 1)
-
-/* A missile reuses its record: destX is its screen x, the low byte of destY its height above
-   the ground and the high byte its facing (non-zero = flying left). */
-#define MISSILE_Y(a)         AGNT_FIELD(a, destY, 0)
-#define MISSILE_LEFT(a)      ((char)AGNT_FIELD(a, destY, 1))
-
 
 /* 3b1d:0000 */
 
@@ -52,7 +43,7 @@ unsigned char agnt_isAnimating(void)
 /* 3b1d:0032 */
 
 /* The screen y of the ground at screen column `x` (clamped to 12..222). */
-unsigned agnt_compute1(register int x)
+unsigned agnt_groundYAtColumn(register int x)
 {
   if (x < 12) {
     x = 12;
@@ -82,7 +73,7 @@ int agnt_clampX(register int x)
 
 /* 1 when the agent is off the field (or still above it); otherwise whether ovc49_isSpotTaken
    finds it a cell. */
-char agnt_compute3(agnt_t far *agnt)
+char agnt_spotUnavailable(agnt_t far *agnt)
 {
   if ((agnt->y > 20 && agnt->moveState != 1) || agnt->x > 0xD2 || agnt->x < 0) {
     return 1;
@@ -93,7 +84,7 @@ char agnt_compute3(agnt_t far *agnt)
 
 /* 3b1d:00b7 */
 
-char agnt_compute4(unsigned char far *cell)
+char agnt_cellOccupied(unsigned char far *cell)
 {
   if (!*cell) {
     return 0;
@@ -134,7 +125,7 @@ char agnt_computeFrameExtents(agnt_t far *agnt, unsigned char far *found)
   if (baseRow > 9) {
     baseRow = 9;
   }
-  if (!(char)agnt->level) {
+  if (!(char)agnt->facing) {
     colStep = 1;
     colStart = ((agnt->gdata->extents[2][0] + anim->halfWidth + agnt->x) >> 1) - 1;
     colEnd = colStart + ((agnt->gdata->extents[2][1] - agnt->gdata->extents[2][0]) >> 1);
@@ -166,7 +157,7 @@ char agnt_computeFrameExtents(agnt_t far *agnt, unsigned char far *found)
               Agnts[AgntArrayA[row][col] - 1].faction != faction &&
               !Agnts[AgntArrayA[row][col] - 1].combatState) {
             *found = AgntArrayA[row][col];
-            if (agnt_compute4(found)) {
+            if (agnt_cellOccupied(found)) {
               return *found;
             }
           }
@@ -224,7 +215,7 @@ char agnt_findPlacementCell(agnt_t far *agnt, unsigned char far *found, unsigned
   if (baseRow > 9) {
     baseRow = 9;
   }
-  if (!(char)agnt->level) {
+  if (!(char)agnt->facing) {
     colStep = 1;
     colStart = ((agnt->gdata->extents[0][0] + anim->halfWidth + agnt->x) >> 1) - 1;
     colEnd = colStart + ((agnt->gdata->extents[0][1] - agnt->gdata->extents[0][0]) >> 1);
@@ -258,7 +249,7 @@ char agnt_findPlacementCell(agnt_t far *agnt, unsigned char far *found, unsigned
               Agnts[AgntArrayA[row][col] - 1].gdata->ai == faction &&
               !(Agnts[AgntArrayA[row][col] - 1].gdata->flags & 0x20)) {
             *found = AgntArrayA[row][col];
-            if (agnt_compute4(found) &&
+            if (agnt_cellOccupied(found) &&
                 Agnts[*found - 1].strength < Agnts[*found - 1].strengthMax &&
                 !(Agnts[*found - 1].flags & 0x820)) {
               return AgntArrayA[row][col];
@@ -318,8 +309,8 @@ void agnt_resetRecord(agnt_t far *agnt)
 {
   agnt->animFrame = 0xFF;
   agnt->target = 0xFF;
-  agnt->health = 0;
-  agnt->gindex = 0;
+  agnt->action = 0;
+  agnt->attack = 0;
   agnt->flags &= 0xFFF5;
   agnt->variant = 0;
   animBranchCode = 0;
@@ -328,9 +319,9 @@ void agnt_resetRecord(agnt_t far *agnt)
 
 /* 3b1d:0a8d */
 
-void agnt_compute5(agnt_t far *agnt)
+void agnt_zeroHealth(agnt_t far *agnt)
 {
-  agnt->health = 0;
+  agnt->action = 0;
   animBranchCode = 0;
 }
 
@@ -360,7 +351,7 @@ char far *agnt_statusText(agnt_t far *agnt, char far *buf)
   if (agnt->flags & 0x800) {
     return stsprintf(buf, "stoned %s", agnt->gdata->name);
   }
-  if (AGNT_WORD(&agnt->entity->base, frames, 1) & 1) {
+  if (agnt->entity->status & 1) {
     return stsprintf(buf, "diseased %s", agnt->gdata->name);
   }
   if (agnt->flags & 0x200) {
@@ -408,61 +399,61 @@ char agnt_abilityModifier(unsigned char leader, unsigned char ability)
 
 /* 3b1d:0c7c */
 
-/* The entity's direction (mod 6) as a signed step -2..3. */
-char agnt_compute8(entity_t far *entity)
+/* The entity's weapon bonus: gear mod 6 as a signed value, -2..+3 (below 0: damaged). */
+char agnt_entityWeaponBonus(entity_t far *entity)
 {
-  char step;
+  char bonus;
 
-  step = entity->dir % 6;
-  if (step >= 4) {
-    step -= 6;
+  bonus = entity->gear % 6;
+  if (bonus >= 4) {
+    bonus -= 6;
   }
-  return step;
+  return bonus;
 }
 
 
 /* 3b1d:0c9f */
 
-/* agnt_compute8 for the agent's entity. */
-char agnt_compute9(agnt_t far *agnt)
+/* agnt_entityWeaponBonus for the agent's entity. */
+char agnt_weaponBonus(agnt_t far *agnt)
 {
-  char step;
+  char bonus;
 
-  step = agnt->entity->dir % 6;
-  if (step >= 4) {
-    step -= 6;
+  bonus = agnt->entity->gear % 6;
+  if (bonus >= 4) {
+    bonus -= 6;
   }
-  return step;
+  return bonus;
 }
 
 
 /* 3b1d:0cc6 */
 
-/* The entity's direction / 6 (mod 6) as a signed step -1..4. */
-char agnt_compute10(entity_t far *entity)
+/* The entity's armour bonus: gear / 6 mod 6 as a signed value, -1..+4. */
+char agnt_entityArmorBonus(entity_t far *entity)
 {
-  char step;
+  char bonus;
 
-  step = entity->dir / 6 % 6;
-  if (step >= 5) {
-    step -= 6;
+  bonus = entity->gear / 6 % 6;
+  if (bonus >= 5) {
+    bonus -= 6;
   }
-  return step;
+  return bonus;
 }
 
 
 /* 3b1d:0cef */
 
-/* agnt_compute10 for the agent's entity. */
-char agnt_compute11(agnt_t far *agnt)
+/* agnt_entityArmorBonus for the agent's entity. */
+char agnt_armorBonus(agnt_t far *agnt)
 {
-  char step;
+  char bonus;
 
-  step = agnt->entity->dir / 6 % 6;
-  if (step >= 5) {
-    step -= 6;
+  bonus = agnt->entity->gear / 6 % 6;
+  if (bonus >= 5) {
+    bonus -= 6;
   }
-  return step;
+  return bonus;
 }
 
 
@@ -474,10 +465,10 @@ char agnt_canAct(agnt_t far *agnt)
   if (agnt->animFrame != 0xFF) {
     return 0;
   }
-  if ((char)agnt->health < 2) {
+  if ((char)agnt->action < 2) {
     return 1;
   }
-  if (agnt->health == 4) {
+  if (agnt->action == 4) {
     return 1;
   }
   return 0;
@@ -487,14 +478,14 @@ char agnt_canAct(agnt_t far *agnt)
 /* 3b1d:0d4d */
 
 /* Does `other` face `agnt`? */
-char agnt_compute12(agnt_t far *agnt, agnt_t far *other)
+char agnt_isFacedBy(agnt_t far *agnt, agnt_t far *other)
 {
   if (agnt->x < other->x) {
-    if (other->level) {
+    if (other->facing) {
       return 1;
     }
   } else {
-    if (!(char)other->level) {
+    if (!(char)other->facing) {
       return 1;
     }
   }
@@ -521,8 +512,8 @@ void agnt_setAnimation(agnt_t far *agnt, anm_t far *anim, unsigned char far *fra
   if (targetAnim == NULL) {
     stExit(0x12);
   }
-  dx = target->screenX - agnt->destX;
-  dy = target->screenY - MISSILE_Y(agnt) - (targetAnim->y >> 1);
+  dx = target->screenX - agnt->missileX;
+  dy = target->screenY - agnt->missileY - (targetAnim->y >> 1);
   if (abs(dx) < 4 && abs(dy) < 4) {
     ovc41_resolveSpecialAttack(agnt, agnt->target);
     animBranchCode = 3;
@@ -536,9 +527,9 @@ void agnt_setAnimation(agnt_t far *agnt, anm_t far *anim, unsigned char far *fra
     dy = anim->maxDy;
   }
   if (frame[5]) {
-    MISSILE_Y(agnt) += dy;
+    agnt->missileY += dy;
   }
-  dy = target->screenY - MISSILE_Y(agnt) - (targetAnim->y >> 1);
+  dy = target->screenY - agnt->missileY - (targetAnim->y >> 1);
   if (anim->maxDx < dx) {
     dx = anim->maxDx;
   } else if (-anim->maxDx > dx) {
@@ -546,8 +537,8 @@ void agnt_setAnimation(agnt_t far *agnt, anm_t far *anim, unsigned char far *fra
   }
   if (!(anim->flags & 4)) {
     /* a missile that cannot steer keeps flying straight on */
-    if (dy != 0 || (!MISSILE_LEFT(agnt) && dx < 0) || (MISSILE_LEFT(agnt) != 0 && dx > 0)) {
-      if (MISSILE_LEFT(agnt) != 0) {
+    if (dy != 0 || (!agnt->missileLeft && dx < 0) || (agnt->missileLeft != 0 && dx > 0)) {
+      if (agnt->missileLeft != 0) {
         dx = -anim->maxDx;
       } else {
         dx = anim->maxDx;
@@ -555,15 +546,15 @@ void agnt_setAnimation(agnt_t far *agnt, anm_t far *anim, unsigned char far *fra
     }
   }
   if (frame[5]) {
-    agnt->destX += dx;
+    agnt->missileX += dx;
   }
-  dx = target->screenX - agnt->destX;
-  dy = target->screenY - MISSILE_Y(agnt) - (targetAnim->y >> 1);
+  dx = target->screenX - agnt->missileX;
+  dy = target->screenY - agnt->missileY - (targetAnim->y >> 1);
   if (abs(dx) < 4 && abs(dy) < 4) {
     ovc41_resolveSpecialAttack(agnt, agnt->target);
     animBranchCode = 5;
     agnt_resetRecord(agnt);
-  } else if ((int)agnt->destX < -14 || (int)agnt->destX > 0xE0) {
+  } else if ((int)agnt->missileX < -14 || (int)agnt->missileX > 0xE0) {
     animBranchCode = 4;
     agnt_resetRecord(agnt);
   } else {
@@ -595,43 +586,43 @@ void agnt_drawSpriteFrame(unsigned char index, brect_t far *rect)
   agnt = &Agnts[index];
   sprite = AGNT_SPRITE(agnt);
   anim = sprite->anim[agnt->frameIndex];
-  if (sprite->anim[AGNT_STATE(agnt)] == NULL) {
+  if (sprite->anim[agnt->state] == NULL) {
     sprite = *(agnt_sprite_t far * far *)&SprProjectiles;
   }
-  stateAnim = sprite->anim[AGNT_STATE(agnt)];
-  gfx = stash_copyPalette(sprite->gfx[AGNT_STATE(agnt)], AGNT_STATE_FRAME(&Agnts[index]));
-  if (AGNT_STATE(agnt) == 0xD) {
+  stateAnim = sprite->anim[agnt->state];
+  gfx = stash_copyPalette(sprite->gfx[agnt->state], Agnts[index].stateFrame);
+  if (agnt->state == 0xD) {
     y = agnt->screenY;
-  } else if (AGNT_STATE(agnt) == 0xC) {
+  } else if (agnt->state == 0xC) {
     y = agnt->screenY - anim->y;
   } else {
     y = agnt->screenY - (anim->y >> 1);
   }
-  blitGfxRect((cte_t far *)(gfx + 6), agnt->screenX, y, rect, 0x10, AGNT_FIELD(agnt, flags32, 1));
-  AGNT_STATE_FRAME(agnt)++;
-  if (AGNT_STATE_FRAME(agnt) >= stateAnim->nframes) {
+  blitGfxRect((cte_t far *)(gfx + 6), agnt->screenX, y, rect, 0x10, agnt->webber);
+  agnt->stateFrame++;
+  if (agnt->stateFrame >= stateAnim->nframes) {
     if (stateAnim->startFrame == 0xFF) {
-      AGNT_STATE(agnt) = 0;
+      agnt->state = 0;
     } else {
-      AGNT_STATE_FRAME(agnt) = stateAnim->startFrame;
+      agnt->stateFrame = stateAnim->startFrame;
     }
   }
-  agnt_compute13(agnt);
+  agnt_startHeldOrSleeping(agnt);
 }
 
 
 /* 3b1d:11c1 */
 
 /* Start the held (0xD) or sleeping (0xC) state animation when no other one runs. */
-void agnt_compute13(agnt_t far *agnt)
+void agnt_startHeldOrSleeping(agnt_t far *agnt)
 {
-  if (!AGNT_STATE(agnt)) {
+  if (!agnt->state) {
     if (agnt->flags & 0x100) {
-      AGNT_STATE(agnt) = 0xD;
-      AGNT_STATE_FRAME(agnt) = 5;
+      agnt->state = 0xD;
+      agnt->stateFrame = 5;
     } else if (agnt->flags & 0x80) {
-      AGNT_STATE(agnt) = 0xC;
-      AGNT_STATE_FRAME(agnt) = 0;
+      agnt->state = 0xC;
+      agnt->stateFrame = 0;
     }
   }
 }
@@ -788,7 +779,7 @@ void agnt_releaseEntity(entity_t far *entity)
       if (Agnts[i].moveState < 2) {
         Agnts[i].moveState = 1;
       }
-      AGNT_FIELD(&Agnts[i], targetX, 0) = 0;
+      Agnts[i].dirX = 0;
     }
   }
 }
@@ -873,7 +864,7 @@ void agnt_drawCursorFrame(void)
 /* 3b1d:1bc1 */
 
 /* The rank band of a level: 1..8 as is, 9..16 two levels a step, above four a step. */
-unsigned char agnt_compute14(unsigned char level)
+unsigned char agnt_rankBand(unsigned char level)
 {
   if (level <= 8) {
     return level;
@@ -888,12 +879,12 @@ unsigned char agnt_compute14(unsigned char level)
 /* 3b1d:1bf5 */
 
 /* May a leader of `level` face a creature of `rank`? */
-char agnt_compute15(unsigned char rank, unsigned char level)
+char agnt_canFaceRank(unsigned char rank, unsigned char level)
 {
   if (!rank) {
     return 0;
   }
-  if (agnt_compute14(level) + 2 < rank) {
+  if (agnt_rankBand(level) + 2 < rank) {
     return 0;
   }
   return 1;
@@ -914,7 +905,7 @@ char agnt_acquireTarget(agnt_t far *agnt, unsigned char far *found)
   for (i = 0; i < AgntCount; i++) {
     if (Agnts[i].faction != agnt->faction && !(Agnts[i].flags & 0xAE4) &&
         !Agnts[i].combatState &&
-        agnt_compute15(Agnts[i].gdata->rank, agnt->entity->base.level)) {
+        agnt_canFaceRank(Agnts[i].gdata->rank, agnt->entity->level)) {
       agnt->flags |= 3;
       *found = i + 1;
       play_sfxU(0x3B, 0, audio_panFromX(&agnt->x));
@@ -947,19 +938,19 @@ void agnt_blitCrossFrame(void)
 
 /* 3b1d:1da5 */
 
-/* May `agnt` attack `other` from the direction its entity faces? */
-char agnt_compute16(agnt_t far *agnt, agnt_t far *other)
+/* Can `agnt`'s weapon hurt `other`?  Some creatures need a +1 or a +2 weapon. */
+char agnt_weaponCanHurt(agnt_t far *agnt, agnt_t far *other)
 {
-  char step;
+  char bonus;
 
   if (!(agnt->gdata->flags & 2)) {
     return 1;
   }
-  step = agnt_compute9(agnt);
-  if ((other->gdata->flags3 & 0x40) && step < 2) {
+  bonus = agnt_weaponBonus(agnt);
+  if ((other->gdata->flags3 & 0x40) && bonus < 2) {
     return 0;
   }
-  if ((other->gdata->flags2 & 8) && step < 1) {
+  if ((other->gdata->flags2 & 8) && bonus < 1) {
     return 0;
   }
   return 1;

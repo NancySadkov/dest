@@ -5,12 +5,6 @@
  */
 #include "recovered.h"
 
-/* Byte / word views of an entity record that the agnt_t layout does not name. */
-#define ENT_STATUS(e)   AGNT_WORD(e, frames, 1)     /* +0x14: bit 1 = counted against a slot */
-#define ENT_ENGAGED(e)  AGNT_FIELD(e, entity, 1)    /* +0x18: engaged in combat */
-#define ENT_PARTY(e)    AGNT_FIELD(e, entity, 3)    /* +0x1a: owning leader, NO_PARTY if none */
-#define ENT_EXP(e)      (*(long far *)&(e)->health) /* +0x10: experience */
-
 
 #define NO_PARTY        0xff
 #define FIRST_BUILDING  0xf8        /* GUnits[] below this index are not buildings */
@@ -21,9 +15,7 @@
 #define CLS_HALFLING    6
 #define CLS_COUNT       7
 
-/* The class names, lower case ("fighter" .. "halfling"), in GUnitDescriptions. */
 #define SPAWN_ENTITY_LIMIT 540 /* below this entity count leaders spawn freely */
-#define CLASS_NAME_BASE 14
 
 
 /* 5087:0000 */
@@ -74,7 +66,7 @@ char far *ovc22_className(byte partyIndex)
   if (cls >= CLS_COUNT) {
     return "monster";
   }
-  return GUnitDescriptions[CLASS_NAME_BASE + cls];
+  return GUnitDescriptions[CLASS_SINGULAR + cls];
 }
 
 
@@ -220,13 +212,13 @@ uint ovc22_seasonalIncome(byte bldType, byte partyIndex, int x, int y)
 /* 5087:056e */
 
 /* Recomputes a leader's economy from the buildings inside its territory: housing, food,
-   income, storage, the direction/ring budgets, the level cap, the per-resource bonuses, the
+   income, storage, the weapons and armour made, the level cap, the per-resource bonuses, the
    popularity rating and the squad limit.  Buildings counted get GUnits[].flags |= 3. */
 void ovc22_recomputePartyStats(byte partyIndex)
 {
 #define SHEET GLeaderSheets[partyIndex]
   byte foodBonus;           /* class gets the food (type 0x0d) bonus */
-  byte ringBonus;           /* class gets type 0x10 ring output instead of type 0x1d */
+  byte altArmorSource;      /* class 1: armour comes from unit type 0x10, not 0x1d */
   byte gindex;
   uint extra[3];            /* per resource: +5 per type 14 building -> tail94..98 */
   uint partyMask;           /* this side's territory bit in GMapFlags */
@@ -242,8 +234,8 @@ void ovc22_recomputePartyStats(byte partyIndex)
   uint food;
   uint housing;
   uint levelCap;
-  uint dir[3];
-  uint ring[3];
+  uint weaponsMade[3];
+  uint armorMade[3];
   long totalB;
   long totalA;
   uint unused82;
@@ -263,8 +255,8 @@ void ovc22_recomputePartyStats(byte partyIndex)
   housing = 0;
   levelCap = 0;
   food = 10;
-  _fmemset(dir, 0, 6);
-  _fmemset(ring, 0, 6);
+  _fmemset(weaponsMade, 0, 6);
+  _fmemset(armorMade, 0, 6);
   _fmemset(SHEET->buildBonusSlots, 0, 3);
   _fmemset(extra, 0, 6);
   unused82 = 0;
@@ -299,12 +291,12 @@ void ovc22_recomputePartyStats(byte partyIndex)
   SHEET->tailA5 = 0;
   SHEET->tailA9 = 0;
   gindex = SHEET->classStr;
-  if (AgntGs[gindex].shortName[3] == 1) {
-    ringBonus = 1;
+  if (AgntGs[gindex].cls == 1) {
+    altArmorSource = 1;
   } else {
-    ringBonus = 0;
+    altArmorSource = 0;
   }
-  if (AgntGs[gindex].shortName[3] == 0 || AgntGs[gindex].shortName[3] == 5) {
+  if (AgntGs[gindex].cls == 0 || AgntGs[gindex].cls == 5) {
     foodBonus = 1;
   } else {
     foodBonus = 0;
@@ -313,7 +305,7 @@ void ovc22_recomputePartyStats(byte partyIndex)
   GCanPromote = 0;
 
   for (unit = FIRST_BUILDING; unit < GUnitCount; unit++) {
-    if (GUnits[unit].unitType != partyIndex) {
+    if (GUnits[unit].owner != partyIndex) {
       continue;
     }
     bldType = GUnits[unit].bldType;
@@ -380,20 +372,20 @@ void ovc22_recomputePartyStats(byte partyIndex)
       totalB += BuildingTypes[bldType].storage;
     }
     if (BuildingTypes[bldType].unitType == 0x1d) {
-      if (!ringBonus) {
-        ring[BuildingTypes[bldType].resource - 1] += BuildingTypes[bldType].output;
+      if (!altArmorSource) {
+        armorMade[BuildingTypes[bldType].resource - 1] += BuildingTypes[bldType].output;
       }
     } else if (BuildingTypes[bldType].unitType == 0x10) {
-      if (ringBonus != 0) {
-        ring[BuildingTypes[bldType].resource - 1] += BuildingTypes[bldType].output;
+      if (altArmorSource != 0) {
+        armorMade[BuildingTypes[bldType].resource - 1] += BuildingTypes[bldType].output;
       }
     } else if (BuildingTypes[bldType].output != 0) {
       if (BuildingTypes[bldType].unitType == 0x0d) {
         if (foodBonus != 0) {
-          dir[BuildingTypes[bldType].resource - 1] += BuildingTypes[bldType].output;
+          weaponsMade[BuildingTypes[bldType].resource - 1] += BuildingTypes[bldType].output;
         }
       } else {
-        dir[BuildingTypes[bldType].resource - 1] += BuildingTypes[bldType].output;
+        weaponsMade[BuildingTypes[bldType].resource - 1] += BuildingTypes[bldType].output;
       }
     }
     housing += BuildingTypes[bldType].housing;
@@ -416,8 +408,8 @@ void ovc22_recomputePartyStats(byte partyIndex)
   }
 
   for (i = 0; i < EntityCount; i++) {
-    if (ENT_PARTY(&Entities[i].base) == partyIndex) {
-      population += Entities[i].base.animFrame;
+    if (Entities[i].party == partyIndex) {
+      population += Entities[i].troops;
     }
   }
 
@@ -476,12 +468,12 @@ void ovc22_recomputePartyStats(byte partyIndex)
   SHEET->foodProd = food;
   SHEET->income = income;
   SHEET->vaultStorage = totalA;
-  SHEET->dirBudgetIn[0] = dir[0];
-  SHEET->dirBudgetIn[1] = dir[1];
-  SHEET->dirBudgetIn[2] = dir[2];
-  SHEET->ringBudgetIn[0] = ring[0];
-  SHEET->ringBudgetIn[1] = ring[1];
-  SHEET->ringBudgetIn[2] = ring[2];
+  SHEET->weaponsMade[0] = weaponsMade[0];
+  SHEET->weaponsMade[1] = weaponsMade[1];
+  SHEET->weaponsMade[2] = weaponsMade[2];
+  SHEET->armorMade[0] = armorMade[0];
+  SHEET->armorMade[1] = armorMade[1];
+  SHEET->armorMade[2] = armorMade[2];
   SHEET->rank = resourceTotal;
   if (levelCap <= 0xff) {
     SHEET->level = levelCap;
@@ -527,11 +519,11 @@ bool ovc22_recruitIntoSquad(int entityIndex)
   byte limit;
   byte level;
 
-  party = ENT_PARTY(&Entities[entityIndex].base);
+  party = Entities[entityIndex].party;
   if (party == NO_PARTY) {
     return 0;
   }
-  if (AgntGs[Entities[entityIndex].base.gindex].flags3 & 0x800) {
+  if (AgntGs[Entities[entityIndex].gindex].flags3 & 0x800) {
     return 0;
   }
   limit = GLeaderSheets[party]->squadLimit;
@@ -545,8 +537,8 @@ bool ovc22_recruitIntoSquad(int entityIndex)
     }
   }
   limit += level;
-  if (Entities[entityIndex].base.animFrame < limit) {
-    Entities[entityIndex].base.animFrame++;
+  if (Entities[entityIndex].troops < limit) {
+    Entities[entityIndex].troops++;
     return 1;
   }
   return 0;
@@ -601,10 +593,10 @@ unsigned long ovc22_expPerTick(entity_t far *entity)
   uint level;
   byte cls;
 
-  party = ENT_PARTY(&entity->base);
+  party = entity->party;
   level = GLeaderSheets[party]->level + 1;
-  if (entity->base.level < level) {
-    level = entity->base.level;
+  if (entity->level < level) {
+    level = entity->level;
   }
   if (level >= 0x25) {
     level = 0x24;
@@ -622,32 +614,33 @@ unsigned long ovc22_expPerTick(entity_t far *entity)
 
 /* 5087:197d */
 
-/* Wraps a direction step of -6..5 into 0..5. */
-byte ovc22_wrapDirection(char dir)
+/* A weapon or armour bonus of -6..5 as its code 0..5 in entity_t.gear. */
+byte ovc22_bonusCode(char bonus)
 {
-  return dir < 0 ? dir + 6 : dir;
+  return bonus < 0 ? bonus + 6 : bonus;
 }
 
 
 /* 5087:1991 */
 
-/* Spends one entry of the leader's inner-direction budget on entity entityIndex. */
-void ovc22_assignBuildBudget(int entityIndex)
+/* Gives entity entityIndex the first weapon in the leader's stock (+0, +1, +2) that is better
+   than its own. */
+void ovc22_issueWeapon(int entityIndex)
 {
-  char minGroup;
+  char ownBonus;
   byte party;
-  char group;
+  char bonus;
 
-  if (ENT_PARTY(&Entities[entityIndex].base) == NO_PARTY) {
+  if (Entities[entityIndex].party == NO_PARTY) {
     return;
   }
-  minGroup = agnt_compute8(&Entities[entityIndex]);
-  party = ENT_PARTY(&Entities[entityIndex].base);
-  for (group = 0; group <= 2; group++) {
-    if (GLeaderSheets[party]->dirBudget[group] != 0 && group > minGroup) {
-      GLeaderSheets[party]->dirBudget[group]--;
-      Entities[entityIndex].dir = Entities[entityIndex].dir - Entities[entityIndex].dir % 6 +
-                                  ovc22_wrapDirection(group);
+  ownBonus = agnt_entityWeaponBonus(&Entities[entityIndex]);
+  party = Entities[entityIndex].party;
+  for (bonus = 0; bonus <= 2; bonus++) {
+    if (GLeaderSheets[party]->weaponStock[bonus] != 0 && bonus > ownBonus) {
+      GLeaderSheets[party]->weaponStock[bonus]--;
+      Entities[entityIndex].gear = Entities[entityIndex].gear - Entities[entityIndex].gear % 6 +
+                                   ovc22_bonusCode(bonus);
       return;
     }
   }
@@ -656,33 +649,34 @@ void ovc22_assignBuildBudget(int entityIndex)
 
 /* 5087:1ac1 */
 
-/* Spends one entry of the leader's outer-ring budget on entity entityIndex. */
-void ovc22_assignBuildBudget4(int entityIndex)
+/* Gives entity entityIndex the first armour in the leader's stock (+1..+4) that is better than
+   its own; class 3 wears +2 at most and class 1 +3. */
+void ovc22_issueArmor(int entityIndex)
 {
-  char minGroup;
+  char ownBonus;
   byte gindex;
   byte party;
-  char group;
-  char ring;
+  char grade;
+  char bonus;
 
-  if (ENT_PARTY(&Entities[entityIndex].base) == NO_PARTY) {
+  if (Entities[entityIndex].party == NO_PARTY) {
     return;
   }
-  minGroup = agnt_compute10(&Entities[entityIndex]);
-  party = ENT_PARTY(&Entities[entityIndex].base);
-  for (group = 0; group <= 3; group++) {
-    if (GLeaderSheets[party]->ringBudget[group] != 0 && group + 1 > minGroup) {
-      ring = group;
-      GLeaderSheets[party]->ringBudget[group]--;
-      Entities[entityIndex].dir -= Entities[entityIndex].dir / 6 % 6 * 6;
-      gindex = Entities[entityIndex].base.gindex;
-      if (AgntGs[gindex].shortName[3] == 3 && ring >= 2) {
-        ring = 1;
+  ownBonus = agnt_entityArmorBonus(&Entities[entityIndex]);
+  party = Entities[entityIndex].party;
+  for (grade = 0; grade <= 3; grade++) {
+    if (GLeaderSheets[party]->armorStock[grade] != 0 && grade + 1 > ownBonus) {
+      bonus = grade;
+      GLeaderSheets[party]->armorStock[grade]--;
+      Entities[entityIndex].gear -= Entities[entityIndex].gear / 6 % 6 * 6;
+      gindex = Entities[entityIndex].gindex;
+      if (AgntGs[gindex].cls == 3 && bonus >= 2) {
+        bonus = 1;
       }
-      if (AgntGs[gindex].shortName[3] == 1 && ring >= 3) {
-        ring = 2;
+      if (AgntGs[gindex].cls == 1 && bonus >= 3) {
+        bonus = 2;
       }
-      Entities[entityIndex].dir += ovc22_wrapDirection(ring + 1) * 6;
+      Entities[entityIndex].gear += ovc22_bonusCode(bonus + 1) * 6;
       return;
     }
   }
@@ -696,16 +690,16 @@ void ovc22_releasePartySlot(int entityIndex)
 {
   byte party;
 
-  if (ENT_PARTY(&Entities[entityIndex].base) == NO_PARTY) {
+  if (Entities[entityIndex].party == NO_PARTY) {
     return;
   }
-  if (ENT_STATUS(&Entities[entityIndex].base) & 2) {
+  if (Entities[entityIndex].status & 2) {
     return;
   }
-  party = ENT_PARTY(&Entities[entityIndex].base);
+  party = Entities[entityIndex].party;
   if (GLeaderSheets[party]->tailA7 != 0) {
     GLeaderSheets[party]->tailA7--;
-    ENT_STATUS(&Entities[entityIndex].base) |= 2;
+    Entities[entityIndex].status |= 2;
   }
 }
 
@@ -725,7 +719,7 @@ unsigned long ovc22_applyPercent(unsigned long value, uint percent)
 /* 5087:1d7d */
 
 /* The periodic economy tick: recomputes every leader, decays unowned buildings, pays upkeep
-   and wages, feeds (or starves) and houses the squads, refills the direction/ring budgets,
+   and wages, feeds (or starves) and houses the squads, refills the weapon and armour stock,
    moves gold between allied leaders, exhausts mines, and then lets up to 200 idle entities
    recruit or train.  Squads that starved to nothing are removed at the end. */
 void upd_updateUnits(void)
@@ -786,7 +780,7 @@ void upd_updateUnits(void)
     if (GUnits[unit].flags & 3) {
       continue;
     }
-    party = GUnits[unit].unitType;
+    party = GUnits[unit].owner;
     if (party == NO_PARTY || GLeaderSheets[party]->faction == 0) {
       decayChance = 150;
     } else {
@@ -802,12 +796,12 @@ void upd_updateUnits(void)
     GUnits[unit].level--;
     if ((BuildingTypes[bldType].flags2 & 4) == 0 &&
         (GUnits[unit].level == 0 || (BuildingTypes[bldType].flags2 & 0x200))) {
-      ovc22_createUnitRecords(unit, &inView, GUnits[unit].unitType);
+      ovc22_createUnitRecords(unit, &inView, GUnits[unit].owner);
       continue;
     }
     if (FAR_T_AS(void, BldGfxRuin[bldType * 3 + 1]) != 0 ||
         BuildingTypes[bldType].flags == 0x10) {
-      if (ovc22_isOnScreenRow2((byte)GUnits[unit].x, (byte)GUnits[unit].y)) {
+      if (ovc22_isOnScreenRowNear((byte)GUnits[unit].x, (byte)GUnits[unit].y)) {
         inView = 1;
       }
     }
@@ -833,7 +827,7 @@ void upd_updateUnits(void)
     if (SHEET->gold + SHEET->income < 0) {
       for (unit = FIRST_BUILDING; unit < GUnitCount; unit++) {
         bldType = GUnits[unit].bldType;
-        if (GUnits[unit].unitType != i) {
+        if (GUnits[unit].owner != i) {
           continue;
         }
         if (BuildingTypes[bldType].income >= 0) {
@@ -859,7 +853,7 @@ void upd_updateUnits(void)
           }
           if (FAR_T_AS(void, BldGfxRuin[bldType * 3 + 1]) != 0 ||
               BuildingTypes[bldType].flags == 0x10) {
-            if (ovc22_isOnScreenRow2((byte)GUnits[unit].x, (byte)GUnits[unit].y)) {
+            if (ovc22_isOnScreenRowNear((byte)GUnits[unit].x, (byte)GUnits[unit].y)) {
               inView = 1;
             }
           }
@@ -874,7 +868,7 @@ void upd_updateUnits(void)
       } else {
         tax = 0;
       }
-      *(long far *)&GPopulationLo += tax;
+      GCommonFund += tax;
       SHEET->gold += SHEET->income - tax;
     }
 
@@ -924,21 +918,21 @@ void upd_updateUnits(void)
           }
         }
         for (j = 0; j < EntityCount && deficit != 0; j++) {
-          if (ENT_ENGAGED(&Entities[j].base)) {
+          if (Entities[j].engaged) {
             continue;
           }
-          if (ENT_PARTY(&Entities[j].base) != i) {
+          if (Entities[j].party != i) {
             continue;
           }
-          if (!starving && Entities[j].base.animFrame <= 1) {
+          if (!starving && Entities[j].troops <= 1) {
             continue;
           }
-          if (Entities[j].base.animFrame != 0) {
+          if (Entities[j].troops != 0) {
             if (DebugVerbose) {
               printf("kill 3\r");
             }
-            Entities[j].base.animFrame--;
-            if (Entities[j].base.animFrame == 0) {
+            Entities[j].troops--;
+            if (Entities[j].troops == 0) {
               anyDied = 1;
             }
           }
@@ -966,58 +960,59 @@ void upd_updateUnits(void)
         (AgntGs[SHEET->classStr].flags & 0x80) == 0) {
       deficit = SHEET->population - SHEET->housing;
       for (j = 0; j < EntityCount && deficit != 0; j++) {
-        if (ENT_PARTY(&Entities[j].base) != i) {
+        if (Entities[j].party != i) {
           continue;
         }
-        if (ENT_ENGAGED(&Entities[j].base)) {
+        if (Entities[j].engaged) {
           continue;
         }
-        if (Entities[j].base.destX != 0) {
+        if (Entities[j].destX != 0) {
           continue;
         }
-        if (Entities[j].base.destY != 0) {
+        if (Entities[j].destY != 0) {
           continue;
         }
-        if (Entities[j].base.animFrame <= 3) {
+        if (Entities[j].troops <= 3) {
           continue;
         }
         if (DebugVerbose) {
           printf("kill 2 \r");
         }
-        Entities[j].base.animFrame--;
+        Entities[j].troops--;
         deficit--;
       }
     }
     ovc25_tickCountdown(i);
 
-    /* Partition this turn's budgets; tailA9 is the chance of a step up. */
-    _fmemset(SHEET->dirBudget, 0, 6);
-    _fmemset(SHEET->ringBudget, 0, 6);
+    /* This turn's stock of weapons and armour from what the buildings made; tailA9 is the
+       chance that a batch comes out one bonus better. */
+    _fmemset(SHEET->weaponStock, 0, 6);
+    _fmemset(SHEET->armorStock, 0, 6);
     if (randBelow(100) >= SHEET->tailA9) {
-      SHEET->dirBudget[0] = SHEET->dirBudgetIn[0];
+      SHEET->weaponStock[0] = SHEET->weaponsMade[0];
     } else {
-      SHEET->dirBudget[1] = SHEET->dirBudgetIn[0];
+      SHEET->weaponStock[1] = SHEET->weaponsMade[0];
     }
     if (randBelow(100) >= SHEET->tailA9) {
-      SHEET->dirBudget[1] += SHEET->dirBudgetIn[1];
+      SHEET->weaponStock[1] += SHEET->weaponsMade[1];
     } else {
-      SHEET->dirBudget[2] = SHEET->dirBudgetIn[1];
+      SHEET->weaponStock[2] = SHEET->weaponsMade[1];
     }
-    SHEET->dirBudget[2] += SHEET->dirBudgetIn[2];
+    SHEET->weaponStock[2] += SHEET->weaponsMade[2];
     if (randBelow(100) >= SHEET->tailA9) {
-      SHEET->ringBudget[0] = SHEET->ringBudgetIn[0];
+      SHEET->armorStock[0] = SHEET->armorMade[0];
     } else {
-      SHEET->ringBudget[1] = SHEET->ringBudgetIn[0];
-    }
-    if (randBelow(100) >= SHEET->tailA9) {
-      SHEET->ringBudget[1] += SHEET->ringBudgetIn[1];
-    } else {
-      SHEET->ringBudget[2] = SHEET->ringBudgetIn[1];
+      SHEET->armorStock[1] = SHEET->armorMade[0];
     }
     if (randBelow(100) >= SHEET->tailA9) {
-      SHEET->ringBudget[2] += SHEET->ringBudgetIn[2];
+      SHEET->armorStock[1] += SHEET->armorMade[1];
     } else {
-      SHEET->ringBudget[3] = SHEET->ringBudgetIn[2];
+      SHEET->armorStock[2] = SHEET->armorMade[1];
+    }
+    if (randBelow(100) >= SHEET->tailA9) {
+      SHEET->armorStock[2] += SHEET->armorMade[2];
+    } else {
+      SHEET->armorStock[3] = SHEET->armorMade[2];
     }
     SHEET->tailA7 = SHEET->tailA6;
     if (SHEET->faction != 0 && SHEET->gold <= 0) {
@@ -1076,12 +1071,12 @@ void upd_updateUnits(void)
     if (GUnits[unit].timer != 0) {
       continue;
     }
-    if (GLeaderSheets[GUnits[unit].unitType]->faction == 0) {
+    if (GLeaderSheets[GUnits[unit].owner]->faction == 0) {
       play_sfx(0x51, 0);
       say(fmVsprintf("Mine exhausted at (%d, %d).", alignUp4(GUnits[unit].x), GUnits[unit].y));
       inputUpdate(MessageDelay * 2 + 36);
     }
-    ovc22_createUnitRecords(unit, &inView, GUnits[unit].unitType);
+    ovc22_createUnitRecords(unit, &inView, GUnits[unit].owner);
   }
 
   GGameState = 0x42;
@@ -1114,28 +1109,28 @@ void upd_updateUnits(void)
     chance = 0;
   }
   for (i = EntityScanPos; i < EntityCount; i++) {
-    if (ENT_ENGAGED(&Entities[i].base)) {
+    if (Entities[i].engaged) {
       continue;
     }
-    if (Entities[i].base.destX != 0) {
+    if (Entities[i].destX != 0) {
       continue;
     }
-    if (Entities[i].base.destY != 0) {
+    if (Entities[i].destY != 0) {
       continue;
     }
-    gindex = Entities[i].base.gindex;
+    gindex = Entities[i].gindex;
     faction = AgntGs[gindex].ai;
-    party = ENT_PARTY(&Entities[i].base);
+    party = Entities[i].party;
     recruit = 0;
     train = 0;
     idle = 0;
-    if (AgntGs[gindex].shortName[3] == -1) {
+    if (AgntGs[gindex].cls == -1) {
       recruit = 1;
     } else {
       slot = GLeaderSheets[party]->partySlot;
       if (slot <= 4) {
-        y = Entities[i].base.y;
-        left = alignUp4(Entities[i].base.x);
+        y = Entities[i].y;
+        left = alignUp4(Entities[i].x);
         if (GMapFlags[y][left] & 8) {
           attact_squareWeights(attact_lookupSquareRecord(left, y), slot, &weightIdle,
                                &weightTrain, &weightRecruit);
@@ -1159,7 +1154,7 @@ void upd_updateUnits(void)
       }
     }
     if (idle) {
-      if (!bldrec_tickRecordsAt(Entities[i].base.x, Entities[i].base.y, faction)) {
+      if (!bldrec_tickRecordsAt(Entities[i].x, Entities[i].y, faction)) {
         if (weightTrain == 0 && weightRecruit == 0) {
           if (randBelow(2) == 0) {
             recruit = 1;
@@ -1177,22 +1172,22 @@ void upd_updateUnits(void)
       train = 1;
     }
     if (train) {
-      if (AgntGs[gindex].shortName[3] != -1 && party != NO_PARTY &&
+      if (AgntGs[gindex].cls != -1 && party != NO_PARTY &&
           (GLeaderSheets[party]->faction != 0 ||
-           GLeaderSheets[party]->levelLimit > Entities[i].base.level)) {
-        ENT_EXP(&Entities[i].base) +=
-            ovc22_applyPercent(ovc15_applyXpBonus(&Entities[i].base,
+           GLeaderSheets[party]->levelLimit > Entities[i].level)) {
+        Entities[i].exp +=
+            ovc22_applyPercent(ovc15_applyXpBonus(&Entities[i],
                                                (long)ovc22_expPerTick(&Entities[i]) * 3 >> 1),
                                chance);
-        ovc41_checkLevelUp(&Entities[i].base);
+        ovc41_checkLevelUp(&Entities[i]);
       }
-      ovc22_assignBuildBudget(i);
-      ovc22_assignBuildBudget4(i);
+      ovc22_issueWeapon(i);
+      ovc22_issueArmor(i);
       ovc22_releasePartySlot(i);
     }
 
     /* A squad above its leader's limit keeps the excess only while bonus entries last. */
-    over = Entities[i].base.animFrame - GLeaderSheets[party]->squadLimit;
+    over = Entities[i].troops - GLeaderSheets[party]->squadLimit;
     if (over > 0) {
       if (over > 3) {
         over = 3;
@@ -1218,7 +1213,7 @@ void upd_updateUnits(void)
           GLeaderSheets[party]->squadBonus[0]--;
         }
       }
-      Entities[i].base.animFrame = GLeaderSheets[party]->squadLimit + over;
+      Entities[i].troops = GLeaderSheets[party]->squadLimit + over;
     }
     if (++scanned >= 200) {
       break;
@@ -1234,13 +1229,13 @@ void upd_updateUnits(void)
   }
   if (anyDied) {
     for (i = EntityCount - 1; i >= 0; i--) {
-      if (Entities[i].base.animFrame != 0) {
+      if (Entities[i].troops != 0) {
         continue;
       }
-      if (AgntGs[Entities[i].base.gindex].ai == 0) {
+      if (AgntGs[Entities[i].gindex].ai == 0) {
         uiNotify(fmVsprintf("Intelligence reports %s unit died of starvation. (%d, %d)",
-                            AgntGs[Entities[i].base.gindex].name,
-                            alignUp4(Entities[i].base.x), Entities[i].base.y),
+                            AgntGs[Entities[i].gindex].name,
+                            alignUp4(Entities[i].x), Entities[i].y),
                  0xa000);
       }
       ovc15_removeEntity(i);
@@ -1306,7 +1301,7 @@ bool ovc22_cellMatchesType(int x, int y, byte unitType, uint mask)
   int k;
 
   unit = GUnitGrid[x][y];
-  if (GUnits[unit].unitType == unitType) {
+  if (GUnits[unit].owner == unitType) {
     left = alignUp4(x);
     flags = 0;
     for (k = -2; k <= 1; k++) {
@@ -1593,7 +1588,7 @@ byte ovc22_findBuildSite(uint far *xPtr, uint far *yPtr, byte partyIndex, byte m
 
 /* Chooses what leader partyIndex builds at (x, y), 0 for nothing.  A computer leader clears
    the feature there or picks among farms (1..3, more likely when food is short), the 0x2b and
-   0xec families and its class's three buildings (agntG_t shortName[11] is the first), as gold
+   0xec families and its class's three buildings (agntG_t firstBuildingType is the first), as gold
    allows; a human leader's town builds a stand-in from its class list once housing, gold and
    food are in order. */
 uint ovc22_pickBuildingType(byte partyIndex, int x, int y)
@@ -1641,11 +1636,11 @@ uint ovc22_pickBuildingType(byte partyIndex, int x, int y)
       }
     }
     classIndex = SHEET->classStr;
-    feature = randBelow(3) + (byte)AgntGs[classIndex].shortName[11];
+    feature = randBelow(3) + (byte)AgntGs[classIndex].firstBuildingType;
     if (SHEET->gold >= BuildingTypes[feature].cost) {
       return feature;
     }
-    return (byte)AgntGs[classIndex].shortName[11];
+    return (byte)AgntGs[classIndex].firstBuildingType;
   }
   feature = ovc22_canClearUnitCellFor(x, y, partyIndex);
   if (BuildingTypes[feature].flags2 & 0x20) {
@@ -1661,7 +1656,7 @@ uint ovc22_pickBuildingType(byte partyIndex, int x, int y)
     return 0;
   }
   feature = bldng_getClass(partyIndex);
-  type = bldng_randomStrangeChar((byte)feature);
+  type = bldng_randomTypeOfList((byte)feature);
   if (SHEET->gold >= BuildingTypes[type].cost) {
     return type;
   }
@@ -1697,7 +1692,7 @@ void ovc22_spawnLeaderUnit(byte partyIndex, uint8_t far *onScreen)
       seen = 0;
       for (site = 0; site < ListCount; site++) {
         if (BuildingTypes[GUnits[LeaderSpawnUnits[site]].bldType].unitType == 0x12 &&
-            GUnits[LeaderSpawnUnits[site]].unitType == partyIndex) {
+            GUnits[LeaderSpawnUnits[site]].owner == partyIndex) {
           if (seen == pick) {
             break;
           }
@@ -1824,14 +1819,14 @@ void ovc22_spawnForLeaders(void)
 bool ovc22_isOnScreenRow(byte x, byte y)
 {
   if (GOngoingBattle) {
-    if (y < (int)GfxRndSeed2 - 2 || y > (int)GfxRndSeed2) {
+    if (y < (int)GViewMapY - 2 || y > (int)GViewMapY) {
       return 0;
     }
-  } else if (y < (int)GfxRndSeed2 - 4 || y > (int)GfxRndSeed2) {
+  } else if (y < (int)GViewMapY - 4 || y > (int)GViewMapY) {
     return 0;
   }
-  if (x < (int)GfxRndSeed + RowColumnMin[GfxRndSeed2 - y] ||
-      x > (int)GfxRndSeed + RowColumnMax[GfxRndSeed2 - y]) {
+  if (x < (int)GViewMapX + RowColumnMin[GViewMapY - y] ||
+      x > (int)GViewMapX + RowColumnMax[GViewMapY - y]) {
     return 0;
   }
   return 1;
@@ -1841,17 +1836,17 @@ bool ovc22_isOnScreenRow(byte x, byte y)
 /* 5087:510e */
 
 /* As ovc22_isOnScreenRow, for one row less. */
-bool ovc22_isOnScreenRow2(byte x, byte y)
+bool ovc22_isOnScreenRowNear(byte x, byte y)
 {
   if (GOngoingBattle) {
-    if (y < (int)GfxRndSeed2 - 1 || y > (int)GfxRndSeed2) {
+    if (y < (int)GViewMapY - 1 || y > (int)GViewMapY) {
       return 0;
     }
-  } else if (y < (int)GfxRndSeed2 - 2 || y > (int)GfxRndSeed2) {
+  } else if (y < (int)GViewMapY - 2 || y > (int)GViewMapY) {
     return 0;
   }
-  if (x < (int)GfxRndSeed + RowColumnMin[GfxRndSeed2 - y] ||
-      x > (int)GfxRndSeed + RowColumnMax[GfxRndSeed2 - y]) {
+  if (x < (int)GViewMapX + RowColumnMin[GViewMapY - y] ||
+      x > (int)GViewMapX + RowColumnMax[GViewMapY - y]) {
     return 0;
   }
   return 1;

@@ -3,7 +3,7 @@
  * original: 48ac:0000 - 48ac:1318 (9 functions)
  *
  * During set-up the player places a stronghold for each party leader with the map cursor
- * (GfxRndSeed, GfxRndSeed2).  showLeaderView prompts for the cell under the cursor,
+ * (GViewMapX, GViewMapY).  showLeaderView prompts for the cell under the cursor,
  * placeStronghold validates the site and founds the stronghold, and spawnLeaderParty puts the
  * leader's figures on the map.  setCellUnit maintains the unit standing on one map cell.
  */
@@ -26,9 +26,8 @@
 /* The far pointer stored as an ofs word followed by its seg word. */
 #define CUT(ofsWord)        (*(stg_t far * far *)&(ofsWord))
 
-/* Building type of a class's secondary stronghold: byte +0x4d of the class record, which the
-   structure only knows as part of shortName[]. */
-#define CLASS_STRONGHOLD_TYPE(g)    ((unsigned char)AgntGs[g].shortName[10])
+/* Building type of a class's secondary stronghold (unsigned). */
+#define CLASS_STRONGHOLD_TYPE(g)    ((unsigned char)AgntGs[g].strongholdType)
 
 
 /* 48ac:0000 */
@@ -68,7 +67,7 @@ void ovc18_showLeaderView(void)
     for (i = 0; i < GLeaderCount; i++) {
       if (GLeaderSheets[i]->active != 0) {
         factionCounts[GLeaderSheets[i]->faction]++;
-        if (GLeaderSheets[i]->x == GfxRndSeed && GLeaderSheets[i]->y == GfxRndSeed2) {
+        if (GLeaderSheets[i]->x == GViewMapX && GLeaderSheets[i]->y == GViewMapY) {
           if (!draw_textArena()) {
             return;
           }
@@ -241,9 +240,9 @@ void placeStronghold(char kind)
   unsigned dist;
 
   for (i = 0; i < EntityCount; i++) {
-    if (AgntGs[Entities[i].base.gindex].ai != 0 &&
-        alignUp4(Entities[i].base.x) == alignUp4(GfxRndSeed) &&
-        Entities[i].base.y == GfxRndSeed2) {
+    if (AgntGs[Entities[i].gindex].ai != 0 &&
+        alignUp4(Entities[i].x) == alignUp4(GViewMapX) &&
+        Entities[i].y == GViewMapY) {
       stats_openCastlePanel();
       say("A fortress cannot be placed among enemy units.");
       MsgShown = 1;
@@ -251,8 +250,8 @@ void placeStronghold(char kind)
     }
   }
   for (i = 0; (int)i < GLeaderCount; i++) {
-    if (GLeaderSheets[i]->active != 0 && GLeaderSheets[i]->x == GfxRndSeed &&
-        GLeaderSheets[i]->y == GfxRndSeed2) {
+    if (GLeaderSheets[i]->active != 0 && GLeaderSheets[i]->x == GViewMapX &&
+        GLeaderSheets[i]->y == GViewMapY) {
       stats_openCastlePanel();
       say("Cannot place another fortress here.");
       MsgShown = 1;
@@ -260,10 +259,10 @@ void placeStronghold(char kind)
     }
   }
   if (kind == MAIN_STRONGHOLD) {
-    if (!constr_checkPlacement(GfxRndSeed + -2, GfxRndSeed2) ||
-        !constr_checkPlacement(GfxRndSeed - 1, GfxRndSeed2) ||
-        !constr_checkPlacement(GfxRndSeed, GfxRndSeed2) ||
-        !constr_checkPlacement(GfxRndSeed + 1, GfxRndSeed2)) {
+    if (!constr_checkPlacement(GViewMapX + -2, GViewMapY) ||
+        !constr_checkPlacement(GViewMapX - 1, GViewMapY) ||
+        !constr_checkPlacement(GViewMapX, GViewMapY) ||
+        !constr_checkPlacement(GViewMapX + 1, GViewMapY)) {
       stats_openCastlePanel();
       say(fmVsprintf("This location is unsuitable for a main stronghold.  %s",
                      unsuitable[placementStatus - 1]));
@@ -271,8 +270,8 @@ void placeStronghold(char kind)
       return;
     }
   } else {
-    if (!constr_checkPlacement(GfxRndSeed - 1, GfxRndSeed2) ||
-        !constr_checkPlacement(GfxRndSeed, GfxRndSeed2)) {
+    if (!constr_checkPlacement(GViewMapX - 1, GViewMapY) ||
+        !constr_checkPlacement(GViewMapX, GViewMapY)) {
       stats_openCastlePanel();
       say(fmVsprintf("This location is unsuitable.  %s", unsuitable[placementStatus - 1]));
       MsgShown = 1;
@@ -289,7 +288,7 @@ void placeStronghold(char kind)
     bestDist = 0xffff;
     for (i = 0; (int)i < GLeaderCount; i++) {
       if (GLeaderSheets[i]->active != 0 && !GLeaderSheets[i]->faction) {
-        dist = abs(GLeaderSheets[i]->x - GfxRndSeed) + abs(GLeaderSheets[i]->y - GfxRndSeed2);
+        dist = abs(GLeaderSheets[i]->x - GViewMapX) + abs(GLeaderSheets[i]->y - GViewMapY);
         if (dist < bestDist) {
           bestDist = dist;
         }
@@ -302,21 +301,21 @@ void placeStronghold(char kind)
       return;
     }
   }
-  GLeaderSheets[PartyCount - 1]->x = GfxRndSeed;
-  GLeaderSheets[PartyCount - 1]->y = GfxRndSeed2;
+  GLeaderSheets[PartyCount - 1]->x = GViewMapX;
+  GLeaderSheets[PartyCount - 1]->y = GViewMapY;
   GLeaderSheets[PartyCount - 1]->active = 1;
   GLeaderSheets[PartyCount - 1]->partySlot = CurPartySlot - 1;
   if (kind == MAIN_STRONGHOLD) {
     GLeaderSheets[PartyCount - 1]->strongholdKind = 1;
-    createConstructionRecordFar(BLD_MAIN_STRONGHOLD, GfxRndSeed + -2, GfxRndSeed2, &flag,
+    createConstructionRecordFar(BLD_MAIN_STRONGHOLD, GViewMapX + -2, GViewMapY, &flag,
                                 PartyCount - 1);
-    spawnLeaderParty(PartyCount - 1, GfxRndSeed, GfxRndSeed2, 0);
+    spawnLeaderParty(PartyCount - 1, GViewMapX, GViewMapY, 0);
     ovc22_spawnLeaderUnit(PartyCount - 1, &flag);
   } else {
     GLeaderSheets[PartyCount - 1]->strongholdKind = kind;
     createConstructionRecordFar(CLASS_STRONGHOLD_TYPE(GLeaderSheets[PartyCount - 1]->classStr),
-                                GfxRndSeed - 1, GfxRndSeed2, &flag, PartyCount - 1);
-    spawnLeaderParty(PartyCount - 1, GfxRndSeed, GfxRndSeed2, 0);
+                                GViewMapX - 1, GViewMapY, &flag, PartyCount - 1);
+    spawnLeaderParty(PartyCount - 1, GViewMapX, GViewMapY, 0);
   }
   if (Difficulty >= 3) {
     ovc22_spawnLeaderUnit(PartyCount - 1, &flag);
@@ -385,7 +384,7 @@ unsigned setCellUnit(int x, int y, unsigned char bldType, unsigned char unitType
     }
     GUnits[slot].bldType = bldType;
     GUnits[slot].level = 8;
-    GUnits[slot].unitType = unitType;
+    GUnits[slot].owner = unitType;
     GUnits[slot].x = x;
     GUnits[slot].y = y;
     GUnitGrid[x][y] = slot;
@@ -410,7 +409,7 @@ unsigned setCellUnit(int x, int y, unsigned char bldType, unsigned char unitType
       slot = GUnitGrid[x][y];
       GUnits[slot].bldType = 0;
       GUnits[slot].level = 8;
-      GUnits[slot].unitType = 0xff;
+      GUnits[slot].owner = 0xff;
       GUnitGrid[x][y] = 0;
     } else {
       GUnitGrid[x][y] = 0;
@@ -431,7 +430,7 @@ bool isEntityAtCell(int x, int y)
 
   alignedX = alignUp4(x);
   for (i = 0; i < EntityCount; i++) {
-    if (alignUp4(Entities[i].base.x) == alignedX && Entities[i].base.y == y) {
+    if (alignUp4(Entities[i].x) == alignedX && Entities[i].y == y) {
       return 1;
     }
   }
@@ -454,25 +453,25 @@ bool canPlaceStronghold(void)
     return 0;
   }
   for (i = 0; (unsigned)i < EntityCount; i++) {
-    if (AgntGs[Entities[i].base.gindex].ai != 0 &&
-        alignUp4(Entities[i].base.x) == alignUp4(GfxRndSeed) &&
-        Entities[i].base.y == GfxRndSeed2) {
+    if (AgntGs[Entities[i].gindex].ai != 0 &&
+        alignUp4(Entities[i].x) == alignUp4(GViewMapX) &&
+        Entities[i].y == GViewMapY) {
       return 0;
     }
   }
   for (i = 0; i < GLeaderCount; i++) {
-    if (GLeaderSheets[i]->active != 0 && GLeaderSheets[i]->x == GfxRndSeed &&
-        GLeaderSheets[i]->y == GfxRndSeed2) {
+    if (GLeaderSheets[i]->active != 0 && GLeaderSheets[i]->x == GViewMapX &&
+        GLeaderSheets[i]->y == GViewMapY) {
       return 0;
     }
   }
-  if (!constr_checkPlacement(GfxRndSeed - 1, GfxRndSeed2) ||
-      !constr_checkPlacement(GfxRndSeed, GfxRndSeed2)) {
+  if (!constr_checkPlacement(GViewMapX - 1, GViewMapY) ||
+      !constr_checkPlacement(GViewMapX, GViewMapY)) {
     return 0;
   }
   if (CurPartySlot == 1) {
-    if (!constr_checkPlacement(GfxRndSeed + -2, GfxRndSeed2) ||
-        !constr_checkPlacement(GfxRndSeed + 1, GfxRndSeed2)) {
+    if (!constr_checkPlacement(GViewMapX + -2, GViewMapY) ||
+        !constr_checkPlacement(GViewMapX + 1, GViewMapY)) {
       return 0;
     }
   }
@@ -480,7 +479,7 @@ bool canPlaceStronghold(void)
     bestDist = 0xffff;
     for (i = 0; i < GLeaderCount; i++) {
       if (GLeaderSheets[i]->active != 0 && !GLeaderSheets[i]->faction) {
-        dist = abs(GLeaderSheets[i]->x - GfxRndSeed) + abs(GLeaderSheets[i]->y - GfxRndSeed2);
+        dist = abs(GLeaderSheets[i]->x - GViewMapX) + abs(GLeaderSheets[i]->y - GViewMapY);
         if (dist < bestDist) {
           bestDist = dist;
         }

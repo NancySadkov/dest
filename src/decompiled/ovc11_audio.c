@@ -12,22 +12,6 @@
  */
 #include "recovered.h"
 
-/* DIGPAK's SNDSTRUC. */
-typedef struct sndstruc {
-  unsigned char far *sound;     /* +0 the samples */
-  unsigned sndlen;              /* +4 their length */
-  int far *isPlaying;           /* +6 the driver keeps this word nonzero while playing */
-  unsigned frequency;           /* +A */
-} sndstruc_t;
-
-/* A sound or music buffer as stshInitAudioAssets lays it out. */
-typedef struct digsnd {
-  unsigned char type;           /* +0 */
-  sndstruc_t snd;               /* +1 (snd.sndlen is the data length for music too) */
-  unsigned char data[1];        /* +D the samples / the XMIDI file */
-} digsnd_t;
-
-#define DIGSND_HEADER   13      /* sizeof(digsnd_t) without the data */
 #define SAMPLE_MAX_SB   30000u  /* longest sample for the Sound Blaster class drivers */
 
 /* The far_t handles, viewed as the far pointers they hold. */

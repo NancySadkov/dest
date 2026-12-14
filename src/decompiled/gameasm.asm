@@ -10,8 +10,8 @@
 ;   xms_init / xmsFree           XMS: allocate the largest free block / release it
 ;   xms_copyFromBlock/ToBlock    XMS move (function 0Bh) between the block and conventional memory
 ;   stshInit_scan                XMS: resize the block (function 0Fh)
-;   ems_init / ems_init2         EMS: allocate every free page ("EMMXXXX0" check first)
-;   ems_memmove1 / ems_memmove2  EMS move (function 5700h) between the block and conventional memory
+;   ems_init / ems_initKeepBx         EMS: allocate every free page ("EMMXXXX0" check first)
+;   ems_read / ems_write  EMS move (function 5700h) between the block and conventional memory
 ;   emsFree / ems_realloc        EMS: release / reallocate (function 51h) the block
 ;   rand8 / srand8               the game's 8-bit lagged-carry random generator
 ;   ioErrorHndlrInstall / ioErrorHndlr / ioErrorHndlrUninstall
@@ -368,9 +368,9 @@ ei_ret: pop  ds
         retf
 _ems_init endp
 
-; unsigned long ems_init2(void) - as ems_init, preserving BX across the allocation call
-        public _ems_init2
-_ems_init2 proc far
+; unsigned long ems_initKeepBx(void) - as ems_init, preserving BX across the allocation call
+        public _ems_initKeepBx
+_ems_initKeepBx proc far
         push bp
         mov  bp, sp
         push si
@@ -438,7 +438,7 @@ e2_ret: pop  ds
         mov  sp, bp
         pop  bp
         retf
-_ems_init2 endp
+_ems_initKeepBx endp
 
 ems_move        label byte              ; 1000:05b3 EMS move-memory-region structure
 ems_len         dw 0, 0                 ;   region length
@@ -451,9 +451,9 @@ ems_dsth        dw 0                    ;   destination handle
 ems_dsto        dw 0                    ;   destination offset
 ems_dsts        dw 0                    ;   destination segment (or logical page)
 
-; void ems_memmove1(void far *dst, long src, unsigned long count) - EMS block -> memory
-        public _ems_memmove1
-_ems_memmove1 proc far
+; void ems_read(void far *dst, long src, unsigned long count) - EMS block -> memory
+        public _ems_read
+_ems_read proc far
         push bp
         mov  bp, sp
         push ds
@@ -494,11 +494,11 @@ _ems_memmove1 proc far
         pop  ds
         pop  bp
         retf
-_ems_memmove1 endp
+_ems_read endp
 
-; void ems_memmove2(long dst, void far *src, unsigned long count) - memory -> EMS block
-        public _ems_memmove2
-_ems_memmove2 proc far
+; void ems_write(long dst, void far *src, unsigned long count) - memory -> EMS block
+        public _ems_write
+_ems_write proc far
         push bp
         mov  bp, sp
         push ds
@@ -539,7 +539,7 @@ _ems_memmove2 proc far
         pop  ds
         pop  bp
         retf
-_ems_memmove2 endp
+_ems_write endp
 
 ; void emsFree(void)
         public _emsFree

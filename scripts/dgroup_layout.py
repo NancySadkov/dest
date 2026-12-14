@@ -85,11 +85,7 @@ BYNAME, STARTS = _orig_symbols()
 # generated names carry the original offset: `<text>_2410_XXXX`, `dgroupString(s)_XXXX`, and the
 # explicit gap fillers `pad_XXXX`
 SUFFIX = re.compile(r"(?:_2410_|^DGROUPSTRINGS?_|^PAD_)([0-9A-F]{3,4})$")
-# blobs named after the symbol that follows them rather than their own start
-# (doc/integration_todo.md); keyed by our name
-MISNAMED = {"DGROUPSTRINGS_7144": 0x6E77, "DGROUPSTRINGS_74AC": 0x7175,
-            "DGROUPSTRINGS_78E0": 0x74B8, "DGROUPSTRINGS_7AF9": 0x78E8,
-            "DGROUPSTRINGS_7FB5": 0x7DCA, "DGROUPSTRINGS_80F0": 0x806A}
+MISNAMED = {}   # our name -> original offset, for a blob whose name does not carry its own start
 
 # Original offsets where a new run legitimately starts in our objects: the data in between
 # belongs to the C runtime / overlay manager, which the compiler's libraries supply.

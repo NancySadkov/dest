@@ -6,7 +6,7 @@
  * (MapOriginX, MapOriginY), each cell 2 x 3 pixels with its top left corner at screen (12, 7).
  * The overview panel (BlitRects[3]) shows PANEL_COLS + 1 x PANEL_ROWS + 1 cells from
  * (PanelGridX, PanelGridY) at screen (0xef, 7).  Both are centred on the view centre
- * (GfxRndSeed, GfxRndSeed2).  Terrain is drawn as two shaded triangles per cell; units are
+ * (GViewMapX, GViewMapY).  Terrain is drawn as two shaded triangles per cell; units are
  * one-pixel bars, leaders and highlighted buildings three-row bars.
  */
 #include "recovered.h"
@@ -44,12 +44,6 @@
 #define COL_MARKER      0x75
 #define COL_CURSOR      0xe0
 #define COL_BORDER      0xfd
-
-/* Entity fields that the agnt_t layout does not name. */
-#define ENT_STATUS(e)   AGNT_WORD(e, frames, 1)     /* +0x14: bit 0 drawn as COL_STATUS */
-#define ENT_ENGAGED(e)  AGNT_FIELD(e, entity, 1)    /* +0x18: engaged in combat */
-#define ENT_PARTY(e)    AGNT_FIELD(e, entity, 3)    /* +0x1a: owning leader */
-#define ENT_ORDERS(e)   AGNT_FIELD(e, flags32, 1)   /* +0x33: bit 0 drawn as COL_ALERT */
 
 /* The BIOS tick counter (0040:006C). */
 #define BDA_TICKS (**(unsigned long far * far *)&BDA_DailyTimeCounter)
@@ -156,9 +150,9 @@ void ovc13_drawPanelEntitiesFiltered(void)
   int pixX;
 
   for (i = 0; i < EntityCount; i++) {
-    x = Entities[i].base.x;
-    row = Entities[i].base.y + 1;
-    if ((ENT_ENGAGED(&Entities[i].base) != 0 || !AgntGs[gindex].ai || DebugVerbose != 0
+    x = Entities[i].x;
+    row = Entities[i].y + 1;
+    if ((Entities[i].engaged != 0 || !AgntGs[gindex].ai || DebugVerbose != 0
          || (GMapFlags[row - 1][x] & CELL_EXPLORED))
         && ovc13_entityPassesFilter(i)
         && x >= PanelGridX && x <= PanelGridX + PANEL_COLS
@@ -166,14 +160,14 @@ void ovc13_drawPanelEntitiesFiltered(void)
       pixY = (row - PanelGridY) * 3 + 7;
       pixX = (x - PanelGridX) * 2 + 0xef;
       colour = ovc13_readPixel(pixX, pixY, &BlitRects[3]);
-      if (ENT_ENGAGED(&Entities[i].base) != 0) {
+      if (Entities[i].engaged != 0) {
         colour = COL_ENGAGED;
-      } else if (ENT_STATUS(&Entities[i].base) & 1) {
+      } else if (Entities[i].status & 1) {
         colour = COL_STATUS;
-      } else if (ENT_ORDERS(&Entities[i].base) & 1) {
+      } else if (Entities[i].orders & 1) {
         colour = COL_ALERT;
       } else if (colour != COL_ENGAGED && colour != COL_ALERT && colour != COL_STATUS) {
-        if (AgntGs[Entities[i].base.gindex].ai != 0) {
+        if (AgntGs[Entities[i].gindex].ai != 0) {
           colour = COL_ENEMY;
         } else {
           colour = COL_OWN;
@@ -203,24 +197,24 @@ void ovc13_drawPanelEntities(void)
     ovc13_drawPanelEntitiesFiltered();
   } else {
     for (i = 0; i < EntityCount; i++) {
-      x = Entities[i].base.x;
-      row = Entities[i].base.y + 1;
-      gindex = Entities[i].base.gindex;
-      if ((ENT_ENGAGED(&Entities[i].base) != 0 || !AgntGs[gindex].ai
+      x = Entities[i].x;
+      row = Entities[i].y + 1;
+      gindex = Entities[i].gindex;
+      if ((Entities[i].engaged != 0 || !AgntGs[gindex].ai
            || (GMapFlags[row - 1][x] & CELL_EXPLORED))
           && x >= PanelGridX && x <= PanelGridX + PANEL_COLS
           && row >= PanelGridY && row <= PanelGridY + PANEL_ROWS) {
         pixY = (row - PanelGridY) * 3 + 7;
         pixX = (x - PanelGridX) * 2 + 0xef;
         colour = ovc13_readPixel(pixX, pixY, &BlitRects[3]);
-        if (ENT_ENGAGED(&Entities[i].base) != 0) {
+        if (Entities[i].engaged != 0) {
           colour = COL_ENGAGED;
-        } else if (ENT_STATUS(&Entities[i].base) & 1) {
+        } else if (Entities[i].status & 1) {
           colour = COL_STATUS;
-        } else if (ENT_ORDERS(&Entities[i].base) & 1) {
+        } else if (Entities[i].orders & 1) {
           colour = COL_ALERT;
         } else if (colour != COL_ENGAGED && colour != COL_ALERT && colour != COL_STATUS) {
-          if (AgntGs[Entities[i].base.gindex].ai != 0) {
+          if (AgntGs[Entities[i].gindex].ai != 0) {
             colour = COL_ENEMY;
           } else {
             colour = COL_OWN;
@@ -323,8 +317,8 @@ void ovc13_drawCells(void)
   int pixX;
   int col;
 
-  PanelGridX = GfxRndSeed + -17;
-  PanelGridY = GfxRndSeed2 + -8;
+  PanelGridX = GViewMapX + -17;
+  PanelGridY = GViewMapY + -8;
   if (PanelGridX < 0) {
     PanelGridX = 0;
   }
@@ -359,10 +353,10 @@ void ovc13_drawCells(void)
       f = *flags++;
       fa = *above++;
       if (f & CELL_TRIANGLES) {
-        driver_compute3(pixX, pixY, constr_shadeTriangle(curPrev, curNext, belowPrev, f, 1),
+        driver_cornerPattern(pixX, pixY, constr_shadeTriangle(curPrev, curNext, belowPrev, f, 1),
                         constr_shadeTriangle(belowPrev, belowNext, curNext, f, 2), seg);
       } else {
-        driver_compute4(pixX, pixY, constr_shadeTriangle(curPrev, curNext, belowNext, f, 2),
+        driver_cornerPatternMirrored(pixX, pixY, constr_shadeTriangle(curPrev, curNext, belowNext, f, 2),
                         constr_shadeTriangle(belowPrev, belowNext, curPrev, f, 1), seg);
       }
       if ((f | fa) & CELL_BORDERS) {
@@ -372,8 +366,8 @@ void ovc13_drawCells(void)
   }
   ovc13_drawPanelLeaders();
 
-  cursorX = (GfxRndSeed - PanelGridX) * 2 + 0xea;
-  cursorY = (GfxRndSeed2 - PanelGridY) * 3 + 8;
+  cursorX = (GViewMapX - PanelGridX) * 2 + 0xea;
+  cursorY = (GViewMapY - PanelGridY) * 3 + 8;
   driver_fillSpan(cursorX, cursorX + 9, cursorY, COL_CURSOR, &BlitRects[3]);
   driver_fillSpan(cursorX, cursorX + 9, cursorY + 4, COL_CURSOR, &BlitRects[3]);
   ovc07_clipFillRect(cursorX, cursorY, cursorX, cursorY + 4, COL_CURSOR, &BlitRects[3]);
@@ -439,24 +433,24 @@ void ovc13_drawWindowEntities(void)
     ovc13_drawWindowEntitiesFiltered();
   } else {
     for (i = 0; i < EntityCount; i++) {
-      x = Entities[i].base.x;
-      row = Entities[i].base.y + 1;
-      gindex = Entities[i].base.gindex;
-      if ((ENT_ENGAGED(&Entities[i].base) != 0 || !AgntGs[gindex].ai || DebugVerbose != 0
+      x = Entities[i].x;
+      row = Entities[i].y + 1;
+      gindex = Entities[i].gindex;
+      if ((Entities[i].engaged != 0 || !AgntGs[gindex].ai || DebugVerbose != 0
            || (GMapFlags[row - 1][x] & CELL_EXPLORED))
           && x >= MapOriginX && x <= MapOriginX + WIN_COLS - 1u
           && row >= MapOriginY && row <= MapOriginY + WIN_ROWS - 1u) {
         pixY = (row - MapOriginY) * 3 + 8 - 1u;
         pixX = (x - MapOriginX) * 2 + 13 - 1u;
         colour = ovc13_readPixel(pixX, pixY, &BlitRects[0]);
-        if (ENT_ENGAGED(&Entities[i].base) != 0) {
+        if (Entities[i].engaged != 0) {
           colour = COL_ENGAGED;
-        } else if (ENT_STATUS(&Entities[i].base) & 1) {
+        } else if (Entities[i].status & 1) {
           colour = COL_STATUS;
-        } else if (ENT_ORDERS(&Entities[i].base) & 1) {
+        } else if (Entities[i].orders & 1) {
           colour = COL_ALERT;
         } else if (colour != COL_ENGAGED && colour != COL_ALERT && colour != COL_STATUS) {
-          if (AgntGs[Entities[i].base.gindex].ai != 0) {
+          if (AgntGs[Entities[i].gindex].ai != 0) {
             colour = COL_ENEMY;
           } else {
             colour = COL_OWN;
@@ -479,18 +473,18 @@ char ovc13_entityPassesFilter(int i)
   int gindex;
 
   if (unitTypeFilter != FILTER_ANY_LEVEL
-      && (LevelRangeMin[unitTypeFilter] > Entities[i].base.level
-          || LevelRangeMax[unitTypeFilter] < Entities[i].base.level)) {
+      && (LevelRangeMin[unitTypeFilter] > Entities[i].level
+          || LevelRangeMax[unitTypeFilter] < Entities[i].level)) {
     return 0;
   }
   if (partyFilter == FILTER_NONE) {
-    gindex = Entities[i].base.gindex;
+    gindex = Entities[i].gindex;
     if (!AgntGs[gindex].ai) {
       return 1;
     } else {
       return 0;
     }
-  } else if (ENT_PARTY(&Entities[i].base) == partyFilter) {
+  } else if (Entities[i].party == partyFilter) {
     return 1;
   }
   return 0;
@@ -512,9 +506,9 @@ void ovc13_drawWindowEntitiesFiltered(void)
   int pixX;
 
   for (i = 0; i < EntityCount; i++) {
-    x = Entities[i].base.x;
-    row = Entities[i].base.y + 1;
-    if ((ENT_ENGAGED(&Entities[i].base) != 0 || !AgntGs[gindex].ai || DebugVerbose != 0
+    x = Entities[i].x;
+    row = Entities[i].y + 1;
+    if ((Entities[i].engaged != 0 || !AgntGs[gindex].ai || DebugVerbose != 0
          || (GMapFlags[row - 1][x] & CELL_EXPLORED))
         && ovc13_entityPassesFilter(i)
         && x >= MapOriginX && x <= MapOriginX + WIN_COLS - 1u
@@ -522,14 +516,14 @@ void ovc13_drawWindowEntitiesFiltered(void)
       pixY = (row - MapOriginY) * 3 + 8 - 1u;
       pixX = (x - MapOriginX) * 2 + 13 - 1u;
       colour = ovc13_readPixel(pixX, pixY, &BlitRects[0]);
-      if (ENT_ENGAGED(&Entities[i].base) != 0) {
+      if (Entities[i].engaged != 0) {
         colour = COL_ENGAGED;
-      } else if (ENT_STATUS(&Entities[i].base) & 1) {
+      } else if (Entities[i].status & 1) {
         colour = COL_STATUS;
-      } else if (ENT_ORDERS(&Entities[i].base) & 1) {
+      } else if (Entities[i].orders & 1) {
         colour = COL_ALERT;
       } else if (colour != COL_ENGAGED && colour != COL_ALERT && colour != COL_STATUS) {
-        if (AgntGs[Entities[i].base.gindex].ai != 0) {
+        if (AgntGs[Entities[i].gindex].ai != 0) {
           colour = COL_ENEMY;
         } else {
           colour = COL_OWN;
@@ -609,8 +603,8 @@ void ovc13_drawTerrainPanel(void)
   int pixX;
   int col;
 
-  MapOriginX = GfxRndSeed - 53;
-  MapOriginY = GfxRndSeed2 - 24;
+  MapOriginX = GViewMapX - 53;
+  MapOriginY = GViewMapY - 24;
   if (MapOriginX < 0) {
     MapOriginX = 0;
   }
@@ -645,10 +639,10 @@ void ovc13_drawTerrainPanel(void)
       f = *flags++;
       fa = *above++;
       if (f & CELL_TRIANGLES) {
-        driver_compute3(pixX, pixY, constr_shadeTriangle(curPrev, curNext, belowPrev, f, 1),
+        driver_cornerPattern(pixX, pixY, constr_shadeTriangle(curPrev, curNext, belowPrev, f, 1),
                         constr_shadeTriangle(belowPrev, belowNext, curNext, f, 2), seg);
       } else {
-        driver_compute4(pixX, pixY, constr_shadeTriangle(curPrev, curNext, belowNext, f, 2),
+        driver_cornerPatternMirrored(pixX, pixY, constr_shadeTriangle(curPrev, curNext, belowNext, f, 2),
                         constr_shadeTriangle(belowPrev, belowNext, curPrev, f, 1), seg);
       }
       if ((f | fa) & CELL_BORDERS) {
@@ -660,8 +654,8 @@ void ovc13_drawTerrainPanel(void)
   ovc13_drawWindowLeaders();
   ovc13_drawHighlightedUnits();
 
-  cursorX = (GfxRndSeed - MapOriginX) * 2 + 12 - 5;
-  cursorY = (GfxRndSeed2 - MapOriginY) * 3 + 7 - 1 + 2;
+  cursorX = (GViewMapX - MapOriginX) * 2 + 12 - 5;
+  cursorY = (GViewMapY - MapOriginY) * 3 + 7 - 1 + 2;
   driver_fillSpan(cursorX, cursorX + 9, cursorY, COL_CURSOR, &BlitRects[0]);
   driver_fillSpan(cursorX, cursorX + 9, cursorY + 4, COL_CURSOR, &BlitRects[0]);
   ovc07_clipFillRect(cursorX, cursorY, cursorX, cursorY + 4, COL_CURSOR, &BlitRects[0]);
@@ -673,7 +667,7 @@ void ovc13_drawTerrainPanel(void)
   TextBlitX = 0xb6;
   TextBlitY = 10;
   if (!GameRunning) {
-    blitText(stsprintf(text, "(%d, %d)", alignUp4(GfxRndSeed), GfxRndSeed2), FAR_PTR(Font02),
+    blitText(stsprintf(text, "(%d, %d)", alignUp4(GViewMapX), GViewMapY), FAR_PTR(Font02),
              0x13f, COL_CURSOR);
   }
   TextBlitDstSeg = savedSeg;
@@ -701,13 +695,13 @@ void ovc13_setGridOriginWindow(int x, int y, unsigned char force)
   if (y > MAP_H - 3) {
     y = MAP_H - 3;
   }
-  if (!force && GfxRndSeed == x && GfxRndSeed2 == y) {
+  if (!force && GViewMapX == x && GViewMapY == y) {
     return;
   }
   blitLoadRleGfx(FAR_PTR(FontHandle), MK_FP(SCREEN_SEG, 156 * SCREEN_W + 29));
   attact_refreshAgentState();
-  GfxRndSeed = x;
-  GfxRndSeed2 = y;
+  GViewMapX = x;
+  GViewMapY = y;
   AgntFlag1 = 0;
   ovc41_redrawGameScreen(1);
 }
@@ -733,13 +727,13 @@ void ovc13_setGridOrigin(int x, int y, unsigned char force)
   if (y > MAP_H - 3) {
     y = MAP_H - 3;
   }
-  if (!force && GfxRndSeed == x && GfxRndSeed2 == y) {
+  if (!force && GViewMapX == x && GViewMapY == y) {
     return;
   }
   blitLoadRleGfx(FAR_PTR(FontHandle), MK_FP(SCREEN_SEG, 156 * SCREEN_W + 29));
   attact_refreshAgentState();
-  GfxRndSeed = x;
-  GfxRndSeed2 = y;
+  GViewMapX = x;
+  GViewMapY = y;
   AgntFlag1 = 0;
   ovc41_redrawGameScreen(1);
 }
@@ -790,12 +784,12 @@ void ovc13_drawHighlightedUnits(void)
     return;
   }
   for (i = FIRST_BUILDING_UNIT; i < GUnitCount; i++) {
-    owner = GUnits[i].unitType;
+    owner = GUnits[i].owner;
     if (owner == NO_LEADER) {
       continue;
     }
     if (!GLeaderSheets[owner]->faction) {
-      if (GUnits[i].unitType == highlight1Extra || highlight1Extra == 0xff) {
+      if (GUnits[i].owner == highlight1Extra || highlight1Extra == 0xff) {
         x = GUnits[i].x;
         y = GUnits[i].y;
         bldType = GUnits[i].bldType;

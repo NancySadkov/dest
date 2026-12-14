@@ -19,7 +19,7 @@ void ovc27_applySpellEffect(agnt_t far *caster, int victimIndex);
 agnt_t far *ovc27_nextSpellTarget(agnt_t far *caster, unsigned char spell,
                                   unsigned char maxLevel, int far *cursor);
 unsigned char ovc27_savingThrow(agnt_t far *agnt, unsigned char kind);
-unsigned char ovc27_entitySavingThrow(agnt_t far *e, unsigned char kind);
-char ovc27_drainLevels(agnt_t far *e, unsigned char levels);
+unsigned char ovc27_entitySavingThrow(entity_t far *e, unsigned char kind);
+char ovc27_drainLevels(entity_t far *e, unsigned char levels);
 char ovc27_energyDrain(agnt_t far *attacker, agnt_t far *victim, unsigned char levels);
 #endif

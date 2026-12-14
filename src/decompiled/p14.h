@@ -30,7 +30,7 @@ void attact_cursorWeights(uint8_t slot, uint8_t far *top, uint8_t far *left, uin
 void attact_squareWeights(squarerec_t far *rec, uint8_t slot, uint8_t far *top, uint8_t far *left,
                           uint8_t far *right);
 bool attact_walkAligned(int far *x, int y, uint8_t dir, char ignoreEdges);
-void attact_stepRandomDir(agnt_t far *e, uint8_t dir);
+void attact_stepRandomDir(entity_t far *e, uint8_t dir);
 void attact_startTurn(void);
 void attact_markCursorEntities(void);
 void attact_sumCursorStrength(long far *own, long far *enemy);

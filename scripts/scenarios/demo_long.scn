@@ -17,6 +17,8 @@ sample intro2            # (the two builds spend different time in the overlay m
 until GGameState == 8 4000
 # game steps, not BIOS ticks: see demo.scn
 call ovc49_stepAgents 1 2000
+# entries of the battle and spell routines, stored with every sample and compared
+count ovc24_runBattles ovc27_castSpell ovc27_applySpellEffect ovc41_applyDamage ovc41_killAgent ovc41_specialAttack ovc41_awardKillXp ovc25_attackingNotice ovc27_energyDrain
 tickjump 2000            # restart the game's tick pacing in step (see stateharn.py)
 call ovc49_stepAgents 4 2000
 sample step5

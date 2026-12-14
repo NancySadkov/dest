@@ -82,7 +82,7 @@ stg_t far *stshRleCut(unsigned char far *src, unsigned sx, unsigned sy, unsigned
 /* 317e:0168 */
 
 /* As stshRleCut, with the hot spot (ox, oy). */
-stgo_t far *stshRleType2(unsigned char far *src, unsigned sx, unsigned sy, unsigned ex,
+stgo_t far *stshRleCutHotspot(unsigned char far *src, unsigned sx, unsigned sy, unsigned ex,
                          unsigned ey, int ox, int oy)
 {
   stgo_t far *gfx;
@@ -133,7 +133,7 @@ void drawGfx(stg_t far *gfx, unsigned char far *dst, unsigned char transparent)
   } else if (gfx != NULL) {
     src = gfx->data;
     for (rows = gfx->h; rows != 0; rows--) {
-      src += drawLine2(src, dst, gfx->w);
+      src += unrle_mirrorTransparent(src, dst, gfx->w);
       dst += SCREEN_W;
     }
   }
@@ -172,10 +172,10 @@ void blitGfx10(stg_t far *gfx, int x, int y, brect_t far *rect, unsigned char mi
   if (gfx->type != STG_RLE) {
     stExit(0x1A);
   }
-  rx1 = rect->x;
-  ry1 = rect->y;
-  rx2 = rect->w;
-  ry2 = rect->h;
+  rx1 = rect->x1;
+  ry1 = rect->y1;
+  rx2 = rect->x2;
+  ry2 = rect->y2;
   if (x >= rx1 && y >= ry1 && (int)(x + gfx->w - 1) <= rx2 && (int)(y + gfx->h - 1) <= ry2) {
     drawGfx(gfx, SCREEN_PTR(rect->seg, x + y * SCREEN_W), mirror);
     return;
@@ -257,10 +257,10 @@ void blit_clipBlitGfx(stg_t far *gfx, int x, int y, brect_t far *rect)
   if (gfx->type != STG_RLE) {
     stExit(0x1A);
   }
-  rx1 = rect->x;
-  ry1 = rect->y;
-  rx2 = rect->w;
-  ry2 = rect->h;
+  rx1 = rect->x1;
+  ry1 = rect->y1;
+  rx2 = rect->x2;
+  ry2 = rect->y2;
   if (x >= rx1 && y >= ry1 && (int)(x + gfx->w - 1) <= rx2 && (int)(y + gfx->h - 1) <= ry2) {
     drawGfx(gfx, SCREEN_PTR(rect->seg, x + y * SCREEN_W), 0);
     return;
@@ -345,10 +345,10 @@ void blitGfxN(stg_t far *gfx, int x, int y, brect_t far *rect, unsigned char sca
     blitGfx10(gfx, x, y, rect, mirror);
     return;
   }
-  rx1 = rect->x;
-  ry1 = rect->y;
-  rx2 = rect->w;
-  ry2 = rect->h;
+  rx1 = rect->x1;
+  ry1 = rect->y1;
+  rx2 = rect->x2;
+  ry2 = rect->y2;
   if (x >= rx1) {
     left = x;
     skip = 0;
@@ -424,7 +424,7 @@ void copyGrayscalePalette(unsigned char far *buf, int count)
 
 /* Draw the hot-spot graphic `gfx` (stgo_t) at (x, y) scaled by `scale`/16, clipped to `rect`,
    with every row shaded first: through the grey ramp when `fill` is 0xFF, otherwise dithered
-   by driver_scan1 (`fill`, `threshold`, from GfxRndBytes starting at `index`). */
+   by driver_ditherRun (`fill`, `threshold`, from GfxRndBytes starting at `index`). */
 void gfxRlePrepare(stgo_t far *gfx, int x, int y, brect_t far *rect, unsigned char scale,
                    unsigned char mirror, unsigned char fill, unsigned char threshold,
                    unsigned char index)
@@ -456,10 +456,10 @@ void gfxRlePrepare(stgo_t far *gfx, int x, int y, brect_t far *rect, unsigned ch
   if (gfx->type != STG_RLE_ORIGIN) {
     stExit(0x1A);
   }
-  rx1 = rect->x;
-  ry1 = rect->y;
-  rx2 = rect->w;
-  ry2 = rect->h;
+  rx1 = rect->x1;
+  ry1 = rect->y1;
+  rx2 = rect->x2;
+  ry2 = rect->y2;
   if (!mirror) {
     x -= (scale * gfx->ox) >> 4;
   } else {
@@ -494,7 +494,7 @@ void gfxRlePrepare(stgo_t far *gfx, int x, int y, brect_t far *rect, unsigned ch
       src += decode(src, row, gfx->img.w);
       if (SCALE_MASK(scale) & bit) {
         if (dy >= ry1) {
-          driver_scan1(row + skip, gfx->img.w - skip, fill, threshold, GfxRndBytes, index);
+          driver_ditherRun(row + skip, gfx->img.w - skip, fill, threshold, GfxRndBytes, index);
           index += gfx->img.w - skip;
           masked_memcpy(dst, row, skip, gfx->img.w, width, SCALE_MASK(scale));
         }
@@ -622,7 +622,7 @@ void blit_gradientV(stg_t far *gfx, int x, int y1, unsigned char shade1, int y2,
    picked ones dropped) one pixel per column from (x, y) along a slope: y moves by `step` per
    column plus `sign` whenever the remainder `rem` accumulates past `dx`.  Colour 0 and rows
    outside clipTop..clipBottom are skipped; at most `width` columns are drawn. */
-void blit_compute1(unsigned dstSeg, int y, int x, unsigned char far *src, unsigned skip,
+void blit_plotRowSloped(unsigned dstSeg, int y, int x, unsigned char far *src, unsigned skip,
                    unsigned srcLen, unsigned width, unsigned mask, int dx, int step, int rem,
                    int sign, int clipTop, int clipBottom)
 {
@@ -722,10 +722,10 @@ void blit_gradientLine(stg_t far *gfx, int x1, int y1, unsigned char shade1, int
   if (gfx->type != STG_RLE) {
     stExit(0x1A);
   }
-  rx1 = rect->x;
-  ry1 = rect->y;
-  rx2 = rect->w;
-  ry2 = rect->h;
+  rx1 = rect->x1;
+  ry1 = rect->y1;
+  rx2 = rect->x2;
+  ry2 = rect->y2;
   if (x1 >= rx1) {
     left = x1;
     skip = 0;
@@ -764,7 +764,7 @@ void blit_gradientLine(stg_t far *gfx, int x1, int y1, unsigned char shade1, int
   for (y = y1, i = 0; i < gfx->h && y <= ry2; i++) {
     src += decode(src, row, gfx->w);
     if (SCALE_MASK(scale) & bit) {
-      blit_compute1(rect->seg, y, left, row, skip, gfx->w, width, SCALE_MASK(scale), dx, step,
+      blit_plotRowSloped(rect->seg, y, left, row, skip, gfx->w, width, SCALE_MASK(scale), dx, step,
                     rem, sign, ry1, ry2);
       y++;
     }
@@ -779,12 +779,12 @@ void blit_gradientLine(stg_t far *gfx, int x1, int y1, unsigned char shade1, int
 
 /* 317e:11f0 */
 
-/* Fill GfxRndBytes with 256 random bytes, seeded from (GfxRndSeed, GfxRndSeed2). */
+/* Fill GfxRndBytes with 256 random bytes, seeded from (GViewMapX, GViewMapY). */
 void gfxInitRand(void)
 {
   int i;
 
-  srand8((long)(int)GfxRndSeed2 + (int)(GfxRndSeed << 8));
+  srand8((long)(int)GViewMapY + (int)(GViewMapX << 8));
   for (i = 0; i < 256; i++) {
     GfxRndBytes[i] = randBelow(256);
   }

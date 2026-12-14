@@ -7,14 +7,8 @@
  * standing there, or 0.  An agent covers two rows (three for a flyer) and the columns of its
  * current animation's half width around x.
  *
- * During a battle several agent fields have a combat meaning (see the ACT_* codes below):
- *   targetX low/high byte  the signed x and y step of the agent's movement (-1, 0, 1);
- *   targetY                the frame counter of the current action;
- *   target                 the 0-based index of the agent being acted on;
- *   gindex                 the kind of attack (0..6) chosen by the AI;
- *   level                  the facing (0 or 1);
- *   health                 the current action (ACT_*);
- *   timer                  a free-running tick that varies the idle frames.
+ * agnt_t (st_types.h) names the fields; `action` holds one of the ACT_* codes below and `timer`
+ * is a free-running tick that varies the idle frames.
  */
 #include "recovered.h"
 
@@ -23,28 +17,17 @@
 #define ARENA_MAX_X     0xD2
 #define FIELD_TOP_Y     20      /* agents below this y are off the field (still arriving) */
 
-/* Combat actions (agnt->health). */
+/* Combat actions (agnt->action). */
 #define ACT_IDLE        0
 #define ACT_BACK_OFF    1       /* walking while facing the other way */
-#define ACT_ATTACK      2       /* gindex says which attack */
-#define ACT_SPECIAL     3       /* ability or spell; gindex 6 = at a target, 0 = at a friend */
+#define ACT_ATTACK      2       /* `attack` says which one */
+#define ACT_SPECIAL     3       /* ability or spell; attack 6 = at a target, 0 = at a friend */
 #define ACT_SPECIAL4    4       /* sound 0x32; kind flag 0x4000, the agent's entity is engaged */
 #define ACT_SPECIAL5    5       /* sound 0x1e; kind flag2 0x40 against a target with flag2 0x80 */
 #define ACT_SPECIAL6    6       /* sound 0x1f; kind flag2 0x100 against a facing target */
 
-/* The movement step kept in the two bytes of targetX. */
-#define AGNT_DIR_X(a)   (((signed char far *)&(a)->targetX)[0])
-#define AGNT_DIR_Y(a)   (((signed char far *)&(a)->targetX)[1])
-
-/* A missile reuses its agent's record: destX is its screen x, the low byte of destY its screen
-   y and the high byte its facing (non-zero = flying left). */
-#define MISSILE_Y(a)    AGNT_FIELD(a, destY, 0)
-#define MISSILE_LEFT(a) AGNT_FIELD(a, destY, 1)
-
 /* An entity record's +0x14 status word (bit 1: protected by a mirror image) and +0x18 byte
    (engaged in combat). */
-#define ENT_STATUS(e)   AGNT_WORD(e, frames, 1)
-#define ENT_ENGAGED(e)  AGNT_FIELD(e, entity, 1)
 
 /* The two halves of the battle view saved before the agents are drawn (ovc12). */
 #define SAVED_CUT_TOP     (*(stg_t far * far *)&audioSaveCut1Ofs)
@@ -94,7 +77,7 @@ char ovc49_findEnemyInReach1(agnt_t far *agnt, unsigned char far *found)
   if (baseRow > 9) {
     baseRow = 9;
   }
-  if (!(char)agnt->level) {
+  if (!(char)agnt->facing) {
     colStep = 1;
     colStart = ((agnt->gdata->extents[1][0] + anim->halfWidth + agnt->x) >> 1) - 1;
     colEnd = colStart + ((agnt->gdata->extents[1][1] - agnt->gdata->extents[1][0]) >> 1);
@@ -125,7 +108,7 @@ char ovc49_findEnemyInReach1(agnt_t far *agnt, unsigned char far *found)
               Agnts[AgntArrayA[row][col] - 1].faction != faction &&
               !Agnts[AgntArrayA[row][col] - 1].combatState) {
             *found = AgntArrayA[row][col];
-            if (agnt_compute4(found)) {
+            if (agnt_cellOccupied(found)) {
               return *found;
             }
           }
@@ -175,7 +158,7 @@ char ovc49_findEnemyInReach0(agnt_t far *agnt, unsigned char far *found)
   if (baseRow > 9) {
     baseRow = 9;
   }
-  if (!(char)agnt->level) {
+  if (!(char)agnt->facing) {
     colStep = 1;
     colStart = ((agnt->gdata->extents[0][0] + anim->halfWidth + agnt->x) >> 1) - 1;
     colEnd = colStart + ((agnt->gdata->extents[0][1] - agnt->gdata->extents[0][0]) >> 1);
@@ -206,7 +189,7 @@ char ovc49_findEnemyInReach0(agnt_t far *agnt, unsigned char far *found)
               Agnts[AgntArrayA[row][col] - 1].faction != faction &&
               !Agnts[AgntArrayA[row][col] - 1].combatState) {
             *found = AgntArrayA[row][col];
-            if (agnt_compute4(found)) {
+            if (agnt_cellOccupied(found)) {
               return *found;
             }
           }
@@ -335,22 +318,22 @@ void ovc49_thinkAgent(agnt_t far *agnt, unsigned char index)
     uiNotify(stsprintf(msg, "%s breaks free of the web.",
                        ovc15_copyTextCapitalized(agnt_statusText(agnt, name))),
              GSavedBlitSeg);
-    AGNT_FIELD(agnt, state, 0) = 0;
-    agnt_compute13(agnt);
+    agnt->state = 0;
+    agnt_startHeldOrSleeping(agnt);
     attact_drawAverageBar();
   }
   if (agnt->flags & 0xBC0) {
-    AGNT_DIR_X(agnt) = 0;
-    AGNT_DIR_Y(agnt) = 0;
-    agnt->health = ACT_IDLE;
+    agnt->dirX = 0;
+    agnt->dirY = 0;
+    agnt->action = ACT_IDLE;
     return;
   }
 
   /* still arriving: march up onto the field */
-  if (AGNT_DIR_Y(agnt) >= 0 && agnt->y > FIELD_TOP_Y && ovc49_isFleeing(agnt) == 0) {
-    AGNT_DIR_Y(agnt) = -1;
-    if (!AGNT_DIR_X(agnt)) {
-      AGNT_DIR_X(agnt) = randBelow(3) - 1;
+  if (agnt->dirY >= 0 && agnt->y > FIELD_TOP_Y && ovc49_isFleeing(agnt) == 0) {
+    agnt->dirY = -1;
+    if (!agnt->dirX) {
+      agnt->dirX = randBelow(3) - 1;
     }
     return;
   }
@@ -359,17 +342,17 @@ void ovc49_thinkAgent(agnt_t far *agnt, unsigned char index)
     if (agnt->moveState == 2) {
       return;
     }
-    if ((!AGNT_DIR_Y(agnt) && !AGNT_DIR_X(agnt) && randBelow(4) == 0) ||
-        AGNT_DIR_Y(agnt) < 0 || agnt->moveState != 1 || randBelow(8) == 0) {
+    if ((!agnt->dirY && !agnt->dirX && randBelow(4) == 0) ||
+        agnt->dirY < 0 || agnt->moveState != 1 || randBelow(8) == 0) {
       agnt->moveState = 1;
-      AGNT_DIR_Y(agnt) = randBelow(2);
-      AGNT_DIR_X(agnt) = randBelow(2) * 2 - 1;
+      agnt->dirY = randBelow(2);
+      agnt->dirX = randBelow(2) * 2 - 1;
       if (agnt->x < 0x2A) {
-        AGNT_DIR_X(agnt) = -1;
+        agnt->dirX = -1;
       } else if (agnt->x > 0xB4) {
-        AGNT_DIR_X(agnt) = 1;
+        agnt->dirX = 1;
       } else {
-        AGNT_DIR_Y(agnt) = 1;
+        agnt->dirY = 1;
       }
     }
     return;
@@ -380,39 +363,39 @@ void ovc49_thinkAgent(agnt_t far *agnt, unsigned char index)
     if ((agnt->gdata->flags & 0x400) && agnt->y <= FIELD_TOP_Y &&
         ovc49_findEnemyInReach1(agnt, &found) && Agnts[found - 1].y <= FIELD_TOP_Y &&
         ovc27_rollSpecialAction(agnt, found - 1)) {
-      agnt->health = ACT_ATTACK;
-      agnt->targetY = 0;
+      agnt->action = ACT_ATTACK;
+      agnt->actionFrame = 0;
       agnt->target = found - 1;
-      agnt->gindex = 1;
+      agnt->attack = 1;
     } else if (agnt->y <= FIELD_TOP_Y && ovc27_leaderStatCheck(agnt, 3) &&
                ovc49_findEnemyInReach0(agnt, &found) && Agnts[found - 1].y <= FIELD_TOP_Y) {
-      agnt->health = ACT_ATTACK;
-      agnt->targetY = 0;
+      agnt->action = ACT_ATTACK;
+      agnt->actionFrame = 0;
       agnt->target = found - 1;
-      agnt->gindex = 0;
+      agnt->attack = 0;
     } else if ((agnt->gdata->flags2 & 0x200) && agnt->y <= FIELD_TOP_Y &&
                agnt_computeFrameExtents(agnt, &found) && Agnts[found - 1].y <= FIELD_TOP_Y) {
-      agnt->health = ACT_ATTACK;
-      agnt->targetY = 0;
+      agnt->action = ACT_ATTACK;
+      agnt->actionFrame = 0;
       agnt->target = found - 1;
-      agnt->gindex = 4;
+      agnt->attack = 4;
     } else if ((agnt->gdata->flags3 & 1) && agnt->y <= FIELD_TOP_Y &&
                agnt_computeFrameExtents(agnt, &found) && Agnts[found - 1].y <= FIELD_TOP_Y) {
-      agnt->health = ACT_ATTACK;
-      agnt->targetY = 0;
+      agnt->action = ACT_ATTACK;
+      agnt->actionFrame = 0;
       agnt->target = found - 1;
-      agnt->gindex = 5;
-    } else if (((AGNT_DIR_X(agnt) > 0 && agnt->x > 0xAA) ||
-                (AGNT_DIR_X(agnt) < 0 && agnt->x < 0x34)) && randBelow(8) == 0) {
+      agnt->attack = 5;
+    } else if (((agnt->dirX > 0 && agnt->x > 0xAA) ||
+                (agnt->dirX < 0 && agnt->x < 0x34)) && randBelow(8) == 0) {
       /* turn back at the edge of the field */
       if (agnt_directionTo(agnt, &dirX, &dirY, &distance)) {
-        AGNT_DIR_Y(agnt) = dirY;
+        agnt->dirY = dirY;
       } else {
-        AGNT_DIR_Y(agnt) = 0;
+        agnt->dirY = 0;
       }
-      AGNT_DIR_X(agnt) = -AGNT_DIR_X(agnt);
-      Agnts[index].health = ACT_BACK_OFF;
-      agnt->targetY = 0;
+      agnt->dirX = -agnt->dirX;
+      Agnts[index].action = ACT_BACK_OFF;
+      agnt->actionFrame = 0;
     }
     return;
   }
@@ -423,73 +406,73 @@ void ovc49_thinkAgent(agnt_t far *agnt, unsigned char index)
   /* a walker */
   if ((agnt->gdata->flags & 1) && ovc27_leaderStatCheck(agnt, 2) &&
       agnt_acquireTarget(agnt, &found)) {
-    agnt->health = ACT_SPECIAL;
-    agnt->targetY = 0;
+    agnt->action = ACT_SPECIAL;
+    agnt->actionFrame = 0;
     agnt->target = found - 1;
-    agnt->gindex = 6;
-  } else if ((agnt->gdata->flags & 1) && agnt->entity->base.level >= 2 &&
+    agnt->attack = 6;
+  } else if ((agnt->gdata->flags & 1) && agnt->entity->level >= 2 &&
              ovc27_leaderStatCheck(agnt, 2) && agnt_findPlacementCell(agnt, &found, index)) {
-    agnt->health = ACT_SPECIAL;
-    agnt->targetY = 0;
+    agnt->action = ACT_SPECIAL;
+    agnt->actionFrame = 0;
     agnt->target = found - 1;
     agnt->flags |= 0x18;
-    agnt->gindex = 0;
+    agnt->attack = 0;
   } else if ((agnt->gdata->flags & 0x400) && agnt->y <= FIELD_TOP_Y &&
              ovc49_findEnemyInReach1(agnt, &found) && Agnts[found - 1].y <= FIELD_TOP_Y &&
              ovc27_rollSpecialAction(agnt, found - 1)) {
-    agnt->health = ACT_ATTACK;
-    agnt->targetY = 0;
+    agnt->action = ACT_ATTACK;
+    agnt->actionFrame = 0;
     agnt->target = found - 1;
-    agnt->gindex = 1;
+    agnt->attack = 1;
   } else if (agnt->y <= FIELD_TOP_Y && ovc27_leaderStatCheck(agnt, 3)) {
     if (ovc49_findEnemyInReach0(agnt, &found) && Agnts[found - 1].y <= FIELD_TOP_Y) {
-      agnt->health = ACT_ATTACK;
-      agnt->targetY = 0;
+      agnt->action = ACT_ATTACK;
+      agnt->actionFrame = 0;
       agnt->target = found - 1;
-      agnt->gindex = 0;
+      agnt->attack = 0;
     } else if ((agnt->gdata->flags2 & 1) && agnt_computeFrameExtents(agnt, &found) &&
                Agnts[found - 1].y <= FIELD_TOP_Y &&
                (!(agnt->gdata->flags3 & 0x400) || randBelow(0x14) == 0) &&
-               agnt_compute16(agnt, &Agnts[found - 1])) {
-      agnt->health = ACT_ATTACK;
-      agnt->targetY = 0;
+               agnt_weaponCanHurt(agnt, &Agnts[found - 1])) {
+      agnt->action = ACT_ATTACK;
+      agnt->actionFrame = 0;
       agnt->target = found - 1;
-      agnt->gindex = 2;
+      agnt->attack = 2;
     } else if ((agnt->gdata->flags2 & 0x200) && agnt_computeFrameExtents(agnt, &found) &&
                (!(agnt->gdata->flags3 & 0x400) || randBelow(0x14) == 0) &&
                Agnts[found - 1].y <= FIELD_TOP_Y) {
-      agnt->health = ACT_ATTACK;
-      agnt->targetY = 0;
+      agnt->action = ACT_ATTACK;
+      agnt->actionFrame = 0;
       agnt->target = found - 1;
-      agnt->gindex = 4;
+      agnt->attack = 4;
     } else if ((agnt->gdata->flags3 & 1) && agnt_computeFrameExtents(agnt, &found) &&
                Agnts[found - 1].y <= FIELD_TOP_Y) {
-      agnt->health = ACT_ATTACK;
-      agnt->targetY = 0;
+      agnt->action = ACT_ATTACK;
+      agnt->actionFrame = 0;
       agnt->target = found - 1;
-      agnt->gindex = 5;
+      agnt->attack = 5;
     }
   } else if (agnt->y <= FIELD_TOP_Y && randBelow(0x20) == 0 && (agnt->gdata->flags & 0x4000) &&
-             agnt->health != ACT_SPECIAL4 && ENT_ENGAGED(&agnt->entity->base) != 0) {
-    agnt->health = ACT_SPECIAL4;
-    agnt->targetY = 0;
+             agnt->action != ACT_SPECIAL4 && agnt->entity->engaged != 0) {
+    agnt->action = ACT_SPECIAL4;
+    agnt->actionFrame = 0;
     play_sfxU(0x32, 0, audio_panFromX(&agnt->x));
   } else if (agnt->y <= FIELD_TOP_Y && randBelow(8) == 0 && (agnt->gdata->flags2 & 0x40) &&
-             agnt->health != ACT_SPECIAL5 && ovc49_findEnemyInReach1(agnt, &found) &&
+             agnt->action != ACT_SPECIAL5 && ovc49_findEnemyInReach1(agnt, &found) &&
              (Agnts[found - 1].gdata->flags2 & 0x80)) {
     play_sfxU(0x1E, 0, audio_panFromX(&Agnts[index].x));
     agnt->target = found - 1;
-    agnt->health = ACT_SPECIAL5;
-    agnt->targetY = 0;
+    agnt->action = ACT_SPECIAL5;
+    agnt->actionFrame = 0;
   } else if (agnt->y <= FIELD_TOP_Y && (agnt->gdata->flags2 & 0x100) &&
-             agnt->health != ACT_SPECIAL6 && ovc49_findEnemyInReach1(agnt, &found) &&
-             agnt_compute12(agnt, &Agnts[found - 1]) && !(Agnts[found - 1].flags & 0x800) &&
+             agnt->action != ACT_SPECIAL6 && ovc49_findEnemyInReach1(agnt, &found) &&
+             agnt_isFacedBy(agnt, &Agnts[found - 1]) && !(Agnts[found - 1].flags & 0x800) &&
              (Agnts[found - 1].gdata->flags & 4)) {
     play_sfxU(0x1F, 0, audio_panFromX(&Agnts[index].x));
     agnt->target = found - 1;
-    agnt->health = ACT_SPECIAL6;
-    agnt->targetY = 0;
-    agnt->gindex = 3;
+    agnt->action = ACT_SPECIAL6;
+    agnt->actionFrame = 0;
+    agnt->attack = 3;
   } else if ((agnt->gdata->flags3 & 0x200) && agnt->strength + 3 <= agnt->strengthMax &&
              randBelow(0x40) == 0) {
     agnt->strength += 3;
@@ -497,71 +480,71 @@ void ovc49_thinkAgent(agnt_t far *agnt, unsigned char index)
     uiNotify(stsprintf(msg, "%s regenerates 3 hitpoints to a total of %d hitpoints.",
                        ovc15_copyTextCapitalized(agnt_statusText(agnt, name)), agnt->strength),
              GSavedBlitSeg);
-  } else if ((!AGNT_DIR_X(agnt) && !AGNT_DIR_Y(agnt)) || randBelow(8) == 0) {
+  } else if ((!agnt->dirX && !agnt->dirY) || randBelow(8) == 0) {
     /* wander */
-    if (agnt->health == ACT_SPECIAL4) {
+    if (agnt->action == ACT_SPECIAL4) {
       return;
     }
     if (randBelow(12) == 0) {
-      if (!AGNT_DIR_X(agnt) && !AGNT_DIR_Y(agnt)) {
-        AGNT_DIR_X(agnt) = randBelow(2) * 2 - 1;
-        AGNT_DIR_Y(agnt) = randBelow(3) - 1;
+      if (!agnt->dirX && !agnt->dirY) {
+        agnt->dirX = randBelow(2) * 2 - 1;
+        agnt->dirY = randBelow(3) - 1;
       } else {
-        AGNT_DIR_X(agnt) = 0;
-        AGNT_DIR_Y(agnt) = 0;
+        agnt->dirX = 0;
+        agnt->dirY = 0;
       }
     } else if (agnt_directionTo(agnt, &dirX, &dirY, &distance)) {
-      AGNT_DIR_Y(agnt) = dirY;
+      agnt->dirY = dirY;
       if (distance < 0x6E && (agnt->gdata->flags3 & 0x10)) {
         /* keeps its distance */
         if (distance < 0x30) {
           if (agnt->screenX >= 0x14 && agnt->screenX <= 0xBE) {
             if (dirX == 0) {
-              AGNT_DIR_X(agnt) = randBelow(2) * 2 - 1;
+              agnt->dirX = randBelow(2) * 2 - 1;
             } else {
-              AGNT_DIR_X(agnt) = -dirX;
+              agnt->dirX = -dirX;
             }
           } else {
-            AGNT_DIR_X(agnt) = randBelow(2) * 2 - 1;
-            AGNT_DIR_Y(agnt) = randBelow(3) - 1;
+            agnt->dirX = randBelow(2) * 2 - 1;
+            agnt->dirY = randBelow(3) - 1;
           }
         } else {
           if (dirX >= 0) {
-            agnt->level = 0;
+            agnt->facing = 0;
           } else {
-            agnt->level = 1;
+            agnt->facing = 1;
           }
-          AGNT_DIR_X(agnt) = 0;
-          AGNT_DIR_Y(agnt) = 0;
+          agnt->dirX = 0;
+          agnt->dirY = 0;
         }
       } else if (distance < 6) {
         if (dirX >= 0) {
-          agnt->level = 0;
+          agnt->facing = 0;
         } else {
-          agnt->level = 1;
+          agnt->facing = 1;
         }
-        AGNT_DIR_X(agnt) = 0;
-        AGNT_DIR_Y(agnt) = 0;
+        agnt->dirX = 0;
+        agnt->dirY = 0;
       } else if (dirX == 0) {
-        AGNT_DIR_X(agnt) = randBelow(2) * 2 - 1;
+        agnt->dirX = randBelow(2) * 2 - 1;
       } else {
-        AGNT_DIR_X(agnt) = dirX;
+        agnt->dirX = dirX;
       }
     } else {
       if (randBelow(8) == 0) {
-        if (!AGNT_DIR_X(agnt)) {
-          AGNT_DIR_X(agnt) = randBelow(2) * 2 - 1;
+        if (!agnt->dirX) {
+          agnt->dirX = randBelow(2) * 2 - 1;
         } else {
-          AGNT_DIR_X(agnt) = 0;
+          agnt->dirX = 0;
         }
       }
-      AGNT_DIR_Y(agnt) = 0;
+      agnt->dirY = 0;
     }
-    if ((AGNT_DIR_X(agnt) > 0 && agnt->level != 0) ||
-        (AGNT_DIR_X(agnt) < 0 && !(char)agnt->level)) {
-      agnt->health = ACT_BACK_OFF;
+    if ((agnt->dirX > 0 && agnt->facing != 0) ||
+        (agnt->dirX < 0 && !(char)agnt->facing)) {
+      agnt->action = ACT_BACK_OFF;
     } else {
-      agnt->health = ACT_IDLE;
+      agnt->action = ACT_IDLE;
     }
   }
 }
@@ -644,18 +627,18 @@ unsigned char ovc49_pickAnimation(agnt_t far *agnt)
     if (agnt->gdata->flags3 & 2) {
       frame = 0x12;
     } else if (!agnt->animVariant) {
-      if (AGNT_DIR_X(agnt) > 0) {
-        if (AGNT_DIR_Y(agnt) < 0) {
+      if (agnt->dirX > 0) {
+        if (agnt->dirY < 0) {
           step = 0;
-        } else if (!AGNT_DIR_Y(agnt)) {
+        } else if (!agnt->dirY) {
           step = 1;
         } else {
           step = 2;
         }
       } else {
-        if (AGNT_DIR_Y(agnt) < 0) {
+        if (agnt->dirY < 0) {
           step = 5;
-        } else if (!AGNT_DIR_Y(agnt)) {
+        } else if (!agnt->dirY) {
           step = 4;
         } else {
           step = 3;
@@ -716,11 +699,11 @@ unsigned char ovc49_pickAnimation(agnt_t far *agnt)
       frame = 4;
     }
   } else {
-    if (AGNT_DIR_X(agnt) > 0) {
+    if (agnt->dirX > 0) {
       facing = 0;
-      if (AGNT_DIR_Y(agnt) > 0) {
+      if (agnt->dirY > 0) {
         frame = 1;
-      } else if (AGNT_DIR_Y(agnt) < 0) {
+      } else if (agnt->dirY < 0) {
         frame = 2;
       } else if (slope > 7) {
         frame = 2;
@@ -729,11 +712,11 @@ unsigned char ovc49_pickAnimation(agnt_t far *agnt)
       } else {
         frame = 0;
       }
-    } else if (AGNT_DIR_X(agnt) < 0) {
+    } else if (agnt->dirX < 0) {
       facing = 1;
-      if (AGNT_DIR_Y(agnt) > 0) {
+      if (agnt->dirY > 0) {
         frame = 1;
-      } else if (AGNT_DIR_Y(agnt) < 0) {
+      } else if (agnt->dirY < 0) {
         frame = 2;
       } else if (slope > 7) {
         frame = 1;
@@ -743,10 +726,10 @@ unsigned char ovc49_pickAnimation(agnt_t far *agnt)
         frame = 0;
       }
     } else {
-      facing = agnt->level;
-      if (AGNT_DIR_Y(agnt) > 0) {
+      facing = agnt->facing;
+      if (agnt->dirY > 0) {
         frame = 1;
-      } else if (AGNT_DIR_Y(agnt) < 0) {
+      } else if (agnt->dirY < 0) {
         frame = 2;
       } else if (!(agnt->flags & 0x100)) {
         frame = 1;
@@ -766,37 +749,37 @@ unsigned char ovc49_pickAnimation(agnt_t far *agnt)
     }
     if (agnt->animVariant != 0) {
       frame = 4;
-      if (agnt->health == ACT_ATTACK) {
+      if (agnt->action == ACT_ATTACK) {
         frame = 0xF;
-      } else if (agnt->health == ACT_BACK_OFF) {
+      } else if (agnt->action == ACT_BACK_OFF) {
         frame = 5;
       }
       if (sprite->frames[frame] == 0) {
         frame = 4;
       }
-    } else if (agnt->health == ACT_ATTACK) {
-      if (agnt->gindex == 1 && sprite->frames[7] != 0) {
+    } else if (agnt->action == ACT_ATTACK) {
+      if (agnt->attack == 1 && sprite->frames[7] != 0) {
         frame = 7;
-      } else if (agnt->gindex == 2 && sprite->frames[0x14] != 0) {
+      } else if (agnt->attack == 2 && sprite->frames[0x14] != 0) {
         frame = 0x14;
       } else {
         frame = 3;
       }
-    } else if (agnt->health == ACT_SPECIAL) {
+    } else if (agnt->action == ACT_SPECIAL) {
       if (sprite->frames[7] == 0) {
         frame = 3;
       } else {
         frame = 7;
       }
-    } else if (agnt->health == ACT_BACK_OFF) {
+    } else if (agnt->action == ACT_BACK_OFF) {
       if (sprite->frames[0x11] != 0) {
         frame = 0x11;
       }
-    } else if (agnt->health == ACT_SPECIAL4) {
+    } else if (agnt->action == ACT_SPECIAL4) {
       if (sprite->frames[0x13] != 0) {
         frame = 0x13;
       }
-    } else if (agnt->health == ACT_SPECIAL5 || agnt->health == ACT_SPECIAL6) {
+    } else if (agnt->action == ACT_SPECIAL5 || agnt->action == ACT_SPECIAL6) {
       if (sprite->frames[0x15] != 0) {
         frame = 0x15;
       }
@@ -809,15 +792,15 @@ unsigned char ovc49_pickAnimation(agnt_t far *agnt)
       frame = 0;
     }
   }
-  if (!agnt->animVariant && frame != 0x12 && !(char)agnt->health && !AGNT_DIR_Y(agnt) &&
-      !AGNT_DIR_X(agnt)) {
-    agnt->targetY = 0;
+  if (!agnt->animVariant && frame != 0x12 && !(char)agnt->action && !agnt->dirY &&
+      !agnt->dirX) {
+    agnt->actionFrame = 0;
   }
-  agnt->level = facing;
+  agnt->facing = facing;
   agnt->frameIndex = frame;
   anim = sprite->anms[frame];
   if (anim->startFrame == 0xFF) {
-    if (anim->nframes > (int)agnt->targetY + 1) {
+    if (anim->nframes > (int)agnt->actionFrame + 1) {
       return frame;
     }
     if (agnt->gdata->flags3 & 4) {
@@ -825,16 +808,16 @@ unsigned char ovc49_pickAnimation(agnt_t far *agnt)
         animBranchCode = 1;
         agnt_resetRecord(agnt);
       } else {
-        agnt->health = ACT_IDLE;
+        agnt->action = ACT_IDLE;
       }
     } else {
-      agnt->health = ACT_IDLE;
+      agnt->action = ACT_IDLE;
     }
-    if (anim->nframes <= (int)agnt->targetY) {
-      agnt->targetY = 0;
+    if (anim->nframes <= (int)agnt->actionFrame) {
+      agnt->actionFrame = 0;
     }
-  } else if (anim->nframes <= (int)agnt->targetY) {
-    agnt->targetY = anim->startFrame;
+  } else if (anim->nframes <= (int)agnt->actionFrame) {
+    agnt->actionFrame = anim->startFrame;
   }
   return frame;
 }
@@ -906,25 +889,25 @@ void ovc49_stepAgents(void)
     oldY = Agnts[i].y;
     frame = ovc49_pickAnimation(&Agnts[i]);
     anim = sprite->anms[frame];
-    gfx = stash_copyPalette((cte_t far *)sprite->frames[frame], Agnts[i].targetY);
-    if (AGNT_DIR_X(&Agnts[i]) > 0) {
+    gfx = stash_copyPalette((cte_t far *)sprite->frames[frame], Agnts[i].actionFrame);
+    if (Agnts[i].dirX > 0) {
       Agnts[i].x += (signed char)gfx->ow;
-    } else if (AGNT_DIR_X(&Agnts[i]) < 0) {
+    } else if (Agnts[i].dirX < 0) {
       Agnts[i].x -= (signed char)gfx->ow;
     }
     moved = 1;
-    if (AGNT_DIR_Y(&Agnts[i]) > 0) {
+    if (Agnts[i].dirY > 0) {
       Agnts[i].y += anim->maxDy;
-    } else if (AGNT_DIR_Y(&Agnts[i]) < 0) {
+    } else if (Agnts[i].dirY < 0) {
       Agnts[i].y -= anim->maxDy;
     } else {
       moved = 0;
     }
     if (Agnts[i].y > FIELD_TOP_Y) {
       /* twice as fast off the field */
-      if (AGNT_DIR_Y(&Agnts[i]) > 0) {
+      if (Agnts[i].dirY > 0) {
         Agnts[i].y += anim->maxDy;
-      } else if (AGNT_DIR_Y(&Agnts[i]) < 0) {
+      } else if (Agnts[i].dirY < 0) {
         Agnts[i].y -= anim->maxDy;
       }
     }
@@ -937,7 +920,7 @@ void ovc49_stepAgents(void)
       screenY = columnScreenY[agnt_clampX(Agnts[i].x)] + Agnts[i].y + 3;
     }
     Agnts[i].screenY = screenY;
-    if (Agnts[i].health == ACT_SPECIAL5 && Agnts[i].target != 0xFF) {
+    if (Agnts[i].action == ACT_SPECIAL5 && Agnts[i].target != 0xFF) {
       ovc41_placeTargetOf(i);
     }
 
@@ -949,64 +932,64 @@ void ovc49_stepAgents(void)
       /* walked into water: back off */
       Agnts[i].x = oldX;
       Agnts[i].y = oldY;
-      if (!AGNT_DIR_X(&Agnts[i])) {
-        AGNT_DIR_X(&Agnts[i]) = randBelow(3) - 1;
+      if (!Agnts[i].dirX) {
+        Agnts[i].dirX = randBelow(3) - 1;
       } else {
-        AGNT_DIR_X(&Agnts[i]) = -AGNT_DIR_X(&Agnts[i]);
+        Agnts[i].dirX = -Agnts[i].dirX;
       }
       if (ovc49_isFleeing(&Agnts[i])) {
-        AGNT_DIR_Y(&Agnts[i]) = randBelow(2);
+        Agnts[i].dirY = randBelow(2);
       } else {
-        AGNT_DIR_Y(&Agnts[i]) = randBelow(3) - 1;
+        Agnts[i].dirY = randBelow(3) - 1;
       }
-      if (!AGNT_DIR_X(&Agnts[i])) {
-        AGNT_DIR_Y(&Agnts[i]) = 0;
+      if (!Agnts[i].dirX) {
+        Agnts[i].dirY = 0;
       }
-      if ((AGNT_DIR_X(&Agnts[i]) > 0 && Agnts[i].level != 0) ||
-          (AGNT_DIR_X(&Agnts[i]) < 0 && !(char)Agnts[i].level)) {
-        Agnts[i].health = ACT_BACK_OFF;
+      if ((Agnts[i].dirX > 0 && Agnts[i].facing != 0) ||
+          (Agnts[i].dirX < 0 && !(char)Agnts[i].facing)) {
+        Agnts[i].action = ACT_BACK_OFF;
       }
       moved = 0;
-      Agnts[i].targetY = 0;
+      Agnts[i].actionFrame = 0;
       ovc49_pickAnimation(&Agnts[i]);
     } else if (!onLand ||
-               (!onField && AGNT_DIR_Y(&Agnts[i]) >= 0 && ovc49_isFleeing(&Agnts[i]) == 0)) {
+               (!onField && Agnts[i].dirY >= 0 && ovc49_isFleeing(&Agnts[i]) == 0)) {
       /* left the field without fleeing: turn round */
       if (Agnts[i].moveState != 2) {
         Agnts[i].x = oldX;
         Agnts[i].y = oldY;
         if (!(Agnts[i].flags & 0xBC0)) {
-          if (AGNT_DIR_X(&Agnts[i]) != 0) {
-            AGNT_DIR_X(&Agnts[i]) = -AGNT_DIR_X(&Agnts[i]);
+          if (Agnts[i].dirX != 0) {
+            Agnts[i].dirX = -Agnts[i].dirX;
           } else {
-            AGNT_DIR_X(&Agnts[i]) = randBelow(2) * 2 - 1;
+            Agnts[i].dirX = randBelow(2) * 2 - 1;
           }
-          AGNT_DIR_Y(&Agnts[i]) = randBelow(3) - 1;
+          Agnts[i].dirY = randBelow(3) - 1;
         }
-        if ((AGNT_DIR_X(&Agnts[i]) > 0 && Agnts[i].level != 0) ||
-            (AGNT_DIR_X(&Agnts[i]) < 0 && !(char)Agnts[i].level)) {
-          Agnts[i].health = ACT_BACK_OFF;
+        if ((Agnts[i].dirX > 0 && Agnts[i].facing != 0) ||
+            (Agnts[i].dirX < 0 && !(char)Agnts[i].facing)) {
+          Agnts[i].action = ACT_BACK_OFF;
         }
         moved = 0;
-        Agnts[i].targetY = 0;
+        Agnts[i].actionFrame = 0;
         ovc49_pickAnimation(&Agnts[i]);
       }
     } else if (ovc49_isSpotTaken(&Agnts[i])) {
       /* bumped into another agent */
       Agnts[i].x = oldX;
       Agnts[i].y = oldY;
-      if (Agnts[i].animVariant != 0 && !AGNT_DIR_X(&Agnts[i])) {
-        AGNT_DIR_X(&Agnts[i]) = randBelow(2) * 2 - 1;
+      if (Agnts[i].animVariant != 0 && !Agnts[i].dirX) {
+        Agnts[i].dirX = randBelow(2) * 2 - 1;
       } else if (Agnts[i].animVariant != 0) {
-        AGNT_DIR_X(&Agnts[i]) = -AGNT_DIR_X(&Agnts[i]);
+        Agnts[i].dirX = -Agnts[i].dirX;
       } else {
-        AGNT_DIR_X(&Agnts[i]) = 0;
+        Agnts[i].dirX = 0;
       }
-      AGNT_DIR_Y(&Agnts[i]) = 0;
-      Agnts[i].targetY = 0;
-      if ((AGNT_DIR_X(&Agnts[i]) > 0 && Agnts[i].level != 0) ||
-          (AGNT_DIR_X(&Agnts[i]) < 0 && !(char)Agnts[i].level)) {
-        Agnts[i].health = ACT_BACK_OFF;
+      Agnts[i].dirY = 0;
+      Agnts[i].actionFrame = 0;
+      if ((Agnts[i].dirX > 0 && Agnts[i].facing != 0) ||
+          (Agnts[i].dirX < 0 && !(char)Agnts[i].facing)) {
+        Agnts[i].action = ACT_BACK_OFF;
       }
       moved = 0;
       ovc49_pickAnimation(&Agnts[i]);
@@ -1024,14 +1007,14 @@ void ovc49_stepAgents(void)
   /* draw and act */
   for (i = 0; i < AgntCount; i++) {
     sprite = AGNT_SPRITE(&Agnts[i]);
-    frameNo = Agnts[i].targetY;
+    frameNo = Agnts[i].actionFrame;
     frame = Agnts[i].frameIndex;
     anim = sprite->anms[frame];
     GGameState = 0x37;
     if (DebugVerbose) {
       printf("%d \r", GGameState);
     }
-    gfx = stash_copyPalette((cte_t far *)sprite->frames[frame], Agnts[i].targetY);
+    gfx = stash_copyPalette((cte_t far *)sprite->frames[frame], Agnts[i].actionFrame);
     GGameState = 0x38;
     if (DebugVerbose) {
       printf("%d \r", GGameState);
@@ -1048,27 +1031,27 @@ void ovc49_stepAgents(void)
 
     if (Agnts[i].flags & 0x800) {
       /* drawn dissolving */
-      gfxRlePrepare((stgo_t far *)&gfx->type2, screenX, screenY, clip, 0x10, Agnts[i].level,
+      gfxRlePrepare((stgo_t far *)&gfx->type2, screenX, screenY, clip, 0x10, Agnts[i].facing,
                     0xFF, 0, 0);
     } else if (!Agnts[i].combatState) {
       GGameState = 0x32;
-      blitGfxRect((stgo_t far *)&gfx->type2, screenX, screenY, clip, 0x10, Agnts[i].level);
+      blitGfxRect((stgo_t far *)&gfx->type2, screenX, screenY, clip, 0x10, Agnts[i].facing);
       GGameState = 0x33;
       if (Agnts[i].flags & 0x64) {
         blitGfxRect((stgo_t far *)crossBlitType2[Agnts[i].timer-- & 3], screenX,
-                    screenY - anim->y, clip, 0x10, Agnts[i].level);
+                    screenY - anim->y, clip, 0x10, Agnts[i].facing);
       }
     } else if (Agnts[i].combatState == 1) {
       /* hit */
       if (Agnts[i].gdata->flags3 & 2) {
-        blitGfxRect((stgo_t far *)&gfx->type2, screenX, screenY, clip, 0x10, Agnts[i].level);
-        if (anim->nframes <= (int)Agnts[i].targetY + 1) {
+        blitGfxRect((stgo_t far *)&gfx->type2, screenX, screenY, clip, 0x10, Agnts[i].facing);
+        if (anim->nframes <= (int)Agnts[i].actionFrame + 1) {
           Agnts[i].combatState = 0;
         }
       } else {
-        blitGfxRect((stgo_t far *)&gfx->type2, screenX, screenY, clip, 0x10, Agnts[i].level);
+        blitGfxRect((stgo_t far *)&gfx->type2, screenX, screenY, clip, 0x10, Agnts[i].facing);
         blitGfxRect((stgo_t far *)crossBlitType2[Agnts[i].timer & 3], screenX,
-                    screenY - anim->y, clip, 0x10, Agnts[i].level);
+                    screenY - anim->y, clip, 0x10, Agnts[i].facing);
         if (Agnts[i].timer != 0) {
           Agnts[i].timer--;
         } else {
@@ -1078,7 +1061,7 @@ void ovc49_stepAgents(void)
     } else if (Agnts[i].combatState == 2) {
       /* dying: fade out, or play the death animation */
       if (frame != 0x12) {
-        gfxRlePrepare((stgo_t far *)&gfx->type2, screenX, screenY, clip, 0x10, Agnts[i].level,
+        gfxRlePrepare((stgo_t far *)&gfx->type2, screenX, screenY, clip, 0x10, Agnts[i].facing,
                       1, Agnts[i].timer * 25, randBelow(0x100));
         if (Agnts[i].timer != 0) {
           Agnts[i].timer--;
@@ -1087,23 +1070,23 @@ void ovc49_stepAgents(void)
           ovc41_blastNearbyAgents(i);
         }
       } else {
-        blitGfxRect((stgo_t far *)&gfx->type2, screenX, screenY, clip, 0x10, Agnts[i].level);
-        if (anim->nframes <= (int)Agnts[i].targetY + 1) {
+        blitGfxRect((stgo_t far *)&gfx->type2, screenX, screenY, clip, 0x10, Agnts[i].facing);
+        if (anim->nframes <= (int)Agnts[i].actionFrame + 1) {
           Agnts[i].moveState = 2;
           ovc41_blastNearbyAgents(i);
         }
       }
     }
-    if (AGNT_FIELD(&Agnts[i], state, 0) != 0) {
+    if (Agnts[i].state != 0) {
       agnt_drawSpriteFrame(i, clip);
     }
 
-    if ((Agnts[i].flags & 8) && anim->eventFrame == Agnts[i].targetY) {
+    if ((Agnts[i].flags & 8) && anim->eventFrame == Agnts[i].actionFrame) {
       ovc41_resolveSpecialAttack(&Agnts[i], Agnts[i].target);
-    } else if (anim->eventFrame == Agnts[i].targetY && !Agnts[i].combatState &&
+    } else if (anim->eventFrame == Agnts[i].actionFrame && !Agnts[i].combatState &&
                Agnts[i].animFrame == 0xFF) {
       /* the event frame of the action: check the victim is still in reach */
-      if (!Agnts[i].gindex) {
+      if (!Agnts[i].attack) {
         if (ovc49_findEnemyInReach0(&Agnts[i], &victim)) {
           Agnts[i].target = victim - 1;
         } else {
@@ -1113,7 +1096,7 @@ void ovc49_stepAgents(void)
           animBranchCode = 9;
           agnt_advanceAnimFrame(&Agnts[i]);
         }
-      } else if (Agnts[i].gindex == 1) {
+      } else if (Agnts[i].attack == 1) {
         if (ovc49_findEnemyInReach1(&Agnts[i], &victim) &&
             ovc27_canAffectTarget(&Agnts[i], victim - 1)) {
           Agnts[i].target = victim - 1;
@@ -1121,7 +1104,7 @@ void ovc49_stepAgents(void)
           animBranchCode = 10;
           agnt_advanceAnimFrame(&Agnts[i]);
         }
-      } else if (Agnts[i].gindex == 2 || Agnts[i].gindex == 4 || Agnts[i].gindex == 5) {
+      } else if (Agnts[i].attack == 2 || Agnts[i].attack == 4 || Agnts[i].attack == 5) {
         if (agnt_computeFrameExtents(&Agnts[i], &victim)) {
           Agnts[i].target = victim - 1;
         } else {
@@ -1131,35 +1114,35 @@ void ovc49_stepAgents(void)
       }
       victim = Agnts[i].target + 1;
       if (!victim || Agnts[victim - 1].combatState != 0 ||
-          (Agnts[i].gindex != 6 &&
+          (Agnts[i].attack != 6 &&
            (Agnts[i].y > FIELD_TOP_Y || Agnts[victim - 1].y > FIELD_TOP_Y))) {
         animBranchCode = 12;
         agnt_advanceAnimFrame(&Agnts[i]);
-      } else if (Agnts[i].gindex == 1) {
+      } else if (Agnts[i].attack == 1) {
         if (!ovc27_castSpell(i)) {
           animBranchCode = 15;
           agnt_advanceAnimFrame(&Agnts[i]);
         }
-      } else if ((Agnts[i].gindex == 2 || Agnts[i].gindex == 4) && Agnts[i].animFrame == 0xFF) {
+      } else if ((Agnts[i].attack == 2 || Agnts[i].attack == 4) && Agnts[i].animFrame == 0xFF) {
         /* launch a missile */
         play_sfxU(anim->sfxId, 0, audio_panFromX(&Agnts[i].x));
         Agnts[i].animFrame = 0;
         Agnts[i].variant = 0;
-        MISSILE_Y(&Agnts[i]) = anim->missileDy + screenY;
-        if (!(char)Agnts[i].level) {
-          Agnts[i].destX = anim->missileDx + screenX;
+        Agnts[i].missileY = anim->missileDy + screenY;
+        if (!(char)Agnts[i].facing) {
+          Agnts[i].missileX = anim->missileDx + screenX;
         } else {
-          Agnts[i].destX = screenX - anim->missileDx;
+          Agnts[i].missileX = screenX - anim->missileDx;
         }
-        MISSILE_LEFT(&Agnts[i]) = Agnts[i].level;
-      } else if (Agnts[i].gindex == 0 && !(Agnts[i].gdata->flags & 8)) {
+        Agnts[i].missileLeft = Agnts[i].facing;
+      } else if (Agnts[i].attack == 0 && !(Agnts[i].gdata->flags & 8)) {
         play_sfxU(anim->sfxId, 0, audio_panFromX(&Agnts[i].x));
         ovc41_resolveSpecialAttack(&Agnts[i], Agnts[i].target);
-      } else if (Agnts[i].gindex == 3) {
+      } else if (Agnts[i].attack == 3) {
         /* a deadly touch */
-        if (agnt_compute12(&Agnts[i], &Agnts[victim - 1]) &&
+        if (agnt_isFacedBy(&Agnts[i], &Agnts[victim - 1]) &&
             !(Agnts[victim - 1].flags & 0x800)) {
-          if ((ENT_STATUS(&Agnts[victim - 1].entity->base) & 2) && !randBelow(2) &&
+          if ((Agnts[victim - 1].entity->status & 2) && !randBelow(2) &&
               (Agnts[i].flags & 0x800)) {
             play_sfxU(0x1B, 0, audio_panFromX(&Agnts[i].x));
             ovc41_killAgent(&Agnts[victim - 1]);
@@ -1172,11 +1155,11 @@ void ovc49_stepAgents(void)
         }
         animBranchCode = 13;
         agnt_advanceAnimFrame(&Agnts[i]);
-      } else if (Agnts[i].gindex == 5) {
+      } else if (Agnts[i].attack == 5) {
         play_sfxU(anim->sfxId, 0, audio_panFromX(&Agnts[i].x));
         Agnts[i].animFrame = 0xF5;
         Agnts[i].variant = 1;
-      } else if (Agnts[i].gindex == 6) {
+      } else if (Agnts[i].attack == 6) {
         play_sfxU(anim->sfxId, 0, audio_panFromX(&Agnts[i].x));
         ovc41_resolveSpecialAttack(&Agnts[i], Agnts[i].target);
       } else {
@@ -1188,7 +1171,7 @@ void ovc49_stepAgents(void)
     if (DebugVerbose) {
       printf("%d \r", GGameState);
     }
-    Agnts[i].targetY++;
+    Agnts[i].actionFrame++;
 
     /* the agent's missile or spell (animFrame is its frame, variant its spell) */
     if (Agnts[i].animFrame == 0xFF) {
@@ -1216,16 +1199,16 @@ void ovc49_stepAgents(void)
       }
       gfx = stash_copyPalette((cte_t far *)missileSprite->frames[missileAnim], frameNo);
       GGameState = 0x30;
-      blitGfxRect((stgo_t far *)&gfx->type2, Agnts[i].destX, MISSILE_Y(&Agnts[i]), clip, 0x10,
-                  MISSILE_LEFT(&Agnts[i]));
+      blitGfxRect((stgo_t far *)&gfx->type2, Agnts[i].missileX, Agnts[i].missileY, clip, 0x10,
+                  Agnts[i].missileLeft);
       GGameState = 0x31;
       if (anim->flags & 2) {
         agnt_setAnimation(&Agnts[i], anim, (unsigned char far *)gfx);
       } else {
-        if (!(signed char)MISSILE_LEFT(&Agnts[i])) {
-          Agnts[i].destX += (signed char)gfx->ow;
+        if (!(signed char)Agnts[i].missileLeft) {
+          Agnts[i].missileX += (signed char)gfx->ow;
         } else {
-          Agnts[i].destX -= (signed char)gfx->ow;
+          Agnts[i].missileX -= (signed char)gfx->ow;
         }
         frameNo++;
         if (anim->eventFrame + 1 == frameNo) {
@@ -1282,14 +1265,14 @@ void ovc49_stepAgents(void)
     } else if (beaten != 0 && (Agnts[i].flags & 0xAE4)) {
       /* the charmed and held come free: back to their own side, or they die when it is gone */
       released = 1;
-      AGNT_FIELD(&Agnts[i], state, 0) = 0;
+      Agnts[i].state = 0;
       if ((Agnts[i].flags & 0x800) || (Agnts[i].gdata->ai != 0 && !side1) ||
           (!Agnts[i].gdata->ai && !side0)) {
         Agnts[i].flags &= 0xF51B;
         Agnts[i].strength = 0;
         Agnts[i].timer = 10;
         Agnts[i].combatState = 2;
-        Agnts[i].targetY = 0;
+        Agnts[i].actionFrame = 0;
       } else {
         Agnts[i].flags &= 0xF51B;
         Agnts[i].faction = Agnts[i].gdata->ai;
@@ -1308,7 +1291,7 @@ void ovc49_stepAgents(void)
 
   /* entities under the cursor columns that no longer field an agent leave the battle */
   for (e = EntityCount - 1; e >= 0; e--) {
-    if (!Entities[e].base.animFrame && bldrec_isCursorCell(Entities[e].base.x, Entities[e].base.y)) {
+    if (!Entities[e].troops && bldrec_isCursorCell(Entities[e].x, Entities[e].y)) {
       for (i = AgntCount - 1; i >= 0; i--) {
         if (Agnts[i].owner == e) {
           break;

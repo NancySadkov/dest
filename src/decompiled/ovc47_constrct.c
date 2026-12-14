@@ -15,21 +15,12 @@
 #define NO_PARTY        0xFF
 #define NO_UNIT         0xF8            /* GUnits indices from here up have no record */
 
-/* Entity record bytes the agnt_t layout cannot name (see ovc13_panel.c / ovc22_classes.c). */
-#define ENT_PARTY(e)    AGNT_FIELD(e, entity, 3)                /* +0x1a: owning leader */
-#define ENT_EXP(e)      (*(long far *)&(e)->health)             /* +0x10: experience */
-
-/* GPopulationLo/Hi hold one long: the common fund shown on the stat panel (see ovc21). */
-#define COMMON_FUND     (*(long far *)&GPopulationLo)
 
 #define BIOS_TICKS      (*FAR_T_AS(unsigned long, BDA_DailyTimeCounter))
 #define FONT03          FAR_T_AS(font_t, Font03)
 
-/* bldtp_t+0x1e as a byte: how many types further on the upgraded building is (0 = none). */
-#define BLD_UPGRADE_STEP(t) BLD_FIELD(&BuildingTypes[t], halfWidth, 0)
-
 /* The class record word at +0x48, which the stronghold capture reward scales. */
-#define CLASS_REWARD(g) AGNT_WORD(&AgntGs[g], shortName, 5)
+#define CLASS_REWARD(g) (AgntGs[g].xpValue)
 
 #define BLD_NAME(t)     ovc15_copyTextCapitalized(BuildingTypes[t].name)
 
@@ -96,11 +87,11 @@ void land_info(char col)
   }
   tileIdx = 0xFF;
   holder = NO_PARTY;
-  x = (int)GfxRndSeed + col - 2;
+  x = (int)GViewMapX + col - 2;
   bldType = ovc45_buildingAtColumn(&x);
-  unitIdx = ovc45_getUnitIndex(x, GfxRndSeed2);
-  if (GUnits[unitIdx].unitType != NO_PARTY) {
-    holder = GUnits[unitIdx].unitType;
+  unitIdx = ovc45_getUnitIndex(x, GViewMapY);
+  if (GUnits[unitIdx].owner != NO_PARTY) {
+    holder = GUnits[unitIdx].owner;
   }
   if (GTileRecords[col] != -1) {
     if (!GRecords[GTileRecords[col]].countdownStart) {
@@ -112,7 +103,7 @@ void land_info(char col)
   if (!(BuildingTypes[bldType].flags2 & 0x80) && GUnits[unitIdx].level <= 2) {
     play_sfx(randBelow(2) + 0x3F, 0);
   }
-  found = ovc45_findEntityAt(GfxRndSeed, GfxRndSeed2, (unsigned far *)&entityIdx, &mixed, holder);
+  found = ovc45_findEntityAt(GViewMapX, GViewMapY, (unsigned far *)&entityIdx, &mixed, holder);
   if (found == 0xFF) {
     ovc41_enterLeaderView();
     return;
@@ -128,22 +119,22 @@ void land_info(char col)
                              ovc45_fitText(line1,
                                            GLeaderSheets[GRecords[GTileRecords[tileIdx]].party]->nameText,
                                            FONT03, 0xB9, 2)));
-    } else if (GUnits[unitIdx].unitType != NO_PARTY) {
+    } else if (GUnits[unitIdx].owner != NO_PARTY) {
       if (BuildingTypes[bldType].durability != 100) {
         strcpy(msg, fmVsprintf("%s (%u/%u): Held by %s.", BLD_NAME(bldType),
                                ovc45_scaleByLevel(GUnits[unitIdx].level, BuildingTypes[bldType].durability),
                                BuildingTypes[bldType].durability,
-                               GLeaderSheets[GUnits[unitIdx].unitType]->nameText));
+                               GLeaderSheets[GUnits[unitIdx].owner]->nameText));
         if (constrct_needsHomedUnit(unitIdx)) {
           strcat(msg, " Home a unit here to halt damage.");
         }
       } else {
         strcpy(msg, fmVsprintf("%s: Held by %s.", BLD_NAME(bldType),
-                               GLeaderSheets[GUnits[unitIdx].unitType]->nameText));
+                               GLeaderSheets[GUnits[unitIdx].owner]->nameText));
       }
     } else {
       if (!bldType) {
-        water = ovc45_waterLevelAt(x, GfxRndSeed2);
+        water = ovc45_waterLevelAt(x, GViewMapY);
       } else {
         water = 0;
       }
@@ -184,9 +175,9 @@ void land_info(char col)
                                              GLeaderSheets[GRecords[GTileRecords[tileIdx]].party]->nameText,
                                              FONT03, 0x5F, 2),
                                ovc45_fitText(line2,
-                                             GLeaderSheets[ENT_PARTY(&Entities[entityIdx].base)]->nameText,
+                                             GLeaderSheets[Entities[entityIdx].party]->nameText,
                                              FONT03, 0x5F, 3),
-                               ovc22_className(ENT_PARTY(&Entities[entityIdx].base))));
+                               ovc22_className(Entities[entityIdx].party)));
       } else {
         strcpy(msg, fmVsprintf("Clearing of land: %d%% complete. Owned by %s. Active party is %s the %s.",
                                100 - GRecords[GTileRecords[tileIdx]].countdown * 100 /
@@ -195,11 +186,11 @@ void land_info(char col)
                                              GLeaderSheets[GRecords[GTileRecords[tileIdx]].party]->nameText,
                                              FONT03, 0x4A, 2),
                                ovc45_fitText(line2,
-                                             GLeaderSheets[ENT_PARTY(&Entities[entityIdx].base)]->nameText,
+                                             GLeaderSheets[Entities[entityIdx].party]->nameText,
                                              FONT03, 0x4A, 3),
-                               ovc22_className(ENT_PARTY(&Entities[entityIdx].base))));
+                               ovc22_className(Entities[entityIdx].party)));
       }
-      goldPartyIndex = ENT_PARTY(&Entities[entityIdx].base);
+      goldPartyIndex = Entities[entityIdx].party;
       sel = ui_chooseFromList(list, n, msg);
       goldPartyIndex = NO_PARTY;
       if (sel != 0) {
@@ -216,7 +207,7 @@ void land_info(char col)
         }
         again = 1;
       } else if (sel == 2) {
-        found = ovc45_choosePartyAt((int)GfxRndSeed + col - 2, GfxRndSeed2, &entityIdx);
+        found = ovc45_choosePartyAt((int)GViewMapX + col - 2, GViewMapY, &entityIdx);
         if (found == 0xFF) {
           again = 1;
         }
@@ -229,9 +220,9 @@ void land_info(char col)
   } else if ((BuildingTypes[bldType].flags2 & 0x20) && unitIdx < NO_UNIT) {
     ovc45_treeMenu(mixed, bldType, entityIdx, x, &dirty);
   } else if (!bldType) {
-    ovc45_placementMenu((int)GfxRndSeed + col - 2, GfxRndSeed2, entityIdx, found, mixed);
+    ovc45_placementMenu((int)GViewMapX + col - 2, GViewMapY, entityIdx, found, mixed);
   } else {
-    constrct_buildingMenu(col, &dirty, entityIdx, x, GfxRndSeed2, mixed);
+    constrct_buildingMenu(col, &dirty, entityIdx, x, GViewMapY, mixed);
   }
   if (dirty) {
     constr_flushDirtyRects();
@@ -292,31 +283,31 @@ void constrct_buildingMenu(unsigned char col, unsigned char far *dirty, int enti
   register unsigned income;
 
   done = 0;
-  x = (int)GfxRndSeed + col - 2;
+  x = (int)GViewMapX + col - 2;
   bldType = ovc45_buildingAtColumn(&x);
-  unitIdx = ovc45_getUnitIndex(x, GfxRndSeed2);
+  unitIdx = ovc45_getUnitIndex(x, GViewMapY);
 
   for (;;) {
-    party = ENT_PARTY(&Entities[entityIdx].base);
+    party = Entities[entityIdx].party;
     if (!done) {
       /* who holds the building, and the active party */
-      if (GUnits[unitIdx].unitType != NO_PARTY) {
+      if (GUnits[unitIdx].owner != NO_PARTY) {
         if (BuildingTypes[bldType].durability != 100) {
           strcpy(text, fmVsprintf("%s (%d/%d): Owned by %s. Active party is %s the %s.",
                                   BLD_NAME(bldType),
                                   ovc45_scaleByLevel(GUnits[unitIdx].level, BuildingTypes[bldType].durability),
                                   BuildingTypes[bldType].durability,
-                                  ovc45_fitText(line1, GLeaderSheets[GUnits[unitIdx].unitType]->nameText,
+                                  ovc45_fitText(line1, GLeaderSheets[GUnits[unitIdx].owner]->nameText,
                                                 FONT03, 0x46, 2),
                                   ovc45_fitText(line2, GLeaderSheets[party]->nameText, FONT03, 0x46, 3),
-                                  ovc22_className(ENT_PARTY(&Entities[entityIdx].base))));
+                                  ovc22_className(Entities[entityIdx].party)));
         } else {
           strcpy(text, fmVsprintf("%s: Owned by %s. Active party is %s the %s.",
                                   BLD_NAME(bldType),
-                                  ovc45_fitText(line1, GLeaderSheets[GUnits[unitIdx].unitType]->nameText,
+                                  ovc45_fitText(line1, GLeaderSheets[GUnits[unitIdx].owner]->nameText,
                                                 FONT03, 0x46, 2),
                                   ovc45_fitText(line2, GLeaderSheets[party]->nameText, FONT03, 0x46, 3),
-                                  ovc22_className(ENT_PARTY(&Entities[entityIdx].base))));
+                                  ovc22_className(Entities[entityIdx].party)));
         }
       } else {
         strcpy(text, fmVsprintf("%s: Active party is %s the %s.",
@@ -326,10 +317,10 @@ void constrct_buildingMenu(unsigned char col, unsigned char far *dirty, int enti
       }
     } else {
       /* what the building does */
-      if (GUnits[unitIdx].unitType != NO_PARTY) {
-        food = ovc22_buildingFoodOutput(bldType, GUnits[unitIdx].unitType,
+      if (GUnits[unitIdx].owner != NO_PARTY) {
+        food = ovc22_buildingFoodOutput(bldType, GUnits[unitIdx].owner,
                                         GUnits[unitIdx].x, GUnits[unitIdx].y);
-        income = ovc22_seasonalIncome(bldType, GUnits[unitIdx].unitType,
+        income = ovc22_seasonalIncome(bldType, GUnits[unitIdx].owner,
                                       GUnits[unitIdx].x, GUnits[unitIdx].y);
         housing = BuildingTypes[bldType].housing;
       } else {
@@ -416,7 +407,7 @@ void constrct_buildingMenu(unsigned char col, unsigned char far *dirty, int enti
                                 GLeaderSheets[party]->maxTrade));
       } else if (BuildingTypes[bldType].unitType == 4) {
         strcpy(text, fmVsprintf("%s: Creates %d gold of income, and accesses %d%% of the market fund.",
-                                BLD_NAME(bldType), income, ovc45_rankPercent(GUnits[unitIdx].unitType)));
+                                BLD_NAME(bldType), income, ovc45_rankPercent(GUnits[unitIdx].owner)));
       } else if (BuildingTypes[bldType].unitType == 2) {
         strcpy(text, fmVsprintf("%s: Costs %d gold of income and provides visibility of %d squares n/s, %d squares e/w.",
                                 BLD_NAME(bldType), -income, unit_sightRadius(unitIdx),
@@ -486,34 +477,35 @@ void constrct_buildingMenu(unsigned char col, unsigned char far *dirty, int enti
         strcat(text, fmVsprintf(" Salvage value %d gold.", salvage));
       }
     } else {
-      if (!(BuildingTypes[bldType].flags2 & 4) || GUnits[unitIdx].unitType == NO_PARTY ||
-          !IS_PLAYER_LEADER(GUnits[unitIdx].unitType)) {
+      if (!(BuildingTypes[bldType].flags2 & 4) || GUnits[unitIdx].owner == NO_PARTY ||
+          !IS_PLAYER_LEADER(GUnits[unitIdx].owner)) {
         list[n++] = "Demolish";
       }
       salvage = 0;
     }
-    if (ovc45_isPlayerParty(GUnits[unitIdx].unitType) && GUnits[unitIdx].level < 8) {
+    if (ovc45_isPlayerParty(GUnits[unitIdx].owner) && GUnits[unitIdx].level < 8) {
       codes[n] = 2;
       list[n++] = "Repair";
       cost = BuildingTypes[bldType].cost / 5 + 1;
       if (!done) {
         strcat(text, fmVsprintf(" Repair costs %d gp.", cost));
       }
-    } else if (ovc45_isPlayerParty(GUnits[unitIdx].unitType) && BLD_UPGRADE_STEP(bldType) != 0) {
+    } else if (ovc45_isPlayerParty(GUnits[unitIdx].owner) &&
+               BuildingTypes[bldType].upgradeStep != 0) {
       codes[n] = 3;
       list[n++] = "Upgrade";
-      cost = BuildingTypes[bldType + BLD_UPGRADE_STEP(bldType)].cost;
+      cost = BuildingTypes[bldType + BuildingTypes[bldType].upgradeStep].cost;
       if (!done) {
         strcat(text, fmVsprintf(" Upgrade costs %d gp.", cost));
       }
     }
-    holder = GUnits[unitIdx].unitType;
+    holder = GUnits[unitIdx].owner;
     if (!(BuildingTypes[bldType].flags2 & 0x400) && holder != NO_PARTY && IS_PLAYER_LEADER(holder)) {
       codes[n] = 7;
       list[n++] = "Information";
     }
     if (!(BuildingTypes[bldType].flags2 & 4) && unitIdx >= NO_UNIT &&
-        ENT_PARTY(&Entities[entityIdx].base) != holder) {
+        Entities[entityIdx].party != holder) {
       codes[n] = 6;
       list[n++] = "New Owner";
     }
@@ -557,13 +549,13 @@ void constrct_buildingMenu(unsigned char col, unsigned char far *dirty, int enti
         cost = 0;       /* sic: salvage keeps its value, so it is still paid out below */
       }
       if (BuildingTypes[bldType].flags2 & 4) {
-        constrct_rewardStrongholdCapture(GUnits[unitIdx].unitType, entityIdx);
-        createConstructionRecordFar(0, x, GfxRndSeed2, dirty, ENT_PARTY(&Entities[entityIdx].base));
+        constrct_rewardStrongholdCapture(GUnits[unitIdx].owner, entityIdx);
+        createConstructionRecordFar(0, x, GViewMapY, dirty, Entities[entityIdx].party);
         salvage = 0;
       } else if (BuildingTypes[bldType].flags2 & 0x400) {
-        createConstructionRecord(0, x, GfxRndSeed2, dirty, ENT_PARTY(&Entities[entityIdx].base), 3);
+        createConstructionRecord(0, x, GViewMapY, dirty, Entities[entityIdx].party, 3);
       } else {
-        createConstructionRecordFar(0, x, GfxRndSeed2, dirty, ENT_PARTY(&Entities[entityIdx].base));
+        createConstructionRecordFar(0, x, GViewMapY, dirty, Entities[entityIdx].party);
       }
       if (BuildingTypes[bldType].flags2 & 0x20) {
         play_sfx(0x30, 0);
@@ -575,7 +567,7 @@ void constrct_buildingMenu(unsigned char col, unsigned char far *dirty, int enti
         inputUpdate(MessageDelay * 2);
       } else if (salvage > 0) {
         say(fmVsprintf("%s salvaged for %d gold.", BLD_NAME(bldType), salvage));
-        party = ENT_PARTY(&Entities[entityIdx].base);
+        party = Entities[entityIdx].party;
         GLeaderSheets[party]->gold += salvage;
         if (GLeaderSheets[party]->gold > GLeaderSheets[party]->vaultStorage) {
           GLeaderSheets[party]->gold = GLeaderSheets[party]->vaultStorage;
@@ -591,16 +583,16 @@ void constrct_buildingMenu(unsigned char col, unsigned char far *dirty, int enti
       return;
 
     case 2:     /* Repair */
-      if (ovc45_availableGold(ENT_PARTY(&Entities[entityIdx].base)) < cost) {
+      if (ovc45_availableGold(Entities[entityIdx].party) < cost) {
         say(fmVsprintf("%s does not have enough gold.",
-                       ovc15_copyTextCapitalized(GLeaderSheets[ENT_PARTY(&Entities[entityIdx].base)]->nameText)));
+                       ovc15_copyTextCapitalized(GLeaderSheets[Entities[entityIdx].party]->nameText)));
         inputUpdate(MessageDelay * 2 + 18);
         return;
       }
       play_sfx(0x4D, 0);
       say(fmVsprintf("%s repaired.", BLD_NAME(bldType)));
       GUnits[unitIdx].level = 8;
-      ovc45_payFromGold(ENT_PARTY(&Entities[entityIdx].base), cost);
+      ovc45_payFromGold(Entities[entityIdx].party, cost);
       ruinType = GUnits[unitIdx].bldType;
       if (FAR_T_AS(void, BldGfxRuin[ruinType * 3 + 1]) != 0 || BuildingTypes[ruinType].flags == 0x10) {
         *dirty = 1;
@@ -609,9 +601,9 @@ void constrct_buildingMenu(unsigned char col, unsigned char far *dirty, int enti
       return;
 
     case 3:     /* Upgrade */
-      if (ovc45_availableGold(ENT_PARTY(&Entities[entityIdx].base)) < cost) {
+      if (ovc45_availableGold(Entities[entityIdx].party) < cost) {
         say(fmVsprintf("%s does not have enough gold.",
-                       ovc15_copyTextCapitalized(GLeaderSheets[ENT_PARTY(&Entities[entityIdx].base)]->nameText)));
+                       ovc15_copyTextCapitalized(GLeaderSheets[Entities[entityIdx].party]->nameText)));
         return;
       }
       if (GRecordCount >= 50) {
@@ -621,9 +613,9 @@ void constrct_buildingMenu(unsigned char col, unsigned char far *dirty, int enti
       }
       play_sfx(0x4E, 0);
       say(fmVsprintf("%s upgraded.", BLD_NAME(bldType)));
-      createConstructionRecord(bldType + BLD_UPGRADE_STEP(bldType), x, GfxRndSeed2, dirty,
-                               GUnits[unitIdx].unitType, 0);
-      ovc45_payFromGold(ENT_PARTY(&Entities[entityIdx].base), cost);
+      createConstructionRecord(bldType + BuildingTypes[bldType].upgradeStep, x, GViewMapY, dirty,
+                               GUnits[unitIdx].owner, 0);
+      ovc45_payFromGold(Entities[entityIdx].party, cost);
       *dirty = 1;
       inputUpdate(MessageDelay * 2);
       return;
@@ -633,11 +625,11 @@ void constrct_buildingMenu(unsigned char col, unsigned char far *dirty, int enti
       if (chosen == 0xFF) {
         return;
       }
-      party = ENT_PARTY(&Entities[entityIdx].base);
+      party = Entities[entityIdx].party;
       break;
 
     case 6:     /* New Owner */
-      GUnits[unitIdx].unitType = ENT_PARTY(&Entities[entityIdx].base);
+      GUnits[unitIdx].owner = Entities[entityIdx].party;
       break;
 
     case 7:     /* Information */
@@ -665,7 +657,7 @@ void constrct_rewardStrongholdCapture(unsigned char leader, int entityIdx)
   register unsigned i;
   register int count;
 
-  party = ENT_PARTY(&Entities[entityIdx].base);
+  party = Entities[entityIdx].party;
   if (leader == NO_PARTY || party == NO_PARTY) {
     return;
   }
@@ -674,8 +666,8 @@ void constrct_rewardStrongholdCapture(unsigned char leader, int entityIdx)
   gold = (unsigned)(CLASS_REWARD(gindex) * 15);
   count = 0;
   for (i = 0; i < EntityCount; i++) {
-    if (bldrec_isCursorCell(Entities[i].base.x, Entities[i].base.y)) {
-      gindex = Entities[i].base.gindex;
+    if (bldrec_isCursorCell(Entities[i].x, Entities[i].y)) {
+      gindex = Entities[i].gindex;
       if (!AgntGs[gindex].ai) {
         count++;
       }
@@ -687,7 +679,7 @@ void constrct_rewardStrongholdCapture(unsigned char leader, int entityIdx)
                 exp, each, gold));
   tithe = gold / 10;
   GLeaderSheets[party]->gold += gold - tithe;
-  COMMON_FUND += tithe;
+  GCommonFund += tithe;
   if (GLeaderSheets[party]->gold > GLeaderSheets[party]->vaultStorage) {
     GLeaderSheets[party]->gold = GLeaderSheets[party]->vaultStorage;
   }
@@ -696,11 +688,11 @@ void constrct_rewardStrongholdCapture(unsigned char leader, int entityIdx)
   count = 0;
   if (count) {
     for (i = 0; i < EntityCount; i++) {
-      if (bldrec_isCursorCell(Entities[i].base.x, Entities[i].base.y)) {
-        gindex = Entities[i].base.gindex;
+      if (bldrec_isCursorCell(Entities[i].x, Entities[i].y)) {
+        gindex = Entities[i].gindex;
         if (!AgntGs[gindex].ai) {
-          ENT_EXP(&Entities[i].base) += each;
-          ovc41_checkLevelUp(&Entities[i].base);
+          Entities[i].exp += each;
+          ovc41_checkLevelUp(&Entities[i]);
         }
       }
     }
@@ -722,10 +714,10 @@ unsigned char constrct_needsHomedUnit(int unitIdx)
   register unsigned flags;
   register int k;
 
-  if (GUnits[unitIdx].unitType == NO_PARTY) {
+  if (GUnits[unitIdx].owner == NO_PARTY) {
     return 0;
   }
-  holder = GUnits[unitIdx].unitType;
+  holder = GUnits[unitIdx].owner;
   if (GLeaderSheets[holder]->faction != 0) {
     return 0;
   }

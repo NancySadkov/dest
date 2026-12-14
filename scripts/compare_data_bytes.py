@@ -201,20 +201,35 @@ def pointer_only(a, b):
     return any(a[i:i + 4] != b[i:i + 4] for i in range(0, len(a), 4))
 
 
+def _ours_dgroup():
+    """DGROUP's segment in our link image, from the map's segment table (the _DATA line)."""
+    with open(os.path.join("tmp", "buildsrc", "REBUILT.MAP"), errors="replace") as f:
+        for line in f:
+            m = re.match(r"\s*([0-9A-F]{5})H\s+[0-9A-F]{5}H\s+[0-9A-F]{5}H\s+_DATA\s+DATA", line)
+            if m:
+                return int(m.group(1), 16) >> 4
+    return 0x2410
+
+
+OURS_DGROUP = _ours_dgroup()
+
+
 def normalize_segment_words(a, b):
     """Blank segment words that differ only between the original's DOS load base and DGROUP.
 
     The original's resident image stores DGROUP as segment 0x1410; a source initialiser in our tree
     spells the same pointer as 0x2410.  That is a relocation, not data, and audit/fbov_relocs.csv
     does not list every one (it covers the image's relocation table, not literals the compiler
-    folded).  Only the exact pair {0x1410, 0x2410} is normalised.
+    folded).  A pointer to a named DGROUP object in our tree is relocated by the linker instead, so
+    our image holds DGROUP's link segment there.  Only 0x1410 against one of those two is
+    normalised.
     """
     out_a, out_b = bytearray(a), bytearray(b)
     n = min(len(a), len(b))
     for i in range(n - 1):
         wa = a[i] | (a[i + 1] << 8)
         wb = b[i] | (b[i + 1] << 8)
-        if wa != wb and {wa, wb} <= {0x1410, 0x2410}:
+        if wa != wb and wa == 0x1410 and wb in (0x2410, OURS_DGROUP):
             out_a[i:i + 2] = b"\x00\x00"
             out_b[i:i + 2] = b"\x00\x00"
     return bytes(out_a), bytes(out_b)

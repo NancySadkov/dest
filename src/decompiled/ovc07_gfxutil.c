@@ -64,15 +64,15 @@ void ovc07_fillTriangle(int x1, int y1, int x2, int y2, int x3, int y3, int colo
   int clipBottom;
   uint16_t clipSeg;
 
-  clipLeft = clip->x;
-  clipTop = clip->y;
-  clipRight = clip->w;
-  clipBottom = clip->h;
+  clipLeft = clip->x1;
+  clipTop = clip->y1;
+  clipRight = clip->x2;
+  clipBottom = clip->y2;
   clipSeg = clip->seg;
   if (x1 >= clipLeft && x1 <= clipRight && y1 >= clipTop && y1 <= clipBottom &&
       x2 >= clipLeft && x2 <= clipRight && y2 >= clipTop && y2 <= clipBottom &&
       x3 >= clipLeft && x3 <= clipRight && y3 >= clipTop && y3 <= clipBottom) {
-    driver_compute5(x1, y1, x2, y2, x3, y3, colour, clipSeg);
+    driver_fillTriangle(x1, y1, x2, y2, x3, y3, colour, clipSeg);
   } else {
     /* sort the vertices so that y1 <= y2 <= y3 */
     if (y1 > y2) {
@@ -179,17 +179,17 @@ void ovc07_clipFillRect(int x1, int y1, int x2, int y2, int colour, brect_t far 
   if (y1 > y2) {
     tmp = y1; y1 = y2; y2 = tmp;
   }
-  if (clip->x > x1) {
-    x1 = clip->x;
+  if (clip->x1 > x1) {
+    x1 = clip->x1;
   }
-  if (clip->y > y1) {
-    y1 = clip->y;
+  if (clip->y1 > y1) {
+    y1 = clip->y1;
   }
-  if (clip->w < x2) {
-    x2 = clip->w;
+  if (clip->x2 < x2) {
+    x2 = clip->x2;
   }
-  if (clip->h < y2) {
-    y2 = clip->h;
+  if (clip->y2 < y2) {
+    y2 = clip->y2;
   }
   if (x2 >= x1 && y2 >= y1) {
     driver_fillRect(x1, y1, x2, y2, colour, clip->seg);
@@ -212,10 +212,10 @@ void ovc07_clipAndDrawLine(int x1, int y1, int x2, int y2, uint8_t colour, brect
   unsigned char out1;       /* outcode of (x1,y1), the end being moved */
   unsigned char out2;       /* outcode of (x2,y2) */
 
-  clipLeft = clip->x;
-  clipTop = clip->y;
-  clipRight = clip->w;
-  clipBottom = clip->h;
+  clipLeft = clip->x1;
+  clipTop = clip->y1;
+  clipRight = clip->x2;
+  clipBottom = clip->y2;
 
   out1 = 0;
   if (x1 < clipLeft) {

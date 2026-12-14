@@ -8,10 +8,7 @@
  *
  * Every map square that has orders has a squarerec_t in SquareRecs: for each of the five party
  * slots a cursor position in the square view and the number of units ordered there.
- * CurSquareRec is the working copy of the square under the cursor (GfxRndSeed, GfxRndSeed2).
- *
- * Entities reuse the agnt_t layout with entity-specific meanings for some fields; the ENT_*
- * macros below name them.
+ * CurSquareRec is the working copy of the square under the cursor (GViewMapX, GViewMapY).
  */
 #include "recovered.h"
 
@@ -22,21 +19,13 @@
 #define NO_PARTY        0xFF
 #define TICKS_PER_DAY   0x1800B0L       /* BIOS timer ticks between midnights */
 
-/* Entity fields that the agnt_t layout does not name. */
-#define ENT_ENGAGED(e)  AGNT_FIELD(e, entity, 1)    /* +0x18: reported as engaged in combat */
-#define ENT_PARTY(e)    AGNT_FIELD(e, entity, 3)    /* +0x1a: owning leader, NO_PARTY if none */
-#define ENT_PATH(e)     ((uint8_t far *)&(e)->owner) /* +0x1b: path, 2 bits per step */
-#define ENT_PATHLEN(e)  AGNT_FIELD(e, state, 0)     /* +0x30: number of steps in the path */
-#define ENT_PATHPOS(e)  ((e)->faction)              /* +0x2f: next step of the path */
-#define ENT_MORALE(e)   AGNT_FIELD(e, state, 1)     /* +0x31: shown strength */
-
-/* Entity order flags (flags32). */
-#define ENTF_PRIO1      0x100   /* sent first when units are attracted */
-#define ENTF_STAY       0x200   /* not available to be attracted */
-#define ENTF_PRIO2      0x400   /* sent before ENTF_PRIO1 units; cleared when sent */
+/* entity_t.orders bits. */
+#define ENTF_PRIO1      0x01    /* sent first when units are attracted */
+#define ENTF_STAY       0x02    /* not available to be attracted */
+#define ENTF_PRIO2      0x04    /* sent before ENTF_PRIO1 units; cleared when sent */
 
 /* Path step `n` of entity `e` (a direction 0..3). */
-#define ENT_PATH_STEP(e, n) ((ENT_PATH(e)[(n) >> 2] >> (((n) & 3) << 1)) & 3)
+#define ENT_PATH_STEP(e, n) (((e)->path[(n) >> 2] >> (((n) & 3) << 1)) & 3)
 
 /* SquareRecCount is a far global elsewhere; this module addressed it through DS. */
 #define SQUARE_REC_COUNT (*(uint16_t near *)(unsigned)&SquareRecCount)
@@ -197,10 +186,10 @@ int attact_countPartyUnits(uint8_t slot)
     return 0;
   }
   for (i = 0; i < EntityCount; i++) {
-    if (ENT_PARTY(&Entities[i].base) == party &&
-        (Entities[i].base.x < GfxRndSeed - 2 || Entities[i].base.x > GfxRndSeed + 1 ||
-         Entities[i].base.y != GfxRndSeed2) &&
-        !(Entities[i].base.flags32 & ENTF_STAY)) {
+    if (Entities[i].party == party &&
+        (Entities[i].x < GViewMapX - 2 || Entities[i].x > GViewMapX + 1 ||
+         Entities[i].y != GViewMapY) &&
+        !(Entities[i].orders & ENTF_STAY)) {
       count++;
     }
   }
@@ -257,14 +246,14 @@ void attact_findSquareRecord(void)
   unsigned i;
 
   for (i = 0; i < SQUARE_REC_COUNT; i++) {
-    if (SquareRecs[i].x == GfxRndSeed && SquareRecs[i].y == GfxRndSeed2) {
+    if (SquareRecs[i].x == GViewMapX && SquareRecs[i].y == GViewMapY) {
       memcpy(&CurSquareRec, &SquareRecs[i], sizeof(squarerec_t));
       SquareRecIndex = i;
       return;
     }
   }
-  DefaultSquareRec.x = GfxRndSeed;
-  DefaultSquareRec.y = GfxRndSeed2;
+  DefaultSquareRec.x = GViewMapX;
+  DefaultSquareRec.y = GViewMapY;
   memcpy(&CurSquareRec, &DefaultSquareRec, sizeof(squarerec_t));
   SquareRecIndex = SQUARE_REC_COUNT;
 }
@@ -282,11 +271,11 @@ void attact_refreshAgentState(void)
   if (AgntFlag1) {
     if (ovc15_cellWindowFlagged()) {
       for (i = 0; i < AgntCount; i++) {
-        ENT_MORALE(&Agnts[i].entity->base) = Agnts[i].strength;
+        Agnts[i].entity->hp = Agnts[i].strength;
       }
     } else {
       for (i = 0; i < AgntCount; i++) {
-        ENT_MORALE(&Agnts[i].entity->base) = AGNT_FIELD(&Agnts[i].entity->base, flags32, 0);
+        Agnts[i].entity->hp = Agnts[i].entity->hpMax;
       }
     }
   }
@@ -357,7 +346,7 @@ int attact_spareUnitSlots(int owner)
       out++;
     }
   }
-  slots = (Entities[owner].base.animFrame + 15) / 16;
+  slots = (Entities[owner].troops + 15) / 16;
   if (out > slots) {
     return 0;
   }
@@ -396,14 +385,14 @@ void attact_updateSquareCount(unsigned x, unsigned y, uint8_t party, uint8_t far
     }
     count = 0;
     for (e = 0; e < EntityCount; e++) {
-      if (alignUp4(Entities[e].base.destX) == col && Entities[e].base.destY == y &&
-          ENT_PARTY(&Entities[e].base) == party) {
+      if (alignUp4(Entities[e].destX) == col && Entities[e].destY == y &&
+          Entities[e].party == party) {
         count++;
       }
     }
     if (SquareRecs[i].count[slot] != count) {
       SquareRecs[i].count[slot] = count;
-      if (alignUp4(GfxRndSeed) == col && GfxRndSeed2 == y) {
+      if (alignUp4(GViewMapX) == col && GViewMapY == y) {
         if (dirtyRows != NULL) {
           dirtyRows[slot] = 1;
         } else {
@@ -424,21 +413,21 @@ void attact_initEntity(int index, unsigned destX, unsigned destY, uint8_t far *d
   unsigned oldX;
   unsigned oldY;
 
-  ENT_PATHPOS(&Entities[index].base) = 0;
-  ENT_PATHLEN(&Entities[index].base) = 0;
-  oldX = Entities[index].base.destX;
-  oldY = Entities[index].base.destY;
-  if (Entities[index].base.x == destX && Entities[index].base.y == destY) {
+  Entities[index].pathPos = 0;
+  Entities[index].pathLen = 0;
+  oldX = Entities[index].destX;
+  oldY = Entities[index].destY;
+  if (Entities[index].x == destX && Entities[index].y == destY) {
     destX = 0;
     destY = 0;
   }
-  Entities[index].base.destX = destX;
-  Entities[index].base.destY = destY;
+  Entities[index].destX = destX;
+  Entities[index].destY = destY;
   if (oldX != 0 || oldY != 0) {
-    attact_updateSquareCount(oldX, oldY, ENT_PARTY(&Entities[index].base), dirtyRows);
+    attact_updateSquareCount(oldX, oldY, Entities[index].party, dirtyRows);
   }
   if (destX != 0 || destY != 0) {
-    attact_updateSquareCount(destX, destY, ENT_PARTY(&Entities[index].base), dirtyRows);
+    attact_updateSquareCount(destX, destY, Entities[index].party, dirtyRows);
   }
 }
 
@@ -463,52 +452,52 @@ void attact_reportEngagements(void)
 
   driver_clearMapFlagsRect((uint32_t)GMapFlags, 0, 0, MAP_W - 1, MAP_H - 1, 0xcfff);
   for (i = 0; i < EntityCount; i++) {
-    gindex = Entities[i].base.gindex;
-    x = Entities[i].base.x;
-    y = Entities[i].base.y;
+    gindex = Entities[i].gindex;
+    x = Entities[i].x;
+    y = Entities[i].y;
     GMapFlags[y][x] |= 0x1000 << AgntGs[gindex].ai;
   }
   sawPlayer = 0;
   sawEnemy = 0;
   soundOn = ovc15_cellWindowFlagged();
   for (i = 0; i < EntityCount; i++) {
-    x = alignUp4(Entities[i].base.x);
-    y = Entities[i].base.y;
+    x = alignUp4(Entities[i].x);
+    y = Entities[i].y;
     flags = 0;
     for (k = 0; k < 4; k++) {
       flags |= GMapFlags[y][x + k - 2] & 0x3000;
     }
     if (flags == 0x3000) {
-      if (ENT_ENGAGED(&Entities[i].base)) {
+      if (Entities[i].engaged) {
         continue;
       }
-      if (!GameRunning && AgntGs[Entities[i].base.gindex].ai == 0) {
+      if (!GameRunning && AgntGs[Entities[i].gindex].ai == 0) {
         uiNotify(stsprintf(msg, "Intelligence reports %s unit engaged in combat. (%d, %d)",
-                           AgntGs[Entities[i].base.gindex].name,
-                           alignUp4(Entities[i].base.x), Entities[i].base.y), 0xa000);
+                           AgntGs[Entities[i].gindex].name,
+                           alignUp4(Entities[i].x), Entities[i].y), 0xa000);
       }
-      ENT_ENGAGED(&Entities[i].base) = 1;
-      if (!bldrec_isCursorCell(Entities[i].base.x, Entities[i].base.y)) {
+      Entities[i].engaged = 1;
+      if (!bldrec_isCursorCell(Entities[i].x, Entities[i].y)) {
         continue;
       }
-      if (AgntGs[Entities[i].base.gindex].ai != 0) {
+      if (AgntGs[Entities[i].gindex].ai != 0) {
         sawEnemy = 1;
       } else {
         sawPlayer = 1;
       }
     } else {
-      if (!ENT_ENGAGED(&Entities[i].base)) {
+      if (!Entities[i].engaged) {
         continue;
       }
-      if (bldrec_isCursorCell(Entities[i].base.x, Entities[i].base.y)) {
-        if (AgntGs[Entities[i].base.gindex].ai != 0) {
+      if (bldrec_isCursorCell(Entities[i].x, Entities[i].y)) {
+        if (AgntGs[Entities[i].gindex].ai != 0) {
           play_sfx(0x24, 0);
         } else {
           play_sfx(0x26, 0);
         }
       }
-      ENT_ENGAGED(&Entities[i].base) = 0;
-      ENT_MORALE(&Entities[i].base) = AGNT_FIELD(&Entities[i].base, flags32, 0);
+      Entities[i].engaged = 0;
+      Entities[i].hp = Entities[i].hpMax;
     }
   }
   if (sawEnemy || sawPlayer) {
@@ -538,7 +527,7 @@ void attact_reportEngagements(void)
    Then engagements, fights, removals and strongholds are processed. */
 void attact_advanceWorld(void)
 {
-  agnt_t far *e;
+  entity_t far *e;
   unsigned i;
   unsigned r;
   int s;
@@ -566,30 +555,30 @@ void attact_advanceWorld(void)
   debugStaleTickCount = 0;
   debugEmptyCellCount = 0;
   for (i = 0; i < EntityCount; i++) {
-    e = &Entities[i].base;
+    e = &Entities[i];
     if (alignUp4(e->destX) == alignUp4(e->x) && e->destY == e->y) {
       attact_initEntity(i, e->destX, e->destY, dirtyRows);
     }
     if ((e->destX | e->destY) == 0) {
       continue;
     }
-    if (ENT_ENGAGED(e)) {
+    if (e->engaged) {
       continue;
     }
     mapOnly = (AgntGs[e->gindex].flags2 & 0x4000) ? 1 : 0;
     startX = e->x;
     startY = e->y;
     side = AgntGs[e->gindex].ai;
-    if (ENT_PATHPOS(e) < ENT_PATHLEN(e)) {
+    if (e->pathPos < e->pathLen) {
       /* follow the planned path; an obstacle cancels it */
-      e->target = ENT_PATH_STEP(e, ENT_PATHPOS(e));
+      e->target = ENT_PATH_STEP(e, e->pathPos);
       if (!attact_isBlocked(e->x, e->y, e->target, side)) {
         e->x += DirStepX[e->target];
         e->y += DirStepY[e->target];
-        ENT_PATHPOS(e)++;
+        e->pathPos++;
       } else {
-        ENT_PATHPOS(e) = 0;
-        ENT_PATHLEN(e) = 0;
+        e->pathPos = 0;
+        e->pathLen = 0;
       }
     } else {
       /* head straight for the destination, x or y first at random */
@@ -609,11 +598,11 @@ void attact_advanceWorld(void)
         e->target = 2 - stepX;
       } else if (ovc26_planPath(i)) {
         /* a path was planned: take its first step */
-        e->target = ENT_PATH_STEP(e, ENT_PATHPOS(e));
+        e->target = ENT_PATH_STEP(e, e->pathPos);
         if (!attact_isBlocked(startX, startY, e->target, side)) {
           e->x += DirStepX[e->target];
           e->y += DirStepY[e->target];
-          ENT_PATHPOS(e)++;
+          e->pathPos++;
         }
       } else if (!ovc26_buildPathStep(i, &moved, dirtyRows) &&
                  AgntGs[e->gindex].ai == 0) {
@@ -625,17 +614,17 @@ void attact_advanceWorld(void)
       /* arrived */
       e->destX = 0;
       e->destY = 0;
-      if (ENT_PARTY(e) == NO_PARTY) {
+      if (e->party == NO_PARTY) {
         slot = NO_PARTY;
       } else {
-        slot = GLeaderSheets[ENT_PARTY(e)]->partySlot;
+        slot = GLeaderSheets[e->party]->partySlot;
       }
       if (slot != NO_PARTY) {
         for (r = 0; r < SQUARE_REC_COUNT; r++) {
           if (alignUp4(SquareRecs[r].x) == alignUp4(e->x) && SquareRecs[r].y == e->y) {
             attact_decrementCounter(&SquareRecs[r].count[slot]);
-            if (SquareRecs[r].y == GfxRndSeed2 &&
-                alignUp4(SquareRecs[r].x) == alignUp4(GfxRndSeed)) {
+            if (SquareRecs[r].y == GViewMapY &&
+                alignUp4(SquareRecs[r].x) == alignUp4(GViewMapX)) {
               dirtyRows[slot] = 1;
             }
             break;
@@ -646,8 +635,8 @@ void attact_advanceWorld(void)
     if (!AgntFlag1) {
       continue;
     }
-    isHere = (e->x >= GfxRndSeed - 2 && e->x <= GfxRndSeed + 1 && e->y == GfxRndSeed2) ? 1 : 0;
-    wasHere = (startX >= GfxRndSeed - 2 && startX <= GfxRndSeed + 1 && startY == GfxRndSeed2)
+    isHere = (e->x >= GViewMapX - 2 && e->x <= GViewMapX + 1 && e->y == GViewMapY) ? 1 : 0;
+    wasHere = (startX >= GViewMapX - 2 && startX <= GViewMapX + 1 && startY == GViewMapY)
               ? 1 : 0;
     if (!(wasHere | isHere)) {
       continue;
@@ -655,14 +644,14 @@ void attact_advanceWorld(void)
     if (!wasHere) {
       /* entered the cursor square: deploy its agents */
       ovc15_clearVisited();
-      n = (e->animFrame + 15) / 16;
+      n = (e->troops + 15) / 16;
       dir = (e->target & 1) ? e->target - 2 : 0;
       while (n--) {
         ovc15_addEntityAgent(i, dir, 0);
       }
     } else if (!isHere) {
       /* left the cursor square: recall its agents */
-      n = (e->animFrame + 15) / 16;
+      n = (e->troops + 15) / 16;
       while (n--) {
         agnt_releaseEntity(&Entities[i]);
       }
@@ -737,7 +726,7 @@ void attact_updateAttractEntry(int slot, int force)
   if (party == NO_PARTY) {
     return;
   }
-  if (bldrec_findDryColumn(GfxRndSeed, GfxRndSeed2) < 0) {
+  if (bldrec_findDryColumn(GViewMapX, GViewMapY) < 0) {
     drawTextAt("You cannot attract units to this location.", 0xa000);
     CurSquareRec.count[slot] = 0;
     return;
@@ -753,7 +742,7 @@ void attact_updateAttractEntry(int slot, int force)
   }
   drawTextAt(stsprintf(msg, "Attracting %d of a possible %d %s%s to this location.", count,
                        callResultTemp,
-                       GUnitDescriptions[kind + 21],
+                       GUnitDescriptions[CLASS_NOUN + kind],
                        ovc41_pluralSuffix(count)), 0xa000);
 }
 
@@ -772,24 +761,24 @@ bool attact_findNearestUnit(unsigned far *found, int mode, uint8_t party, unsign
   best = 0xffff;
   x = alignUp4(x);
   for (i = 0; i < EntityCount; i++) {
-    if (ENT_PARTY(&Entities[i].base) != party) {
+    if (Entities[i].party != party) {
       continue;
     }
-    dist = abs(alignUp4(Entities[i].base.x) - x) + abs(Entities[i].base.y - y) * 2;
+    dist = abs(alignUp4(Entities[i].x) - x) + abs(Entities[i].y - y) * 2;
     if (dist == 0) {
       continue;
     }
     if (dist >= best) {
       continue;
     }
-    if (alignUp4(Entities[i].base.destX) == x && Entities[i].base.destY == y) {
+    if (alignUp4(Entities[i].destX) == x && Entities[i].destY == y) {
       continue;
     }
-    if ((mode == 0 && !(Entities[i].base.flags32 & ENTF_STAY)) ||
-        (mode == 1 && Entities[i].base.destX == 0 && Entities[i].base.destY == 0 &&
-         !(Entities[i].base.flags32 & ENTF_STAY)) ||
-        (mode == 2 && (Entities[i].base.flags32 & ENTF_PRIO1)) ||
-        (mode == 3 && (Entities[i].base.flags32 & ENTF_PRIO2))) {
+    if ((mode == 0 && !(Entities[i].orders & ENTF_STAY)) ||
+        (mode == 1 && Entities[i].destX == 0 && Entities[i].destY == 0 &&
+         !(Entities[i].orders & ENTF_STAY)) ||
+        (mode == 2 && (Entities[i].orders & ENTF_PRIO1)) ||
+        (mode == 3 && (Entities[i].orders & ENTF_PRIO2))) {
       best = dist;
       *found = i;
     }
@@ -810,11 +799,11 @@ bool attact_findFarthestOrdered(unsigned far *found, uint8_t party, unsigned x, 
   best = 0;
   x = alignUp4(x);
   for (i = 0; i < EntityCount; i++) {
-    if (ENT_PARTY(&Entities[i].base) != party) {
+    if (Entities[i].party != party) {
       continue;
     }
-    dist = abs(alignUp4(Entities[i].base.x) - x) + abs(Entities[i].base.y - y) * 2;
-    if (dist > best && alignUp4(Entities[i].base.destX) == x && Entities[i].base.destY == y) {
+    dist = abs(alignUp4(Entities[i].x) - x) + abs(Entities[i].y - y) * 2;
+    if (dist > best && alignUp4(Entities[i].destX) == x && Entities[i].destY == y) {
       best = dist;
       *found = i;
     }
@@ -835,10 +824,10 @@ bool attact_findFarthestUnit(unsigned far *found, uint8_t party, unsigned x, uns
   best = 0;
   x = alignUp4(x);
   for (i = 0; i < EntityCount; i++) {
-    if (ENT_PARTY(&Entities[i].base) != party) {
+    if (Entities[i].party != party) {
       continue;
     }
-    dist = abs(alignUp4(Entities[i].base.x) - x) + abs(Entities[i].base.y - y) * 2;
+    dist = abs(alignUp4(Entities[i].x) - x) + abs(Entities[i].y - y) * 2;
     if (dist > best) {
       best = dist;
       *found = i;
@@ -878,9 +867,9 @@ void attact_assignColumnTargets(squarerec_t far *rec)
   for (slot = 0; slot <= 4; slot++) {
     n = 0;
     for (e = 0; e < EntityCount; e++) {
-      party = ENT_PARTY(&Entities[e].base);
+      party = Entities[e].party;
       if (party != NO_PARTY && GLeaderSheets[party]->partySlot == slot &&
-          alignUp4(Entities[e].base.destX) == col && Entities[e].base.destY == rec->y) {
+          alignUp4(Entities[e].destX) == col && Entities[e].destY == rec->y) {
         n++;
       }
     }
@@ -889,34 +878,34 @@ void attact_assignColumnTargets(squarerec_t far *rec)
       continue;
     }
     while (rec->count[slot] > n && attact_findNearestUnit(&e, 3, party, rec->x, rec->y)) {
-      ENT_PATHLEN(&Entities[e].base) = 0;
-      Entities[e].base.destX = destX;
-      Entities[e].base.destY = rec->y;
-      Entities[e].base.flags32 &= ~ENTF_PRIO2;
+      Entities[e].pathLen = 0;
+      Entities[e].destX = destX;
+      Entities[e].destY = rec->y;
+      Entities[e].orders &= ~ENTF_PRIO2;
       n++;
     }
     while (rec->count[slot] > n && attact_findNearestUnit(&e, 2, party, rec->x, rec->y)) {
-      ENT_PATHLEN(&Entities[e].base) = 0;
-      Entities[e].base.destX = destX;
-      Entities[e].base.destY = rec->y;
+      Entities[e].pathLen = 0;
+      Entities[e].destX = destX;
+      Entities[e].destY = rec->y;
       n++;
     }
     while (rec->count[slot] > n && attact_findNearestUnit(&e, 1, party, rec->x, rec->y)) {
-      ENT_PATHLEN(&Entities[e].base) = 0;
-      Entities[e].base.destX = destX;
-      Entities[e].base.destY = rec->y;
+      Entities[e].pathLen = 0;
+      Entities[e].destX = destX;
+      Entities[e].destY = rec->y;
       n++;
     }
     while (rec->count[slot] > n && attact_findNearestUnit(&e, 0, party, rec->x, rec->y)) {
-      ENT_PATHLEN(&Entities[e].base) = 0;
-      Entities[e].base.destX = destX;
-      Entities[e].base.destY = rec->y;
+      Entities[e].pathLen = 0;
+      Entities[e].destX = destX;
+      Entities[e].destY = rec->y;
       n++;
     }
     while (rec->count[slot] < n && attact_findFarthestOrdered(&e, party, rec->x, rec->y)) {
-      ENT_PATHLEN(&Entities[e].base) = 0;
-      Entities[e].base.destX = Entities[e].base.targetX;
-      Entities[e].base.destY = Entities[e].base.targetY;
+      Entities[e].pathLen = 0;
+      Entities[e].destX = Entities[e].targetX;
+      Entities[e].destY = Entities[e].targetY;
       n--;
     }
   }
@@ -1013,7 +1002,7 @@ bool attact_walkAligned(int far *x, int y, uint8_t dir, char ignoreEdges)
 
 /* Move entity `e` one square: back the way it came (`dir` is its last step), or with
    dir == 0xff in the first open direction from a random start. */
-void attact_stepRandomDir(agnt_t far *e, uint8_t dir)
+void attact_stepRandomDir(entity_t far *e, uint8_t dir)
 {
   int x;
   uint8_t first;
@@ -1056,7 +1045,7 @@ void attact_startTurn(void)
   if (DebugVerbose) {
     printf("%d \r", GGameState);
   }
-  *(uint8_t far *)&timePassing = 0;
+  timePassing = 0;
   attact_advanceWorld();
   if (GGameInProgress) {
     return;
@@ -1110,11 +1099,11 @@ void attact_markCursorEntities(void)
   uint8_t dir;
 
   for (i = 0; i < EntityCount; i++) {
-    if (!bldrec_isCursorCell(Entities[i].base.x, Entities[i].base.y)) {
+    if (!bldrec_isCursorCell(Entities[i].x, Entities[i].y)) {
       continue;
     }
     for (n = attact_spareUnitSlots(i); n != 0; n--) {
-      dir = (Entities[i].base.target & 1) ? Entities[i].base.target - 2 : 0;
+      dir = (Entities[i].target & 1) ? Entities[i].target - 2 : 0;
       if (!ovc15_addEntityAgent(i, dir, 0)) {
         break;
       }
@@ -1134,14 +1123,14 @@ void attact_sumCursorStrength(long far *own, long far *enemy)
   *enemy = 0;
   *own = 0;
   for (i = 0; i < EntityCount; i++) {
-    if (!bldrec_isCursorCell(Entities[i].base.x, Entities[i].base.y)) {
+    if (!bldrec_isCursorCell(Entities[i].x, Entities[i].y)) {
       continue;
     }
-    side = AgntGs[Entities[i].base.gindex].ai;
+    side = AgntGs[Entities[i].gindex].ai;
     if (side != 0) {
-      *enemy += Entities[i].base.animFrame * Entities[i].base.level * Entities[i].base.level;
+      *enemy += Entities[i].troops * Entities[i].level * Entities[i].level;
     } else {
-      *own += Entities[i].base.animFrame * Entities[i].base.level * Entities[i].base.level;
+      *own += Entities[i].troops * Entities[i].level * Entities[i].level;
     }
   }
 }

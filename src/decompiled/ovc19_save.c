@@ -51,8 +51,8 @@ void save_rebuildAfterLoad(void)
 
   badFrames = 0;
   for (i = 0; i < EntityCount; i++) {
-    if (Entities[i].base.animFrame > 100) {
-      Entities[i].base.animFrame = 0xf;
+    if (Entities[i].troops > 100) {
+      Entities[i].troops = 0xf;
       badFrames++;
     }
   }
@@ -98,8 +98,8 @@ unsigned char stLoad(int handle)
   if (!save_readBlock(handle, GUnitGrid, GRID_BYTES)) goto failed;
   if (!save_readBlock(handle, GMapFlags, GRID_BYTES)) goto failed;
   if (!save_readBlock(handle, GMapCells, CELL_BYTES)) goto failed;
-  if (!save_readBlock(handle, &GfxRndSeed, 2)) goto failed;
-  if (!save_readBlock(handle, &GfxRndSeed2, 2)) goto failed;
+  if (!save_readBlock(handle, &GViewMapX, 2)) goto failed;
+  if (!save_readBlock(handle, &GViewMapY, 2)) goto failed;
   if (!save_readBlock(handle, &EntityCount, 2)) goto failed;
   if (!save_readBlock(handle, Entities, EntityCount * sizeof(entity_t))) goto failed;
   if (!save_readBlock(handle, &SquareRecCount, 2)) goto failed;
@@ -136,7 +136,7 @@ unsigned char stLoad(int handle)
   if (!save_readBlock(handle, &strongholdsDestroyed, 2)) goto failed;
   if (!save_readBlock(handle, &GHighScoreSaved, 1)) goto failed;
   if (!save_readBlock(handle, &GPaused, 1)) goto failed;
-  if (!save_readBlock(handle, &GPopulationLo, 4)) goto failed;
+  if (!save_readBlock(handle, &GCommonFund, 4)) goto failed;
   if (!save_readBlock(handle, &GGameInProgress, 1)) goto failed;
   if (!save_readBlock(handle, &GSeason, 1)) goto failed;
   if (!save_readBlock(handle, &GTimeLo, 2)) goto failed;
@@ -238,8 +238,8 @@ unsigned char stSave(unsigned char slot)
   if (!save_writeBlock(handle, GUnitGrid, GRID_BYTES)) goto write_failed;
   if (!save_writeBlock(handle, GMapFlags, GRID_BYTES)) goto write_failed;
   if (!save_writeBlock(handle, GMapCells, CELL_BYTES)) goto write_failed;
-  if (!save_writeBlock(handle, &GfxRndSeed, 2)) goto write_failed;
-  if (!save_writeBlock(handle, &GfxRndSeed2, 2)) goto write_failed;
+  if (!save_writeBlock(handle, &GViewMapX, 2)) goto write_failed;
+  if (!save_writeBlock(handle, &GViewMapY, 2)) goto write_failed;
   if (!save_writeBlock(handle, &EntityCount, 2)) goto write_failed;
   if (!save_writeBlock(handle, Entities, EntityCount * sizeof(entity_t))) goto write_failed;
   if (!save_writeBlock(handle, &SquareRecCount, 2)) goto write_failed;
@@ -275,7 +275,7 @@ unsigned char stSave(unsigned char slot)
   if (!save_writeBlock(handle, &strongholdsDestroyed, 2)) goto write_failed;
   if (!save_writeBlock(handle, &GHighScoreSaved, 1)) goto write_failed;
   if (!save_writeBlock(handle, &GPaused, 1)) goto write_failed;
-  if (!save_writeBlock(handle, &GPopulationLo, 4)) goto write_failed;
+  if (!save_writeBlock(handle, &GCommonFund, 4)) goto write_failed;
   if (!save_writeBlock(handle, &GGameInProgress, 1)) goto write_failed;
   if (!save_writeBlock(handle, &GSeason, 1)) goto write_failed;
   if (!save_writeBlock(handle, &GTimeLo, 2)) goto write_failed;

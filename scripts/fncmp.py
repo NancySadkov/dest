@@ -97,6 +97,9 @@ def _load_tables():
     # functions.tsv/index.tsv sizes are Ghidra's and are sometimes truncated (a function whose
     # body Ghidra split stops at the first piece).  A function extends to the next known
     # function start in its segment, so use that whenever it is larger.
+    # ...except where data follows the function in the code segment: there the listed size holds.
+    #   55fe:30f8..344f (after bldrec_applyBuildBonus) is a table of in-segment offsets
+    data_follows = {(0x55fe, 0x2f90)}
     starts = {}
     for (s_, o_) in list(funcs) + [(e[1], e[2]) for v in index.values() for e in v]:
         starts.setdefault(s_, set()).add(o_)
@@ -105,7 +108,7 @@ def _load_tables():
         fixed = []
         for (n_, s_, o_, z_) in ents:
             nxt = [x for x in starts.get(s_, ()) if x > o_]
-            if nxt and nxt[0] - o_ > z_:
+            if nxt and nxt[0] - o_ > z_ and (s_, o_) not in data_follows:
                 z_ = nxt[0] - o_
             fixed.append((n_, s_, o_, z_))
         index[mod] = fixed
@@ -416,12 +419,16 @@ def orig_function(seg, off, size):
     lin = (seg - 0x1000) * 16
     code = bytearray(EXE[IMG + lin + off: IMG + lin + off + size])
     marks = {}
+    # a relocated word is a far call's segment only when a 5-byte CALL FAR instruction really
+    # starts three bytes before it (a 0x9A data or operand byte there does not make it one)
+    far_calls = set(a - off for (a, sz, mn, ops) in MD.disasm_lite(bytes(code), off)
+                    if sz == 5 and code[a - off] == 0x9A)
     for j in range(size):
         if lin + off + j in RELOC or (seg, off + j) in OVFIX:
             tseg = OVFIX.get((seg, off + j))
             if tseg is None:
                 tseg = struct.unpack("<H", code[j:j + 2])[0] + 0x1000
-            if j >= 3 and code[j - 3] == 0x9A:
+            if j - 3 in far_calls:
                 tofs = struct.unpack("<H", code[j - 2:j])[0]
                 marks[j - 2] = ("far", shown(canon(orig_fname(tseg, tofs))))
                 code[j - 2:j + 2] = b"\0\0\0\0"

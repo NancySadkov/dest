@@ -45,8 +45,8 @@
 #define KEY_PAD2            0x5032
 #define KEY_PGDN            0x5100
 #define KEY_PAD3            0x5133
-#define KEY_CANCEL          0xFFFE      /* uiReadKey2: right button */
-#define KEY_CLICK           0xFFFF      /* uiReadKey2: left button */
+#define KEY_CANCEL          0xFFFE      /* uiWaitKeyOrMouse: right button */
+#define KEY_CLICK           0xFFFF      /* uiWaitKeyOrMouse: left button */
 
 #define MENU_PGUP           0x01        /* uiInputText flags: PgUp answers 1 */
 #define MENU_PGDN           0x02        /* uiInputText flags: PgDn answers `count` */
@@ -431,7 +431,7 @@ unsigned char uiInputText(char far * far *items, int count, char far *prompt, un
   }
   GMenuFlag = 1;
   for (;;) {
-    key = uiReadKey2();
+    key = uiWaitKeyOrMouse();
     switch (key) {
     case KEY_R:
     case KEY_r:

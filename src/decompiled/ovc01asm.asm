@@ -8,13 +8,13 @@
 ;   BIOS / mouse         mkp, biosVideoCall, biosReadKey, biosKeyAvail, mice*, vda_query,
 ;                        lowNibble
 ;   VGA DAC              vgaSetPalette, vgaSetPalette8bit, vgaDoSomethingWithPalette,
-;                        vgaWaitVerticalRetrace, driver_loop3
-;   PackBits (ILBM/sprites)  unrle, rle_blit_decode, unrle_mirror, drawLine2, rle_line,
-;                        countRunLength, lbm_combine_bitplanes, be4, be2
-;   320x200 buffers      blitRaw, grabRemap, masked_memcpy, driver_scan1, driver_drawLine,
-;                        driver_loop1, driver_fillRect, driver_fillSpan, driver_compute3/4/5,
+;                        vgaWaitVerticalRetrace, fli_readColorChunk
+;   PackBits (ILBM/sprites)  unrle, rle_blit_decode, unrle_mirror, unrle_mirrorTransparent, rle_line,
+;                        countRunLength, lbm_combine_bitplanes, swapBytes32, swapBytes16
+;   320x200 buffers      blitRaw, grabRemap, masked_memcpy, driver_ditherRun, driver_drawLine,
+;                        driver_hLine, driver_fillRect, driver_fillSpan, driver_cornerPattern/4/5,
 ;                        driver_unrleScreen, driver_unrleSprite, driver_copyWords/zeroWords
-;   terrain shading      driver_compute1, driver_compute2
+;   terrain shading      driver_terrainShadeSloped, driver_terrainShadeFlat
 ;   map flags            driver_setMapFlagsRect, driver_clearMapFlagsRect
 ;   AIL (INT 66h)        dig*, mid*
 ;
@@ -213,9 +213,9 @@ cbp_next:
         retf
 _lbm_combine_bitplanes endp
 
-; 2d63:00eb  unsigned long be4(unsigned long v) - byte-swap a big-endian long
-        public _be4
-_be4 proc far
+; 2d63:00eb  unsigned long swapBytes32(unsigned long v) - byte-swap a big-endian long
+        public _swapBytes32
+_swapBytes32 proc far
         push bp
         mov  bp, sp
         mov  al, byte ptr [bp+9]
@@ -224,23 +224,23 @@ _be4 proc far
         mov  dh, byte ptr [bp+7]
         pop  bp
         retf
-_be4 endp
+_swapBytes32 endp
 
-; 2d63:00fc  unsigned be2(unsigned v) - byte-swap a big-endian word
-        public _be2
-_be2 proc far
+; 2d63:00fc  unsigned swapBytes16(unsigned v) - byte-swap a big-endian word
+        public _swapBytes16
+_swapBytes16 proc far
         push bp
         mov  bp, sp
         mov  al, byte ptr [bp+7]
         mov  ah, byte ptr [bp+6]
         pop  bp
         retf
-_be2 endp
+_swapBytes16 endp
 
-; 2d63:0107  char driver_compute1(char a, char b, char c)
+; 2d63:0107  char driver_terrainShadeSloped(char a, char b, char c)
 ;   terrain shade: 0F4h + 5 * min((a+b+c) >> 7, 2) - clamp(((b-a) >> 2) + 2, 0, 4)
-        public _driver_compute1
-_driver_compute1 proc far
+        public _driver_terrainShadeSloped
+_driver_terrainShadeSloped proc far
         push bp
         mov  bp, sp
         mov  bl, byte ptr [bp+8]
@@ -276,12 +276,12 @@ dc1_done:
         mov  al, dl
         pop  bp
         retf
-_driver_compute1 endp
+_driver_terrainShadeSloped endp
 
-; 2d63:014b  char driver_compute2(char a, char b, char c)
+; 2d63:014b  char driver_terrainShadeFlat(char a, char b, char c)
 ;   terrain shade: 0F2h + 5 * min((a+b+c) >> 7, 2)
-        public _driver_compute2
-_driver_compute2 proc far
+        public _driver_terrainShadeFlat
+_driver_terrainShadeFlat proc far
         push bp
         mov  bp, sp
         mov  bl, byte ptr [bp+8]
@@ -305,7 +305,7 @@ dc2_shade:
         mov  al, dl
         pop  bp
         retf
-_driver_compute2 endp
+_driver_terrainShadeFlat endp
 
 ; 2d63:017a  void miceDisableHandler(void) - INT 33h/0Ch: remove the user event handler
         public _miceDisableHandler
@@ -782,10 +782,10 @@ um_next:
         retf
 _unrle_mirror endp
 
-; 2d63:03fc  int drawLine2(src, dst, len)
+; 2d63:03fc  int unrle_mirrorTransparent(src, dst, len)
 ;   mirrored PackBits decode with colour 0 transparent; returns the source bytes consumed
-        public _drawLine2
-_drawLine2 proc far
+        public _unrle_mirrorTransparent
+_unrle_mirrorTransparent proc far
         push bp
         mov  bp, sp
         push si
@@ -839,14 +839,14 @@ dl2_next:
         pop  si
         pop  bp
         retf
-_drawLine2 endp
+_unrle_mirrorTransparent endp
 
-; 2d63:044e  void driver_scan1(buf, count, shadeColour, threshold, pattern, index)
+; 2d63:044e  void driver_ditherRun(buf, count, shadeColour, threshold, pattern, index)
 ;   dither a run of pixels against the 256-byte pattern starting after `index`:
 ;   with a shade colour, opaque pixels whose pattern byte is below threshold take it;
 ;   without one (0), opaque pixels whose pattern byte is at or above threshold are cleared
-        public _driver_scan1
-_driver_scan1 proc far
+        public _driver_ditherRun
+_driver_ditherRun proc far
         cld
         push bp
         mov  bp, sp
@@ -909,7 +909,7 @@ sc1_done:
         pop  di
         pop  bp
         retf
-_driver_scan1 endp
+_driver_ditherRun endp
 
 ; 2d63:04b7  void driver_drawLine(x1, y1, x2, y2, colour, dstSeg) - Bresenham line
         public _driver_drawLine
@@ -960,7 +960,7 @@ dl_setup:
         push cx
         mov  ax, word ptr [bp+8]
         mov  bx, word ptr [bp+6]
-        call _driver_drawLine_compute
+        call _driver_pixelOffset
         mov  di, bx
         pop  cx
         inc  cx
@@ -978,7 +978,7 @@ dl_vert_top:
         inc  cx
         mov  bx, word ptr [bp+6]
         push cx
-        call _driver_drawLine_compute
+        call _driver_pixelOffset
         pop  cx
         mov  di, bx
         dec  si
@@ -992,7 +992,7 @@ dl_horizontal:
         push cx
         mov  ax, word ptr [bp+8]
         mov  bx, word ptr [bp+6]
-        call _driver_drawLine_compute
+        call _driver_pixelOffset
         mov  di, bx
         pop  cx
         inc  cx
@@ -1040,8 +1040,8 @@ dl_done:
 _driver_drawLine endp
 
 ; 2d63:0599  near helper: BX = x, AX = y -> BX = y * 320 + x, ES = dstSeg of the caller's frame
-        public _driver_drawLine_compute
-_driver_drawLine_compute proc near
+        public _driver_pixelOffset
+_driver_pixelOffset proc near
         xchg ah, al
         add  bx, ax
         shr  ax, 1
@@ -1050,11 +1050,11 @@ _driver_drawLine_compute proc near
         mov  ax, word ptr [bp+10h]
         mov  es, ax
         ret
-_driver_drawLine_compute endp
+_driver_pixelOffset endp
 
-; 2d63:05a9  void driver_loop1(x1, x2, y, colour, dstSeg) - horizontal line
-        public _driver_loop1
-_driver_loop1 proc far
+; 2d63:05a9  void driver_hLine(x1, x2, y, colour, dstSeg) - horizontal line
+        public _driver_hLine
+_driver_hLine proc far
         push bp
         mov  bp, sp
         push es
@@ -1085,7 +1085,7 @@ hl_ordered:
         pop  es
         pop  bp
         retf
-_driver_loop1 endp
+_driver_hLine endp
 
 ; 2d63:05e5  void driver_fillRect(x1, y1, x2, y2, colour, dstSeg) - filled inclusive rectangle
         public _driver_fillRect
@@ -1148,10 +1148,10 @@ fr_row:
         retf
 _driver_fillRect endp
 
-; 2d63:0652  void driver_compute3(x, y, colour1, colour2, dstSeg)
+; 2d63:0652  void driver_cornerPattern(x, y, colour1, colour2, dstSeg)
 ;   3-row corner pattern: 2 x colour1, colour1 + colour2 one row down-right, 2 x colour2
-        public _driver_compute3
-_driver_compute3 proc far
+        public _driver_cornerPattern
+_driver_cornerPattern proc far
         push bp
         cld
         mov  bp, sp
@@ -1180,11 +1180,11 @@ _driver_compute3 proc far
         pop  es
         pop  bp
         retf
-_driver_compute3 endp
+_driver_cornerPattern endp
 
-; 2d63:0687  void driver_compute4(x, y, colour1, colour2, dstSeg) - mirrored driver_compute3
-        public _driver_compute4
-_driver_compute4 proc far
+; 2d63:0687  void driver_cornerPatternMirrored(x, y, colour1, colour2, dstSeg) - mirrored driver_cornerPattern
+        public _driver_cornerPatternMirrored
+_driver_cornerPatternMirrored proc far
         push bp
         cld
         mov  bp, sp
@@ -1214,7 +1214,7 @@ _driver_compute4 proc far
         pop  es
         pop  bp
         retf
-_driver_compute4 endp
+_driver_cornerPatternMirrored endp
 
 ; 2d63:06bf  char digSoundPlaying(void) - AIL 0689h
         public _digSoundPlaying
@@ -1544,11 +1544,11 @@ _midSetRelativeValue proc far
         retf
 _midSetRelativeValue endp
 
-; 2d63:0846  void driver_compute5(x1, y1, x2, y2, x3, y3, colour, dstSeg)
+; 2d63:0846  void driver_fillTriangle(x1, y1, x2, y2, x3, y3, colour, dstSeg)
 ;   unclipped filled triangle: sort the vertices by y, then fill the spans between the
-;   long edge and the two short edges with driver_scan2
-        public _driver_compute5
-_driver_compute5 proc far
+;   long edge and the two short edges with driver_fillTriangleSpans
+        public _driver_fillTriangle
+_driver_fillTriangle proc far
         push bp
         mov  bp, sp
         sub  sp, 16h
@@ -1653,7 +1653,7 @@ dc5_upper_set:
         mov  di, si
         or   cl, cl
         je   dc5_lower
-        call _driver_scan2
+        call _driver_fillTriangleSpans
 dc5_lower:
         mov  ax, word ptr [bp+0Eh]
         sub  ax, word ptr [bp+0Ah]
@@ -1689,7 +1689,7 @@ dc5_lower_set:
         shr  ax, 1
         add  si, ax
         inc  cl
-        call _driver_scan2
+        call _driver_fillTriangleSpans
         pop  ds
         pop  es
         pop  di
@@ -1697,12 +1697,12 @@ dc5_lower_set:
         mov  sp, bp
         pop  bp
         retf
-_driver_compute5 endp
+_driver_fillTriangle endp
 
-; 2d63:098a  near helper of driver_compute5: fill CX spans from SI (left edge) to DI (long edge),
+; 2d63:098a  near helper of driver_fillTriangle: fill CX spans from SI (left edge) to DI (long edge),
 ;   stepping both edges with the DDA state in the caller's frame
-        public _driver_scan2
-_driver_scan2 proc near
+        public _driver_fillTriangleSpans
+_driver_fillTriangleSpans proc near
         mov  bl, byte ptr [bp-6]
         mov  bh, byte ptr [bp-10h]
         mov  dl, byte ptr [bp-2]
@@ -1737,7 +1737,7 @@ sc2_next:
         pop  cx
         loop sc2_row
         ret
-_driver_scan2 endp
+_driver_fillTriangleSpans endp
 
 ; 2d63:09c9  void driver_fillSpan(x1, x2, y, colour, brect_t far *clip) - clipped horizontal line
         public _driver_fillSpan
@@ -2120,9 +2120,9 @@ _driver_zeroWords proc far
         retf
 _driver_zeroWords endp
 
-; 2d63:0bde  void driver_loop3(src, palette) - FLI COLOR chunk into a 768-byte palette buffer
-        public _driver_loop3
-_driver_loop3 proc far
+; 2d63:0bde  void fli_readColorChunk(src, palette) - FLI COLOR chunk into a 768-byte palette buffer
+        public _fli_readColorChunk
+_fli_readColorChunk proc far
         push bp
         mov  bp, sp
         push ds
@@ -2161,7 +2161,7 @@ lp3_next:
         pop  ds
         pop  bp
         retf
-_driver_loop3 endp
+_fli_readColorChunk endp
 
 OVC01ASM_TEXT ends
         end

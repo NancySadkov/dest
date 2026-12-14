@@ -33,7 +33,7 @@
 #define MAX_MESSAGE_DELAY   40
 #define MAX_ENEMIES         60
 
-/* Keys as returned by uiReadKey2 (BIOS scan code << 8 | ASCII). */
+/* Keys as returned by uiWaitKeyOrMouse (BIOS scan code << 8 | ASCII). */
 #define KEY_ESC             0x011B
 #define KEY_BACKSPACE       0x0E08
 #define KEY_ENTER           0x1C0D
@@ -47,15 +47,14 @@
 #define KEY_PAD2            0x5032
 #define KEY_PGDN            0x5100
 #define KEY_PAD3            0x5133
-#define KEY_RIGHT_CLICK     0xFFFE      /* uiReadKey2: the right button */
-#define KEY_MOUSE           0xFFFF      /* uiReadKey2: the mouse moved or clicked */
+#define KEY_RIGHT_CLICK     0xFFFE      /* uiWaitKeyOrMouse: the right button */
+#define KEY_MOUSE           0xFFFF      /* uiWaitKeyOrMouse: the mouse moved or clicked */
 
 /* A cut or picture stored as a far_t, or as an offset word followed by its segment word. */
 #define CUT(v)              (*(stg_t far * far *)&(v))
 #define FONT03              (*(font_t far * far *)&Font03)
 #define CROSS_PTR           (*(stg_t far * far *)&CrossBlitPtr)
 #define BIOS_TICKS          (**(unsigned long far * far *)&BDA_DailyTimeCounter)
-#define SEED                (*(unsigned long far *)&GSeed)
 
 /* A pointer into the VGA frame buffer (<dos.h>'s own MK_FP form: a _seg base plus a near
    offset, which evaluates the segment first). */
@@ -83,7 +82,7 @@
 /* Wait for a key or a mouse action while animating the cross marker and the palette.
    Returns the key, KEY_MOUSE when the mouse moved or a button was pressed again, or
    KEY_RIGHT_CLICK for the right button. */
-unsigned uiReadKey2(void)
+unsigned uiWaitKeyOrMouse(void)
 {
   unsigned char released;
   unsigned long lastTick;
@@ -222,15 +221,15 @@ void saveui_blitRow(stg_t far *bg, char far *text, unsigned far *clearX, int row
 {
   brect_t rect = { ROW_X, ROW_TEXT_Y, ROW_RIGHT, 0x27, VGA_SEG };
 
-  rect.x = *clearX;
-  rect.y = row * ROW_H + ROW_TEXT_Y;
-  rect.h = rect.y + 0xB;
+  rect.x1 = *clearX;
+  rect.y1 = row * ROW_H + ROW_TEXT_Y;
+  rect.y2 = rect.y1 + 0xB;
   blitGfx10(bg, ROW_X, row * ROW_H + ROW_TEXT_Y, &rect, 0);
   TextBlitX = ROW_TEXT_X;
   TextBlitY = row * ROW_H + ROW_TEXT_Y;
   blitText(text, FONT03, ROW_RIGHT, 0xF);
   if (TextBlitX < *clearX) {
-    rect.x = TextBlitX;
+    rect.x1 = TextBlitX;
     blitGfx10(bg, ROW_X, row * ROW_H + ROW_TEXT_Y, &rect, 0);
   }
   *clearX = TextBlitX;
@@ -304,7 +303,7 @@ unsigned char uiMenuSub(char far *title, char far * far *items, int nitems, unsi
   ovc40_flushInput();
   GMenuFlag = 1;
   for (;;) {
-    key = uiReadKey2();
+    key = uiWaitKeyOrMouse();
     switch (key) {
     case KEY_UP:
     case KEY_PAD8:
@@ -421,7 +420,7 @@ char far *uiReadString(char far *prompt, int row, char far *initial)
   ovc40_flushInput();
   for (;;) {
     GMenuFlag = 1;
-    key = uiReadKey2();
+    key = uiWaitKeyOrMouse();
     if ((key & 0xFF) >= ' ' && (key & 0xFF) <= '~' && len < INPUT_MAX && (key & 0xFF) != '@') {
       buf[len] = key;
       buf[len + 1] = '\0';
@@ -880,14 +879,14 @@ void saveui_configureNewWorld(void)
     return;
   }
   if (choice == 7) {
-    SEED = BIOS_TICKS;
+    GSeed = BIOS_TICKS;
   } else if (choice == 1) {
     save_loadArchiveGame();
     return;
   } else {
-    SEED = seeds[choice - 2];
+    GSeed = seeds[choice - 2];
   }
-  srand8(SEED);
+  srand8(GSeed);
   world = choice - 1;
   choice = uiMenu("Hostility level:", levels, 5);
   saveui_blitPanel();
@@ -984,7 +983,7 @@ int saveui_readNumberPrompt(char far *prompt, int row)
   saveui_blitRow(bg, buf, &clearX, row);
   ovc40_flushInput();
   for (;;) {
-    key = uiReadKey2();
+    key = uiWaitKeyOrMouse();
     if (isdigit(key & 0xFF) && len < NUMBER_MAX) {
       buf[len] = key;
       buf[len + 1] = '\0';

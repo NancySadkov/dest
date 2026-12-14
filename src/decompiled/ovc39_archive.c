@@ -107,15 +107,15 @@ void ovc39_showAdvisorReport(unsigned char partyIndex)
     return;
   }
 
-  centreX = alignUp4(GfxRndSeed);
+  centreX = alignUp4(GViewMapX);
   for (remark = 0; remark < 4; remark++) {
     for (offset = -2; offset <= 1; offset++) {
-      if (bldrec_findRecordAt(centreX + offset, GfxRndSeed2) != -1) {
+      if (bldrec_findRecordAt(centreX + offset, GViewMapY) != -1) {
         continue;               /* a construction site */
       }
-      unitIndex = ovc39_findBuildingAt(centreX + offset, GfxRndSeed2);
+      unitIndex = ovc39_findBuildingAt(centreX + offset, GViewMapY);
       bldType = GUnits[unitIndex].bldType;
-      owner = GUnits[unitIndex].unitType;
+      owner = GUnits[unitIndex].owner;
       if (!remark && !GLeaderSheets[owner]->faction &&
           unitIndex >= FIRST_FREE_UNIT && GUnits[unitIndex].level < 8) {
         if (BuildingTypes[bldType].flags2 & 0x80) {
@@ -135,7 +135,7 @@ void ovc39_showAdvisorReport(unsigned char partyIndex)
         ADVISE(TXT_TEXT1 + 3);
         return;
       }
-      if (remark == 3 && ovc45_cellFreeForBuilding(centreX + offset, GfxRndSeed2) != 0) {
+      if (remark == 3 && ovc45_cellFreeForBuilding(centreX + offset, GViewMapY) != 0) {
         ADVISE(TXT_TEXT1 + 4);
         return;
       }

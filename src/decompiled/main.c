@@ -97,8 +97,6 @@ char s__2410_0094[1] = { 0x00 };
 
 #define SCREEN_SEG          0xa000
 
-/* timePassing is declared as a word, but this flag is its low byte only */
-#define TIME_PASSING_FLAG   (*(unsigned char far *)&timePassing)
 
 /* Mark the selected party slot's cursor at (x, y) of the square view and show its status. */
 #define PLACE_SLOT_CURSOR(x, y)                 \
@@ -261,7 +259,7 @@ void main(int argc, char far * far *argv)
         drawTextAt("Sorry, you may not pass time during a battle.", SCREEN_SEG);
         break;
       }
-      TIME_PASSING_FLAG = 1;
+      timePassing = 1;
       drawTextAt("Time passes...", SCREEN_SEG);
       if (GPaused) {
         GPaused = 0;

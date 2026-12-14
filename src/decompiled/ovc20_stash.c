@@ -33,27 +33,7 @@
 
 #define AUDIO_FILES         0x8a
 
-/* A sound or music buffer: a 13-byte header in front of the data (see ovc11_audio.c). */
-typedef struct digsnd {
-  unsigned char type;           /* +0 STG_SOUND */
-  unsigned char far *sound;     /* +1 */
-  unsigned sndlen;              /* +5 the data length */
-  int far *isPlaying;           /* +7 */
-  unsigned frequency;           /* +B */
-  unsigned char data[1];        /* +D */
-} digsnd_t;
-
-/* Type 4 resource: a 0x14-byte header whose long at +0xc is the data size. */
-typedef struct stgx {
-  unsigned char type;           /* +0 4 */
-  unsigned char hdr[11];
-  long sz;                      /* +C */
-  unsigned char hdr2[4];
-  unsigned char data[1];        /* +14 */
-} stgx_t;
-
 #define STG_SOUND           3
-#define DIGSND_HEADER       13
 
 
 /* 4b0a:0000 */
@@ -328,7 +308,7 @@ void far *stshStoreFile(void far *data)
     sz = ((stgo_t far *)data)->img.sz + 0xe;
     break;
   case STG_SOUND:
-    sz = ((digsnd_t far *)data)->sndlen + DIGSND_HEADER;
+    sz = ((digsnd_t far *)data)->snd.sndlen + DIGSND_HEADER;
     break;
   case 4:
     sz = ((stgx_t far *)data)->sz + 0x14;
@@ -402,26 +382,26 @@ void stshInitAudioAssets(char grab)
               ((unsigned long)voc.blksz[2] << 16) - 2;
         AudioHandles[i] = stshAlloc(len + DIGSND_HEADER);
         ((digsnd_t far *)AudioHandles[i])->type = STG_SOUND;
-        ((digsnd_t far *)AudioHandles[i])->sound = 0;
-        ((digsnd_t far *)AudioHandles[i])->sndlen = len;
+        ((digsnd_t far *)AudioHandles[i])->snd.sound = 0;
+        ((digsnd_t far *)AudioHandles[i])->snd.sndlen = len;
         if ((unsigned long)len >= maxLen) {
           maxLen = len + DIGSND_HEADER;
         }
         if (stshRead(fd, ((digsnd_t far *)AudioHandles[i])->data, len)) {
           stExit(0x20);
         }
-        ((digsnd_t far *)AudioHandles[i])->frequency = stshDecVocSampleRate(voc.freq);
+        ((digsnd_t far *)AudioHandles[i])->snd.frequency = stshDecVocSampleRate(voc.freq);
       } else {
         len = stshFilesize(AudioFileIds[i]);
         AudioHandles[i] = stshAlloc(len + DIGSND_HEADER);
         ((digsnd_t far *)AudioHandles[i])->type = STG_SOUND;
-        ((digsnd_t far *)AudioHandles[i])->sound = 0;
-        ((digsnd_t far *)AudioHandles[i])->sndlen = len;
+        ((digsnd_t far *)AudioHandles[i])->snd.sound = 0;
+        ((digsnd_t far *)AudioHandles[i])->snd.sndlen = len;
         fd = stshOpen(AudioFileIds[i]);
         if (stshRead(fd, ((digsnd_t far *)AudioHandles[i])->data, len)) {
           stExit(0x20);
         }
-        ((digsnd_t far *)AudioHandles[i])->frequency = 0;
+        ((digsnd_t far *)AudioHandles[i])->snd.frequency = 0;
       }
       stshClose(fd);
       AudioHandles[i] = stshStoreFile(AudioHandles[i]);
@@ -657,7 +637,7 @@ void stshLoadAudioDrivers(char grab)
    first) from LBM `file_normal`, and those of its ruin from LBM `file_ruin` (if not 0), and
    store them. */
 #define BLD_CELL(table, row, col, x, y) \
-  table[index + (row)][col] = stshStoreFile(stshRleType2(FAR_T_AS(unsigned char, lbm->aptr), \
+  table[index + (row)][col] = stshStoreFile(stshRleCutHotspot(FAR_T_AS(unsigned char, lbm->aptr), \
                                                          x, y, (x) + 99, (y) + 64, 0x1a, -1))
 
 void grabBldLbm(int file_normal, int file_ruin, int index)

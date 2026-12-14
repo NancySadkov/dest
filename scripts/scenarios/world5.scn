@@ -1,0 +1,271 @@
+# World 5, aggressive, with a neutral elf.
+# New game, Begin Play, character creation, orders, 40 turns with the clock under the
+# harness's control, Quit Game.
+set cycles 20000
+set tick0 0x10000
+set timeseed 0x12345
+set iotrace 1
+
+ticks 20
+key enter                # use the previous configuration
+keyread
+until GGameState == 8 4000
+call ovc49_stepAgents 1 2000
+key esc                  # cancel the demo: main menu
+keyread
+ticks 200
+sample menu
+key enter
+keyread
+ticks 30
+key enter
+keyread
+ticks 30
+key enter
+keyread
+ticks 30
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key enter
+keyread
+ticks 40
+key down
+keyread
+key enter
+keyread
+ticks 400
+sample loaded
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key enter                # Begin Play
+call draw_waitForInput 1 2000
+sample begin
+key o                    # the leader menu: create a character
+keyread
+ticks 30
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key enter
+keyread
+ticks 30
+key enter
+keyread
+ticks 30
+key down
+keyread
+key enter
+keyread
+ticks 30
+key enter
+keyread
+ticks 30
+key enter
+keyread
+ticks 30
+key s
+keyread
+key y
+keyread
+key l
+keyread
+key enter
+keyread
+ticks 30
+key enter
+keyread
+ticks 30
+key enter                # Place here
+call draw_waitForInput 1 900
+sample leader1
+# entries of the battle and spell routines, stored with every sample and compared
+count ovc24_runBattles ovc27_castSpell ovc27_applySpellEffect ovc41_applyDamage ovc41_killAgent ovc41_specialAttack ovc41_awardKillXp ovc25_attackingNotice ovc27_energyDrain
+clock stop               # from here on time moves only by tickjump (see stateharn.py)
+tickjump 2000
+key 1
+call draw_waitForInput 1 600
+key t
+call draw_waitForInput 1 600
+key r
+call draw_waitForInput 1 600
+key b
+call draw_waitForInput 1 600
+key b
+call draw_waitForInput 1 600
+key c
+call draw_waitForInput 1 600
+key l
+call draw_waitForInput 1 600
+sample orders
+key space
+onwrite GDailyTimeCounter 1 1500
+tickjump 6
+key space
+onwrite GDailyTimeCounter 1 1500
+tickjump 6
+key space
+onwrite GDailyTimeCounter 1 1500
+tickjump 6
+key space
+onwrite GDailyTimeCounter 1 1500
+tickjump 6
+key space
+onwrite GDailyTimeCounter 1 1500
+tickjump 6
+key space
+onwrite GDailyTimeCounter 1 1500
+tickjump 6
+key space
+onwrite GDailyTimeCounter 1 1500
+tickjump 6
+key space
+onwrite GDailyTimeCounter 1 1500
+tickjump 6
+key space
+onwrite GDailyTimeCounter 1 1500
+tickjump 6
+key space
+onwrite GDailyTimeCounter 1 1500
+tickjump 6
+sample turn10
+key space
+onwrite GDailyTimeCounter 1 1500
+tickjump 6
+key space
+onwrite GDailyTimeCounter 1 1500
+tickjump 6
+key space
+onwrite GDailyTimeCounter 1 1500
+tickjump 6
+key space
+onwrite GDailyTimeCounter 1 1500
+tickjump 6
+key space
+onwrite GDailyTimeCounter 1 1500
+tickjump 6
+key space
+onwrite GDailyTimeCounter 1 1500
+tickjump 6
+key space
+onwrite GDailyTimeCounter 1 1500
+tickjump 6
+key space
+onwrite GDailyTimeCounter 1 1500
+tickjump 6
+key space
+onwrite GDailyTimeCounter 1 1500
+tickjump 6
+key space
+onwrite GDailyTimeCounter 1 1500
+tickjump 6
+sample turn20
+key space
+onwrite GDailyTimeCounter 1 1500
+tickjump 6
+key space
+onwrite GDailyTimeCounter 1 1500
+tickjump 6
+key space
+onwrite GDailyTimeCounter 1 1500
+tickjump 6
+key space
+onwrite GDailyTimeCounter 1 1500
+tickjump 6
+key space
+onwrite GDailyTimeCounter 1 1500
+tickjump 6
+key space
+onwrite GDailyTimeCounter 1 1500
+tickjump 6
+key space
+onwrite GDailyTimeCounter 1 1500
+tickjump 6
+key space
+onwrite GDailyTimeCounter 1 1500
+tickjump 6
+key space
+onwrite GDailyTimeCounter 1 1500
+tickjump 6
+key space
+onwrite GDailyTimeCounter 1 1500
+tickjump 6
+sample turn30
+key space
+onwrite GDailyTimeCounter 1 1500
+tickjump 6
+key space
+onwrite GDailyTimeCounter 1 1500
+tickjump 6
+key space
+onwrite GDailyTimeCounter 1 1500
+tickjump 6
+key space
+onwrite GDailyTimeCounter 1 1500
+tickjump 6
+key space
+onwrite GDailyTimeCounter 1 1500
+tickjump 6
+key space
+onwrite GDailyTimeCounter 1 1500
+tickjump 6
+key space
+onwrite GDailyTimeCounter 1 1500
+tickjump 6
+key space
+onwrite GDailyTimeCounter 1 1500
+tickjump 6
+key space
+onwrite GDailyTimeCounter 1 1500
+tickjump 6
+key space
+onwrite GDailyTimeCounter 1 1500
+tickjump 6
+sample turn40
+sample end
+clock run
+key esc                  # main menu
+keyread
+ticks 40
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key enter                # Quit Game
+keyread
+ticks 40
+key enter
+keyread
+ticks 80

@@ -63,6 +63,8 @@ call draw_waitForInput 1 600
 sample mapview
 key v
 call draw_waitForInput 1 600
+# entries of the battle and spell routines, stored with every sample and compared
+count ovc24_runBattles ovc27_castSpell ovc27_applySpellEffect ovc41_applyDamage ovc41_killAgent ovc41_specialAttack ovc41_awardKillXp ovc25_attackingNotice ovc27_energyDrain
 clock stop               # from here on time moves only by tickjump (the view change above waits on the clock)
 key enter                # first leader
 call draw_waitForInput 1 600

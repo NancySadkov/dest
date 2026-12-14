@@ -47,7 +47,8 @@ not played), turbo on (emulated time is unaffected), `fastbioslogo=true`.
 * At the game's first INT 21h (DS = its PSP, AH = 30h) the BIOS tick counter is set to `tick0` and
   the midnight flag cleared.
 * `srand8` is breakpointed throughout: a seed within 0x40 ticks of the BIOS counter is
-  time-derived and is replaced by `timeseed` (and `TimerSeed` with it); constant seeds are logged
+  time-derived and is replaced by `timeseed` (and `TimerSeed` and `GSeed`, the globals the game
+  keeps it in: a random world's seed is saved with the game); constant seeds are logged
   and compared. CRT `rand()` is never seeded, so it needs nothing.
 * Input is injected only while the CPU is halted at a sync point: keys go straight into the BIOS
   keyboard ring (0040:001E..003D), the mouse goes through the DOS mouse driver (`mabs`/`mdown`/`mup`).
@@ -87,28 +88,49 @@ state could be compared; each was found as a "divergence" and traced to its caus
   that time moves only by `tickjump`.  While the clock is stopped and an awaited event does not
   come for 8 real ticks, the game is in a loop waiting for ticks; the harness then jumps the clock
   by 1000 ticks, which ends that wait at once.  Each such wait takes exactly one jump in either
-  program; the number of jumps is recorded per sample and compared.
+  program; the number of jumps is recorded per sample and compared.  This applies to `call`,
+  `iocall` and `keyread` waits (some menus look at the keyboard only once per tick).
 
 `pair --noise [F]` runs A's executable a third time at F (default 0.93) of the CPU speed; whatever
 differs between the two A runs at a sample is then reported as timing rather than as a failure.
 (For the scenarios here it finds nothing: the original at 93% speed is identical to itself, which
 is how a suspected "timing" difference in file order was shown to be real and traced to the
 clock phase above.)
+A scenario can ask for this itself with `set noise 0.93`.  `city` does: while a building goes up
+in the view, the builders' sound effects (XMIDI pieces read from STRONG.DAT when the previous one
+has ended) follow emulated real time, not the clock the harness holds, and which effect is read at
+which turn changes with the CPU speed in the original itself.  The original at 93% speed makes
+the same file calls there as the rebuild at full speed.
 
 ## Scenarios
 
 | scenario | what it covers | samples |
 |---|---|---|
 | `demo` | configuration prompt, intro animations, the self-running demo with mouse move and click, leaving it | 9 |
-| `demo_long` | 350 agent steps of the demo (about 65 s) without input | 8 |
+| `demo_long` | 350 agent steps of the demo (about 65 s) without input: arena fights with spells and damage | 8 |
 | `play` | new game on "First City": menus, copy protection prompt, leader selection, scrolling, clicks, 8 turns | 11 |
 | `play_long` | new game on "World 1", hostile: map view, recruit/train/build orders, 40 turns, Save Game (the save file is compared) | 15 |
-| `load` | Load Game (second save), 30 turns of an advanced game with its messages, Quit Game | 10 |
+| `load` | Load Game (second save), 30 turns of an advanced game with its messages and map battles, Quit Game | 10 |
 | `load2` | the same with the fifth save | 10 |
+| `menus` | the main menu: Message Delay (down to 0, up, test), Great Achievements, Save Game over a slot, Delete Game (Yes and No), Load Game, Quit | 15 |
+| `world2` .. `world5` | the other four worlds, each with a leader created in the game (fighter, thief, cleric, elf; lawful, chaotic, neutral), orders and 40 to 120 turns; `world2` also opens the leader's sheet and the help pages, `world3` places its leader by a click on the overview map | 8 to 16 |
+| `random` | a random world with custom hostility settings and a dwarf leader, 60 turns | 10 |
+| `sheets` | the First City: a leader's sheet from the name list, Census, Property, Total Census, All Property with their sub-lists, Help, Auto-build, Next Leader | 31 |
+| `city` | the First City: the dialogs of the four land panels (F5 to F8), placing a building, the dialogs of two clicks in the 3-D view, orders for three leaders, 30 turns while the building goes up (`set noise`, see below) | 24 |
+| `agent` | the First City: a click on a unit in the 3-D view (the unit menu with the advisor's report), its Ready / Home / Unassigned buttons, help, the leader's sheet from there | 17 |
 
-All six compare CLEAN: every control category at every sample, the file-call sequences
-(1500 to 2500 calls each) and the files left on the drive, including the save written by
-`play_long` (46785 bytes, identical).
+Sample counts are approximate where a scenario is regenerated.  `demo`, `demo_long`, `play`,
+`play_long`, `load` and `load2` are written by hand; the others come from one generator script
+that is not part of the repository (the `.scn` files are the source).
+
+Coverage is measured two ways:
+
+* `python scripts/ovl_coverage.py SUITE_DIR...` lists, from the file traces of the rebuild's
+  runs, which overlay modules were loaded in which scenario.  With the scenarios above all 50
+  are loaded.
+* `count ROUTINE...` in a scenario counts the entries of chosen routines; the counts are stored
+  with every sample and compared between the two programs.  The battle and spell routines are
+  counted in `demo_long`, `load`, `load2`, `play_long`, the worlds and `random`.
 
 ## Scenario language (`scripts/scenarios/*.scn`)
 
@@ -116,7 +138,7 @@ One op per line, `#` comments. Ticks are BIOS ticks (18.2 Hz emulated time).
 
 | op | meaning |
 |---|---|
-| `set KEY VALUE` | `cycles`, `args` (game command line), `tick0`, `timeseed`, `turbo`, `startirq`, `timeout` (s of host time per wait), `mouse_xscale` (2: the game sets the driver's x range to 0..639) |
+| `set KEY VALUE` | `cycles`, `args` (game command line), `tick0`, `timeseed`, `turbo`, `startirq`, `timeout` (s of host time per wait), `mouse_xscale` (2: the game sets the driver's x range to 0..639); `noise F` (0 = off): run the original a third time at F of the CPU speed, as `pair --noise` does, for a scenario whose course depends on emulated real time |
 | `ticks N` | run N BIOS ticks |
 | `key NAME...` | push keys (`enter`, `esc`, `space`, `f1`.., arrows, single characters) |
 | `type TEXT` | push the characters of TEXT |
@@ -130,12 +152,28 @@ One op per line, `#` comments. Ticks are BIOS ticks (18.2 Hz emulated time).
 | `onwrite GLOBAL [N] [MAXTICKS]` | run until the Nth write of the global's first byte (e.g. `GDailyTimeCounter`, stamped at the end of every turn) |
 | `tickjump N` | add N to the BIOS tick count |
 | `clock stop` / `clock run` | hold / release the tick count the game sees (see above) |
+| `count ROUTINE...` | from here on count the entries of these routines (at most 12; overlaid ones are counted at their entry stub, i.e. calls from other modules, and only while the stub holds the far jump: the pass that traps into the overlay manager to load the module depends on what is in memory and is not counted); the counts are stored with every sample and compared |
 | `sample [LABEL]` | take a sample |
 
 MAXTICKS defaults to 1080 (one minute); 0 means unlimited. An exact wait (`call`, `iocall`,
 `onwrite`) that does not complete stops the run (`status` in run.json); the comparison then
 reports DIVERGED and the reason.  Samples taken after `ticks`/`keyread`/`until` are only as exact
 as a tick; use them where the game is idle (menus).
+
+Rules the scenarios follow (each was learned from a false divergence):
+
+* In the main view the game is never idle (agents, the cross-blit queue and the random generator
+  move between ticks), so a sample there is taken at an exact sync, `call draw_waitForInput 1 600`,
+  never after `ticks N`.  Inside a menu or dialog `ticks N` + `sample` is fine; a dialog over the
+  3-D view needs about 40 ticks to finish drawing at 20000 cycles.
+* The view's redraw can take more than 10 ticks; a click is preceded by `ticks 12` and holds the
+  button for 12 ticks (`click X Y 12`), or the game does not see it.
+* After a mouse click the input loop may be entered once more in one program than in the other
+  (the press is latched by the driver's callback and delivered at the next poll), so keys that
+  follow a click in the main view are synchronised by `keyread` + `ticks`, not by counting
+  entries of `draw_waitForInput`; the next exact sync is the end of the turn.
+* After `tickjump 2000` a turn runs: wait for it (`onwrite GDailyTimeCounter 1 900`) before the
+  next input.
 
 ## What is compared
 

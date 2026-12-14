@@ -28,9 +28,9 @@
 
 #define SHEET_SECOND_WAVE 0x10          /* char_sheet_t flags5d: leader of the second wave */
 
-/* The class record bytes this module reads from AgntGs[].shortName (see st_types.h). */
-#define GCLS_ALIGNMENT(g)  (AgntGs[g].shortName[2])     /* +0x45 */
-#define GCLS_KEEP_TYPE(g)  ((unsigned char)AgntGs[g].shortName[10])    /* +0x4d: unit type of the stronghold */
+/* The class record bytes this module reads. */
+#define GCLS_ALIGNMENT(g)  (AgntGs[g].alignment)     /* +0x45 */
+#define GCLS_KEEP_TYPE(g)  ((unsigned char)AgntGs[g].strongholdType)    /* +0x4d: unit type of the stronghold */
 
 struct band_levels { unsigned char level[4]; };
 

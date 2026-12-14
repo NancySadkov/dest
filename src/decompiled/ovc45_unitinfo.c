@@ -34,15 +34,11 @@
 #define CLASS_DWARF     4
 #define CLASS_ELF       5
 
-/* +0x1a of an entity: the leader the unit belongs to, NO_PARTY if none. */
-#define ENT_PARTY(i)    AGNT_FIELD(&Entities[i].base, entity, 3)
 /* The side bit of an entity's generic class. */
-#define CLASS_SIDE(i)   (AgntGs[Entities[i].base.gindex].shortName[3])
+#define CLASS_SIDE(i)   (AgntGs[Entities[i].gindex].cls)
 
 #define FONT03          FAR_T_AS(font_t, Font03)
 #define BIOS_TICKS      (*FAR_T_AS(unsigned long, BDA_DailyTimeCounter))
-/* GPopulationLo/Hi hold one long: the common fund. */
-#define COMMON_FUND     (*(long far *)&GPopulationLo)
 /* GPlayerTitles as [titleIndex - 1][gender]: "Baron ", "Baroness ", ... */
 #define TITLE_NAMES     ((char far * (far *)[2])GPlayerTitles)
 
@@ -111,10 +107,10 @@ unsigned ovc45_nextPartyAt(int partyMin, int x, int y, int far *entityIndex)
 
   best = NO_PARTY;
   for (i = 0; i < EntityCount; i++) {
-    if (alignUp4(Entities[i].base.x) == x && Entities[i].base.y == y
-        && !AgntGs[Entities[i].base.gindex].ai
-        && ENT_PARTY(i) > partyMin && ENT_PARTY(i) < best) {
-      best = ENT_PARTY(i);
+    if (alignUp4(Entities[i].x) == x && Entities[i].y == y
+        && !AgntGs[Entities[i].gindex].ai
+        && Entities[i].party > partyMin && Entities[i].party < best) {
+      best = Entities[i].party;
       *entityIndex = i;
     }
   }
@@ -147,31 +143,31 @@ unsigned char ovc45_findEntityAt(int x, int y, unsigned far *found, unsigned cha
   last = NO_ENTITY;
   lastParty = 0xFFFF;
   for (i = 0; i < EntityCount; i++) {
-    if (alignUp4(Entities[i].base.x) != x) {
+    if (alignUp4(Entities[i].x) != x) {
       continue;
     }
-    if (Entities[i].base.y != y) {
+    if (Entities[i].y != y) {
       continue;
     }
-    if (AgntGs[Entities[i].base.gindex].ai != 0) {
+    if (AgntGs[Entities[i].gindex].ai != 0) {
       return 0;
     }
     if (CLASS_SIDE(i) == -1) {
       continue;
     }
-    if (ENT_PARTY(i) == NO_PARTY) {
+    if (Entities[i].party == NO_PARTY) {
       continue;
     }
-    if (ENT_PARTY(i) == preferredParty) {
+    if (Entities[i].party == preferredParty) {
       *found = i;
-    } else if (ENT_PARTY(i) == selectedPartyIndex) {
+    } else if (Entities[i].party == selectedPartyIndex) {
       selected = i;
     }
     last = i;
-    if (lastParty != 0xFFFF && ENT_PARTY(last) != lastParty) {
+    if (lastParty != 0xFFFF && Entities[last].party != lastParty) {
       *mixedParties = 1;
     }
-    lastParty = ENT_PARTY(last);
+    lastParty = Entities[last].party;
   }
   if (*found == NO_ENTITY) {
     if (selected != NO_ENTITY) {
@@ -182,7 +178,7 @@ unsigned char ovc45_findEntityAt(int x, int y, unsigned far *found, unsigned cha
       return 0;
     }
   }
-  selectedPartyIndex = ENT_PARTY(*found);
+  selectedPartyIndex = Entities[*found].party;
   return 1 << CLASS_SIDE(*found);
 }
 
@@ -220,13 +216,13 @@ unsigned char ovc45_choosePartyAt(int x, int y, int far *entityIndex)
   }
   choice = ui_chooseFromList(names, count,
              fmVsprintf("Choose party to build for.  Now building for %s the %s.",
-                        GLeaderSheets[ENT_PARTY(*entityIndex)]->nameText,
-                        ovc22_className(ENT_PARTY(*entityIndex))));
+                        GLeaderSheets[Entities[*entityIndex].party]->nameText,
+                        ovc22_className(Entities[*entityIndex].party)));
   if (!choice) {
     return 0xFF;
   }
   *entityIndex = units[choice - 1];
-  selectedPartyIndex = ENT_PARTY(*entityIndex);
+  selectedPartyIndex = Entities[*entityIndex].party;
   return 1 << CLASS_SIDE(*entityIndex);
 }
 
@@ -328,7 +324,7 @@ long ovc45_fundShare(unsigned char party)
   } else {
     tenths = GLeaderSheets[party]->rank;
   }
-  share = COMMON_FUND * tenths / 10;
+  share = GCommonFund * tenths / 10;
   return share;
 }
 
@@ -378,9 +374,9 @@ void ovc45_payFromGold(unsigned char party, long cost)
   GLeaderSheets[party]->gold = 0;
   share = ovc45_fundShare(party);
   if (cost >= share) {
-    COMMON_FUND -= share;
+    GCommonFund -= share;
   } else {
-    COMMON_FUND -= cost;
+    GCommonFund -= cost;
   }
 }
 
@@ -454,7 +450,7 @@ unsigned char ovc45_arenaExists(unsigned char bldType)
   }
   for (unit = FIRST_BUILDING; unit < GUnitCount; unit++) {
     type = GUnits[unit].bldType;
-    owner = GUnits[unit].unitType;
+    owner = GUnits[unit].owner;
     if (BuildingTypes[type].unitType == UT_ARENA && owner != NO_PARTY
         && !GLeaderSheets[owner]->faction) {
       return 1;
@@ -497,8 +493,8 @@ void ovc45_placementMenu(int x, int y, int entityIndex, unsigned char partyChoic
   col = x - (alignUp4(x) - 2);
   done = 0;
   do {
-    party = ENT_PARTY(entityIndex);
-    bldType = bldng_strangeChar(GLeaderSheets[party]->buildType[0]);
+    party = Entities[entityIndex].party;
+    bldType = bldng_firstTypeOfList(GLeaderSheets[party]->buildType[0]);
     if (BuildingTypes[bldType].description != 0) {
       stsprintf(text, BuildingTypes[bldType].description,
                 ovc15_copyTextCapitalized(BuildingTypes[bldType].name));
@@ -513,7 +509,7 @@ void ovc45_placementMenu(int x, int y, int entityIndex, unsigned char partyChoic
     } else if (!ovc45_bridgeNearWater(bldType, x, y)) {
       strcat(text, " Bridges must be near water's edge.");
       rejected = 1;
-    } else if (!bldng_textArena(bldType, party)) {
+    } else if (!bldng_requirementMet(bldType, party)) {
       if (BuildingTypes[bldType].unitType == UT_OUTPOST) {
         if (ovc45_nextOutpostRank()) {
           strcat(text, stsprintf(line, " Next outpost available at rank %s.",
@@ -559,7 +555,7 @@ void ovc45_placementMenu(int x, int y, int entityIndex, unsigned char partyChoic
       strcat(text + strlen(text),
              stsprintf(line, " It will cost %s the %s %d gp. ",
                        ovc45_fitText(name, GLeaderSheets[party]->nameText, FONT03, 0x55, 3),
-                       ovc22_className(ENT_PARTY(entityIndex)),
+                       ovc22_className(Entities[entityIndex].party),
                        BuildingTypes[bldType].cost));
     }
 
@@ -620,8 +616,8 @@ void ovc45_placementMenu(int x, int y, int entityIndex, unsigned char partyChoic
           play_sfx(0x4F, 0);
         }
         ovc45_payFromGold(party, BuildingTypes[bldType].cost);
-        createConstructionRecordFar(bldng_randomStrangeChar(GLeaderSheets[party]->buildType[0]),
-                                    x, y, &onScreen, ENT_PARTY(entityIndex));
+        createConstructionRecordFar(bldng_randomTypeOfList(GLeaderSheets[party]->buildType[0]),
+                                    x, y, &onScreen, Entities[entityIndex].party);
         done = 1;
       }
       break;
@@ -629,7 +625,7 @@ void ovc45_placementMenu(int x, int y, int entityIndex, unsigned char partyChoic
       bldng_selectBuildingType(party);
       break;
     case 3:
-      partyChoice = ovc45_choosePartyAt(x, GfxRndSeed2, &entityIndex);
+      partyChoice = ovc45_choosePartyAt(x, GViewMapY, &entityIndex);
       if (partyChoice == 0xFF) {
         done = 1;
       }
@@ -645,10 +641,10 @@ void ovc45_placementMenu(int x, int y, int entityIndex, unsigned char partyChoic
    dwarf, 1 in 3 for an elf, else 1 in 2. */
 unsigned char ovc45_rollMinerals(int entityIndex)
 {
-  if (ENT_PARTY(entityIndex) == NO_PARTY) {
+  if (Entities[entityIndex].party == NO_PARTY) {
     return 0;
   }
-  switch (GLeaderSheets[ENT_PARTY(entityIndex)]->cls) {
+  switch (GLeaderSheets[Entities[entityIndex].party]->cls) {
   case CLASS_ELF:
     if (randBelow(3) < 1) {
       return 1;
@@ -670,7 +666,7 @@ unsigned char ovc45_rollMinerals(int entityIndex)
 
 /* 77eb:1754 */
 
-/* The menu of an empty building site at (x, GfxRndSeed2): search it for minerals (which turns
+/* The menu of an empty building site at (x, GViewMapY): search it for minerals (which turns
    it into a mine or clears it), remove it, change party or leave. */
 void ovc45_excavateMenu(char allowPartyChange, unsigned char bldType, int entityIndex, int x,
                         unsigned char far *onScreen)
@@ -709,10 +705,10 @@ void ovc45_excavateMenu(char allowPartyChange, unsigned char bldType, int entity
     strcpy(prompt,
            fmVsprintf("%s: Search this location for minerals?  Active party is %s the %s.",
                       ovc15_copyTextCapitalized(BuildingTypes[bldType].name),
-                      ovc45_fitText(name, GLeaderSheets[ENT_PARTY(entityIndex)]->nameText,
+                      ovc45_fitText(name, GLeaderSheets[Entities[entityIndex].party]->nameText,
                                     FONT03, 0x55, 3),
-                      ovc22_className(ENT_PARTY(entityIndex))));
-    goldPartyIndex = ENT_PARTY(entityIndex);
+                      ovc22_className(Entities[entityIndex].party)));
+    goldPartyIndex = Entities[entityIndex].party;
     choice = ui_chooseFromList(items, count, prompt);
     goldPartyIndex = NO_PARTY;
     if (choice != 0) {
@@ -722,19 +718,19 @@ void ovc45_excavateMenu(char allowPartyChange, unsigned char bldType, int entity
       if (!ovc45_rollMinerals(entityIndex)) {
         play_sfx(0x2F, 0);
         say("No minerals were found.");
-        createConstructionRecordFar(0, x, GfxRndSeed2, onScreen, ENT_PARTY(entityIndex));
+        createConstructionRecordFar(0, x, GViewMapY, onScreen, Entities[entityIndex].party);
       } else if (!randBelow(16)) {
         play_sfx(0x2A, 0);
         say("Gems discovered.");
-        createConstructionRecordFar(0x72, x, GfxRndSeed2, onScreen, ENT_PARTY(entityIndex));
+        createConstructionRecordFar(0x72, x, GViewMapY, onScreen, Entities[entityIndex].party);
       } else if (randBelow(4)) {
         play_sfx(0x2A, 0);
         say("Iron deposits discovered.");
-        createConstructionRecordFar(0x70, x, GfxRndSeed2, onScreen, ENT_PARTY(entityIndex));
+        createConstructionRecordFar(0x70, x, GViewMapY, onScreen, Entities[entityIndex].party);
       } else {
         play_sfx(0x2B, 0);
         say("Gold discovered.");
-        createConstructionRecordFar(0x71, x, GfxRndSeed2, onScreen, ENT_PARTY(entityIndex));
+        createConstructionRecordFar(0x71, x, GViewMapY, onScreen, Entities[entityIndex].party);
       }
       inputUpdate(MessageDelay * 2 + 18);
       done = 1;
@@ -744,11 +740,11 @@ void ovc45_excavateMenu(char allowPartyChange, unsigned char bldType, int entity
       choice = ui_chooseFromList(confirm, 2,
                  fmVsprintf("Remove %s permanently. Are you sure?", BuildingTypes[bldType].name));
       if (choice == 1) {
-        createConstructionRecordFar(0, x, GfxRndSeed2, onScreen, ENT_PARTY(entityIndex));
+        createConstructionRecordFar(0, x, GViewMapY, onScreen, Entities[entityIndex].party);
       }
       done = 1;
     } else if (choice == 3) {
-      partyChoice = ovc45_choosePartyAt(x, GfxRndSeed2, &entityIndex);
+      partyChoice = ovc45_choosePartyAt(x, GViewMapY, &entityIndex);
       if (partyChoice == 0xFF) {
         done = 1;
       }
@@ -773,7 +769,7 @@ unsigned char ovc45_isPlural(int count)
 
 /* 77eb:1bb3 */
 
-/* The menu of a tree at (x, GfxRndSeed2): claim it as a forest (a building of the party's
+/* The menu of a tree at (x, GViewMapY): claim it as a forest (a building of the party's
    kind), fell it for a tenth of its value in gold, change party or leave. */
 void ovc45_treeMenu(char allowPartyChange, unsigned char bldType, int entityIndex, int x,
                     unsigned char far *onScreen)
@@ -818,10 +814,10 @@ void ovc45_treeMenu(char allowPartyChange, unsigned char bldType, int entityInde
     strcpy(prompt,
            fmVsprintf("%s: Claim this tree? Harvest value is %d gold. Active party is %s the %s.",
                       ovc15_copyTextCapitalized(BuildingTypes[bldType].name), value,
-                      ovc45_fitText(name, GLeaderSheets[ENT_PARTY(entityIndex)]->nameText,
+                      ovc45_fitText(name, GLeaderSheets[Entities[entityIndex].party]->nameText,
                                     FONT03, 0x55, 3),
-                      ovc22_className(ENT_PARTY(entityIndex))));
-    goldPartyIndex = ENT_PARTY(entityIndex);
+                      ovc22_className(Entities[entityIndex].party)));
+    goldPartyIndex = Entities[entityIndex].party;
     choice = ui_chooseFromList(items, count, prompt);
     goldPartyIndex = NO_PARTY;
     if (choice != 0) {
@@ -838,19 +834,19 @@ void ovc45_treeMenu(char allowPartyChange, unsigned char bldType, int entityInde
       }
       savedExpinc = (unsigned char)BuildingTypes[forest].expinc;
       BuildingTypes[forest].expinc = 1;
-      createConstructionRecord(forest, x, GfxRndSeed2, onScreen, ENT_PARTY(entityIndex), 0);
+      createConstructionRecord(forest, x, GViewMapY, onScreen, Entities[entityIndex].party, 0);
       BuildingTypes[forest].expinc = savedExpinc;
-      food = ovc22_buildingFoodOutput(forest, ENT_PARTY(entityIndex), x, GfxRndSeed2);
-      income = ovc22_seasonalIncome(forest, ENT_PARTY(entityIndex), x, GfxRndSeed2);
+      food = ovc22_buildingFoodOutput(forest, Entities[entityIndex].party, x, GViewMapY);
+      income = ovc22_seasonalIncome(forest, Entities[entityIndex].party, x, GViewMapY);
       say(fmVsprintf("Forest claimed. This forest creates %d gold of income and feeds %d %s.",
                      income, food, PersonWordPtrs[ovc45_isPlural(food)]));
       inputUpdate(MessageDelay * 2);
       done = 1;
     } else if (choice == 2) {
       play_sfx(0x30, 0);
-      createConstructionRecordFar(0, x, GfxRndSeed2, onScreen, ENT_PARTY(entityIndex));
+      createConstructionRecordFar(0, x, GViewMapY, onScreen, Entities[entityIndex].party);
       done = 1;
-      party = ENT_PARTY(entityIndex);
+      party = Entities[entityIndex].party;
       GLeaderSheets[party]->gold += value;
       if (GLeaderSheets[party]->gold > GLeaderSheets[party]->vaultStorage) {
         GLeaderSheets[party]->gold = GLeaderSheets[party]->vaultStorage;
@@ -858,7 +854,7 @@ void ovc45_treeMenu(char allowPartyChange, unsigned char bldType, int entityInde
       say(stsprintf(name, "Tree cut down. %d gold obtained.", value));
       inputUpdate(MessageDelay * 2);
     } else if (choice == 3) {
-      partyChoice = ovc45_choosePartyAt(x, GfxRndSeed2, &entityIndex);
+      partyChoice = ovc45_choosePartyAt(x, GViewMapY, &entityIndex);
       if (partyChoice == 0xFF) {
         done = 1;
       }
@@ -879,7 +875,7 @@ unsigned char ovc45_buildingAtColumn(int far *x)
   unsigned char back;
 
   for (back = 0; back < 4; back++) {
-    bldType = ovc45_getUnitType(*x - back, GfxRndSeed2);
+    bldType = ovc45_getUnitType(*x - back, GViewMapY);
     if (bldType != 0) {
       if (BuildingTypes[bldType].size <= back) {
         bldType = 0;

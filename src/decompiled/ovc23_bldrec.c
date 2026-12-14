@@ -8,8 +8,8 @@
  * direction-link and water bits of the map flag words (GMapFlags) up to date, and draws the
  * building sites under the four cursor columns of the 3-D view.
  *
- * The cursor (view centre) is (GfxRndSeed, GfxRndSeed2); its four columns are
- * GfxRndSeed - 2 .. GfxRndSeed + 1, indexed 0..3 in GTileRecords / CursorColTail.
+ * The cursor (view centre) is (GViewMapX, GViewMapY); its four columns are
+ * GViewMapX - 2 .. GViewMapX + 1, indexed 0..3 in GTileRecords / CursorColTail.
  */
 #include "recovered.h"
 
@@ -71,22 +71,22 @@ void bldrec_updateCursorColumns(void)
   unsigned char owner;
 
   sides = 0;
-  alignedX = alignUp4(GfxRndSeed);
+  alignedX = alignUp4(GViewMapX);
   for (i = 0; i < 4; i++) {
-    sides |= GMapFlags[GfxRndSeed2][alignedX + i - 2] & MAPF_SIDES;
+    sides |= GMapFlags[GViewMapY][alignedX + i - 2] & MAPF_SIDES;
   }
   cursorRecordFound = 0;
   _fmemset(GTileRecords, 0xFF, sizeof(GTileRecords));
   _fmemset(CursorColTail, 0, sizeof(CursorColTail));
   for (rec = 0; rec < GRecordCount; rec++) {
-    if (GRecords[rec].y != GfxRndSeed2) {
+    if (GRecords[rec].y != GViewMapY) {
       continue;
     }
     if ((GRecords[rec].kind & 1) == 0) {
       continue;
     }
     width = GRecords[rec].width;
-    ofs = GRecords[rec].x - ((int)GfxRndSeed - 2);
+    ofs = GRecords[rec].x - ((int)GViewMapX - 2);
     if (ofs + width - 1 < 0 || ofs > 3) {
       continue;
     }
@@ -120,14 +120,14 @@ void bldrec_updateCursorColumns(void)
   minLevel = 0xFF;
   bigCount = 0;
   for (i = -2; i <= 1; i++) {
-    unitIdx = ovc45_getUnitIndex(GfxRndSeed + i, GfxRndSeed2);
-    bldType = ovc45_getUnitType(GfxRndSeed + i, GfxRndSeed2);
-    owner = GUnits[unitIdx].unitType;
+    unitIdx = ovc45_getUnitIndex(GViewMapX + i, GViewMapY);
+    bldType = ovc45_getUnitType(GViewMapX + i, GViewMapY);
+    owner = GUnits[unitIdx].owner;
     if (unitIdx >= 0xF8 && owner != 0xFF && !GLeaderSheets[owner]->faction &&
         GUnits[unitIdx].level <= minLevel) {
       minLevel = GUnits[unitIdx].level;
     }
-    if (!GLeaderSheets[owner]->faction && GUnits[unitIdx].unitType != 0xFF) {
+    if (!GLeaderSheets[owner]->faction && GUnits[unitIdx].owner != 0xFF) {
       sizeSum += BuildingTypes[bldType].size;
     }
     sfx = BuildingTypes[bldType].sfxType;
@@ -155,7 +155,7 @@ void bldrec_updateCursorColumns(void)
   if (CurSfxType3 != 0xFF) {
     return;
   }
-  switch (constr_placementQuality(GfxRndSeed, GfxRndSeed2 + 1)) {
+  switch (constr_placementQuality(GViewMapX, GViewMapY + 1)) {
   case 0:
     CurSfxType3 = 0x80;
     break;
@@ -230,7 +230,7 @@ unsigned char bldrec_tickRecordsAt(int x, int y, unsigned char faction)
 /* Whether (x,y) lies in the cursor's 4-column window. */
 unsigned char bldrec_isCursorCell(int x, int y)
 {
-  if (alignUp4(x) == alignUp4(GfxRndSeed) && GfxRndSeed2 == y) {
+  if (alignUp4(x) == alignUp4(GViewMapX) && GViewMapY == y) {
     return 1;
   }
   return 0;
@@ -333,7 +333,7 @@ void bldrec_drawCursorRow(brect_t far *clip)
     bldType = constr_buildingAtOffset(col, 0);
     if (BldAnims[bldType][mapSquareSide[sq]]) {
       level = bldrec_buildingGroundLevel(col, bldType);
-      animAdvance(col, BldAnims[bldType][mapSquareSide[sq]], mapSquareLeftX[sq],
+      animAdvance(col, BldAnims[bldType][mapSquareSide[sq]], mapSquareFarLeftX[sq],
                   bandOrigin[0] - level, clip);
       drew = 1;
     }
@@ -343,13 +343,13 @@ void bldrec_drawCursorRow(brect_t far *clip)
     if (!CursorColTail[col + 2]) {
       rec = GTileRecords[col + 2];
       level = bldrec_siteGroundLevel(col, GRecords[rec].width);
-      bldrec_drawSite(mapSquareLeftX[sq], bandOrigin[0] - level, rec, clip);
+      bldrec_drawSite(mapSquareFarLeftX[sq], bandOrigin[0] - level, rec, clip);
       drew = 1;
     } else if (col + 2 == 0) {
       /* the record starts left of the window: draw it from its true left edge */
       rec = GTileRecords[col + 2];
       level = bldrec_siteGroundLevel(col, GRecords[rec].width);
-      bldrec_drawSite((int)mapSquareLeftX[sq] - 0x30, bandOrigin[0] - level, rec, clip);
+      bldrec_drawSite((int)mapSquareFarLeftX[sq] - 0x30, bandOrigin[0] - level, rec, clip);
       drew = 1;
     }
   }
@@ -379,7 +379,7 @@ unsigned char bldrec_leftIsWide(int x, int y)
 /* Request an agent redraw when (x,y) lies under one of the four cursor columns. */
 void bldrec_markCursorDirty(int x, int y)
 {
-  if (GfxRndSeed2 == y && (int)GfxRndSeed - 2 <= x && (int)GfxRndSeed + 1 >= x) {
+  if (GViewMapY == y && (int)GViewMapX - 2 <= x && (int)GViewMapX + 1 >= x) {
     AgntClearFlag = 1;
   }
 }
@@ -798,7 +798,7 @@ void bldrec_drawLargeSite(int x, int y, int rec, brect_t far *clip)
   sy = y - frames * 0x26 - 0x32;
   x = x - 1;
   for (i = frames - 1; i >= 0; i--) {
-    seed = (timer >> 5) + i + GfxRndSeed2;
+    seed = (timer >> 5) + i + GViewMapY;
     sy += 0x26;
     if (state != 2 && timer < 20) {
       if (frames - 1 == i && timer <= 14) {
@@ -821,20 +821,20 @@ void bldrec_drawLargeSite(int x, int y, int rec, brect_t far *clip)
         gfx = GFX_ENTRY(csite3_5Ofs);
       }
       if (i == 0) {
-        blitGfxRect(WorkerFrames6[(timer + i + GfxRndSeed2) % 14], x + 0xF, sy + 0x65, clip,
+        blitGfxRect(WorkerFrames6[(timer + i + GViewMapY) % 14], x + 0xF, sy + 0x65, clip,
                     0x10, 1);
       }
       blitGfxRect(gfx, x, sy, clip, 0x10, 0);
-      if (((timer + i + GfxRndSeed2 + x) & 0x1F) < 0x11) {
-        seed = ((timer + i + GfxRndSeed2 + x) >> 5) + i + GfxRndSeed2;
+      if (((timer + i + GViewMapY + x) & 0x1F) < 0x11) {
+        seed = ((timer + i + GViewMapY + x) >> 5) + i + GViewMapY;
         ofs = GfxRndBytes[seed & 0xFF] * 80 / 256;
-        blitGfxRect(WorkerFrames5[(timer + i + GfxRndSeed2 + x) & 0x1F], x + ofs, sy + 0x40,
+        blitGfxRect(WorkerFrames5[(timer + i + GViewMapY + x) & 0x1F], x + ofs, sy + 0x40,
                     clip, 0x10, 0);
       }
-      if (((timer + i - GfxRndSeed2 - x) & 0xF) < 7) {
-        seed = ((timer + i - GfxRndSeed2 - x) >> 4) + i - GfxRndSeed2;
+      if (((timer + i - GViewMapY - x) & 0xF) < 7) {
+        seed = ((timer + i - GViewMapY - x) >> 4) + i - GViewMapY;
         ofs = GfxRndBytes[(seed + 0xE) & 0xFF] * 80 / 256;
-        blitGfxRect(WorkerFrames4[(timer + i - GfxRndSeed2 - x) & 0xF], x + ofs, sy + 0x40,
+        blitGfxRect(WorkerFrames4[(timer + i - GViewMapY - x) & 0xF], x + ofs, sy + 0x40,
                     clip, 0x10, 0);
       }
       blitGfxRect(WorkerFrames3[(timer + 5) % 7], x + 0xA, sy + 0x3C, clip, 0x10, 0);
@@ -883,7 +883,7 @@ void bldrec_drawSite(int x, int y, int rec, brect_t far *clip)
     sy = y - frames * 0x13 + 0x2A;
     x = x - 1;
     for (i = frames - 1; i >= 0; i--) {
-      seed = (timer >> 5) + i + GfxRndSeed2;
+      seed = (timer >> 5) + i + GViewMapY;
       sy += 0x13;
       if (state != 2 && timer < 20) {
         if (frames - 1 == i && timer <= 12) {
@@ -902,20 +902,20 @@ void bldrec_drawSite(int x, int y, int rec, brect_t far *clip)
       } else {
         gfx = GFX_ENTRY(csite1_12Ofs);
         if (i == 0) {
-          blitGfxRect(WorkerFrames6[(timer + i + GfxRndSeed2) % 14], x + 0xF, sy + 0xF, clip,
+          blitGfxRect(WorkerFrames6[(timer + i + GViewMapY) % 14], x + 0xF, sy + 0xF, clip,
                       0x10, 1);
         }
         blitGfxRect(gfx, x, sy, clip, 0x10, 0);
-        if (((timer + i + GfxRndSeed2 + x) & 0x1F) < 0x11) {
-          seed = ((timer + i + GfxRndSeed2 + x) >> 5) + i + GfxRndSeed2;
+        if (((timer + i + GViewMapY + x) & 0x1F) < 0x11) {
+          seed = ((timer + i + GViewMapY + x) >> 5) + i + GViewMapY;
           ofs = GfxRndBytes[seed & 0xFF] * 0x25 >> 8;
-          blitGfxRect(WorkerFrames5[(timer + i + GfxRndSeed2 + x) & 0x1F], x + ofs + 3, sy - 3,
+          blitGfxRect(WorkerFrames5[(timer + i + GViewMapY + x) & 0x1F], x + ofs + 3, sy - 3,
                       clip, 0x10, 0);
         }
-        if (((timer + i - GfxRndSeed2 - x) & 0xF) < 7) {
-          seed = ((timer + i - GfxRndSeed2 - x) >> 4) + i - GfxRndSeed2;
+        if (((timer + i - GViewMapY - x) & 0xF) < 7) {
+          seed = ((timer + i - GViewMapY - x) >> 4) + i - GViewMapY;
           ofs = GfxRndBytes[(seed + 0xE) & 0xFF] * 0x25 >> 8;
-          blitGfxRect(WorkerFrames4[(timer + i - GfxRndSeed2 - x) & 0xF], x + ofs + 3, sy - 3,
+          blitGfxRect(WorkerFrames4[(timer + i - GViewMapY - x) & 0xF], x + ofs + 3, sy - 3,
                       clip, 0x10, 0);
         }
         blitGfxRect(WorkerFrames3[(timer + 5) % 7], x + 5, sy - 6, clip, 0x10, 0);
@@ -1109,14 +1109,14 @@ void bldrec_floodCell(int x, int y)
 
   GMapFlags[y + 1][x] |= MAPF_WATER;
   for (i = EntityCount - 1; i >= 0; i--) {
-    if (Entities[i].base.x != x || Entities[i].base.y != y) {
+    if (Entities[i].x != x || Entities[i].y != y) {
       continue;
     }
     col = bldrec_findDryColumn(x, y);
     if (col >= 0) {
-      Entities[i].base.x = col;
+      Entities[i].x = col;
     } else {
-      gindex = Entities[i].base.gindex;
+      gindex = Entities[i].gindex;
       if (!AgntGs[gindex].ai) {
         uiNotify(stsprintf(msg, "%s unit drowns.  (%d, %d)",
                            ovc15_capitalize(name, AgntGs[gindex].name), x, y),

@@ -46,15 +46,10 @@
 #define RES(ofsWord)    (*(void far * far *)&(ofsWord))
 
 /* Entity record fields the struct cannot name (see ovc15_sprite.c). */
-#define ENT_EXP(e)      (*(long far *)&(e)->health)     /* +0x10: experience */
-#define ENT_FLAGS(e)    AGNT_WORD(e, frames, 3)          /* +0x16 */
-#define ENT_PARTY(e)    AGNT_FIELD(e, entity, 3)         /* +0x1a: owning leader */
 
-/* The generic agent record's default level and class (see agntG_t.shortName). */
-#define GDATA_LEVEL(g)  ((g)->shortName[0])
-#define GDATA_CLASS(g)  ((unsigned char)(g)->shortName[3])
-/* BuildingTypes[t] byte +0x1e: added to the type to grow the building to its next stage. */
-#define BLD_GROWTH(t)   BLD_FIELD(&BuildingTypes[t], halfWidth, 0)
+/* The generic agent record's default level and class. */
+#define GDATA_LEVEL(g)  ((g)->level)
+#define GDATA_CLASS(g)  ((unsigned char)(g)->cls)
 
 /* Ends the demo the `how` way and reports it cancelled when `result` says Esc / right button. */
 #define CANCEL_ON_ESCAPE(result, how, palette)                  \
@@ -173,9 +168,9 @@ void ovc42_clearDemoEntities(void)
   int i;
 
   for (i = 0; i < EntityCount; i++) {
-    if (ENT_PARTY(&Entities[i].base) != NO_PARTY && AgntGs[Entities[i].base.gindex].ai) {
-      Entities[i].base.x = 0;
-      Entities[i].base.y = 0;
+    if (Entities[i].party != NO_PARTY && AgntGs[Entities[i].gindex].ai) {
+      Entities[i].x = 0;
+      Entities[i].y = 0;
     }
   }
 }
@@ -195,34 +190,34 @@ void ovc42_showAgentStats(unsigned char gindex, unsigned char party, char flag,
 
   draw_freeRingBuffers();
   memcpy(&rect, &BlitRects[1], sizeof rect);
-  rect.h = 150;                 /* only the upper part of the talk window */
+  rect.y2 = 150;                 /* only the upper part of the talk window */
   blitGfxRect(RES(talkwin9Cut1Ofs), 0, 0, &rect, 0x10, 0);
   _fmemset(&agnt, 0, sizeof agnt);
   _fmemset(&ent, 0, sizeof ent);
   agnt.gdata = &AgntGs[gindex];
   agnt.entity = &ent;
-  ent.base.gindex = gindex;
-  ent.base.animFrame = 1;
-  ENT_PARTY(&ent.base) = party;
+  ent.gindex = gindex;
+  ent.troops = 1;
+  ent.party = party;
   agnt.faction = AgntGs[gindex].ai;
   agnt.strength = AgntGs[gindex].strength;
   if (flag) {
-    ENT_FLAGS(&ent.base) |= 1;
+    ent.flags |= 1;
   }
   if (level) {
-    ent.base.level = level;
+    ent.level = level;
     agnt.strength += level * 3;
   } else {
-    ent.base.level = GDATA_LEVEL(&AgntGs[gindex]);
+    ent.level = GDATA_LEVEL(&AgntGs[gindex]);
   }
   agnt.strengthMax = agnt.strength;
   if (GDATA_CLASS(&AgntGs[gindex]) == NO_CLASS) {
-    ENT_EXP(&ent.base) = expThresholds[0][ent.base.level - 1];
+    ent.exp = expThresholds[0][ent.level - 1];
   } else {
-    ENT_EXP(&ent.base) = expThresholds[GDATA_CLASS(&AgntGs[gindex])][ent.base.level - 1];
+    ent.exp = expThresholds[GDATA_CLASS(&AgntGs[gindex])][ent.level - 1];
   }
-  if (ENT_EXP(&ent.base) == 0) {
-    ENT_EXP(&ent.base) = 100;
+  if (ent.exp == 0) {
+    ent.exp = 100;
   }
   drawAgntStats(&agnt, palette);
 }
@@ -245,13 +240,13 @@ void ovc42_populateArea(unsigned char party)
 
   for (dx = -20; dx <= 10; dx++) {
     for (dy = -20; dy <= 2; dy++) {
-      x = GfxRndSeed + dx;
-      y = GfxRndSeed2 + dy;
+      x = GViewMapX + dx;
+      y = GViewMapY + dy;
       if (dx >= -10 || !randBelow(3)) {
         if (y == TOWN_Y && alignUp4(x) == alignUp4(TOWN_X)) {
           continue;
         }
-        if (GfxRndSeed2 == y && (int)GfxRndSeed - 1 <= x && (int)GfxRndSeed + 1 >= x) {
+        if (GViewMapY == y && (int)GViewMapX - 1 <= x && (int)GViewMapX + 1 >= x) {
           continue;
         }
         if (constr_checkPlacement(x, y)) {
@@ -280,13 +275,13 @@ void ovc42_growBuildings(void)
 
   for (dx = -10; dx <= 10; dx++) {
     for (dy = -20; dy <= 2; dy++) {
-      x = GfxRndSeed + dx;
-      y = GfxRndSeed2 + dy;
+      x = GViewMapX + dx;
+      y = GViewMapY + dy;
       if (constr_checkPlacement(x, y)) {
         unit = GUnitGrid[x][y];
         bldType = GUnits[unit].bldType;
-        if (BLD_GROWTH(bldType)) {
-          GUnitGrid[x][y] = bldType + BLD_GROWTH(bldType);
+        if (BuildingTypes[bldType].upgradeStep) {
+          GUnitGrid[x][y] = bldType + BuildingTypes[bldType].upgradeStep;
         }
       }
     }
@@ -379,8 +374,8 @@ unsigned char run_demo(void)
   demoCenterX = 0x58;
   demoCenterY = 0x24;
   nasher = ovc30_spawnLeaders(10, 1, 2, 100);
-  GfxRndSeed = demoCenterX;
-  GfxRndSeed2 = demoCenterY;
+  GViewMapX = demoCenterX;
+  GViewMapY = demoCenterY;
   strcpy(GLeaderSheets[nasher]->nameText, "Nasher");
   fordor = ovc30_spawnLeaders(10, 1, 2, 100);
   strcpy(GLeaderSheets[fordor]->nameText, "Fordor");
@@ -395,8 +390,8 @@ unsigned char run_demo(void)
   setCellUnit(0x49, 0x24, 0x40, NO_LEADER);
   setCellUnit(0x47, 0x23, 0x3e, NO_LEADER);
   setCellUnit(0x46, 0x23, 0x26, NO_LEADER);
-  setCellUnit(GfxRndSeed, GfxRndSeed2, 0, NO_LEADER);
-  setCellUnit(GfxRndSeed - 1, GfxRndSeed2, 0x8c, NO_LEADER);
+  setCellUnit(GViewMapX, GViewMapY, 0, NO_LEADER);
+  setCellUnit(GViewMapX - 1, GViewMapY, 0x8c, NO_LEADER);
   ovc30_spawnLeaders(4, 1, 1, 100);
   mindark = ovc30_spawnLeaders(0x1a, 1, 1, 100);
   strcpy(GLeaderSheets[mindark]->nameText, "Mindark");
@@ -404,13 +399,13 @@ unsigned char run_demo(void)
   ovc15_spawnEntity(TOWN_X, TOWN_Y, TOWN_X, TOWN_Y, 2, 1, 1);
   ovc15_spawnEntity(TOWN_X, TOWN_Y, TOWN_X, TOWN_Y, 2, 1, 1);
   ovc15_spawnEntity(TOWN_X, TOWN_Y, TOWN_X, TOWN_Y, 0xb, 1, 1);
-  ovc15_spawnEntity(GfxRndSeed - 1, GfxRndSeed2, GfxRndSeed - 1, GfxRndSeed2, 10, 1, 1);
-  ovc15_spawnEntity(GfxRndSeed - 1, GfxRndSeed2, GfxRndSeed - 1, GfxRndSeed2, 8, 1, 1);
-  ovc15_spawnEntity(GfxRndSeed - 1, GfxRndSeed2, GfxRndSeed - 1, GfxRndSeed2, 3, 1, 1);
-  ovc15_spawnEntity(GfxRndSeed - 5, GfxRndSeed2, GfxRndSeed - 1, GfxRndSeed2, 10, 1, 1);
-  ovc15_spawnEntity(GfxRndSeed - 5, GfxRndSeed2, GfxRndSeed - 1, GfxRndSeed2, 1, 1, 1);
-  ovc15_spawnEntity(GfxRndSeed - 5, GfxRndSeed2, GfxRndSeed - 1, GfxRndSeed2, 0, 1, 1);
-  GfxRndSeed -= 0x10;
+  ovc15_spawnEntity(GViewMapX - 1, GViewMapY, GViewMapX - 1, GViewMapY, 10, 1, 1);
+  ovc15_spawnEntity(GViewMapX - 1, GViewMapY, GViewMapX - 1, GViewMapY, 8, 1, 1);
+  ovc15_spawnEntity(GViewMapX - 1, GViewMapY, GViewMapX - 1, GViewMapY, 3, 1, 1);
+  ovc15_spawnEntity(GViewMapX - 5, GViewMapY, GViewMapX - 1, GViewMapY, 10, 1, 1);
+  ovc15_spawnEntity(GViewMapX - 5, GViewMapY, GViewMapX - 1, GViewMapY, 1, 1, 1);
+  ovc15_spawnEntity(GViewMapX - 5, GViewMapY, GViewMapX - 1, GViewMapY, 0, 1, 1);
+  GViewMapX -= 0x10;
 
   /* The intro animation and the logo. */
   _fmemset(palette, 0, PALETTE_BYTES);
@@ -452,19 +447,19 @@ unsigned char run_demo(void)
   miceBlitRect(&BlitRects[1]);
   CANCEL_ON_ESCAPE(ovc42_waitAnimated(50), DEMO_CANCELLED, NULL);
   miceRestoreArea(&BlitRects[1]);
-  GfxRndSeed += 4;
+  GViewMapX += 4;
   AgntFlag1 = 0;
   ovc41_redrawGameScreen(0);
   miceBlitRect(&BlitRects[1]);
   CANCEL_ON_ESCAPE(ovc42_waitAnimated(50), DEMO_CANCELLED, NULL);
   miceRestoreArea(&BlitRects[1]);
-  GfxRndSeed += 4;
+  GViewMapX += 4;
   AgntFlag1 = 0;
   ovc41_redrawGameScreen(0);
   miceBlitRect(&BlitRects[1]);
   CANCEL_ON_ESCAPE(ovc42_waitAnimated(50), DEMO_CANCELLED, NULL);
   miceRestoreArea(&BlitRects[1]);
-  GfxRndSeed += 4;
+  GViewMapX += 4;
   AgntFlag1 = 0;
   ovc41_redrawGameScreen(0);
   ovc42_drawTextRow("Your goal: Create a thriving community.", 0);
@@ -473,7 +468,7 @@ unsigned char run_demo(void)
   miceBlitRect(&BlitRects[1]);
   CANCEL_ON_ESCAPE(ovc42_waitAnimated(50), DEMO_CANCELLED, NULL);
   miceRestoreArea(&BlitRects[1]);
-  GfxRndSeed += 4;
+  GViewMapX += 4;
   AgntFlag1 = 0;
   ovc41_redrawGameScreen(0);
   miceBlitRect(&BlitRects[1]);
@@ -535,20 +530,20 @@ unsigned char run_demo(void)
 
   /* A battle at a castle. */
   ui_drawLeaderPanel();
-  GfxRndSeed = 0x68;
-  GfxRndSeed2 = 0x10;
-  setCellUnit(GfxRndSeed, GfxRndSeed2, 0, NO_LEADER);
-  setCellUnit(GfxRndSeed - 1, GfxRndSeed2, 0x86, NO_LEADER);
-  ovc15_spawnEntity(GfxRndSeed - 2, GfxRndSeed2, GfxRndSeed, GfxRndSeed2, 0xd, 1, 1);
-  ovc15_spawnEntity(GfxRndSeed - 2, GfxRndSeed2, GfxRndSeed, GfxRndSeed2, 0x21, 1, 1);
-  ovc15_spawnEntity(GfxRndSeed - 2, GfxRndSeed2, GfxRndSeed, GfxRndSeed2, 0x16, 1, 1);
-  ovc15_spawnEntity(GfxRndSeed - 2, GfxRndSeed2, GfxRndSeed, GfxRndSeed2, 7, 1, 1);
-  ovc15_spawnEntity(GfxRndSeed + 1, GfxRndSeed2, GfxRndSeed, GfxRndSeed2, 1, 1, 1);
-  ovc15_spawnEntity(GfxRndSeed + 1, GfxRndSeed2, GfxRndSeed, GfxRndSeed2, 1, 1, 1);
-  ovc15_spawnEntity(GfxRndSeed + 1, GfxRndSeed2, GfxRndSeed, GfxRndSeed2, 0, 1, 1);
-  ovc15_spawnEntity(GfxRndSeed + 1, GfxRndSeed2, GfxRndSeed, GfxRndSeed2, 0, 1, 1);
-  ovc15_spawnEntity(GfxRndSeed + 1, GfxRndSeed2, GfxRndSeed, GfxRndSeed2, 3, 1, 1);
-  ovc15_spawnEntity(GfxRndSeed + 1, GfxRndSeed2, GfxRndSeed, GfxRndSeed2, 5, 1, 1);
+  GViewMapX = 0x68;
+  GViewMapY = 0x10;
+  setCellUnit(GViewMapX, GViewMapY, 0, NO_LEADER);
+  setCellUnit(GViewMapX - 1, GViewMapY, 0x86, NO_LEADER);
+  ovc15_spawnEntity(GViewMapX - 2, GViewMapY, GViewMapX, GViewMapY, 0xd, 1, 1);
+  ovc15_spawnEntity(GViewMapX - 2, GViewMapY, GViewMapX, GViewMapY, 0x21, 1, 1);
+  ovc15_spawnEntity(GViewMapX - 2, GViewMapY, GViewMapX, GViewMapY, 0x16, 1, 1);
+  ovc15_spawnEntity(GViewMapX - 2, GViewMapY, GViewMapX, GViewMapY, 7, 1, 1);
+  ovc15_spawnEntity(GViewMapX + 1, GViewMapY, GViewMapX, GViewMapY, 1, 1, 1);
+  ovc15_spawnEntity(GViewMapX + 1, GViewMapY, GViewMapX, GViewMapY, 1, 1, 1);
+  ovc15_spawnEntity(GViewMapX + 1, GViewMapY, GViewMapX, GViewMapY, 0, 1, 1);
+  ovc15_spawnEntity(GViewMapX + 1, GViewMapY, GViewMapX, GViewMapY, 0, 1, 1);
+  ovc15_spawnEntity(GViewMapX + 1, GViewMapY, GViewMapX, GViewMapY, 3, 1, 1);
+  ovc15_spawnEntity(GViewMapX + 1, GViewMapY, GViewMapX, GViewMapY, 5, 1, 1);
   AgntFlag1 = 0;
   ovc41_redrawGameScreen(0);
   ovc42_drawTextRow("Force and fury meet magic spells as battles", 0);
@@ -560,8 +555,8 @@ unsigned char run_demo(void)
 
   /* The town grows. */
   ovc42_clearDemoEntities();
-  GfxRndSeed = 0x58;
-  GfxRndSeed2 = 0x24;
+  GViewMapX = 0x58;
+  GViewMapY = 0x24;
   AgntFlag1 = 0;
   ovc41_redrawGameScreen(0);
   ovc42_drawTextRow("Your people will fight bravely and work", 0);
@@ -602,27 +597,27 @@ unsigned char run_demo(void)
   demoCenterX = 0x58;
   demoCenterY = 0x1e;
   raider = ovc30_spawnLeaders(0xb, 1, 2, 100);
-  GfxRndSeed = demoCenterX;
-  GfxRndSeed2 = demoCenterY + 2;
+  GViewMapX = demoCenterX;
+  GViewMapY = demoCenterY + 2;
   ovc42_populateArea(nasher);
-  setCellUnit(GfxRndSeed - 1, GfxRndSeed2 - 2, 0, raider);
-  setCellUnit(GfxRndSeed, GfxRndSeed2 - 2, 0, raider);
-  setCellUnit(GfxRndSeed + 1, GfxRndSeed2 - 2, 0, raider);
-  setCellUnit(GfxRndSeed - 2, GfxRndSeed2 - 2, 0x8b, raider);
+  setCellUnit(GViewMapX - 1, GViewMapY - 2, 0, raider);
+  setCellUnit(GViewMapX, GViewMapY - 2, 0, raider);
+  setCellUnit(GViewMapX + 1, GViewMapY - 2, 0, raider);
+  setCellUnit(GViewMapX - 2, GViewMapY - 2, 0x8b, raider);
   AgntFlag1 = 0;
   ovc41_redrawGameScreen(0);
   ovc40_loadSeasonPalette(1);
   ovc42_drawTextRow("If you lead with wisdom and cunning...", 0);
   miceBlitRect(&BlitRects[1]);
   CANCEL_ON_ESCAPE(ovc42_waitAnimated(60), DEMO_CANCELLED, NULL);
-  GfxRndSeed2--;
+  GViewMapY--;
   AgntFlag1 = 0;
   ovc41_redrawGameScreen(0);
   miceRestoreArea(&BlitRects[1]);
   ovc42_drawTextRow("If you fight with valor and guile...", 1);
   miceBlitRect(&BlitRects[1]);
   CANCEL_ON_ESCAPE(ovc42_waitAnimated(60), DEMO_CANCELLED, NULL);
-  GfxRndSeed2--;
+  GViewMapY--;
   AgntFlag1 = 0;
   ovc41_redrawGameScreen(0);
   miceRestoreArea(&BlitRects[1]);

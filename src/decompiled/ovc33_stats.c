@@ -6,24 +6,12 @@
  * loyalty, level and alignment, experience, hit points, weapon, armour class and armour, and
  * (outside a battle) the Ready / Home / Unassigned buttons.  stats_agentActionMenu is the
  * menu a click on a unit opens: Previous / Next unit of the same kind, Leader, Help, Done.
- *
- * An entity (the unit an agent belongs to) is an agnt_t followed by a tick and a direction; the
- * bytes listed below are entity fields the agnt_t layout does not name.
  */
 #include "recovered.h"
 
 #define SCREEN_SEG      0xA000
 #define NO_PARTY        0xFF
 #define NO_AGENT        0xFF
-
-/* Entity fields the agnt_t layout does not name. */
-#define ENT_EXP(e)      (*(long far *)&(e)->base.health)   /* +0x10: experience */
-#define ENT_STATUS(e)   AGNT_WORD(&(e)->base, frames, 1)   /* +0x14: bit 1 = mirror image */
-#define ENT_FLAGS(e)    AGNT_WORD(&(e)->base, frames, 3)   /* +0x16: bit 0 = second weapon/portrait */
-#define ENT_PARTY(e)    AGNT_FIELD(&(e)->base, entity, 3)  /* +0x1a: owning leader */
-#define ENT_ORDERS(e)   AGNT_FIELD(&(e)->base, flags32, 1) /* +0x33: ORDERS_* */
-#define ENT_TROOPS(e)   ((e)->base.animFrame)              /* +0x0e: units in the group */
-#define ENT_LEVEL(e)    ((e)->base.level)                  /* +0x0f */
 
 #define ORDERS_READY    0x01    /* comes when the leader attracts units */
 #define ORDERS_HOME     0x02    /* based at (targetX, targetY), stays home */
@@ -32,10 +20,10 @@
 #define ENT_STATUS_MIRROR 0x0002
 #define ENT_FLAG_ALT      0x0001
 
-/* agntG_t bytes read as small codes (see the shortName comment in st_types.h). */
-#define G_ALIGNMENT(g)  ((unsigned char)(g)->shortName[2]) /* +0x45: alignment, no party */
-#define G_KIND(g)       ((unsigned char)(g)->shortName[3]) /* +0x46: 0xff = not a class */
-#define G_BASE_AC(g)    ((g)->shortName[4])     /* +0x47: base armour class */
+/* agntG_t class-record bytes, read as small codes. */
+#define G_ALIGNMENT(g)  ((unsigned char)(g)->alignment) /* +0x45: alignment, no party */
+#define G_KIND(g)       ((unsigned char)(g)->cls) /* +0x46: 0xff = not a class */
+#define G_BASE_AC(g)    ((g)->baseAc)     /* +0x47: base armour class */
 
 
 #define CUT(ofsWord)    (*(void far * far *)&(ofsWord))
@@ -49,14 +37,14 @@
 /* The rank letter a demi-human shows past its race's level limit ('A' at the limit). */
 char stats_rankLetter(agnt_t far *agnt)
 {
-  if (G_KIND(agnt->gdata) == 4 && ENT_LEVEL(agnt->entity) >= 12) {
-    return ENT_LEVEL(agnt->entity) + ('A' - 10);
+  if (G_KIND(agnt->gdata) == 4 && agnt->entity->level >= 12) {
+    return agnt->entity->level + ('A' - 10);
   }
-  if (G_KIND(agnt->gdata) == 5 && ENT_LEVEL(agnt->entity) >= 10) {
-    return ENT_LEVEL(agnt->entity) + ('A' - 8);
+  if (G_KIND(agnt->gdata) == 5 && agnt->entity->level >= 10) {
+    return agnt->entity->level + ('A' - 8);
   }
-  if (G_KIND(agnt->gdata) == 6 && ENT_LEVEL(agnt->entity) >= 8) {
-    return ENT_LEVEL(agnt->entity) + ('A' - 8);
+  if (G_KIND(agnt->gdata) == 6 && agnt->entity->level >= 8) {
+    return agnt->entity->level + ('A' - 8);
   }
   return '0';
 }
@@ -67,16 +55,16 @@ char stats_rankLetter(agnt_t far *agnt)
 /* The level to show: clamped to the race's level limit (12, 10 or 8) for kinds 4, 5 and 6. */
 unsigned char stats_displayLevel(agnt_t far *agnt)
 {
-  if (G_KIND(agnt->gdata) == 4 && ENT_LEVEL(agnt->entity) > 12) {
+  if (G_KIND(agnt->gdata) == 4 && agnt->entity->level > 12) {
     return 12;
   }
-  if (G_KIND(agnt->gdata) == 5 && ENT_LEVEL(agnt->entity) > 10) {
+  if (G_KIND(agnt->gdata) == 5 && agnt->entity->level > 10) {
     return 10;
   }
-  if (G_KIND(agnt->gdata) == 6 && ENT_LEVEL(agnt->entity) > 8) {
+  if (G_KIND(agnt->gdata) == 6 && agnt->entity->level > 8) {
     return 8;
   }
-  return ENT_LEVEL(agnt->entity);
+  return agnt->entity->level;
 }
 
 
@@ -95,13 +83,13 @@ void stats_drawStatsPanel(void)
 /* Has the agent reached its race's level limit (kinds 4, 5 and 6)? */
 char stats_isPastLevelCap(agnt_t far *agnt)
 {
-  if (G_KIND(agnt->gdata) == 4 && ENT_LEVEL(agnt->entity) >= 12) {
+  if (G_KIND(agnt->gdata) == 4 && agnt->entity->level >= 12) {
     return 1;
   }
-  if (G_KIND(agnt->gdata) == 5 && ENT_LEVEL(agnt->entity) >= 10) {
+  if (G_KIND(agnt->gdata) == 5 && agnt->entity->level >= 10) {
     return 1;
   }
-  if (G_KIND(agnt->gdata) == 6 && ENT_LEVEL(agnt->entity) >= 8) {
+  if (G_KIND(agnt->gdata) == 6 && agnt->entity->level >= 8) {
     return 1;
   }
   return 0;
@@ -260,7 +248,7 @@ char far *stats_armorName(char far *dst, unsigned char type, char ac, char bonus
 
 /* The armour class of unit `unit`: its kind's base class, less the armour bonus and the
    leader's dexterity modifier. */
-char stats_armorClass(agnt_t far *unit)
+char stats_armorClass(entity_t far *unit)
 {
   char ac;
   char bonus;
@@ -270,8 +258,8 @@ char stats_armorClass(agnt_t far *unit)
   if (G_KIND(&AgntGs[type]) == 0xFF) {
     return G_BASE_AC(&AgntGs[type]);
   }
-  bonus = agnt_compute10((entity_t far *)unit);
-  ac = G_BASE_AC(&AgntGs[type]) - bonus - agnt_abilityModifier(AGNT_FIELD(unit, entity, 3), 3);
+  bonus = agnt_entityArmorBonus(unit);
+  ac = G_BASE_AC(&AgntGs[type]) - bonus - agnt_abilityModifier(unit->party, 3);
   return ac;
 }
 
@@ -315,16 +303,16 @@ void drawAgntStats(agnt_t far *agnt, unsigned char far *palette)
     stats_drawStatsPanel();
   }
   if (DebugVerbose) {
-    printf("Exp %ld \r", ENT_EXP(agnt->entity));
+    printf("Exp %ld \r", agnt->entity->exp);
   }
   variant = 0;
-  if (ENT_FLAGS(agnt->entity) & ENT_FLAG_ALT) {
+  if (agnt->entity->flags & ENT_FLAG_ALT) {
     portrait = 1;
     variant = 1;
   } else {
     portrait = 0;
   }
-  if (ENT_LEVEL(agnt->entity) >= 4) {
+  if (agnt->entity->level >= 4) {
     portrait += 4;
   }
   stats_drawPortrait(agnt->gdata, portrait, palette);
@@ -335,7 +323,7 @@ void drawAgntStats(agnt_t far *agnt, unsigned char far *palette)
   if (!GameRunning && (!agnt->gdata->ai || DebugVerbose)) {
     TextBlitY = 0xB5;
     TextBlitX = 0x13;
-    if (ENT_ORDERS(agnt->entity) & ORDERS_READY) {
+    if (agnt->entity->orders & ORDERS_READY) {
       blitGfxRect(CUT(butt01Cut4Ofs), 0x10, 0xB3, &BlitRects[1], 0x10, 0);
       TextBlitX = 0x47;
       blitLabel(CHECK_MARK, FONT(Font01), 0xDE, 0xE0);
@@ -359,7 +347,7 @@ void drawAgntStats(agnt_t far *agnt, unsigned char far *palette)
 
     TextBlitY = 0xB5;
     TextBlitX = 0x9B;
-    if (!stats_isBasedAtViewCentre(agnt->owner) && !(ENT_ORDERS(agnt->entity) & ORDERS_READY)) {
+    if (!stats_isBasedAtViewCentre(agnt->owner) && !(agnt->entity->orders & ORDERS_READY)) {
       blitGfxRect(CUT(butt01Cut4Ofs), 0x98, 0xB3, &BlitRects[1], 0x10, 0);
       TextBlitX = 0xCF;
       blitLabel(CHECK_MARK, FONT(Font01), 0xDE, 0xE0);
@@ -372,19 +360,19 @@ void drawAgntStats(agnt_t far *agnt, unsigned char far *palette)
 
   TextBlitY = 0x11;
   TextBlitX = 0x87;
-  blitLabel(stsprintf(text, "Unit of %d", ENT_TROOPS(agnt->entity)), FONT(Font02), 0xDE, 0xE0);
+  blitLabel(stsprintf(text, "Unit of %d", agnt->entity->troops), FONT(Font02), 0xDE, 0xE0);
 
   TextBlitY = 0x1B;
   TextBlitX = 0x87;
-  if (ENT_PARTY(agnt->entity) != NO_PARTY) {
-    if ((unsigned)font_textWidth(GLeaderSheets[ENT_PARTY(agnt->entity)]->nameText, FONT(Font02)) < 0x30) {
+  if (agnt->entity->party != NO_PARTY) {
+    if ((unsigned)font_textWidth(GLeaderSheets[agnt->entity->party]->nameText, FONT(Font02)) < 0x30) {
       blitLabel(ovc45_fitText(text, stsprintf(line, "Loyal to %s",
-                                               GLeaderSheets[ENT_PARTY(agnt->entity)]->nameText),
+                                               GLeaderSheets[agnt->entity->party]->nameText),
                                (char far *)FONT(Font02), 0x56, 3),
                 FONT(Font02), 0xDE, 0xE0);
     } else {
       blitLabel(ovc45_fitText(text, stsprintf(line, "L. to %s",
-                                               GLeaderSheets[ENT_PARTY(agnt->entity)]->nameText),
+                                               GLeaderSheets[agnt->entity->party]->nameText),
                                (char far *)FONT(Font02), 0x56, 3),
                 FONT(Font02), 0xDE, 0xE0);
     }
@@ -403,8 +391,8 @@ void drawAgntStats(agnt_t far *agnt, unsigned char far *palette)
                 FONT(Font02), 0xDE, 0xE0);
     }
   }
-  if (G_KIND(agnt->gdata) != 0xFF && ENT_PARTY(agnt->entity) != NO_PARTY) {
-    blitLabel(GAlignmentsNames[GLeaderSheets[ENT_PARTY(agnt->entity)]->alignment],
+  if (G_KIND(agnt->gdata) != 0xFF && agnt->entity->party != NO_PARTY) {
+    blitLabel(GAlignmentsNames[GLeaderSheets[agnt->entity->party]->alignment],
               FONT(Font02), 0xDE, 0xE0);
   } else {
     blitLabel(GAlignmentsNames[G_ALIGNMENT(agnt->gdata)], FONT(Font02), 0xDE, 0xE0);
@@ -416,18 +404,18 @@ void drawAgntStats(agnt_t far *agnt, unsigned char far *palette)
     blitLabel("Experience points", FONT(Font02), 0xDE, 0xE0);
     TextBlitY = 0x36;
     TextBlitX = 0x87;
-    if (expThresholds[G_KIND(agnt->gdata)][ENT_LEVEL(agnt->entity)] != 0) {
-      blitLabel(stsprintf(text, "%s/%s", stats_formatThousands(line, ENT_EXP(agnt->entity)),
+    if (expThresholds[G_KIND(agnt->gdata)][agnt->entity->level] != 0) {
+      blitLabel(stsprintf(text, "%s/%s", stats_formatThousands(line, agnt->entity->exp),
                           stats_formatThousands(number,
-                              expThresholds[G_KIND(agnt->gdata)][ENT_LEVEL(agnt->entity)])),
+                              expThresholds[G_KIND(agnt->gdata)][agnt->entity->level])),
                 FONT(Font02), 0xDE, 0xE0);
     } else {
-      blitLabel(stsprintf(text, "%s", litoa10(line, ENT_EXP(agnt->entity))),
+      blitLabel(stsprintf(text, "%s", litoa10(line, agnt->entity->exp)),
                 FONT(Font02), 0xDE, 0xE0);
     }
   }
   if (agnt->gdata->ai) {
-    blitLabel(stsprintf(text, "XP value %d", ovc41_xpValue(&agnt->entity->base)),
+    blitLabel(stsprintf(text, "XP value %d", ovc41_xpValue(agnt->entity)),
               FONT(Font02), 0xDE, 0xE0);
   }
 
@@ -439,7 +427,7 @@ void drawAgntStats(agnt_t far *agnt, unsigned char far *palette)
   TextBlitY = 0x4A;
   TextBlitX = 0x87;
   if (AgntGs[agnt->gdata->type].wpn_name != NULL) {
-    bonus = agnt_compute9(agnt);
+    bonus = agnt_weaponBonus(agnt);
     if (!bonus) {
       blitLabel(agntGetWeaponName(number, agnt->gdata->type, bonus, variant, agnt),
                 FONT(Font02), 0xDE, 0xE0);
@@ -459,11 +447,11 @@ void drawAgntStats(agnt_t far *agnt, unsigned char far *palette)
   TextBlitY = 0x54;
   TextBlitX = 0x87;
   if (!agnt->gdata->ai) {
-    bonus = agnt_compute11(agnt);
+    bonus = agnt_armorBonus(agnt);
   } else {
     bonus = 0;
   }
-  blitLabel(stsprintf(text, "Armor class %d", stats_armorClass(&agnt->entity->base)),
+  blitLabel(stsprintf(text, "Armor class %d", stats_armorClass(agnt->entity)),
             FONT(Font02), 0xDE, 0xE0);
   if (!agnt->gdata->ai) {
     TextBlitY = 0x5E;
@@ -474,7 +462,7 @@ void drawAgntStats(agnt_t far *agnt, unsigned char far *palette)
     bonus = 0;
   }
 
-  if (ENT_STATUS(agnt->entity) & ENT_STATUS_MIRROR) {
+  if (agnt->entity->status & ENT_STATUS_MIRROR) {
     TextBlitY = 0x68;
     TextBlitX = 0x87;
     blitLabel("Mirror", FONT(Font02), 0xDE, 0xE0);
@@ -490,7 +478,7 @@ void drawAgntStats(agnt_t far *agnt, unsigned char far *palette)
 /* "  <name> is ready." or "  <name> is not readied." for agent `agntIndex`, in `text`. */
 char far *stats_readyStatusText(unsigned char agntIndex, char far *text)
 {
-  if (!(ENT_ORDERS(Agnts[agntIndex].entity) & ORDERS_READY)) {
+  if (!(Agnts[agntIndex].entity->orders & ORDERS_READY)) {
     return stsprintf(text, "  %s is not readied.",
                      ovc15_copyTextCapitalized(Agnts[agntIndex].gdata->name));
   }
@@ -507,8 +495,8 @@ void stats_clearPartyFirst(char party)
   unsigned i;
 
   for (i = 0; i < EntityCount; i++) {
-    if (ENT_PARTY(&Entities[i]) == party) {
-      ENT_ORDERS(&Entities[i]) &= ~ORDERS_FIRST;
+    if (Entities[i].party == party) {
+      Entities[i].orders &= ~ORDERS_FIRST;
     }
   }
 }
@@ -525,18 +513,18 @@ void stats_toggleReady(unsigned char agntIndex)
   char text[120];
   char status[80];
 
-  ENT_ORDERS(Agnts[agntIndex].entity) = ENT_ORDERS(Agnts[agntIndex].entity) ^ ORDERS_READY;
-  if (ENT_ORDERS(Agnts[agntIndex].entity) & ORDERS_READY) {
-    stats_clearPartyFirst(ENT_PARTY(Agnts[agntIndex].entity));
-    ENT_ORDERS(Agnts[agntIndex].entity) |= ORDERS_FIRST;
+  Agnts[agntIndex].entity->orders = Agnts[agntIndex].entity->orders ^ ORDERS_READY;
+  if (Agnts[agntIndex].entity->orders & ORDERS_READY) {
+    stats_clearPartyFirst(Agnts[agntIndex].entity->party);
+    Agnts[agntIndex].entity->orders |= ORDERS_FIRST;
     owner = Agnts[agntIndex].owner;
     attact_initEntity(owner, 0, 0, dirtyRows);
   } else {
-    ENT_ORDERS(Agnts[agntIndex].entity) &= ~ORDERS_FIRST;
+    Agnts[agntIndex].entity->orders &= ~ORDERS_FIRST;
   }
-  ENT_ORDERS(Agnts[agntIndex].entity) = ENT_ORDERS(Agnts[agntIndex].entity) & ~ORDERS_HOME;
+  Agnts[agntIndex].entity->orders = Agnts[agntIndex].entity->orders & ~ORDERS_HOME;
   drawAgntStats(&Agnts[agntIndex], NULL);
-  if (!(ENT_ORDERS(Agnts[agntIndex].entity) & ORDERS_READY)) {
+  if (!(Agnts[agntIndex].entity->orders & ORDERS_READY)) {
     drawString(stsprintf(text, "%s is no longer ready.",
                          ovc15_copyTextCapitalized(Agnts[agntIndex].gdata->name)));
   } else {
@@ -551,25 +539,25 @@ void stats_toggleReady(unsigned char agntIndex)
 /* Is unit `index` based at home, at the view centre, with nowhere else to go? */
 unsigned char stats_isBasedAtViewCentre(int index)
 {
-  if (!(ENT_ORDERS(&Entities[index]) & ORDERS_HOME)) {
+  if (!(Entities[index].orders & ORDERS_HOME)) {
     return 0;
   }
-  if (alignUp4(Entities[index].base.x) != alignUp4(GfxRndSeed)) {
+  if (alignUp4(Entities[index].x) != alignUp4(GViewMapX)) {
     return 0;
   }
-  if (Entities[index].base.y != GfxRndSeed2) {
+  if (Entities[index].y != GViewMapY) {
     return 0;
   }
-  if (alignUp4(Entities[index].base.targetX) != alignUp4(GfxRndSeed)) {
+  if (alignUp4(Entities[index].targetX) != alignUp4(GViewMapX)) {
     return 0;
   }
-  if (Entities[index].base.targetY != GfxRndSeed2) {
+  if (Entities[index].targetY != GViewMapY) {
     return 0;
   }
-  if (Entities[index].base.destX != 0) {
+  if (Entities[index].destX != 0) {
     return 0;
   }
-  if (Entities[index].base.destY != 0) {
+  if (Entities[index].destY != 0) {
     return 0;
   }
   return 1;
@@ -588,16 +576,16 @@ void stats_setAgentBase(unsigned char agntIndex)
 
   owner = Agnts[agntIndex].owner;
   g = Agnts[agntIndex].gdata;
-  Entities[owner].base.x = bldrec_nearestDryColumn(GfxRndSeed, GfxRndSeed2);
-  Entities[owner].base.y = GfxRndSeed2;
-  Entities[owner].base.targetX = Entities[owner].base.x;
-  Entities[owner].base.targetY = GfxRndSeed2;
-  ENT_ORDERS(&Entities[owner]) |= ORDERS_HOME;
-  ENT_ORDERS(&Entities[owner]) &= ~(ORDERS_READY | ORDERS_FIRST);
+  Entities[owner].x = bldrec_nearestDryColumn(GViewMapX, GViewMapY);
+  Entities[owner].y = GViewMapY;
+  Entities[owner].targetX = Entities[owner].x;
+  Entities[owner].targetY = GViewMapY;
+  Entities[owner].orders |= ORDERS_HOME;
+  Entities[owner].orders &= ~(ORDERS_READY | ORDERS_FIRST);
   attact_initEntity(owner, 0, 0, dirtyRows);
   drawString(stsprintf(text,
       "%s is now based at (%d, %d). This unit will remain home when attracted.",
-      ovc15_copyTextCapitalized(g->name), alignUp4(GfxRndSeed), GfxRndSeed2));
+      ovc15_copyTextCapitalized(g->name), alignUp4(GViewMapX), GViewMapY));
   drawAgntStats(&Agnts[agntIndex], NULL);
 }
 
@@ -614,11 +602,11 @@ void stats_clearAgentBase(unsigned char agntIndex)
 
   owner = Agnts[agntIndex].owner;
   g = Agnts[agntIndex].gdata;
-  Entities[owner].base.x = bldrec_nearestDryColumn(GfxRndSeed, GfxRndSeed2);
-  Entities[owner].base.y = GfxRndSeed2;
-  Entities[owner].base.targetX = Entities[owner].base.x;
-  Entities[owner].base.targetY = GfxRndSeed2;
-  ENT_ORDERS(&Entities[owner]) &= ~ORDERS_HOME;
+  Entities[owner].x = bldrec_nearestDryColumn(GViewMapX, GViewMapY);
+  Entities[owner].y = GViewMapY;
+  Entities[owner].targetX = Entities[owner].x;
+  Entities[owner].targetY = GViewMapY;
+  Entities[owner].orders &= ~ORDERS_HOME;
   attact_initEntity(owner, 0, 0, dirtyRows);
   drawString(stsprintf(text, "%s can now be called away from home.",
                        ovc15_copyTextCapitalized(g->name)));
@@ -694,7 +682,7 @@ void stats_openAgentDetail(int agntIndex)
   ScreenMode = 2;
   drawAgntStats(&Agnts[agntIndex], NULL);
   drawString("");
-  type = Entities[owner].base.gindex;
+  type = Entities[owner].gindex;
   if (AgntGs[type].ai) {
     if (AgntGs[type].flags3 & 0x0008) {
       CurMusicType = 0x59;
@@ -768,16 +756,16 @@ void stats_agentActionMenu(unsigned char agntIndex)
       if (kind == 0xFF) {
         kind = 0;
       }
-      if (expThresholds[kind][ENT_LEVEL(Agnts[agntIndex].entity)] != 0) {
-        ENT_EXP(Agnts[agntIndex].entity) = expThresholds[kind][ENT_LEVEL(Agnts[agntIndex].entity)];
-        ovc41_checkLevelUp(&Agnts[agntIndex].entity->base);
+      if (expThresholds[kind][Agnts[agntIndex].entity->level] != 0) {
+        Agnts[agntIndex].entity->exp = expThresholds[kind][Agnts[agntIndex].entity->level];
+        ovc41_checkLevelUp(Agnts[agntIndex].entity);
       }
     }
     owner = Agnts[agntIndex].owner;
     stats_openAgentDetail(agntIndex);
-    if (Entities[owner].base.targetY == GfxRndSeed2 &&
-        alignUp4(Entities[owner].base.targetX) == alignUp4(GfxRndSeed)) {
-      ovc39_showAdvisorReport(ENT_PARTY(Agnts[agntIndex].entity));
+    if (Entities[owner].targetY == GViewMapY &&
+        alignUp4(Entities[owner].targetX) == alignUp4(GViewMapX)) {
+      ovc39_showAdvisorReport(Agnts[agntIndex].entity->party);
     }
 
     do {
@@ -797,7 +785,7 @@ void stats_agentActionMenu(unsigned char agntIndex)
         items[count++] = NULL;
       }
       codes[count] = ACT_LEADER;
-      if (ENT_PARTY(Agnts[agntIndex].entity) != NO_PARTY) {
+      if (Agnts[agntIndex].entity->party != NO_PARTY) {
         items[count++] = "Leader";
       } else {
         items[count++] = NULL;
@@ -819,7 +807,7 @@ void stats_agentActionMenu(unsigned char agntIndex)
       switch (choice) {
       case ACT_READY:
       case ACT_BTN_READY:
-        if (!(ENT_ORDERS(Agnts[agntIndex].entity) & ORDERS_READY)) {
+        if (!(Agnts[agntIndex].entity->orders & ORDERS_READY)) {
           stats_toggleReady(agntIndex);
         }
         break;
@@ -831,7 +819,7 @@ void stats_agentActionMenu(unsigned char agntIndex)
         }
         break;
       case ACT_BTN_UNASSIGNED:
-        if (ENT_ORDERS(Agnts[agntIndex].entity) & ORDERS_READY) {
+        if (Agnts[agntIndex].entity->orders & ORDERS_READY) {
           stats_toggleReady(agntIndex);
         }
         if (stats_isBasedAtViewCentre(Agnts[agntIndex].owner)) {
@@ -851,21 +839,21 @@ void stats_agentActionMenu(unsigned char agntIndex)
         redraw = 1;
         break;
       case ACT_LEADER:
-        if (ENT_PARTY(Agnts[agntIndex].entity) == NO_PARTY) {
+        if (Agnts[agntIndex].entity->party == NO_PARTY) {
           break;
         }
         stop_audio();
         CurMusicType = 0xFF;
-        manage_settlementScreen(ENT_PARTY(Agnts[agntIndex].entity));
+        manage_settlementScreen(Agnts[agntIndex].entity->party);
         if (Cancelled) {
           leave = 1;
           break;
         }
         owner = Agnts[agntIndex].owner;
         stats_openAgentDetail(agntIndex);
-        if (Entities[owner].base.targetY == GfxRndSeed2 &&
-            alignUp4(Entities[owner].base.targetX) == alignUp4(GfxRndSeed)) {
-          ovc39_showAdvisorReport(ENT_PARTY(Agnts[agntIndex].entity));
+        if (Entities[owner].targetY == GViewMapY &&
+            alignUp4(Entities[owner].targetX) == alignUp4(GViewMapX)) {
+          ovc39_showAdvisorReport(Agnts[agntIndex].entity->party);
         }
         break;
       case ACT_HELP:
@@ -919,17 +907,17 @@ void stats_openCastlePanel(void)
   MiceNeedsUpdate = 1;
   mem = stshAlloc(0xFA0FL);
   TextBlitDstSeg = FP_SEG(alignToSeg(mem));
-  rect.y = 7;
-  rect.h = 0xC2;
-  rect.x = 8;
-  rect.w = 0xE2;
+  rect.y1 = 7;
+  rect.y2 = 0xC2;
+  rect.x1 = 8;
+  rect.x2 = 0xE2;
   rect.seg = TextBlitDstSeg;
-  driver_fillRect(rect.x, rect.y, rect.w, rect.h, 0, TextBlitDstSeg);
+  driver_fillRect(rect.x1, rect.y1, rect.x2, rect.y2, 0, TextBlitDstSeg);
   blitGfx10(CUT(fullScreenGfxOfs), 0, 0, &rect, 0);
   blitGfxRect(CUT(nwpanel2Cut1Ofs), 0, 0, &rect, 0x10, 0);
   gfx = stshLoadGfx(FAR_T_AS(cte_t, Lbm_nwpanel1));
   calcSeasonPalette(gfx, palette);
-  driver_fillRect(rect.x, rect.y, rect.w, rect.h, 0, SCREEN_SEG);
+  driver_fillRect(rect.x1, rect.y1, rect.x2, rect.y2, 0, SCREEN_SEG);
   vgaSetPalette8bit(palette);
   blitRect(&rect);
   TextBlitDstSeg = SCREEN_SEG;
@@ -957,23 +945,23 @@ void drawString(char far *text)
 
   memcpy(&rect, &BlitRects[1], sizeof rect);
   if (ScreenMode == 1) {
-    rect.y = 0x9C;
-    rect.h = 0xBE;
+    rect.y1 = 0x9C;
+    rect.y2 = 0xBE;
   } else {
-    rect.y = 0x75;
+    rect.y1 = 0x75;
     if (GameRunning) {
-      rect.h = 0x96;
+      rect.y2 = 0x96;
     } else {
-      rect.h = 0xB2;
+      rect.y2 = 0xB2;
     }
   }
-  rect.x = 0x13;
-  rect.w = 0xD7;
+  rect.x1 = 0x13;
+  rect.x2 = 0xD7;
   TextBlitFlag = 1;
   TextBlitDstSeg = SCREEN_SEG;
   blitGfxRect(CUT(talkwin9Cut4Ofs), 0, 0, &rect, 0x10, 0);
   TextBlitX = 0x13;
-  TextBlitY = rect.y;
+  TextBlitY = rect.y1;
   for (;;) {
     shown = blitText(text, FONT(Font03), 0xD7, 0xED);
     if (strlen(text) <= shown) {

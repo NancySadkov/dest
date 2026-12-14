@@ -3,8 +3,8 @@
 #define P41_H
 char far *ovc41_pluralSuffix(int count);
 char far *ovc41_pluralSuffixCopy(int count);
-void ovc41_checkLevelUp(agnt_t far *e);
-void ovc41_awardKillXp(agnt_t far *victim, uint8_t count, agnt_t far *killer);
+void ovc41_checkLevelUp(entity_t far *e);
+void ovc41_awardKillXp(entity_t far *victim, uint8_t count, entity_t far *killer);
 void ovc41_markAgentDead(agnt_t far *agnt);
 void ovc41_killAgent(agnt_t far *agnt);
 void ovc41_advanceAnimFrame(agnt_t far *agnt);
@@ -37,5 +37,5 @@ void ovc41_castCureSpell(agnt_t far *caster, int targetIndex);
 void ovc41_specialAttack(agnt_t far *agnt, int targetIndex);
 void ovc41_resolveSpecialAttack(agnt_t far *agnt, int targetIndex);
 void ovc41_debugDefeatEnemies(void);
-unsigned long ovc41_xpValue(agnt_t far *e);
+unsigned long ovc41_xpValue(entity_t far *e);
 #endif

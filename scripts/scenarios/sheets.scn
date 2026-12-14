@@ -1,0 +1,291 @@
+# The First City's leader sheets, opened by a click on a leader's name: census, property, total
+# census, all property, help, auto-build, next leader.  The scenario ends inside the sheets; every
+# sample is taken a few ticks after a key, with the game idle in a menu and the clock stopped.
+set cycles 20000
+set tick0 0x10000
+set timeseed 0x12345
+set iotrace 1
+
+ticks 20
+key enter                # use the previous configuration
+keyread
+until GGameState == 8 4000
+call ovc49_stepAgents 1 2000
+key esc                  # cancel the demo: main menu
+keyread
+ticks 200
+sample menu
+key enter
+keyread
+ticks 30
+key enter
+keyread
+ticks 30
+key enter
+keyread
+ticks 30
+key enter
+keyread
+ticks 300
+sample loaded
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key enter                # Begin Play
+call draw_waitForInput 1 2000
+clock stop               # from here on time moves only by tickjump (see stateharn.py)
+tickjump 2000
+onwrite GDailyTimeCounter 1 900   # the turn the jump starts
+tickjump 6
+key 1
+call draw_waitForInput 1 600
+sample begin
+ticks 12
+click 250 137 12
+ticks 20
+sample sheet
+mouse 100 100
+ticks 4
+key down
+keyread
+key down
+keyread
+key enter
+keyread
+ticks 10
+sample census
+key down
+keyread
+key enter
+keyread
+ticks 10
+sample census1
+key down
+keyread
+key enter
+keyread
+ticks 10
+sample census2
+key down
+keyread
+key enter
+keyread
+ticks 10
+sample census3
+key up
+keyread
+key up
+keyread
+key up
+keyread
+key enter
+keyread
+ticks 10
+sample census4
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key enter
+keyread
+ticks 10
+sample prop
+key down
+keyread
+key enter
+keyread
+ticks 10
+sample prop1
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key enter
+keyread
+ticks 10
+sample prop2
+key down
+keyread
+key enter
+keyread
+ticks 10
+sample prop3
+key up
+keyread
+key up
+keyread
+key up
+keyread
+key up
+keyread
+key up
+keyread
+key enter
+keyread
+ticks 10
+sample prop4
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key enter
+keyread
+ticks 10
+sample total
+key down
+keyread
+key enter
+keyread
+ticks 10
+sample total1
+key up
+keyread
+key enter
+keyread
+ticks 10
+sample total2
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key enter
+keyread
+ticks 10
+sample all
+key down
+keyread
+key enter
+keyread
+ticks 10
+sample all1
+key up
+keyread
+key enter
+keyread
+ticks 10
+sample all2
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key enter
+keyread
+ticks 10
+sample help
+key down
+keyread
+key enter
+keyread
+ticks 10
+sample help1
+key down
+keyread
+key enter
+keyread
+ticks 10
+sample help2
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key enter
+keyread
+ticks 10
+sample help3
+key down
+keyread
+key enter
+keyread
+ticks 10
+sample auto
+key enter
+keyread
+ticks 10
+sample next
+key down
+keyread
+key enter
+keyread
+ticks 10
+sample next1
+key down
+keyread
+key down
+keyread
+key enter
+keyread
+ticks 10
+sample next2
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key enter
+keyread
+ticks 10
+sample next3
+key down
+keyread
+key enter
+keyread
+ticks 10
+sample next4
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key enter
+keyread
+ticks 10
+sample next5

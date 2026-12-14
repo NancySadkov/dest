@@ -18,16 +18,7 @@
 #define SCREEN_SEG      0xa000          /* uiNotify: draw straight to VGA memory */
 #define SFX_ALARM       0x52
 
-/* Entity fields that the agnt_t layout does not name (e is an agnt_t far *). */
-#define ENT_ENGAGED(e)  AGNT_FIELD(e, entity, 1)    /* +0x18: engaged in combat */
-#define ENT_SEEN(e)     AGNT_FIELD(e, entity, 2)    /* +0x19: visited by ovc25_spreadUnits */
-#define ENT_PARTY(e)    AGNT_FIELD(e, entity, 3)    /* +0x1a: owning leader */
-#define ENT_PATHLEN(e)  AGNT_FIELD(e, state, 0)     /* +0x30: steps left in the path */
-#define ENT_ORDERS(e)   AGNT_FIELD(e, flags32, 1)   /* +0x33: high byte of flags32 */
-
-#define ENT(i)          (&Entities[i].base)
-
-/* ENT_ORDERS bits. */
+/* entity_t.orders bits. */
 #define ORD_MOVING      0x01
 #define ORD_STAY        0x02            /* has orders of its own (ENTF_STAY), not available */
 #define ORD_RESERVED    0x08            /* already given a place by the current pass */
@@ -39,9 +30,9 @@
 
 #define SHEET_WARNED    0x01            /* char_sheet_t flags5d: attack warning given */
 
-/* The class record bytes read from AgntGs[].shortName (see st_types.h). */
-#define GCLS_RATING_A(g)    ((unsigned char)AgntGs[g].shortName[0])    /* +0x43 */
-#define GCLS_RATING_B(g)    ((unsigned char)AgntGs[g].shortName[1])    /* +0x44 */
+/* The class record's level and level bonus, read here as unsigned ratings. */
+#define GCLS_RATING_A(g)    ((unsigned char)AgntGs[g].level)    /* +0x43 */
+#define GCLS_RATING_B(g)    ((unsigned char)AgntGs[g].levelBonus)    /* +0x44 */
 
 /* The hex distance between two points: half the x distance plus the y distance. */
 #define HEX_DIST(x1, y1, x2, y2) (abs((x1) - (x2)) / 2 + abs((y1) - (y2)))
@@ -58,9 +49,9 @@ int ovc25_findFreeEntity(char party, int x, int y, int destX, int destY)
   destX = alignUp4(destX);
   x = alignUp4(x);
   for (i = 0; i < EntityCount; i++) {
-    if (ENT_PARTY(ENT(i)) == party && !(ENT_ORDERS(ENT(i)) & ORD_STAY)) {
-      if ((alignUp4(Entities[i].base.x) == x && Entities[i].base.y == y) ||
-          alignUp4(Entities[i].base.destX) != destX || Entities[i].base.destY != destY) {
+    if (Entities[i].party == party && !(Entities[i].orders & ORD_STAY)) {
+      if ((alignUp4(Entities[i].x) == x && Entities[i].y == y) ||
+          alignUp4(Entities[i].destX) != destX || Entities[i].destY != destY) {
         return i;
       }
     }
@@ -79,13 +70,13 @@ int ovc25_placePartyAt(char party, unsigned char count, int destX, int destY, in
   int i;
 
   for (i = 0; i < EntityCount; i++) {
-    if (ENT_PARTY(ENT(i)) != party) {
+    if (Entities[i].party != party) {
       continue;
     }
-    if ((alignUp4(Entities[i].base.x) == alignUp4(destX) && Entities[i].base.y == destY) ||
-        (alignUp4(Entities[i].base.destX) == alignUp4(destX) &&
-         Entities[i].base.destY == destY)) {
-      ENT_ORDERS(ENT(i)) |= ORD_RESERVED;
+    if ((alignUp4(Entities[i].x) == alignUp4(destX) && Entities[i].y == destY) ||
+        (alignUp4(Entities[i].destX) == alignUp4(destX) &&
+         Entities[i].destY == destY)) {
+      Entities[i].orders |= ORD_RESERVED;
     }
   }
   if (count != 0) {
@@ -94,10 +85,10 @@ int ovc25_placePartyAt(char party, unsigned char count, int destX, int destY, in
       if (i < 0) {
         break;
       }
-      ENT_PATHLEN(ENT(i)) = 0;
-      Entities[i].base.destX = destX;
-      Entities[i].base.destY = destY;
-      ENT_ORDERS(ENT(i)) |= ORD_RESERVED;
+      Entities[i].pathLen = 0;
+      Entities[i].destX = destX;
+      Entities[i].destY = destY;
+      Entities[i].orders |= ORD_RESERVED;
     }
   }
   return -1;
@@ -117,12 +108,12 @@ char ovc25_findNearestUnit(unsigned far *found, char includeReserved, char party
   best = 0xffff;
   x = alignUp4(x);
   for (i = 0; i < EntityCount; i++) {
-    if (ENT_PARTY(ENT(i)) != party) {
+    if (Entities[i].party != party) {
       continue;
     }
-    dist = abs(alignUp4(Entities[i].base.x) - x) + abs(Entities[i].base.y - y) * 2;
-    if (dist != 0 && dist < best && !(ENT_ORDERS(ENT(i)) & ORD_STAY) &&
-        (includeReserved || !(ENT_ORDERS(ENT(i)) & ORD_RESERVED))) {
+    dist = abs(alignUp4(Entities[i].x) - x) + abs(Entities[i].y - y) * 2;
+    if (dist != 0 && dist < best && !(Entities[i].orders & ORD_STAY) &&
+        (includeReserved || !(Entities[i].orders & ORD_RESERVED))) {
       best = dist;
       *found = i;
     }
@@ -149,24 +140,24 @@ void ovc25_gatherUnits(char party, unsigned char count, int destX, int destY, ch
   }
   have = 0;
   for (i = 0; i < EntityCount; i++) {
-    if (ENT_PARTY(ENT(i)) != party) {
+    if (Entities[i].party != party) {
       continue;
     }
-    if ((alignUp4(Entities[i].base.x) == alignUp4(destX) && Entities[i].base.y == destY) ||
-        (alignUp4(Entities[i].base.destX) == alignUp4(destX) &&
-         Entities[i].base.destY == destY)) {
+    if ((alignUp4(Entities[i].x) == alignUp4(destX) && Entities[i].y == destY) ||
+        (alignUp4(Entities[i].destX) == alignUp4(destX) &&
+         Entities[i].destY == destY)) {
       have++;
       if (reserve) {
-        ENT_ORDERS(ENT(i)) |= ORD_RESERVED;
+        Entities[i].orders |= ORD_RESERVED;
       }
     }
   }
   while (have < count && ovc25_findNearestUnit(&i, reserve, party, destX, destY)) {
-    ENT_PATHLEN(ENT(i)) = 0;
-    Entities[i].base.destX = destX;
-    Entities[i].base.destY = destY;
+    Entities[i].pathLen = 0;
+    Entities[i].destX = destX;
+    Entities[i].destY = destY;
     if (reserve) {
-      ENT_ORDERS(ENT(i)) |= ORD_RESERVED;
+      Entities[i].orders |= ORD_RESERVED;
     }
     have++;
   }
@@ -187,27 +178,27 @@ void ovc25_sendUnits(char party, unsigned char count, int destX, int destY)
   }
   have = 0;
   for (i = 0; i < EntityCount; i++) {
-    if (ENT_PARTY(ENT(i)) == party && alignUp4(Entities[i].base.destX) == alignUp4(destX) &&
-        Entities[i].base.destY == destY) {
+    if (Entities[i].party == party && alignUp4(Entities[i].destX) == alignUp4(destX) &&
+        Entities[i].destY == destY) {
       have++;
     }
   }
   while (have < count && ovc25_findNearestUnit(&i, 2, party, destX, destY)) {
-    ENT_PATHLEN(ENT(i)) = 0;
-    Entities[i].base.destX = destX;
-    Entities[i].base.destY = destY;
+    Entities[i].pathLen = 0;
+    Entities[i].destX = destX;
+    Entities[i].destY = destY;
     have++;
   }
   while (have < count && ovc25_findNearestUnit(&i, 1, party, destX, destY)) {
-    ENT_PATHLEN(ENT(i)) = 0;
-    Entities[i].base.destX = destX;
-    Entities[i].base.destY = destY;
+    Entities[i].pathLen = 0;
+    Entities[i].destX = destX;
+    Entities[i].destY = destY;
     have++;
   }
   while (have < count && ovc25_findNearestUnit(&i, 0, party, destX, destY)) {
-    ENT_PATHLEN(ENT(i)) = 0;
-    Entities[i].base.destX = destX;
-    Entities[i].base.destY = destY;
+    Entities[i].pathLen = 0;
+    Entities[i].destX = destX;
+    Entities[i].destY = destY;
     have++;
   }
 }
@@ -257,8 +248,8 @@ void ovc25_releaseUnits(char party)
   unsigned i;
 
   for (i = 0; i < EntityCount; i++) {
-    if (ENT_PARTY(ENT(i)) == party) {
-      ENT_ORDERS(ENT(i)) &= ~ORD_RESERVED;
+    if (Entities[i].party == party) {
+      Entities[i].orders &= ~ORD_RESERVED;
     }
   }
 }
@@ -296,20 +287,20 @@ void ovc25_runLeaderAi(void)
       nearest = NO_ENTITY;
       column = alignUp4(GLeaderSheets[leader]->x);
       for (i = 0; i < EntityCount; i++) {
-        if (ENT_PARTY(ENT(i)) == leader) {
+        if (Entities[i].party == leader) {
           dist = HEX_DIST(GLeaderSheets[leader]->x, GLeaderSheets[leader]->y,
-                          Entities[i].base.x, Entities[i].base.y);
+                          Entities[i].x, Entities[i].y);
           GLeaderSheets[leader]->unitCount++;
           if (dist < 10) {
             GLeaderSheets[leader]->unitsNear++;
-            if (GLeaderSheets[leader]->y == Entities[i].base.y &&
-                alignUp4(Entities[i].base.x) == column) {
+            if (GLeaderSheets[leader]->y == Entities[i].y &&
+                alignUp4(Entities[i].x) == column) {
               GLeaderSheets[leader]->unitsOnTile++;
             }
           }
-        } else if (AgntGs[Entities[i].base.gindex].ai != GLeaderSheets[leader]->faction) {
+        } else if (AgntGs[Entities[i].gindex].ai != GLeaderSheets[leader]->faction) {
           dist = HEX_DIST(GLeaderSheets[leader]->x, GLeaderSheets[leader]->y,
-                          Entities[i].base.x, Entities[i].base.y);
+                          Entities[i].x, Entities[i].y);
           if (dist < nearestDist) {
             nearestDist = dist;
             nearest = i;
@@ -344,7 +335,7 @@ void ovc25_runLeaderAi(void)
       if (GLeaderSheets[leader]->nearestEnemy != NO_ENTITY) {
         nearest = GLeaderSheets[leader]->nearestEnemy;
         enemyDist = HEX_DIST(GLeaderSheets[leader]->x, GLeaderSheets[leader]->y,
-                             Entities[nearest].base.x, Entities[nearest].base.y);
+                             Entities[nearest].x, Entities[nearest].y);
       } else {
         enemyDist = 0xffff;
       }
@@ -352,7 +343,7 @@ void ovc25_runLeaderAi(void)
         /* enemies at the gates: defend */
         ovc25_releaseUnits(leader);
         if (GLeaderSheets[leader]->unitsOnTile >= 10) {
-          ovc25_gatherUnits(leader, 5, Entities[nearest].base.x, Entities[nearest].base.y, 1);
+          ovc25_gatherUnits(leader, 5, Entities[nearest].x, Entities[nearest].y, 1);
         }
         ovc25_gatherUnits(leader, 10, GLeaderSheets[leader]->x, GLeaderSheets[leader]->y, 0);
         GLeaderSheets[leader]->reportState = REPORT_DEFEND;
@@ -441,12 +432,12 @@ int ovc25_countFriendlyAt(int x, int y, unsigned char faction, unsigned char far
   count = 0;
   *targeted = 0;
   for (i = 0; i < EntityCount; i++) {
-    if ((ENT_ORDERS(ENT(i)) & ORD_STAY) && alignUp4(Entities[i].base.targetX) == x &&
-        Entities[i].base.targetY == y) {
+    if ((Entities[i].orders & ORD_STAY) && alignUp4(Entities[i].targetX) == x &&
+        Entities[i].targetY == y) {
       *targeted = 1;
     }
-    if (alignUp4(Entities[i].base.x) == x && Entities[i].base.y == y) {
-      if (AgntGs[Entities[i].base.gindex].ai != faction) {
+    if (alignUp4(Entities[i].x) == x && Entities[i].y == y) {
+      if (AgntGs[Entities[i].gindex].ai != faction) {
         return 0xff;
       }
       count++;
@@ -480,33 +471,33 @@ void ovc25_spreadUnits(void)
   unsigned cand;
 
   for (i = 0; i < EntityCount; i++) {
-    ENT_SEEN(ENT(i)) = 0;
+    Entities[i].mark = 0;
   }
   for (i = 0; i < EntityCount; i++) {
-    if (!ENT_SEEN(ENT(i))) {
-      ENT_SEEN(ENT(i)) = 1;
-      party = ENT_PARTY(ENT(i));
-      gindex = Entities[i].base.gindex;
+    if (!Entities[i].mark) {
+      Entities[i].mark = 1;
+      party = Entities[i].party;
+      gindex = Entities[i].gindex;
       faction = AgntGs[gindex].ai;
-      if (!((!ENT_ENGAGED(ENT(i)) && !faction) ||
+      if (!((!Entities[i].engaged && !faction) ||
             (faction && !GLeaderSheets[party]->reportState))) {
         continue;
       }
-      column = alignUp4(Entities[i].base.x);
-      if (Entities[i].base.destX == 0 && Entities[i].base.destY == 0 &&
-          !(ENT_ORDERS(ENT(i)) & (ORD_MOVING | ORD_STAY))) {
+      column = alignUp4(Entities[i].x);
+      if (Entities[i].destX == 0 && Entities[i].destY == 0 &&
+          !(Entities[i].orders & (ORD_MOVING | ORD_STAY))) {
         cand = i;
       } else {
         cand = NO_ENTITY;
       }
       stacked = 1;
       for (j = i + 1; j < EntityCount; j++) {
-        if (alignUp4(Entities[j].base.x) == column && Entities[j].base.y == Entities[i].base.y) {
-          ENT_SEEN(ENT(j)) = 1;
-          if (Entities[j].base.destX == 0 && Entities[j].base.destY == 0 &&
-              !ENT_ENGAGED(ENT(j)) && AgntGs[Entities[j].base.gindex].ai == faction) {
+        if (alignUp4(Entities[j].x) == column && Entities[j].y == Entities[i].y) {
+          Entities[j].mark = 1;
+          if (Entities[j].destX == 0 && Entities[j].destY == 0 &&
+              !Entities[j].engaged && AgntGs[Entities[j].gindex].ai == faction) {
             stacked++;
-            if (!(ENT_ORDERS(ENT(j)) & (ORD_MOVING | ORD_STAY))) {
+            if (!(Entities[j].orders & (ORD_MOVING | ORD_STAY))) {
               cand = j;
             }
           }
@@ -518,19 +509,19 @@ void ovc25_spreadUnits(void)
       dir = randBelow(4);
       firstDir = dir;
       do {
-        column = alignUp4(Entities[cand].base.x + DirStepX[dir] * 4);
-        destY = Entities[cand].base.y + DirStepY[dir];
+        column = alignUp4(Entities[cand].x + DirStepX[dir] * 4);
+        destY = Entities[cand].y + DirStepY[dir];
         if (attact_canPlaceUnit(column, destY)) {
           friendly = ovc25_countFriendlyAt(column, destY, faction, &targeted);
           if (friendly >= stacked) {
             break;
           }
-          Entities[cand].base.destX = column;
-          Entities[cand].base.destY = destY;
+          Entities[cand].destX = column;
+          Entities[cand].destY = destY;
           if (!faction && !targeted) {
-            Entities[cand].base.targetX = column;
-            Entities[cand].base.targetY = destY;
-            ENT_ORDERS(ENT(cand)) = ORD_STAY;
+            Entities[cand].targetX = column;
+            Entities[cand].targetY = destY;
+            Entities[cand].orders = ORD_STAY;
           }
           break;
         }

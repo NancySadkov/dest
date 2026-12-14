@@ -4,7 +4,7 @@
 void far *stshRleSub(unsigned char far *src, unsigned sx, unsigned sy, unsigned ex, unsigned ey,
                      unsigned hdrsz);
 stg_t far *stshRleCut(unsigned char far *src, unsigned sx, unsigned sy, unsigned ex, unsigned ey);
-stgo_t far *stshRleType2(unsigned char far *src, unsigned sx, unsigned sy, unsigned ex,
+stgo_t far *stshRleCutHotspot(unsigned char far *src, unsigned sx, unsigned sy, unsigned ex,
                          unsigned ey, int ox, int oy);
 void blitLoadRleGfx(stg_t far *gfx, unsigned char far *dst);
 void drawGfx(stg_t far *gfx, unsigned char far *dst, unsigned char transparent);
@@ -22,7 +22,7 @@ void blitGfxRect(stgo_t far *gfx, int x, int y, brect_t far *rect, unsigned char
                  unsigned char mirror);
 void blit_gradientV(stg_t far *gfx, int x, int y1, unsigned char shade1, int y2,
                     unsigned char shade2, brect_t far *rect);
-void blit_compute1(unsigned dstSeg, int y, int x, unsigned char far *src, unsigned skip,
+void blit_plotRowSloped(unsigned dstSeg, int y, int x, unsigned char far *src, unsigned skip,
                    unsigned srcLen, unsigned width, unsigned mask, int dx, int step, int rem,
                    int sign, int clipTop, int clipBottom);
 void blit_gradientLine(stg_t far *gfx, int x1, int y1, unsigned char shade1, int x2, int y2,

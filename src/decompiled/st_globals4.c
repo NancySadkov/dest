@@ -303,8 +303,9 @@ char far *GUnitDescriptions[28] = { (char far *)dgroupStrings_0169,
 far_t BDA_DailyTimeCounter = { 0x6C, 0x40 };
 uint8_t CrossBlitCount = 0x00;
 uint8_t DrawBusy = 0x00;
-/* 0161: a 2-byte flag (three code references, word sized) */
-uint16_t timePassing = 0x0000;
+/* 0161: set by the space key, cleared when the turn it forces begins */
+uint8_t timePassing = 0x00;
+uint8_t unused_0162 = 0x00;               /* no code refers to it */
 uint8_t GCharLevelsInc = 0x00;
 uint8_t destroyLatchSide1 = 0x00;
 uint8_t destroyLatchSide0 = 0x00;

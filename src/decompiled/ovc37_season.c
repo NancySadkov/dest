@@ -154,7 +154,7 @@ void season_countPromotable(void)
 
   GPromotableCount = 0;
   for (i = FIRST_BUILDING_UNIT; i < GUnitCount; i++) {
-    owner = GUnits[i].unitType;
+    owner = GUnits[i].owner;
     bldType = GUnits[i].bldType;
     if (!(BuildingTypes[bldType].flags2 & 0x60) && owner != NO_LEADER
         && !GLeaderSheets[owner]->faction) {
@@ -419,7 +419,7 @@ void season_repairBuildings(unsigned char rank)
       continue;
     }
     for (i = FIRST_BUILDING_UNIT; i < GUnitCount; i++) {
-      if (GUnits[i].unitType == leader && GUnits[i].level < 8
+      if (GUnits[i].owner == leader && GUnits[i].level < 8
           && season_unitInsideTerritory(i, leader)) {
         GUnits[i].level = 8;
         count++;

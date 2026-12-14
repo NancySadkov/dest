@@ -88,7 +88,7 @@ unsigned long stshRead(int file_id, void far *buf, unsigned long count)
       } else {
         chunk = FMXmsHandle + FMEmsHandle - StshPtrs[0];
       }
-      ems_memmove1(mkp(buf), StshPtrs[0] - FMXmsHandle, chunk);
+      ems_read(mkp(buf), StshPtrs[0] - FMXmsHandle, chunk);
       StshPtrs[0] += chunk;
       remaining -= chunk;
       buf = FP_ADVANCE(buf, chunk);
@@ -448,7 +448,7 @@ void fmReadIntoHimem(char *filename, long skip, char useEms, unsigned long limit
       break;
     }
     if (useEms) {
-      ems_memmove2(dst, buf, (unsigned long)n);
+      ems_write(dst, buf, (unsigned long)n);
     } else {
       xms_copyToBlock(dst, buf, (unsigned long)n);
     }

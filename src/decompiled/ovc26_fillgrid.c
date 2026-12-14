@@ -28,14 +28,6 @@
 #define SPR_PATH_EW     0xA0            /* construction drawn for an east/west step */
 #define SPR_PATH_NS     0xA1            /* construction drawn for a north/south step */
 
-/* Entity fields that the agnt_t layout does not name (see ovc14_attact.c). */
-#define ENT_ENGAGED(e)  AGNT_FIELD(e, entity, 1)    /* +0x18: engaged in combat */
-#define ENT_PARTY(e)    AGNT_FIELD(e, entity, 3)    /* +0x1a: owning leader */
-#define ENT_PATH(e)     ((uint8_t far *)&(e)->owner) /* +0x1b: path, 2 bits per step */
-#define ENT_PATHLEN(e)  AGNT_FIELD(e, state, 0)     /* +0x30: number of steps in the path */
-#define ENT_PATHPOS(e)  ((e)->faction)              /* +0x2f: next step of the path */
-#define ENT_ORDERS(e)   AGNT_FIELD(e, flags32, 1)   /* +0x33: order bits */
-
 /* Fill grid cell (gx, gy). */
 #define FILL_CELL(gx, gy) (*((gx) * FILL_SIZE + FillGrid + (gy)))
 
@@ -131,7 +123,7 @@ void ovc26_floodFill(int x, int y, uint8_t ignoreBlocked)
 bool ovc26_planPath(int entityIndex)
 {
   uint8_t far *cell;
-  agnt_t far *e;
+  entity_t far *e;
   unsigned bestDist;
   unsigned dist;
   uint8_t steps;
@@ -147,9 +139,9 @@ bool ovc26_planPath(int entityIndex)
   int gx;
   int gy;
 
-  e = &Entities[entityIndex].base;
+  e = &Entities[entityIndex];
   gindex = e->gindex;
-  if (GameTick - ((entity_t far *)e)->tick < STALE_TICKS) {
+  if (GameTick - e->tick < STALE_TICKS) {
     return 0;
   }
   debugStaleTickCount++;
@@ -190,9 +182,9 @@ bool ovc26_planPath(int entityIndex)
       }
     }
     if (bestDist == 0xFFFF) {
-      ENT_PATHPOS(e) = 0;
-      ENT_PATHLEN(e) = 0;
-      ((entity_t far *)e)->tick = GameTick;
+      e->pathPos = 0;
+      e->pathLen = 0;
+      e->tick = GameTick;
       return 0;
     }
     gx = bestX;
@@ -200,9 +192,9 @@ bool ovc26_planPath(int entityIndex)
   }
 
   if (gx == FILL_CENTRE && gy == FILL_CENTRE) {
-    ENT_PATHPOS(e) = 0;
-    ENT_PATHLEN(e) = 0;
-    ((entity_t far *)e)->tick = GameTick;
+    e->pathPos = 0;
+    e->pathLen = 0;
+    e->tick = GameTick;
     return 0;
   }
 
@@ -225,19 +217,19 @@ bool ovc26_planPath(int entityIndex)
     gy += DirStepY[dir];
   }
   if (!steps) {
-    ENT_PATHPOS(e) = 0;
-    ENT_PATHLEN(e) = 0;
-    ((entity_t far *)e)->tick = GameTick;
+    e->pathPos = 0;
+    e->pathLen = 0;
+    e->tick = GameTick;
     return 0;
   }
 
-  _fmemset(ENT_PATH(e), 0, PATH_MAX / 4);
-  ENT_PATHLEN(e) = steps;
+  _fmemset(e->path, 0, PATH_MAX / 4);
+  e->pathLen = steps;
   bitPos = 0;
   for (i = steps - 1; i >= 0; i--, bitPos++) {
-    ENT_PATH(e)[bitPos >> 2] |= path[i] << ((bitPos & 3) << 1);
+    e->path[bitPos >> 2] |= path[i] << ((bitPos & 3) << 1);
   }
-  ENT_PATHPOS(e) = 0;
+  e->pathPos = 0;
   return 1;
 }
 
@@ -259,21 +251,21 @@ bool ovc26_buildPathStep(int entityIndex, uint8_t far *moved, uint8_t far *dirty
   int y;
   int stepX;
 
-  if (!AgntGs[Entities[entityIndex].base.gindex].ai) {
+  if (!AgntGs[Entities[entityIndex].gindex].ai) {
     return 0;
   }
-  if (AgntGs[Entities[entityIndex].base.gindex].flags & AGF_STATIONARY) {
+  if (AgntGs[Entities[entityIndex].gindex].flags & AGF_STATIONARY) {
     return 0;
   }
-  if (ENT_ENGAGED(&Entities[entityIndex].base) != 0) {
+  if (Entities[entityIndex].engaged != 0) {
     return 0;
   }
-  x = Entities[entityIndex].base.x;
-  y = Entities[entityIndex].base.y;
-  destX = Entities[entityIndex].base.destX;
-  destY = Entities[entityIndex].base.destY;
-  stepX = ovc07_signum(Entities[entityIndex].base.destX - x);
-  stepY = ovc07_signum(Entities[entityIndex].base.destY - y);
+  x = Entities[entityIndex].x;
+  y = Entities[entityIndex].y;
+  destX = Entities[entityIndex].destX;
+  destY = Entities[entityIndex].destY;
+  stepX = ovc07_signum(Entities[entityIndex].destX - x);
+  stepY = ovc07_signum(Entities[entityIndex].destY - y);
   if (stepX != 0 && (GMapFlags[y + 1][x + stepX] & 3) == 0) {
     stepX = 0;
   }
@@ -302,17 +294,17 @@ bool ovc26_buildPathStep(int entityIndex, uint8_t far *moved, uint8_t far *dirty
   placed = 0;
   if (!(BuildingTypes[unitType].flags & BLDF_BLOCKS_PATH)) {
     createConstructionRecordFar(sprite, x + stepX, y + stepY, moved,
-                                ENT_PARTY(&Entities[entityIndex].base));
+                                Entities[entityIndex].party);
     placed = 1;
   }
   if (!placed) {
     return 0;
   }
   attact_initEntity(entityIndex, x + stepX, y + stepY, dirtyRows);
-  Entities[entityIndex].base.targetX = x + stepX;
-  Entities[entityIndex].base.targetY = y + stepY;
-  ENT_ORDERS(&Entities[entityIndex].base) |= 2;
-  ENT_ORDERS(&Entities[entityIndex].base) &= 0xFA;
-  ovc25_sendUnits(ENT_PARTY(&Entities[entityIndex].base), 1, destX, destY);
+  Entities[entityIndex].targetX = x + stepX;
+  Entities[entityIndex].targetY = y + stepY;
+  Entities[entityIndex].orders |= 2;
+  Entities[entityIndex].orders &= 0xFA;
+  ovc25_sendUnits(Entities[entityIndex].party, 1, destX, destY);
   return 1;
 }

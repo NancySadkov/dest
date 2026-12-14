@@ -1,7 +1,7 @@
 /* Prototypes of ovc16_saveui. */
 #ifndef P16_H
 #define P16_H
-unsigned uiReadKey2(void);
+unsigned uiWaitKeyOrMouse(void);
 void saveui_startCrossBlit(void);
 void saveui_drawRowPanel(char far * far *rows, int row, int itemOffset);
 unsigned char saveui_hitTestRow(char far * far *rows, int count, int itemOffset);

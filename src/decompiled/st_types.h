@@ -64,13 +64,18 @@ struct agntG_t { /* generic agent data, which can be shared by several agents */
     word flags2; /* 16-bit flag word: every access is a mask test, e.g. 6a8f:1cf3 TEST word ptr ES:[BX+0x3e],0x40 and 8699:0c44 TEST ...,0x200. */
     word flags3; /* 16-bit flag word: 6a8f:1dba TEST word ptr ES:[BX+0x40],0x100; 8699:0939 TEST ...,0x2000. */
     byte rank; /* rank level compared against agnt_3b1d_1bc1()'s ladder */
-    char shortName[13]; /* Byte array at +0x43.  The original's own symbols place shortName[3] at
-                           195d:271c and shortName[4] at 195d:271d, and code reads it as a small
-                           0..6 code, not as text: 4207:25dd loads es=0x60, offset gindex*0x95 +
-                           0x271c, then `if (al == 0xff) al = 0; switch (al - 1) case 0..5` picks a
-                           width/height pair, and ovc15_sprite uses `shortName[3] * 0x94 + level*4`
-                           as an animation-set index.  So the field is really an animation-set
-                           selector that the original's debug info happened to name shortName. */
+    /* +0x43..+0x4f: the class record.  (The original's debug info names these 13 bytes
+       shortName; they hold codes, not text.) */
+    char level; /* +0x43: the level a new agent of this kind starts with */
+    char levelBonus; /* +0x44: added to the level in battles */
+    char alignment; /* +0x45 */
+    char cls; /* +0x46: class 0..6 (also the animation set and the saving-throw table); -1 = none */
+    char baseAc; /* +0x47: base armour class */
+    uint16_t xpValue; /* +0x48: experience for a kill; times 15, the reward for a building */
+    char unused_4a[3];
+    char strongholdType; /* +0x4d: the unit type of the class's stronghold */
+    char firstBuildingType; /* +0x4e: the first of the class's three building types */
+    char unused_4f;
     byte hitSound; /* Hit/damage sound selector: 6a8f:1c74 compares it with 0, 0x15 and 3 and otherwise calls play_sfx(value,0) when the agent takes damage, with play_sfx values 0x3d/0x3e, 21/71 and 0x14/0x15 for the special cases. */
     uint8_t actSound; /* action sound id; 0xff = use default (4) */
     int8_t yOffset;
@@ -87,44 +92,74 @@ struct spr_t { /* one sprite set (0xb0 bytes), indexed by animation id (anm_t.fr
     struct frm_t far *frames[22]; /* each id's frame chain; stash handles once stored */
 };
 
+/* An agent of the arena (the 3-D view): one fighter, worker, missile or spell effect. */
 struct agnt_t {
-    int16_t x; /* map x (signed: compared with jl/jg, clamped at 0) */
-    int16_t y; /* map y (signed) */
-    uint16_t targetX; /* requested target x (word: +4/+5) */
-    uint16_t targetY; /* requested target y */
-    uint16_t destX; /* destination x, 0 when the target is the current square */
-    uint16_t destY; /* destination y, 0 when the target is the current square */
-    uint8_t target; /* index of another agent record, 0xff = none */
-    uint8_t gindex; /* index of the generic agent record (stride 0x95) */
+    int16_t x; /* arena column (signed: compared with jl/jg, clamped at 0) */
+    int16_t y; /* arena row */
+    signed char dirX; /* +4: the step of its movement, -1, 0 or 1 */
+    signed char dirY; /* +5 */
+    uint16_t actionFrame; /* +6: frame counter of the current action */
+    uint16_t missileX; /* +8: a missile's screen x */
+    uint8_t missileY; /* +0xa: its height above the ground */
+    uint8_t missileLeft; /* +0xb: nonzero = it flies to the left */
+    uint8_t target; /* index of the agent it acts on, 0xff = none */
+    uint8_t attack; /* +0xd: the kind of attack (0..6) the AI chose */
     uint8_t animFrame; /* animation frame cursor, 0xff = none */
-    uint8_t level; /* agent level, compared with per-kind thresholds and used as table[level*4] */
-    uint8_t health; /* hit points, initialised to 100 and per type */
-    uint8_t animVariant;
-    uint8_t frameIndex; /* index into the frame table pointed to by agnt_t+0x13 */
+    uint8_t facing; /* +0xf: 0 or 1 */
+    uint8_t action; /* +0x10: the current action (ACT_*) */
+    uint8_t animVariant; /* nonzero for a flyer */
+    uint8_t frameIndex; /* index into the frame table `frames` points at */
     struct far_t far *frames; /* frame pointer table, indexed by frame id */
-    struct entity_t far *entity; /* far pointer to this agent's entity record */
-    uint16_t owner; /* index of the entity that owns this agent */
-    struct agntG_t far *gdata; /* far pointer to this agent's generic record */
-    uint8_t strength; /* per-agent combat strength, summed per faction by attact_3f0b_28eb */
-    uint8_t strengthMax; /* upper bound applied to strength */
+    struct entity_t far *entity; /* the map unit this agent stands for */
+    uint16_t owner; /* index of that unit in Entities */
+    struct agntG_t far *gdata; /* its kind */
+    uint8_t strength; /* hit points */
+    uint8_t strengthMax;
     uint8_t timer; /* countdown: reset to 5 or 10, decremented per tick */
     uint8_t combatState;
     uint8_t moveState;
-    uint16_t screenX; /* agent screen x, read into CrossBlitX */
-    uint16_t screenY; /* agent screen y, read into CrossBlitY */
-    uint8_t teamCode; /* GUESS: byte between screenY and flags, read only as ==2 in the BothFactions branch of ovc49_isFleeing; no writer exists. Inferred as a team/side code because the only test compares it with 2. Zero assignments; all five live agents read 0. */
+    uint16_t screenX; /* where it is drawn */
+    uint16_t screenY;
+    uint8_t teamCode;
     uint16_t flags; /* bit flags */
     uint8_t visited; /* set while a search pass has already examined this agent */
     uint8_t variant; /* 0/1 selector into a 0x21-stride record table */
-    uint8_t faction; /* compared between records; cells of the same faction are skipped */
-    uint16_t state; /* small state: 0, 0xc or 0xd selected by flags 0x80/0x100 */
-    uint16_t flags32; /* 16-bit flags; bit 0x800 set by the construction switch */
+    uint8_t faction; /* agents of the same faction do not fight */
+    uint8_t state; /* +0x30: 0, or the spell state it is in (asleep, webbed, held, ...) */
+    uint8_t stateFrame; /* +0x31: frame counter of that state */
+    uint8_t mirror; /* +0x32: its spell graphic is drawn mirrored */
+    uint8_t webber; /* +0x33: the agent that webbed this one */
 };
 
+/* A unit on the map: a group of troops of one kind (0x37 bytes).  Up to `level` the layout is
+   that of an arena agent (agnt_t), and the arena code builds its agents from these records. */
 struct entity_t {
-    struct agnt_t base; /* the agent record */
-    uint16_t tick; /* last GameTick this entity was updated (word at 0x34) */
-    byte dir; /* sprite direction, reduced mod 6 */
+    int16_t x; /* map position */
+    int16_t y;
+    uint16_t targetX; /* where the unit is based or was sent */
+    uint16_t targetY;
+    uint16_t destX; /* where it is walking to, 0 when it is there */
+    uint16_t destY;
+    uint8_t target;
+    uint8_t gindex; /* its kind: index into AgntGs */
+    uint8_t troops; /* +0x0e: troops in the unit */
+    uint8_t level; /* +0x0f */
+    long exp; /* +0x10: experience */
+    uint16_t status; /* +0x14: status bits (the modules name the ones they use) */
+    uint16_t flags; /* +0x16 */
+    uint8_t engaged; /* +0x18: shares its square with an enemy */
+    uint8_t mark; /* +0x19: scratch mark of the pass that is visiting the units */
+    uint8_t party; /* +0x1a: the leader it is loyal to, NO_PARTY if none */
+    uint8_t path[20]; /* +0x1b: the steps of its way, two bits each */
+    uint8_t pathPos; /* +0x2f: the next step */
+    uint8_t pathLen; /* +0x30: steps in the path */
+    uint8_t hp; /* +0x31: hit points of the unit's fighter in the arena */
+    uint8_t hpMax; /* +0x32 */
+    uint8_t orders; /* +0x33: order bits (ready, home, ...) */
+    uint16_t tick; /* +0x34: the GameTick of its last update */
+    byte gear; /* +0x36: weapon bonus + 6 * armour bonus, each kept mod 6: a weapon is +0..+3, or
+                  4/5 for the damaged -2/-1; armour is +0..+4, or 5 for -1 (agnt_weaponBonus,
+                  agnt_armorBonus) */
 };
 
 struct anm_t { /* sprite animation definition */
@@ -194,10 +229,10 @@ struct char_sheet_t {
     byte flags5d;
     uint16_t attackCooldown; /* 0x5e: turns before the next "is attacking" warning for this leader: set to 25 by ovc25_attackingNotice/ovc25_intelAttackingNotice, counted down by ovc25_tickCountdown (reset to 10 while flags5d bit 0 is set). */
     long foodStored;
-    uint16_t dirBudgetIn[3]; /* Three input words of the per-turn direction budget.  Written together by the ring-of-protection recompute (5087:132b store from [BP-0x28], 1346 from [BP-0x26], 1361 from [BP-0x24]); upd_updateUnits partitions them into dirBudget. */
-    uint16_t dirBudget[3]; /* Per-turn inner-direction budget.  upd_updateUnits clears 6 bytes here (5087:2a9c) and assigns the three dirBudgetIn words; ovc22_assignBuildBudget then loops over the three entries and, for an entity whose computed value is below the entry index, decrements the entry and sets dir = dir - dir%6 + ovc22_wrapDirection(index), i.e. the inner (6-way) direction. */
-    uint16_t ringBudgetIn[3]; /* Three input words of the per-turn ring budget, written from local_32[1..3] at 5087:1619-1623 (the accumulated per-building-type totals).  upd_updateUnits partitions them into ringBudget. */
-    uint16_t ringBudget[4]; /* Per-turn outer-ring budget.  upd_updateUnits clears 6 bytes and fills the entries from ringBudgetIn; ovc22_assignBuildBudget4 loops over four entries and, when it consumes one, rewrites dir to dir%6 + ovc22_wrapDirection(group+1)*6, i.e. it picks the ring (the dir/6 term) rather than the inner direction. */
+    uint16_t weaponsMade[3]; /* +0, +1 and +2 weapons the leader's buildings make per turn (BuildingTypes[].output by .resource) */
+    uint16_t weaponStock[3]; /* this turn's weapons by bonus, handed out by ovc22_issueWeapon */
+    uint16_t armorMade[3]; /* armour the buildings make per turn, by grade */
+    uint16_t armorStock[4]; /* this turn's armour by bonus (+1..+4), handed out by ovc22_issueArmor */
     long foodStorage;
     uint16_t reserved_82; /* Two-byte scratch: the ring-of-protection recompute stores 0 at 5087:... and the word from [BP-0x38] at 5087:122b (MOV word ptr ES:[BX+0x82],AX).  No instruction reads it and no table points at it. */
     byte popularity;
@@ -232,7 +267,7 @@ typedef struct unit_t unit_t, *Punit_t;
 struct unit_t {
     byte bldType; /* index into BuildingTypes, stride 0x27 */
     byte level; /* level/count; compared < 8 */
-    byte unitType; /* unit/sprite type */
+    byte owner; /* the owning leader (party index: it indexes GLeaderSheets) */
     byte flags; /* bit flags */
     short x; /* map x */
     short y; /* map y */
@@ -329,7 +364,8 @@ struct bldtp_t { /* building type */
     uint8_t production;
     uint8_t output;
     word storage;
-    uint16_t halfWidth; /* word at 0x1e: terrain-scaled span used as x +- halfWidth*2 when drawing */
+    uint8_t upgradeStep; /* +0x1e: added to the type to get its next stage (0 = none) */
+    uint8_t menuHidden; /* +0x1f: nonzero keeps the type out of the building menu */
     word sight;
     byte durability;
     uint8_t resource;
@@ -351,7 +387,7 @@ typedef struct grec_t grec_t, *Pgrec_t;
 struct grec_t {
     word buildTimer; /* Compared with 20000 and reset to 3 (bldrec_placeBuilding). */
     word x; /* Left column of the record's span. */
-    word y; /* Row of the record (compared with GfxRndSeed2). */
+    word y; /* Row of the record (compared with GViewMapY). */
     byte frameCount; /* Upper bound for frame: draw_advanceRecordFrames advances while frame + 1 < frameCount. */
     byte width; /* Span width: x0 <= x <= x0+width-1. */
     byte bldType; /* Building type under construction (index into BuildingTypes). */
@@ -614,33 +650,38 @@ struct VIDEOREC {
 typedef struct brect_t brect_t, *Pbrect_t;
 
 struct brect_t {
-    int16_t x;
-    int16_t y;
-    int16_t w;
-    int16_t h;
+    int16_t x1;         /* left */
+    int16_t y1;         /* top */
+    int16_t x2;         /* right (inclusive) */
+    int16_t y2;         /* bottom (inclusive) */
     uint16_t seg;
 };
 
 typedef uint16_t size_t;
 
-/* Byte / word views of a field inside an agent record.  The original reads odd
-   offsets such as +4/+5 (the halves of targetX) and +0x30/+0x31 (state), which
-   struct member access alone cannot express. */
-#define AGNT_FIELD(rec, field, k) \
-    (*((uint8_t far *)((uint8_t far *)&(rec)->field + (k))))
-#define AGNT_WORD(rec, field, k) \
-    (*((uint16_t far *)((uint8_t far *)&(rec)->field + (k))))
+/* DIGPAK's SNDSTRUC. */
+typedef struct sndstruc {
+  unsigned char far *sound;     /* +0 the samples */
+  unsigned sndlen;              /* +4 their length */
+  int far *isPlaying;           /* +6 the driver keeps this word nonzero while playing */
+  unsigned frequency;           /* +A */
+} sndstruc_t;
 
-/* Byte / word views of a field inside a building-type record (same trick as
-   AGNT_FIELD: the export produced odd offsets that member access cannot say). */
-#define BLD_FIELD(rec, field, k) \
-    (*((uint8_t far *)((uint8_t far *)&(rec)->field + (k))))
-#define BLD_WORD(rec, field, k) \
-    (*((uint16_t far *)((uint8_t far *)&(rec)->field + (k))))
+/* A sound or music buffer as stshInitAudioAssets lays it out: a 13-byte header in front of the
+   data.  For a sample the header holds the SNDSTRUC that is handed to the driver. */
+typedef struct digsnd {
+  unsigned char type;           /* +0 STG_SOUND */
+  sndstruc_t snd;               /* +1 (snd.sndlen is the data length for music too) */
+  unsigned char data[1];        /* +D the samples / the XMIDI file */
+} digsnd_t;
 
-/* Byte / word views of a field inside a game-record entry (same trick as
-   AGNT_FIELD: the export produced odd offsets that member access cannot say). */
-#define GREC_FIELD(rec, field, k) \
-    (*((uint8_t *)((uint8_t *)&(rec)->field + (k))))
-#define GREC_WORD(rec, field, k) \
-    (*((uint16_t *)((uint8_t *)&(rec)->field + (k))))
+#define DIGSND_HEADER   13      /* sizeof(digsnd_t) without the data */
+
+/* Type 4 resource: a 0x14-byte header whose long at +0xc is the data size. */
+typedef struct stgx {
+  unsigned char type;           /* +0 4 */
+  unsigned char hdr[11];
+  long sz;                      /* +C */
+  unsigned char hdr2[4];
+  unsigned char data[1];        /* +14 */
+} stgx_t;

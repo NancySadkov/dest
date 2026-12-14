@@ -10,7 +10,7 @@ char far *agntCopyNthField(unsigned char index, char far *dst, char far *src);
 char far *agntGetWeaponName(char far *dst, unsigned char type, unsigned char bonus,
                             unsigned char variant, agnt_t far *agnt);
 char far *stats_armorName(char far *dst, unsigned char type, char ac, char bonus);
-char stats_armorClass(agnt_t far *unit);
+char stats_armorClass(entity_t far *unit);
 char far *stats_formatThousands(char far *text, long value);
 void drawAgntStats(agnt_t far *agnt, unsigned char far *palette);
 char far *stats_readyStatusText(unsigned char agntIndex, char far *text);

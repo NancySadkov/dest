@@ -957,7 +957,7 @@ Three supporting defects had to be fixed with it:
   from the disassembly (fmFreeAudio, the zero check, HeapReady ? heapMalloc : farmalloc, fmMallocRecover,
   retry while the result is 0).
 
-* **`Lbm_nwpanel1`'s segment half came from a stack local.**  In `init_assets2` both writers did
+* **`Lbm_nwpanel1`'s segment half came from a stack local.**  In `init_remainingAssets` both writers did
   `Lbm_nwpanel1.ofs = <call>; Lbm_nwpanel1.seg = <uninitialised local>;`.  `stshWrite` and
   `stshAllocStub` both return a far pointer in DX:AX, so the segment must come from DX.  The grab branch
   now does `asm { mov tmpSeg,dx };` and the stub branch calls the prototyped `stshAllocStub()` (whose

@@ -3,7 +3,7 @@
  * original: 36ce:0000 - 36ce:33e1 (20 functions)
  *
  * The map view (BlitRects[0]) shows nine rows of map cells receding from the cursor
- * (GfxRndSeed, GfxRndSeed2); row r of the view is map row GfxRndSeed2 - r and its squares are
+ * (GViewMapX, GViewMapY); row r of the view is map row GViewMapY - r and its squares are
  * mapSquare*[rowMapSquareFirst[r] .. rowMapSquareEnd[r]).  The band view (BlitRects[3]) shows
  * the three nearest rows larger, with the band arrays Square*.  Every square is drawn as two
  * shaded triangles between its four corners; buildings are drawn on top of their squares.
@@ -25,25 +25,24 @@
 #define BAND_RIGHT      308
 
 /* The cursor position, compared signed throughout this module. */
-#define CURSOR_X        ((int)GfxRndSeed)
-#define CURSOR_Y        ((int)GfxRndSeed2)
+#define CURSOR_X        ((int)GViewMapX)
+#define CURSOR_Y        ((int)GViewMapY)
 
-/* Screen corners of the squares.  The far edge of a square runs from LeftX to RightX at the
-   row's far y; the near edge from the arrays named TopY / BottomY (both really x) at the
-   row's near y (ScreenOriginX / RowScreenX, really a y). */
-#define MAP_FAR_LX(sq)  ((int)mapSquareLeftX[sq])
-#define MAP_FAR_RX(sq)  ((int)mapSquareRightX[sq])
-#define MAP_NEAR_LX(sq) ((int)mapSquareTopY[sq])
-#define MAP_NEAR_RX(sq) ((int)mapSquareBottomY[sq])
-#define MAP_FAR_Y(row)  ((int)ScreenOriginY[row])
-#define MAP_NEAR_Y(row) ((int)ScreenOriginX[row])
+/* Screen corners of the squares.  The far edge of a square runs from FarLeftX to FarRightX at
+   the row's far y, the near edge from NearLeftX to NearRightX at the row's near y. */
+#define MAP_FAR_LX(sq)  ((int)mapSquareFarLeftX[sq])
+#define MAP_FAR_RX(sq)  ((int)mapSquareFarRightX[sq])
+#define MAP_NEAR_LX(sq) ((int)mapSquareNearLeftX[sq])
+#define MAP_NEAR_RX(sq) ((int)mapSquareNearRightX[sq])
+#define MAP_FAR_Y(row)  ((int)mapRowFarY[row])
+#define MAP_NEAR_Y(row) ((int)mapRowNearY[row])
 
-#define BAND_FAR_LX(sq)  ((int)SquareLeftX[sq])
-#define BAND_FAR_RX(sq)  ((int)SquareRightX[sq])
-#define BAND_NEAR_LX(sq) ((int)SquareTopY[sq])
-#define BAND_NEAR_RX(sq) ((int)SquareBottomY[sq])
-#define BAND_FAR_Y(row)  ((int)RowScreenY[row])
-#define BAND_NEAR_Y(row) ((int)RowScreenX[row])
+#define BAND_FAR_LX(sq)  ((int)bandSquareFarLeftX[sq])
+#define BAND_FAR_RX(sq)  ((int)bandSquareFarRightX[sq])
+#define BAND_NEAR_LX(sq) ((int)bandSquareNearLeftX[sq])
+#define BAND_NEAR_RX(sq) ((int)bandSquareNearRightX[sq])
+#define BAND_FAR_Y(row)  ((int)bandRowFarY[row])
+#define BAND_NEAR_Y(row) ((int)bandRowNearY[row])
 
 /* Building graphics, [bldType][side] (side 0..2; the season for seasonal buildings). */
 #define BLD_GFX         ((void far * (far *)[3])BldGfxNormal)
@@ -184,7 +183,7 @@ void constr_redrawMap(void)
 /* Copy the staged rectangle `br` (its seg holds the staging buffer) to the screen. */
 void blitRect(brect_t far *br)
 {
-  blitRaw(br->x, br->y, br->w, br->h, br->seg, 0xA000);
+  blitRaw(br->x1, br->y1, br->x2, br->y2, br->seg, 0xA000);
 }
 
 
@@ -198,7 +197,7 @@ void constr_blitRawToScreen(brect_t far *rect)
   stageSeg = rect->seg;
   rect->seg = 0xA000;
   miceRestoreArea(rect);
-  blitRaw(rect->x, rect->y, rect->w, rect->h, 0xA000, stageSeg);
+  blitRaw(rect->x1, rect->y1, rect->x2, rect->y2, 0xA000, stageSeg);
   miceBlitRect(rect);
   rect->seg = stageSeg;
 }
@@ -244,7 +243,7 @@ void constr_redrawBattleView(void)
 unsigned char constr_shadeTriangle(unsigned char a, unsigned char b, unsigned char c,
                               unsigned char flags, unsigned char half)
 {
-  return (flags & half) ? COL_WATER : driver_compute1(a, b, c);
+  return (flags & half) ? COL_WATER : driver_terrainShadeSloped(a, b, c);
 }
 
 
@@ -254,7 +253,7 @@ unsigned char constr_shadeTriangle(unsigned char a, unsigned char b, unsigned ch
 unsigned char constr_shadeFrontTriangle(unsigned char a, unsigned char b, unsigned char c,
                               unsigned char flags, unsigned char half)
 {
-  return (flags & half) ? COL_WATER : driver_compute2(a, b, c);
+  return (flags & half) ? COL_WATER : driver_terrainShadeFlat(a, b, c);
 }
 
 
@@ -319,7 +318,7 @@ void constr_drawFrontRow(brect_t far *clip)
     if (BuildingTypes[bldType].flags & 2) {
       blit_gradientV(BLD_GFX[bldType][1], MAP_FAR_LX(sq), bandOrigin[0] - heightL, 16, 99, 16,
                      clip);
-      ovc15_fillGridColumn(mapSquareLeftX[sq] - VIEW_LEFT);
+      ovc15_fillGridColumn(mapSquareFarLeftX[sq] - VIEW_LEFT);
     }
   }
 }
@@ -605,14 +604,14 @@ void constr_drawMapView(void)
   TextBlitX = 0xB6;
   TextBlitY = 10;
   if (!GameRunning) {
-    blitText(stsprintf(text, "(%d, %d)", alignUp4(GfxRndSeed), GfxRndSeed2),
+    blitText(stsprintf(text, "(%d, %d)", alignUp4(GViewMapX), GViewMapY),
              *(font_t far * far *)&Font02, 0x13F, 0xE0);
   }
   TextBlitDstSeg = savedSeg;
   agnt_freeAudioCuts();
   GGameState = 0x27;
   if (DebugVerbose) {
-    printf("x:%d y:%d  %x %x %x %x   %x %x %x %x    \r", GfxRndSeed, GfxRndSeed2,
+    printf("x:%d y:%d  %x %x %x %x   %x %x %x %x    \r", GViewMapX, GViewMapY,
            (unsigned)GMapFlags[CURSOR_Y][CURSOR_X - 2] >> 4 & 0xF,
            (unsigned)GMapFlags[CURSOR_Y][CURSOR_X - 1] >> 4 & 0xF,
            (unsigned)GMapFlags[CURSOR_Y][CURSOR_X] >> 4 & 0xF,
@@ -966,11 +965,11 @@ unsigned char constr_placementQuality(int x, int y)
   cellTL = GMapCells[y][x];
   cellTR = GMapCells[y][x + 1];
   if (flags & MAPF_DIAGONAL) {
-    shadeA = driver_compute2(cellTL, cellTR, cellBL);
-    shadeB = driver_compute2(cellBL, cellBR, cellTR);
+    shadeA = driver_terrainShadeFlat(cellTL, cellTR, cellBL);
+    shadeB = driver_terrainShadeFlat(cellBL, cellBR, cellTR);
   } else {
-    shadeA = driver_compute2(cellTL, cellTR, cellBR);
-    shadeB = driver_compute2(cellBL, cellBR, cellTL);
+    shadeA = driver_terrainShadeFlat(cellTL, cellTR, cellBR);
+    shadeB = driver_terrainShadeFlat(cellBL, cellBR, cellTL);
   }
   if (shadeA >= 0xFA || shadeB >= 0xFA) {
     return 4;

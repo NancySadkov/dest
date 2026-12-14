@@ -29,9 +29,6 @@
 #define SCREEN_TO_ROW(y)    (((y) - 9) / 3 + MapOriginY)
 #define SCREEN_TO_COL(x)    ((MapOriginX + (((unsigned)(x) - WIN_LEFT) >> 1) + 2) & 0xFFFC)
 
-/* GUnitDescriptions holds four 7-entry tables of class names. */
-#define CLASS_PLURAL        7           /* "fighters", "mages", ... */
-#define CLASS_NOUN          21          /* "fighter", "mage", ... */
 
 /* Orders picked in the region command (keyprocessor_handleCursorKeys / mouse buttons). */
 #define ORDER_NONE          0
@@ -40,7 +37,7 @@
 #define ORDER_READY         3           /* R */
 #define ORDER_HOME          4           /* H */
 
-#define ORDERS_READY        0x01        /* ENT_ORDERS bits */
+#define ORDERS_READY        0x01        /* entity_t.orders bits */
 #define ORDERS_HOME         0x02
 #define ORDERS_MASK         0x07
 
@@ -71,10 +68,6 @@
 #define KEY_PGDN            0x5100
 #define KEY_PAD3            0x5133
 
-/* Entity fields that the agnt_t layout does not name. */
-#define ENT_PARTY(e)        AGNT_FIELD(e, entity, 3)    /* +0x1a: owning leader */
-#define ENT_ORDERS(e)       AGNT_FIELD(e, flags32, 1)   /* +0x33: ORDERS_* bits */
-
 
 /* 6616:0000 */
 
@@ -99,7 +92,7 @@ int unit_sightRadius(int unit)
     radius <<= 1;
     break;
   }
-  owner = GUnits[unit].unitType;
+  owner = GUnits[unit].owner;
   if (owner != NO_OWNER && (GLeaderSheets[owner]->flags5d & LEADER_FLAG_SIGHT)) {
     radius += 5;
   }
@@ -135,7 +128,7 @@ void unit_markVisibility(void)
   mapDirty = 0;
   driver_clearMapFlagsRect((uint32_t)GMapFlags, 0, 0, MAP_W - 1, MAP_H - 1, ~MAPF_VISIBLE);
   for (i = 0; i < EntityCount; i++) {
-    gindex = Entities[i].base.gindex;
+    gindex = Entities[i].gindex;
     if (!AgntGs[gindex].ai) {
       if (gindex == 3) {
         radius = 15;
@@ -144,8 +137,8 @@ void unit_markVisibility(void)
       } else {
         radius = 5;
       }
-      x = Entities[i].base.x;
-      y = Entities[i].base.y;
+      x = Entities[i].x;
+      y = Entities[i].y;
       left = alignUp4(x - radius * 2) - 2;
       right = alignUp4(x + radius * 2) + 1;
       if (left < 0) {
@@ -167,7 +160,7 @@ void unit_markVisibility(void)
   }
   for (i = FIRST_BUILDING; i < GUnitCount; i++) {
     if (BuildingTypes[GUnits[i].bldType].sight != 0) {
-      owner = GUnits[i].unitType;
+      owner = GUnits[i].owner;
       if (owner != NO_OWNER && !GLeaderSheets[owner]->faction) {
         radius = unit_sightRadius(i);
         x = GUnits[i].x;
@@ -369,8 +362,8 @@ void unit_defineRegionCommand(unsigned char slot)
   /* First corner. */
   prevMouseX = mouseX;
   prevMouseY = mouseY;
-  cursorX = (GfxRndSeed - MapOriginX) * 2 + WIN_LEFT - 5;
-  cursorY = (GfxRndSeed2 - MapOriginY) * 3 + WIN_TOP - 1 + 2;
+  cursorX = (GViewMapX - MapOriginX) * 2 + WIN_LEFT - 5;
+  cursorY = (GViewMapY - MapOriginY) * 3 + WIN_TOP - 1 + 2;
   prevCursorX = -1;
   prevCursorY = -1;
   order = ORDER_NONE;
@@ -465,9 +458,9 @@ void unit_defineRegionCommand(unsigned char slot)
       }
       count = 0;
       for (i = 0; i < EntityCount; i++) {
-        if (ENT_PARTY(&Entities[i].base) == party &&
-            (unsigned)Entities[i].base.x >= x0 && (unsigned)Entities[i].base.x <= x1 &&
-            (unsigned)Entities[i].base.y >= y0 && (unsigned)Entities[i].base.y <= y1) {
+        if (Entities[i].party == party &&
+            (unsigned)Entities[i].x >= x0 && (unsigned)Entities[i].x <= x1 &&
+            (unsigned)Entities[i].y >= y0 && (unsigned)Entities[i].y <= y1) {
           count++;
         }
       }
@@ -517,13 +510,13 @@ void unit_defineRegionCommand(unsigned char slot)
   _fmemset(dirtyRows, 0, PARTY_SLOTS);
   count = 0;
   for (i = 0; i < EntityCount; i++) {
-    if (ENT_PARTY(&Entities[i].base) == party &&
-        (unsigned)Entities[i].base.x >= x0 && (unsigned)Entities[i].base.x <= x1 &&
-        (unsigned)Entities[i].base.y >= y0 && (unsigned)Entities[i].base.y <= y1) {
+    if (Entities[i].party == party &&
+        (unsigned)Entities[i].x >= x0 && (unsigned)Entities[i].x <= x1 &&
+        (unsigned)Entities[i].y >= y0 && (unsigned)Entities[i].y <= y1) {
       if (order >= ORDER_UNASSIGN) {
         unit_setEntityOrders(order, i, dirtyRows);
       } else {
-        unit_setSquareTriangle(slot, Entities[i].base.x, Entities[i].base.y);
+        unit_setSquareTriangle(slot, Entities[i].x, Entities[i].y);
       }
       count++;
     }
@@ -586,8 +579,8 @@ void unit_setSquareTriangle(unsigned char slot, register int x, int y)
   if (SquareRecCount <= i) {
     memcpy(&rec, &DefaultSquareRec, sizeof(rec));
   }
-  rec.x = GfxRndSeed;
-  rec.y = GfxRndSeed2;
+  rec.x = GViewMapX;
+  rec.y = GViewMapY;
   rec.cursorX[slot] = CurSquareRec.cursorX[slot];
   rec.cursorY[slot] = CurSquareRec.cursorY[slot];
   if (SquareRecCount <= i) {
@@ -625,18 +618,18 @@ void unit_setEntityOrders(unsigned char order, int index, unsigned char far *dir
   int x;
   int y;
 
-  ENT_ORDERS(&Entities[index].base) &= ~ORDERS_MASK;
+  Entities[index].orders &= ~ORDERS_MASK;
   if (order == ORDER_UNASSIGN) {
   } else if (order == ORDER_READY) {
-    ENT_ORDERS(&Entities[index].base) |= ORDERS_READY;
+    Entities[index].orders |= ORDERS_READY;
     attact_initEntity(index, 0, 0, dirtyRows);
   } else if (order == ORDER_HOME) {
-    ENT_ORDERS(&Entities[index].base) |= ORDERS_HOME;
-    x = Entities[index].base.x;
-    y = Entities[index].base.y;
-    Entities[index].base.targetX = x;
-    Entities[index].base.targetY = y;
-    ENT_ORDERS(&Entities[index].base) &= ~(ORDERS_READY | 0x04);
+    Entities[index].orders |= ORDERS_HOME;
+    x = Entities[index].x;
+    y = Entities[index].y;
+    Entities[index].targetX = x;
+    Entities[index].targetY = y;
+    Entities[index].orders &= ~(ORDERS_READY | 0x04);
     attact_initEntity(index, 0, 0, dirtyRows);
   }
 }

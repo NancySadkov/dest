@@ -33,16 +33,10 @@
 #define STRANGE_LIST(i)  ((unsigned char far *)GStrangeTable[i])
 #define STRANGE_LABEL(i) (GStrangeTable[LABELS_FIRST + (i)])
 
-/* An entity's owning leader (+0x1a). */
-#define ENT_PARTY(e) AGNT_FIELD(&(e)->base, entity, 3)
-
-/* The byte at bldtp_t+0x1f, the high half of halfWidth: nonzero keeps the type out of the
-   build menu. */
-#define BLD_MENU_HIDDEN(t) AGNT_FIELD(&BuildingTypes[t], halfWidth, 1)
 
 /* bldtp_t.type is a mask of the sides that may build the type; a class's side number is
-   kept in agntG_t.shortName[3]. */
-#define CLASS_SIDE(g) (AgntGs[g].shortName[3])
+   kept in agntG_t.cls. */
+#define CLASS_SIDE(g) (AgntGs[g].cls)
 
 
 /* 676c:0000 */
@@ -62,7 +56,7 @@ unsigned char bldng_getClass(unsigned char party)
 /* May leader `party` build type `type`?  Either always, or once one of its units has reached
    the required level, or (REQ_BY_TITLE) once the player's leader holds the required title;
    hospitals are further limited in number and need a title above their count. */
-unsigned char bldng_textArena(unsigned char type, unsigned char party)
+unsigned char bldng_requirementMet(unsigned char type, unsigned char party)
 {
   unsigned char required;
   unsigned char leader;
@@ -102,7 +96,7 @@ unsigned char bldng_textArena(unsigned char type, unsigned char party)
     return 0;
   }
   for (i = 0; i < EntityCount; i++) {
-    if (ENT_PARTY(&Entities[i]) == party && Entities[i].base.level >= required) {
+    if (Entities[i].party == party && Entities[i].level >= required) {
       return 1;
     }
   }
@@ -126,24 +120,24 @@ void bldng_buildMenuEntries(int far *selectors, char far * far *labels, int coun
   int j;
 
   for (i = 0; i < count - 1; i++) {
-    cost = BuildingTypes[bldng_strangeChar(selectors[i])].cost;
+    cost = BuildingTypes[bldng_firstTypeOfList(selectors[i])].cost;
     for (j = i + 1; j < count; j++) {
-      if (BuildingTypes[bldng_strangeChar(selectors[j])].cost < cost) {
+      if (BuildingTypes[bldng_firstTypeOfList(selectors[j])].cost < cost) {
         swapSelector = selectors[j];
         selectors[j] = selectors[i];
         selectors[i] = swapSelector;
         swapLabel = labels[j];
         labels[j] = labels[i];
         labels[i] = swapLabel;
-        cost = BuildingTypes[bldng_strangeChar(selectors[i])].cost;
+        cost = BuildingTypes[bldng_firstTypeOfList(selectors[i])].cost;
       }
     }
   }
   for (i = 0; i < count; i++) {
-    cost = BuildingTypes[bldng_strangeChar(selectors[i])].cost;
+    cost = BuildingTypes[bldng_firstTypeOfList(selectors[i])].cost;
     label = labels[i];
     if ((long)cost <= ovc45_availableGold(party)
-        && bldng_textArena(bldng_strangeChar(selectors[i]), party)) {
+        && bldng_requirementMet(bldng_firstTypeOfList(selectors[i]), party)) {
       *label = MENU_ENABLED;
     } else {
       *label = MENU_DISABLED;
@@ -160,7 +154,7 @@ unsigned char bldng_typeAllowedFor(int selector, unsigned char party)
   unsigned char type;
   unsigned char leader;
 
-  type = bldng_strangeChar(selector);
+  type = bldng_firstTypeOfList(selector);
   if (BuildingTypes[type].unitType == UNIT_LEADER) {
     leader = manage_findFirstLeader();
     if (leader == party) {
@@ -192,8 +186,8 @@ void bldng_selectBuildingType(unsigned char party)
   labels[count] = STRANGE_LABEL(selectors[count]);
   count++;
   for (selector = SELECTOR_FIRST; selector < SELECTOR_END; selector++) {
-    if ((BuildingTypes[bldng_strangeChar(selector)].type & sideMask)
-        && !BLD_MENU_HIDDEN(bldng_strangeChar(selector))
+    if ((BuildingTypes[bldng_firstTypeOfList(selector)].type & sideMask)
+        && !BuildingTypes[bldng_firstTypeOfList(selector)].menuHidden
         && bldng_typeAllowedFor(selector, party)) {
       selectors[count] = selector;
       labels[count] = STRANGE_LABEL(selector);
@@ -203,7 +197,7 @@ void bldng_selectBuildingType(unsigned char party)
   bldng_buildMenuEntries(selectors, labels, count, party);
   choice = ui_chooseFromList(labels, count,
              stsprintf(prompt, "Building is now %s.  Select type of building.",
-                       BuildingTypes[bldng_strangeChar(GLeaderSheets[party]->buildType[0])].name));
+                       BuildingTypes[bldng_firstTypeOfList(GLeaderSheets[party]->buildType[0])].name));
   if (choice != 0) {
     GLeaderSheets[party]->buildType[0] = selectors[choice - 1];
   }
@@ -213,7 +207,7 @@ void bldng_selectBuildingType(unsigned char party)
 /* 676c:05ac */
 
 /* The first building type of list `list`. */
-unsigned char bldng_strangeChar(unsigned char list)
+unsigned char bldng_firstTypeOfList(unsigned char list)
 {
   return STRANGE_LIST(list)[1];
 }
@@ -222,7 +216,7 @@ unsigned char bldng_strangeChar(unsigned char list)
 /* 676c:05c3 */
 
 /* A random building type of list `list`. */
-unsigned char bldng_randomStrangeChar(unsigned char list)
+unsigned char bldng_randomTypeOfList(unsigned char list)
 {
   return STRANGE_LIST(list)[(unsigned char)randBelow(STRANGE_LIST(list)[0]) + 1];
 }

@@ -25,7 +25,7 @@
 #define STORE_CUT(lbm, x0, y0, x1, y1) \
   stshStoreFile(stshRleCut(PIXELS(lbm), x0, y0, x1, y1))
 #define STORE_SPRITE(lbm, x0, y0, x1, y1, ox, oy) \
-  stshStoreFile(stshRleType2(PIXELS(lbm), x0, y0, x1, y1, ox, oy))
+  stshStoreFile(stshRleCutHotspot(PIXELS(lbm), x0, y0, x1, y1, ox, oy))
 
 /* Store the 256-colour palette of an LBM. */
 #define STORE_PALETTE(lbm)  stshWrite((lbm)->cmap, 0x300)
@@ -77,7 +77,7 @@ void stshInitTxtFiles(char grab)
 
 /* 81b9:0086 */
 
-void init_assets2(char grab)
+void init_remainingAssets(char grab)
 {
   font_t far *font;
   stg_tmp_t far *lbm;

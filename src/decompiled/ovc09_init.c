@@ -622,7 +622,7 @@ void init_initGUnits(void)
   for (i = 0; i < FIRST_FREE_UNIT; i++) {
     GUnits[i].bldType = i;
     GUnits[i].level = 0xFF;
-    GUnits[i].unitType = 0xFF;
+    GUnits[i].owner = 0xFF;
   }
 }
 
@@ -650,46 +650,48 @@ void init_buffers(void)
 /* 3381:17e8 */
 
 /* Lay out the screen squares of the map view (nine perspective rows, mapSquare*) and of the
-   three-row band view (Square*).  Row r is scale[r] wide and scale[r + 1] high; each row is
-   walked out from the centre column in both directions until it leaves the view. */
+   three-row band view (bandSquare*).  A square is a trapezium: its far edge is scale[r] * 3 wide
+   (farW) and its near edge scale[r + 1] * 3 (nearW); the tables keep the x of both ends of both
+   edges, and mapRowFarY / mapRowNearY the y of the two edges of a row.  Each row is walked out
+   from the centre column in both directions until it leaves the view. */
 void init_computeMaxSquares(void)
 {
-  int width;
-  int height;
-  int leftX;
-  int upLeftX;
-  int upTopY;
+  int farW;
+  int nearW;
+  int farX;
+  int farXBack;
+  int nearXBack;
   int colMin;
   char row;
-  int halfH;
-  int halfW;
+  int nearHalf;
+  int farHalf;
   unsigned char scale[10] = { 0x10, 0x0C, 0x06, 0x04, 0x02, 0x01, 0x01, 0x01, 0x01, 0x01 };
-  int topY;
+  int nearX;
   int col;
 
   GMaxSquare = 0;
   for (row = 8; row >= 0; row--) {
     rowMapSquareFirst[row] = GMaxSquare;
-    width = scale[row] * 48 / 16;
-    height = scale[row + 1] * 48 / 16;
-    ScreenOriginX[row] = bandOrigin[row + 1] + scale[row + 1] * 56 / 16;
-    ScreenOriginY[row] = bandOrigin[row] + scale[row] * 56 / 16;
-    halfW = scale[row] * 39 / 16;
-    halfH = scale[row + 1] * 39 / 16;
+    farW = scale[row] * 48 / 16;
+    nearW = scale[row + 1] * 48 / 16;
+    mapRowNearY[row] = bandOrigin[row + 1] + scale[row + 1] * 56 / 16;
+    mapRowFarY[row] = bandOrigin[row] + scale[row] * 56 / 16;
+    farHalf = scale[row] * 39 / 16;
+    nearHalf = scale[row + 1] * 39 / 16;
 
-    upLeftX = 0x75 - halfW;
-    upTopY = 0x75 - halfH;
-    for (colMin = 0; -height + upTopY + halfH + height >= 12; colMin--) {
-      upLeftX -= width;
-      upTopY -= height;
+    farXBack = 0x75 - farHalf;
+    nearXBack = 0x75 - nearHalf;
+    for (colMin = 0; -nearW + nearXBack + nearHalf + nearW >= 12; colMin--) {
+      farXBack -= farW;
+      nearXBack -= nearW;
     }
     RowColumnMin[row] = colMin;
 
-    leftX = 0x75 - halfW;
-    topY = 0x75 - halfH;
-    for (col = 0; height + topY + halfH <= 0xDE; col++) {
-      leftX += width;
-      topY += height;
+    farX = 0x75 - farHalf;
+    nearX = 0x75 - nearHalf;
+    for (col = 0; nearW + nearX + nearHalf <= 0xDE; col++) {
+      farX += farW;
+      nearX += nearW;
     }
     RowColumnMax[row] = col;
 
@@ -698,10 +700,10 @@ void init_computeMaxSquares(void)
         if (GMaxSquare >= MAX_MAP_SQUARES) {
           stExit(7);
         }
-        mapSquareTopY[GMaxSquare] = upTopY + halfH;
-        mapSquareBottomY[GMaxSquare] = mapSquareTopY[GMaxSquare] + height;
-        mapSquareLeftX[GMaxSquare] = upLeftX + halfW;
-        mapSquareRightX[GMaxSquare] = mapSquareLeftX[GMaxSquare] + width;
+        mapSquareNearLeftX[GMaxSquare] = nearXBack + nearHalf;
+        mapSquareNearRightX[GMaxSquare] = mapSquareNearLeftX[GMaxSquare] + nearW;
+        mapSquareFarLeftX[GMaxSquare] = farXBack + farHalf;
+        mapSquareFarRightX[GMaxSquare] = mapSquareFarLeftX[GMaxSquare] + farW;
         mapSquareColumn[GMaxSquare] = colMin;
         if (colMin < -1) {
           mapSquareSide[GMaxSquare] = 0;
@@ -709,18 +711,18 @@ void init_computeMaxSquares(void)
           mapSquareSide[GMaxSquare] = 1;
         }
         GMaxSquare++;
-        upLeftX += width;
-        upTopY += height;
+        farXBack += farW;
+        nearXBack += nearW;
         colMin++;
       }
       if (col >= 0) {
         if (GMaxSquare >= MAX_MAP_SQUARES) {
           stExit(7);
         }
-        mapSquareTopY[GMaxSquare] = topY + halfH;
-        mapSquareBottomY[GMaxSquare] = mapSquareTopY[GMaxSquare] + height;
-        mapSquareLeftX[GMaxSquare] = leftX + halfW;
-        mapSquareRightX[GMaxSquare] = mapSquareLeftX[GMaxSquare] + width;
+        mapSquareNearLeftX[GMaxSquare] = nearX + nearHalf;
+        mapSquareNearRightX[GMaxSquare] = mapSquareNearLeftX[GMaxSquare] + nearW;
+        mapSquareFarLeftX[GMaxSquare] = farX + farHalf;
+        mapSquareFarRightX[GMaxSquare] = mapSquareFarLeftX[GMaxSquare] + farW;
         mapSquareColumn[GMaxSquare] = col;
         if (col > 0) {
           mapSquareSide[GMaxSquare] = 2;
@@ -728,8 +730,8 @@ void init_computeMaxSquares(void)
           mapSquareSide[GMaxSquare] = 1;
         }
         GMaxSquare++;
-        leftX -= width;
-        topY -= height;
+        farX -= farW;
+        nearX -= nearW;
         col--;
       }
     }
@@ -743,27 +745,27 @@ void init_computeMaxSquares(void)
   GSMaxSquare = 0;
   for (row = 2; row >= 0; row--) {
     rowBandSquareFirst[row] = GSMaxSquare;
-    width = scale[row] * 48 / 48;
-    height = scale[row + 1] * 48 / 48;
-    RowScreenX[row] = rowBandOrigin[row + 1] + scale[row + 1] * 60 / 48;
-    RowScreenY[row] = rowBandOrigin[row] + scale[row] * 60 / 48;
-    halfW = scale[row] * 39 / 48;
-    halfH = scale[row + 1] * 39 / 48;
+    farW = scale[row] * 48 / 48;
+    nearW = scale[row + 1] * 48 / 48;
+    bandRowNearY[row] = rowBandOrigin[row + 1] + scale[row + 1] * 60 / 48;
+    bandRowFarY[row] = rowBandOrigin[row] + scale[row] * 60 / 48;
+    farHalf = scale[row] * 39 / 48;
+    nearHalf = scale[row + 1] * 39 / 48;
 
-    leftX = 0x111 - halfW;
-    topY = 0x111 - halfH;
-    for (col = 0; -height + topY + halfH + height >= 0xEF; col--) {
-      leftX -= width;
-      topY -= height;
+    farX = 0x111 - farHalf;
+    nearX = 0x111 - nearHalf;
+    for (col = 0; -nearW + nearX + nearHalf + nearW >= 0xEF; col--) {
+      farX -= farW;
+      nearX -= nearW;
     }
     for (; col <= -1; col++) {
       if (GSMaxSquare >= MAX_BAND_SQUARES) {
         stExit(8);
       }
-      SquareTopY[GSMaxSquare] = topY + halfH;
-      SquareBottomY[GSMaxSquare] = SquareTopY[GSMaxSquare] + height;
-      SquareLeftX[GSMaxSquare] = leftX + halfW;
-      SquareRightX[GSMaxSquare] = SquareLeftX[GSMaxSquare] + width;
+      bandSquareNearLeftX[GSMaxSquare] = nearX + nearHalf;
+      bandSquareNearRightX[GSMaxSquare] = bandSquareNearLeftX[GSMaxSquare] + nearW;
+      bandSquareFarLeftX[GSMaxSquare] = farX + farHalf;
+      bandSquareFarRightX[GSMaxSquare] = bandSquareFarLeftX[GSMaxSquare] + farW;
       squareColumn[GSMaxSquare] = col;
       if (col < -1) {
         squareSide[GSMaxSquare] = 0;
@@ -771,24 +773,24 @@ void init_computeMaxSquares(void)
         squareSide[GSMaxSquare] = 1;
       }
       GSMaxSquare++;
-      leftX += width;
-      topY += height;
+      farX += farW;
+      nearX += nearW;
     }
 
-    leftX = 0x111 - halfW;
-    topY = 0x111 - halfH;
-    for (col = 0; height + topY + halfH <= 0x134; col++) {
-      leftX += width;
-      topY += height;
+    farX = 0x111 - farHalf;
+    nearX = 0x111 - nearHalf;
+    for (col = 0; nearW + nearX + nearHalf <= 0x134; col++) {
+      farX += farW;
+      nearX += nearW;
     }
     for (; col >= 0; col--) {
       if (GSMaxSquare >= MAX_BAND_SQUARES) {
         stExit(8);
       }
-      SquareTopY[GSMaxSquare] = topY + halfH;
-      SquareBottomY[GSMaxSquare] = SquareTopY[GSMaxSquare] + height;
-      SquareLeftX[GSMaxSquare] = leftX + halfW;
-      SquareRightX[GSMaxSquare] = SquareLeftX[GSMaxSquare] + width;
+      bandSquareNearLeftX[GSMaxSquare] = nearX + nearHalf;
+      bandSquareNearRightX[GSMaxSquare] = bandSquareNearLeftX[GSMaxSquare] + nearW;
+      bandSquareFarLeftX[GSMaxSquare] = farX + farHalf;
+      bandSquareFarRightX[GSMaxSquare] = bandSquareFarLeftX[GSMaxSquare] + farW;
       squareColumn[GSMaxSquare] = col;
       if (col > 0) {
         squareSide[GSMaxSquare] = 2;
@@ -796,8 +798,8 @@ void init_computeMaxSquares(void)
         squareSide[GSMaxSquare] = 1;
       }
       GSMaxSquare++;
-      leftX -= width;
-      topY -= height;
+      farX -= farW;
+      nearX -= nearW;
     }
     rowBandSquareEnd[row] = GSMaxSquare;
   }
@@ -905,19 +907,17 @@ void init_resetGameState(void)
   clearSquareRecords();
   clearEntities();
   ovc24_markEngagedEntities();
-  GfxRndSeed = 0x48;
-  GfxRndSeed2 = 0x1E;
+  GViewMapX = 0x48;
+  GViewMapY = 0x1E;
   SaveAuto = 1;
-  TimerSeed.hi = 0;
-  TimerSeed.lo = 0;
+  TimerSeed = 0;
   GameTick = 0;
   _fmemset(promotionBandUsed, 0, sizeof(promotionBandUsed));
   promotionCount = 0;
   strongholdsDestroyed = 0;
   GHighScoreSaved = 0;
   GPromotableCount = 0;
-  GPopulationHi = 0;
-  GPopulationLo = 0;
+  GCommonFund = 0;
   GGameInProgress = 0;
   GSeason = 0;
   GTimeLo = 0;

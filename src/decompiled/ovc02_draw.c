@@ -24,7 +24,6 @@
 #define CROSS_PTR           (*(char far * far *)&CrossBlitPtr)
 #define FONT(f)             (*(byte far * far *)&(f))
 #define BIOS_TICKS          (**(unsigned long far * far *)&BDA_DailyTimeCounter)
-#define SEED                (*(unsigned long far *)&GSeed)
 
 /* An RLE picture starts with a header; its width and height words sit at +5 and +7. */
 #define RLE_WIDTH(p)        (*(int far *)((p) + 5))
@@ -73,7 +72,7 @@ void draw_updateRowBar(int count, unsigned dstSeg)
       draw_flushCrossBlit();
     }
     maxUnits = attact_countPartyUnits(GMenuItem);
-    if (bldrec_findDryColumn(GfxRndSeed, GfxRndSeed2) < 0) {
+    if (bldrec_findDryColumn(GViewMapX, GViewMapY) < 0) {
       maxUnits = 0;
     }
     if (count < 0) {
@@ -230,10 +229,10 @@ void draw_crossBlitUnderMouse(void)
   if (CrossBlitCount == 0 || CrossBlitCount > 4) {
     return;
   }
-  rect.x = CrossBlitX;
-  rect.y = CrossBlitY;
-  rect.w = CrossBlitX + RLE_WIDTH(CROSS_PTR) - 1;
-  rect.h = CrossBlitY + RLE_HEIGHT(CROSS_PTR) - 1;
+  rect.x1 = CrossBlitX;
+  rect.y1 = CrossBlitY;
+  rect.x2 = CrossBlitX + RLE_WIDTH(CROSS_PTR) - 1;
+  rect.y2 = CrossBlitY + RLE_HEIGHT(CROSS_PTR) - 1;
   rect.seg = VGA_SEG;
   miceRestoreArea(&rect);
   blitLoadRleGfx((cte_t far *)CROSS_PTR, MK_FP(VGA_SEG, CrossBlitY * SCREEN_W + CrossBlitX));
@@ -349,7 +348,7 @@ void draw_redrawAll(void)
   draw_crossBlitUnderMouse();
   SET_GAME_STATE(2);
   agnt_drawCursorFrame();
-  if ((char)timePassing ||
+  if (timePassing ||
       ((!GPaused || (ovc15_cellWindowFlagged() && !GOngoingBattle)) &&
        attact_tickDelta(GDailyTimeCounter) >= 0x5B)) {
     attact_startTurn();
@@ -401,7 +400,7 @@ unsigned gameProcessKey(void)
     AudioAssetsReady1 = !AudioAssetsReady1;
   } else if (GDebug) {
     if (key == 0x1000) {                /* Alt-Q */
-      ovc30_ditherUnitCells(GfxRndSeed, GfxRndSeed2);
+      ovc30_ditherUnitCells(GViewMapX, GViewMapY);
     } else if (key == 0x1300 && VideoFlag_2410_0167 == 0) {    /* Alt-R */
       VideoFlag_2410_0167 = 1;
       miceBlitRect(&BlitRects[1]);
@@ -425,7 +424,7 @@ unsigned gameProcessKey(void)
     } else if (key == 0x2200) {         /* Alt-G */
       destroyLatchSide0 = 1;
     } else if (key == 0x2300) {         /* Alt-H */
-      say(stsprintf(msg, "The seed is %lx.", SEED));
+      say(stsprintf(msg, "The seed is %lx.", GSeed));
     } else if (key == 0x2400) {         /* Alt-J */
       constrct_spawnUnits();
     } else if (key == 0x2500) {         /* Alt-K */
@@ -524,9 +523,9 @@ void draw_menuRowPanel(int slot)
   blitLoadRleGfx(CUT(panel01Cut1Ofs), MK_FP(TextBlitDstSeg, y * SCREEN_W + 0x124));
   tipX = draw_slotCursorX(slot) + 2;
   tipY = draw_slotCursorY(slot);
-  driver_compute5(x + 8, y, tipX, tipY, x, y + 8, SpecialColors[0], TextBlitDstSeg);
-  driver_compute5(x + 8, y, tipX, tipY, x + 16, y + 8, SpecialColors[1], TextBlitDstSeg);
-  driver_compute5(tipX, tipY, x, y + 8, x + 16, y + 8, SpecialColors[2], TextBlitDstSeg);
+  driver_fillTriangle(x + 8, y, tipX, tipY, x, y + 8, SpecialColors[0], TextBlitDstSeg);
+  driver_fillTriangle(x + 8, y, tipX, tipY, x + 16, y + 8, SpecialColors[1], TextBlitDstSeg);
+  driver_fillTriangle(tipX, tipY, x, y + 8, x + 16, y + 8, SpecialColors[2], TextBlitDstSeg);
   driver_drawLine(x + 8, y, tipX, tipY, SpecialColors[3], TextBlitDstSeg);
   driver_drawLine(tipX, tipY, x + 16, y + 8, SpecialColors[4], TextBlitDstSeg);
   driver_drawLine(x, y + 8, tipX, tipY, SpecialColors[5], TextBlitDstSeg);
@@ -563,9 +562,9 @@ void draw_menuCursor(int x, int y)
   }
   CurSquareRec.cursorX[GMenuItem] = x;
   CurSquareRec.cursorY[GMenuItem] = y;
-  driver_compute5(0x10F, 0x3B, x + 0xF3, y + 0x3B, 0xF3, 0x57, SpecialColors[0], TextBlitDstSeg);
-  driver_compute5(0x10F, 0x3B, x + 0xF3, y + 0x3B, 0x12B, 0x57, SpecialColors[1], TextBlitDstSeg);
-  driver_compute5(x + 0xF3, y + 0x3B, 0xF3, 0x57, 0x12B, 0x57, SpecialColors[2], TextBlitDstSeg);
+  driver_fillTriangle(0x10F, 0x3B, x + 0xF3, y + 0x3B, 0xF3, 0x57, SpecialColors[0], TextBlitDstSeg);
+  driver_fillTriangle(0x10F, 0x3B, x + 0xF3, y + 0x3B, 0x12B, 0x57, SpecialColors[1], TextBlitDstSeg);
+  driver_fillTriangle(x + 0xF3, y + 0x3B, 0xF3, 0x57, 0x12B, 0x57, SpecialColors[2], TextBlitDstSeg);
   driver_drawLine(0x10F, 0x3B, x + 0xF3, y + 0x3B, SpecialColors[3], TextBlitDstSeg);
   driver_drawLine(x + 0xF3, y + 0x3B, 0x12B, 0x57, SpecialColors[4], TextBlitDstSeg);
   driver_drawLine(x + 0xF3, y + 0x3B, 0xF3, 0x57, SpecialColors[5], TextBlitDstSeg);
@@ -624,7 +623,7 @@ void draw_toolbarLabels(void)
 
 /* True when the current party may act on the map spot under the cursor: always for the
    player's own slot (and with DebugVerbose), and otherwise when one of the three map cells
-   left of (GfxRndSeed, GfxRndSeed2) carries flag 8. */
+   left of (GViewMapX, GViewMapY) carries flag 8. */
 unsigned char draw_textArena(void)
 {
   int i;
@@ -639,7 +638,7 @@ unsigned char draw_textArena(void)
     return 1;
   }
   for (i = 0; i < 3; i++) {
-    if (GMapFlags[GfxRndSeed2][GfxRndSeed + i - 2] & 8) {
+    if (GMapFlags[GViewMapY][GViewMapX + i - 2] & 8) {
       return 1;
     }
   }

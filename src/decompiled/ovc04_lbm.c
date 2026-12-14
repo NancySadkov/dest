@@ -198,18 +198,18 @@ stg_tmp_t far *grabLbm(int file_id, int x, int y)
       if (stshRead(fd, &len, 4) != 0) {
         break;
       }
-      len = be4(len);
+      len = swapBytes32(len);
       if (len != LBM_BMHD_SIZE) {
         break;
       }
       if (stshRead(fd, &hd, LBM_BMHD_SIZE) != 0) {
         break;
       }
-      w = be2(hd.w);
-      h = be2(hd.h);
+      w = swapBytes16(hd.w);
+      h = swapBytes16(hd.h);
     } else if (id == idCmap) {
       stshRead(fd, &len, 4);
-      len = be4(len);
+      len = swapBytes32(len);
       chunkSize = len;
       if (chunkSize & 1) {
         chunkSize++;
@@ -231,7 +231,7 @@ stg_tmp_t far *grabLbm(int file_id, int x, int y)
         break;
       }
       stshRead(fd, &len, 4);
-      len = be4(len);
+      len = swapBytes32(len);
       chunkSize = len;
       if (chunkSize & 1) {
         chunkSize++;
@@ -245,7 +245,7 @@ stg_tmp_t far *grabLbm(int file_id, int x, int y)
     } else {
       /* skip an unknown chunk */
       stshRead(fd, &chunkSize, 4);
-      chunkSize = be4(chunkSize);
+      chunkSize = swapBytes32(chunkSize);
       if (chunkSize & 1) {
         chunkSize++;
       }

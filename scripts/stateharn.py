@@ -269,6 +269,7 @@ def gate_com(pad=0):
         raise HarnError("executables differ by more than INT 27h can pad")
     return HGATE_COM + b"\xBA" + struct.pack("<H", (GATE_KEEP + pad) * 16) + b"\xCD\x27"
 GATE_FLAG = 0x4F0
+MAX_COUNTED = 12                            # `count` routines (16 code breakpoints in all)
 CLOCK_STALL = 8                             # real ticks without the awaited event = a timer wait
 CLOCK_JUMP = 1000                           # ticks; longer than any wait in the game
 PIT_PERIOD = 65536.0 / 1193182.0            # seconds between IRQ0s at the BIOS rate
@@ -798,6 +799,8 @@ class Runner:
         self.ticks = 0              # BIOS ticks seen since the start sync
         self.clock = None           # the BIOS tick count held while the clock is stopped
         self.clock_jumps = 0        # waits on the timer ended by a jump (see wait)
+        self.counted = {}           # `count`: breakpoint address -> routine name
+        self.counts = {}            # routine name -> entries so far
         self.keys_read = 0
         self.code_bps = set()
         self.write_bps = set()
@@ -847,7 +850,7 @@ class Runner:
 
     # -- breakpoints -----------------------------------------------------------------------
     def arm(self, code, writes):
-        code = set(code) | {self.srand_lin}
+        code = set(code) | {self.srand_lin} | set(self.counted)
         if self.scn["iotrace"]:
             code.add(self.lin21)
         writes = set(writes)
@@ -880,6 +883,15 @@ class Runner:
                     self.on_int21()
                     if self.io_hit and self.io_wanted:
                         return "io", lin
+                    continue
+                if lin in self.counted:            # a counted routine: note the entry and go on
+                    # An overlay stub entry that still holds INT 3Fh traps into the overlay manager,
+                    # which loads the module, patches the entry to a far jump and runs it again:
+                    # that first pass depends on what is in memory, so only the jump is counted.
+                    if self.emu.peek(lin, 1)[0] != 0xCD:
+                        self.counts[self.counted[lin]] += 1
+                    if lin in self.code_wanted:
+                        return "code", lin
                     continue
                 return "code", lin
             m = re.search(r"MEMWRITE hit: bp#\d+ phys=([0-9A-F]+)", h)
@@ -942,9 +954,10 @@ class Runner:
         if timed:
             canon = self.scn["timeseed"]
             self.emu.poke32(sp + 4, canon)
-            ts = self.row_lin("TimerSeed")
-            if ts is not None and self.emu.w32(ts) == seed:
-                self.emu.poke32(ts, canon)
+            for name in ("TimerSeed", "GSeed"):    # the globals the game keeps that seed in
+                ts = self.row_lin(name)            # (GSeed: a random world's seed; it is saved)
+                if ts is not None and self.emu.w32(ts) == seed:
+                    self.emu.poke32(ts, canon)
             self.srand_log.append([len(self.samples), "time->%08x" % canon])
         else:
             self.srand_log.append([len(self.samples), "%08x" % seed])
@@ -957,6 +970,7 @@ class Runner:
         if max_ticks is not None or self.clock is not None:
             writes.add(BDA_TICKS)
         exact = what.startswith("call ") or what.startswith("iocall")
+        jumpy = exact or what == "key read"        # waits a clock jump may end (see below)
         last_move = self.ticks
         self.code_wanted = set(code)
         self.io_wanted = what.startswith("iocall")
@@ -966,9 +980,10 @@ class Runner:
             kind, lin = self.step(self.scn["timeout"])
             if pred(kind, lin):
                 return True
-            if self.clock is not None and exact and self.ticks - last_move >= CLOCK_STALL:
+            if self.clock is not None and jumpy and self.ticks - last_move >= CLOCK_STALL:
                 # The clock is stopped and the event has not come for a while: the game is in
-                # a loop that waits for ticks (a message on screen).  One jump longer than any
+                # a loop that waits for ticks (a message on screen, or a menu that looks at the
+                # keyboard once per tick).  One jump longer than any
                 # such wait ends it at once; each wait takes exactly one jump in either program,
                 # and between jumps the clock still stands, so both stay in step.
                 self.clock += CLOCK_JUMP
@@ -1063,7 +1078,7 @@ class Runner:
         self.wav_idx += 1
         self.wav_start()
         rec = {"index": k, "label": label, "ticks": self.ticks, "keys_read": self.keys_read,
-               "clock_jumps": self.clock_jumps,
+               "clock_jumps": self.clock_jumps, "calls": dict(self.counts),
                "cs_ip": "%04x:%04x" % (r["CS"], r["EIP"] & 0xFFFF),
                "mouse": dict((a, int(b)) for a, b in re.findall(r"\b(x|y|btn)=(-?\d+)", ms)),
                "video": bmp, "wav": "wav_%03d.wav" % (k + 0)}
@@ -1123,6 +1138,14 @@ class Runner:
                     got[0] += 1
                 return got[0] >= n
             self.wait(pred, code=[lin], max_ticks=mx, what="call %s" % a[0])
+        elif op == "count":                        # count the entries of routines from here on
+            for name in a:
+                if len(self.counted) >= MAX_COUNTED:
+                    raise HarnError("count: at most %d routines (the emulator has 16 code "
+                                    "breakpoints)" % MAX_COUNTED)
+                self.counted[self.routine_lin(name)] = name
+                self.counts.setdefault(name, 0)
+            self.armed = None
         elif op == "iocall":                       # run to the game's Nth file call (needs iotrace)
             n = int(a[0])
             mx = int(a[1]) if len(a) > 1 else 18 * 60
@@ -1223,7 +1246,7 @@ class Runner:
 
 def parse_scenario(path):
     scn = {"cycles": 20000, "args": "", "tick0": 0x10000, "timeseed": 0x00012345, "turbo": 1,
-           "startirq": 600, "pitphase": 0.0, "iotrace": 0,
+           "startirq": 600, "pitphase": 0.0, "iotrace": 0, "noise": 0.0,
            "timeout": 180, "mouse_xscale": 2, "steps": []}
     for n, line in enumerate(io.open(path, encoding="utf-8").read().splitlines(), 1):
         line = line.split("#", 1)[0].strip() if not line.lstrip().startswith("type") else line.strip()
@@ -1233,7 +1256,7 @@ def parse_scenario(path):
         if w[0] == "set":
             k = w[1]
             v = " ".join(w[2:])
-            scn[k] = float(v) if k == "pitphase" else int(v, 0) if k in ("cycles", "tick0", "timeseed", "timeout", "mouse_xscale", "turbo", "startirq", "iotrace") else v
+            scn[k] = float(v) if k in ("pitphase", "noise") else int(v, 0) if k in ("cycles", "tick0", "timeseed", "timeout", "mouse_xscale", "turbo", "startirq", "iotrace") else v
         else:
             scn["steps"].append((n, w[0], w[1:]))
     return scn
@@ -1866,6 +1889,11 @@ def compare(da, db, out=None, max_list=40, noise=None, collect=None):
             if sa.mem[o:o + sz] != sb.mem[o:o + sz]:
                 hit(Divergence("ui", k, label, nm, "", sa.mem[o:o + sz].hex(), sb.mem[o:o + sz].hex()))
 
+        ca, cb = ra["samples"][k].get("calls", {}), rb["samples"][k].get("calls", {})
+        for name in sorted(set(ca) | set(cb)):
+            if ca.get(name) != cb.get(name):
+                hit(Divergence("game", k, label, "entries of " + name, "", ca.get(name), cb.get(name)))
+
         ja, jb = ra["samples"][k].get("clock_jumps", 0), rb["samples"][k].get("clock_jumps", 0)
         if ja != jb:
             hit(Divergence("game", k, label, "waits on the timer (clock jumps)", "", ja, jb))
@@ -2137,6 +2165,9 @@ def main():
     if a.cmd == "pair":
         na, nb = exe_need(a.a), exe_need(a.b)      # both programs end at the same address (gate_com)
         top = max(na, nb)
+        # a scenario whose course depends on emulated real time (sound effects that start when
+        # the previous one has ended) asks for the noise run itself: `set noise 0.93`
+        a.noise = a.noise or parse_scenario(a.scenario)["noise"]
         runs = [Runner(a.a, a.amap, os.path.join(a.out, "A"), a.port, a.scenario, pad=top - na),
                 Runner(a.b, a.bmap, os.path.join(a.out, "B"), a.port + 1, a.scenario, pad=top - nb)]
         if a.noise:

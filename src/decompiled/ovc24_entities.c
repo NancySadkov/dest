@@ -17,20 +17,20 @@
 #define VGA_SEG         0xA000          /* uiNotify draws into video memory */
 
 /* AgntGs[].flags */
-#define AGF_HEALER      0x0001          /* a level 6+ unit of this class cures disease */
-#define AGF_FEARLESS    0x0002          /* the side's morale is at least 2 */
-#define AGF_NO_MORALE   0x0008          /* does not count for its side's morale */
-#define AGF_FIDGETS     0x2000          /* turns around at random while fighting */
+#define AGF_HEALER         0x0001  /* a level 6+ unit of this class cures disease */
+#define AGF_PLUS2_ATTACK   0x0002  /* counts as a +2 weapon for its side */
+#define AGF_NO_WEAPON      0x0008  /* its weapon does not count for its side */
+#define AGF_WEAPON_WEARS   0x2000  /* the kind's weapon wears down when it is hit */
 /* AgntGs[].flags2 */
-#define AGF2_DISEASE    0x0004          /* its attacks infect; it also spawns from blast spores */
-#define AGF2_SHY        0x0008          /* only targeted while the enemy morale is >= 1 */
-#define AGF2_TIMID      0x0010          /* only targeted while the enemy fighting morale is >= 0 */
-#define AGF2_NO_FIGHT   0x0020          /* does not count for its side's fighting morale */
-#define AGF2_DRAIN      0x0C00          /* its attacks drain energy */
-#define AGF2_DRAIN2     0x0800          /* ... in drain mode 2 */
+#define AGF2_DISEASE       0x0004  /* its attacks infect; it also spawns from blast spores */
+#define AGF2_NEEDS_PLUS1   0x0008  /* only hit by a side with a +1 weapon */
+#define AGF2_NEEDS_SOUND   0x0010  /* only hit by fighters with a sound weapon */
+#define AGF2_NO_FIGHT      0x0020  /* is not one of its side's fighters */
+#define AGF2_DRAIN         0x0C00  /* its attacks drain energy */
+#define AGF2_DRAIN2        0x0800  /* ... in drain mode 2 */
 /* AgntGs[].flags3 */
-#define AGF3_ELUSIVE    0x0040          /* only targeted while the enemy morale is >= 2 */
-#define AGF3_MINDARK    0x0800          /* the leader class whose stronghold is Mindark's keep */
+#define AGF3_NEEDS_PLUS2   0x0040  /* only hit by a side with a +2 weapon */
+#define AGF3_MINDARK       0x0800  /* the leader class whose stronghold is Mindark's keep */
 
 /* BuildingTypes[].flags2 */
 #define BLDF2_STRONGHOLD 0x0004         /* the leader's stronghold building */
@@ -41,20 +41,13 @@
 
 #define ENT_STATUS_DISEASED 0x0001
 
-/* Entity fields that the agnt_t layout does not name. */
-#define ENT_TROOPS(e)   ((e)->animFrame)             /* +0x0e: troops left */
-#define ENT_STATUS(e)   AGNT_WORD(e, frames, 1)      /* +0x14: ENT_STATUS_* */
-#define ENT_ENGAGED(e)  AGNT_FIELD(e, entity, 1)     /* +0x18: shares its square with an enemy */
-#define ENT_IN_BATTLE(e) AGNT_FIELD(e, entity, 2)    /* +0x19: its battle was resolved this turn */
-#define ENT_PARTY(e)    AGNT_FIELD(e, entity, 3)     /* +0x1a: owning leader */
-
-/* The class record's level bonus: AgntGs[].shortName[1] (+0x44), see the agntG_t notes. */
-#define CLASS_LEVEL_BONUS(g) (AgntGs[g].shortName[1])
+/* The class record's level bonus: AgntGs[].levelBonus (+0x44), see the agntG_t notes. */
+#define CLASS_LEVEL_BONUS(g) (AgntGs[g].levelBonus)
 
 
 /* 5943:000e */
 
-/* Set ENT_ENGAGED on every pair of entities of different sides that share a map square. */
+/* Set `engaged` on every pair of entities of different sides that share a map square. */
 void ovc24_markEngagedEntities(void)
 {
   unsigned col;
@@ -64,18 +57,18 @@ void ovc24_markEngagedEntities(void)
   unsigned j;
 
   for (i = 0; i < EntityCount; i++) {
-    ENT_ENGAGED(&Entities[i].base) = 0;
+    Entities[i].engaged = 0;
   }
   for (i = 0; i < EntityCount; i++) {
-    if (!ENT_ENGAGED(&Entities[i].base)) {
-      side = AgntGs[Entities[i].base.gindex].ai;
-      col = alignUp4(Entities[i].base.x);
-      y = Entities[i].base.y;
+    if (!Entities[i].engaged) {
+      side = AgntGs[Entities[i].gindex].ai;
+      col = alignUp4(Entities[i].x);
+      y = Entities[i].y;
       for (j = 0; j < EntityCount; j++) {
-        if (Entities[j].base.y == y && AgntGs[Entities[j].base.gindex].ai != side &&
-            alignUp4(Entities[j].base.x) == col) {
-          ENT_ENGAGED(&Entities[i].base) = 1;
-          ENT_ENGAGED(&Entities[j].base) = 1;
+        if (Entities[j].y == y && AgntGs[Entities[j].gindex].ai != side &&
+            alignUp4(Entities[j].x) == col) {
+          Entities[i].engaged = 1;
+          Entities[j].engaged = 1;
           break;
         }
       }
@@ -92,10 +85,10 @@ char ovc24_combatLevel(int index)
 {
   char level;
 
-  level = Entities[index].base.level + agnt_compute8(&Entities[index]) +
-          AgntGs[Entities[index].base.gindex].rank +
-          CLASS_LEVEL_BONUS(Entities[index].base.gindex) + 9 -
-          stats_armorClass(&Entities[index].base);
+  level = Entities[index].level + agnt_entityWeaponBonus(&Entities[index]) +
+          AgntGs[Entities[index].gindex].rank +
+          CLASS_LEVEL_BONUS(Entities[index].gindex) + 9 -
+          stats_armorClass(&Entities[index]);
   if (level < 0) {
     level = 0;
   }
@@ -127,42 +120,43 @@ void ovc24_resolveBattle(int index)
   int last;
   unsigned col;
   int y;
-  char morale[2];               /* best agnt_compute8 per side */
-  char fightMorale[2];          /* the same, of the units that fight */
+  char bestWeapon[2];               /* the best weapon bonus on each side */
+  char bestFightingWeapon[2];          /* the same, among the units that fight */
   long power[2];
   uint8_t victimLevel;
   uint8_t attackerLevel;
   int victim;
 
-  y = Entities[index].base.y;
-  col = alignUp4(Entities[index].base.x);
+  y = Entities[index].y;
+  col = alignUp4(Entities[index].x);
   _fmemset(power, 0, sizeof power);
   first = index;
-  _fmemset(morale, -127, sizeof morale);
-  _fmemset(fightMorale, -127, sizeof fightMorale);
+  _fmemset(bestWeapon, -127, sizeof bestWeapon);
+  _fmemset(bestFightingWeapon, -127, sizeof bestFightingWeapon);
   do {
-    gindex = Entities[index].base.gindex;
-    ENT_IN_BATTLE(&Entities[index].base) = 1;
+    gindex = Entities[index].gindex;
+    Entities[index].mark = 1;
     side = AgntGs[gindex].ai;
     level = ovc24_combatLevel(index);
-    power[side] += level * level * ENT_TROOPS(&Entities[index].base);
-    if (!(AgntGs[gindex].flags & AGF_NO_MORALE) && !(AgntGs[gindex].flags2 & AGF2_NO_FIGHT) &&
-        fightMorale[side] < agnt_compute8(&Entities[index])) {
-      fightMorale[side] = agnt_compute8(&Entities[index]);
+    power[side] += level * level * Entities[index].troops;
+    if (!(AgntGs[gindex].flags & AGF_NO_WEAPON) && !(AgntGs[gindex].flags2 & AGF2_NO_FIGHT) &&
+        bestFightingWeapon[side] < agnt_entityWeaponBonus(&Entities[index])) {
+      bestFightingWeapon[side] = agnt_entityWeaponBonus(&Entities[index]);
     }
-    if (!(AgntGs[gindex].flags & AGF_NO_MORALE) && morale[side] < agnt_compute8(&Entities[index])) {
-      morale[side] = agnt_compute8(&Entities[index]);
+    if (!(AgntGs[gindex].flags & AGF_NO_WEAPON) &&
+        bestWeapon[side] < agnt_entityWeaponBonus(&Entities[index])) {
+      bestWeapon[side] = agnt_entityWeaponBonus(&Entities[index]);
     }
-    if (morale[side] < 2 && (AgntGs[gindex].flags & AGF_FEARLESS)) {
-      morale[side] = 2;
+    if (bestWeapon[side] < 2 && (AgntGs[gindex].flags & AGF_PLUS2_ATTACK)) {
+      bestWeapon[side] = 2;
     }
-    if (fightMorale[side] < 2 && (AgntGs[gindex].flags & AGF_FEARLESS) &&
-        Entities[index].base.level >= 5) {
-      fightMorale[side] = 2;
+    if (bestFightingWeapon[side] < 2 && (AgntGs[gindex].flags & AGF_PLUS2_ATTACK) &&
+        Entities[index].level >= 5) {
+      bestFightingWeapon[side] = 2;
     }
     last = index;
     for (index++; index < EntityCount &&
-         (Entities[index].base.y != y || alignUp4(Entities[index].base.x) != col); index++) {
+         (Entities[index].y != y || alignUp4(Entities[index].x) != col); index++) {
     }
   } while (index < EntityCount);
 
@@ -198,33 +192,33 @@ void ovc24_resolveBattle(int index)
   victim = -1;
   attacker = -1;
   for (index = first; index <= last; index++) {
-    if (Entities[index].base.y != y) {
+    if (Entities[index].y != y) {
       continue;
     }
-    if (alignUp4(Entities[index].base.x) != col) {
+    if (alignUp4(Entities[index].x) != col) {
       continue;
     }
-    if (AgntGs[Entities[index].base.gindex].ai == loserSide) {
-      if (Entities[index].base.level < victimLevel ||
-          (Entities[index].base.level == victimLevel && !randBelow(3))) {
-        gindex = Entities[index].base.gindex;
-        if ((AgntGs[gindex].flags3 & AGF3_ELUSIVE) && morale[loserSide ^ 1] < 2) {
+    if (AgntGs[Entities[index].gindex].ai == loserSide) {
+      if (Entities[index].level < victimLevel ||
+          (Entities[index].level == victimLevel && !randBelow(3))) {
+        gindex = Entities[index].gindex;
+        if ((AgntGs[gindex].flags3 & AGF3_NEEDS_PLUS2) && bestWeapon[loserSide ^ 1] < 2) {
           continue;
         }
-        if ((AgntGs[gindex].flags2 & AGF2_SHY) && morale[loserSide ^ 1] < 1) {
+        if ((AgntGs[gindex].flags2 & AGF2_NEEDS_PLUS1) && bestWeapon[loserSide ^ 1] < 1) {
           continue;
         }
-        if ((AgntGs[gindex].flags2 & AGF2_TIMID) && fightMorale[loserSide ^ 1] < 0) {
+        if ((AgntGs[gindex].flags2 & AGF2_NEEDS_SOUND) && bestFightingWeapon[loserSide ^ 1] < 0) {
           continue;
         }
         victim = index;
-        victimLevel = Entities[index].base.level;
+        victimLevel = Entities[index].level;
       }
     } else {
-      if (Entities[index].base.level > attackerLevel ||
-          (Entities[index].base.level == attackerLevel && !randBelow(3))) {
+      if (Entities[index].level > attackerLevel ||
+          (Entities[index].level == attackerLevel && !randBelow(3))) {
         attacker = index;
-        attackerLevel = Entities[index].base.level;
+        attackerLevel = Entities[index].level;
       }
     }
   }
@@ -235,52 +229,52 @@ void ovc24_resolveBattle(int index)
   /* NB: the reports below give the position of Entities[index], the entity after the
      battle's last one, as the original does. */
   if (victim == -1) {
-    attact_stepRandomDir(&Entities[attacker].base, Entities[attacker].base.target);
+    attact_stepRandomDir(&Entities[attacker], Entities[attacker].target);
     attact_initEntity(attacker, 0, 0, NULL);
-    gindex = Entities[attacker].base.gindex;
+    gindex = Entities[attacker].gindex;
     side = AgntGs[gindex].ai;
     if (!side) {
       uiNotify(fmVsprintf("Intelligence reports %s unit fleeing from battle. (%d, %d)",
-                          AgntGs[gindex].name, alignUp4(Entities[index].base.x),
-                          Entities[index].base.y), VGA_SEG);
+                          AgntGs[gindex].name, alignUp4(Entities[index].x),
+                          Entities[index].y), VGA_SEG);
     }
   } else {
-    if (ENT_TROOPS(&Entities[victim].base) <= damage) {
-      damage = ENT_TROOPS(&Entities[victim].base);
+    if (Entities[victim].troops <= damage) {
+      damage = Entities[victim].troops;
     }
-    ENT_TROOPS(&Entities[victim].base) -= damage;
-    ovc41_awardKillXp(&Entities[victim].base, damage, &Entities[attacker].base);
-    ovc25_attackingNotice(ENT_PARTY(&Entities[victim].base));
-    if (ENT_TROOPS(&Entities[victim].base) == 0) {
+    Entities[victim].troops -= damage;
+    ovc41_awardKillXp(&Entities[victim], damage, &Entities[attacker]);
+    ovc25_attackingNotice(Entities[victim].party);
+    if (Entities[victim].troops == 0) {
       return;
     }
-    ovc24_turnEntity(victim);
-    if ((AgntGs[Entities[attacker].base.gindex].flags2 & AGF2_DISEASE) &&
-        !(ENT_STATUS(&Entities[victim].base) & ENT_STATUS_DISEASED) &&
-        !ovc27_entitySavingThrow(&Entities[victim].base, 0)) {
-      ENT_STATUS(&Entities[victim].base) |= ENT_STATUS_DISEASED;
+    ovc24_wearWeapon(victim);
+    if ((AgntGs[Entities[attacker].gindex].flags2 & AGF2_DISEASE) &&
+        !(Entities[victim].status & ENT_STATUS_DISEASED) &&
+        !ovc27_entitySavingThrow(&Entities[victim], 0)) {
+      Entities[victim].status |= ENT_STATUS_DISEASED;
       uiNotify(fmVsprintf("Intelligence reports %s unit infected with disease. (%d, %d)",
-                          AgntGs[Entities[victim].base.gindex].name,
-                          alignUp4(Entities[index].base.x), Entities[index].base.y), VGA_SEG);
+                          AgntGs[Entities[victim].gindex].name,
+                          alignUp4(Entities[index].x), Entities[index].y), VGA_SEG);
     }
-    if ((AgntGs[Entities[attacker].base.gindex].flags2 & AGF2_DRAIN) &&
-        !ovc27_entitySavingThrow(&Entities[victim].base, 3)) {
-      if (AgntGs[Entities[attacker].base.gindex].flags2 & AGF2_DRAIN2) {
+    if ((AgntGs[Entities[attacker].gindex].flags2 & AGF2_DRAIN) &&
+        !ovc27_entitySavingThrow(&Entities[victim], 3)) {
+      if (AgntGs[Entities[attacker].gindex].flags2 & AGF2_DRAIN2) {
         drainMode = 2;
       } else {
         drainMode = 1;
       }
-      if (ovc27_drainLevels(&Entities[victim].base, drainMode)) {
+      if (ovc27_drainLevels(&Entities[victim], drainMode)) {
         if (DebugVerbose) {
           printf("kill 3\r");
         }
-        if (ENT_TROOPS(&Entities[victim].base) != 0) {
-          ENT_TROOPS(&Entities[victim].base)--;
+        if (Entities[victim].troops != 0) {
+          Entities[victim].troops--;
         }
       }
       uiNotify(fmVsprintf("Intelligence reports %s unit drained of energy. (%d, %d)",
-                          AgntGs[Entities[victim].base.gindex].name,
-                          alignUp4(Entities[index].base.x), Entities[index].base.y), VGA_SEG);
+                          AgntGs[Entities[victim].gindex].name,
+                          alignUp4(Entities[index].x), Entities[index].y), VGA_SEG);
     }
   }
 }
@@ -300,20 +294,20 @@ void ovc24_runBattles(uint8_t far *changed)
     return;
   }
   for (i = 0; i < EntityCount; i++) {
-    ENT_IN_BATTLE(&Entities[i].base) = 0;
+    Entities[i].mark = 0;
   }
   for (i = 0; i < EntityCount; i++) {
-    if (ENT_ENGAGED(&Entities[i].base) != 0 && !ENT_IN_BATTLE(&Entities[i].base) &&
-        !(!GOngoingBattle && Entities[i].base.y == GfxRndSeed2 &&
-          alignUp4(Entities[i].base.x) == alignUp4(GfxRndSeed))) {
+    if (Entities[i].engaged != 0 && !Entities[i].mark &&
+        !(!GOngoingBattle && Entities[i].y == GViewMapY &&
+          alignUp4(Entities[i].x) == alignUp4(GViewMapX))) {
       ovc24_resolveBattle(i);
     }
     ovc24_updateDisease(i);
   }
   GGameState = 0x20;
   for (i = EntityCount - 1; i >= 0; i--) {
-    if (!ENT_TROOPS(&Entities[i].base)) {
-      if (!GOngoingBattle && bldrec_isCursorCell(Entities[i].base.x, Entities[i].base.y)) {
+    if (!Entities[i].troops) {
+      if (!GOngoingBattle && bldrec_isCursorCell(Entities[i].x, Entities[i].y)) {
         /* the battle view's entity goes once none of its agents is left */
         for (a = AgntCount - 1; a >= 0; a--) {
           if (Agnts[a].owner == i) {
@@ -321,7 +315,7 @@ void ovc24_runBattles(uint8_t far *changed)
           }
         }
         if (a < 0) {
-          if (AgntGs[Entities[i].base.gindex].ai) {
+          if (AgntGs[Entities[i].gindex].ai) {
             play_sfx(0x0B, 0);
           } else {
             play_sfx(0x08, 0);
@@ -330,8 +324,8 @@ void ovc24_runBattles(uint8_t far *changed)
         }
       } else {
         uiNotify(fmVsprintf("Intelligence reports %s unit destroyed. (%d, %d)",
-                            AgntGs[Entities[i].base.gindex].name, alignUp4(Entities[i].base.x),
-                            Entities[i].base.y), VGA_SEG);
+                            AgntGs[Entities[i].gindex].name, alignUp4(Entities[i].x),
+                            Entities[i].y), VGA_SEG);
         ovc15_removeEntity(i);
       }
       *changed = 1;
@@ -360,7 +354,7 @@ bool ovc24_strongholdLost(uint8_t leader)
     unit = GUnitGrid[x - 2][y];
   }
   bldType = GUnits[unit].bldType;
-  if (GUnits[unit].unitType != leader) {
+  if (GUnits[unit].owner != leader) {
     return 1;
   }
   if (!(BuildingTypes[bldType].flags2 & BLDF2_STRONGHOLD)) {
@@ -533,17 +527,18 @@ void ovc24_checkStrongholds(void)
 
 /* 5943:181d */
 
-/* Now and then turn a fidgety entity to a new facing. */
-void ovc24_turnEntity(int index)
+/* One time in eight a hit wears the victim's weapon down by one (to -1 at worst), for kinds
+   whose weapons wear. */
+void ovc24_wearWeapon(int index)
 {
-  char turn;
+  char bonus;
 
-  if (random(8) == 0 && (AgntGs[Entities[index].base.gindex].flags & AGF_FIDGETS)) {
-    turn = agnt_compute8(&Entities[index]);
-    if (turn >= 0) {
-      turn--;
-      Entities[index].dir = Entities[index].dir - Entities[index].dir % 6 +
-                            ovc22_wrapDirection(turn);
+  if (random(8) == 0 && (AgntGs[Entities[index].gindex].flags & AGF_WEAPON_WEARS)) {
+    bonus = agnt_entityWeaponBonus(&Entities[index]);
+    if (bonus >= 0) {
+      bonus--;
+      Entities[index].gear = Entities[index].gear - Entities[index].gear % 6 +
+                             ovc22_bonusCode(bonus);
     }
   }
 }
@@ -594,17 +589,17 @@ void ovc24_reassignLeaderUnits(uint8_t leader)
     }
   }
   for (i = 0; i < EntityCount; i++) {
-    if (ENT_PARTY(&Entities[i].base) == leader) {
-      ENT_PARTY(&Entities[i].base) = heir;
+    if (Entities[i].party == leader) {
+      Entities[i].party = heir;
       if (target != NO_LEADER) {
-        Entities[i].base.destX = GLeaderSheets[target]->x;
-        Entities[i].base.destY = GLeaderSheets[target]->y;
+        Entities[i].destX = GLeaderSheets[target]->x;
+        Entities[i].destY = GLeaderSheets[target]->y;
       }
     }
   }
   for (unit = FIRST_FREE_UNIT; unit < GUnitCount; unit++) {
-    if (GUnits[unit].unitType == leader) {
-      GUnits[unit].unitType = NO_LEADER;
+    if (GUnits[unit].owner == leader) {
+      GUnits[unit].owner = NO_LEADER;
     }
   }
 }
@@ -623,15 +618,15 @@ void ovc24_updateDisease(int index)
   uint8_t bldType;
   int i;
 
-  if (!(ENT_STATUS(&Entities[index].base) & ENT_STATUS_DISEASED)) {
+  if (!(Entities[index].status & ENT_STATUS_DISEASED)) {
     return;
   }
-  col = alignUp4(Entities[index].base.x);
-  y = Entities[index].base.y;
-  if (!ENT_ENGAGED(&Entities[index].base)) {
+  col = alignUp4(Entities[index].x);
+  y = Entities[index].y;
+  if (!Entities[index].engaged) {
     cured = 0;
     for (i = 0; i < EntityCount; i++) {
-      if ((AgntGs[Entities[i].base.gindex].flags & AGF_HEALER) && Entities[i].base.level >= 6) {
+      if ((AgntGs[Entities[i].gindex].flags & AGF_HEALER) && Entities[i].level >= 6) {
         cured = 1;
         break;
       }
@@ -646,24 +641,24 @@ void ovc24_updateDisease(int index)
       }
     }
     if (cured != 0) {
-      ENT_STATUS(&Entities[index].base) &= ~ENT_STATUS_DISEASED;
+      Entities[index].status &= ~ENT_STATUS_DISEASED;
       uiNotify(fmVsprintf("Intelligence reports %s unit cured of disease. (%d, %d)",
-                          AgntGs[Entities[index].base.gindex].name,
-                          alignUp4(Entities[index].base.x), Entities[index].base.y), VGA_SEG);
+                          AgntGs[Entities[index].gindex].name,
+                          alignUp4(Entities[index].x), Entities[index].y), VGA_SEG);
       return;
     }
   }
   if (!randBelow(40)) {
     for (i = 0; i < EntityCount; i++) {
-      if (AgntGs[Entities[i].base.gindex].flags2 & AGF2_DISEASE) {
+      if (AgntGs[Entities[i].gindex].flags2 & AGF2_DISEASE) {
         break;
       }
     }
     if (i < EntityCount) {
       uiNotify(fmVsprintf("Intelligence reports %s unit succombs to blast spore disease. (%d, %d)",
-                          AgntGs[Entities[index].base.gindex].name,
-                          alignUp4(Entities[index].base.x), Entities[index].base.y), VGA_SEG);
-      ovc15_spawnAgentFromUnit(index, Entities[i].base.gindex, ENT_PARTY(&Entities[i].base));
+                          AgntGs[Entities[index].gindex].name,
+                          alignUp4(Entities[index].x), Entities[index].y), VGA_SEG);
+      ovc15_spawnAgentFromUnit(index, Entities[i].gindex, Entities[i].party);
     }
   }
 }
@@ -680,7 +675,7 @@ bool ovc24_cursorBattleHasFaction(unsigned x, int y, uint8_t faction)
   if (GOngoingBattle) {
     return 0;
   }
-  if (GfxRndSeed2 != y || alignUp4(x) != alignUp4(GfxRndSeed)) {
+  if (GViewMapY != y || alignUp4(x) != alignUp4(GViewMapX)) {
     return 0;
   }
   for (i = 0; i < AgntCount; i++) {

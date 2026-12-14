@@ -76,7 +76,7 @@ void fli_decodeFrame(fli_frame_t far *frame, unsigned char far *data,
     payload = (unsigned char far *)chunk + sizeof(fli_chunk_t);
     switch (chunk->type) {
     case FLI_COLOR:
-      driver_loop3(payload, colors);
+      fli_readColorChunk(payload, colors);
       vgaWaitVerticalRetrace();
       _fmemmove(palette, colors, PALETTE_BYTES);
       vgaSetPalette(palette, 0, 0x100);

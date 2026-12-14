@@ -5,8 +5,7 @@
  * original: 6a8f:0000 - 6a8f:2a73 (37 functions)
  *
  * An arena agent (Agnts[], agnt_t) stands for one unit of an entity (Entities[], entity_t);
- * agnt->entity points at that entity, whose `base` is laid out like an agent record but
- * holds the group's own data (see the ENT_* macros).
+ * agnt->entity points at that entity.
  */
 #include "recovered.h"
 
@@ -20,8 +19,8 @@
 #define ARENA_MAX_X         0xD2
 #define MENU_ROWS           5
 #define MENU_NONE           5           /* GMenuItem: no row selected */
-#define MAP_COLS            0x94        /* GfxRndSeed (view column) range */
-#define MAP_ROWS            0x3A        /* GfxRndSeed2 (view row) range */
+#define MAP_COLS            0x94        /* GViewMapX (view column) range */
+#define MAP_ROWS            0x3A        /* GViewMapY (view row) range */
 
 /* agnt_t.flags */
 #define AF_TURN_UNDEAD      0x0002      /* a turn-undead attempt is pending */
@@ -59,27 +58,13 @@
 
 #define SFX_HEAL            0x3B
 
-/* Entity fields that the agnt_t layout does not name. */
-#define ENT_UNITS(e)        ((e)->base.animFrame)               /* +0x0e: units left */
-#define ENT_PARTY(e)        AGNT_FIELD(&(e)->base, entity, 3)   /* +0x1a: owning leader */
-#define ENT_DISEASED(e)     AGNT_WORD(&(e)->base, frames, 1)    /* +0x14: bit 0 = blast spores */
-#define ENT_EXP(e)          (*(unsigned long far *)&(e)->health) /* +0x10: experience */
-#define ENT_HP(e)           AGNT_FIELD(e, state, 1)             /* +0x31 */
-#define ENT_HP_MAX(e)       AGNT_FIELD(e, flags32, 0)           /* +0x32 */
-
-/* Generic agent record bytes that agntG_t names shortName[]. */
-#define GEN_CLASS(g)        ((uint8_t)(g)->shortName[3])        /* +0x46: NO_CLASS if none */
-#define GEN_XP_VALUE(g)     (*(uint16_t far *)&(g)->shortName[5]) /* +0x48 */
-
-/* An arena agent's facing: +0x0f, 0 = facing right. */
-#define AGNT_FACES_LEFT(a)  ((signed char)(a)->level)
+/* The class record's class (unsigned) and kill experience. */
+#define GEN_CLASS(g)        ((uint8_t)(g)->cls)        /* +0x46: NO_CLASS if none */
+#define GEN_XP_VALUE(g)     ((g)->xpValue)       /* +0x48 */
 
 #define CUT(ofsWord)        (*(stg_t far * far *)&(ofsWord))
 #define BIOS_TICKS          (**(unsigned long far * far *)&BDA_DailyTimeCounter)
 
-/* GUnitDescriptions: four 7-entry tables of class names. */
-#define CLASS_PLURAL        7           /* "fighters", "mages", ... */
-#define CLASS_SINGULAR      14          /* "fighter", "mage", ... */
 
 #define SET_GAME_STATE(n) \
   GGameState = (n); \
@@ -110,7 +95,7 @@ char far *ovc41_pluralSuffixCopy(int count)
 /* Raise entity `e` one level once its experience has reached the next threshold of its class
    (and roll the hit points the level adds).  A threshold of 0 (beyond the table) pins the
    experience just above the previous one. */
-void ovc41_checkLevelUp(agnt_t far *e)
+void ovc41_checkLevelUp(entity_t far *e)
 {
   agntG_t far *g;
   uint8_t cls;
@@ -122,13 +107,13 @@ void ovc41_checkLevelUp(agnt_t far *e)
     cls = 0;
   }
   if (expThresholds[cls][e->level] == 0) {
-    ENT_EXP(e) = expThresholds[cls][e->level - 1] + 1;
-  } else if (expThresholds[cls][e->level] <= ENT_EXP(e)) {
-    ENT_EXP(e) = expThresholds[cls][e->level] + 1;
+    e->exp = expThresholds[cls][e->level - 1] + 1;
+  } else if (expThresholds[cls][e->level] <= (unsigned long)e->exp) {
+    e->exp = expThresholds[cls][e->level] + 1;
     e->level++;
     hp = ovc15_rollLevelHitPoints(e);
-    ENT_HP(e) += hp;
-    ENT_HP_MAX(e) += hp;
+    e->hp += hp;
+    e->hpMax += hp;
   }
 }
 
@@ -137,7 +122,7 @@ void ovc41_checkLevelUp(agnt_t far *e)
 
 /* Credit entity `killer` (if it has a class) with the experience for `count` units of entity
    `victim`. */
-void ovc41_awardKillXp(agnt_t far *victim, uint8_t count, agnt_t far *killer)
+void ovc41_awardKillXp(entity_t far *victim, uint8_t count, entity_t far *killer)
 {
   uint8_t gindex;
 
@@ -146,7 +131,7 @@ void ovc41_awardKillXp(agnt_t far *victim, uint8_t count, agnt_t far *killer)
   }
   gindex = killer->gindex;
   if (GEN_CLASS(&AgntGs[gindex]) != NO_CLASS) {
-    ENT_EXP(killer) += ovc15_applyXpBonus(killer, ovc41_xpValue(victim) * (unsigned)count);
+    killer->exp += ovc15_applyXpBonus(killer, ovc41_xpValue(victim) * (unsigned)count);
     ovc41_checkLevelUp(killer);
   }
 }
@@ -160,8 +145,8 @@ void ovc41_markAgentDead(agnt_t far *agnt)
   if (DebugVerbose) {
     printf("kill 4\r");
   }
-  if (ENT_UNITS(agnt->entity) != 0) {
-    ENT_UNITS(agnt->entity)--;
+  if (agnt->entity->troops != 0) {
+    agnt->entity->troops--;
   }
   AgentsChanged = 1;
 }
@@ -183,7 +168,7 @@ void ovc41_killAgent(agnt_t far *agnt)
 /* The agent's entity regains one unit. */
 void ovc41_advanceAnimFrame(agnt_t far *agnt)
 {
-  ENT_UNITS(agnt->entity)++;
+  agnt->entity->troops++;
 }
 
 
@@ -220,11 +205,11 @@ void ovc41_removeAgent(int index, int notify)
   }
   AgntCount--;
   /* The original compares the left edge twice; the right edge is never checked. */
-  if (notify != 0 && !sharedOwner && ent->base.y == GfxRndSeed2 &&
-      (int)GfxRndSeed - 2 <= (unsigned)ent->base.x && (int)GfxRndSeed - 2 <= (unsigned)ent->base.x) {
-    ent->base.destX = ent->base.targetX;
-    ent->base.destY = ent->base.targetY;
-    attact_stepRandomDir(&ent->base, ent->base.target);
+  if (notify != 0 && !sharedOwner && ent->y == GViewMapY &&
+      (int)GViewMapX - 2 <= (unsigned)ent->x && (int)GViewMapX - 2 <= (unsigned)ent->x) {
+    ent->destX = ent->targetX;
+    ent->destY = ent->targetY;
+    attact_stepRandomDir(ent, ent->target);
   }
 }
 
@@ -270,7 +255,7 @@ void ovc41_unitStatusText(uint8_t slot)
   if (MenuItemEnabled[slot] != NO_SLOT) {
     count = 0;
     for (i = 0; i < AgntCount; i++) {
-      if (MenuItemEnabled[slot] == ENT_PARTY(Agnts[i].entity)) {
+      if (MenuItemEnabled[slot] == Agnts[i].entity->party) {
         count++;
       }
     }
@@ -320,22 +305,22 @@ bool ovc41_defeatAgent(agnt_t far *attacker, agnt_t far *victim)
     return 0;
   }
   if (attacker != NULL && attacker->gdata->ai == attacker->faction) {
-    ovc41_awardKillXp(&victim->entity->base, 1, &attacker->entity->base);
+    ovc41_awardKillXp(victim->entity, 1, attacker->entity);
   }
-  if (!ENT_UNITS(victim->entity) || ENT_UNITS(victim->entity) % 16 == 1 ||
+  if (!victim->entity->troops || victim->entity->troops % 16 == 1 ||
       (victim->flags & AF_NO_LOSS) != 0 || (victim->gdata->flags2 & G2_DIES_OUTRIGHT) != 0) {
     victim->strength = 0;
     victim->timer = 10;
     victim->combatState = COMBAT_FALLEN;
-    victim->targetY = 0;
+    victim->actionFrame = 0;
   } else {
     victim->strength = victim->gdata->strength;
     victim->timer = 6;
     victim->combatState = COMBAT_HIT;
-    victim->targetY = 0;
+    victim->actionFrame = 0;
   }
   agnt_resetRecord(victim);
-  ovc25_attackingNotice(ENT_PARTY(&Entities[victim->owner]));
+  ovc25_attackingNotice(Entities[victim->owner].party);
   if ((victim->flags & AF_NO_LOSS) == 0) {
     ovc41_markAgentDead(victim);
     return 1;
@@ -402,11 +387,11 @@ void ovc41_placeTargetOf(int index)
   int target;
 
   target = Agnts[index].target;
-  step = Agnts[index].targetY;
+  step = Agnts[index].actionFrame;
   if (step >= 3) {
     step = 3;
   }
-  if (!AGNT_FACES_LEFT(&Agnts[index])) {
+  if (!(signed char)Agnts[index].facing) {         /* facing right */
     Agnts[target].x = Agnts[index].x + distance[step];
   } else {
     Agnts[target].x = Agnts[index].x - distance[step];
@@ -418,8 +403,8 @@ void ovc41_placeTargetOf(int index)
     Agnts[target].x = 0;
   }
   Agnts[target].y = Agnts[index].y;
-  AGNT_FIELD(&Agnts[target], targetX, 1) = 0;
-  AGNT_FIELD(&Agnts[target], targetX, 0) = 0;
+  Agnts[target].dirY = 0;
+  Agnts[target].dirX = 0;
 }
 
 
@@ -430,7 +415,7 @@ uint8_t ovc41_turnUndeadTarget(uint8_t rank, uint8_t level)
 {
   uint8_t base;
 
-  base = agnt_compute14(level);
+  base = agnt_rankBand(level);
   if (base + 2 < rank) {
     return 13;
   }
@@ -455,7 +440,7 @@ uint8_t ovc41_rollTurnedLevels(uint8_t rank, uint8_t level)
 {
   uint8_t base;
 
-  base = agnt_compute14(level);
+  base = agnt_rankBand(level);
   if (rank + 15 <= base + 1) {
     return manage_rollDice(4, 6);
   }
@@ -473,7 +458,7 @@ bool ovc41_canDestroyUndead(uint8_t rank, uint8_t level)
 {
   uint8_t base;
 
-  base = agnt_compute14(level);
+  base = agnt_rankBand(level);
   if (rank + 4 <= base + 1) {
     return 1;
   }
@@ -501,7 +486,7 @@ bool ovc41_turnUndead(agnt_t far *agnt)
   if ((agnt->flags & AF_TURN_UNDEAD) == 0) {
     return 0;
   }
-  agnt->health = 0;
+  agnt->action = 0;
   agnt->flags &= ~AF_TURN_UNDEAD;
   if (agnt->target == NO_TARGET) {
     return 0;
@@ -511,43 +496,43 @@ bool ovc41_turnUndead(agnt_t far *agnt)
   if (!rank) {
     return 0;
   }
-  if (manage_rollDice(2, 6) < ovc41_turnUndeadTarget(target->gdata->rank, agnt->entity->base.level)) {
+  if (manage_rollDice(2, 6) < ovc41_turnUndeadTarget(target->gdata->rank, agnt->entity->level)) {
     uiNotify(stsprintf(text, "%s fails to turn.",
                        ovc15_copyTextCapitalized(agnt_statusText(agnt, name))),
              GSavedBlitSeg);
     agnt_resetRecord(agnt);
     return 1;
   }
-  levels = ovc41_rollTurnedLevels(target->gdata->rank, agnt->entity->base.level);
-  destroy = ovc41_canDestroyUndead(target->gdata->rank, agnt->entity->base.level);
+  levels = ovc41_rollTurnedLevels(target->gdata->rank, agnt->entity->level);
+  destroy = ovc41_canDestroyUndead(target->gdata->rank, agnt->entity->level);
   turned = 0;
   for (i = 0; i < AgntCount && levels != 0; i++) {
     /* an enemy undead, not turned or fighting yet, of the target's rank or lower (and,
        after the first, of no more levels than are left) */
     if (Agnts[i].gdata->rank != 0 && Agnts[i].faction != agnt->faction &&
         (Agnts[i].flags & AF_TURNED) == 0 && !Agnts[i].combatState &&
-        (!turned || Agnts[i].entity->base.level <= levels) && Agnts[i].gdata->rank <= rank) {
+        (!turned || Agnts[i].entity->level <= levels) && Agnts[i].gdata->rank <= rank) {
       if (Agnts[i].flags & AF_NO_LOSS) {
         units = 1;
       } else {
-        units = ENT_UNITS(Agnts[i].entity);
+        units = Agnts[i].entity->troops;
       }
       while (units != 0 && levels != 0) {
         if (destroy) {
           ovc41_defeatAgent(agnt, &Agnts[i]);
         } else {
           ovc41_killAgent(&Agnts[i]);
-          AGNT_FIELD(&Agnts[i], targetX, 0) = 0;
-          AGNT_FIELD(&Agnts[i], targetX, 1) = 0;
+          Agnts[i].dirX = 0;
+          Agnts[i].dirY = 0;
           Agnts[i].flags |= AF_TURNED;
           Agnts[i].combatState = COMBAT_HIT;
-          Agnts[i].targetY = 0;
+          Agnts[i].actionFrame = 0;
           Agnts[i].timer = 5;
           agnt_resetRecord(&Agnts[i]);
         }
         turned++;
-        if (Agnts[i].entity->base.level <= levels) {
-          levels -= Agnts[i].entity->base.level;
+        if (Agnts[i].entity->level <= levels) {
+          levels -= Agnts[i].entity->level;
         } else {
           levels = 0;
         }
@@ -585,7 +570,7 @@ void ovc41_debugCycleBuilding(char delta)
   uint8_t type;
   int unit;
 
-  unit = GUnitGrid[GfxRndSeed - 1][GfxRndSeed2];
+  unit = GUnitGrid[GViewMapX - 1][GViewMapY];
   if (unit >= FIRST_BUILDING_UNIT) {
     type = GUnits[unit].bldType;
     type += delta;
@@ -608,14 +593,14 @@ void dbgCycleEntityKind(void)
   unsigned i;
 
   for (i = 0; i < EntityCount; i++) {
-    if ((int)GfxRndSeed - 2 <= (unsigned)Entities[i].base.x &&
-        (int)GfxRndSeed + 1 >= (unsigned)Entities[i].base.x &&
-        Entities[i].base.y == GfxRndSeed2) {
-      Entities[i].base.gindex++;
-      if (Entities[i].base.gindex >= AGENT_KINDS) {
-        Entities[i].base.gindex = 0;
+    if ((int)GViewMapX - 2 <= (unsigned)Entities[i].x &&
+        (int)GViewMapX + 1 >= (unsigned)Entities[i].x &&
+        Entities[i].y == GViewMapY) {
+      Entities[i].gindex++;
+      if (Entities[i].gindex >= AGENT_KINDS) {
+        Entities[i].gindex = 0;
       }
-      say(stsprintf(text, "Enemy %s.", AgntGs[Entities[i].base.gindex].name));
+      say(stsprintf(text, "Enemy %s.", AgntGs[Entities[i].gindex].name));
     }
   }
   TextBlitFlag = 0;
@@ -717,41 +702,41 @@ void ovc41_scrollBackdrop(uint8_t dir, uint8_t coarse)
   if (coarse) {
     switch (dir) {
     case 0:
-      if ((int)GfxRndSeed2 <= 8) {
+      if ((int)GViewMapY <= 8) {
         break;
       }
       bigcompFrame = 0;
       draw_toolbarLabels();
       attact_refreshAgentState();
-      GfxRndSeed2 -= 8;
+      GViewMapY -= 8;
       dir = 0xFF;
       break;
     case 1:
-      if ((int)(GfxRndSeed + 0x11) >= MAP_COLS) {
+      if ((int)(GViewMapX + 0x11) >= MAP_COLS) {
         break;
       }
       bigcompFrame = 2;
       draw_toolbarLabels();
       attact_refreshAgentState();
-      GfxRndSeed += 0x10;
+      GViewMapX += 0x10;
       dir = 0xFF;
       break;
     case 2:
-      if ((int)(GfxRndSeed2 + 8) > MAP_ROWS - 1) {
+      if ((int)(GViewMapY + 8) > MAP_ROWS - 1) {
         break;
       }
       bigcompFrame = 4;
       draw_toolbarLabels();
       attact_refreshAgentState();
-      GfxRndSeed2 += 8;
+      GViewMapY += 8;
       dir = 0xFF;
       break;
     case 3:
-      if ((int)GfxRndSeed - 0x11 >= 0) {
+      if ((int)GViewMapX - 0x11 >= 0) {
         bigcompFrame = 6;
         draw_toolbarLabels();
         attact_refreshAgentState();
-        GfxRndSeed -= 0x10;
+        GViewMapX -= 0x10;
         dir = 0xFF;
       }
       break;
@@ -759,40 +744,40 @@ void ovc41_scrollBackdrop(uint8_t dir, uint8_t coarse)
   }
   switch (dir) {
   case 0:
-    if ((int)GfxRndSeed2 <= 0) {
+    if ((int)GViewMapY <= 0) {
       return;
     }
     bigcompFrame = 0;
     draw_toolbarLabels();
     attact_refreshAgentState();
-    GfxRndSeed2--;
+    GViewMapY--;
     break;
   case 1:
-    if ((int)(GfxRndSeed + 5) >= MAP_COLS) {
+    if ((int)(GViewMapX + 5) >= MAP_COLS) {
       return;
     }
     bigcompFrame = 2;
     draw_toolbarLabels();
     attact_refreshAgentState();
-    GfxRndSeed += 4;
+    GViewMapX += 4;
     break;
   case 2:
-    if ((int)(GfxRndSeed2 + 1) > MAP_ROWS - 1) {
+    if ((int)(GViewMapY + 1) > MAP_ROWS - 1) {
       return;
     }
     bigcompFrame = 4;
     draw_toolbarLabels();
     attact_refreshAgentState();
-    GfxRndSeed2++;
+    GViewMapY++;
     break;
   case 3:
-    if ((int)GfxRndSeed - 6 < 0) {
+    if ((int)GViewMapX - 6 < 0) {
       return;
     }
     bigcompFrame = 6;
     draw_toolbarLabels();
     attact_refreshAgentState();
-    GfxRndSeed -= 4;
+    GViewMapX -= 4;
     break;
   default:
     break;
@@ -981,7 +966,7 @@ bool ovc41_applyDamage(agnt_t far *source, agnt_t far *victim, int damage)
   if (victim->strength > damage) {
     victim->timer = 6;
     victim->combatState = COMBAT_HIT;
-    victim->targetY = 0;
+    victim->actionFrame = 0;
     agnt_resetRecord(victim);
     if (!victim->animVariant && (victim->flags & AF_PARALYZED) == 0 &&
         (source->gdata->flags & GF_PARALYZES) != 0) {
@@ -1069,11 +1054,11 @@ void ovc41_castCureSpell(agnt_t far *caster, int targetIndex)
     return;
   }
   caster->flags &= ~AF_HEALER;
-  if (caster->entity->base.level < 8) {
+  if (caster->entity->level < 8) {
     spell = 0;
-  } else if (caster->entity->base.level < 10) {
+  } else if (caster->entity->level < 10) {
     spell = 1;
-  } else if (caster->entity->base.level < 12) {
+  } else if (caster->entity->level < 12) {
     spell = 2;
   } else {
     spell = 3;
@@ -1137,8 +1122,8 @@ void ovc41_specialAttack(agnt_t far *agnt, int targetIndex)
   }
   target = &Agnts[targetIndex];
   if (!target->animVariant) {
-    AGNT_FIELD(target, targetX, 0) = 0;
-    AGNT_FIELD(target, targetX, 1) = 0;
+    target->dirX = 0;
+    target->dirY = 0;
   }
   if (agnt->flags & AF_HEALER) {
     ovc41_castCureSpell(agnt, targetIndex);
@@ -1148,36 +1133,36 @@ void ovc41_specialAttack(agnt_t far *agnt, int targetIndex)
     ovc27_applySpellEffect(agnt, targetIndex);
     return;
   }
-  if (agnt->gindex == KIND_DRAGON && (agnt->gdata->flags2 & G2_BREATH)) {
+  if (agnt->attack == KIND_DRAGON && (agnt->gdata->flags2 & G2_BREATH)) {
     damage = agnt->strength;
     if (ovc27_resistsBreath(target)) {
       damage >>= 1;
     }
   } else {
     damage = manage_rollDice(agnt->gdata->dmgDice, agnt->gdata->dmgSides) + agnt->gdata->dmgBonus +
-             agnt_compute9(agnt);
+             agnt_weaponBonus(agnt);
   }
   if (damage != 0 && (agnt->gdata->flags3 & G3_STRENGTH_BONUS)) {
-    damage += agnt_abilityModifier(ENT_PARTY(agnt->entity), 0);
+    damage += agnt_abilityModifier(agnt->entity->party, 0);
     if (damage < 1) {
       damage = 1;
     }
   }
-  if ((target->gdata->flags2 & G2_MAGIC_WEAPONS) && agnt_compute9(agnt) <= 0) {
+  if ((target->gdata->flags2 & G2_MAGIC_WEAPONS) && agnt_weaponBonus(agnt) <= 0) {
     uiNotify(stsprintf(text, "%s takes no damage from non-magical weapons.",
                        ovc15_copyTextCapitalized(agnt_statusText(target, targetName))),
              GSavedBlitSeg);
     play_sfxU(0x16, 0, audio_panFromX(&target->x));
     return;
   }
-  if ((target->gdata->flags3 & G3_PLUS2_WEAPONS) && agnt_compute9(agnt) <= 1) {
+  if ((target->gdata->flags3 & G3_PLUS2_WEAPONS) && agnt_weaponBonus(agnt) <= 1) {
     uiNotify(stsprintf(text, "%s takes no damage from less than +2 weapons.",
                        ovc15_copyTextCapitalized(agnt_statusText(target, targetName))),
              GSavedBlitSeg);
     play_sfxU(0x16, 0, audio_panFromX(&target->x));
     return;
   }
-  if ((target->gdata->flags2 & G2_NO_MISSILES) && agnt->gindex == KIND_ARCHER) {
+  if ((target->gdata->flags2 & G2_NO_MISSILES) && agnt->attack == KIND_ARCHER) {
     uiNotify(stsprintf(text, "%s takes no damage from missile attacks.",
                        ovc15_copyTextCapitalized(agnt_statusText(target, targetName))),
              GSavedBlitSeg);
@@ -1185,7 +1170,7 @@ void ovc41_specialAttack(agnt_t far *agnt, int targetIndex)
     return;
   }
   fell = ovc41_applyDamage(agnt, target, damage);
-  if (!fell && !agnt->gindex /* KIND_FIGHTER */ && (agnt->gdata->flags2 & G2_POISONS) &&
+  if (!fell && !agnt->attack /* KIND_FIGHTER */ && (agnt->gdata->flags2 & G2_POISONS) &&
       !ovc27_savingThrow(target, 0)) {
     uiNotify(stsprintf(text, "%s poisons %s.",
                        ovc15_copyTextCapitalized(agnt_statusText(agnt, targetName)),
@@ -1196,16 +1181,16 @@ void ovc41_specialAttack(agnt_t far *agnt, int targetIndex)
     fell = 1;
   }
   if (!fell && (agnt->gdata->flags2 & G2_DIES_OUTRIGHT) &&
-      !ovc27_savingThrow(target, 0) && (ENT_DISEASED(target->entity) & 1) == 0) {
+      !ovc27_savingThrow(target, 0) && (target->entity->status & 1) == 0) {
     uiNotify(stsprintf(text, "%s infects %s with blast spore disease.",
                        ovc15_copyTextCapitalized(agnt_statusText(agnt, targetName)),
                        agnt_statusText(target, agntName)),
              GSavedBlitSeg);
     play_sfxU(5, 0, audio_panFromX(&target->x));
-    ENT_DISEASED(target->entity) |= 1;
+    target->entity->status |= 1;
   }
   if (!fell && (agnt->gdata->flags2 & G2_DRAINS_LEVEL) &&
-      !randBelow(ENT_UNITS(agnt->entity))) {
+      !randBelow(agnt->entity->troops)) {
     if (ovc27_energyDrain(agnt, target, 1)) {
       uiNotify(stsprintf(text, "%s drains a level from %s.",
                          ovc15_copyTextCapitalized(agnt_statusText(agnt, targetName)),
@@ -1219,7 +1204,7 @@ void ovc41_specialAttack(agnt_t far *agnt, int targetIndex)
     }
   }
   if (!fell && (agnt->gdata->flags2 & G2_DRAINS_TWO) &&
-      !randBelow(ENT_UNITS(agnt->entity))) {
+      !randBelow(agnt->entity->troops)) {
     if (ovc27_energyDrain(agnt, target, 2)) {
       uiNotify(stsprintf(text, "%s drains two levels from %s.",
                          ovc15_copyTextCapitalized(agnt_statusText(agnt, targetName)),
@@ -1264,7 +1249,7 @@ void ovc41_debugDefeatEnemies(void)
 
 /* The experience one unit of entity `e` is worth: by level for classed kinds, else the
    kind's own value. */
-unsigned long ovc41_xpValue(agnt_t far *e)
+unsigned long ovc41_xpValue(entity_t far *e)
 {
   unsigned byLevel[22] = {
     5, 10, 20, 35, 75, 175, 275, 450, 650, 900, 1000,

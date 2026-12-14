@@ -1,0 +1,286 @@
+# The First City: the dialogs of the four land panels (a farm, a site, a home, an empty lot),
+# placing a building, the dialogs of two map clicks, orders for three leaders, 30 turns.  The clock is under the harness's control from Begin
+# Play on.  With a building going up in the view the builders' sound effects start whenever the
+# previous one has ended, which is emulated real time and not under the clock's control: which
+# effect is read from STRONG.DAT at which turn varies with the CPU speed in the original itself.
+# `set noise` adds the original at 93% speed to the pair, and what varies between the two
+# originals at a sample is reported as timing.  Steps that end in a menu are sampled after a few ticks (the game is idle there); steps
+# that end in the main view at its input loop.
+set cycles 20000
+set tick0 0x10000
+set timeseed 0x12345
+set iotrace 1
+
+ticks 20
+key enter                # use the previous configuration
+keyread
+until GGameState == 8 4000
+call ovc49_stepAgents 1 2000
+key esc                  # cancel the demo: main menu
+keyread
+ticks 200
+sample menu
+set noise 0.93           # see the head of this file
+key enter
+keyread
+ticks 30
+key enter
+keyread
+ticks 30
+key enter
+keyread
+ticks 30
+key enter
+keyread
+ticks 300
+sample loaded
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key enter                # Begin Play
+call draw_waitForInput 1 2000
+clock stop               # from here on time moves only by tickjump (see stateharn.py)
+tickjump 2000
+onwrite GDailyTimeCounter 1 900   # the turn the jump starts
+tickjump 6
+key 1
+call draw_waitForInput 1 600
+sample begin
+key f5
+keyread
+ticks 40
+sample land0
+key up
+keyread
+key enter
+keyread
+call draw_waitForInput 1 600
+sample land0_done
+key f6
+keyread
+ticks 40
+sample land1
+key up
+keyread
+key enter
+keyread
+call draw_waitForInput 1 600
+sample land1_done
+key f7
+keyread
+ticks 40
+sample land2
+key up
+keyread
+key enter
+keyread
+call draw_waitForInput 1 600
+sample land2_done
+key f8
+keyread
+ticks 40
+sample land3
+key up
+keyread
+key enter
+keyread
+call draw_waitForInput 1 600
+sample land3_done
+key f8
+keyread
+ticks 40
+sample place
+key enter
+keyread
+call draw_waitForInput 1 600
+sample placed
+key f8
+keyread
+ticks 40
+sample site
+key up
+keyread
+key enter
+keyread
+call draw_waitForInput 1 600
+sample site_done
+ticks 12
+click 120 120 12
+ticks 50
+sample map1
+key up
+keyread
+key enter
+keyread
+call draw_waitForInput 1 600
+sample map1_done
+ticks 12
+click 40 100 12
+ticks 50
+sample map2
+key up
+keyread
+key enter
+keyread
+call draw_waitForInput 1 600
+sample map2_done
+key 1
+keyread
+ticks 40
+key t
+keyread
+ticks 40
+key r
+keyread
+ticks 40
+key b
+keyread
+ticks 40
+key b
+keyread
+ticks 40
+key c
+keyread
+ticks 40
+key l
+keyread
+ticks 40
+key 2
+keyread
+ticks 40
+key t
+keyread
+ticks 40
+key r
+keyread
+ticks 40
+key 3
+keyread
+ticks 40
+key b
+keyread
+ticks 40
+sample orders
+key space
+onwrite GDailyTimeCounter 1 1500
+tickjump 6
+key space
+onwrite GDailyTimeCounter 1 1500
+tickjump 6
+key space
+onwrite GDailyTimeCounter 1 1500
+tickjump 6
+key space
+onwrite GDailyTimeCounter 1 1500
+tickjump 6
+key space
+onwrite GDailyTimeCounter 1 1500
+tickjump 6
+key space
+onwrite GDailyTimeCounter 1 1500
+tickjump 6
+key space
+onwrite GDailyTimeCounter 1 1500
+tickjump 6
+key space
+onwrite GDailyTimeCounter 1 1500
+tickjump 6
+key space
+onwrite GDailyTimeCounter 1 1500
+tickjump 6
+key space
+onwrite GDailyTimeCounter 1 1500
+tickjump 6
+sample turn10
+key space
+onwrite GDailyTimeCounter 1 1500
+tickjump 6
+key space
+onwrite GDailyTimeCounter 1 1500
+tickjump 6
+key space
+onwrite GDailyTimeCounter 1 1500
+tickjump 6
+key space
+onwrite GDailyTimeCounter 1 1500
+tickjump 6
+key space
+onwrite GDailyTimeCounter 1 1500
+tickjump 6
+key space
+onwrite GDailyTimeCounter 1 1500
+tickjump 6
+key space
+onwrite GDailyTimeCounter 1 1500
+tickjump 6
+key space
+onwrite GDailyTimeCounter 1 1500
+tickjump 6
+key space
+onwrite GDailyTimeCounter 1 1500
+tickjump 6
+key space
+onwrite GDailyTimeCounter 1 1500
+tickjump 6
+sample turn20
+key space
+onwrite GDailyTimeCounter 1 1500
+tickjump 6
+key space
+onwrite GDailyTimeCounter 1 1500
+tickjump 6
+key space
+onwrite GDailyTimeCounter 1 1500
+tickjump 6
+key space
+onwrite GDailyTimeCounter 1 1500
+tickjump 6
+key space
+onwrite GDailyTimeCounter 1 1500
+tickjump 6
+key space
+onwrite GDailyTimeCounter 1 1500
+tickjump 6
+key space
+onwrite GDailyTimeCounter 1 1500
+tickjump 6
+key space
+onwrite GDailyTimeCounter 1 1500
+tickjump 6
+key space
+onwrite GDailyTimeCounter 1 1500
+tickjump 6
+key space
+onwrite GDailyTimeCounter 1 1500
+tickjump 6
+sample turn30
+sample end
+clock run
+key esc                  # main menu
+keyread
+ticks 40
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key enter                # Quit Game
+keyread
+ticks 40
+key enter
+keyread
+ticks 80

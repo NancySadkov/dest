@@ -28,7 +28,7 @@
 #define AGF_CASTER      0x0800          /* casts the spells of casterKind 2 */
 #define AGF_HESITANT    0x1000          /* sometimes does not cast at a target */
 /* AgntGs[].flags2 */
-#define AGF2_MINDLESS   0x0008          /* only cast at while agnt_compute9 is positive */
+#define AGF2_MINDLESS   0x0008          /* only cast at while agnt_weaponBonus is positive */
 #define AGF2_UNDEAD     0x0010
 #define AGF2_FIRE_HALF  0x0200          /* takes half damage from fire */
 /* AgntGs[].flags3 */
@@ -76,33 +76,15 @@
 #define SFX_DRAIN       0x1C
 #define SFX_FIREBALL    0x4C
 
-/* agnt->state (+0x30) and its frame counter (+0x31) */
-#define AGNT_STATE(a)        AGNT_FIELD(a, state, 0)
-#define AGNT_STATE_FRAME(a)  AGNT_FIELD(a, state, 1)
+/* agnt->state */
 #define STATE_ZAPPED    0x0A
 #define STATE_HIT       0x0B
 #define STATE_ASLEEP    0x0C
 #define STATE_WEBBED    0x0D
 #define STATE_HELD      0x10
 
-/* A missile reuses its record: destX is its screen x, the low byte of destY its height above
-   the ground and the high byte its facing (non-zero = flying left). */
-#define MISSILE_Y(a)    AGNT_FIELD(a, destY, 0)
-#define MISSILE_LEFT(a) AGNT_FIELD(a, destY, 1)
-/* low byte of flags32: the spell graphic is mirrored */
-#define AGNT_MIRROR(a)  AGNT_FIELD(a, flags32, 0)
-/* high byte of flags32: the agent that webbed this one */
-#define AGNT_WEBBER(a)  AGNT_FIELD(a, flags32, 1)
-
-/* Entity fields that the agnt_t layout does not name. */
-#define ENT_STATUS(e)   AGNT_WORD(e, frames, 1)      /* +0x14 */
-#define ENT_PARTY(e)    AGNT_FIELD(e, entity, 3)     /* +0x1a: owning leader */
-#define ENT_EXP(e)      (*(long far *)&(e)->health)  /* +0x10: experience */
-#define ENT_HP(e)       AGNT_FIELD(e, state, 1)      /* +0x31 */
-#define ENT_HP_MAX(e)   AGNT_FIELD(e, flags32, 0)    /* +0x32 */
-
-/* The class record's saving-throw class: AgntGs[].shortName[3] (+0x46), see the agntG_t notes. */
-#define SAVE_CLASS(g)   ((g)->shortName[3])
+/* The class record's saving-throw class: AgntGs[].cls (+0x46), see the agntG_t notes. */
+#define SAVE_CLASS(g)   ((g)->cls)
 
 #define STAT_WISDOM     2
 
@@ -143,11 +125,11 @@ void ovc27_drawLightningLine(int x1, int y1, int x2, int y2, brect_t far *rect,
     y2 = y1;
     y1 = tmp;
   }
-  if (rect->x > x1) {
-    x1 = rect->x;
+  if (rect->x1 > x1) {
+    x1 = rect->x1;
   }
-  if (rect->w < x2) {
-    x2 = rect->w;
+  if (rect->x2 < x2) {
+    x2 = rect->x2;
   }
   if (x2 < x1) {
     return;
@@ -166,17 +148,17 @@ void ovc27_drawLightningLine(int x1, int y1, int x2, int y2, brect_t far *rect,
     y = y1 + wobble[(step + phase) & 15] - 1;
     step++;
     pixel = y * SCREEN_W + x;
-    if (rect->y <= y && rect->h >= y) {
+    if (rect->y1 <= y && rect->y2 >= y) {
       RECT_PIXEL(rect, pixel) = 0x0C;
     }
     y++;
     pixel += SCREEN_W;
-    if (rect->y <= y && rect->h >= y) {
+    if (rect->y1 <= y && rect->y2 >= y) {
       RECT_PIXEL(rect, pixel) = 0x0F;
     }
     y++;
     pixel += SCREEN_W;
-    if (rect->y <= y && rect->h >= y) {
+    if (rect->y1 <= y && rect->y2 >= y) {
       RECT_PIXEL(rect, pixel) = 0x0C;
     }
     y1 += slope;
@@ -218,11 +200,11 @@ void ovc27_drawDitherLine(int x1, int y1, int x2, int y2, brect_t far *rect,
     y2 = y1;
     y1 = tmp;
   }
-  if (rect->x > x1) {
-    x1 = rect->x;
+  if (rect->x1 > x1) {
+    x1 = rect->x1;
   }
-  if (rect->w < x2) {
-    x2 = rect->w;
+  if (rect->x2 < x2) {
+    x2 = rect->x2;
   }
   if (x2 < x1) {
     return;
@@ -241,17 +223,17 @@ void ovc27_drawDitherLine(int x1, int y1, int x2, int y2, brect_t far *rect,
     i = (i + 1) & 15;
     y = y1 - 1;
     pixel = y * SCREEN_W + x;
-    if (rect->y <= y && rect->h >= y && top[i] && !randBelow(3)) {
+    if (rect->y1 <= y && rect->y2 >= y && top[i] && !randBelow(3)) {
       RECT_PIXEL(rect, pixel) = top[i];
     }
     y++;
     pixel += SCREEN_W;
-    if (rect->y <= y && rect->h >= y && middle[i] && !randBelow(3)) {
+    if (rect->y1 <= y && rect->y2 >= y && middle[i] && !randBelow(3)) {
       RECT_PIXEL(rect, pixel) = middle[i];
     }
     y++;
     pixel += SCREEN_W;
-    if (rect->y <= y && rect->h >= y && bottom[i] && !randBelow(3)) {
+    if (rect->y1 <= y && rect->y2 >= y && bottom[i] && !randBelow(3)) {
       RECT_PIXEL(rect, pixel) = bottom[i];
     }
     y1 += slope;
@@ -271,16 +253,16 @@ void ovc27_drawDitherLine(int x1, int y1, int x2, int y2, brect_t far *rect,
 char ovc27_canAffectTarget(agnt_t far *agnt, register int target)
 {
   if (agnt->gdata->flags & AGF_CLERIC) {
-    if ((Agnts[target].gdata->flags2 & AGF2_UNDEAD) && agnt->entity->base.level < 3) {
+    if ((Agnts[target].gdata->flags2 & AGF2_UNDEAD) && agnt->entity->level < 3) {
       return 0;
     }
     return 1;
   }
   if (agnt->gdata->flags & AGF_MAGE) {
-    if ((Agnts[target].gdata->flags & AGF_SPELL_PREY) && agnt->entity->base.level >= 4) {
+    if ((Agnts[target].gdata->flags & AGF_SPELL_PREY) && agnt->entity->level >= 4) {
       return 1;
     }
-    if (agnt->entity->base.level >= 10) {
+    if (agnt->entity->level >= 10) {
       return 1;
     }
   }
@@ -299,7 +281,7 @@ unsigned char ovc27_leaderStatCheck(agnt_t far *agnt, unsigned char stat)
   unsigned char leader;
   unsigned char value;
 
-  leader = ENT_PARTY(&agnt->entity->base);
+  leader = agnt->entity->party;
   if (leader == NO_LEADER) {
     value = 6;
   } else {
@@ -324,14 +306,14 @@ char ovc27_canCastSpell(agnt_t far *agnt, spell_t far *spell, int target)
     if (!(agnt->gdata->flags & AGF_CLERIC)) {
       return 0;
     }
-    if (clericLevels[spell->minLevel] > agnt->entity->base.level) {
+    if (clericLevels[spell->minLevel] > agnt->entity->level) {
       return 0;
     }
   } else if (spell->casterKind == CASTER_MAGE) {
     if (!(agnt->gdata->flags & AGF_MAGE)) {
       return 0;
     }
-    if (mageLevels[spell->minLevel] > agnt->entity->base.level) {
+    if (mageLevels[spell->minLevel] > agnt->entity->level) {
       return 0;
     }
   } else if (spell->casterKind == CASTER_OTHER) {
@@ -351,7 +333,7 @@ char ovc27_canCastSpell(agnt_t far *agnt, spell_t far *spell, int target)
   if (victim->flags & spell->excludeFlags) {
     return 0;
   }
-  if (ENT_STATUS(&victim->entity->base) & spell->excludeStatus) {
+  if (victim->entity->status & spell->excludeStatus) {
     return 0;
   }
   if (spell->requireGFlags != 0 && !(victim->gdata->flags & spell->requireGFlags)) {
@@ -366,13 +348,13 @@ char ovc27_canCastSpell(agnt_t far *agnt, spell_t far *spell, int target)
   if (spell->requireFlags != 0 && !(victim->flags & spell->requireFlags)) {
     return 0;
   }
-  if (spell->requireStatus != 0 && !(ENT_STATUS(&victim->entity->base) & spell->requireStatus)) {
+  if (spell->requireStatus != 0 && !(victim->entity->status & spell->requireStatus)) {
     return 0;
   }
   if (spell->plainTargetOnly != 0 && victim->animVariant != 0) {
     return 0;
   }
-  if (victim->entity->base.level >= spell->maxTargetLevel) {
+  if (victim->entity->level >= spell->maxTargetLevel) {
     return 0;
   }
   if (spell->chance < 100 && randBelow(100) >= spell->chance) {
@@ -401,10 +383,10 @@ char ovc27_rollSpecialAction(agnt_t far *agnt, register int target)
   unsigned char required;
 
   if (agnt->gdata->flags & AGF_CLERIC) {
-    if (!ovc27_levelCheck(agnt->entity->base.level, 1)) {
+    if (!ovc27_levelCheck(agnt->entity->level, 1)) {
       return 0;
     }
-    if ((Agnts[target].gdata->flags2 & AGF2_UNDEAD) && agnt->entity->base.level < 3) {
+    if ((Agnts[target].gdata->flags2 & AGF2_UNDEAD) && agnt->entity->level < 3) {
       return 0;
     }
     if (!ovc27_leaderStatCheck(agnt, 1)) {
@@ -420,7 +402,7 @@ char ovc27_rollSpecialAction(agnt_t far *agnt, register int target)
     } else {
       return 0;
     }
-    if (!ovc27_levelCheck(agnt->entity->base.level, required)) {
+    if (!ovc27_levelCheck(agnt->entity->level, required)) {
       return 0;
     }
     if (!ovc27_leaderStatCheck(agnt, 2)) {
@@ -488,7 +470,7 @@ char ovc27_castSpell(int index)
   }
   target = &Agnts[agnt->target];
   if ((agnt->gdata->flags & AGF_HESITANT) && !(target->gdata->flags2 & AGF2_UNDEAD) &&
-      (!(target->gdata->flags2 & AGF2_MINDLESS) || agnt_compute9(agnt) > 0) &&
+      (!(target->gdata->flags2 & AGF2_MINDLESS) || agnt_weaponBonus(agnt) > 0) &&
       !randBelow(2)) {
     return 0;
   }
@@ -517,13 +499,13 @@ char ovc27_castSpell(int index)
     stExit(0x42);
   }
   agnt->animFrame = 0;
-  MISSILE_Y(agnt) = anm->missileDy + agnt->screenY;
-  if (!(char)agnt->level) {
-    agnt->destX = anm->missileDx + agnt->screenX;
+  agnt->missileY = anm->missileDy + agnt->screenY;
+  if (!(char)agnt->facing) {
+    agnt->missileX = anm->missileDx + agnt->screenX;
   } else {
-    agnt->destX = agnt->screenX - anm->missileDx;
+    agnt->missileX = agnt->screenX - anm->missileDx;
   }
-  MISSILE_LEFT(agnt) = agnt->level;
+  agnt->missileLeft = agnt->facing;
   return 1;
 }
 
@@ -557,7 +539,7 @@ void ovc27_drawSpell(int index, brect_t far *rect)
   } else {
     anm = spr->anms[ANM_CAST];
   }
-  if (!(char)agnt->level) {
+  if (!(char)agnt->facing) {
     x = agnt->screenX + anm->missileDx;
     if (target->screenX <= x) {
       agnt->animFrame = FRAME_DONE;
@@ -586,10 +568,10 @@ void ovc27_drawSpell(int index, brect_t far *rect)
                 target->screenY - (targetAnm->y >> 1), rect, 0x10, 0);
   } else {
     if (target->screenX > x) {
-      AGNT_MIRROR(agnt) = 0;
+      agnt->mirror = 0;
       aimX = target->screenX - 8;
     } else {
-      AGNT_MIRROR(agnt) = 1;
+      agnt->mirror = 1;
       aimX = target->screenX + 8;
     }
     if (agnt->animFrame < 0xFB) {
@@ -600,15 +582,15 @@ void ovc27_drawSpell(int index, brect_t far *rect)
       hit = stash_copyPalette((cte_t far *)FAR_T_AS(spr_t, SprProjectiles)->frames[PROJ_SPELL_HIT],
                               agnt->animFrame + 7);
       blitGfxRect((stgo_t far *)((char far *)hit + 6), target->screenX, target->screenY, rect,
-                  0x10, AGNT_MIRROR(agnt));
+                  0x10, agnt->mirror);
     }
   }
   agnt->animFrame++;
-  agnt->health = 2;
+  agnt->action = 2;
   if (agnt->animFrame == FRAME_DONE) {
     ovc41_resolveSpecialAttack(agnt, agnt->target);
     agnt->variant = 0;
-    agnt->health = 0;
+    agnt->action = 0;
   }
 }
 
@@ -621,8 +603,8 @@ char ovc27_resistsSpells(agnt_t far *agnt)
   char msg[120];
   char name[80];
 
-  if ((SAVE_CLASS(agnt->gdata) == 4 && agnt->entity->base.level >= 16) ||
-      (SAVE_CLASS(agnt->gdata) == 6 && agnt->entity->base.level >= 9)) {
+  if ((SAVE_CLASS(agnt->gdata) == 4 && agnt->entity->level >= 16) ||
+      (SAVE_CLASS(agnt->gdata) == 6 && agnt->entity->level >= 9)) {
     uiNotify(stsprintf(msg, "%s takes half damage from spells.",
                        ovc15_copyTextCapitalized(agnt_statusText(agnt, name))),
              GSavedBlitSeg);
@@ -640,8 +622,8 @@ char ovc27_resistsBreath(agnt_t far *agnt)
   char msg[120];
   char name[80];
 
-  if ((SAVE_CLASS(agnt->gdata) == 5 && agnt->entity->base.level >= 14) ||
-      (SAVE_CLASS(agnt->gdata) == 6 && agnt->entity->base.level >= 15)) {
+  if ((SAVE_CLASS(agnt->gdata) == 5 && agnt->entity->level >= 14) ||
+      (SAVE_CLASS(agnt->gdata) == 6 && agnt->entity->level >= 15)) {
     uiNotify(stsprintf(msg, "%s takes half damage from dragon breath.",
                        ovc15_copyTextCapitalized(agnt_statusText(agnt, name))),
              GSavedBlitSeg);
@@ -674,7 +656,7 @@ void ovc27_applySpellEffect(agnt_t far *caster, register int victimIndex)
         damage >>= 1;
       }
     } else {
-      damage = manage_rollDice(caster->entity->base.level, 6);
+      damage = manage_rollDice(caster->entity->level, 6);
       if (ovc27_resistsSpells(victim)) {
         damage >>= 1;
       }
@@ -690,17 +672,17 @@ void ovc27_applySpellEffect(agnt_t far *caster, register int victimIndex)
       damage >>= 1;
     }
     ovc41_applyDamage(caster, victim, damage);
-    AGNT_STATE(victim) = STATE_HIT;
-    AGNT_STATE_FRAME(victim) = 0;
+    victim->state = STATE_HIT;
+    victim->stateFrame = 0;
   } else if (caster->variant == SPELL_MAGIC_MISSILE) {
-    dice = caster->entity->base.level / 5 * 2 + 1;
+    dice = caster->entity->level / 5 * 2 + 1;
     damage = manage_rollDice(dice, 6) + dice;
     if (ovc27_resistsSpells(victim)) {
       damage >>= 1;
     }
     ovc41_applyDamage(caster, victim, damage);
-    AGNT_STATE(victim) = STATE_HIT;
-    AGNT_STATE_FRAME(victim) = 0;
+    victim->state = STATE_HIT;
+    victim->stateFrame = 0;
   } else if (caster->variant == SPELL_CHARM) {
     if (victim->flags & (AF_CHARMED | AF_CHARM_FAILED)) {
       return;
@@ -745,7 +727,7 @@ void ovc27_applySpellEffect(agnt_t far *caster, register int victimIndex)
       return;
     }
     ovc28_waitTicks(6);
-    damage = manage_rollDice(caster->entity->base.level, 6) + 1;
+    damage = manage_rollDice(caster->entity->level, 6) + 1;
     if (ovc27_savingThrow(victim, SAVE_SPELL)) {
       damage >>= 1;
     }
@@ -759,8 +741,8 @@ void ovc27_applySpellEffect(agnt_t far *caster, register int victimIndex)
       damage >>= 1;
     }
     ovc41_applyDamage(caster, victim, damage);
-    AGNT_STATE(victim) = STATE_ZAPPED;
-    AGNT_STATE_FRAME(victim) = 0;
+    victim->state = STATE_ZAPPED;
+    victim->stateFrame = 0;
   } else if (caster->variant == SPELL_HOLD_PERSON) {
     if (victim->animVariant != 0) {
       return;
@@ -777,8 +759,8 @@ void ovc27_applySpellEffect(agnt_t far *caster, register int victimIndex)
              GSavedBlitSeg);
     ovc41_killAgent(victim);
     victim->flags |= AF_HELD;
-    AGNT_STATE(victim) = STATE_HELD;
-    AGNT_STATE_FRAME(victim) = 0;
+    victim->state = STATE_HELD;
+    victim->stateFrame = 0;
     play_sfxU(SFX_CHARM, 0, audio_panFromX(&victim->x));
   } else if (caster->variant == SPELL_SLEEP) {
     if (victim->animVariant != 0) {
@@ -787,7 +769,7 @@ void ovc27_applySpellEffect(agnt_t far *caster, register int victimIndex)
     if (victim->flags & AF_ASLEEP) {
       return;
     }
-    if (victim->entity->base.level >= 5) {
+    if (victim->entity->level >= 5) {
       return;
     }
     uiNotify(stsprintf(msg, "%s is put to sleep by %s.",
@@ -797,8 +779,8 @@ void ovc27_applySpellEffect(agnt_t far *caster, register int victimIndex)
     ovc41_killAgent(victim);
     victim->flags |= AF_ASLEEP;
     play_sfxU(SFX_CHARM, 0, audio_panFromX(&victim->x));
-    AGNT_STATE(victim) = STATE_ASLEEP;
-    AGNT_STATE_FRAME(victim) = 0;
+    victim->state = STATE_ASLEEP;
+    victim->stateFrame = 0;
   } else if (caster->variant == SPELL_WEB) {
     if (victim->animVariant != 0) {
       return;
@@ -810,9 +792,9 @@ void ovc27_applySpellEffect(agnt_t far *caster, register int victimIndex)
                        ovc15_copyTextCapitalized(agnt_statusText(victim, name1)),
                        agnt_statusText(caster, name2)),
              GSavedBlitSeg);
-    AGNT_WEBBER(victim) = AGNT_MIRROR(caster);
-    AGNT_STATE(victim) = STATE_WEBBED;
-    AGNT_STATE_FRAME(victim) = 5;
+    victim->webber = caster->mirror;
+    victim->state = STATE_WEBBED;
+    victim->stateFrame = 5;
     victim->flags |= AF_WEBBED;
     play_sfxU(SFX_CHARM, 0, audio_panFromX(&victim->x));
   } else if (caster->variant == SPELL_HOLD_PERSON2) {
@@ -828,8 +810,8 @@ void ovc27_applySpellEffect(agnt_t far *caster, register int victimIndex)
              GSavedBlitSeg);
     ovc41_killAgent(victim);
     victim->flags |= AF_HELD;
-    AGNT_STATE(victim) = STATE_HELD;
-    AGNT_STATE_FRAME(victim) = 0;
+    victim->state = STATE_HELD;
+    victim->stateFrame = 0;
     play_sfxU(SFX_CHARM, 0, audio_panFromX(&victim->x));
   } else if (caster->variant == SPELL_FINGER_OF_DEATH) {
     if (ovc27_savingThrow(victim, SAVE_SPELL)) {
@@ -837,10 +819,10 @@ void ovc27_applySpellEffect(agnt_t far *caster, register int victimIndex)
     }
     damage = victim->strength;
     ovc41_applyDamage(caster, victim, damage);
-    AGNT_STATE(victim) = STATE_HIT;
-    AGNT_STATE_FRAME(victim) = 0;
+    victim->state = STATE_HIT;
+    victim->stateFrame = 0;
   } else if (caster->variant == SPELL_DISINTEGRATE) {
-    if (victim->entity->base.level >= 8) {
+    if (victim->entity->level >= 8) {
       return;
     }
     if (ovc27_savingThrow(victim, SAVE_SPELL)) {
@@ -848,16 +830,16 @@ void ovc27_applySpellEffect(agnt_t far *caster, register int victimIndex)
     }
     damage = victim->strength;
     ovc41_applyDamage(caster, victim, damage);
-    AGNT_STATE(victim) = STATE_HIT;
-    AGNT_STATE_FRAME(victim) = 0;
+    victim->state = STATE_HIT;
+    victim->stateFrame = 0;
   } else if (caster->variant == SPELL_FLESH_TO_STONE) {
     if (ovc27_savingThrow(victim, SAVE_SPELL)) {
       return;
     }
     damage = victim->strength;
     ovc41_applyDamage(caster, victim, damage);
-    AGNT_STATE(victim) = STATE_HIT;
-    AGNT_STATE_FRAME(victim) = 0;
+    victim->state = STATE_HIT;
+    victim->stateFrame = 0;
   } else if (caster->variant == SPELL_STONE_GAZE) {
     if (victim->animVariant != 0) {
       return;
@@ -887,7 +869,7 @@ void ovc27_applySpellEffect(agnt_t far *caster, register int victimIndex)
         victim = ovc27_nextSpellTarget(caster, SPELL_MASS_CHARM - 1, budget, &cursor);
       } while (victim != 0 && cursor == victimIndex);
       if (victim != 0) {
-        budget -= victim->entity->base.level;
+        budget -= victim->entity->level;
       }
     } while (victim != 0 && budget != 0);
   }
@@ -902,7 +884,7 @@ agnt_t far *ovc27_nextSpellTarget(agnt_t far *caster, unsigned char spell,
                                   unsigned char maxLevel, int far *cursor)
 {
   while (AgntCount > *cursor) {
-    if (Agnts[*cursor].entity->base.level <= maxLevel &&
+    if (Agnts[*cursor].entity->level <= maxLevel &&
         Agnts[*cursor].gdata->ai != caster->faction &&
         ovc27_canCastSpell(caster, &Spells[spell], *cursor)) {
       return &Agnts[(*cursor)++];
@@ -924,7 +906,7 @@ unsigned char ovc27_savingThrow(agnt_t far *agnt, unsigned char kind)
   unsigned char saveClass;
   signed char target;
 
-  level = agnt->entity->base.level;
+  level = agnt->entity->level;
   saveClass = SAVE_CLASS(agnt->gdata);
   row = SaveTables[saveClass];
   if (saveClass == NO_SAVE_CLASS) {
@@ -938,8 +920,8 @@ unsigned char ovc27_savingThrow(agnt_t far *agnt, unsigned char kind)
     row += 6;
   }
   target = row[kind + 1];
-  if (kind == SAVE_SPELL && ENT_PARTY(&agnt->entity->base) != NO_LEADER) {
-    target -= manage_abilityModifier(GLeaderSheets[ENT_PARTY(&agnt->entity->base)]->stats[STAT_WISDOM]);
+  if (kind == SAVE_SPELL && agnt->entity->party != NO_LEADER) {
+    target -= manage_abilityModifier(GLeaderSheets[agnt->entity->party]->stats[STAT_WISDOM]);
   }
   return randBelow(20) + 1 >= target ? 1 : 0;
 }
@@ -949,7 +931,7 @@ unsigned char ovc27_savingThrow(agnt_t far *agnt, unsigned char kind)
 
 /* Saving throw of the map entity `e` against `kind`.  Note that a save against spells first
    sets the leader's wisdom to 18.  1 = saved. */
-unsigned char ovc27_entitySavingThrow(agnt_t far *e, unsigned char kind)
+unsigned char ovc27_entitySavingThrow(entity_t far *e, unsigned char kind)
 {
   unsigned char far *row;
   unsigned char level;
@@ -970,9 +952,9 @@ unsigned char ovc27_entitySavingThrow(agnt_t far *e, unsigned char kind)
     row += 6;
   }
   target = row[kind + 1];
-  if (kind == SAVE_SPELL && ENT_PARTY(e) != NO_LEADER) {
-    GLeaderSheets[ENT_PARTY(e)]->stats[STAT_WISDOM] = 18;
-    target -= manage_abilityModifier(GLeaderSheets[ENT_PARTY(e)]->stats[STAT_WISDOM]);
+  if (kind == SAVE_SPELL && e->party != NO_LEADER) {
+    GLeaderSheets[e->party]->stats[STAT_WISDOM] = 18;
+    target -= manage_abilityModifier(GLeaderSheets[e->party]->stats[STAT_WISDOM]);
   }
   return randBelow(20) + 1 >= target ? 1 : 0;
 }
@@ -982,7 +964,7 @@ unsigned char ovc27_entitySavingThrow(agnt_t far *e, unsigned char kind)
 
 /* Drain up to `levels` levels from the entity `e`: lower its level, hit points and experience.
    Returns 1 when it had no level left to lose (it is left at level 1). */
-char ovc27_drainLevels(agnt_t far *e, unsigned char levels)
+char ovc27_drainLevels(entity_t far *e, unsigned char levels)
 {
   unsigned lostHp;
   char drained;
@@ -999,24 +981,24 @@ char ovc27_drainLevels(agnt_t far *e, unsigned char levels)
   } else {
     drained = 0;
   }
-  if (ENT_HP_MAX(e) <= lostHp) {
-    ENT_HP_MAX(e) = 1;
+  if (e->hpMax <= lostHp) {
+    e->hpMax = 1;
   } else {
-    ENT_HP_MAX(e) -= lostHp;
+    e->hpMax -= lostHp;
   }
-  if (ENT_HP(e) <= lostHp) {
-    ENT_HP(e) = 1;
+  if (e->hp <= lostHp) {
+    e->hp = 1;
   } else {
-    ENT_HP(e) -= lostHp;
+    e->hp -= lostHp;
   }
-  if (ENT_HP(e) > ENT_HP_MAX(e)) {
-    ENT_HP(e) = ENT_HP_MAX(e);
+  if (e->hp > e->hpMax) {
+    e->hp = e->hpMax;
   }
   saveClass = SAVE_CLASS(&AgntGs[e->gindex]);
   if (saveClass == NO_SAVE_CLASS) {
     saveClass = 0;
   }
-  ENT_EXP(e) = expThresholds[saveClass][e->level - 1];
+  e->exp = expThresholds[saveClass][e->level - 1];
   return drained;
 }
 
@@ -1032,7 +1014,7 @@ char ovc27_energyDrain(agnt_t far *attacker, agnt_t far *victim, unsigned char l
   register int i;
 
   e = victim->entity;
-  if (ovc27_drainLevels(&e->base, levels)) {
+  if (ovc27_drainLevels(e, levels)) {
     ovc41_defeatAgent(attacker, victim);
     return 0;
   }
@@ -1040,8 +1022,8 @@ char ovc27_energyDrain(agnt_t far *attacker, agnt_t far *victim, unsigned char l
     if (Agnts[i].owner != victim->owner) {
       continue;
     }
-    if (Agnts[i].strengthMax > ENT_HP_MAX(&e->base)) {
-      Agnts[i].strengthMax = ENT_HP_MAX(&e->base);
+    if (Agnts[i].strengthMax > e->hpMax) {
+      Agnts[i].strengthMax = e->hpMax;
     }
     if (Agnts[i].strength > Agnts[i].strengthMax) {
       Agnts[i].strength = Agnts[i].strengthMax;

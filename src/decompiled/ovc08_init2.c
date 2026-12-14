@@ -25,10 +25,10 @@ void miceRestoreArea(brect_t far *rect)
 
   if (CFG_Mice != 0 && rect->seg == VGA_SEG) {
     MiceNeedsUpdate = 1;
-    if ((int)MiceX + MiceCursorW[MiceIndex] - MiceOfsX[MiceIndex] >= rect->x &&
-        (int)MiceY + MiceCursorH[MiceIndex] - MiceOfsY[MiceIndex] >= rect->y &&
-        (int)MiceX - MiceOfsX[MiceIndex] <= rect->w &&
-        (int)MiceY - MiceOfsY[MiceIndex] <= rect->h) {
+    if ((int)MiceX + MiceCursorW[MiceIndex] - MiceOfsX[MiceIndex] >= rect->x1 &&
+        (int)MiceY + MiceCursorH[MiceIndex] - MiceOfsY[MiceIndex] >= rect->y1 &&
+        (int)MiceX - MiceOfsX[MiceIndex] <= rect->x2 &&
+        (int)MiceY - MiceOfsY[MiceIndex] <= rect->y2) {
       MiceFlag = 0;
       if (MiceProcessed) {
         x = MiceX - MiceOfsX[MiceIndex];
@@ -62,25 +62,25 @@ void miceSaveArea(unsigned x, unsigned y, brect_t far *rect)
   int save;
   unsigned row;
 
-  if (rect->x < x) {
+  if (rect->x1 < x) {
     left = x;
   } else {
-    left = rect->x;
+    left = rect->x1;
   }
-  if (rect->y < y) {
+  if (rect->y1 < y) {
     top = y;
   } else {
-    top = rect->y;
+    top = rect->y1;
   }
-  if (rect->w > x + 16) {
+  if (rect->x2 > x + 16) {
     right = x + 16;
   } else {
-    right = rect->w;
+    right = rect->x2;
   }
-  if (rect->h > y + 16) {
+  if (rect->y2 > y + 16) {
     bottom = y + 16;
   } else {
-    bottom = rect->h;
+    bottom = rect->y2;
   }
   if (left <= right && top <= bottom) {
     /* Borland MK_FP form: a _seg pointer plus a near offset */
@@ -140,7 +140,7 @@ void miceBlitRect(brect_t far *rect)
       if (y < 0) {
         y = 0;
       }
-      if (x + 16 >= rect->x && rect->y <= y + 16 && rect->w >= x && rect->h >= y &&
+      if (x + 16 >= rect->x1 && rect->y1 <= y + 16 && rect->x2 >= x && rect->y2 >= y &&
           MiceProcessed) {
         miceSaveArea(x, y, rect);
         miceBlitAtSeg(rect->seg, MicePtrs[MiceIndex], x, y);

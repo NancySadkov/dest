@@ -1,0 +1,122 @@
+# The First City: a click on a unit in the 3-D view opens the unit menu with the advisor's
+# report; its Ready / Home / Unassigned buttons, the help pages and the leader's sheet from there.
+# Every sample is taken inside a menu with the clock stopped; the scenario ends there.
+set cycles 20000
+set tick0 0x10000
+set timeseed 0x12345
+set iotrace 1
+
+ticks 20
+key enter                # use the previous configuration
+keyread
+until GGameState == 8 4000
+call ovc49_stepAgents 1 2000
+key esc                  # cancel the demo: main menu
+keyread
+ticks 200
+sample menu
+set noise 0.93           # see the head of this file
+key enter
+keyread
+ticks 30
+key enter
+keyread
+ticks 30
+key enter
+keyread
+ticks 30
+key enter
+keyread
+ticks 300
+sample loaded
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key enter                # Begin Play
+call draw_waitForInput 1 2000
+clock stop               # from here on time moves only by tickjump (see stateharn.py)
+tickjump 2000
+onwrite GDailyTimeCounter 1 900   # the turn the jump starts
+tickjump 6
+key 1
+call draw_waitForInput 1 600
+sample begin
+ticks 12
+click 138 130 12
+ticks 40
+sample unit
+ticks 12
+click 30 184 12
+ticks 40
+sample ready
+ticks 12
+click 150 184 12
+ticks 40
+sample unassigned
+ticks 12
+click 95 184 12
+ticks 40
+sample home
+ticks 12
+click 30 184 12
+ticks 40
+sample ready2
+key down
+keyread
+key enter
+keyread
+ticks 40
+sample help
+key down
+keyread
+key enter
+keyread
+ticks 40
+sample help1
+key down
+keyread
+key down
+keyread
+key enter
+keyread
+ticks 40
+sample help2
+key esc
+keyread
+ticks 40
+sample help_done
+key esc
+keyread
+ticks 40
+sample unit2
+key enter
+keyread
+ticks 40
+sample enter1
+key enter
+keyread
+ticks 40
+sample leader
+key down
+keyread
+key down
+keyread
+key enter
+keyread
+ticks 40
+sample autobuild
+key enter
+keyread
+ticks 40
+sample enter2
