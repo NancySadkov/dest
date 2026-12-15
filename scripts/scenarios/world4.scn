@@ -1,6 +1,11 @@
 # World 4, hostile, with a lawful cleric: 120 turns, long enough for the enemy waves.
 # New game, Begin Play, character creation, orders, 120 turns with the clock under the
 # harness's control, Quit Game.
+# Around turn 10 the game reads a sound effect from STRONG.DAT when the previous one has ended,
+# which follows emulated real time: at which turn it is read varies with the CPU speed in the
+# original itself, and the resource heap is laid out differently from then on.  `set noise` adds
+# the original at 93% speed to the pair; what varies between the two originals is reported as
+# timing (see city.scn).
 set cycles 20000
 set tick0 0x10000
 set timeseed 0x12345
@@ -15,6 +20,7 @@ key esc                  # cancel the demo: main menu
 keyread
 ticks 200
 sample menu
+set noise 0.93           # see the head of this file
 key enter
 keyread
 ticks 30

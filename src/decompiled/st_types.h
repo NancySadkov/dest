@@ -101,7 +101,7 @@ struct agnt_t {
     uint16_t actionFrame; /* +6: frame counter of the current action */
     uint16_t missileX; /* +8: a missile's screen x */
     uint8_t missileY; /* +0xa: its height above the ground */
-    uint8_t missileLeft; /* +0xb: nonzero = it flies to the left */
+    char missileLeft; /* +0xb: nonzero = it flies to the left */
     uint8_t target; /* index of the agent it acts on, 0xff = none */
     uint8_t attack; /* +0xd: the kind of attack (0..6) the AI chose */
     uint8_t animFrame; /* animation frame cursor, 0xff = none */

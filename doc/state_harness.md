@@ -96,18 +96,27 @@ differs between the two A runs at a sample is then reported as timing rather tha
 (For the scenarios here it finds nothing: the original at 93% speed is identical to itself, which
 is how a suspected "timing" difference in file order was shown to be real and traced to the
 clock phase above.)
-A scenario can ask for this itself with `set noise 0.93`.  `city` does: while a building goes up
+A scenario can ask for this itself with `set noise 0.93`.  `city` and `world4` do; in `city`, while a building goes up
 in the view, the builders' sound effects (XMIDI pieces read from STRONG.DAT when the previous one
 has ended) follow emulated real time, not the clock the harness holds, and which effect is read at
 which turn changes with the CPU speed in the original itself.  The original at 93% speed makes
 the same file calls there as the rebuild at full speed.
+
+The sound does more than read files.  `audio_scheduleAmbient`, called from the main loop, picks
+the next ambient sound with the game's random generator (`rand8`) whenever the previous one has
+ended, so every sound end moves the generator the whole game draws from, at a moment that real
+time decides.  Usually nothing visible depends on the next few numbers before a turn reseeds the
+generator.  In an arena battle everything does: the original at 93% speed then differs from
+itself in dozens of game items.  (Ctrl-S does not help: it mutes the effects but leaves the
+scheduler drawing a number on every pass of the main loop.)  The `debug` scenario therefore sets
+the game up without sound at the first prompt (SPACE, 6), which also runs the setup code.
 
 ## Scenarios
 
 | scenario | what it covers | samples |
 |---|---|---|
 | `demo` | configuration prompt, intro animations, the self-running demo with mouse move and click, leaving it | 9 |
-| `demo_long` | 350 agent steps of the demo (about 65 s) without input: arena fights with spells and damage | 8 |
+| `demo_long` | 175 agent steps of the demo without input; it stops there because from about step 200 on the demo's course depends on the CPU speed in the original itself (sound, see above) | 7 |
 | `play` | new game on "First City": menus, copy protection prompt, leader selection, scrolling, clicks, 8 turns | 11 |
 | `play_long` | new game on "World 1", hostile: map view, recruit/train/build orders, 40 turns, Save Game (the save file is compared) | 15 |
 | `load` | Load Game (second save), 30 turns of an advanced game with its messages and map battles, Quit Game | 10 |
@@ -118,6 +127,7 @@ the same file calls there as the rebuild at full speed.
 | `sheets` | the First City: a leader's sheet from the name list, Census, Property, Total Census, All Property with their sub-lists, Help, Auto-build, Next Leader | 31 |
 | `city` | the First City: the dialogs of the four land panels (F5 to F8), placing a building, the dialogs of two clicks in the 3-D view, orders for three leaders, 30 turns while the building goes up (`set noise`, see below) | 24 |
 | `agent` | the First City: a click on a unit in the 3-D view (the unit menu with the advisor's report), its Ready / Home / Unassigned buttons, help, the leader's sheet from there | 17 |
+| `debug` | `STRONG.EXE debug`, set up without sound at the first prompt (the setup code), Message Delay 0, the First City: the debug keys turn Ular's units into mage and skeleton (Alt-C) and spawn ten units per leader (Alt-J), and the arena runs 150 steps with battle rounds, spells and damage; stone (Alt-Y), defeat (Alt-Z), seed, level cheat, verbose mode, cell dither, building cyclers, destroy latches, the promotion and castle screens | 29 |
 
 Sample counts are approximate where a scenario is regenerated.  `demo`, `demo_long`, `play`,
 `play_long`, `load` and `load2` are written by hand; the others come from one generator script
@@ -130,7 +140,7 @@ Coverage is measured two ways:
   are loaded.
 * `count ROUTINE...` in a scenario counts the entries of chosen routines; the counts are stored
   with every sample and compared between the two programs.  The battle and spell routines are
-  counted in `demo_long`, `load`, `load2`, `play_long`, the worlds and `random`.
+  counted in `debug`, `demo_long`, `load`, `load2`, `play_long`, the worlds and `random`.
 
 ## Scenario language (`scripts/scenarios/*.scn`)
 
@@ -152,7 +162,9 @@ One op per line, `#` comments. Ticks are BIOS ticks (18.2 Hz emulated time).
 | `onwrite GLOBAL [N] [MAXTICKS]` | run until the Nth write of the global's first byte (e.g. `GDailyTimeCounter`, stamped at the end of every turn) |
 | `tickjump N` | add N to the BIOS tick count |
 | `clock stop` / `clock run` | hold / release the tick count the game sees (see above) |
-| `count ROUTINE...` | from here on count the entries of these routines (at most 12; overlaid ones are counted at their entry stub, i.e. calls from other modules, and only while the stub holds the far jump: the pass that traps into the overlay manager to load the module depends on what is in memory and is not counted); the counts are stored with every sample and compared |
+| `clock jump N` | the size of the jump that ends a timer wait while the clock is stopped (default 1000 ticks, eleven turns); an arena battle waits before each step of its agents, so a scenario sets 2 for a fight and 1000 again afterwards |
+| `clock stall N` | how many real ticks without the awaited event are taken for a timer wait (default 8); a computation longer than that would get its jump in the middle, at a place that depends on the CPU speed |
+| `count ROUTINE...` | from here on count the entries of these routines (at most 12; overlaid ones are counted at their entry stub, i.e. calls from other modules); the counts are stored with every sample and compared |
 | `sample [LABEL]` | take a sample |
 
 MAXTICKS defaults to 1080 (one minute); 0 means unlimited. An exact wait (`call`, `iocall`,
@@ -248,7 +260,14 @@ the original run as "rebuild" against itself compares CLEAN apart from those amb
 * In the stash arena a lone byte that differs by the high byte of the distance between the two
   heaps is taken for half of a stale far pointer (the arena is reused without clearing).  With the
   padding above that distance is 0 and the rule is inert.
-* Battles, the spell and leader screens, the other four worlds and a random one, Delete Game and
-  Great Achievements are not driven by any scenario yet.
+* What no scenario drives yet: winning or losing a game through play (the promotion and castle
+  screens are reached by the debug keys only), the `grab` command line, sound card set-ups other
+  than the stored one and "off", and the debug key Alt-M (it prints memory addresses).
+* `call` and `count` break on an overlaid routine's resident entry stub.  A stub entry that still
+  holds `INT 3Fh` traps into the overlay manager, which loads the module, patches the entry to
+  a far jump and runs it again; when that happens depends on what is in memory and differs
+  between the two programs, so the trapping pass is not taken for an entry of the routine.
+* `count` sees the calls that cross modules only: a routine called from its own overlay module
+  has no stub to break on.
 * The first divergence of the original against an unfinished rebuild will often be in startup
   (a crash or missing symbols shows up as a stopped run or a large unmatched count).

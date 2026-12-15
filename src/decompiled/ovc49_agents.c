@@ -1205,7 +1205,7 @@ void ovc49_stepAgents(void)
       if (anim->flags & 2) {
         agnt_setAnimation(&Agnts[i], anim, (unsigned char far *)gfx);
       } else {
-        if (!(signed char)Agnts[i].missileLeft) {
+        if (!Agnts[i].missileLeft) {
           Agnts[i].missileX += (signed char)gfx->ow;
         } else {
           Agnts[i].missileX -= (signed char)gfx->ow;

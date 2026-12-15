@@ -799,8 +799,11 @@ class Runner:
         self.ticks = 0              # BIOS ticks seen since the start sync
         self.clock = None           # the BIOS tick count held while the clock is stopped
         self.clock_jumps = 0        # waits on the timer ended by a jump (see wait)
+        self.clock_jump = CLOCK_JUMP    # its size in ticks (`clock jump N`)
+        self.clock_stall = CLOCK_STALL  # real ticks that make a timer wait (`clock stall N`)
         self.counted = {}           # `count`: breakpoint address -> routine name
         self.counts = {}            # routine name -> entries so far
+        self.stub_lins = set()      # breakpoint addresses that are overlay stub entries
         self.keys_read = 0
         self.code_bps = set()
         self.write_bps = set()
@@ -834,6 +837,7 @@ class Runner:
         st = self.layout.stub(name)                # overlaid: break on its resident entry stub
         if st is not None:
             if isinstance(st, int):
+                self.stub_lins.add(self.lin(st))
                 return self.lin(st)
             seg, size, off = st                    # rebuild: find the entry that names the offset
             base = self.lin(seg * 16)
@@ -841,6 +845,7 @@ class Runner:
             for e in range(0x20, size - 4, 5):
                 tgt = u16(raw, e + 2) if raw[e] == 0xCD else u16(raw, e + 1) if raw[e] == 0xEA else None
                 if tgt == off:
+                    self.stub_lins.add(base + e)
                     return base + e
             raise HarnError("no overlay stub for %s (only cross-module calls have one)" % name)
         o = self.layout.routine(name)
@@ -884,12 +889,15 @@ class Runner:
                     if self.io_hit and self.io_wanted:
                         return "io", lin
                     continue
+                # An overlay stub entry that still holds INT 3Fh traps into the overlay manager,
+                # which loads the module, patches the entry to a far jump and runs it again.
+                # Whether that first pass happens depends on what is in memory (it differs
+                # between the two programs), so it is not an entry of the routine: neither
+                # `count` nor `call` sees it.
+                if lin in self.stub_lins and self.emu.peek(lin, 2) == b"\xCD\x3F":
+                    continue
                 if lin in self.counted:            # a counted routine: note the entry and go on
-                    # An overlay stub entry that still holds INT 3Fh traps into the overlay manager,
-                    # which loads the module, patches the entry to a far jump and runs it again:
-                    # that first pass depends on what is in memory, so only the jump is counted.
-                    if self.emu.peek(lin, 1)[0] != 0xCD:
-                        self.counts[self.counted[lin]] += 1
+                    self.counts[self.counted[lin]] += 1
                     if lin in self.code_wanted:
                         return "code", lin
                     continue
@@ -980,13 +988,13 @@ class Runner:
             kind, lin = self.step(self.scn["timeout"])
             if pred(kind, lin):
                 return True
-            if self.clock is not None and jumpy and self.ticks - last_move >= CLOCK_STALL:
+            if self.clock is not None and jumpy and self.ticks - last_move >= self.clock_stall:
                 # The clock is stopped and the event has not come for a while: the game is in
                 # a loop that waits for ticks (a message on screen, or a menu that looks at the
                 # keyboard once per tick).  One jump longer than any
                 # such wait ends it at once; each wait takes exactly one jump in either program,
                 # and between jumps the clock still stands, so both stay in step.
-                self.clock += CLOCK_JUMP
+                self.clock += self.clock_jump
                 self.emu.poke32(BDA_TICKS, self.clock)
                 self.clock_jumps += 1
                 last_move = self.ticks
@@ -1198,8 +1206,21 @@ class Runner:
                 self.clock = e.w32(BDA_TICKS)
             elif a[0] == "run":
                 self.clock = None
+            elif a[0] == "jump":
+                # The size of the jump that ends a timer wait while the clock is stopped.  The
+                # default is longer than any wait in the game, but it is also eleven turns: an
+                # arena battle, which waits a tick or two before every step of its agents,
+                # needs a small one (`clock jump 2`) for the fight to be more than a blur of
+                # turns.  A longer wait then takes several jumps, the same number in both
+                # programs.
+                self.clock_jump = int(a[1], 0)
+            elif a[0] == "stall":
+                # How many real ticks without the awaited event are taken for a timer wait.
+                # A computation that takes longer than this (a turn with hundreds of units)
+                # would get its jump in the middle, at a place that depends on the CPU speed.
+                self.clock_stall = int(a[1], 0)
             else:
-                raise HarnError("clock stop|run")
+                raise HarnError("clock stop|run|jump N|stall N")
         elif op == "sample":
             self.sample(a[0] if a else "s%d" % len(self.samples))
         elif op == "emu":                          # raw harness command (debugging aid)
