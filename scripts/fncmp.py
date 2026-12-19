@@ -670,9 +670,38 @@ def audit_one(fname, seg, off, size, data, pubs, fix, segnames):
         if ua[r] == (True, False) and ub[r] != (True, False):
             out.append("REGS   original reserves %s (saved, never used); rebuilt %s" % (
                 r, "uses it" if ub[r][1] else "does not save it"))
-    if ka != kb:
-        da = {hex(k): n for k, n in (ka - kb).items()}
-        db = {hex(k): n for k, n in (kb - ka).items()}
+    if any("L?" in ln for ln in a):
+        out.append("SIZE   the index's size ends the original function early (a jump leaves it)")
+    oa, ob = ka - kb, kb - ka
+    if oa or ob:
+        # a literal or static the rebuild keeps in its own _DATA has another offset than in the
+        # original's DGROUP: pair the offsets whose bytes agree (initialised data is byte-exact)
+        dk = [k for k, v in segnames.items() if v == "_DATA"]
+        dseg = data.get(dk[0], b"") if dk else b""
+        masked = set()                    # bytes the linker fills in (pointers in the data)
+        for pos, (loc, *_rest) in (fix.get(dk[0], {}) if dk else {}).items():
+            masked.update(range(pos, pos + (4 if loc == 3 else 2)))
+        ol = [k for k, n in oa.items() for _ in range(n)]
+        def same(u, v):
+            # the object's length is not known: the longest window, of 16 bytes down to 4, with
+            # at least two bytes the linker does not fill in
+            for n in (16, 12, 8, 6, 4):
+                w = bytes(dseg[v:v + n]) if v < len(dseg) else b""
+                keep = [i for i in range(len(w)) if v + i not in masked]
+                if len(keep) >= 2 and all(u + i < len(DGIMG) and DGIMG[u + i] == w[i] for i in keep):
+                    return True
+            return False
+        for v in [k for k, n in ob.items() for _ in range(n)]:
+            for u in ol:
+                if same(u, v):
+                    ol.remove(u)
+                    ob[v] -= 1
+                    break
+        oa = collections.Counter(ol)
+        ob = +ob
+    if oa or ob:
+        da = {hex(k): n for k, n in oa.items()}
+        db = {hex(k): n for k, n in ob.items()}
         out.append("consts orig-only %s  rebuilt-only %s" % (da, db))
     return out
 
