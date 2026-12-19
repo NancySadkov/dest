@@ -1,0 +1,27 @@
+# The sound setup at the first prompt (SPACE: reconfigure): Pro Audio Spectrum 16 (3, 2) and
+# the IRQ question (IRQ 5 kept).
+# The emulator has no such card.  GAME.CFG is written and read back, and the game loads its
+# files up to the sound driver; the driver's probe for the card then stops the emulated machine
+# (it no longer answers the harness), in the original too, so the run ends at the game's 400th
+# file call, just before.
+set cycles 20000
+set tick0 0x10000
+set timeseed 0x12345
+set iotrace 1
+
+ticks 20
+key space
+keyread
+ticks 20
+key 3
+keyread
+ticks 20
+sample k3
+key 2
+keyread
+ticks 20
+sample k2
+key 1
+keyread
+iocall 400 2000
+sample loading

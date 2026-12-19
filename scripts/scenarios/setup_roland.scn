@@ -1,8 +1,6 @@
 # The sound setup at the first prompt (SPACE: reconfigure): Roland music with Sound Blaster effects (5, 2, 1) and the IRQ left alone (1).
 # GAME.CFG is written, the game loads that card's drivers, and the demo runs 20 steps.  (No
 # sample right after the last key: the game is then loading in real time.)
-# (The Pro Audio Spectrum, Sound Blaster Pro and Adlib Gold choices do not get past their
-# hardware detection in the emulator, in the original either.)
 set cycles 20000
 set tick0 0x10000
 set timeseed 0x12345

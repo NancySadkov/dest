@@ -133,6 +133,9 @@ the game up without sound at the first prompt (SPACE, 6), which also runs the se
 | `lose` | the `debug` set-up: four enemy strongholds destroyed (Alt-K), the second wave, then the player's own stronghold (Alt-G): the defeat picture, "Game over", the score entry, Great Achievements and the main menu | 39 |
 | `grab` | `STRONG.EXE grab`, the developers' pass that rebuilds STRONG.DAT from the picture files; without them it stops at "File read error mouse03.lbm" | 2 |
 | `setup_pc`, `setup_adlib`, `setup_roland` | the sound setup at the first prompt (PC speaker; Adlib; Roland music with Sound Blaster effects and the IRQ question), GAME.CFG written, that card's drivers loaded, 20 demo steps | 3 to 6 |
+| `setup_sbpro1`, `setup_sbpro2`, `setup_gold` | the same for Sound Blaster Pro type 1 and 2 and Adlib Gold, each on the matching emulated card (`set sbtype`, `set oplmode`) | 3 to 4 |
+| `setup_pas`, `setup_pas16` | Pro Audio Spectrum Plus and 16, which the emulator lacks: GAME.CFG written; the Plus driver reports "Cannot find sound card." and the game returns to DOS; the 16's probe stops the emulated machine, so that run ends just before it (file call 400) | 2 |
+| `stashdump` | the debug key Alt-M: the resource cache list printed from both ends (record and data addresses lie in the far heap, at the same addresses in both programs), then 10 agent steps | 10 |
 
 Sample counts are approximate where a scenario is regenerated.  `demo`, `demo_long`, `play`,
 `play_long`, `load` and `load2` are written by hand; the others come from one generator script
@@ -158,7 +161,7 @@ One op per line, `#` comments. Ticks are BIOS ticks (18.2 Hz emulated time).
 
 | op | meaning |
 |---|---|
-| `set KEY VALUE` | `cycles`, `args` (game command line), `tick0`, `timeseed`, `turbo`, `startirq`, `timeout` (s of host time per wait), `mouse_xscale` (2: the game sets the driver's x range to 0..639); `noise F` (0 = off): run the original a third time at F of the CPU speed, as `pair --noise` does, for a scenario whose course depends on emulated real time |
+| `set KEY VALUE` | `cycles`, `args` (game command line), `sbtype` and `oplmode` (the emulated sound card, default `sb16` and `opl2`), `tick0`, `timeseed`, `turbo`, `startirq`, `timeout` (s of host time per wait), `mouse_xscale` (2: the game sets the driver's x range to 0..639); `noise F` (0 = off): run the original a third time at F of the CPU speed, as `pair --noise` does, for a scenario whose course depends on emulated real time |
 | `ticks N` | run N BIOS ticks |
 | `key NAME...` | push keys (`enter`, `esc`, `space`, `f1`.., arrows, single characters) |
 | `type TEXT` | push the characters of TEXT |
@@ -274,9 +277,7 @@ the original run as "rebuild" against itself compares CLEAN apart from those amb
   padding above that distance is 0 and the rule is inert.
 * What no scenario drives yet: winning or losing a game through play (`win` and `lose` destroy
   strongholds with the debug latches, the promotion and castle screens come from debug keys),
-  the Pro Audio Spectrum, Sound Blaster Pro and Adlib Gold set-ups (their hardware detection
-  does not pass in the emulator, in the original either), and the debug key Alt-M (it prints
-  memory addresses).
+  and the game with a Pro Audio Spectrum (the emulator has none).
 * A name in `onwrite` and `countwrite` may be `@LINEAR` (a hex address), for diagnosis.  Every
   run also logs the DOS memory calls (48h/49h/4Ah) in `run.json` (`dosmem`, with `set iotrace
   1`); they are not compared.

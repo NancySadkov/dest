@@ -1,0 +1,20 @@
+# The sound setup at the first prompt (SPACE: reconfigure): Pro Audio Spectrum Plus (3, 1).
+# The emulator has no such card: GAME.CFG is written, the driver does not find the card, and
+# the game prints "Cannot find sound card." and returns to DOS, in the original too.
+set cycles 20000
+set tick0 0x10000
+set timeseed 0x12345
+set iotrace 1
+
+ticks 20
+key space
+keyread
+ticks 20
+key 3
+keyread
+ticks 20
+sample k3
+key 1
+keyread
+ticks 300
+sample exit

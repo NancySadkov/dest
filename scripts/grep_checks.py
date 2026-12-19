@@ -44,9 +44,10 @@ CHECKS = [
     ("LAB_", r"LAB_"),
     ("->pad_... + 0x", r"->pad_\w* \+ 0x"),
     # not in AGENTS' list: an unresolved parameter list.  Ghidra writes `...`
-    # when it cannot determine the rest of the signature; the number of such
-    # functions is tracked by scripts/param_infer.py.
-    ("...)", r"\.\.\.\)"),
+    # when it cannot determine the rest of the signature (`(...)`, `(int x,...)`);
+    # the number of such functions is tracked by scripts/param_infer.py.  A real C
+    # variadic list (`char *fmt, ...)`, with its va_start) is not one.
+    ("...)", r"\(\.\.\.\)|[^ ]\.\.\.\)"),
 ]
 
 

@@ -1,0 +1,36 @@
+# The sound setup at the first prompt (SPACE: reconfigure): Sound Blaster Pro type 2, IRQ
+# unchanged (2, 2, 1), on the matching emulated card (set sbtype sbpro2, set oplmode opl3).
+# GAME.CFG is written, the game loads that card's drivers, and the demo runs 20 steps.  (No
+# sample right after the last key: the game is then loading in real time.)
+set cycles 20000
+set tick0 0x10000
+set timeseed 0x12345
+set iotrace 1
+set sbtype sbpro2
+set oplmode opl3
+
+ticks 20
+key space
+keyread
+ticks 20
+key 2
+keyread
+ticks 20
+sample k2
+ticks 20
+key 2
+keyread
+ticks 20
+sample k2
+ticks 20
+key 1
+keyread
+until GGameState == 8 4000
+call ovc49_stepAgents 1 2000
+sample demo
+call ovc49_stepAgents 20 2000
+sample step20
+key esc
+keyread
+ticks 200
+sample menu
