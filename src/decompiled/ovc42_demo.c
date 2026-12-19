@@ -314,10 +314,11 @@ void ovc42_shiftScreenColours(unsigned char far *palette)
 void ovc42_drawTextRow(char far *text, unsigned char row)
 {
   void far *font;
-  brect_t rect = { 0, 152, 319, 199, VGA_SEG };
+  /* the caption strip (an array, so initialised like the original) */
+  brect_t rect[1] = { { 0, 152, 319, 199, VGA_SEG } };
 
   if (!row) {
-    blitGfx10(RES(fullScreenGfxOfs), 0, 0, &rect, 0);
+    blitGfx10(RES(fullScreenGfxOfs), 0, 0, rect, 0);
   }
   TextBlitY = row * 13 + 158;
   TextBlitX = 11;

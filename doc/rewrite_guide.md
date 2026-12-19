@@ -27,6 +27,7 @@ semantics. Known bug classes in it:
 | `python scripts/adis.py <name\|seg:off> [end]` | Annotated disassembly of one original function. It resolves far and near call targets (overlay stubs, relocations), DGROUP globals by name, `mov ax,SEG / mov es,ax` far-global accesses and string literals. |
 | `python scripts/fncmp.py <module>` | Compiles the module alone, in `tmp/fncmp/<module>`, with the original's compiler flags. It then compares every function instruction by instruction with the original: data and call targets are resolved through the symbol tables, and segment values are masked. Prints `match` or `diff` with a similarity %. |
 | `python scripts/fncmp.py <module> <function>` | The same for one function, plus a unified diff (original `-`, rebuilt `+`). |
+| `python scripts/fncmp.py <module> --keep --audit` | Per function, what it does independently of register allocation and layout: the calls in order, the constants used, whether the original reserves SI/DI, and index sizes that cut the original short (`SIZE`). Data addresses are paired by the bytes they point to (relocated bytes masked). |
 | `grep '^<module>' src/decompiled/index.tsv` | The functions of a module: address, name, size, signature. |
 | `audit/symbols.tsv`, `audit/far_globals.tsv` | Original data symbols, and which globals the original declared `far`. |
 
@@ -139,3 +140,14 @@ full build and use the shared `tmp/buildsrc`.
   - every shared-header edit you made;
   - anything you suspect is wrong elsewhere (for example a caller in another module that
     passes the wrong arguments).
+
+## State of the tree (2026-12-19)
+
+All 774 game functions are written; 234 compile to the original's instructions exactly, and the
+mean similarity is 86%.  `fncmp --audit` over all 53 modules leaves 96 findings in 70 functions,
+and every one was read against the original and found non-semantic: string and initialiser
+tables at other offsets (same bytes), jump-table bytes disassembled as code, constants folded
+differently (`(x-12)*2+0x34c` against `x*2+0x334`), a block-copy done by `F_SCOPY` or inline,
+`_ctype` reached through the C runtime's symbol, the mouse handler's code-segment slots two bytes
+higher (the module starts at offset 2 in the original), callees known by two names, and index
+sizes too short (rechecked over the whole function).  No logic difference was found.
