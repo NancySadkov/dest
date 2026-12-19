@@ -277,7 +277,13 @@ the original run as "rebuild" against itself compares CLEAN apart from those amb
   padding above that distance is 0 and the rule is inert.
 * What no scenario drives yet: winning or losing a game through play (`win` and `lose` destroy
   strongholds with the debug latches, the promotion and castle screens come from debug keys),
-  and the game with a Pro Audio Spectrum (the emulator has none).
+  and the game with a Pro Audio Spectrum (the emulator has none).  A stronghold falls in play
+  when enemy units hold its square; with the clock stopped units hardly move between turns (300
+  turns of each of the five saves: no stronghold lost), and with the clock running the second
+  save played 527 turns with 33 attacks and none lost (about 30 minutes of emulation without the
+  file trace), while a real-time run stays in step between the two programs for a few hundred
+  agent steps only (`demo_long`).  The test that decides it (`ovc24_checkStrongholds`: the map
+  flags around each stronghold, `ovc24_strongholdLost`) runs every turn in the game scenarios.
 * A name in `onwrite` and `countwrite` may be `@LINEAR` (a hex address), for diagnosis.  Every
   run also logs the DOS memory calls (48h/49h/4Ah) in `run.json` (`dosmem`, with `set iotrace
   1`); they are not compared.
