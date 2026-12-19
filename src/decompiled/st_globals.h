@@ -884,6 +884,7 @@ extern uint8_t dgroupStrings_564D[];
 extern uint8_t dgroupStrings_5B07[];
 extern uint8_t dgroupStrings_5CF2[];
 extern uint8_t dgroupStrings_5DF8[];
+extern char cfgLine[4];             /* the line write_game_cfg writes, one setting at a time */
 extern uint8_t dgroupStrings_5EA3[];
 extern uint8_t dgroupStrings_6140[];
 extern uint8_t dgroupStrings_61B1[];

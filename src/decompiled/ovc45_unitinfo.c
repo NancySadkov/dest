@@ -128,7 +128,7 @@ unsigned ovc45_nextPartyAt(int partyMin, int x, int y, int far *entityIndex)
    set when units of several parties stand there.  Returns the side bit of the entity's class
    (and makes its party the selected one), or 0 when there is no entity or the column holds a
    computer-controlled unit. */
-unsigned char ovc45_findEntityAt(int x, int y, unsigned far *found, unsigned char far *mixedParties,
+unsigned char ovc45_findEntityAt(int x, int y, int far *found, unsigned char far *mixedParties,
                                  unsigned char preferredParty)
 {
   unsigned i;

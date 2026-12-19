@@ -103,7 +103,7 @@ void land_info(char col)
   if (!(BuildingTypes[bldType].flags2 & 0x80) && GUnits[unitIdx].level <= 2) {
     play_sfx(randBelow(2) + 0x3F, 0);
   }
-  found = ovc45_findEntityAt(GViewMapX, GViewMapY, (unsigned far *)&entityIdx, &mixed, holder);
+  found = ovc45_findEntityAt(GViewMapX, GViewMapY, &entityIdx, &mixed, holder);
   if (found == 0xFF) {
     ovc41_enterLeaderView();
     return;

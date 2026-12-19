@@ -86,7 +86,7 @@ char file_exists(char far *filename)
 unsigned char write_game_cfg(char sfx, char mus, char irq)
 {
   char failed;
-  char *line = "0\r\n";
+  char *line = cfgLine;
   register int fd;
 
   mkdir("strong.sav");

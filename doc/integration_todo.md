@@ -28,7 +28,6 @@ Not re-checked since they were noted (none changes behaviour that a harness scen
 - `mapSquareFarLeftX` may be signed (the original does signed arithmetic on it).
 - `IndexPermA..D` are 12 bytes each (2410:893c..896c) and `BoltSprites` is 4 far pointers
   (2410:91ec..91fb): both were widened by a rewrite; the layout check passes.
-- Make the entity-index pointer type the same in `ovc45_findEntityAt` and `ovc45_choosePartyAt`.
 - 23ba:0020 is presumed to be `bldng_selectBuildingType` (the `city` scenario now runs it in both
   programs with equal results, which supports it).
 
@@ -46,6 +45,8 @@ Not re-checked since they were noted (none changes behaviour that a harness scen
 | `unit_t.unitType` | `unit_t.owner` (the owning leader) |
 | `brect_t` `x, y, w, h` | `x1, y1, x2, y2` (inclusive corners) |
 | `mapSquareLeftX/RightX/TopY/BottomY` | `mapSquareFarLeftX/FarRightX/NearLeftX/NearRightX` |
+| `GGCTemplate` (in `dgroupStrings_5DF8`) | `char cfgLine[4]`, the line `write_game_cfg` writes, one setting at a time; it keeps the last one (the IRQ) |
+| `ovc45_findEntityAt(..., unsigned far *found, ...)` | `int far *found`, as in `ovc45_choosePartyAt` |
 | `SquareLeftX/RightX/TopY/BottomY` | `bandSquareFarLeftX/FarRightX/NearLeftX/NearRightX` |
 | `ScreenOriginY/X`, `RowScreenY/X` | `mapRowFarY/NearY`, `bandRowFarY/NearY` |
 | `dgroupStrings_7144, 74AC, 78E0, 7AF9, 7FB5, 80F0` | `dgroupStrings_6E77, 7175, 74B8, 78E8, 7DCA, 806A` (their own start offsets) |

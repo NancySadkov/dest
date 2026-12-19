@@ -128,6 +128,11 @@ the game up without sound at the first prompt (SPACE, 6), which also runs the se
 | `city` | the First City: the dialogs of the four land panels (F5 to F8), placing a building, the dialogs of two clicks in the 3-D view, orders for three leaders, 30 turns while the building goes up (`set noise`, see below) | 24 |
 | `agent` | the First City: a click on a unit in the 3-D view (the unit menu with the advisor's report), its Ready / Home / Unassigned buttons, help, the leader's sheet from there | 17 |
 | `debug` | `STRONG.EXE debug`, set up without sound at the first prompt (the setup code), Message Delay 0, the First City: the debug keys turn Ular's units into mage and skeleton (Alt-C) and spawn ten units per leader (Alt-J), and the arena runs 150 steps with battle rounds, spells and damage; stone (Alt-Y), defeat (Alt-Z), seed, level cheat, verbose mode, cell dither, building cyclers, destroy latches, the promotion and castle screens | 29 |
+| `drain` | the same set-up; Ular's fighter unit against a wight unit (their kinds set one short with `pokefar`, then Alt-C), 360 arena steps: melee strikes, three energy drains (a level lost), two of the fighter's troops killed (`countwrite` on both units' troop counts) | 20 |
+| `win` | `STRONG.EXE debug`, world 2 with a leader created in the game: Alt-K seven times, each followed by the stronghold check: every enemy stronghold destroyed with its notice and picture, the second wave spawned and destroyed, "You have defeated all enemies." | 39 |
+| `lose` | the `debug` set-up: four enemy strongholds destroyed (Alt-K), the second wave, then the player's own stronghold (Alt-G): the defeat picture, "Game over", the score entry, Great Achievements and the main menu | 39 |
+| `grab` | `STRONG.EXE grab`, the developers' pass that rebuilds STRONG.DAT from the picture files; without them it stops at "File read error mouse03.lbm" | 2 |
+| `setup_pc`, `setup_adlib`, `setup_roland` | the sound setup at the first prompt (PC speaker; Adlib; Roland music with Sound Blaster effects and the IRQ question), GAME.CFG written, that card's drivers loaded, 20 demo steps | 3 to 6 |
 
 Sample counts are approximate where a scenario is regenerated.  `demo`, `demo_long`, `play`,
 `play_long`, `load` and `load2` are written by hand; the others come from one generator script
@@ -140,7 +145,12 @@ Coverage is measured two ways:
   are loaded.
 * `count ROUTINE...` in a scenario counts the entries of chosen routines; the counts are stored
   with every sample and compared between the two programs.  The battle and spell routines are
-  counted in `debug`, `demo_long`, `load`, `load2`, `play_long`, the worlds and `random`.
+  counted in `debug`, `drain`, `demo_long`, `load`, `load2`, `play_long`, the worlds and
+  `random`; the stronghold, end-of-game and wave routines in `win` and `lose`.
+* `countwrite NAME [OFS]` counts the writes to one byte, stored like the entry counts.  A
+  routine called inside its own overlay module has no stub `count` could break on (the arena's
+  kills: `ovc41_applyDamage` -> `ovc41_killAgent`), so `debug` and `drain` count the writes to
+  the fighting units' troop counts instead: one per unit lost or regained.
 
 ## Scenario language (`scripts/scenarios/*.scn`)
 
@@ -160,7 +170,9 @@ One op per line, `#` comments. Ticks are BIOS ticks (18.2 Hz emulated time).
 | `until GLOBAL OP VALUE [MAXTICKS]` | run until the 16-bit global satisfies `==`, `!=`, `>=`, `<=` (tested at every BIOS tick) |
 | `iocall N [MAXTICKS]` | run until the game's Nth DOS file call (needs `set iotrace 1`) |
 | `onwrite GLOBAL [N] [MAXTICKS]` | run until the Nth write of the global's first byte (e.g. `GDailyTimeCounter`, stamped at the end of every turn) |
+| `countwrite NAME [OFS]` | from here on count the writes to one byte: the global NAME, or with OFS the byte at OFS in the block the far pointer variable NAME points to; stored with the entry counts |
 | `tickjump N` | add N to the BIOS tick count |
+| `pokefar NAME OFS VALUE` | store one byte at OFS in the block the far pointer variable NAME points to: a state the game's keys cannot reach, set the same way in both programs |
 | `clock stop` / `clock run` | hold / release the tick count the game sees (see above) |
 | `clock jump N` | the size of the jump that ends a timer wait while the clock is stopped (default 1000 ticks, eleven turns); an arena battle waits before each step of its agents, so a scenario sets 2 for a fight and 1000 again afterwards |
 | `clock stall N` | how many real ticks without the awaited event are taken for a timer wait (default 8); a computation longer than that would get its jump in the middle, at a place that depends on the CPU speed |
@@ -260,14 +272,27 @@ the original run as "rebuild" against itself compares CLEAN apart from those amb
 * In the stash arena a lone byte that differs by the high byte of the distance between the two
   heaps is taken for half of a stale far pointer (the arena is reused without clearing).  With the
   padding above that distance is 0 and the rule is inert.
-* What no scenario drives yet: winning or losing a game through play (the promotion and castle
-  screens are reached by the debug keys only), the `grab` command line, sound card set-ups other
-  than the stored one and "off", and the debug key Alt-M (it prints memory addresses).
+* What no scenario drives yet: winning or losing a game through play (`win` and `lose` destroy
+  strongholds with the debug latches, the promotion and castle screens come from debug keys),
+  the Pro Audio Spectrum, Sound Blaster Pro and Adlib Gold set-ups (their hardware detection
+  does not pass in the emulator, in the original either), and the debug key Alt-M (it prints
+  memory addresses).
+* A name in `onwrite` and `countwrite` may be `@LINEAR` (a hex address), for diagnosis.  Every
+  run also logs the DOS memory calls (48h/49h/4Ah) in `run.json` (`dosmem`, with `set iotrace
+  1`); they are not compared.
+* The C runtime grows the program's DOS block in 1 KB steps counted from its PSP, and DOS writes
+  a free block's header (5 bytes) at every end.  The two programs are loaded at PSPs that are not
+  a multiple of 1 KB apart, so these headers land in different places.  In a used heap block a
+  header the game never wrote over (one side) against zeros (other side) is ignored, and so is
+  the tail of one whose first bytes the game wrote the same in both: owner 0 and the size that
+  follows, top of memory - segment - 1.  For the same reason the MAPF_FLIPPED bit of the map's
+  last row is not compared (`LAYOUT_DEPENDENT`): `init_generateMap` computes it from the row past
+  GMapCells, whatever memory lies there (heap headers, other blocks, such DOS headers).
 * `call` and `count` break on an overlaid routine's resident entry stub.  A stub entry that still
   holds `INT 3Fh` traps into the overlay manager, which loads the module, patches the entry to
   a far jump and runs it again; when that happens depends on what is in memory and differs
   between the two programs, so the trapping pass is not taken for an entry of the routine.
 * `count` sees the calls that cross modules only: a routine called from its own overlay module
-  has no stub to break on.
+  has no stub to break on (`countwrite` on a byte the routine writes stands in for it).
 * The first divergence of the original against an unfinished rebuild will often be in startup
   (a crash or missing symbols shows up as a stopped run or a large unmatched count).

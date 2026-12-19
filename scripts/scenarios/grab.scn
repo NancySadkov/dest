@@ -1,0 +1,17 @@
+# STRONG.EXE grab: the developers' pass that rebuilds STRONG.DAT from the picture files.  Those
+# files are not part of the game, so the pass creates STRONG.DAT anew, fails to open the first
+# picture and ends with "File read error mouse03.lbm".  (Only the run's own copy of STRONG.DAT
+# is overwritten.)
+set cycles 20000
+set tick0 0x10000
+set timeseed 0x12345
+set iotrace 1
+set args grab
+
+ticks 20
+key enter                # use the previous configuration
+keyread
+ticks 100
+sample error
+ticks 300
+sample after

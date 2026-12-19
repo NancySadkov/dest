@@ -5,7 +5,7 @@ unsigned char ovc45_landAcrossCell(int x, int y);
 int ovc45_getUnitType(int x, int y);
 int ovc45_getUnitIndex(int x, int y);
 unsigned ovc45_nextPartyAt(int partyMin, int x, int y, int far *entityIndex);
-unsigned char ovc45_findEntityAt(int x, int y, unsigned far *found, unsigned char far *mixedParties,
+unsigned char ovc45_findEntityAt(int x, int y, int far *found, unsigned char far *mixedParties,
                                  unsigned char preferredParty);
 unsigned char ovc45_choosePartyAt(int x, int y, int far *entityIndex);
 unsigned char ovc45_cellWaterOrBridge(int x, int y);

@@ -188,3 +188,4 @@ ovc24_wearWeapon	5943:181d	ovc24_turnEntity
 stshStubBuildingCells	6ffe:009b	stshTR_S_stubify0
 init_lateBuildingGfx	7a57:0000	init_assets1
 init_remainingAssets	81b9:0086	init_assets2
+cfgLine	2410:5e2c

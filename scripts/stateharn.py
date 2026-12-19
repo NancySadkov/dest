@@ -793,6 +793,7 @@ class Runner:
         self.samples = []
         self.srand_log = []
         self.io_log = []
+        self.dosmem_log = []        # DOS memory calls (48h/49h/4Ah), for diagnosis; not compared
         self.io_names, self.io_pending, self.io_prev_used = {}, None, []
         self.io_game, self.io_hit = 0, False
         self.events = []
@@ -802,6 +803,8 @@ class Runner:
         self.clock_jump = CLOCK_JUMP    # its size in ticks (`clock jump N`)
         self.clock_stall = CLOCK_STALL  # real ticks that make a timer wait (`clock stall N`)
         self.counted = {}           # `count`: breakpoint address -> routine name
+        self.counted_writes = {}    # `countwrite`: watched address -> count name
+        self.writes_wanted = set()
         self.counts = {}            # routine name -> entries so far
         self.stub_lins = set()      # breakpoint addresses that are overlay stub entries
         self.keys_read = 0
@@ -821,6 +824,8 @@ class Runner:
         return self.loadseg * 16 + image_ofs
 
     def row_lin(self, name):
+        if name.startswith("@"):                   # raw linear address (debugging)
+            return int(name[1:], 16)
         for r in ROWS:
             if r.name == name:
                 o, how = self.layout.resolve(r)
@@ -858,7 +863,7 @@ class Runner:
         code = set(code) | {self.srand_lin} | set(self.counted)
         if self.scn["iotrace"]:
             code.add(self.lin21)
-        writes = set(writes)
+        writes = set(writes) | set(self.counted_writes)
         if self.armed == (code, writes):
             return
         self.emu.cmd("bpclear")
@@ -909,6 +914,10 @@ class Runner:
                     self.ticks += 1
                     if self.clock is not None:     # stopped: undo the BIOS's increment
                         self.emu.poke32(BDA_TICKS, self.clock)
+                if lin in self.counted_writes:     # a counted write: note it and go on
+                    self.counts[self.counted_writes[lin]] += 1
+                    if lin not in self.writes_wanted:
+                        continue
                 return "write", lin
             return "other", h
 
@@ -922,6 +931,11 @@ class Runner:
         r = self.emu.regs()
         ax = r["EAX"] & 0xFFFF
         ah = ax >> 8
+        if ah in (0x48, 0x49, 0x4A):
+            self.dosmem_log.append({"ah": ah, "bx": r["EBX"] & 0xFFFF, "es": r.get("ES"),
+                                    "game_io": self.io_game,
+                                    "t": self.emu.w32(BDA_TICKS) - self.scn["tick0"]})
+            return
         if ah not in self.IO_CALLS:
             return
         jft = self.emu.peek(self.psp * 16 + 0x18, 20)
@@ -981,6 +995,7 @@ class Runner:
         jumpy = exact or what == "key read"        # waits a clock jump may end (see below)
         last_move = self.ticks
         self.code_wanted = set(code)
+        self.writes_wanted = set(writes)
         self.io_wanted = what.startswith("iocall")
         self.arm(code, writes)
         t0 = self.ticks
@@ -1154,6 +1169,21 @@ class Runner:
                 self.counted[self.routine_lin(name)] = name
                 self.counts.setdefault(name, 0)
             self.armed = None
+        elif op == "countwrite":
+            # `countwrite NAME [OFS]`: count the writes to one byte from here on, stored with the
+            # entry counts.  With OFS, NAME is a far pointer variable and the byte is at OFS in
+            # the block it points to (a unit's troop count in Entities: one write per unit lost
+            # or regained, wherever in the game the write comes from).
+            lin = self.row_lin(a[0])
+            if lin is None:
+                raise HarnError("countwrite: %s does not resolve for %s" % (a[0], self.kind))
+            name = a[0]
+            if len(a) > 1:
+                lin = self.emu.w16(lin + 2) * 16 + self.emu.w16(lin) + int(a[1], 0)
+                name = "%s+%s" % (a[0], a[1])
+            self.counted_writes[lin] = "write " + name
+            self.counts.setdefault("write " + name, 0)
+            self.armed = None
         elif op == "iocall":                       # run to the game's Nth file call (needs iotrace)
             n = int(a[0])
             mx = int(a[1]) if len(a) > 1 else 18 * 60
@@ -1182,6 +1212,14 @@ class Runner:
                 if not self.wait(lambda k, l: k == "write" and l == lin, writes=[lin], max_ticks=mx,
                                  what="call (write of) %s" % a[0]):
                     break
+        elif op == "pokefar":
+            # `pokefar NAME OFFSET VALUE`: store one byte at OFFSET in the block the far pointer
+            # variable NAME points to.  It sets up a state the game's own keys cannot reach (a
+            # hostile unit on a defended square), the same way in both programs.
+            lin = self.row_lin(a[0])
+            if lin is None:
+                raise HarnError("pokefar: %s does not resolve for %s" % (a[0], self.kind))
+            e.poke8(e.w16(lin + 2) * 16 + e.w16(lin) + int(a[1], 0), int(a[2], 0))
         elif op == "tickjump":
             # Move the BIOS clock forward.  The game paces itself by elapsed ticks (a turn every 91,
             # an agent step every 3), counted from stamps it took earlier; the two executables
@@ -1259,7 +1297,7 @@ class Runner:
         meta = {"exe": self.exe, "kind": self.kind, "map": self.mapfile, "scenario": self.scn_path,
                 "psp": getattr(self, "psp", None), "loadseg": getattr(self, "loadseg", None),
                 "status": status, "samples": self.samples, "srand8": self.srand_log,
-                "io": self.io_log, "files": drive_files(getattr(self, "drive", None)),
+                "io": self.io_log, "dosmem": self.dosmem_log, "files": drive_files(getattr(self, "drive", None)),
                 "ticks": self.ticks, "events": self.events}
         json.dump(meta, io.open(os.path.join(self.out, "run.json"), "w"), indent=1)
         return meta
@@ -1385,6 +1423,10 @@ class Snapshot:
             n += 1
         return out
 
+    def mem_top(self):
+        """The segment just past the program's DOS memory block (normally the top of memory)."""
+        return self.psp + u16(self.mem, (self.psp - 1) * 16 + 3)
+
     def heap_block(self, lin):
         import bisect
         i = bisect.bisect_right(self._hstarts, lin) - 1
@@ -1483,6 +1525,8 @@ class Snapshot:
         return self.mem[lin - pad:lin + row.size + pad]
 
     def row_lin(self, name):
+        if name.startswith("@"):                   # raw linear address (debugging)
+            return int(name[1:], 16)
         for r in ROWS:
             if r.name == name:
                 o, _ = self.L.resolve(r)
@@ -1680,11 +1724,13 @@ def io_stream(run):
 # (owning global of the heap block, byte offset in the block's data, bits to ignore, why).
 LAYOUT_DEPENDENT = [
     # init_generateMap decides MAPF_FLIPPED (0x04) from the heights of the row below; for the last
-    # row (59) that is one row past GMapCells: the header of the next far-heap block, whose second
-    # word is a segment number.  Cells 13..15 of row 59 read it.
-    ("GMapFlags", (59 * 148 + 13) * 2, 0x04, "reads the next heap block's header"),
-    ("GMapFlags", (59 * 148 + 14) * 2, 0x04, "reads the next heap block's header"),
-    ("GMapFlags", (59 * 148 + 15) * 2, 0x04, "reads the next heap block's header"),
+    # row (59) that is one row past GMapCells: whatever memory follows it, the header of the next
+    # far-heap block (whose second word is a segment number), that block's bytes, and the DOS
+    # memory block headers the C runtime left there while the heap grew (their place follows the
+    # load address).  So the bit of every cell of row 59 follows the memory layout, in the
+    # original too.  What the game derives from it (water flags, the picture) is still compared.
+    ("GMapFlags", (59 * 148 + col) * 2, 0x04, "reads past GMapCells")
+    for col in range(148)
 ]
 
 
@@ -1849,13 +1895,24 @@ def compare(da, db, out=None, max_list=40, noise=None, collect=None):
             if any(sig in a[:64] for sig in (b"DIGPAK", b"MIDPAK", b"Copyright")):
                 cat = "driver"
             # DOS leaves the first five bytes of a memory control block wherever the program's
-            # block once ended (the C runtime grows it step by step).  Heap bytes the game never
-            # wrote keep them; where they lie depends on the executable's size, not on the game.
+            # block once ended (the C runtime grows it step by step, in 1 KB steps counted from
+            # its PSP).  Heap bytes the game never wrote keep them; where they lie depends on the
+            # executable's size and load address, not on the game.  When the game has written over
+            # the first bytes of such a header (the same in both programs), its tail can be left:
+            # owner 0 and the size of the free block that followed, top of memory - segment - 1.
             a, b = bytearray(a), bytearray(b)
             for o in range(12, len(a) - 5, 16):
-                for x, y in ((a, b), (b, a)):      # one side: a free block's header; other: nothing
+                for x, y, sx, sgx in ((a, b, sa, sga), (b, a, sb, sgb)):
                     if x[o] in (0x4D, 0x5A) and x[o + 1] == 0 and x[o + 2] == 0 and not any(y[o:o + 5]):
-                        x[o:o + 5] = b"\0" * 5
+                        x[o:o + 5] = b"\0" * 5    # one side: a free block's header; other: nothing
+                        break
+                    free = sx.mem_top() - ((sgx * 16 + 4 + o) >> 4) - 1
+                    tail = bytes((0, 0, free & 0xFF, free >> 8 & 0xFF))
+                    n_ = next((n_ for n_ in range(1, 5) if x[o + n_:o + 5] == tail[n_ - 1:] and
+                               any(x[o + n_:o + 5]) and not any(y[o + n_:o + 5]) and
+                               x[o:o + n_] == y[o:o + n_]), None)
+                    if n_ is not None:
+                        x[o + n_:o + 5] = b"\0" * (5 - n_)
                         break
             for name, o, bits, why in LAYOUT_DEPENDENT:
                 if own == name and o < len(a):

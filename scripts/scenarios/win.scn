@@ -1,0 +1,265 @@
+# A game won, through the debug latch (STRONG.EXE debug, world 2 with a leader created in the
+# game).  Alt-K marks an enemy stronghold for destruction and the next stronghold check
+# destroys it.  Seven rounds: the strongholds of the first wave, the second wave spawned, its
+# stronghold destroyed, and "You have defeated all enemies."
+set cycles 20000
+set tick0 0x10000
+set timeseed 0x12345
+set iotrace 1
+set args debug
+
+ticks 20
+key enter                # use the previous configuration
+keyread
+until GGameState == 8 4000
+call ovc49_stepAgents 1 2000
+key esc                  # cancel the demo: main menu
+keyread
+ticks 200
+sample menu
+key enter
+keyread
+ticks 30
+key enter
+keyread
+ticks 30
+key enter
+keyread
+ticks 30
+key down
+keyread
+key down
+keyread
+key enter
+keyread
+ticks 40
+key enter
+keyread
+ticks 400
+sample loaded
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key enter                # Begin Play
+call draw_waitForInput 1 2000
+sample begin
+key o                    # the leader menu: create a character
+keyread
+ticks 30
+key down
+keyread
+key enter
+keyread
+ticks 30
+key enter
+keyread
+ticks 30
+key enter
+keyread
+ticks 30
+key enter
+keyread
+ticks 30
+key enter
+keyread
+ticks 30
+key b
+keyread
+key o
+keyread
+key r
+keyread
+key i
+keyread
+key n
+keyread
+key enter
+keyread
+ticks 30
+key enter
+keyread
+ticks 30
+key enter                # Place here
+call draw_waitForInput 1 900
+sample leader1
+count ovc24_checkStrongholds ovc40_showBackdropScreen ovc38_storeScoreEntry ovc38_showAchievements season_checkEndGame ovc30_nextWave
+clock stop
+key alt+k
+keyread
+ticks 20
+call ovc24_checkStrongholds 1 3000
+ticks 60
+sample k1_1
+key enter
+keyread
+ticks 60
+sample k1_2
+key enter
+keyread
+ticks 60
+sample k1_3
+key enter
+keyread
+ticks 60
+sample k1_4
+key enter
+keyread
+ticks 60
+sample k1_5
+key enter
+keyread
+key alt+k
+keyread
+ticks 20
+call ovc24_checkStrongholds 1 3000
+ticks 60
+sample k2_1
+key enter
+keyread
+ticks 60
+sample k2_2
+key enter
+keyread
+ticks 60
+sample k2_3
+key enter
+keyread
+ticks 60
+sample k2_4
+key enter
+keyread
+ticks 60
+sample k2_5
+key enter
+keyread
+key alt+k
+keyread
+ticks 20
+call ovc24_checkStrongholds 1 3000
+ticks 60
+sample k3_1
+key enter
+keyread
+ticks 60
+sample k3_2
+key enter
+keyread
+ticks 60
+sample k3_3
+key enter
+keyread
+ticks 60
+sample k3_4
+key enter
+keyread
+ticks 60
+sample k3_5
+key enter
+keyread
+key alt+k
+keyread
+ticks 20
+call ovc24_checkStrongholds 1 3000
+ticks 60
+sample k4_1
+key enter
+keyread
+ticks 60
+sample k4_2
+key enter
+keyread
+ticks 60
+sample k4_3
+key enter
+keyread
+ticks 60
+sample k4_4
+key enter
+keyread
+ticks 60
+sample k4_5
+key enter
+keyread
+key alt+k
+keyread
+ticks 20
+call ovc24_checkStrongholds 1 3000
+ticks 60
+sample k5_1
+key enter
+keyread
+ticks 60
+sample k5_2
+key enter
+keyread
+ticks 60
+sample k5_3
+key enter
+keyread
+ticks 60
+sample k5_4
+key enter
+keyread
+ticks 60
+sample k5_5
+key enter
+keyread
+key alt+k
+keyread
+ticks 20
+call ovc24_checkStrongholds 1 3000
+ticks 60
+sample k6_1
+key enter
+keyread
+ticks 60
+sample k6_2
+key enter
+keyread
+ticks 60
+sample k6_3
+key enter
+keyread
+ticks 60
+sample k6_4
+key enter
+keyread
+ticks 60
+sample k6_5
+key enter
+keyread
+key alt+k
+keyread
+ticks 20
+call ovc24_checkStrongholds 1 3000
+ticks 60
+sample k7_1
+key enter
+keyread
+ticks 60
+sample k7_2
+key enter
+keyread
+ticks 60
+sample k7_3
+key enter
+keyread
+ticks 60
+sample k7_4
+key enter
+keyread
+ticks 60
+sample k7_5
+key enter
+keyread

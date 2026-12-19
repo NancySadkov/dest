@@ -89,6 +89,8 @@ key enter                # Begin Play
 call draw_waitForInput 1 2000
 # entries (from other modules) of the battle routines, stored with every sample and compared
 count ovc41_killAgent ovc41_defeatAgent ovc41_specialAttack ovc27_energyDrain ovc41_awardKillXp ovc41_applyDamage ovc27_castSpell ovc27_applySpellEffect ovc41_debugStoneAgent ovc41_debugDefeatEnemies ovc24_runBattles ovc25_attackingNotice
+countwrite Entities 0xe       # Ular's fighter unit (later the mage): one write per unit lost
+countwrite Entities 0xB3A     # Ular's archer unit (later the skeleton)
 clock stop               # from here on time moves only by tickjump (see stateharn.py)
 tickjump 2000
 onwrite GDailyTimeCounter 1 900   # the turn the jump starts
