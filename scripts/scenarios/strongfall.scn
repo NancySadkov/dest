@@ -1,0 +1,436 @@
+# Strongholds destroyed by the ordinary rule, not the destroy latches: a stronghold falls when
+# units of the other side stand on its square, none of its own side fights there, and its
+# building is gone or no longer a stronghold (ovc24_checkStrongholds, ovc24_strongholdLost).
+# STRONG.EXE debug, the debug scenario's set-up (no sound, Message Delay 0, the First City).
+# The state is made with debug keys: Alt-C changes the kind (and so the side) of the units in
+# the viewed square, Alt-B the type of the building there.  First the player's leader Sade loses
+# hers ("Mage stronghold destroyed.", the defeat picture), then the griffon leader's falls to
+# units of the player's side ("Griffon stronghold destroyed.", Ular promoted to Count), and a
+# turn passes.
+set cycles 20000
+set tick0 0x10000
+set timeseed 0x12345
+set iotrace 1
+set noise 0.93              # the scroll to the griffons loads in real time: its timing varies
+set args debug
+
+ticks 20
+key space                # reconfigure
+keyread
+ticks 20
+sample setup
+key 6                    # Sound: Off
+keyread
+until GGameState == 8 4000
+call ovc49_stepAgents 1 2000
+key esc                  # cancel the demo: main menu
+keyread
+ticks 200
+sample menu
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key enter                # Message Delay
+keyread
+ticks 20
+key enter                # Decrease: 0
+keyread
+ticks 20
+sample delay0
+key esc                  # Done
+keyread
+ticks 40
+sample menu2
+key enter
+keyread
+ticks 30
+key enter
+keyread
+ticks 30
+key enter
+keyread
+ticks 30
+key enter
+keyread
+ticks 300
+sample loaded
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key enter                # Begin Play
+call draw_waitForInput 1 2000
+# entries (from other modules) of the battle routines, stored with every sample and compared
+clock stop               # from here on time moves only by tickjump (see stateharn.py)
+tickjump 2000
+onwrite GDailyTimeCounter 1 900   # the turn the jump starts
+tickjump 6
+key 1
+call draw_waitForInput 1 600
+sample begin
+key left
+keyread
+call draw_waitForInput 1 600
+key left
+keyread
+call draw_waitForInput 1 600
+key left
+keyread
+call draw_waitForInput 1 600
+key left
+keyread
+call draw_waitForInput 1 600
+key left
+keyread
+call draw_waitForInput 1 600
+sample view56            # leader 5 (Sade, a mage, the player's side) at (56,47)
+# entries (from other modules) of the stronghold and end-of-game routines, stored with every sample
+count ovc24_checkStrongholds ovc40_showBackdropScreen ovc38_storeScoreEntry ovc38_showAchievements season_checkEndGame ovc30_nextWave ovc24_runBattles
+pokefar Entities 0x18e 29   # entity 7 (Sade's mage unit, on that square): one kind short of a wight
+key alt+c                # ... now a wight: a unit of the computer's side
+keyread
+call draw_waitForInput 1 600
+sample wight
+# Alt-B 25 times: the stronghold building (type 121) becomes type 146, no stronghold
+key alt+b
+keyread
+call draw_waitForInput 1 600
+key alt+b
+keyread
+call draw_waitForInput 1 600
+key alt+b
+keyread
+call draw_waitForInput 1 600
+key alt+b
+keyread
+call draw_waitForInput 1 600
+key alt+b
+keyread
+call draw_waitForInput 1 600
+key alt+b
+keyread
+call draw_waitForInput 1 600
+key alt+b
+keyread
+call draw_waitForInput 1 600
+key alt+b
+keyread
+call draw_waitForInput 1 600
+key alt+b
+keyread
+call draw_waitForInput 1 600
+key alt+b
+keyread
+call draw_waitForInput 1 600
+key alt+b
+keyread
+call draw_waitForInput 1 600
+key alt+b
+keyread
+call draw_waitForInput 1 600
+key alt+b
+keyread
+call draw_waitForInput 1 600
+key alt+b
+keyread
+call draw_waitForInput 1 600
+key alt+b
+keyread
+call draw_waitForInput 1 600
+key alt+b
+keyread
+call draw_waitForInput 1 600
+key alt+b
+keyread
+call draw_waitForInput 1 600
+key alt+b
+keyread
+call draw_waitForInput 1 600
+key alt+b
+keyread
+call draw_waitForInput 1 600
+key alt+b
+keyread
+call draw_waitForInput 1 600
+key alt+b
+keyread
+call draw_waitForInput 1 600
+key alt+b
+keyread
+call draw_waitForInput 1 600
+key alt+b
+keyread
+call draw_waitForInput 1 600
+key alt+b
+keyread
+call draw_waitForInput 1 600
+key alt+b
+keyread
+call draw_waitForInput 1 600
+sample building
+key space                # the turn: its stronghold check destroys Sade's stronghold
+call ovc24_checkStrongholds 1 3000
+ticks 60
+sample check
+key enter
+keyread
+ticks 60
+sample e1
+key enter
+keyread
+ticks 60
+sample e2
+key enter
+keyread
+ticks 60
+sample e3
+key enter
+keyread
+ticks 60
+sample e4
+key enter
+keyread
+ticks 60
+sample e5
+key enter
+keyread
+ticks 60
+sample e6
+# to enemy leader 2 (the griffons) at (68,13): three squares right, 34 rows up
+key right
+keyread
+call draw_waitForInput 1 600
+key right
+keyread
+call draw_waitForInput 1 600
+key right
+keyread
+call draw_waitForInput 1 600
+key up
+keyread
+call draw_waitForInput 1 600
+key up
+keyread
+call draw_waitForInput 1 600
+key up
+keyread
+call draw_waitForInput 1 600
+key up
+keyread
+call draw_waitForInput 1 600
+key up
+keyread
+call draw_waitForInput 1 600
+key up
+keyread
+call draw_waitForInput 1 600
+key up
+keyread
+call draw_waitForInput 1 600
+key up
+keyread
+call draw_waitForInput 1 600
+key up
+keyread
+call draw_waitForInput 1 600
+key up
+keyread
+call draw_waitForInput 1 600
+key up
+keyread
+call draw_waitForInput 1 600
+key up
+keyread
+call draw_waitForInput 1 600
+key up
+keyread
+call draw_waitForInput 1 600
+key up
+keyread
+call draw_waitForInput 1 600
+key up
+keyread
+call draw_waitForInput 1 600
+key up
+keyread
+call draw_waitForInput 1 600
+key up
+keyread
+call draw_waitForInput 1 600
+key up
+keyread
+call draw_waitForInput 1 600
+key up
+keyread
+call draw_waitForInput 1 600
+key up
+keyread
+call draw_waitForInput 1 600
+key up
+keyread
+call draw_waitForInput 1 600
+key up
+keyread
+call draw_waitForInput 1 600
+key up
+keyread
+call draw_waitForInput 1 600
+key up
+keyread
+call draw_waitForInput 1 600
+key up
+keyread
+call draw_waitForInput 1 600
+key up
+keyread
+call draw_waitForInput 1 600
+key up
+keyread
+call draw_waitForInput 1 600
+key up
+keyread
+call draw_waitForInput 1 600
+key up
+keyread
+call draw_waitForInput 1 600
+key up
+keyread
+call draw_waitForInput 1 600
+key up
+keyread
+call draw_waitForInput 1 600
+key up
+keyread
+call draw_waitForInput 1 600
+key up
+keyread
+call draw_waitForInput 1 600
+key up
+keyread
+call draw_waitForInput 1 600
+sample view2
+# Alt-C 9 times: its twelve griffon units (kind 33) wrap round to fighters, the player's side
+key alt+c
+keyread
+call draw_waitForInput 1 600
+key alt+c
+keyread
+call draw_waitForInput 1 600
+key alt+c
+keyread
+call draw_waitForInput 1 600
+key alt+c
+keyread
+call draw_waitForInput 1 600
+key alt+c
+keyread
+call draw_waitForInput 1 600
+key alt+c
+keyread
+call draw_waitForInput 1 600
+key alt+c
+keyread
+call draw_waitForInput 1 600
+key alt+c
+keyread
+call draw_waitForInput 1 600
+key alt+c
+keyread
+call draw_waitForInput 1 600
+sample fighters
+# Alt-B 15 times: its stronghold (type 131) becomes type 146
+key alt+b
+keyread
+call draw_waitForInput 1 600
+key alt+b
+keyread
+call draw_waitForInput 1 600
+key alt+b
+keyread
+call draw_waitForInput 1 600
+key alt+b
+keyread
+call draw_waitForInput 1 600
+key alt+b
+keyread
+call draw_waitForInput 1 600
+key alt+b
+keyread
+call draw_waitForInput 1 600
+key alt+b
+keyread
+call draw_waitForInput 1 600
+key alt+b
+keyread
+call draw_waitForInput 1 600
+key alt+b
+keyread
+call draw_waitForInput 1 600
+key alt+b
+keyread
+call draw_waitForInput 1 600
+key alt+b
+keyread
+call draw_waitForInput 1 600
+key alt+b
+keyread
+call draw_waitForInput 1 600
+key alt+b
+keyread
+call draw_waitForInput 1 600
+key alt+b
+keyread
+call draw_waitForInput 1 600
+key alt+b
+keyread
+call draw_waitForInput 1 600
+sample building2
+key space                # the turn: the griffon stronghold destroyed, Ular promoted to Count
+call ovc24_checkStrongholds 1 3000
+ticks 60
+sample check2
+key enter
+keyread
+ticks 60
+sample w1
+key enter
+keyread
+ticks 60
+sample w2
+key enter
+keyread
+ticks 60
+sample w3
+key enter
+keyread
+ticks 60
+sample w4
+key enter
+keyread
+ticks 60
+sample w5
+key enter
+keyread
+ticks 60
+sample w6
+key space
+onwrite GDailyTimeCounter 1 900
+tickjump 6
+sample turn

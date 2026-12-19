@@ -131,6 +131,7 @@ the game up without sound at the first prompt (SPACE, 6), which also runs the se
 | `drain` | the same set-up; Ular's fighter unit against a wight unit (their kinds set one short with `pokefar`, then Alt-C), 360 arena steps: melee strikes, three energy drains (a level lost), two of the fighter's troops killed (`countwrite` on both units' troop counts) | 20 |
 | `win` | `STRONG.EXE debug`, world 2 with a leader created in the game: Alt-K seven times, each followed by the stronghold check: every enemy stronghold destroyed with its notice and picture, the second wave spawned and destroyed, "You have defeated all enemies." | 39 |
 | `lose` | the `debug` set-up: four enemy strongholds destroyed (Alt-K), the second wave, then the player's own stronghold (Alt-G): the defeat picture, "Game over", the score entry, Great Achievements and the main menu | 39 |
+| `strongfall` | strongholds destroyed by the ordinary rule instead of the destroy latches (units of the other side on the square, none of its own fighting there, the building no longer a stronghold), the state made with Alt-C (unit kinds, and so sides) and Alt-B (building type): the player's leader Sade loses hers (notice, defeat picture), then the griffon leader's falls to units of the player's side (notice, Ular promoted to Count), and a turn passes.  `set noise`: the long scroll loads resources in real time | 27 |
 | `grab` | `STRONG.EXE grab`, the developers' pass that rebuilds STRONG.DAT from the picture files; without them it stops at "File read error mouse03.lbm" | 2 |
 | `setup_pc`, `setup_adlib`, `setup_roland` | the sound setup at the first prompt (PC speaker; Adlib; Roland music with Sound Blaster effects and the IRQ question), GAME.CFG written, that card's drivers loaded, 20 demo steps | 3 to 6 |
 | `setup_sbpro1`, `setup_sbpro2`, `setup_gold` | the same for Sound Blaster Pro type 1 and 2 and Adlib Gold, each on the matching emulated card (`set sbtype`, `set oplmode`) | 3 to 4 |
@@ -275,15 +276,14 @@ the original run as "rebuild" against itself compares CLEAN apart from those amb
 * In the stash arena a lone byte that differs by the high byte of the distance between the two
   heaps is taken for half of a stale far pointer (the arena is reused without clearing).  With the
   padding above that distance is 0 and the rule is inert.
-* What no scenario drives yet: winning or losing a game through play (`win` and `lose` destroy
-  strongholds with the debug latches, the promotion and castle screens come from debug keys),
-  and the game with a Pro Audio Spectrum (the emulator has none).  A stronghold falls in play
-  when enemy units hold its square; with the clock stopped units hardly move between turns (300
-  turns of each of the five saves: no stronghold lost), and with the clock running the second
-  save played 527 turns with 33 attacks and none lost (about 30 minutes of emulation without the
-  file trace), while a real-time run stays in step between the two programs for a few hundred
-  agent steps only (`demo_long`).  The test that decides it (`ovc24_checkStrongholds`: the map
-  flags around each stronghold, `ovc24_strongholdLost`) runs every turn in the game scenarios.
+* What no scenario drives yet: a game won or lost through play alone, and the game with a Pro
+  Audio Spectrum (the emulator has none).  The rule that destroys a stronghold in play is driven
+  by `strongfall` (with the state set by debug keys), and what follows a lost or won game by
+  `lose` and `win`.  Reaching that state by play alone takes far too long: with the clock
+  stopped units hardly move between turns (300 turns of each of the five saves: no stronghold
+  lost), and with the clock running the second save played 527 turns with 33 attacks and none
+  lost, while a real-time run stays in step between the two programs for a few hundred agent
+  steps only (`demo_long`).
 * A name in `onwrite` and `countwrite` may be `@LINEAR` (a hex address), for diagnosis.  Every
   run also logs the DOS memory calls (48h/49h/4Ah) in `run.json` (`dosmem`, with `set iotrace
   1`); they are not compared.
