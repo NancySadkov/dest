@@ -1039,7 +1039,7 @@ class Runner:
 
     INVOKE_SCRATCH = 0x2C0                         # vectors B0h-EFh: arguments in memory
 
-    def invoke_args(self, args, ds):
+    def invoke_args(self, args, ds, slot=None):
         """The words `invoke` pushes for its arguments, first argument first: a number is one
         word; `far:NAME[+OFS]` (or `far:NAME[i][+OFS]`) the far pointer stored in NAME, plus OFS;
         `ptr:NAME[+OFS]` the far address of the variable NAME itself, plus OFS (DS-relative in
@@ -1049,7 +1049,8 @@ class Runner:
         words and the (linear address, size) of each buffer."""
         e = self.emu
         words, bufs = [], []
-        slot = self.INVOKE_SCRATCH
+        if slot is None:
+            slot = self.INVOKE_SCRATCH
         for t in args:
             if t.startswith(("str:", "buf:")):
                 data = t[4:].replace("_", " ").encode("latin-1") + b"\0" if t[0] == "s" \
@@ -1085,6 +1086,7 @@ class Runner:
                         words += [lin & 0xF, lin >> 4]
             else:
                 words.append(int(t, 0) & 0xFFFF)
+        self.invoke_slot = slot                    # where the next buffer would go
         return words, bufs
 
     def invoke(self, name, args):
@@ -1099,19 +1101,26 @@ class Runner:
         changed.  With =al/=ax/=str the result (AL, AX, or the string at DX:AX) is stored with the
         entry counts under "invoke N ROUTINE" (N counts the calls), and so compared, and so are
         `buf:`/`str:` arguments as the call left them, under "invoke N ROUTINE args".  `key:NAME` keeps the key NAME in
-        the BIOS buffer while ROUTINE runs, for one that waits for keys."""
+        the BIOS buffer while ROUTINE runs, for one that waits for keys.  `load:LOADER[:A,B]`
+        first calls LOADER (with arguments A, B, written as for ROUTINE), a routine of ROUTINE's module with an entry
+        stub, so that the module is in memory, and finds it at run time."""
         e = self.emu
         ret = "none"
         if args and args[-1].startswith("="):
             ret, args = args[-1][1:], args[:-1]
         keys = [t[4:] for t in args if t.startswith("key:")]
-        args = [t for t in args if not t.startswith("key:")]
+        load = [t[5:] for t in args if t.startswith("load:")]
+        args = [t for t in args if not t.startswith(("key:", "load:"))]
         r = e.regs()
         cs, ip, ds = r["CS"], r["EIP"] & 0xFFFF, r["DS"]
         p = cs * 16 + ip
         raw = e.peek(p, 5)
         last = getattr(self, "last_call", None)
-        if last is None or p not in self.stub_lins or raw[0] not in (0xCD, 0xEA):
+        inv = getattr(self, "inv", None)
+        chained = inv is not None and p == inv["halt"]
+        if chained:                                # still in the trampoline of the last invoke
+            raw = inv["raw"]
+        elif last is None or p not in self.stub_lins or raw[0] not in (0xCD, 0xEA):
             raise HarnError("invoke: not stopped at an overlay entry stub (`call` one first)")
         if self.layout.stub(name) is not None:     # through its own stub
             target = self.routine_lin(name)
@@ -1123,27 +1132,77 @@ class Runner:
                 raise HarnError("invoke: %s is not an overlaid function of %s" % (name, self.kind))
             # Where the module is: its stub segment's header holds the segment it is loaded at
             # (word 10h; 0 while it is not in memory).
-            hdr = self.module_stub_seg(want[0]) * 16
-            seg, off = e.w16(hdr + 0x10), want[1]
-            if seg == 0:
-                raise HarnError("invoke: %s's module is not in memory (invoke a routine of it that "
-                                "has an entry stub first)" % name)
+            stubseg = self.module_stub_seg(want[0])
+            seg, off = e.w16(stubseg * 16 + 0x10), want[1]
+            if seg == 0 and not load:
+                raise HarnError("invoke: %s's module is not in memory (give load:ROUTINE, a routine "
+                                "of it with an entry stub, to load it first)" % name)
         words, bufs = self.invoke_args(args, ds)
-        code = bytearray(b"\x50\x53\x51\x52\x06\x56\x57\x1E\x55")      # push ax bx cx dx es si di ds bp
+        # A frame first (push bp / mov bp, sp): the stopped stub's caller has pushed its far
+        # return address, and the overlay manager finds return addresses into modules it moves
+        # by walking the BP chain; without the frame, one moved meanwhile would come back to the
+        # old place.
+        if chained:                                # go on in the other half of the area
+            base = 0x260 if inv["base"] == 0x200 else 0x200
+            code = bytearray()
+            stub, ret_to = inv["stub"], inv["ret_to"]
+        else:
+            base = 0x200
+            code = bytearray(b"\x55\x8B\xEC")                             # push bp; mov bp, sp
+            code += b"\x50\x53\x51\x52\x06\x56\x57\x1E"                   # push ax bx cx dx es si di ds
+            stub, ret_to = p, (ip, cs)
+        ptr = None
+        if load:
+            # load:LOADER[:A,B..]: call LOADER (with its entry stub, so the overlay manager loads
+            # its module, ROUTINE's) first, then take the module's segment from the stub header
+            # at run time: between two stops the module may be swapped out again.
+            lname, _, largs = load[0].partition(":")
+            if self.layout.stub(lname) is None or \
+                    (self.layout.ovl(lname) or (None,))[0] != (self.layout.ovl(name) or (0,))[0]:
+                raise HarnError("invoke: load:%s is not an entry stub of %s's module" % (lname, name))
+            lseg = self.stub_seg(lname)
+            loff = self.routine_lin(lname) - lseg * 16
+            lwords, _ = self.invoke_args([t for t in largs.split(",") if t], ds,
+                                         slot=self.invoke_slot)
+            for w in reversed(lwords):
+                code += b"\x68" + struct.pack("<H", w)                    # push imm16
+            code += b"\x9A" + struct.pack("<HH", loff, lseg)              # call far LOADER
+            if lwords:
+                code += b"\x81\xC4" + struct.pack("<H", 2 * len(lwords))   # add sp, n
+            if self.layout.stub(name) is None:
+                code += b"\x1E\xB8" + struct.pack("<H", stubseg)          # push ds; mov ax, stubseg
+                code += b"\x8E\xD8\xA1\x10\x00\x1F"                          # mov ds, ax; mov ax, [10h]; pop ds
+                ptr = len(code)
+                code += b"\x2E\xA3\x00\x00"                                  # mov cs:[ptr+2], ax
         for w in reversed(words):
             code += b"\x68" + struct.pack("<H", w)                        # push imm16
-        code += b"\x9A" + struct.pack("<HH", off, seg)                    # call far ROUTINE
+        if ptr is not None:
+            call_at = len(code)
+            code += b"\x2E\xFF\x1E\x00\x00"                                # call far cs:[ptr]
+        else:
+            code += b"\x9A" + struct.pack("<HH", off, seg)                # call far ROUTINE
         if words:
             code += b"\x81\xC4" + struct.pack("<H", 2 * len(words))        # add sp, n
         back = len(code)
-        code += b"\x5D\x1F\x5F\x5E\x07\x5A\x59\x5B\x58"                 # pop them again
-        code += b"\xEA" + struct.pack("<HH", ip, cs)                     # jmp far to the stub
-        tramp = 0x200
+        code += b"\x1F\x5F\x5E\x07\x5A\x59\x5B\x58\x5D"                 # pop them again, and bp
+        code += b"\xEA" + struct.pack("<HH", *ret_to)                    # jmp far on
+        if ptr is not None:                        # the far pointer: ROUTINE's offset, the segment
+            at = len(code)
+            code += struct.pack("<HH", off, 0)
+            code[ptr + 2:ptr + 4] = struct.pack("<H", base - 0x200 + at + 2)
+            code[call_at + 3:call_at + 5] = struct.pack("<H", base - 0x200 + at)
+        if len(code) > 0x60:
+            raise HarnError("invoke: the trampoline for %s does not fit (%d bytes)" % (name, len(code)))
+        tramp = 0x200                              # its segment (0020h): both halves in it
         for i, b in enumerate(code):
-            e.poke8(tramp + i, b)
+            e.poke8(base + i, b)
         jump = b"\xEA" + struct.pack("<HH", 0, tramp >> 4)
-        for i, b in enumerate(jump):
-            e.poke8(p + i, b)
+        if chained:                                # the halted trampoline jumps to this one
+            for i, b in enumerate(b"\xEA" + struct.pack("<HH", base - 0x200, tramp >> 4)):
+                e.poke8(p + i, b)
+        else:
+            for i, b in enumerate(jump):
+                e.poke8(p + i, b)
         mx = 18 * 60
         if keys:
             # The routine waits for keys (a debugging dump): one key stays in the BIOS buffer
@@ -1153,27 +1212,31 @@ class Runner:
         def done(k, l):
             if k == "write" and l == BDA_KB_HEAD:
                 bda_push_key(e, key_word(keys[0]))
-            return k == "code" and l == tramp + back
-        self.wait(done, code=[tramp + back], writes=[BDA_KB_HEAD] if keys else [],
+            return k == "code" and l == base + back
+        self.wait(done, code=[base + back], writes=[BDA_KB_HEAD] if keys else [],
                   max_ticks=mx, what="call %s (invoked)" % name)
         if keys:
             e.poke16(BDA_KB_TAIL, e.w16(BDA_KB_HEAD))
-        now = e.peek(p, 5)
-        if now == jump:
+        now = e.peek(stub, 5)
+        if now == raw and not chained or now == jump or chained and now == raw:
             # Put the stub back, and go on where it jumps (not through it: that would be a
             # second entry, seen by `call` and `count`).
             for i, b in enumerate(raw):
-                e.poke8(p + i, b)
-            for i, b in enumerate(raw[1:]):
-                e.poke8(tramp + back + 10 + i, b)
+                e.poke8(stub + i, b)
+            ret_to = (u16(raw, 1), u16(raw, 3))
         else:
             # The overlay manager swapped the stopped stub's module out (and maybe in again)
             # during the call, rewriting the stub from the patched jump, whose offset was the
             # trampoline's: put the routine's offset back (INT 3Fh form: bytes 2-3; far jump:
             # bytes 1-2).  The trampoline's jump then goes back through the stub.
             at = 2 if now[0] == 0xCD else 1
-            e.poke8(p + at, raw[1])
-            e.poke8(p + at + 1, raw[2])
+            e.poke8(stub + at, raw[1])
+            e.poke8(stub + at + 1, raw[2])
+            ret_to = inv["ret_to0"] if chained else (ip, cs)
+        for i, b in enumerate(struct.pack("<HH", *ret_to)):
+            e.poke8(base + back + 10 + i, b)
+        self.inv = {"halt": base + back, "base": base, "stub": stub, "raw": raw, "ret_to": ret_to,
+                    "ret_to0": inv["ret_to0"] if chained else (ip, cs)}
         r = e.regs()
         ax, dx = r["EAX"] & 0xFFFF, r["EDX"] & 0xFFFF
         if ret == "al":
