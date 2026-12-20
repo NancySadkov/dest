@@ -1217,10 +1217,17 @@ class Runner:
         elif op == "pokefar":
             # `pokefar NAME OFFSET VALUE`: store one byte at OFFSET in the block the far pointer
             # variable NAME points to.  It sets up a state the game's own keys cannot reach (a
-            # hostile unit on a defended square), the same way in both programs.
-            lin = self.row_lin(a[0])
+            # hostile unit on a defended square), the same way in both programs.  `NAME[i]`
+            # follows the i-th far pointer of an array of them (a leader's sheet in
+            # GLeaderSheets).
+            name, idx = a[0], 0
+            if name.endswith("]") and "[" in name:
+                name, idx = name[:-1].split("[")
+                idx = int(idx, 0)
+            lin = self.row_lin(name)
             if lin is None:
-                raise HarnError("pokefar: %s does not resolve for %s" % (a[0], self.kind))
+                raise HarnError("pokefar: %s does not resolve for %s" % (name, self.kind))
+            lin += 4 * idx
             e.poke8(e.w16(lin + 2) * 16 + e.w16(lin) + int(a[1], 0), int(a[2], 0))
         elif op == "poke":
             # `poke NAME OFFSET VALUE`: store one byte at OFFSET from the variable NAME itself

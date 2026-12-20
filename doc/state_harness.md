@@ -150,6 +150,7 @@ the game up without sound at the first prompt (SPACE, 6), which also runs the se
 | `offscreen` | `drain`'s set-up with the view moved three screens east, then the archer unit at Ular's home made a wight (`pokefar`): eight turns resolve its fight with the fighter unit on the map, not in the arena (hits, weapons worn, saving throws, units destroyed) | 17 |
 | `placelater` | `world2`'s new world: borin made, Continue at "Place borin here.", the view moved with "Place borin." at each spot the stronghold may go, then the leader menu places borin at (80,32).  One Enter to place: a second one is read while the placement runs, at a point that depends on speed (it diverged that way, and matched with stops at each step) | 11 |
 | `repair` | the debug set-up: one of Thax's buildings made the repair building, another damaged, the season clock set two steps before spring (`pokefar`, `poke`); the 15th turn counts the repair building, then `GTimeHi` set: the next turn brings spring and repairs the building | 12 |
+| `promote` | the debug set-up: Alt-P promotes Ular title by title (three Alt-P / Enter pairs per promotion screen, clock held); before the last, the four rival leaders made inactive (`pokefar GLeaderSheets[i]`), so the final title wins: the Emperor screen, "Emperor Ular" in the Great Achievements, the score stored, play continuing | 20 |
 | `grab` | `STRONG.EXE grab`, the developers' pass that rebuilds STRONG.DAT from the picture files; without them it stops at "File read error mouse03.lbm" | 2 |
 | `setup_pc`, `setup_adlib`, `setup_roland` | the sound setup at the first prompt (PC speaker; Adlib; Roland music with Sound Blaster effects and the IRQ question), GAME.CFG written, that card's drivers loaded, 20 demo steps | 3 to 6 |
 | `setup_sbpro1`, `setup_sbpro2`, `setup_gold` | the same for Sound Blaster Pro type 1 and 2 and Adlib Gold, each on the matching emulated card (`set sbtype`, `set oplmode`) | 3 to 4 |
@@ -179,8 +180,8 @@ Coverage is measured three ways:
   1);` as the first declaration of every function, the scenarios run on that build alone, and
   the bytes of `CoverBits` in the memory dumps say what ran.  `run` keeps, per scenario, the
   names of the functions that ran (`tmp/cover/hits/<scenario>.txt`) and deletes the run;
-  `report` sums them up (`tmp/cover/report.txt`, `uncovered.tsv`).  On 2026-12-20, with the 48
-  scenarios above: 637 of the 711 C functions (assembly routines are not marked).  Of the 74
+  `report` sums them up (`tmp/cover/report.txt`, `uncovered.tsv`).  On 2026-12-20, with the 49
+  scenarios above: 638 of the 711 C functions (assembly routines are not marked).  Of the 73
   others, 30 are referenced nowhere (no call, no pointer; every function's calls match the
   original's, so the original never calls them either) and `stats_splitUnit` is unreachable (no
   item of the unit menu carries its code, 3); about 15 belong to the developers' `grab` pass,
@@ -210,7 +211,7 @@ One op per line, `#` comments. Ticks are BIOS ticks (18.2 Hz emulated time).
 | `onwrite GLOBAL [N] [MAXTICKS]` | run until the Nth write of the global's first byte (e.g. `GDailyTimeCounter`, stamped at the end of every turn) |
 | `countwrite NAME [OFS]` | from here on count the writes to one byte: the global NAME, or with OFS the byte at OFS in the block the far pointer variable NAME points to; stored with the entry counts |
 | `tickjump N` | add N to the BIOS tick count |
-| `pokefar NAME OFS VALUE` | store one byte at OFS in the block the far pointer variable NAME points to: a state the game's keys cannot reach, set the same way in both programs |
+| `pokefar NAME OFS VALUE` | store one byte at OFS in the block the far pointer variable NAME points to: a state the game's keys cannot reach, set the same way in both programs; `NAME[i]` follows the i-th far pointer of an array of them (a leader's sheet in `GLeaderSheets`) |
 | `poke NAME OFS VALUE` | store one byte at OFS from the variable NAME itself (a turn counter moved on), the same way in both programs |
 | `clock stop` / `clock run` | hold / release the tick count the game sees (see above) |
 | `clock jump N` | the size of the jump that ends a timer wait while the clock is stopped (default 1000 ticks, eleven turns); an arena battle waits before each step of its agents, so a scenario sets 2 for a fight and 1000 again afterwards |
@@ -314,7 +315,8 @@ the original run as "rebuild" against itself compares CLEAN apart from those amb
 * What no scenario drives yet: a game won or lost through play alone, and the game with a Pro
   Audio Spectrum (the emulator has none).  The rule that destroys a stronghold in play is driven
   by `strongfall` (with the state set by debug keys), and what follows a lost or won game by
-  `lose` and `win`.  Reaching that state by play alone takes far too long: with the clock
+  `lose` and `win` (every enemy stronghold destroyed) and `promote` (the final title reached with
+  every rival gone, through Alt-P).  Reaching that state by play alone takes far too long: with the clock
   stopped units hardly move between turns (300 turns of each of the five saves: no stronghold
   lost), and with the clock running the second save played 527 turns with 33 attacks and none
   lost, while a real-time run stays in step between the two programs for a few hundred agent

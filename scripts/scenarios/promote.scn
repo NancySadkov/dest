@@ -1,0 +1,297 @@
+# The game won by promotion (STRONG.EXE debug, the debug scenario's set-up: no sound, Message
+# Delay 0, the First City): Alt-P promotes the first leader, Ular (neutral, a Viscount), one
+# title at a time; each promotion screen takes three Alt-P / Enter pairs with the clock held.
+# Before the last one the four rival leaders are made inactive (`pokefar`, the same writes in
+# both programs), so the promotion to the final title finds every rival defeated and wins: the
+# Emperor screen, the music and score, "Emperor Ular" in the Great Achievements, and "You may
+# continue playing, but your score will not be recorded."  (A win by play alone needs far more
+# turns than a scenario can run: see doc/state_harness.md.)  `win` wins the other way, every
+# enemy stronghold destroyed.
+set cycles 20000
+set tick0 0x10000
+set timeseed 0x12345
+set iotrace 1
+set args debug
+
+ticks 20
+key space                # reconfigure
+keyread
+ticks 20
+sample setup
+key 6                    # Sound: Off
+keyread
+until GGameState == 8 4000
+call ovc49_stepAgents 1 2000
+key esc                  # cancel the demo: main menu
+keyread
+ticks 200
+sample menu
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key enter                # Message Delay
+keyread
+ticks 20
+key enter                # Decrease: 0
+keyread
+ticks 20
+sample delay0
+key esc                  # Done
+keyread
+ticks 40
+sample menu2
+key enter
+keyread
+ticks 30
+key enter
+keyread
+ticks 30
+key enter
+keyread
+ticks 30
+key enter
+keyread
+ticks 300
+sample loaded
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key enter                # Begin Play
+call draw_waitForInput 1 2000
+# entries (from other modules) of the battle routines, stored with every sample and compared
+clock stop               # from here on time moves only by tickjump (see stateharn.py)
+tickjump 2000
+onwrite GDailyTimeCounter 1 900   # the turn the jump starts
+tickjump 6
+key 1
+call draw_waitForInput 1 600
+sample begin
+count ovc40_showBackdropScreen stop_audio
+key alt+p
+keyread
+tickjump 200
+ticks 40
+sample p1
+key enter
+keyread
+tickjump 200
+ticks 40
+key alt+p
+keyread
+tickjump 200
+ticks 40
+key enter
+keyread
+tickjump 200
+ticks 40
+key alt+p
+keyread
+tickjump 200
+ticks 40
+key enter
+keyread
+tickjump 200
+ticks 40
+key alt+p
+keyread
+tickjump 200
+ticks 40
+sample p2
+key enter
+keyread
+tickjump 200
+ticks 40
+key alt+p
+keyread
+tickjump 200
+ticks 40
+key enter
+keyread
+tickjump 200
+ticks 40
+key alt+p
+keyread
+tickjump 200
+ticks 40
+key enter
+keyread
+tickjump 200
+ticks 40
+key alt+p
+keyread
+tickjump 200
+ticks 40
+sample p3
+key enter
+keyread
+tickjump 200
+ticks 40
+key alt+p
+keyread
+tickjump 200
+ticks 40
+key enter
+keyread
+tickjump 200
+ticks 40
+key alt+p
+keyread
+tickjump 200
+ticks 40
+key enter
+keyread
+tickjump 200
+ticks 40
+key alt+p
+keyread
+tickjump 200
+ticks 40
+sample p4
+key enter
+keyread
+tickjump 200
+ticks 40
+key alt+p
+keyread
+tickjump 200
+ticks 40
+key enter
+keyread
+tickjump 200
+ticks 40
+key alt+p
+keyread
+tickjump 200
+ticks 40
+key enter
+keyread
+tickjump 200
+ticks 40
+key alt+p
+keyread
+tickjump 200
+ticks 40
+sample p5
+key enter
+keyread
+tickjump 200
+ticks 40
+key alt+p
+keyread
+tickjump 200
+ticks 40
+key enter
+keyread
+tickjump 200
+ticks 40
+key alt+p
+keyread
+tickjump 200
+ticks 40
+key enter
+keyread
+tickjump 200
+ticks 40
+key alt+p
+keyread
+tickjump 200
+ticks 40
+sample p6
+key enter
+keyread
+tickjump 200
+ticks 40
+key alt+p
+keyread
+tickjump 200
+ticks 40
+key enter
+keyread
+tickjump 200
+ticks 40
+key alt+p
+keyread
+tickjump 200
+ticks 40
+key enter
+keyread
+tickjump 200
+ticks 40
+pokefar GLeaderSheets[1] 0x3d 0   # the four rival leaders (purple worm, griffon, skeleton, orc) inactive
+pokefar GLeaderSheets[2] 0x3d 0
+pokefar GLeaderSheets[3] 0x3d 0
+pokefar GLeaderSheets[4] 0x3d 0
+key alt+p
+keyread
+tickjump 200
+ticks 40
+sample p7                # Emperor: "... the rank of Emperor ...", with Done (the win)
+key enter
+keyread
+tickjump 200
+ticks 40
+key alt+p
+keyread
+tickjump 200
+ticks 40
+key enter
+keyread
+tickjump 200
+ticks 40
+key alt+p
+keyread
+tickjump 200
+ticks 40
+key enter
+keyread
+tickjump 200
+ticks 40
+sample end
+key enter
+keyread
+tickjump 200
+ticks 40
+sample w1                # Great Achievements: "Emperor Ular"; the score is stored
+key enter
+keyread
+tickjump 200
+ticks 40
+sample w2
+key enter
+keyread
+tickjump 200
+ticks 40
+sample w3
+key enter
+keyread
+tickjump 200
+ticks 40
+sample w4
+key enter
+keyread
+tickjump 200
+ticks 40
+sample w5
+key enter
+keyread
+tickjump 200
+ticks 40
+sample w6
