@@ -1,0 +1,126 @@
+# A new leader placed later (the new world of `world2`): borin is made as there, but at "Place
+# borin here." Continue is chosen, so the view moves with "Place borin." under it at each spot
+# the stronghold may go; then the leader menu places borin at (80,32).
+set cycles 20000
+set tick0 0x10000
+set timeseed 0x12345
+set iotrace 1
+set noise 0.93           # the party walks in real time once placed
+
+ticks 20
+key enter                # use the previous configuration
+keyread
+until GGameState == 8 4000
+call ovc49_stepAgents 1 2000
+key esc                  # cancel the demo: main menu
+keyread
+ticks 200
+sample menu
+key enter
+keyread
+ticks 30
+key enter
+keyread
+ticks 30
+key enter
+keyread
+ticks 30
+key down
+keyread
+key down
+keyread
+key enter
+keyread
+ticks 40
+key enter
+keyread
+ticks 400
+sample loaded
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key enter                # Begin Play
+call draw_waitForInput 1 2000
+sample begin
+key o                    # the leader menu: create a character
+keyread
+ticks 30
+key down
+keyread
+key enter
+keyread
+ticks 30
+key enter
+keyread
+ticks 30
+key enter
+keyread
+ticks 30
+key enter
+keyread
+ticks 30
+key enter
+keyread
+ticks 30
+key b
+keyread
+key o
+keyread
+key r
+keyread
+key i
+keyread
+key n
+keyread
+key enter
+keyread
+ticks 30
+key enter
+keyread
+ticks 30
+sample placeq             # "Place borin here.": Place / Continue
+key down
+keyread
+ticks 30
+key enter                # Continue
+keyread
+ticks 30
+key enter
+keyread
+ticks 30
+sample declined          # "Place borin." under the view
+key right
+keyread
+ticks 60
+sample r1
+key right
+keyread
+ticks 60
+sample r2
+key down
+keyread
+ticks 60
+sample d1
+key down
+keyread
+ticks 60
+sample d2                # "Place borin." at each spot the stronghold may go
+key o                    # the leader menu again: "Place borin here."
+keyread
+ticks 40
+sample placeq2
+key enter                # Place (one Enter: a second one would be read while the placement
+keyread                  #  runs, at a point that depends on speed)
+call draw_waitForInput 1 900
+sample placed
