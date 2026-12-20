@@ -3,7 +3,7 @@
  * saving throws and energy drain.
  * original: 5ded:0000 - 5ded:2105 (17 functions; 2106..22af is not code)
  *
- * An agent whose class has a special ability (AgntGs[].flags AGF_CLERIC / AGF_MAGE /
+ * An agent whose class has a special ability (AgntGs[].flags AGF_MAGE / AGF_CLERIC /
  * AGF_CASTER) picks one of the Spells[] it may cast at its target (ovc27_pickSpell), announces
  * it (ovc27_castSpell) and stores the 1-based spell number in agnt->variant.  The spell is then
  * animated by ovc27_drawSpell, which counts agnt->animFrame up to 0xFF and lets ovc41 resolve
@@ -22,8 +22,8 @@
 #define FRAME_EFFECT    0xF5            /* first frame of a spell without a missile */
 
 /* AgntGs[].flags */
-#define AGF_MAGE        0x0001
-#define AGF_CLERIC      0x0002
+#define AGF_CLERIC      0x0001          /* the cleric kinds (cleric, evil cleric) */
+#define AGF_MAGE        0x0002          /* the mage kinds (mage, elf, evil mage, Mindark) */
 #define AGF_SPELL_PREY  0x0004          /* a creature that the casters' spells go for */
 #define AGF_CASTER      0x0800          /* casts the spells of casterKind 2 */
 #define AGF_HESITANT    0x1000          /* sometimes does not cast at a target */
@@ -46,8 +46,8 @@
 #define AF_DISABLED     0x07E0
 
 /* Spells[].casterKind */
-#define CASTER_CLERIC   0
-#define CASTER_MAGE     1
+#define CASTER_MAGE     0               /* lightning bolt, magic missile, fireball, ... */
+#define CASTER_CLERIC   1
 #define CASTER_OTHER    2
 
 /* agnt->variant: the spell being cast (1-based Spells[] index) */
@@ -248,17 +248,17 @@ void ovc27_drawDitherLine(int x1, int y1, int x2, int y2, brect_t far *rect,
 
 /* 5ded:0404 */
 
-/* Can the special ability of `agnt` affect Agnts[target] at all?  Clerics below level 3 cannot
-   turn undead; mages of level 4 go for the spell prey, of level 10 for anyone. */
+/* Can the special ability of `agnt` affect Agnts[target] at all?  Mages below level 3 leave
+   undead alone; clerics of level 4 go for the spell prey, of level 10 for anyone. */
 char ovc27_canAffectTarget(agnt_t far *agnt, register int target)
 {
-  if (agnt->gdata->flags & AGF_CLERIC) {
+  if (agnt->gdata->flags & AGF_MAGE) {
     if ((Agnts[target].gdata->flags2 & AGF2_UNDEAD) && agnt->entity->level < 3) {
       return 0;
     }
     return 1;
   }
-  if (agnt->gdata->flags & AGF_MAGE) {
+  if (agnt->gdata->flags & AGF_CLERIC) {
     if ((Agnts[target].gdata->flags & AGF_SPELL_PREY) && agnt->entity->level >= 4) {
       return 1;
     }
@@ -297,23 +297,23 @@ unsigned char ovc27_leaderStatCheck(agnt_t far *agnt, unsigned char stat)
    target's flags, level and the spell's chance. */
 char ovc27_canCastSpell(agnt_t far *agnt, spell_t far *spell, int target)
 {
-  unsigned char clericLevels[10] = { 0, 1, 3, 5, 7, 9, 11, 15, 18, 21 };
+  unsigned char mageLevels[10] = { 0, 1, 3, 5, 7, 9, 11, 15, 18, 21 };
   agnt_t far *victim;
-  unsigned char mageLevels[11] = { 0, 2, 4, 6, 8, 10, 12, 17, 17, 17, 17 };
+  unsigned char clericLevels[11] = { 0, 2, 4, 6, 8, 10, 12, 17, 17, 17, 17 };
 
   victim = &Agnts[target];
-  if (spell->casterKind == CASTER_CLERIC) {
-    if (!(agnt->gdata->flags & AGF_CLERIC)) {
-      return 0;
-    }
-    if (clericLevels[spell->minLevel] > agnt->entity->level) {
-      return 0;
-    }
-  } else if (spell->casterKind == CASTER_MAGE) {
+  if (spell->casterKind == CASTER_MAGE) {
     if (!(agnt->gdata->flags & AGF_MAGE)) {
       return 0;
     }
     if (mageLevels[spell->minLevel] > agnt->entity->level) {
+      return 0;
+    }
+  } else if (spell->casterKind == CASTER_CLERIC) {
+    if (!(agnt->gdata->flags & AGF_CLERIC)) {
+      return 0;
+    }
+    if (clericLevels[spell->minLevel] > agnt->entity->level) {
       return 0;
     }
   } else if (spell->casterKind == CASTER_OTHER) {
@@ -382,7 +382,7 @@ char ovc27_rollSpecialAction(agnt_t far *agnt, register int target)
 {
   unsigned char required;
 
-  if (agnt->gdata->flags & AGF_CLERIC) {
+  if (agnt->gdata->flags & AGF_MAGE) {
     if (!ovc27_levelCheck(agnt->entity->level, 1)) {
       return 0;
     }
@@ -394,7 +394,7 @@ char ovc27_rollSpecialAction(agnt_t far *agnt, register int target)
     }
     return 1;
   }
-  if (agnt->gdata->flags & AGF_MAGE) {
+  if (agnt->gdata->flags & AGF_CLERIC) {
     if (ovc27_canCastSpell(agnt, &Spells[8], target)) {
       required = 4;
     } else if (ovc27_canCastSpell(agnt, &Spells[10], target)) {
@@ -462,7 +462,7 @@ char ovc27_castSpell(int index)
   char msg[150];
 
   agnt = &Agnts[index];
-  if (!(agnt->gdata->flags & (AGF_MAGE | AGF_CLERIC | AGF_CASTER))) {
+  if (!(agnt->gdata->flags & (AGF_CLERIC | AGF_MAGE | AGF_CASTER))) {
     return 0;
   }
   if (agnt->animFrame != FRAME_DONE) {
