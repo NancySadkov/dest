@@ -1,0 +1,22 @@
+# The self-running demo to its end, untouched: the configuration prompt, the intro, then every part
+# of the demo until its closing backdrop screen (its captions drawn in the demo's font), and the
+# return to the intro.  The demo runs against the wall clock and the two builds spend different
+# time in the overlay manager, so the sync points are game events (routine entries); the original
+# is run a third time at 93% speed to tell which items vary with speed.
+set cycles 20000
+set tick0 0x10000
+set timeseed 0x12345
+set noise 0.93
+ticks 20
+sample config            # text-mode "ENTER: use previous configuration" prompt
+key enter
+keyread
+until GGameState == 8 4000
+call ovc49_stepAgents 1 2000
+tickjump 2000            # restart the game's tick pacing in step (see stateharn.py)
+sample demo
+call ovc40_showBackdropScreen 1 40000
+ticks 200
+sample backdrop
+call run_demo 1 40000    # the demo over, the next one starts
+sample next
