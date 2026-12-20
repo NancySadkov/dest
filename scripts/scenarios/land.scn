@@ -1,0 +1,158 @@
+# The land panels' own actions (STRONG.EXE debug, the debug scenario's set-up: no sound, Message
+# Delay 0, the First City; Alt-J spawns units): at (76,48), where a unit of Thax stands, Excavate
+# (a search for minerals) on the square to excavate and Claim on the trees; then the
+# panel of water nobody stands on, (70,41).  Then a turn.
+set cycles 20000
+set tick0 0x10000
+set timeseed 0x12345
+set iotrace 1
+set args debug
+set noise 0.93           # the turn waits on the timer a varying number of times
+
+ticks 20
+key space                # reconfigure
+keyread
+ticks 20
+sample setup
+key 6                    # Sound: Off
+keyread
+until GGameState == 8 4000
+call ovc49_stepAgents 1 2000
+key esc                  # cancel the demo: main menu
+keyread
+ticks 200
+sample menu
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key enter                # Message Delay
+keyread
+ticks 20
+key enter                # Decrease: 0
+keyread
+ticks 20
+sample delay0
+key esc                  # Done
+keyread
+ticks 40
+sample menu2
+key enter
+keyread
+ticks 30
+key enter
+keyread
+ticks 30
+key enter
+keyread
+ticks 30
+key enter
+keyread
+ticks 300
+sample loaded
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key enter                # Begin Play
+call draw_waitForInput 1 2000
+# entries (from other modules) of the battle routines, stored with every sample and compared
+clock stop               # from here on time moves only by tickjump (see stateharn.py)
+tickjump 2000
+onwrite GDailyTimeCounter 1 900   # the turn the jump starts
+tickjump 6
+key 1
+call draw_waitForInput 1 600
+sample begin
+key p                    # pause
+keyread
+ticks 40
+sample paused
+key p                    # and go on
+keyread
+ticks 40
+sample resumed
+key alt+j                # every leader spawns up to ten units
+keyread
+call draw_waitForInput 1 600
+sample spawned
+key down
+keyread
+call draw_waitForInput 1 600
+sample view76_48
+count ovc45_excavateMenu ovc45_treeMenu ovc45_waterLevelAt ui_chooseFromList
+key f7                   # (76,48): a square to excavate
+keyread
+ticks 40
+sample excavate
+key enter                # Excavate: search for minerals
+keyread
+ticks 30
+key enter                # (a menu takes a second Enter here, in the original too)
+keyread
+call draw_waitForInput 1 600
+sample excavated         # "Iron deposits discovered."
+key f8                   # (77,48): trees
+keyread
+ticks 40
+sample trees
+key enter                # Claim
+keyread
+ticks 30
+key enter                # (the second Enter again)
+keyread
+call draw_waitForInput 1 600
+sample claimed           # "Forest claimed. ..."
+key up
+keyread
+call draw_waitForInput 1 600
+key up
+keyread
+call draw_waitForInput 1 600
+key up
+keyread
+call draw_waitForInput 1 600
+key up
+keyread
+call draw_waitForInput 1 600
+key up
+keyread
+call draw_waitForInput 1 600
+key up
+keyread
+call draw_waitForInput 1 600
+key up
+keyread
+call draw_waitForInput 1 600
+key left
+keyread
+call draw_waitForInput 1 600
+sample view72_41
+key f5                   # (70,41): water
+keyread
+ticks 40
+sample water
+key enter                # Done, the only item
+keyread
+call draw_waitForInput 1 600
+sample water_done
+key space
+onwrite GDailyTimeCounter 1 900
+tickjump 6
+sample turn1

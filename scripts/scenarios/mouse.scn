@@ -1,0 +1,124 @@
+# Mouse clicks on the main view (STRONG.EXE debug, the debug scenario's set-up: no sound, Message
+# Delay 0, the First City): the overview map (the view jumps there), the unit-count slider of the
+# selected leader slot, the overview map's scroll bar (battle mode, though no battle goes on), A
+# with Esc (battle mode on, the region to command given up), the map window in battle mode, the
+# scroll bar again (battle mode off), and a turn.
+set cycles 20000
+set tick0 0x10000
+set timeseed 0x12345
+set iotrace 1
+set args debug
+
+ticks 20
+key space                # reconfigure
+keyread
+ticks 20
+sample setup
+key 6                    # Sound: Off
+keyread
+until GGameState == 8 4000
+call ovc49_stepAgents 1 2000
+key esc                  # cancel the demo: main menu
+keyread
+ticks 200
+sample menu
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key enter                # Message Delay
+keyread
+ticks 20
+key enter                # Decrease: 0
+keyread
+ticks 20
+sample delay0
+key esc                  # Done
+keyread
+ticks 40
+sample menu2
+key enter
+keyread
+ticks 30
+key enter
+keyread
+ticks 30
+key enter
+keyread
+ticks 30
+key enter
+keyread
+ticks 300
+sample loaded
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key enter                # Begin Play
+call draw_waitForInput 1 2000
+# entries (from other modules) of the battle routines, stored with every sample and compared
+clock stop               # from here on time moves only by tickjump (see stateharn.py)
+tickjump 2000
+onwrite GDailyTimeCounter 1 900   # the turn the jump starts
+tickjump 6
+key 1
+ticks 40
+sample begin
+count ovc13_setGridOrigin ovc13_setGridOriginWindow attact_scaleToPartyUnits ovc41_toggleBattleMode
+click 280 30             # the overview map: the view jumps there
+ticks 12
+tickjump 5
+ticks 40
+sample overview
+click 250 110            # the unit-count slider of the selected slot, a fifth along
+ticks 12
+tickjump 5
+ticks 40
+sample slider1
+click 300 110            # and most of the way
+ticks 12
+tickjump 5
+ticks 40
+sample slider2
+click 229 30             # the overview map's scroll bar: battle mode, but no battle is going on
+ticks 12
+tickjump 5
+ticks 40
+sample nobattle0
+key a                    # battle mode, and a region to command...
+keyread
+ticks 40
+key esc                  # ...given up
+keyread
+ticks 40
+sample battle
+click 100 60             # the map window in battle mode
+ticks 12
+tickjump 5
+ticks 40
+sample window
+click 229 30             # the scroll bar again: battle mode off
+ticks 12
+tickjump 5
+ticks 40
+sample nobattle
+key space
+onwrite GDailyTimeCounter 1 900
+tickjump 6
+sample turn1

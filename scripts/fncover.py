@@ -8,11 +8,12 @@ gets, as its first declaration,
 
 and GLOBCOV.C (resident, like the other GLOB* objects) defines `unsigned char far CoverBits[...]`.  That build runs every scenario on its
 own (stateharn `run`, the rebuild only: the marks cost time, so it is not compared), and the
-bytes of CoverBits in the memory dumps say which functions ran.  Routines written in assembly
+bytes of CoverBits in the memory dumps say which functions ran.  Those are written, by name, to
+tmp/cover/hits/<scenario>.txt, and the run (its memory dumps take ~70 MB) is deleted.  Routines written in assembly
 (gameasm.asm, mouseasm.asm, ovc01asm.asm) are not marked.
 
   python scripts/fncover.py build                  # tmp/cover/src/REBUILT.EXE + funcs.tsv
-  python scripts/fncover.py run [names] [--jobs 3] # tmp/cover/runs/<scenario>
+  python scripts/fncover.py run [names] [--jobs 3] # tmp/cover/hits/<scenario>.txt
   python scripts/fncover.py report                 # covered / not covered, per module
 """
 import argparse
@@ -20,6 +21,7 @@ import glob
 import io
 import os
 import re
+import shutil
 import struct
 import subprocess
 import sys
@@ -29,6 +31,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 COVER = os.path.join(ROOT, "tmp", "cover")
 SRC = os.path.join(COVER, "src")
 RUNS = os.path.join(COVER, "runs")
+HITS = os.path.join(COVER, "hits")
 FUNCS = os.path.join(COVER, "funcs.tsv")
 SCEN = os.path.join(ROOT, "scripts", "scenarios")
 MAXF = 1024
@@ -110,10 +113,20 @@ def run(names, jobs):
                                 "--exe", os.path.join(SRC, "REBUILT.EXE"), "--map", os.path.join(SRC, "REBUILT.MAP"),
                                 "--scenario", os.path.join(SCEN, nm + ".scn"), "--out", out, "--port", str(port)],
                                stdout=log, stderr=subprocess.STDOUT)
+            ok = os.path.exists(os.path.join(out, "run.json"))
+            if ok:
+                rows = [l.rstrip("\n").split("\t") for l in io.open(FUNCS)]
+                hit = covered_in(out, cover_offset())
+                with io.open(os.path.join(HITS, nm + ".txt"), "w", newline="\n") as f:
+                    for k, mod, name in rows:
+                        if int(k) in hit:
+                            f.write("%s\t%s\n" % (mod, name))
+                shutil.rmtree(out, ignore_errors=True)
             with lock:
-                print(nm, "done")
+                print(nm, "done" if ok else "FAILED (see %s.log)" % out)
 
     os.makedirs(RUNS, exist_ok=True)
+    os.makedirs(HITS, exist_ok=True)
     th = [threading.Thread(target=worker, args=(26000 + 10 * j,)) for j in range(jobs)]
     for t in th:
         t.start()
@@ -146,11 +159,10 @@ def covered_in(d, ofs):
 
 def report():
     rows = [l.rstrip("\n").split("\t") for l in io.open(FUNCS)]
-    ofs = cover_offset()
+    index = {(mod, name): int(k) for k, mod, name in rows}
     hit = {}
-    for d in sorted(glob.glob(os.path.join(RUNS, "*"))):
-        if os.path.isdir(d) and os.path.exists(os.path.join(d, "run.json")):
-            hit[os.path.basename(d)] = covered_in(d, ofs)
+    for p in sorted(glob.glob(os.path.join(HITS, "*.txt"))):
+        hit[os.path.basename(p)[:-4]] = set(index[tuple(l.split())] for l in io.open(p) if tuple(l.split()) in index)
     allhit = set().union(*hit.values()) if hit else set()
     print("scenarios: %d" % len(hit))
     for nm, h in sorted(hit.items()):

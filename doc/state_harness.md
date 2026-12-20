@@ -135,6 +135,10 @@ the game up without sound at the first prompt (SPACE, 6), which also runs the se
 | `turnundead` | the `drain` set-up with a cleric unit against a skeleton unit: turning undead, the cure spells | 20 |
 | `breath` | the same with a mage unit against a red dragon: its breath and the resistance to it | 20 |
 | `controls` | the debug set-up: the pause key twice, Alt-J in the main view, the tree and excavate menus of a square where a party stands, and a unit-order region drawn with A, the cursor keys and Enter, two turns | 20 |
+| `place` | the debug set-up: the land panel of an empty square by the water, Change Building (two Enters: the first is taken while the button is redrawn, in the original too), the N/S bridge refused, the E/W wall, the list's second page, an N/S gate placed and paid, two turns | 23 |
+| `mouse` | the debug set-up: clicks on the overview map, the unit-count slider, the overview's scroll bar, A and Esc (battle mode), the map window in battle mode, the scroll bar again, a turn | 14 |
+| `panels` | the debug set-up after Alt-J: Information on the panels of a farm, dwarven homes, marketplaces, a dwarf keep, a cleric keep and leatherworks, Change Party on a marketplace, an upgrade, a turn | 39 |
+| `land` | the debug set-up after Alt-J: Excavate (a mineral search) and Claim on trees where a party stands, the panel of open water, a turn | 18 |
 | `grab` | `STRONG.EXE grab`, the developers' pass that rebuilds STRONG.DAT from the picture files; without them it stops at "File read error mouse03.lbm" | 2 |
 | `setup_pc`, `setup_adlib`, `setup_roland` | the sound setup at the first prompt (PC speaker; Adlib; Roland music with Sound Blaster effects and the IRQ question), GAME.CFG written, that card's drivers loaded, 20 demo steps | 3 to 6 |
 | `setup_sbpro1`, `setup_sbpro2`, `setup_gold` | the same for Sound Blaster Pro type 1 and 2 and Adlib Gold, each on the matching emulated card (`set sbtype`, `set oplmode`) | 3 to 4 |
@@ -162,14 +166,18 @@ Coverage is measured three ways:
   execute.  The emulator has 16 code breakpoints, so the coverage build marks the functions
   itself: a staged copy of the tree (`tmp/cover/src`) gets `char coverMark_ = (CoverBits[N] =
   1);` as the first declaration of every function, the scenarios run on that build alone, and
-  the bytes of `CoverBits` in the memory dumps say what ran (`tmp/cover/report.txt`,
-  `uncovered.tsv`).  On 2026-12-20, with the scenarios above: 610 of the 711 C functions.  Of
-  the 101 others, 30 are referenced nowhere (no call, no pointer; since every function's calls
-  match the original's, the original never calls them either), about 15 belong to the
-  developers' `grab` pass, which needs picture files that are not shipped, two to the prompt
-  for a save directory when the game's drive is read-only, and the rest to situations no
-  scenario reaches yet (the placement menu's water and bridge checks, outposts, splitting a
-  unit, a captured stronghold's reward, the save list by mouse, ...).
+  the bytes of `CoverBits` in the memory dumps say what ran.  `run` keeps, per scenario, the
+  names of the functions that ran (`tmp/cover/hits/<scenario>.txt`) and deletes the run;
+  `report` sums them up (`tmp/cover/report.txt`, `uncovered.tsv`).  On 2026-12-20, with the 37
+  scenarios above: 623 of the 711 C functions (assembly routines are not marked).  Of the 88
+  others, 30 are referenced nowhere (no call, no pointer; every function's calls match the
+  original's, so the original never calls them either) and `stats_splitUnit` is unreachable (no
+  item of the unit menu carries its code, 3); about 15 belong to the developers' `grab` pass,
+  which needs picture files that are not shipped, two to the prompt for a save directory on a
+  read-only drive, and the rest to situations no scenario reaches yet: a second leader placed
+  in a new game (`canPlaceStronghold`, needs a larger party), outposts, a captured stronghold's
+  reward, a damaged building seen without a party, the save list by mouse, and a few arena
+  helpers (lightning, saving throws against spells, wearing weapons, units walking at random).
 
 ## Scenario language (`scripts/scenarios/*.scn`)
 

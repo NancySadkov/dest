@@ -1,0 +1,252 @@
+# Choosing what to build (STRONG.EXE debug, the debug scenario's set-up: no sound, Message Delay
+# 0, the First City; Alt-J spawns units): the land panel of an empty square by the water where a
+# unit of Sade's stands, (52,48), offers Place / Change Building / Done for the leader's building
+# type.  Change Building lists the types; the N/S bridge is refused there (it must be near the
+# water's edge), the E/W wall too or not, the list's second page is opened, and a building from it
+# is placed: its gold is paid and a construction site is made.  Then two turns.
+set cycles 20000
+set tick0 0x10000
+set timeseed 0x12345
+set iotrace 1
+set args debug
+set noise 0.93           # the turns after the placement wait on the timer a varying number of times
+
+ticks 20
+key space                # reconfigure
+keyread
+ticks 20
+sample setup
+key 6                    # Sound: Off
+keyread
+until GGameState == 8 4000
+call ovc49_stepAgents 1 2000
+key esc                  # cancel the demo: main menu
+keyread
+ticks 200
+sample menu
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key enter                # Message Delay
+keyread
+ticks 20
+key enter                # Decrease: 0
+keyread
+ticks 20
+sample delay0
+key esc                  # Done
+keyread
+ticks 40
+sample menu2
+key enter
+keyread
+ticks 30
+key enter
+keyread
+ticks 30
+key enter
+keyread
+ticks 30
+key enter
+keyread
+ticks 300
+sample loaded
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key enter                # Begin Play
+call draw_waitForInput 1 2000
+# entries (from other modules) of the battle routines, stored with every sample and compared
+clock stop               # from here on time moves only by tickjump (see stateharn.py)
+tickjump 2000
+onwrite GDailyTimeCounter 1 900   # the turn the jump starts
+tickjump 6
+key 1
+call draw_waitForInput 1 600
+sample begin
+key p                    # pause
+keyread
+ticks 40
+sample paused
+key p                    # and go on
+keyread
+ticks 40
+sample resumed
+key alt+j                # every leader spawns up to ten units
+keyread
+call draw_waitForInput 1 600
+sample spawned
+key down                 # the view one row down and six times four columns left: (52,48)
+keyread
+call draw_waitForInput 1 600
+key left
+keyread
+call draw_waitForInput 1 600
+key left
+keyread
+call draw_waitForInput 1 600
+key left
+keyread
+call draw_waitForInput 1 600
+key left
+keyread
+call draw_waitForInput 1 600
+key left
+keyread
+call draw_waitForInput 1 600
+key left
+keyread
+call draw_waitForInput 1 600
+sample view52_48
+count bldng_selectBuildingType ovc45_placementMenu ui_chooseFromList createConstructionRecordFar
+key f5                   # the land panel of column 0: Place, Change Building, Done
+keyread
+ticks 40
+sample place
+key down                 # Change Building
+keyread
+ticks 30
+key enter
+keyread
+ticks 30
+key enter              # (a menu takes a second Enter here, in the original too)
+keyread
+ticks 150
+sample types
+key down
+keyread
+ticks 4
+key down
+keyread
+ticks 4
+key down
+keyread
+ticks 4
+key down
+keyread
+ticks 4
+key down
+keyread
+ticks 4
+key down
+keyread
+ticks 4
+key down
+keyread
+ticks 4
+sample bridge_sel
+key enter
+keyread
+ticks 30
+key enter              # (a menu takes a second Enter here, in the original too)
+keyread
+ticks 150
+sample bridge                # "Bridges must be near water's edge."; Change Building, Done
+key enter
+keyread
+ticks 30
+key enter              # (a menu takes a second Enter here, in the original too)
+keyread
+ticks 150
+sample types2
+key down
+keyread
+ticks 4
+key down
+keyread
+ticks 4
+key enter
+keyread
+ticks 30
+key enter              # (a menu takes a second Enter here, in the original too)
+keyread
+ticks 150
+sample wall
+key down                 # Change Building
+keyread
+ticks 4
+key enter
+keyread
+ticks 30
+key enter              # (a menu takes a second Enter here, in the original too)
+keyread
+ticks 150
+sample types3
+key down
+keyread
+ticks 4
+key down
+keyread
+ticks 4
+key down
+keyread
+ticks 4
+key down
+keyread
+ticks 4
+key down
+keyread
+ticks 4
+key down
+keyread
+ticks 4
+key down
+keyread
+ticks 4
+key down
+keyread
+ticks 4
+key down
+keyread
+ticks 4
+sample next_sel
+key enter
+keyread
+ticks 30
+key enter              # (a menu takes a second Enter here, in the original too)
+keyread
+ticks 150
+sample page2
+key down
+keyread
+ticks 4
+key enter
+keyread
+ticks 30
+key enter              # (a menu takes a second Enter here, in the original too)
+keyread
+ticks 150
+sample second           # the N/S gate: Place, Change Building, Done
+key enter
+keyread
+ticks 30
+key enter              # (a menu takes a second Enter here, in the original too)
+keyread
+ticks 150
+sample placed            # Place: the gold is paid, a construction site made
+key space
+onwrite GDailyTimeCounter 1 900
+tickjump 6
+sample turn1
+key space
+onwrite GDailyTimeCounter 1 900
+tickjump 6
+sample turn2
