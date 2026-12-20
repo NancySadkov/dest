@@ -167,6 +167,7 @@ the game up without sound at the first prompt (SPACE, 6), which also runs the se
 | `standoff` | as `spores`, with entities 20..39 marked as never having moved (target 0xff); when a battle off the view leaves the winners nobody they can harm, their best unit moves one square away, in the first open direction from a random start.  The count of waits a clock jump ends varies with speed (`set noise`) | 17 |
 | `demoend` | the self-running demo, untouched, to its closing backdrop screen (captions in the demo's font) and the start of the next round.  The demo runs against the clock: its arena's agents and the random generator differ with speed in the original too (25 such items, excused by `set noise`); the screen, the UI and the sound compare | 4 |
 | `himem` | as `agent` to the unit menu, with DOSBox offering XMS and EMS (`set xms true`, `set ems true`; every other scenario runs without): the game copies its data file into them at start and reads from there | 4 |
+| `toad` | as `spells`, a dwarf unit against a giant toad unit, with Ular's fourth stat set to 0 (`pokefar GLeaderSheets[0]`): the roll before an ordinary attack fails, and the toad pulls dwarves in with its tongue | 20 |
 | `grab` | `STRONG.EXE grab`, the developers' pass that rebuilds STRONG.DAT from the picture files; without them it stops at "File read error mouse03.lbm" | 2 |
 | `setup_pc`, `setup_adlib`, `setup_roland` | the sound setup at the first prompt (PC speaker; Adlib; Roland music with Sound Blaster effects and the IRQ question), GAME.CFG written, that card's drivers loaded, 20 demo steps | 3 to 6 |
 | `setup_sbpro1`, `setup_sbpro2`, `setup_gold` | the same for Sound Blaster Pro type 1 and 2 and Adlib Gold, each on the matching emulated card (`set sbtype`, `set oplmode`) | 3 to 4 |
@@ -196,16 +197,15 @@ Coverage is measured three ways:
   1);` as the first declaration of every function, the scenarios run on that build alone, and
   the bytes of `CoverBits` in the memory dumps say what ran.  `run` keeps, per scenario, the
   names of the functions that ran (`tmp/cover/hits/<scenario>.txt`) and deletes the run;
-  `report` sums them up (`tmp/cover/report.txt`, `uncovered.tsv`).  On 2026-12-20, with the 65
-  scenarios above: 658 of the 711 C functions (assembly routines are not marked).  Of the 53
+  `report` sums them up (`tmp/cover/report.txt`, `uncovered.tsv`).  On 2026-12-20, with the 66
+  scenarios above: 659 of the 711 C functions (assembly routines are not marked).  Of the 52
   others, 28 have no caller (no call, no pointer; every function's calls match the original's,
   so the original never calls them either) and `stats_splitUnit` is unreachable (no item of the
   unit menu carries its code, 3), with `ovc15_splitEntity`, called only from it.  About 20 belong
   to the developers' `grab` pass and the loaders of loose picture, font and sound files it reads
   (`stsh*`, `grab*`, `lbm_decode_body`, `stshProcessFont`, `stshDecVocSampleRate`), which need
   files that are not shipped; two to the prompt for a save directory on a read-only drive.  The
-  rest: `heapMemmove` (a growing block the heap must move elsewhere) and `ovc41_placeTargetOf` (a
-  giant toad's tongue, which no arena battle tried so far has shown).
+  last: `heapMemmove` (a growing block the heap must move elsewhere).
 
 ## Scenario language (`scripts/scenarios/*.scn`)
 
