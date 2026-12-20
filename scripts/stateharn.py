@@ -339,7 +339,7 @@ def drive_files(drive):
 
 
 def prepare_rundir(out, exe, cycles, args, turbo=True, pad=0, sbtype="sb16", oplmode="opl2",
-                   xms="false", ems="false"):
+                   xms="false", ems="false", assets=""):
     drive = os.path.join(out, "drive")
     if os.path.isdir(drive):
         shutil.rmtree(drive)
@@ -351,6 +351,8 @@ def prepare_rundir(out, exe, cycles, args, turbo=True, pad=0, sbtype="sb16", opl
             shutil.copy2(p, os.path.join(drive, n))
     open(os.path.join(drive, "HGATE.COM"), "wb").write(gate_com(pad))
     shutil.copytree(os.path.join(GAME, "STRONG.SAV"), os.path.join(drive, "STRONG.SAV"))
+    if assets:                                     # extra files for the run (`set assets`)
+        shutil.copytree(os.path.join(ROOT, assets), drive, dirs_exist_ok=True)
     conf = os.path.join(out, "dosbox.conf")
     io.open(conf, "w", encoding="ascii", newline="\r\n").write(
         CONF.format(cycles=cycles, drive=drive, args=args, turbo="true" if turbo else "false",
@@ -1309,7 +1311,8 @@ class Runner:
         self.drive, conf = prepare_rundir(self.out, self.exe, self.scn["cycles"], self.scn["args"],
                                             bool(self.scn["turbo"]), pad=self.pad,
                                             sbtype=self.scn["sbtype"], oplmode=self.scn["oplmode"],
-                                            xms=self.scn["xms"], ems=self.scn["ems"])
+                                            xms=self.scn["xms"], ems=self.scn["ems"],
+                                            assets=self.scn["assets"])
         self.emu = Emu(self.port, log=io.open(os.path.join(self.out, "harn.log"), "w"))
         boot_wav = os.path.join(self.out, "boot.wav")
         self.emu.launch(conf, self.out, {"HARNESS_WAV": boot_wav})   # mixer capture from power-on
@@ -1609,7 +1612,7 @@ def parse_scenario(path):
     scn = {"cycles": 20000, "args": "", "tick0": 0x10000, "timeseed": 0x00012345, "turbo": 1,
            "startirq": 600, "pitphase": 0.0, "iotrace": 0, "noise": 0.0,
            "timeout": 180, "mouse_xscale": 2, "sbtype": "sb16", "oplmode": "opl2", "xms": "false",
-           "ems": "false", "steps": []}
+           "ems": "false", "assets": "", "steps": []}
     for n, line in enumerate(io.open(path, encoding="utf-8").read().splitlines(), 1):
         line = line.split("#", 1)[0].strip() if not line.lstrip().startswith("type") else line.strip()
         if not line:
@@ -2217,6 +2220,15 @@ def compare(da, db, out=None, max_list=40, noise=None, collect=None):
                     if n_ is not None:
                         x[o + n_:o + 5] = b"\0" * (5 - n_)
                         break
+            # A header that lay at the block's own paragraph keeps only its fifth byte, the free
+            # size's high byte, after the heap wrote its 4-byte block header over the rest; the
+            # other program has there whatever the game left (its header lay elsewhere).  The
+            # free block then ran to the top of conventional memory.
+            for x, y, sx, sgx in ((a, b, sa, sga), (b, a, sb, sgb)):
+                top = u16(sx.mem, 0x413) * 64        # top of conventional memory (BIOS, in KB)
+                if a and x[0] != y[0] and x[0] == (top - sgx - 1) >> 8 & 0xFF:
+                    x[0] = y[0]
+                    break
             for name, o, bits, why in LAYOUT_DEPENDENT:
                 if own == name and o < len(a):
                     a[o] &= ~bits & 0xFF

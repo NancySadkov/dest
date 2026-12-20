@@ -171,6 +171,7 @@ the game up without sound at the first prompt (SPACE, 6), which also runs the se
 | `forcearena` | as `spells`, then functions the game never calls, called with `invoke` in the battle: the plural suffix and a slot's class names, the mage unit split in two, an agent's ground row, spot test and action reset, the agent selection walk and the crosshair, and the build module's view redraws | 15 |
 | `forceview` | as `agent` to its start, then functions the game never calls, called with `invoke` in the First City's main view, in groups, each from one stop at `agnt_drawCursorFrame` (entered once a tick; `attact_tickDelta` is entered a number of times a tick that depends on timers set apart by the two programs' load times): the configuration reader, file test and file-name character test, the heap's long copy, the demi-human level caps and attack ranks (for Thax at 13 and Domac at 11, poked and put back inside the stop), a building near a square, a free cell around one, a resource feature's type, a word swap, a land test, a party's farthest unit, the blit module's dithered fill and clipped graphic, the stash file's position and size, an unloaded record stored, a sound rate, a graphic cut from the screen, the unit split, the save-directory prompt (given keys queued with `type`), and a map cell test |
 | `grab` | `STRONG.EXE grab`, the developers' pass that rebuilds STRONG.DAT from the picture files; without them it stops at "File read error mouse03.lbm" | 2 |
+| `grabfull` | `STRONG.EXE grab` with stand-in input files (`python scripts/make_grab_assets.py` writes them to `tmp/grabassets`; `set assets` copies them onto the drive): 365 pictures (tiles of colour, with the frame-step markers of a sprite sheet in every fourth column; the font sheets with glyph boxes marked as the font cutter expects; uncompressed and ByteRun1 PBM and bit-plane ILBM in turn), 104 sounds, 42 songs, two animations, the text, sound-driver and saved-game files stored under a literal name.  The pass reads all 547 and writes a 13.4 MB STRONG.DAT, byte for byte the same from both programs.  It runs on the clock, so the samples are where it enters its steps (`call`), not at given ticks; at the sprite step `invoke` adds a record (`stshStoreBlock`), cuts a font (`stshProcessFont`) and lists the free heap blocks (`heapValidateAll`, a key after each) | 6 |
 | `setup_pc`, `setup_adlib`, `setup_roland` | the sound setup at the first prompt (PC speaker; Adlib; Roland music with Sound Blaster effects and the IRQ question), GAME.CFG written, that card's drivers loaded, 20 demo steps | 3 to 6 |
 | `setup_sbpro1`, `setup_sbpro2`, `setup_gold` | the same for Sound Blaster Pro type 1 and 2 and Adlib Gold, each on the matching emulated card (`set sbtype`, `set oplmode`) | 3 to 4 |
 | `setup_pas`, `setup_pas16` | Pro Audio Spectrum Plus and 16, which the emulator lacks: GAME.CFG written; the Plus driver reports "Cannot find sound card." and the game returns to DOS; the 16's probe stops the emulated machine, so that run ends just before it (file call 400) | 2 |
@@ -199,19 +200,18 @@ Coverage is measured three ways:
   1);` as the first declaration of every function, the scenarios run on that build alone, and
   the bytes of `CoverBits` in the memory dumps say what ran.  `run` keeps, per scenario, the
   names of the functions that ran (`tmp/cover/hits/<scenario>.txt`) and deletes the run;
-  `report` sums them up (`tmp/cover/report.txt`, `uncovered.tsv`).  On 2026-12-20, with the 68
-  scenarios above: 696 of the 711 C functions (assembly routines are not marked).  The
-  functions the game never calls (no call, no pointer; every function's calls match the
-  original's, so the original never calls them either) and `stats_splitUnit`, unreachable (no
-  item of the unit menu carries its code, 3), are called with `invoke` in `forcearena` and
-  `forceview`, and so is `heapMemmove`, the copy when `heapRealloc` cannot grow a block in place
-  (its growing blocks are the eight rotating `fmVsprintf` strings and the capitalised-name
-  buffer, and no scenario has a used block behind one that must grow), and so is
-  `input_folder_name`, the prompt for a save directory on a read-only drive.  Of the 15 others, 14
-  belong to the developers' `grab` pass and the loaders of loose picture and font files it reads
-  (`stsh*`, `grab*`, `lbm_decode_body`, `stshProcessFont`), which need files that are not
-  shipped; and `heapValidateAll`, the heap check, prints the heap's addresses (which differ between the two
-  programs) and waits for keys.
+  `report` sums them up (`tmp/cover/report.txt`, `uncovered.tsv`).  On 2026-12-20, with the 69
+  scenarios above: all 711 C functions (assembly routines are not marked).  The functions the
+  game never calls (no call, no pointer; every function's calls match the original's, so the
+  original never calls them either) and `stats_splitUnit`, unreachable (no item of the unit menu
+  carries its code, 3), are called with `invoke` in `forcearena`, `forceview` and `grabfull`, and
+  so are `heapMemmove`, the copy when `heapRealloc` cannot grow a block in place (its growing
+  blocks are the eight rotating `fmVsprintf` strings and the capitalised-name buffer, and no
+  scenario has a used block behind one that must grow), and `input_folder_name`, the prompt for
+  a save directory on a read-only drive.  The developers' `grab` pass and the loaders of loose
+  picture, font, sound and song files it reads run in `grabfull` on stand-in files
+  (`scripts/make_grab_assets.py`); `heapValidateAll`, the heap check, which prints the heap's
+  addresses, runs there too, where the two programs' heaps lie at the same segments.
 
 ## Scenario language (`scripts/scenarios/*.scn`)
 
@@ -219,7 +219,7 @@ One op per line, `#` comments. Ticks are BIOS ticks (18.2 Hz emulated time).
 
 | op | meaning |
 |---|---|
-| `set KEY VALUE` | `cycles`, `args` (game command line), `sbtype` and `oplmode` (the emulated sound card, default `sb16` and `opl2`), `xms` and `ems` (`true`: DOSBox offers that memory, default `false`), `tick0`, `timeseed`, `turbo`, `startirq`, `timeout` (s of host time per wait), `mouse_xscale` (2: the game sets the driver's x range to 0..639); `noise F` (0 = off): run the original a third time at F of the CPU speed, as `pair --noise` does, for a scenario whose course depends on emulated real time |
+| `set KEY VALUE` | `cycles`, `args` (game command line), `sbtype` and `oplmode` (the emulated sound card, default `sb16` and `opl2`), `xms` and `ems` (`true`: DOSBox offers that memory, default `false`), `tick0`, `timeseed`, `turbo`, `startirq`, `timeout` (s of host time per wait), `mouse_xscale` (2: the game sets the driver's x range to 0..639); `assets DIR` (a directory under the repository copied onto the run's drive, over the game's files); `noise F` (0 = off): run the original a third time at F of the CPU speed, as `pair --noise` does, for a scenario whose course depends on emulated real time |
 | `ticks N` | run N BIOS ticks |
 | `key NAME...` | push keys (`enter`, `esc`, `space`, `f1`.., arrows, single characters) |
 | `type TEXT` | push the characters of TEXT |
@@ -362,7 +362,10 @@ the original run as "rebuild" against itself compares CLEAN apart from those amb
   a multiple of 1 KB apart, so these headers land in different places.  In a used heap block a
   header the game never wrote over (one side) against zeros (other side) is ignored, and so is
   the tail of one whose first bytes the game wrote the same in both: owner 0 and the size that
-  follows, top of memory - segment - 1.  For the same reason the MAPF_FLIPPED bit of the map's
+  follows, top of memory - segment - 1.  A header at a heap block's own paragraph keeps only its fifth byte (the
+  heap writes its 4-byte block header over the rest): that byte, the free size's high byte (the
+  free block then ran to the top of conventional memory), against what the game left in the
+  other program, is ignored too.  For the same reason the MAPF_FLIPPED bit of the map's
   last row is not compared (`LAYOUT_DEPENDENT`): `init_generateMap` computes it from the row past
   GMapCells, whatever memory lies there (heap headers, other blocks, such DOS headers).
 * `call` and `count` break on an overlaid routine's resident entry stub.  A stub entry that still
