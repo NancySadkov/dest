@@ -1,0 +1,120 @@
+# Walls in the 3-D view (STRONG.EXE debug; the set-up of `repair`: no sound, Message Delay 0, the
+# First City, the view at (75,47)): a block of cells around and ahead of the view is made to hold
+# the N/S wall, and the view is redrawn (one step west and back): the walls' edges are drawn as
+# shaded vertical strips, those in the front row clear the grid columns behind them.
+set cycles 20000
+set tick0 0x10000
+set timeseed 0x12345
+set iotrace 1
+set args debug
+
+ticks 20
+key space                # reconfigure
+keyread
+ticks 20
+sample setup
+key 6                    # Sound: Off
+keyread
+until GGameState == 8 4000
+call ovc49_stepAgents 1 2000
+key esc                  # cancel the demo: main menu
+keyread
+ticks 200
+sample menu
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key enter                # Message Delay
+keyread
+ticks 20
+key enter                # Decrease: 0
+keyread
+ticks 20
+sample delay0
+key esc                  # Done
+keyread
+ticks 40
+sample menu2
+key enter
+keyread
+ticks 30
+key enter
+keyread
+ticks 30
+key enter
+keyread
+ticks 30
+key enter
+keyread
+ticks 300
+sample loaded
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key enter                # Begin Play
+call draw_waitForInput 1 2000
+# entries (from other modules) of the battle routines, stored with every sample and compared
+clock stop               # from here on time moves only by tickjump (see stateharn.py)
+tickjump 2000
+onwrite GDailyTimeCounter 1 900   # the turn the jump starts
+tickjump 6
+key 1
+call draw_waitForInput 1 600
+sample begin
+# cells (73..77, 44..49) made to hold unit 152, the N/S wall (the same writes in both programs)
+pokefar GUnitGrid 0x2290 152
+pokefar GUnitGrid 0x2308 152
+pokefar GUnitGrid 0x2380 152
+pokefar GUnitGrid 0x23f8 152
+pokefar GUnitGrid 0x2470 152
+pokefar GUnitGrid 0x2292 152
+pokefar GUnitGrid 0x230a 152
+pokefar GUnitGrid 0x2382 152
+pokefar GUnitGrid 0x23fa 152
+pokefar GUnitGrid 0x2472 152
+pokefar GUnitGrid 0x2294 152
+pokefar GUnitGrid 0x230c 152
+pokefar GUnitGrid 0x2384 152
+pokefar GUnitGrid 0x23fc 152
+pokefar GUnitGrid 0x2474 152
+pokefar GUnitGrid 0x2296 152
+pokefar GUnitGrid 0x230e 152
+pokefar GUnitGrid 0x2386 152
+pokefar GUnitGrid 0x23fe 152
+pokefar GUnitGrid 0x2476 152
+pokefar GUnitGrid 0x2298 152
+pokefar GUnitGrid 0x2310 152
+pokefar GUnitGrid 0x2388 152
+pokefar GUnitGrid 0x2400 152
+pokefar GUnitGrid 0x2478 152
+pokefar GUnitGrid 0x229a 152
+pokefar GUnitGrid 0x2312 152
+pokefar GUnitGrid 0x238a 152
+pokefar GUnitGrid 0x2402 152
+pokefar GUnitGrid 0x247a 152
+key left                 # the view one step west and back: redrawn with the walls
+keyread
+call draw_waitForInput 1 600
+sample west
+key right
+keyread
+call draw_waitForInput 1 600
+sample walls

@@ -162,6 +162,7 @@ the game up without sound at the first prompt (SPACE, 6), which also runs the se
 | `sheetmap` | the set-up of `sheets`; Census, then All Levels (Ular's units on the big map), and a click on a spot of the map moves the view there (68,28).  The clock runs while the census table and the message under the map wait out their delays | 8 |
 | `rebridge` | as `bridge` to the E/w bridge placed at (50,48); the cell made to hold the rival's N/S bridge (unit 325, flag 4: it drained water) and the construction record marked done (`pokefar GUnitGrid`, `poke GRecords`); in the second turn the new bridge replaces the old: the drained water floods back, then is drained again | 18 |
 | `arena` | the set-up of `repair`; Thax's building at (76,47) made an arena (`pokefar GUnits`), its land panel (F7) and Information: "Arena: Costs 25 gold. Enhances training by 20%. Salvage value 1667 gold." | 8 |
+| `walls` | the set-up of `repair`; cells (73..77, 44..49) made to hold the N/S wall (`pokefar GUnitGrid`), the view redrawn one step west and back: the walls' edges drawn as shaded vertical strips, the front row's clearing the grid columns behind them | 8 |
 | `grab` | `STRONG.EXE grab`, the developers' pass that rebuilds STRONG.DAT from the picture files; without them it stops at "File read error mouse03.lbm" | 2 |
 | `setup_pc`, `setup_adlib`, `setup_roland` | the sound setup at the first prompt (PC speaker; Adlib; Roland music with Sound Blaster effects and the IRQ question), GAME.CFG written, that card's drivers loaded, 20 demo steps | 3 to 6 |
 | `setup_sbpro1`, `setup_sbpro2`, `setup_gold` | the same for Sound Blaster Pro type 1 and 2 and Adlib Gold, each on the matching emulated card (`set sbtype`, `set oplmode`) | 3 to 4 |
@@ -191,8 +192,8 @@ Coverage is measured three ways:
   1);` as the first declaration of every function, the scenarios run on that build alone, and
   the bytes of `CoverBits` in the memory dumps say what ran.  `run` keeps, per scenario, the
   names of the functions that ran (`tmp/cover/hits/<scenario>.txt`) and deletes the run;
-  `report` sums them up (`tmp/cover/report.txt`, `uncovered.tsv`).  On 2026-12-20, with the 60
-  scenarios above: 652 of the 711 C functions (assembly routines are not marked).  Of the 59
+  `report` sums them up (`tmp/cover/report.txt`, `uncovered.tsv`).  On 2026-12-20, with the 61
+  scenarios above: 654 of the 711 C functions (assembly routines are not marked).  Of the 57
   others, 30 are referenced nowhere (no call, no pointer; every function's calls match the
   original's, so the original never calls them either) and `stats_splitUnit` is unreachable (no
   item of the unit menu carries its code, 3); about 15 belong to the developers' `grab` pass,
