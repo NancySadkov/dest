@@ -353,7 +353,10 @@ the original run as "rebuild" against itself compares CLEAN apart from those amb
   neutral one with every rival gone.  A new game's lawful leader is still at title 1 after 40
   turns (`world2`, `world4`); in the First City (title 2, mean popularity 58 of 57 needed, 62
   of 100 buildings) 300 turns of the debug set-up added one building and popularity fell to 36
-  by turn 200, so nothing was promoted.
+  by turn 200, so nothing was promoted. No shipped save is a promotion away from the end either: the first and
+  fifth are already at the final title (9), the second at 6 (mean popularity 48 of the 65 its
+  difficulty needs, 176 of the 200 promotable buildings; two more promotions would follow), and
+  at 4 as `load` plays it (popularity 54 of 64).
 * A name in `onwrite` and `countwrite` may be `@LINEAR` (a hex address), for diagnosis.  Every
   run also logs the DOS memory calls (48h/49h/4Ah) in `run.json` (`dosmem`, with `set iotrace
   1`); they are not compared.
