@@ -1543,9 +1543,10 @@ class Runner:
             # wait, inputUpdate and its kin, the only callers).  Units then move as with the clock
             # running, tick by tick, at the same game points in both programs, unlike a jump of
             # many ticks, after which a pass sees them all at once.  (A pass with units on the
-            # cursor square takes longer than a tick of the emulator.)  A wait of another kind,
-            # 20 emulator ticks without either, gets its tick from the emulator's clock instead
-            # (counted in the log: those ticks land at different points in the two programs).
+            # cursor square, or a turn of the AI with many leaders, takes several ticks of the
+            # emulator.)  A wait of another kind, 150 emulator ticks without either, gets its
+            # tick from the emulator's clock instead (counted in the log; such a tick lands at
+            # the same game point in both programs only if the game is waiting on the clock).
             # `stop:ROUTINE` (any number) ends the steps early at an entry of ROUTINE.
             if self.clock is None:
                 raise HarnError("step: needs `clock stop`")
@@ -1564,7 +1565,7 @@ class Runner:
 
                 def pred(k, l):
                     if (k == "code" and (l in lins or l in stops)
-                            or k == "write" and l == BDA_TICKS and self.ticks > t0[0] + 20):
+                            or k == "write" and l == BDA_TICKS and self.ticks > t0[0] + 150):
                         got.append((k, l))
                         return True
                     return False
