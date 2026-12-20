@@ -1222,6 +1222,14 @@ class Runner:
             if lin is None:
                 raise HarnError("pokefar: %s does not resolve for %s" % (a[0], self.kind))
             e.poke8(e.w16(lin + 2) * 16 + e.w16(lin) + int(a[1], 0), int(a[2], 0))
+        elif op == "poke":
+            # `poke NAME OFFSET VALUE`: store one byte at OFFSET from the variable NAME itself
+            # (`pokefar` follows a far pointer instead): a turn counter moved on, the same way in
+            # both programs.
+            lin = self.row_lin(a[0])
+            if lin is None:
+                raise HarnError("poke: %s does not resolve for %s" % (a[0], self.kind))
+            e.poke8(lin + int(a[1], 0), int(a[2], 0))
         elif op == "tickjump":
             # Move the BIOS clock forward.  The game paces itself by elapsed ticks (a turn every 91,
             # an agent step every 3), counted from stamps it took earlier; the two executables
