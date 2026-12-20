@@ -145,6 +145,7 @@ the game up without sound at the first prompt (SPACE, 6), which also runs the se
 | `capture` | the debug set-up: the griffon units moved off their keep and Ular's fighter unit onto it (`pokefar`; the panel offers nothing where a computer-run unit stands), Demolish on the keep's panel (the stronghold taken: experience and gold), a turn ("Keep is demolished.") | 11 |
 | `outpost` | as `place` to the building list, its third page, Outpost: refused with the rank the next outpost needs ("Next outpost available at rank Marquis."), Done, a turn | 17 |
 | `bridge` | as `place` to the building list, its second page, the E/W bridge: it passes the bridge's water checks and is placed and paid for, a turn | 16 |
+| `suspend` | `bridge`'s E/W bridge placed, then its site's panel: Suspend and Suspend again at "... permanently suspended. Are you sure?" (the site's record removed), a turn | 19 |
 | `grab` | `STRONG.EXE grab`, the developers' pass that rebuilds STRONG.DAT from the picture files; without them it stops at "File read error mouse03.lbm" | 2 |
 | `setup_pc`, `setup_adlib`, `setup_roland` | the sound setup at the first prompt (PC speaker; Adlib; Roland music with Sound Blaster effects and the IRQ question), GAME.CFG written, that card's drivers loaded, 20 demo steps | 3 to 6 |
 | `setup_sbpro1`, `setup_sbpro2`, `setup_gold` | the same for Sound Blaster Pro type 1 and 2 and Adlib Gold, each on the matching emulated card (`set sbtype`, `set oplmode`) | 3 to 4 |
@@ -174,8 +175,8 @@ Coverage is measured three ways:
   1);` as the first declaration of every function, the scenarios run on that build alone, and
   the bytes of `CoverBits` in the memory dumps say what ran.  `run` keeps, per scenario, the
   names of the functions that ran (`tmp/cover/hits/<scenario>.txt`) and deletes the run;
-  `report` sums them up (`tmp/cover/report.txt`, `uncovered.tsv`).  On 2026-12-20, with the 43
-  scenarios above: 630 of the 711 C functions (assembly routines are not marked).  Of the 81
+  `report` sums them up (`tmp/cover/report.txt`, `uncovered.tsv`).  On 2026-12-20, with the 44
+  scenarios above: 631 of the 711 C functions (assembly routines are not marked).  Of the 80
   others, 30 are referenced nowhere (no call, no pointer; every function's calls match the
   original's, so the original never calls them either) and `stats_splitUnit` is unreachable (no
   item of the unit menu carries its code, 3); about 15 belong to the developers' `grab` pass,
