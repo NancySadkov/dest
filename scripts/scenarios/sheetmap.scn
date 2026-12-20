@@ -1,0 +1,85 @@
+# A leader sheet's unit map (the First City; the set-up of `sheets`: the sheet opened by a click on
+# Ular's name, then Census): All Levels shows every unit of Ular's on the big map, and a click on
+# a spot of the map moves the view there.  The clock runs while the census table and the message
+# under the map wait out their delays; otherwise it is stopped.
+set cycles 20000
+set tick0 0x10000
+set timeseed 0x12345
+set iotrace 1
+
+ticks 20
+key enter                # use the previous configuration
+keyread
+until GGameState == 8 4000
+call ovc49_stepAgents 1 2000
+key esc                  # cancel the demo: main menu
+keyread
+ticks 200
+sample menu
+key enter
+keyread
+ticks 30
+key enter
+keyread
+ticks 30
+key enter
+keyread
+ticks 30
+key enter
+keyread
+ticks 300
+sample loaded
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key enter                # Begin Play
+call draw_waitForInput 1 2000
+clock stop               # from here on time moves only by tickjump (see stateharn.py)
+tickjump 2000
+onwrite GDailyTimeCounter 1 900   # the turn the jump starts
+tickjump 6
+key 1
+call draw_waitForInput 1 600
+sample begin
+ticks 12
+click 250 137 12
+ticks 20
+sample sheet
+mouse 100 100
+ticks 4
+key down
+keyread
+key down
+keyread
+key enter
+keyread
+ticks 10
+sample census
+clock run                # the census table settles (its message waits in real ticks)
+ticks 150
+clock stop
+sample table
+key down
+keyread
+key down
+keyread
+key enter                # All Levels: every unit of Ular's on the big map
+keyread
+clock run                # the message under the map waits out its delay in real ticks
+ticks 150
+clock stop
+sample all
+click 100 60 12          # a spot on the map: the view goes there (68,28)
+ticks 20
+sample spot1
