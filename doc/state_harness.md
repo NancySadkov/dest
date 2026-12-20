@@ -160,6 +160,7 @@ the game up without sound at the first prompt (SPACE, 6), which also runs the se
 | `paralysis` | as `spells`; after the first stretch a mage's arena agent is marked paralyzed (`poke Agnts`); on a later step it shakes it off ("... is no longer paralyzed.", the unit's troop count restored) | 21 |
 | `compass` | the set-up of `agent`; a click on the compass button by Pause opens the movement menu, then clicks on its north and west arrows move and turn the view (a click counts only on the art's hot colours) | 6 |
 | `sheetmap` | the set-up of `sheets`; Census, then All Levels (Ular's units on the big map), and a click on a spot of the map moves the view there (68,28).  The clock runs while the census table and the message under the map wait out their delays | 8 |
+| `rebridge` | as `bridge` to the E/w bridge placed at (50,48); the cell made to hold the rival's N/S bridge (unit 325, flag 4: it drained water) and the construction record marked done (`pokefar GUnitGrid`, `poke GRecords`); in the second turn the new bridge replaces the old: the drained water floods back, then is drained again | 18 |
 | `grab` | `STRONG.EXE grab`, the developers' pass that rebuilds STRONG.DAT from the picture files; without them it stops at "File read error mouse03.lbm" | 2 |
 | `setup_pc`, `setup_adlib`, `setup_roland` | the sound setup at the first prompt (PC speaker; Adlib; Roland music with Sound Blaster effects and the IRQ question), GAME.CFG written, that card's drivers loaded, 20 demo steps | 3 to 6 |
 | `setup_sbpro1`, `setup_sbpro2`, `setup_gold` | the same for Sound Blaster Pro type 1 and 2 and Adlib Gold, each on the matching emulated card (`set sbtype`, `set oplmode`) | 3 to 4 |
@@ -189,8 +190,8 @@ Coverage is measured three ways:
   1);` as the first declaration of every function, the scenarios run on that build alone, and
   the bytes of `CoverBits` in the memory dumps say what ran.  `run` keeps, per scenario, the
   names of the functions that ran (`tmp/cover/hits/<scenario>.txt`) and deletes the run;
-  `report` sums them up (`tmp/cover/report.txt`, `uncovered.tsv`).  On 2026-12-20, with the 58
-  scenarios above: 649 of the 711 C functions (assembly routines are not marked).  Of the 62
+  `report` sums them up (`tmp/cover/report.txt`, `uncovered.tsv`).  On 2026-12-20, with the 59
+  scenarios above: 651 of the 711 C functions (assembly routines are not marked).  Of the 60
   others, 30 are referenced nowhere (no call, no pointer; every function's calls match the
   original's, so the original never calls them either) and `stats_splitUnit` is unreachable (no
   item of the unit menu carries its code, 3); about 15 belong to the developers' `grab` pass,
