@@ -340,7 +340,10 @@ the original run as "rebuild" against itself compares CLEAN apart from those amb
   stopped units hardly move between turns (300 turns of each of the five saves: no stronghold
   lost), and with the clock running the second save played 527 turns with 33 attacks and none
   lost, while a real-time run stays in step between the two programs for a few hundred agent
-  steps only (`demo_long`).
+  steps only (`demo_long`).  The player's own stronghold falls only at level 0 (with enemy units
+  on its square), and its level drops only by decay, which skips buildings inside the player's
+  territory and otherwise takes a level with chance 70 in 1500 a turn: some 170 turns with enemy
+  units holding the square for the eight levels of a main castle.
   A win by play needs the final title: a promotion each turn the leaders' mean popularity
   reaches 52-79 (by title and difficulty) and they hold 50 promotable buildings per promotion
   already earned (`season_maybePromote`), and the final one wins for a lawful leader, or a
