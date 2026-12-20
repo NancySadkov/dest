@@ -1,0 +1,224 @@
+# Taking the griffons' keep (STRONG.EXE debug, the debug scenario's set-up: no sound, Message
+# Delay 0, the First City): the view moved to the keep at (68,13); the twelve griffon units on it
+# are moved a row north and Ular's fighter unit onto it (`pokefar`, the same writes in both
+# programs: the panel offers nothing on a square where any computer-run unit stands).  The keep's
+# panel then offers Demolish: the stronghold is taken, its value shared out as experience and
+# gold.  A turn follows ("Keep is demolished.", the stronghold check of the keep gone).
+set cycles 20000
+set tick0 0x10000
+set timeseed 0x12345
+set iotrace 1
+set args debug
+
+ticks 20
+key space                # reconfigure
+keyread
+ticks 20
+sample setup
+key 6                    # Sound: Off
+keyread
+until GGameState == 8 4000
+call ovc49_stepAgents 1 2000
+key esc                  # cancel the demo: main menu
+keyread
+ticks 200
+sample menu
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key enter                # Message Delay
+keyread
+ticks 20
+key enter                # Decrease: 0
+keyread
+ticks 20
+sample delay0
+key esc                  # Done
+keyread
+ticks 40
+sample menu2
+key enter
+keyread
+ticks 30
+key enter
+keyread
+ticks 30
+key enter
+keyread
+ticks 30
+key enter
+keyread
+ticks 300
+sample loaded
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key enter                # Begin Play
+call draw_waitForInput 1 2000
+# entries (from other modules) of the battle routines, stored with every sample and compared
+clock stop               # from here on time moves only by tickjump (see stateharn.py)
+tickjump 2000
+onwrite GDailyTimeCounter 1 900   # the turn the jump starts
+tickjump 6
+key 1
+call draw_waitForInput 1 600
+sample begin
+key left
+keyread
+call draw_waitForInput 1 600
+key left
+keyread
+call draw_waitForInput 1 600
+key up
+keyread
+call draw_waitForInput 1 600
+key up
+keyread
+call draw_waitForInput 1 600
+key up
+keyread
+call draw_waitForInput 1 600
+key up
+keyread
+call draw_waitForInput 1 600
+key up
+keyread
+call draw_waitForInput 1 600
+key up
+keyread
+call draw_waitForInput 1 600
+key up
+keyread
+call draw_waitForInput 1 600
+key up
+keyread
+call draw_waitForInput 1 600
+key up
+keyread
+call draw_waitForInput 1 600
+key up
+keyread
+call draw_waitForInput 1 600
+key up
+keyread
+call draw_waitForInput 1 600
+key up
+keyread
+call draw_waitForInput 1 600
+key up
+keyread
+call draw_waitForInput 1 600
+key up
+keyread
+call draw_waitForInput 1 600
+key up
+keyread
+call draw_waitForInput 1 600
+key up
+keyread
+call draw_waitForInput 1 600
+key up
+keyread
+call draw_waitForInput 1 600
+key up
+keyread
+call draw_waitForInput 1 600
+key up
+keyread
+call draw_waitForInput 1 600
+key up
+keyread
+call draw_waitForInput 1 600
+key up
+keyread
+call draw_waitForInput 1 600
+key up
+keyread
+call draw_waitForInput 1 600
+key up
+keyread
+call draw_waitForInput 1 600
+key up
+keyread
+call draw_waitForInput 1 600
+key up
+keyread
+call draw_waitForInput 1 600
+key up
+keyread
+call draw_waitForInput 1 600
+key up
+keyread
+call draw_waitForInput 1 600
+key up
+keyread
+call draw_waitForInput 1 600
+key up
+keyread
+call draw_waitForInput 1 600
+key up
+keyread
+call draw_waitForInput 1 600
+key up
+keyread
+call draw_waitForInput 1 600
+key up
+keyread
+call draw_waitForInput 1 600
+key up
+keyread
+call draw_waitForInput 1 600
+key up
+keyread
+call draw_waitForInput 1 600
+sample view68_13
+pokefar Entities 0xde 12
+pokefar Entities 0x25f 12
+pokefar Entities 0x3a9 12
+pokefar Entities 0x4bc 12
+pokefar Entities 0x750 12
+pokefar Entities 0x9e4 12
+pokefar Entities 0xe9e 12
+pokefar Entities 0x138f 12
+pokefar Entities 0x146b 12
+pokefar Entities 0x1510 12
+pokefar Entities 0x1849 12
+pokefar Entities 0x1925 12
+pokefar Entities 0 68
+pokefar Entities 2 13
+# entries (from other modules) of the stronghold and end-of-game routines, stored with every sample
+count ovc24_checkStrongholds ovc40_showBackdropScreen ovc38_storeScoreEntry season_checkEndGame ovc24_runBattles
+key f6                   # the keep's panel: Demolish, Done
+keyread
+ticks 40
+sample keep
+key enter
+keyread
+ticks 60
+sample demolish       # (the first Enter is taken while the button is redrawn, in the original too)
+key enter                # Demolish: the stronghold is taken
+keyread
+call draw_waitForInput 1 900
+sample captured          # "6751 experience obtained. ... 6750 gold recovered."
+key space
+onwrite GDailyTimeCounter 1 900
+tickjump 6
+sample turn1
