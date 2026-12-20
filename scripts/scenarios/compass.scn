@@ -1,0 +1,66 @@
+# The First City: a click on the compass button by the Pause button opens the movement menu (the
+# compass arrows), then a click on one of its arrows.  A click counts only on the hot colours of
+# the art under the mouse.  The set-up is that of `agent`.
+set cycles 20000
+set tick0 0x10000
+set timeseed 0x12345
+set iotrace 1
+
+ticks 20
+key enter                # use the previous configuration
+keyread
+until GGameState == 8 4000
+call ovc49_stepAgents 1 2000
+key esc                  # cancel the demo: main menu
+keyread
+ticks 200
+sample menu
+set noise 0.93           # see the head of this file
+key enter
+keyread
+ticks 30
+key enter
+keyread
+ticks 30
+key enter
+keyread
+ticks 30
+key enter
+keyread
+ticks 300
+sample loaded
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key enter                # Begin Play
+call draw_waitForInput 1 2000
+clock stop               # from here on time moves only by tickjump (see stateharn.py)
+tickjump 2000
+onwrite GDailyTimeCounter 1 900   # the turn the jump starts
+tickjump 6
+key 1
+call draw_waitForInput 1 600
+sample begin
+ticks 12
+click 302 122 12         # the compass button (its art is in the hot colours): the movement menu
+ticks 40
+sample compass
+ticks 12
+click 270 68 12          # the compass's north arrow: the view moves north
+ticks 40
+sample arrow
+ticks 12
+click 252 79 12          # its west arrow
+ticks 40
+sample west
