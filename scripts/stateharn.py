@@ -291,8 +291,8 @@ cycles = fixed {cycles}
 turbo = {turbo}
 stop turbo on key = false
 [dos]
-xms = false
-ems = false
+xms = {xms}
+ems = {ems}
 umb = false
 hard drive data rate limit = 0
 [mixer]
@@ -337,7 +337,8 @@ def drive_files(drive):
     return out
 
 
-def prepare_rundir(out, exe, cycles, args, turbo=True, pad=0, sbtype="sb16", oplmode="opl2"):
+def prepare_rundir(out, exe, cycles, args, turbo=True, pad=0, sbtype="sb16", oplmode="opl2",
+                   xms="false", ems="false"):
     drive = os.path.join(out, "drive")
     if os.path.isdir(drive):
         shutil.rmtree(drive)
@@ -352,7 +353,7 @@ def prepare_rundir(out, exe, cycles, args, turbo=True, pad=0, sbtype="sb16", opl
     conf = os.path.join(out, "dosbox.conf")
     io.open(conf, "w", encoding="ascii", newline="\r\n").write(
         CONF.format(cycles=cycles, drive=drive, args=args, turbo="true" if turbo else "false",
-                    sbtype=sbtype, oplmode=oplmode))
+                    sbtype=sbtype, oplmode=oplmode, xms=xms, ems=ems))
     return drive, conf
 
 
@@ -1027,7 +1028,8 @@ class Runner:
         os.makedirs(self.out, exist_ok=True)
         self.drive, conf = prepare_rundir(self.out, self.exe, self.scn["cycles"], self.scn["args"],
                                             bool(self.scn["turbo"]), pad=self.pad,
-                                            sbtype=self.scn["sbtype"], oplmode=self.scn["oplmode"])
+                                            sbtype=self.scn["sbtype"], oplmode=self.scn["oplmode"],
+                                            xms=self.scn["xms"], ems=self.scn["ems"])
         self.emu = Emu(self.port, log=io.open(os.path.join(self.out, "harn.log"), "w"))
         boot_wav = os.path.join(self.out, "boot.wav")
         self.emu.launch(conf, self.out, {"HARNESS_WAV": boot_wav})   # mixer capture from power-on
@@ -1323,7 +1325,8 @@ class Runner:
 def parse_scenario(path):
     scn = {"cycles": 20000, "args": "", "tick0": 0x10000, "timeseed": 0x00012345, "turbo": 1,
            "startirq": 600, "pitphase": 0.0, "iotrace": 0, "noise": 0.0,
-           "timeout": 180, "mouse_xscale": 2, "sbtype": "sb16", "oplmode": "opl2", "steps": []}
+           "timeout": 180, "mouse_xscale": 2, "sbtype": "sb16", "oplmode": "opl2", "xms": "false",
+           "ems": "false", "steps": []}
     for n, line in enumerate(io.open(path, encoding="utf-8").read().splitlines(), 1):
         line = line.split("#", 1)[0].strip() if not line.lstrip().startswith("type") else line.strip()
         if not line:

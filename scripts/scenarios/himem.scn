@@ -1,0 +1,61 @@
+# Extended and expanded memory (XMS, EMS): with DOSBox offering both, the game copies its data
+# file into them at start (as much as each holds) and reads its pictures and sounds from there
+# instead of from disk.  The set-up of `agent`: the First City begun, and a click on a unit in the
+# 3-D view opening its menu.
+set cycles 20000
+set xms true             # DOSBox offers extended and expanded memory: the game copies its data
+set ems true             # file there at start and reads its pictures and sounds from it
+set tick0 0x10000
+set timeseed 0x12345
+set iotrace 1
+
+ticks 20
+key enter                # use the previous configuration
+keyread
+until GGameState == 8 4000
+call ovc49_stepAgents 1 2000
+key esc                  # cancel the demo: main menu
+keyread
+ticks 200
+sample menu
+set noise 0.93           # see the head of this file
+key enter
+keyread
+ticks 30
+key enter
+keyread
+ticks 30
+key enter
+keyread
+ticks 30
+key enter
+keyread
+ticks 300
+sample loaded
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key enter                # Begin Play
+call draw_waitForInput 1 2000
+clock stop               # from here on time moves only by tickjump (see stateharn.py)
+tickjump 2000
+onwrite GDailyTimeCounter 1 900   # the turn the jump starts
+tickjump 6
+key 1
+call draw_waitForInput 1 600
+sample begin
+ticks 12
+click 138 130 12
+ticks 40
+sample unit
