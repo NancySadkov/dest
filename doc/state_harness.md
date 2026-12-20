@@ -197,14 +197,15 @@ Coverage is measured three ways:
   names of the functions that ran (`tmp/cover/hits/<scenario>.txt`) and deletes the run;
   `report` sums them up (`tmp/cover/report.txt`, `uncovered.tsv`).  On 2026-12-20, with the 64
   scenarios above: 657 of the 711 C functions (assembly routines are not marked).  Of the 54
-  others, 30 are referenced nowhere (no call, no pointer; every function's calls match the
-  original's, so the original never calls them either) and `stats_splitUnit` is unreachable (no
-  item of the unit menu carries its code, 3); about 15 belong to the developers' `grab` pass,
-  which needs picture files that are not shipped, two to the prompt for a save directory on a
-  read-only drive, and the rest to situations no scenario reaches yet: a second leader placed
-  in a new game (`canPlaceStronghold`, needs a larger party), the arena's description (no
-  arena stands in a shipped game: one must be built first), and a few battle helpers (units fleeing at
-  random).
+  others, 28 have no caller (no call, no pointer; every function's calls match the original's,
+  so the original never calls them either) and `stats_splitUnit` is unreachable (no item of the
+  unit menu carries its code, 3), with `ovc15_splitEntity`, called only from it.  About 20 belong
+  to the developers' `grab` pass and the loaders of loose picture, font and sound files it reads
+  (`stsh*`, `grab*`, `lbm_decode_body`, `stshProcessFont`, `stshDecVocSampleRate`), which need
+  files that are not shipped; two to the prompt for a save directory on a read-only drive.  The
+  rest: `fmReadIntoHimem` (the data file copied into XMS or EMS, which the harness's DOS does not
+  offer), `heapMemmove` (a growing block the heap must move elsewhere) and `ovc41_placeTargetOf`
+  (a giant toad's tongue, which no arena battle tried so far has shown).
 
 ## Scenario language (`scripts/scenarios/*.scn`)
 
