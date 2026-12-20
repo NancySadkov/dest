@@ -309,6 +309,13 @@ the original run as "rebuild" against itself compares CLEAN apart from those amb
   lost), and with the clock running the second save played 527 turns with 33 attacks and none
   lost, while a real-time run stays in step between the two programs for a few hundred agent
   steps only (`demo_long`).
+  A win by play needs the final title: a promotion each turn the leaders' mean popularity
+  reaches 52-79 (by title and difficulty) and they hold 50 promotable buildings per promotion
+  already earned (`season_maybePromote`), and the final one wins for a lawful leader, or a
+  neutral one with every rival gone.  A new game's lawful leader is still at title 1 after 40
+  turns (`world2`, `world4`); in the First City (title 2, mean popularity 58 of 57 needed, 62
+  of 100 buildings) 300 turns of the debug set-up added one building and popularity fell to 36
+  by turn 200, so nothing was promoted.
 * A name in `onwrite` and `countwrite` may be `@LINEAR` (a hex address), for diagnosis.  Every
   run also logs the DOS memory calls (48h/49h/4Ah) in `run.json` (`dosmem`, with `set iotrace
   1`); they are not compared.
