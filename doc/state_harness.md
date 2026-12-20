@@ -126,7 +126,7 @@ the game up without sound at the first prompt (SPACE, 6), which also runs the se
 | `random` | a random world with custom hostility settings and a dwarf leader, 60 turns | 10 |
 | `sheets` | the First City: a leader's sheet from the name list, Census, Property, Total Census, All Property with their sub-lists, Help, Auto-build, Next Leader | 31 |
 | `city` | the First City: the dialogs of the four land panels (F5 to F8), placing a building, the dialogs of two clicks in the 3-D view, orders for three leaders, 30 turns while the building goes up (`set noise`, see below) | 24 |
-| `agent` | the First City: a click on a unit in the 3-D view (the unit menu with the advisor's report), its Ready / Home / Unassigned buttons, help, the leader's sheet from there | 17 |
+| `agent` | the First City: a click on a unit in the 3-D view (the unit menu with the advisor's report), its Ready / Home buttons (the click meant for Unassigned at x=150 lands on Home's edge), Unassigned after Home (the base cleared), Home again, help, the leader's sheet from there | 19 |
 | `debug` | `STRONG.EXE debug`, set up without sound at the first prompt (the setup code), Message Delay 0, the First City: the debug keys turn Ular's units into mage and skeleton (Alt-C) and spawn ten units per leader (Alt-J), and the arena runs 150 steps with battle rounds, spells and damage; stone (Alt-Y), defeat (Alt-Z), seed, level cheat, verbose mode, cell dither, building cyclers, destroy latches, the promotion and castle screens | 29 |
 | `drain` | the same set-up; Ular's fighter unit against a wight unit (their kinds set one short with `pokefar`, then Alt-C), 360 arena steps: melee strikes, three energy drains (a level lost), two of the fighter's troops killed (`countwrite` on both units' troop counts) | 20 |
 | `win` | `STRONG.EXE debug`, world 2 with a leader created in the game: Alt-K seven times, each followed by the stronghold check: every enemy stronghold destroyed with its notice and picture, the second wave spawned and destroyed, "You have defeated all enemies." | 39 |
@@ -176,7 +176,7 @@ Coverage is measured three ways:
   the bytes of `CoverBits` in the memory dumps say what ran.  `run` keeps, per scenario, the
   names of the functions that ran (`tmp/cover/hits/<scenario>.txt`) and deletes the run;
   `report` sums them up (`tmp/cover/report.txt`, `uncovered.tsv`).  On 2026-12-20, with the 44
-  scenarios above: 631 of the 711 C functions (assembly routines are not marked).  Of the 80
+  scenarios above: 632 of the 711 C functions (assembly routines are not marked).  Of the 79
   others, 30 are referenced nowhere (no call, no pointer; every function's calls match the
   original's, so the original never calls them either) and `stats_splitUnit` is unreachable (no
   item of the unit menu carries its code, 3); about 15 belong to the developers' `grab` pass,

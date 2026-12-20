@@ -1,5 +1,5 @@
 # The First City: a click on a unit in the 3-D view opens the unit menu with the advisor's
-# report; its Ready / Home / Unassigned buttons, the help pages and the leader's sheet from there.
+# report; its Ready / Home / Unassigned buttons (Unassigned after Home clears the base), the help pages and the leader's sheet from there.
 # Every sample is taken inside a menu with the clock stopped; the scenario ends there.
 set cycles 20000
 set tick0 0x10000
@@ -68,6 +68,14 @@ ticks 12
 click 95 184 12
 ticks 40
 sample home
+ticks 12
+click 180 184 12         # Unassigned (the click at 150 above lands on the edge of Home): based here, the base is cleared
+ticks 40
+sample unassigned2
+ticks 12
+click 95 184 12          # Home again
+ticks 40
+sample home2
 ticks 12
 click 30 184 12
 ticks 40
