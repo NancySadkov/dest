@@ -1,0 +1,71 @@
+# The second save played 20 turns with the clock stepped one tick at a time (`step`): units
+# move as with the clock running, but at the same game points in both programs.  Sound is
+# off (SPACE and 6 at the first prompt): with it on, the main loop draws from the random
+# generator whenever an ambient sound has ended, a real-time event.
+set cycles 20000
+set tick0 0x10000
+set timeseed 0x12345
+set iotrace 1
+
+ticks 20
+key space                # reconfigure
+keyread
+ticks 20
+key 6                    # Sound: Off
+keyread
+until GGameState == 8 4000
+call ovc49_stepAgents 1 2000
+key esc                  # cancel the demo: main menu
+keyread
+ticks 200
+sample menu
+key down
+keyread
+key down
+keyread
+key enter                # Load Game
+keyread
+ticks 40
+sample slots
+key down
+keyread
+key enter                # the save
+keyread
+ticks 40
+key enter                # "Game not saved: are you sure?" Yes
+keyread
+ticks 200
+sample loaded
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key enter                # Begin Play
+call draw_waitForInput 1 2000
+count ovc24_runBattles ovc27_castSpell ovc27_applySpellEffect ovc41_applyDamage ovc41_killAgent ovc41_specialAttack ovc41_awardKillXp ovc25_attackingNotice ovc27_energyDrain
+clock stop               # from here on time moves only by tickjump (see stateharn.py)
+tickjump 2000
+sample begin
+key enter                # next leader
+call draw_waitForInput 1 600
+sample leader
+call agnt_drawCursorFrame 1 600
+sample start
+step 455
+sample t5
+step 455
+sample t10
+step 455
+sample t15
+step 455
+sample t20

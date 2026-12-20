@@ -1536,6 +1536,46 @@ class Runner:
                 e.poke32(BDA_TICKS, self.clock)
             else:
                 e.poke32(BDA_TICKS, e.w32(BDA_TICKS) + int(a[0], 0))
+        elif op == "step":
+            # `step N [ROUTINE]`: with the clock stopped, N times move it one tick and run to the
+            # next entry of ROUTINE (agnt_drawCursorFrame: once per main-view pass, which the
+            # main view runs once a tick) or of draw_pollConfirm (once per poll of a message's
+            # wait, inputUpdate and its kin, the only callers).  Units then move as with the clock
+            # running, tick by tick, at the same game points in both programs, unlike a jump of
+            # many ticks, after which a pass sees them all at once.  (A pass with units on the
+            # cursor square takes longer than a tick of the emulator.)  A wait of another kind,
+            # 20 emulator ticks without either, gets its tick from the emulator's clock instead
+            # (counted in the log: those ticks land at different points in the two programs).
+            # `stop:ROUTINE` (any number) ends the steps early at an entry of ROUTINE.
+            if self.clock is None:
+                raise HarnError("step: needs `clock stop`")
+            stops = [self.routine_lin(x[5:]) for x in a[1:] if x.startswith("stop:")]
+            a = [x for x in a if not x.startswith("stop:")]
+            name = a[1] if len(a) > 1 else "agnt_drawCursorFrame"
+            lins = [self.routine_lin(name), self.routine_lin("draw_pollConfirm")]
+            self.last_call = name
+            t0 = [0]
+            stray = 0
+            for _ in range(int(a[0], 0)):
+                self.clock += 1
+                e.poke32(BDA_TICKS, self.clock)
+                t0[0] = self.ticks
+                got = []
+
+                def pred(k, l):
+                    if (k == "code" and (l in lins or l in stops)
+                            or k == "write" and l == BDA_TICKS and self.ticks > t0[0] + 20):
+                        got.append((k, l))
+                        return True
+                    return False
+                self.wait(pred, code=lins + stops, writes=[BDA_TICKS], max_ticks=0,
+                          what="step (call %s)" % name)
+                if got and got[0][0] == "code" and got[0][1] in stops:
+                    break
+                if got and got[0][0] == "write":
+                    stray += 1
+            if stray:
+                self.say("step: %d ticks from the emulator's clock" % stray)
         elif op == "clock":
             # `clock stop` holds the BIOS tick count the game sees (every increment is undone
             # before the game can read it); `clock run` lets it go again.  The game is real-time:

@@ -1,0 +1,189 @@
+# The fifth save's three remaining enemy keeps taken in play: the player's units already stand
+# on each of them, so the view is moved onto the keep with the cursor keys, the keep's panel
+# opened (F6) and Demolish chosen.  The stronghold check that follows (the clock stepped tick by
+# tick with `step`, sound off so that the random draws do not depend on real time) destroys the
+# keep, with its notice and the scrolling picture (Enter, Done).  The last one brings the next
+# and final wave of enemies, 58 leaders, followed for ten turns.
+set cycles 20000
+set tick0 0x10000
+set timeseed 0x12345
+set iotrace 1
+
+ticks 20
+key space                # reconfigure
+keyread
+ticks 20
+key 6                    # Sound: Off
+keyread
+until GGameState == 8 4000
+call ovc49_stepAgents 1 2000
+key esc                  # cancel the demo: main menu
+keyread
+ticks 200
+sample menu
+key down
+keyread
+key down
+keyread
+key enter                # Load Game
+keyread
+ticks 40
+sample slots
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key enter                # the save
+keyread
+ticks 40
+key enter                # "Game not saved: are you sure?" Yes
+keyread
+ticks 200
+sample loaded
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key enter                # Begin Play
+call draw_waitForInput 1 2000
+clock stop               # from here on time moves only by tickjump (see stateharn.py)
+tickjump 2000
+sample begin
+key enter                # next leader
+call draw_waitForInput 1 600
+sample leader
+count ovc24_checkStrongholds ovc40_showBackdropScreen ovc38_storeScoreEntry season_checkEndGame ovc30_nextWave inputUpdate land_info
+key up
+call draw_waitForInput 1 600
+sample at4_19
+key f6                   # the keep's panel: Demolish, Done
+keyread
+ticks 40
+sample k1_panel
+key enter
+keyread
+ticks 60
+key enter                # Demolish
+keyread
+call draw_waitForInput 1 900
+sample k1_taken
+step 400 stop:ovc40_showBackdropScreen
+sample k1_fall
+call audio_scheduleAmbient 1 2000
+step 4 audio_scheduleAmbient
+key enter                # the picture: stop scrolling
+step 10 audio_scheduleAmbient
+sample k1_pic
+key enter                # Done
+step 200 stop:draw_waitForInput
+sample k1_ok
+key right
+call draw_waitForInput 1 600
+key right
+call draw_waitForInput 1 600
+key right
+call draw_waitForInput 1 600
+key pgdn
+call draw_waitForInput 1 600
+key down
+call draw_waitForInput 1 600
+key down
+call draw_waitForInput 1 600
+key down
+call draw_waitForInput 1 600
+key down
+call draw_waitForInput 1 600
+key down
+call draw_waitForInput 1 600
+key down
+call draw_waitForInput 1 600
+sample at16_33
+key f6                   # the keep's panel: Demolish, Done
+keyread
+ticks 40
+sample k2_panel
+key enter
+keyread
+ticks 60
+key enter                # Demolish
+keyread
+call draw_waitForInput 1 900
+sample k2_taken
+step 400 stop:ovc40_showBackdropScreen
+sample k2_fall
+call audio_scheduleAmbient 1 2000
+step 4 audio_scheduleAmbient
+key enter                # the picture: stop scrolling
+step 10 audio_scheduleAmbient
+sample k2_pic
+key enter                # Done
+step 200 stop:draw_waitForInput
+sample k2_ok
+key right
+call draw_waitForInput 1 600
+key right
+call draw_waitForInput 1 600
+key right
+call draw_waitForInput 1 600
+key right
+call draw_waitForInput 1 600
+key right
+call draw_waitForInput 1 600
+key pgdn
+call draw_waitForInput 1 600
+key pgdn
+call draw_waitForInput 1 600
+key down
+call draw_waitForInput 1 600
+key down
+call draw_waitForInput 1 600
+key down
+call draw_waitForInput 1 600
+key down
+call draw_waitForInput 1 600
+key down
+call draw_waitForInput 1 600
+key down
+call draw_waitForInput 1 600
+key down
+call draw_waitForInput 1 600
+sample at36_56
+key f6                   # the keep's panel: Demolish, Done
+keyread
+ticks 40
+sample k3_panel
+key enter
+keyread
+ticks 60
+key enter                # Demolish
+keyread
+call draw_waitForInput 1 900
+sample k3_taken
+step 400 stop:ovc40_showBackdropScreen
+sample k3_fall
+call audio_scheduleAmbient 1 2000
+step 4 audio_scheduleAmbient
+key enter                # the picture: stop scrolling
+step 10 audio_scheduleAmbient
+sample k3_pic
+key enter                # Done
+step 200 stop:draw_waitForInput
+sample k3_ok
+step 455
+sample wave5
+step 455
+sample wave10
