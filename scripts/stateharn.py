@@ -938,6 +938,9 @@ class Runner:
                 # `count` nor `call` sees it.
                 if lin in self.stub_lins and self.emu.peek(lin, 2) == b"\xCD\x3F":
                     continue
+                if lin == getattr(self, "skip_entry", None):   # see invoke
+                    self.skip_entry = None
+                    continue
                 if lin in self.counted:            # a counted routine: note the entry and go on
                     self.counts[self.counted[lin]] += 1
                     if lin in self.code_wanted:
@@ -949,6 +952,7 @@ class Runner:
                 lin = int(m.group(1), 16)
                 if lin == BDA_TICKS:
                     self.ticks += 1
+                    self.skip_entry = None         # the stub's second pass came before this
                     if self.clock is not None:     # stopped: undo the BIOS's increment
                         self.emu.poke32(BDA_TICKS, self.clock)
                 if lin in self.counted_writes:     # a counted write: note it and go on
@@ -1228,11 +1232,18 @@ class Runner:
             # The overlay manager swapped the stopped stub's module out (and maybe in again)
             # during the call, rewriting the stub from the patched jump, whose offset was the
             # trampoline's: put the routine's offset back (INT 3Fh form: bytes 2-3; far jump:
-            # bytes 1-2).  The trampoline's jump then goes back through the stub.
+            # bytes 1-2).  The trampoline then goes on where the stub now leads: straight into
+            # the module when it is loaded; else through the stub, whose INT 3Fh loads it and
+            # runs the stub again, a pass that is not an entry of the routine (skipped once).
             at = 2 if now[0] == 0xCD else 1
             e.poke8(stub + at, raw[1])
             e.poke8(stub + at + 1, raw[2])
-            ret_to = inv["ret_to0"] if chained else (ip, cs)
+            now = e.peek(stub, 5)
+            if now[0] == 0xEA:
+                ret_to = (u16(now, 1), u16(now, 3))
+            else:
+                ret_to = inv["ret_to0"] if chained else (ip, cs)
+                self.skip_entry = stub
         for i, b in enumerate(struct.pack("<HH", *ret_to)):
             e.poke8(base + back + 10 + i, b)
         self.inv = {"halt": base + back, "base": base, "stub": stub, "raw": raw, "ret_to": ret_to,

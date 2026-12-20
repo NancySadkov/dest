@@ -10,7 +10,8 @@
 # (ovc07), a land test (ovc45), the farthest unit of a party (attact); the blit module's
 # dithered fill and clipped graphic (drawn onto the screen); the stash file's position and size,
 # an unloaded record stored, a sound rate, a graphic cut from the screen, and a unit split
-# (stats_splitUnit, unreachable from the unit menu); and last a map cell test (init, whose large
+# (stats_splitUnit, unreachable from the unit menu); the
+# save-directory prompt given queued keys; and last a map cell test (init, whose large
 # module moves the others about).  Calls into a module without an entry stub load it first with
 # `load:` (a routine of that module without side effects).  The results are stored with the
 # entry counts, and compared.
@@ -118,6 +119,13 @@ invoke stats_splitUnit 1 load:stats_armorClass:far:Entities
 tickjump 1
 call agnt_drawCursorFrame 1 600
 sample stash
+tickjump 1
+call agnt_drawCursorFrame 1 600
+# queued for the save-directory prompt, which reads them, then Enter
+type sav1
+key enter
+invoke input_folder_name buf:00000000000000000000000000000000 load:read_cfg:19
+sample folder
 tickjump 1
 call agnt_drawCursorFrame 1 600
 invoke init_cellsFilled 64 40 =al   # last: loading the large init module moves other modules about
