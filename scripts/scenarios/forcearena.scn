@@ -1,0 +1,148 @@
+# Functions the game never calls, called in an arena battle (`invoke`, see stateharn.py): the
+# set-up of `spells` (Ular's mage unit against a red dragon unit), then, each from a stop at an
+# entry stub the battle enters: the plural suffix and the class names of a slot (ovc41), the
+# mage unit split in two (ovc15_splitEntity, its arena agents shared out), an agent's ground
+# row, spot test and action reset (agnt), the agent selection walk and the crosshair (ovc15),
+# the crosshair from the cross agent (draw), and the build module's view redraws (constr).
+# The results are stored with the entry counts, and compared.
+set cycles 20000
+set tick0 0x10000
+set timeseed 0x12345
+set iotrace 1
+set args debug
+
+ticks 20
+key space                # reconfigure
+keyread
+ticks 20
+sample setup
+key 6                    # Sound: Off
+keyread
+until GGameState == 8 4000
+call ovc49_stepAgents 1 2000
+key esc                  # cancel the demo: main menu
+keyread
+ticks 200
+sample menu
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key enter                # Message Delay
+keyread
+ticks 20
+key enter                # Decrease: 0
+keyread
+ticks 20
+sample delay0
+key esc                  # Done
+keyread
+ticks 40
+sample menu2
+key enter
+keyread
+ticks 30
+key enter
+keyread
+ticks 30
+key enter
+keyread
+ticks 30
+key enter
+keyread
+ticks 300
+sample loaded
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key enter                # Begin Play
+call draw_waitForInput 1 2000
+# entries (from other modules) of the battle routines, stored with every sample and compared
+clock stop               # from here on time moves only by tickjump (see stateharn.py)
+tickjump 2000
+onwrite GDailyTimeCounter 1 900   # the turn the jump starts
+tickjump 6
+key 1
+call draw_waitForInput 1 600
+sample begin
+key left
+keyread
+ticks 40
+key left
+keyread
+ticks 40
+key left
+keyread
+ticks 40
+sample home
+pokefar Entities 0xB39 3   # entity 52 (the archer unit): one kind before the red dragon
+pokefar Entities 0xd 0     # entity 0 (the fighter unit): one kind before the mage
+key alt+c
+keyread
+ticks 40
+pokefar Entities 0xf 10    # the mage unit's level: 10, the mage spells up to the fifth step
+sample dragon
+clock jump 8
+clock stall 16
+call ovc49_stepAgents 30 6000
+sample battle1
+call ovc41_checkLevelUp 1 3000
+invoke ovc41_pluralSuffixCopy 1 =str
+call ovc41_checkLevelUp 1 3000
+invoke ovc41_pluralSuffixCopy 3 =str
+call ovc41_checkLevelUp 1 3000
+invoke ovc41_slotClassName 1 1 =str
+call ovc41_checkLevelUp 1 3000
+invoke ovc41_slotClassName 2 2 =str
+sample ovc41
+call agnt_canAct 1 600
+invoke ovc15_splitEntity 0
+sample split
+call agnt_canAct 1 600
+invoke agnt_groundYAtColumn 100 =ax
+call agnt_canAct 1 600
+invoke agnt_groundYAtColumn 5 =ax
+call agnt_canAct 1 600
+invoke agnt_spotUnavailable ptr:Agnts+0x34 =al
+call agnt_canAct 1 600
+invoke agnt_zeroHealth ptr:Agnts+0x34
+sample agnt
+call ovc15_applyXpBonus 1 3000
+invoke ovc15_selectLeftmostAgent =al
+call ovc15_applyXpBonus 1 3000
+invoke ovc15_positionCrosshair
+call ovc15_applyXpBonus 1 3000
+invoke ovc15_selectNextAgent =al
+call ovc15_applyXpBonus 1 3000
+invoke ovc15_selectRightmostAgent =al
+call ovc15_applyXpBonus 1 3000
+invoke ovc15_selectPrevAgent =al
+sample select
+call draw_textArena 1 3000
+invoke draw_setCrossBlitPos
+call constr_blitRowObjects 1 3000
+invoke constr_blitRawToScreen ptr:BlitRects+10
+call constr_blitRowObjects 1 3000
+invoke constr_redrawBandView
+call constr_blitRowObjects 1 3000
+invoke constr_redrawMap
+sample constr
+call constr_blitRowObjects 1 3000
+sample end

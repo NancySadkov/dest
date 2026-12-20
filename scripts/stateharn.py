@@ -13,6 +13,7 @@ See doc/state_harness.md for the scenario language, the categories and the norma
 
 import argparse
 import csv
+import glob
 import io
 import json
 import os
@@ -610,6 +611,8 @@ class Layout:
         self.far = {}            # upper-case name -> (segment paragraph in the image, offset)
         self.tags = {}           # "_2410_XXXX" address tags (rebuild names carrying them)
         self._stubs = None       # original: overlay stub of each function (see stub())
+        self._ovl = None         # original: module and offset of each overlaid function (ovl())
+        self._stubpara = None    # original: stub segment of each entry stub (stub_para())
         self._cache, self._anchors = {}, None      # resolve() results; named rows per segment
         self.stubsegs = {}       # rebuild: paragraph -> size of each overlay stub segment
         if kind == "orig":
@@ -671,6 +674,37 @@ class Layout:
 
     def routine(self, name):
         return self.sym.get(name.upper())
+
+    def stub_para(self, name):
+        """Original: the image paragraph of the stub segment holding ROUTINE's entry stub."""
+        self.stub(name)
+        if self._stubpara is None:
+            self._stubpara = {}
+            p = os.path.join(ROOT, "src", "decompiled", "ovr_stubs.c")
+            for m in re.finditer(r"/\* ([0-9a-f]{4}):([0-9a-f]{4}) -> (\w+) \*/",
+                                 io.open(p, encoding="latin-1").read()):
+                self._stubpara.setdefault(m.group(3).upper(), int(m.group(1), 16) - 0x1000)
+        return self._stubpara[name.upper()]
+
+    def ovl(self, name):
+        """(module, offset in the module's code segment) of an overlaid function: the module is
+        the Ghidra segment of its code (original, from the address comment before each function
+        in src/decompiled) or its stub segment (rebuild, from the map).  None for resident code."""
+        if self.kind == "orig":
+            if self._ovl is None:
+                self._ovl = {}
+                for p in sorted(glob.glob(os.path.join(ROOT, "src", "decompiled", "*.c"))):
+                    for m in re.finditer(r"/\* ([0-9a-f]{4}):([0-9a-f]{4}) \*/\s*\n((?:\s*/\*.*?\*/\s*\n)*)"
+                                         r"\s*[^\n;{]*?\b(\w+)\s*\(",
+                                         io.open(p, encoding="latin-1").read(), re.S):
+                        if int(m.group(1), 16) >= 0x2D63:
+                            self._ovl.setdefault(m.group(4).upper(),
+                                                 (int(m.group(1), 16), int(m.group(2), 16)))
+            return self._ovl.get(name.upper())
+        f = self.far.get(name.upper())
+        if f and f[0] in self.stubsegs:
+            return f
+        return None
 
     def stub(self, name):
         """Where an overlaid function is entered from outside its module: the image offset of its
@@ -808,6 +842,7 @@ class Runner:
         self.counted_writes = {}    # `countwrite`: watched address -> count name
         self.writes_wanted = set()
         self.counts = {}            # routine name -> entries so far
+        self.invokes = 0            # `invoke` calls so far
         self.stub_lins = set()      # breakpoint addresses that are overlay stub entries
         self.keys_read = 0
         self.code_bps = set()
@@ -986,6 +1021,177 @@ class Runner:
         else:
             self.srand_log.append([len(self.samples), "%08x" % seed])
 
+    def stub_seg(self, name):
+        """The run-time segment of the stub segment holding ROUTINE's entry stub."""
+        st = self.layout.stub(name)
+        if isinstance(st, int):                    # original: from the stub map's segment
+            return self.loadseg + self.layout.stub_para(name)
+        return self.loadseg + st[0]
+
+    def module_stub_seg(self, module):
+        """The run-time stub segment of an overlay module (as Layout.ovl() names it)."""
+        if self.kind != "orig":
+            return self.loadseg + module
+        for n, (m, o) in self.layout._ovl.items():
+            if m == module and self.layout.stub(n) is not None:
+                return self.loadseg + self.layout.stub_para(n)
+        raise HarnError("invoke: no entry stub in module %04X" % module)
+
+    INVOKE_SCRATCH = 0x2C0                         # vectors B0h-EFh: arguments in memory
+
+    def invoke_args(self, args, ds):
+        """The words `invoke` pushes for its arguments, first argument first: a number is one
+        word; `far:NAME[+OFS]` (or `far:NAME[i][+OFS]`) the far pointer stored in NAME, plus OFS;
+        `ptr:NAME[+OFS]` the far address of the variable NAME itself, plus OFS (DS-relative in
+        DGROUP, normalised elsewhere); `str:TEXT`
+        a pointer to TEXT (`_` for a space) and `buf:HEX` one to the bytes HEX, both placed in
+        16-byte slots of scratch memory in the unused interrupt vectors B0h-EFh.  Returns the
+        words and the (linear address, size) of each buffer."""
+        e = self.emu
+        words, bufs = [], []
+        slot = self.INVOKE_SCRATCH
+        for t in args:
+            if t.startswith(("str:", "buf:")):
+                data = t[4:].replace("_", " ").encode("latin-1") + b"\0" if t[0] == "s" \
+                    else bytes.fromhex(t[4:])
+                if len(data) > 0x40 or slot + len(data) > 0x3C0:
+                    raise HarnError("invoke: %s does not fit the scratch area" % t)
+                for i, b in enumerate(data):
+                    e.poke8(slot + i, b)
+                words += [slot & 0xF, slot >> 4]
+                bufs.append((slot, len(data)))
+                slot += (len(data) + 15) & ~15
+            elif t.startswith(("far:", "ptr:")):
+                kind, ref = t[:3], t[4:]
+                ofs = 0
+                if "+" in ref:
+                    ref, o = ref.split("+")
+                    ofs = int(o, 0)
+                idx = 0
+                if ref.endswith("]") and "[" in ref:
+                    ref, i = ref[:-1].split("[")
+                    idx = int(i, 0)
+                lin = self.row_lin(ref)
+                if lin is None:
+                    raise HarnError("invoke: %s does not resolve for %s" % (ref, self.kind))
+                if kind == "far":
+                    lin += 4 * idx
+                    words += [(e.w16(lin) + ofs) & 0xFFFF, e.w16(lin + 2)]
+                else:
+                    lin += ofs
+                    if 0 <= lin - ds * 16 < 0x10000:
+                        words += [lin - ds * 16, ds]
+                    else:                          # a far data segment: a normalised pointer
+                        words += [lin & 0xF, lin >> 4]
+            else:
+                words.append(int(t, 0) & 0xFFFF)
+        return words, bufs
+
+    def invoke(self, name, args):
+        """`invoke ROUTINE [ARG...] [=al|=ax|=str]`: call ROUTINE, a function the game never
+        calls, from where the last `call` stopped (an overlay entry stub).  A ROUTINE with an
+        entry stub of its own is called through it (the overlay manager loads its module); one
+        without is called inside its module, which must be in memory: the header of the module's
+        stub segment names the segment it is loaded at.  The stopped stub is
+        turned for one pass into a far jump to a trampoline in the unused interrupt vectors
+        80h-8Fh, which saves the registers, pushes the arguments, calls ROUTINE, pops, restores
+        the stub and jumps back to it: the game then goes on as before, with whatever ROUTINE
+        changed.  With =al/=ax/=str the result (AL, AX, or the string at DX:AX) is stored with the
+        entry counts under "invoke N ROUTINE" (N counts the calls), and so compared, and so are
+        `buf:`/`str:` arguments as the call left them, under "invoke N ROUTINE args".  `key:NAME` keeps the key NAME in
+        the BIOS buffer while ROUTINE runs, for one that waits for keys."""
+        e = self.emu
+        ret = "none"
+        if args and args[-1].startswith("="):
+            ret, args = args[-1][1:], args[:-1]
+        keys = [t[4:] for t in args if t.startswith("key:")]
+        args = [t for t in args if not t.startswith("key:")]
+        r = e.regs()
+        cs, ip, ds = r["CS"], r["EIP"] & 0xFFFF, r["DS"]
+        p = cs * 16 + ip
+        raw = e.peek(p, 5)
+        last = getattr(self, "last_call", None)
+        if last is None or p not in self.stub_lins or raw[0] not in (0xCD, 0xEA):
+            raise HarnError("invoke: not stopped at an overlay entry stub (`call` one first)")
+        if self.layout.stub(name) is not None:     # through its own stub
+            target = self.routine_lin(name)
+            seg = self.stub_seg(name)
+            off = target - seg * 16
+        else:
+            want = self.layout.ovl(name)
+            if want is None:
+                raise HarnError("invoke: %s is not an overlaid function of %s" % (name, self.kind))
+            # Where the module is: its stub segment's header holds the segment it is loaded at
+            # (word 10h; 0 while it is not in memory).
+            hdr = self.module_stub_seg(want[0]) * 16
+            seg, off = e.w16(hdr + 0x10), want[1]
+            if seg == 0:
+                raise HarnError("invoke: %s's module is not in memory (invoke a routine of it that "
+                                "has an entry stub first)" % name)
+        words, bufs = self.invoke_args(args, ds)
+        code = bytearray(b"\x50\x53\x51\x52\x06\x56\x57\x1E\x55")      # push ax bx cx dx es si di ds bp
+        for w in reversed(words):
+            code += b"\x68" + struct.pack("<H", w)                        # push imm16
+        code += b"\x9A" + struct.pack("<HH", off, seg)                    # call far ROUTINE
+        if words:
+            code += b"\x81\xC4" + struct.pack("<H", 2 * len(words))        # add sp, n
+        back = len(code)
+        code += b"\x5D\x1F\x5F\x5E\x07\x5A\x59\x5B\x58"                 # pop them again
+        code += b"\xEA" + struct.pack("<HH", ip, cs)                     # jmp far to the stub
+        tramp = 0x200
+        for i, b in enumerate(code):
+            e.poke8(tramp + i, b)
+        jump = b"\xEA" + struct.pack("<HH", 0, tramp >> 4)
+        for i, b in enumerate(jump):
+            e.poke8(p + i, b)
+        mx = 18 * 60
+        if keys:
+            # The routine waits for keys (a debugging dump): one key stays in the BIOS buffer
+            # while it runs, put back each time one is read; what is left is dropped after.
+            bda_push_key(e, key_word(keys[0]))
+
+        def done(k, l):
+            if k == "write" and l == BDA_KB_HEAD:
+                bda_push_key(e, key_word(keys[0]))
+            return k == "code" and l == tramp + back
+        self.wait(done, code=[tramp + back], writes=[BDA_KB_HEAD] if keys else [],
+                  max_ticks=mx, what="call %s (invoked)" % name)
+        if keys:
+            e.poke16(BDA_KB_TAIL, e.w16(BDA_KB_HEAD))
+        now = e.peek(p, 5)
+        if now == jump:
+            # Put the stub back, and go on where it jumps (not through it: that would be a
+            # second entry, seen by `call` and `count`).
+            for i, b in enumerate(raw):
+                e.poke8(p + i, b)
+            for i, b in enumerate(raw[1:]):
+                e.poke8(tramp + back + 10 + i, b)
+        else:
+            # The overlay manager swapped the stopped stub's module out (and maybe in again)
+            # during the call, rewriting the stub from the patched jump, whose offset was the
+            # trampoline's: put the routine's offset back (INT 3Fh form: bytes 2-3; far jump:
+            # bytes 1-2).  The trampoline's jump then goes back through the stub.
+            at = 2 if now[0] == 0xCD else 1
+            e.poke8(p + at, raw[1])
+            e.poke8(p + at + 1, raw[2])
+        r = e.regs()
+        ax, dx = r["EAX"] & 0xFFFF, r["EDX"] & 0xFFFF
+        if ret == "al":
+            val = ax & 0xFF
+        elif ret == "ax":
+            val = ax
+        elif ret == "str":
+            val = e.peek(dx * 16 + ax, 64).split(b"\0")[0].decode("latin-1")
+        else:
+            val = None
+        self.invokes += 1                          # keys numbered: a routine may be called twice
+        key = "invoke %d %s" % (self.invokes, name)
+        if val is not None:
+            self.counts[key] = val
+        if bufs:
+            self.counts[key + " args"] = " ".join(e.peek(b, n).hex() for b, n in bufs)
+        self.say("invoked %s(%s) -> %s" % (name, " ".join(args), val))
+
     def wait(self, pred, code=(), writes=(), max_ticks=None, what="?"):
         """Run until pred(kind, lin) is true.  BIOS ticks are always counted when max_ticks is set."""
         writes = set(writes)
@@ -1156,6 +1362,7 @@ class Runner:
             e.cmd("mup")
         elif op == "call":
             lin = self.routine_lin(a[0])
+            self.last_call = a[0]
             n = int(a[1]) if len(a) > 1 else 1
             mx = int(a[2]) if len(a) > 2 else 18 * 60
             got = [0]
@@ -1216,6 +1423,8 @@ class Runner:
                 if not self.wait(lambda k, l: k == "write" and l == lin, writes=[lin], max_ticks=mx,
                                  what="call (write of) %s" % a[0]):
                     break
+        elif op == "invoke":
+            self.invoke(a[0], a[1:])
         elif op == "pokefar":
             # `pokefar NAME OFFSET VALUE`: store one byte at OFFSET in the block the far pointer
             # variable NAME points to.  It sets up a state the game's own keys cannot reach (a
