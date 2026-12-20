@@ -143,6 +143,7 @@ the game up without sound at the first prompt (SPACE, 6), which also runs the se
 | `loadmouse` | the second save picked by a mouse click on its row of the Load Game list, Yes (two Enters: the first is taken while the row is redrawn, in the original too), Begin Play, the next leader, two turns | 7 |
 | `keep` | the debug set-up, the view moved to the griffons' keep (68,13): the panels of the land beside it and of the keep ("Keep (50/50): Held by griffon.", the homed-unit check), a turn | 12 |
 | `capture` | the debug set-up: the griffon units moved off their keep and Ular's fighter unit onto it (`pokefar`; the panel offers nothing where a computer-run unit stands), Demolish on the keep's panel (the stronghold taken: experience and gold), a turn ("Keep is demolished.") | 11 |
+| `outpost` | as `place` to the building list, its third page, Outpost: refused with the rank the next outpost needs ("Next outpost available at rank Marquis."), Done, a turn | 17 |
 | `grab` | `STRONG.EXE grab`, the developers' pass that rebuilds STRONG.DAT from the picture files; without them it stops at "File read error mouse03.lbm" | 2 |
 | `setup_pc`, `setup_adlib`, `setup_roland` | the sound setup at the first prompt (PC speaker; Adlib; Roland music with Sound Blaster effects and the IRQ question), GAME.CFG written, that card's drivers loaded, 20 demo steps | 3 to 6 |
 | `setup_sbpro1`, `setup_sbpro2`, `setup_gold` | the same for Sound Blaster Pro type 1 and 2 and Adlib Gold, each on the matching emulated card (`set sbtype`, `set oplmode`) | 3 to 4 |
@@ -172,15 +173,15 @@ Coverage is measured three ways:
   1);` as the first declaration of every function, the scenarios run on that build alone, and
   the bytes of `CoverBits` in the memory dumps say what ran.  `run` keeps, per scenario, the
   names of the functions that ran (`tmp/cover/hits/<scenario>.txt`) and deletes the run;
-  `report` sums them up (`tmp/cover/report.txt`, `uncovered.tsv`).  On 2026-12-20, with the 41
-  scenarios above: 627 of the 711 C functions (assembly routines are not marked).  Of the 84
+  `report` sums them up (`tmp/cover/report.txt`, `uncovered.tsv`).  On 2026-12-20, with the 42
+  scenarios above: 628 of the 711 C functions (assembly routines are not marked).  Of the 83
   others, 30 are referenced nowhere (no call, no pointer; every function's calls match the
   original's, so the original never calls them either) and `stats_splitUnit` is unreachable (no
   item of the unit menu carries its code, 3); about 15 belong to the developers' `grab` pass,
   which needs picture files that are not shipped, two to the prompt for a save directory on a
   read-only drive, and the rest to situations no scenario reaches yet: a second leader placed
-  in a new game (`canPlaceStronghold`, needs a larger party), outposts, the training hall's
-  description, and a few arena helpers (the lightning bolt's
+  in a new game (`canPlaceStronghold`, needs a larger party), the arena's description (no
+  arena stands in a shipped game: one must be built first), and a few arena helpers (the lightning bolt's
   line, wearing weapons, units walking at random).
 
 ## Scenario language (`scripts/scenarios/*.scn`)
