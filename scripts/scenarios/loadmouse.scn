@@ -1,0 +1,66 @@
+# The second save loaded by a mouse click on its row of the Load Game list (the save list's
+# hit test), else as `load`: Begin Play, the next leader, two turns with the clock under the
+# harness's control.
+set cycles 20000
+set tick0 0x10000
+set timeseed 0x12345
+set iotrace 1
+
+ticks 20
+key enter                # use the previous configuration
+keyread
+until GGameState == 8 4000
+call ovc49_stepAgents 1 2000
+key esc                  # cancel the demo: main menu
+keyread
+ticks 200
+sample menu
+key down
+keyread
+key down
+keyread
+key enter                # Load Game
+keyread
+ticks 40
+sample slots
+click 40 48              # the second save, by mouse
+ticks 150                # the question is up (it flushes the keyboard first)
+key enter                # "Game not saved: are you sure?" Yes
+keyread
+ticks 30
+key enter                # (after a mouse pick the first Enter is taken while the row is redrawn, in the original too)
+keyread
+ticks 200
+sample loaded
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key enter                # Begin Play
+call draw_waitForInput 1 2000
+# entries of the battle and spell routines, stored with every sample and compared
+count ovc24_runBattles ovc27_castSpell ovc27_applySpellEffect ovc41_applyDamage ovc41_killAgent ovc41_specialAttack ovc41_awardKillXp ovc25_attackingNotice ovc27_energyDrain
+clock stop               # from here on time moves only by tickjump (see stateharn.py)
+tickjump 2000
+sample begin
+key enter                # next leader
+call draw_waitForInput 1 600
+sample leader
+key space
+onwrite GDailyTimeCounter 1 900
+tickjump 6
+sample turn1
+key space
+onwrite GDailyTimeCounter 1 900
+tickjump 6
+sample turn2
