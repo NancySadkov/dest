@@ -132,6 +132,9 @@ the game up without sound at the first prompt (SPACE, 6), which also runs the se
 | `win` | `STRONG.EXE debug`, world 2 with a leader created in the game: Alt-K seven times, each followed by the stronghold check: every enemy stronghold destroyed with its notice and picture, the second wave spawned and destroyed, "You have defeated all enemies." | 39 |
 | `lose` | the `debug` set-up: four enemy strongholds destroyed (Alt-K), the second wave, then the player's own stronghold (Alt-G): the defeat picture, "Game over", the score entry, Great Achievements and the main menu | 39 |
 | `strongfall` | strongholds destroyed by the ordinary rule instead of the destroy latches (units of the other side on the square, none of its own fighting there, the building no longer a stronghold), the state made with Alt-C (unit kinds, and so sides) and Alt-B (building type): the player's leader Sade loses hers (notice, defeat picture), then the griffon leader's falls to units of the player's side (notice, Ular promoted to Count), and a turn passes.  `set noise`: the long scroll loads resources in real time | 27 |
+| `turnundead` | the `drain` set-up with a cleric unit against a skeleton unit: turning undead, the cure spells | 20 |
+| `breath` | the same with a mage unit against a red dragon: its breath and the resistance to it | 20 |
+| `controls` | the debug set-up: the pause key twice, Alt-J in the main view, the tree and excavate menus of a square where a party stands, and a unit-order region drawn with A, the cursor keys and Enter, two turns | 20 |
 | `grab` | `STRONG.EXE grab`, the developers' pass that rebuilds STRONG.DAT from the picture files; without them it stops at "File read error mouse03.lbm" | 2 |
 | `setup_pc`, `setup_adlib`, `setup_roland` | the sound setup at the first prompt (PC speaker; Adlib; Roland music with Sound Blaster effects and the IRQ question), GAME.CFG written, that card's drivers loaded, 20 demo steps | 3 to 6 |
 | `setup_sbpro1`, `setup_sbpro2`, `setup_gold` | the same for Sound Blaster Pro type 1 and 2 and Adlib Gold, each on the matching emulated card (`set sbtype`, `set oplmode`) | 3 to 4 |
@@ -142,7 +145,7 @@ Sample counts are approximate where a scenario is regenerated.  `demo`, `demo_lo
 `play_long`, `load` and `load2` are written by hand; the others come from one generator script
 that is not part of the repository (the `.scn` files are the source).
 
-Coverage is measured two ways:
+Coverage is measured three ways:
 
 * `python scripts/ovl_coverage.py SUITE_DIR...` lists, from the file traces of the rebuild's
   runs, which overlay modules were loaded in which scenario.  With the scenarios above all 50
@@ -155,6 +158,18 @@ Coverage is measured two ways:
   routine called inside its own overlay module has no stub `count` could break on (the arena's
   kills: `ovc41_applyDamage` -> `ovc41_killAgent`), so `debug` and `drain` count the writes to
   the fighting units' troop counts instead: one per unit lost or regained.
+* `python scripts/fncover.py build | run | report` measures which C functions the scenarios
+  execute.  The emulator has 16 code breakpoints, so the coverage build marks the functions
+  itself: a staged copy of the tree (`tmp/cover/src`) gets `char coverMark_ = (CoverBits[N] =
+  1);` as the first declaration of every function, the scenarios run on that build alone, and
+  the bytes of `CoverBits` in the memory dumps say what ran (`tmp/cover/report.txt`,
+  `uncovered.tsv`).  On 2026-12-20, with the scenarios above: 610 of the 711 C functions.  Of
+  the 101 others, 30 are referenced nowhere (no call, no pointer; since every function's calls
+  match the original's, the original never calls them either), about 15 belong to the
+  developers' `grab` pass, which needs picture files that are not shipped, two to the prompt
+  for a save directory when the game's drive is read-only, and the rest to situations no
+  scenario reaches yet (the placement menu's water and bridge checks, outposts, splitting a
+  unit, a captured stronghold's reward, the save list by mouse, ...).
 
 ## Scenario language (`scripts/scenarios/*.scn`)
 

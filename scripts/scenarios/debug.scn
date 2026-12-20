@@ -112,7 +112,7 @@ key alt+c                # every unit in view becomes the next kind: mage and sk
 keyread
 ticks 30
 sample skeleton
-key alt+j                # ten units for every leader
+key alt+j                # (spawns nothing here, in the original too: `controls` presses it in the main view)
 keyread
 ticks 40
 sample spawned

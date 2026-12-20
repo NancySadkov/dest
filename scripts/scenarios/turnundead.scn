@@ -1,0 +1,127 @@
+# An arena battle of a cleric unit against a skeleton unit: turning undead and the cure spells.
+# The set-up of `drain` (STRONG.EXE debug, no sound, Message Delay 0, the First City, the view
+# on Ular's home with its fighter and archer unit): the two kinds are set one short of the
+# wanted ones with `pokefar` and Alt-C does the rest.  The arena runs for 360 steps; the writes
+# to both units' troop counts are counted.
+set cycles 20000
+set tick0 0x10000
+set timeseed 0x12345
+set iotrace 1
+set args debug
+
+ticks 20
+key space                # reconfigure
+keyread
+ticks 20
+sample setup
+key 6                    # Sound: Off
+keyread
+until GGameState == 8 4000
+call ovc49_stepAgents 1 2000
+key esc                  # cancel the demo: main menu
+keyread
+ticks 200
+sample menu
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key enter                # Message Delay
+keyread
+ticks 20
+key enter                # Decrease: 0
+keyread
+ticks 20
+sample delay0
+key esc                  # Done
+keyread
+ticks 40
+sample menu2
+key enter
+keyread
+ticks 30
+key enter
+keyread
+ticks 30
+key enter
+keyread
+ticks 30
+key enter
+keyread
+ticks 300
+sample loaded
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key enter                # Begin Play
+call draw_waitForInput 1 2000
+# entries (from other modules) of the battle routines, stored with every sample and compared
+count ovc41_resolveSpecialAttack ovc41_specialAttack ovc27_energyDrain ovc15_applyXpBonus ovc41_applyDamage ovc27_castSpell ovc27_applySpellEffect ovc24_runBattles ovc25_attackingNotice ovc41_killAgent
+clock stop               # from here on time moves only by tickjump (see stateharn.py)
+tickjump 2000
+onwrite GDailyTimeCounter 1 900   # the turn the jump starts
+tickjump 6
+key 1
+call draw_waitForInput 1 600
+sample begin
+key left
+keyread
+ticks 40
+key left
+keyread
+ticks 40
+key left
+keyread
+ticks 40
+sample home
+countwrite Entities 0xe       # the cleric unit's troops: one write per unit lost
+countwrite Entities 0xB3A     # the skeleton unit's troops
+pokefar Entities 0xB39 5   # entity 52 (the archer unit): one kind before the skeleton
+pokefar Entities 0xd 1     # entity 0 (the fighter unit): one kind before the cleric
+key alt+c
+keyread
+ticks 40
+sample cleric
+clock jump 8
+clock stall 16
+call ovc49_stepAgents 30 6000
+sample battle1
+call ovc49_stepAgents 30 6000
+sample battle2
+call ovc49_stepAgents 30 6000
+sample battle3
+call ovc49_stepAgents 30 6000
+sample battle4
+call ovc49_stepAgents 30 6000
+sample battle5
+call ovc49_stepAgents 30 6000
+sample battle6
+call ovc49_stepAgents 30 6000
+sample battle7
+call ovc49_stepAgents 30 6000
+sample battle8
+call ovc49_stepAgents 30 6000
+sample battle9
+call ovc49_stepAgents 30 6000
+sample battle10
+call ovc49_stepAgents 30 6000
+sample battle11
+call ovc49_stepAgents 30 6000
+sample battle12

@@ -27,7 +27,7 @@ import subprocess
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-BUILDSRC = os.path.join(ROOT, "tmp", "buildsrc")
+BUILDSRC = os.environ.get("STAGE_OUT") or os.path.join(ROOT, "tmp", "buildsrc")   # as stage_build.py
 TC = os.path.join(ROOT, "tools", "BC30")   # BCC 3.0: the VROOMM compiler
 REPORT = os.path.join(ROOT, "tmp", "build_report.tsv")
 

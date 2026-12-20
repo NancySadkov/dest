@@ -1,0 +1,233 @@
+# Controls of the main view that the other scenarios do not use (STRONG.EXE debug, the debug
+# scenario's set-up: no sound, Message Delay 0, the First City): the pause key twice, Alt-J
+# (every leader spawns up to ten units) in the main view, the land panels on a square of trees
+# and on one to excavate where a party stands, and a unit-order region: A with the first leader slot selected starts
+# battle mode and asks for a rectangle on the map, drawn with the cursor keys and Enter, and
+# sets the squares' triangles of Ular's units inside it.
+set cycles 20000
+set tick0 0x10000
+set timeseed 0x12345
+set iotrace 1
+set args debug
+
+ticks 20
+key space                # reconfigure
+keyread
+ticks 20
+sample setup
+key 6                    # Sound: Off
+keyread
+until GGameState == 8 4000
+call ovc49_stepAgents 1 2000
+key esc                  # cancel the demo: main menu
+keyread
+ticks 200
+sample menu
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key enter                # Message Delay
+keyread
+ticks 20
+key enter                # Decrease: 0
+keyread
+ticks 20
+sample delay0
+key esc                  # Done
+keyread
+ticks 40
+sample menu2
+key enter
+keyread
+ticks 30
+key enter
+keyread
+ticks 30
+key enter
+keyread
+ticks 30
+key enter
+keyread
+ticks 300
+sample loaded
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key enter                # Begin Play
+call draw_waitForInput 1 2000
+# entries (from other modules) of the battle routines, stored with every sample and compared
+clock stop               # from here on time moves only by tickjump (see stateharn.py)
+tickjump 2000
+onwrite GDailyTimeCounter 1 900   # the turn the jump starts
+tickjump 6
+key 1
+call draw_waitForInput 1 600
+sample begin
+key p                    # pause
+keyread
+ticks 40
+sample paused
+key p                    # and go on
+keyread
+ticks 40
+sample resumed
+key alt+j                # every leader spawns up to ten units
+keyread
+call draw_waitForInput 1 600
+sample spawned
+key down                 # the view one row down, (76,48): a unit of Thax (spawned by Alt-J)
+keyread
+call draw_waitForInput 1 600
+sample view76_48
+key f8                   # the land panel of column 3, (77,48): trees, with a party there
+keyread
+ticks 40
+sample trees
+key up
+keyread
+key enter                # Done
+keyread
+call draw_waitForInput 1 600
+sample trees_done
+key f7                   # column 2, (76,48): a square to excavate
+keyread
+ticks 40
+sample excavate
+key up
+keyread
+key enter                # Done
+keyread
+call draw_waitForInput 1 600
+sample excavate_done
+key up                   # back to the first view
+keyread
+call draw_waitForInput 1 600
+key a                    # battle mode; define a region to command Ular's units
+keyread
+ticks 40
+sample region
+key left
+keyread
+ticks 4
+key left
+keyread
+ticks 4
+key left
+keyread
+ticks 4
+key left
+keyread
+ticks 4
+key left
+keyread
+ticks 4
+key left
+keyread
+ticks 4
+key up
+keyread
+ticks 4
+key up
+keyread
+ticks 4
+key up
+keyread
+ticks 4
+key up
+keyread
+ticks 4
+sample corner1
+key enter                # the first corner
+keyread
+ticks 20
+key right
+keyread
+ticks 4
+key right
+keyread
+ticks 4
+key right
+keyread
+ticks 4
+key right
+keyread
+ticks 4
+key right
+keyread
+ticks 4
+key right
+keyread
+ticks 4
+key right
+keyread
+ticks 4
+key right
+keyread
+ticks 4
+key right
+keyread
+ticks 4
+key right
+keyread
+ticks 4
+key right
+keyread
+ticks 4
+key right
+keyread
+ticks 4
+key down
+keyread
+ticks 4
+key down
+keyread
+ticks 4
+key down
+keyread
+ticks 4
+key down
+keyread
+ticks 4
+key down
+keyread
+ticks 4
+key down
+keyread
+ticks 4
+key down
+keyread
+ticks 4
+key down
+keyread
+ticks 4
+sample corner2
+key enter                # the second corner: the order is given
+keyread
+ticks 40
+sample ordered
+key space
+onwrite GDailyTimeCounter 1 900
+tickjump 6
+sample turn1
+key space
+onwrite GDailyTimeCounter 1 900
+tickjump 6
+sample turn2

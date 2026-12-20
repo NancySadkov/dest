@@ -12,7 +12,7 @@ import subprocess
 import sys
 
 ROOT = r"C:\Users\nangl\d\code\dest"
-BUILDSRC = os.path.join(ROOT, "tmp", "buildsrc")
+BUILDSRC = os.environ.get("STAGE_OUT") or os.path.join(ROOT, "tmp", "buildsrc")   # as stage_build.py
 TC = os.path.join(ROOT, "tools", "BC30")   # TLINK + libs from BC++ 3.0
 
 
