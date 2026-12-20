@@ -1,0 +1,156 @@
+# Blast spore disease (STRONG.EXE debug, the debug scenario's set-up: no sound, Message Delay 0,
+# the First City): a computer-run unit far away (entity 3, at (88,5)) is made a blast spore and
+# the first 20 of the player's units are diseased (`pokefar`, the same writes in both programs).
+# No level-6 healer exists, so each turn every diseased unit out of battle has a 1 in 40 chance
+# to succumb ("... unit succombs to blast spore disease."), a blast spore unit rising in its
+# place.  Ten turns.
+set cycles 20000
+set tick0 0x10000
+set timeseed 0x12345
+set iotrace 1
+set args debug
+
+ticks 20
+key space                # reconfigure
+keyread
+ticks 20
+sample setup
+key 6                    # Sound: Off
+keyread
+until GGameState == 8 4000
+call ovc49_stepAgents 1 2000
+key esc                  # cancel the demo: main menu
+keyread
+ticks 200
+sample menu
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key enter                # Message Delay
+keyread
+ticks 20
+key enter                # Decrease: 0
+keyread
+ticks 20
+sample delay0
+key esc                  # Done
+keyread
+ticks 40
+sample menu2
+key enter
+keyread
+ticks 30
+key enter
+keyread
+ticks 30
+key enter
+keyread
+ticks 30
+key enter
+keyread
+ticks 300
+sample loaded
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key enter                # Begin Play
+call draw_waitForInput 1 2000
+# entries (from other modules) of the battle routines, stored with every sample and compared
+clock stop               # from here on time moves only by tickjump (see stateharn.py)
+tickjump 2000
+onwrite GDailyTimeCounter 1 900   # the turn the jump starts
+tickjump 6
+key 1
+call draw_waitForInput 1 600
+sample begin
+count ovc15_spawnAgentFromUnit ovc24_runBattles   # one entry per unit turned to spores; per turn
+pokefar Entities 0xb2 17     # entity 3 (a computer-run unit at (88,5)): a blast spore
+pokefar Entities 0x14 1     # the first 20 of the player's units diseased
+pokefar Entities 0x4b 1
+pokefar Entities 0x82 1
+pokefar Entities 0x195 1
+pokefar Entities 0x1cc 1
+pokefar Entities 0x203 1
+pokefar Entities 0x23a 1
+pokefar Entities 0x460 1
+pokefar Entities 0x497 1
+pokefar Entities 0x573 1
+pokefar Entities 0x5aa 1
+pokefar Entities 0x64f 1
+pokefar Entities 0x6f4 1
+pokefar Entities 0x72b 1
+pokefar Entities 0x807 1
+pokefar Entities 0x8ac 1
+pokefar Entities 0x8e3 1
+pokefar Entities 0x91a 1
+pokefar Entities 0x951 1
+pokefar Entities 0x988 1
+sample poked
+key space
+onwrite GDailyTimeCounter 1 900
+tickjump 6
+ticks 40
+sample turn1
+key space
+onwrite GDailyTimeCounter 1 900
+tickjump 6
+ticks 40
+sample turn2
+key space
+onwrite GDailyTimeCounter 1 900
+tickjump 6
+ticks 40
+sample turn3
+key space
+onwrite GDailyTimeCounter 1 900
+tickjump 6
+ticks 40
+sample turn4
+key space
+onwrite GDailyTimeCounter 1 900
+tickjump 6
+ticks 40
+sample turn5
+key space
+onwrite GDailyTimeCounter 1 900
+tickjump 6
+ticks 40
+sample turn6
+key space
+onwrite GDailyTimeCounter 1 900
+tickjump 6
+ticks 40
+sample turn7
+key space
+onwrite GDailyTimeCounter 1 900
+tickjump 6
+ticks 40
+sample turn8
+key space
+onwrite GDailyTimeCounter 1 900
+tickjump 6
+ticks 40
+sample turn9
+key space
+onwrite GDailyTimeCounter 1 900
+tickjump 6
+ticks 40
+sample turn10
