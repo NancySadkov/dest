@@ -3,7 +3,8 @@
 # opened (F6) and Demolish chosen.  The stronghold check that follows (the clock stepped tick by
 # tick with `step`, sound off so that the random draws do not depend on real time) destroys the
 # keep, with its notice and the scrolling picture (Enter, Done).  The last one brings the next
-# and final wave of enemies, 58 leaders, followed for ten turns.
+# and final wave of enemies, 58 leaders; the game (saved paused) is resumed with P and the
+# wave followed for ten turns.
 set cycles 20000
 set tick0 0x10000
 set timeseed 0x12345
@@ -183,6 +184,8 @@ sample k3_pic
 key enter                # Done
 step 200 stop:draw_waitForInput
 sample k3_ok
+key p                    # Resume: the save was left paused
+call draw_waitForInput 1 600
 step 455
 sample wave5
 step 455
