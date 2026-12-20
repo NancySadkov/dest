@@ -1,0 +1,125 @@
+# A computer leader marching (STRONG.EXE debug, the debug scenario's set-up: no sound, Message
+# Delay 0, the First City): the skeleton leader, with 25 units at its stronghold, is marked as
+# warned (`pokefar`, the same write in both programs; in play the warning comes once the player
+# outgrows its rating), so when the leaders' AI next runs it sends ten of them towards the
+# nearest enemy leader's stronghold.  Eight turns.
+set cycles 20000
+set tick0 0x10000
+set timeseed 0x12345
+set iotrace 1
+set args debug
+
+ticks 20
+key space                # reconfigure
+keyread
+ticks 20
+sample setup
+key 6                    # Sound: Off
+keyread
+until GGameState == 8 4000
+call ovc49_stepAgents 1 2000
+key esc                  # cancel the demo: main menu
+keyread
+ticks 200
+sample menu
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key enter                # Message Delay
+keyread
+ticks 20
+key enter                # Decrease: 0
+keyread
+ticks 20
+sample delay0
+key esc                  # Done
+keyread
+ticks 40
+sample menu2
+key enter
+keyread
+ticks 30
+key enter
+keyread
+ticks 30
+key enter
+keyread
+ticks 30
+key enter
+keyread
+ticks 300
+sample loaded
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key enter                # Begin Play
+call draw_waitForInput 1 2000
+# entries (from other modules) of the battle routines, stored with every sample and compared
+clock stop               # from here on time moves only by tickjump (see stateharn.py)
+tickjump 2000
+onwrite GDailyTimeCounter 1 900   # the turn the jump starts
+tickjump 6
+key 1
+call draw_waitForInput 1 600
+sample begin
+count ovc25_runLeaderAi   # the leaders' AI, every 10th turn
+pokefar GLeaderSheets[3] 0x5d 5   # the skeleton leader (25 units at its stronghold (4,49)): warned
+sample poked
+key space
+onwrite GDailyTimeCounter 1 900
+tickjump 6
+ticks 40
+sample turn1
+key space
+onwrite GDailyTimeCounter 1 900
+tickjump 6
+ticks 40
+sample turn2
+key space
+onwrite GDailyTimeCounter 1 900
+tickjump 6
+ticks 40
+sample turn3
+key space
+onwrite GDailyTimeCounter 1 900
+tickjump 6
+ticks 40
+sample turn4
+key space
+onwrite GDailyTimeCounter 1 900
+tickjump 6
+ticks 40
+sample turn5
+key space
+onwrite GDailyTimeCounter 1 900
+tickjump 6
+ticks 40
+sample turn6
+key space
+onwrite GDailyTimeCounter 1 900
+tickjump 6
+ticks 40
+sample turn7
+key space
+onwrite GDailyTimeCounter 1 900
+tickjump 6
+ticks 40
+sample turn8
