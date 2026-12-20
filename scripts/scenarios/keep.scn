@@ -1,0 +1,214 @@
+# The griffons' keep seen from outside (STRONG.EXE debug, the debug scenario's set-up: no sound,
+# Message Delay 0, the First City): the view moved to (68,13), the land panels of the square
+# beside it and of the keep, which shows its durability and holder ("Keep (50/50): Held by
+# griffon.", with the check for a homed unit), each closed with Done.  Then a turn.
+set cycles 20000
+set tick0 0x10000
+set timeseed 0x12345
+set iotrace 1
+set args debug
+
+ticks 20
+key space                # reconfigure
+keyread
+ticks 20
+sample setup
+key 6                    # Sound: Off
+keyread
+until GGameState == 8 4000
+call ovc49_stepAgents 1 2000
+key esc                  # cancel the demo: main menu
+keyread
+ticks 200
+sample menu
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key enter                # Message Delay
+keyread
+ticks 20
+key enter                # Decrease: 0
+keyread
+ticks 20
+sample delay0
+key esc                  # Done
+keyread
+ticks 40
+sample menu2
+key enter
+keyread
+ticks 30
+key enter
+keyread
+ticks 30
+key enter
+keyread
+ticks 30
+key enter
+keyread
+ticks 300
+sample loaded
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key enter                # Begin Play
+call draw_waitForInput 1 2000
+# entries (from other modules) of the battle routines, stored with every sample and compared
+clock stop               # from here on time moves only by tickjump (see stateharn.py)
+tickjump 2000
+onwrite GDailyTimeCounter 1 900   # the turn the jump starts
+tickjump 6
+key 1
+call draw_waitForInput 1 600
+sample begin
+key left
+keyread
+call draw_waitForInput 1 600
+key left
+keyread
+call draw_waitForInput 1 600
+key up
+keyread
+call draw_waitForInput 1 600
+key up
+keyread
+call draw_waitForInput 1 600
+key up
+keyread
+call draw_waitForInput 1 600
+key up
+keyread
+call draw_waitForInput 1 600
+key up
+keyread
+call draw_waitForInput 1 600
+key up
+keyread
+call draw_waitForInput 1 600
+key up
+keyread
+call draw_waitForInput 1 600
+key up
+keyread
+call draw_waitForInput 1 600
+key up
+keyread
+call draw_waitForInput 1 600
+key up
+keyread
+call draw_waitForInput 1 600
+key up
+keyread
+call draw_waitForInput 1 600
+key up
+keyread
+call draw_waitForInput 1 600
+key up
+keyread
+call draw_waitForInput 1 600
+key up
+keyread
+call draw_waitForInput 1 600
+key up
+keyread
+call draw_waitForInput 1 600
+key up
+keyread
+call draw_waitForInput 1 600
+key up
+keyread
+call draw_waitForInput 1 600
+key up
+keyread
+call draw_waitForInput 1 600
+key up
+keyread
+call draw_waitForInput 1 600
+key up
+keyread
+call draw_waitForInput 1 600
+key up
+keyread
+call draw_waitForInput 1 600
+key up
+keyread
+call draw_waitForInput 1 600
+key up
+keyread
+call draw_waitForInput 1 600
+key up
+keyread
+call draw_waitForInput 1 600
+key up
+keyread
+call draw_waitForInput 1 600
+key up
+keyread
+call draw_waitForInput 1 600
+key up
+keyread
+call draw_waitForInput 1 600
+key up
+keyread
+call draw_waitForInput 1 600
+key up
+keyread
+call draw_waitForInput 1 600
+key up
+keyread
+call draw_waitForInput 1 600
+key up
+keyread
+call draw_waitForInput 1 600
+key up
+keyread
+call draw_waitForInput 1 600
+key up
+keyread
+call draw_waitForInput 1 600
+key up
+keyread
+call draw_waitForInput 1 600
+sample view68_13
+key f5
+keyread
+ticks 40
+sample land           # (67,13): undeveloped land
+key up
+keyread
+key enter
+keyread
+call draw_waitForInput 1 600
+sample land_done
+key f6
+keyread
+ticks 40
+sample keep           # (68,13): "Keep (50/50): Held by griffon."
+key up
+keyread
+key enter
+keyread
+call draw_waitForInput 1 600
+sample keep_done
+key space
+onwrite GDailyTimeCounter 1 900
+tickjump 6
+sample turn1
