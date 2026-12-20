@@ -205,7 +205,11 @@ Coverage is measured three ways:
   to the developers' `grab` pass and the loaders of loose picture, font and sound files it reads
   (`stsh*`, `grab*`, `lbm_decode_body`, `stshProcessFont`, `stshDecVocSampleRate`), which need
   files that are not shipped; two to the prompt for a save directory on a read-only drive.  The
-  last: `heapMemmove` (a growing block the heap must move elsewhere).
+  last: `heapMemmove`, the copy when `heapRealloc` cannot grow a block in place.  Its growing
+  blocks are the eight rotating `fmVsprintf` strings and the capitalised-name buffer; every
+  message drawn in full frees the eight strings (no screen formats more than three before its
+  message), and in every sample the name buffer is followed by free space (names of more than 12
+  letters grow it in place), so no scenario has a used block behind a block that must grow.
 
 ## Scenario language (`scripts/scenarios/*.scn`)
 
