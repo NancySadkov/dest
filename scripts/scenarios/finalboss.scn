@@ -1,0 +1,728 @@
+# The final wave to its end, Mindark's keep included (STRONG.EXE debug).  The play of `conquest`
+# (the fifth save: its last three enemy keeps taken through the game's own controls, which brings
+# the final wave), then the debug latch: Alt-K marks the next enemy stronghold and the next
+# stronghold check destroys it, with its notice and picture.  The wave has 58 strongholds and the
+# latch takes them in leader order, so Mindark's keep (the elite class of a difficulty above 1)
+# is the 58th: "Mindark's keep destroyed", then the end of the game.
+#
+# Each round: Alt-K, the clock stepped to the picture, Enter to stop its scroll, Enter for Done,
+# and 40 steps for the fade (with fewer, the next Alt-K is lost in the fade's input flush).
+set cycles 20000
+set tick0 0x10000
+set timeseed 0x12345
+set iotrace 1
+set args debug
+
+ticks 20
+key space                # reconfigure
+keyread
+ticks 20
+key 6                    # Sound: Off
+keyread
+until GGameState == 8 4000
+call ovc49_stepAgents 1 2000
+key esc                  # cancel the demo: main menu
+keyread
+ticks 200
+sample menu
+key down
+keyread
+key down
+keyread
+key enter                # Load Game
+keyread
+ticks 40
+sample slots
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key enter                # the save
+keyread
+ticks 40
+key enter                # "Game not saved: are you sure?" Yes
+keyread
+ticks 200
+sample loaded
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key down
+keyread
+key enter                # Begin Play
+call draw_waitForInput 1 2000
+clock stop               # from here on time moves only by tickjump (see stateharn.py)
+tickjump 2000
+sample begin
+key enter                # next leader
+call draw_waitForInput 1 600
+sample leader
+count ovc24_checkStrongholds ovc40_showBackdropScreen ovc38_storeScoreEntry season_checkEndGame ovc30_nextWave inputUpdate land_info ovc38_showAchievements season_textHalflingCastle
+key up
+call draw_waitForInput 1 600
+sample at4_19
+key f6                   # the keep's panel: Demolish, Done
+keyread
+ticks 40
+sample k1_panel
+key enter
+keyread
+ticks 60
+key enter                # Demolish
+keyread
+call draw_waitForInput 1 900
+sample k1_taken
+step 400 stop:ovc40_showBackdropScreen
+sample k1_fall
+call audio_scheduleAmbient 1 2000
+step 4 audio_scheduleAmbient
+key enter                # the picture: stop scrolling
+step 10 audio_scheduleAmbient
+sample k1_pic
+key enter                # Done
+step 200 stop:draw_waitForInput
+sample k1_ok
+key right
+call draw_waitForInput 1 600
+key right
+call draw_waitForInput 1 600
+key right
+call draw_waitForInput 1 600
+key pgdn
+call draw_waitForInput 1 600
+key down
+call draw_waitForInput 1 600
+key down
+call draw_waitForInput 1 600
+key down
+call draw_waitForInput 1 600
+key down
+call draw_waitForInput 1 600
+key down
+call draw_waitForInput 1 600
+key down
+call draw_waitForInput 1 600
+sample at16_33
+key f6                   # the keep's panel: Demolish, Done
+keyread
+ticks 40
+sample k2_panel
+key enter
+keyread
+ticks 60
+key enter                # Demolish
+keyread
+call draw_waitForInput 1 900
+sample k2_taken
+step 400 stop:ovc40_showBackdropScreen
+sample k2_fall
+call audio_scheduleAmbient 1 2000
+step 4 audio_scheduleAmbient
+key enter                # the picture: stop scrolling
+step 10 audio_scheduleAmbient
+sample k2_pic
+key enter                # Done
+step 200 stop:draw_waitForInput
+sample k2_ok
+key right
+call draw_waitForInput 1 600
+key right
+call draw_waitForInput 1 600
+key right
+call draw_waitForInput 1 600
+key right
+call draw_waitForInput 1 600
+key right
+call draw_waitForInput 1 600
+key pgdn
+call draw_waitForInput 1 600
+key pgdn
+call draw_waitForInput 1 600
+key down
+call draw_waitForInput 1 600
+key down
+call draw_waitForInput 1 600
+key down
+call draw_waitForInput 1 600
+key down
+call draw_waitForInput 1 600
+key down
+call draw_waitForInput 1 600
+key down
+call draw_waitForInput 1 600
+key down
+call draw_waitForInput 1 600
+sample at36_56
+key f6                   # the keep's panel: Demolish, Done
+keyread
+ticks 40
+sample k3_panel
+key enter
+keyread
+ticks 60
+key enter                # Demolish
+keyread
+call draw_waitForInput 1 900
+sample k3_taken
+step 400 stop:ovc40_showBackdropScreen
+sample k3_fall
+call audio_scheduleAmbient 1 2000
+step 4 audio_scheduleAmbient
+key enter                # the picture: stop scrolling
+step 10 audio_scheduleAmbient
+sample k3_pic
+key enter                # Done
+step 200 stop:draw_waitForInput
+sample k3_ok
+key p                    # Resume: the save was left paused
+call draw_waitForInput 1 600
+step 455
+sample wave5
+step 455
+sample wave10
+key 0x2500               # Alt-K: the next enemy keep falls
+step 400 stop:ovc40_showBackdropScreen stop:season_textHalflingCastle
+call audio_scheduleAmbient 1 2000
+step 4 audio_scheduleAmbient
+key enter                # the picture: stop scrolling
+step 10 audio_scheduleAmbient
+sample w1
+key enter                # Done
+step 40
+key 0x2500               # Alt-K: the next enemy keep falls
+step 400 stop:ovc40_showBackdropScreen stop:season_textHalflingCastle
+call audio_scheduleAmbient 1 2000
+step 4 audio_scheduleAmbient
+key enter                # the picture: stop scrolling
+step 10 audio_scheduleAmbient
+sample w2
+key enter                # Done
+step 40
+key 0x2500               # Alt-K: the next enemy keep falls
+step 400 stop:ovc40_showBackdropScreen stop:season_textHalflingCastle
+call audio_scheduleAmbient 1 2000
+step 4 audio_scheduleAmbient
+key enter                # the picture: stop scrolling
+step 10 audio_scheduleAmbient
+sample w3
+key enter                # Done
+step 40
+key 0x2500               # Alt-K: the next enemy keep falls
+step 400 stop:ovc40_showBackdropScreen stop:season_textHalflingCastle
+call audio_scheduleAmbient 1 2000
+step 4 audio_scheduleAmbient
+key enter                # the picture: stop scrolling
+step 10 audio_scheduleAmbient
+sample w4
+key enter                # Done
+step 40
+key 0x2500               # Alt-K: the next enemy keep falls
+step 400 stop:ovc40_showBackdropScreen stop:season_textHalflingCastle
+call audio_scheduleAmbient 1 2000
+step 4 audio_scheduleAmbient
+key enter                # the picture: stop scrolling
+step 10 audio_scheduleAmbient
+sample w5
+key enter                # Done
+step 40
+key 0x2500               # Alt-K: the next enemy keep falls
+step 400 stop:ovc40_showBackdropScreen stop:season_textHalflingCastle
+call audio_scheduleAmbient 1 2000
+step 4 audio_scheduleAmbient
+key enter                # the picture: stop scrolling
+step 10 audio_scheduleAmbient
+sample w6
+key enter                # Done
+step 40
+key 0x2500               # Alt-K: the next enemy keep falls
+step 400 stop:ovc40_showBackdropScreen stop:season_textHalflingCastle
+call audio_scheduleAmbient 1 2000
+step 4 audio_scheduleAmbient
+key enter                # the picture: stop scrolling
+step 10 audio_scheduleAmbient
+sample w7
+key enter                # Done
+step 40
+key 0x2500               # Alt-K: the next enemy keep falls
+step 400 stop:ovc40_showBackdropScreen stop:season_textHalflingCastle
+call audio_scheduleAmbient 1 2000
+step 4 audio_scheduleAmbient
+key enter                # the picture: stop scrolling
+step 10 audio_scheduleAmbient
+sample w8
+key enter                # Done
+step 40
+key 0x2500               # Alt-K: the next enemy keep falls
+step 400 stop:ovc40_showBackdropScreen stop:season_textHalflingCastle
+call audio_scheduleAmbient 1 2000
+step 4 audio_scheduleAmbient
+key enter                # the picture: stop scrolling
+step 10 audio_scheduleAmbient
+sample w9
+key enter                # Done
+step 40
+key 0x2500               # Alt-K: the next enemy keep falls
+step 400 stop:ovc40_showBackdropScreen stop:season_textHalflingCastle
+call audio_scheduleAmbient 1 2000
+step 4 audio_scheduleAmbient
+key enter                # the picture: stop scrolling
+step 10 audio_scheduleAmbient
+sample w10
+key enter                # Done
+step 40
+key 0x2500               # Alt-K: the next enemy keep falls
+step 400 stop:ovc40_showBackdropScreen stop:season_textHalflingCastle
+call audio_scheduleAmbient 1 2000
+step 4 audio_scheduleAmbient
+key enter                # the picture: stop scrolling
+step 10 audio_scheduleAmbient
+sample w11
+key enter                # Done
+step 40
+key 0x2500               # Alt-K: the next enemy keep falls
+step 400 stop:ovc40_showBackdropScreen stop:season_textHalflingCastle
+call audio_scheduleAmbient 1 2000
+step 4 audio_scheduleAmbient
+key enter                # the picture: stop scrolling
+step 10 audio_scheduleAmbient
+sample w12
+key enter                # Done
+step 40
+key 0x2500               # Alt-K: the next enemy keep falls
+step 400 stop:ovc40_showBackdropScreen stop:season_textHalflingCastle
+call audio_scheduleAmbient 1 2000
+step 4 audio_scheduleAmbient
+key enter                # the picture: stop scrolling
+step 10 audio_scheduleAmbient
+sample w13
+key enter                # Done
+step 40
+key 0x2500               # Alt-K: the next enemy keep falls
+step 400 stop:ovc40_showBackdropScreen stop:season_textHalflingCastle
+call audio_scheduleAmbient 1 2000
+step 4 audio_scheduleAmbient
+key enter                # the picture: stop scrolling
+step 10 audio_scheduleAmbient
+sample w14
+key enter                # Done
+step 40
+key 0x2500               # Alt-K: the next enemy keep falls
+step 400 stop:ovc40_showBackdropScreen stop:season_textHalflingCastle
+call audio_scheduleAmbient 1 2000
+step 4 audio_scheduleAmbient
+key enter                # the picture: stop scrolling
+step 10 audio_scheduleAmbient
+sample w15
+key enter                # Done
+step 40
+key 0x2500               # Alt-K: the next enemy keep falls
+step 400 stop:ovc40_showBackdropScreen stop:season_textHalflingCastle
+call audio_scheduleAmbient 1 2000
+step 4 audio_scheduleAmbient
+key enter                # the picture: stop scrolling
+step 10 audio_scheduleAmbient
+sample w16
+key enter                # Done
+step 40
+key 0x2500               # Alt-K: the next enemy keep falls
+step 400 stop:ovc40_showBackdropScreen stop:season_textHalflingCastle
+call audio_scheduleAmbient 1 2000
+step 4 audio_scheduleAmbient
+key enter                # the picture: stop scrolling
+step 10 audio_scheduleAmbient
+sample w17
+key enter                # Done
+step 40
+key 0x2500               # Alt-K: the next enemy keep falls
+step 400 stop:ovc40_showBackdropScreen stop:season_textHalflingCastle
+call audio_scheduleAmbient 1 2000
+step 4 audio_scheduleAmbient
+key enter                # the picture: stop scrolling
+step 10 audio_scheduleAmbient
+sample w18
+key enter                # Done
+step 40
+key 0x2500               # Alt-K: the next enemy keep falls
+step 400 stop:ovc40_showBackdropScreen stop:season_textHalflingCastle
+call audio_scheduleAmbient 1 2000
+step 4 audio_scheduleAmbient
+key enter                # the picture: stop scrolling
+step 10 audio_scheduleAmbient
+sample w19
+key enter                # Done
+step 40
+key 0x2500               # Alt-K: the next enemy keep falls
+step 400 stop:ovc40_showBackdropScreen stop:season_textHalflingCastle
+call audio_scheduleAmbient 1 2000
+step 4 audio_scheduleAmbient
+key enter                # the picture: stop scrolling
+step 10 audio_scheduleAmbient
+sample w20
+key enter                # Done
+step 40
+key 0x2500               # Alt-K: the next enemy keep falls
+step 400 stop:ovc40_showBackdropScreen stop:season_textHalflingCastle
+call audio_scheduleAmbient 1 2000
+step 4 audio_scheduleAmbient
+key enter                # the picture: stop scrolling
+step 10 audio_scheduleAmbient
+sample w21
+key enter                # Done
+step 40
+key 0x2500               # Alt-K: the next enemy keep falls
+step 400 stop:ovc40_showBackdropScreen stop:season_textHalflingCastle
+call audio_scheduleAmbient 1 2000
+step 4 audio_scheduleAmbient
+key enter                # the picture: stop scrolling
+step 10 audio_scheduleAmbient
+sample w22
+key enter                # Done
+step 40
+key 0x2500               # Alt-K: the next enemy keep falls
+step 400 stop:ovc40_showBackdropScreen stop:season_textHalflingCastle
+call audio_scheduleAmbient 1 2000
+step 4 audio_scheduleAmbient
+key enter                # the picture: stop scrolling
+step 10 audio_scheduleAmbient
+sample w23
+key enter                # Done
+step 40
+key 0x2500               # Alt-K: the next enemy keep falls
+step 400 stop:ovc40_showBackdropScreen stop:season_textHalflingCastle
+call audio_scheduleAmbient 1 2000
+step 4 audio_scheduleAmbient
+key enter                # the picture: stop scrolling
+step 10 audio_scheduleAmbient
+sample w24
+key enter                # Done
+step 40
+key 0x2500               # Alt-K: the next enemy keep falls
+step 400 stop:ovc40_showBackdropScreen stop:season_textHalflingCastle
+call audio_scheduleAmbient 1 2000
+step 4 audio_scheduleAmbient
+key enter                # the picture: stop scrolling
+step 10 audio_scheduleAmbient
+sample w25
+key enter                # Done
+step 40
+key 0x2500               # Alt-K: the next enemy keep falls
+step 400 stop:ovc40_showBackdropScreen stop:season_textHalflingCastle
+call audio_scheduleAmbient 1 2000
+step 4 audio_scheduleAmbient
+key enter                # the picture: stop scrolling
+step 10 audio_scheduleAmbient
+sample w26
+key enter                # Done
+step 40
+key 0x2500               # Alt-K: the next enemy keep falls
+step 400 stop:ovc40_showBackdropScreen stop:season_textHalflingCastle
+call audio_scheduleAmbient 1 2000
+step 4 audio_scheduleAmbient
+key enter                # the picture: stop scrolling
+step 10 audio_scheduleAmbient
+sample w27
+key enter                # Done
+step 40
+key 0x2500               # Alt-K: the next enemy keep falls
+step 400 stop:ovc40_showBackdropScreen stop:season_textHalflingCastle
+call audio_scheduleAmbient 1 2000
+step 4 audio_scheduleAmbient
+key enter                # the picture: stop scrolling
+step 10 audio_scheduleAmbient
+sample w28
+key enter                # Done
+step 40
+key 0x2500               # Alt-K: the next enemy keep falls
+step 400 stop:ovc40_showBackdropScreen stop:season_textHalflingCastle
+call audio_scheduleAmbient 1 2000
+step 4 audio_scheduleAmbient
+key enter                # the picture: stop scrolling
+step 10 audio_scheduleAmbient
+sample w29
+key enter                # Done
+step 40
+key 0x2500               # Alt-K: the next enemy keep falls
+step 400 stop:ovc40_showBackdropScreen stop:season_textHalflingCastle
+call audio_scheduleAmbient 1 2000
+step 4 audio_scheduleAmbient
+key enter                # the picture: stop scrolling
+step 10 audio_scheduleAmbient
+sample w30
+key enter                # Done
+step 40
+key 0x2500               # Alt-K: the next enemy keep falls
+step 400 stop:ovc40_showBackdropScreen stop:season_textHalflingCastle
+call audio_scheduleAmbient 1 2000
+step 4 audio_scheduleAmbient
+key enter                # the picture: stop scrolling
+step 10 audio_scheduleAmbient
+sample w31
+key enter                # Done
+step 40
+key 0x2500               # Alt-K: the next enemy keep falls
+step 400 stop:ovc40_showBackdropScreen stop:season_textHalflingCastle
+call audio_scheduleAmbient 1 2000
+step 4 audio_scheduleAmbient
+key enter                # the picture: stop scrolling
+step 10 audio_scheduleAmbient
+sample w32
+key enter                # Done
+step 40
+key 0x2500               # Alt-K: the next enemy keep falls
+step 400 stop:ovc40_showBackdropScreen stop:season_textHalflingCastle
+call audio_scheduleAmbient 1 2000
+step 4 audio_scheduleAmbient
+key enter                # the picture: stop scrolling
+step 10 audio_scheduleAmbient
+sample w33
+key enter                # Done
+step 40
+key 0x2500               # Alt-K: the next enemy keep falls
+step 400 stop:ovc40_showBackdropScreen stop:season_textHalflingCastle
+call audio_scheduleAmbient 1 2000
+step 4 audio_scheduleAmbient
+key enter                # the picture: stop scrolling
+step 10 audio_scheduleAmbient
+sample w34
+key enter                # Done
+step 40
+key 0x2500               # Alt-K: the next enemy keep falls
+step 400 stop:ovc40_showBackdropScreen stop:season_textHalflingCastle
+call audio_scheduleAmbient 1 2000
+step 4 audio_scheduleAmbient
+key enter                # the picture: stop scrolling
+step 10 audio_scheduleAmbient
+sample w35
+key enter                # Done
+step 40
+key 0x2500               # Alt-K: the next enemy keep falls
+step 400 stop:ovc40_showBackdropScreen stop:season_textHalflingCastle
+call audio_scheduleAmbient 1 2000
+step 4 audio_scheduleAmbient
+key enter                # the picture: stop scrolling
+step 10 audio_scheduleAmbient
+sample w36
+key enter                # Done
+step 40
+key 0x2500               # Alt-K: the next enemy keep falls
+step 400 stop:ovc40_showBackdropScreen stop:season_textHalflingCastle
+call audio_scheduleAmbient 1 2000
+step 4 audio_scheduleAmbient
+key enter                # the picture: stop scrolling
+step 10 audio_scheduleAmbient
+sample w37
+key enter                # Done
+step 40
+key 0x2500               # Alt-K: the next enemy keep falls
+step 400 stop:ovc40_showBackdropScreen stop:season_textHalflingCastle
+call audio_scheduleAmbient 1 2000
+step 4 audio_scheduleAmbient
+key enter                # the picture: stop scrolling
+step 10 audio_scheduleAmbient
+sample w38
+key enter                # Done
+step 40
+key 0x2500               # Alt-K: the next enemy keep falls
+step 400 stop:ovc40_showBackdropScreen stop:season_textHalflingCastle
+call audio_scheduleAmbient 1 2000
+step 4 audio_scheduleAmbient
+key enter                # the picture: stop scrolling
+step 10 audio_scheduleAmbient
+sample w39
+key enter                # Done
+step 40
+key 0x2500               # Alt-K: the next enemy keep falls
+step 400 stop:ovc40_showBackdropScreen stop:season_textHalflingCastle
+call audio_scheduleAmbient 1 2000
+step 4 audio_scheduleAmbient
+key enter                # the picture: stop scrolling
+step 10 audio_scheduleAmbient
+sample w40
+key enter                # Done
+step 40
+key 0x2500               # Alt-K: the next enemy keep falls
+step 400 stop:ovc40_showBackdropScreen stop:season_textHalflingCastle
+call audio_scheduleAmbient 1 2000
+step 4 audio_scheduleAmbient
+key enter                # the picture: stop scrolling
+step 10 audio_scheduleAmbient
+sample w41
+key enter                # Done
+step 40
+key 0x2500               # Alt-K: the next enemy keep falls
+step 400 stop:ovc40_showBackdropScreen stop:season_textHalflingCastle
+call audio_scheduleAmbient 1 2000
+step 4 audio_scheduleAmbient
+key enter                # the picture: stop scrolling
+step 10 audio_scheduleAmbient
+sample w42
+key enter                # Done
+step 40
+key 0x2500               # Alt-K: the next enemy keep falls
+step 400 stop:ovc40_showBackdropScreen stop:season_textHalflingCastle
+call audio_scheduleAmbient 1 2000
+step 4 audio_scheduleAmbient
+key enter                # the picture: stop scrolling
+step 10 audio_scheduleAmbient
+sample w43
+key enter                # Done
+step 40
+key 0x2500               # Alt-K: the next enemy keep falls
+step 400 stop:ovc40_showBackdropScreen stop:season_textHalflingCastle
+call audio_scheduleAmbient 1 2000
+step 4 audio_scheduleAmbient
+key enter                # the picture: stop scrolling
+step 10 audio_scheduleAmbient
+sample w44
+key enter                # Done
+step 40
+key 0x2500               # Alt-K: the next enemy keep falls
+step 400 stop:ovc40_showBackdropScreen stop:season_textHalflingCastle
+call audio_scheduleAmbient 1 2000
+step 4 audio_scheduleAmbient
+key enter                # the picture: stop scrolling
+step 10 audio_scheduleAmbient
+sample w45
+key enter                # Done
+step 40
+key 0x2500               # Alt-K: the next enemy keep falls
+step 400 stop:ovc40_showBackdropScreen stop:season_textHalflingCastle
+call audio_scheduleAmbient 1 2000
+step 4 audio_scheduleAmbient
+key enter                # the picture: stop scrolling
+step 10 audio_scheduleAmbient
+sample w46
+key enter                # Done
+step 40
+key 0x2500               # Alt-K: the next enemy keep falls
+step 400 stop:ovc40_showBackdropScreen stop:season_textHalflingCastle
+call audio_scheduleAmbient 1 2000
+step 4 audio_scheduleAmbient
+key enter                # the picture: stop scrolling
+step 10 audio_scheduleAmbient
+sample w47
+key enter                # Done
+step 40
+key 0x2500               # Alt-K: the next enemy keep falls
+step 400 stop:ovc40_showBackdropScreen stop:season_textHalflingCastle
+call audio_scheduleAmbient 1 2000
+step 4 audio_scheduleAmbient
+key enter                # the picture: stop scrolling
+step 10 audio_scheduleAmbient
+sample w48
+key enter                # Done
+step 40
+key 0x2500               # Alt-K: the next enemy keep falls
+step 400 stop:ovc40_showBackdropScreen stop:season_textHalflingCastle
+call audio_scheduleAmbient 1 2000
+step 4 audio_scheduleAmbient
+key enter                # the picture: stop scrolling
+step 10 audio_scheduleAmbient
+sample w49
+key enter                # Done
+step 40
+key 0x2500               # Alt-K: the next enemy keep falls
+step 400 stop:ovc40_showBackdropScreen stop:season_textHalflingCastle
+call audio_scheduleAmbient 1 2000
+step 4 audio_scheduleAmbient
+key enter                # the picture: stop scrolling
+step 10 audio_scheduleAmbient
+sample w50
+key enter                # Done
+step 40
+key 0x2500               # Alt-K: the next enemy keep falls
+step 400 stop:ovc40_showBackdropScreen stop:season_textHalflingCastle
+call audio_scheduleAmbient 1 2000
+step 4 audio_scheduleAmbient
+key enter                # the picture: stop scrolling
+step 10 audio_scheduleAmbient
+sample w51
+key enter                # Done
+step 40
+key 0x2500               # Alt-K: the next enemy keep falls
+step 400 stop:ovc40_showBackdropScreen stop:season_textHalflingCastle
+call audio_scheduleAmbient 1 2000
+step 4 audio_scheduleAmbient
+key enter                # the picture: stop scrolling
+step 10 audio_scheduleAmbient
+sample w52
+key enter                # Done
+step 40
+key 0x2500               # Alt-K: the next enemy keep falls
+step 400 stop:ovc40_showBackdropScreen stop:season_textHalflingCastle
+call audio_scheduleAmbient 1 2000
+step 4 audio_scheduleAmbient
+key enter                # the picture: stop scrolling
+step 10 audio_scheduleAmbient
+sample w53
+key enter                # Done
+step 40
+key 0x2500               # Alt-K: the next enemy keep falls
+step 400 stop:ovc40_showBackdropScreen stop:season_textHalflingCastle
+call audio_scheduleAmbient 1 2000
+step 4 audio_scheduleAmbient
+key enter                # the picture: stop scrolling
+step 10 audio_scheduleAmbient
+sample w54
+key enter                # Done
+step 40
+key 0x2500               # Alt-K: the next enemy keep falls
+step 400 stop:ovc40_showBackdropScreen stop:season_textHalflingCastle
+call audio_scheduleAmbient 1 2000
+step 4 audio_scheduleAmbient
+key enter                # the picture: stop scrolling
+step 10 audio_scheduleAmbient
+sample w55
+key enter                # Done
+step 40
+key 0x2500               # Alt-K: the next enemy keep falls
+step 400 stop:ovc40_showBackdropScreen stop:season_textHalflingCastle
+call audio_scheduleAmbient 1 2000
+step 4 audio_scheduleAmbient
+key enter                # the picture: stop scrolling
+step 10 audio_scheduleAmbient
+sample w56
+key enter                # Done
+step 40
+key 0x2500               # Alt-K: the next enemy keep falls
+step 400 stop:ovc40_showBackdropScreen stop:season_textHalflingCastle
+call audio_scheduleAmbient 1 2000
+step 4 audio_scheduleAmbient
+key enter                # the picture: stop scrolling
+step 10 audio_scheduleAmbient
+sample w57
+key enter                # Done
+step 40
+key 0x2500               # Alt-K: the next enemy keep falls
+step 400 stop:ovc40_showBackdropScreen stop:season_textHalflingCastle
+call audio_scheduleAmbient 1 2000
+step 4 audio_scheduleAmbient
+key enter                # the picture: stop scrolling
+step 10 audio_scheduleAmbient
+sample w58
+key enter                # Done
+step 40
+step 400 stop:ovc38_showAchievements stop:ovc38_storeScoreEntry stop:season_textHalflingCastle
+sample end1
+key enter
+step 40
+sample end2
+key enter
+step 40
+sample end3
+key enter
+step 40
+sample end4

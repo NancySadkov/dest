@@ -133,6 +133,7 @@ the game up without sound at the first prompt (SPACE, 6), which also runs the se
 | `debug` | `STRONG.EXE debug`, set up without sound at the first prompt (the setup code), Message Delay 0, the First City: the debug keys turn Ular's units into mage and skeleton (Alt-C) and spawn ten units per leader (Alt-J), and the arena runs 150 steps with battle rounds, spells and damage; stone (Alt-Y), defeat (Alt-Z), seed, level cheat, verbose mode, cell dither, building cyclers, destroy latches, the promotion and castle screens | 29 |
 | `drain` | the same set-up; Ular's fighter unit against a wight unit (their kinds set one short with `pokefar`, then Alt-C), 360 arena steps: melee strikes, three energy drains (a level lost), two of the fighter's troops killed (`countwrite` on both units' troop counts) | 20 |
 | `win` | `STRONG.EXE debug`, world 2 with a leader created in the game: Alt-K seven times, each followed by the stronghold check: every enemy stronghold destroyed with its notice and picture, the second wave spawned and destroyed, "You have defeated all enemies." | 39 |
+| `finalboss` | `STRONG.EXE debug`, the play of `conquest` (the fifth save's last three keeps taken, the final wave spawned), then Alt-K 58 times, each round stepped to its picture: every stronghold of the final wave destroyed in leader order, the last Mindark's ("Mindark stronghold destroyed. Congratulations, you have achieved your objective."), then "You have defeated all enemies.", the score entry and Great Achievements.  Each round ends with 40 steps for the fade: with fewer, the next Alt-K is lost in its input flush | 87 |
 | `lose` | the `debug` set-up: four enemy strongholds destroyed (Alt-K), the second wave, then the player's own stronghold (Alt-G): the defeat picture, "Game over", the score entry, Great Achievements and the main menu | 39 |
 | `strongfall` | strongholds destroyed by the ordinary rule instead of the destroy latches (units of the other side on the square, none of its own fighting there, the building no longer a stronghold), the state made with Alt-C (unit kinds, and so sides) and Alt-B (building type): the player's leader Sade loses hers (notice, defeat picture), then the griffon leader's falls to units of the player's side (notice, Ular promoted to Count), and a turn passes.  `set noise`: the long scroll loads resources in real time | 27 |
 | `turnundead` | the `drain` set-up with a cleric unit against a skeleton unit: turning undead, the cure spells | 20 |
@@ -356,6 +357,9 @@ the original run as "rebuild" against itself compares CLEAN apart from those amb
   unit of its party stands on it, and units roam: one building was finished in those 20 turns and
   the popularity did not move, against some 124 buildings and 17 points of popularity needed for
   the three promotions.
+* The end of the game, the final boss included, is driven in debug mode (`STRONG.EXE debug`, whose
+  only effect is the debug keys): `finalboss` (the final wave and Mindark's keep), `win`, `lose`
+  and `promote`.
 * What no scenario drives yet: a game won or lost through play alone, and the game with a Pro
   Audio Spectrum (the emulator has none).  The game's code has nothing particular to that card: `sfxInit` and `musInit` take the
   driver for the configured digit from a table (`pasfm.adv`, `pasopl.adv`, PAUDIO.COM among the
