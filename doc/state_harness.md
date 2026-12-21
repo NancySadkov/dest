@@ -346,6 +346,9 @@ the original run as "rebuild" against itself compares CLEAN apart from those amb
   off) brought any attack on the player's keep; all 16 leaders of that world were alive at the end.  (A computer leader announces an attack
   only on a nearest enemy with 20 units or more, `ovc25_intelAttackingNotice`: a new game's
   player is too small to draw one, and a large one holds its square.)
+  Of the five saves only the fifth has the final wave already in play with enemies left: 17
+  keeps, defended by 11 to 62 units each (453 in all), against the player's 100 units.  The
+  third save's three keeps are `conquest`; the first has no enemy left (the game already won).
 * What no scenario drives yet: a game won or lost through play alone, and the game with a Pro
   Audio Spectrum (the emulator has none).  The game's code has nothing particular to that card: `sfxInit` and `musInit` take the
   driver for the configured digit from a table (`pasfm.adv`, `pasopl.adv`, PAUDIO.COM among the
