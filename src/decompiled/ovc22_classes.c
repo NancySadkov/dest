@@ -6,14 +6,9 @@
 #include "recovered.h"
 
 
-#define NO_PARTY        0xff
 #define FIRST_BUILDING  0xf8        /* GUnits[] below this index are not buildings */
 
 /* Classes (char_sheet_t.cls). */
-#define CLS_DWARF       4
-#define CLS_ELF         5
-#define CLS_HALFLING    6
-#define CLS_COUNT       7
 
 #define SPAWN_ENTITY_LIMIT 540 /* below this entity count leaders spawn freely */
 
@@ -63,7 +58,7 @@ char far *ovc22_className(byte partyIndex)
   byte cls;
 
   cls = GLeaderSheets[partyIndex]->cls;
-  if (cls >= CLS_COUNT) {
+  if (cls >= NUM_CLASSES) {
     return "monster";
   }
   return GUnitDescriptions[CLASS_SINGULAR + cls];
@@ -76,7 +71,7 @@ char far *ovc22_className(byte partyIndex)
 uint16_t ovc22_applyDwarfPenalty(byte partyIndex, uint16_t value)
 {
   switch (GLeaderSheets[partyIndex]->cls) {
-  case CLS_DWARF:
+  case CLASS_DWARF:
     return value >> 1;
   }
   return value;
@@ -95,7 +90,7 @@ uint16_t ovc22_applyRankBonus(byte partyIndex, uint16_t value)
     value = value * (GLeaderSheets[partyIndex]->rank + 10) / 10;
   }
   switch (GLeaderSheets[partyIndex]->cls) {
-  case CLS_HALFLING:
+  case CLASS_HALFLING:
     return value * 150 / 100;
   }
   return value;
@@ -128,14 +123,14 @@ uint16_t ovc22_buildingFoodOutput(byte bldType, byte partyIndex, int16_t x, int1
   }
   if (BuildingTypes[bldType].unitType == 0x19) {
     switch (GSeason) {
-    case 0:
+    case SEASON_SPRING:
       if (GTimeLo < 0xf) {
         food >>= 2;
       } else {
         food >>= 1;
       }
       break;
-    case 2:
+    case SEASON_WINTER:
       food += food >> 2;
       break;
     }
@@ -157,9 +152,9 @@ uint16_t ovc22_buildingFoodOutput(byte bldType, byte partyIndex, int16_t x, int1
       break;
     }
   }
-  if (GSeason == 1) {
+  if (GSeason == SEASON_FALL) {
     food += food >> 2;
-  } else if (GSeason == 2) {
+  } else if (GSeason == SEASON_WINTER) {
     food = food >>= 2;
   }
   return food;
@@ -181,14 +176,14 @@ uint16_t ovc22_seasonalIncome(byte bldType, byte partyIndex, int16_t x, int16_t 
   if (BuildingTypes[bldType].unitType == 0x19) {
     income += BuildingTypes[bldType].income;
     switch (GSeason) {
-    case 0:
+    case SEASON_SPRING:
       if (GTimeLo < 0xf) {
         income >>= 2;
       } else {
         income >>= 1;
       }
       break;
-    case 2:
+    case SEASON_WINTER:
       income += income >> 2;
       break;
     }
@@ -196,9 +191,9 @@ uint16_t ovc22_seasonalIncome(byte bldType, byte partyIndex, int16_t x, int16_t 
     income += ovc22_applyDwarfPenalty(partyIndex, BuildingTypes[bldType].income);
   } else if (BuildingTypes[bldType].flags2 & 0x80) {
     bonus = ovc22_applyRankBonus(partyIndex, BuildingTypes[bldType].income);
-    if (GSeason == 1) {
+    if (GSeason == SEASON_FALL) {
       bonus += bonus >> 2;
-    } else if (GSeason == 2) {
+    } else if (GSeason == SEASON_WINTER) {
       bonus = bonus >>= 2;
     }
     income += bonus;
@@ -261,10 +256,10 @@ void ovc22_recomputePartyStats(byte partyIndex)
   _fmemset(extra, 0, 6);
   unused82 = 0;
   switch (Difficulty) {
-  case 1:
+  case DIFF_PEACEFUL:
     totalA = 4000;
     break;
-  case 2:
+  case DIFF_AGGRESSIVE:
     totalA = 3000;
     break;
   default:
@@ -291,12 +286,12 @@ void ovc22_recomputePartyStats(byte partyIndex)
   SHEET->tailA5 = 0;
   SHEET->tailA9 = 0;
   gindex = SHEET->classStr;
-  if (AgntGs[gindex].cls == 1) {
+  if (AgntGs[gindex].cls == CLASS_MAGE) {
     altArmorSource = 1;
   } else {
     altArmorSource = 0;
   }
-  if (AgntGs[gindex].cls == 0 || AgntGs[gindex].cls == 5) {
+  if (AgntGs[gindex].cls == CLASS_FIGHTER || AgntGs[gindex].cls == CLASS_ELF) {
     foodBonus = 1;
   } else {
     foodBonus = 0;
@@ -396,7 +391,7 @@ void ovc22_recomputePartyStats(byte partyIndex)
       income = income + ovc22_seasonalIncome(bldType, partyIndex, GUnits[unit].x, GUnits[unit].y);
     }
     if (BuildingTypes[bldType].flags2 & 1) {
-      if (SHEET->cls == 0xff || ((byte)BuildingTypes[bldType].type & (1 << SHEET->cls))) {
+      if (SHEET->cls == NO_CLASS || ((byte)BuildingTypes[bldType].type & (1 << SHEET->cls))) {
         if (BuildingTypes[bldType].resource <= 3) {
           resCount[BuildingTypes[bldType].resource]++;
         }
@@ -602,8 +597,8 @@ uint32_t ovc22_expPerTick(entity_t far *entity)
     level = 0x24;
   }
   cls = GLeaderSheets[party]->cls;
-  if (cls == 0xff) {
-    cls = 0;
+  if (cls == NO_CLASS) {
+    cls = CLASS_FIGHTER;
   }
   while (expThresholds[cls][level] == 0 && level > 0) {
     level--;
@@ -670,10 +665,10 @@ void ovc22_issueArmor(int16_t entityIndex)
       GLeaderSheets[party]->armorStock[grade]--;
       Entities[entityIndex].gear -= Entities[entityIndex].gear / 6 % 6 * 6;
       gindex = Entities[entityIndex].gindex;
-      if (AgntGs[gindex].cls == 3 && bonus >= 2) {
+      if (AgntGs[gindex].cls == CLASS_THIEF && bonus >= 2) {
         bonus = 1;
       }
-      if (AgntGs[gindex].cls == 1 && bonus >= 3) {
+      if (AgntGs[gindex].cls == CLASS_MAGE && bonus >= 3) {
         bonus = 2;
       }
       Entities[entityIndex].gear += ovc22_bonusCode(bonus + 1) * 6;
@@ -1100,7 +1095,7 @@ void upd_updateUnits(void)
   scanned = 0;
   leader = manage_findFirstLeader();
   if (leader != NO_PARTY && GCanPromote) {
-    if (GLeaderSheets[leader]->titleIndex >= 5) {
+    if (GLeaderSheets[leader]->titleIndex >= TITLE_DUKE) {
       chance = GLeaderSheets[leader]->titleIndex * 4 + 20;
     } else {
       chance = 40;
@@ -1124,7 +1119,7 @@ void upd_updateUnits(void)
     recruit = 0;
     train = 0;
     idle = 0;
-    if (AgntGs[gindex].cls == -1) {
+    if (AgntGs[gindex].cls == (char)NO_CLASS) {
       recruit = 1;
     } else {
       slot = GLeaderSheets[party]->partySlot;
@@ -1172,7 +1167,7 @@ void upd_updateUnits(void)
       train = 1;
     }
     if (train) {
-      if (AgntGs[gindex].cls != -1 && party != NO_PARTY &&
+      if (AgntGs[gindex].cls != (char)NO_CLASS && party != NO_PARTY &&
           (GLeaderSheets[party]->faction != 0 ||
            GLeaderSheets[party]->levelLimit > Entities[i].level)) {
         Entities[i].exp +=
@@ -1365,7 +1360,7 @@ uint16_t ovc22_canClearUnitCellFor(int16_t x, int16_t y, byte partyIndex)
     if (BuildingTypes[bldType].resource != 0) {
       return bldType;
     }
-    if (GLeaderSheets[partyIndex]->cls == CLS_ELF) {
+    if (GLeaderSheets[partyIndex]->cls == CLASS_ELF) {
       return bldType + 0x55 - 0x3d;
     }
     return bldType + 6;
@@ -1605,12 +1600,12 @@ uint16_t ovc22_pickBuildingType(byte partyIndex, int16_t x, int16_t y)
     feature = ovc22_canClearUnitCell(x, y);
     if (BuildingTypes[feature].flags2 & 2) {
       if (randBelow(20) == 0) {
-        return 0x72;
+        return BT_GEM_MINE;
       }
       if (randBelow(4) == 0) {
-        return 0x71;
+        return BT_GOLD_MINE;
       }
-      return 0x70;
+      return BT_IRON_MINE;
     }
     if (randBelow(2) == 0 && (BuildingTypes[feature].flags2 & 0x20)) {
       if (BuildingTypes[feature].resource != 0) {
@@ -1620,17 +1615,17 @@ uint16_t ovc22_pickBuildingType(byte partyIndex, int16_t x, int16_t y)
     }
     if (randBelow(8) == 0 ||
         (randBelow(3) == 0 && (uint16_t)SHEET->foodProd < (uint16_t)SHEET->population)) {
-      type = randBelow(3) + 1;
+      type = randBelow(3) + BT_PLOT;
       return type;
     }
     if (randBelow(12) == 0) {
-      type = randBelow(3) + 0x2b;
+      type = randBelow(3) + BT_GUARD_HOUSE_2;
       if (SHEET->gold >= BuildingTypes[type].cost) {
         return type;
       }
     }
     if (randBelow(12) == 0) {
-      type = randBelow(3) + 0xec;
+      type = randBelow(3) + BT_SMALL_TOWER_2;
       if (SHEET->gold >= BuildingTypes[type].cost) {
         return type;
       }

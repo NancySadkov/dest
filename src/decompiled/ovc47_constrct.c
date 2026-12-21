@@ -12,7 +12,6 @@
  */
 #include "recovered.h"
 
-#define NO_PARTY        0xFF
 #define NO_UNIT         0xF8            /* GUnits indices from here up have no record */
 
 
@@ -243,7 +242,7 @@ int16_t constrct_trainingBonus(void)
   if (leader == NO_PARTY) {
     return 0;
   }
-  if (GLeaderSheets[leader]->titleIndex >= 5) {
+  if (GLeaderSheets[leader]->titleIndex >= TITLE_DUKE) {
     return GLeaderSheets[leader]->titleIndex * 4 + 20;
   }
   return 20;
@@ -331,17 +330,17 @@ void constrct_buildingMenu(unsigned char col, unsigned char far *dirty, int16_t 
       if (BuildingTypes[bldType].unitType == 6) {
         trainLevel = TrainingLevelCap[BuildingTypes[bldType].resource - 1];
         switch (GLeaderSheets[party]->cls) {
-        case 5:
+        case CLASS_ELF:
           if (trainLevel > 10) {
             trainLevel = 10;
           }
           break;
-        case 4:
+        case CLASS_DWARF:
           if (trainLevel > 12) {
             trainLevel = 12;
           }
           break;
-        case 6:
+        case CLASS_HALFLING:
           if (trainLevel > 8) {
             trainLevel = 8;
           }

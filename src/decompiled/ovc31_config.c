@@ -17,9 +17,9 @@
 
 #define DOS_ERR_SHARING 0x20            /* DOS error: sharing violation */
 
-#define KEY_ESC         0x1B
-#define KEY_ENTER       0x0D
-#define KEY_SPACE       0x20
+#define ASCII_ESC         0x1B
+#define ASCII_ENTER       0x0D
+#define ASCII_SPACE       0x20
 
 #define SCAN_ESC        0x011B          /* biosReadKey: scan code and ASCII */
 #define SCAN_ENTER      0x1C0D
@@ -276,14 +276,14 @@ void init_base(void)
       clrscr();
       printf("ENTER: use previous configuration, SPACE: reconfigure, ESC: quit");
       sfx = biosReadKey();
-      if ((sfx & 0xFF) == KEY_ESC) {
+      if ((sfx & 0xFF) == ASCII_ESC) {
         printf("\n");
         exit(0);
       }
-      if ((sfx & 0xFF) == KEY_SPACE) {
+      if ((sfx & 0xFF) == ASCII_SPACE) {
         break;
       }
-      if ((sfx & 0xFF) == KEY_ENTER) {
+      if ((sfx & 0xFF) == ASCII_ENTER) {
         clrscr();
         return;
       }
@@ -301,7 +301,7 @@ void init_base(void)
       biosReadKey();
     }
     key = biosReadKey();
-    if ((key & 0xFF) == KEY_ESC) {
+    if ((key & 0xFF) == ASCII_ESC) {
       printf("\n");
       exit(0);
     } else if ((key & 0xFF) == '1') {
@@ -323,7 +323,7 @@ void init_base(void)
           biosReadKey();
         }
         key = biosReadKey();
-        if ((key & 0xFF) == KEY_ESC) {
+        if ((key & 0xFF) == ASCII_ESC) {
           printf("\n");
           exit(0);
         } else if ((key & 0xFF) == '1') {
@@ -349,7 +349,7 @@ void init_base(void)
           biosReadKey();
         }
         key = biosReadKey();
-        if ((key & 0xFF) == KEY_ESC) {
+        if ((key & 0xFF) == ASCII_ESC) {
           printf("\n");
           exit(0);
         } else if ((key & 0xFF) == '1') {
@@ -372,7 +372,7 @@ void init_base(void)
           biosReadKey();
         }
         key = biosReadKey();
-        if ((key & 0xFF) == KEY_ESC) {
+        if ((key & 0xFF) == ASCII_ESC) {
           printf("\n");
           exit(0);
         } else if ((key & 0xFF) == '1') {
@@ -397,7 +397,7 @@ void init_base(void)
           biosReadKey();
         }
         key = biosReadKey();
-        if ((key & 0xFF) == KEY_ESC) {
+        if ((key & 0xFF) == ASCII_ESC) {
           printf("\n");
           exit(0);
         } else if ((key & 0xFF) == '1') {
@@ -417,7 +417,7 @@ void init_base(void)
               biosReadKey();
             }
             key = biosReadKey();
-            if ((key & 0xFF) == KEY_ESC) {
+            if ((key & 0xFF) == ASCII_ESC) {
               printf("\n");
               exit(0);
             } else if ((key & 0xFF) == '1') {
@@ -437,7 +437,7 @@ void init_base(void)
               biosReadKey();
             }
             key = biosReadKey();
-            if ((key & 0xFF) == KEY_ESC) {
+            if ((key & 0xFF) == ASCII_ESC) {
               printf("\n");
               exit(0);
             } else if ((key & 0xFF) == '1') {
@@ -458,7 +458,7 @@ void init_base(void)
               biosReadKey();
             }
             key = biosReadKey();
-            if ((key & 0xFF) == KEY_ESC) {
+            if ((key & 0xFF) == ASCII_ESC) {
               printf("\n");
               exit(0);
             } else if ((key & 0xFF) == '1') {
@@ -493,7 +493,7 @@ void init_base(void)
         biosReadKey();
       }
       key = biosReadKey();
-      if ((key & 0xFF) == KEY_ESC) {
+      if ((key & 0xFF) == ASCII_ESC) {
         printf("\n");
         exit(0);
       } else if ((key & 0xFF) == '1') {

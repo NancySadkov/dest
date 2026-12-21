@@ -10,7 +10,6 @@
 #include "recovered.h"
 
 #define SCREEN_SEG      0xA000
-#define NO_PARTY        0xFF
 #define NO_AGENT        0xFF
 
 #define ORDERS_READY    0x01    /* comes when the leader attracts units */
@@ -37,13 +36,13 @@
 /* The rank letter a demi-human shows past its race's level limit ('A' at the limit). */
 char stats_rankLetter(agnt_t far *agnt)
 {
-  if (G_KIND(agnt->gdata) == 4 && agnt->entity->level >= 12) {
+  if (G_KIND(agnt->gdata) == CLASS_DWARF && agnt->entity->level >= 12) {
     return agnt->entity->level + ('A' - 10);
   }
-  if (G_KIND(agnt->gdata) == 5 && agnt->entity->level >= 10) {
+  if (G_KIND(agnt->gdata) == CLASS_ELF && agnt->entity->level >= 10) {
     return agnt->entity->level + ('A' - 8);
   }
-  if (G_KIND(agnt->gdata) == 6 && agnt->entity->level >= 8) {
+  if (G_KIND(agnt->gdata) == CLASS_HALFLING && agnt->entity->level >= 8) {
     return agnt->entity->level + ('A' - 8);
   }
   return '0';
@@ -55,13 +54,13 @@ char stats_rankLetter(agnt_t far *agnt)
 /* The level to show: clamped to the race's level limit (12, 10 or 8) for kinds 4, 5 and 6. */
 unsigned char stats_displayLevel(agnt_t far *agnt)
 {
-  if (G_KIND(agnt->gdata) == 4 && agnt->entity->level > 12) {
+  if (G_KIND(agnt->gdata) == CLASS_DWARF && agnt->entity->level > 12) {
     return 12;
   }
-  if (G_KIND(agnt->gdata) == 5 && agnt->entity->level > 10) {
+  if (G_KIND(agnt->gdata) == CLASS_ELF && agnt->entity->level > 10) {
     return 10;
   }
-  if (G_KIND(agnt->gdata) == 6 && agnt->entity->level > 8) {
+  if (G_KIND(agnt->gdata) == CLASS_HALFLING && agnt->entity->level > 8) {
     return 8;
   }
   return agnt->entity->level;
@@ -83,13 +82,13 @@ void stats_drawStatsPanel(void)
 /* Has the agent reached its race's level limit (kinds 4, 5 and 6)? */
 char stats_isPastLevelCap(agnt_t far *agnt)
 {
-  if (G_KIND(agnt->gdata) == 4 && agnt->entity->level >= 12) {
+  if (G_KIND(agnt->gdata) == CLASS_DWARF && agnt->entity->level >= 12) {
     return 1;
   }
-  if (G_KIND(agnt->gdata) == 5 && agnt->entity->level >= 10) {
+  if (G_KIND(agnt->gdata) == CLASS_ELF && agnt->entity->level >= 10) {
     return 1;
   }
-  if (G_KIND(agnt->gdata) == 6 && agnt->entity->level >= 8) {
+  if (G_KIND(agnt->gdata) == CLASS_HALFLING && agnt->entity->level >= 8) {
     return 1;
   }
   return 0;
@@ -255,7 +254,7 @@ char stats_armorClass(entity_t far *unit)
   unsigned char type;
 
   type = unit->gindex;
-  if (G_KIND(&AgntGs[type]) == 0xFF) {
+  if (G_KIND(&AgntGs[type]) == NO_CLASS) {
     return G_BASE_AC(&AgntGs[type]);
   }
   bonus = agnt_entityArmorBonus(unit);
@@ -380,7 +379,7 @@ void drawAgntStats(agnt_t far *agnt, unsigned char far *palette)
 
   TextBlitY = 0x25;
   TextBlitX = 0x87;
-  if (G_KIND(agnt->gdata) != 0xFF) {
+  if (G_KIND(agnt->gdata) != NO_CLASS) {
     if (stats_isPastLevelCap(agnt)) {
       blitLabel(stsprintf(text, "%d%s lv rn %c, ", stats_displayLevel(agnt),
                           manage_ordinalSuffix(stats_displayLevel(agnt)), stats_rankLetter(agnt)),
@@ -391,7 +390,7 @@ void drawAgntStats(agnt_t far *agnt, unsigned char far *palette)
                 FONT(Font02), 0xDE, 0xE0);
     }
   }
-  if (G_KIND(agnt->gdata) != 0xFF && agnt->entity->party != NO_PARTY) {
+  if (G_KIND(agnt->gdata) != NO_CLASS && agnt->entity->party != NO_PARTY) {
     blitLabel(GAlignmentsNames[GLeaderSheets[agnt->entity->party]->alignment],
               FONT(Font02), 0xDE, 0xE0);
   } else {
@@ -400,7 +399,7 @@ void drawAgntStats(agnt_t far *agnt, unsigned char far *palette)
 
   TextBlitY = 0x2F;
   TextBlitX = 0x87;
-  if (G_KIND(agnt->gdata) != 0xFF && !agnt->gdata->ai) {
+  if (G_KIND(agnt->gdata) != NO_CLASS && !agnt->gdata->ai) {
     blitLabel("Experience points", FONT(Font02), 0xDE, 0xE0);
     TextBlitY = 0x36;
     TextBlitX = 0x87;
@@ -689,15 +688,15 @@ void stats_openAgentDetail(int16_t agntIndex)
     } else {
       CurMusicType = 0x29;
     }
-  } else if (G_KIND(&AgntGs[type]) == 0 || G_KIND(&AgntGs[type]) == 4) {
+  } else if (G_KIND(&AgntGs[type]) == CLASS_FIGHTER || G_KIND(&AgntGs[type]) == CLASS_DWARF) {
     CurMusicType = 0x43;
-  } else if (G_KIND(&AgntGs[type]) == 2) {
+  } else if (G_KIND(&AgntGs[type]) == CLASS_CLERIC) {
     CurMusicType = 0x42;
-  } else if (G_KIND(&AgntGs[type]) == 5 || G_KIND(&AgntGs[type]) == 1) {
+  } else if (G_KIND(&AgntGs[type]) == CLASS_ELF || G_KIND(&AgntGs[type]) == CLASS_MAGE) {
     CurMusicType = 0x27;
-  } else if (G_KIND(&AgntGs[type]) == 6) {
+  } else if (G_KIND(&AgntGs[type]) == CLASS_HALFLING) {
     CurMusicType = 0x28;
-  } else if (G_KIND(&AgntGs[type]) == 3) {
+  } else if (G_KIND(&AgntGs[type]) == CLASS_THIEF) {
     CurMusicType = 0x20;
   } else {
     CurMusicType = 0x0C;

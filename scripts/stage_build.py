@@ -11,7 +11,7 @@ import re
 import shutil
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SRC = os.path.join(ROOT, "src", "decompiled")
+SRC = os.environ.get("STAGE_SRC") or os.path.join(ROOT, "src", "decompiled")   # a snapshot of the tree
 OUT = os.environ.get("STAGE_OUT") or os.path.join(ROOT, "tmp", "buildsrc")
 # STAGE_ONLY=<source.c> stages the headers plus that one module (fncmp's private builds)
 ONLY = os.environ.get("STAGE_ONLY")
@@ -29,6 +29,7 @@ if os.path.isfile(_skip):
 HEADERS = {
     "st_compat.h": "compat.h",
     "st_types.h": "types.h",
+    "st_consts.h": "consts.h",
     "st_globals.h": "glob.h",
     "st_artifacts.h": "art.h",
     "st_functions.h": "func.h",
@@ -72,7 +73,7 @@ def main():
     with open(os.path.join(OUT, "st.h"), "w", encoding="ascii") as f:
         f.write("/* DOS/TC30 staging aggregate header. */\n")
         f.write("#ifndef ST_AGGREGATE_H\n#define ST_AGGREGATE_H\n")
-        for dst in ("compat.h", "types.h", "glob.h", "art.h", "func.h"):
+        for dst in ("compat.h", "types.h", "consts.h", "glob.h", "art.h", "func.h"):
             f.write('#include "%s"\n' % dst)
         f.write("#endif\n")
     for name in sorted(os.listdir(SRC)):

@@ -85,9 +85,9 @@ void init_remainingAssets(char grab)
   uint16_t bt;                      /* the first building type (row) of the current block */
 
   /* Building types 0xda..0xe2 and 0xe3..0xeb: one cut per type, used for all three columns. */
-  bt = 0xda;
+  bt = BT_HUT_1;
   if (grab) {
-    grabBldMiddleCells(bt, 0x1fd, 0x1fe);
+    grabBldMiddleCells(bt, STASH_EVLRES01_LBM, STASH_EVLRES02_LBM);
   } else {
     stshStubBldMiddleCells(bt);
   }
@@ -95,9 +95,9 @@ void init_remainingAssets(char grab)
   bldGfxSpread3Rows(bt + 3);
   bldGfxSpread3Rows(bt + 6);
 
-  bt = 0xe3;
+  bt = BT_HUT_4;
   if (grab) {
-    grabBldMiddleCells(bt, 0x1ff, 0x200);
+    grabBldMiddleCells(bt, STASH_EVLRES03_LBM, STASH_EVLRES04_LBM);
   } else {
     stshStubBldMiddleCells(bt);
   }
@@ -106,9 +106,9 @@ void init_remainingAssets(char grab)
   bldGfxSpread3Rows(bt + 6);
 
   /* Building types 0xec..0xee: three cuts side by side in one LBM. */
-  bt = 0xec;
+  bt = BT_SMALL_TOWER_2;
   if (grab) {
-    lbm = grabLbmTR(0x20f);
+    lbm = grabLbmTR(STASH_EVLTOW01_LBM);
   }
   for (i = 0; i < 3; i++) {
     if (grab) {
@@ -124,7 +124,7 @@ void init_remainingAssets(char grab)
     stgFreeTmp(lbm);
   }
   if (grab) {
-    lbm = grabLbmTR(0x210);
+    lbm = grabLbmTR(STASH_EVLTOW02_LBM);
   }
   for (i = 0; i < 3; i++) {
     if (grab) {
@@ -140,9 +140,9 @@ void init_remainingAssets(char grab)
   bldGfxSpread3Rows(bt);
 
   /* Building types 0xef..0xf7: as 0xda, without ruins. */
-  bt = 0xef;
+  bt = BT_RUIN_1;
   if (grab) {
-    lbm = grabLbmTR(0x211);
+    lbm = grabLbmTR(STASH_EVLRUIN1_LBM);
     BLD_NORMAL[bt + 8][1] = STORE_SPRITE(lbm, 0, 0x82, 0x63, 0xc2, 0x1a, -1);
     BLD_NORMAL[bt + 7][1] = STORE_SPRITE(lbm, 0x64, 0x82, 0xc7, 0xc2, 0x1a, -1);
     BLD_NORMAL[bt + 6][1] = STORE_SPRITE(lbm, 0xc8, 0x82, 0x12b, 0xc2, 0x1a, -1);
@@ -175,7 +175,7 @@ void init_remainingAssets(char grab)
 
   /* The agent window panel and the game menu. */
   if (grab) {
-    lbm = grabLbmTR(10);
+    lbm = grabLbmTR(STASH_NWPANEL2_LBM);
     STORED(nwpanel2Cut1Ofs) = STORE_SPRITE(lbm, 0xc, 7, 0xde, 0x96, -0xc, -7);
     STORED(GMenuGfxOfs) = STORE_CUT(lbm, 0xef, 7, 0x134, 0x36);
     stgFreeTmp(lbm);
@@ -186,7 +186,7 @@ void init_remainingAssets(char grab)
 
   /* The special colours (sampled from the triangles picture) and the triangles. */
   if (grab) {
-    lbm = grabLbmTR(0xe);
+    lbm = grabLbmTR(STASH_TRIANGLS_LBM);
     SpecialColors[0] = PIXELS(lbm)[0x664a];
     SpecialColors[1] = PIXELS(lbm)[0x6f21];
     SpecialColors[2] = PIXELS(lbm)[0x7416];
@@ -214,7 +214,7 @@ void init_remainingAssets(char grab)
   }
 
   if (grab) {
-    lbm = grabLbmTR(0x7f);
+    lbm = grabLbmTR(STASH_PANEL01_LBM);
     STORED(panel01Cut1Ofs) = STORE_CUT(lbm, 0xf5, 0x74, 0x10b, 0x80);
     STORED(panel01Cut2Ofs) = STORE_CUT(lbm, 0x124, 0x72, 0x13a, 0x85);
     STORED(panel01Cut3Ofs) = STORE_CUT(lbm, 0xdd, 0x9d, 0xe4, 0xc6);
@@ -227,7 +227,7 @@ void init_remainingAssets(char grab)
 
   /* The main panel. */
   if (grab) {
-    lbm = grabLbm(0xf, 0, 0);
+    lbm = grabLbm(STASH_NWPANEL1_LBM, 0, 0);
     FAR_T_AS(void, Lbm_nwpanel1) = STORE_PALETTE(lbm);
     STORED(nwpanel1Cut1Ofs) = STORE_CUT(lbm, 0xe6, 0x39, 0x13a, 0x71);
     STORED(fullScreenGfxOfs) = STORE_CUT(lbm, 0, 0, 0x13f, 0xc7);
@@ -250,7 +250,7 @@ void init_remainingAssets(char grab)
 
   /* The four cross-hair frames, plain and with a hot spot. */
   if (grab) {
-    lbm = grabLbm(0xc, 0, 0);
+    lbm = grabLbm(STASH_STAR_LBM, 0, 0);
     for (i = 0; i < 4; i++) {
       FAR_T_AS(void, CrossBlitGfx[i]) = STORE_CUT(lbm, i * 14, 0x2e, i * 14 + 0xd, 0x37);
       crossBlitType2[i] = STORE_SPRITE(lbm, i * 14, 0x10, i * 14 + 0xd, 0x18, 6, 4);
@@ -265,7 +265,7 @@ void init_remainingAssets(char grab)
 
   /* The construction sites and the worker animations. */
   if (grab) {
-    lbm = grabLbm(0x5d, 0, 0);
+    lbm = grabLbm(STASH_CSITE1_LBM_2, 0, 0);
     for (i = 0; i < 6; i++) {
       csite1[i] = STORE_SPRITE(lbm, 8, i * 32 + 0xa, 0x3f, i * 32 + 0x24, 0, 0);
     }
@@ -280,7 +280,7 @@ void init_remainingAssets(char grab)
     }
     stgFreeTmp(lbm);
 
-    lbm = grabLbm(0x5e, 0, 0);
+    lbm = grabLbm(STASH_CSITE2_LBM, 0, 0);
     for (i = 0; i < 3; i++) {
       csite2[i] = STORE_SPRITE(lbm, 0, i * 61 + 0x11, 0x68, i * 61 + 0x49, 0, -0x3c);
     }
@@ -292,7 +292,7 @@ void init_remainingAssets(char grab)
     }
     stgFreeTmp(lbm);
 
-    lbm = grabLbm(0x5f, 0, 0);
+    lbm = grabLbm(STASH_CSITE3_LBM, 0, 0);
     for (i = 0; i < 3; i++) {
       csite2[i + 9] = STORE_SPRITE(lbm, 0, i * 61 + 0x11, 0x68, i * 61 + 0x49, 0, -0x3c);
     }
@@ -301,7 +301,7 @@ void init_remainingAssets(char grab)
     }
     stgFreeTmp(lbm);
 
-    lbm = grabLbm(0x60, 0, 0);
+    lbm = grabLbm(STASH_CSITE4_LBM, 0, 0);
     for (i = 0; i < 3; i++) {
       csite2[i + 15] = STORE_SPRITE(lbm, 0, i * 61 + 0x11, 0x68, i * 61 + 0x49, 0, -0x3c);
     }
@@ -313,7 +313,7 @@ void init_remainingAssets(char grab)
     }
     stgFreeTmp(lbm);
 
-    lbm = grabLbm(0x213, 0, 0);
+    lbm = grabLbm(STASH_CSITE5_LBM, 0, 0);
     for (i = 0; i < 3; i++) {
       csite5[i] = STORE_SPRITE(lbm, 1, i * 61 + 0x11, 0x67, i * 61 + 0x49, -4, -0x3c);
     }
@@ -325,7 +325,7 @@ void init_remainingAssets(char grab)
     }
     stgFreeTmp(lbm);
 
-    lbm = grabLbm(0x214, 0, 0);
+    lbm = grabLbm(STASH_CSITE6_LBM, 0, 0);
     for (i = 0; i < 3; i++) {
       csite5[i + 9] = STORE_SPRITE(lbm, 1, i * 61 + 0x11, 0x67, i * 61 + 0x49, -4, -0x3c);
     }
@@ -337,7 +337,7 @@ void init_remainingAssets(char grab)
     }
     stgFreeTmp(lbm);
 
-    lbm = grabLbm(0x215, 0, 0);
+    lbm = grabLbm(STASH_CSITE7_LBM, 0, 0);
     for (i = 0; i < 3; i++) {
       csite5[i + 18] = STORE_SPRITE(lbm, 1, i * 61 + 0x11, 0x67, i * 61 + 0x49, -4, -0x3c);
     }
@@ -349,7 +349,7 @@ void init_remainingAssets(char grab)
     }
     stgFreeTmp(lbm);
 
-    lbm = grabLbm(0x216, 0, 0);
+    lbm = grabLbm(STASH_CSITE8_LBM, 0, 0);
     for (i = 0; i < 3; i++) {
       csite5[i + 27] = STORE_SPRITE(lbm, 1, i * 61 + 0x11, 0x67, i * 61 + 0x49, -4, -0x3c);
     }
@@ -359,7 +359,7 @@ void init_remainingAssets(char grab)
     stgFreeTmp(lbm);
 
     /* The workers: columns of 27-pixel-high frames. */
-    lbm = grabLbm(0x217, 0, 0);
+    lbm = grabLbm(STASH_TMSTRS_LBM, 0, 0);
     for (i = 0; i < 7; i++) {
       tmstrsSprites8[i] = STORE_SPRITE(lbm, 6, i * 27 + 8, 0x21, i * 27 + 0x13, 0, 0);
     }
@@ -421,7 +421,7 @@ void init_remainingAssets(char grab)
 
   /* The lightning bolt frames. */
   if (grab) {
-    lbm = grabLbm(0x23, 0, 0);
+    lbm = grabLbm(STASH_BOLT_LBM, 0, 0);
   }
   for (i = 0; i < 4; i++) {
     if (grab) {
@@ -434,28 +434,28 @@ void init_remainingAssets(char grab)
   /* The fonts. */
   if (grab) {
     stgFreeTmp(lbm);
-    lbm = grabLbm(8, 0, 0);
+    lbm = grabLbm(STASH_GAMFONT1_LBM, 0, 0);
     STORED(gamfont1Cut1Ofs) = STORE_CUT(lbm, 0, 0, 0x13f, 0xc7);
     stgFreeTmp(lbm);
   } else {
     STORED(gamfont1Cut1Ofs) = stshAllocStub();
   }
   if (grab) {
-    lbm = grabLbm(6, 0, 0);
+    lbm = grabLbm(STASH_DAVFONT_LBM, 0, 0);
     STORED(davfontCut1Ofs) = STORE_CUT(lbm, 0, 0, 0x13f, 0xc7);
     stgFreeTmp(lbm);
   } else {
     STORED(davfontCut1Ofs) = stshAllocStub();
   }
   if (grab) {
-    lbm = grabLbm(0x8c, 0, 0);
+    lbm = grabLbm(STASH_DAVFONT2_LBM, 0, 0);
     STORED(davfont2Cut1Ofs) = STORE_CUT(lbm, 0, 0, 0x13f, 0x1b);
     stgFreeTmp(lbm);
   } else {
     STORED(davfont2Cut1Ofs) = stshAllocStub();
   }
   if (grab) {
-    lbm = grabLbm(0x19b, 0, 0);
+    lbm = grabLbm(STASH_DEMFONT1_LBM, 0, 0);
     FontSize = 0;
     font = stshProcessFontSub(PIXELS(lbm));
     STORED(demfont1FontOfs) = stshWrite(font, FontSize);
@@ -466,7 +466,7 @@ void init_remainingAssets(char grab)
 
   /* The talk window. */
   if (grab) {
-    lbm = grabLbm(0x4e, 0, 0);
+    lbm = grabLbm(STASH_TALKWIN9_LBM, 0, 0);
     STORED(talkwin9Cut1Ofs) = STORE_SPRITE(lbm, 8, 3, 0xe2, 0xc2, -8, -3);
     STORED(talkwin9Cut2Ofs) = STORE_SPRITE(lbm, 0xdd, 0x9d, 0xe5, 0xc6, -0xdd, -0x9d);
     STORED(talkwin9Cut3Ofs) = STORE_SPRITE(lbm, 0xd0, 0xc3, 0xdf, 0xc7, -0xd0, -0xc3);
@@ -483,14 +483,14 @@ void init_remainingAssets(char grab)
 
   /* The buttons. */
   if (grab) {
-    lbm = grabLbm(0x21f, 0, 0);
+    lbm = grabLbm(STASH_BUTTON2_LBM, 0, 0);
     FAR_T_AS(void, LbxButton2) = STORE_CUT(lbm, 8, 5, 0x10, 0xa);
     stgFreeTmp(lbm);
   } else {
     FAR_T_AS(void, LbxButton2) = stshAllocStub();
   }
   if (grab) {
-    lbm = grabLbm(0x8b, 0, 0);
+    lbm = grabLbm(STASH_BUTT01_LBM, 0, 0);
     STORED(butt01Cut1Ofs) = STORE_CUT(lbm, 0x10, 0x79, 0x39, 0x83);
     STORED(butt01Cut2Ofs) = STORE_CUT(lbm, 0x10, 0x86, 0x39, 0x90);
     STORED(butt01Cut3Ofs) = STORE_CUT(lbm, 0xea, 0x79, 0x12c, 0x83);
@@ -507,7 +507,7 @@ void init_remainingAssets(char grab)
     STORED(butt01Cut6Ofs) = stshAllocStub();
   }
   if (grab) {
-    lbm = grabLbm(0xb3, 0, 0);
+    lbm = grabLbm(STASH_BUTTON1_LBM, 0, 0);
     STORED(button1Cut1Ofs) = STORE_CUT(lbm, 0x5e, 0x2f, 0x6c, 0x59);
     STORED(button1Cut2Ofs) = STORE_CUT(lbm, 0x72, 0x2f, 0x80, 0x59);
     STORED(button1Cut3Ofs) = STORE_CUT(lbm, 0xdf, 8, 0xed, 0x32);
@@ -521,23 +521,23 @@ void init_remainingAssets(char grab)
   /* The four three-layer backdrop scenes: background (palette and top strip), the left and right
      halves of the middle ground and of the foreground. */
   if (grab) {
-    lbm = grabLbm(0x9e, 0, 0);
+    lbm = grabLbm(STASH_BACK03_LBM, 0, 0);
     STORED(back03Cut1Ofs) = STORE_PALETTE(lbm);
     STORED(back03Cut2Ofs) = STORE_CUT(lbm, 0, 0, 0x13f, 0x50);
     stgFreeTmp(lbm);
-    lbm = grabLbm(0x9f, 0, 0);
+    lbm = grabLbm(STASH_MIDGRND5_LBM, 0, 0);
     STORED(midgrnd5Cut1Ofs) = STORE_CUT(lbm, 0, 0, 0xdb, 0x8f);
     stgFreeTmp(lbm);
-    lbm = grabLbm(0x9f, 0xdc, 0);
+    lbm = grabLbm(STASH_MIDGRND5_LBM, 0xdc, 0);
     STORED(midgrnd5Cut2Ofs) = STORE_CUT(lbm, 0, 0, 0xdb, 0x8f);
     stgFreeTmp(lbm);
-    lbm = grabLbm(0xa0, 0, 0);
+    lbm = grabLbm(STASH_STRONG4_LBM, 0, 0);
     STORED(strong4Cut1Ofs) = STORE_CUT(lbm, 0, 0, 0x117, 0x8f);
     stgFreeTmp(lbm);
-    lbm = grabLbm(0xa0, 0x118, 0);
+    lbm = grabLbm(STASH_STRONG4_LBM, 0x118, 0);
     STORED(strong4Cut2Ofs) = STORE_CUT(lbm, 0, 0, 0x117, 0x8f);
     stgFreeTmp(lbm);
-    lbm = grabLbm(0xa1, 0, 0);
+    lbm = grabLbm(STASH_MARBLE_LBM, 0, 0);
     STORED(marbleCut1Ofs) = STORE_PALETTE(lbm);
     STORED(marbleCut2Ofs) = STORE_CUT(lbm, 0, 0x90, 0x13f, 0xc7);
     FAR_T_AS(void, far_t_2000_d3e4) = STORE_CUT(lbm, 0, 0, 0x2f, 0xa);
@@ -554,20 +554,20 @@ void init_remainingAssets(char grab)
     FAR_T_AS(void, far_t_2000_d3e4) = stshAllocStub();
   }
   if (grab) {
-    lbm = grabLbm(0x19c, 0, 0);
+    lbm = grabLbm(STASH_BACK2_LBM, 0, 0);
     STORED(back2Cut1Ofs) = STORE_PALETTE(lbm);
     STORED(back2Cut2Ofs) = STORE_CUT(lbm, 0, 0, 0x13f, 0x50);
     stgFreeTmp(lbm);
-    lbm = grabLbm(0x19e, 0, 0);
+    lbm = grabLbm(STASH_MIDL3_LBM, 0, 0);
     STORED(midl3Cut1Ofs) = STORE_CUT(lbm, 0, 0, 0xdb, 0x8f);
     stgFreeTmp(lbm);
-    lbm = grabLbm(0x19e, 0xdc, 0);
+    lbm = grabLbm(STASH_MIDL3_LBM, 0xdc, 0);
     STORED(midl3Cut2Ofs) = STORE_CUT(lbm, 0, 0, 0xdb, 0x8f);
     stgFreeTmp(lbm);
-    lbm = grabLbm(0x19d, 0, 0);
+    lbm = grabLbm(STASH_FRNT3_LBM, 0, 0);
     STORED(frnt3Cut1Ofs) = STORE_CUT(lbm, 0, 0, 0x117, 0x8f);
     stgFreeTmp(lbm);
-    lbm = grabLbm(0x19d, 0x118, 0);
+    lbm = grabLbm(STASH_FRNT3_LBM, 0x118, 0);
     STORED(frnt3Cut2Ofs) = STORE_CUT(lbm, 0, 0, 0x117, 0x8f);
     stgFreeTmp(lbm);
   } else {
@@ -579,20 +579,20 @@ void init_remainingAssets(char grab)
     STORED(frnt3Cut2Ofs) = stshAllocStub();
   }
   if (grab) {
-    lbm = grabLbm(0x1a6, 0, 0);
+    lbm = grabLbm(STASH_WINREBG1_LBM, 0, 0);
     STORED(winrebg1Cut1Ofs) = STORE_PALETTE(lbm);
     STORED(winrebg1Cut2Ofs) = STORE_CUT(lbm, 0, 0, 0x13f, 0x71);
     stgFreeTmp(lbm);
-    lbm = grabLbm(0x1a5, 0, 0);
+    lbm = grabLbm(STASH_WINREMG2_LBM, 0, 0);
     STORED(winremg2Cut1Ofs) = STORE_CUT(lbm, 0, 0, 0xdb, 0x8f);
     stgFreeTmp(lbm);
-    lbm = grabLbm(0x1a5, 0xdc, 0);
+    lbm = grabLbm(STASH_WINREMG2_LBM, 0xdc, 0);
     STORED(winremg2Cut2Ofs) = STORE_CUT(lbm, 0, 0, 0xdb, 0x8f);
     stgFreeTmp(lbm);
-    lbm = grabLbm(0x1a4, 0, 0);
+    lbm = grabLbm(STASH_WINREFG1_LBM, 0, 0);
     STORED(winrefg1Cut1Ofs) = STORE_CUT(lbm, 0, 0, 0x117, 0x8f);
     stgFreeTmp(lbm);
-    lbm = grabLbm(0x1a4, 0x118, 0);
+    lbm = grabLbm(STASH_WINREFG1_LBM, 0x118, 0);
     STORED(winrefg1Cut2Ofs) = STORE_CUT(lbm, 0, 0, 0x117, 0x8f);
     stgFreeTmp(lbm);
   } else {
@@ -604,20 +604,20 @@ void init_remainingAssets(char grab)
     STORED(winrefg1Cut2Ofs) = stshAllocStub();
   }
   if (grab) {
-    lbm = grabLbm(0x1b5, 0, 0);
+    lbm = grabLbm(STASH_CAPTBG2_LBM, 0, 0);
     STORED(captbg2Cut1Ofs) = STORE_PALETTE(lbm);
     STORED(captbg2Cut2Ofs) = STORE_CUT(lbm, 0, 0, 0x13f, 0x71);
     stgFreeTmp(lbm);
-    lbm = grabLbm(0x1b6, 0, 0);
+    lbm = grabLbm(STASH_CAPTMG3_LBM, 0, 0);
     STORED(captmg3Cut1Ofs) = STORE_CUT(lbm, 0, 0, 0xdb, 0x8f);
     stgFreeTmp(lbm);
-    lbm = grabLbm(0x1b6, 0xdc, 0);
+    lbm = grabLbm(STASH_CAPTMG3_LBM, 0xdc, 0);
     STORED(captmg3Cut2Ofs) = STORE_CUT(lbm, 0, 0, 0xdb, 0x8f);
     stgFreeTmp(lbm);
-    lbm = grabLbm(0x1b7, 0, 0);
+    lbm = grabLbm(STASH_CAPTFG1_LBM, 0, 0);
     STORED(captfg1Cut1Ofs) = STORE_CUT(lbm, 0, 0, 0x117, 0x8f);
     stgFreeTmp(lbm);
-    lbm = grabLbm(0x1b7, 0x118, 0);
+    lbm = grabLbm(STASH_CAPTFG1_LBM, 0x118, 0);
     STORED(captfg1Cut2Ofs) = STORE_CUT(lbm, 0, 0, 0x117, 0x8f);
     stgFreeTmp(lbm);
   } else {
@@ -631,15 +631,15 @@ void init_remainingAssets(char grab)
 
   /* The nine landscape panoramas. */
   if (grab) {
-    GRAB_LANDSCAPE(0x131, l1Cut1Ofs, l1Cut2Ofs, l1Cut3Ofs);
-    GRAB_LANDSCAPE(0x148, l4Cut1Ofs, l4Cut2Ofs, l4Cut3Ofs);
-    GRAB_LANDSCAPE(0x14b, l7Cut1Ofs, l7Cut2Ofs, l7Cut3Ofs);
-    GRAB_LANDSCAPE(0x133, l2Cut1Ofs, l2Cut2Ofs, l2Cut3Ofs);
-    GRAB_LANDSCAPE(0x149, l5Cut1Ofs, l5Cut2Ofs, l5Cut3Ofs);
-    GRAB_LANDSCAPE(0x14c, l8Cut1Ofs, l8Cut2Ofs, l8Cut3Ofs);
-    GRAB_LANDSCAPE(0x132, l3Cut1Ofs, l3Cut2Ofs, l3Cut3Ofs);
-    GRAB_LANDSCAPE(0x14a, l6Cut1Ofs, l6Cut2Ofs, l6Cut3Ofs);
-    GRAB_LANDSCAPE(0x14d, l9Cut1Ofs, l9Cut2Ofs, l9Cut3Ofs);
+    GRAB_LANDSCAPE(STASH_L1_LBM, l1Cut1Ofs, l1Cut2Ofs, l1Cut3Ofs);
+    GRAB_LANDSCAPE(STASH_L4_LBM, l4Cut1Ofs, l4Cut2Ofs, l4Cut3Ofs);
+    GRAB_LANDSCAPE(STASH_L7_LBM, l7Cut1Ofs, l7Cut2Ofs, l7Cut3Ofs);
+    GRAB_LANDSCAPE(STASH_L2_LBM, l2Cut1Ofs, l2Cut2Ofs, l2Cut3Ofs);
+    GRAB_LANDSCAPE(STASH_L5_LBM, l5Cut1Ofs, l5Cut2Ofs, l5Cut3Ofs);
+    GRAB_LANDSCAPE(STASH_L8_LBM, l8Cut1Ofs, l8Cut2Ofs, l8Cut3Ofs);
+    GRAB_LANDSCAPE(STASH_L3_LBM, l3Cut1Ofs, l3Cut2Ofs, l3Cut3Ofs);
+    GRAB_LANDSCAPE(STASH_L6_LBM, l6Cut1Ofs, l6Cut2Ofs, l6Cut3Ofs);
+    GRAB_LANDSCAPE(STASH_L9_LBM, l9Cut1Ofs, l9Cut2Ofs, l9Cut3Ofs);
   } else {
     STUB_LANDSCAPE(l1Cut1Ofs, l1Cut2Ofs, l1Cut3Ofs);
     STUB_LANDSCAPE(l4Cut1Ofs, l4Cut2Ofs, l4Cut3Ofs);
@@ -659,7 +659,7 @@ void init_remainingAssets(char grab)
 
   /* The animations. */
   if (grab) {
-    STORED(sky06FliOfs) = stshStoreDosFile(StshNames[0x19f], 0);
+    STORED(sky06FliOfs) = stshStoreDosFile(StshNames[STASH_SKY06_FLI], 0);
   } else {
     STORED(sky06FliOfs) = stshAllocStub();
   }
@@ -671,7 +671,7 @@ void init_remainingAssets(char grab)
 
   /* The title, defeat and credits screens. */
   if (grab) {
-    lbm = grabLbm(0x1a1, 0, 0);
+    lbm = grabLbm(STASH_SSILOGO_LBM, 0, 0);
     STORED(ssilogoCut1Ofs) = STORE_PALETTE(lbm);
     STORED(ssilogoCut2Ofs) = STORE_CUT(lbm, 0, 0, 0x13f, 0xc7);
     stgFreeTmp(lbm);
@@ -680,7 +680,7 @@ void init_remainingAssets(char grab)
     STORED(ssilogoCut2Ofs) = stshAllocStub();
   }
   if (grab) {
-    lbm = grabLbm(0x21e, 0, 0);
+    lbm = grabLbm(STASH_YOULOSE1_LBM, 0, 0);
     STORED(youlose1Cut1Ofs) = STORE_PALETTE(lbm);
     STORED(youlose1Cut2Ofs) = STORE_CUT(lbm, 0, 0, 0x13f, 0x90);
     stgFreeTmp(lbm);
@@ -689,15 +689,15 @@ void init_remainingAssets(char grab)
     STORED(youlose1Cut2Ofs) = stshAllocStub();
   }
   if (grab) {
-    lbm = grabLbm(0x21b, 0, 0);
+    lbm = grabLbm(STASH_CRED01_LBM, 0, 0);
     STORED(cred01Cut1Ofs) = STORE_PALETTE(lbm);
     STORED(cred01Cut2Ofs) = STORE_CUT(lbm, 0, 0, 0x13f, 0xc7);
     stgFreeTmp(lbm);
-    lbm = grabLbm(0x21c, 0, 0);
+    lbm = grabLbm(STASH_CRED02_LBM, 0, 0);
     STORED(cred02Cut1Ofs) = STORE_PALETTE(lbm);
     STORED(cred02Cut2Ofs) = STORE_CUT(lbm, 0, 0, 0x13f, 0xc7);
     stgFreeTmp(lbm);
-    lbm = grabLbm(0x21d, 0, 0);
+    lbm = grabLbm(STASH_CRED03_LBM, 0, 0);
     STORED(cred03Cut1Ofs) = STORE_PALETTE(lbm);
     STORED(cred03Cut2Ofs) = STORE_CUT(lbm, 0, 0, 0x13f, 0xc7);
     stgFreeTmp(lbm);

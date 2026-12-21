@@ -23,7 +23,6 @@
 #define PIC_WIDTH       320
 #define PIC_HEIGHT      200
 #define FRAME_MARK      0xfe    /* marker pixel giving a frame's x offset */
-#define NO_CLASS        0xff
 
 #define ENTFL_ALT_SPRITES 0x01  /* entity_t.flags: use the second row of sprite sets */
 #define ENTO_STAY         0x02  /* entity_t.orders: stays where it is (ovc14 ENTF_STAY) */
@@ -190,7 +189,7 @@ void stshInitSprites(bool grab)
   stg_tmp_t far *lbm;
 
   StshSprIndex = 0;
-  FAR_T_AS(spr_t, SprProjectiles) = stshSprite(0x25, ProjectileAnms, 9, grab);
+  FAR_T_AS(spr_t, SprProjectiles) = stshSprite(STASH_FIRE_LBM, ProjectileAnms, 9, grab);
   for (i = 0; i < AGENT_KINDS; i++) {
     AgntGs[i].sprs[0] = stshSprite(AgntGs[i].sprfls[0], AgntGs[i].anms, AgntGs[i].nanims, grab);
     if (AgntGs[i].sprfls[1] != 0) {
@@ -315,10 +314,10 @@ void ovc15_refreshAgentGrid(void)
   computer = 0;
   player = 0;
   while (player < count || computer < count) {
-    while (computer < count && AgntGs[Entities[list[computer]].gindex].ai != 1) {
+    while (computer < count && AgntGs[Entities[list[computer]].gindex].ai != SIDE_COMPUTER) {
       computer++;
     }
-    while (player < count && AgntGs[Entities[list[player]].gindex].ai != 0) {
+    while (player < count && AgntGs[Entities[list[player]].gindex].ai != SIDE_PLAYER) {
       player++;
     }
     if (computer < count) {
@@ -939,34 +938,34 @@ uint8_t ovc15_rollLevelHitPoints(entity_t far *e)
 
   cls = GEN_CLASS(&AgntGs[e->gindex]);
   if (cls == NO_CLASS) {
-    cls = 0;
+    cls = CLASS_FIGHTER;
   }
   switch (cls) {
   default:
     fixed = 2;
     sides = 8;
     break;
-  case 1:
+  case CLASS_MAGE:
     sides = 4;
     fixed = 1;
     break;
-  case 2:
+  case CLASS_CLERIC:
     sides = 6;
     fixed = 1;
     break;
-  case 3:
+  case CLASS_THIEF:
     sides = 4;
     fixed = 2;
     break;
-  case 4:
+  case CLASS_DWARF:
     sides = 8;
     fixed = 3;
     break;
-  case 5:
+  case CLASS_ELF:
     sides = 6;
     fixed = 1;
     break;
-  case 6:
+  case CLASS_HALFLING:
     sides = 6;
     fixed = 1;
     break;
@@ -996,53 +995,53 @@ int32_t ovc15_applyXpBonus(entity_t far *e, int32_t xp)
   sheet = GLeaderSheets[e->party];
   cls = GEN_CLASS(&AgntGs[e->gindex]);
   if (cls == NO_CLASS) {
-    cls = 0;
+    cls = CLASS_FIGHTER;
   }
   bonus = 0;
   switch (cls) {
-  case 0:
+  case CLASS_FIGHTER:
     if (sheet->stats[0] >= 16) {
       bonus = 10;
     } else if (sheet->stats[0] >= 13) {
       bonus = 5;
     }
     break;
-  case 1:
+  case CLASS_MAGE:
     if (sheet->stats[1] >= 16) {
       bonus = 10;
     } else if (sheet->stats[1] >= 13) {
       bonus = 5;
     }
     break;
-  case 2:
+  case CLASS_CLERIC:
     if (sheet->stats[2] >= 16) {
       bonus = 10;
     } else if (sheet->stats[2] >= 13) {
       bonus = 5;
     }
     break;
-  case 3:
+  case CLASS_THIEF:
     if (sheet->stats[3] >= 16) {
       bonus = 10;
     } else if (sheet->stats[3] >= 13) {
       bonus = 5;
     }
     break;
-  case 4:
+  case CLASS_DWARF:
     if (sheet->stats[0] >= 16) {
       bonus = 10;
     } else if (sheet->stats[0] >= 13) {
       bonus = 5;
     }
     break;
-  case 5:
+  case CLASS_ELF:
     if (sheet->stats[0] >= 13 && sheet->stats[1] >= 16) {
       bonus = 10;
     } else if (sheet->stats[0] >= 13 && sheet->stats[1] >= 13) {
       bonus = 5;
     }
     break;
-  case 6:
+  case CLASS_HALFLING:
     if (sheet->stats[0] >= 13 && sheet->stats[3] >= 13) {
       bonus = 10;
     } else if (sheet->stats[0] >= 13 || sheet->stats[3] >= 13) {

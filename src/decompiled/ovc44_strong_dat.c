@@ -130,7 +130,7 @@ void init_assets(char updateFile)
     STSH_CT_OFS += 4;
   }
   if (updateFile) {
-    lbm = grabLbm(129, 0, 0);
+    lbm = grabLbm(STASH_MOUSE03_LBM, 0, 0);
     MOUSE_CURSORS[0] = stshStoreFile(stshRleCut(PIXELS(lbm), 0, 0, 10, 15));
     MOUSE_CURSORS[1] = stshStoreFile(stshRleCut(PIXELS(lbm), 77, 11, 93, 27));
     MOUSE_CURSORS[2] = stshStoreFile(stshRleCut(PIXELS(lbm), 96, 55, 109, 62));
@@ -143,7 +143,7 @@ void init_assets(char updateFile)
     MOUSE_CURSORS[3] = stshAllocStub();
   }
   if (updateFile) {
-    lbm = grabLbmTR(1);
+    lbm = grabLbmTR(STASH_BIGCOMP_LBM);
   }
   i = 0;
   for (y = 1; y <= 45; y += 44) {
@@ -161,7 +161,7 @@ void init_assets(char updateFile)
     stgFreeTmp(lbm);
   }
   if (updateFile) {
-    lbm = grabLbm(508, 0, 0);
+    lbm = grabLbm(STASH_HOURGLS4_LBM, 0, 0);
   }
   for (i = 0; i < 12; i++) {
     if (updateFile) {
@@ -181,25 +181,25 @@ void init_assets(char updateFile)
     stgFreeTmp(lbm);
   }
   if (updateFile) {
-    lbm = grabLbmTR(80);
-    BLD_NORMAL[1][1] = stshStoreFile(stshRleCut(PIXELS(lbm), 40, 173, 50, 179));
-    BLD_NORMAL[2][1] = stshStoreFile(stshRleCut(PIXELS(lbm), 140, 108, 150, 114));
-    BLD_NORMAL[3][1] = stshStoreFile(stshRleCut(PIXELS(lbm), 240, 43, 252, 49));
-    BLD_RUIN[1][1] = stshStoreFile(stshRleCut(PIXELS(lbm), 40, 108, 50, 114));
-    BLD_RUIN[2][1] = stshStoreFile(stshRleCut(PIXELS(lbm), 140, 173, 150, 179));
-    BLD_RUIN[3][1] = stshStoreFile(stshRleCut(PIXELS(lbm), 240, 108, 252, 114));
+    lbm = grabLbmTR(STASH_FRMLND_LBM);
+    BLD_NORMAL[BT_PLOT][1] = stshStoreFile(stshRleCut(PIXELS(lbm), 40, 173, 50, 179));
+    BLD_NORMAL[BT_FARM][1] = stshStoreFile(stshRleCut(PIXELS(lbm), 140, 108, 150, 114));
+    BLD_NORMAL[BT_PLANTATION][1] = stshStoreFile(stshRleCut(PIXELS(lbm), 240, 43, 252, 49));
+    BLD_RUIN[BT_PLOT][1] = stshStoreFile(stshRleCut(PIXELS(lbm), 40, 108, 50, 114));
+    BLD_RUIN[BT_FARM][1] = stshStoreFile(stshRleCut(PIXELS(lbm), 140, 173, 150, 179));
+    BLD_RUIN[BT_PLANTATION][1] = stshStoreFile(stshRleCut(PIXELS(lbm), 240, 108, 252, 114));
     stgFreeTmp(lbm);
   } else {
-    BLD_NORMAL[1][1] = stshAllocStub();
-    BLD_NORMAL[2][1] = stshAllocStub();
-    BLD_NORMAL[3][1] = stshAllocStub();
-    BLD_RUIN[1][1] = stshAllocStub();
-    BLD_RUIN[2][1] = stshAllocStub();
-    BLD_RUIN[3][1] = stshAllocStub();
+    BLD_NORMAL[BT_PLOT][1] = stshAllocStub();
+    BLD_NORMAL[BT_FARM][1] = stshAllocStub();
+    BLD_NORMAL[BT_PLANTATION][1] = stshAllocStub();
+    BLD_RUIN[BT_PLOT][1] = stshAllocStub();
+    BLD_RUIN[BT_FARM][1] = stshAllocStub();
+    BLD_RUIN[BT_PLANTATION][1] = stshAllocStub();
   }
-  row = 4;
+  row = BT_GUEST_HOUSE;
   if (updateFile) {
-    lbm = grabLbmTR(387);
+    lbm = grabLbmTR(STASH_GENINN01_LBM);
     BLD_NORMAL[row][0] = stshStoreFile(stshRleCutHotspot(PIXELS(lbm), 9, 130, 97, 194, 11, -5));
     BLD_NORMAL[row][1] = stshStoreFile(stshRleCutHotspot(PIXELS(lbm), 100, 130, 199, 194, 11, -5));
     BLD_NORMAL[row][2] = stshStoreFile(stshRleCutHotspot(PIXELS(lbm), 204, 130, 292, 194, 11, -5));
@@ -210,7 +210,7 @@ void init_assets(char updateFile)
     BLD_NORMAL[row + 2][1] = stshStoreFile(stshRleCutHotspot(PIXELS(lbm), 108, 0, 191, 64, 11, -5));
     BLD_NORMAL[row + 2][2] = stshStoreFile(stshRleCutHotspot(PIXELS(lbm), 204, 0, 292, 64, 11, -5));
     stgFreeTmp(lbm);
-    lbm = grabLbmTR(485);
+    lbm = grabLbmTR(STASH_GENINN02_LBM);
     BLD_RUIN[row][0] = stshStoreFile(stshRleCutHotspot(PIXELS(lbm), 9, 130, 97, 194, 11, -5));
     BLD_RUIN[row][1] = stshStoreFile(stshRleCutHotspot(PIXELS(lbm), 100, 130, 199, 194, 11, -5));
     BLD_RUIN[row][2] = stshStoreFile(stshRleCutHotspot(PIXELS(lbm), 204, 130, 292, 194, 11, -5));
@@ -224,9 +224,9 @@ void init_assets(char updateFile)
   } else {
     stshStubifyBld(row);
   }
-  row = 7;
+  row = BT_MAGICIANS_ROOM;
   if (updateFile) {
-    lbm = grabLbmTR(392);
+    lbm = grabLbmTR(STASH_MAGRES01_LBM);
     BLD_NORMAL[row][0] = stshStoreFile(stshRleCutHotspot(PIXELS(lbm), 0, 130, 99, 194, 26, -1));
     BLD_NORMAL[row][1] = stshStoreFile(stshRleCutHotspot(PIXELS(lbm), 100, 130, 199, 194, 26, -1));
     BLD_NORMAL[row][2] = stshStoreFile(stshRleCutHotspot(PIXELS(lbm), 200, 130, 299, 194, 26, -1));
@@ -237,7 +237,7 @@ void init_assets(char updateFile)
     BLD_NORMAL[row + 2][1] = stshStoreFile(stshRleCutHotspot(PIXELS(lbm), 100, 0, 199, 64, 26, 7));
     BLD_NORMAL[row + 2][2] = stshStoreFile(stshRleCutHotspot(PIXELS(lbm), 200, 0, 299, 64, 26, 7));
     stgFreeTmp(lbm);
-    lbm = grabLbmTR(393);
+    lbm = grabLbmTR(STASH_MAGRES02_LBM);
     BLD_RUIN[row][0] = stshStoreFile(stshRleCutHotspot(PIXELS(lbm), 0, 130, 99, 194, 26, -1));
     BLD_RUIN[row][1] = stshStoreFile(stshRleCutHotspot(PIXELS(lbm), 100, 130, 199, 194, 26, -1));
     BLD_RUIN[row][2] = stshStoreFile(stshRleCutHotspot(PIXELS(lbm), 200, 130, 299, 194, 26, -1));
@@ -251,9 +251,9 @@ void init_assets(char updateFile)
   } else {
     stshStubifyBld(row);
   }
-  row = 10;
+  row = BT_SHRINE;
   if (updateFile) {
-    lbm = grabLbmTR(56);
+    lbm = grabLbmTR(STASH_CLETEM01_LBM);
     BLD_NORMAL[row][0] = stshStoreFile(stshRleCutHotspot(PIXELS(lbm), 6, 151, 91, 180, 0, -25));
     BLD_NORMAL[row][1] = stshStoreFile(stshRleCutHotspot(PIXELS(lbm), 110, 151, 185, 180, 0, -25));
     BLD_NORMAL[row][2] = stshStoreFile(stshRleCutHotspot(PIXELS(lbm), 216, 151, 299, 180, 0, -25));
@@ -264,7 +264,7 @@ void init_assets(char updateFile)
     BLD_NORMAL[row + 2][1] = stshStoreFile(stshRleCutHotspot(PIXELS(lbm), 110, 6, 185, 59, 0, -1));
     BLD_NORMAL[row + 2][2] = stshStoreFile(stshRleCutHotspot(PIXELS(lbm), 216, 6, 299, 59, 0, -1));
     stgFreeTmp(lbm);
-    lbm = grabLbmTR(444);
+    lbm = grabLbmTR(STASH_CLETEM02_LBM);
     BLD_RUIN[row][0] = stshStoreFile(stshRleCutHotspot(PIXELS(lbm), 6, 151, 91, 180, 0, -25));
     BLD_RUIN[row][1] = stshStoreFile(stshRleCutHotspot(PIXELS(lbm), 110, 151, 185, 180, 0, -25));
     BLD_RUIN[row][2] = stshStoreFile(stshRleCutHotspot(PIXELS(lbm), 216, 151, 299, 180, 0, -25));
@@ -278,9 +278,9 @@ void init_assets(char updateFile)
   } else {
     stshStubifyBld(row);
   }
-  row = 13;
+  row = BT_THIEVES_DEN;
   if (updateFile) {
-    lbm = grabLbmTR(447);
+    lbm = grabLbmTR(STASH_THFGLD01_LBM);
     BLD_NORMAL[row][0] = stshStoreFile(stshRleCutHotspot(PIXELS(lbm), 2, 130, 89, 180, 0, -3));
     BLD_NORMAL[row][1] = stshStoreFile(stshRleCutHotspot(PIXELS(lbm), 108, 130, 191, 180, 0, -3));
     BLD_NORMAL[row][2] = stshStoreFile(stshRleCutHotspot(PIXELS(lbm), 212, 130, 298, 180, 0, -3));
@@ -291,7 +291,7 @@ void init_assets(char updateFile)
     BLD_NORMAL[row + 2][1] = stshStoreFile(stshRleCutHotspot(PIXELS(lbm), 108, 9, 191, 59, 0, -3));
     BLD_NORMAL[row + 2][2] = stshStoreFile(stshRleCutHotspot(PIXELS(lbm), 212, 9, 298, 59, 0, -3));
     stgFreeTmp(lbm);
-    lbm = grabLbmTR(448);
+    lbm = grabLbmTR(STASH_THFGLD02_LBM);
     BLD_RUIN[row][0] = stshStoreFile(stshRleCutHotspot(PIXELS(lbm), 2, 130, 89, 180, 0, -3));
     BLD_RUIN[row][1] = stshStoreFile(stshRleCutHotspot(PIXELS(lbm), 108, 130, 191, 180, 0, -3));
     BLD_RUIN[row][2] = stshStoreFile(stshRleCutHotspot(PIXELS(lbm), 212, 130, 298, 180, 0, -3));
@@ -305,17 +305,17 @@ void init_assets(char updateFile)
   } else {
     stshStubifyBld(row);
   }
-  row = 16;
+  row = BT_GUARD_HOUSE_1;
   if (updateFile) {
-    grabBldLbm(115, 116, row);
+    grabBldLbm(STASH_ARCH1_LBM, STASH_ARCH2_LBM, row);
   } else {
     stshStubifyBld(row);
   }
-  row = 19;
+  row = BT_ELF_HOUSE;
   if (updateFile) {
-    grabBldLbm(423, 446, row);
+    grabBldLbm(STASH_ELFRES01_LBM, STASH_ELFRES02_LBM, row);
     row += 3;
-    grabBldLbm(312, 313, row);
+    grabBldLbm(STASH_FIGRES01_LBM, STASH_FIGRES02_LBM, row);
     row += 3;
   } else {
     stshStubifyBld(row);
@@ -323,14 +323,14 @@ void init_assets(char updateFile)
     stshStubifyBld(row);
     row += 3;
   }
-  row = 25;
+  row = BT_MAGE_SCHOOL;
   if (updateFile) {
-    lbm = grabLbmTR(459);
+    lbm = grabLbmTR(STASH_MAGUNV01_LBM);
     BLD_NORMAL[row][1] = stshStoreFile(stshRleCutHotspot(PIXELS(lbm), 9, 68, 92, 182, -4, 56));
     BLD_NORMAL[row + 1][1] = stshStoreFile(stshRleCutHotspot(PIXELS(lbm), 108, 68, 191, 182, -3, 56));
     BLD_NORMAL[row + 2][1] = stshStoreFile(stshRleCutHotspot(PIXELS(lbm), 208, 68, 291, 182, -1, 56));
     stgFreeTmp(lbm);
-    lbm = grabLbmTR(460);
+    lbm = grabLbmTR(STASH_MAGUNV02_LBM);
     BLD_RUIN[row][1] = stshStoreFile(stshRleCutHotspot(PIXELS(lbm), 9, 68, 92, 182, -4, 56));
     BLD_RUIN[row + 1][1] = stshStoreFile(stshRleCutHotspot(PIXELS(lbm), 108, 68, 191, 182, -3, 56));
     BLD_RUIN[row + 2][1] = stshStoreFile(stshRleCutHotspot(PIXELS(lbm), 208, 68, 291, 182, -1, 56));
@@ -344,9 +344,9 @@ void init_assets(char updateFile)
     BLD_RUIN[row + 2][1] = stshAllocStub();
   }
   bldGfxSpread3Rows(row);
-  row = 28;
+  row = BT_SMALL_TOWER_1;
   if (updateFile) {
-    lbm = grabLbmTR(172);
+    lbm = grabLbmTR(STASH_GENTOW01_LBM);
   }
   for (i = 0; i < 3; i++) {
     if (updateFile) {
@@ -362,7 +362,7 @@ void init_assets(char updateFile)
     stgFreeTmp(lbm);
   }
   if (updateFile) {
-    lbm = grabLbmTR(175);
+    lbm = grabLbmTR(STASH_GENTOW02_LBM);
   }
   for (i = 0; i < 3; i++) {
     if (updateFile) {
@@ -377,14 +377,14 @@ void init_assets(char updateFile)
   if (updateFile) {
     stgFreeTmp(lbm);
   }
-  row = 31;
+  row = BT_STORAGE_SHED;
   if (updateFile) {
-    lbm = grabLbmTR(174);
+    lbm = grabLbmTR(STASH_GENGRA01_LBM);
     BLD_NORMAL[row][1] = stshStoreFile(stshRleCutHotspot(PIXELS(lbm), 100, 130, 199, 194, 26, -4));
     BLD_NORMAL[row + 1][1] = stshStoreFile(stshRleCutHotspot(PIXELS(lbm), 100, 65, 199, 129, 26, -4));
     BLD_NORMAL[row + 2][1] = stshStoreFile(stshRleCutHotspot(PIXELS(lbm), 100, 0, 199, 64, 26, -4));
     stgFreeTmp(lbm);
-    lbm = grabLbmTR(176);
+    lbm = grabLbmTR(STASH_GENGRA02_LBM);
     BLD_RUIN[row][1] = stshStoreFile(stshRleCutHotspot(PIXELS(lbm), 100, 130, 199, 194, 26, -4));
     BLD_RUIN[row + 1][1] = stshStoreFile(stshRleCutHotspot(PIXELS(lbm), 100, 65, 199, 129, 26, -4));
     BLD_RUIN[row + 2][1] = stshStoreFile(stshRleCutHotspot(PIXELS(lbm), 100, 0, 199, 64, 26, -4));
@@ -398,27 +398,27 @@ void init_assets(char updateFile)
     BLD_RUIN[row + 2][1] = stshAllocStub();
   }
   bldGfxSpread3Rows(row);
-  row = 34;
+  row = BT_THIEVES_HUT;
   if (updateFile) {
-    grabBldLbm(449, 450, row);
+    grabBldLbm(STASH_THFRES01_LBM, STASH_THFRES02_LBM, row);
   } else {
     stshStubifyBld(row);
   }
-  row = 37;
+  row = BT_CLERICS_CHAMBER;
   if (updateFile) {
-    grabBldLbm(390, 391, row);
+    grabBldLbm(STASH_CLERES01_LBM, STASH_CLERES02_LBM, row);
   } else {
     stshStubifyBld(row);
   }
-  row = 40;
+  row = BT_HALFLING_LODGE;
   if (updateFile) {
-    grabBldLbm(389, 442, row);
+    grabBldLbm(STASH_HAFRES01_LBM, STASH_HAFRES02_LBM, row);
   } else {
     stshStubifyBld(row);
   }
-  row = 43;
+  row = BT_GUARD_HOUSE_2;
   if (updateFile) {
-    lbm = grabLbmTR(394);
+    lbm = grabLbmTR(STASH_FIGHAL01_LBM);
     BLD_NORMAL[row][0] = stshStoreFile(stshRleCutHotspot(PIXELS(lbm), 6, 151, 91, 180, -10, -26));
     BLD_NORMAL[row][1] = stshStoreFile(stshRleCutHotspot(PIXELS(lbm), 110, 151, 185, 180, -10, -26));
     BLD_NORMAL[row][2] = stshStoreFile(stshRleCutHotspot(PIXELS(lbm), 216, 151, 299, 180, -10, -26));
@@ -429,7 +429,7 @@ void init_assets(char updateFile)
     BLD_NORMAL[row + 2][1] = stshStoreFile(stshRleCutHotspot(PIXELS(lbm), 110, 6, 185, 59, -10, -4));
     BLD_NORMAL[row + 2][2] = stshStoreFile(stshRleCutHotspot(PIXELS(lbm), 216, 6, 299, 59, -10, -4));
     stgFreeTmp(lbm);
-    lbm = grabLbmTR(443);
+    lbm = grabLbmTR(STASH_FIGHAL02_LBM);
     BLD_RUIN[row][0] = stshStoreFile(stshRleCutHotspot(PIXELS(lbm), 6, 151, 91, 180, -10, -26));
     BLD_RUIN[row][1] = stshStoreFile(stshRleCutHotspot(PIXELS(lbm), 110, 151, 185, 180, -10, -26));
     BLD_RUIN[row][2] = stshStoreFile(stshRleCutHotspot(PIXELS(lbm), 216, 151, 299, 180, -10, -26));
@@ -443,9 +443,9 @@ void init_assets(char updateFile)
   } else {
     stshStubifyBld(row);
   }
-  row = 46;
+  row = BT_MARKETPLACE_1;
   if (updateFile) {
-    lbm = grabLbmTR(173);
+    lbm = grabLbmTR(STASH_GENMKT01_LBM);
     BLD_NORMAL[row][1] = stshStoreFile(stshRleCutHotspot(PIXELS(lbm), 0, 130, 99, 194, 26, 0));
     BLD_NORMAL[row + 1][1] = stshStoreFile(stshRleCutHotspot(PIXELS(lbm), 100, 130, 199, 194, 26, 0));
     BLD_NORMAL[row + 2][1] = stshStoreFile(stshRleCutHotspot(PIXELS(lbm), 200, 130, 299, 194, 26, 0));
@@ -463,22 +463,22 @@ void init_assets(char updateFile)
   }
   bldGfxSpread3Rows(row);
   bldGfxSpread3Rows(row + 3);
-  row = 52;
+  row = BT_DWARVEN_HOME;
   if (updateFile) {
-    grabBldLbm(314, 315, row);
-    grabBldLbm(316, 317, row + 3);
+    grabBldLbm(STASH_DWFRES01_LBM, STASH_DWFRES02_LBM, row);
+    grabBldLbm(STASH_DWFFRG01_LBM, STASH_DWFFRG02_LBM, row + 3);
   } else {
     stshStubifyBld(row);
     stshStubifyBld(row + 3);
   }
-  row = 58;
+  row = BT_SOCIAL_CLUB;
   if (updateFile) {
-    lbm = grabLbmTR(320);
+    lbm = grabLbmTR(STASH_HAFHAL01_LBM);
     BLD_NORMAL[row][1] = stshStoreFile(stshRleCutHotspot(PIXELS(lbm), 58, 141, 134, 199, -4, 0));
     BLD_NORMAL[row + 1][1] = stshStoreFile(stshRleCutHotspot(PIXELS(lbm), 58, 84, 134, 142, -4, 0));
     BLD_NORMAL[row + 2][1] = stshStoreFile(stshRleCutHotspot(PIXELS(lbm), 58, 25, 134, 83, -4, 0));
     stgFreeTmp(lbm);
-    lbm = grabLbmTR(321);
+    lbm = grabLbmTR(STASH_HAFHAL02_LBM);
     BLD_RUIN[row][1] = stshStoreFile(stshRleCutHotspot(PIXELS(lbm), 58, 141, 134, 199, -4, 0));
     BLD_RUIN[row + 1][1] = stshStoreFile(stshRleCutHotspot(PIXELS(lbm), 58, 84, 134, 142, -4, 0));
     BLD_RUIN[row + 2][1] = stshStoreFile(stshRleCutHotspot(PIXELS(lbm), 58, 25, 134, 83, -4, 0));
@@ -492,168 +492,168 @@ void init_assets(char updateFile)
     BLD_RUIN[row + 2][1] = stshAllocStub();
   }
   bldGfxSpread3Rows(row);
-  row = 61;
+  row = BT_TREE_1;
   if (updateFile) {
-    lbm = grabLbmTR(500);
+    lbm = grabLbmTR(STASH_TREE01_LBM);
   }
   for (blk = 0; blk < 4; blk++) {
     if (updateFile) {
-      BLD_NORMAL[61 + blk * 6][0] = stshStoreFile(stshRleCutHotspot(PIXELS(lbm), blk * 48 + 3, 0,
+      BLD_NORMAL[BT_TREE_1 + blk * 6][0] = stshStoreFile(stshRleCutHotspot(PIXELS(lbm), blk * 48 + 3, 0,
                                                                blk * 48 + 50, 54, 0, 1));
-      BLD_NORMAL[61 + blk * 6][1] = stshStoreFile(stshRleCutHotspot(PIXELS(lbm), blk * 48 + 3, 62,
+      BLD_NORMAL[BT_TREE_1 + blk * 6][1] = stshStoreFile(stshRleCutHotspot(PIXELS(lbm), blk * 48 + 3, 62,
                                                                blk * 48 + 50, 116, 0, 1));
-      BLD_NORMAL[61 + blk * 6][2] = stshStoreFile(stshRleCutHotspot(PIXELS(lbm), blk * 48 + 3, 62,
+      BLD_NORMAL[BT_TREE_1 + blk * 6][2] = stshStoreFile(stshRleCutHotspot(PIXELS(lbm), blk * 48 + 3, 62,
                                                                blk * 48 + 50, 116, 0, 1));
     } else {
-      BLD_NORMAL[61 + blk * 6][0] = stshAllocStub();
-      BLD_NORMAL[61 + blk * 6][1] = stshAllocStub();
-      BLD_NORMAL[61 + blk * 6][2] = stshAllocStub();
+      BLD_NORMAL[BT_TREE_1 + blk * 6][0] = stshAllocStub();
+      BLD_NORMAL[BT_TREE_1 + blk * 6][1] = stshAllocStub();
+      BLD_NORMAL[BT_TREE_1 + blk * 6][2] = stshAllocStub();
     }
   }
   if (updateFile) {
     stgFreeTmp(lbm);
   }
   if (updateFile) {
-    lbm = grabLbmTR(501);
+    lbm = grabLbmTR(STASH_TREE02_LBM);
   }
   for (blk = 0; blk < 4; blk++) {
     if (updateFile) {
-      BLD_NORMAL[62 + blk * 6][0] = stshStoreFile(stshRleCutHotspot(PIXELS(lbm), blk * 48 + 3, 0,
+      BLD_NORMAL[BT_TREE_2 + blk * 6][0] = stshStoreFile(stshRleCutHotspot(PIXELS(lbm), blk * 48 + 3, 0,
                                                                blk * 48 + 50, 54, 0, 1));
-      BLD_NORMAL[62 + blk * 6][1] = stshStoreFile(stshRleCutHotspot(PIXELS(lbm), blk * 48 + 3, 62,
+      BLD_NORMAL[BT_TREE_2 + blk * 6][1] = stshStoreFile(stshRleCutHotspot(PIXELS(lbm), blk * 48 + 3, 62,
                                                                blk * 48 + 50, 116, 0, 1));
-      BLD_NORMAL[62 + blk * 6][2] = stshStoreFile(stshRleCutHotspot(PIXELS(lbm), blk * 48 + 3, 62,
+      BLD_NORMAL[BT_TREE_2 + blk * 6][2] = stshStoreFile(stshRleCutHotspot(PIXELS(lbm), blk * 48 + 3, 62,
                                                                blk * 48 + 50, 116, 0, 1));
     } else {
-      BLD_NORMAL[62 + blk * 6][0] = stshAllocStub();
-      BLD_NORMAL[62 + blk * 6][1] = stshAllocStub();
-      BLD_NORMAL[62 + blk * 6][2] = stshAllocStub();
+      BLD_NORMAL[BT_TREE_2 + blk * 6][0] = stshAllocStub();
+      BLD_NORMAL[BT_TREE_2 + blk * 6][1] = stshAllocStub();
+      BLD_NORMAL[BT_TREE_2 + blk * 6][2] = stshAllocStub();
     }
   }
   if (updateFile) {
     stgFreeTmp(lbm);
   }
   if (updateFile) {
-    lbm = grabLbmTR(502);
+    lbm = grabLbmTR(STASH_TREE03_LBM);
   }
   for (blk = 0; blk < 4; blk++) {
     if (updateFile) {
-      BLD_NORMAL[63 + blk * 6][0] = stshStoreFile(stshRleCutHotspot(PIXELS(lbm), blk * 48 + 3, 0,
+      BLD_NORMAL[BT_TREE_3 + blk * 6][0] = stshStoreFile(stshRleCutHotspot(PIXELS(lbm), blk * 48 + 3, 0,
                                                                blk * 48 + 50, 54, 0, 1));
-      BLD_NORMAL[63 + blk * 6][1] = stshStoreFile(stshRleCutHotspot(PIXELS(lbm), blk * 48 + 3, 62,
+      BLD_NORMAL[BT_TREE_3 + blk * 6][1] = stshStoreFile(stshRleCutHotspot(PIXELS(lbm), blk * 48 + 3, 62,
                                                                blk * 48 + 50, 116, 0, 1));
-      BLD_NORMAL[63 + blk * 6][2] = stshStoreFile(stshRleCutHotspot(PIXELS(lbm), blk * 48 + 3, 62,
+      BLD_NORMAL[BT_TREE_3 + blk * 6][2] = stshStoreFile(stshRleCutHotspot(PIXELS(lbm), blk * 48 + 3, 62,
                                                                blk * 48 + 50, 116, 0, 1));
     } else {
-      BLD_NORMAL[63 + blk * 6][0] = stshAllocStub();
-      BLD_NORMAL[63 + blk * 6][1] = stshAllocStub();
-      BLD_NORMAL[63 + blk * 6][2] = stshAllocStub();
+      BLD_NORMAL[BT_TREE_3 + blk * 6][0] = stshAllocStub();
+      BLD_NORMAL[BT_TREE_3 + blk * 6][1] = stshAllocStub();
+      BLD_NORMAL[BT_TREE_3 + blk * 6][2] = stshAllocStub();
     }
   }
   if (updateFile) {
     stgFreeTmp(lbm);
   }
   if (updateFile) {
-    lbm = grabLbmTR(503);
+    lbm = grabLbmTR(STASH_TREE04_LBM);
   }
   for (blk = 0; blk < 4; blk++) {
     if (updateFile) {
-      BLD_NORMAL[64 + blk * 6][0] = stshStoreFile(stshRleCutHotspot(PIXELS(lbm), blk * 48 + 3, 0,
+      BLD_NORMAL[BT_TREE_4 + blk * 6][0] = stshStoreFile(stshRleCutHotspot(PIXELS(lbm), blk * 48 + 3, 0,
                                                                blk * 48 + 50, 54, 0, 1));
-      BLD_NORMAL[64 + blk * 6][1] = stshStoreFile(stshRleCutHotspot(PIXELS(lbm), blk * 48 + 3, 62,
+      BLD_NORMAL[BT_TREE_4 + blk * 6][1] = stshStoreFile(stshRleCutHotspot(PIXELS(lbm), blk * 48 + 3, 62,
                                                                blk * 48 + 50, 116, 0, 1));
-      BLD_NORMAL[64 + blk * 6][2] = stshStoreFile(stshRleCutHotspot(PIXELS(lbm), blk * 48 + 3, 62,
+      BLD_NORMAL[BT_TREE_4 + blk * 6][2] = stshStoreFile(stshRleCutHotspot(PIXELS(lbm), blk * 48 + 3, 62,
                                                                blk * 48 + 50, 116, 0, 1));
     } else {
-      BLD_NORMAL[64 + blk * 6][0] = stshAllocStub();
-      BLD_NORMAL[64 + blk * 6][1] = stshAllocStub();
-      BLD_NORMAL[64 + blk * 6][2] = stshAllocStub();
+      BLD_NORMAL[BT_TREE_4 + blk * 6][0] = stshAllocStub();
+      BLD_NORMAL[BT_TREE_4 + blk * 6][1] = stshAllocStub();
+      BLD_NORMAL[BT_TREE_4 + blk * 6][2] = stshAllocStub();
     }
   }
   if (updateFile) {
     stgFreeTmp(lbm);
   }
   if (updateFile) {
-    lbm = grabLbmTR(504);
+    lbm = grabLbmTR(STASH_TREE05_LBM);
   }
   for (blk = 0; blk < 4; blk++) {
     if (updateFile) {
-      BLD_NORMAL[65 + blk * 6][0] = stshStoreFile(stshRleCutHotspot(PIXELS(lbm), blk * 48 + 3, 0,
+      BLD_NORMAL[BT_TREE_5 + blk * 6][0] = stshStoreFile(stshRleCutHotspot(PIXELS(lbm), blk * 48 + 3, 0,
                                                                blk * 48 + 50, 54, 0, 1));
-      BLD_NORMAL[65 + blk * 6][1] = stshStoreFile(stshRleCutHotspot(PIXELS(lbm), blk * 48 + 3, 62,
+      BLD_NORMAL[BT_TREE_5 + blk * 6][1] = stshStoreFile(stshRleCutHotspot(PIXELS(lbm), blk * 48 + 3, 62,
                                                                blk * 48 + 50, 116, 0, 1));
-      BLD_NORMAL[65 + blk * 6][2] = stshStoreFile(stshRleCutHotspot(PIXELS(lbm), blk * 48 + 3, 62,
+      BLD_NORMAL[BT_TREE_5 + blk * 6][2] = stshStoreFile(stshRleCutHotspot(PIXELS(lbm), blk * 48 + 3, 62,
                                                                blk * 48 + 50, 116, 0, 1));
     } else {
-      BLD_NORMAL[65 + blk * 6][0] = stshAllocStub();
-      BLD_NORMAL[65 + blk * 6][1] = stshAllocStub();
-      BLD_NORMAL[65 + blk * 6][2] = stshAllocStub();
+      BLD_NORMAL[BT_TREE_5 + blk * 6][0] = stshAllocStub();
+      BLD_NORMAL[BT_TREE_5 + blk * 6][1] = stshAllocStub();
+      BLD_NORMAL[BT_TREE_5 + blk * 6][2] = stshAllocStub();
     }
   }
   if (updateFile) {
     stgFreeTmp(lbm);
   }
   if (updateFile) {
-    lbm = grabLbmTR(505);
+    lbm = grabLbmTR(STASH_TREE06_LBM);
   }
   for (blk = 0; blk < 4; blk++) {
     if (updateFile) {
-      BLD_NORMAL[66 + blk * 6][0] = stshStoreFile(stshRleCutHotspot(PIXELS(lbm), blk * 48 + 3, 0,
+      BLD_NORMAL[BT_TREE_6 + blk * 6][0] = stshStoreFile(stshRleCutHotspot(PIXELS(lbm), blk * 48 + 3, 0,
                                                                blk * 48 + 50, 54, 0, 1));
-      BLD_NORMAL[66 + blk * 6][1] = stshStoreFile(stshRleCutHotspot(PIXELS(lbm), blk * 48 + 3, 62,
+      BLD_NORMAL[BT_TREE_6 + blk * 6][1] = stshStoreFile(stshRleCutHotspot(PIXELS(lbm), blk * 48 + 3, 62,
                                                                blk * 48 + 50, 116, 0, 1));
-      BLD_NORMAL[66 + blk * 6][2] = stshStoreFile(stshRleCutHotspot(PIXELS(lbm), blk * 48 + 3, 62,
+      BLD_NORMAL[BT_TREE_6 + blk * 6][2] = stshStoreFile(stshRleCutHotspot(PIXELS(lbm), blk * 48 + 3, 62,
                                                                blk * 48 + 50, 116, 0, 1));
     } else {
-      BLD_NORMAL[66 + blk * 6][0] = stshAllocStub();
-      BLD_NORMAL[66 + blk * 6][1] = stshAllocStub();
-      BLD_NORMAL[66 + blk * 6][2] = stshAllocStub();
+      BLD_NORMAL[BT_TREE_6 + blk * 6][0] = stshAllocStub();
+      BLD_NORMAL[BT_TREE_6 + blk * 6][1] = stshAllocStub();
+      BLD_NORMAL[BT_TREE_6 + blk * 6][2] = stshAllocStub();
     }
   }
   if (updateFile) {
     stgFreeTmp(lbm);
   }
   for (i = 0; i < 18; i++) {
-    bldGfxCopyRow(i + 67, i + 85);
+    bldGfxCopyRow(i + BT_TREE_7, i + BT_ELF_TREE_1);
   }
   if (updateFile) {
-    lbm = grabLbmTR(11);
+    lbm = grabLbmTR(STASH_ROCK01_LBM);
   }
   for (blk = 0; blk < 3; blk++) {
     for (i = 0; i < 3; i++) {
       if (updateFile) {
-        BLD_NORMAL[blk * 3 + i + 103][0] =
+        BLD_NORMAL[blk * 3 + i + BT_ROCK_1][0] =
             stshStoreFile(stshRleCutHotspot(PIXELS(lbm), i * 100, blk * 65, i * 100 + 99,
                                        blk * 65 + 64, 30, -4));
       } else {
-        BLD_NORMAL[blk * 3 + i + 103][0] = stshAllocStub();
+        BLD_NORMAL[blk * 3 + i + BT_ROCK_1][0] = stshAllocStub();
       }
-      BLD_NORMAL[blk * 3 + i + 103][1] = BLD_NORMAL[blk * 3 + i + 103][0];
-      BLD_NORMAL[blk * 3 + i + 103][2] = BLD_NORMAL[blk * 3 + i + 103][0];
+      BLD_NORMAL[blk * 3 + i + BT_ROCK_1][1] = BLD_NORMAL[blk * 3 + i + BT_ROCK_1][0];
+      BLD_NORMAL[blk * 3 + i + BT_ROCK_1][2] = BLD_NORMAL[blk * 3 + i + BT_ROCK_1][0];
     }
   }
   if (updateFile) {
     stgFreeTmp(lbm);
-    lbm = grabLbmTR(52);
+    lbm = grabLbmTR(STASH_MINE01_LBM);
   }
   if (updateFile) {
-    BLD_NORMAL[112][1] = stshStoreFile(stshRleCutHotspot(PIXELS(lbm), 167, 12, 206, 32, -4, -37));
+    BLD_NORMAL[BT_IRON_MINE][1] = stshStoreFile(stshRleCutHotspot(PIXELS(lbm), 167, 12, 206, 32, -4, -37));
   } else {
-    BLD_NORMAL[112][1] = stshAllocStub();
+    BLD_NORMAL[BT_IRON_MINE][1] = stshAllocStub();
   }
-  bldGfxSpreadRow(112);
+  bldGfxSpreadRow(BT_IRON_MINE);
   if (updateFile) {
-    BLD_NORMAL[113][1] = stshStoreFile(stshRleCutHotspot(PIXELS(lbm), 167, 45, 206, 65, -4, -37));
+    BLD_NORMAL[BT_GOLD_MINE][1] = stshStoreFile(stshRleCutHotspot(PIXELS(lbm), 167, 45, 206, 65, -4, -37));
   } else {
-    BLD_NORMAL[113][1] = stshAllocStub();
+    BLD_NORMAL[BT_GOLD_MINE][1] = stshAllocStub();
   }
-  bldGfxSpreadRow(113);
+  bldGfxSpreadRow(BT_GOLD_MINE);
   if (updateFile) {
-    BLD_NORMAL[114][1] = stshStoreFile(stshRleCutHotspot(PIXELS(lbm), 167, 78, 206, 98, -4, -37));
+    BLD_NORMAL[BT_GEM_MINE][1] = stshStoreFile(stshRleCutHotspot(PIXELS(lbm), 167, 78, 206, 98, -4, -37));
   } else {
-    BLD_NORMAL[114][1] = stshAllocStub();
+    BLD_NORMAL[BT_GEM_MINE][1] = stshAllocStub();
   }
-  bldGfxSpreadRow(114);
+  bldGfxSpreadRow(BT_GEM_MINE);
   if (updateFile) {
     for (i = 0; i < 6; i++) {
       ANIM_SEQ(1)[i] = stshStoreFile(stshRleCutHotspot(PIXELS(lbm), 13, i * 33 + 20, 16, i * 33 + 32,
@@ -672,20 +672,20 @@ void init_assets(char updateFile)
     ANIM_SEQ(1)[6] = stshAllocStub();
     ANIM_SEQ(2)[6] = stshAllocStub();
   }
-  BLD_FLAGS[113][0] = 2;
-  BLD_FLAGS[113][1] = 2;
-  BLD_FLAGS[113][2] = 2;
-  BLD_FLAGS[114][0] = 3;
-  BLD_FLAGS[114][1] = 3;
-  BLD_FLAGS[114][2] = 3;
-  row = 115;
+  BLD_FLAGS[BT_GOLD_MINE][0] = 2;
+  BLD_FLAGS[BT_GOLD_MINE][1] = 2;
+  BLD_FLAGS[BT_GOLD_MINE][2] = 2;
+  BLD_FLAGS[BT_GEM_MINE][0] = 3;
+  BLD_FLAGS[BT_GEM_MINE][1] = 3;
+  BLD_FLAGS[BT_GEM_MINE][2] = 3;
+  row = BT_FIGHTER_KEEP;
   if (updateFile) {
-    lbm = grabLbmTR(308);
+    lbm = grabLbmTR(STASH_BUILD_FIGCAS01_LBM);
     BLD_NORMAL[row][1] = stshStoreFile(stshRleCutHotspot(PIXELS(lbm), 2, 86, 85, 180, -2, 38));
     BLD_NORMAL[row + 1][1] = stshStoreFile(stshRleCutHotspot(PIXELS(lbm), 108, 86, 191, 180, -2, 38));
     BLD_NORMAL[row + 2][1] = stshStoreFile(stshRleCutHotspot(PIXELS(lbm), 208, 86, 298, 180, 0, 38));
     stgFreeTmp(lbm);
-    lbm = grabLbmTR(309);
+    lbm = grabLbmTR(STASH_BUILD_FIGCAS02_LBM);
     BLD_RUIN[row][1] = stshStoreFile(stshRleCutHotspot(PIXELS(lbm), 2, 86, 85, 180, -2, 38));
     BLD_RUIN[row + 1][1] = stshStoreFile(stshRleCutHotspot(PIXELS(lbm), 108, 86, 191, 180, -2, 38));
     BLD_RUIN[row + 2][1] = stshStoreFile(stshRleCutHotspot(PIXELS(lbm), 208, 86, 298, 180, 0, 38));
@@ -699,14 +699,14 @@ void init_assets(char updateFile)
     BLD_RUIN[row + 2][1] = stshAllocStub();
   }
   bldGfxSpread3Rows(row);
-  row = 118;
+  row = BT_THIEF_KEEP;
   if (updateFile) {
-    lbm = grabLbmTR(467);
+    lbm = grabLbmTR(STASH_MAGCAS01_LBM);
     BLD_NORMAL[row][1] = stshStoreFile(stshRleCutHotspot(PIXELS(lbm), 4, 74, 91, 180, -3, 50));
     BLD_NORMAL[row + 1][1] = stshStoreFile(stshRleCutHotspot(PIXELS(lbm), 110, 74, 195, 180, -3, 50));
     BLD_NORMAL[row + 2][1] = stshStoreFile(stshRleCutHotspot(PIXELS(lbm), 204, 74, 299, 180, 3, 50));
     stgFreeTmp(lbm);
-    lbm = grabLbmTR(468);
+    lbm = grabLbmTR(STASH_MAGCAS02_LBM);
     BLD_RUIN[row][1] = stshStoreFile(stshRleCutHotspot(PIXELS(lbm), 4, 74, 91, 180, -3, 50));
     BLD_RUIN[row + 1][1] = stshStoreFile(stshRleCutHotspot(PIXELS(lbm), 110, 74, 195, 180, -3, 50));
     BLD_RUIN[row + 2][1] = stshStoreFile(stshRleCutHotspot(PIXELS(lbm), 204, 74, 299, 180, 3, 50));
@@ -720,17 +720,17 @@ void init_assets(char updateFile)
     BLD_RUIN[row + 2][1] = stshAllocStub();
   }
   bldGfxSpread3Rows(row);
-  bldGfxCopy3Rows(118, 121);
-  bldGfxCopy3Rows(115, 124);
-  bldGfxCopy3Rows(118, 127);
-  row = 130;
+  bldGfxCopy3Rows(BT_THIEF_KEEP, BT_MAGE_KEEP);
+  bldGfxCopy3Rows(BT_FIGHTER_KEEP, BT_CLERIC_KEEP);
+  bldGfxCopy3Rows(BT_THIEF_KEEP, BT_ELF_KEEP);
+  row = BT_MINDARKS_KEEP;
   if (updateFile) {
-    lbm = grabLbmTR(513);
+    lbm = grabLbmTR(STASH_EVLCAS01_LBM);
     BLD_NORMAL[row][0] = stshStoreFile(stshRleCutHotspot(PIXELS(lbm), 2, 70, 86, 180, 0, 52));
     BLD_NORMAL[row][1] = stshStoreFile(stshRleCutHotspot(PIXELS(lbm), 108, 70, 191, 180, 0, 52));
     BLD_NORMAL[row][2] = stshStoreFile(stshRleCutHotspot(PIXELS(lbm), 215, 70, 298, 180, 0, 52));
     stgFreeTmp(lbm);
-    lbm = grabLbmTR(514);
+    lbm = grabLbmTR(STASH_EVLCAS02_LBM);
     BLD_RUIN[row][0] = stshStoreFile(stshRleCutHotspot(PIXELS(lbm), 2, 70, 86, 180, 0, 52));
     BLD_RUIN[row][1] = stshStoreFile(stshRleCutHotspot(PIXELS(lbm), 108, 70, 191, 180, 0, 52));
     BLD_RUIN[row][2] = stshStoreFile(stshRleCutHotspot(PIXELS(lbm), 215, 70, 298, 180, 0, 52));
@@ -743,14 +743,14 @@ void init_assets(char updateFile)
     BLD_RUIN[row][1] = stshAllocStub();
     BLD_RUIN[row][2] = stshAllocStub();
   }
-  row = 131;
+  row = BT_KEEP_1;
   if (updateFile) {
-    lbm = grabLbmTR(517);
+    lbm = grabLbmTR(STASH_EVLCAS05_LBM);
     BLD_NORMAL[row][0] = stshStoreFile(stshRleCutHotspot(PIXELS(lbm), 2, 70, 86, 180, 0, 52));
     BLD_NORMAL[row][1] = stshStoreFile(stshRleCutHotspot(PIXELS(lbm), 108, 70, 191, 180, 0, 52));
     BLD_NORMAL[row][2] = stshStoreFile(stshRleCutHotspot(PIXELS(lbm), 215, 70, 298, 180, 0, 52));
     stgFreeTmp(lbm);
-    lbm = grabLbmTR(518);
+    lbm = grabLbmTR(STASH_EVLCAS06_LBM);
     BLD_RUIN[row][0] = stshStoreFile(stshRleCutHotspot(PIXELS(lbm), 2, 70, 86, 180, 0, 52));
     BLD_RUIN[row][1] = stshStoreFile(stshRleCutHotspot(PIXELS(lbm), 108, 70, 191, 180, 0, 52));
     BLD_RUIN[row][2] = stshStoreFile(stshRleCutHotspot(PIXELS(lbm), 215, 70, 298, 180, 0, 52));
@@ -763,12 +763,12 @@ void init_assets(char updateFile)
     BLD_RUIN[row][1] = stshAllocStub();
     BLD_RUIN[row][2] = stshAllocStub();
   }
-  row = 132;
+  row = BT_KEEP_2;
   if (updateFile) {
-    lbm = grabLbmTR(525);
+    lbm = grabLbmTR(STASH_EVLCAS13_LBM);
     BLD_NORMAL[row][1] = stshStoreFile(stshRleCutHotspot(PIXELS(lbm), 108, 70, 191, 180, 0, 52));
     stgFreeTmp(lbm);
-    lbm = grabLbmTR(526);
+    lbm = grabLbmTR(STASH_EVLCAS14_LBM);
     BLD_RUIN[row][1] = stshStoreFile(stshRleCutHotspot(PIXELS(lbm), 108, 70, 191, 180, 0, 52));
     stgFreeTmp(lbm);
   } else {
@@ -779,14 +779,14 @@ void init_assets(char updateFile)
   BLD_NORMAL[row][2] = BLD_NORMAL[row][1];
   BLD_RUIN[row][0] = BLD_RUIN[row][1];
   BLD_RUIN[row][2] = BLD_RUIN[row][1];
-  row = 133;
+  row = BT_KEEP_3;
   if (updateFile) {
-    lbm = grabLbmTR(515);
+    lbm = grabLbmTR(STASH_EVLCAS03_LBM);
     BLD_NORMAL[row][0] = stshStoreFile(stshRleCutHotspot(PIXELS(lbm), 2, 70, 86, 180, 0, 52));
     BLD_NORMAL[row][1] = stshStoreFile(stshRleCutHotspot(PIXELS(lbm), 108, 70, 191, 180, 0, 52));
     BLD_NORMAL[row][2] = stshStoreFile(stshRleCutHotspot(PIXELS(lbm), 215, 70, 298, 180, 0, 52));
     stgFreeTmp(lbm);
-    lbm = grabLbmTR(516);
+    lbm = grabLbmTR(STASH_EVLCAS04_LBM);
     BLD_RUIN[row][0] = stshStoreFile(stshRleCutHotspot(PIXELS(lbm), 2, 70, 86, 180, 0, 52));
     BLD_RUIN[row][1] = stshStoreFile(stshRleCutHotspot(PIXELS(lbm), 108, 70, 191, 180, 0, 52));
     BLD_RUIN[row][2] = stshStoreFile(stshRleCutHotspot(PIXELS(lbm), 215, 70, 298, 180, 0, 52));
@@ -799,12 +799,12 @@ void init_assets(char updateFile)
     BLD_RUIN[row][1] = stshAllocStub();
     BLD_RUIN[row][2] = stshAllocStub();
   }
-  row = 134;
+  row = BT_TOMB;
   if (updateFile) {
-    lbm = grabLbmTR(519);
+    lbm = grabLbmTR(STASH_EVLCAS07_LBM);
     BLD_NORMAL[row][1] = stshStoreFile(stshRleCutHotspot(PIXELS(lbm), 108, 70, 191, 180, 0, 52));
     stgFreeTmp(lbm);
-    lbm = grabLbmTR(520);
+    lbm = grabLbmTR(STASH_EVLCAS08_LBM);
     BLD_RUIN[row][1] = stshStoreFile(stshRleCutHotspot(PIXELS(lbm), 108, 70, 191, 180, 0, 52));
     stgFreeTmp(lbm);
   } else {
@@ -815,12 +815,12 @@ void init_assets(char updateFile)
   BLD_NORMAL[row][2] = BLD_NORMAL[row][1];
   BLD_RUIN[row][0] = BLD_RUIN[row][1];
   BLD_RUIN[row][2] = BLD_RUIN[row][1];
-  row = 135;
+  row = BT_GIANT_MOUND;
   if (updateFile) {
-    lbm = grabLbmTR(521);
+    lbm = grabLbmTR(STASH_EVLCAS09_LBM);
     BLD_NORMAL[row][1] = stshStoreFile(stshRleCutHotspot(PIXELS(lbm), 108, 70, 191, 180, 0, 52));
     stgFreeTmp(lbm);
-    lbm = grabLbmTR(522);
+    lbm = grabLbmTR(STASH_EVLCAS10_LBM);
     BLD_RUIN[row][1] = stshStoreFile(stshRleCutHotspot(PIXELS(lbm), 108, 70, 191, 180, 0, 52));
     stgFreeTmp(lbm);
   } else {
@@ -831,16 +831,16 @@ void init_assets(char updateFile)
   BLD_NORMAL[row][2] = BLD_NORMAL[row][1];
   BLD_RUIN[row][0] = BLD_RUIN[row][1];
   BLD_RUIN[row][2] = BLD_RUIN[row][1];
-  row = 136;
+  row = BT_DRAGONS_LAIR;
   if (updateFile) {
-    lbm = grabLbmTR(523);
+    lbm = grabLbmTR(STASH_EVLCAS11_LBM);
     for (i = 0; i < 5; i++) {
       ANIM_SEQ(0)[i] = stshStoreFile(stshRleCutHotspot(PIXELS(lbm), i * 34 + 80, 39, i * 34 + 104, 58,
                                                   -68, 22));
     }
     BLD_NORMAL[row][1] = stshStoreFile(stshRleCutHotspot(PIXELS(lbm), 82, 87, 222, 181, 22, 32));
     stgFreeTmp(lbm);
-    lbm = grabLbmTR(524);
+    lbm = grabLbmTR(STASH_EVLCAS12_LBM);
     BLD_RUIN[row][1] = stshStoreFile(stshRleCutHotspot(PIXELS(lbm), 82, 87, 222, 181, 22, 32));
     stgFreeTmp(lbm);
   } else {
@@ -856,18 +856,18 @@ void init_assets(char updateFile)
   BLD_FLAGS[row][2] = 1;
   row++;
   if (updateFile) {
-    lbm = grabLbmTR(156);
+    lbm = grabLbmTR(STASH_GENCAS01_LBM);
     BLD_NORMAL[row][1] = stshStoreFile(stshRleCutHotspot(PIXELS(lbm), 0, 101, 319, 199, 60, 26));
     BLD_NORMAL[row + 1][1] = stshStoreFile(stshRleCutHotspot(PIXELS(lbm), 0, 0, 319, 100, 60, 28));
     stgFreeTmp(lbm);
-    lbm = grabLbmTR(441);
+    lbm = grabLbmTR(STASH_GENCAS02_LBM);
     BLD_RUIN[row][1] = stshStoreFile(stshRleCutHotspot(PIXELS(lbm), 0, 101, 319, 199, 60, 26));
     BLD_RUIN[row + 1][1] = stshStoreFile(stshRleCutHotspot(PIXELS(lbm), 0, 0, 319, 100, 60, 28));
     stgFreeTmp(lbm);
-    lbm = grabLbmTR(157);
+    lbm = grabLbmTR(STASH_GENCAS03_LBM);
     BLD_NORMAL[row + 2][1] = stshStoreFile(stshRleCutHotspot(PIXELS(lbm), 0, 70, 319, 193, 60, 51));
     stgFreeTmp(lbm);
-    lbm = grabLbmTR(440);
+    lbm = grabLbmTR(STASH_GENCAS04_LBM);
     BLD_RUIN[row + 2][1] = stshStoreFile(stshRleCutHotspot(PIXELS(lbm), 0, 70, 319, 193, 60, 51));
     stgFreeTmp(lbm);
   } else {
@@ -879,15 +879,15 @@ void init_assets(char updateFile)
     BLD_RUIN[row + 2][1] = stshAllocStub();
   }
   bldGfxSpread3Rows(row);
-  bldGfxCopy3Rows(115, 140);
-  row = 143;
+  bldGfxCopy3Rows(BT_FIGHTER_KEEP, BT_DWARF_KEEP);
+  row = BT_HALFLING_KEEP;
   if (updateFile) {
-    lbm = grabLbmTR(318);
+    lbm = grabLbmTR(STASH_HAFCAS01_LBM);
     BLD_NORMAL[row][1] = stshStoreFile(stshRleCutHotspot(PIXELS(lbm), 8, 50, 110, 154, -4, 45));
     BLD_NORMAL[row + 1][1] = stshStoreFile(stshRleCutHotspot(PIXELS(lbm), 111, 50, 212, 154, -4, 45));
     BLD_NORMAL[row + 2][1] = stshStoreFile(stshRleCutHotspot(PIXELS(lbm), 213, 50, 313, 154, -4, 45));
     stgFreeTmp(lbm);
-    lbm = grabLbmTR(319);
+    lbm = grabLbmTR(STASH_HAFCAS02_LBM);
     BLD_RUIN[row][1] = stshStoreFile(stshRleCutHotspot(PIXELS(lbm), 8, 50, 110, 154, -4, 45));
     BLD_RUIN[row + 1][1] = stshStoreFile(stshRleCutHotspot(PIXELS(lbm), 111, 50, 212, 154, -4, 45));
     BLD_RUIN[row + 2][1] = stshStoreFile(stshRleCutHotspot(PIXELS(lbm), 213, 50, 313, 154, -4, 45));
@@ -901,9 +901,9 @@ void init_assets(char updateFile)
     BLD_RUIN[row + 2][1] = stshAllocStub();
   }
   bldGfxSpread3Rows(row);
-  row = 146;
+  row = BT_SWAMP_1;
   if (updateFile) {
-    lbm = grabLbm(17, 0, 0);
+    lbm = grabLbm(STASH_WATER1_LBM, 0, 0);
     grabRemap(lbm->aptr, 255, 0);
   }
   /* a 2x3 sheet of 135x65 cells, the top-left one empty */
@@ -922,10 +922,10 @@ void init_assets(char updateFile)
       }
     }
   }
-  row = 151;
+  row = BT_E_W_WALL;
   if (updateFile) {
     stgFreeTmp(lbm);
-    lbm = grabLbmTR(31);
+    lbm = grabLbmTR(STASH_WALL2_LBM);
   }
   if (updateFile) {
     BLD_NORMAL[row][0] = stshStoreFile(stshRleCut(PIXELS(lbm), 0, 18, 200, 33));
@@ -977,10 +977,10 @@ void init_assets(char updateFile)
   BLD_NORMAL[row + 2][1] = BLD_NORMAL[row][1];
   BLD_NORMAL[row + 2][2] = BLD_NORMAL[row][2];
   row += 3;
-  row = 160;
+  row = BT_E_W_BRIDGE;
   if (updateFile) {
     stgFreeTmp(lbm);
-    lbm = grabLbmTR(51);
+    lbm = grabLbmTR(STASH_BRIDGE_LBM);
     BLD_NORMAL[row][0] = stshStoreFile(stshRleCut(PIXELS(lbm), 131, 49, 219, 65));
     BLD_NORMAL[row][1] = stshStoreFile(stshRleCut(PIXELS(lbm), 131, 74, 179, 130));
     BLD_NORMAL[row][2] = stshStoreFile(stshRleCut(PIXELS(lbm), 131, 59, 179, 65));
@@ -994,9 +994,9 @@ void init_assets(char updateFile)
   BLD_NORMAL[row][0] = BLD_NORMAL[row - 1][0];
   BLD_NORMAL[row][1] = BLD_NORMAL[row - 1][1];
   BLD_NORMAL[row][2] = BLD_NORMAL[row - 1][2];
-  row = 162;
+  row = BT_E_W_GATE;
   if (updateFile) {
-    lbm = grabLbmTR(288);
+    lbm = grabLbmTR(STASH_GATE_LBM);
     BLD_NORMAL[row][0] = stshStoreFile(stshRleCut(PIXELS(lbm), 0, 51, 200, 65));
     BLD_NORMAL[row][1] = stshStoreFile(stshRleCut(PIXELS(lbm), 31, 74, 79, 130));
     BLD_NORMAL[row][2] = stshStoreFile(stshRleCut(PIXELS(lbm), 0, 51, 48, 57));
@@ -1029,12 +1029,12 @@ void init_assets(char updateFile)
   BLD_NORMAL[row + 5][2] = BLD_NORMAL[row + 3][2];
   row += 6;
   if (updateFile) {
-    lbm = grabLbmTR(462);
+    lbm = grabLbmTR(STASH_ELFGAR01_LBM);
     BLD_NORMAL[row][1] = stshStoreFile(stshRleCutHotspot(PIXELS(lbm), 13, 28, 96, 119, 0, 32));
     BLD_NORMAL[row + 1][1] = stshStoreFile(stshRleCutHotspot(PIXELS(lbm), 119, 28, 202, 119, 0, 32));
     BLD_NORMAL[row + 2][1] = stshStoreFile(stshRleCutHotspot(PIXELS(lbm), 226, 28, 309, 119, 0, 32));
     stgFreeTmp(lbm);
-    lbm = grabLbmTR(463);
+    lbm = grabLbmTR(STASH_ELFGAR02_LBM);
     BLD_RUIN[row][1] = stshStoreFile(stshRleCutHotspot(PIXELS(lbm), 13, 28, 96, 119, 0, 32));
     BLD_RUIN[row + 1][1] = stshStoreFile(stshRleCutHotspot(PIXELS(lbm), 119, 28, 202, 119, 0, 32));
     BLD_RUIN[row + 2][1] = stshStoreFile(stshRleCutHotspot(PIXELS(lbm), 226, 28, 309, 119, 0, 32));

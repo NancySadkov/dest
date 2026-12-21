@@ -10,9 +10,6 @@
  */
 #include "recovered.h"
 
-#define SIDE_PLAYER     0               /* AgntGs[].ai of the player's units */
-#define SIDE_COMPUTER   1
-#define NO_LEADER       0xFF
 #define FIRST_FREE_UNIT 0xF8            /* GUnits[0 .. 0xF7] are the building-type templates */
 #define VGA_SEG         0xA000          /* uiNotify draws into video memory */
 
@@ -453,9 +450,9 @@ void ovc24_checkStrongholds(void)
             }
           }
           if (!alive[1] && PlayerIndex >= 2 && !GHighScoreSaved &&
-              (GLeaderSheets[firstLeader]->alignment == 2 ||
-               (GLeaderSheets[firstLeader]->alignment == 1 &&
-                GLeaderSheets[firstLeader]->titleIndex >= 9))) {
+              (GLeaderSheets[firstLeader]->alignment == ALIGN_CHAOTIC ||
+               (GLeaderSheets[firstLeader]->alignment == ALIGN_NEUTRAL &&
+                GLeaderSheets[firstLeader]->titleIndex >= TITLE_EMPEROR))) {
             noScore = 1;
           }
           if (noScore != 0) {

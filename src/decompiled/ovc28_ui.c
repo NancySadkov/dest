@@ -16,7 +16,6 @@
 
 #define LEADER_ROWS         5           /* rows of MenuItemEnabled */
 #define ROW_DISABLED        0xFF        /* MenuItemEnabled[] value of an unused row */
-#define CLASS_NONE          0xFF        /* char_sheet_t.cls of a leader without a class */
 
 #define MENU_X              0xEB        /* the button list */
 #define MENU_Y              0x3C
@@ -29,22 +28,9 @@
 #define HIT_NONE            0xFF        /* ovc28_hitTestMenu: the click hit nothing */
 #define HIT_MAP             0xFE        /* ovc28_hitTestMenu: the click moved the map */
 
-#define KEY_ESC             0x011B
-#define KEY_R               0x1352
 #define KEY_r               0x1372
-#define KEY_U               0x1655
 #define KEY_u               0x1675
-#define KEY_ENTER           0x1C0D
-#define KEY_H               0x2348
 #define KEY_h               0x2368
-#define KEY_UP              0x4800
-#define KEY_PAD8            0x4838
-#define KEY_PGUP            0x4900
-#define KEY_PAD9            0x4939
-#define KEY_DOWN            0x5000
-#define KEY_PAD2            0x5032
-#define KEY_PGDN            0x5100
-#define KEY_PAD3            0x5133
 #define KEY_CANCEL          0xFFFE      /* uiWaitKeyOrMouse: right button */
 #define KEY_CLICK           0xFFFF      /* uiWaitKeyOrMouse: left button */
 
@@ -155,7 +141,7 @@ void ui_drawLeaderPanel(void)
         TextBlitX = 0xEA;
         TextBlitY = row * 13 + 0x87;
         cls = GLeaderSheets[MenuItemEnabled[row]]->cls;
-        if (cls == CLASS_NONE) {
+        if (cls == NO_CLASS) {
           initial = 'F';
         } else {
           initial = *GUnitDescriptions[cls];

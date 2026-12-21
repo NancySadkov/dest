@@ -18,7 +18,6 @@
 #define MAPF_WATER      (MAPF_WATER1 | MAPF_WATER2)
 #define MAPF_FLIPPED    0x04            /* the cell is split along its other diagonal */
 
-#define NO_PARTY        0xFF
 #define NO_ENTITY       0xFFFFu
 #define MAX_RECORDS     50              /* GRecords capacity */
 #define FIRST_BUILDING  0xF8            /* GUnits below this index are not buildings */
@@ -31,8 +30,6 @@
 #define BF2_ON_WATER    0x20            /* bldtp_t.flags2: may be placed on any terrain */
 #define BF3_RANK        0x80            /* bldtp_t.flags3: the rest is a rank, else a level */
 
-#define CLASS_DWARF     4
-#define CLASS_ELF       5
 
 /* The side bit of an entity's generic class. */
 #define CLASS_SIDE(i)   (AgntGs[Entities[i].gindex].cls)
@@ -152,7 +149,7 @@ unsigned char ovc45_findEntityAt(int16_t x, int16_t y, int16_t far *found, unsig
     if (AgntGs[Entities[i].gindex].ai != 0) {
       return 0;
     }
-    if (CLASS_SIDE(i) == -1) {
+    if (CLASS_SIDE(i) == (char)NO_CLASS) {
       continue;
     }
     if (Entities[i].party == NO_PARTY) {
@@ -425,10 +422,10 @@ unsigned char ovc45_nextOutpostRank(void)
   if (leader == NO_PARTY) {
     return 0;
   }
-  if (GLeaderSheets[leader]->titleIndex < 4) {
+  if (GLeaderSheets[leader]->titleIndex < TITLE_MARQUIS) {
     return 4;
   }
-  if (GLeaderSheets[leader]->titleIndex < 9) {
+  if (GLeaderSheets[leader]->titleIndex < TITLE_EMPEROR) {
     return GLeaderSheets[leader]->titleIndex + 1;
   }
   return 0;
@@ -827,7 +824,7 @@ void ovc45_treeMenu(char allowPartyChange, unsigned char bldType, int16_t entity
       play_sfx(0x56, 0);
       if (BuildingTypes[bldType].resource != 0) {
         forest = bldType;
-      } else if (CLASS_SIDE(entityIndex) == 5) {
+      } else if (CLASS_SIDE(entityIndex) == CLASS_ELF) {
         forest = bldType + 0x18;
       } else {
         forest = bldType + 6;

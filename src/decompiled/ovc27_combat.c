@@ -16,7 +16,6 @@
 
 #define SCREEN_W        320
 #define NO_TARGET       0xFF
-#define NO_LEADER       0xFF
 #define NO_SAVE_CLASS   0xFF
 #define FRAME_DONE      0xFF            /* agnt->animFrame: no spell animation running */
 #define FRAME_EFFECT    0xF5            /* first frame of a spell without a missile */
@@ -62,9 +61,9 @@
 #define SPELL_HOLD_PERSON2      9
 #define SPELL_CHARM             10
 #define SPELL_FINGER_OF_DEATH   11
-#define SPELL_DISINTEGRATE      12
-#define SPELL_FLESH_TO_STONE    13
-#define SPELL_STONE_GAZE        14
+#define SPELL_DEATH             12
+#define SPELL_DISINTEGRATE      13
+#define SPELL_FLESH_TO_STONE    14
 #define SPELL_MASS_CHARM        15
 #define NUM_SPELLS              15
 
@@ -603,8 +602,8 @@ char ovc27_resistsSpells(agnt_t far *agnt)
   char msg[120];
   char name[80];
 
-  if ((SAVE_CLASS(agnt->gdata) == 4 && agnt->entity->level >= 16) ||
-      (SAVE_CLASS(agnt->gdata) == 6 && agnt->entity->level >= 9)) {
+  if ((SAVE_CLASS(agnt->gdata) == CLASS_DWARF && agnt->entity->level >= 16) ||
+      (SAVE_CLASS(agnt->gdata) == CLASS_HALFLING && agnt->entity->level >= 9)) {
     uiNotify(stsprintf(msg, "%s takes half damage from spells.",
                        ovc15_copyTextCapitalized(agnt_statusText(agnt, name))),
              GSavedBlitSeg);
@@ -622,8 +621,8 @@ char ovc27_resistsBreath(agnt_t far *agnt)
   char msg[120];
   char name[80];
 
-  if ((SAVE_CLASS(agnt->gdata) == 5 && agnt->entity->level >= 14) ||
-      (SAVE_CLASS(agnt->gdata) == 6 && agnt->entity->level >= 15)) {
+  if ((SAVE_CLASS(agnt->gdata) == CLASS_ELF && agnt->entity->level >= 14) ||
+      (SAVE_CLASS(agnt->gdata) == CLASS_HALFLING && agnt->entity->level >= 15)) {
     uiNotify(stsprintf(msg, "%s takes half damage from dragon breath.",
                        ovc15_copyTextCapitalized(agnt_statusText(agnt, name))),
              GSavedBlitSeg);
@@ -821,7 +820,7 @@ void ovc27_applySpellEffect(agnt_t far *caster, register int16_t victimIndex)
     ovc41_applyDamage(caster, victim, damage);
     victim->state = STATE_HIT;
     victim->stateFrame = 0;
-  } else if (caster->variant == SPELL_DISINTEGRATE) {
+  } else if (caster->variant == SPELL_DEATH) {
     if (victim->entity->level >= 8) {
       return;
     }
@@ -832,7 +831,7 @@ void ovc27_applySpellEffect(agnt_t far *caster, register int16_t victimIndex)
     ovc41_applyDamage(caster, victim, damage);
     victim->state = STATE_HIT;
     victim->stateFrame = 0;
-  } else if (caster->variant == SPELL_FLESH_TO_STONE) {
+  } else if (caster->variant == SPELL_DISINTEGRATE) {
     if (ovc27_savingThrow(victim, SAVE_SPELL)) {
       return;
     }
@@ -840,7 +839,7 @@ void ovc27_applySpellEffect(agnt_t far *caster, register int16_t victimIndex)
     ovc41_applyDamage(caster, victim, damage);
     victim->state = STATE_HIT;
     victim->stateFrame = 0;
-  } else if (caster->variant == SPELL_STONE_GAZE) {
+  } else if (caster->variant == SPELL_FLESH_TO_STONE) {
     if (victim->animVariant != 0) {
       return;
     }

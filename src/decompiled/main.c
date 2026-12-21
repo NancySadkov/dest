@@ -19,65 +19,19 @@ char s__2410_0094[1] = { 0x00 };
 #define KEY_PAUSE_MENU      0xffff  /* draw_waitForInput: the pause button was clicked */
 
 /* BIOS keys (scan code << 8 | ASCII) */
-#define KEY_ESC             0x011b
-#define KEY_1               0x0231
-#define KEY_2               0x0332
-#define KEY_3               0x0433
-#define KEY_4               0x0534
-#define KEY_5               0x0635
-#define KEY_MINUS           0x0c2d
-#define KEY_PLUS            0x0d2b
 #define KEY_SEMI_EQUALS     0x0d3b  /* ';' with the '=' scan code, kept as in the original */
-#define KEY_EQUALS          0x0d3d
-#define KEY_SHIFT_TAB       0x0f00
-#define KEY_TAB             0x0f09
-#define KEY_R               0x1352
 #define KEY_r               0x1372
-#define KEY_T               0x1454
 #define KEY_t               0x1474
-#define KEY_O               0x184f
 #define KEY_o               0x186f
-#define KEY_P               0x1950
 #define KEY_p               0x1970
-#define KEY_ENTER           0x1c0d
-#define KEY_A               0x1e41
 #define KEY_a               0x1e61
-#define KEY_G               0x2247
 #define KEY_g               0x2267
 #define KEY_L               0x2646
 #define KEY_l               0x266c
-#define KEY_C               0x2e43
 #define KEY_c               0x2e63
-#define KEY_V               0x2f56
 #define KEY_v               0x2f76
-#define KEY_B               0x3042
 #define KEY_b               0x3062
-#define KEY_COMMA           0x332c
-#define KEY_LESS            0x333c
-#define KEY_PERIOD          0x342e
-#define KEY_GREATER         0x343e
-#define KEY_SPACE           0x3920
-#define KEY_F1              0x3b00
-#define KEY_F5              0x3f00
-#define KEY_F6              0x4000
-#define KEY_F7              0x4100
-#define KEY_F8              0x4200
-#define KEY_HOME            0x4700
-#define KEY_UP              0x4800
-#define KEY_PGUP            0x4900
 #define KEY_PAD_MINUS_9     0x492d  /* '-' with the PgUp scan code */
-#define KEY_PAD_MINUS       0x4a2d
-#define KEY_LEFT            0x4b00
-#define KEY_PAD_4           0x4b34
-#define KEY_PAD_5           0x4c35
-#define KEY_RIGHT           0x4d00
-#define KEY_PAD_PLUS        0x4e2b
-#define KEY_END             0x4f00
-#define KEY_PAD_1           0x4f31
-#define KEY_DOWN            0x5000
-#define KEY_PAD_2           0x5032
-#define KEY_PGDN            0x5100
-#define KEY_PAD_3           0x5133
 
 /* ovc41_scrollBackdrop directions */
 #define SCROLL_UP           0
@@ -229,11 +183,11 @@ void main(int16_t argc, char far * far *argv)
     case KEY_3:
     case KEY_4:
     case KEY_5:
-    case KEY_PAD_1:
-    case KEY_PAD_2:
-    case KEY_PAD_3:
-    case KEY_PAD_4:
-    case KEY_PAD_5:             /* select party slot 1..5; again toggles its orders mode */
+    case KEY_PAD1:
+    case KEY_PAD2:
+    case KEY_PAD3:
+    case KEY_PAD4:
+    case KEY_PAD5:             /* select party slot 1..5; again toggles its orders mode */
       item = (key & 0xf) - 1;
       if (MenuItemEnabled[item] == MENU_ITEM_DISABLED) {
         break;

@@ -44,29 +44,9 @@
 #define MAX_SQUARE_RECS     300
 #define PARTY_SLOTS         5
 
-#define KEY_R               0x1352
 #define KEY_r               0x1372
-#define KEY_U               0x1655
 #define KEY_u               0x1675
-#define KEY_ENTER           0x1C0D
-#define KEY_H               0x2348
 #define KEY_h               0x2368
-#define KEY_HOME            0x4700
-#define KEY_PAD7            0x4737
-#define KEY_UP              0x4800
-#define KEY_PAD8            0x4838
-#define KEY_PGUP            0x4900
-#define KEY_PAD9            0x4939
-#define KEY_LEFT            0x4B00
-#define KEY_PAD4            0x4B34
-#define KEY_RIGHT           0x4D00
-#define KEY_PAD6            0x4D36
-#define KEY_END             0x4F00
-#define KEY_PAD1            0x4F31
-#define KEY_DOWN            0x5000
-#define KEY_PAD2            0x5032
-#define KEY_PGDN            0x5100
-#define KEY_PAD3            0x5133
 
 
 /* 6616:0000 */

@@ -21,12 +21,7 @@
 #define DEMO_NO_FADE    2       /* cancelled on the backdrop screen: the palette is already out */
 #define DEMO_QUIET      3       /* cancelled during an animation or picture: no message */
 
-#define KEY_ESCAPE      0x011B
-#define KEY_ENTER       0x1C0D
 
-#define NO_PARTY        0xFF
-#define NO_CLASS        0xFF
-#define NO_LEADER       0xFF    /* setCellUnit: the cell belongs to nobody */
 #define PALETTE_BYTES   0x300
 #define TEXT_COLOUR     0xE0
 #define FLI_DEMO_INTRO  0x184   /* stash file of the intro animation */
@@ -73,7 +68,7 @@ unsigned char ovc42_waitKeyOrClick(uint32_t timeout)
   do {
     if (biosKeyAvail()) {
       key = gameProcessKey();
-      if (key == KEY_ESCAPE) {
+      if (key == KEY_ESC) {
         return INPUT_ESCAPE;
       }
       if (key == KEY_ENTER) {

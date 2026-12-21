@@ -15,7 +15,6 @@
 
 #define MAX_LEADER_DIST     0x1e    /* a later stronghold must be this close to an own one */
 #define MAIN_STRONGHOLD     2       /* placeStronghold kind of the main (baron's) stronghold */
-#define BLD_MAIN_STRONGHOLD 0x89    /* building type of the main stronghold */
 
 #define FIRST_CELL_UNIT     0xf8    /* GUnits slots below this are reserved */
 #define MAX_CELL_UNITS      0x4b0
@@ -174,7 +173,7 @@ void spawnLeaderParty(unsigned char partyIndex, int16_t destX, int16_t destY, un
   x = sheet->x;
   y = sheet->y;
   switch (sheet->cls) {
-  case 0:
+  case CLASS_FIGHTER:
     if (!randBelow(2)) {
       ovc15_spawnEntity(x, y, destX, destY, 0, 1, partyIndex);
       if (!randBelow(2)) {
@@ -187,25 +186,25 @@ void spawnLeaderParty(unsigned char partyIndex, int16_t destX, int16_t destY, un
       }
     }
     break;
-  case 1:
+  case CLASS_MAGE:
     ovc15_spawnEntity(x, y, destX, destY, 1, 1, partyIndex);
     break;
-  case 2:
+  case CLASS_CLERIC:
     ovc15_spawnEntity(x, y, destX, destY, 2, 1, partyIndex);
     break;
-  case 3:
+  case CLASS_THIEF:
     ovc15_spawnEntity(x, y, destX, destY, 3, 1, partyIndex);
     break;
-  case 4:
+  case CLASS_DWARF:
     ovc15_spawnEntity(x, y, destX, destY, 10, 1, partyIndex);
     break;
-  case 5:
+  case CLASS_ELF:
     ovc15_spawnEntity(x, y, destX, destY, 8, 1, partyIndex);
     break;
-  case 6:
+  case CLASS_HALFLING:
     ovc15_spawnEntity(x, y, destX, destY, 11, 1, partyIndex);
     break;
-  case 0xff:
+  case NO_CLASS:
     cls = sheet->classStr;
     if (!(AgntGs[cls].flags3 & 0x800)) {
       if (mode) {
@@ -307,7 +306,7 @@ void placeStronghold(char kind)
   GLeaderSheets[PartyCount - 1]->partySlot = CurPartySlot - 1;
   if (kind == MAIN_STRONGHOLD) {
     GLeaderSheets[PartyCount - 1]->strongholdKind = 1;
-    createConstructionRecordFar(BLD_MAIN_STRONGHOLD, GViewMapX + -2, GViewMapY, &flag,
+    createConstructionRecordFar(BT_MAIN_CASTLE, GViewMapX + -2, GViewMapY, &flag,
                                 PartyCount - 1);
     spawnLeaderParty(PartyCount - 1, GViewMapX, GViewMapY, 0);
     ovc22_spawnLeaderUnit(PartyCount - 1, &flag);
@@ -317,7 +316,7 @@ void placeStronghold(char kind)
                                 GViewMapX - 1, GViewMapY, &flag, PartyCount - 1);
     spawnLeaderParty(PartyCount - 1, GViewMapX, GViewMapY, 0);
   }
-  if (Difficulty >= 3) {
+  if (Difficulty >= DIFF_HOSTILE) {
     ovc22_spawnLeaderUnit(PartyCount - 1, &flag);
   }
   ovc22_recomputePartyStats(PartyCount - 1);

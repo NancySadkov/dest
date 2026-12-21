@@ -22,7 +22,6 @@
 #define PANEL_COLS  34                  /* overview panel size in cells, minus one */
 #define PANEL_ROWS  15
 
-#define NO_LEADER   0xff
 #define FIRST_BUILDING_UNIT 0xf8        /* GUnits below this index are not buildings */
 #define FILTER_NONE 0xff                /* unitTypeFilter / partyFilter: no filter */
 #define FILTER_ANY_LEVEL 0xfe           /* unitTypeFilter: any level */

@@ -163,14 +163,14 @@ void bldrec_updateCursorColumns(void)
     CurSfxType3 = 0x83;
     break;
   case 2:
-    if (GSeason == 2) {
+    if (GSeason == SEASON_WINTER) {
       CurSfxType3 = 0x7A;
     } else {
       CurSfxType3 = 0x76;
     }
     break;
   case 3:
-    if (GSeason == 2) {
+    if (GSeason == SEASON_WINTER) {
       CurSfxType3 = 0x7A;
     } else {
       CurSfxType3 = 0x7D;

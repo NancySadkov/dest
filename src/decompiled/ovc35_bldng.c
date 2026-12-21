@@ -9,8 +9,6 @@
  */
 #include "recovered.h"
 
-#define CLASS_NONE      0xff    /* char_sheet_t.cls of an empty sheet */
-#define NO_LEADER       0xff
 
 #define REQ_ALWAYS      1       /* bldtp_t.flags3: always buildable */
 #define REQ_BY_TITLE    0x80    /* flags3: requirement is the leader's title, not a unit level */
@@ -44,7 +42,7 @@
 /* The class of leader `party`, 0 when the sheet is unused. */
 unsigned char bldng_getClass(unsigned char party)
 {
-  if (GLeaderSheets[party]->cls == CLASS_NONE) {
+  if (GLeaderSheets[party]->cls == NO_CLASS) {
     return 0;
   }
   return GLeaderSheets[party]->cls;

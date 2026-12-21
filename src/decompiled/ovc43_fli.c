@@ -23,8 +23,6 @@
 #define PALETTE_BYTES   0x300
 #define FRAME_BUF_SIZE  0xfa0fL
 
-#define KEY_ESC         0x11b
-#define KEY_ENTER       0x1c0d
 
 #define FLI_PLAYING     0
 #define FLI_CONFIRMED   1       /* Enter or the left button */

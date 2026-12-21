@@ -14,7 +14,6 @@
 #include "recovered.h"
 
 #define NO_ENTITY       0xffffu
-#define NO_LEADER       0xff
 #define SCREEN_SEG      0xa000          /* uiNotify: draw straight to VGA memory */
 #define SFX_ALARM       0x52
 

@@ -190,7 +190,7 @@ unsigned char save_loadArchiveGame(void)
   if (StshHandles[0] >= 0) {
     handle = StshHandles[0];
   } else {
-    handle = open_wait_unlock_and_disk(StshNames[0]);
+    handle = open_wait_unlock_and_disk(StshNames[STASH_STRONG_DAT]);
   }
   lseek(handle, ((cte_t far *)FAR_PTR_AT(cred03Cut3Ofs))->u.ofs, SEEK_SET);
   ok = stLoad(handle);

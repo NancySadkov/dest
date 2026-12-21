@@ -147,14 +147,14 @@ void stshInit(void)
       stshInit_scan(StshSizes[0]);
       FMXmsHandle = StshSizes[0];
     }
-    fmReadIntoHimem(StshNames[0], 0, 0, FMXmsHandle);
+    fmReadIntoHimem(StshNames[STASH_STRONG_DAT], 0, 0, FMXmsHandle);
   }
   if (FMEmsHandle != 0 && StshSizes[0] > FMXmsHandle) {
     if (FMXmsHandle + FMEmsHandle > StshSizes[0]) {
       FMEmsHandle = StshSizes[0] - FMXmsHandle;
       ems_realloc(FMEmsHandle);
     }
-    fmReadIntoHimem(StshNames[0], FMXmsHandle, 1, FMEmsHandle);
+    fmReadIntoHimem(StshNames[STASH_STRONG_DAT], FMXmsHandle, 1, FMEmsHandle);
   } else {
     if (FMEmsHandle != 0) {
       ems_realloc(0);

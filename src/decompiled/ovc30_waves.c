@@ -11,7 +11,6 @@
 
 #define MAX_LEADERS     80
 #define SHEET_SIZE      0xae            /* bytes of a char_sheet_t */
-#define NO_LEADER       0xff
 #define SCREEN_SEG      0xa000          /* uiNotify: draw straight to VGA memory */
 
 #define BAND_ELITE      4               /* ovc30_randomClassInBand: the fixed elite class */
@@ -90,7 +89,7 @@ void ovc30_nextWave(unsigned char flags)
     while (pending-- != 0) {
       ovc30_spawnLeaders(ovc30_randomClassInBand(3), 1, PLACE_SCATTER, 0);
     }
-    if (Difficulty > 1) {
+    if (Difficulty > DIFF_PEACEFUL) {
       ovc30_spawnLeaders(ovc30_randomClassInBand(BAND_ELITE), 1, PLACE_SCATTER, 0);
     }
     if (flags & 1) {
@@ -186,7 +185,7 @@ unsigned char ovc30_createLeader(unsigned char gindex, uint16_t x, uint16_t y)
   sheet->x = x;
   sheet->y = y;
   sheet->classStr = gindex;
-  sheet->cls = 0xff;
+  sheet->cls = NO_CLASS;
   sheet->charLevel = 3;
   sheet->gender = randBelow(1);
   manage_rollStats(sheet);

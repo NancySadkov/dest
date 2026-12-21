@@ -14,8 +14,6 @@
 #define MENU_MOVEMENT       5
 #define MENU_DISABLED       0xFF        /* MenuItemEnabled[] value of an unused row */
 
-#define KEY_ESC             0x011B
-#define KEY_ENTER           0x1C0D
 
 /* A cut stored as two 16-bit globals (offset word first) or as a far_t, viewed as the far
    pointer it holds. */

@@ -10,7 +10,6 @@
 #include "recovered.h"
 
 #define VGA_SEG             0xA000u
-#define NO_CLASS            0xFF
 #define NO_TARGET           0xFF
 #define NO_SLOT             0xFF        /* MenuItemEnabled[]: the menu slot is empty */
 #define FIRST_BUILDING_UNIT 0xF8        /* GUnits[] below this are not buildings */
@@ -104,7 +103,7 @@ void ovc41_checkLevelUp(entity_t far *e)
   g = &AgntGs[e->gindex];
   cls = GEN_CLASS(g);
   if (cls == NO_CLASS) {
-    cls = 0;
+    cls = CLASS_FIGHTER;
   }
   if (expThresholds[cls][e->level] == 0) {
     e->exp = expThresholds[cls][e->level - 1] + 1;

@@ -9,10 +9,6 @@
 #include "recovered.h"
 
 /* Classes (char_sheet_t.cls); 4..6 are the demi-humans with a level limit. */
-#define CLASS_DWARF     4
-#define CLASS_ELF       5
-#define CLASS_HALFLING  6
-#define NO_CLASS        0xFF
 
 /* char_sheet_t.statMask: which parts of the sheet are filled in (and drawn). */
 #define SHEET_CLASS     0x01
@@ -31,7 +27,6 @@
 #define STAT_CON        4
 #define STAT_MAX        18
 
-#define NO_LEADER       0xFF
 #define ALL_LEADERS     0xFF
 #define MAX_LEADERS     80
 #define FIRST_BUILDING_UNIT 0xF8    /* GUnits[] below this are not buildings */
@@ -388,7 +383,7 @@ void manage_drawStatPanel(char_sheet_t far *sheet)
   firstLeader = manage_findFirstLeader();
   TextBlitY += 15;
   if (sheet->titleIndex == 0 || firstLeader == NO_LEADER ||
-      GLeaderSheets[firstLeader]->titleIndex > 8) {
+      GLeaderSheets[firstLeader]->titleIndex > TITLE_KING) {
     return;
   }
   manage_drawLabelEndingAt("popularity", 125, 0xe0);
@@ -601,10 +596,10 @@ void manage_rollHitPoints(char_sheet_t far *sheet)
 unsigned char manage_classUnitType(unsigned char cls)
 {
   switch (cls) {
-  case 0:
-  case 1:
-  case 2:
-  case 3:
+  case CLASS_FIGHTER:
+  case CLASS_MAGE:
+  case CLASS_CLERIC:
+  case CLASS_THIEF:
     return cls;
   case CLASS_DWARF:
     return 10;
@@ -693,7 +688,7 @@ reroll:
   }
 
   choice--;
-  if (Difficulty <= 1) {
+  if (Difficulty <= DIFF_PEACEFUL) {
     sheet->flags5d |= 4;
   } else {
     sheet->flags5d |= 6;
@@ -705,10 +700,10 @@ reroll:
   sheet->statMask |= SHEET_LEVEL;
   sheet->statMask |= SHEET_CLASS;
   switch (Difficulty) {
-  case 1:
+  case DIFF_PEACEFUL:
     sheet->gold = 500;
     break;
-  case 2:
+  case DIFF_AGGRESSIVE:
     sheet->gold = 300;
     break;
   default:
@@ -873,7 +868,7 @@ void manage_leaderMenu(void)
     sheet->charIndex = PartyCount - 1;
     GLeaderSheets[PartyCount - 1] = sheet;
     if (CurPartySlot == 0) {
-      sheet->titleIndex = 1;
+      sheet->titleIndex = TITLE_BARON;
     }
     CurPartySlot++;
   } else {

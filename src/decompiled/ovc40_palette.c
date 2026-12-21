@@ -22,8 +22,6 @@
 #define BACKDROP_YOU_LOSE       4
 #define CAPTION_COLOUR          0xF2
 #define SCROLL_STEPS            0x77
-#define KEY_ESCAPE              0x011B
-#define KEY_ENTER               0x1C0D
 
 /* 69c8:0000 */
 
@@ -318,7 +316,7 @@ unsigned char ovc40_showBackdropScreen(char backdrop, char far *name, char far *
     ovc40_drawBackdrop(backdrop, scroll, rect);
     if (biosKeyAvail()) {
       key = gameProcessKey();
-      if (key == KEY_ESCAPE) {
+      if (key == KEY_ESC) {
         result = 2;
         break;
       }
@@ -370,7 +368,7 @@ unsigned char ovc40_showBackdropScreen(char backdrop, char far *name, char far *
     }
     if (biosKeyAvail()) {
       key = gameProcessKey();
-      if (key == KEY_ESCAPE) {
+      if (key == KEY_ESC) {
         result = 2;
         break;
       }

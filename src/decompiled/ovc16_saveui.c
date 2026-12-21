@@ -34,19 +34,6 @@
 #define MAX_ENEMIES         60
 
 /* Keys as returned by uiWaitKeyOrMouse (BIOS scan code << 8 | ASCII). */
-#define KEY_ESC             0x011B
-#define KEY_BACKSPACE       0x0E08
-#define KEY_ENTER           0x1C0D
-#define KEY_UP              0x4800
-#define KEY_PAD8            0x4838
-#define KEY_PGUP            0x4900
-#define KEY_PAD9            0x4939
-#define KEY_LEFT            0x4B00
-#define KEY_PAD4            0x4B34
-#define KEY_DOWN            0x5000
-#define KEY_PAD2            0x5032
-#define KEY_PGDN            0x5100
-#define KEY_PAD3            0x5133
 #define KEY_RIGHT_CLICK     0xFFFE      /* uiWaitKeyOrMouse: the right button */
 #define KEY_MOUSE           0xFFFF      /* uiWaitKeyOrMouse: the mouse moved or clicked */
 
@@ -893,7 +880,7 @@ void saveui_configureNewWorld(void)
   if (choice == 5 || !choice) {
     return;
   }
-  if (choice == 4) {
+  if (choice == DIFF_CUSTOM) {
     low = saveui_readNumberPrompt("Low intelligence enemies:", 6);
     saveui_blitPanel();
     if (low < 0) {

@@ -15,9 +15,7 @@
 
 #define FIRST_BUILDING_UNIT 0xf8        /* units below this index are not buildings */
 #define MAX_TITLE           9           /* titleIndex of the final rank */
-#define NO_LEADER           0xff
 
-#define SEASON_SPRING       0
 #define SEASON_TURNS        15          /* turns per season; spring counts double (summer) */
 
 #define TERRITORY_MASK      0x3000      /* the two territory bits of a GMapFlags cell */
@@ -79,11 +77,11 @@ char season_textHalflingCastle(unsigned char formatIndex)
   text[strlen(text) - 1] = 0;
 
   if (!GHighScoreSaved
-      && ((PlayerIndex >= 2 && GLeaderSheets[leader]->alignment == 2
+      && ((PlayerIndex >= 2 && GLeaderSheets[leader]->alignment == ALIGN_CHAOTIC
            && season_rivalsDefeated())
           || (GLeaderSheets[leader]->titleIndex >= MAX_TITLE
-              && (GLeaderSheets[leader]->alignment == 0
-                  || (GLeaderSheets[leader]->alignment == 1 && season_rivalsDefeated()))))) {
+              && (GLeaderSheets[leader]->alignment == ALIGN_LAWFUL
+                  || (GLeaderSheets[leader]->alignment == ALIGN_NEUTRAL && season_rivalsDefeated()))))) {
     won = 1;
   } else {
     won = 0;
@@ -233,12 +231,12 @@ unsigned char season_getDifficulty(void)
     return 100;
   }
   switch (Difficulty) {
-  case 1:
-    if (sheet->titleIndex <= 4) {
+  case DIFF_PEACEFUL:
+    if (sheet->titleIndex <= TITLE_MARQUIS) {
       return sheet->titleIndex * 2 + 53;
     }
     return sheet->titleIndex + 57;
-  case 2:
+  case DIFF_AGGRESSIVE:
     return sheet->titleIndex * 2 + 53;
   default:
     return sheet->titleIndex * 3 + 52;
@@ -357,7 +355,7 @@ void updSeason(void)
 
     if (PlayerCount < 100) {
       switch (Difficulty) {
-      case 1:
+      case DIFF_PEACEFUL:
         if (!rank) {
           PlayerCount++;
         }
@@ -367,7 +365,7 @@ void updSeason(void)
           PlayerCount++;
         }
         break;
-      case 3:
+      case DIFF_HOSTILE:
         PlayerCount++;
         break;
       }

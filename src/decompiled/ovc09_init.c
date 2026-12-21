@@ -258,7 +258,7 @@ void init_game(void)
     init_assets(0);
   }
   stshInit();
-  StshStrongDatHnd = stshOpen(0);
+  StshStrongDatHnd = stshOpen(STASH_STRONG_DAT);
   sfxInit();
   musInit();
   gfxInitRand();
@@ -516,7 +516,7 @@ void init_generateMap(void)
           case 2:
           case 3:
             if (constr_checkPlacement(col, row)) {
-              GUnitGrid[col][row] = randBelow(9) + 0x67;
+              GUnitGrid[col][row] = randBelow(9) + BT_ROCK_1;
             }
             break;
           }
@@ -525,15 +525,15 @@ void init_generateMap(void)
           case 1:
             if (constr_checkPlacement(col, row)) {
               if (!randBelow(2)) {
-                GUnitGrid[col][row] = randBelow(6) + 0x3D;
+                GUnitGrid[col][row] = randBelow(6) + BT_TREE_1;
               } else {
-                GUnitGrid[col][row] = randBelow(9) + 0x67;
+                GUnitGrid[col][row] = randBelow(9) + BT_ROCK_1;
               }
             }
             break;
           case 3:
             if (constr_checkPlacement(col, row)) {
-              GUnitGrid[col][row] = randBelow(9) + 0x67;
+              GUnitGrid[col][row] = randBelow(9) + BT_ROCK_1;
             }
             break;
           }
@@ -541,18 +541,18 @@ void init_generateMap(void)
           switch (randBelow(4)) {
           case 3:
             if (constr_checkPlacement(col, row) && randBelow(2)) {
-              GUnitGrid[col][row] = randBelow(9) + 0x67;
+              GUnitGrid[col][row] = randBelow(9) + BT_ROCK_1;
             }
             break;
           }
         } else if (height > 0x2A) {
           switch (randBelow(4)) {
           case 1:
-            GUnitGrid[col][row] = randBelow(6) + 0x3D;
+            GUnitGrid[col][row] = randBelow(6) + BT_TREE_1;
             break;
           case 3:
             if (constr_checkPlacement(col, row)) {
-              GUnitGrid[col][row] = randBelow(9) + 0x67;
+              GUnitGrid[col][row] = randBelow(9) + BT_ROCK_1;
             }
             break;
           }
@@ -562,17 +562,17 @@ void init_generateMap(void)
           case 1:
           case 2:
           case 3:
-            GUnitGrid[col][row] = randBelow(6) + 0x3D;
+            GUnitGrid[col][row] = randBelow(6) + BT_TREE_1;
             break;
           }
         } else {
           switch (randBelow(4)) {
           case 2:
-            GUnitGrid[col][row] = randBelow(6) + 0x3D;
+            GUnitGrid[col][row] = randBelow(6) + BT_TREE_1;
             break;
           case 3:
             if (constr_checkPlacement(col, row) && !randBelow(2)) {
-              GUnitGrid[col][row] = randBelow(9) + 0x67;
+              GUnitGrid[col][row] = randBelow(9) + BT_ROCK_1;
             }
             break;
           }
@@ -601,7 +601,7 @@ void init_generateMap(void)
         bldType = GUnits[unitIdx].bldType;
         if (BuildingTypes[bldType].size < 2 &&
             constr_placementQuality(col, row) < 3) {
-          GUnitGrid[col - 1][row] = randBelow(5) + 0x92;
+          GUnitGrid[col - 1][row] = randBelow(5) + BT_SWAMP_1;
           GUnitGrid[col][row] = 0;
         }
       }
@@ -919,9 +919,9 @@ void init_resetGameState(void)
   GPromotableCount = 0;
   GCommonFund = 0;
   GGameInProgress = 0;
-  GSeason = 0;
+  GSeason = SEASON_SPRING;
   GTimeLo = 0;
-  if (Difficulty >= 3) {
+  if (Difficulty >= DIFF_HOSTILE) {
     PlayerCount = 2;
   }
   GYear = 0;

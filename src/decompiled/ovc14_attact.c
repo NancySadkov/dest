@@ -16,7 +16,6 @@
 #define MAP_H           60
 #define MAX_SQUARE_RECS 300
 #define PARTY_SLOTS     5
-#define NO_PARTY        0xFF
 #define TICKS_PER_DAY   0x1800B0L       /* BIOS timer ticks between midnights */
 
 /* entity_t.orders bits. */
