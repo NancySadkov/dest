@@ -118,10 +118,10 @@ char s__2410_0094[1] = { 0x00 };
 
 /* 1301:000c */
 
-void main(int argc, char far * far *argv)
+void main(int16_t argc, char far * far *argv)
 {
   unsigned char item;
-  unsigned key;
+  uint16_t key;
 
   FAR_T_AS(char, GGameExe) = argv[0];
   if (argc >= 2) {

@@ -103,19 +103,19 @@
 
 /* Draw a lightning bolt from (x1, y1) to (x2, y2), clipped to `rect`: a three pixel high line
    (dark, bright, dark) that wobbles up and down along a fixed pattern, starting at `phase`. */
-void ovc27_drawLightningLine(int x1, int y1, int x2, int y2, brect_t far *rect,
+void ovc27_drawLightningLine(int16_t x1, int16_t y1, int16_t x2, int16_t y2, brect_t far *rect,
                              unsigned char phase)
 {
   unsigned char step;
-  int tmp;
-  int x;
-  int slope;
-  int errStep;
-  int dirY;
-  int err;
-  int wobble[16] = { 0, -1, -2, -3, -1, 1, 3, 4, 2, 0, -1, 0, 1, 2, 1, 0 };
-  register int y;
-  register unsigned pixel;
+  int16_t tmp;
+  int16_t x;
+  int16_t slope;
+  int16_t errStep;
+  int16_t dirY;
+  int16_t err;
+  int16_t wobble[16] = { 0, -1, -2, -3, -1, 1, 3, 4, 2, 0, -1, 0, 1, 2, 1, 0 };
+  register int16_t y;
+  register uint16_t pixel;
 
   if (x2 < x1) {
     tmp = x2;
@@ -176,21 +176,21 @@ void ovc27_drawLightningLine(int x1, int y1, int x2, int y2, brect_t far *rect,
 /* Draw a three pixel high streak of fire from (x1, y1) to (x2, y2), clipped to `rect`: each
    row takes its colour from a 16-step pattern (starting at `phase`) and is only drawn on a
    third of the pixels, at random. */
-void ovc27_drawDitherLine(int x1, int y1, int x2, int y2, brect_t far *rect,
+void ovc27_drawDitherLine(int16_t x1, int16_t y1, int16_t x2, int16_t y2, brect_t far *rect,
                           unsigned char phase)
 {
   unsigned char i;
-  int tmp;
-  int x;
-  int slope;
-  int errStep;
-  int dirY;
-  int err;
-  int top[16] = { 0, 0, 4, 12, 13, 13, 13, 13, 12, 4, 0, 0, 0, 0, 0, 0 };
-  int middle[16] = { 13, 13, 13, 13, 12, 4, 4, 12, 13, 13, 13, 13, 12, 4, 4, 12 };
-  int bottom[16] = { 12, 4, 0, 0, 0, 0, 0, 0, 0, 0, 4, 12, 13, 13, 13, 13 };
-  register int y;
-  register unsigned pixel;
+  int16_t tmp;
+  int16_t x;
+  int16_t slope;
+  int16_t errStep;
+  int16_t dirY;
+  int16_t err;
+  int16_t top[16] = { 0, 0, 4, 12, 13, 13, 13, 13, 12, 4, 0, 0, 0, 0, 0, 0 };
+  int16_t middle[16] = { 13, 13, 13, 13, 12, 4, 4, 12, 13, 13, 13, 13, 12, 4, 4, 12 };
+  int16_t bottom[16] = { 12, 4, 0, 0, 0, 0, 0, 0, 0, 0, 4, 12, 13, 13, 13, 13 };
+  register int16_t y;
+  register uint16_t pixel;
 
   if (x2 < x1) {
     tmp = x2;
@@ -250,7 +250,7 @@ void ovc27_drawDitherLine(int x1, int y1, int x2, int y2, brect_t far *rect,
 
 /* Can the special ability of `agnt` affect Agnts[target] at all?  Mages below level 3 leave
    undead alone; clerics of level 4 go for the spell prey, of level 10 for anyone. */
-char ovc27_canAffectTarget(agnt_t far *agnt, register int target)
+char ovc27_canAffectTarget(agnt_t far *agnt, register int16_t target)
 {
   if (agnt->gdata->flags & AGF_MAGE) {
     if ((Agnts[target].gdata->flags2 & AGF2_UNDEAD) && agnt->entity->level < 3) {
@@ -295,7 +295,7 @@ unsigned char ovc27_leaderStatCheck(agnt_t far *agnt, unsigned char stat)
 
 /* May `agnt` cast `spell` at Agnts[target]?  Checks the caster's class and level and the
    target's flags, level and the spell's chance. */
-char ovc27_canCastSpell(agnt_t far *agnt, spell_t far *spell, int target)
+char ovc27_canCastSpell(agnt_t far *agnt, spell_t far *spell, int16_t target)
 {
   unsigned char mageLevels[10] = { 0, 1, 3, 5, 7, 9, 11, 15, 18, 21 };
   agnt_t far *victim;
@@ -378,7 +378,7 @@ unsigned char ovc27_levelCheck(unsigned char level, unsigned char required)
 /* 5ded:07d0 */
 
 /* Does `agnt` use its special ability against Agnts[target] this turn? */
-char ovc27_rollSpecialAction(agnt_t far *agnt, register int target)
+char ovc27_rollSpecialAction(agnt_t far *agnt, register int16_t target)
 {
   unsigned char required;
 
@@ -452,7 +452,7 @@ unsigned char ovc27_pickSpell(agnt_t far *agnt)
 
 /* Let Agnts[index] cast a spell at its target: pick it, announce it ("%s casts a %s spell %s
    %s."), play its sound and start its animation.  Returns 1 when a spell was cast. */
-char ovc27_castSpell(int index)
+char ovc27_castSpell(int16_t index)
 {
   agnt_t far *agnt;
   agnt_t far *target;
@@ -514,7 +514,7 @@ char ovc27_castSpell(int index)
 
 /* Draw one frame of the spell Agnts[index] is casting at its target: the lightning bolt, or
    the streak of fire and the hit on the target.  The spell is resolved on its last frame. */
-void ovc27_drawSpell(int index, brect_t far *rect)
+void ovc27_drawSpell(int16_t index, brect_t far *rect)
 {
   agnt_t far *agnt;
   agnt_t far *target;
@@ -523,8 +523,8 @@ void ovc27_drawSpell(int index, brect_t far *rect)
   void far *hit;
   spr_t far *spr;
   spr_t far *targetSpr;
-  register unsigned x;
-  register int aimX;
+  register uint16_t x;
+  register int16_t aimX;
 
   agnt = &Agnts[index];
   target = &Agnts[agnt->target];
@@ -636,16 +636,16 @@ char ovc27_resistsBreath(agnt_t far *agnt)
 /* 5ded:10ea */
 
 /* Apply the spell `caster` has cast (caster->variant) to Agnts[victimIndex]. */
-void ovc27_applySpellEffect(agnt_t far *caster, register int victimIndex)
+void ovc27_applySpellEffect(agnt_t far *caster, register int16_t victimIndex)
 {
-  int cursor;
-  int budget;
-  int dice;
+  int16_t cursor;
+  int16_t budget;
+  int16_t dice;
   agnt_t far *victim;
   char msg[120];
   char name1[80];               /* the first name in a message */
   char name2[80];               /* the second name */
-  register int damage;
+  register int16_t damage;
 
   victim = &Agnts[victimIndex];
   if (caster->variant == SPELL_LIGHTNING_BOLT) {
@@ -881,7 +881,7 @@ void ovc27_applySpellEffect(agnt_t far *caster, register int victimIndex)
 /* The next agent from Agnts[*cursor] on that is an enemy of `caster`, of at most `maxLevel`,
    and that Spells[spell] may be cast at; 0 when there is none.  *cursor moves past it. */
 agnt_t far *ovc27_nextSpellTarget(agnt_t far *caster, unsigned char spell,
-                                  unsigned char maxLevel, int far *cursor)
+                                  unsigned char maxLevel, int16_t far *cursor)
 {
   while (AgntCount > *cursor) {
     if (Agnts[*cursor].entity->level <= maxLevel &&
@@ -966,7 +966,7 @@ unsigned char ovc27_entitySavingThrow(entity_t far *e, unsigned char kind)
    Returns 1 when it had no level left to lose (it is left at level 1). */
 char ovc27_drainLevels(entity_t far *e, unsigned char levels)
 {
-  unsigned lostHp;
+  uint16_t lostHp;
   char drained;
   unsigned char saveClass;
 
@@ -1011,7 +1011,7 @@ char ovc27_drainLevels(entity_t far *e, unsigned char levels)
 char ovc27_energyDrain(agnt_t far *attacker, agnt_t far *victim, unsigned char levels)
 {
   entity_t far *e;
-  register int i;
+  register int16_t i;
 
   e = victim->entity;
   if (ovc27_drainLevels(e, levels)) {

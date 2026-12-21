@@ -16,7 +16,7 @@
 #define NO_UNIT         0xF8            /* GUnits indices from here up have no record */
 
 
-#define BIOS_TICKS      (*FAR_T_AS(unsigned long, BDA_DailyTimeCounter))
+#define BIOS_TICKS      (*FAR_T_AS(uint32_t, BDA_DailyTimeCounter))
 #define FONT03          FAR_T_AS(font_t, Font03)
 
 /* The class record word at +0x48, which the stronghold capture reward scales. */
@@ -33,7 +33,7 @@
 /* Let every leader spawn up to ten units; redraw the map if one of them appeared on screen. */
 void constrct_spawnUnits(void)
 {
-  register int i;
+  register int16_t i;
   unsigned char leader;
   unsigned char onScreen;
 
@@ -57,12 +57,12 @@ void land_info(char col)
   char far *confirm[2];
   unsigned char codes[10];
   struct { char far *items[1]; } done = { { "Done" } };   /* a one-entry menu */
-  int x;
+  int16_t x;
   unsigned char sel;
   unsigned char found;
   unsigned char bldType;
   unsigned char dirty;
-  int entityIdx;
+  int16_t entityIdx;
   unsigned char tileIdx;
   unsigned char mixed;
   unsigned char again;
@@ -72,8 +72,8 @@ void land_info(char col)
   char far *list[10];
   char line1[0x50];
   char line2[0x50];
-  register int n;
-  register unsigned unitIdx;
+  register int16_t n;
+  register uint16_t unitIdx;
 
   attact_refreshAgentState();
   savedMenuItem = GMenuItem;
@@ -87,7 +87,7 @@ void land_info(char col)
   }
   tileIdx = 0xFF;
   holder = NO_PARTY;
-  x = (int)GViewMapX + col - 2;
+  x = (int16_t)GViewMapX + col - 2;
   bldType = ovc45_buildingAtColumn(&x);
   unitIdx = ovc45_getUnitIndex(x, GViewMapY);
   if (GUnits[unitIdx].owner != NO_PARTY) {
@@ -207,7 +207,7 @@ void land_info(char col)
         }
         again = 1;
       } else if (sel == 2) {
-        found = ovc45_choosePartyAt((int)GViewMapX + col - 2, GViewMapY, &entityIdx);
+        found = ovc45_choosePartyAt((int16_t)GViewMapX + col - 2, GViewMapY, &entityIdx);
         if (found == 0xFF) {
           again = 1;
         }
@@ -220,7 +220,7 @@ void land_info(char col)
   } else if ((BuildingTypes[bldType].flags2 & 0x20) && unitIdx < NO_UNIT) {
     ovc45_treeMenu(mixed, bldType, entityIdx, x, &dirty);
   } else if (!bldType) {
-    ovc45_placementMenu((int)GViewMapX + col - 2, GViewMapY, entityIdx, found, mixed);
+    ovc45_placementMenu((int16_t)GViewMapX + col - 2, GViewMapY, entityIdx, found, mixed);
   } else {
     constrct_buildingMenu(col, &dirty, entityIdx, x, GViewMapY, mixed);
   }
@@ -235,7 +235,7 @@ void land_info(char col)
 /* 7e7c:0b40 */
 
 /* The training bonus in percent: 20, plus 4 per title step of the first leader from title 5 on. */
-int constrct_trainingBonus(void)
+int16_t constrct_trainingBonus(void)
 {
   unsigned char leader;
 
@@ -256,22 +256,22 @@ int constrct_trainingBonus(void)
    and who the active party is; "Information" toggles it to the building's description.  The
    other actions are Salvage / Demolish (or the type's own action), Repair, Upgrade, New Owner
    and Change Party.  `mapX` is land_info's square x and `mapY` the cursor row. */
-void constrct_buildingMenu(unsigned char col, unsigned char far *dirty, int entityIdx, int mapX,
-                           int mapY, unsigned char canChangeParty)
+void constrct_buildingMenu(unsigned char col, unsigned char far *dirty, int16_t entityIdx, int16_t mapX,
+                           int16_t mapY, unsigned char canChangeParty)
 {
   char far *confirm[2];
   unsigned char codes[10];
-  int x;
-  unsigned food;
-  unsigned housing;
+  int16_t x;
+  uint16_t food;
+  uint16_t housing;
   unsigned char sel;
-  unsigned cost;
-  unsigned salvage;
+  uint16_t cost;
+  uint16_t salvage;
   unsigned char bldType;
   unsigned char party;
   unsigned char ruinType;
   unsigned char holder;
-  unsigned unitIdx;
+  uint16_t unitIdx;
   unsigned char chosen;
   unsigned char trainLevel;
   unsigned char done;
@@ -279,11 +279,11 @@ void constrct_buildingMenu(unsigned char col, unsigned char far *dirty, int enti
   char line2[0x50];
   char text[0x200];
   char far *list[10];
-  register int n;
-  register unsigned income;
+  register int16_t n;
+  register uint16_t income;
 
   done = 0;
-  x = (int)GViewMapX + col - 2;
+  x = (int16_t)GViewMapX + col - 2;
   bldType = ovc45_buildingAtColumn(&x);
   unitIdx = ovc45_getUnitIndex(x, GViewMapY);
 
@@ -645,25 +645,25 @@ void constrct_buildingMenu(unsigned char col, unsigned char far *dirty, int enti
 /* Taking over the stronghold of `leader`: the reward is 15 times his class's value.  It is
    shared as experience among our units on the cursor squares, and the capturing party (that
    of entity `entityIdx`) gets it as gold, minus a tenth for the common fund. */
-void constrct_rewardStrongholdCapture(unsigned char leader, int entityIdx)
+void constrct_rewardStrongholdCapture(unsigned char leader, int16_t entityIdx)
 {
-  long exp;
-  long gold;
-  long tithe;
-  long each;
+  int32_t exp;
+  int32_t gold;
+  int32_t tithe;
+  int32_t each;
   unsigned char gindex;
   unsigned char party;
   char msg[0x8C];
-  register unsigned i;
-  register int count;
+  register uint16_t i;
+  register int16_t count;
 
   party = Entities[entityIdx].party;
   if (leader == NO_PARTY || party == NO_PARTY) {
     return;
   }
   gindex = GLeaderSheets[leader]->classStr;
-  exp = (unsigned)(CLASS_REWARD(gindex) * 15);
-  gold = (unsigned)(CLASS_REWARD(gindex) * 15);
+  exp = (uint16_t)(CLASS_REWARD(gindex) * 15);
+  gold = (uint16_t)(CLASS_REWARD(gindex) * 15);
   count = 0;
   for (i = 0; i < EntityCount; i++) {
     if (bldrec_isCursorCell(Entities[i].x, Entities[i].y)) {
@@ -706,13 +706,13 @@ void constrct_rewardStrongholdCapture(unsigned char leader, int entityIdx)
 
 /* Whether the building of square `unitIdx` belongs to a human leader and none of the four map
    cells next to it has a unit homed there (map flag 0x1000). */
-unsigned char constrct_needsHomedUnit(int unitIdx)
+unsigned char constrct_needsHomedUnit(int16_t unitIdx)
 {
   unsigned char holder;
-  int x;
-  int y;
-  register unsigned flags;
-  register int k;
+  int16_t x;
+  int16_t y;
+  register uint16_t flags;
+  register int16_t k;
 
   if (GUnits[unitIdx].owner == NO_PARTY) {
     return 0;

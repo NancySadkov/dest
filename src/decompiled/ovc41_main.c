@@ -63,7 +63,7 @@
 #define GEN_XP_VALUE(g)     ((g)->xpValue)       /* +0x48 */
 
 #define CUT(ofsWord)        (*(stg_t far * far *)&(ofsWord))
-#define BIOS_TICKS          (**(unsigned long far * far *)&BDA_DailyTimeCounter)
+#define BIOS_TICKS          (**(uint32_t far * far *)&BDA_DailyTimeCounter)
 
 
 #define SET_GAME_STATE(n) \
@@ -75,7 +75,7 @@
 
 /* 6a8f:0000 */
 
-char far *ovc41_pluralSuffix(int count)
+char far *ovc41_pluralSuffix(int16_t count)
 {
   return count == 1 ? "" : "s";
 }
@@ -84,7 +84,7 @@ char far *ovc41_pluralSuffix(int count)
 /* 6a8f:0017 */
 
 /* An identical copy of ovc41_pluralSuffix that nothing calls. */
-char far *ovc41_pluralSuffixCopy(int count)
+char far *ovc41_pluralSuffixCopy(int16_t count)
 {
   return count == 1 ? "" : "s";
 }
@@ -108,7 +108,7 @@ void ovc41_checkLevelUp(entity_t far *e)
   }
   if (expThresholds[cls][e->level] == 0) {
     e->exp = expThresholds[cls][e->level - 1] + 1;
-  } else if (expThresholds[cls][e->level] <= (unsigned long)e->exp) {
+  } else if (expThresholds[cls][e->level] <= (uint32_t)e->exp) {
     e->exp = expThresholds[cls][e->level] + 1;
     e->level++;
     hp = ovc15_rollLevelHitPoints(e);
@@ -131,7 +131,7 @@ void ovc41_awardKillXp(entity_t far *victim, uint8_t count, entity_t far *killer
   }
   gindex = killer->gindex;
   if (GEN_CLASS(&AgntGs[gindex]) != NO_CLASS) {
-    killer->exp += ovc15_applyXpBonus(killer, ovc41_xpValue(victim) * (unsigned)count);
+    killer->exp += ovc15_applyXpBonus(killer, ovc41_xpValue(victim) * (uint16_t)count);
     ovc41_checkLevelUp(killer);
   }
 }
@@ -177,12 +177,12 @@ void ovc41_advanceAnimFrame(agnt_t far *agnt)
 /* Remove arena agent `index`, renumbering the targets of the others.  With `notify`, when it
    was the last agent of its entity and that entity stands in the viewed square, the entity
    walks on. */
-void ovc41_removeAgent(int index, int notify)
+void ovc41_removeAgent(int16_t index, int16_t notify)
 {
   bool sharedOwner;
   entity_t far *ent;
-  int owner;
-  int i;
+  int16_t owner;
+  int16_t i;
 
   ent = Agnts[index].entity;
   owner = Agnts[index].owner;
@@ -206,7 +206,7 @@ void ovc41_removeAgent(int index, int notify)
   AgntCount--;
   /* The original compares the left edge twice; the right edge is never checked. */
   if (notify != 0 && !sharedOwner && ent->y == GViewMapY &&
-      (int)GViewMapX - 2 <= (unsigned)ent->x && (int)GViewMapX - 2 <= (unsigned)ent->x) {
+      (int16_t)GViewMapX - 2 <= (uint16_t)ent->x && (int16_t)GViewMapX - 2 <= (uint16_t)ent->x) {
     ent->destX = ent->targetX;
     ent->destY = ent->targetY;
     attact_stepRandomDir(ent, ent->target);
@@ -217,7 +217,7 @@ void ovc41_removeAgent(int index, int notify)
 /* 6a8f:0422 */
 
 /* The class name of the leader in menu slot `slot`: singular for a count of 1, else plural. */
-char far *ovc41_slotClassName(uint8_t slot, int count)
+char far *ovc41_slotClassName(uint8_t slot, int16_t count)
 {
   uint8_t cls;
 
@@ -234,7 +234,7 @@ char far *ovc41_slotClassName(uint8_t slot, int count)
 
 /* 6a8f:04a9 */
 
-char far *ovc41_isAre(int count)
+char far *ovc41_isAre(int16_t count)
 {
   return count != 1 ? "are" : "is";
 }
@@ -249,8 +249,8 @@ void ovc41_unitStatusText(uint8_t slot)
   uint8_t training;
   uint8_t recruiting;
   char text[120];
-  int count;
-  unsigned i;
+  int16_t count;
+  uint16_t i;
 
   if (MenuItemEnabled[slot] != NO_SLOT) {
     count = 0;
@@ -275,8 +275,8 @@ void ovc41_unitStatusText(uint8_t slot)
 /* Debug: draw the two arena occupancy grids at the bottom of the screen. */
 void ovc41_debugDumpGrids(void)
 {
-  int row;
-  int col;
+  int16_t row;
+  int16_t col;
 
   if (DebugVerbose) {
     for (row = 0; row < 10; row++) {
@@ -334,7 +334,7 @@ bool ovc41_defeatAgent(agnt_t far *attacker, agnt_t far *victim)
 /* Debug: turn the first agent that is not stone yet to stone. */
 void ovc41_debugStoneAgent(void)
 {
-  int i;
+  int16_t i;
 
   if (!AgntFlag1) {
     return;
@@ -355,11 +355,11 @@ void ovc41_debugStoneAgent(void)
 
 /* Agent `index`, if its kind explodes, deals 6d6 to every other agent within 50 columns
    (half on a successful save). */
-void ovc41_blastNearbyAgents(int index)
+void ovc41_blastNearbyAgents(int16_t index)
 {
   agnt_t far *agnt;
-  int i;
-  int damage;
+  int16_t i;
+  int16_t damage;
 
   agnt = &Agnts[index];
   if (agnt->gdata->flags2 & G2_DIES_OUTRIGHT) {
@@ -380,11 +380,11 @@ void ovc41_blastNearbyAgents(int index)
 
 /* Place the target of agent `index` in front of it, at a distance that shrinks with the
    number of exchanges (targetY), clamped to the arena. */
-void ovc41_placeTargetOf(int index)
+void ovc41_placeTargetOf(int16_t index)
 {
-  int distance[4] = { 0x36, 0x27, 0x1D, 0x10 };
-  int step;
-  int target;
+  int16_t distance[4] = { 0x36, 0x27, 0x1D, 0x10 };
+  int16_t step;
+  int16_t target;
 
   target = Agnts[index].target;
   step = Agnts[index].actionFrame;
@@ -480,8 +480,8 @@ bool ovc41_turnUndead(agnt_t far *agnt)
   agnt_t far *target;
   char text[80];
   char name[80];
-  int i;
-  int levels;
+  int16_t i;
+  int16_t levels;
 
   if ((agnt->flags & AF_TURN_UNDEAD) == 0) {
     return 0;
@@ -568,7 +568,7 @@ void ovc41_debugCycleBuilding(char delta)
 {
   char text[80];
   uint8_t type;
-  int unit;
+  int16_t unit;
 
   unit = GUnitGrid[GViewMapX - 1][GViewMapY];
   if (unit >= FIRST_BUILDING_UNIT) {
@@ -590,11 +590,11 @@ void ovc41_debugCycleBuilding(char delta)
 void dbgCycleEntityKind(void)
 {
   char text[80];
-  unsigned i;
+  uint16_t i;
 
   for (i = 0; i < EntityCount; i++) {
-    if ((int)GViewMapX - 2 <= (unsigned)Entities[i].x &&
-        (int)GViewMapX + 1 >= (unsigned)Entities[i].x &&
+    if ((int16_t)GViewMapX - 2 <= (uint16_t)Entities[i].x &&
+        (int16_t)GViewMapX + 1 >= (uint16_t)Entities[i].x &&
         Entities[i].y == GViewMapY) {
       Entities[i].gindex++;
       if (Entities[i].gindex >= AGENT_KINDS) {
@@ -614,7 +614,7 @@ void dbgCycleEntityKind(void)
 /* Redraw the whole game screen: the map (or the arena), the side panel and the toolbar. */
 void ovc41_redrawGameScreen(char playSound)
 {
-  int row;
+  int16_t row;
 
   draw_freeRingBuffers();
   stop_audio();
@@ -670,7 +670,7 @@ void ovc41_redrawGameScreen(char playSound)
 /* Redraw the side panel and the leader view, and restore the saved menu row. */
 void ovc41_enterLeaderView(void)
 {
-  int row;
+  int16_t row;
 
   gfxInitRand();
   resetTextBlitCycle();
@@ -702,7 +702,7 @@ void ovc41_scrollBackdrop(uint8_t dir, uint8_t coarse)
   if (coarse) {
     switch (dir) {
     case 0:
-      if ((int)GViewMapY <= 8) {
+      if ((int16_t)GViewMapY <= 8) {
         break;
       }
       bigcompFrame = 0;
@@ -712,7 +712,7 @@ void ovc41_scrollBackdrop(uint8_t dir, uint8_t coarse)
       dir = 0xFF;
       break;
     case 1:
-      if ((int)(GViewMapX + 0x11) >= MAP_COLS) {
+      if ((int16_t)(GViewMapX + 0x11) >= MAP_COLS) {
         break;
       }
       bigcompFrame = 2;
@@ -722,7 +722,7 @@ void ovc41_scrollBackdrop(uint8_t dir, uint8_t coarse)
       dir = 0xFF;
       break;
     case 2:
-      if ((int)(GViewMapY + 8) > MAP_ROWS - 1) {
+      if ((int16_t)(GViewMapY + 8) > MAP_ROWS - 1) {
         break;
       }
       bigcompFrame = 4;
@@ -732,7 +732,7 @@ void ovc41_scrollBackdrop(uint8_t dir, uint8_t coarse)
       dir = 0xFF;
       break;
     case 3:
-      if ((int)GViewMapX - 0x11 >= 0) {
+      if ((int16_t)GViewMapX - 0x11 >= 0) {
         bigcompFrame = 6;
         draw_toolbarLabels();
         attact_refreshAgentState();
@@ -744,7 +744,7 @@ void ovc41_scrollBackdrop(uint8_t dir, uint8_t coarse)
   }
   switch (dir) {
   case 0:
-    if ((int)GViewMapY <= 0) {
+    if ((int16_t)GViewMapY <= 0) {
       return;
     }
     bigcompFrame = 0;
@@ -753,7 +753,7 @@ void ovc41_scrollBackdrop(uint8_t dir, uint8_t coarse)
     GViewMapY--;
     break;
   case 1:
-    if ((int)(GViewMapX + 5) >= MAP_COLS) {
+    if ((int16_t)(GViewMapX + 5) >= MAP_COLS) {
       return;
     }
     bigcompFrame = 2;
@@ -762,7 +762,7 @@ void ovc41_scrollBackdrop(uint8_t dir, uint8_t coarse)
     GViewMapX += 4;
     break;
   case 2:
-    if ((int)(GViewMapY + 1) > MAP_ROWS - 1) {
+    if ((int16_t)(GViewMapY + 1) > MAP_ROWS - 1) {
       return;
     }
     bigcompFrame = 4;
@@ -771,7 +771,7 @@ void ovc41_scrollBackdrop(uint8_t dir, uint8_t coarse)
     GViewMapY++;
     break;
   case 3:
-    if ((int)GViewMapX - 6 < 0) {
+    if ((int16_t)GViewMapX - 6 < 0) {
       return;
     }
     bigcompFrame = 6;
@@ -885,9 +885,9 @@ void ovc41_initIndexPerms(void)
 
 /* Make every entry of the four permutation tables that leads to `removed` lead where
    `removed` itself leads (or stay put if that is `removed` again). */
-void ovc41_removeIndexPerm(int removed)
+void ovc41_removeIndexPerm(int16_t removed)
 {
-  int i;
+  int16_t i;
 
   for (i = 0; i < 12; i++) {
     if (i == removed) continue;
@@ -926,7 +926,7 @@ void ovc41_removeIndexPerm(int removed)
 /* 6a8f:1be0 */
 
 /* Redraw the bar of side-panel row `row` (hiding the mouse while drawing). */
-void ovc41_redrawMenuRow(int row)
+void ovc41_redrawMenuRow(int16_t row)
 {
   bool hideMouse;
 
@@ -952,7 +952,7 @@ void ovc41_redrawMenuRow(int row)
 /* `source` hits `victim` for `damage` points: paralysis and petrification attacks, the hit
    sound, and the end of the source's charm.  When the damage reaches the victim's strength
    the victim falls instead; returns whether it did. */
-bool ovc41_applyDamage(agnt_t far *source, agnt_t far *victim, int damage)
+bool ovc41_applyDamage(agnt_t far *source, agnt_t far *victim, int16_t damage)
 {
   bool fell;
   char text[120];
@@ -1036,10 +1036,10 @@ bool ovc41_applyDamage(agnt_t far *source, agnt_t far *victim, int damage)
 /* 6a8f:2084 */
 
 /* Healer `caster` casts the cure spell of its level on agent `targetIndex`. */
-void ovc41_castCureSpell(agnt_t far *caster, int targetIndex)
+void ovc41_castCureSpell(agnt_t far *caster, int16_t targetIndex)
 {
   uint8_t spell;
-  int healed;
+  int16_t healed;
   uint8_t oldStrength;
   agnt_t far *target;
   char far *spellNames[4] = {
@@ -1105,14 +1105,14 @@ void ovc41_castCureSpell(agnt_t far *caster, int targetIndex)
 /* Agent `agnt` strikes agent `targetIndex`: a pending turn-undead attempt, a cure spell or a
    missile come first; otherwise the damage roll, the target's immunities, and the poison,
    disease and level-drain attacks of the striker's kind. */
-void ovc41_specialAttack(agnt_t far *agnt, int targetIndex)
+void ovc41_specialAttack(agnt_t far *agnt, int16_t targetIndex)
 {
   bool fell;
   agnt_t far *target;
   char text[120];
   char targetName[80];
   char agntName[80];
-  int damage;
+  int16_t damage;
 
   if (ovc41_turnUndead(agnt)) {
     return;
@@ -1223,7 +1223,7 @@ void ovc41_specialAttack(agnt_t far *agnt, int targetIndex)
 /* 6a8f:297d */
 
 /* Agent `agnt` strikes agent `targetIndex`, then moves on to its next animation frame. */
-void ovc41_resolveSpecialAttack(agnt_t far *agnt, int targetIndex)
+void ovc41_resolveSpecialAttack(agnt_t far *agnt, int16_t targetIndex)
 {
   ovc41_specialAttack(agnt, targetIndex);
   agnt_advanceAnimFrame(agnt);
@@ -1235,7 +1235,7 @@ void ovc41_resolveSpecialAttack(agnt_t far *agnt, int targetIndex)
 /* Debug: every computer-side agent in the arena falls. */
 void ovc41_debugDefeatEnemies(void)
 {
-  int i;
+  int16_t i;
 
   for (i = 0; i < AgntCount; i++) {
     if (Agnts[i].faction != 0) {
@@ -1249,9 +1249,9 @@ void ovc41_debugDefeatEnemies(void)
 
 /* The experience one unit of entity `e` is worth: by level for classed kinds, else the
    kind's own value. */
-unsigned long ovc41_xpValue(entity_t far *e)
+uint32_t ovc41_xpValue(entity_t far *e)
 {
-  unsigned byLevel[22] = {
+  uint16_t byLevel[22] = {
     5, 10, 20, 35, 75, 175, 275, 450, 650, 900, 1000,
     1100, 1250, 1350, 1500, 1650, 1850, 2000, 2125, 2250, 2375, 2500
   };

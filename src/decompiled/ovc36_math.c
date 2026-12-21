@@ -13,24 +13,24 @@
    production, housing and (signed) income per head of population.  0 when nobody lives there. */
 unsigned char ovc36_weightedRating(unsigned char party)
 {
-  unsigned food;
-  unsigned housing;
-  int income;
+  uint16_t food;
+  uint16_t housing;
+  int16_t income;
 
   if (GLeaderSheets[party]->population == 0) {
     return 0;
   }
-  food = 100L * (unsigned)GLeaderSheets[party]->foodProd
-         / (unsigned)GLeaderSheets[party]->population;
+  food = 100L * (uint16_t)GLeaderSheets[party]->foodProd
+         / (uint16_t)GLeaderSheets[party]->population;
   if (food > RATING_TERM_MAX) {
     food = RATING_TERM_MAX;
   }
-  housing = 100L * (unsigned)GLeaderSheets[party]->housing
-            / (unsigned)GLeaderSheets[party]->population;
+  housing = 100L * (uint16_t)GLeaderSheets[party]->housing
+            / (uint16_t)GLeaderSheets[party]->population;
   if (housing > RATING_TERM_MAX) {
     housing = RATING_TERM_MAX;
   }
-  income = 100L * GLeaderSheets[party]->income / (unsigned)GLeaderSheets[party]->population;
+  income = 100L * GLeaderSheets[party]->income / (uint16_t)GLeaderSheets[party]->population;
   if (income < 0) {
     income = 0;
   }

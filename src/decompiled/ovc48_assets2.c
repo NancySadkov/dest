@@ -81,8 +81,8 @@ void init_remainingAssets(char grab)
 {
   font_t far *font;
   stg_tmp_t far *lbm;
-  int i;
-  unsigned bt;                      /* the first building type (row) of the current block */
+  int16_t i;
+  uint16_t bt;                      /* the first building type (row) of the current block */
 
   /* Building types 0xda..0xe2 and 0xe3..0xeb: one cut per type, used for all three columns. */
   bt = 0xda;
@@ -724,7 +724,7 @@ void init_remainingAssets(char grab)
 /* Store the nine 100x65 cells of LBM `file_normal` (and of `file_ruin`) as the middle cuts of
    the building rows index..index+8: the bottom-left cell is row index+8, the top-right one row
    index. */
-void grabBldMiddleCells(int index, int file_normal, int file_ruin)
+void grabBldMiddleCells(int16_t index, int16_t file_normal, int16_t file_ruin)
 {
   stg_tmp_t far *lbm;
 
@@ -756,7 +756,7 @@ void grabBldMiddleCells(int index, int file_normal, int file_ruin)
 /* 81b9:43f1 */
 
 /* The stubs of grabBldMiddleCells: the middle cuts of rows index+8..index, normal and ruin. */
-void stshStubBldMiddleCells(int index)
+void stshStubBldMiddleCells(int16_t index)
 {
   BLD_NORMAL[index + 8][1] = stshAllocStub();
   BLD_NORMAL[index + 7][1] = stshAllocStub();

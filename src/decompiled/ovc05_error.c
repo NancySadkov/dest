@@ -15,7 +15,7 @@
 /* Leave the game with exit code `n` (0 = normal exit).  Codes 1..0x7f are reported by number
    and wait for a key; codes >= 0x80 print their message.  Shuts down the mouse, music, audio
    drivers, the stash and XMS/EMS, and returns to the start-up directory. */
-void stExit(int n)
+void stExit(int16_t n)
 {
   if (n != 0 && n < ERR_FIRST_NAMED) {
     printf("\n\rError %d\n", n);

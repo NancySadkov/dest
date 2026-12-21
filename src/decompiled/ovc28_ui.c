@@ -57,15 +57,15 @@
 #define GFX(ofsWord)        FAR_T_AS(stg_t, ofsWord)
 #define GFXO(ofsWord)       FAR_T_AS(stgo_t, ofsWord)
 #define FONT(f)             FAR_T_AS(font_t, f)
-#define BIOS_TICKS          (*FAR_T_AS(unsigned long, BDA_DailyTimeCounter))
+#define BIOS_TICKS          (*FAR_T_AS(uint32_t, BDA_DailyTimeCounter))
 
 
 /* 6018:0000 */
 
 /* Busy-wait for `ticks` BIOS timer ticks. */
-void ovc28_waitTicks(register int ticks)
+void ovc28_waitTicks(register int16_t ticks)
 {
-  unsigned long start;
+  uint32_t start;
 
   while (ticks-- != 0) {
     start = BIOS_TICKS;
@@ -143,7 +143,7 @@ void ui_drawLeaderPanel(void)
   char initial;
   char name[128];
   char line[128];
-  int row;
+  int16_t row;
 
   ovc18_blitPanelIfNotRunning();
   blitGfx10(GFX(fullScreenGfxOfs), 0, 0, &menuBarRect, 0);
@@ -197,13 +197,13 @@ void toggle_pause(void)
 /* 6018:0456 */
 
 /* Draw the button list: one button per non-NULL entry, then the gold panel. */
-void ovc28_drawMenuList(char far * far *items, int count)
+void ovc28_drawMenuList(char far * far *items, int16_t count)
 {
   char far *label;
-  int x;
+  int16_t x;
   char text[120];
-  int i;
-  int y;
+  int16_t i;
+  int16_t y;
 
   blitGfx10(GFX(fullScreenGfxOfs), 0, 0, &menuBarRect, 0);
   x = MENU_X;
@@ -243,19 +243,19 @@ void ovc28_drawGold(unsigned char party)
 {
   char text[80];
 
-  TextBlitX = 0x10E - ((unsigned)font_textWidth("Gold", FONT(Font03)) >> 1);
+  TextBlitX = 0x10E - ((uint16_t)font_textWidth("Gold", FONT(Font03)) >> 1);
   TextBlitY = 0x9C;
   blitText("Gold", FONT(Font03), 0x13F, 0xED);
   litoa10(text, GLeaderSheets[party]->gold);
-  TextBlitX = 0x10E - ((unsigned)font_textWidth(text, FONT(Font03)) >> 1);
+  TextBlitX = 0x10E - ((uint16_t)font_textWidth(text, FONT(Font03)) >> 1);
   TextBlitY = 0xA7;
   blitText(text, FONT(Font03), 0x13F, 0xED);
   if (ovc45_fundShare(party) != 0) {
-    TextBlitX = 0x10E - ((unsigned)font_textWidth("Fund", FONT(Font03)) >> 1);
+    TextBlitX = 0x10E - ((uint16_t)font_textWidth("Fund", FONT(Font03)) >> 1);
     TextBlitY = 0xB2;
     blitText("Fund", FONT(Font03), 0x13F, 0xED);
     litoa10(text, ovc45_fundShare(party));
-    TextBlitX = 0x10E - ((unsigned)font_textWidth(text, FONT(Font03)) >> 1);
+    TextBlitX = 0x10E - ((uint16_t)font_textWidth(text, FONT(Font03)) >> 1);
     TextBlitY = 0xBD;
     blitText(litoa10(text, ovc45_fundShare(party)), FONT(Font03), 0x13F, 0xED);
   }
@@ -265,7 +265,7 @@ void ovc28_drawGold(unsigned char party)
 /* 6018:0813 */
 
 /* Show the button at (x, y) pressed for three ticks with its label, then released. */
-void ovc28_drawButton(int x, int y, char far *label)
+void ovc28_drawButton(int16_t x, int16_t y, char far *label)
 {
   char text[80];
 
@@ -306,10 +306,10 @@ void ovc28_drawButton(int x, int y, char far *label)
 /* 6018:0aac */
 
 /* Flash the button of list entry `index`. */
-void ovc28_blitMenuEntry(char far * far *items, int index)
+void ovc28_blitMenuEntry(char far * far *items, int16_t index)
 {
-  int x;
-  int y;
+  int16_t x;
+  int16_t y;
 
   if (index < 0xFA) {
     x = MENU_X;
@@ -331,7 +331,7 @@ void ovc28_startCrossBlit(void)
     CrossBlitX = 3;
     CrossBlitY = MENU_BAR_Y;
   } else if (GMenuItem >= 0x7F && menuBarShown) {
-    CrossBlitX = (unsigned)(GMenuItem - ITEM_BAR_FIRST) * MENU_BAR_W + 10;
+    CrossBlitX = (uint16_t)(GMenuItem - ITEM_BAR_FIRST) * MENU_BAR_W + 10;
     CrossBlitY = MENU_BAR_Y;
   } else {
     CrossBlitX = 0xE7;
@@ -354,12 +354,12 @@ void ovc28_startCrossBlit(void)
 /* Map a mouse click onto the menu: a list row (answers and selects it, 1-based), a menu bar
    button (0xFC..0xFE), the map or the overview map (recentres it, HIT_MAP), the corner button
    (0) or nothing (HIT_NONE). */
-unsigned char ovc28_hitTestMenu(char far * far *items, unsigned count)
+unsigned char ovc28_hitTestMenu(char far * far *items, uint16_t count)
 {
-  unsigned row;
-  unsigned rowOfs;
-  unsigned button;
-  unsigned buttonOfs;
+  uint16_t row;
+  uint16_t rowOfs;
+  uint16_t button;
+  uint16_t buttonOfs;
 
   /* The last test is always true: the original ORs a constant into the comparison. */
   if (!ScreenMode && MouseMoved == 0 && MouseX >= 9 && MouseX <= 0x18 && MouseY >= 0xB5 &&
@@ -405,10 +405,10 @@ unsigned char ovc28_hitTestMenu(char far * far *items, unsigned count)
    the cursor keys, Enter or the mouse.  Answers the 1-based entry, 0 for Esc (UserWantsExit
    set) or the right button, 0xFC/0xFD/0xFE for R/H/U while the menu bar is shown, and 1 or
    `count` for PgUp/PgDn when `flags` allows them. */
-unsigned char uiInputText(char far * far *items, int count, char far *prompt, unsigned char flags)
+unsigned char uiInputText(char far * far *items, int16_t count, char far *prompt, unsigned char flags)
 {
   unsigned char hit;
-  unsigned key;
+  uint16_t key;
 
   UserWantsExit = 0;
   if (prompt != NULL) {
@@ -554,7 +554,7 @@ unsigned char uiInputText(char far * far *items, int count, char far *prompt, un
 /* uiInputText for a list that may be longer than the 10 rows of the menu: lists of 10 or more
    entries are shown a page at a time, with "Previous"/"Next" rows, starting at page *page.
    Answers the 1-based entry of `items`, 0 or 0xFE as uiInputText. */
-unsigned char ovc28_choosePagedEntry(char far * far *items, int count, char far *prompt,
+unsigned char ovc28_choosePagedEntry(char far * far *items, int16_t count, char far *prompt,
                                      unsigned char far *page)
 {
   unsigned char choice;
@@ -620,7 +620,7 @@ unsigned char ovc28_choosePagedEntry(char far * far *items, int count, char far 
 
 /* Let the player pick an entry of `items` (paged from the first page); see
    ovc28_choosePagedEntry. */
-unsigned char ui_chooseFromList(char far * far *items, int count, char far *prompt)
+unsigned char ui_chooseFromList(char far * far *items, int16_t count, char far *prompt)
 {
   unsigned char page;
 

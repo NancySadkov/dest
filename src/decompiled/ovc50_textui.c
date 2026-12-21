@@ -25,7 +25,7 @@ typedef struct {
    used up or the screen is full. */
 void ovc50_blitWrappedText(char far *text)
 {
-  unsigned shown;
+  uint16_t shown;
 
   TextBlitX = TEXT_LEFT;
   TextBlitY = TEXT_TOP;
@@ -49,10 +49,10 @@ void ovc50_loadTextGfx(unsigned char page)
 {
   char far *text;
   void far *data;
-  int len;
+  int16_t len;
 
   data = stshLoadGfx(GTxtHandles[page]);
-  len = (int)GTxtHandles[page]->sz;
+  len = (int16_t)GTxtHandles[page]->sz;
   text = data;
   if (len != 0) {
     text[len - 1] = '\0';

@@ -25,8 +25,8 @@
 /* Round a far pointer up to the next paragraph and normalise it to offset 0. */
 void far *alignToSeg(void far *p)
 {
-  unsigned seg;
-  unsigned ofs;
+  uint16_t seg;
+  uint16_t ofs;
 
   seg = FP_SEG(p);
   ofs = FP_OFF(p);
@@ -46,20 +46,20 @@ void far *alignToSeg(void far *p)
    picture at the top.  An uncompressed or bit-plane picture goes through a line buffer; a full
    width compressed 8-bit PBM is unpacked straight into the pool. */
 void lbm_decode_body(unsigned char isIlbm, unsigned char compression, unsigned char nplanes,
-                     unsigned char masking, char huge *body, stg_tmp_t far *dst, int x, int y,
-                     unsigned w, unsigned h)
+                     unsigned char masking, char huge *body, stg_tmp_t far *dst, int16_t x, int16_t y,
+                     uint16_t w, uint16_t h)
 {
-  long consumed;
-  unsigned n;
+  int32_t consumed;
+  uint16_t n;
   char far *line;
   char far *chunky;
   char far *src;
   char far *out;
-  unsigned rowBytes;
-  unsigned npixels;
-  unsigned xofs;
-  int row;
-  unsigned lineLen;
+  uint16_t rowBytes;
+  uint16_t npixels;
+  uint16_t xofs;
+  int16_t row;
+  uint16_t lineLen;
 
   FAR_PTR(dst->bptr) = stshAlloc(LBM_POOL_SIZE + 0xF);
   FAR_PTR(dst->aptr) = alignToSeg(FAR_PTR(dst->bptr));
@@ -142,27 +142,27 @@ void lbm_decode_body(unsigned char isIlbm, unsigned char compression, unsigned c
 
 /* Load the IFF picture in stash file `file_id`, placed at (x, y) (see lbm_decode_body).  Exits
    the game when the file is missing or malformed. */
-stg_tmp_t far *grabLbm(int file_id, int x, int y)
+stg_tmp_t far *grabLbm(int16_t file_id, int16_t x, int16_t y)
 {
-  unsigned long idForm;
-  unsigned long idIlbm;
-  unsigned long idBmhd;
-  unsigned long idBody;
-  unsigned long idCmap;
-  unsigned long idPbm;
+  uint32_t idForm;
+  uint32_t idIlbm;
+  uint32_t idBmhd;
+  uint32_t idBody;
+  uint32_t idCmap;
+  uint32_t idPbm;
   char far *body;
-  unsigned long id;
-  long chunkSize;
-  long len;
+  uint32_t id;
+  int32_t chunkSize;
+  int32_t len;
   unsigned char isIlbm;
   unsigned char foundBmhd;
   stg_tmp_t far *dst;
-  unsigned w;
-  unsigned h;
+  uint16_t w;
+  uint16_t h;
   lbm_bmhd_t hd;
   unsigned char cmap[LBM_CMAP_SIZE];
-  int fd;
-  unsigned i;
+  int16_t fd;
+  uint16_t i;
 
   idForm = IdFORM;
   idIlbm = IdILBM;
@@ -218,12 +218,12 @@ stg_tmp_t far *grabLbm(int file_id, int x, int y)
         stshRead(fd, cmap, LBM_CMAP_SIZE);
         if (chunkSize > LBM_CMAP_SIZE) {
           /* the original took stshTell's result as an int */
-          stshSeek(fd, (int)stshTell(fd) + chunkSize - LBM_CMAP_SIZE);
+          stshSeek(fd, (int16_t)stshTell(fd) + chunkSize - LBM_CMAP_SIZE);
         }
       } else if (chunkSize > 0) {
         stshRead(fd, cmap, chunkSize);
       }
-      for (i = 0; i < (len <= LBM_CMAP_SIZE ? len : (long)LBM_CMAP_SIZE); i++) {
+      for (i = 0; i < (len <= LBM_CMAP_SIZE ? len : (int32_t)LBM_CMAP_SIZE); i++) {
         dst->cmap[i] = cmap[i] >> 2;
       }
     } else if (id == idBody) {
@@ -249,7 +249,7 @@ stg_tmp_t far *grabLbm(int file_id, int x, int y)
       if (chunkSize & 1) {
         chunkSize++;
       }
-      stshSeek(fd, (int)stshTell(fd) + chunkSize);
+      stshSeek(fd, (int16_t)stshTell(fd) + chunkSize);
     }
   }
 

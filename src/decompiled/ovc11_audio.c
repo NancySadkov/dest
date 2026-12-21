@@ -21,7 +21,7 @@
 #define MIDPAK_DRIVER   (*(void far * far *)&MIDHandle)
 #define CMIDPAK_COM     (*(cte_t far * far *)&cmidpakComOfs)
 #define MIDPAK_AD       (*(cte_t far * far *)&midpakAd)
-#define BIOS_TICKS      (**(unsigned long far * far *)&BDA_DailyTimeCounter)
+#define BIOS_TICKS      (**(uint32_t far * far *)&BDA_DailyTimeCounter)
 
 /* The driver records stshLoadAudioDrivers fills: the MIDPAK .ADV drivers and the DIGPAK .COM
    drivers, each an array of far record pointers indexed by the setup choice. */
@@ -183,10 +183,10 @@ unsigned char audio_isMusicPlaying(void)
 
 /* Play audio file `id` (music files go to audio_playMusic) in `mode`, panned to `pan`
    (0..0x7F, PAN_CENTRE = centre). */
-void play_sfxU(unsigned char id, int mode, unsigned pan)
+void play_sfxU(unsigned char id, int16_t mode, uint16_t pan)
 {
-  long size;
-  unsigned long len;
+  int32_t size;
+  uint32_t len;
 
   if (GameRunning) {
     return;
@@ -242,7 +242,7 @@ void play_sfxU(unsigned char id, int mode, unsigned pan)
   DigLoading = 0;
   DIG_SOUND->snd.sound = DIG_SOUND->data;
   DIG_SOUND->snd.isPlaying = &DigIsPlaying;
-  DIG_SOUND->snd.sndlen = (unsigned)len;
+  DIG_SOUND->snd.sndlen = (uint16_t)len;
   digPreformatSound(&DIG_SOUND->snd);
   digPlayPreformatedSound(&DIG_SOUND->snd);
   /* keep clear of the centre band on either side */
@@ -261,7 +261,7 @@ void play_sfxU(unsigned char id, int mode, unsigned pan)
 
 /* 3a5b:0633 */
 
-void play_sfx(unsigned char id, int mode)
+void play_sfx(unsigned char id, int16_t mode)
 {
   play_sfxU(id, mode, PAN_CENTRE);
 }
@@ -270,7 +270,7 @@ void play_sfx(unsigned char id, int mode)
 /* 3a5b:0648 */
 
 /* Start music file `track` (modes as for play_sfxU). */
-void audio_playMusic(unsigned char track, int mode)
+void audio_playMusic(unsigned char track, int16_t mode)
 {
   char registered;
 
@@ -313,10 +313,10 @@ void audio_playMusic(unsigned char track, int mode)
 
 /* A driver image loaded at `image` (`size` bytes), moved up to the next paragraph boundary if
    needed; returns it as segment:0000. */
-void far *audio_alignBufferSeg(void far *image, long size)
+void far *audio_alignBufferSeg(void far *image, int32_t size)
 {
-  unsigned seg;
-  unsigned ofs;
+  uint16_t seg;
+  uint16_t ofs;
   void far *aligned;
 
   ofs = FP_OFF(image);
@@ -360,7 +360,7 @@ void audio_parseHexDigit(void far *driver, char ch)
    from STRONG.DAT and install it. */
 void sfxInit(void)
 {
-  int choice;
+  int16_t choice;
 
   if (digIsInstalled()) {
     SfxRunning = 1;
@@ -393,7 +393,7 @@ void sfxInit(void)
    the MIDPAK.AD patches from STRONG.DAT and install them. */
 void musInit(void)
 {
-  int choice;
+  int16_t choice;
 
   if (midIsLoaded()) {
     MusRunning = 1;
@@ -428,11 +428,11 @@ void musInit(void)
 /* 3a5b:0afd */
 
 /* Stereo pan 0x7F (left) .. 0 (right) for a map x (`x` points at it, e.g. &agnt->x). */
-int audio_panFromX(int far *x)
+int16_t audio_panFromX(int16_t far *x)
 {
-  register int pan;
+  register int16_t pan;
 
-  pan = (unsigned)(*x * 0x7F) / 210;
+  pan = (uint16_t)(*x * 0x7F) / 210;
   if (pan < 0) {
     pan = 0;
   }

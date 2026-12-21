@@ -144,11 +144,11 @@ char * far StshNames[544] = {
 };
 uint8_t far StshBytes[544] = { 0 };
 uint32_t far StshSizes[544] = { 0 };
-long far StshPtrs[544] = { 0 };
+int32_t far StshPtrs[544] = { 0 };
 /* 1ef4:1ba0: 544 longs that nothing reads or writes (a second per-file table the shipped game no
    longer uses); kept so the tables after it stay where they are. */
-long far StshUnused[544] = { 0 };
-int far StshHandles[544] = { 0 };
+int32_t far StshUnused[544] = { 0 };
+int16_t far StshHandles[544] = { 0 };
 
 /* ---- 217a: leader sheets ---- */
 char_sheet_t far * far GLeaderSheets[80] = { 0 };
@@ -280,7 +280,7 @@ uint8_t far miceTileTail[15] = { 0 };
 uint8_t bigcompFrame = 0x00;
 uint8_t TextBlitFlag = 0x00;
 /* 0x0da: the screen y of each of the five menu rows of the side panel (ovc02_draw). */
-int MenuRowY[5] = { 0x0086, 0x0093, 0x00A0, 0x00AD, 0x00BA };
+int16_t MenuRowY[5] = { 0x0086, 0x0093, 0x00A0, 0x00AD, 0x00BA };
 uint16_t MouseX = 0xFFFF;
 uint16_t MouseY = 0xFFFF;
 uint16_t MouseMoved = 0x0000;
@@ -356,12 +356,12 @@ uint8_t messageDelayTicks = 0x0F;
 /* 02f5: "Error 4 %d \r" - a 13-byte string the export dropped (no public label kept it), which
    left IdFORM and everything after it 13 bytes early. */
 uint8_t dgroupString_02F5[13] = "Error 4 %d \r";
-unsigned long IdFORM = 0x4D524F46UL;    /* "FORM" */
-unsigned long IdILBM = 0x4D424C49UL;    /* "ILBM" */
-unsigned long IdBMHD = 0x44484D42UL;    /* "BMHD" */
-unsigned long IdBODY = 0x59444F42UL;    /* "BODY" */
-unsigned long IdCMAP = 0x50414D43UL;    /* "CMAP" */
-unsigned long IdPBM_ = 0x204D4250UL;    /* "PBM " */
+uint32_t IdFORM = 0x4D524F46UL;    /* "FORM" */
+uint32_t IdILBM = 0x4D424C49UL;    /* "ILBM" */
+uint32_t IdBMHD = 0x44484D42UL;    /* "BMHD" */
+uint32_t IdBODY = 0x59444F42UL;    /* "BODY" */
+uint32_t IdCMAP = 0x50414D43UL;    /* "CMAP" */
+uint32_t IdPBM_ = 0x204D4250UL;    /* "PBM " */
 /* 031a..033e: the two stash printf formats ("N %d W %u s %u \r" and
    "Filename %d %s  \r") plus their padding.  The export dropped them, and Turbo C pools the
    copies our code actually references at the end of DGROUP (0x6266), so the original's inline
@@ -413,8 +413,8 @@ uint8_t GPaused = 0x00;
 bool GDebug = 0;
 /* The program's settings for the Turbo C runtime (<dos.h>): the overlay buffer size in paragraphs
    and the stack size in bytes. */
-unsigned _ovrbuffer = 0x1100;
-unsigned _stklen = 0x1400;
+uint16_t _ovrbuffer = 0x1100;
+uint16_t _stklen = 0x1400;
 uint8_t pad_043f = 0x00;       /* word-aligns BlitRects */
 brect_t BlitRects[5] = { { 12, 7, 222, 150, 0xA000 }, { 0, 0, 319, 199, 0xA000 }, { 0, 0, 319, 199, 0xA000 },
      { 239, 7, 308, 54, 0xA000 }, { 29, 156, 207, 199, 0xA000 } };
@@ -440,7 +440,7 @@ uint8_t MiceUnkState = 0x00;
 /* 04e1: 3 bytes - "\r" plus two NULs.  The export kept the note but dropped the bytes, which
    left StshStrongDatHnd 3 bytes early. */
 uint8_t s__2410_04e1[3] = "\r\0";
-int StshStrongDatHnd = 0xFFFF;
+int16_t StshStrongDatHnd = 0xFFFF;
 uint16_t GCrLf = 0x0A0D;
 /* 04e8: ten scale bytes */
 uint8_t scaleTable[10] = { 0x10, 0x0C, 0x06, 0x04, 0x02, 0x01, 0x01, 0x01, 0x01, 0x01 };
@@ -523,7 +523,7 @@ uint8_t bandOrigin[10] = { 0x4E, 0x49, 0x47, 0x45, 0x43, 0x41, 0x40, 0x3F, 0x3E,
    addresses. */
 uint8_t bandShadeTable[10] = { 0x10, 0x0C, 0x06, 0x04, 0x02, 0x01, 0x01, 0x01, 0x01, 0x01 };
 uint8_t cornerShadeBias[6] = { 0xD, 0xA, 0x5, 0x3, 0x2, 0x1 };
-int ViewBaseHeight = 0x0000;
+int16_t ViewBaseHeight = 0x0000;
 uint8_t seasonGroupBase = 0x00;
 /* 0745: six shade bytes */
 uint8_t shadeTable[6] = { 0x10, 0x0C, 0x06, 0x04, 0x02, 0x01 };
@@ -553,7 +553,7 @@ uint8_t AudioAssetsReady2 = 0x00;
 uint8_t MusRunning = 0x00;
 uint8_t SfxRunning = 0x00;
 /* 07ae: BIOS tick of the last ambient sound of type 0x76 (audio_scheduleAmbient). */
-unsigned long SfxTick = 0;
+uint32_t SfxTick = 0;
 uint16_t SfxDeadline = 0x0000;
 uint8_t CurrentlyPlayingSfx = 0x00;
 uint8_t CurrentTrack = 0x00;

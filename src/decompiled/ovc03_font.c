@@ -19,8 +19,8 @@
 #define SEG_OFS(seg, ofs)   ((char _seg *)(seg) + (char near *)(ofs))
 
 /* the BIOS tick counter (0040:006C) and the last tick the input loops reacted to */
-#define BIOS_TICKS          (*FAR_T_AS(unsigned long, BDA_DailyTimeCounter))
-#define LAST_INPUT_TICK     (*(unsigned long far *)&InputEventTime)
+#define BIOS_TICKS          (*FAR_T_AS(uint32_t, BDA_DailyTimeCounter))
+#define LAST_INPUT_TICK     (*(uint32_t far *)&InputEventTime)
 
 /* message box: text area of the panel at the bottom left of the screen */
 #define MSG_LEFT        0x1D
@@ -34,7 +34,7 @@
 /* 302d:0000 */
 
 /* Copy one glyph of `height` rows, `width` bytes each, from the sheet into the packed font. */
-void stshCopyFontChar(char far *src, char far *dst, unsigned width, int height)
+void stshCopyFontChar(char far *src, char far *dst, uint16_t width, int16_t height)
 {
   while (height--) {
     memcpy(dst, src, width);
@@ -50,16 +50,16 @@ void stshCopyFontChar(char far *src, char far *dst, unsigned width, int height)
 font_t far *stshProcessFontSub(unsigned char far *sheet)
 {
   font_t far *font;
-  unsigned ch;
-  unsigned width;
-  unsigned height;
-  unsigned dataSize;
-  unsigned rowStart;        /* sheet offset of the current glyph row */
-  unsigned glyphOfs[FONT_CHARS];   /* sheet offset of each glyph */
-  unsigned dataOfs[FONT_CHARS];    /* offset of each glyph in font->data */
+  uint16_t ch;
+  uint16_t width;
+  uint16_t height;
+  uint16_t dataSize;
+  uint16_t rowStart;        /* sheet offset of the current glyph row */
+  uint16_t glyphOfs[FONT_CHARS];   /* sheet offset of each glyph */
+  uint16_t dataOfs[FONT_CHARS];    /* offset of each glyph in font->data */
   unsigned char widths[FONT_CHARS];
-  unsigned pos;
-  unsigned col;
+  uint16_t pos;
+  uint16_t col;
 
   for (pos = SCREEN_W, height = 0; sheet[pos] != MARK; pos += SCREEN_W) {
     if (height == SCREEN_H) {
@@ -126,7 +126,7 @@ font_t far *stshProcessFontSub(unsigned char far *sheet)
 /* 302d:021a */
 
 /* Load the font sheet `file_id` and build the font from it. */
-font_t far *stshProcessFont(int file_id)
+font_t far *stshProcessFont(int16_t file_id)
 {
   font_t far *font;
   stg_tmp_t far *lbm;
@@ -152,10 +152,10 @@ void blitLetter(unsigned char ch, font_t far *font, unsigned char colour)
 {
   unsigned char far *dst;
   unsigned char far *src;
-  unsigned rows;
-  unsigned row;
-  int width;
-  int col;
+  uint16_t rows;
+  uint16_t row;
+  int16_t width;
+  int16_t col;
 
   if (ch != '\r' && ch != '\n' && ch != 0x1A) {
     if (ch == 0x7F) {
@@ -238,12 +238,12 @@ unsigned char fontChWidth(font_t far *font, unsigned char ch)
 /* Draw as many words of `text` as fit between TextBlitX and `right` (a single word that
    does not fit is cut).  Returns the number of characters consumed, including the CRs, the
    LF or the spaces after the break and any ^Z. */
-unsigned blitText(unsigned char far *text, font_t far *font, unsigned right, unsigned char colour)
+uint16_t blitText(unsigned char far *text, font_t far *font, uint16_t right, unsigned char colour)
 {
-  unsigned fit;             /* characters that fit */
-  unsigned x;
-  unsigned count;
-  unsigned i;
+  uint16_t fit;             /* characters that fit */
+  uint16_t x;
+  uint16_t count;
+  uint16_t i;
 
   if (!*text) {
     return 0;
@@ -286,12 +286,12 @@ unsigned blitText(unsigned char far *text, font_t far *font, unsigned right, uns
 
 /* Draw the characters of `text` that fit between TextBlitX and `right`, without word
    wrapping; returns how many were drawn. */
-unsigned blitLabel(unsigned char far *text, font_t far *font, unsigned right, unsigned char colour)
+uint16_t blitLabel(unsigned char far *text, font_t far *font, uint16_t right, unsigned char colour)
 {
-  unsigned count;
-  unsigned fit;
-  unsigned x;
-  unsigned i;
+  uint16_t count;
+  uint16_t fit;
+  uint16_t x;
+  uint16_t i;
 
   if (!*text) {
     return 0;
@@ -315,10 +315,10 @@ unsigned blitLabel(unsigned char far *text, font_t far *font, unsigned right, un
 /* 302d:06ea */
 
 /* Pixel width of `text` in `font`. */
-unsigned font_textWidth(unsigned char far *text, font_t far *font)
+uint16_t font_textWidth(unsigned char far *text, font_t far *font)
 {
-  int total;
-  int i;
+  int16_t total;
+  int16_t i;
 
   if (text == NULL) {
     return 0;
@@ -335,7 +335,7 @@ unsigned font_textWidth(unsigned char far *text, font_t far *font)
 
 /* Wait until a key/click confirms or `delay` ticks have passed since TextBlitCycle, keeping
    the cursor animated.  Returns the draw_pollConfirm result (0 on timeout). */
-unsigned char inputUpdate(unsigned long delay)
+unsigned char inputUpdate(uint32_t delay)
 {
   char savedDebug;
   char miceShown;
@@ -410,9 +410,9 @@ char font_waitMessage(unsigned char delay)
 
 /* Show `text` in the message box of the screen buffer `dstSeg`.  During the game the box is
    only copied from the screen to `dstSeg`. */
-void drawTextAt(char far *text, unsigned dstSeg)
+void drawTextAt(char far *text, uint16_t dstSeg)
 {
-  unsigned drawn;
+  uint16_t drawn;
 
   if (GameRunning) {
     if (dstSeg != VGA_SEG) {
@@ -439,7 +439,7 @@ void drawTextAt(char far *text, unsigned dstSeg)
 /* 302d:09f5 */
 
 /* Wait out the previous message, then show `text`. */
-void drawAnimTextAt(char far *text, unsigned dstSeg)
+void drawAnimTextAt(char far *text, uint16_t dstSeg)
 {
   inputUpdate(MessageDelay * 2);
   drawTextAt(text, dstSeg);
@@ -465,7 +465,7 @@ void resetTextBlitCycle(void)
 /* 302d:0a41 */
 
 /* Wait out the previous message, then show `msg` in the buffer `dstSeg` and on screen. */
-void uiNotify(char far *msg, unsigned dstSeg)
+void uiNotify(char far *msg, uint16_t dstSeg)
 {
   char miceHidden;
 

@@ -22,7 +22,7 @@
 
 void init_lateBuildingGfx(char grab)
 {
-  unsigned bt;                  /* the first building type (row) of the current block */
+  uint16_t bt;                  /* the first building type (row) of the current block */
   stg_tmp_t far *lbm;
 
   bt = 0xab;

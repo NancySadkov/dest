@@ -1,7 +1,7 @@
 /* Prototypes of ovc42_demo. */
 #ifndef P42_H
 #define P42_H
-unsigned char ovc42_waitKeyOrClick(unsigned long timeout);
+unsigned char ovc42_waitKeyOrClick(uint32_t timeout);
 char ovc42_waitAnimated(unsigned char ticks);
 void ovc42_endDemo(char how, unsigned char far *palette);
 void ovc42_clearDemoEntities(void);

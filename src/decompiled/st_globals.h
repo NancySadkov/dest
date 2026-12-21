@@ -33,9 +33,9 @@ extern far_t far BldGfxNormal[744];
 extern char * far StshNames[544];
 extern uint8_t far StshBytes[544];
 extern uint32_t far StshSizes[544];
-extern long far StshPtrs[544];
-extern long far StshUnused[544];   /* 1ef4:1ba0, never used */
-extern int far StshHandles[544];
+extern int32_t far StshPtrs[544];
+extern int32_t far StshUnused[544];   /* 1ef4:1ba0, never used */
+extern int16_t far StshHandles[544];
 extern char_sheet_t far * far GLeaderSheets[80];
 extern uint16_t far AudioFileIds[138];   /* 218e:0000, the audio index list */
 extern int16_t far AudioIsSample[142];   /* 218e:0114, 1 = digitised sound, 0 = music */
@@ -46,7 +46,7 @@ extern uint8_t far MiceSaveAreaVar[289];
 extern uint8_t far miceTileTail[15];
 extern uint8_t DGFAR bigcompFrame;
 extern uint8_t DGFAR TextBlitFlag;
-extern int MenuRowY[5];
+extern int16_t MenuRowY[5];
 extern uint16_t DGFAR MouseX;
 extern uint16_t DGFAR MouseY;
 extern uint16_t DGFAR MouseMoved;
@@ -70,12 +70,12 @@ extern uint16_t DGFAR VideoFlag_2410_0167;
 extern uint8_t DGFAR BlitLetterType;
 extern uint8_t DGFAR MessageDelay;
 extern uint8_t DGFAR messageDelayTicks;
-extern unsigned long IdFORM;
-extern unsigned long IdILBM;
-extern unsigned long IdBMHD;
-extern unsigned long IdBODY;
-extern unsigned long IdCMAP;
-extern unsigned long IdPBM_;
+extern uint32_t IdFORM;
+extern uint32_t IdILBM;
+extern uint32_t IdBMHD;
+extern uint32_t IdBODY;
+extern uint32_t IdCMAP;
+extern uint32_t IdPBM_;
 extern char far *GErrorStrings[5];
 
 extern uint16_t DGFAR TextBlitX;
@@ -98,7 +98,7 @@ extern int16_t DGFAR MiceOfsX[4];
 extern int16_t DGFAR MiceOfsY[4];
 extern uint16_t DGFAR MiceIndex;
 extern uint8_t DGFAR MiceUnkState;
-extern int DGFAR StshStrongDatHnd;
+extern int16_t DGFAR StshStrongDatHnd;
 extern uint16_t GCrLf;
 extern uint8_t scaleTable[10];
 extern uint8_t edgeMaskTable[16];
@@ -115,7 +115,7 @@ extern uint8_t GCfgFileName[11];
 extern uint8_t DGFAR bandOrigin[10];
 extern uint8_t bandShadeTable[10];
 extern uint8_t DGFAR cornerShadeBias[6];
-extern int ViewBaseHeight;
+extern int16_t ViewBaseHeight;
 extern uint8_t DGFAR seasonGroupBase;
 extern uint8_t shadeTable[6];
 extern uint8_t DGFAR rowBandOrigin[10];
@@ -131,7 +131,7 @@ extern uint8_t DGFAR AudioAssetsReady1;
 extern uint8_t DGFAR AudioAssetsReady2;
 extern uint8_t DGFAR MusRunning;
 extern uint8_t SfxRunning;
-extern unsigned long SfxTick;
+extern uint32_t SfxTick;
 extern uint16_t SfxDeadline;
 extern uint8_t CurrentlyPlayingSfx;
 extern uint8_t CurrentTrack;
@@ -169,15 +169,15 @@ extern anm_t AgntAnms[139];
 extern byte * DGFAR upperTextOfs;
 /* the segment half of upperTextOfs (0x1d07); the original's symbol table lists it separately */
 #define upperTextSeg (*(uint16_t *)((uint8_t *)&upperTextOfs + 2))
-extern int arenaEntryX[4]; /* arena x at which an agent enters, by its entity's column offset (ovc15_tryRandomMove) */
+extern int16_t arenaEntryX[4]; /* arena x at which an agent enters, by its entity's column offset (ovc15_tryRandomMove) */
 extern uint8_t DGFAR ScreenMode;
 extern uint8_t dgroupStrings_272B[];
 extern char far *GSPEmpty;   /* "<Empty>": the placeholder name of a free save slot */
 extern brect_t promptRect;
 extern char far *GMenuStrings[8];
 extern char far *GYesNo[2];
-extern unsigned long DGFAR GSeed;
-extern unsigned long worldSeedsInit[5];
+extern uint32_t DGFAR GSeed;
+extern uint32_t worldSeedsInit[5];
 extern char far * worldMenuLabels[13];
 extern char DGFAR audioBusy;
 extern uint32_t FMXmsHandle;
@@ -213,7 +213,7 @@ extern char far * AlignmentVictories[5];
 extern uint8_t s_has_destroyed_all_enemies_and_ha_2410_4f1d[69];  /* AlignmentVictories[1] */
 extern uint8_t s_has_destroyed_all_enemies__congr_2410_4f62[45];  /* AlignmentVictories[2] */
 extern uint8_t classLimitTable[7];
-extern unsigned long DGFAR TimerSeed;
+extern uint32_t DGFAR TimerSeed;
 extern char far *GKeepDiscardStrings[4];
 extern unk01_t GStructures[30];
 extern char far * ManageResultPtrs[5];
@@ -327,12 +327,12 @@ extern uint8_t DGFAR CrossBlitCount2;
 extern uint16_t DGFAR CrossBlitY;
 extern uint16_t DGFAR CrossBlitX;
 extern uint8_t DGFAR GMenuItem;
-extern unsigned long DGFAR FontSize;
+extern uint32_t DGFAR FontSize;
 extern DW DGFAR InputEventTime;
 extern uint32_t DGFAR TextBlitCycle;
 extern uint16_t DGFAR GGameState;
 extern uint8_t DGFAR GGameInProgress;
-extern long DGFAR GCommonFund;
+extern int32_t DGFAR GCommonFund;
 extern unit_t far * DGFAR GUnits;
 extern uint16_t DGFAR GUnitCount;
 extern uint8_t DGFAR GBattleMode;
@@ -371,8 +371,8 @@ extern uint16_t DGFAR nwpanel1Cut1Ofs;
 extern uint16_t DGFAR nwpanel1Cut1Seg;
 extern far_t DGFAR FontHandle;
 extern char (far * DGFAR GMapCells)[148];
-extern short (far * DGFAR GMapFlags)[148];
-extern short (far * DGFAR GUnitGrid)[60];
+extern int16_t (far * DGFAR GMapFlags)[148];
+extern int16_t (far * DGFAR GUnitGrid)[60];
 extern uint16_t DGFAR trianglsCut2Ofs;
 extern uint16_t DGFAR trianglsCut2Seg;
 extern far_t DGFAR FontMain;
@@ -456,8 +456,8 @@ extern uint8_t DGFAR middleButtonLatch;
 extern uint8_t DGFAR rightButtonLatch;
 extern uint8_t randomFeatureCount;
 extern char DGFAR GStaticBuffer[80];
-extern int DGFAR RowColumnMax[9];
-extern int DGFAR RowColumnMin[9];
+extern int16_t DGFAR RowColumnMax[9];
+extern int16_t DGFAR RowColumnMin[9];
 extern char DGFAR CFG_Irq;
 extern char DGFAR CFG_Mus;
 extern char DGFAR CFG_Sfx;
@@ -473,12 +473,12 @@ extern uint16_t DGFAR bandSquareFarRightX[36];
 extern uint16_t DGFAR bandSquareFarLeftX[36];
 extern uint16_t DGFAR bandSquareNearRightX[36];
 extern uint16_t DGFAR bandSquareNearLeftX[36];
-extern int GSMaxSquare;
+extern int16_t GSMaxSquare;
 extern uint16_t DGFAR rowMapSquareEnd[9];
 extern uint16_t DGFAR rowMapSquareFirst[9];
 extern uint16_t DGFAR mapRowFarY[9];
 extern uint16_t DGFAR mapRowNearY[9];
-extern int GMaxSquare;
+extern int16_t GMaxSquare;
 extern uint16_t CellBuildingLevel;
 extern uint16_t DGFAR l1Cut2Ofs;
 extern uint16_t DGFAR l1Cut2Seg;
@@ -535,7 +535,7 @@ extern uint16_t DGFAR l9Cut1Seg;
 extern uint16_t DGFAR l9Cut3Ofs;
 extern uint16_t DGFAR l9Cut3Seg;
 extern uint8_t DGFAR placementStatus;
-extern int DigIsPlaying;
+extern int16_t DigIsPlaying;
 extern uint16_t DGFAR cmidpakComOfs;
 extern uint16_t DGFAR cmidpakComSeg;
 extern far_t DGFAR midpakAd;
@@ -588,13 +588,13 @@ extern uint16_t DGFAR tempScreenSeg;
 extern uint8_t DGFAR constructionDirty;
 extern uint8_t DGFAR AgntCount;
 extern uint8_t blitFrameIndex;
-extern unsigned long flashTick;          /* BIOS tick of the last panel colour flash */
+extern uint32_t flashTick;          /* BIOS tick of the last panel colour flash */
 extern uint8_t FlashToggle;
-extern unsigned long blitFrameTick;      /* BIOS tick of the last animation frame */
-extern int PanelGridY;
-extern int PanelGridX;
-extern int DGFAR MapOriginY;          /* first map row shown in the map window */
-extern int DGFAR MapOriginX;          /* first map column shown in the map window */
+extern uint32_t blitFrameTick;      /* BIOS tick of the last animation frame */
+extern int16_t PanelGridY;
+extern int16_t PanelGridX;
+extern int16_t DGFAR MapOriginY;          /* first map row shown in the map window */
+extern int16_t DGFAR MapOriginX;          /* first map column shown in the map window */
 extern uint16_t PrevMenuValue;
 extern uint16_t callResultTemp;
 extern uint8_t DGFAR mapViewActive;

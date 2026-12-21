@@ -17,17 +17,17 @@
 #include "recovered.h"
 
 typedef struct heapblk {
-  unsigned size;            /* +0: length in paragraphs, header included */
-  unsigned prevUsed;        /* +2: allocated: the previous block's segment; 0 = free */
-  unsigned pad[2];          /* +4: start of the caller's bytes */
-  unsigned prevFree;        /* +8: free: the previous block's segment */
+  uint16_t size;            /* +0: length in paragraphs, header included */
+  uint16_t prevUsed;        /* +2: allocated: the previous block's segment; 0 = free */
+  uint16_t pad[2];          /* +4: start of the caller's bytes */
+  uint16_t prevFree;        /* +8: free: the previous block's segment */
 } heapblk_t;
 
 /* The header of the block at paragraph `seg`. */
 #define BLK(seg)        ((heapblk_t far *)MK_FP(seg, 0))
 
 /* Paragraphs for an allocation of `nbytes`: the 4-byte header, rounded up. */
-#define PARAGRAPHS(nbytes) ((unsigned)(((nbytes) + 0x13) >> 4))
+#define PARAGRAPHS(nbytes) ((uint16_t)(((nbytes) + 0x13) >> 4))
 
 /* The caller's pointer for the block at paragraph `seg` (seg:0004), built the way <dos.h>'s
    MK_FP does it. */
@@ -41,7 +41,7 @@ typedef struct heapblk {
 /* Nonzero (after reporting it) unless `block` is a seg:0004 pointer inside the arena. */
 char heapIsBadPtr(void far *block)
 {
-  unsigned seg;
+  uint16_t seg;
 
   seg = FP_SEG(block);
   if (FP_OFF(block) != 4 || seg < HeapMin || seg >= HeapMax) {
@@ -57,9 +57,9 @@ char heapIsBadPtr(void far *block)
 /* 6316:0039 */
 
 /* memmove of `count` bytes between far blocks larger than a segment, in chunks of 0xFF00. */
-void heapMemmove(char far *dst, char far *src, unsigned long count)
+void heapMemmove(char far *dst, char far *src, uint32_t count)
 {
-  unsigned n;
+  uint16_t n;
 
   while (count > 0) {
     dst = mkp(dst);
@@ -67,7 +67,7 @@ void heapMemmove(char far *dst, char far *src, unsigned long count)
     if (count > HEAP_COPY_CHUNK) {
       n = HEAP_COPY_CHUNK;
     } else {
-      n = (unsigned)count;
+      n = (uint16_t)count;
     }
     _fmemmove(dst, src, n);
     dst += n;
@@ -83,7 +83,7 @@ void heapMemmove(char far *dst, char far *src, unsigned long count)
 void heapInit(void)
 {
   void far *core;
-  unsigned arena;
+  uint16_t arena;
 
   core = farmalloc(coreleft() - 4);
   arena = FP_SEG(core);
@@ -101,13 +101,13 @@ void heapInit(void)
 
 /* The block after `entry` (the first block for 0), or 0 at the end of the arena or when the
    chain is corrupt (reported). */
-unsigned heapValidate(unsigned entry)
+uint16_t heapValidate(uint16_t entry)
 {
-  unsigned next;
-  unsigned seg;
-  unsigned size;
-  unsigned prevUsed;
-  unsigned prevFree;
+  uint16_t next;
+  uint16_t seg;
+  uint16_t size;
+  uint16_t prevUsed;
+  uint16_t prevFree;
 
   if (entry == 0) {
     return HeapMin;
@@ -134,9 +134,9 @@ unsigned heapValidate(unsigned entry)
 /* 6316:01b9 */
 
 /* Tell the block after `entry` that `entry` now precedes it. */
-void heapFreeSub(unsigned entry)
+void heapFreeSub(uint16_t entry)
 {
-  unsigned next;
+  uint16_t next;
 
   next = heapValidate(entry);
   if (next != 0) {
@@ -152,12 +152,12 @@ void heapFreeSub(unsigned entry)
 /* 6316:01ed */
 
 /* First fit below HeapPtr; NULL when nothing fits. */
-void far *heapAlloc(long nbytes)
+void far *heapAlloc(int32_t nbytes)
 {
-  unsigned need;
-  unsigned entry;
-  unsigned size;
-  unsigned prevUsed;
+  uint16_t need;
+  uint16_t entry;
+  uint16_t size;
+  uint16_t prevUsed;
 
   need = PARAGRAPHS(nbytes);
   entry = 0;
@@ -190,16 +190,16 @@ void far *heapAlloc(long nbytes)
 
 /* Resize `block` in place when it shrinks or the following block is free and large enough;
    otherwise move it to a first-fit block below HeapPtr.  NULL when it cannot be done. */
-void far *heapRealloc(void far *block, long nbytes)
+void far *heapRealloc(void far *block, int32_t nbytes)
 {
-  unsigned need;
-  unsigned copyParas;
-  unsigned freeSize;
-  unsigned freePrevUsed;
-  unsigned seg;
-  unsigned size;
-  unsigned nextSize;
-  unsigned entry;
+  uint16_t need;
+  uint16_t copyParas;
+  uint16_t freeSize;
+  uint16_t freePrevUsed;
+  uint16_t seg;
+  uint16_t size;
+  uint16_t nextSize;
+  uint16_t entry;
 
   if (heapIsBadPtr(block)) {
     return NULL;
@@ -261,7 +261,7 @@ void far *heapRealloc(void far *block, long nbytes)
         heapFreeSub(entry);
       }
       copyParas = size < need ? size : need;
-      heapMemmove(USER_PTR(entry), block, ((long)copyParas << 4) - 4);
+      heapMemmove(USER_PTR(entry), block, ((int32_t)copyParas << 4) - 4);
       heapFree(block);
       return USER_PTR(entry);
     }
@@ -273,15 +273,15 @@ void far *heapRealloc(void far *block, long nbytes)
 
 /* Last fit: the top `need` paragraphs of the highest free block that is large enough.
    HeapPtr follows the lowest block handed out.  NULL when nothing fits. */
-void far *heapMalloc(long nbytes)
+void far *heapMalloc(int32_t nbytes)
 {
-  unsigned need;
-  unsigned blkSize;
-  unsigned prevUsed;
-  unsigned size;
-  unsigned prev;
-  unsigned entry;
-  unsigned best;
+  uint16_t need;
+  uint16_t blkSize;
+  uint16_t prevUsed;
+  uint16_t size;
+  uint16_t prev;
+  uint16_t entry;
+  uint16_t best;
 
   need = PARAGRAPHS(nbytes);
   entry = 0;
@@ -322,10 +322,10 @@ void far *heapMalloc(long nbytes)
 /* Walk the whole chain (heapValidate reports corruption) and list the free blocks. */
 void heapValidateAll(void)
 {
-  unsigned size;
-  unsigned prevFree;
-  unsigned entry;
-  unsigned prevUsed;
+  uint16_t size;
+  uint16_t prevFree;
+  uint16_t entry;
+  uint16_t prevUsed;
 
   entry = 0;
   for (;;) {
@@ -349,9 +349,9 @@ void heapValidateAll(void)
 /* Release `block`, merging it with a free block after and a free block before it. */
 void heapFree(void far *block)
 {
-  unsigned prev;
-  unsigned seg;
-  unsigned size;
+  uint16_t prev;
+  uint16_t seg;
+  uint16_t size;
 
   if (heapIsBadPtr(block)) {
     return;

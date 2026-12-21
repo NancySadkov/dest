@@ -3,6 +3,6 @@
 #define P39_H
 char far *ovc39_loadTextFile(unsigned char fileId);
 char far *ovc39_lordOrLady(void);
-int ovc39_findBuildingAt(int x, int y);
+int16_t ovc39_findBuildingAt(int16_t x, int16_t y);
 void ovc39_showAdvisorReport(unsigned char partyIndex);
 #endif

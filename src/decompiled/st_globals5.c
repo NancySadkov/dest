@@ -219,7 +219,7 @@ uint8_t dgroupStrings_19A2[867] = {
    0x24100000, which made that test true and sent the shutdown path at a bogus pointer. */
 byte * upperTextOfs = (byte *)0;
 /* 1d09: four sfx x offsets */
-int arenaEntryX[4] = { 0x21, 0x51, 0x81, 0xB1 };
+int16_t arenaEntryX[4] = { 0x21, 0x51, 0x81, 0xB1 };
 /* 1d11..26a8: the building, terrain and unit name strings ("undeveloped land", "plot",
    "farm" ... "axe", "cockatrice", "vampire", "Mindark").  The export dropped them,
    which left ScreenMode 2455 bytes early.  Byte-exact from 2410:1d11. */
@@ -440,9 +440,9 @@ char far *GMenuStrings[8] = { (char far *)(dgroupStrings_2749 + 0xA2), (char far
 /* 26d7: two FAR pointers */
 /* the initialisers address the restored strings, not a second pooled copy */
 char far *GYesNo[2] = { (char far *)(dgroupStrings_2749 + 0x101), (char far *)(dgroupStrings_2749 + 0x105) };
-unsigned long GSeed = 0;                  /* 26df: the seed of the current world (saved) */
+uint32_t GSeed = 0;                  /* 26df: the seed of the current world (saved) */
 /* 26e3: the initialiser of saveui's local table of the seeds of World 1..5 */
-unsigned long worldSeedsInit[5] = { 100, 200, 300, 400, 0xFA82DL };
+uint32_t worldSeedsInit[5] = { 100, 200, 300, 400, 0xFA82DL };
 char far *worldMenuLabels[13] = { (char far *)(dgroupStrings_2749 + 0x1cc),
     (char far *)(dgroupStrings_2749 + 0x1d5), (char far *)(dgroupStrings_2749 + 0x1e0),
     (char far *)(dgroupStrings_2749 + 0x1e8), (char far *)(dgroupStrings_2749 + 0x1ef),
@@ -1216,7 +1216,7 @@ char far *AlignmentVictories[5] = { (char far *)(dgroupStrings_4EBE + 0x2b),
     (char far *)(dgroupStrings_4F8F + 0x3) };
 /* 4a0b: seven class limits */
 uint8_t classLimitTable[7] = { 0x08, 0x04, 0x06, 0x04, 0x08, 0x06, 0x06 };
-unsigned long TimerSeed = 0;
+uint32_t TimerSeed = 0;
 /* the initialisers address the restored strings, not a second pooled copy */
 char far *GKeepDiscardStrings[4] = { (char far *)(dgroupStrings_4FB1 + 0x10), (char far *)(dgroupStrings_4FB1 + 0x15), (char far *)(dgroupStrings_5063 + 0x0), (char far *)(dgroupStrings_5063 + 0x6) };
 unk01_t GStructures[30] = { { 0x17, 0x0, (char far *)(dgroupStrings_5063 + 0xf2) }, { 0x1D, 0x1, (char far *)(dgroupStrings_5063 + 0xf9) }, { 0x19,
@@ -2842,12 +2842,12 @@ uint16_t CrossBlitY = 0x0000;
 uint16_t CrossBlitX = 0x0000;
 uint8_t GMenuItem = 0x00;
 uint8_t pad_8981[1] = { 0 };   /* unreferenced */
-unsigned long FontSize = 0;
+uint32_t FontSize = 0;
 DW InputEventTime = { 0x0, 0x0 };
 uint32_t TextBlitCycle = 0x0;
 uint16_t GGameState = 0x0000;
 uint8_t GGameInProgress = 0x00;
-long GCommonFund = 0;                    /* the common fund (treasury) of the player's leaders */
+int32_t GCommonFund = 0;                    /* the common fund (treasury) of the player's leaders */
 /* 8995: a FAR pointer (4 bytes) - the original item is 4 bytes wide */
 unit_t far * GUnits = (unit_t far *)(0x00000000UL + 0x0000UL);
 uint16_t GUnitCount = 0x0000;
@@ -2888,8 +2888,8 @@ uint16_t nwpanel1Cut1Ofs = 0x0000;
 uint16_t nwpanel1Cut1Seg = 0x0000;
 far_t FontHandle = { 0x0, 0x0 };
 char (far *GMapCells)[148] = (void far *)(0x00000000UL + 0x0000UL);
-short (far *GMapFlags)[148] = (void far *)(0x00000000UL + 0x0000UL);
-short (far *GUnitGrid)[60] = (void far *)(0x00000000UL + 0x0000UL);
+int16_t (far *GMapFlags)[148] = (void far *)(0x00000000UL + 0x0000UL);
+int16_t (far *GUnitGrid)[60] = (void far *)(0x00000000UL + 0x0000UL);
 uint16_t trianglsCut2Ofs = 0x0000;
 uint16_t trianglsCut2Seg = 0x0000;
 uint8_t pad_8a15[4] = { 0 };   /* unreferenced */
@@ -2918,8 +2918,8 @@ uint8_t rightButtonLatch = 0x00;
 uint8_t randomFeatureCount = 0x00;
 char GStaticBuffer[80] = { 0 };
 /* per map-view row: the leftmost (<= 0) and rightmost visible column offsets */
-int RowColumnMax[9] = { 0 };
-int RowColumnMin[9] = { 0 };
+int16_t RowColumnMax[9] = { 0 };
+int16_t RowColumnMin[9] = { 0 };
 char CFG_Irq = 0x00;
 char CFG_Mus = 0x00;
 char CFG_Sfx = 0x00;
@@ -2949,12 +2949,12 @@ uint16_t pad_8e46[36] = { 0 }; /* unreferenced 36-word array between bandSquareN
 uint16_t bandSquareNearLeftX[36] = { 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0,
      0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0,
      0x0 };
-int GSMaxSquare = 0x0000;
+int16_t GSMaxSquare = 0x0000;
 uint16_t rowMapSquareEnd[9] = { 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0 };
 uint16_t rowMapSquareFirst[9] = { 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0 };
 uint16_t mapRowFarY[9] = { 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0 };
 uint16_t mapRowNearY[9] = { 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0 };
-int GMaxSquare = 0x0000;
+int16_t GMaxSquare = 0x0000;
 uint16_t CellBuildingLevel = 0x0000;
 uint16_t l1Cut2Ofs = 0x0000;
 uint16_t l1Cut2Seg = 0x0000;
@@ -3014,7 +3014,7 @@ uint8_t placementStatus = 0x00;
 uint8_t pad_8f91[1] = { 0 };   /* unreferenced */
 /* 8f92: the digital driver's "is playing" flag; its address is handed to the driver (ovc11),
    which also declares it (a tentative definition that resolves to this one). */
-int DigIsPlaying = 0;
+int16_t DigIsPlaying = 0;
 uint16_t cmidpakComOfs = 0x0000;
 uint16_t cmidpakComSeg = 0x0000;
 far_t midpakAd = { 0x0, 0x0 };
@@ -3068,13 +3068,13 @@ uint8_t constructionDirty = 0x00;
 uint8_t AgntCount = 0x00;
 uint8_t pad_8fff[1] = { 0 };   /* unreferenced */
 uint8_t blitFrameIndex = 0;   /* the panel animation frame shown next */
-unsigned long flashTick = 0;
+uint32_t flashTick = 0;
 uint8_t FlashToggle = 0x00;
-unsigned long blitFrameTick = 0;
-int PanelGridY = 0x0000;
-int PanelGridX = 0x0000;
-int MapOriginY = 0x0000;
-int MapOriginX = 0x0000;
+uint32_t blitFrameTick = 0;
+int16_t PanelGridY = 0x0000;
+int16_t PanelGridX = 0x0000;
+int16_t MapOriginY = 0x0000;
+int16_t MapOriginX = 0x0000;
 uint16_t PrevMenuValue = 0x0000;
 uint16_t callResultTemp = 0x0;
 uint8_t mapViewActive = 0x00;

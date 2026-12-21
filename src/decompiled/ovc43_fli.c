@@ -34,29 +34,29 @@
 #define ERR_BAD_FRAME   0x46
 
 typedef struct {                /* file header */
-  long size;
-  unsigned magic;
-  unsigned frames;
+  int32_t size;
+  uint16_t magic;
+  uint16_t frames;
   unsigned char reserved[120];
 } fli_header_t;
 
 typedef struct fli_frame_t {    /* frame header */
-  long size;
-  unsigned magic;
-  int chunks;
+  int32_t size;
+  uint16_t magic;
+  int16_t chunks;
   unsigned char reserved[8];
 } fli_frame_t;
 
 typedef struct {                /* chunk header, followed by the chunk data */
-  long size;
-  unsigned type;
+  int32_t size;
+  uint16_t type;
 } fli_chunk_t;
 
 /* The frame buffer allocated by fli_play: tempScreenOfs/tempScreenSeg form one far pointer. */
 #define FRAME_BUF (*(void far * far *)&tempScreenOfs)
 
 /* The BIOS tick counter at 0040:006C. */
-#define BIOS_TICKS (*FAR_T_AS(unsigned long, BDA_DailyTimeCounter))
+#define BIOS_TICKS (*FAR_T_AS(uint32_t, BDA_DailyTimeCounter))
 
 
 /* 6fbe:0000 */
@@ -68,7 +68,7 @@ void fli_decodeFrame(fli_frame_t far *frame, unsigned char far *data,
   unsigned char colors[PALETTE_BYTES];
   fli_chunk_t far *chunk;
   unsigned char far *payload;
-  int i;
+  int16_t i;
 
   TextBlitDstSeg = SCREEN_SEG;
   for (i = 0; i < frame->chunks; i++) {
@@ -94,7 +94,7 @@ void fli_decodeFrame(fli_frame_t far *frame, unsigned char far *data,
       driver_copyWords(payload, MK_FP(TextBlitDstSeg, 0), SCREEN_WORDS);
       break;
     }
-    data = lowNibble(data + (unsigned)chunk->size);
+    data = lowNibble(data + (uint16_t)chunk->size);
   }
 }
 
@@ -102,7 +102,7 @@ void fli_decodeFrame(fli_frame_t far *frame, unsigned char far *data,
 /* 6fbe:013a */
 
 /* Read the next frame of the open FLI file `fd` into `buf` and show it. */
-void fli_readFrame(unsigned char far *palette, int fd, unsigned char far *buf)
+void fli_readFrame(unsigned char far *palette, int16_t fd, unsigned char far *buf)
 {
   fli_frame_t frame;
 
@@ -121,13 +121,13 @@ void fli_readFrame(unsigned char far *palette, int fd, unsigned char far *buf)
 
 /* Play the FLI file open as `fd` from its current position, `delay` ticks per frame.  Returns
    FLI_CONFIRMED / FLI_ESCAPED when the player interrupted it, FLI_PLAYING when it ran out. */
-unsigned char fli_play(int fd, unsigned char far *palette, unsigned char delay)
+unsigned char fli_play(int16_t fd, unsigned char far *palette, unsigned char delay)
 {
   fli_header_t header;
-  unsigned long start;
+  uint32_t start;
   unsigned char result;
-  unsigned key;
-  unsigned frame;
+  uint16_t key;
+  uint16_t frame;
 
   stshRead(fd, &header, sizeof(header));
   if (header.magic != FLI_MAGIC) {
@@ -189,10 +189,10 @@ unsigned char ovc43_playArchiveFli(cte_t far *rec, unsigned char far *palette, u
 
 /* Play stash file `fileId` as an FLI at 4 ticks per frame; FLI_CONFIRMED if it cannot be
    opened. */
-unsigned char ovc43_playFli(int fileId, unsigned char far *palette)
+unsigned char ovc43_playFli(int16_t fileId, unsigned char far *palette)
 {
   unsigned char result;
-  int fd;
+  int16_t fd;
 
   fd = stshOpen(fileId);
   if (StshHandles[fd] < 0) {

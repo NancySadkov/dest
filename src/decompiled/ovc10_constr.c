@@ -25,24 +25,24 @@
 #define BAND_RIGHT      308
 
 /* The cursor position, compared signed throughout this module. */
-#define CURSOR_X        ((int)GViewMapX)
-#define CURSOR_Y        ((int)GViewMapY)
+#define CURSOR_X        ((int16_t)GViewMapX)
+#define CURSOR_Y        ((int16_t)GViewMapY)
 
 /* Screen corners of the squares.  The far edge of a square runs from FarLeftX to FarRightX at
    the row's far y, the near edge from NearLeftX to NearRightX at the row's near y. */
-#define MAP_FAR_LX(sq)  ((int)mapSquareFarLeftX[sq])
-#define MAP_FAR_RX(sq)  ((int)mapSquareFarRightX[sq])
-#define MAP_NEAR_LX(sq) ((int)mapSquareNearLeftX[sq])
-#define MAP_NEAR_RX(sq) ((int)mapSquareNearRightX[sq])
-#define MAP_FAR_Y(row)  ((int)mapRowFarY[row])
-#define MAP_NEAR_Y(row) ((int)mapRowNearY[row])
+#define MAP_FAR_LX(sq)  ((int16_t)mapSquareFarLeftX[sq])
+#define MAP_FAR_RX(sq)  ((int16_t)mapSquareFarRightX[sq])
+#define MAP_NEAR_LX(sq) ((int16_t)mapSquareNearLeftX[sq])
+#define MAP_NEAR_RX(sq) ((int16_t)mapSquareNearRightX[sq])
+#define MAP_FAR_Y(row)  ((int16_t)mapRowFarY[row])
+#define MAP_NEAR_Y(row) ((int16_t)mapRowNearY[row])
 
-#define BAND_FAR_LX(sq)  ((int)bandSquareFarLeftX[sq])
-#define BAND_FAR_RX(sq)  ((int)bandSquareFarRightX[sq])
-#define BAND_NEAR_LX(sq) ((int)bandSquareNearLeftX[sq])
-#define BAND_NEAR_RX(sq) ((int)bandSquareNearRightX[sq])
-#define BAND_FAR_Y(row)  ((int)bandRowFarY[row])
-#define BAND_NEAR_Y(row) ((int)bandRowNearY[row])
+#define BAND_FAR_LX(sq)  ((int16_t)bandSquareFarLeftX[sq])
+#define BAND_FAR_RX(sq)  ((int16_t)bandSquareFarRightX[sq])
+#define BAND_NEAR_LX(sq) ((int16_t)bandSquareNearLeftX[sq])
+#define BAND_NEAR_RX(sq) ((int16_t)bandSquareNearRightX[sq])
+#define BAND_FAR_Y(row)  ((int16_t)bandRowFarY[row])
+#define BAND_NEAR_Y(row) ((int16_t)bandRowNearY[row])
 
 /* Building graphics, [bldType][side] (side 0..2; the season for seasonal buildings). */
 #define BLD_GFX         ((void far * (far *)[3])BldGfxNormal)
@@ -58,7 +58,7 @@ typedef struct {
 
 /* Index of screen x of the map view in the per-column tables (columnScreenY, columnSlope,
    columnIsLand). */
-#define COLUMN(x)       ((x) - (unsigned)VIEW_LEFT)
+#define COLUMN(x)       ((x) - (uint16_t)VIEW_LEFT)
 
 #define SET_GAME_STATE(state) \
   { GGameState = (state); if (DebugVerbose) printf("%d \r", GGameState); }
@@ -68,7 +68,7 @@ typedef struct {
 
 /* The height of the map cell at column offset `col` and view row `row` from the cursor, or 0
    outside the map. */
-int constr_getCellAtOffset(int col, int row)
+int16_t constr_getCellAtOffset(int16_t col, int16_t row)
 {
   if (col + CURSOR_X >= MAP_W || col + CURSOR_X < 0 ||
       CURSOR_Y - row >= MAP_H || CURSOR_Y - row < 0) {
@@ -81,7 +81,7 @@ int constr_getCellAtOffset(int col, int row)
 /* 36ce:0080 */
 
 /* The low byte of the map flags at (col, row) from the cursor, or MAPF_WATER outside the map. */
-unsigned char constr_getFlagsAtOffset(int col, int row)
+unsigned char constr_getFlagsAtOffset(int16_t col, int16_t row)
 {
   if (col + CURSOR_X >= MAP_W || col + CURSOR_X < 0 ||
       CURSOR_Y - row >= MAP_H || CURSOR_Y - row < 0) {
@@ -95,9 +95,9 @@ unsigned char constr_getFlagsAtOffset(int col, int row)
 
 /* Store the cell height at (col, row) in *cell and return the corner's screen height: three
    pixels per step above ViewBaseHeight, scaled for the depth of view row `row`. */
-int constr_sampleCorner(int col, int row, int far *cell)
+int16_t constr_sampleCorner(int16_t col, int16_t row, int16_t far *cell)
 {
-  int height;
+  int16_t height;
 
   *cell = constr_getCellAtOffset(col, row);
   height = *cell - ViewBaseHeight;
@@ -111,7 +111,7 @@ int constr_sampleCorner(int col, int row, int far *cell)
 
 /* The building type of the unit at (col, row) from the cursor (0 outside the map); stores
    its level in CellBuildingLevel. */
-int constr_buildingAtOffset(int col, int row)
+int16_t constr_buildingAtOffset(int16_t col, int16_t row)
 {
   if (col + CURSOR_X >= MAP_W || col + CURSOR_X < 0 ||
       CURSOR_Y - row >= MAP_H || CURSOR_Y - row < 0) {
@@ -128,10 +128,10 @@ int constr_buildingAtOffset(int col, int row)
    of five, but at most 90 pixels below the highest of three. */
 void constr_computeViewBaseHeight(void)
 {
-  int highest;
-  int cell;
-  int lowest;
-  int height;
+  int16_t highest;
+  int16_t cell;
+  int16_t lowest;
+  int16_t height;
 
   ViewBaseHeight = 0;
   lowest = constr_sampleCorner(-1, -1, &cell);
@@ -192,7 +192,7 @@ void blitRect(brect_t far *br)
 /* Copy the screen area of `rect` into its staging buffer, hiding the mouse meanwhile. */
 void constr_blitRawToScreen(brect_t far *rect)
 {
-  unsigned stageSeg;
+  uint16_t stageSeg;
 
   stageSeg = rect->seg;
   rect->seg = 0xA000;
@@ -209,7 +209,7 @@ void constr_blitRawToScreen(brect_t far *rect)
 void constr_redrawBattleView(void)
 {
   void far *buf;
-  unsigned stageSeg;
+  uint16_t stageSeg;
 
   buf = stshAlloc(64015L);
   stageSeg = FP_SEG(alignToSeg(buf));
@@ -263,20 +263,20 @@ unsigned char constr_shadeFrontTriangle(unsigned char a, unsigned char b, unsign
    placement outline along their top edge, and the fences/walls (building flag 2) of the row. */
 void constr_drawFrontRow(brect_t far *clip)
 {
-  int bldType;
-  int frontL;
-  int frontR;
-  int cellL;
-  int cellR;
-  int heightL;
-  int heightR;
-  int colourA;
-  int colourB;
+  int16_t bldType;
+  int16_t frontL;
+  int16_t frontR;
+  int16_t cellL;
+  int16_t cellR;
+  int16_t heightL;
+  int16_t heightR;
+  int16_t colourA;
+  int16_t colourB;
   unsigned char flags;
-  int sq;
-  int col;
+  int16_t sq;
+  int16_t col;
 
-  for (sq = rowMapSquareFirst[0]; sq < (int)rowMapSquareEnd[0]; sq++) {
+  for (sq = rowMapSquareFirst[0]; sq < (int16_t)rowMapSquareEnd[0]; sq++) {
     if (MAP_FAR_RX(sq) < VIEW_LEFT || MAP_FAR_LX(sq) > VIEW_RIGHT) {
       continue;
     }
@@ -308,7 +308,7 @@ void constr_drawFrontRow(brect_t far *clip)
                             MAP_FAR_Y(0) - heightR + 1, colourA - 1, clip);
     }
   }
-  for (sq = rowMapSquareFirst[0]; sq < (int)rowMapSquareEnd[0]; sq++) {
+  for (sq = rowMapSquareFirst[0]; sq < (int16_t)rowMapSquareEnd[0]; sq++) {
     col = mapSquareColumn[sq];
     bldType = constr_buildingAtOffset(col, 0);
     if (bldType == 0) {
@@ -329,11 +329,11 @@ void constr_drawFrontRow(brect_t far *clip)
 /* Blit the front-row objects (building flags 1 or 4) of the nearest map row into `rect`. */
 void constr_blitRowObjects(brect_t far *rect)
 {
-  int bldType;
-  int sq;
-  int col;
+  int16_t bldType;
+  int16_t sq;
+  int16_t col;
 
-  for (sq = rowMapSquareFirst[0]; sq < (int)rowMapSquareEnd[0]; sq++) {
+  for (sq = rowMapSquareFirst[0]; sq < (int16_t)rowMapSquareEnd[0]; sq++) {
     col = mapSquareColumn[sq];
     if (col + 47 < VIEW_LEFT || col > VIEW_RIGHT) {
       continue;
@@ -353,36 +353,36 @@ void constr_blitRowObjects(brect_t far *rect)
    the front faces of row 0, the per-x tables of the front row and the cursor position. */
 void constr_drawMapView(void)
 {
-  unsigned savedSeg;
-  int step;
-  int total;
-  int blocked;
+  uint16_t savedSeg;
+  int16_t step;
+  int16_t total;
+  int16_t blocked;
   unsigned char flags;
-  int bldType;
-  int bias;
-  unsigned scroll;
+  int16_t bldType;
+  int16_t bias;
+  uint16_t scroll;
   unsigned char shades[6] = { 0x10, 0x0C, 0x06, 0x04, 0x02, 0x01 };
-  int heightL;
-  int heightR;
-  int heightTL;
-  int heightTR;
-  int heightBL;
-  int heightBR;
-  int cellTL;
-  int cellTR;
-  int cellBL;
-  int cellBR;
-  int col;
-  int lowest;
-  int colour;
-  int x;
-  int topY;
-  int slope;
-  int width;
+  int16_t heightL;
+  int16_t heightR;
+  int16_t heightTL;
+  int16_t heightTR;
+  int16_t heightBL;
+  int16_t heightBR;
+  int16_t cellTL;
+  int16_t cellTR;
+  int16_t cellBL;
+  int16_t cellBR;
+  int16_t col;
+  int16_t lowest;
+  int16_t colour;
+  int16_t x;
+  int16_t topY;
+  int16_t slope;
+  int16_t width;
   unsigned char pass;
   char text[80];
-  int sq;
-  int row;
+  int16_t sq;
+  int16_t row;
 
   if (GOngoingBattle) {
     constr_drawBandView();
@@ -414,7 +414,7 @@ void constr_drawMapView(void)
 #define PT_BR  MAP_NEAR_RX(sq), MAP_NEAR_Y(row) - heightBR
   for (row = 8; row >= 0; row--) {
     /* the terrain: two triangles per square, split along the cell's diagonal */
-    for (sq = rowMapSquareFirst[row]; sq < (int)rowMapSquareEnd[row]; sq++) {
+    for (sq = rowMapSquareFirst[row]; sq < (int16_t)rowMapSquareEnd[row]; sq++) {
       col = mapSquareColumn[sq];
       heightTL = constr_sampleCorner(col, row - 1, &cellTL);
       heightTR = constr_sampleCorner(col + 1, row - 1, &cellTR);
@@ -452,7 +452,7 @@ void constr_drawMapView(void)
     }
     /* the buildings: those with flags2 bit 0x800 in the first pass, the others in the second */
     for (pass = 0; pass <= 1; pass++) {
-      for (sq = rowMapSquareFirst[row]; sq < (int)rowMapSquareEnd[row]; sq++) {
+      for (sq = rowMapSquareFirst[row]; sq < (int16_t)rowMapSquareEnd[row]; sq++) {
         col = mapSquareColumn[sq];
         bldType = constr_buildingAtOffset(col, row);
         SET_GAME_STATE(0x37);
@@ -563,7 +563,7 @@ void constr_drawMapView(void)
   /* the screen y, slope and walkability of every x column of the front row */
   total = 0;
   blocked = 0;
-  for (sq = rowMapSquareFirst[0]; sq < (int)rowMapSquareEnd[0]; sq++) {
+  for (sq = rowMapSquareFirst[0]; sq < (int16_t)rowMapSquareEnd[0]; sq++) {
     if (MAP_FAR_RX(sq) < VIEW_LEFT || MAP_FAR_LX(sq) > VIEW_RIGHT) {
       continue;
     }
@@ -612,10 +612,10 @@ void constr_drawMapView(void)
   GGameState = 0x27;
   if (DebugVerbose) {
     printf("x:%d y:%d  %x %x %x %x   %x %x %x %x    \r", GViewMapX, GViewMapY,
-           (unsigned)GMapFlags[CURSOR_Y][CURSOR_X - 2] >> 4 & 0xF,
-           (unsigned)GMapFlags[CURSOR_Y][CURSOR_X - 1] >> 4 & 0xF,
-           (unsigned)GMapFlags[CURSOR_Y][CURSOR_X] >> 4 & 0xF,
-           (unsigned)GMapFlags[CURSOR_Y][CURSOR_X + 1] >> 4 & 0xF,
+           (uint16_t)GMapFlags[CURSOR_Y][CURSOR_X - 2] >> 4 & 0xF,
+           (uint16_t)GMapFlags[CURSOR_Y][CURSOR_X - 1] >> 4 & 0xF,
+           (uint16_t)GMapFlags[CURSOR_Y][CURSOR_X] >> 4 & 0xF,
+           (uint16_t)GMapFlags[CURSOR_Y][CURSOR_X + 1] >> 4 & 0xF,
            GMapFlags[CURSOR_Y + 1][CURSOR_X - 2] & MAPF_WATER,
            GMapFlags[CURSOR_Y + 1][CURSOR_X - 1] & MAPF_WATER,
            GMapFlags[CURSOR_Y + 1][CURSOR_X] & MAPF_WATER,
@@ -631,7 +631,7 @@ void constr_drawMapView(void)
 void constr_flushDirtyRects(void)
 {
   void far *buf;
-  unsigned stageSeg;
+  uint16_t stageSeg;
 
   buf = stshAlloc(64015L);
   stageSeg = FP_SEG(alignToSeg(buf));
@@ -657,7 +657,7 @@ void constr_flushDirtyRects(void)
 void constr_redrawBandView(void)
 {
   void far *buf;
-  unsigned stageSeg;
+  uint16_t stageSeg;
 
   buf = stshAlloc(64015L);
   stageSeg = FP_SEG(alignToSeg(buf));
@@ -678,7 +678,7 @@ void constr_redrawBandView(void)
 void constr_drawBuildScreen(void)
 {
   void far *buf;
-  unsigned stageSeg;
+  uint16_t stageSeg;
 
   buf = stshAlloc(64015L);
   stageSeg = FP_SEG(alignToSeg(buf));
@@ -701,27 +701,27 @@ void constr_drawBuildScreen(void)
    text is up, the map overview instead. */
 void constr_drawBandView(void)
 {
-  int bias;
-  int scroll;
+  int16_t bias;
+  int16_t scroll;
   unsigned char shades[6] = { 0x10, 0x0C, 0x06, 0x04, 0x02, 0x01 };
-  int bldType;
-  int heightL;
-  int heightR;
-  int heightTL;
-  int heightTR;
-  int heightBL;
-  int heightBR;
-  int cellTL;
-  int cellTR;
-  int cellBL;
-  int cellBR;
-  int col;
-  int lowest;
-  int topColour;
-  int colour;
+  int16_t bldType;
+  int16_t heightL;
+  int16_t heightR;
+  int16_t heightTL;
+  int16_t heightTR;
+  int16_t heightBL;
+  int16_t heightBR;
+  int16_t cellTL;
+  int16_t cellTR;
+  int16_t cellBL;
+  int16_t cellBR;
+  int16_t col;
+  int16_t lowest;
+  int16_t topColour;
+  int16_t colour;
   unsigned char flags;
-  int sq;
-  int row;
+  int16_t sq;
+  int16_t row;
 
   if (!draw_textArena()) {
     ovc13_drawCells();
@@ -744,7 +744,7 @@ void constr_drawBandView(void)
 #define PT_BL  BAND_NEAR_LX(sq), BAND_NEAR_Y(row) - heightBL
 #define PT_BR  BAND_NEAR_RX(sq), BAND_NEAR_Y(row) - heightBR
   for (row = 2; row >= 0; row--) {
-    for (sq = rowBandSquareFirst[row]; sq < (int)rowBandSquareEnd[row]; sq++) {
+    for (sq = rowBandSquareFirst[row]; sq < (int16_t)rowBandSquareEnd[row]; sq++) {
       col = squareColumn[sq];
       heightTL = constr_sampleCorner(col, row - 1, &cellTL) / 3;
       heightTR = constr_sampleCorner(col + 1, row - 1, &cellTR) / 3;
@@ -777,7 +777,7 @@ void constr_drawBandView(void)
         }
       }
     }
-    for (sq = rowBandSquareFirst[row]; sq < (int)rowBandSquareEnd[row]; sq++) {
+    for (sq = rowBandSquareFirst[row]; sq < (int16_t)rowBandSquareEnd[row]; sq++) {
       col = squareColumn[sq];
       bldType = constr_buildingAtOffset(col, row);
       if (bldType == 0) {
@@ -852,7 +852,7 @@ void constr_drawBandView(void)
 
   /* the front faces of the nearest row (as constr_drawFrontRow; here cellTL/TR hold the cells
      in front of the view, cellBL/BR the front edge of row 0) */
-  for (sq = rowBandSquareFirst[0]; sq < (int)rowBandSquareEnd[0]; sq++) {
+  for (sq = rowBandSquareFirst[0]; sq < (int16_t)rowBandSquareEnd[0]; sq++) {
     if (BAND_FAR_RX(sq) < BAND_LEFT || BAND_FAR_LX(sq) > BAND_RIGHT) {
       continue;
     }
@@ -882,7 +882,7 @@ void constr_drawBandView(void)
                             BAND_FAR_Y(0) - heightR, topColour - 1, &BlitRects[3]);
     }
   }
-  for (sq = rowBandSquareFirst[0]; sq < (int)rowBandSquareEnd[0]; sq++) {
+  for (sq = rowBandSquareFirst[0]; sq < (int16_t)rowBandSquareEnd[0]; sq++) {
     col = squareColumn[sq];
     bldType = constr_buildingAtOffset(col, 0);
     if (BuildingTypes[bldType].flags & 2) {
@@ -902,12 +902,12 @@ void constr_drawBandView(void)
 /* Whether a one-cell thing can stand at map cell (x, y): on the map, neither it nor the cell
    below flooded, and the two cells below it within 9 height steps.  Sets placementStatus
    (2 off-map, 1 flooded, 3 placeable). */
-unsigned char constr_checkPlacement(int x, int y)
+unsigned char constr_checkPlacement(int16_t x, int16_t y)
 {
-  int highest;
-  int heightL;
-  int heightR;
-  register int lowest;
+  int16_t highest;
+  int16_t heightL;
+  int16_t heightR;
+  register int16_t lowest;
 
   if (x < 0 || y < 0 || x + 1 >= MAP_W || y + 1 >= MAP_H) {
     placementStatus = 2;
@@ -939,7 +939,7 @@ unsigned char constr_checkPlacement(int x, int y)
 
 /* How good map cell (x, y) is to build on: 0 flooded, 1 next to water, else 2 (flat) to 4
    (steep) by the shades of its two triangles. */
-unsigned char constr_placementQuality(int x, int y)
+unsigned char constr_placementQuality(int16_t x, int16_t y)
 {
   unsigned char shadeA;
   unsigned char shadeB;
@@ -947,8 +947,8 @@ unsigned char constr_placementQuality(int x, int y)
   char cellBR;
   char cellTL;
   char cellTR;
-  int flags;
-  int around;
+  int16_t flags;
+  int16_t around;
 
   flags = GMapFlags[y][x];
   if (flags & MAPF_WATER) {

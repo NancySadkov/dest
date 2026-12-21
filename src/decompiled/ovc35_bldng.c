@@ -62,7 +62,7 @@ unsigned char bldng_requirementMet(unsigned char type, unsigned char party)
   unsigned char leader;
   unsigned char recType;
   unsigned char hospitals;
-  unsigned i;
+  uint16_t i;
 
   required = BuildingTypes[type].flags3;
   if (required == REQ_ALWAYS) {
@@ -109,15 +109,15 @@ unsigned char bldng_requirementMet(unsigned char type, unsigned char party)
 /* Sort the `count` menu selectors in `selectors` (and their labels in `labels`) by the cost
    of their first building type, cheapest first, then mark each label enabled when leader
    `party` can afford and may build it. */
-void bldng_buildMenuEntries(int far *selectors, char far * far *labels, int count,
+void bldng_buildMenuEntries(int16_t far *selectors, char far * far *labels, int16_t count,
                             unsigned char party)
 {
-  int swapSelector;
+  int16_t swapSelector;
   char far *swapLabel;
   char far *label;
-  unsigned cost;
-  int i;
-  int j;
+  uint16_t cost;
+  int16_t i;
+  int16_t j;
 
   for (i = 0; i < count - 1; i++) {
     cost = BuildingTypes[bldng_firstTypeOfList(selectors[i])].cost;
@@ -136,7 +136,7 @@ void bldng_buildMenuEntries(int far *selectors, char far * far *labels, int coun
   for (i = 0; i < count; i++) {
     cost = BuildingTypes[bldng_firstTypeOfList(selectors[i])].cost;
     label = labels[i];
-    if ((long)cost <= ovc45_availableGold(party)
+    if ((int32_t)cost <= ovc45_availableGold(party)
         && bldng_requirementMet(bldng_firstTypeOfList(selectors[i]), party)) {
       *label = MENU_ENABLED;
     } else {
@@ -149,7 +149,7 @@ void bldng_buildMenuEntries(int far *selectors, char far * far *labels, int coun
 /* 676c:0393 */
 
 /* Leader-unit buildings may only be built by the player's own leader. */
-unsigned char bldng_typeAllowedFor(int selector, unsigned char party)
+unsigned char bldng_typeAllowedFor(int16_t selector, unsigned char party)
 {
   unsigned char type;
   unsigned char leader;
@@ -174,11 +174,11 @@ void bldng_selectBuildingType(unsigned char party)
 {
   unsigned char sideMask;
   unsigned char choice;
-  int selector;
+  int16_t selector;
   char prompt[200];
   char far *labels[MENU_MAX];
-  int selectors[MENU_MAX];
-  int count;
+  int16_t selectors[MENU_MAX];
+  int16_t count;
 
   sideMask = 1 << CLASS_SIDE(GLeaderSheets[party]->classStr);
   count = 0;

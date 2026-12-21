@@ -50,11 +50,11 @@
 /* Set `engaged` on every pair of entities of different sides that share a map square. */
 void ovc24_markEngagedEntities(void)
 {
-  unsigned col;
-  int y;
+  uint16_t col;
+  int16_t y;
   char side;
-  unsigned i;
-  unsigned j;
+  uint16_t i;
+  uint16_t j;
 
   for (i = 0; i < EntityCount; i++) {
     Entities[i].engaged = 0;
@@ -81,7 +81,7 @@ void ovc24_markEngagedEntities(void)
 
 /* The fighting level of entity `index`: its level and rank bonuses, less its stats penalty,
    never below 0. */
-char ovc24_combatLevel(int index)
+char ovc24_combatLevel(int16_t index)
 {
   char level;
 
@@ -102,30 +102,30 @@ char ovc24_combatLevel(int index)
    Each side's power is the sum of level^2 * troops of its entities; the side that wins the
    power roll picks its highest-level entity to strike the loser's lowest-level one that it may
    target.  When the loser has nothing it may target, the striker withdraws instead. */
-void ovc24_resolveBattle(int index)
+void ovc24_resolveBattle(int16_t index)
 {
-  unsigned hitA;
-  unsigned hitB;
-  unsigned damage;
-  int attacker;
-  unsigned rollA;
-  unsigned rollB;
+  uint16_t hitA;
+  uint16_t hitB;
+  uint16_t damage;
+  int16_t attacker;
+  uint16_t rollA;
+  uint16_t rollB;
   uint8_t side;
   uint8_t loserSide;
   uint8_t level;
   char drainMode;
   uint8_t gindex;
-  long maxPower;
-  int first;
-  int last;
-  unsigned col;
-  int y;
+  int32_t maxPower;
+  int16_t first;
+  int16_t last;
+  uint16_t col;
+  int16_t y;
   char bestWeapon[2];               /* the best weapon bonus on each side */
   char bestFightingWeapon[2];          /* the same, among the units that fight */
-  long power[2];
+  int32_t power[2];
   uint8_t victimLevel;
   uint8_t attackerLevel;
-  int victim;
+  int16_t victim;
 
   y = Entities[index].y;
   col = alignUp4(Entities[index].x);
@@ -170,10 +170,10 @@ void ovc24_resolveBattle(int index)
   }
   power[0] = power[0] * 200 / maxPower + 20;
   power[1] = power[1] * 200 / maxPower + 20;
-  rollA = randBelow((int)power[0]);
-  rollB = randBelow((int)power[1]);
-  hitA = randBelow((int)power[0]);
-  hitB = randBelow((int)power[1]);
+  rollA = randBelow((int16_t)power[0]);
+  rollB = randBelow((int16_t)power[1]);
+  hitA = randBelow((int16_t)power[0]);
+  hitB = randBelow((int16_t)power[1]);
   if (rollA > rollB) {
     damage = hitA / (hitB + 1) + 1;
     loserSide = SIDE_COMPUTER;
@@ -287,8 +287,8 @@ void ovc24_resolveBattle(int index)
    entity was removed. */
 void ovc24_runBattles(uint8_t far *changed)
 {
-  int i;
-  int a;
+  int16_t i;
+  int16_t a;
 
   if (GameRunning) {
     return;
@@ -339,11 +339,11 @@ void ovc24_runBattles(uint8_t far *changed)
 /* Whether leader `leader`'s stronghold building is gone (or no longer its own, or empty). */
 bool ovc24_strongholdLost(uint8_t leader)
 {
-  unsigned x;
-  unsigned y;
+  uint16_t x;
+  uint16_t y;
   uint8_t firstLeader;
   uint8_t bldType;
-  int unit;
+  int16_t unit;
 
   x = GLeaderSheets[leader]->x;
   y = GLeaderSheets[leader]->y;
@@ -375,21 +375,21 @@ void ovc24_checkStrongholds(void)
 {
   uint8_t firstLeader;
   uint8_t noScore;              /* the victory does not count for the high scores */
-  int leader;
+  int16_t leader;
   uint8_t faction;
   uint8_t ownMask;
   uint8_t gindex;
   uint8_t enemyDestroyed;
-  unsigned enemyMask;
-  unsigned col;
-  unsigned mapFlags;
+  uint16_t enemyMask;
+  uint16_t col;
+  uint16_t mapFlags;
   uint8_t alive[2];             /* per faction: some leader is still active */
   uint8_t placed;
   uint8_t anyDestroyed;
   char msg[120];
   char name[80];
-  register int i;
-  register int y;
+  register int16_t i;
+  register int16_t y;
 
   strongholdCheckPending = 0;
   noScore = 0;
@@ -529,7 +529,7 @@ void ovc24_checkStrongholds(void)
 
 /* One time in eight a hit wears the victim's weapon down by one (to -1 at worst), for kinds
    whose weapons wear. */
-void ovc24_wearWeapon(int index)
+void ovc24_wearWeapon(int16_t index)
 {
   char bonus;
 
@@ -551,14 +551,14 @@ void ovc24_wearWeapon(int index)
    lose their owner. */
 void ovc24_reassignLeaderUnits(uint8_t leader)
 {
-  unsigned unit;
+  uint16_t unit;
   uint8_t heir;
   uint8_t target;
-  unsigned bestDist;
-  unsigned bestTargetDist;
+  uint16_t bestDist;
+  uint16_t bestTargetDist;
   uint8_t l;
-  unsigned dist;
-  unsigned i;
+  uint16_t dist;
+  uint16_t i;
 
   bestDist = 0xFFFF;
   bestTargetDist = 0xFFFF;
@@ -610,13 +610,13 @@ void ovc24_reassignLeaderUnits(uint8_t leader)
 /* A diseased entity out of battle is cured when a healer of level 6+ exists or a curing
    building stands next to it; otherwise there is a 1 in 40 chance of a blast spore unit
    rising from it. */
-void ovc24_updateDisease(int index)
+void ovc24_updateDisease(int16_t index)
 {
-  int col;
-  int y;
+  int16_t col;
+  int16_t y;
   uint8_t cured;
   uint8_t bldType;
-  int i;
+  int16_t i;
 
   if (!(Entities[index].status & ENT_STATUS_DISEASED)) {
     return;
@@ -668,9 +668,9 @@ void ovc24_updateDisease(int index)
 
 /* Whether the battle shown in the battle view is on square (x, y) and still has an active
    agent of `faction`. */
-bool ovc24_cursorBattleHasFaction(unsigned x, int y, uint8_t faction)
+bool ovc24_cursorBattleHasFaction(uint16_t x, int16_t y, uint8_t faction)
 {
-  int i;
+  int16_t i;
 
   if (GOngoingBattle) {
     return 0;

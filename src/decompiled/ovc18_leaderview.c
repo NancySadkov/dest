@@ -57,7 +57,7 @@ void ovc18_showLeaderView(void)
 {
   char far *name;
   unsigned char factionCounts[2];
-  int i;
+  int16_t i;
 
   trianglesShown = 0;
   if (MsgShown != 0 || GameRunning != 0) {
@@ -113,7 +113,7 @@ void ovc18_showLeaderView(void)
 /* Spawn the escort figure of leader `partyIndex`: a random one of four figures when the leader's
    class has flags3 bit 0x800, otherwise one chosen by `tier`.  With `mode` 2 the escort gets
    animation frame 10, otherwise the leader sheet's byte +0xa4. */
-void spawnLeaderEscort(int x, int y, int destX, int destY, unsigned char tier,
+void spawnLeaderEscort(int16_t x, int16_t y, int16_t destX, int16_t destY, unsigned char tier,
                        unsigned char partyIndex, unsigned char mode)
 {
   unsigned char gindex;
@@ -163,11 +163,11 @@ void spawnLeaderEscort(int x, int y, int destX, int destY, unsigned char tier,
    (destX, destY): the class's figure (class 0 gets figures 0 and 5 in random order, the second
    one only half of the time; a monster leader its own agent unless flags3 bit 0x800), then the
    escort when the class record has flags2 bit 0x8000. */
-void spawnLeaderParty(unsigned char partyIndex, int destX, int destY, unsigned char mode)
+void spawnLeaderParty(unsigned char partyIndex, int16_t destX, int16_t destY, unsigned char mode)
 {
   unsigned char cls;
-  int x;
-  int y;
+  int16_t x;
+  int16_t y;
   char_sheet_t far *sheet;
 
   sheet = GLeaderSheets[partyIndex];
@@ -229,15 +229,15 @@ void spawnLeaderParty(unsigned char partyIndex, int destX, int destY, unsigned c
    (four cells wide), otherwise the stronghold kind stored in the leader sheet. */
 void placeStronghold(char kind)
 {
-  unsigned bestDist;
+  uint16_t bestDist;
   unsigned char flag;
   char far *unsuitable[3] = {
     "Strongholds cannot be placed on rivers.",
     "Strongholds cannot be placed over seas.",
     "The ground is too steep.."
   };
-  unsigned i;
-  unsigned dist;
+  uint16_t i;
+  uint16_t dist;
 
   for (i = 0; i < EntityCount; i++) {
     if (AgntGs[Entities[i].gindex].ai != 0 &&
@@ -249,7 +249,7 @@ void placeStronghold(char kind)
       return;
     }
   }
-  for (i = 0; (int)i < GLeaderCount; i++) {
+  for (i = 0; (int16_t)i < GLeaderCount; i++) {
     if (GLeaderSheets[i]->active != 0 && GLeaderSheets[i]->x == GViewMapX &&
         GLeaderSheets[i]->y == GViewMapY) {
       stats_openCastlePanel();
@@ -286,7 +286,7 @@ void placeStronghold(char kind)
   }
   if (CurPartySlot > 1) {
     bestDist = 0xffff;
-    for (i = 0; (int)i < GLeaderCount; i++) {
+    for (i = 0; (int16_t)i < GLeaderCount; i++) {
       if (GLeaderSheets[i]->active != 0 && !GLeaderSheets[i]->faction) {
         dist = abs(GLeaderSheets[i]->x - GViewMapX) + abs(GLeaderSheets[i]->y - GViewMapY);
         if (dist < bestDist) {
@@ -338,15 +338,15 @@ void placeStronghold(char kind)
    the cell when `bldType` is 0, and update the cell's flag bits.  A new unit takes the first free
    GUnits slot; when the table is full a random slot is reused.  Returns the slot (undefined when
    a cell without a unit is cleared). */
-unsigned setCellUnit(int x, int y, unsigned char bldType, unsigned char unitType)
+uint16_t setCellUnit(int16_t x, int16_t y, unsigned char bldType, unsigned char unitType)
 {
-  unsigned slot;
-  unsigned start;
-  unsigned row;
-  unsigned col;
+  uint16_t slot;
+  uint16_t start;
+  uint16_t row;
+  uint16_t col;
 
   if (bldType != 0) {
-    if ((unsigned)GUnitGrid[x][y] >= FIRST_CELL_UNIT) {
+    if ((uint16_t)GUnitGrid[x][y] >= FIRST_CELL_UNIT) {
       slot = GUnitGrid[x][y];
     } else {
       for (slot = FIRST_CELL_UNIT; slot < GUnitCount; slot++) {
@@ -405,7 +405,7 @@ unsigned setCellUnit(int x, int y, unsigned char bldType, unsigned char unitType
       GUnits[slot].timer = 0;
     }
   } else {
-    if ((unsigned)GUnitGrid[x][y] >= FIRST_CELL_UNIT) {
+    if ((uint16_t)GUnitGrid[x][y] >= FIRST_CELL_UNIT) {
       slot = GUnitGrid[x][y];
       GUnits[slot].bldType = 0;
       GUnits[slot].level = 8;
@@ -423,10 +423,10 @@ unsigned setCellUnit(int x, int y, unsigned char bldType, unsigned char unitType
 /* 48ac:1022 */
 
 /* Whether an entity stands on map cell (x, y) (x compared after alignUp4). */
-bool isEntityAtCell(int x, int y)
+bool isEntityAtCell(int16_t x, int16_t y)
 {
-  unsigned alignedX;
-  unsigned i;
+  uint16_t alignedX;
+  uint16_t i;
 
   alignedX = alignUp4(x);
   for (i = 0; i < EntityCount; i++) {
@@ -445,14 +445,14 @@ bool isEntityAtCell(int x, int y)
    a later party member an own leader at most MAX_LEADER_DIST away. */
 bool canPlaceStronghold(void)
 {
-  int i;
-  unsigned dist;
-  unsigned bestDist;
+  int16_t i;
+  uint16_t dist;
+  uint16_t bestDist;
 
   if (!draw_textArena()) {
     return 0;
   }
-  for (i = 0; (unsigned)i < EntityCount; i++) {
+  for (i = 0; (uint16_t)i < EntityCount; i++) {
     if (AgntGs[Entities[i].gindex].ai != 0 &&
         alignUp4(Entities[i].x) == alignUp4(GViewMapX) &&
         Entities[i].y == GViewMapY) {

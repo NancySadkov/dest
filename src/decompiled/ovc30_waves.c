@@ -40,12 +40,12 @@ struct band_levels { unsigned char level[4]; };
 /* 60 / the wave-two size of the difficulty level, clamped to 1..10 (10 when it is 0). */
 unsigned char ovc30_difficultyFactor(void)
 {
-  int factor;
+  int16_t factor;
 
   if (!enemyBaseWave[Difficulty + 1]) {
     return 10;
   }
-  factor = 60 / (int)enemyBaseWave[Difficulty + 1];
+  factor = 60 / (int16_t)enemyBaseWave[Difficulty + 1];
   if (factor <= 0) {
     factor = 1;
   }
@@ -159,10 +159,10 @@ unsigned char ovc30_levelBand(unsigned char level)
 
 /* Build the leader sheet of a new enemy leader of class `gindex` at (x, y), reusing a free
    GLeaderSheets slot or allocating a new one.  Returns the leader index. */
-unsigned char ovc30_createLeader(unsigned char gindex, unsigned x, unsigned y)
+unsigned char ovc30_createLeader(unsigned char gindex, uint16_t x, uint16_t y)
 {
   char_sheet_t far *sheet;
-  unsigned slot;
+  uint16_t slot;
 
   for (slot = 0; slot < GLeaderCount && GLeaderSheets[slot]->statMask != 0; slot++) {
   }
@@ -215,18 +215,18 @@ unsigned char ovc30_createLeader(unsigned char gindex, unsigned x, unsigned y)
    `mode` says where the first one goes (PLACE_*); after each leader the next is scattered with
    a chance of `scatterPercent` %, otherwise placed near it.  Gives up after 500 failed
    placements.  Returns the index of the last leader created (NO_LEADER if none). */
-unsigned char ovc30_spawnLeaders(unsigned char gindex, int count, char mode,
+unsigned char ovc30_spawnLeaders(unsigned char gindex, int16_t count, char mode,
                                  unsigned char scatterPercent)
 {
-  int k;
-  int x;
-  int i;
-  int tries;
-  int lo;
-  int hi;
-  int y;
-  int rating;
-  int minLeaderDist;
+  int16_t k;
+  int16_t x;
+  int16_t i;
+  int16_t tries;
+  int16_t lo;
+  int16_t hi;
+  int16_t y;
+  int16_t rating;
+  int16_t minLeaderDist;
   unsigned char leader;
   char rejected;
   unsigned char retries;
@@ -335,12 +335,12 @@ unsigned char ovc30_spawnLeaders(unsigned char gindex, int count, char mode,
 
 /* Scatter random vegetation (unit types 0xef..0xf7) over about half of the free cells in the
    25 x 17 block around (centerX, centerY). */
-void ovc30_ditherUnitCells(int centerX, int centerY)
+void ovc30_ditherUnitCells(int16_t centerX, int16_t centerY)
 {
-  int y;
-  int dx;
-  register int dy;
-  register int x;
+  int16_t y;
+  int16_t dx;
+  register int16_t dy;
+  register int16_t x;
 
   for (dx = -12; dx <= 12; dx++) {
     for (dy = -8; dy <= 8; dy++) {

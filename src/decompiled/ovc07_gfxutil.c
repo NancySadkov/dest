@@ -31,7 +31,7 @@ void ovc07_swapWords(uint16_t far *wordA, uint16_t far *wordB)
 /* 32c9:0026 */
 
 /* Returns the sign of its argument (-1, 0 or 1). */
-int ovc07_signum(int value)
+int16_t ovc07_signum(int16_t value)
 {
   return value < 0 ? -1 : value > 0 ? 1 : 0;
 }
@@ -43,25 +43,25 @@ int ovc07_signum(int value)
    driver's unclipped rasteriser.  Otherwise the vertices are sorted by y and two DDA edge
    walks fill the spans between the long edge (1-3) and the short edges (1-2, then 2-3); the
    spans are clipped by driver_fillSpan. */
-void ovc07_fillTriangle(int x1, int y1, int x2, int y2, int x3, int y3, int colour,
+void ovc07_fillTriangle(int16_t x1, int16_t y1, int16_t x2, int16_t y2, int16_t x3, int16_t y3, int16_t colour,
                         brect_t far *clip)
 {
-  int shortX;           /* x on the current short edge (1-2, then 2-3) */
-  int shortErr;
-  int longX;            /* x on the long edge (1-3) */
-  int longErr;
-  int y;
-  int tmp;
-  int shortStep;
-  int shortFrac;
-  int shortSign;
-  int longStep;
-  int longFrac;
-  int longSign;
-  int clipLeft;
-  int clipTop;
-  int clipRight;
-  int clipBottom;
+  int16_t shortX;           /* x on the current short edge (1-2, then 2-3) */
+  int16_t shortErr;
+  int16_t longX;            /* x on the long edge (1-3) */
+  int16_t longErr;
+  int16_t y;
+  int16_t tmp;
+  int16_t shortStep;
+  int16_t shortFrac;
+  int16_t shortSign;
+  int16_t longStep;
+  int16_t longFrac;
+  int16_t longSign;
+  int16_t clipLeft;
+  int16_t clipTop;
+  int16_t clipRight;
+  int16_t clipBottom;
   uint16_t clipSeg;
 
   clipLeft = clip->x1;
@@ -169,9 +169,9 @@ void ovc07_fillTriangle(int x1, int y1, int x2, int y2, int x3, int y3, int colo
 /* 32c9:03c4 */
 
 /* Filled rectangle between two corners in any order, clipped to `clip`. */
-void ovc07_clipFillRect(int x1, int y1, int x2, int y2, int colour, brect_t far *clip)
+void ovc07_clipFillRect(int16_t x1, int16_t y1, int16_t x2, int16_t y2, int16_t colour, brect_t far *clip)
 {
-  int tmp;
+  int16_t tmp;
 
   if (x1 > x2) {
     tmp = x1; x1 = x2; x2 = tmp;
@@ -200,13 +200,13 @@ void ovc07_clipFillRect(int x1, int y1, int x2, int y2, int colour, brect_t far 
 /* 32c9:0466 */
 
 /* Line clipped to `clip` (Cohen-Sutherland); nothing is drawn when it lies wholly outside. */
-void ovc07_clipAndDrawLine(int x1, int y1, int x2, int y2, uint8_t colour, brect_t far *clip)
+void ovc07_clipAndDrawLine(int16_t x1, int16_t y1, int16_t x2, int16_t y2, uint8_t colour, brect_t far *clip)
 {
-  int tmp;
-  int clipLeft;
-  int clipTop;
-  int clipRight;
-  int clipBottom;
+  int16_t tmp;
+  int16_t clipLeft;
+  int16_t clipTop;
+  int16_t clipRight;
+  int16_t clipBottom;
   unsigned char inside;     /* both ends are inside */
   unsigned char bothOut;    /* both ends share an outside half-plane */
   unsigned char out1;       /* outcode of (x1,y1), the end being moved */
@@ -254,16 +254,16 @@ void ovc07_clipAndDrawLine(int x1, int y1, int x2, int y2, uint8_t colour, brect
       tmp = y1; y1 = y2; y2 = tmp;
     }
     if (out1 & OUT_LEFT) {
-      y1 += (long)(y2 - y1) * (long)(clipLeft - x1) / (long)(x2 - x1);
+      y1 += (int32_t)(y2 - y1) * (int32_t)(clipLeft - x1) / (int32_t)(x2 - x1);
       x1 = clipLeft;
     } else if (out1 & OUT_TOP) {
-      x1 += (long)(x2 - x1) * (long)(clipTop - y1) / (long)(y2 - y1);
+      x1 += (int32_t)(x2 - x1) * (int32_t)(clipTop - y1) / (int32_t)(y2 - y1);
       y1 = clipTop;
     } else if (out1 & OUT_RIGHT) {
-      y1 += (long)(y2 - y1) * (long)(clipRight - x1) / (long)(x2 - x1);
+      y1 += (int32_t)(y2 - y1) * (int32_t)(clipRight - x1) / (int32_t)(x2 - x1);
       x1 = clipRight;
     } else if (out1 & OUT_BOTTOM) {
-      x1 += (long)(x2 - x1) * (long)(clipBottom - y1) / (long)(y2 - y1);
+      x1 += (int32_t)(x2 - x1) * (int32_t)(clipBottom - y1) / (int32_t)(y2 - y1);
       y1 = clipBottom;
     }
     out1 = 0;

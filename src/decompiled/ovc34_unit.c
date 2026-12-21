@@ -27,7 +27,7 @@
 /* <dos.h>'s far pointer construction (a _seg pointer plus a near offset). */
 #define SEG_OFS(seg, ofs)   ((unsigned char _seg *)(seg) + (unsigned char near *)(ofs))
 #define SCREEN_TO_ROW(y)    (((y) - 9) / 3 + MapOriginY)
-#define SCREEN_TO_COL(x)    ((MapOriginX + (((unsigned)(x) - WIN_LEFT) >> 1) + 2) & 0xFFFC)
+#define SCREEN_TO_COL(x)    ((MapOriginX + (((uint16_t)(x) - WIN_LEFT) >> 1) + 2) & 0xFFFC)
 
 
 /* Orders picked in the region command (keyprocessor_handleCursorKeys / mouse buttons). */
@@ -74,12 +74,12 @@
 /* How far around building GUnits[unit] the player can see: the building type's sight,
    x1.5 on a quality-3 spot and x2 on a quality-4 spot, +5 for an owner with
    LEADER_FLAG_SIGHT. */
-int unit_sightRadius(int unit)
+int16_t unit_sightRadius(int16_t unit)
 {
   unsigned char owner;
-  int x;
-  int y;
-  int radius;
+  int16_t x;
+  int16_t y;
+  int16_t radius;
 
   x = GUnits[unit].x;
   y = GUnits[unit].y;
@@ -107,15 +107,15 @@ int unit_sightRadius(int unit)
 void unit_markVisibility(void)
 {
   unsigned char owner;
-  unsigned gindex;
-  int x;
-  int y;
-  unsigned i;
-  int left;
-  int right;
-  int top;
-  int bottom;
-  int radius;
+  uint16_t gindex;
+  int16_t x;
+  int16_t y;
+  uint16_t i;
+  int16_t left;
+  int16_t right;
+  int16_t top;
+  int16_t bottom;
+  int16_t radius;
 
   /* driver_setMapFlagsRect destroys SI.  Naming the two pseudo-registers keeps the compiler from
      putting locals in them and makes it save both for the caller, as the original does. */
@@ -193,9 +193,9 @@ void unit_markVisibility(void)
 /* Drain the keyboard and apply the last key to the region cursor (screen position *x, *y,
    kept inside the map window on the map's 8x3 pixel grid) or to *order.  Answers 1 for a key
    that has no meaning here (the caller aborts), else 0. */
-unsigned char keyprocessor_handleCursorKeys(int far *x, int far *y, unsigned char far *order)
+unsigned char keyprocessor_handleCursorKeys(int16_t far *x, int16_t far *y, unsigned char far *order)
 {
-  unsigned key;
+  uint16_t key;
 
   ovc13_flashPalette();
   if (biosKeyAvail()) {
@@ -212,7 +212,7 @@ unsigned char keyprocessor_handleCursorKeys(int far *x, int far *y, unsigned cha
       if (*y > 10) {
         *y -= 3;
       } else {
-        *y = ((unsigned)*y - WIN_TOP) % 3 + WIN_TOP;
+        *y = ((uint16_t)*y - WIN_TOP) % 3 + WIN_TOP;
       }
       break;
     case KEY_LEFT:
@@ -220,7 +220,7 @@ unsigned char keyprocessor_handleCursorKeys(int far *x, int far *y, unsigned cha
       if (*x > 0x14) {
         *x -= 8;
       } else {
-        *x = (((unsigned)*x - WIN_LEFT) & 7) + WIN_LEFT;
+        *x = (((uint16_t)*x - WIN_LEFT) & 7) + WIN_LEFT;
       }
       break;
     case KEY_DOWN:
@@ -244,7 +244,7 @@ unsigned char keyprocessor_handleCursorKeys(int far *x, int far *y, unsigned cha
       if (*y > 0x1F) {
         *y -= 0x18;
       } else {
-        *y = ((unsigned)*y - WIN_TOP) % 3 + WIN_TOP;
+        *y = ((uint16_t)*y - WIN_TOP) % 3 + WIN_TOP;
       }
       break;
     case KEY_HOME:
@@ -252,7 +252,7 @@ unsigned char keyprocessor_handleCursorKeys(int far *x, int far *y, unsigned cha
       if (*x > 0x2C) {
         *x -= 0x20;
       } else {
-        *x = (((unsigned)*x - WIN_LEFT) & 7) + WIN_LEFT;
+        *x = (((uint16_t)*x - WIN_LEFT) & 7) + WIN_LEFT;
       }
       break;
     case KEY_PGDN:
@@ -300,35 +300,35 @@ unsigned char keyprocessor_handleCursorKeys(int far *x, int far *y, unsigned cha
 void unit_defineRegionCommand(unsigned char slot)
 {
   void far *buf;
-  unsigned bufSeg;
-  int count;
-  int tmp;
+  uint16_t bufSeg;
+  int16_t count;
+  int16_t tmp;
   brect_t rect;
   stg_t far *bg;
-  int startX;
-  int startY;
-  int endX;
-  int endY;
-  int x0;
-  int y0;
-  int x1;
-  int y1;
-  int prevMouseX;
-  int prevMouseY;
-  int mouseX;
-  int mouseY;
-  int prevCursorX;
-  int prevCursorY;
-  int cursorX;
-  int cursorY;
-  int row;
+  int16_t startX;
+  int16_t startY;
+  int16_t endX;
+  int16_t endY;
+  int16_t x0;
+  int16_t y0;
+  int16_t x1;
+  int16_t y1;
+  int16_t prevMouseX;
+  int16_t prevMouseY;
+  int16_t mouseX;
+  int16_t mouseY;
+  int16_t prevCursorX;
+  int16_t prevCursorY;
+  int16_t cursorX;
+  int16_t cursorY;
+  int16_t row;
   unsigned char order;
   unsigned char party;
   unsigned char cls;
   unsigned char dirtyRows[PARTY_SLOTS];
   char msg[240];
   char name[120];
-  unsigned i;
+  uint16_t i;
 
   if (!GOngoingBattle) {
     return;
@@ -459,8 +459,8 @@ void unit_defineRegionCommand(unsigned char slot)
       count = 0;
       for (i = 0; i < EntityCount; i++) {
         if (Entities[i].party == party &&
-            (unsigned)Entities[i].x >= x0 && (unsigned)Entities[i].x <= x1 &&
-            (unsigned)Entities[i].y >= y0 && (unsigned)Entities[i].y <= y1) {
+            (uint16_t)Entities[i].x >= x0 && (uint16_t)Entities[i].x <= x1 &&
+            (uint16_t)Entities[i].y >= y0 && (uint16_t)Entities[i].y <= y1) {
           count++;
         }
       }
@@ -511,8 +511,8 @@ void unit_defineRegionCommand(unsigned char slot)
   count = 0;
   for (i = 0; i < EntityCount; i++) {
     if (Entities[i].party == party &&
-        (unsigned)Entities[i].x >= x0 && (unsigned)Entities[i].x <= x1 &&
-        (unsigned)Entities[i].y >= y0 && (unsigned)Entities[i].y <= y1) {
+        (uint16_t)Entities[i].x >= x0 && (uint16_t)Entities[i].x <= x1 &&
+        (uint16_t)Entities[i].y >= y0 && (uint16_t)Entities[i].y <= y1) {
       if (order >= ORDER_UNASSIGN) {
         unit_setEntityOrders(order, i, dirtyRows);
       } else {
@@ -564,10 +564,10 @@ restore:
 /* Store party slot `slot`'s triangle (the cursor in CurSquareRec) in the square record of
    map square (x, y), creating the record or dropping it when it ends up all default.  The
    oldest record is dropped when the table is full. */
-void unit_setSquareTriangle(unsigned char slot, register int x, int y)
+void unit_setSquareTriangle(unsigned char slot, register int16_t x, int16_t y)
 {
   squarerec_t rec;
-  register unsigned i;
+  register uint16_t i;
 
   x = alignUp4(x);              /* the square's column */
   for (i = 0; i < SquareRecCount; i++) {
@@ -613,10 +613,10 @@ void unit_setSquareTriangle(unsigned char slot, register int x, int y)
 /* Give entity `index` the region order `order` (ORDER_UNASSIGN / READY / HOME); readied and
    homed entities are re-planned by attact_initEntity, which marks their menu rows in
    dirtyRows. */
-void unit_setEntityOrders(unsigned char order, int index, unsigned char far *dirtyRows)
+void unit_setEntityOrders(unsigned char order, int16_t index, unsigned char far *dirtyRows)
 {
-  int x;
-  int y;
+  int16_t x;
+  int16_t y;
 
   Entities[index].orders &= ~ORDERS_MASK;
   if (order == ORDER_UNASSIGN) {

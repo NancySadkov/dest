@@ -15,7 +15,7 @@
 
 /* The record table and the running end of the stash file. */
 #define STSH_TABLE          (*(cte_t huge * far *)&StshCtPtr)
-#define STSH_CT_OFS         (*(long far *)&StshCtOfs)
+#define STSH_CT_OFS         (*(int32_t far *)&StshCtOfs)
 
 /* The stash record stored as an ofs word followed by its seg word. */
 #define REC(ofsWord)        (*(cte_t far * far *)&(ofsWord))
@@ -45,8 +45,8 @@ void stshUniqueColorsRemap(stg_tmp_t far *gfx)
 {
   unsigned char c;
   unsigned char cmap[768];
-  unsigned i;
-  unsigned src;
+  uint16_t i;
+  uint16_t src;
 
   for (i = 0; i < 64000u; i++) {
     c = FAR_T_AS(unsigned char, gfx->aptr)[i];
@@ -78,7 +78,7 @@ void stshUniqueColorsRemap(stg_tmp_t far *gfx)
 void stshDumpCacheLists(void)
 {
   cte_t far *rec;
-  int count;
+  int16_t count;
 
   count = 0;
   for (rec = StshCacheTail; rec != 0; rec = rec->prev) {
@@ -100,7 +100,7 @@ void stshDumpCacheLists(void)
 /* 4b0a:01f8 */
 
 /* Load LBM `file_id` with colours 0x14 and 0xff remapped to 0 (transparent). */
-stg_tmp_t far *grabLbmTR(int file_id)
+stg_tmp_t far *grabLbmTR(int16_t file_id)
 {
   stg_tmp_t far *lbm;
 
@@ -123,10 +123,10 @@ void stgFreeTmp(stg_tmp_t far *tg)
 /* 4b0a:0276 */
 
 /* Copy the three building graphics rows from `src` to `dst`. */
-void bldGfxCopy3Rows(int src, int dst)
+void bldGfxCopy3Rows(int16_t src, int16_t dst)
 {
-  int row;
-  int col;
+  int16_t row;
+  int16_t col;
 
   for (row = 0; row < 3; row++) {
     for (col = 0; col < 3; col++) {
@@ -140,9 +140,9 @@ void bldGfxCopy3Rows(int src, int dst)
 /* 4b0a:032c */
 
 /* Copy building graphics row `src` to row `dst`. */
-void bldGfxCopyRow(int src, int dst)
+void bldGfxCopyRow(int16_t src, int16_t dst)
 {
-  int col;
+  int16_t col;
 
   for (col = 0; col < 3; col++) {
     BLD_NORMAL[dst][col] = BLD_NORMAL[src][col];
@@ -154,7 +154,7 @@ void bldGfxCopyRow(int src, int dst)
 /* 4b0a:03cd */
 
 /* Use the middle cut of building graphics row `index` for its left and right cuts too. */
-void bldGfxSpreadRow(int index)
+void bldGfxSpreadRow(int16_t index)
 {
   BLD_NORMAL[index][0] = BLD_NORMAL[index][1];
   BLD_NORMAL[index][2] = BLD_NORMAL[index][1];
@@ -166,7 +166,7 @@ void bldGfxSpreadRow(int index)
 /* 4b0a:04a7 */
 
 /* bldGfxSpreadRow for the three rows from `index`. */
-void bldGfxSpread3Rows(int index)
+void bldGfxSpread3Rows(int16_t index)
 {
   BLD_NORMAL[index][0] = BLD_NORMAL[index][1];
   BLD_NORMAL[index][2] = BLD_NORMAL[index][1];
@@ -186,9 +186,9 @@ void bldGfxSpread3Rows(int index)
 /* 4b0a:0721 */
 
 /* write() `sz` bytes from `buf` in chunks of at most STSH_CHUNK. */
-void stshWriteFile(int fd, char far *buf, long sz)
+void stshWriteFile(int16_t fd, char far *buf, int32_t sz)
 {
-  unsigned n;
+  uint16_t n;
 
   do {
     if (sz < STSH_CHUNK) {
@@ -207,9 +207,9 @@ void stshWriteFile(int fd, char far *buf, long sz)
 /* 4b0a:077a */
 
 /* read() `sz` bytes into `buf` in chunks of at most STSH_CHUNK. */
-void stshReadFile(int fd, char far *buf, long sz)
+void stshReadFile(int16_t fd, char far *buf, int32_t sz)
 {
-  unsigned n;
+  uint16_t n;
 
   do {
     if (sz < STSH_CHUNK) {
@@ -230,11 +230,11 @@ void stshReadFile(int fd, char far *buf, long sz)
 /* Take the next sprite set and fill it from the animation definitions `anms` (at most
    `nanims`, ended by one with no frames): each animation id gets its definition and a
    record stub for its first frame; the other frames take record stubs that are not kept. */
-spr_t far *stshSpriteStub(anm_t far *anms, unsigned nanims)
+spr_t far *stshSpriteStub(anm_t far *anms, uint16_t nanims)
 {
-  unsigned i;
-  unsigned frame;
-  int id;
+  uint16_t i;
+  uint16_t frame;
+  int16_t id;
   spr_t far *spr;
 
   if (StshSprIndex < 0x4f) {
@@ -264,7 +264,7 @@ spr_t far *stshSpriteStub(anm_t far *anms, unsigned nanims)
 /* 4b0a:08ee */
 
 /* Append `sz` bytes at `buf` to the stash file as a new record, and free `buf`. */
-cte_t far *stshStoreBlock(void far *buf, long sz)
+cte_t far *stshStoreBlock(void far *buf, int32_t sz)
 {
   cte_t far *rec;
 
@@ -294,7 +294,7 @@ cte_t far *stshStoreBlock(void far *buf, long sz)
 void far *stshStoreFile(void far *data)
 {
   cte_t far *rec;
-  long sz;
+  int32_t sz;
 
   switch (*(unsigned char far *)data) {
   default:
@@ -341,9 +341,9 @@ void far *stshStoreFile(void far *data)
 /* 4b0a:0b75 */
 
 /* Sample rate in Hz of a VOC file's time constant. */
-unsigned stshDecVocSampleRate(unsigned char encfreq)
+uint16_t stshDecVocSampleRate(unsigned char encfreq)
 {
-  unsigned rate;
+  uint16_t rate;
 
   rate = 1000000L / (0x100 - encfreq);
   return rate;
@@ -357,11 +357,11 @@ unsigned stshDecVocSampleRate(unsigned char encfreq)
    the stash; otherwise take a record stub. */
 void stshInitAudioAssets(char grab)
 {
-  long len;
-  unsigned long maxLen;
+  int32_t len;
+  uint32_t maxLen;
   voc_t voc;
-  int i;
-  int fd;
+  int16_t i;
+  int16_t fd;
 
   AudioAssetsReady1 = 1;
   AudioAssetsReady2 = 1;
@@ -378,13 +378,13 @@ void stshInitAudioAssets(char grab)
         if (stshRead(fd, &voc, 0x20)) {
           stExit(0x20);
         }
-        len = (unsigned long)voc.blksz[0] + ((unsigned long)voc.blksz[1] << 8) +
-              ((unsigned long)voc.blksz[2] << 16) - 2;
+        len = (uint32_t)voc.blksz[0] + ((uint32_t)voc.blksz[1] << 8) +
+              ((uint32_t)voc.blksz[2] << 16) - 2;
         AudioHandles[i] = stshAlloc(len + DIGSND_HEADER);
         ((digsnd_t far *)AudioHandles[i])->type = STG_SOUND;
         ((digsnd_t far *)AudioHandles[i])->snd.sound = 0;
         ((digsnd_t far *)AudioHandles[i])->snd.sndlen = len;
-        if ((unsigned long)len >= maxLen) {
+        if ((uint32_t)len >= maxLen) {
           maxLen = len + DIGSND_HEADER;
         }
         if (stshRead(fd, ((digsnd_t far *)AudioHandles[i])->data, len)) {
@@ -415,7 +415,7 @@ void stshInitAudioAssets(char grab)
 /* 4b0a:0eda */
 
 /* A new record for the next `sz` bytes of the stash file. */
-cte_t far *stshNewRecord(long sz)
+cte_t far *stshNewRecord(int32_t sz)
 {
   cte_t far *rec;
 
@@ -438,7 +438,7 @@ cte_t far *stshNewRecord(long sz)
 /* 4b0a:0f95 */
 
 /* Append `sz` bytes at `data` to the stash file as a new record (`data` is kept). */
-void far *stshWrite(void far *data, long sz)
+void far *stshWrite(void far *data, int32_t sz)
 {
   if (sz == 0) {
     stExit(0x58);
@@ -454,12 +454,12 @@ void far *stshWrite(void far *data, long sz)
    when `pad` is set. */
 cte_t far *stshStoreDosFile(char far *filename, char pad)
 {
-  long size;
-  long remaining;
+  int32_t size;
+  int32_t remaining;
   void far *buf;
   cte_t far *rec;
-  unsigned n;
-  int fd;
+  uint16_t n;
+  int16_t fd;
 
   fd = open_wait_unlock_and_disk(filename);
   if (fd < 0) {
@@ -484,7 +484,7 @@ cte_t far *stshStoreDosFile(char far *filename, char pad)
     }
     _fmemset(buf, 0, n);
     read(fd, buf, n);
-    stshWriteFile(StshFile, buf, (long)n);
+    stshWriteFile(StshFile, buf, (int32_t)n);
     remaining -= n;
   }
   close(fd);
@@ -530,8 +530,8 @@ void init_ui_gfxes(void)
   void far *panel;
   void far *colors;
   unsigned char palette[768];
-  int i;
-  unsigned seg;
+  int16_t i;
+  uint16_t seg;
 
   panel = stshLoadGfx(FAR_T_AS(cte_t, Lbm_nwpanel1));
   stshFreeCached(calcSeasonPalette(panel, palette));
@@ -640,7 +640,7 @@ void stshLoadAudioDrivers(char grab)
   table[index + (row)][col] = stshStoreFile(stshRleCutHotspot(FAR_T_AS(unsigned char, lbm->aptr), \
                                                          x, y, (x) + 99, (y) + 64, 0x1a, -1))
 
-void grabBldLbm(int file_normal, int file_ruin, int index)
+void grabBldLbm(int16_t file_normal, int16_t file_ruin, int16_t index)
 {
   stg_tmp_t far *lbm;
 

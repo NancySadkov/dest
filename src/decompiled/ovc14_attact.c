@@ -28,13 +28,13 @@
 #define ENT_PATH_STEP(e, n) (((e)->path[(n) >> 2] >> (((n) & 3) << 1)) & 3)
 
 /* SquareRecCount is a far global elsewhere; this module addressed it through DS. */
-#define SQUARE_REC_COUNT (*(uint16_t near *)(unsigned)&SquareRecCount)
+#define SQUARE_REC_COUNT (*(uint16_t near *)(uint16_t)&SquareRecCount)
 
 /* The BIOS daily timer (0040:006c). */
-#define BDA_TICKS (**(unsigned long far * far *)&BDA_DailyTimeCounter)
+#define BDA_TICKS (**(uint32_t far * far *)&BDA_DailyTimeCounter)
 
 /* tickCountLo/tickCountHi: the turn counter, a long. */
-#define TURN_COUNT (*(unsigned long far *)&tickCountLo)
+#define TURN_COUNT (*(uint32_t far *)&tickCountLo)
 
 /* The far pointer stored at `v` (a far_t, or an ofs word followed by its seg word). */
 #define FAR_PTR_AT(v) (*(void far * far *)&(v))
@@ -43,7 +43,7 @@
 /* 3f0b:0000 */
 
 /* Whether neither (x,y) nor the cell below it is impassable. */
-bool attact_twoCellsClear(int x, int y)
+bool attact_twoCellsClear(int16_t x, int16_t y)
 {
   if (x < 0 || y < 0 || x + 1 >= MAP_W || y + 1 >= MAP_H) {
     return 0;
@@ -61,7 +61,7 @@ bool attact_twoCellsClear(int x, int y)
 /* 3f0b:007e */
 
 /* Whether the cell below (x,y) is passable. */
-bool attact_cellHasFlags(int x, int y)
+bool attact_cellHasFlags(int16_t x, int16_t y)
 {
   if (x < 0 || y < 0 || x + 1 >= MAP_W || y + 1 >= MAP_H) {
     return 0;
@@ -76,12 +76,12 @@ bool attact_cellHasFlags(int x, int y)
 /* 3f0b:00d8 */
 
 /* Whether the four corner heights of cell (x,y) differ by less than 60. */
-bool attact_isTerrainFlat(int x, int y)
+bool attact_isTerrainFlat(int16_t x, int16_t y)
 {
-  int height[4];
-  int i;
-  int lo;
-  int hi;
+  int16_t height[4];
+  int16_t i;
+  int16_t lo;
+  int16_t hi;
 
   if (x < 0 || y < 0 || x + 1 >= MAP_W || y + 1 >= MAP_H) {
     return 0;
@@ -110,7 +110,7 @@ bool attact_isTerrainFlat(int x, int y)
 /* 3f0b:01ec */
 
 /* Whether a unit can stand on cell (x,y): passable, flat and not on a solid building. */
-bool attact_canPlaceUnit(int x, int y)
+bool attact_canPlaceUnit(int16_t x, int16_t y)
 {
   uint8_t bldType;
 
@@ -132,7 +132,7 @@ bool attact_canPlaceUnit(int x, int y)
 
 /* Whether the step from (x,y) in direction `dir` is blocked: off the map, or across an edge that
    cannot be crossed (edges are ignored with `ignoreEdges`). */
-bool attact_isBlocked(int x, int y, uint8_t dir, char ignoreEdges)
+bool attact_isBlocked(int16_t x, int16_t y, uint8_t dir, char ignoreEdges)
 {
   uint8_t hasEdge;
 
@@ -140,18 +140,18 @@ bool attact_isBlocked(int x, int y, uint8_t dir, char ignoreEdges)
       x + DirStepX[dir] > MAP_W - 3 || y + DirStepY[dir] > MAP_H - 3) {
     return 1;
   }
-  hasEdge = ((unsigned)GMapFlags[y][x] >> (dir + 4)) & 1;
+  hasEdge = ((uint16_t)GMapFlags[y][x] >> (dir + 4)) & 1;
   if (!hasEdge || ignoreEdges) {
     return hasEdge;
   }
-  return (((unsigned)GMapFlags[y][x] >> (dir + 8)) & 1) ^ 1;
+  return (((uint16_t)GMapFlags[y][x] >> (dir + 8)) & 1) ^ 1;
 }
 
 
 /* 3f0b:0362 */
 
 /* attact_isBlocked, except that with `mapOnly` only leaving the map counts. */
-bool attact_isBlockedDir(int x, int y, uint8_t dir, char ignoreEdges, char mapOnly)
+bool attact_isBlockedDir(int16_t x, int16_t y, uint8_t dir, char ignoreEdges, char mapOnly)
 {
   uint8_t hasEdge;
 
@@ -162,11 +162,11 @@ bool attact_isBlockedDir(int x, int y, uint8_t dir, char ignoreEdges, char mapOn
   if (mapOnly) {
     return 0;
   }
-  hasEdge = ((unsigned)GMapFlags[y][x] >> (dir + 4)) & 1;
+  hasEdge = ((uint16_t)GMapFlags[y][x] >> (dir + 4)) & 1;
   if (!hasEdge || ignoreEdges) {
     return hasEdge;
   }
-  return (((unsigned)GMapFlags[y][x] >> (dir + 8)) & 1) ^ 1;
+  return (((uint16_t)GMapFlags[y][x] >> (dir + 8)) & 1) ^ 1;
 }
 
 
@@ -174,11 +174,11 @@ bool attact_isBlockedDir(int x, int y, uint8_t dir, char ignoreEdges, char mapOn
 
 /* Units of party slot `slot` that are not standing on the cursor square and are not ordered
    to stay (order flag 2), at most 80. */
-int attact_countPartyUnits(uint8_t slot)
+int16_t attact_countPartyUnits(uint8_t slot)
 {
   uint8_t party;
-  unsigned i;
-  int count;
+  uint16_t i;
+  int16_t count;
 
   count = 0;
   party = MenuItemEnabled[slot];
@@ -203,12 +203,12 @@ int attact_countPartyUnits(uint8_t slot)
 /* 3f0b:0540 */
 
 /* Scale `value` (0..80) to the units of party slot `slot`: value * (units + 1) / 81. */
-int attact_scaleToPartyUnits(int value, uint8_t slot)
+int16_t attact_scaleToPartyUnits(int16_t value, uint8_t slot)
 {
-  int scaled;
+  int16_t scaled;
 
   callResultTemp = attact_countPartyUnits(slot);
-  scaled = (long)value * (callResultTemp + 1) / 81;
+  scaled = (int32_t)value * (callResultTemp + 1) / 81;
   return scaled;
 }
 
@@ -224,9 +224,9 @@ void clearSquareRecords(void)
 /* 3f0b:0585 */
 
 /* The orders of square (x,y): its SquareRecs entry, or DefaultSquareRec. */
-squarerec_t far *attact_lookupSquareRecord(int x, int y)
+squarerec_t far *attact_lookupSquareRecord(int16_t x, int16_t y)
 {
-  unsigned i;
+  uint16_t i;
 
   for (i = 0; i < SQUARE_REC_COUNT; i++) {
     if (SquareRecs[i].x == x && SquareRecs[i].y == y) {
@@ -243,7 +243,7 @@ squarerec_t far *attact_lookupSquareRecord(int x, int y)
    index (SquareRecCount when it has none yet). */
 void attact_findSquareRecord(void)
 {
-  unsigned i;
+  uint16_t i;
 
   for (i = 0; i < SQUARE_REC_COUNT; i++) {
     if (SquareRecs[i].x == GViewMapX && SquareRecs[i].y == GViewMapY) {
@@ -266,7 +266,7 @@ void attact_findSquareRecord(void)
    units to match its orders. */
 void attact_refreshAgentState(void)
 {
-  int i;
+  int16_t i;
 
   if (AgntFlag1) {
     if (ovc15_cellWindowFlagged()) {
@@ -308,9 +308,9 @@ void attact_refreshAgentState(void)
 /* 3f0b:082f */
 
 /* BIOS timer ticks since `since`, across one midnight. */
-unsigned long attact_tickDelta(unsigned long since)
+uint32_t attact_tickDelta(uint32_t since)
 {
-  unsigned long now;
+  uint32_t now;
 
   now = BDA_TICKS;
   if (since > now) {
@@ -334,11 +334,11 @@ void attact_decrementCounter(uint8_t far *counter)
 
 /* How many more agents entity `owner` can field: one per 16 men (rounded up), less the agents
    it already has out (not leaving, move state 2, and without flags 0xae4). */
-int attact_spareUnitSlots(int owner)
+int16_t attact_spareUnitSlots(int16_t owner)
 {
   uint8_t out;
   uint8_t i;
-  unsigned slots;
+  uint16_t slots;
 
   out = 0;
   for (i = 0; i < AgntCount; i++) {
@@ -359,12 +359,12 @@ int attact_spareUnitSlots(int owner)
 /* Recount the units of `party` ordered to square (x,y) into its SquareRecs entry.  When the
    count changes on the cursor square the party's menu row is redrawn, or flagged in
    `dirtyRows` when that is given. */
-void attact_updateSquareCount(unsigned x, unsigned y, uint8_t party, uint8_t far *dirtyRows)
+void attact_updateSquareCount(uint16_t x, uint16_t y, uint8_t party, uint8_t far *dirtyRows)
 {
-  unsigned col;
-  unsigned i;
-  unsigned count;
-  unsigned e;
+  uint16_t col;
+  uint16_t i;
+  uint16_t count;
+  uint16_t e;
   uint8_t slot;
 
   if (party == NO_PARTY) {
@@ -408,10 +408,10 @@ void attact_updateSquareCount(unsigned x, unsigned y, uint8_t party, uint8_t far
 
 /* Order entity `index` to square (destX,destY) (0,0: no order; also when it is already there)
    and recount both the old and the new destination. */
-void attact_initEntity(int index, unsigned destX, unsigned destY, uint8_t far *dirtyRows)
+void attact_initEntity(int16_t index, uint16_t destX, uint16_t destY, uint8_t far *dirtyRows)
 {
-  unsigned oldX;
-  unsigned oldY;
+  uint16_t oldX;
+  uint16_t oldY;
 
   Entities[index].pathPos = 0;
   Entities[index].pathLen = 0;
@@ -440,15 +440,15 @@ void attact_initEntity(int index, unsigned destX, unsigned destY, uint8_t far *d
 void attact_reportEngagements(void)
 {
   uint8_t soundOn;
-  unsigned flags;
-  unsigned gindex;
-  int x;
-  int y;
+  uint16_t flags;
+  uint16_t gindex;
+  int16_t x;
+  int16_t y;
   uint8_t sawPlayer;
   uint8_t sawEnemy;
   char msg[80];
-  unsigned i;
-  int k;
+  uint16_t i;
+  int16_t k;
 
   driver_clearMapFlagsRect((uint32_t)GMapFlags, 0, 0, MAP_W - 1, MAP_H - 1, 0xcfff);
   for (i = 0; i < EntityCount; i++) {
@@ -528,14 +528,14 @@ void attact_reportEngagements(void)
 void attact_advanceWorld(void)
 {
   entity_t far *e;
-  unsigned i;
-  unsigned r;
-  int s;
-  int startX;
-  int startY;
-  int stepX;
-  int stepY;
-  int dir;
+  uint16_t i;
+  uint16_t r;
+  int16_t s;
+  int16_t startX;
+  int16_t startY;
+  int16_t stepX;
+  int16_t stepY;
+  int16_t dir;
   uint8_t side;
   uint8_t mapOnly;
   uint8_t slot;
@@ -706,11 +706,11 @@ void attact_advanceWorld(void)
 
 /* Show the attraction line of party slot `slot` ("Attracting %d of a possible %d ..."),
    clamping its order to the units available; only when the order changed unless `force`. */
-void attact_updateAttractEntry(int slot, int force)
+void attact_updateAttractEntry(int16_t slot, int16_t force)
 {
   uint8_t kind;
   uint8_t party;
-  unsigned count;
+  uint16_t count;
   char msg[80];
 
   if (slot > 4) {
@@ -752,11 +752,11 @@ void attact_updateAttractEntry(int slot, int force)
 /* The unit of `party` nearest to square (x,y) (distance |dx| + 2|dy| in columns) that is not
    already there or ordered there and fits `mode`: 0 any free unit, 1 a free unit without an
    order, 2 a unit flagged ENTF_PRIO1, 3 a unit flagged ENTF_PRIO2. */
-bool attact_findNearestUnit(unsigned far *found, int mode, uint8_t party, unsigned x, unsigned y)
+bool attact_findNearestUnit(uint16_t far *found, int16_t mode, uint8_t party, uint16_t x, uint16_t y)
 {
-  unsigned best;
-  unsigned dist;
-  unsigned i;
+  uint16_t best;
+  uint16_t dist;
+  uint16_t i;
 
   best = 0xffff;
   x = alignUp4(x);
@@ -790,11 +790,11 @@ bool attact_findNearestUnit(unsigned far *found, int mode, uint8_t party, unsign
 /* 3f0b:1bfc */
 
 /* The unit of `party` ordered to square (x,y) that is farthest from it. */
-bool attact_findFarthestOrdered(unsigned far *found, uint8_t party, unsigned x, unsigned y)
+bool attact_findFarthestOrdered(uint16_t far *found, uint8_t party, uint16_t x, uint16_t y)
 {
-  unsigned best;
-  unsigned dist;
-  unsigned i;
+  uint16_t best;
+  uint16_t dist;
+  uint16_t i;
 
   best = 0;
   x = alignUp4(x);
@@ -815,11 +815,11 @@ bool attact_findFarthestOrdered(unsigned far *found, uint8_t party, unsigned x, 
 /* 3f0b:1cfb */
 
 /* The unit of `party` farthest from square (x,y). */
-bool attact_findFarthestUnit(unsigned far *found, uint8_t party, unsigned x, unsigned y)
+bool attact_findFarthestUnit(uint16_t far *found, uint8_t party, uint16_t x, uint16_t y)
 {
-  unsigned best;
-  unsigned dist;
-  unsigned i;
+  uint16_t best;
+  uint16_t dist;
+  uint16_t i;
 
   best = 0;
   x = alignUp4(x);
@@ -844,12 +844,12 @@ bool attact_findFarthestUnit(unsigned far *found, uint8_t party, unsigned x, uns
    targets.  Units go to the nearest column of the square a unit can stand on. */
 void attact_assignColumnTargets(squarerec_t far *rec)
 {
-  unsigned col;
-  int destX;
-  int off;
-  unsigned e;
-  int slot;
-  int n;
+  uint16_t col;
+  int16_t destX;
+  int16_t off;
+  uint16_t e;
+  int16_t slot;
+  int16_t n;
   uint8_t party;
 
   col = alignUp4(rec->x);
@@ -917,11 +917,11 @@ void attact_assignColumnTargets(squarerec_t far *rec)
 /* The order of party slot `slot` on the cursor square as a 0..80 bar length. */
 uint8_t attact_statPercent(uint8_t slot)
 {
-  unsigned len;
+  uint16_t len;
 
   callResultTemp = attact_countPartyUnits(slot);
   if (callResultTemp != 0) {
-    len = 80L * (unsigned)CurSquareRec.count[slot] / (long)callResultTemp;
+    len = 80L * (uint16_t)CurSquareRec.count[slot] / (int32_t)callResultTemp;
   } else {
     len = 0;
   }
@@ -937,8 +937,8 @@ uint8_t attact_statPercent(uint8_t slot)
 /* The corner weights of party slot `slot`'s cursor on the cursor square. */
 void attact_cursorWeights(uint8_t slot, uint8_t far *top, uint8_t far *left, uint8_t far *right)
 {
-  int span;
-  int across;
+  int16_t span;
+  int16_t across;
 
   *top = (28 - CurSquareRec.cursorY[slot]) * 100 / 28;
   span = CurSquareRec.cursorY[slot] * 2;
@@ -959,8 +959,8 @@ void attact_cursorWeights(uint8_t slot, uint8_t far *top, uint8_t far *left, uin
 void attact_squareWeights(squarerec_t far *rec, uint8_t slot, uint8_t far *top, uint8_t far *left,
                           uint8_t far *right)
 {
-  int span;
-  int across;
+  int16_t span;
+  int16_t across;
 
   *top = (28 - rec->cursorY[slot]) * 100 / 28;
   span = rec->cursorY[slot] * 2;
@@ -979,9 +979,9 @@ void attact_squareWeights(squarerec_t far *rec, uint8_t slot, uint8_t far *top, 
 
 /* Whether a step from (*x,y) in direction `dir` is blocked.  East/west steps continue until
    they reach the next column, which is stored in *x. */
-bool attact_walkAligned(int far *x, int y, uint8_t dir, char ignoreEdges)
+bool attact_walkAligned(int16_t far *x, int16_t y, uint8_t dir, char ignoreEdges)
 {
-  int nx;
+  int16_t nx;
 
   if (!(dir & 1)) {
     return attact_isBlocked(*x, y, dir, ignoreEdges);
@@ -1004,7 +1004,7 @@ bool attact_walkAligned(int far *x, int y, uint8_t dir, char ignoreEdges)
    dir == 0xff in the first open direction from a random start. */
 void attact_stepRandomDir(entity_t far *e, uint8_t dir)
 {
-  int x;
+  int16_t x;
   uint8_t first;
   uint8_t side;
 
@@ -1094,8 +1094,8 @@ void attact_startTurn(void)
 /* Deploy the spare agents of every entity on the cursor square. */
 void attact_markCursorEntities(void)
 {
-  unsigned i;
-  int n;
+  uint16_t i;
+  int16_t n;
   uint8_t dir;
 
   for (i = 0; i < EntityCount; i++) {
@@ -1115,9 +1115,9 @@ void attact_markCursorEntities(void)
 /* 3f0b:277b */
 
 /* Sum men * level^2 of the units on the cursor square, per side. */
-void attact_sumCursorStrength(long far *own, long far *enemy)
+void attact_sumCursorStrength(int32_t far *own, int32_t far *enemy)
 {
-  unsigned i;
+  uint16_t i;
   uint8_t side;
 
   *enemy = 0;
@@ -1139,9 +1139,9 @@ void attact_sumCursorStrength(long far *own, long far *enemy)
 /* 3f0b:28eb */
 
 /* Sum the strength of the active agents, per faction. */
-void attact_sumAgentStrength(long far *own, long far *enemy)
+void attact_sumAgentStrength(int32_t far *own, int32_t far *enemy)
 {
-  int i;
+  int16_t i;
   uint8_t faction;
 
   *enemy = 0;
@@ -1165,7 +1165,7 @@ void attact_sumAgentStrength(long far *own, long far *enemy)
 /* Draw the clock dial for the time of day. */
 void attact_drawTimeOfDay(void)
 {
-  unsigned hour;
+  uint16_t hour;
 
   mapViewActive = 1;
   if (GTimeLo >= 15) {
@@ -1191,10 +1191,10 @@ void attact_drawAverageBar(void)
   brect_t barRect;
   brect_t clockRect;
   uint8_t hideCursor;
-  long own;
-  long enemy;
-  unsigned len;
-  unsigned agentLen;
+  int32_t own;
+  int32_t enemy;
+  uint16_t len;
+  uint16_t agentLen;
 
   barRect = mouseSaveRect3;
   clockRect = mouseSaveRect2;

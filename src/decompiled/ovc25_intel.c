@@ -42,9 +42,9 @@
 
 /* The first unit of `party` that has no orders of its own and is neither on (x, y) nor
    already heading for (destX, destY); -1 if there is none. */
-int ovc25_findFreeEntity(char party, int x, int y, int destX, int destY)
+int16_t ovc25_findFreeEntity(char party, int16_t x, int16_t y, int16_t destX, int16_t destY)
 {
-  unsigned i;
+  uint16_t i;
 
   destX = alignUp4(destX);
   x = alignUp4(x);
@@ -64,10 +64,10 @@ int ovc25_findFreeEntity(char party, int x, int y, int destX, int destY)
 
 /* Mark the units of `party` that are on or heading for (destX, destY) as reserved, then send
    up to `count` more units from (x, y) there. */
-int ovc25_placePartyAt(char party, unsigned char count, int destX, int destY, int x, int y)
+int16_t ovc25_placePartyAt(char party, unsigned char count, int16_t destX, int16_t destY, int16_t x, int16_t y)
 {
-  int sent;
-  int i;
+  int16_t sent;
+  int16_t i;
 
   for (i = 0; i < EntityCount; i++) {
     if (Entities[i].party != party) {
@@ -99,11 +99,11 @@ int ovc25_placePartyAt(char party, unsigned char count, int destX, int destY, in
 
 /* Find the unit of `party` nearest to (x, y) (but not on it) that has no orders of its own
    and, unless `includeReserved`, is not reserved.  Stores its index in *found. */
-char ovc25_findNearestUnit(unsigned far *found, char includeReserved, char party, int x, int y)
+char ovc25_findNearestUnit(uint16_t far *found, char includeReserved, char party, int16_t x, int16_t y)
 {
-  unsigned best;
-  unsigned i;
-  unsigned dist;
+  uint16_t best;
+  uint16_t i;
+  uint16_t dist;
 
   best = 0xffff;
   x = alignUp4(x);
@@ -130,10 +130,10 @@ char ovc25_findNearestUnit(unsigned far *found, char includeReserved, char party
 /* Make sure `count` units of `party` are on or heading for (destX, destY), sending the
    nearest free ones.  With `reserve` set the units there are marked reserved, so that later
    calls in the same pass do not take them away again. */
-void ovc25_gatherUnits(char party, unsigned char count, int destX, int destY, char reserve)
+void ovc25_gatherUnits(char party, unsigned char count, int16_t destX, int16_t destY, char reserve)
 {
-  unsigned i;
-  int have;
+  uint16_t i;
+  int16_t have;
 
   if (count == 0) {
     return;
@@ -168,10 +168,10 @@ void ovc25_gatherUnits(char party, unsigned char count, int destX, int destY, ch
 
 /* Make sure `count` units of `party` are heading for (destX, destY), sending the nearest free
    ones (the reserved ones are taken too). */
-void ovc25_sendUnits(char party, unsigned char count, int destX, int destY)
+void ovc25_sendUnits(char party, unsigned char count, int16_t destX, int16_t destY)
 {
-  unsigned i;
-  int have;
+  uint16_t i;
+  int16_t have;
 
   if (count == 0) {
     return;
@@ -209,13 +209,13 @@ void ovc25_sendUnits(char party, unsigned char count, int destX, int destY)
 /* Search outwards from (*x, *y), up to 99 cells, for a cell a unit can be placed on and store
    it in (*x, *y).  As in the original both offsets use the inner loop's sign, so only the
    diagonals of each ring are tried. */
-char ovc25_findPlaceableCell(int far *x, int far *y)
+char ovc25_findPlaceableCell(int16_t far *x, int16_t far *y)
 {
-  int baseX;
-  int baseY;
-  unsigned radius;
-  unsigned dx;
-  unsigned dy;
+  int16_t baseX;
+  int16_t baseY;
+  uint16_t radius;
+  uint16_t dx;
+  uint16_t dy;
   char signX;
   char signY;
 
@@ -245,7 +245,7 @@ char ovc25_findPlaceableCell(int far *x, int far *y)
 /* Clear the reserved mark of every unit of `party`. */
 void ovc25_releaseUnits(char party)
 {
-  unsigned i;
+  uint16_t i;
 
   for (i = 0; i < EntityCount; i++) {
     if (Entities[i].party == party) {
@@ -261,21 +261,21 @@ void ovc25_releaseUnits(char party)
    the units of every leader with spy reports their orders and raise the warnings. */
 void ovc25_runLeaderAi(void)
 {
-  int rating;
-  int scoutX;
-  int scoutY;
-  int leader;
-  int i;
-  unsigned nearestDist;
-  unsigned leaderDist;
-  unsigned column;
-  unsigned enemyDist;
+  int16_t rating;
+  int16_t scoutX;
+  int16_t scoutY;
+  int16_t leader;
+  int16_t i;
+  uint16_t nearestDist;
+  uint16_t leaderDist;
+  uint16_t column;
+  uint16_t enemyDist;
   unsigned char target;
   unsigned char nearestLeader;
   unsigned char cls;
   char msg[80];
-  unsigned dist;
-  unsigned nearest;
+  uint16_t dist;
+  uint16_t nearest;
 
   for (leader = 0; leader < GLeaderCount; leader++) {
     if (GLeaderSheets[leader]->active) {
@@ -400,9 +400,9 @@ void ovc25_runLeaderAi(void)
 
 /* Whether a building of a kind that counts stands in the map row y within two cells of the
    column of x. */
-char ovc25_hasBuildingNear(int x, int y)
+char ovc25_hasBuildingNear(int16_t x, int16_t y)
 {
-  int dx;
+  int16_t dx;
   unsigned char bldType;
 
   x = alignUp4(x);
@@ -423,10 +423,10 @@ char ovc25_hasBuildingNear(int x, int y)
 
 /* The number of units of `faction` standing on the cell (x, y), or 0xff if a unit of another
    faction stands there.  *targeted is set when a unit with orders of its own targets it. */
-int ovc25_countFriendlyAt(int x, int y, unsigned char faction, unsigned char far *targeted)
+int16_t ovc25_countFriendlyAt(int16_t x, int16_t y, unsigned char faction, unsigned char far *targeted)
 {
-  int count;
-  unsigned i;
+  int16_t count;
+  uint16_t i;
 
   x = alignUp4(x);
   count = 0;
@@ -456,19 +456,19 @@ int ovc25_countFriendlyAt(int x, int y, unsigned char faction, unsigned char far
    gets the cell as its target. */
 void ovc25_spreadUnits(void)
 {
-  int friendly;
-  unsigned i;
-  int column;
-  int destY;
+  int16_t friendly;
+  uint16_t i;
+  int16_t column;
+  int16_t destY;
   unsigned char dir;
   unsigned char firstDir;
   unsigned char gindex;
   unsigned char party;
   unsigned char faction;
   unsigned char targeted;
-  unsigned stacked;
-  unsigned j;
-  unsigned cand;
+  uint16_t stacked;
+  uint16_t j;
+  uint16_t cand;
 
   for (i = 0; i < EntityCount; i++) {
     Entities[i].mark = 0;
@@ -540,7 +540,7 @@ void ovc25_attackingNotice(unsigned char leader)
 {
   char msg[80];
   unsigned char cls;
-  int rating;
+  int16_t rating;
 
   if (leader == NO_LEADER) {
     return;
@@ -568,7 +568,7 @@ void ovc25_attackingNotice(unsigned char leader)
 /* 5b66:18cc */
 
 /* The strength rating of a generic agent class: two class record bytes plus its rank. */
-int ovc25_classRating(unsigned char gindex)
+int16_t ovc25_classRating(unsigned char gindex)
 {
   return GCLS_RATING_A(gindex) + AgntGs[gindex].rank + GCLS_RATING_B(gindex);
 }
@@ -580,7 +580,7 @@ int ovc25_classRating(unsigned char gindex)
    attacking its nearest enemy leader; the bigger the enemy, the likelier. */
 void ovc25_intelAttackingNotice(unsigned char leader)
 {
-  int rating;
+  int16_t rating;
   unsigned char target;
   char msg[80];
 
@@ -622,7 +622,7 @@ void ovc25_intelAttackingNotice(unsigned char leader)
 
 /* Count down the attack warning cooldown of a computer leader; when it runs out while the
    warning flag is set, clear the flag and wait 10 more turns. */
-void ovc25_tickCountdown(int leader)
+void ovc25_tickCountdown(int16_t leader)
 {
   if (!GLeaderSheets[leader]->faction) {
     return;

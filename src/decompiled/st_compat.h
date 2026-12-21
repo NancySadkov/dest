@@ -38,7 +38,7 @@
 /* <dos.h>'s MK_FP adds a near pointer to a _seg pointer, which rejects offsets that are themselves
    (far) pointers; this form accepts any arithmetic or pointer offset. */
 #undef MK_FP
-#define MK_FP(seg,ofs) ((void far *)(((unsigned long)(unsigned)(seg) << 16) | (unsigned)(ofs)))
+#define MK_FP(seg,ofs) ((void far *)(((uint32_t)(uint16_t)(seg) << 16) | (uint16_t)(ofs)))
 #ifndef true
 #define true 1
 #define false 0

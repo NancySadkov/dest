@@ -23,11 +23,11 @@
 #define CUT_TABLE(f)        ((cte_t far * far *)&(f))
 #define CROSS_PTR           (*(char far * far *)&CrossBlitPtr)
 #define FONT(f)             (*(byte far * far *)&(f))
-#define BIOS_TICKS          (**(unsigned long far * far *)&BDA_DailyTimeCounter)
+#define BIOS_TICKS          (**(uint32_t far * far *)&BDA_DailyTimeCounter)
 
 /* An RLE picture starts with a header; its width and height words sit at +5 and +7. */
-#define RLE_WIDTH(p)        (*(int far *)((p) + 5))
-#define RLE_HEIGHT(p)       (*(int far *)((p) + 7))
+#define RLE_WIDTH(p)        (*(int16_t far *)((p) + 5))
+#define RLE_HEIGHT(p)       (*(int16_t far *)((p) + 7))
 
 /* Record the main-loop state (shown on screen when DebugVerbose is on). */
 #define SET_GAME_STATE(n) \
@@ -40,10 +40,10 @@
 /* 2e25:0000 */
 
 /* Draw the strength bar of menu row `slot` in the two bar colours. */
-void draw_menuRowBar(int slot, unsigned dstSeg)
+void draw_menuRowBar(int16_t slot, uint16_t dstSeg)
 {
-  unsigned barLen;
-  int y;
+  uint16_t barLen;
+  int16_t y;
 
   if (slot < MENU_SLOTS && MenuItemEnabled[slot] != MENU_DISABLED) {
     barLen = attact_statPercent(slot) * 23 / 81;
@@ -62,10 +62,10 @@ void draw_menuRowBar(int slot, unsigned dstSeg)
 
 /* Set the unit count ordered to the current square for the selected row (clamped to the
    party's units) and redraw the count slider and the row bar. */
-void draw_updateRowBar(int count, unsigned dstSeg)
+void draw_updateRowBar(int16_t count, uint16_t dstSeg)
 {
-  unsigned maxUnits;
-  int barLen;
+  uint16_t maxUnits;
+  int16_t barLen;
 
   if (GMenuItem < MENU_SLOTS) {
     if (dstSeg == VGA_SEG) {
@@ -96,10 +96,10 @@ void draw_updateRowBar(int count, unsigned dstSeg)
 /* 2e25:018a */
 
 /* Screen x of the order cursor of menu row `slot`, scaled into the row's little triangle. */
-int draw_slotCursorX(int slot)
+int16_t draw_slotCursorX(int16_t slot)
 {
-  int y;
-  int x;
+  int16_t y;
+  int16_t x;
 
   y = CurSquareRec.cursorY[slot] * 18 / 57;
   x = CurSquareRec.cursorX[slot] * 18 / 57;
@@ -115,7 +115,7 @@ int draw_slotCursorX(int slot)
 /* 2e25:01eb */
 
 /* Screen y of the order cursor of menu row `slot`. */
-int draw_slotCursorY(int slot)
+int16_t draw_slotCursorY(int16_t slot)
 {
   return MenuRowY[slot] + CurSquareRec.cursorY[slot] * 18 / 57;
 }
@@ -134,9 +134,9 @@ void draw_setCrossBlitPos(void)
 /* 2e25:0245 */
 
 /* Stereo pan (0 right .. 127 left) of a sound at screen column `x`. */
-unsigned draw_sfxPan(int x)
+uint16_t draw_sfxPan(int16_t x)
 {
-  return (unsigned)((319 - x) * 128) / 320;
+  return (uint16_t)((319 - x) * 128) / 320;
 }
 
 
@@ -269,11 +269,11 @@ void draw_flushCrossBlit(void)
    the building when a record finishes and drop records that have been done for a while. */
 void draw_advanceRecordFrames(void)
 {
-  int x;
-  int y;
+  int16_t x;
+  int16_t y;
   char redraw;
   char removed;
-  unsigned i;
+  uint16_t i;
 
   if (attact_tickDelta(recordUpdateTick) < 2) {
     return;
@@ -382,10 +382,10 @@ void draw_resetTextCycle(void)
 
 /* Read a key and handle the global ones (sound / music toggles and, with GDebug, the debug
    keys).  Returns the key. */
-unsigned gameProcessKey(void)
+uint16_t gameProcessKey(void)
 {
   char msg[80];
-  unsigned key;
+  uint16_t key;
 
   key = biosReadKey();
   if (key == 0x320D) {                  /* Ctrl-M: music */
@@ -451,13 +451,13 @@ unsigned gameProcessKey(void)
 
 /* Run the main loop until there is input.  Returns the last key pressed, 0xFFFF for a mouse
    click or move (MouseMoved tells which), or 0 when the game ended meanwhile. */
-unsigned draw_waitForInput(void)
+uint16_t draw_waitForInput(void)
 {
-  unsigned long lastTick;
-  int startY;
+  uint32_t lastTick;
+  int16_t startY;
   unsigned char released;
-  unsigned startX;
-  unsigned key;
+  uint16_t startX;
+  uint16_t key;
 
   lastTick = 0xFFFFFFFFUL;
   miceBlitRect(&BlitRects[1]);
@@ -508,12 +508,12 @@ unsigned draw_waitForInput(void)
 
 /* Draw menu row `slot` into the TextBlitDstSeg buffer: the row's little triangle with its
    order cursor, and the row's bar. */
-void draw_menuRowPanel(int slot)
+void draw_menuRowPanel(int16_t slot)
 {
-  int y;
-  int x;
-  int tipX;
-  int tipY;
+  int16_t y;
+  int16_t x;
+  int16_t tipX;
+  int16_t tipY;
 
   if (MenuItemEnabled[slot] == MENU_DISABLED) {
     return;
@@ -539,7 +539,7 @@ void draw_menuRowPanel(int slot)
 /* Move the order cursor of the selected row to (x, y) inside the big order triangle (apex
    (0x10F,0x3B), base (0xF3,0x57)-(0x12B,0x57)); a point outside the triangle keeps the old
    cursor.  Then redraw the triangle and the row. */
-void draw_menuCursor(int x, int y)
+void draw_menuCursor(int16_t x, int16_t y)
 {
   if (x < 0) {
     x = 0;
@@ -626,7 +626,7 @@ void draw_toolbarLabels(void)
    left of (GViewMapX, GViewMapY) carries flag 8. */
 unsigned char draw_textArena(void)
 {
-  int i;
+  int16_t i;
 
   if (DebugVerbose) {
     return 1;
@@ -702,11 +702,11 @@ char draw_isHotPixel(unsigned char colour)
 /* Dispatch a mouse click on the main screen by the region it hit. */
 void draw_pauseMenu(void)
 {
-  int dir;
-  int row;
-  int dy;
-  int dx;
-  int rem;
+  int16_t dir;
+  int16_t row;
+  int16_t dy;
+  int16_t dx;
+  int16_t rem;
 
   SET_GAME_STATE(0x36);
 
@@ -861,7 +861,7 @@ void draw_pauseMenu(void)
 char draw_pollConfirm(void)
 {
   unsigned char buttons;
-  unsigned key;
+  uint16_t key;
 
   buttons = miceButtonsStates();
   if (buttons & 1) {

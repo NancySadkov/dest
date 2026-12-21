@@ -2,12 +2,12 @@
 #ifndef P08_H
 #define P08_H
 void miceRestoreArea(brect_t far *rect);
-void miceSaveArea(unsigned x, unsigned y, brect_t far *rect);
+void miceSaveArea(uint16_t x, uint16_t y, brect_t far *rect);
 void miceUpdate(void);
 void miceBlitRect(brect_t far *rect);
 void miceInit(void);
-int init2_pollMouse(int far *mouseX, int far *mouseY);
+int16_t init2_pollMouse(int16_t far *mouseX, int16_t far *mouseY);
 void init2_clearButtonLatches(void);
-unsigned init2_updateMouseButtons(void);
+uint16_t init2_updateMouseButtons(void);
 void clearMiceProcessed(void);
 #endif

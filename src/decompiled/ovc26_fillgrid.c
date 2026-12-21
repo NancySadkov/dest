@@ -37,25 +37,25 @@
 /* Breadth-first fill from map cell (x, y): every cell reachable within FILL_MAX_DEPTH steps
    gets its distance + 1 in FillGrid, the start cell landing at (FILL_CENTRE, FILL_CENTRE).
    ignoreBlocked is passed on to attact_isBlocked. */
-void ovc26_floodFill(int x, int y, uint8_t ignoreBlocked)
+void ovc26_floodFill(int16_t x, int16_t y, uint8_t ignoreBlocked)
 {
-  int xOfs;                     /* map x -> grid x */
-  int yOfs;                     /* map y -> grid y */
-  int i;
-  int count;                    /* cells in the current ring */
-  int far *nextX;
-  int far *nextY;
-  int far *swap;
-  int far *curX;
-  int far *curY;
+  int16_t xOfs;                     /* map x -> grid x */
+  int16_t yOfs;                     /* map y -> grid y */
+  int16_t i;
+  int16_t count;                    /* cells in the current ring */
+  int16_t far *nextX;
+  int16_t far *nextY;
+  int16_t far *swap;
+  int16_t far *curX;
+  int16_t far *curY;
   uint8_t depth;
-  int nextCount;
-  int queueX0[FILL_QUEUE_MAX];
-  int queueY0[FILL_QUEUE_MAX];
-  int queueX1[FILL_QUEUE_MAX];
-  int queueY1[FILL_QUEUE_MAX];
+  int16_t nextCount;
+  int16_t queueX0[FILL_QUEUE_MAX];
+  int16_t queueY0[FILL_QUEUE_MAX];
+  int16_t queueX1[FILL_QUEUE_MAX];
+  int16_t queueY1[FILL_QUEUE_MAX];
 
-  _fmemset(FillGrid, 0, (unsigned)FILL_SIZE * FILL_SIZE);
+  _fmemset(FillGrid, 0, (uint16_t)FILL_SIZE * FILL_SIZE);
   xOfs = FILL_CENTRE - x;
   yOfs = FILL_CENTRE - y;
   count = 1;
@@ -120,24 +120,24 @@ void ovc26_floodFill(int x, int y, uint8_t ignoreBlocked)
    fill grid back from the destination (or, if that is unreachable, from the reachable cell
    nearest to it).  Returns 1 when a path was stored, 0 when the entity was replanned too
    recently or there is nowhere to go (its order is then dropped). */
-bool ovc26_planPath(int entityIndex)
+bool ovc26_planPath(int16_t entityIndex)
 {
   uint8_t far *cell;
   entity_t far *e;
-  unsigned bestDist;
-  unsigned dist;
+  uint16_t bestDist;
+  uint16_t dist;
   uint8_t steps;
   uint8_t dir;
   uint8_t gindex;
-  int destOfsX;                 /* map position - FILL_CENTRE - destination */
-  int destOfsY;
-  int bestX;
-  int bestY;
-  int bitPos;
-  int i;
+  int16_t destOfsX;                 /* map position - FILL_CENTRE - destination */
+  int16_t destOfsY;
+  int16_t bestX;
+  int16_t bestY;
+  int16_t bitPos;
+  int16_t i;
   uint8_t path[PATH_MAX];
-  int gx;
-  int gy;
+  int16_t gx;
+  int16_t gy;
 
   e = &Entities[entityIndex];
   gindex = e->gindex;
@@ -147,14 +147,14 @@ bool ovc26_planPath(int entityIndex)
   debugStaleTickCount++;
   ovc26_floodFill(e->x, e->y, AgntGs[gindex].ai);
 
-  gx = e->destX - (e->x - (unsigned)FILL_CENTRE);
+  gx = e->destX - (e->x - (uint16_t)FILL_CENTRE);
   if (gx < 0) {
     gx = 0;
   }
   if (gx >= FILL_SIZE) {
     gx = FILL_SIZE - 1;
   }
-  gy = e->destY - (e->y - (unsigned)FILL_CENTRE);
+  gy = e->destY - (e->y - (uint16_t)FILL_CENTRE);
   if (gy < 0) {
     gy = 0;
   }
@@ -166,8 +166,8 @@ bool ovc26_planPath(int entityIndex)
     /* the destination was not reached: head for the reached cell nearest to it */
     debugEmptyCellCount++;
     bestDist = 0xFFFF;
-    destOfsX = (e->x - (unsigned)FILL_CENTRE) - e->destX;
-    destOfsY = (e->y - (unsigned)FILL_CENTRE) - e->destY;
+    destOfsX = (e->x - (uint16_t)FILL_CENTRE) - e->destX;
+    destOfsY = (e->y - (uint16_t)FILL_CENTRE) - e->destY;
     cell = FillGrid;
     for (gx = 0; gx < FILL_SIZE; gx++) {
       for (gy = 0; gy < FILL_SIZE; gy++) {
@@ -239,17 +239,17 @@ bool ovc26_planPath(int entityIndex)
 /* Make a computer-controlled, mobile, unengaged entity take one step toward its destination by
    laying a path construction on the next cell (randomly east/west or north/south when both
    would do) and sending it there.  Returns 1 when the step was taken. */
-bool ovc26_buildPathStep(int entityIndex, uint8_t far *moved, uint8_t far *dirtyRows)
+bool ovc26_buildPathStep(int16_t entityIndex, uint8_t far *moved, uint8_t far *dirtyRows)
 {
-  unsigned destX;
-  unsigned destY;
+  uint16_t destX;
+  uint16_t destY;
   uint8_t sprite;
   uint8_t unitType;
   uint8_t placed;
-  int stepY;
-  int x;
-  int y;
-  int stepX;
+  int16_t stepY;
+  int16_t x;
+  int16_t y;
+  int16_t stepX;
 
   if (!AgntGs[Entities[entityIndex].gindex].ai) {
     return 0;

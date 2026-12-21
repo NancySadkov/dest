@@ -18,14 +18,14 @@
 
 /* Advance a far pointer by `n` bytes, carrying into the segment (paragraph arithmetic). */
 #define FP_ADVANCE(p, n) \
-  ((void far *)MK_FP(FP_SEG(p) + (unsigned)((unsigned long)(n) >> 4), \
-                     FP_OFF(p) + ((unsigned)(n) & 0xF)))
+  ((void far *)MK_FP(FP_SEG(p) + (uint16_t)((uint32_t)(n) >> 4), \
+                     FP_OFF(p) + ((uint16_t)(n) & 0xF)))
 
 
 /* 474a:0000 */
 
 /* Open stash file `file_id` and forget any cached read position. */
-int stshOpen(int file_id)
+int16_t stshOpen(int16_t file_id)
 {
   StshHandles[file_id] = open_wait_unlock_and_disk(StshNames[file_id]);
   StshPtrs[file_id] = 0;
@@ -35,7 +35,7 @@ int stshOpen(int file_id)
 
 /* 474a:004e */
 
-void stshClose(int file_id)
+void stshClose(int16_t file_id)
 {
   if (StshHandles[file_id] != -1) {
     close(StshHandles[file_id]);
@@ -50,16 +50,16 @@ void stshClose(int file_id)
    request is clipped to the end of the file.  For STRONG.DAT the part that was copied to XMS/EMS
    is served from there.  Returns the number of requested bytes that were NOT read because of
    the clipping (0 for a full read). */
-unsigned long stshRead(int file_id, void far *buf, unsigned long count)
+uint32_t stshRead(int16_t file_id, void far *buf, uint32_t count)
 {
-  unsigned long requested;
-  unsigned long remaining;
-  unsigned long chunk;
-  unsigned long himem;
+  uint32_t requested;
+  uint32_t remaining;
+  uint32_t chunk;
+  uint32_t himem;
   char far *dst;
-  unsigned n;
-  unsigned got;
-  int fd;
+  uint16_t n;
+  uint16_t got;
+  int16_t fd;
 
   requested = count;
   if (StshPtrs[file_id] >= StshSizes[file_id]) {
@@ -103,7 +103,7 @@ unsigned long stshRead(int file_id, void far *buf, unsigned long count)
   fd = StshHandles[file_id];
   dst = buf;
   while (remaining > 0) {
-    n = remaining > STSH_CHUNK ? STSH_CHUNK : (unsigned)remaining;
+    n = remaining > STSH_CHUNK ? STSH_CHUNK : (uint16_t)remaining;
     got = read(fd, dst, n);
     if (got != n) {
       printf("File read error %s \r", StshNames[file_id]);
@@ -123,9 +123,9 @@ unsigned long stshRead(int file_id, void far *buf, unsigned long count)
 /* Measure every stash file, then copy as much of STRONG.DAT as fits into XMS and EMS. */
 void stshInit(void)
 {
-  int i;
-  int fd;
-  long size;
+  int16_t i;
+  int16_t fd;
+  int32_t size;
 
   _fmemset(StshHandles, -1, sizeof(StshHandles));
   _fmemset(StshBytes, 0, sizeof(StshBytes));
@@ -168,10 +168,10 @@ void stshInit(void)
 
 /* Position stash file `file_id`.  STRONG.DAT positions inside the XMS/EMS copy need no
    lseek(); stshRead serves them from upper memory. */
-void stshSeek(int file_id, long ofs)
+void stshSeek(int16_t file_id, int32_t ofs)
 {
   if (file_id == 0) {
-    if (FMEmsHandle + FMXmsHandle <= (unsigned long)ofs) {
+    if (FMEmsHandle + FMXmsHandle <= (uint32_t)ofs) {
       lseek(StshHandles[file_id], ofs, SEEK_SET);
     }
   } else {
@@ -183,7 +183,7 @@ void stshSeek(int file_id, long ofs)
 
 /* 474a:06fe */
 
-long stshTell(int file_id)
+int32_t stshTell(int16_t file_id)
 {
   return StshPtrs[file_id];
 }
@@ -209,7 +209,7 @@ void stshFree(void far *block)
 /* Allocate `nbytes` (normalised far pointer).  The 0xFA0F request is the shared stash buffer,
    allocated once.  On failure fmOutOfMemory evicts caches and the allocation is retried;
    NULL is returned only when nothing more can be freed. */
-void far *stshAlloc(unsigned long nbytes)
+void far *stshAlloc(uint32_t nbytes)
 {
   void far *block;
 
@@ -239,7 +239,7 @@ void far *stshAlloc(unsigned long nbytes)
 
 /* 474a:0822 */
 
-void far *stshRealloc(void far *block, unsigned long nbytes)
+void far *stshRealloc(void far *block, uint32_t nbytes)
 {
   void far *p;
 
@@ -267,7 +267,7 @@ void far *stshRealloc(void far *block, unsigned long nbytes)
 /* 474a:08d1 */
 
 /* Allocate for the resource cache; on failure evict one cached resource and retry. */
-void far *fmMalloc(unsigned long nbytes)
+void far *fmMalloc(uint32_t nbytes)
 {
   void far *p;
 
@@ -295,13 +295,13 @@ void far *fmMalloc(unsigned long nbytes)
 char far *fmVsprintf(char *fmt, ...)
 {
   va_list ap;
-  int len;
+  int16_t len;
   char buf[200];
 
   FMRingIndex = (FMRingIndex + 1) & 7;
   va_start(ap, fmt);
   len = vsprintf(buf, fmt, ap);
-  FMRingBuf[FMRingIndex] = strcpy(stshRealloc(FMRingBuf[FMRingIndex], (long)(len + 1)), buf);
+  FMRingBuf[FMRingIndex] = strcpy(stshRealloc(FMRingBuf[FMRingIndex], (int32_t)(len + 1)), buf);
   return FMRingBuf[FMRingIndex];
 }
 
@@ -337,7 +337,7 @@ void clean_ring_buffer(void)
 
 void initStshTables(void)
 {
-  int i;
+  int16_t i;
 
   _fmemset(StshBytes, 0, sizeof(StshBytes));
   for (i = 0; i < STSH_FILES; i++) {
@@ -349,9 +349,9 @@ void initStshTables(void)
 /* 474a:0aa7 */
 
 /* Size of stash file `file_id`, measured on first use. */
-long stshFilesize(int file_id)
+int32_t stshFilesize(int16_t file_id)
 {
-  int fd;
+  int16_t fd;
 
   if (StshSizes[file_id] == STSH_UNKNOWN) {
     fd = open_wait_unlock_and_disk(StshNames[file_id]);
@@ -365,9 +365,9 @@ long stshFilesize(int file_id)
 /* 474a:0b26 */
 
 /* Uniform value in 0..n-1 from the 8-bit generator. */
-unsigned char randBelow(int n)
+unsigned char randBelow(int16_t n)
 {
-  return (unsigned)(rand8() * n) >> 8;
+  return (uint16_t)(rand8() * n) >> 8;
 }
 
 
@@ -375,10 +375,10 @@ unsigned char randBelow(int n)
 
 /* Create a file, retrying while DOS reports a sharing/lock violation (0x20) or a network busy
    condition (0x37). */
-int creat_wait_unlock_and_disk(char *filename)
+int16_t creat_wait_unlock_and_disk(char *filename)
 {
-  int fd;
-  int err;
+  int16_t fd;
+  int16_t err;
 
   do {
     ioErrorHndlrInstall();
@@ -393,10 +393,10 @@ int creat_wait_unlock_and_disk(char *filename)
 
 /* Open a file read-only, retrying while DOS reports a sharing/lock violation (0x20) or a
    network busy condition (0x37). */
-int open_wait_unlock_and_disk(char *filename)
+int16_t open_wait_unlock_and_disk(char *filename)
 {
-  int fd;
-  int err;
+  int16_t fd;
+  int16_t err;
 
   do {
     ioErrorHndlrInstall();
@@ -411,13 +411,13 @@ int open_wait_unlock_and_disk(char *filename)
 
 /* Copy a file (optionally skipping `skip` bytes and capped at `limit` bytes) into the XMS block
    (useEms == 0) or the EMS block, staging it through a conventional buffer of at most 48 KB. */
-void fmReadIntoHimem(char *filename, long skip, char useEms, unsigned long limit)
+void fmReadIntoHimem(char *filename, int32_t skip, char useEms, uint32_t limit)
 {
   void far *buf;
-  long remaining;
-  long dst;
-  int fd;
-  unsigned n;
+  int32_t remaining;
+  int32_t dst;
+  int16_t fd;
+  uint16_t n;
 
   fd = open_wait_unlock_and_disk(filename);
   if (fd < 0) {
@@ -428,29 +428,29 @@ void fmReadIntoHimem(char *filename, long skip, char useEms, unsigned long limit
     lseek(fd, skip, SEEK_SET);
     remaining -= skip;
   }
-  if ((unsigned long)remaining > limit) {
+  if ((uint32_t)remaining > limit) {
     remaining = limit;
   }
-  if (remaining > (long)STSH_CHUNK) {
+  if (remaining > (int32_t)STSH_CHUNK) {
     buf = stshAlloc(STSH_CHUNK);
   } else {
     buf = stshAlloc(remaining);
   }
   dst = 0;
   while (remaining != 0) {
-    if (remaining > (long)STSH_CHUNK) {
+    if (remaining > (int32_t)STSH_CHUNK) {
       n = STSH_CHUNK;
     } else {
-      n = (unsigned)remaining;
+      n = (uint16_t)remaining;
     }
     n = read(fd, buf, n);
-    if (n == 0 || n == (unsigned)-1) {
+    if (n == 0 || n == (uint16_t)-1) {
       break;
     }
     if (useEms) {
-      ems_write(dst, buf, (unsigned long)n);
+      ems_write(dst, buf, (uint32_t)n);
     } else {
-      xms_copyToBlock(dst, buf, (unsigned long)n);
+      xms_copyToBlock(dst, buf, (uint32_t)n);
     }
     dst += n;
     remaining -= n;
@@ -523,14 +523,14 @@ void far *stash_loadFromStrongDat(cte_t far *rec)
     return NULL;
   }
   if (rec->data != NULL) {
-    memcpy(buf, rec->data, (unsigned)rec->sz);
+    memcpy(buf, rec->data, (uint16_t)rec->sz);
     cached = 1;
   } else {
     stshSeek(StshStrongDatHnd, rec->u.ofs);
     stshRead(StshStrongDatHnd, buf, rec->sz);
     rec->data = heapMalloc(rec->sz);
     if (rec->data != NULL) {
-      memcpy(rec->data, buf, (unsigned)rec->sz);
+      memcpy(rec->data, buf, (uint16_t)rec->sz);
       cached = 1;
     } else {
       cached = 0;
@@ -549,7 +549,7 @@ void far *stash_loadFromStrongDat(cte_t far *rec)
    index'th record of a file-backed array. */
 void far *stash_copyPalette(cte_t far *rec, unsigned char index)
 {
-  unsigned i;
+  uint16_t i;
 
   if (rec == NULL) {
     stExit(0x0B);
@@ -575,7 +575,7 @@ void far *stash_copyPalette(cte_t far *rec, unsigned char index)
 void fmRewindHeapPtr(void)
 {
   cte_t far *rec;
-  unsigned lowest;
+  uint16_t lowest;
 
   lowest = 0xFFFF;
   for (rec = StshCacheTail; rec != NULL; rec = rec->prev) {
@@ -594,7 +594,7 @@ void fmRewindHeapPtr(void)
 unsigned char fmMallocRecover(void)
 {
   cte_t far *rec;
-  unsigned seg;
+  uint16_t seg;
 
   if (fmFreeAudio(0)) {
     return 1;
@@ -627,7 +627,7 @@ unsigned char fmMallocRecover(void)
 void fmFree(void)
 {
   cte_t far *rec;
-  unsigned seg;
+  uint16_t seg;
 
   fmFreeAudio(1);
   for (rec = StshCacheTail; rec != NULL; rec = rec->prev) {
@@ -648,21 +648,21 @@ void fmFree(void)
 /* Make room for an allocation of `nbytes` that just failed.  Every cached resource below the
    segment the block would need is evicted; if none is, the lowest-placed one above it is.
    Returns 0 only while audio is busy and nothing could be freed. */
-unsigned char fmOutOfMemory(long nbytes)
+unsigned char fmOutOfMemory(int32_t nbytes)
 {
   cte_t far *rec;
   cte_t far *lowestRec;
-  unsigned long need;
-  unsigned limit;
-  unsigned lowest;
-  unsigned secondLowest;
+  uint32_t need;
+  uint16_t limit;
+  uint16_t lowest;
+  uint16_t secondLowest;
   char freed;
 
   if (fmFreeAudio(0)) {
     return 1;
   }
   need = ((nbytes + 0x13) >> 4) + HeapPtr;
-  limit = need >= 0x10000L ? 0xFFFF : (unsigned)need;
+  limit = need >= 0x10000L ? 0xFFFF : (uint16_t)need;
   /* the second test reads MUSHandle's segment too, as the original does */
   if (((MUSHandle.ofs | MUSHandle.seg) != 0 && MUSHandle.seg < need) ||
       ((DIGHandle.ofs | DIGHandle.seg) != 0 && MUSHandle.seg < need)) {

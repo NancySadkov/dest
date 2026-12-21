@@ -16,7 +16,7 @@
 /* The record table, its running copy (the next free record) and the running end of the file. */
 #define STSH_TABLE          (*(cte_t huge * far *)&StshCtPtr)
 #define STSH_NEXT           FAR_T_AS(cte_t, StshCtPtrCopy)
-#define STSH_CT_OFS         (*(long far *)&StshCtOfs)
+#define STSH_CT_OFS         (*(int32_t far *)&StshCtOfs)
 
 /* The building graphics: per building row three cuts (left, middle, right) of the normal and
    of the ruined building, and three flags, stored row after row. */
@@ -58,7 +58,7 @@ void far *stshAllocStub(void)
 
 /* Nine stubs for the building cells of the three rows from `index`: BLD_NORMAL[index][0..8]
    (the image addresses the three rows as one run of cells). */
-void stshStubBuildingCells(int index)
+void stshStubBuildingCells(int16_t index)
 {
   BLD_NORMAL[index][0] = stshAllocStub();
   BLD_NORMAL[index][1] = stshAllocStub();
@@ -76,7 +76,7 @@ void stshStubBuildingCells(int index)
 
 /* Stubs for the building graphics of the three rows from `index`: the nine normal cells (see
    stshStubBuildingCells) and the nine ruin cells. */
-void stshStubifyBld(int index)
+void stshStubifyBld(int16_t index)
 {
   stshStubBuildingCells(index);
   BLD_RUIN[index][0] = stshAllocStub();
@@ -97,13 +97,13 @@ void stshStubifyBld(int index)
    `updateFile`) rebuild STRONG.DAT from the LBM files, and give every image its record. */
 void init_assets(char updateFile)
 {
-  int i;
-  int x;
-  int y;
+  int16_t i;
+  int16_t x;
+  int16_t y;
   stg_tmp_t far *lbm;
-  unsigned row;                 /* the building row being filled (unsigned: the image scales
+  uint16_t row;                 /* the building row being filled (unsigned: the image scales
                                    row + n as a whole instead of folding n into the offset) */
-  int blk;
+  int16_t blk;
 
   animInitSeqs();
   FAR_T_AS(cte_t, StshCtPtr) = stshAlloc(STSH_TABLE_SIZE);
@@ -1051,7 +1051,7 @@ void init_assets(char updateFile)
   init_lateBuildingGfx(updateFile);
   init_remainingAssets(updateFile);
   if (updateFile) {
-    stshWriteFile(StshFile, (char far *)STSH_TABLE, (long)StshCount * sizeof(cte_t));
+    stshWriteFile(StshFile, (char far *)STSH_TABLE, (int32_t)StshCount * sizeof(cte_t));
     lseek(StshFile, 0L, SEEK_SET);
     write(StshFile, &StshCtOfs, 4);
     close(StshFile);
@@ -1071,7 +1071,7 @@ void init_assets(char updateFile)
 void stshInitPtrs(void)
 {
   cte_t far *rec;
-  int i;
+  int16_t i;
 
   StshCacheTail = STSH_TABLE;
   STSH_TABLE->next = 0;

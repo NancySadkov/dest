@@ -33,8 +33,8 @@
 void ovc38_loadHighScores(char far * far *scores)
 {
   char path[80];
-  int fd;
-  int i;
+  int16_t fd;
+  int16_t i;
 
   fd = open_wait_unlock_and_disk(stsprintf(path, "%shigh.txt", GWorkDir));
   if (fd >= 0) {
@@ -56,8 +56,8 @@ void ovc38_loadHighScores(char far * far *scores)
 void ovc38_saveHighScores(char far * far *scores)
 {
   char path[80];
-  int fd;
-  int i;
+  int16_t fd;
+  int16_t i;
 
   fd = creat_wait_unlock_and_disk(stsprintf(path, "%shigh.txt", GWorkDir));
   if (fd >= 0) {
@@ -76,7 +76,7 @@ void ovc38_saveHighScores(char far * far *scores)
 /* Free every entry and then the table itself. */
 void ovc38_freeScoreTable(char far * far *scores)
 {
-  int i;
+  int16_t i;
 
   for (i = 0; i < SCORE_SLOTS; i++) {
     if (scores[i] != 0) {
@@ -96,8 +96,8 @@ void ovc38_showAchievements(void)
   char far * far *scores;
   char name[80];
   char far *items[MENU_ITEMS];
-  int row;
-  int n;
+  int16_t row;
+  int16_t n;
 
   scores = stshAlloc(SCORE_SLOTS * sizeof(char far *));
   ovc38_loadHighScores(scores);
@@ -146,7 +146,7 @@ unsigned char ovc38_scoreBeaten(char far *entry, char far *other)
 {
   unsigned char entryRank;
   unsigned char otherRank;
-  unsigned destroyed;
+  uint16_t destroyed;
 
   if (other == 0) {
     return 0;
@@ -188,7 +188,7 @@ void ovc38_storeScoreEntry(void)
   unsigned char leader;
   char far * far *scores;
   char line[200];
-  int slot;
+  int16_t slot;
 
   if (GHighScoreSaved != 0) {
     return;

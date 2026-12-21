@@ -40,7 +40,7 @@
 /* 1 when no active leader of another faction is left. */
 char season_rivalsDefeated(void)
 {
-  int i;
+  int16_t i;
 
   for (i = 0; i < GLeaderCount; i++) {
     if (GLeaderSheets[i]->active != 0 && GLeaderSheets[i]->faction != 0) {
@@ -146,11 +146,11 @@ void season_countPromotable(void)
 {
   unsigned char owner;
   unsigned char bldType;
-  unsigned i;
-  int x;
-  int y;
-  unsigned territory;
-  int k;
+  uint16_t i;
+  int16_t x;
+  int16_t y;
+  uint16_t territory;
+  int16_t k;
 
   GPromotableCount = 0;
   for (i = FIRST_BUILDING_UNIT; i < GUnitCount; i++) {
@@ -199,7 +199,7 @@ void season_maybePromote(void)
 /* 67e7:048f */
 
 /* Promotable buildings needed for the next promotion: 50 more per promotion so far. */
-int season_promotableThreshold(void)
+int16_t season_promotableThreshold(void)
 {
   unsigned char leader;
   char_sheet_t far *sheet;
@@ -379,12 +379,12 @@ void updSeason(void)
 /* 67e7:09b9 */
 
 /* 1 when the four cells right of unit `unitIndex` are all in `leader`'s faction territory. */
-char season_unitInsideTerritory(int unitIndex, unsigned char leader)
+char season_unitInsideTerritory(int16_t unitIndex, unsigned char leader)
 {
-  int x;
-  int y;
-  unsigned territory;
-  int k;
+  int16_t x;
+  int16_t y;
+  uint16_t territory;
+  int16_t k;
 
   x = alignUp4(GUnits[unitIndex].x);
   y = GUnits[unitIndex].y;
@@ -410,8 +410,8 @@ void season_repairBuildings(unsigned char rank)
   struct { unsigned char t[4]; } thresholds = { { 1, 3, 2, 4 } };
   unsigned char leader;
   char text[120];
-  unsigned i;
-  unsigned count;
+  uint16_t i;
+  uint16_t count;
 
   count = 0;
   for (leader = 0; leader < GLeaderCount; leader++) {

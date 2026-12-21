@@ -20,15 +20,15 @@
    pixels saved under the cursor. */
 void miceRestoreArea(brect_t far *rect)
 {
-  int x;
-  int y;
+  int16_t x;
+  int16_t y;
 
   if (CFG_Mice != 0 && rect->seg == VGA_SEG) {
     MiceNeedsUpdate = 1;
-    if ((int)MiceX + MiceCursorW[MiceIndex] - MiceOfsX[MiceIndex] >= rect->x1 &&
-        (int)MiceY + MiceCursorH[MiceIndex] - MiceOfsY[MiceIndex] >= rect->y1 &&
-        (int)MiceX - MiceOfsX[MiceIndex] <= rect->x2 &&
-        (int)MiceY - MiceOfsY[MiceIndex] <= rect->y2) {
+    if ((int16_t)MiceX + MiceCursorW[MiceIndex] - MiceOfsX[MiceIndex] >= rect->x1 &&
+        (int16_t)MiceY + MiceCursorH[MiceIndex] - MiceOfsY[MiceIndex] >= rect->y1 &&
+        (int16_t)MiceX - MiceOfsX[MiceIndex] <= rect->x2 &&
+        (int16_t)MiceY - MiceOfsY[MiceIndex] <= rect->y2) {
       MiceFlag = 0;
       if (MiceProcessed) {
         x = MiceX - MiceOfsX[MiceIndex];
@@ -50,17 +50,17 @@ void miceRestoreArea(brect_t far *rect)
 /* 3338:00fe */
 
 /* Save the part of `rect` covered by a cursor at (x, y) into MiceSaveAreaVar. */
-void miceSaveArea(unsigned x, unsigned y, brect_t far *rect)
+void miceSaveArea(uint16_t x, uint16_t y, brect_t far *rect)
 {
-  int left;
-  int top;
-  int right;
-  int bottom;
-  unsigned w;
-  unsigned h;
+  int16_t left;
+  int16_t top;
+  int16_t right;
+  int16_t bottom;
+  uint16_t w;
+  uint16_t h;
   char far *src;
-  int save;
-  unsigned row;
+  int16_t save;
+  uint16_t row;
 
   if (rect->x1 < x) {
     left = x;
@@ -121,8 +121,8 @@ void miceUpdate(void)
 /* Called after `rect` was drawn: redraw the cursor over it. */
 void miceBlitRect(brect_t far *rect)
 {
-  int x;
-  int y;
+  int16_t x;
+  int16_t y;
 
   if (CFG_Mice != 0) {
     if (rect->seg == VGA_SEG) {
@@ -169,7 +169,7 @@ void miceInit(void)
 
 /* Store the cursor position (or the position of a click the driver latched) and return the
    button bits (bit 0 also set for a latched click). */
-int init2_pollMouse(int far *mouseX, int far *mouseY)
+int16_t init2_pollMouse(int16_t far *mouseX, int16_t far *mouseY)
 {
   unsigned char buttons;
 
@@ -205,9 +205,9 @@ void init2_clearButtonLatches(void)
 /* 3338:0415 */
 
 /* Latch the right and middle button presses into their flags and return the left button's. */
-unsigned init2_updateMouseButtons(void)
+uint16_t init2_updateMouseButtons(void)
 {
-  unsigned presses;
+  uint16_t presses;
 
   presses = miceButton0PressStates();
   if (presses & 2) {

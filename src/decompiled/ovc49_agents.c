@@ -52,16 +52,16 @@
 char ovc49_findEnemyInReach1(agnt_t far *agnt, unsigned char far *found)
 {
   unsigned char faction;
-  int baseRow;
-  int lane;
-  int colStart;
-  int colEnd;
+  int16_t baseRow;
+  int16_t lane;
+  int16_t colStart;
+  int16_t colEnd;
   char colStep;
   char laneStep;
   spr_t far *sprite;
   anm_t far *anim;
-  int row;
-  int col;
+  int16_t row;
+  int16_t col;
 
   if (!agnt->gdata->extents[1][1]) {
     *found = 0;
@@ -133,16 +133,16 @@ char ovc49_findEnemyInReach1(agnt_t far *agnt, unsigned char far *found)
 char ovc49_findEnemyInReach0(agnt_t far *agnt, unsigned char far *found)
 {
   unsigned char faction;
-  int baseRow;
-  int lane;
-  int colStart;
-  int colEnd;
+  int16_t baseRow;
+  int16_t lane;
+  int16_t colStart;
+  int16_t colEnd;
   char colStep;
   char laneStep;
   spr_t far *sprite;
   anm_t far *anim;
-  int row;
-  int col;
+  int16_t row;
+  int16_t col;
 
   if (!agnt->gdata->extents[0][1]) {
     *found = 0;
@@ -214,12 +214,12 @@ char ovc49_findEnemyInReach0(agnt_t far *agnt, unsigned char far *found)
    a flyer three. */
 char ovc49_isSpotTaken(agnt_t far *agnt)
 {
-  int colStart;
-  int colEnd;
+  int16_t colStart;
+  int16_t colEnd;
   spr_t far *sprite;
   anm_t far *anim;
-  register int row;
-  register int col;
+  register int16_t row;
+  register int16_t col;
 
   sprite = AGNT_SPRITE(agnt);
   anim = sprite->anms[agnt->frameIndex];
@@ -276,7 +276,7 @@ char ovc49_isSpotTaken(agnt_t far *agnt)
 /* 8699:0849 */
 
 /* Is battle-field column x over water? */
-char ovc49_isOverWater(int x)
+char ovc49_isOverWater(int16_t x)
 {
   if (x < 0 || x > ARENA_MAX_X) {
     return 0;
@@ -291,10 +291,10 @@ char ovc49_isOverWater(int x)
    does next - flee, attack an enemy in reach, use a special ability, regenerate, or wander. */
 void ovc49_thinkAgent(agnt_t far *agnt, unsigned char index)
 {
-  unsigned distance;
+  uint16_t distance;
   unsigned char found;
-  int dirX;
-  int dirY;
+  int16_t dirX;
+  int16_t dirY;
   char msg[0x50];
   char name[0x50];
 
@@ -568,9 +568,9 @@ void ovc49_fillGridCells(unsigned char value, agnt_t far *agnt)
 {
   spr_t far *sprite;
   anm_t far *anim;
-  int colEnd;
-  register int colStart;
-  register int row;
+  int16_t colEnd;
+  register int16_t colStart;
+  register int16_t row;
 
   sprite = AGNT_SPRITE(agnt);
   anim = sprite->anms[agnt->frameIndex];
@@ -617,8 +617,8 @@ unsigned char ovc49_pickAnimation(agnt_t far *agnt)
   unsigned char facing;
   spr_t far *sprite;
   anm_t far *anim;
-  register int step;
-  register int slope;
+  register int16_t step;
+  register int16_t slope;
 
   sprite = AGNT_SPRITE(agnt);
   slope = columnSlope[agnt_clampX(agnt->x)];
@@ -800,7 +800,7 @@ unsigned char ovc49_pickAnimation(agnt_t far *agnt)
   agnt->frameIndex = frame;
   anim = sprite->anms[frame];
   if (anim->startFrame == 0xFF) {
-    if (anim->nframes > (int)agnt->actionFrame + 1) {
+    if (anim->nframes > (int16_t)agnt->actionFrame + 1) {
       return frame;
     }
     if (agnt->gdata->flags3 & 4) {
@@ -813,10 +813,10 @@ unsigned char ovc49_pickAnimation(agnt_t far *agnt)
     } else {
       agnt->action = ACT_IDLE;
     }
-    if (anim->nframes <= (int)agnt->actionFrame) {
+    if (anim->nframes <= (int16_t)agnt->actionFrame) {
       agnt->actionFrame = 0;
     }
-  } else if (anim->nframes <= (int)agnt->actionFrame) {
+  } else if (anim->nframes <= (int16_t)agnt->actionFrame) {
     agnt->actionFrame = anim->startFrame;
   }
   return frame;
@@ -840,21 +840,21 @@ void ovc49_stepAgents(void)
   anm_t far *anim;
   char sides[2];            /* the factions on the field */
   frm_t far *gfx;
-  int frameNo;
+  int16_t frameNo;
   unsigned char frame;
   unsigned char victim;
   char moved;
   unsigned char missileAnim;
   char onLand;              /* inside the field and not over water */
   char onField;             /* ... and up on the field */
-  int i;
-  int oldX;
-  int oldY;
-  int screenY;
+  int16_t i;
+  int16_t oldX;
+  int16_t oldY;
+  int16_t screenY;
   brect_t clip[1] = { { 12, 7, 222, 150, 0xA000 } };   /* the battle view (an array: the
                                                            original copies it with SCOPY) */
-  register int screenX;
-  register int e;
+  register int16_t screenX;
+  register int16_t e;
 
   AgentsChanged = 0;
   clip->seg = GSavedBlitSeg;
@@ -1045,7 +1045,7 @@ void ovc49_stepAgents(void)
       /* hit */
       if (Agnts[i].gdata->flags3 & 2) {
         blitGfxRect((stgo_t far *)&gfx->type2, screenX, screenY, clip, 0x10, Agnts[i].facing);
-        if (anim->nframes <= (int)Agnts[i].actionFrame + 1) {
+        if (anim->nframes <= (int16_t)Agnts[i].actionFrame + 1) {
           Agnts[i].combatState = 0;
         }
       } else {
@@ -1071,7 +1071,7 @@ void ovc49_stepAgents(void)
         }
       } else {
         blitGfxRect((stgo_t far *)&gfx->type2, screenX, screenY, clip, 0x10, Agnts[i].facing);
-        if (anim->nframes <= (int)Agnts[i].actionFrame + 1) {
+        if (anim->nframes <= (int16_t)Agnts[i].actionFrame + 1) {
           Agnts[i].moveState = 2;
           ovc41_blastNearbyAgents(i);
         }

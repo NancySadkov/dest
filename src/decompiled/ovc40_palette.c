@@ -15,7 +15,7 @@
 #define CUT_TABLE(ofsWord, i)   (((cte_t far * far *)&(ofsWord))[i])
 
 /* The BIOS tick counter at 0040:006C, reached through BDA_DailyTimeCounter. */
-#define BIOS_TICKS              (**(long far * far *)&BDA_DailyTimeCounter)
+#define BIOS_TICKS              (**(int32_t far * far *)&BDA_DailyTimeCounter)
 
 #define FONT03                  (*(unsigned char far * far *)&Font03)
 
@@ -31,7 +31,7 @@
    `altText` (if any) is drawn instead.  In game the caption goes through ovc42_drawCaption. */
 void ovc40_drawLabelRow(char far *text, char far *altText, unsigned char row, unsigned char colour)
 {
-  int width;
+  int16_t width;
 
   TextBlitFlag = 1;
   TextBlitDstSeg = 0xA000;
@@ -42,12 +42,12 @@ void ovc40_drawLabelRow(char far *text, char far *altText, unsigned char row, un
     TextBlitY = row * 11 + 0x98;
     width = font_textWidth(text, FONT03);
     if (altText == NULL || width < 320) {
-      TextBlitX += (unsigned)(320 - width) >> 1;
+      TextBlitX += (uint16_t)(320 - width) >> 1;
     } else {
       text = altText;
       width = font_textWidth(text, FONT03);
       if (width < 320) {
-        TextBlitX += (unsigned)(320 - width) >> 1;
+        TextBlitX += (uint16_t)(320 - width) >> 1;
       }
     }
     BlitLetterType = 1;
@@ -62,15 +62,15 @@ void ovc40_drawLabelRow(char far *text, char far *altText, unsigned char row, un
 /* Fade the screen from `palette` down to black in ten steps, one per BIOS tick. */
 void ovc40_fadePaletteToBlack(unsigned char far *palette)
 {
-  long tick;
+  int32_t tick;
   unsigned char pal[0x300];
-  int i;
-  int level;
+  int16_t i;
+  int16_t level;
 
   tick = BIOS_TICKS;
   for (level = 10; level >= 0; level--) {
     for (i = 0; i < 0x300; i++) {
-      pal[i] = (unsigned)(palette[i] * level) / 10;
+      pal[i] = (uint16_t)(palette[i] * level) / 10;
     }
     vgaSetPalette8bit(pal);
     while (BIOS_TICKS == tick) {
@@ -85,15 +85,15 @@ void ovc40_fadePaletteToBlack(unsigned char far *palette)
 /* Fade the screen in from black to `palette` in ten steps, one per BIOS tick. */
 void setSeasonPalette(unsigned char far *palette)
 {
-  long tick;
+  int32_t tick;
   unsigned char pal[0x300];
-  unsigned i;
-  unsigned level;
+  uint16_t i;
+  uint16_t level;
 
   tick = BIOS_TICKS;
   for (level = 0; level <= 10; level++) {
     for (i = 0; i < 0x300; i++) {
-      pal[i] = (unsigned)(palette[i] * level) / 10;
+      pal[i] = (uint16_t)(palette[i] * level) / 10;
     }
     vgaSetPalette8bit(pal);
     while (BIOS_TICKS == tick) {
@@ -148,7 +148,7 @@ void ovc40_loadSeasonPalette(char fadeIn)
 
 /* Draw the parallax layers of backdrop `backdrop` into the buffer of `rect`, the middle layers
    scrolled by half of `scroll`, the front layers by all of it, then show it. */
-void ovc40_drawBackdrop(unsigned char backdrop, int scroll, brect_t far *rect)
+void ovc40_drawBackdrop(unsigned char backdrop, int16_t scroll, brect_t far *rect)
 {
   blitLoadRleGfx(CUT_TABLE(back03Cut2Ofs, backdrop), MK_FP(rect->seg, 0));
   blitGfx10(CUT_TABLE(midgrnd5Cut1Ofs, backdrop), -(scroll >> 1), 0, rect, 0);
@@ -193,9 +193,9 @@ void ovc40_flushInput(void)
    Escape or the right button. */
 unsigned char ovc40_showBackdropScreen(char backdrop, char far *name, char far *detail, unsigned char format)
 {
-  unsigned mouseX;
-  unsigned mouseY;
-  long tick;
+  uint16_t mouseX;
+  uint16_t mouseY;
+  int32_t tick;
   char far *lines[15] = {
     "On this day it was declared to all the Realms",
     "that %s shall henceforth hold the rank of",
@@ -229,8 +229,8 @@ unsigned char ovc40_showBackdropScreen(char backdrop, char far *name, char far *
   char step;
   char line1[256];
   char line2[256];
-  register unsigned key;
-  register int scroll;
+  register uint16_t key;
+  register int16_t scroll;
 
   result = 0;
   stop_audio();

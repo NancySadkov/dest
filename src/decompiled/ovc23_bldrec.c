@@ -56,17 +56,17 @@
    cursor's ambient sound (CurSfxType3) from what lies under the four cursor columns. */
 void bldrec_updateCursorColumns(void)
 {
-  unsigned sides;
-  int i;
-  int alignedX;
-  unsigned rec;
+  uint16_t sides;
+  int16_t i;
+  int16_t alignedX;
+  uint16_t rec;
   unsigned char width;
-  int ofs;
+  int16_t ofs;
   unsigned char sfx;
-  int sizeSum;
+  int16_t sizeSum;
   unsigned char minLevel;
   unsigned char bigCount;
-  unsigned unitIdx;
+  uint16_t unitIdx;
   unsigned char bldType;
   unsigned char owner;
 
@@ -86,7 +86,7 @@ void bldrec_updateCursorColumns(void)
       continue;
     }
     width = GRecords[rec].width;
-    ofs = GRecords[rec].x - ((int)GViewMapX - 2);
+    ofs = GRecords[rec].x - ((int16_t)GViewMapX - 2);
     if (ofs + width - 1 < 0 || ofs > 3) {
       continue;
     }
@@ -188,11 +188,11 @@ void bldrec_updateCursorColumns(void)
 /* Stamp GameTick on the records of `faction` overlapping the 4-column window around x on row
    y and count their countdowns down; a record whose countdown reaches 0 is marked done.
    Returns whether any record matched. */
-unsigned char bldrec_tickRecordsAt(int x, int y, unsigned char faction)
+unsigned char bldrec_tickRecordsAt(int16_t x, int16_t y, unsigned char faction)
 {
   unsigned char found;
   unsigned char party;
-  unsigned i;
+  uint16_t i;
 
   x = alignUp4(x);
   found = 0;
@@ -200,10 +200,10 @@ unsigned char bldrec_tickRecordsAt(int x, int y, unsigned char faction)
     if (GRecords[i].y != y) {
       continue;
     }
-    if ((unsigned)(x + 1) < GRecords[i].x) {
+    if ((uint16_t)(x + 1) < GRecords[i].x) {
       continue;
     }
-    if (GRecords[i].x + GRecords[i].width - 1 < (unsigned)(x - 2)) {
+    if (GRecords[i].x + GRecords[i].width - 1 < (uint16_t)(x - 2)) {
       continue;
     }
     party = GRecords[i].party;
@@ -228,7 +228,7 @@ unsigned char bldrec_tickRecordsAt(int x, int y, unsigned char faction)
 /* 55fe:05db */
 
 /* Whether (x,y) lies in the cursor's 4-column window. */
-unsigned char bldrec_isCursorCell(int x, int y)
+unsigned char bldrec_isCursorCell(int16_t x, int16_t y)
 {
   if (alignUp4(x) == alignUp4(GViewMapX) && GViewMapY == y) {
     return 1;
@@ -241,18 +241,18 @@ unsigned char bldrec_isCursorCell(int x, int y)
 
 /* Ground height under a building of type `bldType` at cursor column `col`: the mean of its
    four corner samples, but no lower than the lower back corner minus cornerShadeBias. */
-int bldrec_buildingGroundLevel(int col, int bldType)
+int16_t bldrec_buildingGroundLevel(int16_t col, int16_t bldType)
 {
-  int level;
-  int cellTL;
-  int cellTR;
-  int cellBL;
-  int cellBR;
-  int cornerTL;
-  int cornerBL;
-  int cornerTR;
-  int cornerBR;
-  int bias;
+  int16_t level;
+  int16_t cellTL;
+  int16_t cellTR;
+  int16_t cellBL;
+  int16_t cellBR;
+  int16_t cornerTL;
+  int16_t cornerBL;
+  int16_t cornerTR;
+  int16_t cornerBR;
+  int16_t bias;
 
   cornerTL = constr_sampleCorner(col, -1, &cellTL);
   cornerBL = constr_sampleCorner(col, 0, &cellBL);
@@ -279,17 +279,17 @@ int bldrec_buildingGroundLevel(int col, int bldType)
 
 /* Ground height under a construction site `width` columns wide at cursor column `col`
    (a 4-wide site samples columns col+1 and col+2). */
-int bldrec_siteGroundLevel(int col, int width)
+int16_t bldrec_siteGroundLevel(int16_t col, int16_t width)
 {
-  int cornerTL;
-  int cornerBL;
-  int cornerTR;
-  int cornerBR;
-  int cellTL;
-  int cellTR;
-  int cellBL;
-  int cellBR;
-  int level;
+  int16_t cornerTL;
+  int16_t cornerBL;
+  int16_t cornerTR;
+  int16_t cornerBR;
+  int16_t cellTL;
+  int16_t cellTR;
+  int16_t cellBL;
+  int16_t cellBR;
+  int16_t level;
 
   if (width == 4) {
     cornerTL = constr_sampleCorner(col + 1, -1, &cellTL);
@@ -316,12 +316,12 @@ int bldrec_siteGroundLevel(int col, int width)
    the view) into `clip`, then redraw the row's squares if anything was drawn. */
 void bldrec_drawCursorRow(brect_t far *clip)
 {
-  int level;
-  int rec;
-  int bldType;
+  int16_t level;
+  int16_t rec;
+  int16_t bldType;
   unsigned char drew;
-  int col;
-  unsigned sq;
+  int16_t col;
+  uint16_t sq;
 
   drew = 0;
   GAnimPlaying = 0;
@@ -349,7 +349,7 @@ void bldrec_drawCursorRow(brect_t far *clip)
       /* the record starts left of the window: draw it from its true left edge */
       rec = GTileRecords[col + 2];
       level = bldrec_siteGroundLevel(col, GRecords[rec].width);
-      bldrec_drawSite((int)mapSquareFarLeftX[sq] - 0x30, bandOrigin[0] - level, rec, clip);
+      bldrec_drawSite((int16_t)mapSquareFarLeftX[sq] - 0x30, bandOrigin[0] - level, rec, clip);
       drew = 1;
     }
   }
@@ -362,7 +362,7 @@ void bldrec_drawCursorRow(brect_t far *clip)
 /* 55fe:0a56 */
 
 /* Whether the cell left of (x,y) holds a building at least 2 columns wide. */
-unsigned char bldrec_leftIsWide(int x, int y)
+unsigned char bldrec_leftIsWide(int16_t x, int16_t y)
 {
   unsigned char bldType;
 
@@ -377,9 +377,9 @@ unsigned char bldrec_leftIsWide(int x, int y)
 /* 55fe:0aba */
 
 /* Request an agent redraw when (x,y) lies under one of the four cursor columns. */
-void bldrec_markCursorDirty(int x, int y)
+void bldrec_markCursorDirty(int16_t x, int16_t y)
 {
-  if (GViewMapY == y && (int)GViewMapX - 2 <= x && (int)GViewMapX + 1 >= x) {
+  if (GViewMapY == y && (int16_t)GViewMapX - 2 <= x && (int16_t)GViewMapX + 1 >= x) {
     AgntClearFlag = 1;
   }
 }
@@ -390,7 +390,7 @@ void bldrec_markCursorDirty(int x, int y)
 /* Whether the cell (x,y) links in direction `dir` (0 up, 1 right, 2 down, 3 left): true when
    the neighbour is not walkable, or the building there has the direction's link bit (1 for
    vertical, 2 for horizontal).  Directions 2 and 3 test the cell itself. */
-unsigned char bldrec_linksInDir(int x, int y, unsigned char dir)
+unsigned char bldrec_linksInDir(int16_t x, int16_t y, unsigned char dir)
 {
   unsigned char bldType;
 
@@ -431,7 +431,7 @@ unsigned char bldrec_linksInDir(int x, int y, unsigned char dir)
 
 /* Like bldrec_linksInDir, but the neighbour must be walkable and its building must also have
    flag 0x20. */
-unsigned char bldrec_linksFlag20InDir(int x, int y, unsigned char dir)
+unsigned char bldrec_linksFlag20InDir(int16_t x, int16_t y, unsigned char dir)
 {
   unsigned char bldType;
 
@@ -476,7 +476,7 @@ unsigned char bldrec_linksFlag20InDir(int x, int y, unsigned char dir)
 
 /* Recompute the link bits of map cell (x,y): 0x10 << dir from bldrec_linksInDir and
    0x100 << dir from bldrec_linksFlag20InDir. */
-void bldrec_updateLinkFlags(int x, int y)
+void bldrec_updateLinkFlags(int16_t x, int16_t y)
 {
   unsigned char dir;
 
@@ -500,10 +500,10 @@ void bldrec_updateLinkFlags(int x, int y)
 /* Put a building of type `bldType` owned by `party` on cell (x,y) and update everything that
    depends on the cell: link flags, bridges over water (kind 2), flooding when a bridge is
    removed, the spawn list and the visibility map. */
-void bldrec_placeBuilding(int x, int y, unsigned char bldType, unsigned char party)
+void bldrec_placeBuilding(int16_t x, int16_t y, unsigned char bldType, unsigned char party)
 {
-  unsigned newIdx;
-  int oldIdx;
+  uint16_t newIdx;
+  int16_t oldIdx;
   unsigned char oldType;
 
   oldIdx = GUnitGrid[x][y];
@@ -630,7 +630,7 @@ void bldrec_placeBuilding(int x, int y, unsigned char bldType, unsigned char par
 
 /* 55fe:1803 */
 
-void bldrec_removeRecord(int index)
+void bldrec_removeRecord(int16_t index)
 {
   DELETE_RECORD(index);
   bldrec_updateCursorColumns();
@@ -644,16 +644,16 @@ void bldrec_removeRecord(int index)
    instantly; for the player a record is appended (evicting the oldest off-screen one when the
    table is full).  `mode` is 1 for an order from the user interface.  *onScreen is set when a
    changed cell is visible. */
-void createConstructionRecord(unsigned char bldType, int x, int y, unsigned char far *onScreen,
+void createConstructionRecord(unsigned char bldType, int16_t x, int16_t y, unsigned char far *onScreen,
                               unsigned char party, char mode)
 {
   unsigned char buildTime;
   unsigned char siteWidth;
   unsigned char siteType;
-  int i;
-  int rec;
-  unsigned bestAge;
-  unsigned best;
+  int16_t i;
+  int16_t rec;
+  uint16_t bestAge;
+  uint16_t best;
 
   for (i = 0; i < BuildingTypes[bldType].size; i++) {
     rec = bldrec_findRecordAt(x + i, y);
@@ -765,7 +765,7 @@ void createConstructionRecord(unsigned char bldType, int x, int y, unsigned char
 /* 55fe:1e87 */
 
 /* createConstructionRecord for orders from the user interface (mode 1). */
-void createConstructionRecordFar(unsigned char bldType, int x, int y, unsigned char far *onScreen,
+void createConstructionRecordFar(unsigned char bldType, int16_t x, int16_t y, unsigned char far *onScreen,
                                  unsigned char party)
 {
   createConstructionRecord(bldType, x, y, onScreen, party, 1);
@@ -776,17 +776,17 @@ void createConstructionRecordFar(unsigned char bldType, int x, int y, unsigned c
 
 /* Draw the scaffolding of one 2-column piece of a construction site, frames stacked upward
    from (x,y); the topmost frame shows the workers (tmstrs) while it is being built. */
-void bldrec_drawLargeSite(int x, int y, int rec, brect_t far *clip)
+void bldrec_drawLargeSite(int16_t x, int16_t y, int16_t rec, brect_t far *clip)
 {
-  unsigned seed;
-  int ofs;
+  uint16_t seed;
+  int16_t ofs;
   stgo_t far *gfx;
-  int sy;
-  int i;
-  int frames;
+  int16_t sy;
+  int16_t i;
+  int16_t frames;
   unsigned char state;
   unsigned char frame;
-  unsigned timer;
+  uint16_t timer;
 
   frames = GRecords[rec].frameCount;
   timer = GRecords[rec].buildTimer;
@@ -853,18 +853,18 @@ void bldrec_drawLargeSite(int x, int y, int rec, brect_t far *clip)
 
 /* Draw construction site `rec` with its left edge at (x,y): a 1-column site directly, wider
    sites as one or two 2-column pieces. */
-void bldrec_drawSite(int x, int y, int rec, brect_t far *clip)
+void bldrec_drawSite(int16_t x, int16_t y, int16_t rec, brect_t far *clip)
 {
-  unsigned seed;
+  uint16_t seed;
   stgo_t far *gfx;
-  int sy;
-  int i;
-  int ofs;
-  int width;
-  int frames;
+  int16_t sy;
+  int16_t i;
+  int16_t ofs;
+  int16_t width;
+  int16_t frames;
   unsigned char state;
   unsigned char frame;
-  unsigned timer;
+  uint16_t timer;
 
   width = GRecords[rec].width;
   if (width > 1) {
@@ -934,10 +934,10 @@ void bldrec_drawSite(int x, int y, int rec, brect_t far *clip)
 /* 55fe:2937 */
 
 /* Index of the record on row y whose span contains column x, or -1. */
-int bldrec_findRecordAt(int x, int y)
+int16_t bldrec_findRecordAt(int16_t x, int16_t y)
 {
-  int left;
-  unsigned i;
+  int16_t left;
+  uint16_t i;
 
   for (i = 0; i < GRecordCount; i++) {
     if (GRecords[i].y == y) {
@@ -955,13 +955,13 @@ int bldrec_findRecordAt(int x, int y)
 
 /* Abandon player record `rec` when only enemy units stand around it ("Construction
    abandoned."), or mark it as manned (kind bit 0) once own units are there. */
-void bldrec_checkAbandoned(int rec)
+void bldrec_checkAbandoned(int16_t rec)
 {
-  unsigned sides;
-  int x;
-  int y;
-  unsigned ownMask;
-  unsigned enemyMask;
+  uint16_t sides;
+  int16_t x;
+  int16_t y;
+  uint16_t ownMask;
+  uint16_t enemyMask;
   unsigned char col;
   unsigned char party;
 
@@ -994,7 +994,7 @@ void bldrec_checkAbandoned(int rec)
 
 void bldrec_checkAllAbandoned(void)
 {
-  int rec;
+  int16_t rec;
 
   for (rec = GRecordCount - 1; rec >= 0; rec--) {
     bldrec_checkAbandoned(rec);
@@ -1007,7 +1007,7 @@ void bldrec_checkAllAbandoned(void)
 /* Place a wall-like building and join it to its neighbours: link type 1 (vertical) and 2
    (horizontal) pieces become corner pieces (bldType + 1 / + 2).  Types 0x21/0x22 only fix up
    the neighbour.  Returns whether the building itself was placed. */
-unsigned char bldrec_placeJoined(int x, int y, unsigned char bldType, unsigned char party)
+unsigned char bldrec_placeJoined(int16_t x, int16_t y, unsigned char bldType, unsigned char party)
 {
   unsigned char link;
   unsigned char nbType;
@@ -1063,10 +1063,10 @@ unsigned char bldrec_placeJoined(int x, int y, unsigned char bldType, unsigned c
 /* 55fe:2da3 */
 
 /* x when cell (x,y) is dry, else the first dry column of its 4-column window, else -1. */
-int bldrec_findDryColumn(int x, int y)
+int16_t bldrec_findDryColumn(int16_t x, int16_t y)
 {
-  int col;
-  int i;
+  int16_t col;
+  int16_t i;
 
   if (!(GMapFlags[y + 1][x] & MAPF_WATER)) {
     return x;
@@ -1084,9 +1084,9 @@ int bldrec_findDryColumn(int x, int y)
 /* 55fe:2e2b */
 
 /* bldrec_findDryColumn, falling back to x. */
-int bldrec_nearestDryColumn(int x, int y)
+int16_t bldrec_nearestDryColumn(int16_t x, int16_t y)
 {
-  int col;
+  int16_t col;
 
   col = bldrec_findDryColumn(x, y);
   if (col < 0) {
@@ -1099,11 +1099,11 @@ int bldrec_nearestDryColumn(int x, int y)
 /* 55fe:2e4c */
 
 /* Flood cell (x,y): entities standing there move to a dry column of the window or drown. */
-void bldrec_floodCell(int x, int y)
+void bldrec_floodCell(int16_t x, int16_t y)
 {
-  int i;
+  int16_t i;
   unsigned char gindex;
-  int col;
+  int16_t col;
   char msg[80];
   char name[80];
 
@@ -1133,11 +1133,11 @@ void bldrec_floodCell(int x, int y)
 /* Apply the party's build bonus to record `rec`: while the party has fewer records using
    bonus type 3/2/1 (kind bits 0x10/8/4) than its leader sheet allows (buildBonusSlots),
    the record takes that bonus and `amount` shrinks to 70%/8%/90%. */
-unsigned char bldrec_applyBuildBonus(unsigned char amount, unsigned char party, int rec)
+unsigned char bldrec_applyBuildBonus(unsigned char amount, unsigned char party, int16_t rec)
 {
-  unsigned i;
+  uint16_t i;
   unsigned char used[3];
-  unsigned value;
+  uint16_t value;
 
   value = amount;
   _fmemset(used, 0, sizeof(used));
@@ -1172,7 +1172,7 @@ unsigned char bldrec_applyBuildBonus(unsigned char amount, unsigned char party, 
 /* 55fe:3450 */
 
 /* Round a column to the start (+2) of its 4-column window: (value + 2) & ~3. */
-unsigned alignUp4(int value)
+uint16_t alignUp4(int16_t value)
 {
   return (value + 2) & 0xFFFC;
 }

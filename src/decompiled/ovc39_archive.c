@@ -24,7 +24,7 @@ char far *ovc39_loadTextFile(unsigned char fileId)
 {
   char far *src;
   char far *text;
-  long size;
+  int32_t size;
   void far *data;
 
   if (fileId >= TXT_FILES) {
@@ -38,7 +38,7 @@ char far *ovc39_loadTextFile(unsigned char fileId)
       size++;
     }
     text = stshAlloc(size);
-    memcpy(text, src, (unsigned)size);
+    memcpy(text, src, (uint16_t)size);
   }
   text[size - 1] = '\0';
   return text;
@@ -61,7 +61,7 @@ char far *ovc39_lordOrLady(void)
 
 /* The unit index of the building covering map cell (x, y): probes up to three cells to the
    left for a building whose type is wide enough to reach (x, y).  0 when there is none. */
-int ovc39_findBuildingAt(int x, int y)
+int16_t ovc39_findBuildingAt(int16_t x, int16_t y)
 {
   unsigned char type;
   unsigned char back;
@@ -91,7 +91,7 @@ int ovc39_findBuildingAt(int x, int y)
 void ovc39_showAdvisorReport(unsigned char partyIndex)
 {
   char far *text;
-  unsigned centreX;
+  uint16_t centreX;
   unsigned char bldType;
   unsigned char owner;
   unsigned char remark;
@@ -100,8 +100,8 @@ void ovc39_showAdvisorReport(unsigned char partyIndex)
   unsigned char housingLevel;
   unsigned char storedLevel;
   char msg[700];
-  int unitIndex;
-  int offset;
+  int16_t unitIndex;
+  int16_t offset;
 
   if (partyIndex == 0xFF || GLeaderSheets[partyIndex]->faction != 0) {
     return;
@@ -211,19 +211,19 @@ void ovc39_showAdvisorReport(unsigned char partyIndex)
   }
 
   /* income against the population */
-  if ((unsigned)GLeaderSheets[partyIndex]->income >=
+  if ((uint16_t)GLeaderSheets[partyIndex]->income >=
       GLeaderSheets[partyIndex]->population * 2) {
     incomeLevel = 0;
-  } else if ((unsigned)GLeaderSheets[partyIndex]->income >=
+  } else if ((uint16_t)GLeaderSheets[partyIndex]->income >=
              GLeaderSheets[partyIndex]->population) {
     incomeLevel = 1;
-  } else if ((unsigned)GLeaderSheets[partyIndex]->income >=
+  } else if ((uint16_t)GLeaderSheets[partyIndex]->income >=
              GLeaderSheets[partyIndex]->population / 2) {
     incomeLevel = 2;
   } else if (GLeaderSheets[partyIndex]->income >= 0) {
     incomeLevel = 3;
-  } else if ((unsigned)GLeaderSheets[partyIndex]->income >=
-             (unsigned)-GLeaderSheets[partyIndex]->population) {
+  } else if ((uint16_t)GLeaderSheets[partyIndex]->income >=
+             (uint16_t)-GLeaderSheets[partyIndex]->population) {
     incomeLevel = 4;
   } else {
     incomeLevel = 5;

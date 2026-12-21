@@ -43,7 +43,7 @@ unsigned char agnt_isAnimating(void)
 /* 3b1d:0032 */
 
 /* The screen y of the ground at screen column `x` (clamped to 12..222). */
-unsigned agnt_groundYAtColumn(register int x)
+uint16_t agnt_groundYAtColumn(register int16_t x)
 {
   if (x < 12) {
     x = 12;
@@ -57,7 +57,7 @@ unsigned agnt_groundYAtColumn(register int x)
 
 /* 3b1d:005e */
 
-int agnt_clampX(register int x)
+int16_t agnt_clampX(register int16_t x)
 {
   if (x < 0) {
     x = 0;
@@ -100,16 +100,16 @@ char agnt_cellOccupied(unsigned char far *cell)
 char agnt_computeFrameExtents(agnt_t far *agnt, unsigned char far *found)
 {
   unsigned char faction;
-  int baseRow;
-  int lane;
-  int colStart;
-  int colEnd;
+  int16_t baseRow;
+  int16_t lane;
+  int16_t colStart;
+  int16_t colEnd;
   char colStep;
   char laneStep;
   agnt_sprite_t far *sprite;
   anm_t far *anim;
-  int row;
-  int col;
+  int16_t row;
+  int16_t col;
 
   if (agnt->y > 20) {
     *found = 0;
@@ -189,16 +189,16 @@ char agnt_computeFrameExtents(agnt_t far *agnt, unsigned char far *found)
 char agnt_findPlacementCell(agnt_t far *agnt, unsigned char far *found, unsigned char prev)
 {
   unsigned char faction;
-  int baseRow;
-  int lane;
-  int colStart;
-  int colEnd;
+  int16_t baseRow;
+  int16_t lane;
+  int16_t colStart;
+  int16_t colEnd;
   char colStep;
   char laneStep;
   agnt_sprite_t far *sprite;
   anm_t far *anim;
-  int row;
-  int col;
+  int16_t row;
+  int16_t col;
 
   if (agnt->strength < agnt->strengthMax && !(agnt->flags & 0x820) &&
       !(agnt->gdata->flags & 0x20)) {
@@ -277,11 +277,11 @@ char agnt_findPlacementCell(agnt_t far *agnt, unsigned char far *found, unsigned
 
 /* Direction (signs) towards the nearest enemy by Manhattan distance, which is stored in
    *distance (0xFFFF and 0 returned when there is none). */
-char agnt_directionTo(agnt_t far *agnt, int far *xDir, int far *yDir, unsigned far *distance)
+char agnt_directionTo(agnt_t far *agnt, int16_t far *xDir, int16_t far *yDir, uint16_t far *distance)
 {
   unsigned char faction;
   unsigned char i;
-  unsigned dist;
+  uint16_t dist;
 
   faction = agnt->faction;
   *distance = 0xFFFF;
@@ -503,8 +503,8 @@ void agnt_setAnimation(agnt_t far *agnt, anm_t far *anim, unsigned char far *fra
   anm_t far *targetAnim;
   agnt_t far *target;
   agnt_sprite_t far *sprite;
-  int dy;
-  int dx;
+  int16_t dy;
+  int16_t dx;
 
   target = &Agnts[agnt->target];
   sprite = AGNT_SPRITE(target);
@@ -554,7 +554,7 @@ void agnt_setAnimation(agnt_t far *agnt, anm_t far *anim, unsigned char far *fra
     ovc41_resolveSpecialAttack(agnt, agnt->target);
     animBranchCode = 5;
     agnt_resetRecord(agnt);
-  } else if ((int)agnt->missileX < -14 || (int)agnt->missileX > 0xE0) {
+  } else if ((int16_t)agnt->missileX < -14 || (int16_t)agnt->missileX > 0xE0) {
     animBranchCode = 4;
     agnt_resetRecord(agnt);
   } else {
@@ -581,7 +581,7 @@ void agnt_drawSpriteFrame(unsigned char index, brect_t far *rect)
   agnt_sprite_t far *sprite;
   anm_t far *anim;
   anm_t far *stateAnim;
-  int y;
+  int16_t y;
 
   agnt = &Agnts[index];
   sprite = AGNT_SPRITE(agnt);
@@ -632,11 +632,11 @@ void agnt_startHeldOrSleeping(agnt_t far *agnt)
 
 /* Agent record `from` moved to `to` (the ones in between shifted by one): renumber the grids
    and the agents' targets. */
-void agnt_remapGridRefs(int from, int to)
+void agnt_remapGridRefs(int16_t from, int16_t to)
 {
-  int i;
-  register int col;
-  register int row;
+  int16_t i;
+  register int16_t col;
+  register int16_t row;
 
   if (from < to) {
     for (row = 0; row < GRID_ROWS; row++) {
@@ -693,10 +693,10 @@ void agnt_remapGridRefs(int from, int to)
 /* 3b1d:15bd */
 
 /* Agent `index` (1-based) is gone: clear its cells and renumber the ones above it. */
-void agnt_removeFromGrid(int index)
+void agnt_removeFromGrid(int16_t index)
 {
-  register int col;
-  register int row;
+  register int16_t col;
+  register int16_t row;
 
   for (row = 0; row < GRID_ROWS; row++) {
     for (col = 0; col < GRID_COLS; col++) {
@@ -718,10 +718,10 @@ void agnt_removeFromGrid(int index)
 /* 3b1d:16cd */
 
 /* An agent was inserted at `index` (1-based): renumber the cells from there on. */
-void agnt_shiftGridIndices(int index)
+void agnt_shiftGridIndices(int16_t index)
 {
-  register int col;
-  register int row;
+  register int16_t col;
+  register int16_t row;
 
   for (row = 0; row < GRID_ROWS; row++) {
     for (col = 0; col < GRID_COLS; col++) {
@@ -740,10 +740,10 @@ void agnt_shiftGridIndices(int index)
 
 /* Move agent `index` to its place in Agnts[], which is kept sorted by y.  Returns 1 when it
    moved towards the end. */
-char agnt_sortByY(int index)
+char agnt_sortByY(int16_t index)
 {
   agnt_t saved;
-  int to;
+  int16_t to;
 
   if (index > 0 && Agnts[index - 1].y > Agnts[index].y) {
     for (to = index - 1; to > 0 && Agnts[to - 1].y > Agnts[index].y; to--) {
@@ -772,7 +772,7 @@ char agnt_sortByY(int index)
 /* Entity `entity` is gone: its agents stop moving towards it. */
 void agnt_releaseEntity(entity_t far *entity)
 {
-  int i;
+  int16_t i;
 
   for (i = 0; i < AgntCount; i++) {
     if (Agnts[i].entity == entity) {
@@ -897,7 +897,7 @@ char agnt_canFaceRank(unsigned char rank, unsigned char level)
    engaged and plays the challenge sound. */
 char agnt_acquireTarget(agnt_t far *agnt, unsigned char far *found)
 {
-  int i;
+  int16_t i;
 
   if (agnt->flags & 1) {
     return 0;

@@ -57,7 +57,7 @@ void init_drawMenuScreen(void)
    in the shared static buffer. */
 char far *append_name_to_path(char far *path, char far *name)
 {
-  int len;
+  int16_t len;
 
   strcpy(GStaticBuffer, path);
   for (len = strlen(GStaticBuffer); len > 0 && GStaticBuffer[len - 1] != '\\'; len--)
@@ -73,7 +73,7 @@ char far *append_name_to_path(char far *path, char far *name)
 /* Drop a trailing backslash, except from a root such as "C:\". */
 char far *path_strip_tail_slash(char far *s)
 {
-  int len;
+  int16_t len;
 
   len = strlen(s);
   if (len > 3 && s[len - 1] == '\\') {
@@ -87,7 +87,7 @@ char far *path_strip_tail_slash(char far *s)
 
 char far *ensure_tail_slash(char far *s)
 {
-  int len;
+  int16_t len;
 
   len = strlen(s);
   if (len == 0 || s[len - 1] != '\\') {
@@ -148,8 +148,8 @@ void init_cfg(void)
   char needWrite;
   char writeFailed;
   char path[80];
-  int fd;
-  int out;
+  int16_t fd;
+  int16_t out;
 
   needWrite = 0;
   fd = open_wait_unlock_and_disk(stsprintf(path, GAME_CFG, GWorkDir));
@@ -246,7 +246,7 @@ void init_game(void)
   init_paths();
   init_cfg();
   clrscr();
-  srand8(*FAR_PTR(unsigned long, BDA_DailyTimeCounter));
+  srand8(*FAR_PTR(uint32_t, BDA_DailyTimeCounter));
   stshAlloc(0xFA0F);
   if (strcmp(FAR_PTR(char, GExeArg), "debug") == 0) {
     GDebug = 1;
@@ -278,8 +278,8 @@ void init_game(void)
 /* Recompute the water bits of every map cell from its corner heights. */
 void init_rebuildMapFlags(void)
 {
-  int row;
-  int col;
+  int16_t row;
+  int16_t col;
 
   for (row = 0; row < MAP_ROWS - 1; row++) {
     for (col = 0; col < MAP_COLS - 1; col++) {
@@ -309,15 +309,15 @@ void init_rebuildMapFlags(void)
 void init_generateMap(void)
 {
   unsigned char bldType;
-  int unitIdx;
-  int pick;
-  int trend;
-  int height;
-  int spread;
+  int16_t unitIdx;
+  int16_t pick;
+  int16_t trend;
+  int16_t height;
+  int16_t spread;
   signed char slope;
   signed char drift[MAP_COLS];  /* per-column sideways drift of the previous row (-1..1) */
-  int row;
-  int col;
+  int16_t row;
+  int16_t col;
 
   slope = 0;
   for (col = 0; col < MAP_COLS; col++) {
@@ -617,7 +617,7 @@ void init_generateMap(void)
 /* Reset the building-type template records GUnits[0 .. FIRST_FREE_UNIT-1]. */
 void init_initGUnits(void)
 {
-  int i;
+  int16_t i;
 
   for (i = 0; i < FIRST_FREE_UNIT; i++) {
     GUnits[i].bldType = i;
@@ -631,7 +631,7 @@ void init_initGUnits(void)
 
 void init_buffers(void)
 {
-  GUnits = stshAlloc((unsigned long)MAX_UNITS * sizeof(unit_t));
+  GUnits = stshAlloc((uint32_t)MAX_UNITS * sizeof(unit_t));
   _fsetmem(GUnits, MAX_UNITS * sizeof(unit_t), 0);
   init_initGUnits();
   GUnitCount = FIRST_FREE_UNIT;
@@ -656,18 +656,18 @@ void init_buffers(void)
    from the centre column in both directions until it leaves the view. */
 void init_computeMaxSquares(void)
 {
-  int farW;
-  int nearW;
-  int farX;
-  int farXBack;
-  int nearXBack;
-  int colMin;
+  int16_t farW;
+  int16_t nearW;
+  int16_t farX;
+  int16_t farXBack;
+  int16_t nearXBack;
+  int16_t colMin;
   char row;
-  int nearHalf;
-  int farHalf;
+  int16_t nearHalf;
+  int16_t farHalf;
   unsigned char scale[10] = { 0x10, 0x0C, 0x06, 0x04, 0x02, 0x01, 0x01, 0x01, 0x01, 0x01 };
-  int nearX;
-  int col;
+  int16_t nearX;
+  int16_t col;
 
   GMaxSquare = 0;
   for (row = 8; row >= 0; row--) {
@@ -814,7 +814,7 @@ void init_computeMaxSquares(void)
 
 /* Whether the corners of map cell (x, y) are all above sea level.  The original tests the
    lower-left corner twice and never the lower-right one. */
-unsigned char init_cellsFilled(int x, int y)
+unsigned char init_cellsFilled(int16_t x, int16_t y)
 {
   if (GMapCells[y][x] == 0 || GMapCells[y][x + 1] == 0 ||
       GMapCells[y + 1][x] == 0 || GMapCells[y + 1][x] == 0) {
@@ -837,7 +837,7 @@ void clearEntities(void)
 /* Free the leader sheets and the cached save-screen graphics. */
 void freeLeaderData(void)
 {
-  int i;
+  int16_t i;
 
   for (i = 0; i < GLeaderCount; i++) {
     stshFree(GLeaderSheets[i]);
@@ -939,7 +939,7 @@ void init_resetGameState(void)
 /* 3381:233e */
 
 /* The height sample (x, y), or 0 outside the map. */
-unsigned char init_getMapCell(int x, int y)
+unsigned char init_getMapCell(int16_t x, int16_t y)
 {
   if (x >= MAP_COLS || x < 0 || y >= MAP_ROWS || y < 0) {
     return 0;
@@ -950,7 +950,7 @@ unsigned char init_getMapCell(int x, int y)
 
 /* 3381:237a */
 
-void init_setMapCell(int x, int y, unsigned char height)
+void init_setMapCell(int16_t x, int16_t y, unsigned char height)
 {
   if (x < MAP_COLS && x >= 0 && y < MAP_ROWS && y >= 0) {
     GMapCells[y][x] = height;
@@ -961,7 +961,7 @@ void init_setMapCell(int x, int y, unsigned char height)
 /* 3381:23b5 */
 
 /* The water bits of map cell (x, y), or 0 outside the map. */
-unsigned char init_getMapFlags(int x, int y)
+unsigned char init_getMapFlags(int16_t x, int16_t y)
 {
   if (x >= MAP_COLS || x < 0 || y >= MAP_ROWS || y < 0) {
     return 0;
@@ -973,7 +973,7 @@ unsigned char init_getMapFlags(int x, int y)
 /* 3381:23f9 */
 
 /* The sum of the four corner heights of map cell (x, y). */
-int init_sumMapCells2x2(int x, int y)
+int16_t init_sumMapCells2x2(int16_t x, int16_t y)
 {
   return init_getMapCell(x, y) + init_getMapCell(x + 1, y) + init_getMapCell(x, y + 1) +
          init_getMapCell(x + 1, y + 1);
@@ -984,7 +984,7 @@ int init_sumMapCells2x2(int x, int y)
 
 /* Whether a river entering cell (x, y) in direction `dir` finds no water in the three cells
    beyond it (all neighbours except the one it came from). */
-unsigned char init_riverCanEnter(int x, int y, unsigned char dir)
+unsigned char init_riverCanEnter(int16_t x, int16_t y, unsigned char dir)
 {
   unsigned char d;
 
@@ -1002,7 +1002,7 @@ unsigned char init_riverCanEnter(int x, int y, unsigned char dir)
 /* Choose the next step of a river at (x, y) flowing in direction `dir`: never straight back,
    not a third turn the same way in a row, preferably downhill into a cell with dry
    surroundings.  Updates the turn history; returns the direction. */
-unsigned char init_pickDirection(int x, int y, unsigned char dir, unsigned char far *lastTurn,
+unsigned char init_pickDirection(int16_t x, int16_t y, unsigned char dir, unsigned char far *lastTurn,
                                  unsigned char far *sameTurns)
 {
   unsigned char d;
@@ -1012,9 +1012,9 @@ unsigned char init_pickDirection(int x, int y, unsigned char dir, unsigned char 
   unsigned char openDir;
   unsigned char triedDir;
   unsigned char turn;
-  unsigned bestAny;
-  unsigned bestOpen;
-  unsigned sum;
+  uint16_t bestAny;
+  uint16_t bestOpen;
+  uint16_t sum;
 
   bestAny = init_sumMapCells2x2(x, y) + 20;
   bestOpen = bestAny;
@@ -1070,7 +1070,7 @@ unsigned char init_pickDirection(int x, int y, unsigned char dir, unsigned char 
 /* 3381:2651 */
 
 /* init_rebuildMapFlags for the single map cell (x, y). */
-void init_flagCellEdges(int x, int y)
+void init_flagCellEdges(int16_t x, int16_t y)
 {
   if (GMapFlags[y][x] & MAPF_FLIPPED) {
     if (!GMapCells[y + 1][x] && !GMapCells[y][x + 1] && !GMapCells[y][x]) {
@@ -1109,11 +1109,11 @@ void init_carveRivers(void)
   unsigned char cornerB;
   unsigned char lastTurn;
   unsigned char sameTurns;
-  int river;
+  int16_t river;
   unsigned char prevDir;
   unsigned char dir;
-  int x;
-  int y;
+  int16_t x;
+  int16_t y;
 
   for (river = 0; river < randomFeatureCount; river++) {
     x = randBelow(MAP_COLS - 1);
@@ -1210,8 +1210,8 @@ void init_carveRivers(void)
 /* Recompute the exit bits of every map cell. */
 void init_rebuildAllDirectionFlags(void)
 {
-  int x;
-  int y;
+  int16_t x;
+  int16_t y;
   unsigned char dir;
 
   for (x = 0; x < MAP_COLS; x++) {
@@ -1235,8 +1235,8 @@ void init_grayscale_palette(void)
   unsigned char ramp[11] = { 0x01, 0xDF, 0xDE, 0xDD, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08 };
   unsigned char far *rgb;
   void far *panel;
-  int i;
-  unsigned bright;
+  int16_t i;
+  uint16_t bright;
 
   if (FAR_PTR(unsigned char, GrayscalePalette) == NULL) {
     FAR_PTR(unsigned char, GrayscalePalette) = stshAlloc(0x100);
@@ -1262,8 +1262,8 @@ void init_grayscale_palette(void)
 /* Lower-case `s` in place and remove its spaces. */
 void init_normalizeName(char far *s)
 {
-  int src;
-  int dst;
+  int16_t src;
+  int16_t dst;
 
   if (s != NULL) {
     src = 0;

@@ -22,9 +22,9 @@
 /* 49fd:0000 */
 
 /* read() exactly `count` bytes; whether it succeeded. */
-unsigned char save_readBlock(int handle, void far *buf, unsigned count)
+unsigned char save_readBlock(int16_t handle, void far *buf, uint16_t count)
 {
-  int got;
+  int16_t got;
 
   if (count == 0) {
     return 1;
@@ -46,8 +46,8 @@ void save_rebuildAfterLoad(void)
 {
   unsigned char palette[0x300];
   void far *gfx;
-  unsigned i;
-  int badFrames;
+  uint16_t i;
+  int16_t badFrames;
 
   badFrames = 0;
   for (i = 0; i < EntityCount; i++) {
@@ -80,10 +80,10 @@ void save_rebuildAfterLoad(void)
 
 /* Load a saved game from the open file `handle` (negative: open failed).  Returns 1 on
    success; on failure "Load Error" is shown unless suppressLoadError is set. */
-unsigned char stLoad(int handle)
+unsigned char stLoad(int16_t handle)
 {
   char header[SAVE_HEADER_LEN];
-  int i;
+  int16_t i;
 
   stop_audio();
   drawTextAt("Loading...", SCREEN_SEG);
@@ -168,7 +168,7 @@ failed:
 /* Load save slot `slot` from the work directory. */
 unsigned char save_loadGameFile(unsigned char slot)
 {
-  int handle;
+  int16_t handle;
   unsigned char ok;
 
   handle = open_wait_unlock_and_disk(fmVsprintf("%ssave.%03d", GWorkDir, slot));
@@ -184,7 +184,7 @@ unsigned char save_loadGameFile(unsigned char slot)
    cred03Cut3 resource record. */
 unsigned char save_loadArchiveGame(void)
 {
-  int handle;
+  int16_t handle;
   unsigned char ok;
 
   if (StshHandles[0] >= 0) {
@@ -204,9 +204,9 @@ unsigned char save_loadArchiveGame(void)
 /* 49fd:08da */
 
 /* write() exactly `count` bytes; whether it succeeded. */
-unsigned char save_writeBlock(int handle, void far *buf, unsigned count)
+unsigned char save_writeBlock(int16_t handle, void far *buf, uint16_t count)
 {
-  int put;
+  int16_t put;
 
   if (count == 0) {
     return 1;
@@ -225,8 +225,8 @@ unsigned char save_writeBlock(int handle, void far *buf, unsigned count)
    success. */
 unsigned char stSave(unsigned char slot)
 {
-  int handle;
-  int i;
+  int16_t handle;
+  int16_t i;
 
   drawTextAt("Saving...", SCREEN_SEG);
   stop_audio();

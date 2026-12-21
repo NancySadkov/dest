@@ -21,7 +21,7 @@
 /* Allocate the frame-pointer table of every animation sequence. */
 void animInitSeqs(void)
 {
-  int i;
+  int16_t i;
 
   for (i = 0; i < ANIM_SEQS; i++) {
     ANIM_FRAMES(i) = stshAlloc(AnimSeqCounts[i] * sizeof(cte_t far *));
@@ -33,7 +33,7 @@ void animInitSeqs(void)
 
 /* Draw the next frame of sequence `seq` for play slot `slot` at (x, y) into `dst`, wrapping
    to the first frame after the last one, and flag that an animation is playing. */
-void animAdvance(int slot, unsigned char seq, int x, int y, brect_t far *dst)
+void animAdvance(int16_t slot, unsigned char seq, int16_t x, int16_t y, brect_t far *dst)
 {
   unsigned char step;
 

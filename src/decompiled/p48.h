@@ -3,6 +3,6 @@
 #define P48_H
 void stshInitTxtFiles(char grab);
 void init_remainingAssets(char grab);
-void grabBldMiddleCells(int index, int file_normal, int file_ruin);
-void stshStubBldMiddleCells(int index);
+void grabBldMiddleCells(int16_t index, int16_t file_normal, int16_t file_ruin);
+void stshStubBldMiddleCells(int16_t index);
 #endif

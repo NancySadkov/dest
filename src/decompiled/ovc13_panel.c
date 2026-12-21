@@ -46,7 +46,7 @@
 #define COL_BORDER      0xfd
 
 /* The BIOS tick counter (0040:006C). */
-#define BDA_TICKS (**(unsigned long far * far *)&BDA_DailyTimeCounter)
+#define BDA_TICKS (**(uint32_t far * far *)&BDA_DailyTimeCounter)
 
 /* The far pointer a far_t variable holds. */
 #define FAR_PTR(var) (*(void far * far *)&(var))
@@ -82,7 +82,7 @@ void ovc13_flashPalette(void)
     { 0x20, 0x20, 0x20, 0x3F, 0x3F, 0x3F },     /* COL_ALERT: grey / white */
     { 0x3F, 0x28, 0x00, 0x3F, 0x30, 0x00 }      /* COL_STATUS: orange / yellow */
   };
-  int rect[5] = { 211, 175, 223, 178, SCREEN_SEG };    /* a brect_t */
+  int16_t rect[5] = { 211, 175, 223, 178, SCREEN_SEG };    /* a brect_t */
 
   if (attact_tickDelta(flashTick) >= 9) {
     flashTick = BDA_TICKS;
@@ -102,7 +102,7 @@ void ovc13_flashPalette(void)
 /* 3d16:0186 */
 
 /* The pixel at (x, y) of the 320-wide surface whose segment `surface` holds. */
-unsigned char ovc13_readPixel(int x, int y, brect_t far *surface)
+unsigned char ovc13_readPixel(int16_t x, int16_t y, brect_t far *surface)
 {
   return ((unsigned char far *)MK_FP(surface->seg, 0))[x + y * SCREEN_W];
 }
@@ -111,7 +111,7 @@ unsigned char ovc13_readPixel(int x, int y, brect_t far *surface)
 /* 3d16:01a4 */
 
 /* The terrain height of map window cell (x, y), 0 outside the map. */
-int ovc13_cellAt(int x, int y)
+int16_t ovc13_cellAt(int16_t x, int16_t y)
 {
   if (x + MapOriginX >= MAP_W || x + MapOriginX < 0
       || MapOriginY + y >= MAP_H || MapOriginY + y < 0) {
@@ -124,7 +124,7 @@ int ovc13_cellAt(int x, int y)
 /* 3d16:01fb */
 
 /* The GMapFlags word of map window cell (x, y), 0 outside the map. */
-int ovc13_cellFlagsAt(int x, int y)
+int16_t ovc13_cellFlagsAt(int16_t x, int16_t y)
 {
   if (x + MapOriginX >= MAP_W || x + MapOriginX < 0
       || MapOriginY + y >= MAP_H || MapOriginY + y < 0) {
@@ -142,12 +142,12 @@ int ovc13_cellFlagsAt(int x, int y)
 void ovc13_drawPanelEntitiesFiltered(void)
 {
   unsigned char colour;
-  int row;
-  int x;
-  int pixY;
-  int gindex;
-  unsigned i;
-  int pixX;
+  int16_t row;
+  int16_t x;
+  int16_t pixY;
+  int16_t gindex;
+  uint16_t i;
+  int16_t pixX;
 
   for (i = 0; i < EntityCount; i++) {
     x = Entities[i].x;
@@ -186,12 +186,12 @@ void ovc13_drawPanelEntitiesFiltered(void)
 void ovc13_drawPanelEntities(void)
 {
   unsigned char colour;
-  int row;
-  int x;
-  int pixY;
-  int gindex;
-  unsigned i;
-  int pixX;
+  int16_t row;
+  int16_t x;
+  int16_t pixY;
+  int16_t gindex;
+  uint16_t i;
+  int16_t pixX;
 
   if (unitTypeFilter != FILTER_NONE) {
     ovc13_drawPanelEntitiesFiltered();
@@ -234,11 +234,11 @@ void ovc13_drawPanelEntities(void)
 void ovc13_drawPanelLeaders(void)
 {
   unsigned char leader;
-  int y;
-  int x;
+  int16_t y;
+  int16_t x;
   unsigned char selected;
-  int pixX;
-  int pixY;
+  int16_t pixX;
+  int16_t pixY;
 
   selected = manage_findFirstLeader();
   for (leader = 0; leader < GLeaderCount; leader++) {
@@ -270,8 +270,8 @@ void ovc13_drawPanelLeaders(void)
 
 /* Mark the territory borders of the cell at screen (x, y) of segment `seg`: `aboveBits` are
    the border bits of the cell above, `cellBits` those of the cell itself. */
-void ovc13_drawCellBorder(int x, int y, unsigned char aboveBits, unsigned char cellBits,
-                          unsigned seg)
+void ovc13_drawCellBorder(int16_t x, int16_t y, unsigned char aboveBits, unsigned char cellBits,
+                          uint16_t seg)
 {
   unsigned char far *p;
 
@@ -299,23 +299,23 @@ void ovc13_drawCellBorder(int x, int y, unsigned char aboveBits, unsigned char c
    entities. */
 void ovc13_drawCells(void)
 {
-  unsigned seg;
-  int row;
-  int pixY;
-  int cursorX;
-  int cursorY;
+  uint16_t seg;
+  int16_t row;
+  int16_t pixY;
+  int16_t cursorX;
+  int16_t cursorY;
   char far *below;
   char far *cur;
-  unsigned far *flags;
-  unsigned far *above;
-  int belowPrev;
-  int belowNext;
-  int curPrev;
-  int curNext;
-  unsigned f;
-  unsigned fa;
-  int pixX;
-  int col;
+  uint16_t far *flags;
+  uint16_t far *above;
+  int16_t belowPrev;
+  int16_t belowNext;
+  int16_t curPrev;
+  int16_t curNext;
+  uint16_t f;
+  uint16_t fa;
+  int16_t pixX;
+  int16_t col;
 
   PanelGridX = GViewMapX + -17;
   PanelGridY = GViewMapY + -8;
@@ -337,9 +337,9 @@ void ovc13_drawCells(void)
     pixX = 0xef;
     below = (char far *)&GMapCells[PanelGridY + row][PanelGridX] + MAP_W;    /* the row below */
     cur = (char far *)&GMapCells[PanelGridY + row][PanelGridX];
-    flags = (unsigned far *)&GMapFlags[PanelGridY + row][PanelGridX];
+    flags = (uint16_t far *)&GMapFlags[PanelGridY + row][PanelGridX];
     if (PanelGridY + row > 0) {
-      above = (unsigned far *)&GMapFlags[PanelGridY + row][PanelGridX] - MAP_W;   /* the row above */
+      above = (uint16_t far *)&GMapFlags[PanelGridY + row][PanelGridX] - MAP_W;   /* the row above */
     } else {
       above = flags;
     }
@@ -380,16 +380,16 @@ void ovc13_drawCells(void)
 
 /* Draw map window cell (x, y) from the bounds-checked map accessors (used for the last
    column, whose right neighbour may lie outside the map). */
-void ovc13_drawWindowCell(int x, int y)
+void ovc13_drawWindowCell(int16_t x, int16_t y)
 {
-  int c01;
-  int c11;
-  int c00;
-  int c10;
+  int16_t c01;
+  int16_t c11;
+  int16_t c00;
+  int16_t c10;
   unsigned char colour;
   unsigned char flags;
-  int pixX;
-  int pixY;
+  int16_t pixX;
+  int16_t pixY;
 
   pixY = y * 3 + 7;
   pixX = x * 2 + 12;
@@ -422,12 +422,12 @@ void ovc13_drawWindowCell(int x, int y)
 void ovc13_drawWindowEntities(void)
 {
   unsigned char colour;
-  int row;
-  int x;
-  int pixY;
-  int gindex;
-  unsigned i;
-  int pixX;
+  int16_t row;
+  int16_t x;
+  int16_t pixY;
+  int16_t gindex;
+  uint16_t i;
+  int16_t pixX;
 
   if (unitTypeFilter != FILTER_NONE) {
     ovc13_drawWindowEntitiesFiltered();
@@ -468,9 +468,9 @@ void ovc13_drawWindowEntities(void)
 
 /* 1 when entity `i` passes unitTypeFilter (a level range) and partyFilter (FILTER_NONE: the
    player's own units). */
-char ovc13_entityPassesFilter(int i)
+char ovc13_entityPassesFilter(int16_t i)
 {
-  int gindex;
+  int16_t gindex;
 
   if (unitTypeFilter != FILTER_ANY_LEVEL
       && (LevelRangeMin[unitTypeFilter] > Entities[i].level
@@ -498,12 +498,12 @@ char ovc13_entityPassesFilter(int i)
 void ovc13_drawWindowEntitiesFiltered(void)
 {
   unsigned char colour;
-  int row;
-  int x;
-  int pixY;
-  int gindex;
-  unsigned i;
-  int pixX;
+  int16_t row;
+  int16_t x;
+  int16_t pixY;
+  int16_t gindex;
+  uint16_t i;
+  int16_t pixX;
 
   for (i = 0; i < EntityCount; i++) {
     x = Entities[i].x;
@@ -543,11 +543,11 @@ void ovc13_drawWindowEntitiesFiltered(void)
 void ovc13_drawWindowLeaders(void)
 {
   unsigned char leader;
-  int y;
-  int x;
+  int16_t y;
+  int16_t x;
   unsigned char selected;
-  int pixX;
-  int pixY;
+  int16_t pixX;
+  int16_t pixY;
 
   if (Highlight1 == HIGHLIGHT_NONE) {
     selected = manage_findFirstLeader();
@@ -583,25 +583,25 @@ void ovc13_drawWindowLeaders(void)
    the view cursor, the entities and (outside the game) the centre coordinates. */
 void ovc13_drawTerrainPanel(void)
 {
-  unsigned savedSeg;
+  uint16_t savedSeg;
   char far *below;
   char far *cur;
-  unsigned far *flags;
-  unsigned far *above;
-  int row;
-  int pixY;
-  int belowPrev;
-  int belowNext;
-  int curPrev;
-  int curNext;
-  unsigned seg;
-  int cursorX;
-  int cursorY;
-  unsigned f;
-  unsigned fa;
+  uint16_t far *flags;
+  uint16_t far *above;
+  int16_t row;
+  int16_t pixY;
+  int16_t belowPrev;
+  int16_t belowNext;
+  int16_t curPrev;
+  int16_t curNext;
+  uint16_t seg;
+  int16_t cursorX;
+  int16_t cursorY;
+  uint16_t f;
+  uint16_t fa;
   char text[80];
-  int pixX;
-  int col;
+  int16_t pixX;
+  int16_t col;
 
   MapOriginX = GViewMapX - 53;
   MapOriginY = GViewMapY - 24;
@@ -623,9 +623,9 @@ void ovc13_drawTerrainPanel(void)
     pixX = 12;
     below = (char far *)&GMapCells[MapOriginY + row][MapOriginX] + MAP_W;    /* the row below */
     cur = (char far *)&GMapCells[MapOriginY + row][MapOriginX];
-    flags = (unsigned far *)&GMapFlags[MapOriginY + row][MapOriginX];
+    flags = (uint16_t far *)&GMapFlags[MapOriginY + row][MapOriginX];
     if (MapOriginY + row > 0) {
-      above = (unsigned far *)&GMapFlags[MapOriginY + row][MapOriginX] - MAP_W;   /* the row above */
+      above = (uint16_t far *)&GMapFlags[MapOriginY + row][MapOriginX] - MAP_W;   /* the row above */
     } else {
       above = flags;
     }
@@ -678,7 +678,7 @@ void ovc13_drawTerrainPanel(void)
 
 /* Centre the view on the map window pixel (x, y) (x snapped to a multiple of 4) and redraw the
    game screen; nothing happens when the centre does not change, unless `force`. */
-void ovc13_setGridOriginWindow(int x, int y, unsigned char force)
+void ovc13_setGridOriginWindow(int16_t x, int16_t y, unsigned char force)
 {
   y = (y + -2) / 3;
   x = (MapOriginX + x + 2) & ~3;
@@ -710,7 +710,7 @@ void ovc13_setGridOriginWindow(int x, int y, unsigned char force)
 /* 3d16:1a01 */
 
 /* Centre the view on the overview panel pixel (x, y), as ovc13_setGridOriginWindow. */
-void ovc13_setGridOrigin(int x, int y, unsigned char force)
+void ovc13_setGridOrigin(int16_t x, int16_t y, unsigned char force)
 {
   y = (y + -2) / 3;
   x = (PanelGridX + x + 2) & ~3;
@@ -773,12 +773,12 @@ void ovc13_drawHighlightedUnits(void)
 {
   unsigned char owner;
   unsigned char bldType;
-  int y;
-  int x;
-  int pixY;
-  int width;
-  unsigned i;
-  int pixX;
+  int16_t y;
+  int16_t x;
+  int16_t pixY;
+  int16_t width;
+  uint16_t i;
+  int16_t pixX;
 
   if (Highlight1 == HIGHLIGHT_NONE) {
     return;

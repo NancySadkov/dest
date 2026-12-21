@@ -128,7 +128,7 @@ char far *agntCopyNthField(unsigned char index, char far *dst, char far *src)
 {
   unsigned char field;
   unsigned char copied;
-  register unsigned i;
+  register uint16_t i;
 
   field = 0;
   copied = 0;
@@ -267,9 +267,9 @@ char stats_armorClass(entity_t far *unit)
 /* 6386:065c */
 
 /* `value` in decimal; from a million on, in thousands with a 'K'. */
-char far *stats_formatThousands(char far *text, long value)
+char far *stats_formatThousands(char far *text, int32_t value)
 {
-  register int len;
+  register int16_t len;
 
   if (value < 1000000L) {
     return litoa10(text, value);
@@ -365,7 +365,7 @@ void drawAgntStats(agnt_t far *agnt, unsigned char far *palette)
   TextBlitY = 0x1B;
   TextBlitX = 0x87;
   if (agnt->entity->party != NO_PARTY) {
-    if ((unsigned)font_textWidth(GLeaderSheets[agnt->entity->party]->nameText, FONT(Font02)) < 0x30) {
+    if ((uint16_t)font_textWidth(GLeaderSheets[agnt->entity->party]->nameText, FONT(Font02)) < 0x30) {
       blitLabel(ovc45_fitText(text, stsprintf(line, "Loyal to %s",
                                                GLeaderSheets[agnt->entity->party]->nameText),
                                (char far *)FONT(Font02), 0x56, 3),
@@ -492,7 +492,7 @@ char far *stats_readyStatusText(unsigned char agntIndex, char far *text)
 /* Clear ORDERS_FIRST on every unit of party `party`. */
 void stats_clearPartyFirst(char party)
 {
-  unsigned i;
+  uint16_t i;
 
   for (i = 0; i < EntityCount; i++) {
     if (Entities[i].party == party) {
@@ -508,7 +508,7 @@ void stats_clearPartyFirst(char party)
    unit becomes its party's first unit and stops being based at home. */
 void stats_toggleReady(unsigned char agntIndex)
 {
-  int owner;
+  int16_t owner;
   unsigned char dirtyRows[6];
   char text[120];
   char status[80];
@@ -537,7 +537,7 @@ void stats_toggleReady(unsigned char agntIndex)
 /* 6386:1572 */
 
 /* Is unit `index` based at home, at the view centre, with nowhere else to go? */
-unsigned char stats_isBasedAtViewCentre(int index)
+unsigned char stats_isBasedAtViewCentre(int16_t index)
 {
   if (!(Entities[index].orders & ORDERS_HOME)) {
     return 0;
@@ -572,7 +572,7 @@ void stats_setAgentBase(unsigned char agntIndex)
   unsigned char dirtyRows[6];
   agntG_t far *g;
   char text[200];
-  register int owner;
+  register int16_t owner;
 
   owner = Agnts[agntIndex].owner;
   g = Agnts[agntIndex].gdata;
@@ -598,7 +598,7 @@ void stats_clearAgentBase(unsigned char agntIndex)
   unsigned char dirtyRows[6];
   agntG_t far *g;
   char text[200];
-  register int owner;
+  register int16_t owner;
 
   owner = Agnts[agntIndex].owner;
   g = Agnts[agntIndex].gdata;
@@ -620,9 +620,9 @@ void stats_clearAgentBase(unsigned char agntIndex)
 unsigned char stats_nextAgentByOwner(unsigned char agntIndex)
 {
   unsigned char found;
-  register unsigned current;
-  register unsigned best;
-  register int i;
+  register uint16_t current;
+  register uint16_t best;
+  register int16_t i;
 
   current = Agnts[agntIndex].owner;
   found = NO_AGENT;
@@ -643,15 +643,15 @@ unsigned char stats_nextAgentByOwner(unsigned char agntIndex)
 unsigned char stats_prevAgentByOwner(unsigned char agntIndex)
 {
   unsigned char found;
-  register unsigned current;
-  register int best;
-  register int i;
+  register uint16_t current;
+  register int16_t best;
+  register int16_t i;
 
   current = Agnts[agntIndex].owner;
   found = NO_AGENT;
   best = -1;
   for (i = 0; i < AgntCount; i++) {
-    if (Agnts[i].owner < current && (int)Agnts[i].owner > best) {
+    if (Agnts[i].owner < current && (int16_t)Agnts[i].owner > best) {
       best = Agnts[i].owner;
       found = i;
     }
@@ -672,9 +672,9 @@ void stats_splitUnit(unsigned char agntIndex)
 /* 6386:1abe */
 
 /* Open the talk window on agent `agntIndex`'s statistics and play its kind's tune. */
-void stats_openAgentDetail(int agntIndex)
+void stats_openAgentDetail(int16_t agntIndex)
 {
-  int owner;
+  int16_t owner;
   unsigned char type;
 
   owner = Agnts[agntIndex].owner;
@@ -735,8 +735,8 @@ void stats_agentActionMenu(unsigned char agntIndex)
   unsigned char redraw;
   unsigned char codes[10];
   char far *items[10];
-  register int count;
-  register int owner;
+  register int16_t count;
+  register int16_t owner;
 
   if (agntIndex >= AgntCount) {
     return;
@@ -879,9 +879,9 @@ void stats_agentActionMenu(unsigned char agntIndex)
 /* 6386:22fd */
 
 /* Open the action menu of the agent at screen (x, y); 0 when there is none. */
-unsigned char stats_selectAgentAt(int x, int y)
+unsigned char stats_selectAgentAt(int16_t x, int16_t y)
 {
-  int index;
+  int16_t index;
 
   index = video_findAgentAt(x, y);
   if (index != -1) {
@@ -902,7 +902,7 @@ void stats_openCastlePanel(void)
   brect_t rect;
   void far *gfx;
   unsigned char palette[768];
-  register int row;
+  register int16_t row;
 
   MiceNeedsUpdate = 1;
   mem = stshAlloc(0xFA0FL);
@@ -941,7 +941,7 @@ void stats_openCastlePanel(void)
 void drawString(char far *text)
 {
   brect_t rect;
-  register unsigned shown;
+  register uint16_t shown;
 
   memcpy(&rect, &BlitRects[1], sizeof rect);
   if (ScreenMode == 1) {

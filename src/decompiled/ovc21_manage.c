@@ -49,15 +49,15 @@
 #define VICTORY_TEXTS   AlignmentVictories
 #define TITLE_NAMES     ((char far * (far *)[2])GPlayerTitles)
 #define STRUCTURE_NAME(i) (GStructures[i].name)
-#define BIOS_TICKS      (**(unsigned long far * far *)&BDA_DailyTimeCounter)
+#define BIOS_TICKS      (**(uint32_t far * far *)&BDA_DailyTimeCounter)
 
 /* 4d05:0000 */
 
 /* Builds MenuItemEnabled: party slot -> leader index for the active leaders, 0xff elsewhere. */
 void manage_mapPartySlots(void)
 {
-  int slot;
-  int i;
+  int16_t slot;
+  int16_t i;
 
   for (slot = 0; slot <= 4; slot++) {
     MenuItemEnabled[slot] = 0xff;
@@ -137,10 +137,10 @@ void manage_rollStats(char_sheet_t far *sheet)
 /* 4d05:023a */
 
 /* "st", "nd", "rd" or "th" for the number n. */
-char far *manage_ordinalSuffix(int n)
+char far *manage_ordinalSuffix(int16_t n)
 {
   char far *suffix;
-  int digit;
+  int16_t digit;
 
   digit = n % 10;
   if (digit == 1 && n != 11) {
@@ -244,10 +244,10 @@ char far *manage_playerTitle(char_sheet_t far *sheet)
 /* 4d05:044e */
 
 /* The mean popularity of the active player leaders, 0 when there are none. */
-unsigned manage_meanPopularity(void)
+uint16_t manage_meanPopularity(void)
 {
-  int i;
-  unsigned sum;
+  int16_t i;
+  uint16_t sum;
   unsigned char count;
 
   sum = 0;
@@ -268,7 +268,7 @@ unsigned manage_meanPopularity(void)
 /* 4d05:04c6 */
 
 /* Draws a value right-aligned to end at x. */
-void manage_blitLabelRight(char far *text, int x)
+void manage_blitLabelRight(char far *text, int16_t x)
 {
   TextBlitX = x - font_textWidth(text, FONT02);
   blitLabel(text, FONT02, 0xde, 0x50);
@@ -278,7 +278,7 @@ void manage_blitLabelRight(char far *text, int x)
 /* 4d05:0519 */
 
 /* Draws a label in `colour` right-aligned to end at x. */
-void manage_drawLabelEndingAt(char far *text, int x, unsigned char colour)
+void manage_drawLabelEndingAt(char far *text, int16_t x, unsigned char colour)
 {
   TextBlitX = x - font_textWidth(text, FONT02);
   blitLabel(text, FONT02, 0xde, colour);
@@ -293,11 +293,11 @@ void manage_drawStatPanel(char_sheet_t far *sheet)
 {
   char number[120];
   char text[120];
-  int titleWidth;
+  int16_t titleWidth;
   unsigned char firstLeader;
   unsigned char mask;
-  int i;
-  int y;
+  int16_t i;
+  int16_t y;
 
   mask = sheet->statMask;
   if (mask & SHEET_STATS) {
@@ -336,7 +336,7 @@ void manage_drawStatPanel(char_sheet_t far *sheet)
   TextBlitX = 130;
   ovc22_recomputePartyStats(sheet->charIndex);
   blitLabel("Food prod.", FONT02, 0xde, 0xe0);
-  manage_blitLabelRight(litoa10(text, (unsigned)sheet->foodProd), 220);
+  manage_blitLabelRight(litoa10(text, (uint16_t)sheet->foodProd), 220);
   TextBlitY += 10;
   TextBlitX = 130;
   blitLabel("Food stored", FONT02, 0xde, 0xe0);
@@ -361,7 +361,7 @@ void manage_drawStatPanel(char_sheet_t far *sheet)
     }
     TextBlitX = 130;
     blitLabel("Max. trade", FONT02, 0xde, 0xe0);
-    manage_blitLabelRight(litoa10(text, (unsigned)sheet->maxTrade), 220);
+    manage_blitLabelRight(litoa10(text, (uint16_t)sheet->maxTrade), 220);
   }
   TextBlitY += 15;              /* the trade line's space is left blank without trade */
 
@@ -502,7 +502,7 @@ unsigned char abilitiesDlg(char_sheet_t far *sheet)
 unsigned char alignmentDlg(char_sheet_t far *sheet)
 {
   char far *confirmItems[2] = { "OK", "Try Again" };
-  int choice;
+  int16_t choice;
 
   for (;;) {
     drawString("Select an alignment.");
@@ -532,7 +532,7 @@ unsigned char alignmentDlg(char_sheet_t far *sheet)
 /* Asks for the leader's gender.  Returns 0 when cancelled. */
 unsigned char uiPickGender(char_sheet_t far *sheet)
 {
-  int choice;
+  int16_t choice;
 
   drawString("Male or female?");
   choice = uiInputText(GGenderNames, 2, 0, 0);
@@ -577,9 +577,9 @@ signed char manage_abilityModifier(unsigned char score)
 void manage_rollHitPoints(char_sheet_t far *sheet)
 {
   unsigned char hitDie[7] = { 8, 4, 6, 4, 8, 6, 6 };
-  int total;
-  int level;
-  int roll;
+  int16_t total;
+  int16_t level;
+  int16_t roll;
 
   total = 0;
   for (level = 0; level < sheet->charLevel; level++) {
@@ -625,13 +625,13 @@ char_sheet_t far *chargen(void)
 {
   char far *keepItems[2] = { "Keep", "Discard" };
   char far *name;
-  int choice;
-  int i;
+  int16_t choice;
+  int16_t i;
   char_sheet_t far *sheet;
   char text[80];
   char far *items[9];
   signed char codes[9];
-  int count;
+  int16_t count;
 
   fmFreeAudio(1);
   ovc13_redrawPanelCells();
@@ -816,8 +816,8 @@ void manage_leaderMenu(void)
 {
   char far *placeItems[2] = { "Place", "Continue" };
   char_sheet_t far *sheet;
-  int choice;
-  int i;
+  int16_t choice;
+  int16_t i;
 
   blitLoadRleGfx(FAR_PTR_AT(FontHandle), MK_FP(0xa000, 0xc31d));
   attact_refreshAgentState();
@@ -967,8 +967,8 @@ void manage_settlementScreen(unsigned char party)
   char_sheet_t far *sheet;
   unsigned char keepMessage;
   unsigned char firstLeader;
-  int count;
-  int popularity;
+  int16_t count;
+  int16_t popularity;
 
   ovc13_redrawPanelCells();
   popularity = manage_meanPopularity();
@@ -1129,7 +1129,7 @@ void manage_settlementScreen(unsigned char party)
 /* 4d05:217a */
 
 /* Formats n in decimal with thousands commas into buf; returns buf. */
-char far *litoa10(char far *buf, long n)
+char far *litoa10(char far *buf, int32_t n)
 {
   char negative;
 
@@ -1163,9 +1163,9 @@ char far *litoa10(char far *buf, long n)
 /* Counts the units of `party` (ALL_LEADERS: of the player) whose level is in minLevel..maxLevel,
    and their head count. */
 void manage_countPopulation(unsigned char party, unsigned char minLevel, unsigned char maxLevel,
-                            int far *units, int far *population)
+                            int16_t far *units, int16_t far *population)
 {
-  unsigned i;
+  uint16_t i;
 
   *units = 0;
   *population = 0;
@@ -1193,13 +1193,13 @@ void manage_countPopulation(unsigned char party, unsigned char minLevel, unsigne
    leaders): per level in level1..3, and the ones under construction (from GRecords) in
    building/building1..3.  A building being upgraded still stands at its old level, so the
    upgrades are taken off level1/level2 and the total.  Returns the number of buildings. */
-unsigned manage_countBuildings(unsigned char party, unsigned char structType, unsigned far *level1,
-                          unsigned far *level2, unsigned far *level3, unsigned far *building, unsigned far *building1,
-                          unsigned far *building2, unsigned far *building3)
+uint16_t manage_countBuildings(unsigned char party, unsigned char structType, uint16_t far *level1,
+                          uint16_t far *level2, uint16_t far *level3, uint16_t far *building, uint16_t far *building1,
+                          uint16_t far *building2, uint16_t far *building3)
 {
-  unsigned count;
-  unsigned i;
-  unsigned j;
+  uint16_t count;
+  uint16_t i;
+  uint16_t j;
   unsigned char type;
 
   count = 0;
@@ -1291,17 +1291,17 @@ void manage_propertyScreen(unsigned char party)
   char number[80];
   unsigned char page;
   unsigned char choice;
-  unsigned total;
-  unsigned building3;
-  unsigned building2;
-  unsigned building1;
-  unsigned building;
-  unsigned level3;
-  unsigned level2;
-  unsigned level1;
+  uint16_t total;
+  uint16_t building3;
+  uint16_t building2;
+  uint16_t building1;
+  uint16_t building;
+  uint16_t level3;
+  uint16_t level2;
+  uint16_t level1;
   char_sheet_t far *sheet;
-  int i;
-  int first;
+  int16_t i;
+  int16_t first;
 
   for (i = 0; i < 5; i++) {
     items[i] = summaryItems[i];
@@ -1402,12 +1402,12 @@ void manage_propertyScreen(unsigned char party)
 
 /* Redraws the map with the structures of kind `structType` (SHOW_DAMAGED: the damaged ones) of
    `party` (ALL_LEADERS: of every player leader) highlighted, and says so. */
-void manage_highlightStructures(unsigned char party, int structType)
+void manage_highlightStructures(unsigned char party, int16_t structType)
 {
   char text[256];
-  int savedX;
-  int savedY;
-  int i;
+  int16_t savedX;
+  int16_t savedY;
+  int16_t i;
 
   Highlight1 = structType;
   highlight1Extra = party;
@@ -1475,16 +1475,16 @@ void manage_censusScreen(unsigned char party)
   unsigned char bandCount[7] = { 12, 12, 12, 12, 9, 8, 8 };
   char text[120];
   char name[120];
-  int population;
-  int units;
+  int16_t population;
+  int16_t units;
   char_sheet_t far *sheet;
   unsigned char page;
   unsigned char choice;
   unsigned char bands;
   unsigned char demiHuman;
   char far *items[3 + LEVEL_BANDS];
-  int i;
-  int count;
+  int16_t i;
+  int16_t count;
 
   demiHuman = 0;
   if (party == ALL_LEADERS) {
@@ -1572,11 +1572,11 @@ void manage_censusScreen(unsigned char party)
 
 /* Redraws the map showing only the units of level band `band` (SHOW_DAMAGED: all units) of
    `party` (ALL_LEADERS: of everyone), and says so. */
-void manage_applyUnitFilter(unsigned char party, int band, char far *bandName)
+void manage_applyUnitFilter(unsigned char party, int16_t band, char far *bandName)
 {
   char text[256];
-  int savedX;
-  int savedY;
+  int16_t savedX;
+  int16_t savedY;
 
   unitTypeFilter = band;
   partyFilter = party;

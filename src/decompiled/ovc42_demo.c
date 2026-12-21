@@ -40,8 +40,8 @@
 #define SCREEN_PIXELS   0xFA00u
 #define VGA_AT(x, y)    ((unsigned char far *)MK_FP(VGA_SEG, (y) * 320 + (x)))
 
-#define BIOS_TICKS      (**(unsigned long far * far *)&BDA_DailyTimeCounter)
-#define LAST_INPUT_TICK (*(unsigned long far *)&InputEventTime)
+#define BIOS_TICKS      (**(uint32_t far * far *)&BDA_DailyTimeCounter)
+#define LAST_INPUT_TICK (*(uint32_t far *)&InputEventTime)
 /* The resource handles are stored as separate offset/segment words. */
 #define RES(ofsWord)    (*(void far * far *)&(ofsWord))
 
@@ -63,10 +63,10 @@
 
 /* Wait up to `timeout` ticks for a key or a click.  Returns INPUT_ESCAPE for Esc or the right
    button, INPUT_CONFIRM for Enter or the left button, INPUT_TIMEOUT otherwise. */
-unsigned char ovc42_waitKeyOrClick(unsigned long timeout)
+unsigned char ovc42_waitKeyOrClick(uint32_t timeout)
 {
-  unsigned long start;
-  unsigned key;
+  uint32_t start;
+  uint16_t key;
 
   start = BIOS_TICKS;
   MiceNeedsUpdate = 1;
@@ -165,7 +165,7 @@ void ovc42_endDemo(char how, unsigned char far *palette)
 /* Moves every computer-controlled entity that belongs to a leader off the map (to 0,0). */
 void ovc42_clearDemoEntities(void)
 {
-  int i;
+  int16_t i;
 
   for (i = 0; i < EntityCount; i++) {
     if (Entities[i].party != NO_PARTY && AgntGs[Entities[i].gindex].ai) {
@@ -229,14 +229,14 @@ void ovc42_showAgentStats(unsigned char gindex, unsigned char party, char flag,
    the left) and spawns an occasional unit of leader `party` there. */
 void ovc42_populateArea(unsigned char party)
 {
-  int dx;
-  int dy;
+  int16_t dx;
+  int16_t dy;
   unsigned char unitTypes[14] = {
     0x07, 0x28, 0x25, 0x34, 0x35, 0x01, 0x02, 0x03, 0x2E, 0x2F, 0x30, 0x1C, 0x1F, 0x71
   };
   unsigned char spawnTypes[8] = { 0x00, 0x01, 0x02, 0x03, 0x05, 0x08, 0x0A, 0x0B };
-  int x;
-  int y;
+  int16_t x;
+  int16_t y;
 
   for (dx = -20; dx <= 10; dx++) {
     for (dy = -20; dy <= 2; dy++) {
@@ -246,7 +246,7 @@ void ovc42_populateArea(unsigned char party)
         if (y == TOWN_Y && alignUp4(x) == alignUp4(TOWN_X)) {
           continue;
         }
-        if (GViewMapY == y && (int)GViewMapX - 1 <= x && (int)GViewMapX + 1 >= x) {
+        if (GViewMapY == y && (int16_t)GViewMapX - 1 <= x && (int16_t)GViewMapX + 1 >= x) {
           continue;
         }
         if (constr_checkPlacement(x, y)) {
@@ -266,12 +266,12 @@ void ovc42_populateArea(unsigned char party)
 /* Grows every building around the cursor to its next stage. */
 void ovc42_growBuildings(void)
 {
-  int unit;
+  int16_t unit;
   unsigned char bldType;
-  int dy;
-  int x;
-  int y;
-  int dx;
+  int16_t dy;
+  int16_t x;
+  int16_t y;
+  int16_t dx;
 
   for (dx = -10; dx <= 10; dx++) {
     for (dy = -20; dy <= 2; dy++) {
@@ -296,7 +296,7 @@ void ovc42_growBuildings(void)
 void ovc42_shiftScreenColours(unsigned char far *palette)
 {
   unsigned char px;
-  unsigned i;
+  uint16_t i;
 
   _fmemmove(palette + 0x210, palette + 0xF0, 0xF0);
   for (i = 0; i < SCREEN_PIXELS; i++) {
@@ -359,8 +359,8 @@ unsigned char run_demo(void)
   unsigned char raider;
   void far *gfx;
   unsigned char palette[PALETTE_BYTES];
-  int dx;
-  int dy;
+  int16_t dx;
+  int16_t dy;
 
   srand8(100);
   MenuMode = 0;
@@ -673,7 +673,7 @@ unsigned char run_demo(void)
 void ovc42_placeDemoAgents(void)
 {
   unsigned char placed;
-  int i;
+  int16_t i;
 
   placed = 0;
   for (i = 0; i < AgntCount; i++) {

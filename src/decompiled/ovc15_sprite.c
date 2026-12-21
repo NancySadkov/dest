@@ -38,7 +38,7 @@
 
 
 typedef struct {
-  int x[4];
+  int16_t x[4];
 } entry_cols_t;
 
 
@@ -48,22 +48,22 @@ typedef struct {
    sprite set.  The frames of an animation are fw x fh cells laid out in columns from (sx,sy);
    when an animation has flag bit 0 its per-frame x step is given by FRAME_MARK pixels in the
    row below the frames. */
-spr_t far *stshRleAnims(uint8_t far *pic, anm_t far *anms, unsigned nanims)
+spr_t far *stshRleAnims(uint8_t far *pic, anm_t far *anms, uint16_t nanims)
 {
-  unsigned marks;
-  unsigned i;
-  unsigned sx;
-  unsigned sy;
-  unsigned ex;
-  unsigned ey;
-  unsigned markRow;
-  int height;
+  uint16_t marks;
+  uint16_t i;
+  uint16_t sx;
+  uint16_t sy;
+  uint16_t ex;
+  uint16_t ey;
+  uint16_t markRow;
+  int16_t height;
   uint8_t far *firstStep;
-  unsigned j;
-  unsigned markStart;
-  unsigned markEnd;
-  unsigned x;
-  unsigned id;
+  uint16_t j;
+  uint16_t markStart;
+  uint16_t markEnd;
+  uint16_t x;
+  uint16_t id;
   frm_t far *frm;
   frm_t far * far *link;
   spr_t far *spr;
@@ -153,7 +153,7 @@ spr_t far *stshRleAnims(uint8_t far *pic, anm_t far *anms, unsigned nanims)
 
 /* The sprite set of LBM `file_id`: looked up in the stash on a load run, cut from the LBM and
    stored on a grab run. */
-spr_t far *stshSprite(int file_id, anm_t far *anms, unsigned nanims, bool grab)
+spr_t far *stshSprite(int16_t file_id, anm_t far *anms, uint16_t nanims, bool grab)
 {
   stg_tmp_t far *lbm;
   spr_t far *spr;
@@ -175,7 +175,7 @@ spr_t far *stshSprite(int file_id, anm_t far *anms, unsigned nanims, bool grab)
 
 void allocSprSeqs(void)
 {
-  StshSprites = stshAlloc((long)MAX_SPRITE_SETS * sizeof(spr_t));
+  StshSprites = stshAlloc((int32_t)MAX_SPRITE_SETS * sizeof(spr_t));
 }
 
 
@@ -185,8 +185,8 @@ void allocSprSeqs(void)
    of every generic agent kind.  A missing sprite set or portrait inherits a neighbouring one. */
 void stshInitSprites(bool grab)
 {
-  int i;
-  int k;
+  int16_t i;
+  int16_t k;
   stg_tmp_t far *lbm;
 
   StshSprIndex = 0;
@@ -264,10 +264,10 @@ void agnt_clear(void)
 /* 4207:0b55 */
 
 /* Fill the column of the agent grid that holds arena x `x` with 0xff. */
-void ovc15_fillGridColumn(unsigned x)
+void ovc15_fillGridColumn(uint16_t x)
 {
-  unsigned row;
-  unsigned col;
+  uint16_t row;
+  uint16_t col;
 
   col = x >> 1;
   if (col < GRID_COLS) {
@@ -282,7 +282,7 @@ void ovc15_fillGridColumn(unsigned x)
 
 void ovc15_clearVisited(void)
 {
-  int i;
+  int16_t i;
 
   for (i = 0; i < AgntCount; i++) {
     Agnts[i].visited = 0;
@@ -296,13 +296,13 @@ void ovc15_clearVisited(void)
    between computer- and player-controlled entities; agents left unvisited are removed. */
 void ovc15_refreshAgentGrid(void)
 {
-  int list[MAX_ENTITIES];
-  int computerLines;
-  int playerLines;
-  int count;
-  int i;
-  int player;
-  int computer;
+  int16_t list[MAX_ENTITIES];
+  int16_t computerLines;
+  int16_t playerLines;
+  int16_t count;
+  int16_t i;
+  int16_t player;
+  int16_t computer;
 
   ovc15_clearVisited();
   count = 0;
@@ -361,11 +361,11 @@ void ovc15_refreshAgentGrid(void)
 
 /* Delete entity `index`: its agents retreat, later entities move down, and its square's unit
    count is updated. */
-void ovc15_removeEntity(unsigned index)
+void ovc15_removeEntity(uint16_t index)
 {
-  unsigned i;
-  unsigned x;
-  unsigned y;
+  uint16_t i;
+  uint16_t x;
+  uint16_t y;
   uint8_t ai;
   uint8_t party;
 
@@ -404,9 +404,9 @@ void ovc15_removeEntity(unsigned index)
 /* 4207:0ff0 */
 
 /* Whether a player-side entity already stays on the square whose target is (x,y). */
-bool ovc15_findEntityAt(int x, unsigned y)
+bool ovc15_findEntityAt(int16_t x, uint16_t y)
 {
-  unsigned i;
+  uint16_t i;
 
   x = alignUp4(x);
   for (i = 0; i < EntityCount; i++) {
@@ -424,11 +424,11 @@ bool ovc15_findEntityAt(int x, unsigned y)
 
 /* Create an entity of `count` units of kind `gindex` for leader `party` at (x,y), heading for
    (destX,destY).  When the table is nearly full an entity of the biggest leader is evicted. */
-entity_t far *ovc15_spawnEntity(unsigned x, unsigned y, unsigned destX, unsigned destY,
+entity_t far *ovc15_spawnEntity(uint16_t x, uint16_t y, uint16_t destX, uint16_t destY,
                                 uint8_t gindex, uint8_t count, uint8_t party)
 {
-  unsigned index;
-  int hp;
+  uint16_t index;
+  int16_t hp;
 
   if (EntityCount > MAX_ENTITIES) {
     stExit(0x26);
@@ -518,11 +518,11 @@ entity_t far *ovc15_spawnEntity(unsigned x, unsigned y, unsigned destX, unsigned
 
 /* Turn entity `index` into a fresh entity of kind `gindex` for leader `party`, and update the
    agents that show it in the arena. */
-void ovc15_spawnAgentFromUnit(int index, uint8_t gindex, char party)
+void ovc15_spawnAgentFromUnit(int16_t index, uint8_t gindex, char party)
 {
   entity_t far *ent;
   bool alt;
-  int i;
+  int16_t i;
 
   if (party == -1) {
     return;
@@ -582,12 +582,12 @@ void ovc15_spawnAgentFromUnit(int index, uint8_t gindex, char party)
 /* 4207:1aae */
 
 /* Split entity `index` in two halves; half of its arena agents follow the new entity. */
-void ovc15_splitEntity(int index)
+void ovc15_splitEntity(int16_t index)
 {
-  unsigned newIndex;
+  uint16_t newIndex;
   bool toggle;
-  int i;
-  unsigned remaining;
+  int16_t i;
+  uint16_t remaining;
 
   if (EntityCount > MAX_ENTITIES) {
     stExit(0x26);
@@ -644,13 +644,13 @@ char far *ovc15_capitalize(char far *dst, char far *src)
 
 /* Store every frame of the sprite set in the stash; each animation keeps the handle of its
    first frame. */
-void stshStoreSprite(spr_t far *spr, anm_t far *anms, int nanims)
+void stshStoreSprite(spr_t far *spr, anm_t far *anms, int16_t nanims)
 {
   bool first;
   frm_t far *frm;
   frm_t far *next;
-  unsigned id;
-  int i;
+  uint16_t id;
+  int16_t i;
 
   for (i = 0; i < nanims; i++) {
     id = anms[i].frmid;
@@ -680,13 +680,13 @@ void stshStoreSprite(spr_t far *spr, anm_t far *anms, int nanims)
    it, in both grid rows of its position.  Agents in the air or outside count as owning. */
 bool ovc15_ownsFullRow(uint8_t index)
 {
-  int row;
-  int left;
+  int16_t row;
+  int16_t left;
   spr_t far *spr;
   anm_t far *anm;
   agnt_t far *a;
-  int x;
-  int right;
+  int16_t x;
+  int16_t right;
 
   a = &Agnts[index];
   if ((a->y >= 20 && a->moveState != 1) || a->x > ARENA_MAX_X || a->x < 0) {
@@ -750,7 +750,7 @@ bool ovc15_ownsFullRow(uint8_t index)
 /* The y at which agent `a` stands on the arena ground at its x. */
 uint8_t ovc15_agentBaseY(agnt_t far *a)
 {
-  int y;
+  int16_t y;
   anm_t far *anm;
   spr_t far *spr;
 
@@ -771,13 +771,13 @@ uint8_t ovc15_agentBaseY(agnt_t far *a)
 /* Put agent `a` into the arena: entering from the left (side < 0), the right (side > 0) or the
    column of its entity (side == 0) unless `keepPos`, then walking along x until a free spot is
    found.  The agent is inserted into Agnts sorted by y.  Fails when the whole width is full. */
-bool ovc15_tryRandomMove(agnt_t far *a, int side, bool keepPos, bool randomY)
+bool ovc15_tryRandomMove(agnt_t far *a, int16_t side, bool keepPos, bool randomY)
 {
   entry_cols_t cols;
-  int dir;
-  int i;
-  int j;
-  int pos;
+  int16_t dir;
+  int16_t i;
+  int16_t j;
+  int16_t pos;
 
   cols = *(entry_cols_t *)arenaEntryX;
   if (!keepPos) {
@@ -859,10 +859,10 @@ bool ovc15_tryRandomMove(agnt_t far *a, int side, bool keepPos, bool randomY)
 /* Show one more agent of entity `owner` in the arena.  An unvisited agent of the entity is
    reused (moved to a free spot unless it already stands clear); otherwise a new agent is made
    if there is room. */
-bool ovc15_addEntityAgent(int owner, int side, bool randomY)
+bool ovc15_addEntityAgent(int16_t owner, int16_t side, bool randomY)
 {
   entity_t far *ent;
-  int i;
+  int16_t i;
   bool alt;
   agnt_t a;
 
@@ -932,7 +932,7 @@ bool ovc15_addEntityAgent(int owner, int side, bool randomY)
    modifier, or a fixed amount above level 9; at least 1. */
 uint8_t ovc15_rollLevelHitPoints(entity_t far *e)
 {
-  int hp;
+  int16_t hp;
   uint8_t cls;
   uint8_t fixed;
   uint8_t sides;
@@ -987,11 +987,11 @@ uint8_t ovc15_rollLevelHitPoints(entity_t far *e)
 
 /* `xp` raised by the prime-requisite bonus of entity `e`'s class (0, 5 or 10 percent from its
    leader's ability scores). */
-long ovc15_applyXpBonus(entity_t far *e, long xp)
+int32_t ovc15_applyXpBonus(entity_t far *e, int32_t xp)
 {
   char_sheet_t far *sheet;
   uint8_t cls;
-  int bonus;
+  int16_t bonus;
 
   sheet = GLeaderSheets[e->party];
   cls = GEN_CLASS(&AgntGs[e->gindex]);
@@ -1064,8 +1064,8 @@ long ovc15_applyXpBonus(entity_t far *e, long xp)
 bool ovc15_cellWindowFlagged(void)
 {
   uint8_t k;
-  unsigned flags;
-  unsigned x;
+  uint16_t flags;
+  uint16_t x;
 
   flags = 0;
   x = alignUp4(GViewMapX);
@@ -1097,9 +1097,9 @@ void ovc15_positionCrosshair(void)
 bool ovc15_selectLeftmostAgent(void)
 {
   char best;
-  unsigned bestX;
-  unsigned bestY;
-  int i;
+  uint16_t bestX;
+  uint16_t bestY;
+  int16_t i;
 
   best = -1;
   bestX = 0x7fff;
@@ -1125,9 +1125,9 @@ bool ovc15_selectLeftmostAgent(void)
 bool ovc15_selectRightmostAgent(void)
 {
   char best;
-  unsigned bestX;
-  unsigned bestY;
-  int i;
+  uint16_t bestX;
+  uint16_t bestY;
+  int16_t i;
 
   best = -1;
   bestX = 0;
@@ -1153,9 +1153,9 @@ bool ovc15_selectRightmostAgent(void)
 bool ovc15_selectNextAgent(void)
 {
   char best;
-  unsigned bestX;
-  unsigned bestY;
-  int i;
+  uint16_t bestX;
+  uint16_t bestY;
+  int16_t i;
 
   best = -1;
   bestX = 0x7fff;
@@ -1185,9 +1185,9 @@ bool ovc15_selectNextAgent(void)
 bool ovc15_selectPrevAgent(void)
 {
   char best;
-  unsigned bestX;
-  unsigned bestY;
-  int i;
+  uint16_t bestX;
+  uint16_t bestY;
+  int16_t i;
 
   best = -1;
   bestX = 0;
@@ -1216,15 +1216,15 @@ bool ovc15_selectPrevAgent(void)
 /* The entity to evict when the entity table is full: a random entity, not under the cursor, of
    the computer leader with the most units (if more than 14), else of the player-side leader
    with the most units (if more than 29, and not held by orders), else any random entity. */
-unsigned ovc15_pickBusyLeaderEntity(void)
+uint16_t ovc15_pickBusyLeaderEntity(void)
 {
-  unsigned bestOwn;
-  unsigned bestEnemy;
+  uint16_t bestOwn;
+  uint16_t bestEnemy;
   uint8_t leader;
   uint8_t ownLeader;
   uint8_t enemyLeader;
-  unsigned i;
-  unsigned start;
+  uint16_t i;
+  uint16_t start;
 
   bestOwn = 0;
   ownLeader = 0xff;

@@ -54,7 +54,7 @@
 #define CUT(v)              (*(stg_t far * far *)&(v))
 #define FONT03              (*(font_t far * far *)&Font03)
 #define CROSS_PTR           (*(stg_t far * far *)&CrossBlitPtr)
-#define BIOS_TICKS          (**(unsigned long far * far *)&BDA_DailyTimeCounter)
+#define BIOS_TICKS          (**(uint32_t far * far *)&BDA_DailyTimeCounter)
 
 /* A pointer into the VGA frame buffer (<dos.h>'s own MK_FP form: a _seg base plus a near
    offset, which evaluates the segment first). */
@@ -82,12 +82,12 @@
 /* Wait for a key or a mouse action while animating the cross marker and the palette.
    Returns the key, KEY_MOUSE when the mouse moved or a button was pressed again, or
    KEY_RIGHT_CLICK for the right button. */
-unsigned uiWaitKeyOrMouse(void)
+uint16_t uiWaitKeyOrMouse(void)
 {
   unsigned char released;
-  unsigned long lastTick;
-  int startX;
-  int startY;
+  uint32_t lastTick;
+  int16_t startX;
+  int16_t startY;
 
   MiceUnkState = 0;
   init2_clearButtonLatches();
@@ -165,7 +165,7 @@ void saveui_startCrossBlit(void)
 
 /* Flash menu row `row` (item rows[row + itemOffset]): highlighted triangle and text, then
    back to normal. */
-void saveui_drawRowPanel(char far * far *rows, int row, int itemOffset)
+void saveui_drawRowPanel(char far * far *rows, int16_t row, int16_t itemOffset)
 {
   blitLoadRleGfx(CUT(trianglsCut3Ofs), ROW_TRIANGLE(row));
   TextBlitX = ROW_TEXT_X;
@@ -183,9 +183,9 @@ void saveui_drawRowPanel(char far * far *rows, int row, int itemOffset)
 
 /* Which menu item the mouse clicked: 0 for the Cancel button, 1..count for a non-empty row
    (flashed, and made GMenuItem), MENU_NONE for nothing. */
-unsigned char saveui_hitTestRow(char far * far *rows, int count, int itemOffset)
+unsigned char saveui_hitTestRow(char far * far *rows, int16_t count, int16_t itemOffset)
 {
-  unsigned row;
+  uint16_t row;
 
   if (CANCEL_HIT()) {
     return 0;
@@ -217,7 +217,7 @@ void saveui_blitPanel(void)
 
 /* Redraw the text-entry row `row`: restore the background `bg` from the old text's end
    (*clearX) on, draw `text` and the "_" cursor.  *clearX becomes the new text's end. */
-void saveui_blitRow(stg_t far *bg, char far *text, unsigned far *clearX, int row)
+void saveui_blitRow(stg_t far *bg, char far *text, uint16_t far *clearX, int16_t row)
 {
   brect_t rect = { ROW_X, ROW_TEXT_Y, ROW_RIGHT, 0x27, VGA_SEG };
 
@@ -240,9 +240,9 @@ void saveui_blitRow(stg_t far *bg, char far *text, unsigned far *clearX, int row
 /* 4528:0664 */
 
 /* Draw the non-empty rows of `rows[0..count-1]`. */
-void saveui_blitEntries(char far * far *rows, int count)
+void saveui_blitEntries(char far * far *rows, int16_t count)
 {
-  int i;
+  int16_t i;
 
   for (i = 0; i < count; i++) {
     if (rows[i] != NULL) {
@@ -270,14 +270,14 @@ void saveui_blitEntries(char far * far *rows, int count)
 
 /* Run a menu of `nitems` items (NULL items are shown empty and skipped), starting at item
    `defopt`.  Returns the chosen item (1-based, counting from items[0]) or 0 if cancelled. */
-unsigned char uiMenuSub(char far *title, char far * far *items, int nitems, unsigned char defopt)
+unsigned char uiMenuSub(char far *title, char far * far *items, int16_t nitems, unsigned char defopt)
 {
   unsigned char hit;
   unsigned char i;
-  int scrollOfs;
-  int shown;
+  int16_t scrollOfs;
+  int16_t shown;
   char far *rows[MENU_ROWS];
-  unsigned key;
+  uint16_t key;
 
   TextBlitDstSeg = VGA_SEG;
   DRAW_TITLE(title)
@@ -393,11 +393,11 @@ unsigned char uiMenuSub(char far *title, char far * far *items, int nitems, unsi
 /* Edit a string on menu row `row`, starting from `initial` (a stshAlloc block or NULL, which
    this function takes over).  Returns the new string in a stshAlloc block, or NULL when it
    is empty or the entry was cancelled (inputCancelled; Esc also sets UserWantsExit). */
-char far *uiReadString(char far *prompt, int row, char far *initial)
+char far *uiReadString(char far *prompt, int16_t row, char far *initial)
 {
-  unsigned key;
+  uint16_t key;
   unsigned char len;
-  unsigned clearX;
+  uint16_t clearX;
   stg_t far *bg;
   char buf[INPUT_MAX + 1];
 
@@ -485,7 +485,7 @@ char far *uiReadString(char far *prompt, int row, char far *initial)
 /* 4528:10a8 */
 
 /* A menu starting at item 1. */
-unsigned char uiMenu(char far *title, char far * far *items, int nitems)
+unsigned char uiMenu(char far *title, char far * far *items, int16_t nitems)
 {
   return uiMenuSub(title, items, nitems, 1);
 }
@@ -494,7 +494,7 @@ unsigned char uiMenu(char far *title, char far * far *items, int nitems)
 /* 4528:10c5 */
 
 /* Write `text` (NULL: an empty line) and CR LF to `fd`. */
-void saveui_writeLine(int fd, char far *text)
+void saveui_writeLine(int16_t fd, char far *text)
 {
   if (text != NULL) {
     write(fd, text, strlen(text));
@@ -507,10 +507,10 @@ void saveui_writeLine(int fd, char far *text)
 
 /* Read a line (up to 79 characters, CRs dropped) from `fd` into a new stshAlloc block.
    Returns NULL for an empty line or at the end of the file (^Z). */
-char far *saveui_readLine(int fd)
+char far *saveui_readLine(int16_t fd)
 {
   char buf[80];
-  int n;
+  int16_t n;
 
   for (n = 0; n < 0x4F; ) {
     if (read(fd, buf + n, 1) != 1 || buf[n] == '\n') {
@@ -535,12 +535,12 @@ char far *saveui_readLine(int fd)
 
 /* Read saves.txt (a count line, then one name per slot) into `names`.  Returns the count,
    0 if there is no file. */
-unsigned saveui_readSavesList(char far * far *names)
+uint16_t saveui_readSavesList(char far * far *names)
 {
-  unsigned count;
+  uint16_t count;
   char far *line;
-  int fd;
-  unsigned i;
+  int16_t fd;
+  uint16_t i;
 
   count = 0;
   fd = open_wait_unlock_and_disk(fmVsprintf("%ssaves.txt", GWorkDir));
@@ -560,11 +560,11 @@ unsigned saveui_readSavesList(char far * far *names)
 /* 4528:120d */
 
 /* Write `count` save names to saves.txt. */
-void saveui_writeSavesList(char far * far *names, unsigned count)
+void saveui_writeSavesList(char far * far *names, uint16_t count)
 {
   char line[20];
-  unsigned i;
-  int fd;
+  uint16_t i;
+  int16_t fd;
 
   fd = creat_wait_unlock_and_disk(fmVsprintf("%ssaves.txt", GWorkDir));
   if (fd >= 0) {
@@ -581,9 +581,9 @@ void saveui_writeSavesList(char far * far *names, unsigned count)
 /* 4528:1288 */
 
 /* Free the save names (except the shared "<Empty>" placeholder) and clear the list. */
-void saveui_freeLines(char far * far *names, unsigned count)
+void saveui_freeLines(char far * far *names, uint16_t count)
 {
-  unsigned i;
+  uint16_t i;
 
   for (i = 0; i < count; i++) {
     if (names[i] != NULL && strcmp(names[i], GSPEmpty) != 0) {
@@ -681,8 +681,8 @@ void uiMainMenuLoop(void)
   unsigned char choice;
   char far *menu[8] = { "New Game", "Save Game", "Load Game", "Delete Game", "Quit Game",
                         "Message Delay", "Great Achievements", "Begin Play" };
-  unsigned count;
-  unsigned i;
+  uint16_t count;
+  uint16_t i;
 
   say("Stronghold V 1.00");
   blitLoadRleGfx(CUT(GMenuGfxOfs), MK_FP(VGA_SEG, 0x9AF));
@@ -862,13 +862,13 @@ void uiMainMenuLoop(void)
    game. */
 void saveui_configureNewWorld(void)
 {
-  int wave;
-  int high;
-  int medium;
-  int low;
+  int16_t wave;
+  int16_t high;
+  int16_t medium;
+  int16_t low;
   unsigned char choice;
   unsigned char world;
-  long seeds[5] = { 100, 200, 300, 400, 1026093L };
+  int32_t seeds[5] = { 100, 200, 300, 400, 1026093L };
   char far *levels[5] = { "Peaceful", "Aggressive", "Hostile", "Custom", "Return" };
   char far *worlds[8] = { "First City", "World 1", "World 2", "World 3", "World 4", "World 5",
                           "Random", "Return" };
@@ -946,9 +946,9 @@ void saveui_configureNewWorld(void)
 /* 4528:1d0f */
 
 /* The value of the decimal digits in `str` (other characters are skipped). */
-int saveui_parseNumber(char far *str)
+int16_t saveui_parseNumber(char far *str)
 {
-  int n;
+  int16_t n;
 
   for (n = 0; *str != '\0'; str++) {
     if (isdigit(*str)) {
@@ -963,11 +963,11 @@ int saveui_parseNumber(char far *str)
 
 /* Read a number of up to 2 digits on menu row `row`.  Returns it, or -1 if nothing was
    entered or the entry was cancelled (inputCancelled). */
-int saveui_readNumberPrompt(char far *prompt, int row)
+int16_t saveui_readNumberPrompt(char far *prompt, int16_t row)
 {
-  unsigned key;
+  uint16_t key;
   unsigned char len;
-  unsigned clearX;
+  uint16_t clearX;
   stg_t far *bg;
   char buf[INPUT_MAX + 1];
 

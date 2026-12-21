@@ -29,7 +29,7 @@ void __cdecl16far ___exit_dummy(void)
    The call sites pass the long result through a hidden pointer, so both the store and the
    returned pointer are kept. */
 
-long * __cdecl16far LXMUL_at_(long *retStorage,long a,long b)
+int32_t * __cdecl16far LXMUL_at_(int32_t *retStorage,int32_t a,int32_t b)
 
 {
   *retStorage = a * b;
@@ -41,10 +41,10 @@ long * __cdecl16far LXMUL_at_(long *retStorage,long a,long b)
 /* LXLSH@ - long shift left by CL.  The original only defines the result for counts below 16 in
    the first step and 16..31 in the second; C's shift operator covers both cases identically. */
 
-long * __cdecl16far LXLSH_at_(long *retStorage,long i,byte s)
+int32_t * __cdecl16far LXLSH_at_(int32_t *retStorage,int32_t i,byte s)
 
 {
-  *retStorage = (long)((uint32_t)i << (s & 0x1f));
+  *retStorage = (int32_t)((uint32_t)i << (s & 0x1f));
   return retStorage;
 }
 
@@ -52,7 +52,7 @@ long * __cdecl16far LXLSH_at_(long *retStorage,long i,byte s)
 
 /* LXRSH@ - signed long shift right by CL (arithmetic shift, sign preserved). */
 
-long * __cdecl16far LXRSH_at_(long *retStorage,long n,uint8_t cx)
+int32_t * __cdecl16far LXRSH_at_(int32_t *retStorage,int32_t n,uint8_t cx)
 
 {
   *retStorage = n >> (cx & 0x1f);

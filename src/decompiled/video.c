@@ -40,10 +40,10 @@
 /* 13aa:000b */
 
 /* 1 when view point (x, y) lies on the terrain drawn for map column x. */
-unsigned char video_pointInButton(int x, int y)
+unsigned char video_pointInButton(int16_t x, int16_t y)
 {
-  if (columnScreenY[x - VIEW_LEFT] > (unsigned)(y + 7)
-      && columnScreenY[x - VIEW_LEFT] <= (unsigned)(y + 0x39)
+  if (columnScreenY[x - VIEW_LEFT] > (uint16_t)(y + 7)
+      && columnScreenY[x - VIEW_LEFT] <= (uint16_t)(y + 0x39)
       && x >= 9 && x <= 200) {
     return 1;
   }
@@ -54,15 +54,15 @@ unsigned char video_pointInButton(int x, int y)
 /* 13aa:005b */
 
 /* The first agent whose current sprite frame covers view point (x, y), or NO_AGENT. */
-int video_findAgentAt(int x, int y)
+int16_t video_findAgentAt(int16_t x, int16_t y)
 {
-  int left;
-  int right;
-  int top;
-  int bottom;
+  int16_t left;
+  int16_t right;
+  int16_t top;
+  int16_t bottom;
   anm_t far *frame;
   anm_t far * far *frames;
-  int i;
+  int16_t i;
 
   for (i = 0; i < AgntCount; i++) {
     frames = (anm_t far * far *)Agnts[i].frames;
@@ -84,7 +84,7 @@ int video_findAgentAt(int x, int y)
 /* The cursor shape for the current mouse position. */
 unsigned char video_toolbarHit(void)
 {
-  int agent;
+  int16_t agent;
 
   if (!MiceUnkState) {
     return CURSOR_ARROW;
@@ -114,14 +114,14 @@ unsigned char video_toolbarHit(void)
 
 /* Save the screen area under a cursor at (x, y) of screen segment `seg` into
    MiceSaveAreaVar, clipped to the screen. */
-void video_copyScreenTile(unsigned seg, int x, int y)
+void video_copyScreenTile(uint16_t seg, int16_t x, int16_t y)
 {
-  unsigned w;
-  unsigned h;
-  unsigned row;
+  uint16_t w;
+  uint16_t h;
+  uint16_t row;
   unsigned char far *src;
-  unsigned srcOfs;
-  unsigned dstOfs;
+  uint16_t srcOfs;
+  uint16_t dstOfs;
 
   src = MK_FP(seg, x + y * SCREEN_W);
   srcOfs = 0;
@@ -146,14 +146,14 @@ void video_copyScreenTile(unsigned seg, int x, int y)
 
 /* Draw the 17x17 image `image` (colour 0 transparent) at (x, y) of screen segment `seg`,
    clipped to the screen. */
-void miceBlitAtSeg(unsigned seg, unsigned char far *image, int x, int y)
+void miceBlitAtSeg(uint16_t seg, unsigned char far *image, int16_t x, int16_t y)
 {
-  unsigned w;
-  unsigned h;
-  unsigned row;
+  uint16_t w;
+  uint16_t h;
+  uint16_t row;
   unsigned char far *dst;
-  unsigned dstOfs;
-  unsigned srcOfs;
+  uint16_t dstOfs;
+  uint16_t srcOfs;
 
   dst = MK_FP(seg, x + y * SCREEN_W);
   dstOfs = 0;
@@ -179,13 +179,13 @@ void miceBlitAtSeg(unsigned seg, unsigned char far *image, int x, int y)
 /* Mouse event from the driver (x in half pixels).  A left press records the click position;
    a move redraws the cursor at its new position and shape, unless a redraw is already in
    progress. */
-void videoMiceEvent(int x, int y, unsigned char mask)
+void videoMiceEvent(int16_t x, int16_t y, unsigned char mask)
 {
   unsigned char shape;
-  int oldX;
-  int oldY;
-  int curX;
-  int curY;
+  int16_t oldX;
+  int16_t oldY;
+  int16_t curX;
+  int16_t curY;
 
   if (mask & MICE_LEFT_PRESS) {
     MiceClickX = MiceX;

@@ -33,10 +33,10 @@
 /* 6257:0000 */
 
 /* Create (truncate) `filename`, retrying while DOS reports a sharing violation. */
-int creat_wait_unlock(char far *filename)
+int16_t creat_wait_unlock(char far *filename)
 {
-  register int fd;
-  unsigned err;
+  register int16_t fd;
+  uint16_t err;
 
   do {
     ioErrorHndlrInstall();
@@ -50,10 +50,10 @@ int creat_wait_unlock(char far *filename)
 /* 6257:003b */
 
 /* Open `filename` read-only (deny none), retrying while DOS reports a sharing violation. */
-int file_open_rdonly(char far *filename)
+int16_t file_open_rdonly(char far *filename)
 {
-  register int fd;
-  unsigned err;
+  register int16_t fd;
+  uint16_t err;
 
   do {
     ioErrorHndlrInstall();
@@ -68,7 +68,7 @@ int file_open_rdonly(char far *filename)
 
 char file_exists(char far *filename)
 {
-  register int fd;
+  register int16_t fd;
 
   fd = file_open_rdonly(filename);
   if (fd < 0) {
@@ -87,7 +87,7 @@ unsigned char write_game_cfg(char sfx, char mus, char irq)
 {
   char failed;
   char *line = cfgLine;
-  register int fd;
+  register int16_t fd;
 
   mkdir("strong.sav");
   fd = creat_wait_unlock("strong.sav\\game.cfg");
@@ -118,11 +118,11 @@ unsigned char write_game_cfg(char sfx, char mus, char irq)
 /* 6257:01cc */
 
 /* Read one line of GAME.CFG and return its first character (0 at the end of the file). */
-char read_cfg(int handle)
+char read_cfg(int16_t handle)
 {
   char value;
   char c;
-  register int fd = handle;
+  register int16_t fd = handle;
 
   if (read(fd, &value, 1) != 1) {
     return 0;
@@ -142,7 +142,7 @@ char read_cfg(int handle)
 /* 6257:021e */
 
 /* Whether `key` may be typed into a directory name (`name` is not used). */
-char is_printable(char far *name, int key)
+char is_printable(char far *name, int16_t key)
 {
   register char c;
 
@@ -165,8 +165,8 @@ char is_printable(char far *name, int key)
    Note that BACKSPACE also ends the input, after removing the last character. */
 void input_folder_name(char far *result)
 {
-  int key;
-  register int len;
+  int16_t key;
+  register int16_t len;
 
   len = 0;
   *result = '\0';
@@ -203,7 +203,7 @@ char init_strong_sav(void)
 {
   char c;
   char path[80];
-  register int fd;
+  register int16_t fd;
 
   for (;;) {
     fd = file_open_rdonly("strong.sav\\game.cfg");
@@ -262,8 +262,8 @@ void init_base(void)
   char irq;
   char mus;
   unsigned char vda;
-  int sfx;
-  register int key;
+  int16_t sfx;
+  register int16_t key;
 
   init_check_mem();
   getcwd(cfgStartDir, sizeof(cfgStartDir));
@@ -527,11 +527,11 @@ void init_base(void)
 void init_check_mem(void)
 {
   char buf[80];
-  unsigned topSeg;
-  long avail;
+  uint16_t topSeg;
+  int32_t avail;
 
-  topSeg = *(unsigned far *)((char _seg *)_psp + (char near *)2);     /* PSP: top of memory */
-  avail = ((long)(topSeg - _psp + 1) << 4) + 0x100;
+  topSeg = *(uint16_t far *)((char _seg *)_psp + (char near *)2);     /* PSP: top of memory */
+  avail = ((int32_t)(topSeg - _psp + 1) << 4) + 0x100;
   if (avail >= MIN_MEMORY) {
     return;
   }
