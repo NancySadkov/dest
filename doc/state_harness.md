@@ -347,7 +347,11 @@ the original run as "rebuild" against itself compares CLEAN apart from those amb
   only on a nearest enemy with 20 units or more, `ovc25_intelAttackingNotice`: a new game's
   player is too small to draw one, and a large one holds its square.)
 * What no scenario drives yet: a game won or lost through play alone, and the game with a Pro
-  Audio Spectrum (the emulator has none).  The rule that destroys a stronghold in play is driven
+  Audio Spectrum (the emulator has none).  The game's code has nothing particular to that card: `sfxInit` and `musInit` take the
+  driver for the configured digit from a table (`pasfm.adv`, `pasopl.adv`, PAUDIO.COM among the
+  others), load it from STRONG.DAT and call it through the same DIGPAK and MIDPAK interface as
+  for every card; `setup_pas` runs that far, and from there on only the driver (the same bytes in
+  both programs) differs from the Sound Blaster runs.  The rule that destroys a stronghold in play is driven
   by `strongfall` (with the state set by debug keys), and what follows a lost or won game by
   `lose` and `win` (every enemy stronghold destroyed) and `promote` (the final title reached with
   every rival gone, through Alt-P).  Reaching that state by play alone takes far too long: with the clock
