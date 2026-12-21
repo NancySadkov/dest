@@ -349,6 +349,13 @@ the original run as "rebuild" against itself compares CLEAN apart from those amb
   Of the five saves only the fifth has the final wave already in play with enemies left: 17
   keeps, defended by 11 to 62 units each (453 in all), against the player's 100 units.  The
   third save's three keeps are `conquest`; the first has no enemy left (the game already won).
+  A win by promotion was tried from the second save (a lawful ruler at title 6, mean popularity
+  48 of the 65 needed, 176 of 200 buildings): plots (10 gold, food 5, income 1) placed through the
+  cell panels (F5-F8, Change Building, Farmland, Place) on every free cell where the player's units
+  stood, 15 sites in all, the clock then stepped for 20 turns.  A site is built only while an idle
+  unit of its party stands on it, and units roam: one building was finished in those 20 turns and
+  the popularity did not move, against some 124 buildings and 17 points of popularity needed for
+  the three promotions.
 * What no scenario drives yet: a game won or lost through play alone, and the game with a Pro
   Audio Spectrum (the emulator has none).  The game's code has nothing particular to that card: `sfxInit` and `musInit` take the
   driver for the configured digit from a table (`pasfm.adv`, `pasopl.adv`, PAUDIO.COM among the

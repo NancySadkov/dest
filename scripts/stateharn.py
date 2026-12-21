@@ -1616,6 +1616,7 @@ class Runner:
 
     def go(self):
         status = "ok"
+        lineno = 0
         try:
             self.boot()
             for lineno, op, a in self.scn["steps"]:
@@ -1624,12 +1625,12 @@ class Runner:
                 self.do(op, a)
         except (HarnError, OSError) as ex:
             status = "error: %s" % ex
-            self.say("RUN STOPPED at scenario step: %s" % ex)
-            try:                                   # keep whatever the screen shows
+            self.say("RUN STOPPED at scenario step: %s (scenario line %d)" % (ex, lineno))
+            try:                                   # keep the state and the screen as a last sample
                 if self.emu.alive():
-                    self.emu.halt()
-                    self.emu.cmd("bmp %s" % os.path.join(self.out, "final.bmp"))
-                    self.emu.cmd("regs", expect=("EAX",))
+                    if not self.emu.halted:
+                        self.emu.halt()
+                    self.sample("stopped")
             except Exception:
                 pass
         finally:
