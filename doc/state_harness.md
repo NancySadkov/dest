@@ -343,7 +343,9 @@ the original run as "rebuild" against itself compares CLEAN apart from those amb
   game's own controls; that brings the final wave instead of the end, and `wave300` plays it for
   300 turns in step between the two programs (`step`).  A loss by play was looked for the same
   way: neither those 300 turns nor 400 stepped turns of a new game in hostile world 4 (sound
-  off) brought any attack on the player's keep; all 16 leaders of that world were alive at the end.
+  off) brought any attack on the player's keep; all 16 leaders of that world were alive at the end.  (A computer leader announces an attack
+  only on a nearest enemy with 20 units or more, `ovc25_intelAttackingNotice`: a new game's
+  player is too small to draw one, and a large one holds its square.)
 * What no scenario drives yet: a game won or lost through play alone, and the game with a Pro
   Audio Spectrum (the emulator has none).  The rule that destroys a stronghold in play is driven
   by `strongfall` (with the state set by debug keys), and what follows a lost or won game by
