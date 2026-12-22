@@ -4,7 +4,7 @@ For every byte offset in [lo, hi) print the distinct source lines that read or
 write `base + offset`, so struct fields can be named from what the code does
 with them.
 
-Usage: python scripts/fbov/offsets.py tmp/decompiled4/ovc12_agnt.c 0 52
+Usage: python scripts/fbov/offsets.py tmp/decompiled4/agent.c 0 52
 """
 import io
 import re

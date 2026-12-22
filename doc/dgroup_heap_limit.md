@@ -428,7 +428,7 @@ Halting at the `retf` (`until 0x392CE`) and capturing everything at that stop:
 regs:  EAX=0 EBX=4 ECX=9F06 EDI=3FC5 EBP=0F74 ESP=0F74 EIP=0F6E CS=3836 DS=6794 SS=2978 ES=1588
 SS:0F74:  0FA2 0000 1C73 0004
 SS:0F76:  0000 1C73 0004 6397
-module bytes at 3836:0000 -> file image 0x3C180 = O18_SEG (O18.C / ovc18_leaderview.c)
+module bytes at 3836:0000 -> file image 0x3C180 = O18_SEG (O18.C / leader.c)
 ```
 
 `ESP == EBP` at the `retf`, so the `leave` has already set `SP = BP` (the frame base was 0x0F72) and the
@@ -783,7 +783,7 @@ remaining `*(T *)0x0` / `_DATA + 2` accesses.
 
 ## heapRealloc restored - the stash heap module no longer touches segment 0 anywhere
 
-`heapRealloc` (6316:02A4..04E9) was the last function in `ovc32_heap.c` with the lost-ES defect: it
+`heapRealloc` (6316:02A4..04E9) was the last function in `heap.c` with the lost-ES defect: it
 selected, split and copied through `*(long *)0x0`, `*(int *)0x0`, `_DATA + 2` and
 `__C0_ASM_CopyRight + 4`, i.e. segment 0.  The original has three paths, all now written from the
 instruction sequence:
@@ -834,7 +834,7 @@ DGROUP 1EAB:  HeapReady=00  HeapMin=184F  HeapMax=0004  HeapPtr=0004
 ```
 
 `HeapReady` is **0**, i.e. `heapInit` has not run at the point of the crash.  That is decisive, because
-`init_game` (ovc09_init.c) calls, in order:
+`init_game` (init.c) calls, in order:
 
 ```
 ovr_init_assets();  ovr_stshInit();  StshStrongDatHnd = ovr_stshOpen(0);

@@ -279,7 +279,7 @@ uint8_t far miceTileTail[15] = { 0 };
 /* data_OVR01_0000: owned by OVERLAY.LIB (VROOMM manager). */
 uint8_t bigcompFrame = 0x00;
 uint8_t TextBlitFlag = 0x00;
-/* 0x0da: the screen y of each of the five menu rows of the side panel (ovc02_draw). */
+/* 0x0da: the screen y of each of the five menu rows of the side panel (draw). */
 int16_t MenuRowY[5] = { 0x0086, 0x0093, 0x00A0, 0x00AD, 0x00BA };
 uint16_t MouseX = 0xFFFF;
 uint16_t MouseY = 0xFFFF;

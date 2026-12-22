@@ -5,9 +5,9 @@ The original was built with Borland C++ 3.0 (-ml).  A faithful C rewrite compile
 same compiler reproduces the original instruction stream almost exactly, so this is the
 per-function equivalence oracle used while rewriting src/decompiled:
 
-  python scripts/fncmp.py ovc17_stash                 # every function of a module
-  python scripts/fncmp.py ovc17_stash fmReadIntoHimem # one function, with a diff
-  python scripts/fncmp.py ovc17_stash --keep          # reuse the last compile
+  python scripts/fncmp.py stash                 # every function of a module
+  python scripts/fncmp.py stash fmReadIntoHimem # one function, with a diff
+  python scripts/fncmp.py stash --keep          # reuse the last compile
   python scripts/fncmp.py --all                       # whole tree summary (slow)
 
 Normalisation:
@@ -39,7 +39,7 @@ BUILDSRC = os.path.join(ROOT, "tmp", "buildsrc")
 TC = os.path.join(ROOT, "tools", "BC30")
 CFLAGS = os.environ.get("TCFLAGS") or "-ml -1 -G -O -d -c -w- -a- -I. -ID:\\INCLUDE"
 # modules the original compiled differently (ovc31 was optimised for size: pop cx cleanups)
-# Per-module options go in the source as `#pragma option` (see ovc31_config.c).
+# Per-module options go in the source as `#pragma option` (see config.c).
 MODULE_CFLAGS = {}
 
 EXE = open(os.path.join(ROOT, "game", "STRONG.EXE"), "rb").read()
@@ -526,7 +526,10 @@ def compile_module(module):
     Every module gets its own staging tree (tmp/fncmp/<module>) and DOSBox config, so
     several fncmp runs on different modules can proceed at the same time."""
     srcname = None
-    for n in sorted(os.listdir(os.path.join(ROOT, "src", "decompiled"))):
+    names = sorted(os.listdir(os.path.join(ROOT, "src", "decompiled")))
+    if module + ".c" in names:
+        srcname = module + ".c"
+    for n in names if srcname is None else ():
         if n.endswith(".c") and n.startswith(module):
             srcname = n
             break

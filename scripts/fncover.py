@@ -10,7 +10,7 @@ and GLOBCOV.C (resident, like the other GLOB* objects) defines `unsigned char fa
 own (stateharn `run`, the rebuild only: the marks cost time, so it is not compared), and the
 bytes of CoverBits in the memory dumps say which functions ran.  Those are written, by name, to
 tmp/cover/hits/<scenario>.txt, and the run (its memory dumps take ~70 MB) is deleted.  Routines written in assembly
-(gameasm.asm, mouseasm.asm, ovc01asm.asm) are not marked.
+(gameasm.asm, mouseasm.asm, drvasm.asm) are not marked.
 
   python scripts/fncover.py build                  # tmp/cover/src/REBUILT.EXE + funcs.tsv
   python scripts/fncover.py run [names] [--jobs 3] # tmp/cover/hits/<scenario>.txt

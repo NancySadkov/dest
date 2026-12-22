@@ -2,7 +2,7 @@
 
 How to turn one `src/decompiled/<module>.c` from raw Ghidra output into clean, maintainable C
 that compiles with the supplied Borland C++ 3.0 and is functionally identical to the original
-STRONG.EXE, function by function. `src/decompiled/ovc17_stash.c` is the reference result.
+STRONG.EXE, function by function. `src/decompiled/stash.c` is the reference result.
 
 ## Ground truth
 
@@ -105,10 +105,49 @@ full build and use the shared `tmp/buildsrc`.
 - Keep string literals as literals, in the same order of use as the original.
 - Do not reverse the C runtime or the VROOMM overlay manager. The compiler supplies them.
 
+## Source file names
+
+Each overlay module is named after what it does, in at most 7 characters so the name also fits
+DOS. The first line of its header gives the overlay it came from (`party.c, overlay 22 - ...`).
+`scripts/stage_build.py` reads that number and stages the module as `oNN.c`, so object names,
+code segments and the link order follow the original whatever the file is called. The
+prototype header has the module's name (`party.h`). Function prefixes such as `ovc22_` are
+the older names and still say which overlay a function came from.
+
+| overlay | file | segment | | overlay | file | segment |
+|---|---|---|---|---|---|---|
+| 01 | `driver.c` | 2d63 | | 26 | `path.c` | 5d45 |
+| 02 | `draw.c` | 2e25 | | 27 | `spells.c` | 5ded |
+| 03 | `font.c` | 302d | | 28 | `ui.c` | 6018 |
+| 04 | `lbm.c` | 30e6 | | 29 | `anim.c` | 6190 |
+| 05 | `error.c` | 3168 | | 30 | `waves.c` | 619c |
+| 06 | `blit.c` | 317e | | 31 | `config.c` | 6257 |
+| 07 | `shapes.c` | 32c9 | | 32 | `heap.c` | 6316 |
+| 08 | `cursor.c` | 3338 | | 33 | `stats.c` | 6386 |
+| 09 | `init.c` | 3381 | | 34 | `orders.c` | 6616 |
+| 10 | `mapview.c` | 36ce | | 35 | `bldmenu.c` | 676c |
+| 11 | `audio.c` | 3a5b | | 36 | `rating.c` | 67d1 |
+| 12 | `agent.c` | 3b1d | | 37 | `season.c` | 67e7 |
+| 13 | `minimap.c` | 3d16 | | 38 | `scores.c` | 68ac |
+| 14 | `turn.c` | 3f0b | | 39 | `advisor.c` | 690b |
+| 15 | `sprite.c` | 4207 | | 40 | `palette.c` | 69c8 |
+| 16 | `menu.c` | 4528 | | 41 | `fight.c` | 6a8f |
+| 17 | `stash.c` | 474a | | 42 | `demo.c` | 6d7a |
+| 18 | `leader.c` | 48ac | | 43 | `fli.c` | 6fbe |
+| 19 | `save.c` | 49fd | | 44 | `loadgfx.c` | 6ffe |
+| 20 | `stcache.c` | 4b0a | | 45 | `land.c` | 77eb |
+| 21 | `manage.c` | 4d05 | | 46 | `lategfx.c` | 7a57 |
+| 22 | `party.c` | 5087 | | 47 | `bldinfo.c` | 7e7c |
+| 23 | `bldrec.c` | 55fe | | 48 | `restgfx.c` | 81b9 |
+| 24 | `battle.c` | 5943 | | 49 | `agentai.c` | 8699 |
+| 25 | `intel.c` | 5b66 | | 50 | `textui.c` | 8adb |
+
+Overlay 01 is hand-written assembly in `drvasm.asm` (staged as `o01asm.asm`).
+
 ## Ownership rules (several agents work in this checkout at the same time)
 
-- **Yours:** `src/decompiled/<module>.c` and its prototype header `src/decompiled/pNN.h`
-  (`ovcNN` → `pNN.h`; `main`/`mouse`/`video` → `pmain.h`/`pmouse.h`/`pvideo.h`). Prototypes
+- **Yours:** `src/decompiled/<module>.c` and its prototype header `src/decompiled/<module>.h`
+  (`main`/`mouse`/`video` → `pmain.h`/`pmouse.h`/`pvideo.h`). Prototypes
   of the functions defined in your module go in your header and must match your definitions.
 - **Shared, edit with care:** `st_types.h` (structs), `st_globals.h` (externs),
   `st_globals*.c` (definitions) and other modules' `pNN.h`. Make small, targeted edits, and

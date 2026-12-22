@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 """Create a DOS/TC30-friendly staging tree with 8.3 filenames.
 
-src/decompiled uses long, descriptive filenames; DOS 3.0's compiler only sees
-8.3 names.  This script copies the tree to tmp/buildsrc with short names and
-rewrites the single local include (recovered.h -> st.h).
+src/decompiled names each overlay module after what it does (party.c); its header's first
+line gives the overlay number ("party.c, overlay 22 - ...").  This script copies the tree to
+tmp/buildsrc with the original's overlay numbering (party.c -> o22.c), so objects, code
+segments and the link order do not depend on the file names, and rewrites the single local
+include (recovered.h -> st.h).
 """
 import io
 import os
@@ -35,6 +37,15 @@ HEADERS = {
     "st_functions.h": "func.h",
 }
 
+OVERLAY_RE = re.compile(r"^(?:/\*|;)[^\n]*\n(?:\s*\*|;)\s*[\w.]+, overlay (\d+) - ", re.M)
+
+def overlay_number(name):
+    """The overlay a module came from: the header's first line says "<file>, overlay NN - ..."."""
+    with io.open(os.path.join(SRC, name), encoding="latin-1") as f:
+        head = f.read(400)
+    m = OVERLAY_RE.match(head)
+    return m.group(1) if m else None
+
 def short_module(name):
     m = re.match(r"st_globals(\d*)\.c$", name)
     if m:
@@ -43,7 +54,12 @@ def short_module(name):
         return "ovrstub.c"
     if name in ("crtl.c", "main.c", "mouse.c", "video.c", "ovl.c"):
         return name
-    m = re.match(r"ovc(\d+).*\.c$", name)
+    # overlay modules stage as oNN.c, so objects, code segments and link order follow the
+    # original's overlay numbers whatever the source file is called
+    n = overlay_number(name)
+    if n:
+        return "o%s.c" % n
+    m = re.match(r"ovc(\d+).*\.c$", name)       # snapshots from before the rename
     if m:
         return "o%s.c" % m.group(1)
     return re.sub(r"[^A-Za-z0-9_.]", "_", name)
@@ -57,17 +73,19 @@ def main():
         # DOS tools want CRLF; normalise whatever mix the working tree holds.
         b = open(os.path.join(SRC, src), "rb").read().replace(b"\r\n", b"\n").replace(b"\n", b"\r\n")
         open(os.path.join(OUT, dst), "wb").write(b)
-    # per-module prototype headers (pNN.h, putil.h, pmain.h, ...) keep their 8.3 names
+    # the per-module prototype headers (party.h, putil.h, ...) keep their 8.3 names
     for name in sorted(os.listdir(SRC)):
-        if re.match(r"^p\w{1,7}\.h$", name):
+        if re.match(r"^\w{1,8}\.h$", name) and name not in HEADERS and name != "recovered.h":
             b = open(os.path.join(SRC, name), "rb").read().replace(b"\r\n", b"\n").replace(b"\n", b"\r\n")
             open(os.path.join(OUT, name), "wb").write(b)
-    # hand-written assembly: gameasm.asm and the modules' ovcNNasm.asm (-> oNNasm.asm)
+    # hand-written assembly: gameasm.asm, mouseasm.asm and an overlay's (drvasm.asm, overlay
+    # 01 -> o01asm.asm)
     for name in sorted(os.listdir(SRC)):
         if not name.endswith(".asm") or ONLY:
             continue
+        n = overlay_number(name)
         m = re.match(r"ovc(\d+)asm\.asm$", name)
-        short = "o%sasm.asm" % m.group(1) if m else name
+        short = "o%sasm.asm" % n if n else ("o%sasm.asm" % m.group(1) if m else name)
         b = open(os.path.join(SRC, name), "rb").read().replace(b"\r\n", b"\n").replace(b"\n", b"\r\n")
         open(os.path.join(OUT, short), "wb").write(b)
     with open(os.path.join(OUT, "st.h"), "w", encoding="ascii") as f:

@@ -10,7 +10,7 @@ small XMIDI-looking blob, font sheets
 (*font*.lbm) glyph boxes marked as the font cutter expects, (stored as they are), animations a copy of the shipped STRONG.FLI, and
 the text and sound-driver files short placeholders.  The
 files stored under a literal name (dos_files) are found in all of src/decompiled.  The stash names come from stshNamePool in
-src/decompiled/st_globals5.c; the driver and text names from ovc20_stash.c and ovc48_assets2.c.
+src/decompiled/st_globals5.c; the driver and text names from stcache.c and restgfx.c.
 
 Usage: python scripts/make_grab_assets.py [OUTDIR]      (default tmp/grabassets)
 The `grab_full` scenario copies OUTDIR onto the run's drive (`set assets`).
@@ -171,7 +171,7 @@ def main():
             data = b"\xC3" + ("stand-in %s\r\n" % name).encode() * 4
         open(os.path.join(out, name.upper()), "wb").write(data)
         counts["dosfile"] = counts.get("dosfile", 0) + 1
-    for name in quoted("ovc48_assets2.c", "void stshInitTxtFiles", "\n}\n"):
+    for name in quoted("restgfx.c", "void stshInitTxtFiles", "\n}\n"):
         open(os.path.join(out, name.upper()), "wb").write(
             ("Stand-in text for %s.\r\nA second line.\r\n" % name).encode())
         counts["txt"] = counts.get("txt", 0) + 1

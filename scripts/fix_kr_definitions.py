@@ -2,7 +2,7 @@
 
 A C definition with a parameter list is a prototype, and it applies to calls that
 come later in the same translation unit - `manage_usesLitoa103` is defined and then
-called in ovc21_manage.c, so relaxing only the header is not enough.  A K&R
+called in manage.c, so relaxing only the header is not enough.  A K&R
 definition declares no prototype for its name, so every call is accepted:
 
     undefined2 __cdecl16far manage_usesLitoa103(p1,p2)

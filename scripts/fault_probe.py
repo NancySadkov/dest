@@ -34,7 +34,7 @@ The IP walk (CFA6, CFA7, CFB2, ...) is the BIOS keyboard handler polling, i.e. a
 The stack nails the callee: `[SS:13CE] ip=0921 cs=0ACB`, and with the measured load delta
 (`DS 688E - link 606B = +0x823`) that is link-time `02A8:0921` = THKS_TEXT, where
 `_BIOSREADKEYRAW` sits at `02A8:091D` - so `0x0921` is exactly the instruction after its `int 16h`.
-The block is `biosReadKeyRaw`, reached through `biosReadKey` (ovc01_driver.c:48).
+The block is `biosReadKeyRaw`, reached through `biosReadKey` (driver.c:48).
 
 **The rebuild's console output never appears - but the write is accepted, so it is not the write.**
 
@@ -75,7 +75,7 @@ called the INT 2Fh handler's *address* with whatever AX happened to hold.  The o
 
     2d63:0a18  push bp / mov bp,sp / mov ax,0x1600 / int 2fh / xor ah,ah / pop bp / retf
 
-i.e. the VDA query is INT 2Fh with AX=1600h and the answer is AL.  ovc01_driver.c now emits exactly
+i.e. the VDA query is INT 2Fh with AX=1600h and the answer is AL.  driver.c now emits exactly
 that, and the effect is measurable: `init_base` completes, `init_paths` runs, and the sound-config
 path runs end to end - it creates `strong.sav\GAME.CFG` containing `1\r\n3\r\n0\r\n` (sfx, mus, irq
 as the original writes them).

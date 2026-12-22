@@ -33,7 +33,7 @@
 #define TITLE_KING               8
 #define TITLE_EMPEROR            9
 
-/* Difficulty: the "Hostility level" menu (ovc16_saveui) */
+/* Difficulty: the "Hostility level" menu (menu) */
 #define DIFF_PEACEFUL            1
 #define DIFF_AGGRESSIVE          2
 #define DIFF_HOSTILE             3
