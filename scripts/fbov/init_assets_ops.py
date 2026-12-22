@@ -11,7 +11,7 @@ import re
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 SRC = os.path.join(ROOT, "reference", "decompiled_baseline", "hard",
-                   "ovc44_strong_dat__init_assets.c")
+                   "loadgfx_strong_dat__init_assets.c")
 OUT = os.path.join(ROOT, "audit", "init_assets_ops.csv")
 CALL = re.compile(r"(ovr_[A-Za-z0-9_]+|func_0x0007ffe0)\s*\(([^;]*)\)")
 

@@ -25,9 +25,9 @@ sample k1
 key 1
 keyread
 until GGameState == 8 4000
-call ovc49_stepAgents 1 2000
+call agentai_stepAgents 1 2000
 sample demo
-call ovc49_stepAgents 20 2000
+call agentai_stepAgents 20 2000
 sample step20
 key esc
 keyread

@@ -177,7 +177,7 @@ unsigned char keyprocessor_handleCursorKeys(int16_t far *x, int16_t far *y, unsi
 {
   uint16_t key;
 
-  ovc13_flashPalette();
+  minimap_flashPalette();
   if (biosKeyAvail()) {
     key = gameProcessKey();
     while (biosKeyAvail()) {
@@ -447,8 +447,8 @@ void unit_defineRegionCommand(unsigned char slot)
       resetTextBlitCycle();
       uiNotify(stsprintf(msg, "%d %s%s loyal to %s found. Left click: set triangles. "
                               "R: ready. U: unassign. H: home. Right click: abort.",
-                         count, GUnitDescriptions[CLASS_NOUN + cls], ovc41_pluralSuffix(count),
-                         ovc45_fitText(name, GLeaderSheets[party]->nameText,
+                         count, GUnitDescriptions[CLASS_NOUN + cls], fight_pluralSuffix(count),
+                         land_fitText(name, GLeaderSheets[party]->nameText,
                                         (char far *)FAR_T_AS(font_t, Font03), 0x43, 3)),
                VGA_SEG);
     }
@@ -503,23 +503,23 @@ void unit_defineRegionCommand(unsigned char slot)
   }
   for (row = 0; row <= PARTY_SLOTS - 1; row++) {
     if (dirtyRows[row]) {
-      ovc41_redrawMenuRow(row);
+      fight_redrawMenuRow(row);
     }
   }
   constr_flushDirtyRects();
   resetTextBlitCycle();
   if (order == ORDER_TRIANGLES) {
     say(stsprintf(msg, "Priorities adjusted for %d %s%s.", count,
-                  GUnitDescriptions[CLASS_NOUN + cls], ovc41_pluralSuffix(count)));
+                  GUnitDescriptions[CLASS_NOUN + cls], fight_pluralSuffix(count)));
   } else if (order == ORDER_UNASSIGN) {
     say(stsprintf(msg, "%d %s%s unassigned.", count,
-                  GUnitDescriptions[CLASS_NOUN + cls], ovc41_pluralSuffix(count)));
+                  GUnitDescriptions[CLASS_NOUN + cls], fight_pluralSuffix(count)));
   } else if (order == ORDER_READY) {
     say(stsprintf(msg, "%d %s%s readied.", count,
-                  GUnitDescriptions[CLASS_NOUN + cls], ovc41_pluralSuffix(count)));
+                  GUnitDescriptions[CLASS_NOUN + cls], fight_pluralSuffix(count)));
   } else if (order == ORDER_HOME) {
     say(stsprintf(msg, "%d %s%s homed.", count,
-                  GUnitDescriptions[CLASS_NOUN + cls], ovc41_pluralSuffix(count)));
+                  GUnitDescriptions[CLASS_NOUN + cls], fight_pluralSuffix(count)));
   }
   inputUpdate(MessageDelay * 2 + 0x24);
   goto restore;

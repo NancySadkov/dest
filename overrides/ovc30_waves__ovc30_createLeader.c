@@ -1,4 +1,4 @@
-uint __cdecl16far ovc30_createLeader(byte gindex,uint16_t x,uint16_t y)
+uint __cdecl16far waves_createLeader(byte gindex,uint16_t x,uint16_t y)
 
 {
   uint16_t uVar1;

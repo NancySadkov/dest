@@ -11,7 +11,7 @@ ticks 20
 key enter                # use the previous configuration
 keyread
 until GGameState == 8 4000
-call ovc49_stepAgents 1 2000
+call agentai_stepAgents 1 2000
 key esc                  # cancel the demo: main menu
 keyread
 ticks 200
@@ -137,7 +137,7 @@ keyread
 call draw_waitForInput 1 600
 sample viewdone
 # entries of the battle and spell routines, stored with every sample and compared
-count ovc24_runBattles ovc27_castSpell ovc27_applySpellEffect ovc41_applyDamage ovc41_killAgent ovc41_specialAttack ovc41_awardKillXp ovc25_attackingNotice ovc27_energyDrain
+count battle_runBattles spells_castSpell spells_applySpellEffect fight_applyDamage fight_killAgent fight_specialAttack fight_awardKillXp intel_attackingNotice spells_energyDrain
 clock stop               # from here on time moves only by tickjump (see stateharn.py)
 tickjump 2000
 key 1

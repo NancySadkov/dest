@@ -151,7 +151,7 @@ unsigned char stLoad(int16_t handle)
   if (strcmp(header, SaveHeader) != 0) goto failed;
   drawTextAt("Load complete.", SCREEN_SEG);
   SaveAuto = 1;
-  ovc24_markEngagedEntities();
+  battle_markEngagedEntities();
   save_rebuildAfterLoad();
   return 1;
 

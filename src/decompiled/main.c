@@ -33,7 +33,7 @@ char s__2410_0094[1] = { 0x00 };
 #define KEY_b               0x3062
 #define KEY_PAD_MINUS_9     0x492d  /* '-' with the PgUp scan code */
 
-/* ovc41_scrollBackdrop directions */
+/* fight_scrollBackdrop directions */
 #define SCROLL_UP           0
 #define SCROLL_RIGHT        1
 #define SCROLL_DOWN         2
@@ -53,7 +53,7 @@ char s__2410_0094[1] = { 0x00 };
 #define PLACE_SLOT_CURSOR(x, y)                 \
   if (GMenuItem <= LAST_SLOT_ITEM) {            \
     draw_menuCursor((x), (y));                  \
-    ovc41_unitStatusText(GMenuItem);            \
+    fight_unitStatusText(GMenuItem);            \
     MenuMode = MENU_MODE_STATUS;                \
   }
 
@@ -137,14 +137,14 @@ void main(int16_t argc, char far * far *argv)
       draw_textTalkwin9Lbm();
       break;
 
-    case KEY_UP:    ovc41_scrollBackdrop(SCROLL_UP, 0);    break;
-    case KEY_LEFT:  ovc41_scrollBackdrop(SCROLL_LEFT, 0);  break;
-    case KEY_DOWN:  ovc41_scrollBackdrop(SCROLL_DOWN, 0);  break;
-    case KEY_RIGHT: ovc41_scrollBackdrop(SCROLL_RIGHT, 0); break;
-    case KEY_PGUP:  ovc41_scrollBackdrop(SCROLL_UP, 1);    break;
-    case KEY_HOME:  ovc41_scrollBackdrop(SCROLL_LEFT, 1);  break;
-    case KEY_PGDN:  ovc41_scrollBackdrop(SCROLL_DOWN, 1);  break;
-    case KEY_END:   ovc41_scrollBackdrop(SCROLL_RIGHT, 1); break;
+    case KEY_UP:    fight_scrollBackdrop(SCROLL_UP, 0);    break;
+    case KEY_LEFT:  fight_scrollBackdrop(SCROLL_LEFT, 0);  break;
+    case KEY_DOWN:  fight_scrollBackdrop(SCROLL_DOWN, 0);  break;
+    case KEY_RIGHT: fight_scrollBackdrop(SCROLL_RIGHT, 0); break;
+    case KEY_PGUP:  fight_scrollBackdrop(SCROLL_UP, 1);    break;
+    case KEY_HOME:  fight_scrollBackdrop(SCROLL_LEFT, 1);  break;
+    case KEY_PGDN:  fight_scrollBackdrop(SCROLL_DOWN, 1);  break;
+    case KEY_END:   fight_scrollBackdrop(SCROLL_RIGHT, 1); break;
 
     case KEY_F5: land_info(0); break;
     case KEY_F6: land_info(1); break;
@@ -166,7 +166,7 @@ void main(int16_t argc, char far * far *argv)
 
     case KEY_V:
     case KEY_v:
-      ovc41_toggleBattleMode();
+      fight_toggleBattleMode();
       break;
 
     case KEY_ESC:
@@ -201,12 +201,12 @@ void main(int16_t argc, char far * far *argv)
       draw_toolbarLabels();
       draw_textTalkwin9Lbm();
       if (MenuMode == MENU_MODE_STATUS) {
-        ovc41_unitStatusText(GMenuItem);
+        fight_unitStatusText(GMenuItem);
       }
       break;
 
     case KEY_SPACE:             /* let time pass */
-      if (!GOngoingBattle && ovc15_cellWindowFlagged()) {
+      if (!GOngoingBattle && sprite_cellWindowFlagged()) {
         drawTextAt("Sorry, you may not pass time during a battle.", SCREEN_SEG);
         break;
       }
@@ -215,7 +215,7 @@ void main(int16_t argc, char far * far *argv)
       if (GPaused) {
         GPaused = 0;
         update_pause_button();
-        ovc28_waitTicks(3);
+        ui_waitTicks(3);
         GPaused = 1;
         update_pause_button();
       }
@@ -225,7 +225,7 @@ void main(int16_t argc, char far * far *argv)
     case KEY_a:
       if (GMenuItem <= LAST_SLOT_ITEM) {
         if (!GOngoingBattle) {
-          ovc41_toggleBattleMode();
+          fight_toggleBattleMode();
         }
         unit_defineRegionCommand(GMenuItem);
       }

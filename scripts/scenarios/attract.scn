@@ -17,7 +17,7 @@ sample setup
 key 6                    # Sound: Off
 keyread
 until GGameState == 8 4000
-call ovc49_stepAgents 1 2000
+call agentai_stepAgents 1 2000
 key esc                  # cancel the demo: main menu
 keyread
 ticks 200

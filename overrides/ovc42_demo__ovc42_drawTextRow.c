@@ -1,4 +1,4 @@
-void __cdecl16far ovc42_drawTextRow(char *text,byte row)
+void __cdecl16far demo_drawTextRow(char *text,byte row)
 
 {
   int16_t max_width;

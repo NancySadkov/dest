@@ -21,7 +21,7 @@ public class MakeGrec2 extends GhidraScript {
             DataType dt = dtm.getDataType("/st.h/grec_t");
             if (dt != null) dtm.remove(dt, monitor);
             Structure s = new StructureDataType(new CategoryPath("/st.h"), "grec_t", 0, dtm);
-            add(s, new WordDataType(), "buildTimer", "Compared with 20000 and reset to 3 (ovc23_placeBuilding).");
+            add(s, new WordDataType(), "buildTimer", "Compared with 20000 and reset to 3 (bldrec_placeBuilding).");
             add(s, new WordDataType(), "x", "Left column of the record's span.");
             add(s, new WordDataType(), "y", "Row of the record (compared with GfxRndSeed2).");
             add(s, new ByteDataType(), "reserved06", "No reader or writer in the recovered code.");
@@ -29,11 +29,11 @@ public class MakeGrec2 extends GhidraScript {
             add(s, new ByteDataType(), "reserved08", "No reader or writer in the recovered code.");
             add(s, new ByteDataType(), "party", "Party sheet index (*(undefined4 *)(party*4)).");
             add(s, new ByteDataType(), "reserved0a", "No reader or writer in the recovered code.");
-            add(s, new ByteDataType(), "countdown", "Decremented by ovc23_tickRecordsAt.");
+            add(s, new ByteDataType(), "countdown", "Decremented by bldrec_tickRecordsAt.");
             add(s, new ByteDataType(), "reserved0c", "No reader or writer in the recovered code.");
             add(s, new ByteDataType(), "kind", "Tested with & 3; 1 is a construction record.");
             add(s, new ByteDataType(), "done", "Set when the countdown reaches zero.");
-            add(s, new WordDataType(), "tick", "Assigned GameTick by ovc23_tickRecordsAt.");
+            add(s, new WordDataType(), "tick", "Assigned GameTick by bldrec_tickRecordsAt.");
             add(s, new ByteDataType(), "reserved11", "No reader or writer in the recovered code.");
             DataType stored = dtm.addDataType(s, DataTypeConflictHandler.REPLACE_HANDLER);
             println("type stored=" + stored.getPathName() + " len=" + stored.getLength()

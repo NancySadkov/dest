@@ -1,9 +1,9 @@
-/* ovc24_usesGLeaderCount - recovered from STRONG.EXE.
+/* battle_usesGLeaderCount - recovered from STRONG.EXE.
    leaderIdx is the GLeaders loop index; bestDist/bestSameIdx and
    bestOtherDist/bestOtherIdx are the min-tracking pairs (initialised 0xffff /
    0xff, updated together when a closer leader is found); unitIdx walks GUnits
    from the first unit slot 0xf8.  Arithmetic temporaries left as-is. */
-void __cdecl16far ovc24_usesGLeaderCount(byte leaderIndex)
+void __cdecl16far battle_usesGLeaderCount(byte leaderIndex)
 
 {
   uint uVar1;

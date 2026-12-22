@@ -9,7 +9,7 @@ and read inside exactly one function, so the correct scope is that function:
 
     _driveCount          setdisk(int drive)
     _resetTextBlitCycle  draw_textTalkwin9Lbm(...)
-    _backdropIndex       ovc41_usesBiosKeyAvail(...)
+    _backdropIndex       fight_usesBiosKeyAvail(...)
 
 This deletes the extern and declares the variable at the top of its function.  A
 name used in more than one function is left alone and reported.

@@ -170,9 +170,9 @@ void constr_computeViewBaseHeight(void)
 void constr_redrawMap(void)
 {
   if (GOngoingBattle) {
-    ovc13_drawTerrainPanel();
+    minimap_drawTerrainPanel();
   } else {
-    ovc13_drawCells();
+    minimap_drawCells();
   }
   attact_drawAverageBar();
 }
@@ -216,7 +216,7 @@ void constr_redrawBattleView(void)
   if (GOngoingBattle) {
     BlitRects[0].seg = stageSeg;
     miceRestoreArea(&BlitRects[0]);
-    ovc13_drawTerrainPanel();
+    minimap_drawTerrainPanel();
     miceBlitRect(&BlitRects[0]);
     blitRect(&BlitRects[0]);
     miceUpdate();
@@ -225,7 +225,7 @@ void constr_redrawBattleView(void)
   if (!GOngoingBattle || !draw_textArena()) {
     BlitRects[3].seg = stageSeg;
     miceRestoreArea(&BlitRects[3]);
-    ovc13_drawCells();
+    minimap_drawCells();
     miceBlitRect(&BlitRects[3]);
     blitRect(&BlitRects[3]);
     miceUpdate();
@@ -288,23 +288,23 @@ void constr_drawFrontRow(brect_t far *clip)
     flags = constr_getFlagsAtOffset(col, -1);
     if (flags & MAPF_DIAGONAL) {
       colourA = constr_shadeFrontTriangle(cellL, cellR, frontL, flags, 1);
-      ovc07_fillTriangle(MAP_FAR_LX(sq), MAP_FAR_Y(0) - heightL, MAP_FAR_RX(sq),
+      shapes_fillTriangle(MAP_FAR_LX(sq), MAP_FAR_Y(0) - heightL, MAP_FAR_RX(sq),
                          MAP_FAR_Y(0) - heightR, MAP_FAR_LX(sq), 150, colourA, clip);
       colourB = constr_shadeFrontTriangle(frontL, frontR, cellR, flags, 2);
-      ovc07_fillTriangle(MAP_FAR_RX(sq), MAP_FAR_Y(0) - heightR, MAP_FAR_LX(sq), 150,
+      shapes_fillTriangle(MAP_FAR_RX(sq), MAP_FAR_Y(0) - heightR, MAP_FAR_LX(sq), 150,
                          MAP_FAR_RX(sq), 150, colourB, clip);
     } else {
       colourA = constr_shadeFrontTriangle(cellL, cellR, frontR, flags, 2);
-      ovc07_fillTriangle(MAP_FAR_LX(sq), MAP_FAR_Y(0) - heightL, MAP_FAR_RX(sq),
+      shapes_fillTriangle(MAP_FAR_LX(sq), MAP_FAR_Y(0) - heightL, MAP_FAR_RX(sq),
                          MAP_FAR_Y(0) - heightR, MAP_FAR_RX(sq), 150, colourA, clip);
       colourB = constr_shadeFrontTriangle(frontL, frontR, cellL, flags, 1);
-      ovc07_fillTriangle(MAP_FAR_LX(sq), MAP_FAR_Y(0) - heightL, MAP_FAR_LX(sq), 150,
+      shapes_fillTriangle(MAP_FAR_LX(sq), MAP_FAR_Y(0) - heightL, MAP_FAR_LX(sq), 150,
                          MAP_FAR_RX(sq), 150, colourB, clip);
     }
     if (constr_checkPlacement(col + CURSOR_X, CURSOR_Y)) {
-      ovc07_clipAndDrawLine(MAP_FAR_LX(sq), MAP_FAR_Y(0) - heightL, MAP_FAR_RX(sq),
+      shapes_clipAndDrawLine(MAP_FAR_LX(sq), MAP_FAR_Y(0) - heightL, MAP_FAR_RX(sq),
                             MAP_FAR_Y(0) - heightR, colourA - 2, clip);
-      ovc07_clipAndDrawLine(MAP_FAR_LX(sq), MAP_FAR_Y(0) - heightL + 1, MAP_FAR_RX(sq),
+      shapes_clipAndDrawLine(MAP_FAR_LX(sq), MAP_FAR_Y(0) - heightL + 1, MAP_FAR_RX(sq),
                             MAP_FAR_Y(0) - heightR + 1, colourA - 1, clip);
     }
   }
@@ -318,7 +318,7 @@ void constr_drawFrontRow(brect_t far *clip)
     if (BuildingTypes[bldType].flags & BLDF_WALL_NS) {
       blit_gradientV(BLD_GFX[bldType][1], MAP_FAR_LX(sq), bandOrigin[0] - heightL, 16, 99, 16,
                      clip);
-      ovc15_fillGridColumn(mapSquareFarLeftX[sq] - VIEW_LEFT);
+      sprite_fillGridColumn(mapSquareFarLeftX[sq] - VIEW_LEFT);
     }
   }
 }
@@ -386,11 +386,11 @@ void constr_drawMapView(void)
 
   if (GOngoingBattle) {
     constr_drawBandView();
-    ovc13_drawTerrainPanel();
+    minimap_drawTerrainPanel();
     attact_drawAverageBar();
     return;
   }
-  ovc13_drawCells();
+  minimap_drawCells();
   constr_computeViewBaseHeight();
   bldrec_updateCursorColumns();
   SET_GAME_STATE(0x24);
@@ -424,26 +424,26 @@ void constr_drawMapView(void)
       if (!(flags & MAPF_DIAGONAL)) {
         if (col < 0) {
           colour = constr_shadeTriangle(cellTL, cellTR, cellBL, flags, 1);
-          ovc07_fillTriangle(PT_BL, PT_TL, PT_TR, colour, &BlitRects[0]);
+          shapes_fillTriangle(PT_BL, PT_TL, PT_TR, colour, &BlitRects[0]);
           colour = constr_shadeTriangle(cellBL, cellBR, cellTR, flags, 2);
-          ovc07_fillTriangle(PT_BL, PT_BR, PT_TR, colour, &BlitRects[0]);
+          shapes_fillTriangle(PT_BL, PT_BR, PT_TR, colour, &BlitRects[0]);
         } else {
           colour = constr_shadeTriangle(cellBL, cellBR, cellTR, flags, 2);
-          ovc07_fillTriangle(PT_BL, PT_BR, PT_TR, colour, &BlitRects[0]);
+          shapes_fillTriangle(PT_BL, PT_BR, PT_TR, colour, &BlitRects[0]);
           colour = constr_shadeTriangle(cellTL, cellTR, cellBL, flags, 1);
-          ovc07_fillTriangle(PT_BL, PT_TL, PT_TR, colour, &BlitRects[0]);
+          shapes_fillTriangle(PT_BL, PT_TL, PT_TR, colour, &BlitRects[0]);
         }
       } else {
         if (col < 0) {
           colour = constr_shadeTriangle(cellBL, cellBR, cellTL, flags, 1);
-          ovc07_fillTriangle(PT_BL, PT_BR, PT_TL, colour, &BlitRects[0]);
+          shapes_fillTriangle(PT_BL, PT_BR, PT_TL, colour, &BlitRects[0]);
           colour = constr_shadeTriangle(cellTL, cellTR, cellBR, flags, 2);
-          ovc07_fillTriangle(PT_BR, PT_TL, PT_TR, colour, &BlitRects[0]);
+          shapes_fillTriangle(PT_BR, PT_TL, PT_TR, colour, &BlitRects[0]);
         } else {
           colour = constr_shadeTriangle(cellTL, cellTR, cellBR, flags, 2);
-          ovc07_fillTriangle(PT_BR, PT_TL, PT_TR, colour, &BlitRects[0]);
+          shapes_fillTriangle(PT_BR, PT_TL, PT_TR, colour, &BlitRects[0]);
           colour = constr_shadeTriangle(cellBL, cellBR, cellTL, flags, 1);
-          ovc07_fillTriangle(PT_BL, PT_BR, PT_TL, colour, &BlitRects[0]);
+          shapes_fillTriangle(PT_BL, PT_BR, PT_TL, colour, &BlitRects[0]);
         }
       }
     }
@@ -724,7 +724,7 @@ void constr_drawBandView(void)
   int16_t row;
 
   if (!draw_textArena()) {
-    ovc13_drawCells();
+    minimap_drawCells();
     return;
   }
   scroll = CURSOR_X * 6 >> 6;
@@ -754,26 +754,26 @@ void constr_drawBandView(void)
       if (!(flags & MAPF_DIAGONAL)) {
         if (col < 0) {
           colour = constr_shadeTriangle(cellTL, cellTR, cellBL, flags, 1);
-          ovc07_fillTriangle(PT_BL, PT_TL, PT_TR, colour, &BlitRects[3]);
+          shapes_fillTriangle(PT_BL, PT_TL, PT_TR, colour, &BlitRects[3]);
           colour = constr_shadeTriangle(cellBL, cellBR, cellTR, flags, 2);
-          ovc07_fillTriangle(PT_BL, PT_BR, PT_TR, colour, &BlitRects[3]);
+          shapes_fillTriangle(PT_BL, PT_BR, PT_TR, colour, &BlitRects[3]);
         } else {
           colour = constr_shadeTriangle(cellBL, cellBR, cellTR, flags, 2);
-          ovc07_fillTriangle(PT_BL, PT_BR, PT_TR, colour, &BlitRects[3]);
+          shapes_fillTriangle(PT_BL, PT_BR, PT_TR, colour, &BlitRects[3]);
           colour = constr_shadeTriangle(cellTL, cellTR, cellBL, flags, 1);
-          ovc07_fillTriangle(PT_BL, PT_TL, PT_TR, colour, &BlitRects[3]);
+          shapes_fillTriangle(PT_BL, PT_TL, PT_TR, colour, &BlitRects[3]);
         }
       } else {
         if (col < 0) {
           colour = constr_shadeTriangle(cellBL, cellBR, cellTL, flags, 1);
-          ovc07_fillTriangle(PT_BL, PT_BR, PT_TL, colour, &BlitRects[3]);
+          shapes_fillTriangle(PT_BL, PT_BR, PT_TL, colour, &BlitRects[3]);
           colour = constr_shadeTriangle(cellTL, cellTR, cellBR, flags, 2);
-          ovc07_fillTriangle(PT_BR, PT_TL, PT_TR, colour, &BlitRects[3]);
+          shapes_fillTriangle(PT_BR, PT_TL, PT_TR, colour, &BlitRects[3]);
         } else {
           colour = constr_shadeTriangle(cellTL, cellTR, cellBR, flags, 2);
-          ovc07_fillTriangle(PT_BR, PT_TL, PT_TR, colour, &BlitRects[3]);
+          shapes_fillTriangle(PT_BR, PT_TL, PT_TR, colour, &BlitRects[3]);
           colour = constr_shadeTriangle(cellBL, cellBR, cellTL, flags, 1);
-          ovc07_fillTriangle(PT_BL, PT_BR, PT_TL, colour, &BlitRects[3]);
+          shapes_fillTriangle(PT_BL, PT_BR, PT_TL, colour, &BlitRects[3]);
         }
       }
     }
@@ -864,21 +864,21 @@ void constr_drawBandView(void)
     flags = constr_getFlagsAtOffset(col, -1);
     if (flags & MAPF_DIAGONAL) {
       topColour = constr_shadeFrontTriangle(cellBL, cellBR, cellTL, flags, 1);
-      ovc07_fillTriangle(BAND_FAR_LX(sq), BAND_FAR_Y(0) - heightL, BAND_FAR_RX(sq),
+      shapes_fillTriangle(BAND_FAR_LX(sq), BAND_FAR_Y(0) - heightL, BAND_FAR_RX(sq),
                          BAND_FAR_Y(0) - heightR, BAND_FAR_LX(sq), 54, topColour, &BlitRects[3]);
       colour = constr_shadeFrontTriangle(cellTL, cellTR, cellBR, flags, 2);
-      ovc07_fillTriangle(BAND_FAR_RX(sq), BAND_FAR_Y(0) - heightR, BAND_FAR_LX(sq), 54,
+      shapes_fillTriangle(BAND_FAR_RX(sq), BAND_FAR_Y(0) - heightR, BAND_FAR_LX(sq), 54,
                          BAND_FAR_RX(sq), 54, colour, &BlitRects[3]);
     } else {
       topColour = constr_shadeFrontTriangle(cellBL, cellBR, cellTR, flags, 2);
-      ovc07_fillTriangle(BAND_FAR_LX(sq), BAND_FAR_Y(0) - heightL, BAND_FAR_RX(sq),
+      shapes_fillTriangle(BAND_FAR_LX(sq), BAND_FAR_Y(0) - heightL, BAND_FAR_RX(sq),
                          BAND_FAR_Y(0) - heightR, BAND_FAR_RX(sq), 54, topColour, &BlitRects[3]);
       colour = constr_shadeFrontTriangle(cellTL, cellTR, cellBL, flags, 1);
-      ovc07_fillTriangle(BAND_FAR_LX(sq), BAND_FAR_Y(0) - heightL, BAND_FAR_LX(sq), 54,
+      shapes_fillTriangle(BAND_FAR_LX(sq), BAND_FAR_Y(0) - heightL, BAND_FAR_LX(sq), 54,
                          BAND_FAR_RX(sq), 54, colour, &BlitRects[3]);
     }
     if (constr_checkPlacement(col + CURSOR_X, CURSOR_Y)) {
-      ovc07_clipAndDrawLine(BAND_FAR_LX(sq), BAND_FAR_Y(0) - heightL, BAND_FAR_RX(sq),
+      shapes_clipAndDrawLine(BAND_FAR_LX(sq), BAND_FAR_Y(0) - heightL, BAND_FAR_RX(sq),
                             BAND_FAR_Y(0) - heightR, topColour - 1, &BlitRects[3]);
     }
   }

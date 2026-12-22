@@ -19,7 +19,7 @@ sample setup
 key 6                    # Sound: Off
 keyread
 until GGameState == 8 4000
-call ovc49_stepAgents 1 2000
+call agentai_stepAgents 1 2000
 key esc                  # cancel the demo: main menu
 keyread
 ticks 200
@@ -82,7 +82,7 @@ tickjump 6
 key 1
 call draw_waitForInput 1 600
 sample begin
-count ovc15_spawnAgentFromUnit ovc24_runBattles   # one entry per unit turned to spores; per turn
+count sprite_spawnAgentFromUnit battle_runBattles   # one entry per unit turned to spores; per turn
 pokefar Entities 0x458 0xff    # entities 20..39: no last step (target 0xff), as a unit has before it first moves
 pokefar Entities 0x48f 0xff
 pokefar Entities 0x4c6 0xff

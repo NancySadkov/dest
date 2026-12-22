@@ -600,7 +600,7 @@ void blit_gradientV(stg_t far *gfx, int16_t x, int16_t y1, unsigned char shade1,
     step = (shade2 - shade1) / half;
     rem = abs((shade2 - shade1) % half);
   }
-  sign = ovc07_signum(shade2 - shade1);
+  sign = shapes_signum(shade2 - shade1);
   err = abs(half) >> 1;
   y = y1;
   scale = shade1;
@@ -760,7 +760,7 @@ void blit_gradientLine(stg_t far *gfx, int16_t x1, int16_t y1, unsigned char sha
     step = dy / dx;
     rem = abs(dy % dx);
   }
-  sign = ovc07_signum(dy);
+  sign = shapes_signum(dy);
   for (y = y1, i = 0; i < gfx->h && y <= ry2; i++) {
     src += decode(src, row, gfx->w);
     if (SCALE_MASK(scale) & bit) {
@@ -818,7 +818,7 @@ void blit_gradientBand(stg_t far *gfxA, stg_t far *gfxB, int16_t x1, int16_t y1,
   yStep = 4;
   y1 += (shade1 * 0x38) >> 4;
   y2 += (shade2 * 0x38) >> 4;
-  ovc07_clipAndDrawLine(x1, y1, x2, y2, 0x35, rect);
+  shapes_clipAndDrawLine(x1, y1, x2, y2, 0x35, rect);
   scaleStep = 0;
   if (y2 < y1) {
     tmp = x1;
@@ -839,7 +839,7 @@ void blit_gradientBand(stg_t far *gfxA, stg_t far *gfxB, int16_t x1, int16_t y1,
     scaleStep = (shade2 - shade1) / n;
     scaleRem = abs((shade2 - shade1) % n);
   }
-  scaleSign = ovc07_signum(shade2 - shade1);
+  scaleSign = shapes_signum(shade2 - shade1);
   scaleErr = n >> 1;
   if (n == 0) {
     xStep = 0;
@@ -848,7 +848,7 @@ void blit_gradientBand(stg_t far *gfxA, stg_t far *gfxB, int16_t x1, int16_t y1,
     xStep = (x2 - x1) / n;
     xRem = abs((x2 - x1) % n);
   }
-  xSign = ovc07_signum(x2 - x1);
+  xSign = shapes_signum(x2 - x1);
   xErr = n >> 1;
   y = y1;
   scale = shade1;

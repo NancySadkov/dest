@@ -1,4 +1,4 @@
-void __cdecl16far ovc41_paralyzeNearbyAgents(int agntIndex,...)
+void __cdecl16far fight_paralyzeNearbyAgents(int agntIndex,...)
 
 {
   byte bVar1;
@@ -22,7 +22,7 @@ void __cdecl16far ovc41_paralyzeNearbyAgents(int agntIndex,...)
         if ((char)iVar4 != '\0') {
           uVar3 = (int)uVar3 >> 1;
         }
-        ovc41_textParalyzed((agnt_t *)CONCAT22(0x1726,paVar2),
+        fight_textParalyzed((agnt_t *)CONCAT22(0x1726,paVar2),
                             (agnt_t *)CONCAT22(0x1726,(agnt_t *)(iVar6 * 0x34)),uVar3);
       }
     }

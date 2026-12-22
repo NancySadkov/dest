@@ -83,7 +83,7 @@ uint16_t __cdecl16far run_demo(void)
   uVar3 = ((uint16_t *)((uint)bStack_6 * 4))[1];
   strcpy((char *)CONCAT13((char)((uint)uVar3 >> 8),
                           CONCAT12((char)uVar3,*(uint16_t *)((uint)bStack_6 * 4))),"Kaunas");
-  ovc42_populateArea(bStack_4);
+  demo_populateArea(bStack_4);
   for (iVar8 = -2; iVar8 < 3; iVar8 = iVar8 + 1) {
     for (iVar7 = -1; iVar7 < 1; iVar7 = iVar7 + 1) {
       ovr_ovc18_usesRandBelow(iVar8 + 0x48,iVar7 + 0x24,0,0xff,(char)(iVar7 + 0x24),0);
@@ -134,7 +134,7 @@ uint16_t __cdecl16far run_demo(void)
   (*(uint8_t *)((uint8_t *)&(gfx.seg) + 1)) = (char)((uint)l9Cut4Seg >> 8);
   ovr_ovc43_playArchiveFli(gfx,(uint16_t)&palette,(char)&palette);
   if (bVar1 < 2) {
-    pcVar2 = ovc42_textProvidesMoreHousing(0x48);
+    pcVar2 = demo_textProvidesMoreHousing(0x48);
     if ((byte)pcVar2 < 2) {
       uVar5 = (undefined1)unaff_SS;
       uVar9 = (undefined1)(unaff_SS >> 8);
@@ -158,7 +158,7 @@ uint16_t __cdecl16far run_demo(void)
       palette_01.ofs = (uint16_t)&palette;
       (*(uint8_t *)((uint8_t *)&(palette_01.seg) + 1)) = uVar9;
       ovr_setSeasonPalette(palette_01);
-      pcVar2 = ovc42_textProvidesMoreHousing(0x48);
+      pcVar2 = demo_textProvidesMoreHousing(0x48);
       if ((byte)pcVar2 < 2) {
         (*(uint8_t *)((uint8_t *)&(palette_02.seg))) = uVar5;
         palette_02.ofs = (uint16_t)&palette;
@@ -174,11 +174,11 @@ uint16_t __cdecl16far run_demo(void)
         psStack_c = ovr_stshLoadGfx(handle_00);
         uStack_a = uVar6;
         ovr_calcSeasonPalette(psStack_c->cmap,uVar6,&palette,(char)uVar6,(char)&palette);
-        ovc42_copy1((char *)CONCAT13(uVar9,CONCAT12(uVar5,&palette)));
+        demo_copy1((char *)CONCAT13(uVar9,CONCAT12(uVar5,&palette)));
         ovr_driver_fillRect(0,0,0x13f,199,0x0,0xa000,0,0x3f,199,0,0);
         bVar1 = ovr_ovc43_playFli(0x184,(uint16_t)&palette,(char)&palette);
         if (bVar1 < 2) {
-          pcVar2 = ovc42_textProvidesMoreHousing(0x10);
+          pcVar2 = demo_textProvidesMoreHousing(0x10);
           if ((byte)pcVar2 < 2) {
             (*(uint8_t *)((uint8_t *)&(palette_03.seg))) = uVar5;
             palette_03.ofs = (uint16_t)&palette;
@@ -188,52 +188,52 @@ uint16_t __cdecl16far run_demo(void)
             ovr_ovc28_textHalflingCastle();
             AgntFlag1 = false;
             ovr_ovc41_usesAgnt_clear('\0');
-            ovc42_usesAgntCount();
-            ovc42_drawTextRow("A new land lies before you. Choose carefully",0);
-            ovc42_drawTextRow("where you settle.",1);
+            demo_usesAgntCount();
+            demo_drawTextRow("A new land lies before you. Choose carefully",0);
+            demo_drawTextRow("where you settle.",1);
             ovr_ovc40_usesCalcSeasonPalette('\x01');
             ovr_miceBlitRect((brect_t *)(BlitRects + 1),0x10);
-            uVar3 = ovc42_usesMiceBlitRect(0x32);
+            uVar3 = demo_usesMiceBlitRect(0x32);
             if ((byte)uVar3 < 2) {
               ovr_miceRestoreArea((brect_t *)(BlitRects + 1),0x10);
               GfxRndSeed = GfxRndSeed + 4;
               AgntFlag1 = false;
               ovr_ovc41_usesAgnt_clear('\0');
               ovr_miceBlitRect((brect_t *)(BlitRects + 1),0x10);
-              uVar3 = ovc42_usesMiceBlitRect(0x32);
+              uVar3 = demo_usesMiceBlitRect(0x32);
               if ((byte)uVar3 < 2) {
                 ovr_miceRestoreArea((brect_t *)(BlitRects + 1),0x10);
                 GfxRndSeed = GfxRndSeed + 4;
                 AgntFlag1 = false;
                 ovr_ovc41_usesAgnt_clear('\0');
                 ovr_miceBlitRect((brect_t *)(BlitRects + 1),0x10);
-                uVar3 = ovc42_usesMiceBlitRect(0x32);
+                uVar3 = demo_usesMiceBlitRect(0x32);
                 if ((byte)uVar3 < 2) {
                   ovr_miceRestoreArea((brect_t *)(BlitRects + 1),0x10);
                   GfxRndSeed = GfxRndSeed + 4;
                   AgntFlag1 = false;
                   ovr_ovc41_usesAgnt_clear('\0');
-                  ovc42_drawTextRow("Your goal: Create a thriving community.",0);
-                  ovc42_drawTextRow("Balance building, money, and food production",1);
-                  ovc42_drawTextRow("to keep your people happy.",2);
+                  demo_drawTextRow("Your goal: Create a thriving community.",0);
+                  demo_drawTextRow("Balance building, money, and food production",1);
+                  demo_drawTextRow("to keep your people happy.",2);
                   ovr_miceBlitRect((brect_t *)(BlitRects + 1),0x10);
-                  uVar3 = ovc42_usesMiceBlitRect(0x32);
+                  uVar3 = demo_usesMiceBlitRect(0x32);
                   if ((byte)uVar3 < 2) {
                     ovr_miceRestoreArea((brect_t *)(BlitRects + 1),0x10);
                     GfxRndSeed = GfxRndSeed + 4;
                     AgntFlag1 = false;
                     ovr_ovc41_usesAgnt_clear('\0');
                     ovr_miceBlitRect((brect_t *)(BlitRects + 1),0x10);
-                    uVar3 = ovc42_usesMiceBlitRect(0x4b);
+                    uVar3 = demo_usesMiceBlitRect(0x4b);
                     if ((byte)uVar3 < 2) {
                       ovr_miceRestoreArea((brect_t *)(BlitRects + 1),0x10);
                       ovr_ovc40_usesCalcSeasonPalette('\0');
-                      ovc42_drawTextRow("Your world will be filled with a full range",0);
-                      ovc42_drawTextRow("of official D&D@ game characters.",1);
+                      demo_drawTextRow("Your world will be filled with a full range",0);
+                      demo_drawTextRow("of official D&D@ game characters.",1);
                       (*(uint8_t *)((uint8_t *)&(cmap.seg))) = uVar5;
                       cmap.ofs = (uint16_t)&palette;
                       (*(uint8_t *)((uint8_t *)&(cmap.seg) + 1)) = uVar9;
-                      ovc42_showAgentStats(0,bStack_4,'\0',cmap,0);
+                      demo_showAgentStats(0,bStack_4,'\0',cmap,0);
                       ovr_miceBlitRect((brect_t *)(BlitRects + 1),0x10);
                       MiceUnkState = 0;
                       (*(uint16_t *)((uint8_t *)&(TextBlitCycle) + 2)) = *(uint16_t far *)((uint8_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs) +  2);
@@ -248,7 +248,7 @@ uint16_t __cdecl16far run_demo(void)
                         (*(uint8_t *)((uint8_t *)&(cmap_00.seg))) = uVar5;
                         cmap_00.ofs = (uint16_t)&palette;
                         (*(uint8_t *)((uint8_t *)&(cmap_00.seg) + 1)) = uVar9;
-                        ovc42_showAgentStats(3,bStack_5,'\x01',cmap_00,0);
+                        demo_showAgentStats(3,bStack_5,'\x01',cmap_00,0);
                         ovr_miceBlitRect((brect_t *)(BlitRects + 1),0x10);
                         (*(uint16_t *)((uint8_t *)&(TextBlitCycle) + 2)) = *(uint16_t far *)((uint8_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs) +  2);
                         (*(uint16_t *)((uint8_t *)&(TextBlitCycle))) = *(uint16_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs)   /* hand fix: the offset half is the address, not the far_t struct */;
@@ -262,7 +262,7 @@ uint16_t __cdecl16far run_demo(void)
                           (*(uint8_t *)((uint8_t *)&(cmap_01.seg))) = uVar5;
                           cmap_01.ofs = (uint16_t)&palette;
                           (*(uint8_t *)((uint8_t *)&(cmap_01.seg) + 1)) = uVar9;
-                          ovc42_showAgentStats(8,bStack_6,'\x01',cmap_01,0);
+                          demo_showAgentStats(8,bStack_6,'\x01',cmap_01,0);
                           ovr_miceBlitRect((brect_t *)(BlitRects + 1),0x10);
                           (*(uint16_t *)((uint8_t *)&(TextBlitCycle) + 2)) = *(uint16_t far *)((uint8_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs) +  2);
                           (*(uint16_t *)((uint8_t *)&(TextBlitCycle))) = *(uint16_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs)   /* hand fix: the offset half is the address, not the far_t struct */;
@@ -276,7 +276,7 @@ uint16_t __cdecl16far run_demo(void)
                             (*(uint8_t *)((uint8_t *)&(cmap_02.seg))) = uVar5;
                             cmap_02.ofs = (uint16_t)&palette;
                             (*(uint8_t *)((uint8_t *)&(cmap_02.seg) + 1)) = uVar9;
-                            ovc42_showAgentStats(1,bStack_6,'\0',cmap_02,0xc);
+                            demo_showAgentStats(1,bStack_6,'\0',cmap_02,0xc);
                             ovr_miceBlitRect((brect_t *)(BlitRects + 1),0x10);
                             (*(uint16_t *)((uint8_t *)&(TextBlitCycle) + 2)) = *(uint16_t far *)((uint8_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs) +  2);
                             (*(uint16_t *)((uint8_t *)&(TextBlitCycle))) = *(uint16_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs)   /* hand fix: the offset half is the address, not the far_t struct */;
@@ -287,13 +287,13 @@ uint16_t __cdecl16far run_demo(void)
                               palette_07.ofs = (uint16_t)&palette;
                               (*(uint8_t *)((uint8_t *)&(palette_07.seg) + 1)) = uVar9;
                               ovr_ovc40_usesVgaSetPalette8bit(palette_07);
-                              ovc42_drawTextRow("You are not alone in this pristine land.",0);
-                              ovc42_drawTextRow("Official D&D@ game monsters will fight to",1);
-                              ovc42_drawTextRow("destroy your city.",2);
+                              demo_drawTextRow("You are not alone in this pristine land.",0);
+                              demo_drawTextRow("Official D&D@ game monsters will fight to",1);
+                              demo_drawTextRow("destroy your city.",2);
                               (*(uint8_t *)((uint8_t *)&(cmap_03.seg))) = uVar5;
                               cmap_03.ofs = (uint16_t)&palette;
                               (*(uint8_t *)((uint8_t *)&(cmap_03.seg) + 1)) = uVar9;
-                              ovc42_showAgentStats(0x15,bStack_3,'\x01',cmap_03,0);
+                              demo_showAgentStats(0x15,bStack_3,'\x01',cmap_03,0);
                               ovr_miceBlitRect((brect_t *)(BlitRects + 1),0x10);
                               (*(uint16_t *)((uint8_t *)&(TextBlitCycle) + 2)) = *(uint16_t far *)((uint8_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs) +  2);
                               (*(uint16_t *)((uint8_t *)&(TextBlitCycle))) = *(uint16_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs)   /* hand fix: the offset half is the address, not the far_t struct */;
@@ -307,7 +307,7 @@ uint16_t __cdecl16far run_demo(void)
                                 (*(uint8_t *)((uint8_t *)&(cmap_04.seg))) = uVar5;
                                 cmap_04.ofs = (uint16_t)&palette;
                                 (*(uint8_t *)((uint8_t *)&(cmap_04.seg) + 1)) = uVar9;
-                                ovc42_showAgentStats(0x24,bStack_3,'\x01',cmap_04,0);
+                                demo_showAgentStats(0x24,bStack_3,'\x01',cmap_04,0);
                                 ovr_miceBlitRect((brect_t *)(BlitRects + 1),0x10);
                                 (*(uint16_t *)((uint8_t *)&(TextBlitCycle) + 2)) = *(uint16_t far *)((uint8_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs) +  2);
                                 (*(uint16_t *)((uint8_t *)&(TextBlitCycle))) = *(uint16_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs)   /* hand fix: the offset half is the address, not the far_t struct */;
@@ -321,7 +321,7 @@ uint16_t __cdecl16far run_demo(void)
                                   (*(uint8_t *)((uint8_t *)&(cmap_05.seg))) = uVar5;
                                   cmap_05.ofs = (uint16_t)&palette;
                                   (*(uint8_t *)((uint8_t *)&(cmap_05.seg) + 1)) = uVar9;
-                                  ovc42_showAgentStats(0xe,bStack_3,'\x01',cmap_05,0);
+                                  demo_showAgentStats(0xe,bStack_3,'\x01',cmap_05,0);
                                   ovr_miceBlitRect((brect_t *)(BlitRects + 1),0x10);
                                   (*(uint16_t *)((uint8_t *)&(TextBlitCycle) + 2)) =
                                        *(uint16_t far *)((uint8_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs) +  2);
@@ -374,54 +374,54 @@ uint16_t __cdecl16far run_demo(void)
                                                0x1,1,(char)GfxRndSeed,(char)GfxRndSeed2,5,1);
                                     AgntFlag1 = false;
                                     ovr_ovc41_usesAgnt_clear('\0');
-                                    ovc42_drawTextRow("Force and fury meet magic spells as battles",
+                                    demo_drawTextRow("Force and fury meet magic spells as battles",
                                                       0);
-                                    ovc42_drawTextRow(
+                                    demo_drawTextRow(
                                                   "play out in the courtyards of mighty castles.",1)
                                     ;
                                     ovr_ovc40_usesCalcSeasonPalette('\x01');
-                                    uVar3 = ovc42_usesMiceBlitRect(0xa0);
+                                    uVar3 = demo_usesMiceBlitRect(0xa0);
                                     if ((byte)uVar3 < 2) {
                                       ovr_ovc40_usesCalcSeasonPalette('\0');
                                       ovr_miceRestoreArea((brect_t *)(BlitRects + 1),0x10);
-                                      ovc42_usesEntityCount();
+                                      demo_usesEntityCount();
                                       GfxRndSeed = 0x58;
                                       GfxRndSeed2 = 0x24;
                                       AgntFlag1 = false;
                                       ovr_ovc41_usesAgnt_clear('\0');
-                                      ovc42_drawTextRow("Your people will fight bravely and work",0)
+                                      demo_drawTextRow("Your people will fight bravely and work",0)
                                       ;
-                                      ovc42_drawTextRow("hard. Your city will grow...",1);
+                                      demo_drawTextRow("hard. Your city will grow...",1);
                                       ovr_ovc40_usesCalcSeasonPalette('\x01');
                                       ovr_miceBlitRect((brect_t *)(BlitRects + 1),0x10);
-                                      uVar3 = ovc42_usesMiceBlitRect(0x32);
+                                      uVar3 = demo_usesMiceBlitRect(0x32);
                                       if ((byte)uVar3 < 2) {
                                         ovr_miceRestoreArea((brect_t *)(BlitRects + 1),0x10);
-                                        ovc42_usesGfxRndSeed();
-                                        ovc42_drawTextRow("and grow...",2);
+                                        demo_usesGfxRndSeed();
+                                        demo_drawTextRow("and grow...",2);
                                         AgntFlag1 = false;
                                         ovr_ovc41_usesAgnt_clear('\0');
                                         ovr_miceBlitRect((brect_t *)(BlitRects + 1),0x10);
-                                        uVar3 = ovc42_usesMiceBlitRect(0x32);
+                                        uVar3 = demo_usesMiceBlitRect(0x32);
                                         if ((byte)uVar3 < 2) {
                                           ovr_miceRestoreArea((brect_t *)(BlitRects + 1),0x10);
-                                          ovc42_usesGfxRndSeed();
-                                          ovc42_drawTextRow("                     and grow...",2);
+                                          demo_usesGfxRndSeed();
+                                          demo_drawTextRow("                     and grow...",2);
                                           AgntFlag1 = false;
                                           ovr_ovc41_usesAgnt_clear('\0');
                                           ovr_miceBlitRect((brect_t *)(BlitRects + 1),0x10);
-                                          uVar3 = ovc42_usesMiceBlitRect(100);
+                                          uVar3 = demo_usesMiceBlitRect(100);
                                           if ((byte)uVar3 < 2) {
                                             ovr_miceRestoreArea((brect_t *)(BlitRects + 1),0x10);
                                             ovr_ovc40_usesCalcSeasonPalette('\0');
-                                            ovc42_drawTextRow("But beware the evil Mindark, whose",0
+                                            demo_drawTextRow("But beware the evil Mindark, whose",0
                                                              );
-                                            ovc42_drawTextRow(
+                                            demo_drawTextRow(
                                                   "hordes destroyed your homeland long ago.",1);
                                             (*(uint8_t *)((uint8_t *)&(cmap_06.seg))) = uVar5;
                                             cmap_06.ofs = (uint16_t)&palette;
                                             (*(uint8_t *)((uint8_t *)&(cmap_06.seg) + 1)) = uVar9;
-                                            ovc42_showAgentStats(0x29,bStack_3,'\x01',cmap_06,0);
+                                            demo_showAgentStats(0x29,bStack_3,'\x01',cmap_06,0);
                                             ovr_miceBlitRect((brect_t *)(BlitRects + 1),0x10);
                                             MiceUnkState = 0;
                                             uVar6 = ovr_inputUpdate(0x78);
@@ -444,7 +444,7 @@ uint16_t __cdecl16far run_demo(void)
                                                                      (0xb,1,'\x02',100,1,2);
                                                 GfxRndSeed = demoCenterX;
                                                 GfxRndSeed2 = demoCenterY + 2;
-                                                ovc42_populateArea(bStack_4);
+                                                demo_populateArea(bStack_4);
                                                 ovr_ovc18_usesRandBelow
                                                           (GfxRndSeed - 1,GfxRndSeed2 - 2,0,bStack_7
                                                            ,(char)(GfxRndSeed2 - 2),0);
@@ -460,30 +460,30 @@ uint16_t __cdecl16far run_demo(void)
                                                 AgntFlag1 = false;
                                                 ovr_ovc41_usesAgnt_clear('\0');
                                                 ovr_ovc40_usesCalcSeasonPalette('\x01');
-                                                ovc42_drawTextRow(
+                                                demo_drawTextRow(
                                                   "If you lead with wisdom and cunning...",0);
                                                 ovr_miceBlitRect((brect_t *)(BlitRects + 1),0x10);
-                                                uVar3 = ovc42_usesMiceBlitRect(0x3c);
+                                                uVar3 = demo_usesMiceBlitRect(0x3c);
                                                 if ((byte)uVar3 < 2) {
                                                   GfxRndSeed2 = GfxRndSeed2 - 1;
                                                   AgntFlag1 = false;
                                                   ovr_ovc41_usesAgnt_clear('\0');
                                                   ovr_miceRestoreArea((brect_t *)(BlitRects + 1),
                                                                       0x10);
-                                                  ovc42_drawTextRow(
+                                                  demo_drawTextRow(
                                                   "If you fight with valor and guile...",1);
                                                   ovr_miceBlitRect((brect_t *)(BlitRects + 1),0x10);
-                                                  uVar3 = ovc42_usesMiceBlitRect(0x3c);
+                                                  uVar3 = demo_usesMiceBlitRect(0x3c);
                                                   if ((byte)uVar3 < 2) {
                                                     GfxRndSeed2 = GfxRndSeed2 - 1;
                                                     AgntFlag1 = false;
                                                     ovr_ovc41_usesAgnt_clear('\0');
                                                     ovr_miceRestoreArea((brect_t *)(BlitRects + 1),
                                                                         0x10);
-                                                    ovc42_drawTextRow(
+                                                    demo_drawTextRow(
                                                   "You will truly be master of your...",2);
                                                   ovr_miceBlitRect((brect_t *)(BlitRects + 1),0x10);
-                                                  uVar3 = ovc42_usesMiceBlitRect(0x3c);
+                                                  uVar3 = demo_usesMiceBlitRect(0x3c);
                                                   if ((byte)uVar3 < 2) {
                                                     ovr_miceRestoreArea((brect_t *)(BlitRects + 1),
                                                                         0x10);
@@ -504,7 +504,7 @@ uint16_t __cdecl16far run_demo(void)
                                                            *(uint16_t far *)((uint8_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs) +  2);
                                                       uVar3 = *(uint16_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs)   /* hand fix: the offset half is the address, not the far_t struct */;
                                                       (*(uint16_t *)((uint8_t *)&(TextBlitCycle))) = uVar3;
-                                                      pcVar2 = ovc42_textProvidesMoreHousing(0x30);
+                                                      pcVar2 = demo_textProvidesMoreHousing(0x30);
                                                       if ((byte)pcVar2 < 2) {
                                                         (*(uint8_t *)((uint8_t *)&(palette_12.seg))) = uVar5;
                                                         palette_12.ofs = (uint16_t)&palette;
@@ -605,7 +605,7 @@ uint16_t __cdecl16far run_demo(void)
                                                        *(uint16_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs)   /* hand fix: the offset half is the address, not the far_t struct */;
                                                   uVar6 = ovr_inputUpdate(0xb4);
                                                   if ((byte)uVar6 < 2) {
-                                                    ovc42_endDemo('\0',(int)&palette,unaff_SS);
+                                                    demo_endDemo('\0',(int)&palette,unaff_SS);
                                                     GameRunning = false;
                                                     CurMusicType = 0xff;
                                                     CurSfxType3 = 0xff;
@@ -613,175 +613,175 @@ uint16_t __cdecl16far run_demo(void)
                                                   }
                                                   else {
                                                     puVar4 = &palette;
-                                                    ovc42_endDemo('\x03',(int)puVar4,unaff_SS);
+                                                    demo_endDemo('\x03',(int)puVar4,unaff_SS);
                                                     uVar3 = CONCAT11((char)((uint)puVar4 >> 8),1);
                                                   }
                                                   }
                                                   else {
                                                     puVar4 = &palette;
-                                                    ovc42_endDemo('\x03',(int)puVar4,unaff_SS);
+                                                    demo_endDemo('\x03',(int)puVar4,unaff_SS);
                                                     uVar3 = CONCAT11((char)((uint)puVar4 >> 8),1);
                                                   }
                                                   }
                                                   else {
                                                     puVar4 = &palette;
-                                                    ovc42_endDemo('\x03',(int)puVar4,unaff_SS);
+                                                    demo_endDemo('\x03',(int)puVar4,unaff_SS);
                                                     uVar3 = CONCAT11((char)((uint)puVar4 >> 8),1);
                                                   }
                                                   }
                                                   else {
                                                     puVar4 = &palette;
-                                                    ovc42_endDemo('\x03',(int)puVar4,unaff_SS);
+                                                    demo_endDemo('\x03',(int)puVar4,unaff_SS);
                                                     uVar3 = CONCAT11((char)((uint)puVar4 >> 8),1);
                                                   }
                                                   }
                                                   else {
                                                     puVar4 = &palette;
-                                                    ovc42_endDemo('\x03',(int)puVar4,unaff_SS);
+                                                    demo_endDemo('\x03',(int)puVar4,unaff_SS);
                                                     uVar3 = CONCAT11((char)((uint)puVar4 >> 8),1);
                                                   }
                                                   }
                                                   else {
-                                                    ovc42_endDemo('\x01',0,0);
+                                                    demo_endDemo('\x01',0,0);
                                                     uVar3 = CONCAT11((char)((uint)uVar3 >> 8),1);
                                                   }
                                                   }
                                                   else {
-                                                    ovc42_endDemo('\x01',0,0);
+                                                    demo_endDemo('\x01',0,0);
                                                     uVar3 = CONCAT11((char)((uint)uVar3 >> 8),1);
                                                   }
                                                 }
                                                 else {
-                                                  ovc42_endDemo('\x01',0,0);
+                                                  demo_endDemo('\x01',0,0);
                                                   uVar3 = CONCAT11((char)((uint)uVar3 >> 8),1);
                                                 }
                                               }
                                               else {
                                                 uVar5 = extraout_AH;
-                                                ovc42_endDemo('\x02',0,0);
+                                                demo_endDemo('\x02',0,0);
                                                 uVar3 = CONCAT11(uVar5,1);
                                               }
                                             }
                                             else {
                                               puVar4 = &palette;
-                                              ovc42_endDemo('\x01',(int)puVar4,unaff_SS);
+                                              demo_endDemo('\x01',(int)puVar4,unaff_SS);
                                               uVar3 = CONCAT11((char)((uint)puVar4 >> 8),1);
                                             }
                                           }
                                           else {
-                                            ovc42_endDemo('\x01',0,0);
+                                            demo_endDemo('\x01',0,0);
                                             uVar3 = CONCAT11((char)((uint)uVar3 >> 8),1);
                                           }
                                         }
                                         else {
-                                          ovc42_endDemo('\x01',0,0);
+                                          demo_endDemo('\x01',0,0);
                                           uVar3 = CONCAT11((char)((uint)uVar3 >> 8),1);
                                         }
                                       }
                                       else {
-                                        ovc42_endDemo('\x01',0,0);
+                                        demo_endDemo('\x01',0,0);
                                         uVar3 = CONCAT11((char)((uint)uVar3 >> 8),1);
                                       }
                                     }
                                     else {
-                                      ovc42_endDemo('\x01',0,0);
+                                      demo_endDemo('\x01',0,0);
                                       uVar3 = CONCAT11((char)((uint)uVar3 >> 8),1);
                                     }
                                   }
                                   else {
                                     puVar4 = &palette;
-                                    ovc42_endDemo('\x01',(int)puVar4,unaff_SS);
+                                    demo_endDemo('\x01',(int)puVar4,unaff_SS);
                                     uVar3 = CONCAT11((char)((uint)puVar4 >> 8),1);
                                   }
                                 }
                                 else {
                                   puVar4 = &palette;
-                                  ovc42_endDemo('\x01',(int)puVar4,unaff_SS);
+                                  demo_endDemo('\x01',(int)puVar4,unaff_SS);
                                   uVar3 = CONCAT11((char)((uint)puVar4 >> 8),1);
                                 }
                               }
                               else {
                                 puVar4 = &palette;
-                                ovc42_endDemo('\x01',(int)puVar4,unaff_SS);
+                                demo_endDemo('\x01',(int)puVar4,unaff_SS);
                                 uVar3 = CONCAT11((char)((uint)puVar4 >> 8),1);
                               }
                             }
                             else {
                               puVar4 = &palette;
-                              ovc42_endDemo('\x01',(int)puVar4,unaff_SS);
+                              demo_endDemo('\x01',(int)puVar4,unaff_SS);
                               uVar3 = CONCAT11((char)((uint)puVar4 >> 8),1);
                             }
                           }
                           else {
                             puVar4 = &palette;
-                            ovc42_endDemo('\x01',(int)puVar4,unaff_SS);
+                            demo_endDemo('\x01',(int)puVar4,unaff_SS);
                             uVar3 = CONCAT11((char)((uint)puVar4 >> 8),1);
                           }
                         }
                         else {
                           puVar4 = &palette;
-                          ovc42_endDemo('\x01',(int)puVar4,unaff_SS);
+                          demo_endDemo('\x01',(int)puVar4,unaff_SS);
                           uVar3 = CONCAT11((char)((uint)puVar4 >> 8),1);
                         }
                       }
                       else {
                         puVar4 = &palette;
-                        ovc42_endDemo('\x01',(int)puVar4,unaff_SS);
+                        demo_endDemo('\x01',(int)puVar4,unaff_SS);
                         uVar3 = CONCAT11((char)((uint)puVar4 >> 8),1);
                       }
                     }
                     else {
-                      ovc42_endDemo('\x01',0,0);
+                      demo_endDemo('\x01',0,0);
                       uVar3 = CONCAT11((char)((uint)uVar3 >> 8),1);
                     }
                   }
                   else {
-                    ovc42_endDemo('\x01',0,0);
+                    demo_endDemo('\x01',0,0);
                     uVar3 = CONCAT11((char)((uint)uVar3 >> 8),1);
                   }
                 }
                 else {
-                  ovc42_endDemo('\x01',0,0);
+                  demo_endDemo('\x01',0,0);
                   uVar3 = CONCAT11((char)((uint)uVar3 >> 8),1);
                 }
               }
               else {
-                ovc42_endDemo('\x01',0,0);
+                demo_endDemo('\x01',0,0);
                 uVar3 = CONCAT11((char)((uint)uVar3 >> 8),1);
               }
             }
             else {
-              ovc42_endDemo('\x01',0,0);
+              demo_endDemo('\x01',0,0);
               uVar3 = CONCAT11((char)((uint)uVar3 >> 8),1);
             }
           }
           else {
             puVar4 = &palette;
-            ovc42_endDemo('\x03',(int)puVar4,unaff_SS);
+            demo_endDemo('\x03',(int)puVar4,unaff_SS);
             uVar3 = CONCAT11((char)((uint)puVar4 >> 8),1);
           }
         }
         else {
           puVar4 = &palette;
-          ovc42_endDemo('\x03',(int)puVar4,unaff_SS);
+          demo_endDemo('\x03',(int)puVar4,unaff_SS);
           uVar3 = CONCAT11((char)((uint)puVar4 >> 8),1);
         }
       }
       else {
         puVar4 = &palette;
-        ovc42_endDemo('\x03',(int)puVar4,unaff_SS);
+        demo_endDemo('\x03',(int)puVar4,unaff_SS);
         uVar3 = CONCAT11((char)((uint)puVar4 >> 8),1);
       }
     }
     else {
       puVar4 = &palette;
-      ovc42_endDemo('\x03',(int)puVar4,unaff_SS);
+      demo_endDemo('\x03',(int)puVar4,unaff_SS);
       uVar3 = CONCAT11((char)((uint)puVar4 >> 8),1);
     }
   }
   else {
     puVar4 = &palette;
-    ovc42_endDemo('\x03',(int)puVar4,unaff_SS);
+    demo_endDemo('\x03',(int)puVar4,unaff_SS);
     uVar3 = CONCAT11((char)((uint)puVar4 >> 8),1);
   }
   return uVar3;

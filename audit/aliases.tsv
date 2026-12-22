@@ -24,36 +24,36 @@ GTileRecords	2410:91d7
 CursorColTail	2410:90ea
 AdvisorAllWellMsg	2410:6ac4
 menuBarRect	2410:5ce5
-bldrec_updateCursorColumns	55fe:0000	ovc23_textAdlibNone
-bldrec_tickRecordsAt	55fe:0487	ovc23_tickRecordsAt
-bldrec_isCursorCell	55fe:05db	ovc23_isCursorAt
-bldrec_siteGroundLevel	55fe:0768	ovc23_shadeCornerBR2
-bldrec_buildingGroundLevel	55fe:0617	ovc23_shadeCornerBR
-bldrec_drawCursorRow	55fe:0863	ovc23_textBuildThfres01Lbm
-bldrec_leftIsWide	55fe:0a56	ovc23_isLargeBuilding
-bldrec_markCursorDirty	55fe:0aba	ovc23_setCursorFlag
-bldrec_linksInDir	55fe:0af5	ovc23_neighbourAllowsDir
-bldrec_linksFlag20InDir	55fe:0cdf	ovc23_textConstructionAbandoned
-bldrec_updateLinkFlags	55fe:0f39	ovc23_rebuildDirectionFlags
-bldrec_placeBuilding	55fe:1005	ovc23_placeBuilding
-bldrec_removeRecord	55fe:1803	ovc23_removeRecord
-bldrec_drawSite	55fe:23d8	ovc23_drawBuildingFrame2
-bldrec_drawLargeSite	55fe:1ea9	ovc23_drawBuildingFrame
-bldrec_findRecordAt	55fe:2937	ovc23_findRecordAt
-bldrec_checkAbandoned	55fe:29a2	ovc23_abandonConstruction
+bldrec_updateCursorColumns	55fe:0000	bldrec_textAdlibNone
+bldrec_tickRecordsAt	55fe:0487	bldrec_tickRecordsAt
+bldrec_isCursorCell	55fe:05db	bldrec_isCursorAt
+bldrec_siteGroundLevel	55fe:0768	bldrec_shadeCornerBR2
+bldrec_buildingGroundLevel	55fe:0617	bldrec_shadeCornerBR
+bldrec_drawCursorRow	55fe:0863	bldrec_textBuildThfres01Lbm
+bldrec_leftIsWide	55fe:0a56	bldrec_isLargeBuilding
+bldrec_markCursorDirty	55fe:0aba	bldrec_setCursorFlag
+bldrec_linksInDir	55fe:0af5	bldrec_neighbourAllowsDir
+bldrec_linksFlag20InDir	55fe:0cdf	bldrec_textConstructionAbandoned
+bldrec_updateLinkFlags	55fe:0f39	bldrec_rebuildDirectionFlags
+bldrec_placeBuilding	55fe:1005	bldrec_placeBuilding
+bldrec_removeRecord	55fe:1803	bldrec_removeRecord
+bldrec_drawSite	55fe:23d8	bldrec_drawBuildingFrame2
+bldrec_drawLargeSite	55fe:1ea9	bldrec_drawBuildingFrame
+bldrec_findRecordAt	55fe:2937	bldrec_findRecordAt
+bldrec_checkAbandoned	55fe:29a2	bldrec_abandonConstruction
 bldrec_checkAllAbandoned	55fe:2b82	OVC23_55fe_29a2_entry
-bldrec_placeJoined	55fe:2b9e	ovc23_compute1
-bldrec_findDryColumn	55fe:2da3	ovc23_findClearColumn
-bldrec_nearestDryColumn	55fe:2e2b	ovc23_compute2
-bldrec_floodCell	55fe:2e4c	ovc23_drownUnitsAt
-bldrec_applyBuildBonus	55fe:2f90	ovc23_countRecordsByKind
+bldrec_placeJoined	55fe:2b9e	bldrec_compute1
+bldrec_findDryColumn	55fe:2da3	bldrec_findClearColumn
+bldrec_nearestDryColumn	55fe:2e2b	bldrec_compute2
+bldrec_floodCell	55fe:2e4c	bldrec_drownUnitsAt
+bldrec_applyBuildBonus	55fe:2f90	bldrec_countRecordsByKind
 DirStepX	2410:0885
 DirStepY	2410:0889
 tmstrsSprites8Ofs	2410:919e
 tmstrsSprites8Seg	2410:91a0
-ui_flashArenaButton	6018:0176	ovc28_blitButton
-ui_drawLeaderPanel	6018:0251	ovc28_textHalflingCastle
-ui_chooseFromList	6018:1527	ovc28_compute2
+ui_flashArenaButton	6018:0176	ui_blitButton
+ui_drawLeaderPanel	6018:0251	ui_textHalflingCastle
+ui_chooseFromList	6018:1527	ui_compute2
 unit_sightRadius	6616:0000	unit_buildingValue
 unit_defineRegionCommand	6616:0689	ui_textDefineRegionCommand
 unit_setSquareTriangle	6616:10d5	unit_deleteSquareAt
@@ -81,13 +81,13 @@ tmstrsSprites4	2410:913e
 tmstrsSprites5	2410:915a
 tmstrsSprites8	2410:919e
 cfgStartDir	2410:9212
-ovc49_findEnemyInReach1	8699:0000	ovc49_agentAtCell
-ovc49_findEnemyInReach0	8699:036e	ovc49_agentAtCell2
-ovc49_isSpotTaken	8699:06dc	ovc49_findFreeCell
-ovc49_isOverWater	8699:0849	ovc49_compute1
-ovc49_thinkAgent	8699:0874	ovc49_textLongerParalyzed
-ovc49_isFleeing	8699:1711	ovc49_agentIsActive
-ovc49_pickAnimation	8699:18c4	ovc49_body1
+agentai_findEnemyInReach1	8699:0000	agentai_agentAtCell
+agentai_findEnemyInReach0	8699:036e	agentai_agentAtCell2
+agentai_isSpotTaken	8699:06dc	agentai_findFreeCell
+agentai_isOverWater	8699:0849	agentai_compute1
+agentai_thinkAgent	8699:0874	agentai_textLongerParalyzed
+agentai_isFleeing	8699:1711	agentai_agentIsActive
+agentai_pickAnimation	8699:18c4	agentai_body1
 constrct_trainingBonus	7e7c:0b40	constrct_compute1
 constrct_buildingMenu	7e7c:0b9c	constrct_buildInfoText
 constrct_rewardStrongholdCapture	7e7c:2b4c	constrct_payTrainCost
@@ -106,7 +106,7 @@ constr_drawBandView	36ce:1f99	constr_drawTiles
 constr_checkPlacement	36ce:306b	constr_usesGMapFlags
 grabBldMiddleCells	81b9:3e84	grabBldLbm2
 stshStubBldMiddleCells	81b9:43f1	stshAllocBldStubs2
-ovc49_stepAgents	8699:1e09	ovc49_drawAgents
+agentai_stepAgents	8699:1e09	agentai_drawAgents
 blitFrameIndex	2410:9000
 AudioFileIds	218e:0000
 AudioIsSample	218e:0114
@@ -180,11 +180,11 @@ agnt_rankBand	3b1d:1bc1	agnt_compute14
 agnt_canFaceRank	3b1d:1bf5	agnt_compute15
 agnt_weaponCanHurt	3b1d:1da5	agnt_compute16
 uiWaitKeyOrMouse	4528:0000	uiReadKey2
-ovc22_bonusCode	5087:197d	ovc22_wrapDirection
-ovc22_issueWeapon	5087:1991	ovc22_assignBuildBudget
-ovc22_issueArmor	5087:1ac1	ovc22_assignBuildBudget4
-ovc22_isOnScreenRowNear	5087:510e	ovc22_isOnScreenRow2
-ovc24_wearWeapon	5943:181d	ovc24_turnEntity
+party_bonusCode	5087:197d	party_wrapDirection
+party_issueWeapon	5087:1991	party_assignBuildBudget
+party_issueArmor	5087:1ac1	party_assignBuildBudget4
+party_isOnScreenRowNear	5087:510e	party_isOnScreenRow2
+battle_wearWeapon	5943:181d	battle_turnEntity
 stshStubBuildingCells	6ffe:009b	stshTR_S_stubify0
 init_lateBuildingGfx	7a57:0000	init_assets1
 init_remainingAssets	81b9:0086	init_assets2

@@ -431,7 +431,7 @@ MUSIC_RE = re.compile(r"^(Mus|MUS|Mid|MID|CurMusicType|CurrentTrack|FM)")
 TIMING_RE = re.compile(r"(Tick|tick|Cycle|Deadline|^InputEventTime|^GTimeHi|^GDailyTimeCounter|^FlashToggle$|^BlitFrame$|^CrossBlitCount2$)")
 # (CrossBlitCount2 counts the idle loop's passes modulo 3; where a sample falls in that is chance
 # unless the sample is taken at a call of the loop's own routines.)
-# Palette entries ovc13_flashPalette toggles every 9 ticks while the game idles (a blink).
+# Palette entries minimap_flashPalette toggles every 9 ticks while the game idles (a blink).
 FLASH_PALETTE = (0xEB, 0xEE, 0xEF)
 CONTROL_CATS = ("game", "ui", "video", "audio", "music", "io")          # divergence here = failure
 INFO_CATS = ("timing", "runtime", "const", "driver")                          # reported, not a failure
@@ -2090,7 +2090,7 @@ ENTITY_SIZE = 0x37             # sizeof(entity_t)
 #  - grec_t.buildTimer (GRecords, 21f2:0000, 18-byte records): +1 every 2 ticks while a building
 #    goes up (draw_advanceRecordFrames)
 #  - BlitFrame: the idle animation in the control panel, a frame every 4 ticks
-#    (ovc13_flashPalette); it is drawn in ANIM_RECT and touches its picture in the resource
+#    (minimap_flashPalette); it is drawn in ANIM_RECT and touches its picture in the resource
 #    cache, which moves that record in the cache's use order (cte_t.prev/next)
 GREC_SEG, GREC_SIZE, GREC_TIMER_TOL = 0x21F2, 18, 4
 ANIM_RECT = (211, 175, 223, 178)

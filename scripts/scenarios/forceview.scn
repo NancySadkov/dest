@@ -24,7 +24,7 @@ ticks 20
 key enter                # use the previous configuration
 keyread
 until GGameState == 8 4000
-call ovc49_stepAgents 1 2000
+call agentai_stepAgents 1 2000
 key esc                  # cancel the demo: main menu
 keyread
 ticks 200
@@ -88,15 +88,15 @@ invoke manage_attackRankChar far:GLeaderSheets[6] load:manage_findFirstLeader =a
 invoke manage_attackRankChar far:GLeaderSheets[0] load:manage_findFirstLeader =al
 pokefar GLeaderSheets[6] 0x30 6    # their levels back
 pokefar GLeaderSheets[8] 0x30 6
-invoke ovc25_classRating 5 =ax
-invoke ovc25_hasBuildingNear 64 47 load:ovc25_classRating:5 =al
-invoke ovc25_findPlaceableCell buf:4000 buf:2a00 load:ovc25_classRating:5 =al
-invoke ovc22_isOnScreenRow 64 47 =al
-invoke ovc22_buildingTypeAt 41 38 load:ovc22_isOnScreenRow:64,47 =ax
-invoke ovc07_signum 5 =ax
-invoke ovc07_swapWords buf:3412 buf:7856 load:ovc07_signum:5
-invoke ovc45_isPlural 2 =al
-invoke ovc45_landAcrossCell 64 40 load:ovc45_isPlural:2 =al
+invoke intel_classRating 5 =ax
+invoke intel_hasBuildingNear 64 47 load:intel_classRating:5 =al
+invoke intel_findPlaceableCell buf:4000 buf:2a00 load:intel_classRating:5 =al
+invoke party_isOnScreenRow 64 47 =al
+invoke party_buildingTypeAt 41 38 load:party_isOnScreenRow:64,47 =ax
+invoke shapes_signum 5 =ax
+invoke shapes_swapWords buf:3412 buf:7856 load:shapes_signum:5
+invoke land_isPlural 2 =al
+invoke land_landAcrossCell 64 40 load:land_isPlural:2 =al
 invoke attact_findFarthestUnit buf:0000 1 64 47 =al
 tickjump 1
 call agnt_drawCursorFrame 1 600

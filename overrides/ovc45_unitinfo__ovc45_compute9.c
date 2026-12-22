@@ -1,4 +1,4 @@
-int __cdecl16far ovc45_compute9(char *dest,char *src,char *font,uint maxWidth,char mode,...)
+int __cdecl16far land_compute9(char *dest,char *src,char *font,uint maxWidth,char mode,...)
 
 {
   byte bVar1;

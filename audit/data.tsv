@@ -2373,7 +2373,7 @@ address	block	type	length	symbols	default
 2ca1:001e	2ca1_DATA_INIT	boinit_t	6	InitEnd;ExitStart	false
 3381:168f	OVC09_init.c	uint16_t[4]	8	init_textFilenameJumpTable	false
 4b0a:0b69	OVC20	uint16_t[6]	12	audioCommandSwitch	false
-6018:16b0	OVC28	uint16_t[59]	118	ovc28_codeOffsetTable	false
+6018:16b0	OVC28	uint16_t[59]	118	ui_codeOffsetTable	false
 6616:14b4	OVC34_unit.c	uint32_t	4	__OvrFileBase	false
 6616:14c8	OVC34_unit.c	uint16_t	2	__OvrDosHandle	false
 6616:14ca	OVC34_unit.c	uint8_t	1	__OvrLoadCount	false

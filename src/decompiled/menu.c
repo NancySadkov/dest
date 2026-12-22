@@ -113,7 +113,7 @@ uint16_t uiWaitKeyOrMouse(void)
     if (BIOS_TICKS != lastTick) {
       lastTick = BIOS_TICKS;
       draw_crossBlitUnderMouse();
-      ovc13_flashPalette();
+      minimap_flashPalette();
     }
     if (biosKeyAvail()) {
       miceRestoreArea(&BlitRects[1]);
@@ -183,7 +183,7 @@ void saveui_drawRowPanel(char far * far *rows, int16_t row, int16_t itemOffset)
   TextBlitX = ROW_TEXT_X;
   TextBlitY = row * ROW_H + ROW_TEXT_Y;
   blitText(rows[row + itemOffset], FONT03, ROW_RIGHT, 8);
-  ovc28_waitTicks(3);
+  ui_waitTicks(3);
   blitLoadRleGfx(CUT(trianglsCut4Ofs), ROW_TRIANGLE(row));
   TextBlitX = ROW_TEXT_X;
   TextBlitY = row * ROW_H + ROW_TEXT_Y;
@@ -220,7 +220,7 @@ unsigned char saveui_hitTestRow(char far * far *rows, int16_t count, int16_t ite
 /* Clear the side panel. */
 void saveui_blitPanel(void)
 {
-  ovc18_blitPanelIfNotRunning();
+  leader_blitPanelIfNotRunning();
   blitGfxRect(*(stgo_t far * far *)&nwpanel2Cut1Ofs, 0, 0, &BlitRects[1], 0x10, 0);
 }
 
@@ -312,7 +312,7 @@ unsigned char uiMenuSub(char far *title, char far * far *items, int16_t nitems, 
     GMenuItem = 0;
   }
   saveui_startCrossBlit();
-  ovc40_flushInput();
+  palette_flushInput();
   GMenuFlag = 1;
   for (;;) {
     key = uiWaitKeyOrMouse();
@@ -429,7 +429,7 @@ char far *uiReadString(char far *prompt, int16_t row, char far *initial)
   clearX = 0;
   saveui_blitRow(bg, buf, &clearX, row);
   blitLoadRleGfx(CUT(trianglsCut4Ofs), ROW_TRIANGLE(row));
-  ovc40_flushInput();
+  palette_flushInput();
   for (;;) {
     GMenuFlag = 1;
     key = uiWaitKeyOrMouse();
@@ -850,7 +850,7 @@ void uiMainMenuLoop(void)
       break;
 
     case MAINMENU_ACHIEVEMENTS:
-      ovc38_showAchievements();
+      scores_showAchievements();
       break;
 
     case UIMENU_CANCEL:
@@ -993,7 +993,7 @@ int16_t saveui_readNumberPrompt(char far *prompt, int16_t row)
   TextBlitY = row * ROW_H + ROW_TEXT_Y;
   clearX = 0;
   saveui_blitRow(bg, buf, &clearX, row);
-  ovc40_flushInput();
+  palette_flushInput();
   for (;;) {
     key = uiWaitKeyOrMouse();
     if (isdigit(key & 0xFF) && len < NUMBER_MAX) {

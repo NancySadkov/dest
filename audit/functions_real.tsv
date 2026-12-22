@@ -817,11 +817,11 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 317e:0f7d	blit_gradientLine	627	627	5	5	0x170,0x20*1;0x108,0x20*1;0x120,0x2f*1;[bp-4]*1
 317e:11f0	gfxInitRand	80	80	2	2	0,0x730*1;0x170,0x5c*1
 317e:1240	blit_gradientBand	519	519	5	3	0x120,0x2f*2;near*2;0x120,0x2a*1
-32c9:0000	ovc07_swapWords	38	38	0	0	
-32c9:0026	ovc07_signum	30	30	0	0	
-32c9:0044	ovc07_fillTriangle	896	896	8	5	near*3;0xe0,0x9d*2;0xe0,0xa2*1;0,0x2747*1
-32c9:03c4	ovc07_clipFillRect	162	162	1	1	0xe0,0xf2*1
-32c9:0466	ovc07_clipAndDrawLine	610	610	9	3	0,0x938*4;0,0x9c4*4;0xe0,0x101*1
+32c9:0000	shapes_swapWords	38	38	0	0	
+32c9:0026	shapes_signum	30	30	0	0	
+32c9:0044	shapes_fillTriangle	896	896	8	5	near*3;0xe0,0x9d*2;0xe0,0xa2*1;0,0x2747*1
+32c9:03c4	shapes_clipFillRect	162	162	1	1	0xe0,0xf2*1
+32c9:0466	shapes_clipAndDrawLine	610	610	9	3	0,0x938*4;0,0x9c4*4;0xe0,0x101*1
 3338:0000	miceRestoreArea	254	254	1	1	0x18,0x2ec*1
 3338:00fe	miceSaveArea	295	295	1	1	0,0x261e*1
 3338:0225	miceUpdate	49	49	1	1	0xe0,0x48*1
@@ -929,26 +929,26 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 3b1d:1c26	agnt_acquireTarget	230	230	3	3	near*1;0x140,0x48*1;0x140,0x2f*1
 3b1d:1d0c	agnt_blitCrossFrame	153	153	1	1	0x118,0x2a*1
 3b1d:1da5	agnt_compute16	95	95	1	1	near*1
-3d16:0000	ovc13_blitAnimFrame	91	91	1	1	0x118,0x2a*1
-3d16:005b	ovc13_flashPalette	299	299	10	6	0xe0,0x11a*3;0,0x94f*2;0x158,0x34*2;0x128,0x20*1
-3d16:0186	ovc13_readPixel	30	30	0	0	
-3d16:01a4	ovc13_cellAt	87	87	0	0	
-3d16:01fb	ovc13_cellFlagsAt	90	90	0	0	
-3d16:0255	ovc13_drawPanelEntitiesAll	541	541	4	2	near*2;0xe0,0x9d*2
-3d16:0472	ovc13_drawPanelEntities	560	560	4	2	near*2;0xe0,0x9d*2
-3d16:06a2	ovc13_drawPanelLeaders	481	481	7	2	0xe0,0x9d*6;0x190,0x34*1
-3d16:0883	ovc13_compute2	107	107	0	0	
-3d16:08ee	ovc13_drawCells	820	820	13	6	0x138,0x57*4;near*3;0xe0,0x9d*2;0x120,0x25*2
-3d16:0c22	ovc13_drawPanelCell	481	481	17	3	0xe0,0x9d*8;near*5;0x138,0x57*4
-3d16:0e03	ovc13_drawWindowBars	578	578	4	2	near*2;0xe0,0x9d*2
-3d16:1045	ovc13_unitPassesFilter	248	248	0	0	
-3d16:113d	ovc13_drawWindowEntities	544	544	4	2	near*2;0xe0,0x9d*2
-3d16:135d	ovc13_drawPanelHighlight	507	507	7	2	0xe0,0x9d*6;0x190,0x34*1
-3d16:1558	ovc13_drawTerrainPanel	1005	1005	18	9	near*5;0x138,0x57*4;0xe0,0x9d*2;0x120,0x25*2
-3d16:1945	ovc13_setGridOriginWindow	188	188	3	3	0x118,0x2a*1;0x158,0x20*1;0x230,0x75*1
-3d16:1a01	ovc13_setGridOrigin	188	188	3	3	0x118,0x2a*1;0x158,0x20*1;0x230,0x75*1
-3d16:1abd	ovc13_redrawPanelCells	126	126	5	5	0x128,0x20*1;near*1;0x128,0x25*1;0x138,0x3e*1
-3d16:1b3b	ovc13_drawHighlightedUnits	505	505	3	1	0xe0,0x9d*3
+3d16:0000	minimap_blitAnimFrame	91	91	1	1	0x118,0x2a*1
+3d16:005b	minimap_flashPalette	299	299	10	6	0xe0,0x11a*3;0,0x94f*2;0x158,0x34*2;0x128,0x20*1
+3d16:0186	minimap_readPixel	30	30	0	0	
+3d16:01a4	minimap_cellAt	87	87	0	0	
+3d16:01fb	minimap_cellFlagsAt	90	90	0	0	
+3d16:0255	minimap_drawPanelEntitiesAll	541	541	4	2	near*2;0xe0,0x9d*2
+3d16:0472	minimap_drawPanelEntities	560	560	4	2	near*2;0xe0,0x9d*2
+3d16:06a2	minimap_drawPanelLeaders	481	481	7	2	0xe0,0x9d*6;0x190,0x34*1
+3d16:0883	minimap_compute2	107	107	0	0	
+3d16:08ee	minimap_drawCells	820	820	13	6	0x138,0x57*4;near*3;0xe0,0x9d*2;0x120,0x25*2
+3d16:0c22	minimap_drawPanelCell	481	481	17	3	0xe0,0x9d*8;near*5;0x138,0x57*4
+3d16:0e03	minimap_drawWindowBars	578	578	4	2	near*2;0xe0,0x9d*2
+3d16:1045	minimap_unitPassesFilter	248	248	0	0	
+3d16:113d	minimap_drawWindowEntities	544	544	4	2	near*2;0xe0,0x9d*2
+3d16:135d	minimap_drawPanelHighlight	507	507	7	2	0xe0,0x9d*6;0x190,0x34*1
+3d16:1558	minimap_drawTerrainPanel	1005	1005	18	9	near*5;0x138,0x57*4;0xe0,0x9d*2;0x120,0x25*2
+3d16:1945	minimap_setGridOriginWindow	188	188	3	3	0x118,0x2a*1;0x158,0x20*1;0x230,0x75*1
+3d16:1a01	minimap_setGridOrigin	188	188	3	3	0x118,0x2a*1;0x158,0x20*1;0x230,0x75*1
+3d16:1abd	minimap_redrawPanelCells	126	126	5	5	0x128,0x20*1;near*1;0x128,0x25*1;0x138,0x3e*1
+3d16:1b3b	minimap_drawHighlightedUnits	505	505	3	1	0xe0,0x9d*3
 3f0b:0000	attact_twoCellsClear	126	126	0	0	
 3f0b:007e	attact_cellHasFlags	90	90	0	0	
 3f0b:00d8	attact_isTerrainFlat	276	276	0	0	
@@ -989,30 +989,30 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 4207:0462	allocSprSeqs	25	25	1	1	0x170,0x43*1
 4207:047b	stshInitSprites	1674	1674	13	8	near*5;0x248,0x20*2;0x100,0x20*1;0x188,0x61*1
 4207:0b05	agnt_clear	80	80	2	1	0,0x2642*2
-4207:0b55	ovc15_fillGridColumn	51	51	0	0	
-4207:0b88	ovc15_clearVisited	47	47	0	0	
-4207:0bb7	ovc15_refreshAgentGrid	608	608	4	2	near*3;0x230,0x4d*1
-4207:0e17	ovc15_removeEntity	473	473	3	3	0,0x26d7*1;0x158,0xa2*1;0x158,0x7f*1
-4207:0ff0	ovc15_findEntityAt	179	179	2	1	0x1a8,0x43*2
-4207:10a3	ovc15_spawnEntity	1538	1538	13	7	near*7;0x108,0x20*1;0,0x2642*1;0x148,0x3e*1
-4207:16a5	ovc15_spawnAgentFromUnit	1033	1033	6	6	0,0xce1*1;0,0x9c4*1;0x158,0x7f*1;0x170,0x5c*1
-4207:1aae	ovc15_splitEntity	360	360	3	3	0x108,0x20*1;0,0x261e*1;0x158,0x7f*1
-4207:1c16	ovc15_copyTextCapitalized	99	99	4	4	0,0x2d9b*1;0x170,0x48*1;0,0x2d31*1;0,0xe30*1
-4207:1c79	ovc15_capitalize	53	53	2	2	0,0x2d31*1;0,0xe30*1
+4207:0b55	sprite_fillGridColumn	51	51	0	0	
+4207:0b88	sprite_clearVisited	47	47	0	0	
+4207:0bb7	sprite_refreshAgentGrid	608	608	4	2	near*3;0x230,0x4d*1
+4207:0e17	sprite_removeEntity	473	473	3	3	0,0x26d7*1;0x158,0xa2*1;0x158,0x7f*1
+4207:0ff0	sprite_findEntityAt	179	179	2	1	0x1a8,0x43*2
+4207:10a3	sprite_spawnEntity	1538	1538	13	7	near*7;0x108,0x20*1;0,0x2642*1;0x148,0x3e*1
+4207:16a5	sprite_spawnAgentFromUnit	1033	1033	6	6	0,0xce1*1;0,0x9c4*1;0x158,0x7f*1;0x170,0x5c*1
+4207:1aae	sprite_splitEntity	360	360	3	3	0x108,0x20*1;0,0x261e*1;0x158,0x7f*1
+4207:1c16	sprite_copyTextCapitalized	99	99	4	4	0,0x2d9b*1;0x170,0x48*1;0,0x2d31*1;0,0xe30*1
+4207:1c79	sprite_capitalize	53	53	2	2	0,0x2d31*1;0,0xe30*1
 4207:1cae	stshStoreSprite	217	217	2	1	0x188,0x25*2
-4207:1d87	ovc15_ownsFullRow	468	468	1	1	0x108,0x20*1
-4207:1f5b	ovc15_compute1	163	163	2	1	0x148,0x39*2
-4207:1ffe	ovc15_tryRandomMove	771	771	14	10	0x170,0x5c*4;0x270,0x25*2;0,0x94f*1;0x270,0x2f*1
-4207:2301	ovc15_textArena	732	732	11	6	near*4;0x170,0x5c*3;0x270,0x2f*1;0,0x26d7*1
-4207:25dd	ovc15_textView	211	211	2	2	0x190,0x57*1;0x148,0x3e*1
-4207:26bc	ovc15_textError	163	449	2	2	0,0x938*1;0,0x9c4*1
-4207:288b	ovc15_cellWindowFlagged	111	111	1	1	0x1a8,0x43*1
-4207:28fa	ovc15_positionCrosshair	103	103	0	0	
-4207:2961	ovc15_selectLeftmostAgent	173	173	0	0	
-4207:2a0e	ovc15_selectRightmostAgent	171	171	0	0	
-4207:2ab9	ovc15_textArena4	351	351	0	0	
-4207:2c18	ovc15_textArena5	349	349	0	0	
-4207:2d75	ovc15_pickBusyLeaderEntity	515	515	5	2	0x170,0x5c*3;0x1a0,0x34*2
+4207:1d87	sprite_ownsFullRow	468	468	1	1	0x108,0x20*1
+4207:1f5b	sprite_compute1	163	163	2	1	0x148,0x39*2
+4207:1ffe	sprite_tryRandomMove	771	771	14	10	0x170,0x5c*4;0x270,0x25*2;0,0x94f*1;0x270,0x2f*1
+4207:2301	sprite_textArena	732	732	11	6	near*4;0x170,0x5c*3;0x270,0x2f*1;0,0x26d7*1
+4207:25dd	sprite_textView	211	211	2	2	0x190,0x57*1;0x148,0x3e*1
+4207:26bc	sprite_textError	163	449	2	2	0,0x938*1;0,0x9c4*1
+4207:288b	sprite_cellWindowFlagged	111	111	1	1	0x1a8,0x43*1
+4207:28fa	sprite_positionCrosshair	103	103	0	0	
+4207:2961	sprite_selectLeftmostAgent	173	173	0	0	
+4207:2a0e	sprite_selectRightmostAgent	171	171	0	0	
+4207:2ab9	sprite_textArena4	351	351	0	0	
+4207:2c18	sprite_textArena5	349	349	0	0	
+4207:2d75	sprite_pickBusyLeaderEntity	515	515	5	2	0x170,0x5c*3;0x1a0,0x34*2
 4528:0000	uiReadKey2	434	434	16	10	0x128,0x20*3;0xf0,0x25*3;0xf8,0x48*3;0x128,0x34*1
 4528:01b2	saveui_startCrossBlit	329	329	5	5	0x170,0x70*1;0x118,0x20*1;0x118,0x2a*1;0xf0,0x2a*1
 4528:02fb	saveui_drawRowPanel	265	265	5	3	0x118,0x2a*2;0xf8,0x2f*2;0x1c8,0x48*1
@@ -1061,15 +1061,15 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 474a:1196	fmMallocRecover	190	190	5	3	0x140,0x39*2;near*2;0x108,0x20*1
 474a:1254	fmFree	136	136	3	2	near*2;0x140,0x39*1
 474a:12dc	fmOutOfMemory	482	482	7	4	0x140,0x39*3;near*2;0,0xa93*1;0x108,0x20*1
-48ac:0000	ovc18_blitTriangles	39	39	1	1	0x118,0x2a*1
-48ac:0027	ovc18_blitPanelIfNotRunning	42	42	1	1	0x118,0x2a*1
-48ac:0051	ovc18_showLeaderView	512	512	15	5	0xf8,0x3e*5;near*5;0x170,0x4d*3;0,0x2666*1
-48ac:0251	ovc18_spawnClassAgent	295	295	4	2	0x160,0x20*3;0x170,0x5c*1
-48ac:0382	ovc18_textTypeLen	373	616	16	3	0x160,0x20*12;0x170,0x5c*3;near*1
-48ac:05f2	ovc18_checkFortressPlacement	1538	1538	36	14	0x1f0,0x3e*7;0xf8,0x3e*7;0x138,0x2a*6;0x1a8,0x43*2
-48ac:0bf4	ovc18_placeRandomUnit	1070	1070	5	2	0x170,0x5c*4;0x138,0x61*1
-48ac:1022	ovc18_textArena	112	112	2	1	0x1a8,0x43*2
-48ac:1092	ovc18_canPlaceUnit	647	647	7	3	0x138,0x2a*4;0x1a8,0x43*2;0xf0,0x2f*1
+48ac:0000	leader_blitTriangles	39	39	1	1	0x118,0x2a*1
+48ac:0027	leader_blitPanelIfNotRunning	42	42	1	1	0x118,0x2a*1
+48ac:0051	leader_showLeaderView	512	512	15	5	0xf8,0x3e*5;near*5;0x170,0x4d*3;0,0x2666*1
+48ac:0251	leader_spawnClassAgent	295	295	4	2	0x160,0x20*3;0x170,0x5c*1
+48ac:0382	leader_textTypeLen	373	616	16	3	0x160,0x20*12;0x170,0x5c*3;near*1
+48ac:05f2	leader_checkFortressPlacement	1538	1538	36	14	0x1f0,0x3e*7;0xf8,0x3e*7;0x138,0x2a*6;0x1a8,0x43*2
+48ac:0bf4	leader_placeRandomUnit	1070	1070	5	2	0x170,0x5c*4;0x138,0x61*1
+48ac:1022	leader_textArena	112	112	2	1	0x1a8,0x43*2
+48ac:1092	leader_canPlaceUnit	647	647	7	3	0x138,0x2a*4;0x1a8,0x43*2;0xf0,0x2f*1
 49fd:0000	save_readBlock	53	53	1	1	0,0xd07*1
 49fd:0035	save_rebuildAfterLoad	421	421	10	8	0x1a0,0x43*3;0x108,0x20*1;0x158,0x7f*1;0x210,0x34*1
 49fd:01da	stLoad	1604	1604	61	7	near*52;0xf8,0x5c*3;0,0x2d01*2;0x140,0x2a*1
@@ -1079,7 +1079,7 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 49fd:090f	stSave	1559	1559	61	7	near*51;0xf8,0x5c*3;0x170,0x4d*2;0,0x2225*2
 49fd:0f26	save_deleteGameFile	69	69	4	3	0xf8,0x5c*2;0x170,0x4d*1;0,0xe5c*1
 4b0a:0000	stshUniqueColorsRemap	268	268	1	1	0,0x26d7*1
-4b0a:010c	ovc20_textLenLoc	236	236	6	2	0,0x2747*4;0xf0,0x7a*2
+4b0a:010c	stcache_textLenLoc	236	236	6	2	0,0x2747*4;0xf0,0x7a*2
 4b0a:01f8	grabLbmTR	86	86	3	2	0xe0,0x10b*2;0x100,0x20*1
 4b0a:024e	stgFreeTmp	40	40	2	1	0x170,0x70*2
 4b0a:0276	stubyBufSrcToDst	182	182	0	0	
@@ -1089,7 +1089,7 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 4b0a:0721	stshWriteFile	89	89	2	2	0xe0,0x25*1;0,0x2fa8*1
 4b0a:077a	stshReadFile	89	89	2	2	0xe0,0x25*1;0,0xd07*1
 4b0a:07d3	stshSpriteStub	283	283	5	4	0x248,0x20*2;0xe0,0x25*1;0x108,0x20*1;0,0x2642*1
-4b0a:08ee	ovc20_allocBlock	224	224	6	6	0,0x938*1;0,0xad4*1;0xe0,0x25*1;0x108,0x20*1
+4b0a:08ee	stcache_allocBlock	224	224	6	6	0,0x938*1;0,0xad4*1;0xe0,0x25*1;0x108,0x20*1
 4b0a:09ce	stshStoreFile	411	411	9	8	0x108,0x20*2;0,0x938*1;0,0xad4*1;0xe0,0x25*1
 4b0a:0b75	stshDecVocSampleRate	39	39	1	1	0,0x9c4*1
 4b0a:0b9c	stshInitAudioAssets	830	830	17	10	0x170,0x39*3;0x108,0x20*3;0x170,0x2a*2;0x170,0x43*2
@@ -1097,7 +1097,7 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 4b0a:0f95	stshWrite	59	59	3	2	near*2;0x108,0x20*1
 4b0a:0fd0	stshStoreFile_2	282	282	11	9	near*2;0x170,0x43*2;0x170,0x66*1;0x108,0x20*1
 4b0a:10ea	init_special_graphics	67	67	1	1	0x170,0x70*1
-4b0a:112d	ovc20_compute1	35	35	0	0	
+4b0a:112d	stcache_compute1	35	35	0	0	
 4b0a:1150	init_ui_gfxes	643	643	29	12	near*7;0xe0,0xf2*4;0x118,0x2a*4;0xf8,0x25*3
 4b0a:13d3	stshLoadAudioDrivers	1101	1101	34	2	near*17;0x248,0x20*17
 4b0a:1820	grabBldLbm	1377	1377	40	2	near*22;0x118,0x25*18
@@ -1140,144 +1140,144 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 4d05:2bc4	manage_highlightStructures	437	437	11	5	0xf8,0x3e*4;0x170,0x7a*3;0x198,0x3e*2;0x1f0,0x3e*1
 4d05:2d79	manage_textTotalPopulation	1427	1427	26	7	0xf8,0x57*8;near*6;0xf8,0x34*4;0,0x94f*3
 4d05:330c	manage_applyUnitFilter	346	346	11	5	0xf8,0x3e*4;0x170,0x7a*3;0x198,0x3e*2;0x1f0,0x3e*1
-5087:0000	ovc22_textArena	281	281	0	0	
-5087:0119	ovc22_className	67	67	0	0	
-5087:015c	ovc22_compute1	51	51	0	0	
-5087:018f	ovc22_applyRankBonus	165	165	0	0	
-5087:0234	ovc22_textPOPULATION	469	469	3	2	near*2;0x138,0x61*1
-5087:0411	ovc22_seasonalIncome	349	349	2	1	near*2
-5087:056e	ovc22_textRingProt	3168	3798	11	4	0,0x2666*6;near*3;0x1a8,0x43*1;0x208,0x20*1
-5087:1470	ovc22_allowedUnitCount	194	194	0	0	
-5087:1532	ovc22_advanceEntityFrame	322	322	0	0	
-5087:1674	ovc22_createUnitRecords	578	578	5	2	0x1a0,0x2a*4;near*1
-5087:18b6	ovc22_applyLevelStats	199	199	1	1	0,0x9cb*1
-5087:197d	ovc22_compute3	20	20	0	0	
-5087:1991	ovc22_assignBuildBudget	304	304	2	2	0x148,0x48*1;near*1
-5087:1ac1	ovc22_assignBuildBudget4	483	483	2	2	0x148,0x57*1;near*1
-5087:1ca4	ovc22_releasePartySlot	166	166	0	0	
-5087:1d4a	ovc22_applyPercent	51	51	2	2	0,0x938*1;0,0x9cb*1
+5087:0000	party_textArena	281	281	0	0	
+5087:0119	party_className	67	67	0	0	
+5087:015c	party_compute1	51	51	0	0	
+5087:018f	party_applyRankBonus	165	165	0	0	
+5087:0234	party_textPOPULATION	469	469	3	2	near*2;0x138,0x61*1
+5087:0411	party_seasonalIncome	349	349	2	1	near*2
+5087:056e	party_textRingProt	3168	3798	11	4	0,0x2666*6;near*3;0x1a8,0x43*1;0x208,0x20*1
+5087:1470	party_allowedUnitCount	194	194	0	0	
+5087:1532	party_advanceEntityFrame	322	322	0	0	
+5087:1674	party_createUnitRecords	578	578	5	2	0x1a0,0x2a*4;near*1
+5087:18b6	party_applyLevelStats	199	199	1	1	0,0x9cb*1
+5087:197d	party_compute3	20	20	0	0	
+5087:1991	party_assignBuildBudget	304	304	2	2	0x148,0x48*1;near*1
+5087:1ac1	party_assignBuildBudget4	483	483	2	2	0x148,0x57*1;near*1
+5087:1ca4	party_releasePartySlot	166	166	0	0	
+5087:1d4a	party_applyPercent	51	51	2	2	0,0x938*1;0,0x9cb*1
 5087:1d7d	upd_updateUnits	7406	7406	53	23	near*12;0x170,0x5c*10;0,0x2747*7;0x1a8,0x43*3
-5087:3a6b	ovc22_textArena2	552	552	1	1	near*1
-5087:3c93	ovc22_cellMatchesType	146	146	1	1	0x1a8,0x43*1
-5087:3d25	ovc22_canClearUnitCell	162	162	1	1	0x1a0,0x39*1
-5087:3dc7	ovc22_canClearUnitCellFor	234	234	1	1	0x1a0,0x39*1
-5087:3eb1	ovc22_buildingTypeAt	138	138	1	1	0x1a0,0x39*1
-5087:3f3b	ovc22_testMapFlags	82	82	1	1	near*1
-5087:3f8d	ovc22_flagLine	288	288	2	1	0x120,0x2f*2
-5087:40ad	ovc22_findRecordForClass	193	193	1	1	0x1a8,0x43*1
-5087:416e	ovc22_searchCellsAround	1032	1032	18	1	near*18
-5087:4576	ovc22_pickBuildingType	1023	1023	15	4	0x170,0x5c*11;near*2;0x200,0x2f*1;0x200,0x2a*1
-5087:4975	ovc22_spawnLeaderUnit	1124	1124	8	4	0x178,0x2a*3;0x170,0x5c*2;near*2;0x1a0,0x2a*1
-5087:4dd9	ovc22_spawnForLeaders	612	612	15	4	near*8;0x170,0x5c*5;0x138,0x39*1;0x138,0x34*1
-5087:503d	ovc22_isOnScreenRow	209	209	0	0	
-5087:510e	ovc22_isOnScreenRow2	207	207	0	0	
-55fe:0000	ovc23_textAdlibNone	1028	1149	7	6	0,0x2666*2;0x1a8,0x43*1;0x250,0x20*1;0x250,0x25*1
-55fe:0487	ovc23_tickRecordsAt	340	340	1	1	0x1a8,0x43*1
-55fe:05db	ovc23_isCursorAt	60	60	2	1	0x1a8,0x43*2
-55fe:0617	ovc23_shadeCornerBR	337	337	8	1	0x138,0x70*8
-55fe:0768	ovc23_shadeCornerBR2	251	251	8	1	0x138,0x70*8
-55fe:0863	ovc23_textBuildThfres01Lbm	499	499	8	4	near*5;0x138,0x75*1;0x1d0,0x25*1;0x138,0x4d*1
-55fe:0a56	ovc23_isLargeBuilding	100	100	0	0	
-55fe:0aba	ovc23_setCursorFlag	59	59	0	0	
-55fe:0af5	ovc23_neighbourAllowsDir	107	482	1	1	0x158,0x6b*1
-55fe:0cdf	ovc23_textConstructionAbandoned	107	594	1	1	0x158,0x6b*1
-55fe:0f39	ovc23_rebuildDirectionFlags	204	204	2	1	near*2
-55fe:1005	ovc23_placeBuilding	2046	2046	56	4	near*50;0x250,0x25*4;0x178,0x34*1;0x1f8,0x20*1
-55fe:1803	ovc23_removeRecord	75	75	2	2	0,0x26d7*1;near*1
+5087:3a6b	party_textArena2	552	552	1	1	near*1
+5087:3c93	party_cellMatchesType	146	146	1	1	0x1a8,0x43*1
+5087:3d25	party_canClearUnitCell	162	162	1	1	0x1a0,0x39*1
+5087:3dc7	party_canClearUnitCellFor	234	234	1	1	0x1a0,0x39*1
+5087:3eb1	party_buildingTypeAt	138	138	1	1	0x1a0,0x39*1
+5087:3f3b	party_testMapFlags	82	82	1	1	near*1
+5087:3f8d	party_flagLine	288	288	2	1	0x120,0x2f*2
+5087:40ad	party_findRecordForClass	193	193	1	1	0x1a8,0x43*1
+5087:416e	party_searchCellsAround	1032	1032	18	1	near*18
+5087:4576	party_pickBuildingType	1023	1023	15	4	0x170,0x5c*11;near*2;0x200,0x2f*1;0x200,0x2a*1
+5087:4975	party_spawnLeaderUnit	1124	1124	8	4	0x178,0x2a*3;0x170,0x5c*2;near*2;0x1a0,0x2a*1
+5087:4dd9	party_spawnForLeaders	612	612	15	4	near*8;0x170,0x5c*5;0x138,0x39*1;0x138,0x34*1
+5087:503d	party_isOnScreenRow	209	209	0	0	
+5087:510e	party_isOnScreenRow2	207	207	0	0	
+55fe:0000	bldrec_textAdlibNone	1028	1149	7	6	0,0x2666*2;0x1a8,0x43*1;0x250,0x20*1;0x250,0x25*1
+55fe:0487	bldrec_tickRecordsAt	340	340	1	1	0x1a8,0x43*1
+55fe:05db	bldrec_isCursorAt	60	60	2	1	0x1a8,0x43*2
+55fe:0617	bldrec_shadeCornerBR	337	337	8	1	0x138,0x70*8
+55fe:0768	bldrec_shadeCornerBR2	251	251	8	1	0x138,0x70*8
+55fe:0863	bldrec_textBuildThfres01Lbm	499	499	8	4	near*5;0x138,0x75*1;0x1d0,0x25*1;0x138,0x4d*1
+55fe:0a56	bldrec_isLargeBuilding	100	100	0	0	
+55fe:0aba	bldrec_setCursorFlag	59	59	0	0	
+55fe:0af5	bldrec_neighbourAllowsDir	107	482	1	1	0x158,0x6b*1
+55fe:0cdf	bldrec_textConstructionAbandoned	107	594	1	1	0x158,0x6b*1
+55fe:0f39	bldrec_rebuildDirectionFlags	204	204	2	1	near*2
+55fe:1005	bldrec_placeBuilding	2046	2046	56	4	near*50;0x250,0x25*4;0x178,0x34*1;0x1f8,0x20*1
+55fe:1803	bldrec_removeRecord	75	75	2	2	0,0x26d7*1;near*1
 55fe:184e	createConstructionRecord	1593	1593	19	4	near*12;0x198,0x25*5;0,0x26d7*1;0,0x2666*1
 55fe:1e87	createConstructionRecordFar	34	34	1	1	near*1
-55fe:1ea9	ovc23_drawBuildingFrame	1327	1327	13	1	0x118,0x34*13
-55fe:23d8	ovc23_drawBuildingFrame2	1375	1375	15	2	0x118,0x34*13;near*2
-55fe:2937	ovc23_findRecordAt	107	107	0	0	
-55fe:29a2	ovc23_abandonConstruction	480	480	6	5	near*2;0x1a8,0x43*1;0x1a8,0x2f*1;0xf8,0x3e*1
+55fe:1ea9	bldrec_drawBuildingFrame	1327	1327	13	1	0x118,0x34*13
+55fe:23d8	bldrec_drawBuildingFrame2	1375	1375	15	2	0x118,0x34*13;near*2
+55fe:2937	bldrec_findRecordAt	107	107	0	0	
+55fe:29a2	bldrec_abandonConstruction	480	480	6	5	near*2;0x1a8,0x43*1;0x1a8,0x2f*1;0xf8,0x3e*1
 55fe:2b82	OVC23_55fe_29a2_entry	28	28	1	1	near*1
-55fe:2b9e	ovc23_compute1	517	517	14	2	near*8;0x250,0x25*6
-55fe:2da3	ovc23_findClearColumn	136	136	1	1	0x1a8,0x43*1
-55fe:2e2b	ovc23_compute2	33	33	1	1	near*1
-55fe:2e4c	ovc23_drownUnitsAt	324	324	5	5	near*1;0x160,0x2a*1;0x170,0x7a*1;0xf8,0x39*1
-55fe:2f90	ovc23_countRecordsByKind	360	360	1	1	0,0x2666*1
+55fe:2b9e	bldrec_compute1	517	517	14	2	near*8;0x250,0x25*6
+55fe:2da3	bldrec_findClearColumn	136	136	1	1	0x1a8,0x43*1
+55fe:2e2b	bldrec_compute2	33	33	1	1	near*1
+55fe:2e4c	bldrec_drownUnitsAt	324	324	5	5	near*1;0x160,0x2a*1;0x170,0x7a*1;0xf8,0x39*1
+55fe:2f90	bldrec_countRecordsByKind	360	360	1	1	0,0x2666*1
 55fe:3450	alignUp4	14	14	0	0	
-5943:000e	ovc24_flagSharedCells	392	392	2	1	near*2
-5943:0196	ovc24_adjustedLevel	216	216	2	2	0x148,0x48*1;0x1f0,0x48*1
-5943:026e	ovc24_textKill	2796	2796	39	15	near*8;0x170,0x5c*6;0x148,0x48*4;0,0x2666*3
-5943:0d5a	ovc24_removeOtherEntities	685	685	12	6	near*5;0x140,0x20*2;0x160,0x34*2;0x1a0,0x34*1
-5943:1007	ovc24_unitAtLeader	295	295	1	1	0x190,0x34*1
-5943:112e	ovc24_checkStrongholds	1775	1775	51	23	near*6;0xf8,0x39*5;0x140,0x2a*4;0x140,0x20*4
-5943:181d	ovc24_stepEntity	238	238	5	5	0,0xce1*1;0,0xa72*1;0,0x9c4*1;0x148,0x48*1
-5943:190b	ovc24_nearestToLeader	756	756	0	0	
-5943:1bff	ovc24_intelUnitReport	748	748	10	6	near*3;0x170,0x4d*2;0xf8,0x39*2;0x250,0x25*1
-5943:1eeb	ovc24_textArena	148	148	2	1	near*2
-5b66:0000	ovc25_findFreeEntity	255	255	4	1	0x1a8,0x43*4
-5b66:00ff	ovc25_placePartyAt	398	398	5	2	0x1a8,0x43*4;near*1
-5b66:028d	ovc25_textArena	256	256	2	1	0x1a8,0x43*2
-5b66:038d	ovc25_fillColumn	419	419	5	2	0x1a8,0x43*4;near*1
-5b66:0530	ovc25_countAtColumn	498	498	5	2	near*3;0x1a8,0x43*2
-5b66:0722	ovc25_findUnitCell	237	237	1	1	0x158,0x6b*1
-5b66:080f	ovc25_clearEntityFlag	78	78	0	0	
-5b66:085d	ovc25_spyReportNotice	2256	2256	18	5	near*11;0x1a8,0x43*3;0x170,0x5c*2;0x170,0x7a*1
-5b66:112d	ovc25_hasBuildingNear	158	158	1	1	0x1a8,0x43*1
-5b66:11cb	ovc25_countAtColumnExcluding	275	275	3	1	0x1a8,0x43*3
-5b66:12de	ovc25_clearEntityFlags	65	63	0	0	
-5b66:131f	ovc25_claimCell	840	838	6	4	0x1a8,0x43*3;0x170,0x5c*1;0x158,0x6b*1;near*1
-5b66:1667	ovc25_claimFromNeighbour	165	166	0	0	
-5b66:170e	ovc25_claimNearestCell	21	19	0	0	
+5943:000e	battle_flagSharedCells	392	392	2	1	near*2
+5943:0196	battle_adjustedLevel	216	216	2	2	0x148,0x48*1;0x1f0,0x48*1
+5943:026e	battle_textKill	2796	2796	39	15	near*8;0x170,0x5c*6;0x148,0x48*4;0,0x2666*3
+5943:0d5a	battle_removeOtherEntities	685	685	12	6	near*5;0x140,0x20*2;0x160,0x34*2;0x1a0,0x34*1
+5943:1007	battle_unitAtLeader	295	295	1	1	0x190,0x34*1
+5943:112e	battle_checkStrongholds	1775	1775	51	23	near*6;0xf8,0x39*5;0x140,0x2a*4;0x140,0x20*4
+5943:181d	battle_stepEntity	238	238	5	5	0,0xce1*1;0,0xa72*1;0,0x9c4*1;0x148,0x48*1
+5943:190b	battle_nearestToLeader	756	756	0	0	
+5943:1bff	battle_intelUnitReport	748	748	10	6	near*3;0x170,0x4d*2;0xf8,0x39*2;0x250,0x25*1
+5943:1eeb	battle_textArena	148	148	2	1	near*2
+5b66:0000	intel_findFreeEntity	255	255	4	1	0x1a8,0x43*4
+5b66:00ff	intel_placePartyAt	398	398	5	2	0x1a8,0x43*4;near*1
+5b66:028d	intel_textArena	256	256	2	1	0x1a8,0x43*2
+5b66:038d	intel_fillColumn	419	419	5	2	0x1a8,0x43*4;near*1
+5b66:0530	intel_countAtColumn	498	498	5	2	near*3;0x1a8,0x43*2
+5b66:0722	intel_findUnitCell	237	237	1	1	0x158,0x6b*1
+5b66:080f	intel_clearEntityFlag	78	78	0	0	
+5b66:085d	intel_spyReportNotice	2256	2256	18	5	near*11;0x1a8,0x43*3;0x170,0x5c*2;0x170,0x7a*1
+5b66:112d	intel_hasBuildingNear	158	158	1	1	0x1a8,0x43*1
+5b66:11cb	intel_countAtColumnExcluding	275	275	3	1	0x1a8,0x43*3
+5b66:12de	intel_clearEntityFlags	65	63	0	0	
+5b66:131f	intel_claimCell	840	838	6	4	0x1a8,0x43*3;0x170,0x5c*1;0x158,0x6b*1;near*1
+5b66:1667	intel_claimFromNeighbour	165	166	0	0	
+5b66:170e	intel_claimNearestCell	21	19	0	0	
 5b66:1723	OVC25_5b66_131f_entry	24	24	0	0	
-5b66:173b	ovc25_attackingNotice	401	401	5	5	0x170,0x5c*1;0x140,0x20*1;0x160,0x25*1;0x170,0x7a*1
-5b66:18cc	ovc25_compute1	93	93	0	0	
-5b66:1929	ovc25_intelAttackingNotice	543	543	8	6	0x170,0x5c*3;near*1;0x140,0x20*1;0x160,0x25*1
-5b66:1b48	ovc25_tickCountdown	161	161	0	0	
-5d45:0000	ovc26_floodFill	799	799	5	2	0x158,0x84*4;0,0x2666*1
-5d45:031f	ovc26_nearestCursorCell	977	977	3	3	near*1;0x108,0x20*1;0,0x2666*1
-5d45:06f0	ovc26_randomStepToDest	807	807	7	6	0x120,0x2f*2;0x170,0x5c*1;0x250,0x25*1;0x1a0,0x2a*1
-5ded:0000	ovc27_intelAttackingNotice	428	428	2	2	0,0x94f*1;0x120,0x2f*1
-5ded:01ac	ovc27_drawDitherLine	600	600	7	3	0,0x94f*3;0x170,0x5c*3;0x120,0x2f*1
-5ded:0404	ovc27_compute1	201	201	0	0	
-5ded:04cd	ovc27_rollAgainstStat	96	96	1	1	0x170,0x5c*1
-5ded:052d	ovc27_rollAgainstLevel	624	624	3	2	0,0x94f*2;0x170,0x5c*1
-5ded:079d	ovc27_levelRoll	51	51	1	1	0x170,0x5c*1
-5ded:07d0	ovc27_compute2	400	400	7	1	near*7
-5ded:0960	ovc27_pickRandomTarget	165	165	3	3	0,0x2666*1;near*1;0x170,0x5c*1
-5ded:0a05	ovc27_spellNotice	701	701	13	10	0x170,0x5c*2;0x140,0x48*2;0x140,0x2f*2;0x148,0x43*1
-5ded:0cc2	ovc27_drawAimSprite	784	784	6	4	near*2;0x118,0x34*2;0x170,0x25*1;0x230,0xa7*1
-5ded:0fd2	ovc27_spellHalfDamage	140	140	4	4	0x148,0x2f*1;0x160,0x25*1;0x170,0x7a*1;0xf8,0x39*1
-5ded:105e	ovc27_breathHalfDamage	140	140	4	4	0x148,0x2f*1;0x160,0x25*1;0x170,0x7a*1;0xf8,0x39*1
-5ded:10ea	ovc27_textTakesHalfDamage3	956	956	36	11	0x148,0x2f*7;near*6;0x160,0x25*4;0x170,0x7a*4
-5ded:14a8	ovc27_textTakesHalfDamage4	1855	1853	68	11	0x148,0x2f*12;near*10;0x140,0x48*7;0x140,0x2f*7
+5b66:173b	intel_attackingNotice	401	401	5	5	0x170,0x5c*1;0x140,0x20*1;0x160,0x25*1;0x170,0x7a*1
+5b66:18cc	intel_compute1	93	93	0	0	
+5b66:1929	intel_intelAttackingNotice	543	543	8	6	0x170,0x5c*3;near*1;0x140,0x20*1;0x160,0x25*1
+5b66:1b48	intel_tickCountdown	161	161	0	0	
+5d45:0000	path_floodFill	799	799	5	2	0x158,0x84*4;0,0x2666*1
+5d45:031f	path_nearestCursorCell	977	977	3	3	near*1;0x108,0x20*1;0,0x2666*1
+5d45:06f0	path_randomStepToDest	807	807	7	6	0x120,0x2f*2;0x170,0x5c*1;0x250,0x25*1;0x1a0,0x2a*1
+5ded:0000	spells_intelAttackingNotice	428	428	2	2	0,0x94f*1;0x120,0x2f*1
+5ded:01ac	spells_drawDitherLine	600	600	7	3	0,0x94f*3;0x170,0x5c*3;0x120,0x2f*1
+5ded:0404	spells_compute1	201	201	0	0	
+5ded:04cd	spells_rollAgainstStat	96	96	1	1	0x170,0x5c*1
+5ded:052d	spells_rollAgainstLevel	624	624	3	2	0,0x94f*2;0x170,0x5c*1
+5ded:079d	spells_levelRoll	51	51	1	1	0x170,0x5c*1
+5ded:07d0	spells_compute2	400	400	7	1	near*7
+5ded:0960	spells_pickRandomTarget	165	165	3	3	0,0x2666*1;near*1;0x170,0x5c*1
+5ded:0a05	spells_spellNotice	701	701	13	10	0x170,0x5c*2;0x140,0x48*2;0x140,0x2f*2;0x148,0x43*1
+5ded:0cc2	spells_drawAimSprite	784	784	6	4	near*2;0x118,0x34*2;0x170,0x25*1;0x230,0xa7*1
+5ded:0fd2	spells_spellHalfDamage	140	140	4	4	0x148,0x2f*1;0x160,0x25*1;0x170,0x7a*1;0xf8,0x39*1
+5ded:105e	spells_breathHalfDamage	140	140	4	4	0x148,0x2f*1;0x160,0x25*1;0x170,0x7a*1;0xf8,0x39*1
+5ded:10ea	spells_textTakesHalfDamage3	956	956	36	11	0x148,0x2f*7;near*6;0x160,0x25*4;0x170,0x7a*4
+5ded:14a8	spells_textTakesHalfDamage4	1855	1853	68	11	0x148,0x2f*12;near*10;0x140,0x48*7;0x140,0x2f*7
 5ded:1be7	emptyFunction	4	4	0	0	
-5ded:1beb	ovc27_findMatchingAgent	169	169	1	1	near*1
-5ded:1c94	ovc27_rollToHitEntity	250	250	2	2	0x190,0x5c*1;0x170,0x5c*1
-5ded:1d8e	ovc27_rollToHitAgent	297	297	2	2	0x190,0x5c*1;0x170,0x5c*1
-5ded:1eb7	ovc27_compute3	298	298	1	1	0x160,0x4d*1
-5ded:1fe1	ovc27_applyDamageOrSettle	293	293	4	4	near*1;0x230,0x66*1;0x140,0x48*1;0x140,0x2f*1
+5ded:1beb	spells_findMatchingAgent	169	169	1	1	near*1
+5ded:1c94	spells_rollToHitEntity	250	250	2	2	0x190,0x5c*1;0x170,0x5c*1
+5ded:1d8e	spells_rollToHitAgent	297	297	2	2	0x190,0x5c*1;0x170,0x5c*1
+5ded:1eb7	spells_compute3	298	298	1	1	0x160,0x4d*1
+5ded:1fe1	spells_applyDamageOrSettle	293	293	4	4	near*1;0x230,0x66*1;0x140,0x48*1;0x140,0x2f*1
 5ded:218c	caseD_0_3	3	0	0	0	
-6018:0000	ovc28_waitTicks	72	72	0	0	
-6018:0048	ovc28_redrawPanel	54	54	2	2	0x178,0x43*1;0x118,0x2a*1
+6018:0000	ui_waitTicks	72	72	0	0	
+6018:0048	ui_redrawPanel	54	54	2	2	0x178,0x43*1;0x118,0x2a*1
 6018:007e	update_pause_button	248	248	5	3	0x118,0x34*2;0xf8,0x57*2;0x160,0x57*1
-6018:0176	ovc28_blitButton	57	57	3	2	near*2;0x118,0x34*1
-6018:01af	ovc28_drawButtons	162	162	4	2	0x118,0x34*3;0xf0,0x2f*1
-6018:0251	ovc28_textHalflingCastle	386	386	9	7	0x118,0x2a*2;near*2;0x178,0x43*1;0x118,0x2f*1
+6018:0176	ui_blitButton	57	57	3	2	near*2;0x118,0x34*1
+6018:01af	ui_drawButtons	162	162	4	2	0x118,0x34*3;0xf0,0x2f*1
+6018:0251	ui_textHalflingCastle	386	386	9	7	0x118,0x2a*2;near*2;0x178,0x43*1;0x118,0x2f*1
 6018:03d3	toggle_pause	131	131	5	3	0xf8,0x5c*3;0x160,0x57*1;near*1
-6018:0456	ovc28_drawMenuList	478	478	9	5	0x250,0x39*3;0xf8,0x57*3;0x118,0x2f*1;0x118,0x2a*1
-6018:0634	ovc28_drawGold	479	479	14	4	0xf8,0x34*4;0xf8,0x2f*4;0x190,0x43*3;0x250,0x34*3
-6018:0813	ovc28_drawButton	665	665	15	5	0x250,0x39*6;0xf8,0x57*4;0x118,0x2a*2;0xf8,0x2f*2
-6018:0aac	ovc28_blitMenuEntry	67	67	1	1	near*1
-6018:0aef	ovc28_startCrossBlit	391	391	5	5	0x170,0x70*1;0x118,0x20*1;0x118,0x2a*1;0xf0,0x2a*1
-6018:0c76	ovc28_hitTestMenu	691	691	5	3	near*3;0x150,0x2a*1;0x150,0x2f*1
+6018:0456	ui_drawMenuList	478	478	9	5	0x250,0x39*3;0xf8,0x57*3;0x118,0x2f*1;0x118,0x2a*1
+6018:0634	ui_drawGold	479	479	14	4	0xf8,0x34*4;0xf8,0x2f*4;0x190,0x43*3;0x250,0x34*3
+6018:0813	ui_drawButton	665	665	15	5	0x250,0x39*6;0xf8,0x57*4;0x118,0x2a*2;0xf8,0x2f*2
+6018:0aac	ui_blitMenuEntry	67	67	1	1	near*1
+6018:0aef	ui_startCrossBlit	391	391	5	5	0x170,0x70*1;0x118,0x20*1;0x118,0x2a*1;0xf0,0x2a*1
+6018:0c76	ui_hitTestMenu	691	691	5	3	near*3;0x150,0x2a*1;0x150,0x2f*1
 6018:0f29	uiInputText	1135	1135	13	6	near*8;0x1f0,0x2f*1;0xf8,0x5c*1;0x228,0x34*1
-6018:1398	ovc28_choosePagedEntry	399	399	2	1	near*2
-6018:1527	ovc28_compute2	39	39	1	1	near*1
+6018:1398	ui_choosePagedEntry	399	399	2	1	near*2
+6018:1527	ui_compute2	39	39	1	1	near*1
 6190:0000	animInitSeqs	57	57	1	1	0x170,0x43*1
 6190:0039	animAdvance	116	116	1	1	0x118,0x34*1
-619c:0000	ovc30_difficultyFactor	78	78	0	0	
-619c:004e	ovc30_nextWave	527	527	19	6	near*10;0x170,0x5c*3;0xf8,0x39*2;0xf8,0x4d*2
-619c:025d	ovc30_randomInBand	192	192	1	1	0x170,0x5c*1
-619c:031d	ovc30_compute1	28	28	0	0	
-619c:0339	ovc30_createLeader	620	620	8	8	0x108,0x20*1;0x140,0x39*1;0x170,0x43*1;0,0x2666*1
-619c:05a5	ovc30_textDivideError	1209	1209	19	8	0x170,0x5c*5;near*4;0x160,0x20*3;0x138,0x2a*2
-619c:0a5e	ovc30_ditherUnitCells	133	133	3	2	0x170,0x5c*2;0x250,0x6b*1
+619c:0000	waves_difficultyFactor	78	78	0	0	
+619c:004e	waves_nextWave	527	527	19	6	near*10;0x170,0x5c*3;0xf8,0x39*2;0xf8,0x4d*2
+619c:025d	waves_randomInBand	192	192	1	1	0x170,0x5c*1
+619c:031d	waves_compute1	28	28	0	0	
+619c:0339	waves_createLeader	620	620	8	8	0x108,0x20*1;0x140,0x39*1;0x170,0x43*1;0,0x2666*1
+619c:05a5	waves_textDivideError	1209	1209	19	8	0x170,0x5c*5;near*4;0x160,0x20*3;0x138,0x2a*2
+619c:0a5e	waves_ditherUnitCells	133	133	3	2	0x170,0x5c*2;0x250,0x6b*1
 6257:0000	creat_wait_unlock	59	59	3	3	0,0x776*1;0,0x2270*1;0,0x7e7*1
 6257:003b	file_open_rdonly	60	60	3	3	0,0x776*1;0,0x26f8*1;0,0x7e7*1
-6257:0077	ovc31_fileExists	40	40	2	2	near*1;0,0x2225*1
+6257:0077	config_fileExists	40	40	2	2	near*1;0,0x2225*1
 6257:009f	write_game_cfg	301	301	13	6	0,0x2d9b*6;0,0x2fa8*3;0,0xc80*1;near*1
 6257:01cc	read_cfg	82	82	2	1	0,0xd07*2
 6257:021e	is_printable	129	129	0	0	
@@ -1333,7 +1333,7 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 676c:03dd	bldng_selectBuildingType	463	463	8	3	near*6;0x170,0x7a*1;0x1c8,0x25*1
 676c:05ac	bldng_strangeChar	23	23	0	0	
 676c:05c3	bldng_randomStrangeChar	59	59	1	1	0x170,0x5c*1
-67d1:0000	ovc36_weightedRating	311	311	6	2	0,0x938*3;0,0x9c4*3
+67d1:0000	rating_weightedRating	311	311	6	2	0,0x938*3;0,0x9c4*3
 67e7:0000	season_textMainCastle	77	77	0	0	
 67e7:004d	season_textHalflingCastle	541	541	20	16	near*2;0x160,0x2a*2;0x228,0x20*2;0x140,0x2a*2
 67e7:026a	season_checkEndGame	160	160	2	2	0x1d8,0x25*1;near*1
@@ -1345,112 +1345,112 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 67e7:073e	updSeason	635	635	14	10	near*3;0x170,0x20*2;0xf8,0x39*2;0,0x94f*1
 67e7:09b9	season_unitInsideTerritory	163	163	1	1	0x1a8,0x43*1
 67e7:0a5c	season_repairBuildings	267	267	5	5	near*1;0xf8,0x4d*1;0x230,0x39*1;0x170,0x7a*1
-68ac:0000	ovc38_loadHighScores	138	138	4	4	0x170,0x7a*1;0x170,0x66*1;0x168,0x34*1;0,0x2225*1
-68ac:008a	ovc38_saveHighScores	115	115	4	4	0x170,0x7a*1;0x170,0x61*1;0x168,0x39*1;0,0x2225*1
-68ac:00fd	ovc38_freeScoreTable	75	75	2	1	0x170,0x70*2
-68ac:0148	ovc38_showAchievements	497	497	12	6	0xf8,0x2f*5;near*2;0x168,0x25*2;0x170,0x43*1
-68ac:0339	ovc38_scan1	195	195	0	0	
-68ac:03fc	ovc38_storeScoreEntry	403	403	12	8	near*4;0x170,0x43*2;0x190,0x34*1;0x170,0x70*1
-690b:0000	ovc39_loadArchiveEntry	209	209	4	3	0x170,0x43*2;0x170,0x20*1;0,0x261e*1
-690b:00d1	ovc39_lordOrLady	64	64	1	1	0x190,0x34*1
-690b:0111	ovc39_findBuildingAt	111	111	2	2	0x250,0x25*1;0x250,0x20*1
-690b:0180	ovc39_textHalflingCastle	2450	2450	48	7	near*19;0x170,0x7a*9;0x1f0,0x2f*9;0x170,0x70*8
-69c8:0000	ovc40_drawLabelRow	286	286	4	3	0xf8,0x34*2;0x238,0x25*1;0xf8,0x57*1
-69c8:011e	ovc40_fadePaletteToBlack	142	142	1	1	0xe0,0x11f*1
+68ac:0000	scores_loadHighScores	138	138	4	4	0x170,0x7a*1;0x170,0x66*1;0x168,0x34*1;0,0x2225*1
+68ac:008a	scores_saveHighScores	115	115	4	4	0x170,0x7a*1;0x170,0x61*1;0x168,0x39*1;0,0x2225*1
+68ac:00fd	scores_freeScoreTable	75	75	2	1	0x170,0x70*2
+68ac:0148	scores_showAchievements	497	497	12	6	0xf8,0x2f*5;near*2;0x168,0x25*2;0x170,0x43*1
+68ac:0339	scores_scan1	195	195	0	0	
+68ac:03fc	scores_storeScoreEntry	403	403	12	8	near*4;0x170,0x43*2;0x190,0x34*1;0x170,0x70*1
+690b:0000	advisor_loadArchiveEntry	209	209	4	3	0x170,0x43*2;0x170,0x20*1;0,0x261e*1
+690b:00d1	advisor_lordOrLady	64	64	1	1	0x190,0x34*1
+690b:0111	advisor_findBuildingAt	111	111	2	2	0x250,0x25*1;0x250,0x20*1
+690b:0180	advisor_textHalflingCastle	2450	2450	48	7	near*19;0x170,0x7a*9;0x1f0,0x2f*9;0x170,0x70*8
+69c8:0000	palette_drawLabelRow	286	286	4	3	0xf8,0x34*2;0x238,0x25*1;0xf8,0x57*1
+69c8:011e	palette_fadePaletteToBlack	142	142	1	1	0xe0,0x11f*1
 69c8:01ac	setSeasonPalette	142	142	1	1	0xe0,0x11f*1
-69c8:023a	ovc40_loadBackdropRecord	221	221	7	2	0x170,0x20*4;0,0x26d7*3
-69c8:0317	ovc40_loadSeasonPalette	92	92	4	3	near*2;0x170,0x20*1;0x210,0x2f*1
-69c8:0373	ovc40_drawBackdrop	268	268	6	3	0x118,0x2f*4;0x118,0x2a*1;0x138,0x3e*1
-69c8:047f	ovc40_flushInput	71	71	3	3	0xe0,0x61*1;0xf0,0x7a*1;0xe0,0x20*1
-69c8:04c6	ovc40_showBackdropScreen	1717	1717	70	25	near*29;0x170,0x7a*6;0x118,0x2a*4;0,0x94f*3
-6a8f:0000	ovc41_pluralSuffix	23	23	0	0	
-6a8f:0017	ovc41_compute2	23	23	0	0	
-6a8f:002e	ovc41_compute3	317	317	1	1	0x160,0x4d*1
-6a8f:016b	ovc41_compute4	124	124	4	3	near*2;0,0x938*1;0x160,0x52*1
-6a8f:01e7	ovc41_markAgentDead	66	66	1	1	0,0x2747*1
+69c8:023a	palette_loadBackdropRecord	221	221	7	2	0x170,0x20*4;0,0x26d7*3
+69c8:0317	palette_loadSeasonPalette	92	92	4	3	near*2;0x170,0x20*1;0x210,0x2f*1
+69c8:0373	palette_drawBackdrop	268	268	6	3	0x118,0x2f*4;0x118,0x2a*1;0x138,0x3e*1
+69c8:047f	palette_flushInput	71	71	3	3	0xe0,0x61*1;0xf0,0x7a*1;0xe0,0x20*1
+69c8:04c6	palette_showBackdropScreen	1717	1717	70	25	near*29;0x170,0x7a*6;0x118,0x2a*4;0,0x94f*3
+6a8f:0000	fight_pluralSuffix	23	23	0	0	
+6a8f:0017	fight_compute2	23	23	0	0	
+6a8f:002e	fight_compute3	317	317	1	1	0x160,0x4d*1
+6a8f:016b	fight_compute4	124	124	4	3	near*2;0,0x938*1;0x160,0x52*1
+6a8f:01e7	fight_markAgentDead	66	66	1	1	0,0x2747*1
 6a8f:0229	OVC41_6a8f_01e7_entry	29	29	1	1	near*1
-6a8f:0246	ovc41_advanceAnimFrame	16	16	0	0	
-6a8f:0256	ovc41_removeAgent	460	460	3	3	0x148,0xbb*1;0,0x26d7*1;0x158,0x57*1
-6a8f:0422	ovc41_itemNameOfs	135	135	0	0	
-6a8f:04a9	ovc41_isAre	23	23	0	0	
-6a8f:04c0	ovc41_unitStatusText	237	237	5	4	near*2;0x158,0x4d*1;0x170,0x7a*1;0xf8,0x5c*1
-6a8f:05ad	ovc41_debugDumpGrids	146	146	0	0	
-6a8f:063f	ovc41_settleAgentCombat	304	304	4	3	near*2;0x148,0x34*1;0x1b0,0x2a*1
-6a8f:076f	ovc41_flagAgents	152	152	4	4	near*1;0x140,0x48*1;0x140,0x2f*1;0x158,0x70*1
-6a8f:0807	ovc41_paralyzeNearbyAgents	187	187	3	3	0x190,0x57*1;0x1c0,0x3e*1;near*1
-6a8f:08c2	ovc41_placeTargetOf	387	387	1	1	0,0x94f*1
-6a8f:0a45	ovc41_compute6	98	98	1	1	0x148,0x4d*1
-6a8f:0aa7	ovc41_rollStatDice	99	99	4	2	0x190,0x57*3;0x148,0x4d*1
-6a8f:0b0a	ovc41_compute8	47	47	1	1	0x148,0x4d*1
-6a8f:0b39	ovc41_turnUndeadNotice	1160	1160	27	9	near*5;0x148,0x2f*4;0x160,0x25*4;0x170,0x7a*4
-6a8f:0fc1	ovc41_buildingNotice	201	201	3	3	0x138,0x39*1;0x170,0x7a*1;0xf8,0x3e*1
+6a8f:0246	fight_advanceAnimFrame	16	16	0	0	
+6a8f:0256	fight_removeAgent	460	460	3	3	0x148,0xbb*1;0,0x26d7*1;0x158,0x57*1
+6a8f:0422	fight_itemNameOfs	135	135	0	0	
+6a8f:04a9	fight_isAre	23	23	0	0	
+6a8f:04c0	fight_unitStatusText	237	237	5	4	near*2;0x158,0x4d*1;0x170,0x7a*1;0xf8,0x5c*1
+6a8f:05ad	fight_debugDumpGrids	146	146	0	0	
+6a8f:063f	fight_settleAgentCombat	304	304	4	3	near*2;0x148,0x34*1;0x1b0,0x2a*1
+6a8f:076f	fight_flagAgents	152	152	4	4	near*1;0x140,0x48*1;0x140,0x2f*1;0x158,0x70*1
+6a8f:0807	fight_paralyzeNearbyAgents	187	187	3	3	0x190,0x57*1;0x1c0,0x3e*1;near*1
+6a8f:08c2	fight_placeTargetOf	387	387	1	1	0,0x94f*1
+6a8f:0a45	fight_compute6	98	98	1	1	0x148,0x4d*1
+6a8f:0aa7	fight_rollStatDice	99	99	4	2	0x190,0x57*3;0x148,0x4d*1
+6a8f:0b0a	fight_compute8	47	47	1	1	0x148,0x4d*1
+6a8f:0b39	fight_turnUndeadNotice	1160	1160	27	9	near*5;0x148,0x2f*4;0x160,0x25*4;0x170,0x7a*4
+6a8f:0fc1	fight_buildingNotice	201	201	3	3	0x138,0x39*1;0x170,0x7a*1;0xf8,0x3e*1
 6a8f:108a	dbgPromoteEnemy	328	328	3	3	0x170,0x7a*1;0xf8,0x3e*1;near*1
-6a8f:11d2	ovc41_teardownGame	846	846	30	18	0,0x2747*12;near*2;0xf0,0x39*1;0x140,0x2a*1
-6a8f:1520	ovc41_enterLeaderView	128	128	10	9	near*2;0x118,0x4d*1;0xf8,0x48*1;0x160,0x93*1
-6a8f:15a0	ovc41_scrollBackdrop	237	663	21	6	0xf0,0x5c*8;0x158,0x20*8;0,0x2747*2;0x118,0x2a*1
-6a8f:1847	ovc41_cannotSeeTerrainNotice	127	127	8	7	0x140,0x2a*2;0x1c8,0x39*1;0xf0,0x2f*1;0xf8,0x3e*1
-6a8f:18c6	ovc41_closeMenu	214	214	4	4	0xf0,0x25*1;near*1;0xf0,0x5c*1;0xf0,0x61*1
+6a8f:11d2	fight_teardownGame	846	846	30	18	0,0x2747*12;near*2;0xf0,0x39*1;0x140,0x2a*1
+6a8f:1520	fight_enterLeaderView	128	128	10	9	near*2;0x118,0x4d*1;0xf8,0x48*1;0x160,0x93*1
+6a8f:15a0	fight_scrollBackdrop	237	663	21	6	0xf0,0x5c*8;0x158,0x20*8;0,0x2747*2;0x118,0x2a*1
+6a8f:1847	fight_cannotSeeTerrainNotice	127	127	8	7	0x140,0x2a*2;0x1c8,0x39*1;0xf0,0x2f*1;0xf8,0x3e*1
+6a8f:18c6	fight_closeMenu	214	214	4	4	0xf0,0x25*1;near*1;0xf0,0x5c*1;0xf0,0x61*1
 6a8f:199c	uiMainMenu	176	176	8	5	0x118,0x2a*4;0xf0,0x39*1;0x140,0x2a*1;0x168,0x20*1
-6a8f:1a4c	ovc41_initIndexPerms	85	85	4	1	0,0x261e*4
-6a8f:1aa1	ovc41_removeIndexPerm	319	319	0	0	
-6a8f:1be0	ovc41_redrawMenuRow	148	148	4	4	0x128,0x20*1;0xf0,0x43*1;0xf0,0x48*1;0x128,0x25*1
-6a8f:1c74	ovc41_textParalyzed	1040	1040	45	12	0x140,0x48*7;0x140,0x2f*7;0x148,0x2f*5;near*4
-6a8f:2084	ovc41_textOnlyPlaceSingle	438	575	15	9	0x190,0x57*5;near*2;0x148,0x2f*2;0,0x94f*1
-6a8f:22cb	ovc41_specialAttack	1714	1714	69	15	0x148,0x2f*15;0x160,0x25*9;0x170,0x7a*9;0xf8,0x39*9
-6a8f:297d	ovc41_resolveSpecialAttack	35	35	2	2	near*1;0x148,0x9d*1
-6a8f:29a0	ovc41_settleAgents	74	74	1	1	near*1
-6a8f:29ea	ovc41_growthForLevel	137	137	1	1	0,0x94f*1
-6d7a:0000	ovc42_textProvidesMoreHousing	155	155	4	4	0xe0,0x61*1;0xf0,0x7a*1;0x128,0x3e*1;0x158,0x34*1
-6d7a:009b	ovc42_waitForInput	245	245	6	5	0xf0,0x34*2;0x128,0x25*1;0xf0,0x3e*1;0x158,0x34*1
-6d7a:0190	ovc42_endDemo	283	283	12	10	0x228,0x2f*2;0x118,0x2a*2;near*1;0xf8,0x4d*1
-6d7a:02ab	ovc42_clearDemoEntities	147	147	0	0	
-6d7a:033e	ovc42_showAgentStats	436	436	6	5	0,0x2666*2;0xf0,0x39*1;0,0x261e*1;0x118,0x34*1
-6d7a:04f2	ovc42_populateArea	337	337	10	5	0x170,0x5c*4;0,0x94f*2;0x1a8,0x43*2;0x138,0x2a*1
-6d7a:0643	ovc42_stampFootprints	243	243	1	1	0x138,0x2a*1
-6d7a:0736	ovc42_copy1	89	89	1	1	0,0x26d7*1
-6d7a:078f	ovc42_drawTextRow	193	193	4	4	0,0x94f*1;0x118,0x2f*1;0x170,0x20*1;0xf8,0x57*1
-6d7a:0850	ovc42_drawCaption	143	143	2	2	0x170,0x20*1;0xf8,0x57*1
+6a8f:1a4c	fight_initIndexPerms	85	85	4	1	0,0x261e*4
+6a8f:1aa1	fight_removeIndexPerm	319	319	0	0	
+6a8f:1be0	fight_redrawMenuRow	148	148	4	4	0x128,0x20*1;0xf0,0x43*1;0xf0,0x48*1;0x128,0x25*1
+6a8f:1c74	fight_textParalyzed	1040	1040	45	12	0x140,0x48*7;0x140,0x2f*7;0x148,0x2f*5;near*4
+6a8f:2084	fight_textOnlyPlaceSingle	438	575	15	9	0x190,0x57*5;near*2;0x148,0x2f*2;0,0x94f*1
+6a8f:22cb	fight_specialAttack	1714	1714	69	15	0x148,0x2f*15;0x160,0x25*9;0x170,0x7a*9;0xf8,0x39*9
+6a8f:297d	fight_resolveSpecialAttack	35	35	2	2	near*1;0x148,0x9d*1
+6a8f:29a0	fight_settleAgents	74	74	1	1	near*1
+6a8f:29ea	fight_growthForLevel	137	137	1	1	0,0x94f*1
+6d7a:0000	demo_textProvidesMoreHousing	155	155	4	4	0xe0,0x61*1;0xf0,0x7a*1;0x128,0x3e*1;0x158,0x34*1
+6d7a:009b	demo_waitForInput	245	245	6	5	0xf0,0x34*2;0x128,0x25*1;0xf0,0x3e*1;0x158,0x34*1
+6d7a:0190	demo_endDemo	283	283	12	10	0x228,0x2f*2;0x118,0x2a*2;near*1;0xf8,0x4d*1
+6d7a:02ab	demo_clearDemoEntities	147	147	0	0	
+6d7a:033e	demo_showAgentStats	436	436	6	5	0,0x2666*2;0xf0,0x39*1;0,0x261e*1;0x118,0x34*1
+6d7a:04f2	demo_populateArea	337	337	10	5	0x170,0x5c*4;0,0x94f*2;0x1a8,0x43*2;0x138,0x2a*1
+6d7a:0643	demo_stampFootprints	243	243	1	1	0x138,0x2a*1
+6d7a:0736	demo_copy1	89	89	1	1	0,0x26d7*1
+6d7a:078f	demo_drawTextRow	193	193	4	4	0,0x94f*1;0x118,0x2f*1;0x170,0x20*1;0xf8,0x57*1
+6d7a:0850	demo_drawCaption	143	143	2	2	0x170,0x20*1;0xf8,0x57*1
 6d7a:08df	run_demo	5702	5702	254	29	near*84;0x128,0x20*21;0x160,0x20*20;0x128,0x25*19
-6d7a:1f25	ovc42_placeDemoAgents	324	324	4	1	0x148,0x20*4
-6fbe:0000	ovc43_walkSheetChain	120	302	9	9	0xe0,0x70*1;0xe0,0x7a*1;0,0x26d7*1;0xe0,0x11a*1
-6fbe:013a	ovc43_readSheetBlock	111	111	4	3	0x170,0x39*2;0x108,0x20*1;near*1
-6fbe:01a9	ovc43_playFliFrames	377	377	11	10	near*2;0x170,0x39*1;0x108,0x20*1;0x170,0x43*1
-6fbe:0322	ovc43_playArchiveFli	61	61	2	2	0x170,0x3e*1;near*1
-6fbe:035f	ovc43_playFli	75	75	3	3	0x170,0x2a*1;near*1;0x170,0x2f*1
+6d7a:1f25	demo_placeDemoAgents	324	324	4	1	0x148,0x20*4
+6fbe:0000	fli_walkSheetChain	120	302	9	9	0xe0,0x70*1;0xe0,0x7a*1;0,0x26d7*1;0xe0,0x11a*1
+6fbe:013a	fli_readSheetBlock	111	111	4	3	0x170,0x39*2;0x108,0x20*1;near*1
+6fbe:01a9	fli_playFliFrames	377	377	11	10	near*2;0x170,0x39*1;0x108,0x20*1;0x170,0x43*1
+6fbe:0322	fli_playArchiveFli	61	61	2	2	0x170,0x3e*1;near*1
+6fbe:035f	fli_playFli	75	75	3	3	0x170,0x2a*1;near*1;0x170,0x2f*1
 6ffe:0000	stshAllocStub	155	155	2	2	0x108,0x20*1;0xe0,0x25*1
 6ffe:009b	stshTR_S_stubify0	298	298	9	1	near*9
 6ffe:01c5	stshStubifyBld	306	306	10	1	near*10
 6ffe:02f7	init_assets	28741	8188	253	20	0x188,0x25*91;0x118,0x25*78;near*26;0x188,0x66*14
 6ffe:733c	stshInitPtrs	521	521	21	3	0,0xad4*10;0xe0,0x25*6;0,0x938*5
-77eb:0121	ovc45_getUnitType	88	88	0	0	
-77eb:0179	ovc45_getUnitIndex	66	66	0	0	
-77eb:01bb	ovc45_findLowestSlot	262	262	1	1	0x1a8,0x43*1
-77eb:02c1	ovc45_findEntityAt	535	535	2	1	0x1a8,0x43*2
-77eb:04d8	ovc45_textChoosePartyBuild	427	427	5	5	0x1a8,0x43*1;near*1;0x198,0x3e*1;0x170,0x4d*1
-77eb:0683	ovc45_cellFlagged	133	133	1	1	near*1
-77eb:0708	ovc45_cellFullyFlagged	58	58	0	0	
-77eb:0742	ovc45_cellBelowBlocked	54	54	0	0	
-77eb:0778	ovc45_compute1	396	396	18	1	near*18
-77eb:0904	ovc45_scaleTenth	114	114	2	2	0,0x938*1;0,0x9c4*1
-77eb:0976	ovc45_rankPercent	75	75	0	0	
-77eb:09c1	ovc45_compute3	65	65	1	1	near*1
-77eb:0a02	ovc45_payFromGold	232	232	1	1	near*1
-77eb:0aea	ovc45_compute4	215	215	6	3	near*4;0x138,0x2a*1;0x1a0,0x39*1
-77eb:0bc1	ovc45_compute5	117	117	1	1	0x190,0x34*1
-77eb:0c36	ovc45_textArena2	299	299	0	0	
-77eb:0d61	ovc45_buildPlacementMessage	1752	2375	58	19	near*17;0,0x2cc2*10;0x170,0x7a*9;0x160,0x25*2
-77eb:16b2	ovc45_randomForClass	162	162	3	1	0x170,0x5c*3
-77eb:1754	ovc45_textDone	1102	1102	26	11	0x1a0,0x2a*5;0x140,0x20*4;0xf8,0x3e*4;near*3
-77eb:1ba2	ovc45_compute6	17	17	0	0	
-77eb:1bb3	ovc45_textDone2	1333	1333	20	14	near*3;0x170,0x4d*2;0x140,0x20*2;0xf8,0x3e*2
-77eb:20e8	ovc45_unitTypeBelow	114	114	1	1	near*1
-77eb:215a	ovc45_cellFlagState	121	121	0	0	
-77eb:21d3	ovc45_compute7	30	30	0	0	
-77eb:21f1	ovc45_showLandInfo	53	53	2	2	0x18,0xb*1;0x260,0x20*1
-77eb:2226	ovc45_compute8	49	49	0	0	
-77eb:2257	ovc45_costOrIncomeLabel	23	23	0	0	
-77eb:226e	ovc45_compute9	220	220	3	1	0xf8,0x34*3
-77eb:234a	ovc45_cellGeometryOk	285	285	0	0	
+77eb:0121	land_getUnitType	88	88	0	0	
+77eb:0179	land_getUnitIndex	66	66	0	0	
+77eb:01bb	land_findLowestSlot	262	262	1	1	0x1a8,0x43*1
+77eb:02c1	land_findEntityAt	535	535	2	1	0x1a8,0x43*2
+77eb:04d8	land_textChoosePartyBuild	427	427	5	5	0x1a8,0x43*1;near*1;0x198,0x3e*1;0x170,0x4d*1
+77eb:0683	land_cellFlagged	133	133	1	1	near*1
+77eb:0708	land_cellFullyFlagged	58	58	0	0	
+77eb:0742	land_cellBelowBlocked	54	54	0	0	
+77eb:0778	land_compute1	396	396	18	1	near*18
+77eb:0904	land_scaleTenth	114	114	2	2	0,0x938*1;0,0x9c4*1
+77eb:0976	land_rankPercent	75	75	0	0	
+77eb:09c1	land_compute3	65	65	1	1	near*1
+77eb:0a02	land_payFromGold	232	232	1	1	near*1
+77eb:0aea	land_compute4	215	215	6	3	near*4;0x138,0x2a*1;0x1a0,0x39*1
+77eb:0bc1	land_compute5	117	117	1	1	0x190,0x34*1
+77eb:0c36	land_textArena2	299	299	0	0	
+77eb:0d61	land_buildPlacementMessage	1752	2375	58	19	near*17;0,0x2cc2*10;0x170,0x7a*9;0x160,0x25*2
+77eb:16b2	land_randomForClass	162	162	3	1	0x170,0x5c*3
+77eb:1754	land_textDone	1102	1102	26	11	0x1a0,0x2a*5;0x140,0x20*4;0xf8,0x3e*4;near*3
+77eb:1ba2	land_compute6	17	17	0	0	
+77eb:1bb3	land_textDone2	1333	1333	20	14	near*3;0x170,0x4d*2;0x140,0x20*2;0xf8,0x3e*2
+77eb:20e8	land_unitTypeBelow	114	114	1	1	near*1
+77eb:215a	land_cellFlagState	121	121	0	0	
+77eb:21d3	land_compute7	30	30	0	0	
+77eb:21f1	land_showLandInfo	53	53	2	2	0x18,0xb*1;0x260,0x20*1
+77eb:2226	land_compute8	49	49	0	0	
+77eb:2257	land_costOrIncomeLabel	23	23	0	0	
+77eb:226e	land_compute9	220	220	3	1	0xf8,0x34*3
+77eb:234a	land_cellGeometryOk	285	285	0	0	
 7a57:0000	init_assets1	15626	8188	212	8	0x118,0x25*75;0x188,0x25*75;0x248,0x20*18;0x188,0x5c*17
 7e7c:0000	constrct_spawnUnits	75	75	2	2	0x198,0x39*1;0x138,0x39*1
 7e7c:004b	land_info	2805	2805	52	25	0,0x2d31*8;0x170,0x4d*7;0x160,0x25*6;0x250,0x39*5
@@ -1462,15 +1462,15 @@ address	name	tsv_size	real_size	call_sites	distinct	targets
 81b9:0086	init_assets2	15870	8192	247	11	0x188,0x25*68;0x118,0x25*48;0x248,0x20*47;0x188,0x66*22
 81b9:3e84	grabBldLbm2	1389	1389	40	4	0x118,0x25*18;0x188,0x25*18;0x188,0x5c*2;0x188,0x66*2
 81b9:43f1	stshAllocBldStubs2	604	604	18	1	0x248,0x20*18
-8699:0000	ovc49_agentAtCell	878	878	1	1	0x148,0x7a*1
-8699:036e	ovc49_agentAtCell2	878	878	1	1	0x148,0x7a*1
-8699:06dc	ovc49_findFreeCell	365	365	1	1	0x108,0x20*1
-8699:0849	ovc49_compute1	43	43	0	0	
-8699:0874	ovc49_textLongerParalyzed	3741	3741	75	20	0x170,0x5c*24;near*8;0x148,0x75*5;0x1c0,0x39*4
-8699:1711	ovc49_agentIsActive	66	66	0	0	
-8699:1753	ovc49_fillGridCells	369	369	5	1	0,0x2666*5
-8699:18c4	ovc49_body1	150	1329	3	3	0x148,0x39*1;0x170,0x5c*1;0x148,0x34*1
-8699:1e09	ovc49_drawAgents	8643	8190	96	32	near*15;0,0x2747*8;0x170,0x5c*8;0x118,0x34*7
-8adb:0000	ovc50_blitWrappedText	131	131	2	2	0xf8,0x2f*1;0,0x2d9b*1
-8adb:0083	ovc50_loadTextGfx	110	110	2	2	0x170,0x20*1;near*1
-8adb:00f1	ovc50_runTextUi	111	111	4	4	0,0x94f*1;0x190,0x48*1;near*1;0x1c8,0x20*1
+8699:0000	agentai_agentAtCell	878	878	1	1	0x148,0x7a*1
+8699:036e	agentai_agentAtCell2	878	878	1	1	0x148,0x7a*1
+8699:06dc	agentai_findFreeCell	365	365	1	1	0x108,0x20*1
+8699:0849	agentai_compute1	43	43	0	0	
+8699:0874	agentai_textLongerParalyzed	3741	3741	75	20	0x170,0x5c*24;near*8;0x148,0x75*5;0x1c0,0x39*4
+8699:1711	agentai_agentIsActive	66	66	0	0	
+8699:1753	agentai_fillGridCells	369	369	5	1	0,0x2666*5
+8699:18c4	agentai_body1	150	1329	3	3	0x148,0x39*1;0x170,0x5c*1;0x148,0x34*1
+8699:1e09	agentai_drawAgents	8643	8190	96	32	near*15;0,0x2747*8;0x170,0x5c*8;0x118,0x34*7
+8adb:0000	textui_blitWrappedText	131	131	2	2	0xf8,0x2f*1;0,0x2d9b*1
+8adb:0083	textui_loadTextGfx	110	110	2	2	0x170,0x20*1;near*1
+8adb:00f1	textui_runTextUi	111	111	4	4	0,0x94f*1;0x190,0x48*1;near*1;0x1c8,0x20*1

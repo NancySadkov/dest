@@ -1,4 +1,4 @@
-void __cdecl16far ovc38_usesStshAlloc(void)
+void __cdecl16far scores_usesStshAlloc(void)
 
 {
   far_t entries;
@@ -23,7 +23,7 @@ void __cdecl16far ovc38_usesStshAlloc(void)
     entries.seg = in_DX;
     entries.ofs = (uint16_t)pvStack_8;
     uStack_6 = in_DX;
-    ovc38_loadHighScores(entries);
+    scores_loadHighScores(entries);
     if (*(int *)((int)pvStack_8 + 0x14) != 0 || *(int *)((int)pvStack_8 + 0x16) != 0) {
       handle.seg = *(uint16_t *)((int)pvStack_8 + 0x16);
       handle.ofs = *(uint16_t *)((int)pvStack_8 + 0x14);
@@ -37,7 +37,7 @@ void __cdecl16far ovc38_usesStshAlloc(void)
     _sprintf((char *)CONCAT22(unaff_SS,&msg),"%c%s%s@%d");
     iVar5 = 5;
     while ((0 < iVar5 &&
-           (iVar1 = ovc38_scan1((char *)CONCAT22(unaff_SS,&msg),
+           (iVar1 = scores_scan1((char *)CONCAT22(unaff_SS,&msg),
                                 (char *)CONCAT22(*(uint16_t *)((int)pvStack_8 + iVar5 * 4 + -2),
                                                  (char *)*(uint16_t *)
                                                           ((int)pvStack_8 + iVar5 * 4 + -4))),
@@ -57,10 +57,10 @@ void __cdecl16far ovc38_usesStshAlloc(void)
     strcpy((char *)CONCAT22(puVar6[1],(char *)*puVar6),(char *)CONCAT22(unaff_SS,&msg));
     entries_00.seg = uStack_6;
     entries_00.ofs = (uint16_t)pvStack_8;
-    ovc38_saveHighScores(entries_00);
+    scores_saveHighScores(entries_00);
     handle_00.seg = uStack_6;
     handle_00.ofs = (uint16_t)pvStack_8;
-    ovc38_usesStshFree(handle_00);
+    scores_usesStshFree(handle_00);
     GHighScoreSaved = '\x01';
   }
   return;

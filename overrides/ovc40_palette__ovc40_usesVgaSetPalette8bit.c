@@ -1,4 +1,4 @@
-void __cdecl16far ovc40_usesVgaSetPalette8bit(far_t palette,...)
+void __cdecl16far palette_usesVgaSetPalette8bit(far_t palette,...)
 
 {
   int iVar1;

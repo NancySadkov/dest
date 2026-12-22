@@ -1,4 +1,4 @@
-ovc15_usesLDIV_at_(uint16_t x,uint16_t y,uint16_t destX,uint16_t destY,byte gindex,uint8_t animFrame
+sprite_usesLDIV_at_(uint16_t x,uint16_t y,uint16_t destX,uint16_t destY,byte gindex,uint8_t animFrame
                   ,byte partyIndex,...)
 
 {
@@ -17,14 +17,14 @@ ovc15_usesLDIV_at_(uint16_t x,uint16_t y,uint16_t destX,uint16_t destY,byte gind
     mapDirty = 1;
     if (PlayerIndex < 2) {
       if (0x21b < EntityCount) {
-        uVar5 = ovc15_usesRandBelow2();
-        ovc15_removeEntity(uVar5);
+        uVar5 = sprite_usesRandBelow2();
+        sprite_removeEntity(uVar5);
         EntityCount = EntityCount - 1;
       }
     }
     else if (599 < EntityCount) {
-      uVar5 = ovc15_usesRandBelow2();
-      ovc15_removeEntity(uVar5);
+      uVar5 = sprite_usesRandBelow2();
+      sprite_removeEntity(uVar5);
       EntityCount = EntityCount - 1;
     }
     _fsetmem((entity_t *)CONCAT22((int)((ulong)Entities >> 0x10),Entities + EntityCount),0x37,0);
@@ -71,7 +71,7 @@ ovc15_usesLDIV_at_(uint16_t x,uint16_t y,uint16_t destX,uint16_t destY,byte gind
       *(undefined1 *)&((entity_t *)Entities)[EntityCount].base.flags32 = (undefined1)iStack_6;
     }
     if (*(char *)((int)(char **)GMenuStrings + (uint)gindex * 0x95 + 0x1f) == '\0') {
-      uVar5 = ovc15_usesAlignUp4(destX,destY);
+      uVar5 = sprite_usesAlignUp4(destX,destY);
       if ((uVar5 & 0xff) == 0) {
         *(undefined1 *)((int)&((entity_t *)Entities)[EntityCount].base.flags32 + 1) = 2;
       }
@@ -149,7 +149,7 @@ ovc15_usesLDIV_at_(uint16_t x,uint16_t y,uint16_t destX,uint16_t destY,byte gind
       if (((GfxRndSeed - 2U <= ((peVar7 + uVar5)->base).x) &&
           (((peVar7 + uVar5)->base).x <= GfxRndSeed + 1U)) && (peVar7[uVar5].base.y == GfxRndSeed2))
       {
-        ovc15_textArena(uVar5);
+        sprite_textArena(uVar5);
       }
     }
     peVar7 = Entities + uVar5;

@@ -1,5 +1,5 @@
 /* 619c:004e */
-void __cdecl16far ovc30_nextWave(byte flags)
+void __cdecl16far waves_nextWave(byte flags)
 
 {
   typedef char far *stsprintf_far_t(char *buf,char far *fmt,int v);
@@ -15,29 +15,29 @@ void __cdecl16far ovc30_nextWave(byte flags)
                 (byte)ovr_randBelow((byte)lowIntelEnemies[Difficulty] + 1);
       while (pending != '\0') {
         pending = pending - 1;
-        ovc30_textDivideError((byte)ovc30_usesRandBelow(0),1,1,0x19);
+        waves_textDivideError((byte)waves_usesRandBelow(0),1,1,0x19);
       }
       pending = enemyBaseMed[Difficulty] +
                 (byte)ovr_randBelow((byte)lowIntelEnemies[Difficulty] + 1);
       while (pending != '\0') {
         pending = pending - 1;
-        ovc30_textDivideError((byte)ovc30_usesRandBelow(1),1,1,0x19);
+        waves_textDivideError((byte)waves_usesRandBelow(1),1,1,0x19);
       }
       pending = enemyBaseHigh[Difficulty] +
                 (byte)ovr_randBelow((byte)highIntelEnemies[Difficulty] + 1);
       while (pending != '\0') {
         pending = pending - 1;
-        ovc30_textDivideError((byte)ovc30_usesRandBelow(2),1,1,0);
+        waves_textDivideError((byte)waves_usesRandBelow(2),1,1,0);
       }
     }
     else {
       pending = enemyBaseWave[Difficulty];
       while (pending != '\0') {
         pending = pending - 1;
-        ovc30_textDivideError((byte)ovc30_usesRandBelow(3),1,1,0);
+        waves_textDivideError((byte)waves_usesRandBelow(3),1,1,0);
       }
       if (1 < Difficulty) {
-        ovc30_textDivideError((byte)ovc30_usesRandBelow(4),1,1,0);
+        waves_textDivideError((byte)waves_usesRandBelow(4),1,1,0);
       }
       if ((flags & 1) != 0) {
         ovr_uiNotify((char far *)s_all_enemies_destroyed,0xa000);

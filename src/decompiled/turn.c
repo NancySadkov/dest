@@ -268,7 +268,7 @@ void attact_refreshAgentState(void)
   int16_t i;
 
   if (AgntFlag1) {
-    if (ovc15_cellWindowFlagged()) {
+    if (sprite_cellWindowFlagged()) {
       for (i = 0; i < AgntCount; i++) {
         Agnts[i].entity->hp = Agnts[i].strength;
       }
@@ -395,7 +395,7 @@ void attact_updateSquareCount(uint16_t x, uint16_t y, uint8_t party, uint8_t far
         if (dirtyRows != NULL) {
           dirtyRows[slot] = 1;
         } else {
-          ovc41_redrawMenuRow(slot);
+          fight_redrawMenuRow(slot);
         }
       }
     }
@@ -458,7 +458,7 @@ void attact_reportEngagements(void)
   }
   sawPlayer = 0;
   sawEnemy = 0;
-  soundOn = ovc15_cellWindowFlagged();
+  soundOn = sprite_cellWindowFlagged();
   for (i = 0; i < EntityCount; i++) {
     x = alignUp4(Entities[i].x);
     y = Entities[i].y;
@@ -581,8 +581,8 @@ void attact_advanceWorld(void)
       }
     } else {
       /* head straight for the destination, x or y first at random */
-      stepX = ovc07_signum(e->destX - e->x);
-      stepY = ovc07_signum(e->destY - e->y);
+      stepX = shapes_signum(e->destX - e->x);
+      stepY = shapes_signum(e->destY - e->y);
       if (stepX != 0 && randBelow(2) &&
           !attact_isBlockedDir(startX, startY, 2 - stepX, side, mapOnly)) {
         e->x += stepX;
@@ -595,7 +595,7 @@ void attact_advanceWorld(void)
                  !attact_isBlockedDir(startX, startY, 2 - stepX, side, mapOnly)) {
         e->x += stepX;
         e->target = 2 - stepX;
-      } else if (ovc26_planPath(i)) {
+      } else if (path_planPath(i)) {
         /* a path was planned: take its first step */
         e->target = ENT_PATH_STEP(e, e->pathPos);
         if (!attact_isBlocked(startX, startY, e->target, side)) {
@@ -603,7 +603,7 @@ void attact_advanceWorld(void)
           e->y += DirStepY[e->target];
           e->pathPos++;
         }
-      } else if (!ovc26_buildPathStep(i, &moved, dirtyRows) &&
+      } else if (!path_buildPathStep(i, &moved, dirtyRows) &&
                  AgntGs[e->gindex].ai == SIDE_PLAYER) {
         attact_initEntity(i, e->targetX, e->targetY, dirtyRows);
       }
@@ -642,11 +642,11 @@ void attact_advanceWorld(void)
     }
     if (!wasHere) {
       /* entered the cursor square: deploy its agents */
-      ovc15_clearVisited();
+      sprite_clearVisited();
       n = (e->troops + 15) / 16;
       dir = (e->target & 1) ? e->target - 2 : 0;
       while (n--) {
-        ovc15_addEntityAgent(i, dir, 0);
+        sprite_addEntityAgent(i, dir, 0);
       }
     } else if (!isHere) {
       /* left the cursor square: recall its agents */
@@ -657,7 +657,7 @@ void attact_advanceWorld(void)
     } else if (wasHere && isHere) {
       for (n = attact_spareUnitSlots(i); n != 0; n--) {
         dir = (e->target & 1) ? e->target - 2 : 0;
-        if (!ovc15_addEntityAgent(i, dir, 0)) {
+        if (!sprite_addEntityAgent(i, dir, 0)) {
           break;
         }
       }
@@ -677,7 +677,7 @@ void attact_advanceWorld(void)
   if (DebugVerbose) {
     printf("%d %d %d  \r", GGameState, debugEmptyCellCount, debugStaleTickCount);
   }
-  ovc24_runBattles(&moved);
+  battle_runBattles(&moved);
   GGameState = 0x1f;
   if (moved) {
     constr_redrawBattleView();
@@ -687,7 +687,7 @@ void attact_advanceWorld(void)
   GGameState = 0x1d;
   for (s = 0; s <= 4; s++) {
     if (dirtyRows[s]) {
-      ovc41_redrawMenuRow(s);
+      fight_redrawMenuRow(s);
     }
   }
   GGameState = 0x1e;
@@ -695,7 +695,7 @@ void attact_advanceWorld(void)
   if (DebugVerbose) {
     printf("%d %d %d  \r", GGameState, debugEmptyCellCount, debugStaleTickCount);
   }
-  ovc24_checkStrongholds();
+  battle_checkStrongholds();
   GGameState = 0xe;
   mapDirty = 1;
 }
@@ -742,7 +742,7 @@ void attact_updateAttractEntry(int16_t slot, int16_t force)
   drawTextAt(stsprintf(msg, "Attracting %d of a possible %d %s%s to this location.", count,
                        callResultTemp,
                        GUnitDescriptions[CLASS_NOUN + kind],
-                       ovc41_pluralSuffix(count)), 0xa000);
+                       fight_pluralSuffix(count)), 0xa000);
 }
 
 
@@ -1055,7 +1055,7 @@ void attact_startTurn(void)
     if (DebugVerbose) {
       printf("%d \r", GGameState);
     }
-    ovc25_runLeaderAi();
+    intel_runLeaderAi();
   }
   if (++seasonTimer >= 15) {
     seasonTimer = 0;
@@ -1063,7 +1063,7 @@ void attact_startTurn(void)
     if (DebugVerbose) {
       printf("%d \r", GGameState);
     }
-    ovc22_spawnForLeaders();
+    party_spawnForLeaders();
     season_maybePromote();
     unit_markVisibility();
     updSeason();
@@ -1103,7 +1103,7 @@ void attact_markCursorEntities(void)
     }
     for (n = attact_spareUnitSlots(i); n != 0; n--) {
       dir = (Entities[i].target & 1) ? Entities[i].target - 2 : 0;
-      if (!ovc15_addEntityAgent(i, dir, 0)) {
+      if (!sprite_addEntityAgent(i, dir, 0)) {
         break;
       }
     }
@@ -1177,7 +1177,7 @@ void attact_drawTimeOfDay(void)
   }
   hour = hour * 12 / 15;
   blitLoadRleGfx(FAR_PTR_AT(timeOfDayGfx[hour]), MK_FP(0xa000, 0xc510));
-  ovc13_blitAnimFrame();
+  minimap_blitAnimFrame();
 }
 
 

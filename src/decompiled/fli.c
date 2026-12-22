@@ -176,7 +176,7 @@ unsigned char fli_play(int16_t fd, unsigned char far *palette, unsigned char del
 
 /* Play the FLI stored in STRONG.DAT at the offset of stash record `rec`; returns fli_play's
    result (run_demo tests it). */
-unsigned char ovc43_playArchiveFli(cte_t far *rec, unsigned char far *palette, unsigned char delay)
+unsigned char fli_playArchiveFli(cte_t far *rec, unsigned char far *palette, unsigned char delay)
 {
   stshSeek(StshStrongDatHnd, rec->u.ofs);
   return fli_play(StshStrongDatHnd, palette, delay);
@@ -187,7 +187,7 @@ unsigned char ovc43_playArchiveFli(cte_t far *rec, unsigned char far *palette, u
 
 /* Play stash file `fileId` as an FLI at 4 ticks per frame; FLI_CONFIRMED if it cannot be
    opened. */
-unsigned char ovc43_playFli(int16_t fileId, unsigned char far *palette)
+unsigned char fli_playFli(int16_t fileId, unsigned char far *palette)
 {
   unsigned char result;
   int16_t fd;

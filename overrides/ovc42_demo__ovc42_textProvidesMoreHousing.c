@@ -1,4 +1,4 @@
-char * __cdecl16far ovc42_textProvidesMoreHousing(uint32_t timeoutTicks)
+char * __cdecl16far demo_textProvidesMoreHousing(uint32_t timeoutTicks)
 
 {
   uint16_t uVar1;

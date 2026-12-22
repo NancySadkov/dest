@@ -196,7 +196,7 @@ Coverage is measured three ways:
   `random`; the stronghold, end-of-game and wave routines in `win` and `lose`.
 * `countwrite NAME [OFS]` counts the writes to one byte, stored like the entry counts.  A
   routine called inside its own overlay module has no stub `count` could break on (the arena's
-  kills: `ovc41_applyDamage` -> `ovc41_killAgent`), so `debug` and `drain` count the writes to
+  kills: `fight_applyDamage` -> `fight_killAgent`), so `debug` and `drain` count the writes to
   the fighting units' troop counts instead: one per unit lost or regained.
 * `python scripts/fncover.py build | run | report` measures which C functions the scenarios
   execute.  The emulator has 16 code breakpoints, so the coverage build marks the functions
@@ -345,7 +345,7 @@ the original run as "rebuild" against itself compares CLEAN apart from those amb
   300 turns in step between the two programs (`step`).  A loss by play was looked for the same
   way: neither those 300 turns nor 400 stepped turns of a new game in hostile world 4 (sound
   off) brought any attack on the player's keep; all 16 leaders of that world were alive at the end.  (A computer leader announces an attack
-  only on a nearest enemy with 20 units or more, `ovc25_intelAttackingNotice`: a new game's
+  only on a nearest enemy with 20 units or more, `intel_intelAttackingNotice`: a new game's
   player is too small to draw one, and a large one holds its square.)
   Of the five saves only the fifth has the final wave already in play with enemies left: 17
   keeps, defended by 11 to 62 units each (453 in all), against the player's 100 units.  The

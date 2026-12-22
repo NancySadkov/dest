@@ -13,7 +13,7 @@ Two counting rules matter when reading the output:
     body total is one higher than the number of calls - `structural_deficits.py` subtracts
     it, this script does not;
   * a body call written with the `ovr_` alias is mapped onto the image's plain name, so
-    `ovr_ovc45_rankPercent` and `ovc45_rankPercent` are the same target.
+    `ovr_ovc45_rankPercent` and `land_rankPercent` are the same target.
 
 `AMBIG(...)` means the window appears at that offset in several candidate segments, i.e.
 audit/overlay_segments.csv has not resolved that runtime window yet - it is a gap in the

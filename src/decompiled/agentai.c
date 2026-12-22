@@ -49,7 +49,7 @@
 
 /* Look for an enemy that can be fought in the grid cells within the reach of the agent's
    extents[1].  Stores the enemy's 1-based index in *found and returns it, or 0. */
-char ovc49_findEnemyInReach1(agnt_t far *agnt, unsigned char far *found)
+char agentai_findEnemyInReach1(agnt_t far *agnt, unsigned char far *found)
 {
   unsigned char faction;
   int16_t baseRow;
@@ -130,7 +130,7 @@ char ovc49_findEnemyInReach1(agnt_t far *agnt, unsigned char far *found)
 /* 8699:036e */
 
 /* The same search within the reach of the agent's extents[0]. */
-char ovc49_findEnemyInReach0(agnt_t far *agnt, unsigned char far *found)
+char agentai_findEnemyInReach0(agnt_t far *agnt, unsigned char far *found)
 {
   unsigned char faction;
   int16_t baseRow;
@@ -212,7 +212,7 @@ char ovc49_findEnemyInReach0(agnt_t far *agnt, unsigned char far *found)
 
 /* Are any of the grid cells the agent would cover already taken?  A walker covers two rows,
    a flyer three. */
-char ovc49_isSpotTaken(agnt_t far *agnt)
+char agentai_isSpotTaken(agnt_t far *agnt)
 {
   int16_t colStart;
   int16_t colEnd;
@@ -276,7 +276,7 @@ char ovc49_isSpotTaken(agnt_t far *agnt)
 /* 8699:0849 */
 
 /* Is battle-field column x over water? */
-char ovc49_isOverWater(int16_t x)
+char agentai_isOverWater(int16_t x)
 {
   if (x < 0 || x > ARENA_MAX_X) {
     return 0;
@@ -289,7 +289,7 @@ char ovc49_isOverWater(int16_t x)
 
 /* One AI step for Agnts[index] (`agnt`): wear off paralysis and webs, then choose what the agent
    does next - flee, attack an enemy in reach, use a special ability, regenerate, or wander. */
-void ovc49_thinkAgent(agnt_t far *agnt, unsigned char index)
+void agentai_thinkAgent(agnt_t far *agnt, unsigned char index)
 {
   uint16_t distance;
   unsigned char found;
@@ -307,16 +307,16 @@ void ovc49_thinkAgent(agnt_t far *agnt, unsigned char index)
   if ((agnt->flags & AF_PARALYZED) && !randBelow(12)) {
     agnt->flags &= ~AF_PARALYZED;
     uiNotify(stsprintf(msg, "%s is no longer paralyzed.",
-                       ovc15_copyTextCapitalized(agnt_statusText(agnt, name))),
+                       sprite_copyTextCapitalized(agnt_statusText(agnt, name))),
              GSavedBlitSeg);
-    ovc41_advanceAnimFrame(agnt);
+    fight_advanceAnimFrame(agnt);
     attact_drawAverageBar();
   }
   if ((agnt->flags & AF_WEBBED) &&
       (randBelow(0x40) == 0 || ((agnt->gdata->flags3 & 0x2000) && randBelow(0x20) == 0))) {
     agnt->flags &= ~AF_WEBBED;
     uiNotify(stsprintf(msg, "%s breaks free of the web.",
-                       ovc15_copyTextCapitalized(agnt_statusText(agnt, name))),
+                       sprite_copyTextCapitalized(agnt_statusText(agnt, name))),
              GSavedBlitSeg);
     agnt->state = 0;
     agnt_startHeldOrSleeping(agnt);
@@ -330,7 +330,7 @@ void ovc49_thinkAgent(agnt_t far *agnt, unsigned char index)
   }
 
   /* still arriving: march up onto the field */
-  if (agnt->dirY >= 0 && agnt->y > FIELD_TOP_Y && ovc49_isFleeing(agnt) == 0) {
+  if (agnt->dirY >= 0 && agnt->y > FIELD_TOP_Y && agentai_isFleeing(agnt) == 0) {
     agnt->dirY = -1;
     if (!agnt->dirX) {
       agnt->dirX = randBelow(3) - 1;
@@ -338,7 +338,7 @@ void ovc49_thinkAgent(agnt_t far *agnt, unsigned char index)
     return;
   }
 
-  if (ovc49_isFleeing(agnt)) {
+  if (agentai_isFleeing(agnt)) {
     if (agnt->moveState == 2) {
       return;
     }
@@ -361,14 +361,14 @@ void ovc49_thinkAgent(agnt_t far *agnt, unsigned char index)
   if (agnt->animVariant != 0 && agnt_canAct(agnt)) {
     /* a flyer */
     if ((agnt->gdata->flags & 0x400) && agnt->y <= FIELD_TOP_Y &&
-        ovc49_findEnemyInReach1(agnt, &found) && Agnts[found - 1].y <= FIELD_TOP_Y &&
-        ovc27_rollSpecialAction(agnt, found - 1)) {
+        agentai_findEnemyInReach1(agnt, &found) && Agnts[found - 1].y <= FIELD_TOP_Y &&
+        spells_rollSpecialAction(agnt, found - 1)) {
       agnt->action = ACT_ATTACK;
       agnt->actionFrame = 0;
       agnt->target = found - 1;
       agnt->attack = 1;
-    } else if (agnt->y <= FIELD_TOP_Y && ovc27_leaderStatCheck(agnt, 3) &&
-               ovc49_findEnemyInReach0(agnt, &found) && Agnts[found - 1].y <= FIELD_TOP_Y) {
+    } else if (agnt->y <= FIELD_TOP_Y && spells_leaderStatCheck(agnt, 3) &&
+               agentai_findEnemyInReach0(agnt, &found) && Agnts[found - 1].y <= FIELD_TOP_Y) {
       agnt->action = ACT_ATTACK;
       agnt->actionFrame = 0;
       agnt->target = found - 1;
@@ -404,28 +404,28 @@ void ovc49_thinkAgent(agnt_t far *agnt, unsigned char index)
     return;
   }
   /* a walker */
-  if ((agnt->gdata->flags & 1) && ovc27_leaderStatCheck(agnt, 2) &&
+  if ((agnt->gdata->flags & 1) && spells_leaderStatCheck(agnt, 2) &&
       agnt_acquireTarget(agnt, &found)) {
     agnt->action = ACT_SPECIAL;
     agnt->actionFrame = 0;
     agnt->target = found - 1;
     agnt->attack = 6;
   } else if ((agnt->gdata->flags & 1) && agnt->entity->level >= 2 &&
-             ovc27_leaderStatCheck(agnt, 2) && agnt_findPlacementCell(agnt, &found, index)) {
+             spells_leaderStatCheck(agnt, 2) && agnt_findPlacementCell(agnt, &found, index)) {
     agnt->action = ACT_SPECIAL;
     agnt->actionFrame = 0;
     agnt->target = found - 1;
     agnt->flags |= 0x18;
     agnt->attack = 0;
   } else if ((agnt->gdata->flags & 0x400) && agnt->y <= FIELD_TOP_Y &&
-             ovc49_findEnemyInReach1(agnt, &found) && Agnts[found - 1].y <= FIELD_TOP_Y &&
-             ovc27_rollSpecialAction(agnt, found - 1)) {
+             agentai_findEnemyInReach1(agnt, &found) && Agnts[found - 1].y <= FIELD_TOP_Y &&
+             spells_rollSpecialAction(agnt, found - 1)) {
     agnt->action = ACT_ATTACK;
     agnt->actionFrame = 0;
     agnt->target = found - 1;
     agnt->attack = 1;
-  } else if (agnt->y <= FIELD_TOP_Y && ovc27_leaderStatCheck(agnt, 3)) {
-    if (ovc49_findEnemyInReach0(agnt, &found) && Agnts[found - 1].y <= FIELD_TOP_Y) {
+  } else if (agnt->y <= FIELD_TOP_Y && spells_leaderStatCheck(agnt, 3)) {
+    if (agentai_findEnemyInReach0(agnt, &found) && Agnts[found - 1].y <= FIELD_TOP_Y) {
       agnt->action = ACT_ATTACK;
       agnt->actionFrame = 0;
       agnt->target = found - 1;
@@ -458,14 +458,14 @@ void ovc49_thinkAgent(agnt_t far *agnt, unsigned char index)
     agnt->actionFrame = 0;
     play_sfxU(SFX_WOLF, 0, audio_panFromX(&agnt->x));
   } else if (agnt->y <= FIELD_TOP_Y && randBelow(8) == 0 && (agnt->gdata->flags2 & 0x40) &&
-             agnt->action != ACT_SPECIAL5 && ovc49_findEnemyInReach1(agnt, &found) &&
+             agnt->action != ACT_SPECIAL5 && agentai_findEnemyInReach1(agnt, &found) &&
              (Agnts[found - 1].gdata->flags2 & 0x80)) {
     play_sfxU(SFX_FROG, 0, audio_panFromX(&Agnts[index].x));
     agnt->target = found - 1;
     agnt->action = ACT_SPECIAL5;
     agnt->actionFrame = 0;
   } else if (agnt->y <= FIELD_TOP_Y && (agnt->gdata->flags2 & 0x100) &&
-             agnt->action != ACT_SPECIAL6 && ovc49_findEnemyInReach1(agnt, &found) &&
+             agnt->action != ACT_SPECIAL6 && agentai_findEnemyInReach1(agnt, &found) &&
              agnt_isFacedBy(agnt, &Agnts[found - 1]) && !(Agnts[found - 1].flags & AF_STONED) &&
              (Agnts[found - 1].gdata->flags & 4)) {
     play_sfxU(SFX_RATTLER, 0, audio_panFromX(&Agnts[index].x));
@@ -478,7 +478,7 @@ void ovc49_thinkAgent(agnt_t far *agnt, unsigned char index)
     agnt->strength += 3;
     play_sfxU(SFX_PHOENIX, 0, audio_panFromX(&agnt->x));
     uiNotify(stsprintf(msg, "%s regenerates 3 hitpoints to a total of %d hitpoints.",
-                       ovc15_copyTextCapitalized(agnt_statusText(agnt, name)), agnt->strength),
+                       sprite_copyTextCapitalized(agnt_statusText(agnt, name)), agnt->strength),
              GSavedBlitSeg);
   } else if ((!agnt->dirX && !agnt->dirY) || randBelow(8) == 0) {
     /* wander */
@@ -554,7 +554,7 @@ void ovc49_thinkAgent(agnt_t far *agnt, unsigned char index)
 
 /* Is the agent leaving the battle (routed, its entity gone, or a side's agent when both sides
    are on the field)? */
-unsigned char ovc49_isFleeing(agnt_t far *agnt)
+unsigned char agentai_isFleeing(agnt_t far *agnt)
 {
   return agnt->moveState < 2 &&
          ((agnt->flags & AF_TURNED) || agnt->moveState == 1 || (agnt->teamCode == 2 && BothFactions));
@@ -564,7 +564,7 @@ unsigned char ovc49_isFleeing(agnt_t far *agnt)
 /* 8699:1753 */
 
 /* Store `value` (the agent's 1-based index, or 0 to clear) in the grid cells the agent covers. */
-void ovc49_fillGridCells(unsigned char value, agnt_t far *agnt)
+void agentai_fillGridCells(unsigned char value, agnt_t far *agnt)
 {
   spr_t far *sprite;
   anm_t far *anim;
@@ -611,7 +611,7 @@ void ovc49_fillGridCells(unsigned char value, agnt_t far *agnt)
 /* Choose the agent's animation (frameIndex) from its state, action, movement and the slope of
    the ground under it, and keep its action frame counter in the animation's range.  Returns
    the chosen animation. */
-unsigned char ovc49_pickAnimation(agnt_t far *agnt)
+unsigned char agentai_pickAnimation(agnt_t far *agnt)
 {
   unsigned char frame;
   unsigned char facing;
@@ -829,7 +829,7 @@ unsigned char ovc49_pickAnimation(agnt_t far *agnt)
    edges and occupied cells), then draw it with its state effects, fire the event of its
    current action, fly its missile or spell, and finally remove the dead and the departed,
    release the charmed once a side is beaten and drop entities that no longer field anyone. */
-void ovc49_stepAgents(void)
+void agentai_stepAgents(void)
 {
   char side0;               /* a free faction-0 agent is still fighting */
   char side1;               /* ... a faction-1 agent */
@@ -883,11 +883,11 @@ void ovc49_stepAgents(void)
   /* think and move */
   for (i = 0; i < AgntCount; i++) {
     sprite = AGNT_SPRITE(&Agnts[i]);
-    ovc49_fillGridCells(0, &Agnts[i]);
-    ovc49_thinkAgent(&Agnts[i], i);
+    agentai_fillGridCells(0, &Agnts[i]);
+    agentai_thinkAgent(&Agnts[i], i);
     oldX = Agnts[i].x;
     oldY = Agnts[i].y;
-    frame = ovc49_pickAnimation(&Agnts[i]);
+    frame = agentai_pickAnimation(&Agnts[i]);
     anim = sprite->anms[frame];
     gfx = stash_copyPalette((cte_t far *)sprite->frames[frame], Agnts[i].actionFrame);
     if (Agnts[i].dirX > 0) {
@@ -912,7 +912,7 @@ void ovc49_stepAgents(void)
       }
     }
     onLand = Agnts[i].x >= 0 && Agnts[i].x <= ARENA_MAX_X && Agnts[i].y >= 0 &&
-             (Agnts[i].animVariant || !ovc49_isOverWater(Agnts[i].x));
+             (Agnts[i].animVariant || !agentai_isOverWater(Agnts[i].x));
     onField = onLand != 0 && Agnts[i].y <= FIELD_TOP_Y;
     if (Agnts[i].animVariant != 0) {
       screenY = columnScreenY[agnt_clampX(Agnts[i].x)] + Agnts[i].y + FLYER_Y_OFS;
@@ -921,14 +921,14 @@ void ovc49_stepAgents(void)
     }
     Agnts[i].screenY = screenY;
     if (Agnts[i].action == ACT_SPECIAL5 && Agnts[i].target != 0xFF) {
-      ovc41_placeTargetOf(i);
+      fight_placeTargetOf(i);
     }
 
-    if (ovc49_isFleeing(&Agnts[i]) && Agnts[i].y >= 0 &&
+    if (agentai_isFleeing(&Agnts[i]) && Agnts[i].y >= 0 &&
         (Agnts[i].x < 0 || Agnts[i].x > ARENA_MAX_X || Agnts[i].screenY - gfx->y >= 0x96)) {
       /* fled off the field */
       Agnts[i].moveState = 2;
-    } else if (!Agnts[i].animVariant && ovc49_isOverWater(Agnts[i].x)) {
+    } else if (!Agnts[i].animVariant && agentai_isOverWater(Agnts[i].x)) {
       /* walked into water: back off */
       Agnts[i].x = oldX;
       Agnts[i].y = oldY;
@@ -937,7 +937,7 @@ void ovc49_stepAgents(void)
       } else {
         Agnts[i].dirX = -Agnts[i].dirX;
       }
-      if (ovc49_isFleeing(&Agnts[i])) {
+      if (agentai_isFleeing(&Agnts[i])) {
         Agnts[i].dirY = randBelow(2);
       } else {
         Agnts[i].dirY = randBelow(3) - 1;
@@ -951,9 +951,9 @@ void ovc49_stepAgents(void)
       }
       moved = 0;
       Agnts[i].actionFrame = 0;
-      ovc49_pickAnimation(&Agnts[i]);
+      agentai_pickAnimation(&Agnts[i]);
     } else if (!onLand ||
-               (!onField && Agnts[i].dirY >= 0 && ovc49_isFleeing(&Agnts[i]) == 0)) {
+               (!onField && Agnts[i].dirY >= 0 && agentai_isFleeing(&Agnts[i]) == 0)) {
       /* left the field without fleeing: turn round */
       if (Agnts[i].moveState != 2) {
         Agnts[i].x = oldX;
@@ -972,9 +972,9 @@ void ovc49_stepAgents(void)
         }
         moved = 0;
         Agnts[i].actionFrame = 0;
-        ovc49_pickAnimation(&Agnts[i]);
+        agentai_pickAnimation(&Agnts[i]);
       }
-    } else if (ovc49_isSpotTaken(&Agnts[i])) {
+    } else if (agentai_isSpotTaken(&Agnts[i])) {
       /* bumped into another agent */
       Agnts[i].x = oldX;
       Agnts[i].y = oldY;
@@ -992,9 +992,9 @@ void ovc49_stepAgents(void)
         Agnts[i].action = ACT_BACK_OFF;
       }
       moved = 0;
-      ovc49_pickAnimation(&Agnts[i]);
+      agentai_pickAnimation(&Agnts[i]);
     }
-    ovc49_fillGridCells(i + 1, &Agnts[i]);
+    agentai_fillGridCells(i + 1, &Agnts[i]);
     if (moved != 0 && agnt_sortByY(i)) {
       i--;
     }
@@ -1067,13 +1067,13 @@ void ovc49_stepAgents(void)
           Agnts[i].timer--;
         } else {
           Agnts[i].moveState = 2;
-          ovc41_blastNearbyAgents(i);
+          fight_blastNearbyAgents(i);
         }
       } else {
         blitGfxRect((stgo_t far *)&gfx->type2, screenX, screenY, clip, 0x10, Agnts[i].facing);
         if (anim->nframes <= (int16_t)Agnts[i].actionFrame + 1) {
           Agnts[i].moveState = 2;
-          ovc41_blastNearbyAgents(i);
+          fight_blastNearbyAgents(i);
         }
       }
     }
@@ -1082,12 +1082,12 @@ void ovc49_stepAgents(void)
     }
 
     if ((Agnts[i].flags & AF_HEALER) && anim->eventFrame == Agnts[i].actionFrame) {
-      ovc41_resolveSpecialAttack(&Agnts[i], Agnts[i].target);
+      fight_resolveSpecialAttack(&Agnts[i], Agnts[i].target);
     } else if (anim->eventFrame == Agnts[i].actionFrame && !Agnts[i].combatState &&
                Agnts[i].animFrame == 0xFF) {
       /* the event frame of the action: check the victim is still in reach */
       if (!Agnts[i].attack) {
-        if (ovc49_findEnemyInReach0(&Agnts[i], &victim)) {
+        if (agentai_findEnemyInReach0(&Agnts[i], &victim)) {
           Agnts[i].target = victim - 1;
         } else {
           if (Agnts[i].frameIndex == 3 || Agnts[i].frameIndex == 0xF) {
@@ -1097,8 +1097,8 @@ void ovc49_stepAgents(void)
           agnt_advanceAnimFrame(&Agnts[i]);
         }
       } else if (Agnts[i].attack == 1) {
-        if (ovc49_findEnemyInReach1(&Agnts[i], &victim) &&
-            ovc27_canAffectTarget(&Agnts[i], victim - 1)) {
+        if (agentai_findEnemyInReach1(&Agnts[i], &victim) &&
+            spells_canAffectTarget(&Agnts[i], victim - 1)) {
           Agnts[i].target = victim - 1;
         } else {
           animBranchCode = 10;
@@ -1119,7 +1119,7 @@ void ovc49_stepAgents(void)
         animBranchCode = 12;
         agnt_advanceAnimFrame(&Agnts[i]);
       } else if (Agnts[i].attack == 1) {
-        if (!ovc27_castSpell(i)) {
+        if (!spells_castSpell(i)) {
           animBranchCode = 15;
           agnt_advanceAnimFrame(&Agnts[i]);
         }
@@ -1137,7 +1137,7 @@ void ovc49_stepAgents(void)
         Agnts[i].missileLeft = Agnts[i].facing;
       } else if (Agnts[i].attack == 0 && !(Agnts[i].gdata->flags & 8)) {
         play_sfxU(anim->sfxId, 0, audio_panFromX(&Agnts[i].x));
-        ovc41_resolveSpecialAttack(&Agnts[i], Agnts[i].target);
+        fight_resolveSpecialAttack(&Agnts[i], Agnts[i].target);
       } else if (Agnts[i].attack == 3) {
         /* a deadly touch */
         if (agnt_isFacedBy(&Agnts[i], &Agnts[victim - 1]) &&
@@ -1145,10 +1145,10 @@ void ovc49_stepAgents(void)
           if ((Agnts[victim - 1].entity->status & 2) && !randBelow(2) &&
               (Agnts[i].flags & AF_STONED)) {
             play_sfxU(SFX_MAGIC, 0, audio_panFromX(&Agnts[i].x));
-            ovc41_killAgent(&Agnts[victim - 1]);
+            fight_killAgent(&Agnts[victim - 1]);
             Agnts[i].flags |= AF_STONED;
           } else {
-            ovc41_killAgent(&Agnts[victim - 1]);
+            fight_killAgent(&Agnts[victim - 1]);
             Agnts[victim - 1].flags |= AF_STONED;
             play_sfxU(SFX_MAGIC, 0, audio_panFromX(&Agnts[victim - 1].x));
           }
@@ -1161,7 +1161,7 @@ void ovc49_stepAgents(void)
         Agnts[i].variant = 1;
       } else if (Agnts[i].attack == 6) {
         play_sfxU(anim->sfxId, 0, audio_panFromX(&Agnts[i].x));
-        ovc41_resolveSpecialAttack(&Agnts[i], Agnts[i].target);
+        fight_resolveSpecialAttack(&Agnts[i], Agnts[i].target);
       } else {
         animBranchCode = 14;
         agnt_advanceAnimFrame(&Agnts[i]);
@@ -1181,7 +1181,7 @@ void ovc49_stepAgents(void)
       agnt_resetRecord(&Agnts[i]);
       animBranchCode = 7;
     } else if (Agnts[i].variant != 0 && !Spells[Agnts[i].variant - 1].missileAnim) {
-      ovc27_drawSpell(i, clip);
+      spells_drawSpell(i, clip);
     } else {
       frameNo = Agnts[i].animFrame;
       missileSprite = sprite;
@@ -1212,7 +1212,7 @@ void ovc49_stepAgents(void)
         }
         frameNo++;
         if (anim->eventFrame + 1 == frameNo) {
-          ovc41_specialAttack(&Agnts[i], Agnts[i].target);
+          fight_specialAttack(&Agnts[i], Agnts[i].target);
         }
         if (anim->nframes <= frameNo) {
           animBranchCode = 8;
@@ -1260,7 +1260,7 @@ void ovc49_stepAgents(void)
   released = 0;
   for (i = AgntCount - 1; i >= 0; i--) {
     if (Agnts[i].moveState == 2) {
-      ovc41_removeAgent(i, 0);
+      fight_removeAgent(i, 0);
       AgentsChanged = 1;
     } else if (beaten != 0 && (Agnts[i].flags & AF_INACTIVE)) {
       /* the charmed and held come free: back to their own side, or they die when it is gone */
@@ -1276,7 +1276,7 @@ void ovc49_stepAgents(void)
       } else {
         Agnts[i].flags &= ~AF_INACTIVE;
         Agnts[i].faction = Agnts[i].gdata->ai;
-        ovc41_advanceAnimFrame(&Agnts[i]);
+        fight_advanceAnimFrame(&Agnts[i]);
       }
       AgentsChanged = 1;
     }
@@ -1298,10 +1298,10 @@ void ovc49_stepAgents(void)
         }
       }
       if (i < 0) {
-        ovc15_removeEntity(e);
+        sprite_removeEntity(e);
         constructionDirty = 1;
       }
     }
   }
-  ovc41_debugDumpGrids();
+  fight_debugDumpGrids();
 }

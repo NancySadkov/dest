@@ -17,7 +17,7 @@
 
 /* Whether a building can stand at (x, y): on the map, both cells (x,y) and (x,y+1) free of
    flags 1|2, and the ground under it level enough.  Sets placementStatus to the reason. */
-bool ovc22_isSiteBuildable(int16_t x, int16_t y)
+bool party_isSiteBuildable(int16_t x, int16_t y)
 {
   int16_t low;
   int16_t a;
@@ -53,7 +53,7 @@ bool ovc22_isSiteBuildable(int16_t x, int16_t y)
 /* 5087:0119 */
 
 /* The class name of a leader ("fighter" .. "halfling"), or "monster". */
-char far *ovc22_className(byte partyIndex)
+char far *party_className(byte partyIndex)
 {
   byte cls;
 
@@ -68,7 +68,7 @@ char far *ovc22_className(byte partyIndex)
 /* 5087:015c */
 
 /* Dwarves get only half of the output of buildings flagged 0x20. */
-uint16_t ovc22_applyDwarfPenalty(byte partyIndex, uint16_t value)
+uint16_t party_applyDwarfPenalty(byte partyIndex, uint16_t value)
 {
   switch (GLeaderSheets[partyIndex]->cls) {
   case CLASS_DWARF:
@@ -82,7 +82,7 @@ uint16_t ovc22_applyDwarfPenalty(byte partyIndex, uint16_t value)
 
 /* Scales a value by the leader's rank: (rank+10)/10 below rank 10, doubled from rank 10; then
    halflings get 150%. */
-uint16_t ovc22_applyRankBonus(byte partyIndex, uint16_t value)
+uint16_t party_applyRankBonus(byte partyIndex, uint16_t value)
 {
   if ((uint16_t)GLeaderSheets[partyIndex]->rank >= 10) {
     value = value << 1;
@@ -100,7 +100,7 @@ uint16_t ovc22_applyRankBonus(byte partyIndex, uint16_t value)
 /* 5087:0234 */
 
 /* The food a building of type bldType at (x, y) produces for its leader this season. */
-uint16_t ovc22_buildingFoodOutput(byte bldType, byte partyIndex, int16_t x, int16_t y)
+uint16_t party_buildingFoodOutput(byte bldType, byte partyIndex, int16_t x, int16_t y)
 {
   uint16_t food;
 
@@ -112,9 +112,9 @@ uint16_t ovc22_buildingFoodOutput(byte bldType, byte partyIndex, int16_t x, int1
   }
   food = 0;
   if (BuildingTypes[bldType].flags2 & BLDF2_TREE) {
-    food += ovc22_applyDwarfPenalty(partyIndex, BuildingTypes[bldType].production);
+    food += party_applyDwarfPenalty(partyIndex, BuildingTypes[bldType].production);
   } else if (BuildingTypes[bldType].flags2 & BLDF2_FARM) {
-    food += ovc22_applyRankBonus(partyIndex, BuildingTypes[bldType].production);
+    food += party_applyRankBonus(partyIndex, BuildingTypes[bldType].production);
   } else {
     food += BuildingTypes[bldType].production;
   }
@@ -164,7 +164,7 @@ uint16_t ovc22_buildingFoodOutput(byte bldType, byte partyIndex, int16_t x, int1
 /* 5087:0411 */
 
 /* The income of a building of type bldType for its leader, adjusted for season and time. */
-uint16_t ovc22_seasonalIncome(byte bldType, byte partyIndex, int16_t x, int16_t y)
+uint16_t party_seasonalIncome(byte bldType, byte partyIndex, int16_t x, int16_t y)
 {
   uint16_t income;
   int16_t bonus;
@@ -188,9 +188,9 @@ uint16_t ovc22_seasonalIncome(byte bldType, byte partyIndex, int16_t x, int16_t 
       break;
     }
   } else if (BuildingTypes[bldType].flags2 & BLDF2_TREE) {
-    income += ovc22_applyDwarfPenalty(partyIndex, BuildingTypes[bldType].income);
+    income += party_applyDwarfPenalty(partyIndex, BuildingTypes[bldType].income);
   } else if (BuildingTypes[bldType].flags2 & BLDF2_FARM) {
-    bonus = ovc22_applyRankBonus(partyIndex, BuildingTypes[bldType].income);
+    bonus = party_applyRankBonus(partyIndex, BuildingTypes[bldType].income);
     if (GSeason == SEASON_FALL) {
       bonus += bonus >> 2;
     } else if (GSeason == SEASON_WINTER) {
@@ -209,7 +209,7 @@ uint16_t ovc22_seasonalIncome(byte bldType, byte partyIndex, int16_t x, int16_t 
 /* Recomputes a leader's economy from the buildings inside its territory: housing, food,
    income, storage, the weapons and armour made, the level cap, the per-resource bonuses, the
    popularity rating and the squad limit.  Buildings counted get GUnits[].flags |= 3. */
-void ovc22_recomputePartyStats(byte partyIndex)
+void party_recomputePartyStats(byte partyIndex)
 {
 #define SHEET GLeaderSheets[partyIndex]
   byte foodBonus;           /* class gets the food (type 0x0d) bonus */
@@ -385,10 +385,10 @@ void ovc22_recomputePartyStats(byte partyIndex)
     }
     housing += BuildingTypes[bldType].housing;
     if (unit >= FIRST_BUILDING) {
-      food += ovc22_buildingFoodOutput(bldType, partyIndex, GUnits[unit].x, GUnits[unit].y);
+      food += party_buildingFoodOutput(bldType, partyIndex, GUnits[unit].x, GUnits[unit].y);
     }
     if (unit >= FIRST_BUILDING) {
-      income = income + ovc22_seasonalIncome(bldType, partyIndex, GUnits[unit].x, GUnits[unit].y);
+      income = income + party_seasonalIncome(bldType, partyIndex, GUnits[unit].x, GUnits[unit].y);
     }
     if (BuildingTypes[bldType].flags2 & BLDF2_GUILD) {
       if (SHEET->cls == NO_CLASS || ((byte)BuildingTypes[bldType].type & (1 << SHEET->cls))) {
@@ -475,8 +475,8 @@ void ovc22_recomputePartyStats(byte partyIndex)
   } else {
     SHEET->level = 0xff;
   }
-  SHEET->popularity = ovc36_weightedRating(partyIndex);
-  ovc22_allowedUnitCount(partyIndex);
+  SHEET->popularity = rating_weightedRating(partyIndex);
+  party_allowedUnitCount(partyIndex);
 #undef SHEET
 }
 
@@ -484,7 +484,7 @@ void ovc22_recomputePartyStats(byte partyIndex)
 /* 5087:1470 */
 
 /* Recomputes and returns the most units one of the leader's squads may hold. */
-byte ovc22_allowedUnitCount(byte partyIndex)
+byte party_allowedUnitCount(byte partyIndex)
 {
   byte limit;
 
@@ -508,7 +508,7 @@ byte ovc22_allowedUnitCount(byte partyIndex)
 /* 5087:1532 */
 
 /* Adds one unit to the squad of entity entityIndex if its leader's limits allow it. */
-bool ovc22_recruitIntoSquad(int16_t entityIndex)
+bool party_recruitIntoSquad(int16_t entityIndex)
 {
   byte party;
   byte limit;
@@ -545,7 +545,7 @@ bool ovc22_recruitIntoSquad(int16_t entityIndex)
 /* Creates the construction records of building unit unitIndex (one per column of its size),
    unless a record already stands at its position or the type has flag 4.  *outFlag is set
    when the building is in view. */
-void ovc22_createUnitRecords(int16_t unitIndex, uint8_t far *outFlag, char partyIndex)
+void party_createUnitRecords(int16_t unitIndex, uint8_t far *outFlag, char partyIndex)
 {
   uint16_t i;
   byte bldType;
@@ -559,7 +559,7 @@ void ovc22_createUnitRecords(int16_t unitIndex, uint8_t far *outFlag, char party
   if (BuildingTypes[bldType].flags2 & BLDF2_KEEP) {
     return;
   }
-  if (ovc22_isOnScreenRow((byte)GUnits[unitIndex].x, (byte)GUnits[unitIndex].y)) {
+  if (party_isOnScreenRow((byte)GUnits[unitIndex].x, (byte)GUnits[unitIndex].y)) {
     *outFlag = 1;
   }
   createConstructionRecordFar(0, GUnits[unitIndex].x, GUnits[unitIndex].y, outFlag, partyIndex);
@@ -582,7 +582,7 @@ void ovc22_createUnitRecords(int16_t unitIndex, uint8_t far *outFlag, char party
 
 /* The experience an entity gains per tick: the experience threshold of its leader's class at
    min(entity level, leader level + 1), stepped down to the nearest defined one, over 30. */
-uint32_t ovc22_expPerTick(entity_t far *entity)
+uint32_t party_expPerTick(entity_t far *entity)
 {
   uint16_t party;
   uint16_t level;
@@ -610,7 +610,7 @@ uint32_t ovc22_expPerTick(entity_t far *entity)
 /* 5087:197d */
 
 /* A weapon or armour bonus of -6..5 as its code 0..5 in entity_t.gear. */
-byte ovc22_bonusCode(char bonus)
+byte party_bonusCode(char bonus)
 {
   return bonus < 0 ? bonus + 6 : bonus;
 }
@@ -620,7 +620,7 @@ byte ovc22_bonusCode(char bonus)
 
 /* Gives entity entityIndex the first weapon in the leader's stock (+0, +1, +2) that is better
    than its own. */
-void ovc22_issueWeapon(int16_t entityIndex)
+void party_issueWeapon(int16_t entityIndex)
 {
   char ownBonus;
   byte party;
@@ -635,7 +635,7 @@ void ovc22_issueWeapon(int16_t entityIndex)
     if (GLeaderSheets[party]->weaponStock[bonus] != 0 && bonus > ownBonus) {
       GLeaderSheets[party]->weaponStock[bonus]--;
       Entities[entityIndex].gear = Entities[entityIndex].gear - Entities[entityIndex].gear % 6 +
-                                   ovc22_bonusCode(bonus);
+                                   party_bonusCode(bonus);
       return;
     }
   }
@@ -646,7 +646,7 @@ void ovc22_issueWeapon(int16_t entityIndex)
 
 /* Gives entity entityIndex the first armour in the leader's stock (+1..+4) that is better than
    its own; class 3 wears +2 at most and class 1 +3. */
-void ovc22_issueArmor(int16_t entityIndex)
+void party_issueArmor(int16_t entityIndex)
 {
   char ownBonus;
   byte gindex;
@@ -671,7 +671,7 @@ void ovc22_issueArmor(int16_t entityIndex)
       if (AgntGs[gindex].cls == CLASS_MAGE && bonus >= 3) {
         bonus = 2;
       }
-      Entities[entityIndex].gear += ovc22_bonusCode(bonus + 1) * 6;
+      Entities[entityIndex].gear += party_bonusCode(bonus + 1) * 6;
       return;
     }
   }
@@ -681,7 +681,7 @@ void ovc22_issueArmor(int16_t entityIndex)
 /* 5087:1ca4 */
 
 /* Takes one of the leader's free slots for entity entityIndex (once). */
-void ovc22_releasePartySlot(int16_t entityIndex)
+void party_releasePartySlot(int16_t entityIndex)
 {
   byte party;
 
@@ -702,7 +702,7 @@ void ovc22_releasePartySlot(int16_t entityIndex)
 /* 5087:1d4a */
 
 /* value * (100 + percent) / 100. */
-uint32_t ovc22_applyPercent(uint32_t value, uint16_t percent)
+uint32_t party_applyPercent(uint32_t value, uint16_t percent)
 {
   if (percent == 0) {
     return value;
@@ -762,7 +762,7 @@ void upd_updateUnits(void)
   }
   for (i = 0; i < GLeaderCount; i++) {
     if (SHEET->active) {
-      ovc22_recomputePartyStats(i);
+      party_recomputePartyStats(i);
     }
   }
 
@@ -791,12 +791,12 @@ void upd_updateUnits(void)
     GUnits[unit].level--;
     if ((BuildingTypes[bldType].flags2 & BLDF2_KEEP) == 0 &&
         (GUnits[unit].level == 0 || (BuildingTypes[bldType].flags2 & BLDF2_MARKET))) {
-      ovc22_createUnitRecords(unit, &inView, GUnits[unit].owner);
+      party_createUnitRecords(unit, &inView, GUnits[unit].owner);
       continue;
     }
     if (FAR_T_AS(void, BldGfxRuin[bldType * 3 + 1]) != 0 ||
         BuildingTypes[bldType].flags == BLDF_FARM) {
-      if (ovc22_isOnScreenRowNear((byte)GUnits[unit].x, (byte)GUnits[unit].y)) {
+      if (party_isOnScreenRowNear((byte)GUnits[unit].x, (byte)GUnits[unit].y)) {
         inView = 1;
       }
     }
@@ -843,12 +843,12 @@ void upd_updateUnits(void)
           }
           if ((BuildingTypes[bldType].flags2 & BLDF2_KEEP) == 0 &&
               (GUnits[unit].level == 0 || (BuildingTypes[bldType].flags2 & BLDF2_MARKET))) {
-            ovc22_createUnitRecords(unit, &inView, i);
+            party_createUnitRecords(unit, &inView, i);
             continue;
           }
           if (FAR_T_AS(void, BldGfxRuin[bldType * 3 + 1]) != 0 ||
               BuildingTypes[bldType].flags == BLDF_FARM) {
-            if (ovc22_isOnScreenRowNear((byte)GUnits[unit].x, (byte)GUnits[unit].y)) {
+            if (party_isOnScreenRowNear((byte)GUnits[unit].x, (byte)GUnits[unit].y)) {
               inView = 1;
             }
           }
@@ -977,7 +977,7 @@ void upd_updateUnits(void)
         deficit--;
       }
     }
-    ovc25_tickCountdown(i);
+    intel_tickCountdown(i);
 
     /* This turn's stock of weapons and armour from what the buildings made; tailA9 is the
        chance that a batch comes out one bonus better. */
@@ -1071,7 +1071,7 @@ void upd_updateUnits(void)
       say(fmVsprintf("Mine exhausted at (%d, %d).", alignUp4(GUnits[unit].x), GUnits[unit].y));
       inputUpdate(MessageDelay * 2 + 36);
     }
-    ovc22_createUnitRecords(unit, &inView, GUnits[unit].owner);
+    party_createUnitRecords(unit, &inView, GUnits[unit].owner);
   }
 
   GGameState = 0x42;
@@ -1163,7 +1163,7 @@ void upd_updateUnits(void)
         }
       }
     }
-    if (recruit && !ovc22_recruitIntoSquad(i)) {
+    if (recruit && !party_recruitIntoSquad(i)) {
       train = 1;
     }
     if (train) {
@@ -1171,14 +1171,14 @@ void upd_updateUnits(void)
           (GLeaderSheets[party]->faction != SIDE_PLAYER ||
            GLeaderSheets[party]->levelLimit > Entities[i].level)) {
         Entities[i].exp +=
-            ovc22_applyPercent(ovc15_applyXpBonus(&Entities[i],
-                                               (int32_t)ovc22_expPerTick(&Entities[i]) * 3 >> 1),
+            party_applyPercent(sprite_applyXpBonus(&Entities[i],
+                                               (int32_t)party_expPerTick(&Entities[i]) * 3 >> 1),
                                chance);
-        ovc41_checkLevelUp(&Entities[i]);
+        fight_checkLevelUp(&Entities[i]);
       }
-      ovc22_issueWeapon(i);
-      ovc22_issueArmor(i);
-      ovc22_releasePartySlot(i);
+      party_issueWeapon(i);
+      party_issueArmor(i);
+      party_releasePartySlot(i);
     }
 
     /* A squad above its leader's limit keeps the excess only while bonus entries last. */
@@ -1233,7 +1233,7 @@ void upd_updateUnits(void)
                             alignUp4(Entities[i].x), Entities[i].y),
                  0xa000);
       }
-      ovc15_removeEntity(i);
+      sprite_removeEntity(i);
     }
   }
   if (inView) {
@@ -1247,12 +1247,12 @@ void upd_updateUnits(void)
 /* Whether a building can be placed at (x, y): buildable ground, no blocking building on the
    cell or on the three cells to its left that would overlap it, and no construction record
    spanning it. */
-bool ovc22_isSiteClear(int16_t x, int16_t y)
+bool party_isSiteClear(int16_t x, int16_t y)
 {
   byte bldType;
   uint16_t i;
 
-  if (!ovc22_isSiteBuildable(x, y)) {
+  if (!party_isSiteBuildable(x, y)) {
     return 0;
   }
   bldType = GUnits[GUnitGrid[x][y]].bldType;
@@ -1288,7 +1288,7 @@ bool ovc22_isSiteClear(int16_t x, int16_t y)
 /* 5087:3c93 */
 
 /* Whether the unit at (x, y) is of unitType and its 4-cell row carries none of mask. */
-bool ovc22_cellMatchesType(int16_t x, int16_t y, byte unitType, uint16_t mask)
+bool party_cellMatchesType(int16_t x, int16_t y, byte unitType, uint16_t mask)
 {
   int16_t unit;
   int16_t left;
@@ -1313,7 +1313,7 @@ bool ovc22_cellMatchesType(int16_t x, int16_t y, byte unitType, uint16_t mask)
 /* 5087:3d25 */
 
 /* The building type at (x, y) if it is a clearable one (flags2 & 2 or & 0x20), else 0. */
-uint16_t ovc22_canClearUnitCell(int16_t x, int16_t y)
+uint16_t party_canClearUnitCell(int16_t x, int16_t y)
 {
   uint16_t unit;
   uint16_t bldType;
@@ -1340,7 +1340,7 @@ uint16_t ovc22_canClearUnitCell(int16_t x, int16_t y)
 
 /* The building type a leader would get by clearing the natural feature at (x, y): resource
    features (flags2 & 0x20) map to bldType+6 (elves: bldType+0x55-0x3d), 0 if none. */
-uint16_t ovc22_canClearUnitCellFor(int16_t x, int16_t y, byte partyIndex)
+uint16_t party_canClearUnitCellFor(int16_t x, int16_t y, byte partyIndex)
 {
   uint16_t unit;
   uint16_t bldType;
@@ -1372,7 +1372,7 @@ uint16_t ovc22_canClearUnitCellFor(int16_t x, int16_t y, byte partyIndex)
 /* 5087:3eb1 */
 
 /* The building type at (x, y) if it is a resource feature (flags2 & 0x20), else 0. */
-uint16_t ovc22_buildingTypeAt(int16_t x, int16_t y)
+uint16_t party_buildingTypeAt(int16_t x, int16_t y)
 {
   uint16_t unit;
   uint16_t bldType;
@@ -1395,11 +1395,11 @@ uint16_t ovc22_buildingTypeAt(int16_t x, int16_t y)
 /* 5087:3f3b */
 
 /* Whether (x, y) is buildable and its map flags carry none of mask. */
-bool ovc22_testMapFlags(int16_t x, int16_t y, uint16_t mask)
+bool party_testMapFlags(int16_t x, int16_t y, uint16_t mask)
 {
   uint16_t flags;
 
-  if (!ovc22_isSiteBuildable(x, y)) {
+  if (!party_isSiteBuildable(x, y)) {
     return 0;
   }
   flags = GMapFlags[y][x];
@@ -1414,7 +1414,7 @@ bool ovc22_testMapFlags(int16_t x, int16_t y, uint16_t mask)
 
 /* Whether a path can step from (x1, y1) to (x2, y2) alternating x and y steps around cells
    with flags 1|2.  skipCheck short-circuits to true. */
-bool ovc22_flagLine(char skipCheck, int16_t x1, int16_t y1, int16_t x2, int16_t y2)
+bool party_flagLine(char skipCheck, int16_t x1, int16_t y1, int16_t x2, int16_t y2)
 {
   byte stepY;
   int16_t dx;
@@ -1425,8 +1425,8 @@ bool ovc22_flagLine(char skipCheck, int16_t x1, int16_t y1, int16_t x2, int16_t 
   if (skipCheck) {
     return 1;
   }
-  dx = ovc07_signum(x2 - x1);
-  dy = ovc07_signum(y2 - y1);
+  dx = shapes_signum(x2 - x1);
+  dy = shapes_signum(y2 - y1);
   if (dx == 0 && dy == 0) {
     return 1;
   }
@@ -1469,7 +1469,7 @@ bool ovc22_flagLine(char skipCheck, int16_t x1, int16_t y1, int16_t x2, int16_t 
 
 /* Finds a construction record of leader partyIndex whose 4-cell row carries none of mask and
    returns its aligned position. */
-bool ovc22_findRecordForClass(uint16_t far *xOut, uint16_t far *yOut, byte partyIndex, uint16_t mask)
+bool party_findRecordForClass(uint16_t far *xOut, uint16_t far *yOut, byte partyIndex, uint16_t mask)
 {
   uint16_t i;
   uint16_t left;
@@ -1498,26 +1498,26 @@ bool ovc22_findRecordForClass(uint16_t far *xOut, uint16_t far *yOut, byte party
 
 /* 5087:416e */
 
-/* The candidate test of ovc22_findBuildSite for the cell in (*xPtr, *yPtr); `modeTest` is the
+/* The candidate test of party_findBuildSite for the cell in (*xPtr, *yPtr); `modeTest` is the
    "stop searching" condition on mode (the original spells it two ways). */
 #define SITE_CHECK(modeTest)                                                              \
   if (*xPtr >= 4 && *xPtr < 0x90 && *yPtr > 0 && *yPtr < 0x3b) {                        \
-    if (ovc22_cellMatchesType(*xPtr, *yPtr, partyIndex, mask)) {                        \
+    if (party_cellMatchesType(*xPtr, *yPtr, partyIndex, mask)) {                        \
       return 0;                                                                         \
     }                                                                                   \
-    if (faction != SIDE_PLAYER && ovc22_canClearUnitCell(*xPtr, *yPtr)) {                         \
+    if (faction != SIDE_PLAYER && party_canClearUnitCell(*xPtr, *yPtr)) {                         \
       return 1;                                                                         \
     }                                                                                   \
-    if ((modeTest) && ovc22_testMapFlags(*xPtr, *yPtr, mask) &&                         \
-        ovc22_flagLine(faction, x0, y0, *xPtr, *yPtr)) {                                \
+    if ((modeTest) && party_testMapFlags(*xPtr, *yPtr, mask) &&                         \
+        party_flagLine(faction, x0, y0, *xPtr, *yPtr)) {                                \
       return 0;                                                                         \
     }                                                                                   \
-    if (!(mode & 1) && !noBuild && ovc22_isSiteClear(*xPtr, *yPtr) &&           \
-        ovc22_flagLine(faction, x0, y0, *xPtr, *yPtr)) {                                \
+    if (!(mode & 1) && !noBuild && party_isSiteClear(*xPtr, *yPtr) &&           \
+        party_flagLine(faction, x0, y0, *xPtr, *yPtr)) {                                \
       return 1;                                                                         \
     }                                                                                   \
-    if (!(mode & 2) && ovc22_canClearUnitCellFor(*xPtr, *yPtr, partyIndex) &&       \
-        ovc22_flagLine(faction, x0, y0, *xPtr, *yPtr)) {                                \
+    if (!(mode & 2) && party_canClearUnitCellFor(*xPtr, *yPtr, partyIndex) &&       \
+        party_flagLine(faction, x0, y0, *xPtr, *yPtr)) {                                \
       return 1;                                                                         \
     }                                                                                   \
   }
@@ -1527,7 +1527,7 @@ bool ovc22_findRecordForClass(uint16_t far *xOut, uint16_t far *yOut, byte party
    territory.  Returns 1 with the cell in (*xPtr, *yPtr); returns 0 with the position
    restored (or left on a blocking cell) when there is none.  mode bit 0 = no new sites,
    bit 1 = no clearing; mode 3 stops at the first free territory cell. */
-byte ovc22_findBuildSite(uint16_t far *xPtr, uint16_t far *yPtr, byte partyIndex, byte mode,
+byte party_findBuildSite(uint16_t far *xPtr, uint16_t far *yPtr, byte partyIndex, byte mode,
                          byte noBuild)
 {
   uint16_t mask;
@@ -1543,10 +1543,10 @@ byte ovc22_findBuildSite(uint16_t far *xPtr, uint16_t far *yPtr, byte partyIndex
   y0 = *yPtr;
   faction = GLeaderSheets[partyIndex]->faction;
   mask = 0x1000 << faction;
-  if (ovc22_cellMatchesType(*xPtr, *yPtr, partyIndex, mask)) {
+  if (party_cellMatchesType(*xPtr, *yPtr, partyIndex, mask)) {
     return 0;
   }
-  if (ovc22_findRecordForClass(xPtr, yPtr, partyIndex, mask)) {
+  if (party_findRecordForClass(xPtr, yPtr, partyIndex, mask)) {
     return 0;
   }
   for (r = 1; r < 0x94; r++) {
@@ -1586,7 +1586,7 @@ byte ovc22_findBuildSite(uint16_t far *xPtr, uint16_t far *yPtr, byte partyIndex
    0xec families and its class's three buildings (agntG_t firstBuildingType is the first), as gold
    allows; a human leader's town builds a stand-in from its class list once housing, gold and
    food are in order. */
-uint16_t ovc22_pickBuildingType(byte partyIndex, int16_t x, int16_t y)
+uint16_t party_pickBuildingType(byte partyIndex, int16_t x, int16_t y)
 {
 #define SHEET GLeaderSheets[partyIndex]
   register uint16_t type;
@@ -1597,7 +1597,7 @@ uint16_t ovc22_pickBuildingType(byte partyIndex, int16_t x, int16_t y)
     return 0;
   }
   if (SHEET->faction != SIDE_PLAYER) {
-    feature = ovc22_canClearUnitCell(x, y);
+    feature = party_canClearUnitCell(x, y);
     if (BuildingTypes[feature].flags2 & BLDF2_ROCK) {
       if (randBelow(20) == 0) {
         return BT_GEM_MINE;
@@ -1637,7 +1637,7 @@ uint16_t ovc22_pickBuildingType(byte partyIndex, int16_t x, int16_t y)
     }
     return (byte)AgntGs[classIndex].firstBuildingType;
   }
-  feature = ovc22_canClearUnitCellFor(x, y, partyIndex);
+  feature = party_canClearUnitCellFor(x, y, partyIndex);
   if (BuildingTypes[feature].flags2 & BLDF2_TREE) {
     return feature;
   }
@@ -1666,7 +1666,7 @@ uint16_t ovc22_pickBuildingType(byte partyIndex, int16_t x, int16_t y)
    (with a chance growing with their number) or at the leader's home, starts a construction
    on a site found near there when it can, and then joins the party (a human leader's squad
    marches out when the town is short of housing). */
-void ovc22_spawnLeaderUnit(byte partyIndex, uint8_t far *onScreen)
+void party_spawnLeaderUnit(byte partyIndex, uint8_t far *onScreen)
 {
 #define SHEET GLeaderSheets[partyIndex]
   byte mode;
@@ -1719,11 +1719,11 @@ void ovc22_spawnLeaderUnit(byte partyIndex, uint8_t far *onScreen)
   if (SHEET->flags5d & 4) {
     mode |= 2;
   }
-  switch (ovc22_findBuildSite(&x, &y, partyIndex, mode, poor)) {
+  switch (party_findBuildSite(&x, &y, partyIndex, mode, poor)) {
   case 0:
     break;
   case 1:
-    bldType = ovc22_pickBuildingType(partyIndex, x, y);
+    bldType = party_pickBuildingType(partyIndex, x, y);
     if (bldType != 0) {
       if ((BuildingTypes[bldType].flags2 & (BLDF2_TREE | BLDF2_MINE)) == 0) {
         if (SHEET->gold >= BuildingTypes[bldType].cost) {
@@ -1757,7 +1757,7 @@ void ovc22_spawnLeaderUnit(byte partyIndex, uint8_t far *onScreen)
 /* Gives every active leader a chance (its charisma against the class's spawn roll) to spawn a
    new squad.  A human leader needs spare housing; once the entity table is nearly full
    (SPAWN_ENTITY_LIMIT) large parties only grow by luck.  Redraws the view afterwards. */
-void ovc22_spawnForLeaders(void)
+void party_spawnForLeaders(void)
 {
 #define SHEET GLeaderSheets[i]
   int16_t i;
@@ -1775,27 +1775,27 @@ void ovc22_spawnForLeaders(void)
       continue;
     }
     if (EntityCount < SPAWN_ENTITY_LIMIT) {
-      ovc22_spawnLeaderUnit(i, &onScreen);
+      party_spawnLeaderUnit(i, &onScreen);
     } else if (SHEET->faction != SIDE_PLAYER) {
       if (SHEET->unitsOnTile == 0) {
-        ovc22_spawnLeaderUnit(i, &onScreen);
+        party_spawnLeaderUnit(i, &onScreen);
       } else if (SHEET->unitCount < 25) {
-        ovc22_spawnLeaderUnit(i, &onScreen);
+        party_spawnLeaderUnit(i, &onScreen);
       } else if (SHEET->unitCount < 50) {
         if (randBelow(8) == 0) {
-          ovc22_spawnLeaderUnit(i, &onScreen);
+          party_spawnLeaderUnit(i, &onScreen);
         }
       } else if (randBelow(16) == 0) {
-        ovc22_spawnLeaderUnit(i, &onScreen);
+        party_spawnLeaderUnit(i, &onScreen);
       }
     } else if (SHEET->unitCount < 35) {
-      ovc22_spawnLeaderUnit(i, &onScreen);
+      party_spawnLeaderUnit(i, &onScreen);
     } else if (SHEET->unitCount < 75) {
       if (randBelow(8) == 0) {
-        ovc22_spawnLeaderUnit(i, &onScreen);
+        party_spawnLeaderUnit(i, &onScreen);
       }
     } else if (randBelow(16) == 0) {
-      ovc22_spawnLeaderUnit(i, &onScreen);
+      party_spawnLeaderUnit(i, &onScreen);
     }
   }
   if (onScreen) {
@@ -1811,7 +1811,7 @@ void ovc22_spawnForLeaders(void)
 
 /* Whether map cell (x, y) is inside the current view (rows above the cursor and the columns
    RowColumnMin/Max of each row; fewer rows during a battle). */
-bool ovc22_isOnScreenRow(byte x, byte y)
+bool party_isOnScreenRow(byte x, byte y)
 {
   if (GOngoingBattle) {
     if (y < (int16_t)GViewMapY - 2 || y > (int16_t)GViewMapY) {
@@ -1830,8 +1830,8 @@ bool ovc22_isOnScreenRow(byte x, byte y)
 
 /* 5087:510e */
 
-/* As ovc22_isOnScreenRow, for one row less. */
-bool ovc22_isOnScreenRowNear(byte x, byte y)
+/* As party_isOnScreenRow, for one row less. */
+bool party_isOnScreenRowNear(byte x, byte y)
 {
   if (GOngoingBattle) {
     if (y < (int16_t)GViewMapY - 1 || y > (int16_t)GViewMapY) {

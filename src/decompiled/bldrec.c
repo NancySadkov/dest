@@ -120,8 +120,8 @@ void bldrec_updateCursorColumns(void)
   minLevel = 0xFF;
   bigCount = 0;
   for (i = -2; i <= 1; i++) {
-    unitIdx = ovc45_getUnitIndex(GViewMapX + i, GViewMapY);
-    bldType = ovc45_getUnitType(GViewMapX + i, GViewMapY);
+    unitIdx = land_getUnitIndex(GViewMapX + i, GViewMapY);
+    bldType = land_getUnitType(GViewMapX + i, GViewMapY);
     owner = GUnits[unitIdx].owner;
     if (unitIdx >= 0xF8 && owner != 0xFF && !GLeaderSheets[owner]->faction &&
         GUnits[unitIdx].level <= minLevel) {
@@ -581,14 +581,14 @@ void bldrec_placeBuilding(int16_t x, int16_t y, unsigned char bldType, unsigned 
       bldrec_floodCell(x, y);
     }
     if (BuildingTypes[oldType].flags == BLDF_BRIDGE_EW) {
-      if (ovc45_getUnitType(x - 1, y) == 0 && (GUnits[oldIdx].flags & 8)) {
+      if (land_getUnitType(x - 1, y) == 0 && (GUnits[oldIdx].flags & 8)) {
         bldrec_markCursorDirty(x - 1, y);
         bldrec_floodCell(x - 1, y);
         bldrec_updateLinkFlags(x - 1, y - 1);
         bldrec_updateLinkFlags(x - 1, y + 1);
         bldrec_updateLinkFlags(x - 2, y);
       }
-      if (ovc45_getUnitType(x + 1, y) == 0 && (GUnits[oldIdx].flags & 0x10)) {
+      if (land_getUnitType(x + 1, y) == 0 && (GUnits[oldIdx].flags & 0x10)) {
         bldrec_markCursorDirty(x + 1, y);
         bldrec_floodCell(x + 1, y);
         bldrec_updateLinkFlags(x + 1, y - 1);
@@ -596,14 +596,14 @@ void bldrec_placeBuilding(int16_t x, int16_t y, unsigned char bldType, unsigned 
         bldrec_updateLinkFlags(x + 2, y);
       }
     } else if (BuildingTypes[oldType].flags == BLDF_BRIDGE_NS) {
-      if (ovc45_getUnitType(x, y - 1) == 0 && (GUnits[oldIdx].flags & 8)) {
+      if (land_getUnitType(x, y - 1) == 0 && (GUnits[oldIdx].flags & 8)) {
         bldrec_markCursorDirty(x, y - 1);
         bldrec_floodCell(x, y - 1);
         bldrec_updateLinkFlags(x - 1, y - 1);
         bldrec_updateLinkFlags(x + 1, y - 1);
         bldrec_updateLinkFlags(x, y - 2);
       }
-      if (ovc45_getUnitType(x, y + 1) == 0 && (GUnits[oldIdx].flags & 0x10)) {
+      if (land_getUnitType(x, y + 1) == 0 && (GUnits[oldIdx].flags & 0x10)) {
         bldrec_markCursorDirty(x, y + 1);
         bldrec_floodCell(x, y + 1);
         bldrec_updateLinkFlags(x - 1, y + 1);
@@ -663,20 +663,20 @@ void createConstructionRecord(unsigned char bldType, int16_t x, int16_t y, unsig
   }
   if (bldrec_leftIsWide(x, y)) {
     bldrec_placeBuilding(x - 1, y, 0, party);
-    if (ovc22_isOnScreenRow(x - 1, y)) {
+    if (party_isOnScreenRow(x - 1, y)) {
       *onScreen = 1;
     }
   }
   for (i = 1; i < BuildingTypes[bldType].size; i++) {
     bldrec_placeBuilding(x + i, y, 0, party);
-    if (ovc22_isOnScreenRow(x + i, y)) {
+    if (party_isOnScreenRow(x + i, y)) {
       *onScreen = 1;
     }
   }
 
   if (GLeaderSheets[party]->faction != 0) {
     bldrec_placeBuilding(x, y, bldType, party);
-    if (ovc22_isOnScreenRow(x, y)) {
+    if (party_isOnScreenRow(x, y)) {
       *onScreen = 1;
     }
   } else {
@@ -684,7 +684,7 @@ void createConstructionRecord(unsigned char bldType, int16_t x, int16_t y, unsig
       bestAge = 0;
       best = NO_RECORD;
       for (i = 0; i < GRecordCount; i++) {
-        if (!ovc22_isOnScreenRow(GRecords[i].x, GRecords[i].y) &&
+        if (!party_isOnScreenRow(GRecords[i].x, GRecords[i].y) &&
             GameTick - GRecords[i].tick >= bestAge) {
           bestAge = GameTick - GRecords[i].tick;
           best = i;
@@ -747,7 +747,7 @@ void createConstructionRecord(unsigned char bldType, int16_t x, int16_t y, unsig
       GRecords[GRecordCount].width = BuildingTypes[bldType].size;
       if (mode) {
         bldrec_placeBuilding(x, y, 0, party);
-        if (ovc22_isOnScreenRow(x, y)) {
+        if (party_isOnScreenRow(x, y)) {
           *onScreen = 1;
         }
       }
@@ -978,7 +978,7 @@ void bldrec_checkAbandoned(int16_t rec)
     sides |= GMapFlags[y][x + col - 2] & MAPF_SIDES;
   }
   if ((GRecords[rec].kind & 3) == 1 && sides == enemyMask &&
-      !ovc24_cursorBattleHasFaction(x, y, GLeaderSheets[party]->faction)) {
+      !battle_cursorBattleHasFaction(x, y, GLeaderSheets[party]->faction)) {
     if (bldrec_isCursorCell(x, y)) {
       say("Construction abandoned.");
     }
@@ -1017,40 +1017,40 @@ unsigned char bldrec_placeJoined(int16_t x, int16_t y, unsigned char bldType, un
     return 0;
   }
   if (link == 1) {
-    nbType = ovc45_getUnitType(x, y - 1);
+    nbType = land_getUnitType(x, y - 1);
     if (BuildingTypes[nbType].flags == BLDF_WALL_NS) {
       bldrec_placeBuilding(x, y, bldType + 2, party);
     } else {
       bldrec_placeBuilding(x, y, bldType, party);
     }
-    nbType = ovc45_getUnitType(x - 1, y);
+    nbType = land_getUnitType(x - 1, y);
     if (BuildingTypes[nbType].flags == BLDF_WALL_NS) {
       bldrec_placeBuilding(x - 1, y, nbType + 1, party);
     }
     return 1;
   }
   if (link == 2) {
-    nbType = ovc45_getUnitType(x + 1, y);
+    nbType = land_getUnitType(x + 1, y);
     if (BuildingTypes[nbType].flags == BLDF_WALL_EW) {
       bldrec_placeBuilding(x, y, bldType + 1, party);
     } else {
       bldrec_placeBuilding(x, y, bldType, party);
     }
-    nbType = ovc45_getUnitType(x, y + 1);
+    nbType = land_getUnitType(x, y + 1);
     if (BuildingTypes[nbType].flags == BLDF_WALL_EW) {
       bldrec_placeBuilding(x, y + 1, nbType + 2, party);
     }
     return 1;
   }
   if (link == 0x21) {
-    nbType = ovc45_getUnitType(x - 1, y);
+    nbType = land_getUnitType(x - 1, y);
     if (BuildingTypes[nbType].flags == BLDF_WALL_NS) {
       bldrec_placeBuilding(x - 1, y, nbType + 1, party);
     }
     return 0;
   }
   if (link == 0x22) {
-    nbType = ovc45_getUnitType(x, y + 1);
+    nbType = land_getUnitType(x, y + 1);
     if (BuildingTypes[nbType].flags == BLDF_WALL_EW) {
       bldrec_placeBuilding(x, y + 1, nbType + 2, party);
     }
@@ -1119,10 +1119,10 @@ void bldrec_floodCell(int16_t x, int16_t y)
       gindex = Entities[i].gindex;
       if (!AgntGs[gindex].ai) {
         uiNotify(stsprintf(msg, "%s unit drowns.  (%d, %d)",
-                           ovc15_capitalize(name, AgntGs[gindex].name), x, y),
+                           sprite_capitalize(name, AgntGs[gindex].name), x, y),
                  0xA000);
       }
-      ovc15_removeEntity(i);
+      sprite_removeEntity(i);
     }
   }
 }

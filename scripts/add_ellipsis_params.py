@@ -29,8 +29,8 @@ rows = [l.rstrip("\n").split("\t") for l in io.open(TSV, encoding="utf-8")
 # Call sites disagree on the type of the extra argument (a pointer at some
 # sites, a stack word at others), so no single parameter type is evidenced.
 # They keep `...` and are recorded in the TSV for a manual pass.
-SKIP = {"agnt_usesAnimFrame", "manage_playerTitle", "ovc41_compute3",
-        "ovc45_compute9", "ovc41_pluralSuffix"}
+SKIP = {"agnt_usesAnimFrame", "manage_playerTitle", "fight_compute3",
+        "land_compute9", "fight_pluralSuffix"}
 
 extra = {}
 no_extra = set()

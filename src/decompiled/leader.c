@@ -31,7 +31,7 @@
 
 /* 48ac:0000 */
 
-void ovc18_blitTriangles(void)
+void leader_blitTriangles(void)
 {
   blitLoadRleGfx(CUT(trianglsCut4Ofs), MK_FP(VGA_SEG, PROMPT_OFS));
   trianglesShown = 1;
@@ -40,7 +40,7 @@ void ovc18_blitTriangles(void)
 
 /* 48ac:0027 */
 
-void ovc18_blitPanelIfNotRunning(void)
+void leader_blitPanelIfNotRunning(void)
 {
   if (!GameRunning) {
     blitLoadRleGfx(CUT(nwpanel1Cut4Ofs), MK_FP(VGA_SEG, PROMPT_OFS));
@@ -52,7 +52,7 @@ void ovc18_blitPanelIfNotRunning(void)
 
 /* Prompt for the cell under the cursor: "View <leader>." on a placed leader, "Place <leader>."
    while a leader waits for its stronghold, otherwise the request to create the next leader. */
-void ovc18_showLeaderView(void)
+void leader_showLeaderView(void)
 {
   char far *name;
   unsigned char factionCounts[2];
@@ -74,7 +74,7 @@ void ovc18_showLeaderView(void)
           if (!GameRunning) {
             say(fmVsprintf("View %s.", name));
           }
-          ovc18_blitTriangles();
+          leader_blitTriangles();
           return;
         }
       }
@@ -87,7 +87,7 @@ void ovc18_showLeaderView(void)
         say(fmVsprintf("View %s. (Cannot place)", name));
       }
       trianglesShown = 1;
-      ovc18_blitTriangles();
+      leader_blitTriangles();
       return;
     }
     if (CurPartySlot < PartySize) {
@@ -99,11 +99,11 @@ void ovc18_showLeaderView(void)
         }
       }
       trianglesShown = 1;
-      ovc18_blitTriangles();
+      leader_blitTriangles();
       return;
     }
   }
-  ovc18_blitPanelIfNotRunning();
+  leader_blitPanelIfNotRunning();
 }
 
 
@@ -138,9 +138,9 @@ void spawnLeaderEscort(int16_t x, int16_t y, int16_t destX, int16_t destY, unsig
       break;
     }
     if (mode == 2) {
-      ovc15_spawnEntity(x, y, destX, destY, gindex, 10, partyIndex);
+      sprite_spawnEntity(x, y, destX, destY, gindex, 10, partyIndex);
     } else {
-      ovc15_spawnEntity(x, y, destX, destY, gindex, GLeaderSheets[partyIndex]->squadLimit,
+      sprite_spawnEntity(x, y, destX, destY, gindex, GLeaderSheets[partyIndex]->squadLimit,
                         partyIndex);
     }
   } else {
@@ -151,7 +151,7 @@ void spawnLeaderEscort(int16_t x, int16_t y, int16_t destX, int16_t destY, unsig
     } else {
       gindex = 0x13;
     }
-    ovc15_spawnEntity(x, y, destX, destY, gindex, GLeaderSheets[partyIndex]->squadLimit, partyIndex);
+    sprite_spawnEntity(x, y, destX, destY, gindex, GLeaderSheets[partyIndex]->squadLimit, partyIndex);
   }
 }
 
@@ -175,42 +175,42 @@ void spawnLeaderParty(unsigned char partyIndex, int16_t destX, int16_t destY, un
   switch (sheet->cls) {
   case CLASS_FIGHTER:
     if (!randBelow(2)) {
-      ovc15_spawnEntity(x, y, destX, destY, 0, 1, partyIndex);
+      sprite_spawnEntity(x, y, destX, destY, 0, 1, partyIndex);
       if (!randBelow(2)) {
-        ovc15_spawnEntity(x, y, destX, destY, 5, 1, partyIndex);
+        sprite_spawnEntity(x, y, destX, destY, 5, 1, partyIndex);
       }
     } else {
-      ovc15_spawnEntity(x, y, destX, destY, 5, 1, partyIndex);
+      sprite_spawnEntity(x, y, destX, destY, 5, 1, partyIndex);
       if (!randBelow(2)) {
-        ovc15_spawnEntity(x, y, destX, destY, 0, 1, partyIndex);
+        sprite_spawnEntity(x, y, destX, destY, 0, 1, partyIndex);
       }
     }
     break;
   case CLASS_MAGE:
-    ovc15_spawnEntity(x, y, destX, destY, 1, 1, partyIndex);
+    sprite_spawnEntity(x, y, destX, destY, 1, 1, partyIndex);
     break;
   case CLASS_CLERIC:
-    ovc15_spawnEntity(x, y, destX, destY, 2, 1, partyIndex);
+    sprite_spawnEntity(x, y, destX, destY, 2, 1, partyIndex);
     break;
   case CLASS_THIEF:
-    ovc15_spawnEntity(x, y, destX, destY, 3, 1, partyIndex);
+    sprite_spawnEntity(x, y, destX, destY, 3, 1, partyIndex);
     break;
   case CLASS_DWARF:
-    ovc15_spawnEntity(x, y, destX, destY, 10, 1, partyIndex);
+    sprite_spawnEntity(x, y, destX, destY, 10, 1, partyIndex);
     break;
   case CLASS_ELF:
-    ovc15_spawnEntity(x, y, destX, destY, 8, 1, partyIndex);
+    sprite_spawnEntity(x, y, destX, destY, 8, 1, partyIndex);
     break;
   case CLASS_HALFLING:
-    ovc15_spawnEntity(x, y, destX, destY, 11, 1, partyIndex);
+    sprite_spawnEntity(x, y, destX, destY, 11, 1, partyIndex);
     break;
   case NO_CLASS:
     cls = sheet->classStr;
     if (!(AgntGs[cls].flags3 & 0x800)) {
       if (mode) {
-        ovc15_spawnEntity(x, y, destX, destY, sheet->classStr, 1, partyIndex);
+        sprite_spawnEntity(x, y, destX, destY, sheet->classStr, 1, partyIndex);
       } else {
-        ovc15_spawnEntity(x, y, destX, destY, sheet->classStr, 1, partyIndex);
+        sprite_spawnEntity(x, y, destX, destY, sheet->classStr, 1, partyIndex);
       }
     }
     break;
@@ -309,7 +309,7 @@ void placeStronghold(char kind)
     createConstructionRecordFar(BT_MAIN_CASTLE, GViewMapX + -2, GViewMapY, &flag,
                                 PartyCount - 1);
     spawnLeaderParty(PartyCount - 1, GViewMapX, GViewMapY, 0);
-    ovc22_spawnLeaderUnit(PartyCount - 1, &flag);
+    party_spawnLeaderUnit(PartyCount - 1, &flag);
   } else {
     GLeaderSheets[PartyCount - 1]->strongholdKind = kind;
     createConstructionRecordFar(CLASS_STRONGHOLD_TYPE(GLeaderSheets[PartyCount - 1]->classStr),
@@ -317,16 +317,16 @@ void placeStronghold(char kind)
     spawnLeaderParty(PartyCount - 1, GViewMapX, GViewMapY, 0);
   }
   if (Difficulty >= DIFF_HOSTILE) {
-    ovc22_spawnLeaderUnit(PartyCount - 1, &flag);
+    party_spawnLeaderUnit(PartyCount - 1, &flag);
   }
-  ovc22_recomputePartyStats(PartyCount - 1);
+  party_recomputePartyStats(PartyCount - 1);
   PartyCount = 0;
   manage_mapPartySlots();
   stats_openCastlePanel();
   unit_markVisibility();
   say("");
   if (!PlayerIndex) {
-    ovc30_nextWave(2);
+    waves_nextWave(2);
   }
 }
 

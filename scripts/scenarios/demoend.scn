@@ -12,10 +12,10 @@ sample config            # text-mode "ENTER: use previous configuration" prompt
 key enter
 keyread
 until GGameState == 8 4000
-call ovc49_stepAgents 1 2000
+call agentai_stepAgents 1 2000
 tickjump 2000            # restart the game's tick pacing in step (see stateharn.py)
 sample demo
-call ovc40_showBackdropScreen 1 40000
+call palette_showBackdropScreen 1 40000
 ticks 200
 sample backdrop
 call run_demo 1 40000    # the demo over, the next one starts

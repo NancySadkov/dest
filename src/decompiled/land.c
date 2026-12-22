@@ -48,7 +48,7 @@
    holds land across the cell: land in the top and bottom rows or both points of the middle
    row, and the middle row not entirely at water level unless every other point is land.
    No caller in the original. */
-unsigned char ovc45_landAcrossCell(int16_t x, int16_t y)
+unsigned char land_landAcrossCell(int16_t x, int16_t y)
 {
   int16_t top0;
   int16_t top1;
@@ -74,7 +74,7 @@ unsigned char ovc45_landAcrossCell(int16_t x, int16_t y)
 /* 77eb:0121 */
 
 /* The building type of the unit on cell (x, y), 0 off the map. */
-int16_t ovc45_getUnitType(int16_t x, int16_t y)
+int16_t land_getUnitType(int16_t x, int16_t y)
 {
   if (x >= MAP_W || x < 0 || y >= MAP_H || y < 0) {
     return 0;
@@ -86,7 +86,7 @@ int16_t ovc45_getUnitType(int16_t x, int16_t y)
 /* 77eb:0179 */
 
 /* The GUnits index on cell (x, y), 0 off the map. */
-int16_t ovc45_getUnitIndex(int16_t x, int16_t y)
+int16_t land_getUnitIndex(int16_t x, int16_t y)
 {
   if (x >= MAP_W || x < 0 || y >= MAP_H || y < 0) {
     return 0;
@@ -99,7 +99,7 @@ int16_t ovc45_getUnitIndex(int16_t x, int16_t y)
 
 /* Among the player's units on the column at (x, y) (x already aligned), the smallest party
    index above partyMin; its entity goes to *entityIndex.  0xffff when there is none. */
-uint16_t ovc45_nextPartyAt(int16_t partyMin, int16_t x, int16_t y, int16_t far *entityIndex)
+uint16_t land_nextPartyAt(int16_t partyMin, int16_t x, int16_t y, int16_t far *entityIndex)
 {
   unsigned char best;
   uint16_t i;
@@ -127,7 +127,7 @@ uint16_t ovc45_nextPartyAt(int16_t partyMin, int16_t x, int16_t y, int16_t far *
    set when units of several parties stand there.  Returns the side bit of the entity's class
    (and makes its party the selected one), or 0 when there is no entity or the column holds a
    computer-controlled unit. */
-unsigned char ovc45_findEntityAt(int16_t x, int16_t y, int16_t far *found, unsigned char far *mixedParties,
+unsigned char land_findEntityAt(int16_t x, int16_t y, int16_t far *found, unsigned char far *mixedParties,
                                  unsigned char preferredParty)
 {
   uint16_t i;
@@ -187,7 +187,7 @@ unsigned char ovc45_findEntityAt(int16_t x, int16_t y, int16_t far *found, unsig
 /* Let the player choose which of the parties on the column at (x, y) to act for.  *entityIndex
    becomes one of that party's units.  Returns the side bit of its class, or 0xff when the
    player cancelled. */
-unsigned char ovc45_choosePartyAt(int16_t x, int16_t y, int16_t far *entityIndex)
+unsigned char land_choosePartyAt(int16_t x, int16_t y, int16_t far *entityIndex)
 {
   int16_t units[10];
   char far *names[10];
@@ -201,7 +201,7 @@ unsigned char ovc45_choosePartyAt(int16_t x, int16_t y, int16_t far *entityIndex
   found = *entityIndex;
   party = 0xFFFF;
   while (count < 10) {
-    party = ovc45_nextPartyAt(party, x, y, &found);
+    party = land_nextPartyAt(party, x, y, &found);
     if (party == 0xFFFF) {
       break;
     }
@@ -216,7 +216,7 @@ unsigned char ovc45_choosePartyAt(int16_t x, int16_t y, int16_t far *entityIndex
   choice = ui_chooseFromList(names, count,
              fmVsprintf("Choose party to build for.  Now building for %s the %s.",
                         GLeaderSheets[Entities[*entityIndex].party]->nameText,
-                        ovc22_className(Entities[*entityIndex].party)));
+                        party_className(Entities[*entityIndex].party)));
   if (!choice) {
     return 0xFF;
   }
@@ -229,7 +229,7 @@ unsigned char ovc45_choosePartyAt(int16_t x, int16_t y, int16_t far *entityIndex
 /* 77eb:0683 */
 
 /* 1 when the cell is (partly) under water or holds a bridge. */
-unsigned char ovc45_cellWaterOrBridge(int16_t x, int16_t y)
+unsigned char land_cellWaterOrBridge(int16_t x, int16_t y)
 {
   int16_t unit;
   int16_t bldType;
@@ -237,7 +237,7 @@ unsigned char ovc45_cellWaterOrBridge(int16_t x, int16_t y)
   if (GMapFlags[y + 1][x] & MAPF_WATER) {
     return 1;
   }
-  unit = ovc45_getUnitIndex(x, y);
+  unit = land_getUnitIndex(x, y);
   bldType = GUnits[unit].bldType;
   if (BuildingTypes[bldType].flags2 & (BLDF2_BRIDGE_EW | BLDF2_BRIDGE_NS)) {
     return 1;
@@ -249,7 +249,7 @@ unsigned char ovc45_cellWaterOrBridge(int16_t x, int16_t y)
 /* 77eb:0708 */
 
 /* 1 when the cell is entirely under water. */
-unsigned char ovc45_cellDeepWater(int16_t x, int16_t y)
+unsigned char land_cellDeepWater(int16_t x, int16_t y)
 {
   if ((GMapFlags[y + 1][x] & MAPF_WATER) == MAPF_WATER) {
     return 1;
@@ -261,7 +261,7 @@ unsigned char ovc45_cellDeepWater(int16_t x, int16_t y)
 /* 77eb:0742 */
 
 /* 1 when the cell is at least partly under water. */
-unsigned char ovc45_cellWater(int16_t x, int16_t y)
+unsigned char land_cellWater(int16_t x, int16_t y)
 {
   if (GMapFlags[y + 1][x] & MAPF_WATER) {
     return 1;
@@ -275,33 +275,33 @@ unsigned char ovc45_cellWater(int16_t x, int16_t y)
 /* 0 when a bridge of type bldType at (x, y) would not span water: the three cells along the
    bridge must touch water or another bridge, must not all be deep water, and one of them must
    be water. */
-unsigned char ovc45_bridgeNearWater(unsigned char bldType, int16_t x, int16_t y)
+unsigned char land_bridgeNearWater(unsigned char bldType, int16_t x, int16_t y)
 {
   if (BuildingTypes[bldType].flags2 & BLDF2_BRIDGE_NS) {
-    if (!ovc45_cellWaterOrBridge(x, y + 1) && !ovc45_cellWaterOrBridge(x, y)
-        && !ovc45_cellWaterOrBridge(x, y - 1)) {
+    if (!land_cellWaterOrBridge(x, y + 1) && !land_cellWaterOrBridge(x, y)
+        && !land_cellWaterOrBridge(x, y - 1)) {
       return 0;
     }
-    if (ovc45_cellDeepWater(x, y + 1) && ovc45_cellDeepWater(x, y)
-        && ovc45_cellDeepWater(x, y - 1)) {
+    if (land_cellDeepWater(x, y + 1) && land_cellDeepWater(x, y)
+        && land_cellDeepWater(x, y - 1)) {
       return 0;
     }
-    if (!ovc45_cellWater(x, y + 1) && !ovc45_cellWater(x, y)
-        && !ovc45_cellWater(x, y - 1)) {
+    if (!land_cellWater(x, y + 1) && !land_cellWater(x, y)
+        && !land_cellWater(x, y - 1)) {
       return 0;
     }
   }
   if (BuildingTypes[bldType].flags2 & BLDF2_BRIDGE_EW) {
-    if (!ovc45_cellWaterOrBridge(x, y) && !ovc45_cellWaterOrBridge(x - 1, y)
-        && !ovc45_cellWaterOrBridge(x + 1, y)) {
+    if (!land_cellWaterOrBridge(x, y) && !land_cellWaterOrBridge(x - 1, y)
+        && !land_cellWaterOrBridge(x + 1, y)) {
       return 0;
     }
-    if (ovc45_cellDeepWater(x, y) && ovc45_cellDeepWater(x - 1, y)
-        && ovc45_cellDeepWater(x + 1, y)) {
+    if (land_cellDeepWater(x, y) && land_cellDeepWater(x - 1, y)
+        && land_cellDeepWater(x + 1, y)) {
       return 0;
     }
-    if (!ovc45_cellWater(x, y) && !ovc45_cellWater(x - 1, y)
-        && !ovc45_cellWater(x + 1, y)) {
+    if (!land_cellWater(x, y) && !land_cellWater(x - 1, y)
+        && !land_cellWater(x + 1, y)) {
       return 0;
     }
   }
@@ -313,7 +313,7 @@ unsigned char ovc45_bridgeNearWater(unsigned char bldType, int16_t x, int16_t y)
 
 /* The part of the common fund leader `party` may spend: a tenth per rank, all of it from
    rank 10 on. */
-int32_t ovc45_fundShare(unsigned char party)
+int32_t land_fundShare(unsigned char party)
 {
   uint16_t tenths;
   int32_t share;
@@ -331,7 +331,7 @@ int32_t ovc45_fundShare(unsigned char party)
 /* 77eb:0976 */
 
 /* The leader's rank as a percentage (rank * 10, at most 100). */
-int16_t ovc45_rankPercent(unsigned char party)
+int16_t land_rankPercent(unsigned char party)
 {
   int16_t percent;
 
@@ -347,12 +347,12 @@ int16_t ovc45_rankPercent(unsigned char party)
 /* 77eb:09c1 */
 
 /* The gold leader `party` can spend: its own and its share of the common fund. */
-int32_t ovc45_availableGold(unsigned char party)
+int32_t land_availableGold(unsigned char party)
 {
   int32_t gold;
 
   gold = GLeaderSheets[party]->gold;
-  gold += ovc45_fundShare(party);
+  gold += land_fundShare(party);
   return gold;
 }
 
@@ -361,7 +361,7 @@ int32_t ovc45_availableGold(unsigned char party)
 
 /* Pay `cost` for leader `party`: from its own gold first, the rest from the common fund (at
    most its share of it). */
-void ovc45_payFromGold(unsigned char party, int32_t cost)
+void land_payFromGold(unsigned char party, int32_t cost)
 {
   int32_t share;
 
@@ -371,7 +371,7 @@ void ovc45_payFromGold(unsigned char party, int32_t cost)
   }
   cost -= GLeaderSheets[party]->gold;
   GLeaderSheets[party]->gold = 0;
-  share = ovc45_fundShare(party);
+  share = land_fundShare(party);
   if (cost >= share) {
     GCommonFund -= share;
   } else {
@@ -384,7 +384,7 @@ void ovc45_payFromGold(unsigned char party, int32_t cost)
 
 /* 1 when a building may occupy cell (x, y): the terrain allows it, and neither a construction
    site, a unit nor a wider building to the left covers it. */
-unsigned char ovc45_cellFreeForBuilding(int16_t x, int16_t y)
+unsigned char land_cellFreeForBuilding(int16_t x, int16_t y)
 {
   unsigned char bldType;
 
@@ -394,18 +394,18 @@ unsigned char ovc45_cellFreeForBuilding(int16_t x, int16_t y)
   if (bldrec_findRecordAt(x, y) != -1) {
     return 0;
   }
-  if (ovc45_getUnitType(x, y) != 0) {
+  if (land_getUnitType(x, y) != 0) {
     return 0;
   }
-  bldType = ovc45_getUnitType(x - 1, y);
+  bldType = land_getUnitType(x - 1, y);
   if (BuildingTypes[bldType].size >= 2) {
     return 0;
   }
-  bldType = ovc45_getUnitType(x - 2, y);
+  bldType = land_getUnitType(x - 2, y);
   if (BuildingTypes[bldType].size >= 3) {
     return 0;
   }
-  bldType = ovc45_getUnitType(x - 3, y);
+  bldType = land_getUnitType(x - 3, y);
   if (BuildingTypes[bldType].size >= 4) {
     return 0;
   }
@@ -416,7 +416,7 @@ unsigned char ovc45_cellFreeForBuilding(int16_t x, int16_t y)
 /* 77eb:0bc1 */
 
 /* The title index at which the player's next outpost becomes available, 0 when no more are. */
-unsigned char ovc45_nextOutpostRank(void)
+unsigned char land_nextOutpostRank(void)
 {
   unsigned char leader;
 
@@ -437,7 +437,7 @@ unsigned char ovc45_nextOutpostRank(void)
 /* 77eb:0c36 */
 
 /* 1 when bldType is an arena and the player already has one, built or under construction. */
-unsigned char ovc45_arenaExists(unsigned char bldType)
+unsigned char land_arenaExists(unsigned char bldType)
 {
   unsigned char type;
   unsigned char owner;
@@ -472,7 +472,7 @@ unsigned char ovc45_arenaExists(unsigned char bldType)
 /* The menu for placing the selected building type of entity entityIndex's leader at (x, y):
    describes the building and why it cannot go there, or what it costs, and offers Place,
    Change Building, Change Party (when allowPartyChange) and Done. */
-void ovc45_placementMenu(int16_t x, int16_t y, int16_t entityIndex, unsigned char partyChoice,
+void land_placementMenu(int16_t x, int16_t y, int16_t entityIndex, unsigned char partyChoice,
                          char allowPartyChange)
 {
   char far *items[10];
@@ -496,23 +496,23 @@ void ovc45_placementMenu(int16_t x, int16_t y, int16_t entityIndex, unsigned cha
     bldType = bldng_firstTypeOfList(GLeaderSheets[party]->buildType[0]);
     if (BuildingTypes[bldType].description != 0) {
       stsprintf(text, BuildingTypes[bldType].description,
-                ovc15_copyTextCapitalized(BuildingTypes[bldType].name));
+                sprite_copyTextCapitalized(BuildingTypes[bldType].name));
     } else {
-      stsprintf(text, "%s:", ovc15_copyTextCapitalized(BuildingTypes[bldType].name));
+      stsprintf(text, "%s:", sprite_copyTextCapitalized(BuildingTypes[bldType].name));
     }
     count = 0;
     rejected = 0;
-    if (ovc45_arenaExists(bldType)) {
+    if (land_arenaExists(bldType)) {
       strcat(text, " You can only place a single arena.");
       rejected = 1;
-    } else if (!ovc45_bridgeNearWater(bldType, x, y)) {
+    } else if (!land_bridgeNearWater(bldType, x, y)) {
       strcat(text, " Bridges must be near water's edge.");
       rejected = 1;
     } else if (!bldng_requirementMet(bldType, party)) {
       if (BuildingTypes[bldType].unitType == BCAT_OUTPOST) {
-        if (ovc45_nextOutpostRank()) {
+        if (land_nextOutpostRank()) {
           strcat(text, stsprintf(line, " Next outpost available at rank %s.",
-                                 TITLE_NAMES[ovc45_nextOutpostRank() - 1][0]));
+                                 TITLE_NAMES[land_nextOutpostRank() - 1][0]));
         } else {
           strcat(text, " No more outposts are available.");
         }
@@ -525,20 +525,20 @@ void ovc45_placementMenu(int16_t x, int16_t y, int16_t entityIndex, unsigned cha
       }
       rejected = 1;
     } else if (BuildingTypes[bldType].size == 4
-               && (!ovc45_cellFreeForBuilding(x - col, y)
-                   || !ovc45_cellFreeForBuilding(x - col + 1, y)
-                   || !ovc45_cellFreeForBuilding(x - col + 2, y)
-                   || !ovc45_cellFreeForBuilding(x - col + 3, y))) {
+               && (!land_cellFreeForBuilding(x - col, y)
+                   || !land_cellFreeForBuilding(x - col + 1, y)
+                   || !land_cellFreeForBuilding(x - col + 2, y)
+                   || !land_cellFreeForBuilding(x - col + 3, y))) {
       strcat(text, stsprintf(line, " Location is too narrow for %s.",
                              BuildingTypes[bldType].name));
       rejected = 1;
     } else if (BuildingTypes[bldType].size == 2
-               && (col == 3 || ovc45_cellFreeForBuilding(x + 1, y) == 0)
-               && (col == 0 || ovc45_cellFreeForBuilding(x - 1, y) == 0)) {
+               && (col == 3 || land_cellFreeForBuilding(x + 1, y) == 0)
+               && (col == 0 || land_cellFreeForBuilding(x - 1, y) == 0)) {
       strcat(text, stsprintf(line, " Location is too narrow for a %s.",
                              BuildingTypes[bldType].name));
       rejected = 1;
-    } else if (ovc45_wallAwayFromLand(BuildingTypes[bldType].flags, x, y)) {
+    } else if (land_wallAwayFromLand(BuildingTypes[bldType].flags, x, y)) {
       strcat(text, " Walls must be near land.");
       rejected = 1;
     } else if (BuildingTypes[bldType].kind != BKIND_BRIDGE && BuildingTypes[bldType].flags != BLDF_WALL_EW
@@ -553,8 +553,8 @@ void ovc45_placementMenu(int16_t x, int16_t y, int16_t entityIndex, unsigned cha
     } else {
       strcat(text + strlen(text),
              stsprintf(line, " It will cost %s the %s %d gp. ",
-                       ovc45_fitText(name, GLeaderSheets[party]->nameText, FONT03, 0x55, 3),
-                       ovc22_className(Entities[entityIndex].party),
+                       land_fitText(name, GLeaderSheets[party]->nameText, FONT03, 0x55, 3),
+                       party_className(Entities[entityIndex].party),
                        BuildingTypes[bldType].cost));
     }
 
@@ -591,7 +591,7 @@ void ovc45_placementMenu(int16_t x, int16_t y, int16_t entityIndex, unsigned cha
       done = 1;
       break;
     case ACTMENU_PRIMARY:
-      if (ovc45_availableGold(party) < BuildingTypes[bldType].cost) {
+      if (land_availableGold(party) < BuildingTypes[bldType].cost) {
         say(stsprintf(line, "Party member %s doesn't have enough gold to construct a %s.",
                       GLeaderSheets[party]->nameText, BuildingTypes[bldType].name));
         TextBlitCycle = BIOS_TICKS;
@@ -602,8 +602,8 @@ void ovc45_placementMenu(int16_t x, int16_t y, int16_t entityIndex, unsigned cha
         inputUpdate(MessageDelay * 2 + 36);
       } else {
         if (BuildingTypes[bldType].size == 2
-            && (col == 3 || ovc45_cellFreeForBuilding(x + 1, y) == 0)
-            && col != 0 && ovc45_cellFreeForBuilding(x - 1, y)) {
+            && (col == 3 || land_cellFreeForBuilding(x + 1, y) == 0)
+            && col != 0 && land_cellFreeForBuilding(x - 1, y)) {
           x--;
         }
         if (BuildingTypes[bldType].size == 4) {
@@ -614,7 +614,7 @@ void ovc45_placementMenu(int16_t x, int16_t y, int16_t entityIndex, unsigned cha
         } else {
           play_sfx(MUS_PLACEB3, 0);
         }
-        ovc45_payFromGold(party, BuildingTypes[bldType].cost);
+        land_payFromGold(party, BuildingTypes[bldType].cost);
         createConstructionRecordFar(bldng_randomTypeOfList(GLeaderSheets[party]->buildType[0]),
                                     x, y, &onScreen, Entities[entityIndex].party);
         done = 1;
@@ -624,7 +624,7 @@ void ovc45_placementMenu(int16_t x, int16_t y, int16_t entityIndex, unsigned cha
       bldng_selectBuildingType(party);
       break;
     case ACTMENU_CHANGE_PARTY:
-      partyChoice = ovc45_choosePartyAt(x, GViewMapY, &entityIndex);
+      partyChoice = land_choosePartyAt(x, GViewMapY, &entityIndex);
       if (partyChoice == NO_PARTY) {
         done = 1;
       }
@@ -638,7 +638,7 @@ void ovc45_placementMenu(int16_t x, int16_t y, int16_t entityIndex, unsigned cha
 
 /* Whether a mineral search by entity entityIndex's leader finds anything: 4 in 5 for a
    dwarf, 1 in 3 for an elf, else 1 in 2. */
-unsigned char ovc45_rollMinerals(int16_t entityIndex)
+unsigned char land_rollMinerals(int16_t entityIndex)
 {
   if (Entities[entityIndex].party == NO_PARTY) {
     return 0;
@@ -667,7 +667,7 @@ unsigned char ovc45_rollMinerals(int16_t entityIndex)
 
 /* The menu of an empty building site at (x, GViewMapY): search it for minerals (which turns
    it into a mine or clears it), remove it, change party or leave. */
-void ovc45_excavateMenu(char allowPartyChange, unsigned char bldType, int16_t entityIndex, int16_t x,
+void land_excavateMenu(char allowPartyChange, unsigned char bldType, int16_t entityIndex, int16_t x,
                         unsigned char far *onScreen)
 {
   char far *items[10];
@@ -703,10 +703,10 @@ void ovc45_excavateMenu(char allowPartyChange, unsigned char bldType, int16_t en
   do {
     strcpy(prompt,
            fmVsprintf("%s: Search this location for minerals?  Active party is %s the %s.",
-                      ovc15_copyTextCapitalized(BuildingTypes[bldType].name),
-                      ovc45_fitText(name, GLeaderSheets[Entities[entityIndex].party]->nameText,
+                      sprite_copyTextCapitalized(BuildingTypes[bldType].name),
+                      land_fitText(name, GLeaderSheets[Entities[entityIndex].party]->nameText,
                                     FONT03, 0x55, 3),
-                      ovc22_className(Entities[entityIndex].party)));
+                      party_className(Entities[entityIndex].party)));
     goldPartyIndex = Entities[entityIndex].party;
     choice = ui_chooseFromList(items, count, prompt);
     goldPartyIndex = NO_PARTY;
@@ -714,7 +714,7 @@ void ovc45_excavateMenu(char allowPartyChange, unsigned char bldType, int16_t en
       choice = codes[choice - 1];
     }
     if (choice == ACTMENU_PRIMARY) {
-      if (!ovc45_rollMinerals(entityIndex)) {
+      if (!land_rollMinerals(entityIndex)) {
         play_sfx(SFX_2, 0);
         say("No minerals were found.");
         createConstructionRecordFar(0, x, GViewMapY, onScreen, Entities[entityIndex].party);
@@ -743,7 +743,7 @@ void ovc45_excavateMenu(char allowPartyChange, unsigned char bldType, int16_t en
       }
       done = 1;
     } else if (choice == 3) {
-      partyChoice = ovc45_choosePartyAt(x, GViewMapY, &entityIndex);
+      partyChoice = land_choosePartyAt(x, GViewMapY, &entityIndex);
       if (partyChoice == 0xFF) {
         done = 1;
       }
@@ -757,7 +757,7 @@ void ovc45_excavateMenu(char allowPartyChange, unsigned char bldType, int16_t en
 /* 77eb:1ba2 */
 
 /* 1 when `count` things take the plural noun. */
-unsigned char ovc45_isPlural(int16_t count)
+unsigned char land_isPlural(int16_t count)
 {
   if (count == 1) {
     return 0;
@@ -770,7 +770,7 @@ unsigned char ovc45_isPlural(int16_t count)
 
 /* The menu of a tree at (x, GViewMapY): claim it as a forest (a building of the party's
    kind), fell it for a tenth of its value in gold, change party or leave. */
-void ovc45_treeMenu(char allowPartyChange, unsigned char bldType, int16_t entityIndex, int16_t x,
+void land_treeMenu(char allowPartyChange, unsigned char bldType, int16_t entityIndex, int16_t x,
                     unsigned char far *onScreen)
 {
   char far *items[10];
@@ -812,10 +812,10 @@ void ovc45_treeMenu(char allowPartyChange, unsigned char bldType, int16_t entity
   do {
     strcpy(prompt,
            fmVsprintf("%s: Claim this tree? Harvest value is %d gold. Active party is %s the %s.",
-                      ovc15_copyTextCapitalized(BuildingTypes[bldType].name), value,
-                      ovc45_fitText(name, GLeaderSheets[Entities[entityIndex].party]->nameText,
+                      sprite_copyTextCapitalized(BuildingTypes[bldType].name), value,
+                      land_fitText(name, GLeaderSheets[Entities[entityIndex].party]->nameText,
                                     FONT03, 0x55, 3),
-                      ovc22_className(Entities[entityIndex].party)));
+                      party_className(Entities[entityIndex].party)));
     goldPartyIndex = Entities[entityIndex].party;
     choice = ui_chooseFromList(items, count, prompt);
     goldPartyIndex = NO_PARTY;
@@ -835,10 +835,10 @@ void ovc45_treeMenu(char allowPartyChange, unsigned char bldType, int16_t entity
       BuildingTypes[forest].expinc = 1;
       createConstructionRecord(forest, x, GViewMapY, onScreen, Entities[entityIndex].party, 0);
       BuildingTypes[forest].expinc = savedExpinc;
-      food = ovc22_buildingFoodOutput(forest, Entities[entityIndex].party, x, GViewMapY);
-      income = ovc22_seasonalIncome(forest, Entities[entityIndex].party, x, GViewMapY);
+      food = party_buildingFoodOutput(forest, Entities[entityIndex].party, x, GViewMapY);
+      income = party_seasonalIncome(forest, Entities[entityIndex].party, x, GViewMapY);
       say(fmVsprintf("Forest claimed. This forest creates %d gold of income and feeds %d %s.",
-                     income, food, PersonWordPtrs[ovc45_isPlural(food)]));
+                     income, food, PersonWordPtrs[land_isPlural(food)]));
       inputUpdate(MessageDelay * 2);
       done = 1;
     } else if (choice == 2) {
@@ -853,7 +853,7 @@ void ovc45_treeMenu(char allowPartyChange, unsigned char bldType, int16_t entity
       say(stsprintf(name, "Tree cut down. %d gold obtained.", value));
       inputUpdate(MessageDelay * 2);
     } else if (choice == 3) {
-      partyChoice = ovc45_choosePartyAt(x, GViewMapY, &entityIndex);
+      partyChoice = land_choosePartyAt(x, GViewMapY, &entityIndex);
       if (partyChoice == 0xFF) {
         done = 1;
       }
@@ -868,13 +868,13 @@ void ovc45_treeMenu(char allowPartyChange, unsigned char bldType, int16_t entity
 
 /* The type of the building covering column *x of the cursor row, scanning up to three cells to
    the left; *x is moved to the building's first column.  0 when there is none. */
-unsigned char ovc45_buildingAtColumn(int16_t far *x)
+unsigned char land_buildingAtColumn(int16_t far *x)
 {
   unsigned char bldType;
   unsigned char back;
 
   for (back = 0; back < 4; back++) {
-    bldType = ovc45_getUnitType(*x - back, GViewMapY);
+    bldType = land_getUnitType(*x - back, GViewMapY);
     if (bldType != 0) {
       if (BuildingTypes[bldType].size <= back) {
         bldType = 0;
@@ -892,7 +892,7 @@ unsigned char ovc45_buildingAtColumn(int16_t far *x)
 
 /* The water level of cell (x, y): 0 dry, 1 partly under water, 2 under water (or off the
    map). */
-unsigned char ovc45_waterLevelAt(int16_t x, int16_t y)
+unsigned char land_waterLevelAt(int16_t x, int16_t y)
 {
   if (x < 0 || y < 0 || x + 1 >= MAP_W || y + 1 >= MAP_H) {
     return 2;
@@ -910,7 +910,7 @@ unsigned char ovc45_waterLevelAt(int16_t x, int16_t y)
 /* 77eb:21d3 */
 
 /* value scaled by level / 8. */
-unsigned char ovc45_scaleByLevel(unsigned char level, unsigned char value)
+unsigned char land_scaleByLevel(unsigned char level, unsigned char value)
 {
   return (uint16_t)((uint16_t)level * value) >> 3;
 }
@@ -919,7 +919,7 @@ unsigned char ovc45_scaleByLevel(unsigned char level, unsigned char value)
 /* 77eb:21f1 */
 
 /* Show the land info of the panel button under screen point (x, y), if any. */
-unsigned char ovc45_showLandInfo(int16_t x, int16_t y)
+unsigned char land_showLandInfo(int16_t x, int16_t y)
 {
   if (video_pointInButton(x, y)) {
     land_info((x - 9u) / 0x30);
@@ -932,7 +932,7 @@ unsigned char ovc45_showLandInfo(int16_t x, int16_t y)
 /* 77eb:2226 */
 
 /* 1 when `party` is a leader of the player's side. */
-unsigned char ovc45_isPlayerParty(unsigned char party)
+unsigned char land_isPlayerParty(unsigned char party)
 {
   if (party == NO_PARTY) {
     return 0;
@@ -947,7 +947,7 @@ unsigned char ovc45_isPlayerParty(unsigned char party)
 /* 77eb:2257 */
 
 /* The label of a building's yearly gold: a cost when it is not positive. */
-char far *ovc45_costOrIncomeLabel(int16_t amount)
+char far *land_costOrIncomeLabel(int16_t amount)
 {
   if (amount <= 0) {
     return "Maintenance cost is";
@@ -960,7 +960,7 @@ char far *ovc45_costOrIncomeLabel(int16_t amount)
 
 /* src if it fits maxWidth pixels in `font`, else a copy in dest cut short with ".." (mode 2)
    or "...". */
-char far *ovc45_fitText(char far *dest, char far *src, font_t far *font, uint16_t maxWidth,
+char far *land_fitText(char far *dest, char far *src, font_t far *font, uint16_t maxWidth,
                         char mode)
 {
   int16_t dotsWidth;
@@ -997,7 +997,7 @@ char far *ovc45_fitText(char far *dest, char far *src, font_t far *font, uint16_
    rather than at the shore: mode 1 looks at the water triangle on its side of the cell, mode 2
    at the cell's first triangle in rows y and y+1 and the second triangle of the cells to the
    left. */
-unsigned char ovc45_wallAwayFromLand(char mode, int16_t x, int16_t y)
+unsigned char land_wallAwayFromLand(char mode, int16_t x, int16_t y)
 {
   uint16_t flags;
 

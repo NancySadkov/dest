@@ -1,4 +1,4 @@
-ovc18_textTypeLen(uint8_t partyIndex,uint16_t destX,uint16_t destY,uint8_t textVariant,...)
+leader_textTypeLen(uint8_t partyIndex,uint16_t destX,uint16_t destY,uint8_t textVariant,...)
 
 {
   undefined1 stk_681c;   /* stack slot 681c */
@@ -374,7 +374,7 @@ L_attact_3f0b_26bd_2767:
   if ((*(uint *)(puVar5 + 0x2714) & 0x8000) != 0) {
     uStackY_22 = 0x90a3;
     uStackY_20 = uVar14;
-    puVar5 = ovc18_spawnClassAgent
+    puVar5 = leader_spawnClassAgent
                        (CONCAT11(uVar26,uVar25),destX,destY,1,partyIndex,textVariant,
                         CONCAT11(uVar18,uVar17));
   }

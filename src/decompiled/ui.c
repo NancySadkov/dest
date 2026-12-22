@@ -25,8 +25,8 @@
 
 #define ITEM_BAR_FIRST      0xFC        /* GMenuItem of the first menu bar button */
 #define ITEM_BAR_LAST       0xFE
-#define HIT_NONE            0xFF        /* ovc28_hitTestMenu: the click hit nothing */
-#define HIT_MAP             0xFE        /* ovc28_hitTestMenu: the click moved the map */
+#define HIT_NONE            0xFF        /* ui_hitTestMenu: the click hit nothing */
+#define HIT_MAP             0xFE        /* ui_hitTestMenu: the click moved the map */
 
 #define KEY_r               0x1372
 #define KEY_u               0x1675
@@ -49,7 +49,7 @@
 /* 6018:0000 */
 
 /* Busy-wait for `ticks` BIOS timer ticks. */
-void ovc28_waitTicks(register int16_t ticks)
+void ui_waitTicks(register int16_t ticks)
 {
   uint32_t start;
 
@@ -64,10 +64,10 @@ void ovc28_waitTicks(register int16_t ticks)
 /* 6018:0048 */
 
 /* Redraw the message panel under the map. */
-void ovc28_redrawPanel(void)
+void ui_redrawPanel(void)
 {
   if (!ScreenMode) {
-    ovc18_blitPanelIfNotRunning();
+    leader_blitPanelIfNotRunning();
     blitLoadRleGfx(GFX(FontHandle), VGA(29, 156));
   }
 }
@@ -79,7 +79,7 @@ void ovc28_redrawPanel(void)
 void update_pause_button(void)
 {
   TextBlitDstSeg = VGA_SEG;
-  if (!GPaused || (ovc15_cellWindowFlagged() && !GOngoingBattle)) {
+  if (!GPaused || (sprite_cellWindowFlagged() && !GOngoingBattle)) {
     blitGfxRect(GFXO(butt01Cut1Ofs), 0xEB, 0x74, &BlitRects[1], 0x10, 0);
     TextBlitY = 0x76;
     TextBlitX = 0xF0;
@@ -99,15 +99,15 @@ void update_pause_button(void)
 void ui_flashArenaButton(void)
 {
   blitGfxRect(GFXO(button1Cut3Ofs), 0xDF, 8, &BlitRects[1], 0x10, 0);
-  ovc28_waitTicks(3);
-  ovc28_drawButtons();
+  ui_waitTicks(3);
+  ui_drawButtons();
 }
 
 
 /* 6018:01af */
 
 /* Draw the arena button: greyed out unless an arena is available and no game is running. */
-void ovc28_drawButtons(void)
+void ui_drawButtons(void)
 {
   if (!draw_textArena() || GameRunning) {
     blitGfxRect(GFXO(button1Cut3Ofs), 0xDF, 8, &BlitRects[1], 0x10, 0);
@@ -131,7 +131,7 @@ void ui_drawLeaderPanel(void)
   char line[128];
   int16_t row;
 
-  ovc18_blitPanelIfNotRunning();
+  leader_blitPanelIfNotRunning();
   blitGfx10(GFX(fullScreenGfxOfs), 0, 0, &menuBarRect, 0);
   if (!GameRunning) {
     blitLoadRleGfx(GFX(panel01Cut2Ofs), VGA(292, 114));
@@ -147,14 +147,14 @@ void ui_drawLeaderPanel(void)
           initial = *GUnitDescriptions[cls];
         }
         blitText(stsprintf(line, "%s-%c",
-                           ovc45_fitText(name, GLeaderSheets[MenuItemEnabled[row]]->nameText,
+                           land_fitText(name, GLeaderSheets[MenuItemEnabled[row]]->nameText,
                                           (char far *)FONT(Font03), 0x2A, 3),
                            initial),
                  FONT(Font03), 0x13F, 0x0E);
       }
     }
     update_pause_button();
-    ovc28_drawButtons();
+    ui_drawButtons();
   }
 }
 
@@ -164,7 +164,7 @@ void ui_drawLeaderPanel(void)
 /* The Pause/Resume button: toggle GPaused, which is not allowed during a battle. */
 void toggle_pause(void)
 {
-  if (ovc15_cellWindowFlagged() && !GOngoingBattle) {
+  if (sprite_cellWindowFlagged() && !GOngoingBattle) {
     drawTextAt("Sorry, you may not pause during a battle.", VGA_SEG);
     GPaused = 0;
   } else {
@@ -183,7 +183,7 @@ void toggle_pause(void)
 /* 6018:0456 */
 
 /* Draw the button list: one button per non-NULL entry, then the gold panel. */
-void ovc28_drawMenuList(char far * far *items, int16_t count)
+void ui_drawMenuList(char far * far *items, int16_t count)
 {
   char far *label;
   int16_t x;
@@ -203,21 +203,21 @@ void ovc28_drawMenuList(char far * far *items, int16_t count)
       label = items[i];
       if (*label == '%') {
         BlitLetterType = 2;
-        blitLabel(ovc45_fitText(text, label + 1, (char far *)FONT(FontMain), 0x45, 3),
+        blitLabel(land_fitText(text, label + 1, (char far *)FONT(FontMain), 0x45, 3),
                   FONT(FontMain), 0x13F, 0x0F);
         BlitLetterType = 0;
       } else if (*label == '@') {
-        blitLabel(ovc45_fitText(text, label + 1, (char far *)FONT(FontMain), 0x45, 3),
+        blitLabel(land_fitText(text, label + 1, (char far *)FONT(FontMain), 0x45, 3),
                   FONT(FontMain), 0x13F, 0x0F);
       } else {
-        blitLabel(ovc45_fitText(text, items[i], (char far *)FONT(FontMain), 0x45, 3),
+        blitLabel(land_fitText(text, items[i], (char far *)FONT(FontMain), 0x45, 3),
                   FONT(FontMain), 0x13F, 0x0F);
       }
     }
     y += MENU_ROW_H;
   }
   if (goldPartyIndex != 0xFF) {
-    ovc28_drawGold(goldPartyIndex);
+    ui_drawGold(goldPartyIndex);
   }
 }
 
@@ -225,7 +225,7 @@ void ovc28_drawMenuList(char far * far *items, int16_t count)
 /* 6018:0634 */
 
 /* Show the party's gold, and its fund when it has one, centred under the button list. */
-void ovc28_drawGold(unsigned char party)
+void ui_drawGold(unsigned char party)
 {
   char text[80];
 
@@ -236,14 +236,14 @@ void ovc28_drawGold(unsigned char party)
   TextBlitX = 0x10E - ((uint16_t)font_textWidth(text, FONT(Font03)) >> 1);
   TextBlitY = 0xA7;
   blitText(text, FONT(Font03), 0x13F, 0xED);
-  if (ovc45_fundShare(party) != 0) {
+  if (land_fundShare(party) != 0) {
     TextBlitX = 0x10E - ((uint16_t)font_textWidth("Fund", FONT(Font03)) >> 1);
     TextBlitY = 0xB2;
     blitText("Fund", FONT(Font03), 0x13F, 0xED);
-    litoa10(text, ovc45_fundShare(party));
+    litoa10(text, land_fundShare(party));
     TextBlitX = 0x10E - ((uint16_t)font_textWidth(text, FONT(Font03)) >> 1);
     TextBlitY = 0xBD;
-    blitText(litoa10(text, ovc45_fundShare(party)), FONT(Font03), 0x13F, 0xED);
+    blitText(litoa10(text, land_fundShare(party)), FONT(Font03), 0x13F, 0xED);
   }
 }
 
@@ -251,7 +251,7 @@ void ovc28_drawGold(unsigned char party)
 /* 6018:0813 */
 
 /* Show the button at (x, y) pressed for three ticks with its label, then released. */
-void ovc28_drawButton(int16_t x, int16_t y, char far *label)
+void ui_drawButton(int16_t x, int16_t y, char far *label)
 {
   char text[80];
 
@@ -260,30 +260,30 @@ void ovc28_drawButton(int16_t x, int16_t y, char far *label)
   TextBlitY = y + 2;
   if (*label == '%') {
     BlitLetterType = 2;
-    blitLabel(ovc45_fitText(text, label + 1, (char far *)FONT(Font01), 0x45, 3),
+    blitLabel(land_fitText(text, label + 1, (char far *)FONT(Font01), 0x45, 3),
               FONT(Font01), 0x13F, 8);
     BlitLetterType = 0;
   } else if (*label == '@') {
-    blitLabel(ovc45_fitText(text, label + 1, (char far *)FONT(Font01), 0x45, 3),
+    blitLabel(land_fitText(text, label + 1, (char far *)FONT(Font01), 0x45, 3),
               FONT(Font01), 0x13F, 8);
   } else {
-    blitText(ovc45_fitText(text, label, (char far *)FONT(FontMain), 0x45, 3),
+    blitText(land_fitText(text, label, (char far *)FONT(FontMain), 0x45, 3),
              FONT(Font01), 0x13F, 8);
   }
-  ovc28_waitTicks(3);
+  ui_waitTicks(3);
   blitLoadRleGfx(GFX(butt01Cut5Ofs), MK_FP(VGA_SEG, x + y * SCREEN_W));
   TextBlitX = x + 6;
   TextBlitY = y + 2;
   if (*label == '%') {
     BlitLetterType = 2;
-    blitLabel(ovc45_fitText(text, label + 1, (char far *)FONT(FontMain), 0x45, 3),
+    blitLabel(land_fitText(text, label + 1, (char far *)FONT(FontMain), 0x45, 3),
               FONT(FontMain), 0x13F, 8);
     BlitLetterType = 0;
   } else if (*label == '@') {
-    blitLabel(ovc45_fitText(text, label + 1, (char far *)FONT(FontMain), 0x45, 3),
+    blitLabel(land_fitText(text, label + 1, (char far *)FONT(FontMain), 0x45, 3),
               FONT(FontMain), 0x13F, 8);
   } else {
-    blitText(ovc45_fitText(text, label, (char far *)FONT(FontMain), 0x45, 3),
+    blitText(land_fitText(text, label, (char far *)FONT(FontMain), 0x45, 3),
              FONT(FontMain), 0x13F, 8);
   }
 }
@@ -292,7 +292,7 @@ void ovc28_drawButton(int16_t x, int16_t y, char far *label)
 /* 6018:0aac */
 
 /* Flash the button of list entry `index`. */
-void ovc28_blitMenuEntry(char far * far *items, int16_t index)
+void ui_blitMenuEntry(char far * far *items, int16_t index)
 {
   int16_t x;
   int16_t y;
@@ -300,7 +300,7 @@ void ovc28_blitMenuEntry(char far * far *items, int16_t index)
   if (index < 0xFA) {
     x = MENU_X;
     y = index * MENU_ROW_H + MENU_Y;
-    ovc28_drawButton(x, y, items[index]);
+    ui_drawButton(x, y, items[index]);
   }
 }
 
@@ -308,7 +308,7 @@ void ovc28_blitMenuEntry(char far * far *items, int16_t index)
 /* 6018:0aef */
 
 /* Move the blinking cross marker to the selected item: save the screen under it and draw it. */
-void ovc28_startCrossBlit(void)
+void ui_startCrossBlit(void)
 {
   CrossBlitFlag = 0;
   CrossBlitCount2 = 0;
@@ -340,7 +340,7 @@ void ovc28_startCrossBlit(void)
 /* Map a mouse click onto the menu: a list row (answers and selects it, 1-based), a menu bar
    button (0xFC..0xFE), the map or the overview map (recentres it, HIT_MAP), the corner button
    (0) or nothing (HIT_NONE). */
-unsigned char ovc28_hitTestMenu(char far * far *items, uint16_t count)
+unsigned char ui_hitTestMenu(char far * far *items, uint16_t count)
 {
   uint16_t row;
   uint16_t rowOfs;
@@ -356,7 +356,7 @@ unsigned char ovc28_hitTestMenu(char far * far *items, uint16_t count)
     row = (MouseY - MENU_Y) / MENU_ROW_H;
     rowOfs = (MouseY - MENU_Y) % MENU_ROW_H;
     if (row < count && rowOfs <= 0x0B && items[row] != NULL) {
-      ovc28_blitMenuEntry(items, row);
+      ui_blitMenuEntry(items, row);
       GMenuItem = row + 1;
       return GMenuItem;
     }
@@ -372,13 +372,13 @@ unsigned char ovc28_hitTestMenu(char far * far *items, uint16_t count)
   if (keyboardInputMode && MouseMoved == 0 && MouseX >= 0x0C && MouseX <= 0xDE &&
       MouseY >= 7 && MouseY <= 0x96 && MouseMoved == 0) {
     ui_drawLeaderPanel();
-    ovc13_setGridOriginWindow((MouseX - 0x0C) >> 1, MouseY - 7, 1);
+    minimap_setGridOriginWindow((MouseX - 0x0C) >> 1, MouseY - 7, 1);
     return HIT_MAP;
   }
   if (keyboardInputMode && MouseMoved == 0 && MouseX >= 0xEF && MouseX <= 0x134 &&
       MouseY >= 7 && MouseY <= 0x36) {
     ui_drawLeaderPanel();
-    ovc13_setGridOrigin((MouseX - 0xEF) >> 1, MouseY - 7, 1);
+    minimap_setGridOrigin((MouseX - 0xEF) >> 1, MouseY - 7, 1);
     return HIT_MAP;
   }
   return HIT_NONE;
@@ -404,13 +404,13 @@ unsigned char uiInputText(char far * far *items, int16_t count, char far *prompt
       drawTextAt(prompt, VGA_SEG);
     }
   }
-  ovc28_drawMenuList(items, count);
+  ui_drawMenuList(items, count);
   for (GMenuItem = 1; GMenuItem <= count && items[GMenuItem - 1] == NULL; GMenuItem++)
     ;
   if (GMenuItem > count) {
     GMenuItem = 0;
   }
-  ovc40_flushInput();
+  palette_flushInput();
   if (SfxPending) {
     play_sfx(SfxPending, 0);
     SfxPending = 0;
@@ -465,7 +465,7 @@ unsigned char uiInputText(char far * far *items, int16_t count, char far *prompt
           }
         }
       } while (GMenuItem != 0 && items[GMenuItem - 1] == NULL);
-      ovc28_startCrossBlit();
+      ui_startCrossBlit();
       break;
     case KEY_DOWN:
     case KEY_PAD2:
@@ -492,28 +492,28 @@ unsigned char uiInputText(char far * far *items, int16_t count, char far *prompt
           }
         }
       } while (GMenuItem != 0 && items[GMenuItem - 1] == NULL);
-      ovc28_startCrossBlit();
+      ui_startCrossBlit();
       break;
     case KEY_CLICK:
-      hit = ovc28_hitTestMenu(items, count);
+      hit = ui_hitTestMenu(items, count);
       if (hit != HIT_NONE) {
-        ovc28_redrawPanel();
+        ui_redrawPanel();
         GMenuFlag = 0;
         return hit;
       }
       break;
     case KEY_ENTER:
       if (GMenuItem > 0) {
-        ovc28_blitMenuEntry(items, GMenuItem - 1);
+        ui_blitMenuEntry(items, GMenuItem - 1);
       }
-      ovc28_redrawPanel();
+      ui_redrawPanel();
       GMenuFlag = 0;
       return GMenuItem;
     case KEY_ESC:
       UserWantsExit = 1;
       /* fall through */
     case KEY_CANCEL:
-      ovc28_redrawPanel();
+      ui_redrawPanel();
       GMenuFlag = 0;
       return 0;
     case KEY_PGUP:
@@ -540,7 +540,7 @@ unsigned char uiInputText(char far * far *items, int16_t count, char far *prompt
 /* uiInputText for a list that may be longer than the 10 rows of the menu: lists of 10 or more
    entries are shown a page at a time, with "Previous"/"Next" rows, starting at page *page.
    Answers the 1-based entry of `items`, 0 or 0xFE as uiInputText. */
-unsigned char ovc28_choosePagedEntry(char far * far *items, int16_t count, char far *prompt,
+unsigned char ui_choosePagedEntry(char far * far *items, int16_t count, char far *prompt,
                                      unsigned char far *page)
 {
   unsigned char choice;
@@ -605,11 +605,11 @@ unsigned char ovc28_choosePagedEntry(char far * far *items, int16_t count, char 
 /* 6018:1527 */
 
 /* Let the player pick an entry of `items` (paged from the first page); see
-   ovc28_choosePagedEntry. */
+   ui_choosePagedEntry. */
 unsigned char ui_chooseFromList(char far * far *items, int16_t count, char far *prompt)
 {
   unsigned char page;
 
   page = 0;
-  return ovc28_choosePagedEntry(items, count, prompt, &page);
+  return ui_choosePagedEntry(items, count, prompt, &page);
 }

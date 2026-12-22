@@ -17,7 +17,7 @@ sample setup
 key 6                    # Sound: Off
 keyread
 until GGameState == 8 4000
-call ovc49_stepAgents 1 2000
+call agentai_stepAgents 1 2000
 key esc                  # cancel the demo: main menu
 keyread
 ticks 200
@@ -80,7 +80,7 @@ tickjump 6
 key 1
 ticks 40
 sample begin
-count ovc13_setGridOrigin ovc13_setGridOriginWindow attact_scaleToPartyUnits ovc41_toggleBattleMode
+count minimap_setGridOrigin minimap_setGridOriginWindow attact_scaleToPartyUnits fight_toggleBattleMode
 click 280 30             # the overview map: the view jumps there
 ticks 12
 tickjump 5

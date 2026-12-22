@@ -1,4 +1,4 @@
-char * __cdecl16far ovc15_textArena(int owner,...)
+char * __cdecl16far sprite_textArena(int owner,...)
 
 {
   bool bVar1;
@@ -26,7 +26,7 @@ char * __cdecl16far ovc15_textArena(int owner,...)
         *(undefined1 *)(uStack_8 * 0x34 + 0x2d) = 1;
         if ((*(char *)(uStack_8 * 0x34 + 0x11) != '\0') ||
            (uVar2 = ovr_ovc49_compute1(*(int *)(uStack_8 * 0x34)), (char)uVar2 == '\0')) {
-          uVar2 = ovc15_usesStExit2((byte)uStack_8);
+          uVar2 = sprite_usesStExit2((byte)uStack_8);
           if ((uVar2 & 0xff) != 0) {
             return (char *)((int)(uint32_t *)&_DATA + 1);
           }
@@ -35,7 +35,7 @@ char * __cdecl16far ovc15_textArena(int owner,...)
                   (char *)CONCAT22(0x1726,(char *)(uStack_8 * 0x34)),0x34);
         agntCopy.target = 0xff;
         ovr_ovc41_removeAgent(uStack_8,0);
-        pcVar4 = (char *)ovc15_usesRandBelow((agnt_t *)CONCAT22(unaff_SS,&agntCopy),
+        pcVar4 = (char *)sprite_usesRandBelow((agnt_t *)CONCAT22(unaff_SS,&agntCopy),
                                              in_stack_00000006,'\x01',in_stack_00000008);
         return pcVar4;
       }
@@ -52,7 +52,7 @@ char * __cdecl16far ovc15_textArena(int owner,...)
          CONCAT22(0x195d,(agntG_t *)
                          ((int)(char **)GMenuStrings + (uint)(peVar5->base).gindex * 0x95 + 0x1f));
     (*(uint16_t *)((uint8_t *)&(agntCopy.entity))) =(uint16_t)( peVar5);
-    bVar1 = ovc15_usesAlignUp42();
+    bVar1 = sprite_usesAlignUp42();
     if (!bVar1) {
       *(undefined1 *)((int)&(peVar5->base).state + 1) = (char)(peVar5->base).flags32;
     }
@@ -106,7 +106,7 @@ char * __cdecl16far ovc15_textArena(int owner,...)
     else {
       agntCopy.level = 0x0;
     }
-    pcVar4 = (char *)ovc15_usesRandBelow((agnt_t *)CONCAT22(unaff_SS,&agntCopy),in_stack_00000006,
+    pcVar4 = (char *)sprite_usesRandBelow((agnt_t *)CONCAT22(unaff_SS,&agntCopy),in_stack_00000006,
                                          '\0',in_stack_00000008);
   }
   else {

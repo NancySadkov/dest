@@ -1,8 +1,8 @@
-/* ovc28_usesBlitGfx10 - recovered from STRONG.EXE.
+/* ui_usesBlitGfx10 - recovered from STRONG.EXE.
    x starts at 0xeb and is used as dst.ofs base and TextBlitX; y starts at 0x3c,
    forms dst.ofs = x + y*0x140 (the VGA scanline width) and TextBlitY, stepping by
    0xe per entry; idx walks the count far_t entries at stride 4. */
-void __cdecl16far ovc28_usesBlitGfx10(far_t entries,int count)
+void __cdecl16far ui_usesBlitGfx10(far_t entries,int count)
 
 {
   far_t gfx;
@@ -79,7 +79,7 @@ void __cdecl16far ovc28_usesBlitGfx10(far_t entries,int count)
     y = y + 0xe;
   }
   if (goldPartyIndex != 0xff) {
-    ovc28_drawGold(goldPartyIndex);
+    ui_drawGold(goldPartyIndex);
   }
   return;
 }

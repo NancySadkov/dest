@@ -427,7 +427,7 @@ char * __cdecl16far chargen_switch(uint16_t index)
         uVar7 = *(uint32_t *)((index & 0xff) << 2);
         ovr_blitLabel((char *)auStack_11a[iVar23 * 2 + (uint)*(byte *)((int)uVar7 + 0x2f) * 8]);
       }
-      ovc27_textCharmed();
+      spells_textCharmed();
       ovr_stsprintf(acStack_13e,(char *)CONCAT13(0x4c,CONCAT12(0xd1,unaff_SS)));
       iVar24 = ovr_font_textWidth(acStack_13e);
       TextBlitX = 0x89 - iVar24;

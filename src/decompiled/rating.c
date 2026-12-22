@@ -11,7 +11,7 @@
 
 /* Average of three per-capita ratios of leader `party`, each clamped to 0..200 percent: food
    production, housing and (signed) income per head of population.  0 when nobody lives there. */
-unsigned char ovc36_weightedRating(unsigned char party)
+unsigned char rating_weightedRating(unsigned char party)
 {
   uint16_t food;
   uint16_t housing;

@@ -169,7 +169,7 @@ extern anm_t AgntAnms[139];
 extern byte * DGFAR upperTextOfs;
 /* the segment half of upperTextOfs (0x1d07); the original's symbol table lists it separately */
 #define upperTextSeg (*(uint16_t *)((uint8_t *)&upperTextOfs + 2))
-extern int16_t arenaEntryX[4]; /* arena x at which an agent enters, by its entity's column offset (ovc15_tryRandomMove) */
+extern int16_t arenaEntryX[4]; /* arena x at which an agent enters, by its entity's column offset (sprite_tryRandomMove) */
 extern uint8_t DGFAR ScreenMode;
 extern uint8_t dgroupStrings_272B[];
 extern char far *GSPEmpty;   /* "<Empty>": the placeholder name of a free save slot */
@@ -688,7 +688,7 @@ extern uint16_t stshSegTmp;
 extern uint8_t DGFAR strongholdCheckPending;
 extern uint16_t DGFAR GYear;
 extern uint8_t DGFAR PlayerCount;
-extern unsigned char far *FillGrid;   /* 161x161 BFS distance grid, see ovc26_floodFill */
+extern unsigned char far *FillGrid;   /* 161x161 BFS distance grid, see path_floodFill */
 extern stgo_t far * DGFAR BoltSprites[4];   /* 2410:91ec, the lightning bolt hit frames */
 extern uint8_t DGFAR UserWantsExit;
 extern uint8_t AnimPlaySteps[4];   /* 2410:91fe, indexed by play slot + 2 */
@@ -810,7 +810,7 @@ extern cte_t far * DGFAR GTxtHandles[34];   /* 2410:9390, stash records of the G
 extern bofh_t FBOV_header;
 extern uint16_t init_textFilenameJumpTable[4];
 extern uint16_t audioCommandSwitch[6];
-extern uint16_t ovc28_codeOffsetTable[59];
+extern uint16_t ui_codeOffsetTable[59];
 #endif
 
 /* Migrated DGROUP strings */

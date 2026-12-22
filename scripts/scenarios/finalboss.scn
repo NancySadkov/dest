@@ -20,7 +20,7 @@ ticks 20
 key 6                    # Sound: Off
 keyread
 until GGameState == 8 4000
-call ovc49_stepAgents 1 2000
+call agentai_stepAgents 1 2000
 key esc                  # cancel the demo: main menu
 keyread
 ticks 200
@@ -70,7 +70,7 @@ sample begin
 key enter                # next leader
 call draw_waitForInput 1 600
 sample leader
-count ovc24_checkStrongholds ovc40_showBackdropScreen ovc38_storeScoreEntry season_checkEndGame ovc30_nextWave inputUpdate land_info ovc38_showAchievements season_textHalflingCastle
+count battle_checkStrongholds palette_showBackdropScreen scores_storeScoreEntry season_checkEndGame waves_nextWave inputUpdate land_info scores_showAchievements season_textHalflingCastle
 key up
 call draw_waitForInput 1 600
 sample at4_19
@@ -85,7 +85,7 @@ key enter                # Demolish
 keyread
 call draw_waitForInput 1 900
 sample k1_taken
-step 400 stop:ovc40_showBackdropScreen
+step 400 stop:palette_showBackdropScreen
 sample k1_fall
 call audio_scheduleAmbient 1 2000
 step 4 audio_scheduleAmbient
@@ -127,7 +127,7 @@ key enter                # Demolish
 keyread
 call draw_waitForInput 1 900
 sample k2_taken
-step 400 stop:ovc40_showBackdropScreen
+step 400 stop:palette_showBackdropScreen
 sample k2_fall
 call audio_scheduleAmbient 1 2000
 step 4 audio_scheduleAmbient
@@ -177,7 +177,7 @@ key enter                # Demolish
 keyread
 call draw_waitForInput 1 900
 sample k3_taken
-step 400 stop:ovc40_showBackdropScreen
+step 400 stop:palette_showBackdropScreen
 sample k3_fall
 call audio_scheduleAmbient 1 2000
 step 4 audio_scheduleAmbient
@@ -194,7 +194,7 @@ sample wave5
 step 455
 sample wave10
 key 0x2500               # Alt-K: the next enemy keep falls
-step 400 stop:ovc40_showBackdropScreen stop:season_textHalflingCastle
+step 400 stop:palette_showBackdropScreen stop:season_textHalflingCastle
 call audio_scheduleAmbient 1 2000
 step 4 audio_scheduleAmbient
 key enter                # the picture: stop scrolling
@@ -203,7 +203,7 @@ sample w1
 key enter                # Done
 step 40
 key 0x2500               # Alt-K: the next enemy keep falls
-step 400 stop:ovc40_showBackdropScreen stop:season_textHalflingCastle
+step 400 stop:palette_showBackdropScreen stop:season_textHalflingCastle
 call audio_scheduleAmbient 1 2000
 step 4 audio_scheduleAmbient
 key enter                # the picture: stop scrolling
@@ -212,7 +212,7 @@ sample w2
 key enter                # Done
 step 40
 key 0x2500               # Alt-K: the next enemy keep falls
-step 400 stop:ovc40_showBackdropScreen stop:season_textHalflingCastle
+step 400 stop:palette_showBackdropScreen stop:season_textHalflingCastle
 call audio_scheduleAmbient 1 2000
 step 4 audio_scheduleAmbient
 key enter                # the picture: stop scrolling
@@ -221,7 +221,7 @@ sample w3
 key enter                # Done
 step 40
 key 0x2500               # Alt-K: the next enemy keep falls
-step 400 stop:ovc40_showBackdropScreen stop:season_textHalflingCastle
+step 400 stop:palette_showBackdropScreen stop:season_textHalflingCastle
 call audio_scheduleAmbient 1 2000
 step 4 audio_scheduleAmbient
 key enter                # the picture: stop scrolling
@@ -230,7 +230,7 @@ sample w4
 key enter                # Done
 step 40
 key 0x2500               # Alt-K: the next enemy keep falls
-step 400 stop:ovc40_showBackdropScreen stop:season_textHalflingCastle
+step 400 stop:palette_showBackdropScreen stop:season_textHalflingCastle
 call audio_scheduleAmbient 1 2000
 step 4 audio_scheduleAmbient
 key enter                # the picture: stop scrolling
@@ -239,7 +239,7 @@ sample w5
 key enter                # Done
 step 40
 key 0x2500               # Alt-K: the next enemy keep falls
-step 400 stop:ovc40_showBackdropScreen stop:season_textHalflingCastle
+step 400 stop:palette_showBackdropScreen stop:season_textHalflingCastle
 call audio_scheduleAmbient 1 2000
 step 4 audio_scheduleAmbient
 key enter                # the picture: stop scrolling
@@ -248,7 +248,7 @@ sample w6
 key enter                # Done
 step 40
 key 0x2500               # Alt-K: the next enemy keep falls
-step 400 stop:ovc40_showBackdropScreen stop:season_textHalflingCastle
+step 400 stop:palette_showBackdropScreen stop:season_textHalflingCastle
 call audio_scheduleAmbient 1 2000
 step 4 audio_scheduleAmbient
 key enter                # the picture: stop scrolling
@@ -257,7 +257,7 @@ sample w7
 key enter                # Done
 step 40
 key 0x2500               # Alt-K: the next enemy keep falls
-step 400 stop:ovc40_showBackdropScreen stop:season_textHalflingCastle
+step 400 stop:palette_showBackdropScreen stop:season_textHalflingCastle
 call audio_scheduleAmbient 1 2000
 step 4 audio_scheduleAmbient
 key enter                # the picture: stop scrolling
@@ -266,7 +266,7 @@ sample w8
 key enter                # Done
 step 40
 key 0x2500               # Alt-K: the next enemy keep falls
-step 400 stop:ovc40_showBackdropScreen stop:season_textHalflingCastle
+step 400 stop:palette_showBackdropScreen stop:season_textHalflingCastle
 call audio_scheduleAmbient 1 2000
 step 4 audio_scheduleAmbient
 key enter                # the picture: stop scrolling
@@ -275,7 +275,7 @@ sample w9
 key enter                # Done
 step 40
 key 0x2500               # Alt-K: the next enemy keep falls
-step 400 stop:ovc40_showBackdropScreen stop:season_textHalflingCastle
+step 400 stop:palette_showBackdropScreen stop:season_textHalflingCastle
 call audio_scheduleAmbient 1 2000
 step 4 audio_scheduleAmbient
 key enter                # the picture: stop scrolling
@@ -284,7 +284,7 @@ sample w10
 key enter                # Done
 step 40
 key 0x2500               # Alt-K: the next enemy keep falls
-step 400 stop:ovc40_showBackdropScreen stop:season_textHalflingCastle
+step 400 stop:palette_showBackdropScreen stop:season_textHalflingCastle
 call audio_scheduleAmbient 1 2000
 step 4 audio_scheduleAmbient
 key enter                # the picture: stop scrolling
@@ -293,7 +293,7 @@ sample w11
 key enter                # Done
 step 40
 key 0x2500               # Alt-K: the next enemy keep falls
-step 400 stop:ovc40_showBackdropScreen stop:season_textHalflingCastle
+step 400 stop:palette_showBackdropScreen stop:season_textHalflingCastle
 call audio_scheduleAmbient 1 2000
 step 4 audio_scheduleAmbient
 key enter                # the picture: stop scrolling
@@ -302,7 +302,7 @@ sample w12
 key enter                # Done
 step 40
 key 0x2500               # Alt-K: the next enemy keep falls
-step 400 stop:ovc40_showBackdropScreen stop:season_textHalflingCastle
+step 400 stop:palette_showBackdropScreen stop:season_textHalflingCastle
 call audio_scheduleAmbient 1 2000
 step 4 audio_scheduleAmbient
 key enter                # the picture: stop scrolling
@@ -311,7 +311,7 @@ sample w13
 key enter                # Done
 step 40
 key 0x2500               # Alt-K: the next enemy keep falls
-step 400 stop:ovc40_showBackdropScreen stop:season_textHalflingCastle
+step 400 stop:palette_showBackdropScreen stop:season_textHalflingCastle
 call audio_scheduleAmbient 1 2000
 step 4 audio_scheduleAmbient
 key enter                # the picture: stop scrolling
@@ -320,7 +320,7 @@ sample w14
 key enter                # Done
 step 40
 key 0x2500               # Alt-K: the next enemy keep falls
-step 400 stop:ovc40_showBackdropScreen stop:season_textHalflingCastle
+step 400 stop:palette_showBackdropScreen stop:season_textHalflingCastle
 call audio_scheduleAmbient 1 2000
 step 4 audio_scheduleAmbient
 key enter                # the picture: stop scrolling
@@ -329,7 +329,7 @@ sample w15
 key enter                # Done
 step 40
 key 0x2500               # Alt-K: the next enemy keep falls
-step 400 stop:ovc40_showBackdropScreen stop:season_textHalflingCastle
+step 400 stop:palette_showBackdropScreen stop:season_textHalflingCastle
 call audio_scheduleAmbient 1 2000
 step 4 audio_scheduleAmbient
 key enter                # the picture: stop scrolling
@@ -338,7 +338,7 @@ sample w16
 key enter                # Done
 step 40
 key 0x2500               # Alt-K: the next enemy keep falls
-step 400 stop:ovc40_showBackdropScreen stop:season_textHalflingCastle
+step 400 stop:palette_showBackdropScreen stop:season_textHalflingCastle
 call audio_scheduleAmbient 1 2000
 step 4 audio_scheduleAmbient
 key enter                # the picture: stop scrolling
@@ -347,7 +347,7 @@ sample w17
 key enter                # Done
 step 40
 key 0x2500               # Alt-K: the next enemy keep falls
-step 400 stop:ovc40_showBackdropScreen stop:season_textHalflingCastle
+step 400 stop:palette_showBackdropScreen stop:season_textHalflingCastle
 call audio_scheduleAmbient 1 2000
 step 4 audio_scheduleAmbient
 key enter                # the picture: stop scrolling
@@ -356,7 +356,7 @@ sample w18
 key enter                # Done
 step 40
 key 0x2500               # Alt-K: the next enemy keep falls
-step 400 stop:ovc40_showBackdropScreen stop:season_textHalflingCastle
+step 400 stop:palette_showBackdropScreen stop:season_textHalflingCastle
 call audio_scheduleAmbient 1 2000
 step 4 audio_scheduleAmbient
 key enter                # the picture: stop scrolling
@@ -365,7 +365,7 @@ sample w19
 key enter                # Done
 step 40
 key 0x2500               # Alt-K: the next enemy keep falls
-step 400 stop:ovc40_showBackdropScreen stop:season_textHalflingCastle
+step 400 stop:palette_showBackdropScreen stop:season_textHalflingCastle
 call audio_scheduleAmbient 1 2000
 step 4 audio_scheduleAmbient
 key enter                # the picture: stop scrolling
@@ -374,7 +374,7 @@ sample w20
 key enter                # Done
 step 40
 key 0x2500               # Alt-K: the next enemy keep falls
-step 400 stop:ovc40_showBackdropScreen stop:season_textHalflingCastle
+step 400 stop:palette_showBackdropScreen stop:season_textHalflingCastle
 call audio_scheduleAmbient 1 2000
 step 4 audio_scheduleAmbient
 key enter                # the picture: stop scrolling
@@ -383,7 +383,7 @@ sample w21
 key enter                # Done
 step 40
 key 0x2500               # Alt-K: the next enemy keep falls
-step 400 stop:ovc40_showBackdropScreen stop:season_textHalflingCastle
+step 400 stop:palette_showBackdropScreen stop:season_textHalflingCastle
 call audio_scheduleAmbient 1 2000
 step 4 audio_scheduleAmbient
 key enter                # the picture: stop scrolling
@@ -392,7 +392,7 @@ sample w22
 key enter                # Done
 step 40
 key 0x2500               # Alt-K: the next enemy keep falls
-step 400 stop:ovc40_showBackdropScreen stop:season_textHalflingCastle
+step 400 stop:palette_showBackdropScreen stop:season_textHalflingCastle
 call audio_scheduleAmbient 1 2000
 step 4 audio_scheduleAmbient
 key enter                # the picture: stop scrolling
@@ -401,7 +401,7 @@ sample w23
 key enter                # Done
 step 40
 key 0x2500               # Alt-K: the next enemy keep falls
-step 400 stop:ovc40_showBackdropScreen stop:season_textHalflingCastle
+step 400 stop:palette_showBackdropScreen stop:season_textHalflingCastle
 call audio_scheduleAmbient 1 2000
 step 4 audio_scheduleAmbient
 key enter                # the picture: stop scrolling
@@ -410,7 +410,7 @@ sample w24
 key enter                # Done
 step 40
 key 0x2500               # Alt-K: the next enemy keep falls
-step 400 stop:ovc40_showBackdropScreen stop:season_textHalflingCastle
+step 400 stop:palette_showBackdropScreen stop:season_textHalflingCastle
 call audio_scheduleAmbient 1 2000
 step 4 audio_scheduleAmbient
 key enter                # the picture: stop scrolling
@@ -419,7 +419,7 @@ sample w25
 key enter                # Done
 step 40
 key 0x2500               # Alt-K: the next enemy keep falls
-step 400 stop:ovc40_showBackdropScreen stop:season_textHalflingCastle
+step 400 stop:palette_showBackdropScreen stop:season_textHalflingCastle
 call audio_scheduleAmbient 1 2000
 step 4 audio_scheduleAmbient
 key enter                # the picture: stop scrolling
@@ -428,7 +428,7 @@ sample w26
 key enter                # Done
 step 40
 key 0x2500               # Alt-K: the next enemy keep falls
-step 400 stop:ovc40_showBackdropScreen stop:season_textHalflingCastle
+step 400 stop:palette_showBackdropScreen stop:season_textHalflingCastle
 call audio_scheduleAmbient 1 2000
 step 4 audio_scheduleAmbient
 key enter                # the picture: stop scrolling
@@ -437,7 +437,7 @@ sample w27
 key enter                # Done
 step 40
 key 0x2500               # Alt-K: the next enemy keep falls
-step 400 stop:ovc40_showBackdropScreen stop:season_textHalflingCastle
+step 400 stop:palette_showBackdropScreen stop:season_textHalflingCastle
 call audio_scheduleAmbient 1 2000
 step 4 audio_scheduleAmbient
 key enter                # the picture: stop scrolling
@@ -446,7 +446,7 @@ sample w28
 key enter                # Done
 step 40
 key 0x2500               # Alt-K: the next enemy keep falls
-step 400 stop:ovc40_showBackdropScreen stop:season_textHalflingCastle
+step 400 stop:palette_showBackdropScreen stop:season_textHalflingCastle
 call audio_scheduleAmbient 1 2000
 step 4 audio_scheduleAmbient
 key enter                # the picture: stop scrolling
@@ -455,7 +455,7 @@ sample w29
 key enter                # Done
 step 40
 key 0x2500               # Alt-K: the next enemy keep falls
-step 400 stop:ovc40_showBackdropScreen stop:season_textHalflingCastle
+step 400 stop:palette_showBackdropScreen stop:season_textHalflingCastle
 call audio_scheduleAmbient 1 2000
 step 4 audio_scheduleAmbient
 key enter                # the picture: stop scrolling
@@ -464,7 +464,7 @@ sample w30
 key enter                # Done
 step 40
 key 0x2500               # Alt-K: the next enemy keep falls
-step 400 stop:ovc40_showBackdropScreen stop:season_textHalflingCastle
+step 400 stop:palette_showBackdropScreen stop:season_textHalflingCastle
 call audio_scheduleAmbient 1 2000
 step 4 audio_scheduleAmbient
 key enter                # the picture: stop scrolling
@@ -473,7 +473,7 @@ sample w31
 key enter                # Done
 step 40
 key 0x2500               # Alt-K: the next enemy keep falls
-step 400 stop:ovc40_showBackdropScreen stop:season_textHalflingCastle
+step 400 stop:palette_showBackdropScreen stop:season_textHalflingCastle
 call audio_scheduleAmbient 1 2000
 step 4 audio_scheduleAmbient
 key enter                # the picture: stop scrolling
@@ -482,7 +482,7 @@ sample w32
 key enter                # Done
 step 40
 key 0x2500               # Alt-K: the next enemy keep falls
-step 400 stop:ovc40_showBackdropScreen stop:season_textHalflingCastle
+step 400 stop:palette_showBackdropScreen stop:season_textHalflingCastle
 call audio_scheduleAmbient 1 2000
 step 4 audio_scheduleAmbient
 key enter                # the picture: stop scrolling
@@ -491,7 +491,7 @@ sample w33
 key enter                # Done
 step 40
 key 0x2500               # Alt-K: the next enemy keep falls
-step 400 stop:ovc40_showBackdropScreen stop:season_textHalflingCastle
+step 400 stop:palette_showBackdropScreen stop:season_textHalflingCastle
 call audio_scheduleAmbient 1 2000
 step 4 audio_scheduleAmbient
 key enter                # the picture: stop scrolling
@@ -500,7 +500,7 @@ sample w34
 key enter                # Done
 step 40
 key 0x2500               # Alt-K: the next enemy keep falls
-step 400 stop:ovc40_showBackdropScreen stop:season_textHalflingCastle
+step 400 stop:palette_showBackdropScreen stop:season_textHalflingCastle
 call audio_scheduleAmbient 1 2000
 step 4 audio_scheduleAmbient
 key enter                # the picture: stop scrolling
@@ -509,7 +509,7 @@ sample w35
 key enter                # Done
 step 40
 key 0x2500               # Alt-K: the next enemy keep falls
-step 400 stop:ovc40_showBackdropScreen stop:season_textHalflingCastle
+step 400 stop:palette_showBackdropScreen stop:season_textHalflingCastle
 call audio_scheduleAmbient 1 2000
 step 4 audio_scheduleAmbient
 key enter                # the picture: stop scrolling
@@ -518,7 +518,7 @@ sample w36
 key enter                # Done
 step 40
 key 0x2500               # Alt-K: the next enemy keep falls
-step 400 stop:ovc40_showBackdropScreen stop:season_textHalflingCastle
+step 400 stop:palette_showBackdropScreen stop:season_textHalflingCastle
 call audio_scheduleAmbient 1 2000
 step 4 audio_scheduleAmbient
 key enter                # the picture: stop scrolling
@@ -527,7 +527,7 @@ sample w37
 key enter                # Done
 step 40
 key 0x2500               # Alt-K: the next enemy keep falls
-step 400 stop:ovc40_showBackdropScreen stop:season_textHalflingCastle
+step 400 stop:palette_showBackdropScreen stop:season_textHalflingCastle
 call audio_scheduleAmbient 1 2000
 step 4 audio_scheduleAmbient
 key enter                # the picture: stop scrolling
@@ -536,7 +536,7 @@ sample w38
 key enter                # Done
 step 40
 key 0x2500               # Alt-K: the next enemy keep falls
-step 400 stop:ovc40_showBackdropScreen stop:season_textHalflingCastle
+step 400 stop:palette_showBackdropScreen stop:season_textHalflingCastle
 call audio_scheduleAmbient 1 2000
 step 4 audio_scheduleAmbient
 key enter                # the picture: stop scrolling
@@ -545,7 +545,7 @@ sample w39
 key enter                # Done
 step 40
 key 0x2500               # Alt-K: the next enemy keep falls
-step 400 stop:ovc40_showBackdropScreen stop:season_textHalflingCastle
+step 400 stop:palette_showBackdropScreen stop:season_textHalflingCastle
 call audio_scheduleAmbient 1 2000
 step 4 audio_scheduleAmbient
 key enter                # the picture: stop scrolling
@@ -554,7 +554,7 @@ sample w40
 key enter                # Done
 step 40
 key 0x2500               # Alt-K: the next enemy keep falls
-step 400 stop:ovc40_showBackdropScreen stop:season_textHalflingCastle
+step 400 stop:palette_showBackdropScreen stop:season_textHalflingCastle
 call audio_scheduleAmbient 1 2000
 step 4 audio_scheduleAmbient
 key enter                # the picture: stop scrolling
@@ -563,7 +563,7 @@ sample w41
 key enter                # Done
 step 40
 key 0x2500               # Alt-K: the next enemy keep falls
-step 400 stop:ovc40_showBackdropScreen stop:season_textHalflingCastle
+step 400 stop:palette_showBackdropScreen stop:season_textHalflingCastle
 call audio_scheduleAmbient 1 2000
 step 4 audio_scheduleAmbient
 key enter                # the picture: stop scrolling
@@ -572,7 +572,7 @@ sample w42
 key enter                # Done
 step 40
 key 0x2500               # Alt-K: the next enemy keep falls
-step 400 stop:ovc40_showBackdropScreen stop:season_textHalflingCastle
+step 400 stop:palette_showBackdropScreen stop:season_textHalflingCastle
 call audio_scheduleAmbient 1 2000
 step 4 audio_scheduleAmbient
 key enter                # the picture: stop scrolling
@@ -581,7 +581,7 @@ sample w43
 key enter                # Done
 step 40
 key 0x2500               # Alt-K: the next enemy keep falls
-step 400 stop:ovc40_showBackdropScreen stop:season_textHalflingCastle
+step 400 stop:palette_showBackdropScreen stop:season_textHalflingCastle
 call audio_scheduleAmbient 1 2000
 step 4 audio_scheduleAmbient
 key enter                # the picture: stop scrolling
@@ -590,7 +590,7 @@ sample w44
 key enter                # Done
 step 40
 key 0x2500               # Alt-K: the next enemy keep falls
-step 400 stop:ovc40_showBackdropScreen stop:season_textHalflingCastle
+step 400 stop:palette_showBackdropScreen stop:season_textHalflingCastle
 call audio_scheduleAmbient 1 2000
 step 4 audio_scheduleAmbient
 key enter                # the picture: stop scrolling
@@ -599,7 +599,7 @@ sample w45
 key enter                # Done
 step 40
 key 0x2500               # Alt-K: the next enemy keep falls
-step 400 stop:ovc40_showBackdropScreen stop:season_textHalflingCastle
+step 400 stop:palette_showBackdropScreen stop:season_textHalflingCastle
 call audio_scheduleAmbient 1 2000
 step 4 audio_scheduleAmbient
 key enter                # the picture: stop scrolling
@@ -608,7 +608,7 @@ sample w46
 key enter                # Done
 step 40
 key 0x2500               # Alt-K: the next enemy keep falls
-step 400 stop:ovc40_showBackdropScreen stop:season_textHalflingCastle
+step 400 stop:palette_showBackdropScreen stop:season_textHalflingCastle
 call audio_scheduleAmbient 1 2000
 step 4 audio_scheduleAmbient
 key enter                # the picture: stop scrolling
@@ -617,7 +617,7 @@ sample w47
 key enter                # Done
 step 40
 key 0x2500               # Alt-K: the next enemy keep falls
-step 400 stop:ovc40_showBackdropScreen stop:season_textHalflingCastle
+step 400 stop:palette_showBackdropScreen stop:season_textHalflingCastle
 call audio_scheduleAmbient 1 2000
 step 4 audio_scheduleAmbient
 key enter                # the picture: stop scrolling
@@ -626,7 +626,7 @@ sample w48
 key enter                # Done
 step 40
 key 0x2500               # Alt-K: the next enemy keep falls
-step 400 stop:ovc40_showBackdropScreen stop:season_textHalflingCastle
+step 400 stop:palette_showBackdropScreen stop:season_textHalflingCastle
 call audio_scheduleAmbient 1 2000
 step 4 audio_scheduleAmbient
 key enter                # the picture: stop scrolling
@@ -635,7 +635,7 @@ sample w49
 key enter                # Done
 step 40
 key 0x2500               # Alt-K: the next enemy keep falls
-step 400 stop:ovc40_showBackdropScreen stop:season_textHalflingCastle
+step 400 stop:palette_showBackdropScreen stop:season_textHalflingCastle
 call audio_scheduleAmbient 1 2000
 step 4 audio_scheduleAmbient
 key enter                # the picture: stop scrolling
@@ -644,7 +644,7 @@ sample w50
 key enter                # Done
 step 40
 key 0x2500               # Alt-K: the next enemy keep falls
-step 400 stop:ovc40_showBackdropScreen stop:season_textHalflingCastle
+step 400 stop:palette_showBackdropScreen stop:season_textHalflingCastle
 call audio_scheduleAmbient 1 2000
 step 4 audio_scheduleAmbient
 key enter                # the picture: stop scrolling
@@ -653,7 +653,7 @@ sample w51
 key enter                # Done
 step 40
 key 0x2500               # Alt-K: the next enemy keep falls
-step 400 stop:ovc40_showBackdropScreen stop:season_textHalflingCastle
+step 400 stop:palette_showBackdropScreen stop:season_textHalflingCastle
 call audio_scheduleAmbient 1 2000
 step 4 audio_scheduleAmbient
 key enter                # the picture: stop scrolling
@@ -662,7 +662,7 @@ sample w52
 key enter                # Done
 step 40
 key 0x2500               # Alt-K: the next enemy keep falls
-step 400 stop:ovc40_showBackdropScreen stop:season_textHalflingCastle
+step 400 stop:palette_showBackdropScreen stop:season_textHalflingCastle
 call audio_scheduleAmbient 1 2000
 step 4 audio_scheduleAmbient
 key enter                # the picture: stop scrolling
@@ -671,7 +671,7 @@ sample w53
 key enter                # Done
 step 40
 key 0x2500               # Alt-K: the next enemy keep falls
-step 400 stop:ovc40_showBackdropScreen stop:season_textHalflingCastle
+step 400 stop:palette_showBackdropScreen stop:season_textHalflingCastle
 call audio_scheduleAmbient 1 2000
 step 4 audio_scheduleAmbient
 key enter                # the picture: stop scrolling
@@ -680,7 +680,7 @@ sample w54
 key enter                # Done
 step 40
 key 0x2500               # Alt-K: the next enemy keep falls
-step 400 stop:ovc40_showBackdropScreen stop:season_textHalflingCastle
+step 400 stop:palette_showBackdropScreen stop:season_textHalflingCastle
 call audio_scheduleAmbient 1 2000
 step 4 audio_scheduleAmbient
 key enter                # the picture: stop scrolling
@@ -689,7 +689,7 @@ sample w55
 key enter                # Done
 step 40
 key 0x2500               # Alt-K: the next enemy keep falls
-step 400 stop:ovc40_showBackdropScreen stop:season_textHalflingCastle
+step 400 stop:palette_showBackdropScreen stop:season_textHalflingCastle
 call audio_scheduleAmbient 1 2000
 step 4 audio_scheduleAmbient
 key enter                # the picture: stop scrolling
@@ -698,7 +698,7 @@ sample w56
 key enter                # Done
 step 40
 key 0x2500               # Alt-K: the next enemy keep falls
-step 400 stop:ovc40_showBackdropScreen stop:season_textHalflingCastle
+step 400 stop:palette_showBackdropScreen stop:season_textHalflingCastle
 call audio_scheduleAmbient 1 2000
 step 4 audio_scheduleAmbient
 key enter                # the picture: stop scrolling
@@ -707,7 +707,7 @@ sample w57
 key enter                # Done
 step 40
 key 0x2500               # Alt-K: the next enemy keep falls
-step 400 stop:ovc40_showBackdropScreen stop:season_textHalflingCastle
+step 400 stop:palette_showBackdropScreen stop:season_textHalflingCastle
 call audio_scheduleAmbient 1 2000
 step 4 audio_scheduleAmbient
 key enter                # the picture: stop scrolling
@@ -715,7 +715,7 @@ step 10 audio_scheduleAmbient
 sample w58
 key enter                # Done
 step 40
-step 400 stop:ovc38_showAchievements stop:ovc38_storeScoreEntry stop:season_textHalflingCastle
+step 400 stop:scores_showAchievements stop:scores_storeScoreEntry stop:season_textHalflingCastle
 sample end1
 key enter
 step 40

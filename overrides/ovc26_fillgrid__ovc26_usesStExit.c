@@ -1,4 +1,4 @@
-uint __cdecl16far ovc26_usesStExit(int entityIndex,...)
+uint __cdecl16far path_usesStExit(int entityIndex,...)
 
 {
   byte *pbVar1;
@@ -36,7 +36,7 @@ uint __cdecl16far ovc26_usesStExit(int entityIndex,...)
   }
   else {
     debugStaleTickCount = debugStaleTickCount + 1;
-    ovc26_usesFillGrid((uStack_a->base).x,(peVar11->base).y,
+    path_usesFillGrid((uStack_a->base).x,(peVar11->base).y,
                        *(uint8_t *)
                         ((int)(char **)GMenuStrings + (uint)(peVar11->base).gindex * 0x95 + 0x1f));
     iVar6 = (peVar11->base).destX - ((uStack_a->base).x - 0x50);

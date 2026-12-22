@@ -85,7 +85,7 @@ struct agntG_t { /* generic agent data, which can be shared by several agents */
     struct far_t prts[6]; /* portrait stash handles */
     struct far_t prtpals[6]; /* portrait palettes */
     char far *wpn_name;
-    uint8_t wpnAmmo; /* +0x94: last byte of the class record (0x14 in the live records).  Despite the name, ovc22_spawnForLeaders uses it as the spawn roll: a leader spawns a squad when randBelow(wpnAmmo) < its stats[5]. */
+    uint8_t wpnAmmo; /* +0x94: last byte of the class record (0x14 in the live records).  Despite the name, party_spawnForLeaders uses it as the spawn roll: a leader spawns a squad when randBelow(wpnAmmo) < its stats[5]. */
 };
 
 struct spr_t { /* one sprite set (0xb0 bytes), indexed by animation id (anm_t.frmid) */
@@ -175,9 +175,9 @@ struct anm_t { /* sprite animation definition */
     int16_t y;
     int16_t maxDx; /* max per-frame x delta (clamp bound) */
     int16_t maxDy; /* max per-frame y delta (clamp bound) */
-    int16_t missileDx; /* Read by ovc27_castSpell (5ded:0a05) as the horizontal offset added to/subtracted from agnt->screenX when a bolt/spell is spawned (sign follows level/facing), and by ovc27_drawSpell (5ded:0cc2) to place and advance that projectile. Nonzero only for the missile-using types read live: fighter 16, cleric 22, archer 16, evil fighter 16, manscorpion 12, evil cleric 22, vampire 18. */
+    int16_t missileDx; /* Read by spells_castSpell (5ded:0a05) as the horizontal offset added to/subtracted from agnt->screenX when a bolt/spell is spawned (sign follows level/facing), and by spells_drawSpell (5ded:0cc2) to place and advance that projectile. Nonzero only for the missile-using types read live: fighter 16, cleric 22, archer 16, evil fighter 16, manscorpion 12, evil cleric 22, vampire 18. */
     int16_t missileDy; /* Read by the same two functions. textCastsSpell does destY = (char)anm[0x15] + (char)screenY, so it is the signed vertical offset of the projectile spawn; live values are all negative (-9..-15), i.e. above the unit. */
-    int16_t halfWidth; /* Horizontal half-extent. video_findAgentAt (13aa:005b) tests screenX -/+ anm[0x17] to decide whether the mouse point picks an agent, and ovc15_ownsFullRow (4207:1d87) tests agnt->x -/+ anm[0x17] when checking which map cells the unit occupies. Live values scale with creature size: 5 for humans/elves/dwarves, 8-10 for large beasts (ant, toad, wolf, griffon, scorpion), 0 for dragons/giant. */
+    int16_t halfWidth; /* Horizontal half-extent. video_findAgentAt (13aa:005b) tests screenX -/+ anm[0x17] to decide whether the mouse point picks an agent, and sprite_ownsFullRow (4207:1d87) tests agnt->x -/+ anm[0x17] when checking which map cells the unit occupies. Live values scale with creature size: 5 for humans/elves/dwarves, 8-10 for large beasts (ant, toad, wolf, griffon, scorpion), 0 for dragons/giant. */
     uint8_t eventFrame;
     uint8_t startFrame;
     uint8_t nframes;
@@ -196,7 +196,7 @@ struct bld_inst_t {
 typedef struct char_sheet_t char_sheet_t, *Pchar_sheet_t;
 
 struct char_sheet_t {
-    char nameText[40]; /* 40-byte name buffer at the front of the sheet. ovc30_createLeader zeroes the whole 0xae record with _fmemset(sheet,0,0xae) and then calls strcpy(sheet, classRecord->name) (1000:2d31) with the far string taken from ES:[gindex*0x95 + 0x26fa/0x26fc], so this field is the sheet name string. */
+    char nameText[40]; /* 40-byte name buffer at the front of the sheet. waves_createLeader zeroes the whole 0xae record with _fmemset(sheet,0,0xae) and then calls strcpy(sheet, classRecord->name) (1000:2d31) with the far string taken from ES:[gindex*0x95 + 0x26fa/0x26fc], so this field is the sheet name string. */
     byte statMask;
     byte stats[6];
     byte cls;
@@ -209,14 +209,14 @@ struct char_sheet_t {
     uint16_t y; /* map y (word at 0x3b) */
     byte active;
     byte classStr;
-    uint8_t faction; /* Party/faction id of the leader, copied from the class record byte at +0x1f when the sheet is built (ovc30_createLeader: excluded = GMenuStrings[gindex*0x95 + 0x1f]). It is the value the enemy tests compare: ovc25_runLeaderAi treats an entity as an enemy when GMenuStrings[entity.gindex*0x95 + 0x1f] != sheet->faction, and bldrec_linksFlag20InDir builds the per-side mask with 0x1000 << (sheet->faction & 0x1f).  Formerly named "excluded" after the temporary array a menu path builds from it; the readers show it is the side id, not an exclusion marker. */
-    uint8_t spyReports; /* Nonzero enables the per-leader spy/intel report pass. ovc30_createLeader writes it as 1 (619c:0577 MOV byte ptr ES:[BX+0x40],0x1) and the two other leader-sheet builders store 1 at +0x40 as well. ovc25_runLeaderAi tests it at 5b66:0b5a (CMP byte ptr ES:[BX+0x40],0), computes the nearest other-faction leader at +0x49 and emits "Spies report %s heading towards stronghold."; ovc25_intelAttackingNotice requires it at 5b66:1991 (MOV AL,ES:[BX+0x40]; OR AX,AX; JNZ) before emitting "Intelligence reports %s attacking."; bldrec_updateCursorColumns skips leaders with +0x40 == 0 at 5087:... (CMP byte ptr ES:[BX+0x40],0). save.003 stores 1 in this byte for its leader records. */
+    uint8_t faction; /* Party/faction id of the leader, copied from the class record byte at +0x1f when the sheet is built (waves_createLeader: excluded = GMenuStrings[gindex*0x95 + 0x1f]). It is the value the enemy tests compare: intel_runLeaderAi treats an entity as an enemy when GMenuStrings[entity.gindex*0x95 + 0x1f] != sheet->faction, and bldrec_linksFlag20InDir builds the per-side mask with 0x1000 << (sheet->faction & 0x1f).  Formerly named "excluded" after the temporary array a menu path builds from it; the readers show it is the side id, not an exclusion marker. */
+    uint8_t spyReports; /* Nonzero enables the per-leader spy/intel report pass. waves_createLeader writes it as 1 (619c:0577 MOV byte ptr ES:[BX+0x40],0x1) and the two other leader-sheet builders store 1 at +0x40 as well. intel_runLeaderAi tests it at 5b66:0b5a (CMP byte ptr ES:[BX+0x40],0), computes the nearest other-faction leader at +0x49 and emits "Spies report %s heading towards stronghold."; intel_intelAttackingNotice requires it at 5b66:1991 (MOV AL,ES:[BX+0x40]; OR AX,AX; JNZ) before emitting "Intelligence reports %s attacking."; bldrec_updateCursorColumns skips leaders with +0x40 == 0 at 5087:... (CMP byte ptr ES:[BX+0x40],0). save.003 stores 1 in this byte for its leader records. */
     uint16_t unitsNear; /* Count of this leader's own units within the spy-report radius: cleared at the start of a report pass and incremented once per entity whose party byte equals the leader index and whose hex distance is under 10 (|dx|/2 + |dy| < 10). */
     uint16_t enemiesNear; /* Count of enemy units within the same radius: incremented for entities whose class-record faction byte differs from this leader's faction when the hex distance is under 10. */
-    uint16_t unitCount; /* Total number of units belonging to this leader: incremented for every entity whose party byte equals the leader index, regardless of distance. ovc22_allowedUnitCount divides it by 10 and ovc22_spawnForLeaders compares it with 25/50 (computer) or 35/75 (human) to throttle squad spawning. */
+    uint16_t unitCount; /* Total number of units belonging to this leader: incremented for every entity whose party byte equals the leader index, regardless of distance. party_allowedUnitCount divides it by 10 and party_spawnForLeaders compares it with 25/50 (computer) or 35/75 (human) to throttle squad spawning. */
     uint16_t unitsOnTile; /* Count of this leader's units standing on the leader's own tile: incremented when the entity x and y equal the leader x and y. */
     uint8_t nearestEnemyLeader; /* Index of the nearest leader of a different faction, 0xff when none. Computed only when spyReports is nonzero; the loop runs over GLeaderSheets and requires leader[j].faction != leader[i].faction, keeping the smallest hex distance. */
-    uint8_t reportState; /* Last spy/intel notice state: 0/1/2 are written at the end of the three notice branches, and the checks are "!= 2" before repeating "Spies report ..." and "!= 0" in ovc25_spreadUnits to suppress a second report for the same entity. */
+    uint8_t reportState; /* Last spy/intel notice state: 0/1/2 are written at the end of the three notice branches, and the checks are "!= 2" before repeating "Spies report ..." and "!= 0" in intel_spreadUnits to suppress a second report for the same entity. */
     uint16_t nearestEnemy; /* Index of the nearest enemy entity (0xffff when none), stored from the report pass and tested with "== -1" before computing distances to it. */
     uint16_t population; /* unsigned: every reader compares it with jb/ja and shr */
     uint16_t foodProd; /* unsigned, like population */
@@ -228,12 +228,12 @@ struct char_sheet_t {
     byte strongholdKind; /* 0x5a: stronghold kind stored by placeStronghold (1 for the main stronghold, else its `kind` argument, which ovc21 passes as 1); ovc30 clears it */
     uint16_t housing; /* unsigned, like population */
     byte flags5d;
-    uint16_t attackCooldown; /* 0x5e: turns before the next "is attacking" warning for this leader: set to 25 by ovc25_attackingNotice/ovc25_intelAttackingNotice, counted down by ovc25_tickCountdown (reset to 10 while flags5d bit 0 is set). */
+    uint16_t attackCooldown; /* 0x5e: turns before the next "is attacking" warning for this leader: set to 25 by intel_attackingNotice/intel_intelAttackingNotice, counted down by intel_tickCountdown (reset to 10 while flags5d bit 0 is set). */
     int32_t foodStored;
     uint16_t weaponsMade[3]; /* +0, +1 and +2 weapons the leader's buildings make per turn (BuildingTypes[].output by .resource) */
-    uint16_t weaponStock[3]; /* this turn's weapons by bonus, handed out by ovc22_issueWeapon */
+    uint16_t weaponStock[3]; /* this turn's weapons by bonus, handed out by party_issueWeapon */
     uint16_t armorMade[3]; /* armour the buildings make per turn, by grade */
-    uint16_t armorStock[4]; /* this turn's armour by bonus (+1..+4), handed out by ovc22_issueArmor */
+    uint16_t armorStock[4]; /* this turn's armour by bonus (+1..+4), handed out by party_issueArmor */
     int32_t foodStorage;
     uint16_t reserved_82; /* Two-byte scratch: the ring-of-protection recompute stores 0 at 5087:... and the word from [BP-0x38] at 5087:122b (MOV word ptr ES:[BX+0x82],AX).  No instruction reads it and no table points at it. */
     byte popularity;
@@ -242,8 +242,8 @@ struct char_sheet_t {
     int16_t rank;
     byte partySlot;
     int32_t vaultStorage;
-    uint16_t squadBonus[3]; /* 0x8e..0x93: per resource level 1..3, extra units a squad of this leader may still be granted beyond squadLimit.  upd_updateUnits refills it from tail94 at the start of each entity scan pass (memcpy of only 3 bytes, as in the original) and spends one entry per unit kept above the limit; ovc22_recruitIntoSquad adds the highest non-empty level to the limit. */
-    uint16_t tail94; /* GUESS: 0x94.  5087:112a stores a word from [bp-0xa] here as the last act of ovc22_recomputePartyStats; the value is accumulated earlier in the same routine and nothing else in the tree reads 0x94, and audit/symbols.tsv has no name for the address, so the address is the name. */
+    uint16_t squadBonus[3]; /* 0x8e..0x93: per resource level 1..3, extra units a squad of this leader may still be granted beyond squadLimit.  upd_updateUnits refills it from tail94 at the start of each entity scan pass (memcpy of only 3 bytes, as in the original) and spends one entry per unit kept above the limit; party_recruitIntoSquad adds the highest non-empty level to the limit. */
+    uint16_t tail94; /* GUESS: 0x94.  5087:112a stores a word from [bp-0xa] here as the last act of party_recomputePartyStats; the value is accumulated earlier in the same routine and nothing else in the tree reads 0x94, and audit/symbols.tsv has no name for the address, so the address is the name. */
     uint16_t tail96; /* GUESS: 0x96, same pattern - stored from [bp-8] at 5087:1146, no other reader. */
     uint16_t tail98; /* GUESS: 0x98, same pattern - stored from [bp-6] at 5087:1162.  Note the image also indexes a byte array from 0x99 (`mov al,es:[bx+0x99]` with bx = sheet + bldtp_t+0x131 at 5087:0baa/0be7), i.e. element 0 of that array shares the high byte of this word; C cannot express the overlap, so the array is reached through a byte pointer in the routine. */
     byte buildBonusSlots[3]; /* 0x9a..0x9c: how many construction records of the party may take build bonus 1/2/3 (kind bits 4/8/0x10); see bldrec_applyBuildBonus.  The array the image indexes from 0x99 by bldtp_t.resource overlaps it. */
@@ -251,13 +251,13 @@ struct char_sheet_t {
     int16_t maxTrade;
     int16_t foodSold;
     /* 0xa4..0xad: per-leader counters and two per-building-type byte arrays, all GUESS: named
-       because ovc22_recomputePartyStats is their only recoverder writer/reader and no audit symbol names
+       because party_recomputePartyStats is their only recoverder writer/reader and no audit symbol names
        them.  Each comment is the image site that establishes the type. */
-    byte squadLimit; /* 0xa4: most units one of this leader's squads may hold; computed by ovc22_allowedUnitCount (2 + unitCount/10, +2 when well fed, max 10). */
+    byte squadLimit; /* 0xa4: most units one of this leader's squads may hold; computed by party_allowedUnitCount (2 + unitCount/10, +2 when well fed, max 10). */
     byte tailA5; /* GUESS: 0xa5.  Byte counter: cleared at 5087:079c, `inc byte` at 5087:0af7 (switch type 21). */
     byte tailA6; /* GUESS: 0xa6.  Byte counter: cleared at 5087:0782, `inc byte` at 5087:0b13 (switch type 17). */
     byte tailA7; /* GUESS: 0xa7.  Not touched; padding by position. */
-    byte spawnSiteCount; /* 0xa8: number of this leader's buildings of unitType 18 (counted by ovc22_recomputePartyStats); ovc22_spawnLeaderUnit picks one of them as the spawn point. */
+    byte spawnSiteCount; /* 0xa8: number of this leader's buildings of unitType 18 (counted by party_recomputePartyStats); party_spawnLeaderUnit picks one of them as the spawn point. */
     byte tailA9; /* GUESS: 0xa9.  Base of a per-building-type byte array: `inc byte es:[bx+0xa9]` with bx = sheet + bldtp_t+0x131 at 5087:0c3b, and the scalar view (`cmp byte es:[bx+0xa9],0x64`, `mov byte ...,0x64`) at 5087:0ab8/0ad7 is element 0 of that same array, so the array is `&tailA9`. */
     byte tailAA[3]; /* GUESS: 0xaa..0xac.  Three-element per-resource byte array: 5087:1050/106e read and write `es:[bx+di+0xaa]` for di = 2,1,0.  The routine then folds it into one clamped byte: walking di = 2..0 it demotes an entry to the spare level count when it exceeds it (5087:103c-1098), accumulates `sum += tailAA[di] * (di+1) * 3` (5087:10a6-10d3), and stores `min(sum,0x32)` into tailAA[0] (5087:10d5-110e). */
     byte tailAD; /* GUESS: 0xad.  Byte counter: cleared at 5087:06bc, `inc byte` at 5087:0c02, read at 5087:102f as the starting spare-level count. */

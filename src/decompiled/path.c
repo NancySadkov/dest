@@ -2,10 +2,10 @@
  * path.c, overlay 26 - path finding for the map entities.
  * original: 5d45:0000 - 5d45:0a7f (3 functions)
  *
- * ovc26_floodFill runs a breadth-first search over the map around a start cell and writes each
+ * path_floodFill runs a breadth-first search over the map around a start cell and writes each
  * reached cell's distance (1 for the start cell, 2 for its neighbours, ...) into FillGrid, a
- * FILL_SIZE x FILL_SIZE window centred on the start cell.  ovc26_planPath walks that
- * grid back from the entity's destination to plan its path; ovc26_buildPathStep instead
+ * FILL_SIZE x FILL_SIZE window centred on the start cell.  path_planPath walks that
+ * grid back from the entity's destination to plan its path; path_buildPathStep instead
  * makes a computer-controlled entity build its way one step toward its destination.
  */
 #include "recovered.h"
@@ -32,7 +32,7 @@
 /* Breadth-first fill from map cell (x, y): every cell reachable within FILL_MAX_DEPTH steps
    gets its distance + 1 in FillGrid, the start cell landing at (FILL_CENTRE, FILL_CENTRE).
    ignoreBlocked is passed on to attact_isBlocked. */
-void ovc26_floodFill(int16_t x, int16_t y, uint8_t ignoreBlocked)
+void path_floodFill(int16_t x, int16_t y, uint8_t ignoreBlocked)
 {
   int16_t xOfs;                     /* map x -> grid x */
   int16_t yOfs;                     /* map y -> grid y */
@@ -115,7 +115,7 @@ void ovc26_floodFill(int16_t x, int16_t y, uint8_t ignoreBlocked)
    fill grid back from the destination (or, if that is unreachable, from the reachable cell
    nearest to it).  Returns 1 when a path was stored, 0 when the entity was replanned too
    recently or there is nowhere to go (its order is then dropped). */
-bool ovc26_planPath(int16_t entityIndex)
+bool path_planPath(int16_t entityIndex)
 {
   uint8_t far *cell;
   entity_t far *e;
@@ -140,7 +140,7 @@ bool ovc26_planPath(int16_t entityIndex)
     return 0;
   }
   debugStaleTickCount++;
-  ovc26_floodFill(e->x, e->y, AgntGs[gindex].ai);
+  path_floodFill(e->x, e->y, AgntGs[gindex].ai);
 
   gx = e->destX - (e->x - (uint16_t)FILL_CENTRE);
   if (gx < 0) {
@@ -234,7 +234,7 @@ bool ovc26_planPath(int16_t entityIndex)
 /* Make a computer-controlled, mobile, unengaged entity take one step toward its destination by
    laying a path construction on the next cell (randomly east/west or north/south when both
    would do) and sending it there.  Returns 1 when the step was taken. */
-bool ovc26_buildPathStep(int16_t entityIndex, uint8_t far *moved, uint8_t far *dirtyRows)
+bool path_buildPathStep(int16_t entityIndex, uint8_t far *moved, uint8_t far *dirtyRows)
 {
   uint16_t destX;
   uint16_t destY;
@@ -259,8 +259,8 @@ bool ovc26_buildPathStep(int16_t entityIndex, uint8_t far *moved, uint8_t far *d
   y = Entities[entityIndex].y;
   destX = Entities[entityIndex].destX;
   destY = Entities[entityIndex].destY;
-  stepX = ovc07_signum(Entities[entityIndex].destX - x);
-  stepY = ovc07_signum(Entities[entityIndex].destY - y);
+  stepX = shapes_signum(Entities[entityIndex].destX - x);
+  stepY = shapes_signum(Entities[entityIndex].destY - y);
   if (stepX != 0 && (GMapFlags[y + 1][x + stepX] & 3) == 0) {
     stepX = 0;
   }
@@ -285,7 +285,7 @@ bool ovc26_buildPathStep(int16_t entityIndex, uint8_t far *moved, uint8_t far *d
   } else {
     sprite = SPR_PATH_NS;
   }
-  unitType = ovc45_getUnitType(x + stepX, y + stepY);
+  unitType = land_getUnitType(x + stepX, y + stepY);
   placed = 0;
   if (!(BuildingTypes[unitType].flags & BLDF_BRIDGE)) {
     createConstructionRecordFar(sprite, x + stepX, y + stepY, moved,
@@ -300,6 +300,6 @@ bool ovc26_buildPathStep(int16_t entityIndex, uint8_t far *moved, uint8_t far *d
   Entities[entityIndex].targetY = y + stepY;
   Entities[entityIndex].orders |= 2;
   Entities[entityIndex].orders &= 0xFA;
-  ovc25_sendUnits(Entities[entityIndex].party, 1, destX, destY);
+  intel_sendUnits(Entities[entityIndex].party, 1, destX, destY);
   return 1;
 }

@@ -1,10 +1,10 @@
-void __cdecl16far ovc41_usesGMenuItem(void)
+void __cdecl16far fight_usesGMenuItem(void)
 
 {
   ovr_draw_usesBlitLoadRleGfx2();
   GMenuItem = savedMenuItem;
   MenuMode = MenuModeSaved;
-  ovc41_usesAgnt_clear('\0');
+  fight_usesAgnt_clear('\0');
   if (5 < GMenuItem) {
     GMenuItem = 5;
   }

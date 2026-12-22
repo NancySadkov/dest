@@ -1,6 +1,6 @@
 // Restrict a function body to the segment of its entry point, then decompile.
 // Bad control flow that follows a jump into another overlay segment merges unrelated code into the
-// function (ovc49_body1 at 8699:18c4 absorbs the 8000:xxxx asset loader, which is why it is huge and
+// function (agentai_body1 at 8699:18c4 absorbs the 8000:xxxx asset loader, which is why it is huge and
 // times out).  Keeping only the entry segment leaves the real body.
 // Args: address outfile [timeoutSeconds]
 //@category DeSt

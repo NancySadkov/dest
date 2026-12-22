@@ -4,9 +4,9 @@
  *
  * Entities of the two sides (AgntGs[gindex].ai: 0 player, 1 computer) that stand on the same
  * map square - the same y and the same alignUp4(x) column - are engaged.  Every turn
- * ovc24_runBattles resolves one round of each such battle (ovc24_resolveBattle), lets diseases
- * spread or heal (ovc24_updateDisease) and removes the entities that have lost all their
- * troops.  ovc24_checkStrongholds destroys the strongholds whose square was taken.
+ * battle_runBattles resolves one round of each such battle (battle_resolveBattle), lets diseases
+ * spread or heal (battle_updateDisease) and removes the entities that have lost all their
+ * troops.  battle_checkStrongholds destroys the strongholds whose square was taken.
  */
 #include "recovered.h"
 
@@ -42,7 +42,7 @@
 /* 5943:000e */
 
 /* Set `engaged` on every pair of entities of different sides that share a map square. */
-void ovc24_markEngagedEntities(void)
+void battle_markEngagedEntities(void)
 {
   uint16_t col;
   int16_t y;
@@ -75,7 +75,7 @@ void ovc24_markEngagedEntities(void)
 
 /* The fighting level of entity `index`: its level and rank bonuses, less its stats penalty,
    never below 0. */
-char ovc24_combatLevel(int16_t index)
+char battle_combatLevel(int16_t index)
 {
   char level;
 
@@ -96,7 +96,7 @@ char ovc24_combatLevel(int16_t index)
    Each side's power is the sum of level^2 * troops of its entities; the side that wins the
    power roll picks its highest-level entity to strike the loser's lowest-level one that it may
    target.  When the loser has nothing it may target, the striker withdraws instead. */
-void ovc24_resolveBattle(int16_t index)
+void battle_resolveBattle(int16_t index)
 {
   uint16_t hitA;
   uint16_t hitB;
@@ -131,7 +131,7 @@ void ovc24_resolveBattle(int16_t index)
     gindex = Entities[index].gindex;
     Entities[index].mark = 1;
     side = AgntGs[gindex].ai;
-    level = ovc24_combatLevel(index);
+    level = battle_combatLevel(index);
     power[side] += level * level * Entities[index].troops;
     if (!(AgntGs[gindex].flags & AGF_NO_WEAPON) && !(AgntGs[gindex].flags2 & AGF2_NO_FIGHT) &&
         bestFightingWeapon[side] < agnt_entityWeaponBonus(&Entities[index])) {
@@ -237,28 +237,28 @@ void ovc24_resolveBattle(int16_t index)
       damage = Entities[victim].troops;
     }
     Entities[victim].troops -= damage;
-    ovc41_awardKillXp(&Entities[victim], damage, &Entities[attacker]);
-    ovc25_attackingNotice(Entities[victim].party);
+    fight_awardKillXp(&Entities[victim], damage, &Entities[attacker]);
+    intel_attackingNotice(Entities[victim].party);
     if (Entities[victim].troops == 0) {
       return;
     }
-    ovc24_wearWeapon(victim);
+    battle_wearWeapon(victim);
     if ((AgntGs[Entities[attacker].gindex].flags2 & AGF2_DISEASE) &&
         !(Entities[victim].status & ENT_STATUS_DISEASED) &&
-        !ovc27_entitySavingThrow(&Entities[victim], 0)) {
+        !spells_entitySavingThrow(&Entities[victim], 0)) {
       Entities[victim].status |= ENT_STATUS_DISEASED;
       uiNotify(fmVsprintf("Intelligence reports %s unit infected with disease. (%d, %d)",
                           AgntGs[Entities[victim].gindex].name,
                           alignUp4(Entities[index].x), Entities[index].y), VGA_SEG);
     }
     if ((AgntGs[Entities[attacker].gindex].flags2 & AGF2_DRAIN) &&
-        !ovc27_entitySavingThrow(&Entities[victim], 3)) {
+        !spells_entitySavingThrow(&Entities[victim], 3)) {
       if (AgntGs[Entities[attacker].gindex].flags2 & AGF2_DRAIN2) {
         drainMode = 2;
       } else {
         drainMode = 1;
       }
-      if (ovc27_drainLevels(&Entities[victim], drainMode)) {
+      if (spells_drainLevels(&Entities[victim], drainMode)) {
         if (DebugVerbose) {
           printf("kill 3\r");
         }
@@ -279,7 +279,7 @@ void ovc24_resolveBattle(int16_t index)
 /* One turn of fighting: resolve every battle (except the one shown in the battle view), update
    diseases, then remove the entities that have no troops left.  *changed is set when an
    entity was removed. */
-void ovc24_runBattles(uint8_t far *changed)
+void battle_runBattles(uint8_t far *changed)
 {
   int16_t i;
   int16_t a;
@@ -294,9 +294,9 @@ void ovc24_runBattles(uint8_t far *changed)
     if (Entities[i].engaged != 0 && !Entities[i].mark &&
         !(!GOngoingBattle && Entities[i].y == GViewMapY &&
           alignUp4(Entities[i].x) == alignUp4(GViewMapX))) {
-      ovc24_resolveBattle(i);
+      battle_resolveBattle(i);
     }
-    ovc24_updateDisease(i);
+    battle_updateDisease(i);
   }
   GGameState = 0x20;
   for (i = EntityCount - 1; i >= 0; i--) {
@@ -314,13 +314,13 @@ void ovc24_runBattles(uint8_t far *changed)
           } else {
             play_sfx(MUS_FALLEN, 0);
           }
-          ovc15_removeEntity(i);
+          sprite_removeEntity(i);
         }
       } else {
         uiNotify(fmVsprintf("Intelligence reports %s unit destroyed. (%d, %d)",
                             AgntGs[Entities[i].gindex].name, alignUp4(Entities[i].x),
                             Entities[i].y), VGA_SEG);
-        ovc15_removeEntity(i);
+        sprite_removeEntity(i);
       }
       *changed = 1;
     }
@@ -331,7 +331,7 @@ void ovc24_runBattles(uint8_t far *changed)
 /* 5943:1007 */
 
 /* Whether leader `leader`'s stronghold building is gone (or no longer its own, or empty). */
-bool ovc24_strongholdLost(uint8_t leader)
+bool battle_strongholdLost(uint8_t leader)
 {
   uint16_t x;
   uint16_t y;
@@ -365,7 +365,7 @@ bool ovc24_strongholdLost(uint8_t leader)
 
 /* Destroy every stronghold whose square is held by the enemy (or that a debug latch marks),
    tell the player, hand the leader's units on and check for the end of the game. */
-void ovc24_checkStrongholds(void)
+void battle_checkStrongholds(void)
 {
   uint8_t firstLeader;
   uint8_t noScore;              /* the victory does not count for the high scores */
@@ -406,8 +406,8 @@ void ovc24_checkStrongholds(void)
     for (i = -2; i < 2; i++) {
       mapFlags |= GMapFlags[y][col + i];
     }
-    if ((!(mapFlags & ownMask) && (mapFlags & enemyMask) && ovc24_strongholdLost(leader) &&
-         !ovc24_cursorBattleHasFaction(col, y, faction)) ||
+    if ((!(mapFlags & ownMask) && (mapFlags & enemyMask) && battle_strongholdLost(leader) &&
+         !battle_cursorBattleHasFaction(col, y, faction)) ||
         (destroyLatchSide1 && faction != SIDE_PLAYER) || (destroyLatchSide0 && !faction)) {
       stop_audio();
       destroyLatchSide1 = 0;
@@ -425,7 +425,7 @@ void ovc24_checkStrongholds(void)
                            alignUp4(GLeaderSheets[leader]->x), y), VGA_SEG);
       } else {
         uiNotify(stsprintf(msg, "%s stronghold destroyed. (%d, %d)",
-                           ovc15_capitalize(name, AgntGs[gindex].name),
+                           sprite_capitalize(name, AgntGs[gindex].name),
                            alignUp4(GLeaderSheets[leader]->x), y), VGA_SEG);
       }
       if (firstLeader != leader) {
@@ -453,15 +453,15 @@ void ovc24_checkStrongholds(void)
             noScore = 1;
           }
           if (noScore != 0) {
-            ovc40_showBackdropScreen(2, AgntGs[GLeaderSheets[leader]->classStr].name, NULL, 5);
+            palette_showBackdropScreen(2, AgntGs[GLeaderSheets[leader]->classStr].name, NULL, 5);
           } else {
-            ovc40_showBackdropScreen(3, AgntGs[GLeaderSheets[leader]->classStr].name, NULL, 6);
+            palette_showBackdropScreen(3, AgntGs[GLeaderSheets[leader]->classStr].name, NULL, 6);
           }
         }
       } else {
-        ovc40_showBackdropScreen(1, AgntGs[GLeaderSheets[leader]->classStr].name, NULL, 4);
+        palette_showBackdropScreen(1, AgntGs[GLeaderSheets[leader]->classStr].name, NULL, 4);
       }
-      ovc24_reassignLeaderUnits(leader);
+      battle_reassignLeaderUnits(leader);
     }
   }
   if (anyDestroyed == 0) {
@@ -480,10 +480,10 @@ void ovc24_checkStrongholds(void)
     CurMusicType = MUS_CUE16;
     uiNotify("Your main stronghold has been destroyed. Game over.", VGA_SEG);
     GGameInProgress = 1;
-    ovc38_storeScoreEntry();
+    scores_storeScoreEntry();
     miceRestoreArea(&BlitRects[1]);
     stats_drawStatsPanel();
-    ovc38_showAchievements();
+    scores_showAchievements();
     clearMiceProcessed();
     miceBlitRect(&BlitRects[1]);
     stop_audio();
@@ -491,7 +491,7 @@ void ovc24_checkStrongholds(void)
     return;
   }
   if (!alive[1] && PlayerIndex == 1) {
-    ovc30_nextWave(1);
+    waves_nextWave(1);
     return;
   }
   if (enemyDestroyed != 0 && !alive[1] && PlayerIndex >= 2) {
@@ -501,14 +501,14 @@ void ovc24_checkStrongholds(void)
     uiNotify("You have defeated all enemies.", VGA_SEG);
     font_waitMessage(messageDelayTicks << 4);
     if (noScore != 0) {
-      ovc38_storeScoreEntry();
+      scores_storeScoreEntry();
       miceRestoreArea(&BlitRects[1]);
       stats_drawStatsPanel();
       uiNotify("You may continue playing, but your score will not be recorded.", VGA_SEG);
-      ovc38_showAchievements();
+      scores_showAchievements();
       clearMiceProcessed();
       ui_drawLeaderPanel();
-      ovc41_closeMenu();
+      fight_closeMenu();
       miceBlitRect(&BlitRects[1]);
     } else {
       inputUpdate(messageDelayTicks << 4);
@@ -523,7 +523,7 @@ void ovc24_checkStrongholds(void)
 
 /* One time in eight a hit wears the victim's weapon down by one (to -1 at worst), for kinds
    whose weapons wear. */
-void ovc24_wearWeapon(int16_t index)
+void battle_wearWeapon(int16_t index)
 {
   char bonus;
 
@@ -532,7 +532,7 @@ void ovc24_wearWeapon(int16_t index)
     if (bonus >= 0) {
       bonus--;
       Entities[index].gear = Entities[index].gear - Entities[index].gear % 6 +
-                             ovc22_bonusCode(bonus);
+                             party_bonusCode(bonus);
     }
   }
 }
@@ -543,7 +543,7 @@ void ovc24_wearWeapon(int16_t index)
 /* Leader `leader` has fallen: its entities pass to the nearest active leader of its faction
    (computer leaders' entities head for the nearest player leader instead) and its buildings
    lose their owner. */
-void ovc24_reassignLeaderUnits(uint8_t leader)
+void battle_reassignLeaderUnits(uint8_t leader)
 {
   uint16_t unit;
   uint8_t heir;
@@ -604,7 +604,7 @@ void ovc24_reassignLeaderUnits(uint8_t leader)
 /* A diseased entity out of battle is cured when a healer of level 6+ exists or a curing
    building stands next to it; otherwise there is a 1 in 40 chance of a blast spore unit
    rising from it. */
-void ovc24_updateDisease(int16_t index)
+void battle_updateDisease(int16_t index)
 {
   int16_t col;
   int16_t y;
@@ -627,7 +627,7 @@ void ovc24_updateDisease(int16_t index)
     }
     if (!cured) {
       for (i = 0; i < 4; i++) {
-        bldType = ovc45_getUnitType(col + i - 2, y);
+        bldType = land_getUnitType(col + i - 2, y);
         if (BuildingTypes[bldType].flags2 & BLDF2_TEMPLE) {
           cured = 1;
           break;
@@ -652,7 +652,7 @@ void ovc24_updateDisease(int16_t index)
       uiNotify(fmVsprintf("Intelligence reports %s unit succombs to blast spore disease. (%d, %d)",
                           AgntGs[Entities[index].gindex].name,
                           alignUp4(Entities[index].x), Entities[index].y), VGA_SEG);
-      ovc15_spawnAgentFromUnit(index, Entities[i].gindex, Entities[i].party);
+      sprite_spawnAgentFromUnit(index, Entities[i].gindex, Entities[i].party);
     }
   }
 }
@@ -662,7 +662,7 @@ void ovc24_updateDisease(int16_t index)
 
 /* Whether the battle shown in the battle view is on square (x, y) and still has an active
    agent of `faction`. */
-bool ovc24_cursorBattleHasFaction(uint16_t x, int16_t y, uint8_t faction)
+bool battle_cursorBattleHasFaction(uint16_t x, int16_t y, uint8_t faction)
 {
   int16_t i;
 

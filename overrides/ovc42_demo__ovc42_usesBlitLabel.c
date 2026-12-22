@@ -1,4 +1,4 @@
-void __cdecl16far ovc42_usesBlitLabel(char *text,byte row,...)
+void __cdecl16far demo_usesBlitLabel(char *text,byte row,...)
 
 {
   stg_tmp_t *psVar1;

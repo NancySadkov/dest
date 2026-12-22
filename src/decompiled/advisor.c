@@ -20,7 +20,7 @@
 /* Load text file `fileId` and return a NUL-terminated copy of it on the heap (free it with
    stshFree).  The file's last byte is replaced by the NUL.  An invalid id gives "". */
 
-char far *ovc39_loadTextFile(unsigned char fileId)
+char far *advisor_loadTextFile(unsigned char fileId)
 {
   char far *src;
   char far *text;
@@ -48,7 +48,7 @@ char far *ovc39_loadTextFile(unsigned char fileId)
 /* 690b:00d1 */
 
 /* The form of address of the player: "lord", or "lady" for a female first leader. */
-char far *ovc39_lordOrLady(void)
+char far *advisor_lordOrLady(void)
 {
   unsigned char leader;
 
@@ -61,15 +61,15 @@ char far *ovc39_lordOrLady(void)
 
 /* The unit index of the building covering map cell (x, y): probes up to three cells to the
    left for a building whose type is wide enough to reach (x, y).  0 when there is none. */
-int16_t ovc39_findBuildingAt(int16_t x, int16_t y)
+int16_t advisor_findBuildingAt(int16_t x, int16_t y)
 {
   unsigned char type;
   unsigned char back;
 
   for (back = 0; back < 4; back++) {
-    type = ovc45_getUnitType(x - back, y);
+    type = land_getUnitType(x - back, y);
     if (type != 0 && back < BuildingTypes[type].size) {
-      return ovc45_getUnitIndex(x - back, y);
+      return land_getUnitIndex(x - back, y);
     }
   }
   return 0;
@@ -78,8 +78,8 @@ int16_t ovc39_findBuildingAt(int16_t x, int16_t y)
 
 /* Load advisor text `fileId`, format it with the player's form of address and show it. */
 #define ADVISE(fileId) {                                        \
-    text = ovc39_loadTextFile(fileId);                          \
-    drawString(stsprintf(msg, text, ovc39_lordOrLady()));       \
+    text = advisor_loadTextFile(fileId);                          \
+    drawString(stsprintf(msg, text, advisor_lordOrLady()));       \
     stshFree(text);                                             \
   }
 
@@ -88,7 +88,7 @@ int16_t ovc39_findBuildingAt(int16_t x, int16_t y)
 /* The advisor's report for leader `partyIndex` (only for the player's own faction): first a
    remark on a building near the view centre, otherwise the worst of the food, housing and
    income complaints, or "all is well". */
-void ovc39_showAdvisorReport(unsigned char partyIndex)
+void advisor_showAdvisorReport(unsigned char partyIndex)
 {
   char far *text;
   uint16_t centreX;
@@ -113,17 +113,17 @@ void ovc39_showAdvisorReport(unsigned char partyIndex)
       if (bldrec_findRecordAt(centreX + offset, GViewMapY) != -1) {
         continue;               /* a construction site */
       }
-      unitIndex = ovc39_findBuildingAt(centreX + offset, GViewMapY);
+      unitIndex = advisor_findBuildingAt(centreX + offset, GViewMapY);
       bldType = GUnits[unitIndex].bldType;
       owner = GUnits[unitIndex].owner;
       if (!remark && !GLeaderSheets[owner]->faction &&
           unitIndex >= FIRST_FREE_UNIT && GUnits[unitIndex].level < 8) {
         if (BuildingTypes[bldType].flags2 & BLDF2_FARM) {
-          text = ovc39_loadTextFile(TXT_TEXT1 + 1);
+          text = advisor_loadTextFile(TXT_TEXT1 + 1);
         } else {
-          text = ovc39_loadTextFile(TXT_TEXT1);
+          text = advisor_loadTextFile(TXT_TEXT1);
         }
-        drawString(stsprintf(msg, text, ovc39_lordOrLady()));
+        drawString(stsprintf(msg, text, advisor_lordOrLady()));
         stshFree(text);
         return;
       }
@@ -135,7 +135,7 @@ void ovc39_showAdvisorReport(unsigned char partyIndex)
         ADVISE(TXT_TEXT1 + 3);
         return;
       }
-      if (remark == 3 && ovc45_cellFreeForBuilding(centreX + offset, GViewMapY) != 0) {
+      if (remark == 3 && land_cellFreeForBuilding(centreX + offset, GViewMapY) != 0) {
         ADVISE(TXT_TEXT1 + 4);
         return;
       }
@@ -236,6 +236,6 @@ void ovc39_showAdvisorReport(unsigned char partyIndex)
   } else if (incomeLevel > 0) {
     ADVISE(TXT_INCOM0 + incomeLevel);
   } else {
-    drawString(stsprintf(msg, AdvisorAllWellMsg, ovc39_lordOrLady()));
+    drawString(stsprintf(msg, AdvisorAllWellMsg, advisor_lordOrLady()));
   }
 }

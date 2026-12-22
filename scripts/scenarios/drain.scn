@@ -19,7 +19,7 @@ sample setup
 key 6                    # Sound: Off
 keyread
 until GGameState == 8 4000
-call ovc49_stepAgents 1 2000
+call agentai_stepAgents 1 2000
 key esc                  # cancel the demo: main menu
 keyread
 ticks 200
@@ -75,7 +75,7 @@ keyread
 key enter                # Begin Play
 call draw_waitForInput 1 2000
 # entries (from other modules) of the battle routines, stored with every sample and compared
-count ovc41_resolveSpecialAttack ovc41_specialAttack ovc27_energyDrain ovc15_applyXpBonus ovc41_applyDamage ovc27_castSpell ovc27_applySpellEffect ovc24_runBattles ovc25_attackingNotice ovc41_killAgent
+count fight_resolveSpecialAttack fight_specialAttack spells_energyDrain sprite_applyXpBonus fight_applyDamage spells_castSpell spells_applySpellEffect battle_runBattles intel_attackingNotice fight_killAgent
 clock stop               # from here on time moves only by tickjump (see stateharn.py)
 tickjump 2000
 onwrite GDailyTimeCounter 1 900   # the turn the jump starts
@@ -103,27 +103,27 @@ ticks 40
 sample wight
 clock jump 8
 clock stall 16
-call ovc49_stepAgents 30 6000
+call agentai_stepAgents 30 6000
 sample battle1
-call ovc49_stepAgents 30 6000
+call agentai_stepAgents 30 6000
 sample battle2
-call ovc49_stepAgents 30 6000
+call agentai_stepAgents 30 6000
 sample battle3
-call ovc49_stepAgents 30 6000
+call agentai_stepAgents 30 6000
 sample battle4
-call ovc49_stepAgents 30 6000
+call agentai_stepAgents 30 6000
 sample battle5
-call ovc49_stepAgents 30 6000
+call agentai_stepAgents 30 6000
 sample battle6
-call ovc49_stepAgents 30 6000
+call agentai_stepAgents 30 6000
 sample battle7
-call ovc49_stepAgents 30 6000
+call agentai_stepAgents 30 6000
 sample battle8
-call ovc49_stepAgents 30 6000
+call agentai_stepAgents 30 6000
 sample battle9
-call ovc49_stepAgents 30 6000
+call agentai_stepAgents 30 6000
 sample battle10
-call ovc49_stepAgents 30 6000
+call agentai_stepAgents 30 6000
 sample battle11
-call ovc49_stepAgents 30 6000
+call agentai_stepAgents 30 6000
 sample battle12

@@ -478,7 +478,7 @@ return CS.
 
 ## alignUp4 now takes one argument, as the original calls it - crash unchanged
 
-The original's `ovc18_textArena` (48ac:1022) calls `alignUp4` with a single argument:
+The original's `leader_textArena` (48ac:1022) calls `alignUp4` with a single argument:
 
 ```
 102D push word ptr [bp + 6]
@@ -522,7 +522,7 @@ grid, and the map lists only `_1STUB_` for the overlay build.
 ## O18 as a resident module removes the zero-CS return; the next failure is a CRT callback
 
 The zeroed return CS happened inside the overlay manager's stack fixup for a call into O18's
-`ovc18_textArena`.  That function's code matches the original (48ac:1022: align `x`, compare `base.x`
+`leader_textArena`.  That function's code matches the original (48ac:1022: align `x`, compare `base.x`
 against it, then compare `base.y`), and the frame the manager works on is its own private copy, so the
 manager's bookkeeping - not the game code - was producing `CX=0`.
 

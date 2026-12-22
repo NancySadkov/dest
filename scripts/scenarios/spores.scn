@@ -18,7 +18,7 @@ sample setup
 key 6                    # Sound: Off
 keyread
 until GGameState == 8 4000
-call ovc49_stepAgents 1 2000
+call agentai_stepAgents 1 2000
 key esc                  # cancel the demo: main menu
 keyread
 ticks 200
@@ -81,7 +81,7 @@ tickjump 6
 key 1
 call draw_waitForInput 1 600
 sample begin
-count ovc15_spawnAgentFromUnit ovc24_runBattles   # one entry per unit turned to spores; per turn
+count sprite_spawnAgentFromUnit battle_runBattles   # one entry per unit turned to spores; per turn
 pokefar Entities 0xb2 17     # entity 3 (a computer-run unit at (88,5)): a blast spore
 pokefar Entities 0x14 1     # the first 20 of the player's units diseased
 pokefar Entities 0x4b 1

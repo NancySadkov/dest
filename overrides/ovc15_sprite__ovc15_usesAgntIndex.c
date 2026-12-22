@@ -1,10 +1,10 @@
-/* ovc15_usesAgntIndex - collects the entities standing on the GfxRndSeed/
-   GfxRndSeed2 tile into agentIndices, then alternates ovc15_textArena calls
+/* sprite_usesAgntIndex - collects the entities standing on the GfxRndSeed/
+   GfxRndSeed2 tile into agentIndices, then alternates sprite_textArena calls
    between the upper and lower lane while either still owes text lines
    (linesTop/linesBottom, in 16-pixel units), and finally removes agents
    whose +0x2d flag is clear.  The stack array is addressed as words through
    &agentIndices, so it keeps its decompiler declaration. */
-void __cdecl16far ovc15_usesAgntIndex(void)
+void __cdecl16far sprite_usesAgntIndex(void)
 
 {
   uint agntIndex;
@@ -19,7 +19,7 @@ void __cdecl16far ovc15_usesAgntIndex(void)
   int count;
   uint i;
   
-  ovc15_clearVisited();
+  sprite_clearVisited();
   count = 0;
   for (i = 0; i < EntityCount; i = i + 1) {
     entitiesSeg = (uint16_t)((ulong)Entities >> 0x10);
@@ -63,11 +63,11 @@ void __cdecl16far ovc15_usesAgntIndex(void)
     }
     while ((linesTop != 0 || (linesBottom != 0))) {
       if (linesTop != 0) {
-        ovc15_textArena(*(int *)(&agentIndices + topIdx * 2),0,(uint)(AgntFlag1 == false));
+        sprite_textArena(*(int *)(&agentIndices + topIdx * 2),0,(uint)(AgntFlag1 == false));
         linesTop = linesTop - 1;
       }
       if (linesBottom != 0) {
-        ovc15_textArena(*(int *)(&agentIndices + bottomIdx * 2),0,(uint)(AgntFlag1 == false));
+        sprite_textArena(*(int *)(&agentIndices + bottomIdx * 2),0,(uint)(AgntFlag1 == false));
         linesBottom = linesBottom - 1;
       }
     }

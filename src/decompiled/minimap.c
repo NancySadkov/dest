@@ -33,7 +33,7 @@
 #define CELL_TRIANGLES  0x0004          /* the cell is split along the other diagonal */
 #define CELL_BORDERS    0xc000          /* territory border bits, 2 bits */
 
-/* palette entries; 0xef, 0xee and 0xeb flash (ovc13_flashPalette) */
+/* palette entries; 0xef, 0xee and 0xeb flash (minimap_flashPalette) */
 #define COL_ENGAGED     0xef
 #define COL_ALERT       0xee
 #define COL_STATUS      0xeb
@@ -50,14 +50,14 @@
 /* The far pointer a far_t variable holds. */
 #define FAR_PTR(var) (*(void far * far *)&(var))
 
-/* The six animation frames blitted by ovc13_blitAnimFrame. */
+/* The six animation frames blitted by minimap_blitAnimFrame. */
 #define ANIM_FRAMES ((cte_t far * far *)&blitFrameOfs)
 
 
 /* 3d16:0000 */
 
 /* Blit the next frame of the six-frame animation at screen (211, 175). */
-void ovc13_blitAnimFrame(void)
+void minimap_blitAnimFrame(void)
 {
   if (GMenuFlag == 0) {
     blitFrameTick = BDA_TICKS;
@@ -74,7 +74,7 @@ void ovc13_blitAnimFrame(void)
 
 /* Called while idle: every 9 ticks toggle the three flashing palette entries, and every 4 ticks
    advance the animation when the map view is up. */
-void ovc13_flashPalette(void)
+void minimap_flashPalette(void)
 {
   unsigned char flash[3][6] = {
     { 0x3F, 0x00, 0x00, 0x3F, 0x3F, 0x3F },     /* COL_ENGAGED: red / white */
@@ -92,7 +92,7 @@ void ovc13_flashPalette(void)
   }
   if (!noAnimBlit && !GPaused && mapViewActive == 1 && attact_tickDelta(blitFrameTick) >= 4) {
     miceRestoreArea((brect_t far *)rect);
-    ovc13_blitAnimFrame();
+    minimap_blitAnimFrame();
     miceBlitRect((brect_t far *)rect);
   }
 }
@@ -101,7 +101,7 @@ void ovc13_flashPalette(void)
 /* 3d16:0186 */
 
 /* The pixel at (x, y) of the 320-wide surface whose segment `surface` holds. */
-unsigned char ovc13_readPixel(int16_t x, int16_t y, brect_t far *surface)
+unsigned char minimap_readPixel(int16_t x, int16_t y, brect_t far *surface)
 {
   return ((unsigned char far *)MK_FP(surface->seg, 0))[x + y * SCREEN_W];
 }
@@ -110,7 +110,7 @@ unsigned char ovc13_readPixel(int16_t x, int16_t y, brect_t far *surface)
 /* 3d16:01a4 */
 
 /* The terrain height of map window cell (x, y), 0 outside the map. */
-int16_t ovc13_cellAt(int16_t x, int16_t y)
+int16_t minimap_cellAt(int16_t x, int16_t y)
 {
   if (x + MapOriginX >= MAP_W || x + MapOriginX < 0
       || MapOriginY + y >= MAP_H || MapOriginY + y < 0) {
@@ -123,7 +123,7 @@ int16_t ovc13_cellAt(int16_t x, int16_t y)
 /* 3d16:01fb */
 
 /* The GMapFlags word of map window cell (x, y), 0 outside the map. */
-int16_t ovc13_cellFlagsAt(int16_t x, int16_t y)
+int16_t minimap_cellFlagsAt(int16_t x, int16_t y)
 {
   if (x + MapOriginX >= MAP_W || x + MapOriginX < 0
       || MapOriginY + y >= MAP_H || MapOriginY + y < 0) {
@@ -135,10 +135,10 @@ int16_t ovc13_cellFlagsAt(int16_t x, int16_t y)
 
 /* 3d16:0255 */
 
-/* ovc13_drawPanelEntities with unitTypeFilter / partyFilter applied.  Note: the visibility test
+/* minimap_drawPanelEntities with unitTypeFilter / partyFilter applied.  Note: the visibility test
    reads AgntGs[gindex] with gindex never set in this function (a copy of the unfiltered loop
    that lost its assignment); kept as in the original. */
-void ovc13_drawPanelEntitiesFiltered(void)
+void minimap_drawPanelEntitiesFiltered(void)
 {
   unsigned char colour;
   int16_t row;
@@ -153,12 +153,12 @@ void ovc13_drawPanelEntitiesFiltered(void)
     row = Entities[i].y + 1;
     if ((Entities[i].engaged != 0 || !AgntGs[gindex].ai || DebugVerbose != 0
          || (GMapFlags[row - 1][x] & CELL_EXPLORED))
-        && ovc13_entityPassesFilter(i)
+        && minimap_entityPassesFilter(i)
         && x >= PanelGridX && x <= PanelGridX + PANEL_COLS
         && row >= PanelGridY && row <= PanelGridY + PANEL_ROWS) {
       pixY = (row - PanelGridY) * 3 + 7;
       pixX = (x - PanelGridX) * 2 + 0xef;
-      colour = ovc13_readPixel(pixX, pixY, &BlitRects[3]);
+      colour = minimap_readPixel(pixX, pixY, &BlitRects[3]);
       if (Entities[i].engaged != 0) {
         colour = COL_ENGAGED;
       } else if (Entities[i].status & 1) {
@@ -182,7 +182,7 @@ void ovc13_drawPanelEntitiesFiltered(void)
 /* 3d16:0472 */
 
 /* Draw the visible entities on the overview panel. */
-void ovc13_drawPanelEntities(void)
+void minimap_drawPanelEntities(void)
 {
   unsigned char colour;
   int16_t row;
@@ -193,7 +193,7 @@ void ovc13_drawPanelEntities(void)
   int16_t pixX;
 
   if (unitTypeFilter != FILTER_NONE) {
-    ovc13_drawPanelEntitiesFiltered();
+    minimap_drawPanelEntitiesFiltered();
   } else {
     for (i = 0; i < EntityCount; i++) {
       x = Entities[i].x;
@@ -205,7 +205,7 @@ void ovc13_drawPanelEntities(void)
           && row >= PanelGridY && row <= PanelGridY + PANEL_ROWS) {
         pixY = (row - PanelGridY) * 3 + 7;
         pixX = (x - PanelGridX) * 2 + 0xef;
-        colour = ovc13_readPixel(pixX, pixY, &BlitRects[3]);
+        colour = minimap_readPixel(pixX, pixY, &BlitRects[3]);
         if (Entities[i].engaged != 0) {
           colour = COL_ENGAGED;
         } else if (Entities[i].status & 1) {
@@ -230,7 +230,7 @@ void ovc13_drawPanelEntities(void)
 /* 3d16:06a2 */
 
 /* Draw the visible leaders on the overview panel; the player's leader gets a wider bar. */
-void ovc13_drawPanelLeaders(void)
+void minimap_drawPanelLeaders(void)
 {
   unsigned char leader;
   int16_t y;
@@ -269,7 +269,7 @@ void ovc13_drawPanelLeaders(void)
 
 /* Mark the territory borders of the cell at screen (x, y) of segment `seg`: `aboveBits` are
    the border bits of the cell above, `cellBits` those of the cell itself. */
-void ovc13_drawCellBorder(int16_t x, int16_t y, unsigned char aboveBits, unsigned char cellBits,
+void minimap_drawCellBorder(int16_t x, int16_t y, unsigned char aboveBits, unsigned char cellBits,
                           uint16_t seg)
 {
   unsigned char far *p;
@@ -296,7 +296,7 @@ void ovc13_drawCellBorder(int16_t x, int16_t y, unsigned char aboveBits, unsigne
 
 /* Redraw the overview panel around the view centre: terrain, leaders, the view cursor and the
    entities. */
-void ovc13_drawCells(void)
+void minimap_drawCells(void)
 {
   uint16_t seg;
   int16_t row;
@@ -359,19 +359,19 @@ void ovc13_drawCells(void)
                         constr_shadeTriangle(belowPrev, belowNext, curPrev, f, 1), seg);
       }
       if ((f | fa) & CELL_BORDERS) {
-        ovc13_drawCellBorder(pixX, pixY, (fa >> 14) & 3, (f >> 14) & 3, seg);
+        minimap_drawCellBorder(pixX, pixY, (fa >> 14) & 3, (f >> 14) & 3, seg);
       }
     }
   }
-  ovc13_drawPanelLeaders();
+  minimap_drawPanelLeaders();
 
   cursorX = (GViewMapX - PanelGridX) * 2 + 0xea;
   cursorY = (GViewMapY - PanelGridY) * 3 + 8;
   driver_fillSpan(cursorX, cursorX + 9, cursorY, COL_CURSOR, &BlitRects[3]);
   driver_fillSpan(cursorX, cursorX + 9, cursorY + 4, COL_CURSOR, &BlitRects[3]);
-  ovc07_clipFillRect(cursorX, cursorY, cursorX, cursorY + 4, COL_CURSOR, &BlitRects[3]);
-  ovc07_clipFillRect(cursorX + 9, cursorY, cursorX + 9, cursorY + 4, COL_CURSOR, &BlitRects[3]);
-  ovc13_drawPanelEntities();
+  shapes_clipFillRect(cursorX, cursorY, cursorX, cursorY + 4, COL_CURSOR, &BlitRects[3]);
+  shapes_clipFillRect(cursorX + 9, cursorY, cursorX + 9, cursorY + 4, COL_CURSOR, &BlitRects[3]);
+  minimap_drawPanelEntities();
 }
 
 
@@ -379,7 +379,7 @@ void ovc13_drawCells(void)
 
 /* Draw map window cell (x, y) from the bounds-checked map accessors (used for the last
    column, whose right neighbour may lie outside the map). */
-void ovc13_drawWindowCell(int16_t x, int16_t y)
+void minimap_drawWindowCell(int16_t x, int16_t y)
 {
   int16_t c01;
   int16_t c11;
@@ -392,11 +392,11 @@ void ovc13_drawWindowCell(int16_t x, int16_t y)
 
   pixY = y * 3 + 7;
   pixX = x * 2 + 12;
-  c01 = ovc13_cellAt(x, y + 1);
-  c00 = ovc13_cellAt(x, y);
-  c11 = ovc13_cellAt(x + 1, y + 1);
-  c10 = ovc13_cellAt(x + 1, y);
-  flags = ovc13_cellFlagsAt(x, y);
+  c01 = minimap_cellAt(x, y + 1);
+  c00 = minimap_cellAt(x, y);
+  c11 = minimap_cellAt(x + 1, y + 1);
+  c10 = minimap_cellAt(x + 1, y);
+  flags = minimap_cellFlagsAt(x, y);
   if (flags & CELL_TRIANGLES) {
     colour = constr_shadeTriangle(c00, c10, c01, flags, 1);
     driver_fillSpan(pixX, pixX + 1, pixY, colour, &BlitRects[0]);
@@ -418,7 +418,7 @@ void ovc13_drawWindowCell(int16_t x, int16_t y)
 /* 3d16:0e03 */
 
 /* Draw the visible entities in the map window. */
-void ovc13_drawWindowEntities(void)
+void minimap_drawWindowEntities(void)
 {
   unsigned char colour;
   int16_t row;
@@ -429,7 +429,7 @@ void ovc13_drawWindowEntities(void)
   int16_t pixX;
 
   if (unitTypeFilter != FILTER_NONE) {
-    ovc13_drawWindowEntitiesFiltered();
+    minimap_drawWindowEntitiesFiltered();
   } else {
     for (i = 0; i < EntityCount; i++) {
       x = Entities[i].x;
@@ -441,7 +441,7 @@ void ovc13_drawWindowEntities(void)
           && row >= MapOriginY && row <= MapOriginY + WIN_ROWS - 1u) {
         pixY = (row - MapOriginY) * 3 + 8 - 1u;
         pixX = (x - MapOriginX) * 2 + 13 - 1u;
-        colour = ovc13_readPixel(pixX, pixY, &BlitRects[0]);
+        colour = minimap_readPixel(pixX, pixY, &BlitRects[0]);
         if (Entities[i].engaged != 0) {
           colour = COL_ENGAGED;
         } else if (Entities[i].status & 1) {
@@ -467,7 +467,7 @@ void ovc13_drawWindowEntities(void)
 
 /* 1 when entity `i` passes unitTypeFilter (a level range) and partyFilter (FILTER_NONE: the
    player's own units). */
-char ovc13_entityPassesFilter(int16_t i)
+char minimap_entityPassesFilter(int16_t i)
 {
   int16_t gindex;
 
@@ -492,9 +492,9 @@ char ovc13_entityPassesFilter(int16_t i)
 
 /* 3d16:113d */
 
-/* ovc13_drawWindowEntities with the filters applied.  As in ovc13_drawPanelEntitiesFiltered,
+/* minimap_drawWindowEntities with the filters applied.  As in minimap_drawPanelEntitiesFiltered,
    gindex is never set here; kept as in the original. */
-void ovc13_drawWindowEntitiesFiltered(void)
+void minimap_drawWindowEntitiesFiltered(void)
 {
   unsigned char colour;
   int16_t row;
@@ -509,12 +509,12 @@ void ovc13_drawWindowEntitiesFiltered(void)
     row = Entities[i].y + 1;
     if ((Entities[i].engaged != 0 || !AgntGs[gindex].ai || DebugVerbose != 0
          || (GMapFlags[row - 1][x] & CELL_EXPLORED))
-        && ovc13_entityPassesFilter(i)
+        && minimap_entityPassesFilter(i)
         && x >= MapOriginX && x <= MapOriginX + WIN_COLS - 1u
         && row >= MapOriginY && row <= MapOriginY + WIN_ROWS - 1u) {
       pixY = (row - MapOriginY) * 3 + 8 - 1u;
       pixX = (x - MapOriginX) * 2 + 13 - 1u;
-      colour = ovc13_readPixel(pixX, pixY, &BlitRects[0]);
+      colour = minimap_readPixel(pixX, pixY, &BlitRects[0]);
       if (Entities[i].engaged != 0) {
         colour = COL_ENGAGED;
       } else if (Entities[i].status & 1) {
@@ -539,7 +539,7 @@ void ovc13_drawWindowEntitiesFiltered(void)
 
 /* Unless something is highlighted, draw the visible leaders in the map window; the player's
    leader gets a wider bar. */
-void ovc13_drawWindowLeaders(void)
+void minimap_drawWindowLeaders(void)
 {
   unsigned char leader;
   int16_t y;
@@ -580,7 +580,7 @@ void ovc13_drawWindowLeaders(void)
 
 /* Redraw the map window around the view centre: terrain, leaders or highlighted buildings,
    the view cursor, the entities and (outside the game) the centre coordinates. */
-void ovc13_drawTerrainPanel(void)
+void minimap_drawTerrainPanel(void)
 {
   uint16_t savedSeg;
   char far *below;
@@ -645,21 +645,21 @@ void ovc13_drawTerrainPanel(void)
                         constr_shadeTriangle(belowPrev, belowNext, curPrev, f, 1), seg);
       }
       if ((f | fa) & CELL_BORDERS) {
-        ovc13_drawCellBorder(pixX, pixY, (fa >> 14) & 3, (f >> 14) & 3, seg);
+        minimap_drawCellBorder(pixX, pixY, (fa >> 14) & 3, (f >> 14) & 3, seg);
       }
     }
-    ovc13_drawWindowCell(WIN_COLS - 1, row);
+    minimap_drawWindowCell(WIN_COLS - 1, row);
   }
-  ovc13_drawWindowLeaders();
-  ovc13_drawHighlightedUnits();
+  minimap_drawWindowLeaders();
+  minimap_drawHighlightedUnits();
 
   cursorX = (GViewMapX - MapOriginX) * 2 + 12 - 5;
   cursorY = (GViewMapY - MapOriginY) * 3 + 7 - 1 + 2;
   driver_fillSpan(cursorX, cursorX + 9, cursorY, COL_CURSOR, &BlitRects[0]);
   driver_fillSpan(cursorX, cursorX + 9, cursorY + 4, COL_CURSOR, &BlitRects[0]);
-  ovc07_clipFillRect(cursorX, cursorY, cursorX, cursorY + 4, COL_CURSOR, &BlitRects[0]);
-  ovc07_clipFillRect(cursorX + 9, cursorY, cursorX + 9, cursorY + 4, COL_CURSOR, &BlitRects[0]);
-  ovc13_drawWindowEntities();
+  shapes_clipFillRect(cursorX, cursorY, cursorX, cursorY + 4, COL_CURSOR, &BlitRects[0]);
+  shapes_clipFillRect(cursorX + 9, cursorY, cursorX + 9, cursorY + 4, COL_CURSOR, &BlitRects[0]);
+  minimap_drawWindowEntities();
 
   savedSeg = TextBlitDstSeg;
   TextBlitDstSeg = BlitRects[0].seg;
@@ -677,7 +677,7 @@ void ovc13_drawTerrainPanel(void)
 
 /* Centre the view on the map window pixel (x, y) (x snapped to a multiple of 4) and redraw the
    game screen; nothing happens when the centre does not change, unless `force`. */
-void ovc13_setGridOriginWindow(int16_t x, int16_t y, unsigned char force)
+void minimap_setGridOriginWindow(int16_t x, int16_t y, unsigned char force)
 {
   y = (y + -2) / 3;
   x = (MapOriginX + x + 2) & ~3;
@@ -702,14 +702,14 @@ void ovc13_setGridOriginWindow(int16_t x, int16_t y, unsigned char force)
   GViewMapX = x;
   GViewMapY = y;
   AgntFlag1 = 0;
-  ovc41_redrawGameScreen(1);
+  fight_redrawGameScreen(1);
 }
 
 
 /* 3d16:1a01 */
 
-/* Centre the view on the overview panel pixel (x, y), as ovc13_setGridOriginWindow. */
-void ovc13_setGridOrigin(int16_t x, int16_t y, unsigned char force)
+/* Centre the view on the overview panel pixel (x, y), as minimap_setGridOriginWindow. */
+void minimap_setGridOrigin(int16_t x, int16_t y, unsigned char force)
 {
   y = (y + -2) / 3;
   x = (PanelGridX + x + 2) & ~3;
@@ -734,14 +734,14 @@ void ovc13_setGridOrigin(int16_t x, int16_t y, unsigned char force)
   GViewMapX = x;
   GViewMapY = y;
   AgntFlag1 = 0;
-  ovc41_redrawGameScreen(1);
+  fight_redrawGameScreen(1);
 }
 
 
 /* 3d16:1abd */
 
 /* Redraw the overview panel off screen (in GSavedBlitSeg) and copy it to the screen. */
-void ovc13_redrawPanelCells(void)
+void minimap_redrawPanelCells(void)
 {
   char mouseHidden;
 
@@ -752,7 +752,7 @@ void ovc13_redrawPanelCells(void)
   } else {
     mouseHidden = 0;
   }
-  ovc13_drawCells();
+  minimap_drawCells();
   if (mouseHidden) {
     miceBlitRect(&BlitRects[3]);
   }
@@ -768,7 +768,7 @@ void ovc13_redrawPanelCells(void)
 
 /* Mark the player's buildings of the highlighted kind (Highlight1: a building unit type, or
    HIGHLIGHT_DAMAGED) and party (highlight1Extra, 0xff any) in the map window. */
-void ovc13_drawHighlightedUnits(void)
+void minimap_drawHighlightedUnits(void)
 {
   unsigned char owner;
   unsigned char bldType;

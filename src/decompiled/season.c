@@ -88,22 +88,22 @@ char season_textHalflingCastle(unsigned char formatIndex)
   }
 
   if (won) {
-    ovc40_showBackdropScreen(2, ovc15_capitalize(name, sheet->nameText), text, formatIndex);
+    palette_showBackdropScreen(2, sprite_capitalize(name, sheet->nameText), text, formatIndex);
   } else {
-    ovc40_showBackdropScreen(0, ovc15_capitalize(name, sheet->nameText), text, formatIndex);
+    palette_showBackdropScreen(0, sprite_capitalize(name, sheet->nameText), text, formatIndex);
   }
 
   if (won) {
     stop_audio();
     CurMusicType = MUS_CUE9A;
     play_sfx(MUS_CUE9A, 0);
-    ovc38_storeScoreEntry();
+    scores_storeScoreEntry();
     miceRestoreArea(&BlitRects[1]);
     stats_drawStatsPanel();
     say("Your may continue playing, but your score will not be recorded.");
-    ovc38_showAchievements();
+    scores_showAchievements();
     ui_drawLeaderPanel();
-    ovc41_closeMenu();
+    fight_closeMenu();
     miceBlitRect(&BlitRects[1]);
     stop_audio();
     CurMusicType = AUDIO_NONE;
@@ -126,7 +126,7 @@ char season_checkEndGame(unsigned char leaderIndex)
     return 0;
   }
   cls = GLeaderSheets[leaderIndex]->classStr;
-  band = ovc30_levelBand(AgntGs[cls].levelLimit);
+  band = waves_levelBand(AgntGs[cls].levelLimit);
   if (band <= 1) {
     if (promotionBandUsed[band] != 0) {
       return 0;
@@ -328,10 +328,10 @@ void updSeason(void)
     }
     panel = stshLoadGfx(FAR_PTR(Lbm_nwpanel1));
     calcSeasonPalette(panel, palette);
-    ovc40_fadePaletteToBlack(palette);
+    palette_fadePaletteToBlack(palette);
     miceRestoreArea(&BlitRects[1]);
     GSeason = season;
-    ovc41_redrawGameScreen(0);
+    fight_redrawGameScreen(0);
     miceBlitRect(&BlitRects[1]);
     if (!season && GTimeLo == SEASON_TURNS) {
       uiNotify("The season has changed to summer.", SCREEN_SEG);
@@ -426,7 +426,7 @@ void season_repairBuildings(unsigned char rank)
   }
   if (count > 0) {
     inputUpdate(0x24);
-    uiNotify(stsprintf(text, "%d building%s repaired.", count, ovc41_pluralSuffix(count)),
+    uiNotify(stsprintf(text, "%d building%s repaired.", count, fight_pluralSuffix(count)),
              SCREEN_SEG);
   }
 }

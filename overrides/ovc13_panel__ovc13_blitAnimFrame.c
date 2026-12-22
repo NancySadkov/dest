@@ -1,4 +1,4 @@
-void __cdecl16far ovc13_blitAnimFrame(void)
+void __cdecl16far minimap_blitAnimFrame(void)
 
 {
   far_t gfx;

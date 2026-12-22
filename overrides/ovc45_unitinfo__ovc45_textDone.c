@@ -1,4 +1,4 @@
-ovc45_textDone(char foundFlag,byte bldType,int entityIndex,uint16_t x,uint16_t outFlag,
+land_textDone(char foundFlag,byte bldType,int entityIndex,uint16_t x,uint16_t outFlag,
               uint16_t outFlagSeg,...)
 
 {
@@ -63,7 +63,7 @@ ovc45_textDone(char foundFlag,byte bldType,int entityIndex,uint16_t x,uint16_t o
     pcVar2 = ovr_ovc22_className(*(byte *)((int)Entities + entityIndex * 0x37 + 0x1a));
     puVar3 = (uint16_t *)((uint)*(byte *)((int)Entities + entityIndex * 0x37 + 0x1a) * 4);
     uVar8 = 0x217a;
-    iVar4 = ovc45_compute9((char *)&text,(char *)CONCAT22(*puVar3,unaff_SS),
+    iVar4 = land_compute9((char *)&text,(char *)CONCAT22(*puVar3,unaff_SS),
                            (char *)CONCAT13((char)(Font03.ofs >> 8),
                                             CONCAT12((char)Font03.ofs,puVar3[1])),Font03.seg,'U',
                            (char)Font03.ofs,0x55,3,pcVar2,uVar11);
@@ -92,7 +92,7 @@ ovc45_textDone(char foundFlag,byte bldType,int entityIndex,uint16_t x,uint16_t o
       cStack_15 = acStack_d[(uint)puVar5 & 0xff];
     }
     if (cStack_15 == '\x01') {
-      uVar6 = ovc45_usesRandBelow(entityIndex);
+      uVar6 = land_usesRandBelow(entityIndex);
       if ((uVar6 & 0xff) == 0) {
         ovr_play_sfx(47,0,0);
         ovr_say((char *)"No minerals were found.",0x10);
@@ -165,7 +165,7 @@ ovc45_textDone(char foundFlag,byte bldType,int entityIndex,uint16_t x,uint16_t o
       cStack_16 = '\x01';
     }
     else if (cStack_15 == '\x03') {
-      uVar8 = ovc45_textChoosePartyBuild(x_00,GfxRndSeed2,&entityIndex);
+      uVar8 = land_textChoosePartyBuild(x_00,GfxRndSeed2,&entityIndex);
       cStack_17 = (char)uVar8;
       if (cStack_17 == -1) {
         cStack_16 = '\x01';

@@ -8,7 +8,7 @@ The original (audit/symbols.tsv) places these at fixed DGROUP offsets:
     highIntelEnemies 2410:5ddf   (23)
     secondWaveSize   2410:5de7   (31)
 
-ovc30_nextWave reads the four difficulty-indexed count tables at 0x5dcb,
+waves_nextWave reads the four difficulty-indexed count tables at 0x5dcb,
 0x5dd3, 0x5ddb and 0x5de3, i.e. in the 4-byte gaps before each spread table.
 Those tables have no symbol in the Ghidra project and the exported C declares
 the spread globals as single bytes, so the rebuilt DGROUP is dense unless

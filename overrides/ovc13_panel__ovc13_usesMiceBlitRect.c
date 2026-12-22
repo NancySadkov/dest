@@ -1,4 +1,4 @@
-void __cdecl16far ovc13_usesMiceBlitRect(void)
+void __cdecl16far minimap_usesMiceBlitRect(void)
 
 {
   undefined1 stk_ffe2;   /* stack slot ffe2 */
@@ -39,7 +39,7 @@ void __cdecl16far ovc13_usesMiceBlitRect(void)
                           (blitFrameTickLo,CONCAT22(in_stack_0000ffe2,blitFrameTickHi)),
       paletteOfs != (uint8_t *)0x0 || ((ulong *)((int)(uint32_t *)&_DATA + 3U) < puVar1)))) {
     ovr_miceRestoreArea((brect_t *)&rect);
-    ovc13_blitAnimFrame();
+    minimap_blitAnimFrame();
     ovr_miceBlitRect((brect_t *)&rect);
   }
   return;

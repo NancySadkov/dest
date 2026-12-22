@@ -13,7 +13,7 @@ Known and accepted:
   original's relative position, which `scripts/dgroup_layout.py` checks and the state harness's
   row resolution relies on, so they stay. The game has the memory: the harness pads the two
   programs to the same top of memory and they then allocate identically.
-- `init_textFilenameJumpTable`, `audioCommandSwitch` and `ovc28_codeOffsetTable` are code-segment
+- `init_textFilenameJumpTable`, `audioCommandSwitch` and `ui_codeOffsetTable` are code-segment
   switch tables in the original; here they sit in `_DATA` and are unused.
 
 Not re-checked since they were noted (none changes behaviour that a harness scenario covers):
@@ -46,7 +46,7 @@ Not re-checked since they were noted (none changes behaviour that a harness scen
 | `brect_t` `x, y, w, h` | `x1, y1, x2, y2` (inclusive corners) |
 | `mapSquareLeftX/RightX/TopY/BottomY` | `mapSquareFarLeftX/FarRightX/NearLeftX/NearRightX` |
 | `GGCTemplate` (in `dgroupStrings_5DF8`) | `char cfgLine[4]`, the line `write_game_cfg` writes, one setting at a time; it keeps the last one (the IRQ) |
-| `ovc45_findEntityAt(..., unsigned far *found, ...)` | `int far *found`, as in `ovc45_choosePartyAt` |
+| `land_findEntityAt(..., unsigned far *found, ...)` | `int far *found`, as in `land_choosePartyAt` |
 | `SquareLeftX/RightX/TopY/BottomY` | `bandSquareFarLeftX/FarRightX/NearLeftX/NearRightX` |
 | `ScreenOriginY/X`, `RowScreenY/X` | `mapRowFarY/NearY`, `bandRowFarY/NearY` |
 | `dgroupStrings_7144, 74AC, 78E0, 7AF9, 7FB5, 80F0` | `dgroupStrings_6E77, 7175, 74B8, 78E8, 7DCA, 806A` (their own start offsets) |
@@ -57,7 +57,7 @@ Not re-checked since they were noted (none changes behaviour that a harness scen
 | `driver_scan1`, `driver_scan2`, `driver_drawLine_compute`, `driver_loop1`, `driver_loop3`, `drawLine2` | `driver_ditherRun`, `driver_fillTriangleSpans`, `driver_pixelOffset`, `driver_hLine`, `fli_readColorChunk`, `unrle_mirrorTransparent` |
 | `be4`, `be2`, `blit_compute1`, `stshRleType2`, `uiReadKey2`, `stshTR_S_stubify0` | `swapBytes32`, `swapBytes16`, `blit_plotRowSloped`, `stshRleCutHotspot`, `uiWaitKeyOrMouse`, `stshStubBuildingCells` |
 | `init_assets1`, `init_assets2`, `ems_init2`, `ems_memmove1`, `ems_memmove2` | `init_lateBuildingGfx`, `init_remainingAssets`, `ems_initKeepBx`, `ems_read`, `ems_write` |
-| `ovc22_wrapDirection`, `ovc22_assignBuildBudget`, `ovc22_assignBuildBudget4`, `ovc24_turnEntity`, `ovc22_isOnScreenRow2` | `ovc22_bonusCode`, `ovc22_issueWeapon`, `ovc22_issueArmor`, `ovc24_wearWeapon`, `ovc22_isOnScreenRowNear` |
+| `party_wrapDirection`, `party_assignBuildBudget`, `party_assignBuildBudget4`, `battle_turnEntity`, `party_isOnScreenRow2` | `party_bonusCode`, `party_issueWeapon`, `party_issueArmor`, `battle_wearWeapon`, `party_isOnScreenRowNear` |
 | sheet `dirBudgetIn`, `dirBudget`, `ringBudgetIn`, `ringBudget` | `weaponsMade`, `weaponStock`, `armorMade`, `armorStock` |
 | `agntG_t.shortName[13]` (+0x43) | `level`, `levelBonus`, `alignment`, `cls`, `baseAc`, `xpValue`, `strongholdType`, `firstBuildingType` and unused bytes |
 | `bldtp_t.halfWidth` (+0x1e, a word) | `upgradeStep`, `menuHidden` (two bytes) |

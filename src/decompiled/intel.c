@@ -2,11 +2,11 @@
  * intel.c, overlay 25 - the enemy leaders' unit orders and the spy/intelligence warnings.
  * original: 5b66:0000 - 5b66:1be8 (15 functions; 1be9..1def is overlay data)
  *
- * Once per turn ovc25_runLeaderAi recounts, for every active leader, its units and the enemy
+ * Once per turn intel_runLeaderAi recounts, for every active leader, its units and the enemy
  * units around its stronghold, finds the nearest enemy unit and the nearest leader of another
  * faction, and then gives the leader's units their orders: defend the stronghold, march on the
  * nearest enemy leader, or send out a scout.  The "Spies report ..." and "... attacking."
- * warnings are raised on the way.  Finally ovc25_spreadUnits moves one unit off every map
+ * warnings are raised on the way.  Finally intel_spreadUnits moves one unit off every map
  * column that holds a stack of idle units.
  *
  * Map columns are 4 cells wide: alignUp4(x) is the column of x.
@@ -40,7 +40,7 @@
 
 /* The first unit of `party` that has no orders of its own and is neither on (x, y) nor
    already heading for (destX, destY); -1 if there is none. */
-int16_t ovc25_findFreeEntity(char party, int16_t x, int16_t y, int16_t destX, int16_t destY)
+int16_t intel_findFreeEntity(char party, int16_t x, int16_t y, int16_t destX, int16_t destY)
 {
   uint16_t i;
 
@@ -62,7 +62,7 @@ int16_t ovc25_findFreeEntity(char party, int16_t x, int16_t y, int16_t destX, in
 
 /* Mark the units of `party` that are on or heading for (destX, destY) as reserved, then send
    up to `count` more units from (x, y) there. */
-int16_t ovc25_placePartyAt(char party, unsigned char count, int16_t destX, int16_t destY, int16_t x, int16_t y)
+int16_t intel_placePartyAt(char party, unsigned char count, int16_t destX, int16_t destY, int16_t x, int16_t y)
 {
   int16_t sent;
   int16_t i;
@@ -79,7 +79,7 @@ int16_t ovc25_placePartyAt(char party, unsigned char count, int16_t destX, int16
   }
   if (count != 0) {
     for (sent = 0; sent < count; sent++) {
-      i = ovc25_findFreeEntity(party, x, y, destX, destY);
+      i = intel_findFreeEntity(party, x, y, destX, destY);
       if (i < 0) {
         break;
       }
@@ -97,7 +97,7 @@ int16_t ovc25_placePartyAt(char party, unsigned char count, int16_t destX, int16
 
 /* Find the unit of `party` nearest to (x, y) (but not on it) that has no orders of its own
    and, unless `includeReserved`, is not reserved.  Stores its index in *found. */
-char ovc25_findNearestUnit(uint16_t far *found, char includeReserved, char party, int16_t x, int16_t y)
+char intel_findNearestUnit(uint16_t far *found, char includeReserved, char party, int16_t x, int16_t y)
 {
   uint16_t best;
   uint16_t i;
@@ -128,7 +128,7 @@ char ovc25_findNearestUnit(uint16_t far *found, char includeReserved, char party
 /* Make sure `count` units of `party` are on or heading for (destX, destY), sending the
    nearest free ones.  With `reserve` set the units there are marked reserved, so that later
    calls in the same pass do not take them away again. */
-void ovc25_gatherUnits(char party, unsigned char count, int16_t destX, int16_t destY, char reserve)
+void intel_gatherUnits(char party, unsigned char count, int16_t destX, int16_t destY, char reserve)
 {
   uint16_t i;
   int16_t have;
@@ -150,7 +150,7 @@ void ovc25_gatherUnits(char party, unsigned char count, int16_t destX, int16_t d
       }
     }
   }
-  while (have < count && ovc25_findNearestUnit(&i, reserve, party, destX, destY)) {
+  while (have < count && intel_findNearestUnit(&i, reserve, party, destX, destY)) {
     Entities[i].pathLen = 0;
     Entities[i].destX = destX;
     Entities[i].destY = destY;
@@ -166,7 +166,7 @@ void ovc25_gatherUnits(char party, unsigned char count, int16_t destX, int16_t d
 
 /* Make sure `count` units of `party` are heading for (destX, destY), sending the nearest free
    ones (the reserved ones are taken too). */
-void ovc25_sendUnits(char party, unsigned char count, int16_t destX, int16_t destY)
+void intel_sendUnits(char party, unsigned char count, int16_t destX, int16_t destY)
 {
   uint16_t i;
   int16_t have;
@@ -181,19 +181,19 @@ void ovc25_sendUnits(char party, unsigned char count, int16_t destX, int16_t des
       have++;
     }
   }
-  while (have < count && ovc25_findNearestUnit(&i, 2, party, destX, destY)) {
+  while (have < count && intel_findNearestUnit(&i, 2, party, destX, destY)) {
     Entities[i].pathLen = 0;
     Entities[i].destX = destX;
     Entities[i].destY = destY;
     have++;
   }
-  while (have < count && ovc25_findNearestUnit(&i, 1, party, destX, destY)) {
+  while (have < count && intel_findNearestUnit(&i, 1, party, destX, destY)) {
     Entities[i].pathLen = 0;
     Entities[i].destX = destX;
     Entities[i].destY = destY;
     have++;
   }
-  while (have < count && ovc25_findNearestUnit(&i, 0, party, destX, destY)) {
+  while (have < count && intel_findNearestUnit(&i, 0, party, destX, destY)) {
     Entities[i].pathLen = 0;
     Entities[i].destX = destX;
     Entities[i].destY = destY;
@@ -207,7 +207,7 @@ void ovc25_sendUnits(char party, unsigned char count, int16_t destX, int16_t des
 /* Search outwards from (*x, *y), up to 99 cells, for a cell a unit can be placed on and store
    it in (*x, *y).  As in the original both offsets use the inner loop's sign, so only the
    diagonals of each ring are tried. */
-char ovc25_findPlaceableCell(int16_t far *x, int16_t far *y)
+char intel_findPlaceableCell(int16_t far *x, int16_t far *y)
 {
   int16_t baseX;
   int16_t baseY;
@@ -241,7 +241,7 @@ char ovc25_findPlaceableCell(int16_t far *x, int16_t far *y)
 /* 5b66:080f */
 
 /* Clear the reserved mark of every unit of `party`. */
-void ovc25_releaseUnits(char party)
+void intel_releaseUnits(char party)
 {
   uint16_t i;
 
@@ -257,7 +257,7 @@ void ovc25_releaseUnits(char party)
 
 /* The per-turn pass of the leaders: recount each leader's units and nearby enemies, then give
    the units of every leader with spy reports their orders and raise the warnings. */
-void ovc25_runLeaderAi(void)
+void intel_runLeaderAi(void)
 {
   int16_t rating;
   int16_t scoutX;
@@ -329,7 +329,7 @@ void ovc25_runLeaderAi(void)
 
   for (leader = 0; leader < GLeaderCount; leader++) {
     if (GLeaderSheets[leader]->spyReports && GLeaderSheets[leader]->active) {
-      ovc25_intelAttackingNotice(leader);
+      intel_intelAttackingNotice(leader);
       if (GLeaderSheets[leader]->nearestEnemy != NO_ENTITY) {
         nearest = GLeaderSheets[leader]->nearestEnemy;
         enemyDist = HEX_DIST(GLeaderSheets[leader]->x, GLeaderSheets[leader]->y,
@@ -339,19 +339,19 @@ void ovc25_runLeaderAi(void)
       }
       if (GLeaderSheets[leader]->enemiesNear > 0 && enemyDist < 10) {
         /* enemies at the gates: defend */
-        ovc25_releaseUnits(leader);
+        intel_releaseUnits(leader);
         if (GLeaderSheets[leader]->unitsOnTile >= 10) {
-          ovc25_gatherUnits(leader, 5, Entities[nearest].x, Entities[nearest].y, 1);
+          intel_gatherUnits(leader, 5, Entities[nearest].x, Entities[nearest].y, 1);
         }
-        ovc25_gatherUnits(leader, 10, GLeaderSheets[leader]->x, GLeaderSheets[leader]->y, 0);
+        intel_gatherUnits(leader, 10, GLeaderSheets[leader]->x, GLeaderSheets[leader]->y, 0);
         GLeaderSheets[leader]->reportState = REPORT_DEFEND;
       } else if (GLeaderSheets[leader]->nearestEnemyLeader != NO_LEADER &&
                  (GLeaderSheets[leader]->flags5d & SHEET_WARNED)) {
         /* march on the nearest enemy leader */
-        ovc25_releaseUnits(leader);
+        intel_releaseUnits(leader);
         target = GLeaderSheets[leader]->nearestEnemyLeader;
         if (GLeaderSheets[leader]->unitsOnTile >= 15) {
-          ovc25_placePartyAt(leader, 10, GLeaderSheets[target]->x, GLeaderSheets[target]->y,
+          intel_placePartyAt(leader, 10, GLeaderSheets[target]->x, GLeaderSheets[target]->y,
                              GLeaderSheets[leader]->x, GLeaderSheets[leader]->y);
           if (GLeaderSheets[leader]->reportState != REPORT_MARCH) {
             uiNotify(stsprintf(msg, "Spies report %s heading towards stronghold. (%d, %d)",
@@ -360,16 +360,16 @@ void ovc25_runLeaderAi(void)
                      SCREEN_SEG);
           }
         }
-        ovc25_gatherUnits(leader, 15, GLeaderSheets[leader]->x, GLeaderSheets[leader]->y, 0);
+        intel_gatherUnits(leader, 15, GLeaderSheets[leader]->x, GLeaderSheets[leader]->y, 0);
         GLeaderSheets[leader]->reportState = REPORT_MARCH;
       } else if (GLeaderSheets[leader]->unitsOnTile < 10) {
-        ovc25_gatherUnits(leader, 10, GLeaderSheets[leader]->x, GLeaderSheets[leader]->y, 0);
+        intel_gatherUnits(leader, 10, GLeaderSheets[leader]->x, GLeaderSheets[leader]->y, 0);
         GLeaderSheets[leader]->reportState = REPORT_IDLE;
       } else {
         /* strong enough: send out a scout */
         GLeaderSheets[leader]->reportState = REPORT_IDLE;
         cls = GLeaderSheets[leader]->classStr;
-        rating = ovc25_classRating(cls);
+        rating = intel_classRating(cls);
         if (PlayerCount < rating) {
           scoutX = GLeaderSheets[leader]->x - 20 + randBelow(40);
           if (scoutX < 4) {
@@ -385,12 +385,12 @@ void ovc25_runLeaderAi(void)
           if (scoutY > 0x3a) {
             scoutY = 0x3a;
           }
-          ovc25_sendUnits(leader, 1, scoutX, scoutY);
+          intel_sendUnits(leader, 1, scoutX, scoutY);
         }
       }
     }
   }
-  ovc25_spreadUnits();
+  intel_spreadUnits();
 }
 
 
@@ -398,7 +398,7 @@ void ovc25_runLeaderAi(void)
 
 /* Whether a building of a kind that counts stands in the map row y within two cells of the
    column of x. */
-char ovc25_hasBuildingNear(int16_t x, int16_t y)
+char intel_hasBuildingNear(int16_t x, int16_t y)
 {
   int16_t dx;
   unsigned char bldType;
@@ -421,7 +421,7 @@ char ovc25_hasBuildingNear(int16_t x, int16_t y)
 
 /* The number of units of `faction` standing on the cell (x, y), or 0xff if a unit of another
    faction stands there.  *targeted is set when a unit with orders of its own targets it. */
-int16_t ovc25_countFriendlyAt(int16_t x, int16_t y, unsigned char faction, unsigned char far *targeted)
+int16_t intel_countFriendlyAt(int16_t x, int16_t y, unsigned char faction, unsigned char far *targeted)
 {
   int16_t count;
   uint16_t i;
@@ -452,7 +452,7 @@ int16_t ovc25_countFriendlyAt(int16_t x, int16_t y, unsigned char faction, unsig
    that cell is already as crowded.  Only player units not engaged in combat and units of
    computer leaders that are idle (reportState 0) take part; a player unit moved this way also
    gets the cell as its target. */
-void ovc25_spreadUnits(void)
+void intel_spreadUnits(void)
 {
   int16_t friendly;
   uint16_t i;
@@ -510,7 +510,7 @@ void ovc25_spreadUnits(void)
         column = alignUp4(Entities[cand].x + DirStepX[dir] * 4);
         destY = Entities[cand].y + DirStepY[dir];
         if (attact_canPlaceUnit(column, destY)) {
-          friendly = ovc25_countFriendlyAt(column, destY, faction, &targeted);
+          friendly = intel_countFriendlyAt(column, destY, faction, &targeted);
           if (friendly >= stacked) {
             break;
           }
@@ -534,7 +534,7 @@ void ovc25_spreadUnits(void)
 
 /* Maybe warn that the computer leader `leader` is attacking: the more PlayerCount exceeds its
    class rating, the likelier.  The warning is not repeated while attackCooldown runs. */
-void ovc25_attackingNotice(unsigned char leader)
+void intel_attackingNotice(unsigned char leader)
 {
   char msg[80];
   unsigned char cls;
@@ -556,7 +556,7 @@ void ovc25_attackingNotice(unsigned char leader)
     GLeaderSheets[leader]->attackCooldown = 25;
     play_sfx(MUS_ATTACK1, 0);
     uiNotify(stsprintf(msg, "%s is attacking.",
-                       ovc15_copyTextCapitalized(GLeaderSheets[leader]->nameText)),
+                       sprite_copyTextCapitalized(GLeaderSheets[leader]->nameText)),
              GSavedBlitSeg);
     GLeaderSheets[leader]->flags5d |= SHEET_WARNED;
   }
@@ -566,7 +566,7 @@ void ovc25_attackingNotice(unsigned char leader)
 /* 5b66:18cc */
 
 /* The strength rating of a generic agent class: two class record bytes plus its rank. */
-int16_t ovc25_classRating(unsigned char gindex)
+int16_t intel_classRating(unsigned char gindex)
 {
   return GCLS_RATING_A(gindex) + AgntGs[gindex].rank + GCLS_RATING_B(gindex);
 }
@@ -576,13 +576,13 @@ int16_t ovc25_classRating(unsigned char gindex)
 
 /* Maybe report that the computer leader `leader`, strong enough and with an army, is
    attacking its nearest enemy leader; the bigger the enemy, the likelier. */
-void ovc25_intelAttackingNotice(unsigned char leader)
+void intel_intelAttackingNotice(unsigned char leader)
 {
   int16_t rating;
   unsigned char target;
   char msg[80];
 
-  rating = ovc25_classRating(GLeaderSheets[leader]->classStr);
+  rating = intel_classRating(GLeaderSheets[leader]->classStr);
   if (PlayerCount <= rating || GLeaderSheets[leader]->attackCooldown != 0 ||
       !GLeaderSheets[leader]->spyReports || (GLeaderSheets[leader]->flags5d & SHEET_WARNED) ||
       GLeaderSheets[leader]->unitCount < 10 ||
@@ -610,7 +610,7 @@ void ovc25_intelAttackingNotice(unsigned char leader)
   play_sfx(MUS_ATTACK1, 0);
   GLeaderSheets[leader]->attackCooldown = 25;
   uiNotify(stsprintf(msg, "Intelligence reports %s attacking.",
-                     ovc15_copyTextCapitalized(GLeaderSheets[leader]->nameText)),
+                     sprite_copyTextCapitalized(GLeaderSheets[leader]->nameText)),
            GSavedBlitSeg);
   GLeaderSheets[leader]->flags5d |= SHEET_WARNED;
 }
@@ -620,7 +620,7 @@ void ovc25_intelAttackingNotice(unsigned char leader)
 
 /* Count down the attack warning cooldown of a computer leader; when it runs out while the
    warning flag is set, clear the flag and wait 10 more turns. */
-void ovc25_tickCountdown(int16_t leader)
+void intel_tickCountdown(int16_t leader)
 {
   if (!GLeaderSheets[leader]->faction) {
     return;

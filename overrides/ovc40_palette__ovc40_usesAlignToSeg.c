@@ -1,4 +1,4 @@
-ovc40_usesAlignToSeg
+palette_usesAlignToSeg
           (char backdropIndex,char *capTextOfs,uint16_t capTextSeg,char *textOfs,uint16_t textSeg,
           byte formatIndex,...)
 
@@ -124,7 +124,7 @@ ovc40_usesAlignToSeg
   F_SCOPY(far_from_u32((uint32_t)(0x24106b86)),dst_02);
   cStack_1d = '\0';
   ovr_stop_audio();
-  ovc40_flushInput();
+  palette_flushInput();
   ovr_draw_freeRingBuffers();
   MiceUnkState = 0;
   pvStack_18 = ovr_stshAlloc(0xfa0f);
@@ -134,7 +134,7 @@ ovc40_usesAlignToSeg
   uStack_16 = in_DX;
   ovr_alignToSeg(ptr);
   if (GameRunning == false) {
-    ovc40_usesCalcSeasonPalette('\0');
+    palette_usesCalcSeasonPalette('\0');
   }
   MiceNeedsUpdate = 1;
   ovr_driver_fillRect(0,0,0x13f,199,0xec,0xa000,0x3f,0xec,0);
@@ -153,12 +153,12 @@ ovc40_usesAlignToSeg
     ovr_blitLoadRleGfx(gfx_00,far_from_u32((uint32_t)(0xa0000000)),0);
   }
   else if (cStack_1f < '\0') {
-    ovc40_usesBlitGfx10(backdropIndex,0xef,(brect_t *)CONCAT13(uVar14,CONCAT12(uVar12,&rect)));
+    palette_usesBlitGfx10(backdropIndex,0xef,(brect_t *)CONCAT13(uVar14,CONCAT12(uVar12,&rect)));
   }
   else {
-    ovc40_usesBlitGfx10(backdropIndex,0,(brect_t *)CONCAT13(uVar14,CONCAT12(uVar12,&rect)));
+    palette_usesBlitGfx10(backdropIndex,0,(brect_t *)CONCAT13(uVar14,CONCAT12(uVar12,&rect)));
   }
-  psStack_1c = ovc40_usesStshLoadGfx(backdropIndex);
+  psStack_1c = palette_usesStshLoadGfx(backdropIndex);
   if (formatIndex == 4) {
     CurMusicType = 0x44;
   }
@@ -179,34 +179,34 @@ ovc40_usesAlignToSeg
     text1_00.ofs = auStack_52[3];
     text2_00.seg = uStack_4a;
     text2_00.ofs = auStack_52[3];
-    ovc40_usesBlitLabel(text1_00,text2_00,0,0xf2);
+    palette_usesBlitLabel(text1_00,text2_00,0,0xf2);
     text1_01.seg = uStack_46;
     text1_01.ofs = uStack_48;
     text2_01.seg = uStack_46;
     text2_01.ofs = uStack_48;
-    ovc40_usesBlitLabel(text1_01,text2_01,1,0xf2);
+    palette_usesBlitLabel(text1_01,text2_01,1,0xf2);
     text1_02.seg = uStack_22;
     text1_02.ofs = uStack_24;
     text2_02.seg = uStack_46;
     text2_02.ofs = uStack_48;
-    ovc40_usesBlitLabel(text1_02,text2_02,2,0xf2);
+    palette_usesBlitLabel(text1_02,text2_02,2,0xf2);
   }
   else if (formatIndex == 3) {
     text1_03.seg = uStack_42;
     text1_03.ofs = uStack_44;
     text2_03.seg = uStack_42;
     text2_03.ofs = uStack_44;
-    ovc40_usesBlitLabel(text1_03,text2_03,0,0xf2);
+    palette_usesBlitLabel(text1_03,text2_03,0,0xf2);
     text1_04.seg = uStack_3e;
     text1_04.ofs = uStack_40;
     text2_04.seg = uStack_3e;
     text2_04.ofs = uStack_40;
-    ovc40_usesBlitLabel(text1_04,text2_04,1,0xf2);
+    palette_usesBlitLabel(text1_04,text2_04,1,0xf2);
     text1_05.seg = uStack_3a;
     text1_05.ofs = uStack_3c;
     text2_05.seg = uStack_3a;
     text2_05.ofs = uStack_3c;
-    ovc40_usesBlitLabel(text1_05,text2_05,2,0xf2);
+    palette_usesBlitLabel(text1_05,text2_05,2,0xf2);
   }
   else if ((formatIndex == 4) || (formatIndex == 6)) {
     ovr_ovc15_capitalize((char *)&text1);
@@ -222,7 +222,7 @@ ovc40_usesAlignToSeg
     (*(uint8_t *)((uint8_t *)&(text2_06.ofs) + 1)) = uVar11;
     (*(uint8_t *)((uint8_t *)&(text2_06.ofs))) = uVar10;
     text2_06.seg = uVar5;
-    ovc40_usesBlitLabel(text1_06,text2_06,bVar3,bVar13);
+    palette_usesBlitLabel(text1_06,text2_06,bVar3,bVar13);
   }
   else if (formatIndex == 5) {
     ovr_ovc15_capitalize((char *)&text1);
@@ -238,17 +238,17 @@ ovc40_usesAlignToSeg
     (*(uint8_t *)((uint8_t *)&(text2_07.ofs) + 1)) = uVar11;
     (*(uint8_t *)((uint8_t *)&(text2_07.ofs))) = uVar10;
     text2_07.seg = uVar5;
-    ovc40_usesBlitLabel(text1_07,text2_07,bVar3,bVar13);
+    palette_usesBlitLabel(text1_07,text2_07,bVar3,bVar13);
     text1_08.seg = uStack_26;
     text1_08.ofs = uStack_28;
-    ovc40_usesBlitLabel(text1_08,far_from_u32((uint32_t)(0x0)),1,0xf2);
+    palette_usesBlitLabel(text1_08,far_from_u32((uint32_t)(0x0)),1,0xf2);
   }
   else {
     text1_09.seg = uStack_5a;
     text1_09.ofs = rankMsg;
     text2_08.seg = uStack_5a;
     text2_08.ofs = rankMsg;
-    ovc40_usesBlitLabel(text1_09,text2_08,0,0xf2);
+    palette_usesBlitLabel(text1_09,text2_08,0,0xf2);
     bVar13 = 0xf2;
     bVar3 = 1;
     pcVar4 = ovr_stsprintf((char *)&text1,(char *)CONCAT22(uStack_68,unaff_SS),
@@ -265,7 +265,7 @@ ovc40_usesAlignToSeg
     (*(uint8_t *)((uint8_t *)&(text2_09.ofs) + 1)) = uVar11;
     (*(uint8_t *)((uint8_t *)&(text2_09.ofs))) = uVar10;
     text2_09.seg = uVar5;
-    ovc40_usesBlitLabel(text1_10,text2_09,bVar3,bVar13);
+    palette_usesBlitLabel(text1_10,text2_09,bVar3,bVar13);
     bVar13 = 0xf2;
     bVar3 = 2;
     puVar7 = &format1;
@@ -288,9 +288,9 @@ ovc40_usesAlignToSeg
     (*(uint8_t *)((uint8_t *)&(text2_10.ofs) + 1)) = uVar11;
     (*(uint8_t *)((uint8_t *)&(text2_10.ofs))) = uVar10;
     text2_10.seg = (uint16_t)puVar7;
-    ovc40_usesBlitLabel(text1_11,text2_10,bVar3,bVar13);
+    palette_usesBlitLabel(text1_11,text2_10,bVar3,bVar13);
   }
-  ovc40_flushInput();
+  palette_flushInput();
   ovr_ovr_miceButton0PressStates_entry();
   iStack_8 = *(int far *)((uint8_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs) +  2);
   iVar9 = *(int far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs)   /* hand fix: the offset half is the address, not the far_t struct */;
@@ -319,19 +319,19 @@ ovc40_usesAlignToSeg
         text1_12.ofs = uStack_38;
         text2_11.seg = uStack_36;
         text2_11.ofs = uStack_38;
-        ovc40_usesBlitLabel(text1_12,text2_11,0,0xf2);
+        palette_usesBlitLabel(text1_12,text2_11,0,0xf2);
         text1_13.seg = uStack_32;
         text1_13.ofs = uStack_34;
         text2_12.seg = uStack_32;
         text2_12.ofs = uStack_34;
-        ovc40_usesBlitLabel(text1_13,text2_12,1,0xf2);
+        palette_usesBlitLabel(text1_13,text2_12,1,0xf2);
         text1_14.seg = uStack_2e;
         text1_14.ofs = uStack_30;
         text2_13.seg = uStack_2e;
         text2_13.ofs = uStack_30;
-        ovc40_usesBlitLabel(text1_14,text2_13,2,0xf2);
+        palette_usesBlitLabel(text1_14,text2_13,2,0xf2);
       }
-      ovc40_usesBlitGfx10(backdropIndex,scrollOffset,
+      palette_usesBlitGfx10(backdropIndex,scrollOffset,
                           (brect_t *)CONCAT13(uVar14,CONCAT12(uVar12,&rect)));
       uVar5 = ovr_biosKeyAvail();
       if ((char)uVar5 != '\0') {
@@ -357,12 +357,12 @@ ovc40_usesAlignToSeg
       scrollOffset = scrollOffset + cStack_1f;
     }
     if (cStack_1f < '\x01') {
-      ovc40_usesBlitGfx10(backdropIndex,0,(brect_t *)CONCAT13(uVar14,CONCAT12(uVar12,&rect)));
+      palette_usesBlitGfx10(backdropIndex,0,(brect_t *)CONCAT13(uVar14,CONCAT12(uVar12,&rect)));
     }
     else {
-      ovc40_usesBlitGfx10(backdropIndex,0xef,(brect_t *)CONCAT13(uVar14,CONCAT12(uVar12,&rect)));
+      palette_usesBlitGfx10(backdropIndex,0xef,(brect_t *)CONCAT13(uVar14,CONCAT12(uVar12,&rect)));
     }
-    ovc40_flushInput();
+    palette_flushInput();
     rightButtonLatch = '\0';
     if ((formatIndex == 2) || (formatIndex == 3)) {
       (*(uint16_t *)((uint8_t *)&(TextBlitCycle) + 2)) = *(uint16_t far *)((uint8_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs) +  2);
@@ -409,17 +409,17 @@ L_OVC40_69c8_04c6_0AF0:
   handle.ofs = (uint16_t)pvStack_18;
   (*(uint8_t *)((uint8_t *)&(handle.seg) + 1)) = (char)(uStack_16 >> 8);
   ovr_stshFree(handle);
-  psStack_1c = ovc40_usesStshLoadGfx(backdropIndex);
+  psStack_1c = palette_usesStshLoadGfx(backdropIndex);
   (*(uint8_t *)((uint8_t *)&(palette_00.seg))) = (char)iVar9;
   palette_00.ofs = (uint16_t)psStack_1c;
   (*(uint8_t *)((uint8_t *)&(palette_00.seg) + 1)) = (char)((uint)iVar9 >> 8);
   uStack_1a = iVar9;
-  ovc40_usesVgaSetPalette8bit(palette_00);
+  palette_usesVgaSetPalette8bit(palette_00);
   ovr_stop_audio();
   CurMusicType = 0xff;
   ovr_init_usesBlitGfxRect();
   if (GameRunning == false) {
-    ovc40_usesCalcSeasonPalette('\x01');
+    palette_usesCalcSeasonPalette('\x01');
   }
   ovr_ovc28_textHalflingCastle();
   ovr_ovc41_usesGMenuItem();

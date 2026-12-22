@@ -1,4 +1,4 @@
-char * __cdecl16far ovc41_usesBiosKeyAvail(char backdropIndex,...)
+char * __cdecl16far fight_usesBiosKeyAvail(char backdropIndex,...)
 
 {
   undefined1 stk_fffa;   /* stack slot fffa */
@@ -123,7 +123,7 @@ char * __cdecl16far ovc41_usesBiosKeyAvail(char backdropIndex,...)
     if (DebugVerbose != false) {
       printf("%d \r");
     }
-    ovc41_usesAgnt_clear('\x01');
+    fight_usesAgnt_clear('\x01');
     GGameState = 0x35;
     pcVar12 = 0x2410;   /* hand fix: segment-half slot */
     if (DebugVerbose != false) {
@@ -143,12 +143,12 @@ char * __cdecl16far ovc41_usesBiosKeyAvail(char backdropIndex,...)
          (in_DX = 0x2410, ((unit_t *)GUnits)[(int)unaff_SI].level < 8)) {
         uVar13 = 0x195d;
         if ((*(uint *)((uVar11 >> 8) * 0x27 + 0x121) & 0x80) == 0) {
-          ovc39_loadArchiveEntry(8);
+          advisor_loadArchiveEntry(8);
         }
         else {
-          ovc39_loadArchiveEntry(9);
+          advisor_loadArchiveEntry(9);
         }
-        ovc39_lordOrLady();
+        advisor_lordOrLady();
         uStack_12 = 0x938f;
         uStack_10 = uVar16;
         pcVar6 = ovr_stsprintf(acStack_2cc);
@@ -166,8 +166,8 @@ char * __cdecl16far ovc41_usesBiosKeyAvail(char backdropIndex,...)
         bVar19 = (byte)(uVar11 >> 8);
         if (((bVar22 == 1) && ((int)unaff_SI < 0xf8)) &&
            (in_DX = 0x195d, (*(uint *)((uint)bVar19 * 0x27 + 0x121) & 2) != 0)) {
-          ovc39_loadArchiveEntry(10);
-          ovc39_lordOrLady();
+          advisor_loadArchiveEntry(10);
+          advisor_lordOrLady();
           uStack_12 = 0x93f9;
           uStack_10 = uVar16;
           pcVar6 = ovr_stsprintf(acStack_2cc);
@@ -183,8 +183,8 @@ char * __cdecl16far ovc41_usesBiosKeyAvail(char backdropIndex,...)
         }
         if (((bVar22 == 2) && ((int)unaff_SI < 0xf8)) &&
            (in_DX = 0x195d, (*(uint *)((uint)bVar19 * 0x27 + 0x121) & 0x20) != 0)) {
-          ovc39_loadArchiveEntry(0xb);
-          ovc39_lordOrLady();
+          advisor_loadArchiveEntry(0xb);
+          advisor_lordOrLady();
           uStack_12 = 0x9463;
           uStack_10 = uVar16;
           pcVar6 = ovr_stsprintf(acStack_2cc);
@@ -206,8 +206,8 @@ char * __cdecl16far ovc41_usesBiosKeyAvail(char backdropIndex,...)
           uVar11 = ovr_ovc45_compute4(uVar7 + unaff_DI);
           uVar7 = CONCAT11(uVar23,uVar10);
           if ((char)uVar11 != '\0') {
-            ovc39_loadArchiveEntry(0xc);
-            ovc39_lordOrLady();
+            advisor_loadArchiveEntry(0xc);
+            advisor_lordOrLady();
             uStack_10 = 0x23f1;
             uStack_12 = 0x94c9;
             pcVar6 = ovr_stsprintf(acStack_2cc);
@@ -224,8 +224,8 @@ char * __cdecl16far ovc41_usesBiosKeyAvail(char backdropIndex,...)
         }
         if (((bVar22 == 4) && ((int)unaff_SI < 0xf8)) &&
            (uVar13 = 0x195d, (*(uint *)((uint)bVar19 * 0x27 + 0x121) & 0x400) != 0)) {
-          ovc39_loadArchiveEntry(0xd);
-          ovc39_lordOrLady();
+          advisor_loadArchiveEntry(0xd);
+          advisor_lordOrLady();
           uStack_12 = 0x9533;
           uStack_10 = uVar16;
           pcVar6 = ovr_stsprintf(acStack_2cc);
@@ -436,8 +436,8 @@ char * __cdecl16far ovc41_usesBiosKeyAvail(char backdropIndex,...)
                 }
               }
               if (((bVar22 != 0) && (bVar19 <= bVar22)) && (bVar17 <= bVar22)) {
-                ovc39_loadArchiveEntry(bVar22 + 0x12);
-                ovc39_lordOrLady();
+                advisor_loadArchiveEntry(bVar22 + 0x12);
+                advisor_lordOrLady();
                 uStack_12 = 0x9ad8;
                 uStack_10 = uVar16;
                 pcVar6 = ovr_stsprintf(acStack_2cc);
@@ -452,8 +452,8 @@ char * __cdecl16far ovc41_usesBiosKeyAvail(char backdropIndex,...)
                 return pcVar6;
               }
               if ((bVar19 != 0) && (bVar17 <= bVar19)) {
-                ovc39_loadArchiveEntry(bVar19 + 0xd);
-                ovc39_lordOrLady();
+                advisor_loadArchiveEntry(bVar19 + 0xd);
+                advisor_lordOrLady();
                 uStack_12 = 0x9b2e;
                 uStack_10 = uVar16;
                 pcVar6 = ovr_stsprintf(acStack_2cc);
@@ -468,8 +468,8 @@ char * __cdecl16far ovc41_usesBiosKeyAvail(char backdropIndex,...)
                 return pcVar6;
               }
               if (bVar17 != 0) {
-                ovc39_loadArchiveEntry(bVar17 + 0x17);
-                ovc39_lordOrLady();
+                advisor_loadArchiveEntry(bVar17 + 0x17);
+                advisor_lordOrLady();
                 uStack_12 = 0x9b7b;
                 uStack_10 = uVar16;
                 pcVar6 = ovr_stsprintf(acStack_2cc);
@@ -483,7 +483,7 @@ char * __cdecl16far ovc41_usesBiosKeyAvail(char backdropIndex,...)
                 ovr_stshFree(handle_07);
                 return pcVar6;
               }
-              ovc39_lordOrLady();
+              advisor_lordOrLady();
               uStack_12 = 0x9bb1;
               uStack_10 = uVar16;
               pcVar12 = ovr_stsprintf(acStack_2cc);
@@ -499,7 +499,7 @@ char * __cdecl16far ovc41_usesBiosKeyAvail(char backdropIndex,...)
         uVar18 = 0x6f;
         uVar20 = 0x23;
         unaff_SI = (uint16_t *)
-                   ovc39_findBuildingAt(CONCAT11(uVar23,uVar10) + unaff_DI,GfxRndSeed2);
+                   advisor_findBuildingAt(CONCAT11(uVar23,uVar10) + unaff_DI,GfxRndSeed2);
         uVar7 = CONCAT11(uVar20,uVar18);
         uVar13 = (uint16_t)((ulong)GUnits >> 0x10);
         in_DX = 0x2410;
@@ -602,8 +602,8 @@ char * __cdecl16far ovc41_usesBiosKeyAvail(char backdropIndex,...)
   (*(uint8_t *)((uint8_t *)&(text2.seg))) = backdropIndex;
   text2.ofs = uStack_48;
   (*(uint8_t *)((uint8_t *)&(text2.seg) + 1)) = uStack0005;
-  ovc40_usesBlitLabel(text1,text2,2,0xf2);
-  ovc40_flushInput();
+  palette_usesBlitLabel(text1,text2,2,0xf2);
+  palette_flushInput();
   ovr_ovr_miceButton0PressStates_entry();
   uVar16 = *(uint16_t far *)((uint8_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs) +  2);
   uVar13 = *(uint16_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs);
@@ -640,7 +640,7 @@ char * __cdecl16far ovc41_usesBiosKeyAvail(char backdropIndex,...)
         (*(uint8_t *)((uint8_t *)&(text2_00.seg))) = backdropIndex;
         text2_00.ofs = uStack_38;
         (*(uint8_t *)((uint8_t *)&(text2_00.seg) + 1)) = uStack0005;
-        ovc40_usesBlitLabel(text1_00,text2_00,0,0xf2);
+        palette_usesBlitLabel(text1_00,text2_00,0,0xf2);
         backdropIndex = (char)uStack_32;
         uStack0005 = (undefined1)(uStack_32 >> 8);
         text1_01.seg = uStack_32;
@@ -648,7 +648,7 @@ char * __cdecl16far ovc41_usesBiosKeyAvail(char backdropIndex,...)
         (*(uint8_t *)((uint8_t *)&(text2_01.seg))) = backdropIndex;
         text2_01.ofs = uStack_34;
         (*(uint8_t *)((uint8_t *)&(text2_01.seg) + 1)) = uStack0005;
-        ovc40_usesBlitLabel(text1_01,text2_01,1,0xf2);
+        palette_usesBlitLabel(text1_01,text2_01,1,0xf2);
         backdropIndex = (char)uStack_2e;
         uStack0005 = (undefined1)(uStack_2e >> 8);
         uVar25 = 0xd3;
@@ -659,10 +659,10 @@ char * __cdecl16far ovc41_usesBiosKeyAvail(char backdropIndex,...)
         (*(uint8_t *)((uint8_t *)&(text2_02.seg))) = backdropIndex;
         text2_02.ofs = uStack_30;
         (*(uint8_t *)((uint8_t *)&(text2_02.seg) + 1)) = uStack0005;
-        ovc40_usesBlitLabel(text1_02,text2_02,2,0xf2);
+        palette_usesBlitLabel(text1_02,text2_02,2,0xf2);
       }
       backdropIndex = (char)iVar14;
-      ovc40_usesBlitGfx10(backdropIndex,iVar14,
+      palette_usesBlitGfx10(backdropIndex,iVar14,
                           (brect_t *)CONCAT13(uVar23,CONCAT12(uVar10,auStack_14)));
       uVar7 = ovr_biosKeyAvail();
       if ((char)uVar7 != '\0') {
@@ -692,12 +692,12 @@ char * __cdecl16far ovc41_usesBiosKeyAvail(char backdropIndex,...)
       iVar14 = iVar14 + cStack_1f;
     }
     if (cStack_1f < '\x01') {
-      ovc40_usesBlitGfx10(0,0,(brect_t *)CONCAT13(uVar23,CONCAT12(uVar10,auStack_14)));
+      palette_usesBlitGfx10(0,0,(brect_t *)CONCAT13(uVar23,CONCAT12(uVar10,auStack_14)));
     }
     else {
-      ovc40_usesBlitGfx10(0xef,0xef,(brect_t *)CONCAT13(uVar23,CONCAT12(uVar10,auStack_14)));
+      palette_usesBlitGfx10(0xef,0xef,(brect_t *)CONCAT13(uVar23,CONCAT12(uVar10,auStack_14)));
     }
-    ovc40_flushInput();
+    palette_flushInput();
     rightButtonLatch = '\0';
     if ((in_stack_0000000e == '\x02') || (in_stack_0000000e == '\x03')) {
       (*(uint16_t *)((uint8_t *)&(TextBlitCycle) + 2)) = *(uint16_t far *)((uint8_t far *)MK_FP(BDA_DailyTimeCounter.seg, BDA_DailyTimeCounter.ofs) +  2);
@@ -745,18 +745,18 @@ L_OVC40_69c8_04c6_0AF0:
   handle.ofs = uStack_18;
   (*(uint8_t *)((uint8_t *)&(handle.seg) + 1)) = (char)((uint)uStack_16 >> 8);
   ovr_stshFree(handle);
-  psStack_1c = ovc40_usesStshLoadGfx(0xde);
+  psStack_1c = palette_usesStshLoadGfx(0xde);
   (*(uint8_t *)((uint8_t *)&(palette.seg))) = (char)uVar13;
   palette.ofs = (uint16_t)psStack_1c;
   (*(uint8_t *)((uint8_t *)&(palette.seg) + 1)) = (char)((uint)uVar13 >> 8);
   uStack_1a = uVar13;
-  ovc40_usesVgaSetPalette8bit(palette);
+  palette_usesVgaSetPalette8bit(palette);
   ovr_stop_audio();
   CurMusicType = 0xff;
   ovr_init_usesBlitGfxRect();
   uVar11 = (uint)GameRunning;
   if (uVar11 == 0) {
-    ovc40_usesCalcSeasonPalette('\x01');
+    palette_usesCalcSeasonPalette('\x01');
   }
   uVar10 = (undefined1)(uVar11 >> 8);
   ovr_ovc28_textHalflingCastle();

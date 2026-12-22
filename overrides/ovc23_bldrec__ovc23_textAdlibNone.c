@@ -1,4 +1,4 @@
-byte * __cdecl16far ovc23_textAdlibNone(uint partyIndex,uint16_t outFlag,agnt_t *agnt,...)
+byte * __cdecl16far bldrec_textAdlibNone(uint partyIndex,uint16_t outFlag,agnt_t *agnt,...)
 
 {
   undefined1 stk_02c2;   /* stack slot 02c2 */
@@ -228,7 +228,7 @@ byte * __cdecl16far ovc23_textAdlibNone(uint partyIndex,uint16_t outFlag,agnt_t 
         uVar5 = *(uint32_t *)((partyIndex & 0xff) << 2);
         ovr_blitLabel((char *)auStackY_11a[iVar25 * 2 + (uint)*(byte *)((int)uVar5 + 0x2f) * 8]);
       }
-      ovc27_textCharmed();
+      spells_textCharmed();
       ovr_stsprintf(acStackY_13e);
       iVar12 = ovr_font_textWidth(acStackY_13e);
       TextBlitX = 0x89 - iVar12;
@@ -307,7 +307,7 @@ byte * __cdecl16far ovc23_textAdlibNone(uint partyIndex,uint16_t outFlag,agnt_t 
                ('\x02' < (char)(*(uint8_t *)((uint8_t *)&(uStack_8) + 1)))) {
               (*(uint8_t *)((uint8_t *)&(uStack_8) + 1)) = '\x02';
             }
-            cVar10 = ovc22_compute3((*(uint8_t *)((uint8_t *)&(uStack_8) + 1)) + '\x01');
+            cVar10 = party_compute3((*(uint8_t *)((uint8_t *)&(uStack_8) + 1)) + '\x01');
             uVar26 = (uint16_t)((ulong)Entities >> 0x10);
             bVar9 = ((entity_t *)Entities)[partyIndex].dir + cVar10 * '\x06';
             ((entity_t *)Entities)[partyIndex].dir = bVar9;
@@ -321,14 +321,14 @@ byte * __cdecl16far ovc23_textAdlibNone(uint partyIndex,uint16_t outFlag,agnt_t 
   case (byte *)0x3:
     do {
       if (((char_sheet_t *)((uStack_a << 2)))->unitsOnTile < 10) {
-        ovc25_usesAlignUp43((byte)uStack_a,10,
+        intel_usesAlignUp43((byte)uStack_a,10,
                             ((char_sheet_t *)((uStack_a << 2)))->x,
                             ((char_sheet_t *)((uStack_a << 2)))->y,'\0');
         ((char_sheet_t *)((uStack_a << 2)))->reportState = 0;
       }
       else {
         ((char_sheet_t *)((uStack_a << 2)))->reportState = 0;
-        iVar25 = ovc25_compute1(((char_sheet_t *)((uStack_a << 2)))->classStr);
+        iVar25 = intel_compute1(((char_sheet_t *)((uStack_a << 2)))->classStr);
         uStack_6 = (byte *)CONCAT22(iVar25,(byte *)uStack_6);
         if ((int)(uint)PlayerCount < iVar25) {
           uVar16 = ovr_randBelow(0x28);
@@ -358,12 +358,12 @@ byte * __cdecl16far ovc23_textAdlibNone(uint partyIndex,uint16_t outFlag,agnt_t 
             uStack_a = uStack_a + 1;
             pbVar14 = (byte *)(uint)GLeaderCount;
             if ((int)pbVar14 <= (int)uStack_a) {
-              ovc25_clearEntityFlags();
+              intel_clearEntityFlags();
               return pbVar14;
             }
           } while ((*(char *)((int)*(uint32_t *)(uStack_a * 4) + 0x40) == '\0') ||
                   (((char_sheet_t *)((uStack_a * 4)))->active == '\0'));
-          ovc25_intelAttackingNotice((byte)uStack_a);
+          intel_intelAttackingNotice((byte)uStack_a);
           if (((char_sheet_t *)((uStack_a << 2)))->nearestEnemy == -1) {
             uVar15 = 0xffff;
           }
@@ -379,23 +379,23 @@ byte * __cdecl16far ovc23_textAdlibNone(uint partyIndex,uint16_t outFlag,agnt_t 
             uVar15 = (int)((uVar15 ^ uVar20) - uVar20) / 2 + ((uVar18 ^ uVar21) - uVar21);
           }
           if ((((char_sheet_t *)((uStack_a << 2)))->enemiesNear == 0) || (9 < uVar15)) break;
-          ovc25_usesEntityCount((byte)uStack_a);
+          intel_usesEntityCount((byte)uStack_a);
           if (9 < ((char_sheet_t *)((uStack_a << 2)))->unitsOnTile) {
             uVar26 = (uint16_t)((ulong)Entities >> 0x10);
-            ovc25_usesAlignUp43((byte)uStack_a,5,(((entity_t *)Entities + iVar24)->base).x,
+            intel_usesAlignUp43((byte)uStack_a,5,(((entity_t *)Entities + iVar24)->base).x,
                                 ((entity_t *)Entities)[iVar24].base.y,'\x01');
           }
-          ovc25_usesAlignUp43((byte)uStack_a,10,
+          intel_usesAlignUp43((byte)uStack_a,10,
                               ((char_sheet_t *)((uStack_a << 2)))->x,
                               ((char_sheet_t *)((uStack_a << 2)))->y,'\0');
           ((char_sheet_t *)((uStack_a << 2)))->reportState = 1;
         }
         if ((*(char *)((int)*(uint32_t *)(uStack_a << 2) + 0x49) == -1) ||
            ((((char_sheet_t *)((uStack_a << 2)))->flags5d & 1) == 0)) break;
-        ovc25_usesEntityCount((byte)uStack_a);
+        intel_usesEntityCount((byte)uStack_a);
         bVar9 = *(byte *)((int)*(uint32_t *)(uStack_a << 2) + 0x49);
         if (0xe < ((char_sheet_t *)((uStack_a << 2)))->unitsOnTile) {
-          ovc25_usesAlignUp42((byte)uStack_a,10,
+          intel_usesAlignUp42((byte)uStack_a,10,
                               ((char_sheet_t *)(((uint)bVar9 << 2)))->x,
                               ((char_sheet_t *)(((uint)bVar9 << 2)))->y,
                               ((char_sheet_t *)((uStack_a << 2)))->x,
@@ -408,7 +408,7 @@ byte * __cdecl16far ovc23_textAdlibNone(uint partyIndex,uint16_t outFlag,agnt_t 
             ovr_uiNotify(pcVar19);
           }
         }
-        ovc25_usesAlignUp43((byte)uStack_a,0xf,
+        intel_usesAlignUp43((byte)uStack_a,0xf,
                             ((char_sheet_t *)((uStack_a << 2)))->x,
                             ((char_sheet_t *)((uStack_a << 2)))->y,'\0');
         ((char_sheet_t *)((uStack_a << 2)))->reportState = 2;
@@ -453,7 +453,7 @@ byte * __cdecl16far ovc23_textAdlibNone(uint partyIndex,uint16_t outFlag,agnt_t 
     if ((*(byte *)((int)uVar5 + 0x5d) & 4) != 0) {
       uStack_6 = (byte *)((ulong)uStack_6 | 0x2000000);
     }
-    uVar15 = ovc22_searchCellsAround
+    uVar15 = party_searchCellsAround
                        ((uint *)CONCAT13((char)((uint)&uStack_c >> 8),
                                          CONCAT12((char)&uStack_c,unaff_SS)),
                         (uint *)CONCAT13((char)((uint)puVar13 >> 8),
@@ -464,7 +464,7 @@ byte * __cdecl16far ovc23_textAdlibNone(uint partyIndex,uint16_t outFlag,agnt_t 
       if (pbVar14 != (byte *)((int)(uint32_t *)&_DATA + 1U)) {
         return pbVar14;
       }
-      uVar15 = ovc22_usesRandBelow((byte)partyIndex,uStack_a,uStack_c);
+      uVar15 = party_usesRandBelow((byte)partyIndex,uStack_a,uStack_c);
       if (uVar15 == 0) {
         uVar5 = *(uint32_t *)((partyIndex & 0xff) << 2);
         uStack_a = *(uint16_t *)((int)uVar5 + 0x39);
@@ -549,7 +549,7 @@ byte * __cdecl16far ovc23_textAdlibNone(uint partyIndex,uint16_t outFlag,agnt_t 
                     (*(byte *)((int)&((entity_t *)Entities)[iVar25].base.entity + 3));
           pbVar14 = (byte *)(iVar25 * 0x37);
           if (((entity_t *)Entities)[iVar25].base.animFrame != 0x0) {
-            ovc24_usesLDIV_at_(iVar25);
+            battle_usesLDIV_at_(iVar25);
             uVar26 = (uint16_t)((ulong)Entities >> 0x10);
             peVar22 = (entity_t *)Entities;
             if ((((*(uint *)((int)&worldMenuLabels[7].ofs + 1 +

@@ -32,7 +32,7 @@ sample setup
 key 6                    # Sound: Off
 keyread
 until GGameState == 8 4000
-call ovc49_stepAgents 1 2000
+call agentai_stepAgents 1 2000
 key esc                  # cancel the demo: main menu
 keyread
 ticks 200
@@ -88,7 +88,7 @@ keyread
 key enter                # Begin Play
 call draw_waitForInput 1 2000
 # entries (from other modules) of the battle routines, stored with every sample and compared
-count ovc41_killAgent ovc41_defeatAgent ovc41_specialAttack ovc27_energyDrain ovc41_awardKillXp ovc41_applyDamage ovc27_castSpell ovc27_applySpellEffect ovc41_debugStoneAgent ovc41_debugDefeatEnemies ovc24_runBattles ovc25_attackingNotice
+count fight_killAgent fight_defeatAgent fight_specialAttack spells_energyDrain fight_awardKillXp fight_applyDamage spells_castSpell spells_applySpellEffect fight_debugStoneAgent fight_debugDefeatEnemies battle_runBattles intel_attackingNotice
 countwrite Entities 0xe       # Ular's fighter unit (later the mage): one write per unit lost
 countwrite Entities 0xB3A     # Ular's archer unit (later the skeleton)
 clock stop               # from here on time moves only by tickjump (see stateharn.py)
@@ -118,15 +118,15 @@ ticks 40
 sample spawned
 clock jump 8             # the arena waits some ticks before every step
 clock stall 16           # a turn with all these units computes for more than 8 ticks
-call ovc49_stepAgents 30 6000
+call agentai_stepAgents 30 6000
 sample battle1
-call ovc49_stepAgents 30 6000
+call agentai_stepAgents 30 6000
 sample battle2
-call ovc49_stepAgents 30 6000
+call agentai_stepAgents 30 6000
 sample battle3
-call ovc49_stepAgents 30 6000
+call agentai_stepAgents 30 6000
 sample battle4
-call ovc49_stepAgents 30 6000
+call agentai_stepAgents 30 6000
 sample battle5
 clock jump 1000
 clock stall 8
@@ -149,7 +149,7 @@ sample levels
 key alt+d                # verbose on
 keyread
 ticks 40
-call ovc49_stepAgents 5 900
+call agentai_stepAgents 5 900
 sample verbose
 key alt+d                # verbose off
 keyread

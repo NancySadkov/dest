@@ -64,7 +64,7 @@
 
 /* 6a8f:0000 */
 
-char far *ovc41_pluralSuffix(int16_t count)
+char far *fight_pluralSuffix(int16_t count)
 {
   return count == 1 ? "" : "s";
 }
@@ -72,8 +72,8 @@ char far *ovc41_pluralSuffix(int16_t count)
 
 /* 6a8f:0017 */
 
-/* An identical copy of ovc41_pluralSuffix that nothing calls. */
-char far *ovc41_pluralSuffixCopy(int16_t count)
+/* An identical copy of fight_pluralSuffix that nothing calls. */
+char far *fight_pluralSuffixCopy(int16_t count)
 {
   return count == 1 ? "" : "s";
 }
@@ -84,7 +84,7 @@ char far *ovc41_pluralSuffixCopy(int16_t count)
 /* Raise entity `e` one level once its experience has reached the next threshold of its class
    (and roll the hit points the level adds).  A threshold of 0 (beyond the table) pins the
    experience just above the previous one. */
-void ovc41_checkLevelUp(entity_t far *e)
+void fight_checkLevelUp(entity_t far *e)
 {
   agntG_t far *g;
   uint8_t cls;
@@ -100,7 +100,7 @@ void ovc41_checkLevelUp(entity_t far *e)
   } else if (expThresholds[cls][e->level] <= (uint32_t)e->exp) {
     e->exp = expThresholds[cls][e->level] + 1;
     e->level++;
-    hp = ovc15_rollLevelHitPoints(e);
+    hp = sprite_rollLevelHitPoints(e);
     e->hp += hp;
     e->hpMax += hp;
   }
@@ -111,7 +111,7 @@ void ovc41_checkLevelUp(entity_t far *e)
 
 /* Credit entity `killer` (if it has a class) with the experience for `count` units of entity
    `victim`. */
-void ovc41_awardKillXp(entity_t far *victim, uint8_t count, entity_t far *killer)
+void fight_awardKillXp(entity_t far *victim, uint8_t count, entity_t far *killer)
 {
   uint8_t gindex;
 
@@ -120,8 +120,8 @@ void ovc41_awardKillXp(entity_t far *victim, uint8_t count, entity_t far *killer
   }
   gindex = killer->gindex;
   if (GEN_CLASS(&AgntGs[gindex]) != NO_CLASS) {
-    killer->exp += ovc15_applyXpBonus(killer, ovc41_xpValue(victim) * (uint16_t)count);
-    ovc41_checkLevelUp(killer);
+    killer->exp += sprite_applyXpBonus(killer, fight_xpValue(victim) * (uint16_t)count);
+    fight_checkLevelUp(killer);
   }
 }
 
@@ -129,7 +129,7 @@ void ovc41_awardKillXp(entity_t far *victim, uint8_t count, entity_t far *killer
 /* 6a8f:01e7 */
 
 /* The agent's entity loses one unit. */
-void ovc41_markAgentDead(agnt_t far *agnt)
+void fight_markAgentDead(agnt_t far *agnt)
 {
   if (DebugVerbose) {
     printf("kill 4\r");
@@ -144,10 +144,10 @@ void ovc41_markAgentDead(agnt_t far *agnt)
 /* 6a8f:0229 */
 
 /* The agent's entity loses one unit, unless the agent is one that does not count. */
-void ovc41_killAgent(agnt_t far *agnt)
+void fight_killAgent(agnt_t far *agnt)
 {
   if ((agnt->flags & AF_INACTIVE) == 0) {
-    ovc41_markAgentDead(agnt);
+    fight_markAgentDead(agnt);
   }
 }
 
@@ -155,7 +155,7 @@ void ovc41_killAgent(agnt_t far *agnt)
 /* 6a8f:0246 */
 
 /* The agent's entity regains one unit. */
-void ovc41_advanceAnimFrame(agnt_t far *agnt)
+void fight_advanceAnimFrame(agnt_t far *agnt)
 {
   agnt->entity->troops++;
 }
@@ -166,7 +166,7 @@ void ovc41_advanceAnimFrame(agnt_t far *agnt)
 /* Remove arena agent `index`, renumbering the targets of the others.  With `notify`, when it
    was the last agent of its entity and that entity stands in the viewed square, the entity
    walks on. */
-void ovc41_removeAgent(int16_t index, int16_t notify)
+void fight_removeAgent(int16_t index, int16_t notify)
 {
   bool sharedOwner;
   entity_t far *ent;
@@ -206,7 +206,7 @@ void ovc41_removeAgent(int16_t index, int16_t notify)
 /* 6a8f:0422 */
 
 /* The class name of the leader in menu slot `slot`: singular for a count of 1, else plural. */
-char far *ovc41_slotClassName(uint8_t slot, int16_t count)
+char far *fight_slotClassName(uint8_t slot, int16_t count)
 {
   uint8_t cls;
 
@@ -223,7 +223,7 @@ char far *ovc41_slotClassName(uint8_t slot, int16_t count)
 
 /* 6a8f:04a9 */
 
-char far *ovc41_isAre(int16_t count)
+char far *fight_isAre(int16_t count)
 {
   return count != 1 ? "are" : "is";
 }
@@ -232,7 +232,7 @@ char far *ovc41_isAre(int16_t count)
 /* 6a8f:04c0 */
 
 /* Show the arena summary of the leader in menu slot `slot` in the text line. */
-void ovc41_unitStatusText(uint8_t slot)
+void fight_unitStatusText(uint8_t slot)
 {
   uint8_t building;
   uint8_t training;
@@ -251,8 +251,8 @@ void ovc41_unitStatusText(uint8_t slot)
     attact_cursorWeights(slot, &building, &training, &recruiting);
     drawTextAt(stsprintf(text,
                          "The %d unit%s loyal to %s %s %d%% recruiting, %d%% training, and %d%% building.",
-                         count, ovc41_pluralSuffix(count),
-                         GLeaderSheets[MenuItemEnabled[slot]]->nameText, ovc41_isAre(count),
+                         count, fight_pluralSuffix(count),
+                         GLeaderSheets[MenuItemEnabled[slot]]->nameText, fight_isAre(count),
                          recruiting, training, building),
                VGA_SEG);
   }
@@ -262,7 +262,7 @@ void ovc41_unitStatusText(uint8_t slot)
 /* 6a8f:05ad */
 
 /* Debug: draw the two arena occupancy grids at the bottom of the screen. */
-void ovc41_debugDumpGrids(void)
+void fight_debugDumpGrids(void)
 {
   int16_t row;
   int16_t col;
@@ -288,13 +288,13 @@ void ovc41_debugDumpGrids(void)
    gets the experience, the victim goes down (for good when it was its entity's last unit or
    its kind dies outright, else only knocked down) and its entity loses a unit.  Returns
    whether the entity lost a unit; 0 if the victim had already fallen. */
-bool ovc41_defeatAgent(agnt_t far *attacker, agnt_t far *victim)
+bool fight_defeatAgent(agnt_t far *attacker, agnt_t far *victim)
 {
   if (victim->combatState == COMBAT_FALLEN) {
     return 0;
   }
   if (attacker != NULL && attacker->gdata->ai == attacker->faction) {
-    ovc41_awardKillXp(victim->entity, 1, attacker->entity);
+    fight_awardKillXp(victim->entity, 1, attacker->entity);
   }
   if (!victim->entity->troops || victim->entity->troops % 16 == 1 ||
       (victim->flags & AF_INACTIVE) != 0 || (victim->gdata->flags2 & G2_DIES_OUTRIGHT) != 0) {
@@ -309,9 +309,9 @@ bool ovc41_defeatAgent(agnt_t far *attacker, agnt_t far *victim)
     victim->actionFrame = 0;
   }
   agnt_resetRecord(victim);
-  ovc25_attackingNotice(Entities[victim->owner].party);
+  intel_attackingNotice(Entities[victim->owner].party);
   if ((victim->flags & AF_INACTIVE) == 0) {
-    ovc41_markAgentDead(victim);
+    fight_markAgentDead(victim);
     return 1;
   }
   return 0;
@@ -321,7 +321,7 @@ bool ovc41_defeatAgent(agnt_t far *attacker, agnt_t far *victim)
 /* 6a8f:076f */
 
 /* Debug: turn the first agent that is not stone yet to stone. */
-void ovc41_debugStoneAgent(void)
+void fight_debugStoneAgent(void)
 {
   int16_t i;
 
@@ -330,7 +330,7 @@ void ovc41_debugStoneAgent(void)
   }
   for (i = 0; i < AgntCount; i++) {
     if ((Agnts[i].flags & AF_STONED) == 0) {
-      ovc41_killAgent(&Agnts[i]);
+      fight_killAgent(&Agnts[i]);
       Agnts[i].flags |= AF_STONED;
       play_sfxU(SFX_MAGIC, 0, audio_panFromX(&Agnts[i].x));
       attact_markCursorEntities();
@@ -344,7 +344,7 @@ void ovc41_debugStoneAgent(void)
 
 /* Agent `index`, if its kind explodes, deals 6d6 to every other agent within 50 columns
    (half on a successful save). */
-void ovc41_blastNearbyAgents(int16_t index)
+void fight_blastNearbyAgents(int16_t index)
 {
   agnt_t far *agnt;
   int16_t i;
@@ -355,10 +355,10 @@ void ovc41_blastNearbyAgents(int16_t index)
     for (i = 0; i < AgntCount; i++) {
       if (i != index && abs(agnt->x - Agnts[i].x) < 50) {
         damage = manage_rollDice(6, 6);
-        if (ovc27_savingThrow(&Agnts[i], 1)) {
+        if (spells_savingThrow(&Agnts[i], 1)) {
           damage >>= 1;
         }
-        ovc41_applyDamage(agnt, &Agnts[i], damage);
+        fight_applyDamage(agnt, &Agnts[i], damage);
       }
     }
   }
@@ -369,7 +369,7 @@ void ovc41_blastNearbyAgents(int16_t index)
 
 /* Place the target of agent `index` in front of it, at a distance that shrinks with the
    number of exchanges (targetY), clamped to the arena. */
-void ovc41_placeTargetOf(int16_t index)
+void fight_placeTargetOf(int16_t index)
 {
   int16_t distance[4] = { 0x36, 0x27, 0x1D, 0x10 };
   int16_t step;
@@ -400,7 +400,7 @@ void ovc41_placeTargetOf(int16_t index)
 /* 6a8f:0a45 */
 
 /* The 2d6 roll a turner of `level` needs to turn undead of `rank`. */
-uint8_t ovc41_turnUndeadTarget(uint8_t rank, uint8_t level)
+uint8_t fight_turnUndeadTarget(uint8_t rank, uint8_t level)
 {
   uint8_t base;
 
@@ -425,7 +425,7 @@ uint8_t ovc41_turnUndeadTarget(uint8_t rank, uint8_t level)
 
 /* Roll how many levels of undead of `rank` a turner of `level` turns: 2d6, 3d6 or 4d6 the
    further the turner is above the undead. */
-uint8_t ovc41_rollTurnedLevels(uint8_t rank, uint8_t level)
+uint8_t fight_rollTurnedLevels(uint8_t rank, uint8_t level)
 {
   uint8_t base;
 
@@ -443,7 +443,7 @@ uint8_t ovc41_rollTurnedLevels(uint8_t rank, uint8_t level)
 /* 6a8f:0b0a */
 
 /* Whether a turner of `level` destroys (rather than turns) undead of `rank`. */
-bool ovc41_canDestroyUndead(uint8_t rank, uint8_t level)
+bool fight_canDestroyUndead(uint8_t rank, uint8_t level)
 {
   uint8_t base;
 
@@ -460,7 +460,7 @@ bool ovc41_canDestroyUndead(uint8_t rank, uint8_t level)
 /* Carry out the turn-undead attempt `agnt` has pending against its target's kind: every
    enemy undead of that rank or lower, up to the rolled number of levels, is turned or
    destroyed.  Returns 1 if the attempt was made (it takes the agent's turn). */
-bool ovc41_turnUndead(agnt_t far *agnt)
+bool fight_turnUndead(agnt_t far *agnt)
 {
   uint8_t units;
   bool destroy;
@@ -485,15 +485,15 @@ bool ovc41_turnUndead(agnt_t far *agnt)
   if (!rank) {
     return 0;
   }
-  if (manage_rollDice(2, 6) < ovc41_turnUndeadTarget(target->gdata->rank, agnt->entity->level)) {
+  if (manage_rollDice(2, 6) < fight_turnUndeadTarget(target->gdata->rank, agnt->entity->level)) {
     uiNotify(stsprintf(text, "%s fails to turn.",
-                       ovc15_copyTextCapitalized(agnt_statusText(agnt, name))),
+                       sprite_copyTextCapitalized(agnt_statusText(agnt, name))),
              GSavedBlitSeg);
     agnt_resetRecord(agnt);
     return 1;
   }
-  levels = ovc41_rollTurnedLevels(target->gdata->rank, agnt->entity->level);
-  destroy = ovc41_canDestroyUndead(target->gdata->rank, agnt->entity->level);
+  levels = fight_rollTurnedLevels(target->gdata->rank, agnt->entity->level);
+  destroy = fight_canDestroyUndead(target->gdata->rank, agnt->entity->level);
   turned = 0;
   for (i = 0; i < AgntCount && levels != 0; i++) {
     /* an enemy undead, not turned or fighting yet, of the target's rank or lower (and,
@@ -508,9 +508,9 @@ bool ovc41_turnUndead(agnt_t far *agnt)
       }
       while (units != 0 && levels != 0) {
         if (destroy) {
-          ovc41_defeatAgent(agnt, &Agnts[i]);
+          fight_defeatAgent(agnt, &Agnts[i]);
         } else {
-          ovc41_killAgent(&Agnts[i]);
+          fight_killAgent(&Agnts[i]);
           Agnts[i].dirX = 0;
           Agnts[i].dirY = 0;
           Agnts[i].flags |= AF_TURNED;
@@ -531,16 +531,16 @@ bool ovc41_turnUndead(agnt_t far *agnt)
   }
   if (!turned) {
     uiNotify(stsprintf(text, "%s cannot turn.",
-                       ovc15_copyTextCapitalized(agnt_statusText(agnt, name))),
+                       sprite_copyTextCapitalized(agnt_statusText(agnt, name))),
              GSavedBlitSeg);
   } else {
     if (destroy) {
       uiNotify(stsprintf(text, "%s destroys %d undead.",
-                         ovc15_copyTextCapitalized(agnt_statusText(agnt, name)), turned),
+                         sprite_copyTextCapitalized(agnt_statusText(agnt, name)), turned),
                GSavedBlitSeg);
     } else {
       uiNotify(stsprintf(text, "%s turns %d undead.",
-                         ovc15_copyTextCapitalized(agnt_statusText(agnt, name)), turned),
+                         sprite_copyTextCapitalized(agnt_statusText(agnt, name)), turned),
                GSavedBlitSeg);
     }
     play_sfxU(SFX_CLERIC, 0, audio_panFromX(&agnt->x));
@@ -553,7 +553,7 @@ bool ovc41_turnUndead(agnt_t far *agnt)
 /* 6a8f:0fc1 */
 
 /* Debug: change the type of the building in the viewed square by `delta`. */
-void ovc41_debugCycleBuilding(char delta)
+void fight_debugCycleBuilding(char delta)
 {
   char text[80];
   uint8_t type;
@@ -594,14 +594,14 @@ void dbgCycleEntityKind(void)
   }
   TextBlitFlag = 0;
   AgntFlag1 = 0;
-  ovc41_redrawGameScreen(1);
+  fight_redrawGameScreen(1);
 }
 
 
 /* 6a8f:11d2 */
 
 /* Redraw the whole game screen: the map (or the arena), the side panel and the toolbar. */
-void ovc41_redrawGameScreen(char playSound)
+void fight_redrawGameScreen(char playSound)
 {
   int16_t row;
 
@@ -617,7 +617,7 @@ void ovc41_redrawGameScreen(char playSound)
       GOngoingBattle = 1;
     }
   }
-  ovc28_drawButtons();
+  ui_drawButtons();
   gfxInitRand();
   SET_GAME_STATE(9);
   resetTextBlitCycle();
@@ -637,12 +637,12 @@ void ovc41_redrawGameScreen(char playSound)
     SET_GAME_STATE(14);
   }
   SET_GAME_STATE(15);
-  ovc18_showLeaderView();
+  leader_showLeaderView();
   SET_GAME_STATE(16);
-  ovc41_initIndexPerms();
+  fight_initIndexPerms();
   SET_GAME_STATE(17);
   if (!trianglesShown) {
-    ovc41_removeIndexPerm(8);
+    fight_removeIndexPerm(8);
   }
   SET_GAME_STATE(18);
   SET_GAME_STATE(19);
@@ -657,7 +657,7 @@ void ovc41_redrawGameScreen(char playSound)
 /* 6a8f:1520 */
 
 /* Redraw the side panel and the leader view, and restore the saved menu row. */
-void ovc41_enterLeaderView(void)
+void fight_enterLeaderView(void)
 {
   int16_t row;
 
@@ -670,10 +670,10 @@ void ovc41_enterLeaderView(void)
     draw_menuRowPanel(row);
     draw_menuRowBar(row, VGA_SEG);
   }
-  ovc18_showLeaderView();
-  ovc41_initIndexPerms();
+  leader_showLeaderView();
+  fight_initIndexPerms();
   if (!trianglesShown) {
-    ovc41_removeIndexPerm(8);
+    fight_removeIndexPerm(8);
   }
   GMenuItem = savedMenuItem;
   draw_toolbarLabels();
@@ -685,7 +685,7 @@ void ovc41_enterLeaderView(void)
 /* Scroll the map view one step in direction `dir` (0 up, 1 right, 2 down, 3 left): with
    `coarse` by eight rows or sixteen columns when there is room, else by one row or four
    columns.  A step that would leave the map does nothing; otherwise the screen is redrawn. */
-void ovc41_scrollBackdrop(uint8_t dir, uint8_t coarse)
+void fight_scrollBackdrop(uint8_t dir, uint8_t coarse)
 {
   blitLoadRleGfx(FAR_T_AS(stg_t, FontHandle), MK_FP(VGA_SEG, 0xC31D));
   if (coarse) {
@@ -777,7 +777,7 @@ void ovc41_scrollBackdrop(uint8_t dir, uint8_t coarse)
   TextBlitFlag = 0;
   AgntFlag1 = 0;
   SET_GAME_STATE(0x33);
-  ovc41_redrawGameScreen(1);
+  fight_redrawGameScreen(1);
   SET_GAME_STATE(0x35);
 }
 
@@ -786,7 +786,7 @@ void ovc41_scrollBackdrop(uint8_t dir, uint8_t coarse)
 
 /* Switch between the map and the arena view.  When the arena cannot be shown, say so and
    stay in the arena mode flag. */
-void ovc41_toggleBattleMode(void)
+void fight_toggleBattleMode(void)
 {
   GBattleMode = !GBattleMode;
   GOngoingBattle = GBattleMode;
@@ -810,12 +810,12 @@ void ovc41_toggleBattleMode(void)
 
 /* Leave the in-game menu: restore the menu row and mode, redraw the screen and move the
    menu cursor off empty rows. */
-void ovc41_closeMenu(void)
+void fight_closeMenu(void)
 {
   draw_flushCrossBlit();
   GMenuItem = savedMenuItem;
   MenuMode = MenuModeSaved;
-  ovc41_redrawGameScreen(0);
+  fight_redrawGameScreen(0);
   if (GMenuItem > MENU_NONE) {
     GMenuItem = MENU_NONE;
   }
@@ -848,7 +848,7 @@ void uiMainMenu(void)
   uiMainMenuLoop();
   blitLoadRleGfx(CUT(nwpanel1Cut2Ofs), MK_FP(VGA_SEG, 0xE249));
   blitLoadRleGfx(CUT(trianglsCut5Ofs), MK_FP(VGA_SEG, 0xE249));
-  ovc41_closeMenu();
+  fight_closeMenu();
 }
 
 
@@ -861,7 +861,7 @@ static uint8_t IndexPermAInit[12] = { 0, 1, 2, 3, 4, 3, 6, 3, 2, 0, 6, 4 };
 
 /* 6a8f:1a4c */
 
-void ovc41_initIndexPerms(void)
+void fight_initIndexPerms(void)
 {
   memcpy(IndexPermD, IndexPermDInit, sizeof(IndexPermDInit));
   memcpy(IndexPermC, IndexPermCInit, sizeof(IndexPermCInit));
@@ -874,7 +874,7 @@ void ovc41_initIndexPerms(void)
 
 /* Make every entry of the four permutation tables that leads to `removed` lead where
    `removed` itself leads (or stay put if that is `removed` again). */
-void ovc41_removeIndexPerm(int16_t removed)
+void fight_removeIndexPerm(int16_t removed)
 {
   int16_t i;
 
@@ -915,7 +915,7 @@ void ovc41_removeIndexPerm(int16_t removed)
 /* 6a8f:1be0 */
 
 /* Redraw the bar of side-panel row `row` (hiding the mouse while drawing). */
-void ovc41_redrawMenuRow(int16_t row)
+void fight_redrawMenuRow(int16_t row)
 {
   bool hideMouse;
 
@@ -941,7 +941,7 @@ void ovc41_redrawMenuRow(int16_t row)
 /* `source` hits `victim` for `damage` points: paralysis and petrification attacks, the hit
    sound, and the end of the source's charm.  When the damage reaches the victim's strength
    the victim falls instead; returns whether it did. */
-bool ovc41_applyDamage(agnt_t far *source, agnt_t far *victim, int16_t damage)
+bool fight_applyDamage(agnt_t far *source, agnt_t far *victim, int16_t damage)
 {
   bool fell;
   char text[120];
@@ -960,24 +960,24 @@ bool ovc41_applyDamage(agnt_t far *source, agnt_t far *victim, int16_t damage)
     if (!victim->animVariant && (victim->flags & AF_PARALYZED) == 0 &&
         (source->gdata->flags & GF_PARALYZES) != 0) {
       uiNotify(stsprintf(text, "%s is paralyzed by %s.",
-                         ovc15_copyTextCapitalized(agnt_statusText(victim, victimName)),
+                         sprite_copyTextCapitalized(agnt_statusText(victim, victimName)),
                          agnt_statusText(source, sourceName)),
                GSavedBlitSeg);
       play_sfxU(SFX_ZOUND006, 0, audio_panFromX(&victim->x));
-      ovc41_killAgent(victim);
+      fight_killAgent(victim);
       victim->flags |= AF_PARALYZED;
       attact_drawAverageBar();
       return fell;
     }
     if (!victim->animVariant && (victim->flags & AF_STONED) == 0 &&
-        (source->gdata->flags3 & G3_STONES) != 0 && !ovc27_savingThrow(victim, 2)) {
+        (source->gdata->flags3 & G3_STONES) != 0 && !spells_savingThrow(victim, 2)) {
       uiNotify(stsprintf(text, "%s is stoned by %s.",
-                         ovc15_copyTextCapitalized(agnt_statusText(victim, victimName)),
+                         sprite_copyTextCapitalized(agnt_statusText(victim, victimName)),
                          agnt_statusText(source, sourceName)),
                GSavedBlitSeg);
       victim->flags |= AF_STONED;
       play_sfxU(SFX_MAGIC, 0, audio_panFromX(&victim->x));
-      ovc41_killAgent(victim);
+      fight_killAgent(victim);
       attact_drawAverageBar();
       return fell;
     }
@@ -1002,10 +1002,10 @@ bool ovc41_applyDamage(agnt_t far *source, agnt_t far *victim, int16_t damage)
     if (source->flags & AF_CHARMED) {
       source->flags &= ~AF_CHARMED;
       uiNotify(stsprintf(text, "%s is no longer charmed.",
-                         ovc15_copyTextCapitalized(agnt_statusText(victim, victimName))),
+                         sprite_copyTextCapitalized(agnt_statusText(victim, victimName))),
                GSavedBlitSeg);
       source->faction = source->gdata->ai;
-      ovc41_advanceAnimFrame(source);
+      fight_advanceAnimFrame(source);
       attact_drawAverageBar();
     }
   } else {
@@ -1014,7 +1014,7 @@ bool ovc41_applyDamage(agnt_t far *source, agnt_t far *victim, int16_t damage)
     } else {
       play_sfxU(SFX_ZOUND001, 0, audio_panFromX(&victim->x));
     }
-    ovc41_defeatAgent(source, victim);
+    fight_defeatAgent(source, victim);
     fell = 1;
   }
   attact_drawAverageBar();
@@ -1025,7 +1025,7 @@ bool ovc41_applyDamage(agnt_t far *source, agnt_t far *victim, int16_t damage)
 /* 6a8f:2084 */
 
 /* Healer `caster` casts the cure spell of its level on agent `targetIndex`. */
-void ovc41_castCureSpell(agnt_t far *caster, int16_t targetIndex)
+void fight_castCureSpell(agnt_t far *caster, int16_t targetIndex)
 {
   uint8_t spell;
   int16_t healed;
@@ -1080,11 +1080,11 @@ void ovc41_castCureSpell(agnt_t far *caster, int16_t targetIndex)
   }
   play_sfxU(SFX_CLERIC, 0, audio_panFromX(&caster->x));
   uiNotify(stsprintf(text, "%s casts %s on %s to heal %d hitpoint%s for a total of %d hitpoint%s.",
-                     ovc15_copyTextCapitalized(agnt_statusText(caster, casterName)),
+                     sprite_copyTextCapitalized(agnt_statusText(caster, casterName)),
                      spellNames[spell], agnt_statusText(target, targetName),
                      target->strength - oldStrength,
-                     ovc41_pluralSuffix(target->strength - oldStrength),
-                     target->strength, ovc41_pluralSuffix(target->strength)),
+                     fight_pluralSuffix(target->strength - oldStrength),
+                     target->strength, fight_pluralSuffix(target->strength)),
            GSavedBlitSeg);
 }
 
@@ -1094,7 +1094,7 @@ void ovc41_castCureSpell(agnt_t far *caster, int16_t targetIndex)
 /* Agent `agnt` strikes agent `targetIndex`: a pending turn-undead attempt, a cure spell or a
    missile come first; otherwise the damage roll, the target's immunities, and the poison,
    disease and level-drain attacks of the striker's kind. */
-void ovc41_specialAttack(agnt_t far *agnt, int16_t targetIndex)
+void fight_specialAttack(agnt_t far *agnt, int16_t targetIndex)
 {
   bool fell;
   agnt_t far *target;
@@ -1103,7 +1103,7 @@ void ovc41_specialAttack(agnt_t far *agnt, int16_t targetIndex)
   char agntName[80];
   int16_t damage;
 
-  if (ovc41_turnUndead(agnt)) {
+  if (fight_turnUndead(agnt)) {
     return;
   }
   if (targetIndex < 0 || targetIndex >= AgntCount) {
@@ -1115,16 +1115,16 @@ void ovc41_specialAttack(agnt_t far *agnt, int16_t targetIndex)
     target->dirY = 0;
   }
   if (agnt->flags & AF_HEALER) {
-    ovc41_castCureSpell(agnt, targetIndex);
+    fight_castCureSpell(agnt, targetIndex);
     return;
   }
   if (agnt->variant != 0) {
-    ovc27_applySpellEffect(agnt, targetIndex);
+    spells_applySpellEffect(agnt, targetIndex);
     return;
   }
   if (agnt->attack == ATK_BREATH && (agnt->gdata->flags2 & G2_BREATH)) {
     damage = agnt->strength;
-    if (ovc27_resistsBreath(target)) {
+    if (spells_resistsBreath(target)) {
       damage >>= 1;
     }
   } else {
@@ -1139,40 +1139,40 @@ void ovc41_specialAttack(agnt_t far *agnt, int16_t targetIndex)
   }
   if ((target->gdata->flags2 & G2_MAGIC_WEAPONS) && agnt_weaponBonus(agnt) <= 0) {
     uiNotify(stsprintf(text, "%s takes no damage from non-magical weapons.",
-                       ovc15_copyTextCapitalized(agnt_statusText(target, targetName))),
+                       sprite_copyTextCapitalized(agnt_statusText(target, targetName))),
              GSavedBlitSeg);
     play_sfxU(SFX_FOOTS, 0, audio_panFromX(&target->x));
     return;
   }
   if ((target->gdata->flags3 & G3_PLUS2_WEAPONS) && agnt_weaponBonus(agnt) <= 1) {
     uiNotify(stsprintf(text, "%s takes no damage from less than +2 weapons.",
-                       ovc15_copyTextCapitalized(agnt_statusText(target, targetName))),
+                       sprite_copyTextCapitalized(agnt_statusText(target, targetName))),
              GSavedBlitSeg);
     play_sfxU(SFX_FOOTS, 0, audio_panFromX(&target->x));
     return;
   }
   if ((target->gdata->flags2 & G2_NO_MISSILES) && agnt->attack == ATK_MISSILE) {
     uiNotify(stsprintf(text, "%s takes no damage from missile attacks.",
-                       ovc15_copyTextCapitalized(agnt_statusText(target, targetName))),
+                       sprite_copyTextCapitalized(agnt_statusText(target, targetName))),
              GSavedBlitSeg);
     play_sfxU(SFX_FOOTS, 0, audio_panFromX(&target->x));
     return;
   }
-  fell = ovc41_applyDamage(agnt, target, damage);
+  fell = fight_applyDamage(agnt, target, damage);
   if (!fell && !agnt->attack /* ATK_MELEE */ && (agnt->gdata->flags2 & G2_POISONS) &&
-      !ovc27_savingThrow(target, 0)) {
+      !spells_savingThrow(target, 0)) {
     uiNotify(stsprintf(text, "%s poisons %s.",
-                       ovc15_copyTextCapitalized(agnt_statusText(agnt, targetName)),
+                       sprite_copyTextCapitalized(agnt_statusText(agnt, targetName)),
                        agnt_statusText(target, agntName)),
              GSavedBlitSeg);
     play_sfxU(SFX_POISON, 0, audio_panFromX(&agnt->x));
-    ovc41_defeatAgent(agnt, target);
+    fight_defeatAgent(agnt, target);
     fell = 1;
   }
   if (!fell && (agnt->gdata->flags2 & G2_DIES_OUTRIGHT) &&
-      !ovc27_savingThrow(target, 0) && (target->entity->status & 1) == 0) {
+      !spells_savingThrow(target, 0) && (target->entity->status & 1) == 0) {
     uiNotify(stsprintf(text, "%s infects %s with blast spore disease.",
-                       ovc15_copyTextCapitalized(agnt_statusText(agnt, targetName)),
+                       sprite_copyTextCapitalized(agnt_statusText(agnt, targetName)),
                        agnt_statusText(target, agntName)),
              GSavedBlitSeg);
     play_sfxU(SFX_ZOUND005, 0, audio_panFromX(&target->x));
@@ -1180,28 +1180,28 @@ void ovc41_specialAttack(agnt_t far *agnt, int16_t targetIndex)
   }
   if (!fell && (agnt->gdata->flags2 & G2_DRAINS_LEVEL) &&
       !randBelow(agnt->entity->troops)) {
-    if (ovc27_energyDrain(agnt, target, 1)) {
+    if (spells_energyDrain(agnt, target, 1)) {
       uiNotify(stsprintf(text, "%s drains a level from %s.",
-                         ovc15_copyTextCapitalized(agnt_statusText(agnt, targetName)),
+                         sprite_copyTextCapitalized(agnt_statusText(agnt, targetName)),
                          agnt_statusText(target, agntName)),
                GSavedBlitSeg);
     } else {
       uiNotify(stsprintf(text, "%s drains all energy from %s.",
-                         ovc15_copyTextCapitalized(agnt_statusText(agnt, targetName)),
+                         sprite_copyTextCapitalized(agnt_statusText(agnt, targetName)),
                          agnt_statusText(target, agntName)),
                GSavedBlitSeg);
     }
   }
   if (!fell && (agnt->gdata->flags2 & G2_DRAINS_TWO) &&
       !randBelow(agnt->entity->troops)) {
-    if (ovc27_energyDrain(agnt, target, 2)) {
+    if (spells_energyDrain(agnt, target, 2)) {
       uiNotify(stsprintf(text, "%s drains two levels from %s.",
-                         ovc15_copyTextCapitalized(agnt_statusText(agnt, targetName)),
+                         sprite_copyTextCapitalized(agnt_statusText(agnt, targetName)),
                          agnt_statusText(target, agntName)),
                GSavedBlitSeg);
     } else {
       uiNotify(stsprintf(text, "%s drains all energy from %s.",
-                         ovc15_copyTextCapitalized(agnt_statusText(agnt, targetName)),
+                         sprite_copyTextCapitalized(agnt_statusText(agnt, targetName)),
                          agnt_statusText(target, agntName)),
                GSavedBlitSeg);
     }
@@ -1212,9 +1212,9 @@ void ovc41_specialAttack(agnt_t far *agnt, int16_t targetIndex)
 /* 6a8f:297d */
 
 /* Agent `agnt` strikes agent `targetIndex`, then moves on to its next animation frame. */
-void ovc41_resolveSpecialAttack(agnt_t far *agnt, int16_t targetIndex)
+void fight_resolveSpecialAttack(agnt_t far *agnt, int16_t targetIndex)
 {
-  ovc41_specialAttack(agnt, targetIndex);
+  fight_specialAttack(agnt, targetIndex);
   agnt_advanceAnimFrame(agnt);
 }
 
@@ -1222,13 +1222,13 @@ void ovc41_resolveSpecialAttack(agnt_t far *agnt, int16_t targetIndex)
 /* 6a8f:29a0 */
 
 /* Debug: every computer-side agent in the arena falls. */
-void ovc41_debugDefeatEnemies(void)
+void fight_debugDefeatEnemies(void)
 {
   int16_t i;
 
   for (i = 0; i < AgntCount; i++) {
     if (Agnts[i].faction != SIDE_PLAYER) {
-      ovc41_defeatAgent(NULL, &Agnts[i]);
+      fight_defeatAgent(NULL, &Agnts[i]);
     }
   }
 }
@@ -1238,7 +1238,7 @@ void ovc41_debugDefeatEnemies(void)
 
 /* The experience one unit of entity `e` is worth: by level for classed kinds, else the
    kind's own value. */
-uint32_t ovc41_xpValue(entity_t far *e)
+uint32_t fight_xpValue(entity_t far *e)
 {
   uint16_t byLevel[22] = {
     5, 10, 20, 35, 75, 175, 275, 450, 650, 900, 1000,

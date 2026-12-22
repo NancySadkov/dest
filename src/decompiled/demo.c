@@ -9,13 +9,13 @@
  */
 #include "recovered.h"
 
-/* Results of the wait helpers (ovc42_waitKeyOrClick, ovc42_waitAnimated, inputUpdate and the
+/* Results of the wait helpers (demo_waitKeyOrClick, demo_waitAnimated, inputUpdate and the
    FLI players). */
 #define INPUT_TIMEOUT   0
 #define INPUT_CONFIRM   1
 #define INPUT_ESCAPE    2
 
-/* ovc42_endDemo's `how`. */
+/* demo_endDemo's `how`. */
 #define DEMO_FINISHED   0       /* ran to the end: no message, no palette reload */
 #define DEMO_CANCELLED  1       /* cancelled during the map tour: "Demo cancelled." */
 #define DEMO_NO_FADE    2       /* cancelled on the backdrop screen: the palette is already out */
@@ -49,7 +49,7 @@
 /* Ends the demo the `how` way and reports it cancelled when `result` says Esc / right button. */
 #define CANCEL_ON_ESCAPE(result, how, palette)                  \
   if ((unsigned char)(result) >= INPUT_ESCAPE) {                \
-    ovc42_endDemo(how, palette);                                \
+    demo_endDemo(how, palette);                                \
     return 1;                                                   \
   }
 
@@ -58,7 +58,7 @@
 
 /* Wait up to `timeout` ticks for a key or a click.  Returns INPUT_ESCAPE for Esc or the right
    button, INPUT_CONFIRM for Enter or the left button, INPUT_TIMEOUT otherwise. */
-unsigned char ovc42_waitKeyOrClick(uint32_t timeout)
+unsigned char demo_waitKeyOrClick(uint32_t timeout)
 {
   uint32_t start;
   uint16_t key;
@@ -90,7 +90,7 @@ unsigned char ovc42_waitKeyOrClick(uint32_t timeout)
 
 /* Let the map run for up to `ticks` ticks (redrawing it on every BIOS tick) or until a click or
    key confirms.  Returns the draw_pollConfirm result (INPUT_TIMEOUT on timeout). */
-char ovc42_waitAnimated(unsigned char ticks)
+char demo_waitAnimated(unsigned char ticks)
 {
   char miceShown;
   char confirm;
@@ -123,17 +123,17 @@ char ovc42_waitAnimated(unsigned char ticks)
 
 /* Ends the demo: reports a cancellation, fades out with `palette` (or reloads the season
    palette when there is none), restores the title screen and drops the demo game. */
-void ovc42_endDemo(char how, unsigned char far *palette)
+void demo_endDemo(char how, unsigned char far *palette)
 {
   if (how != DEMO_FINISHED && how != DEMO_QUIET) {
-    ovc42_drawTextRow("Demo cancelled.", 0);
+    demo_drawTextRow("Demo cancelled.", 0);
     inputUpdate(9);
   }
   if (how != DEMO_NO_FADE) {
     if (palette == NULL) {
-      ovc40_loadSeasonPalette(0);
+      palette_loadSeasonPalette(0);
     } else {
-      ovc40_fadePaletteToBlack(palette);
+      palette_fadePaletteToBlack(palette);
     }
   }
   miceRestoreArea(&BlitRects[1]);
@@ -150,7 +150,7 @@ void ovc42_endDemo(char how, unsigned char far *palette)
   CurSfxType3 = AUDIO_NONE;
   stop_audio();
   if (how != DEMO_FINISHED) {
-    ovc40_loadSeasonPalette(1);
+    palette_loadSeasonPalette(1);
   }
 }
 
@@ -158,7 +158,7 @@ void ovc42_endDemo(char how, unsigned char far *palette)
 /* 6d7a:02ab */
 
 /* Moves every computer-controlled entity that belongs to a leader off the map (to 0,0). */
-void ovc42_clearDemoEntities(void)
+void demo_clearDemoEntities(void)
 {
   int16_t i;
 
@@ -176,7 +176,7 @@ void ovc42_clearDemoEntities(void)
 /* Draws the stat page of a made-up unit of generic type `gindex` owned by leader `party`
    (`level` 0 = the type's default level; `flag` sets the entity's status bit 0), fading in with
    `palette`. */
-void ovc42_showAgentStats(unsigned char gindex, unsigned char party, char flag,
+void demo_showAgentStats(unsigned char gindex, unsigned char party, char flag,
                           unsigned char far *palette, unsigned char level)
 {
   brect_t rect;
@@ -222,7 +222,7 @@ void ovc42_showAgentStats(unsigned char gindex, unsigned char party, char flag,
 
 /* Scatters random buildings over the free cells around the cursor (thinning them out far to
    the left) and spawns an occasional unit of leader `party` there. */
-void ovc42_populateArea(unsigned char party)
+void demo_populateArea(unsigned char party)
 {
   int16_t dx;
   int16_t dy;
@@ -247,7 +247,7 @@ void ovc42_populateArea(unsigned char party)
         if (constr_checkPlacement(x, y)) {
           GUnitGrid[x][y] = unitTypes[randBelow(14)];
           if (!randBelow(5)) {
-            ovc15_spawnEntity(x, y, x, y, spawnTypes[randBelow(8)], 1, party);
+            sprite_spawnEntity(x, y, x, y, spawnTypes[randBelow(8)], 1, party);
           }
         }
       }
@@ -259,7 +259,7 @@ void ovc42_populateArea(unsigned char party)
 /* 6d7a:0643 */
 
 /* Grows every building around the cursor to its next stage. */
-void ovc42_growBuildings(void)
+void demo_growBuildings(void)
 {
   int16_t unit;
   unsigned char bldType;
@@ -288,7 +288,7 @@ void ovc42_growBuildings(void)
 
 /* Copies palette entries 80..159 to 176..255 and moves the screen's pixels in 80..159 there,
    freeing the lower range for the next picture. */
-void ovc42_shiftScreenColours(unsigned char far *palette)
+void demo_shiftScreenColours(unsigned char far *palette)
 {
   unsigned char px;
   uint16_t i;
@@ -306,7 +306,7 @@ void ovc42_shiftScreenColours(unsigned char far *palette)
 /* 6d7a:078f */
 
 /* Draws caption row `row` of the demo text panel; row 0 first clears the panel. */
-void ovc42_drawTextRow(char far *text, unsigned char row)
+void demo_drawTextRow(char far *text, unsigned char row)
 {
   void far *font;
   /* the caption strip (an array, so initialised like the original) */
@@ -326,9 +326,9 @@ void ovc42_drawTextRow(char far *text, unsigned char row)
 
 /* 6d7a:0850 */
 
-/* Draws caption row `row` of a backdrop screen in the demo font (ovc40_drawLabelRow while a
+/* Draws caption row `row` of a backdrop screen in the demo font (palette_drawLabelRow while a
    game runs). */
-void ovc42_drawCaption(char far *text, unsigned char row)
+void demo_drawCaption(char far *text, unsigned char row)
 {
   void far *font;
 
@@ -369,15 +369,15 @@ unsigned char run_demo(void)
   /* The demo settlement and its three good leaders. */
   demoCenterX = 0x58;
   demoCenterY = 0x24;
-  nasher = ovc30_spawnLeaders(10, 1, 2, 100);
+  nasher = waves_spawnLeaders(10, 1, 2, 100);
   GViewMapX = demoCenterX;
   GViewMapY = demoCenterY;
   strcpy(GLeaderSheets[nasher]->nameText, "Nasher");
-  fordor = ovc30_spawnLeaders(10, 1, 2, 100);
+  fordor = waves_spawnLeaders(10, 1, 2, 100);
   strcpy(GLeaderSheets[fordor]->nameText, "Fordor");
-  kaunas = ovc30_spawnLeaders(10, 1, 2, 100);
+  kaunas = waves_spawnLeaders(10, 1, 2, 100);
   strcpy(GLeaderSheets[kaunas]->nameText, "Kaunas");
-  ovc42_populateArea(nasher);
+  demo_populateArea(nasher);
   for (dx = -2; dx <= 2; dx++) {
     for (dy = -1; dy <= 0; dy++) {
       setCellUnit(dx + TOWN_X, dy + TOWN_Y, 0, NO_LEADER);
@@ -388,19 +388,19 @@ unsigned char run_demo(void)
   setCellUnit(0x46, 0x23, 0x26, NO_LEADER);
   setCellUnit(GViewMapX, GViewMapY, 0, NO_LEADER);
   setCellUnit(GViewMapX - 1, GViewMapY, 0x8c, NO_LEADER);
-  ovc30_spawnLeaders(4, 1, 1, 100);
-  mindark = ovc30_spawnLeaders(0x1a, 1, 1, 100);
+  waves_spawnLeaders(4, 1, 1, 100);
+  mindark = waves_spawnLeaders(0x1a, 1, 1, 100);
   strcpy(GLeaderSheets[mindark]->nameText, "Mindark");
-  ovc15_spawnEntity(TOWN_X, TOWN_Y, TOWN_X, TOWN_Y, 1, 1, 1);
-  ovc15_spawnEntity(TOWN_X, TOWN_Y, TOWN_X, TOWN_Y, 2, 1, 1);
-  ovc15_spawnEntity(TOWN_X, TOWN_Y, TOWN_X, TOWN_Y, 2, 1, 1);
-  ovc15_spawnEntity(TOWN_X, TOWN_Y, TOWN_X, TOWN_Y, 0xb, 1, 1);
-  ovc15_spawnEntity(GViewMapX - 1, GViewMapY, GViewMapX - 1, GViewMapY, 10, 1, 1);
-  ovc15_spawnEntity(GViewMapX - 1, GViewMapY, GViewMapX - 1, GViewMapY, 8, 1, 1);
-  ovc15_spawnEntity(GViewMapX - 1, GViewMapY, GViewMapX - 1, GViewMapY, 3, 1, 1);
-  ovc15_spawnEntity(GViewMapX - 5, GViewMapY, GViewMapX - 1, GViewMapY, 10, 1, 1);
-  ovc15_spawnEntity(GViewMapX - 5, GViewMapY, GViewMapX - 1, GViewMapY, 1, 1, 1);
-  ovc15_spawnEntity(GViewMapX - 5, GViewMapY, GViewMapX - 1, GViewMapY, 0, 1, 1);
+  sprite_spawnEntity(TOWN_X, TOWN_Y, TOWN_X, TOWN_Y, 1, 1, 1);
+  sprite_spawnEntity(TOWN_X, TOWN_Y, TOWN_X, TOWN_Y, 2, 1, 1);
+  sprite_spawnEntity(TOWN_X, TOWN_Y, TOWN_X, TOWN_Y, 2, 1, 1);
+  sprite_spawnEntity(TOWN_X, TOWN_Y, TOWN_X, TOWN_Y, 0xb, 1, 1);
+  sprite_spawnEntity(GViewMapX - 1, GViewMapY, GViewMapX - 1, GViewMapY, 10, 1, 1);
+  sprite_spawnEntity(GViewMapX - 1, GViewMapY, GViewMapX - 1, GViewMapY, 8, 1, 1);
+  sprite_spawnEntity(GViewMapX - 1, GViewMapY, GViewMapX - 1, GViewMapY, 3, 1, 1);
+  sprite_spawnEntity(GViewMapX - 5, GViewMapY, GViewMapX - 1, GViewMapY, 10, 1, 1);
+  sprite_spawnEntity(GViewMapX - 5, GViewMapY, GViewMapX - 1, GViewMapY, 1, 1, 1);
+  sprite_spawnEntity(GViewMapX - 5, GViewMapY, GViewMapX - 1, GViewMapY, 0, 1, 1);
   GViewMapX -= 0x10;
 
   /* The intro animation and the logo. */
@@ -409,120 +409,120 @@ unsigned char run_demo(void)
   driver_fillRect(0, 0, 319, 199, 0, VGA_SEG);
   fmFree();
   play_sfx(SFX_THUNSHRT, 0);
-  CANCEL_ON_ESCAPE(ovc43_playArchiveFli(RES(l9Cut4Ofs), palette, 2), DEMO_QUIET, palette);
-  CANCEL_ON_ESCAPE(ovc42_waitKeyOrClick(72), DEMO_QUIET, palette);
-  ovc40_fadePaletteToBlack(palette);
+  CANCEL_ON_ESCAPE(fli_playArchiveFli(RES(l9Cut4Ofs), palette, 2), DEMO_QUIET, palette);
+  CANCEL_ON_ESCAPE(demo_waitKeyOrClick(72), DEMO_QUIET, palette);
+  palette_fadePaletteToBlack(palette);
   gfx = stshLoadGfx(RES(ssilogoCut1Ofs));
   memcpy(palette, gfx, PALETTE_BYTES);
   driver_fillRect(0, 0, 319, 199, 0, VGA_SEG);
   blitLoadRleGfx(RES(ssilogoCut2Ofs), VGA_AT(0, 0));
   setSeasonPalette(palette);
-  CANCEL_ON_ESCAPE(ovc42_waitKeyOrClick(72), DEMO_QUIET, palette);
-  ovc40_fadePaletteToBlack(palette);
+  CANCEL_ON_ESCAPE(demo_waitKeyOrClick(72), DEMO_QUIET, palette);
+  palette_fadePaletteToBlack(palette);
   fmFree();
   play_sfx(MUS_THEME2, 3);
   GameRunning = 1;
   init_drawMenuScreen();
   gfx = stshLoadGfx(RES(Lbm_nwpanel1));
   calcSeasonPalette(gfx, palette);
-  ovc42_shiftScreenColours(palette);
+  demo_shiftScreenColours(palette);
   driver_fillRect(0, 0, 319, 199, 0, VGA_SEG);
-  CANCEL_ON_ESCAPE(ovc43_playFli(FLI_DEMO_INTRO, palette), DEMO_QUIET, palette);
-  CANCEL_ON_ESCAPE(ovc42_waitKeyOrClick(16), DEMO_QUIET, palette);
-  ovc40_fadePaletteToBlack(palette);
+  CANCEL_ON_ESCAPE(fli_playFli(FLI_DEMO_INTRO, palette), DEMO_QUIET, palette);
+  CANCEL_ON_ESCAPE(demo_waitKeyOrClick(16), DEMO_QUIET, palette);
+  palette_fadePaletteToBlack(palette);
 
   /* The tour of the settlement. */
   init_drawMenuScreen();
   ui_drawLeaderPanel();
   AgntFlag1 = 0;
-  ovc41_redrawGameScreen(0);
-  ovc42_placeDemoAgents();
-  ovc42_drawTextRow("A new land lies before you. Choose carefully", 0);
-  ovc42_drawTextRow("where you settle.", 1);
-  ovc40_loadSeasonPalette(1);
+  fight_redrawGameScreen(0);
+  demo_placeDemoAgents();
+  demo_drawTextRow("A new land lies before you. Choose carefully", 0);
+  demo_drawTextRow("where you settle.", 1);
+  palette_loadSeasonPalette(1);
   miceBlitRect(&BlitRects[1]);
-  CANCEL_ON_ESCAPE(ovc42_waitAnimated(50), DEMO_CANCELLED, NULL);
+  CANCEL_ON_ESCAPE(demo_waitAnimated(50), DEMO_CANCELLED, NULL);
   miceRestoreArea(&BlitRects[1]);
   GViewMapX += 4;
   AgntFlag1 = 0;
-  ovc41_redrawGameScreen(0);
+  fight_redrawGameScreen(0);
   miceBlitRect(&BlitRects[1]);
-  CANCEL_ON_ESCAPE(ovc42_waitAnimated(50), DEMO_CANCELLED, NULL);
+  CANCEL_ON_ESCAPE(demo_waitAnimated(50), DEMO_CANCELLED, NULL);
   miceRestoreArea(&BlitRects[1]);
   GViewMapX += 4;
   AgntFlag1 = 0;
-  ovc41_redrawGameScreen(0);
+  fight_redrawGameScreen(0);
   miceBlitRect(&BlitRects[1]);
-  CANCEL_ON_ESCAPE(ovc42_waitAnimated(50), DEMO_CANCELLED, NULL);
+  CANCEL_ON_ESCAPE(demo_waitAnimated(50), DEMO_CANCELLED, NULL);
   miceRestoreArea(&BlitRects[1]);
   GViewMapX += 4;
   AgntFlag1 = 0;
-  ovc41_redrawGameScreen(0);
-  ovc42_drawTextRow("Your goal: Create a thriving community.", 0);
-  ovc42_drawTextRow("Balance building, money, and food production", 1);
-  ovc42_drawTextRow("to keep your people happy.", 2);
+  fight_redrawGameScreen(0);
+  demo_drawTextRow("Your goal: Create a thriving community.", 0);
+  demo_drawTextRow("Balance building, money, and food production", 1);
+  demo_drawTextRow("to keep your people happy.", 2);
   miceBlitRect(&BlitRects[1]);
-  CANCEL_ON_ESCAPE(ovc42_waitAnimated(50), DEMO_CANCELLED, NULL);
+  CANCEL_ON_ESCAPE(demo_waitAnimated(50), DEMO_CANCELLED, NULL);
   miceRestoreArea(&BlitRects[1]);
   GViewMapX += 4;
   AgntFlag1 = 0;
-  ovc41_redrawGameScreen(0);
+  fight_redrawGameScreen(0);
   miceBlitRect(&BlitRects[1]);
-  CANCEL_ON_ESCAPE(ovc42_waitAnimated(75), DEMO_CANCELLED, NULL);
+  CANCEL_ON_ESCAPE(demo_waitAnimated(75), DEMO_CANCELLED, NULL);
   miceRestoreArea(&BlitRects[1]);
 
   /* The characters. */
-  ovc40_loadSeasonPalette(0);
-  ovc42_drawTextRow("Your world will be filled with a full range", 0);
-  ovc42_drawTextRow("of official D&D@ game characters.", 1);
-  ovc42_showAgentStats(0, nasher, 0, palette, 0);
+  palette_loadSeasonPalette(0);
+  demo_drawTextRow("Your world will be filled with a full range", 0);
+  demo_drawTextRow("of official D&D@ game characters.", 1);
+  demo_showAgentStats(0, nasher, 0, palette, 0);
   miceBlitRect(&BlitRects[1]);
   MiceUnkState = 0;
   TextBlitCycle = BIOS_TICKS;
   CANCEL_ON_ESCAPE(inputUpdate(60), DEMO_CANCELLED, palette);
   miceRestoreArea(&BlitRects[1]);
-  ovc40_fadePaletteToBlack(palette);
-  ovc42_showAgentStats(3, fordor, 1, palette, 0);
+  palette_fadePaletteToBlack(palette);
+  demo_showAgentStats(3, fordor, 1, palette, 0);
   miceBlitRect(&BlitRects[1]);
   TextBlitCycle = BIOS_TICKS;
   CANCEL_ON_ESCAPE(inputUpdate(50), DEMO_CANCELLED, palette);
   miceRestoreArea(&BlitRects[1]);
-  ovc40_fadePaletteToBlack(palette);
-  ovc42_showAgentStats(8, kaunas, 1, palette, 0);
+  palette_fadePaletteToBlack(palette);
+  demo_showAgentStats(8, kaunas, 1, palette, 0);
   miceBlitRect(&BlitRects[1]);
   TextBlitCycle = BIOS_TICKS;
   CANCEL_ON_ESCAPE(inputUpdate(50), DEMO_CANCELLED, palette);
   miceRestoreArea(&BlitRects[1]);
-  ovc40_fadePaletteToBlack(palette);
-  ovc42_showAgentStats(1, kaunas, 0, palette, 12);
+  palette_fadePaletteToBlack(palette);
+  demo_showAgentStats(1, kaunas, 0, palette, 12);
   miceBlitRect(&BlitRects[1]);
   TextBlitCycle = BIOS_TICKS;
   CANCEL_ON_ESCAPE(inputUpdate(50), DEMO_CANCELLED, palette);
   miceRestoreArea(&BlitRects[1]);
-  ovc40_fadePaletteToBlack(palette);
+  palette_fadePaletteToBlack(palette);
 
   /* The monsters. */
-  ovc42_drawTextRow("You are not alone in this pristine land.", 0);
-  ovc42_drawTextRow("Official D&D@ game monsters will fight to", 1);
-  ovc42_drawTextRow("destroy your city.", 2);
-  ovc42_showAgentStats(0x15, mindark, 1, palette, 0);
+  demo_drawTextRow("You are not alone in this pristine land.", 0);
+  demo_drawTextRow("Official D&D@ game monsters will fight to", 1);
+  demo_drawTextRow("destroy your city.", 2);
+  demo_showAgentStats(0x15, mindark, 1, palette, 0);
   miceBlitRect(&BlitRects[1]);
   TextBlitCycle = BIOS_TICKS;
   CANCEL_ON_ESCAPE(inputUpdate(50), DEMO_CANCELLED, palette);
   miceRestoreArea(&BlitRects[1]);
-  ovc40_fadePaletteToBlack(palette);
-  ovc42_showAgentStats(0x24, mindark, 1, palette, 0);
+  palette_fadePaletteToBlack(palette);
+  demo_showAgentStats(0x24, mindark, 1, palette, 0);
   miceBlitRect(&BlitRects[1]);
   TextBlitCycle = BIOS_TICKS;
   CANCEL_ON_ESCAPE(inputUpdate(50), DEMO_CANCELLED, palette);
   miceRestoreArea(&BlitRects[1]);
-  ovc40_fadePaletteToBlack(palette);
-  ovc42_showAgentStats(0xe, mindark, 1, palette, 0);
+  palette_fadePaletteToBlack(palette);
+  demo_showAgentStats(0xe, mindark, 1, palette, 0);
   miceBlitRect(&BlitRects[1]);
   TextBlitCycle = BIOS_TICKS;
   CANCEL_ON_ESCAPE(inputUpdate(50), DEMO_CANCELLED, palette);
   miceRestoreArea(&BlitRects[1]);
-  ovc40_fadePaletteToBlack(palette);
+  palette_fadePaletteToBlack(palette);
 
   /* A battle at a castle. */
   ui_drawLeaderPanel();
@@ -530,106 +530,106 @@ unsigned char run_demo(void)
   GViewMapY = 0x10;
   setCellUnit(GViewMapX, GViewMapY, 0, NO_LEADER);
   setCellUnit(GViewMapX - 1, GViewMapY, 0x86, NO_LEADER);
-  ovc15_spawnEntity(GViewMapX - 2, GViewMapY, GViewMapX, GViewMapY, 0xd, 1, 1);
-  ovc15_spawnEntity(GViewMapX - 2, GViewMapY, GViewMapX, GViewMapY, 0x21, 1, 1);
-  ovc15_spawnEntity(GViewMapX - 2, GViewMapY, GViewMapX, GViewMapY, 0x16, 1, 1);
-  ovc15_spawnEntity(GViewMapX - 2, GViewMapY, GViewMapX, GViewMapY, 7, 1, 1);
-  ovc15_spawnEntity(GViewMapX + 1, GViewMapY, GViewMapX, GViewMapY, 1, 1, 1);
-  ovc15_spawnEntity(GViewMapX + 1, GViewMapY, GViewMapX, GViewMapY, 1, 1, 1);
-  ovc15_spawnEntity(GViewMapX + 1, GViewMapY, GViewMapX, GViewMapY, 0, 1, 1);
-  ovc15_spawnEntity(GViewMapX + 1, GViewMapY, GViewMapX, GViewMapY, 0, 1, 1);
-  ovc15_spawnEntity(GViewMapX + 1, GViewMapY, GViewMapX, GViewMapY, 3, 1, 1);
-  ovc15_spawnEntity(GViewMapX + 1, GViewMapY, GViewMapX, GViewMapY, 5, 1, 1);
+  sprite_spawnEntity(GViewMapX - 2, GViewMapY, GViewMapX, GViewMapY, 0xd, 1, 1);
+  sprite_spawnEntity(GViewMapX - 2, GViewMapY, GViewMapX, GViewMapY, 0x21, 1, 1);
+  sprite_spawnEntity(GViewMapX - 2, GViewMapY, GViewMapX, GViewMapY, 0x16, 1, 1);
+  sprite_spawnEntity(GViewMapX - 2, GViewMapY, GViewMapX, GViewMapY, 7, 1, 1);
+  sprite_spawnEntity(GViewMapX + 1, GViewMapY, GViewMapX, GViewMapY, 1, 1, 1);
+  sprite_spawnEntity(GViewMapX + 1, GViewMapY, GViewMapX, GViewMapY, 1, 1, 1);
+  sprite_spawnEntity(GViewMapX + 1, GViewMapY, GViewMapX, GViewMapY, 0, 1, 1);
+  sprite_spawnEntity(GViewMapX + 1, GViewMapY, GViewMapX, GViewMapY, 0, 1, 1);
+  sprite_spawnEntity(GViewMapX + 1, GViewMapY, GViewMapX, GViewMapY, 3, 1, 1);
+  sprite_spawnEntity(GViewMapX + 1, GViewMapY, GViewMapX, GViewMapY, 5, 1, 1);
   AgntFlag1 = 0;
-  ovc41_redrawGameScreen(0);
-  ovc42_drawTextRow("Force and fury meet magic spells as battles", 0);
-  ovc42_drawTextRow("play out in the courtyards of mighty castles.", 1);
-  ovc40_loadSeasonPalette(1);
-  CANCEL_ON_ESCAPE(ovc42_waitAnimated(160), DEMO_CANCELLED, NULL);
-  ovc40_loadSeasonPalette(0);
+  fight_redrawGameScreen(0);
+  demo_drawTextRow("Force and fury meet magic spells as battles", 0);
+  demo_drawTextRow("play out in the courtyards of mighty castles.", 1);
+  palette_loadSeasonPalette(1);
+  CANCEL_ON_ESCAPE(demo_waitAnimated(160), DEMO_CANCELLED, NULL);
+  palette_loadSeasonPalette(0);
   miceRestoreArea(&BlitRects[1]);
 
   /* The town grows. */
-  ovc42_clearDemoEntities();
+  demo_clearDemoEntities();
   GViewMapX = 0x58;
   GViewMapY = 0x24;
   AgntFlag1 = 0;
-  ovc41_redrawGameScreen(0);
-  ovc42_drawTextRow("Your people will fight bravely and work", 0);
-  ovc42_drawTextRow("hard. Your city will grow...", 1);
-  ovc40_loadSeasonPalette(1);
+  fight_redrawGameScreen(0);
+  demo_drawTextRow("Your people will fight bravely and work", 0);
+  demo_drawTextRow("hard. Your city will grow...", 1);
+  palette_loadSeasonPalette(1);
   miceBlitRect(&BlitRects[1]);
-  CANCEL_ON_ESCAPE(ovc42_waitAnimated(50), DEMO_CANCELLED, NULL);
+  CANCEL_ON_ESCAPE(demo_waitAnimated(50), DEMO_CANCELLED, NULL);
   miceRestoreArea(&BlitRects[1]);
-  ovc42_growBuildings();
-  ovc42_drawTextRow("and grow...", 2);
+  demo_growBuildings();
+  demo_drawTextRow("and grow...", 2);
   AgntFlag1 = 0;
-  ovc41_redrawGameScreen(0);
+  fight_redrawGameScreen(0);
   miceBlitRect(&BlitRects[1]);
-  CANCEL_ON_ESCAPE(ovc42_waitAnimated(50), DEMO_CANCELLED, NULL);
+  CANCEL_ON_ESCAPE(demo_waitAnimated(50), DEMO_CANCELLED, NULL);
   miceRestoreArea(&BlitRects[1]);
-  ovc42_growBuildings();
-  ovc42_drawTextRow("                     and grow...", 2);
+  demo_growBuildings();
+  demo_drawTextRow("                     and grow...", 2);
   AgntFlag1 = 0;
-  ovc41_redrawGameScreen(0);
+  fight_redrawGameScreen(0);
   miceBlitRect(&BlitRects[1]);
-  CANCEL_ON_ESCAPE(ovc42_waitAnimated(100), DEMO_CANCELLED, NULL);
+  CANCEL_ON_ESCAPE(demo_waitAnimated(100), DEMO_CANCELLED, NULL);
   miceRestoreArea(&BlitRects[1]);
 
   /* Mindark. */
-  ovc40_loadSeasonPalette(0);
-  ovc42_drawTextRow("But beware the evil Mindark, whose", 0);
-  ovc42_drawTextRow("hordes destroyed your homeland long ago.", 1);
-  ovc42_showAgentStats(0x29, mindark, 1, palette, 0);
+  palette_loadSeasonPalette(0);
+  demo_drawTextRow("But beware the evil Mindark, whose", 0);
+  demo_drawTextRow("hordes destroyed your homeland long ago.", 1);
+  demo_showAgentStats(0x29, mindark, 1, palette, 0);
   miceBlitRect(&BlitRects[1]);
   MiceUnkState = 0;
   CANCEL_ON_ESCAPE(inputUpdate(120), DEMO_CANCELLED, palette);
   miceRestoreArea(&BlitRects[1]);
-  ovc40_fadePaletteToBlack(palette);
-  CANCEL_ON_ESCAPE(ovc40_showBackdropScreen(BACKDROP_DEMO, "", "", 2), DEMO_NO_FADE, NULL);
+  palette_fadePaletteToBlack(palette);
+  CANCEL_ON_ESCAPE(palette_showBackdropScreen(BACKDROP_DEMO, "", "", 2), DEMO_NO_FADE, NULL);
   miceRestoreArea(&BlitRects[1]);
 
   /* The stronghold. */
   demoCenterX = 0x58;
   demoCenterY = 0x1e;
-  raider = ovc30_spawnLeaders(0xb, 1, 2, 100);
+  raider = waves_spawnLeaders(0xb, 1, 2, 100);
   GViewMapX = demoCenterX;
   GViewMapY = demoCenterY + 2;
-  ovc42_populateArea(nasher);
+  demo_populateArea(nasher);
   setCellUnit(GViewMapX - 1, GViewMapY - 2, 0, raider);
   setCellUnit(GViewMapX, GViewMapY - 2, 0, raider);
   setCellUnit(GViewMapX + 1, GViewMapY - 2, 0, raider);
   setCellUnit(GViewMapX - 2, GViewMapY - 2, 0x8b, raider);
   AgntFlag1 = 0;
-  ovc41_redrawGameScreen(0);
-  ovc40_loadSeasonPalette(1);
-  ovc42_drawTextRow("If you lead with wisdom and cunning...", 0);
+  fight_redrawGameScreen(0);
+  palette_loadSeasonPalette(1);
+  demo_drawTextRow("If you lead with wisdom and cunning...", 0);
   miceBlitRect(&BlitRects[1]);
-  CANCEL_ON_ESCAPE(ovc42_waitAnimated(60), DEMO_CANCELLED, NULL);
+  CANCEL_ON_ESCAPE(demo_waitAnimated(60), DEMO_CANCELLED, NULL);
   GViewMapY--;
   AgntFlag1 = 0;
-  ovc41_redrawGameScreen(0);
+  fight_redrawGameScreen(0);
   miceRestoreArea(&BlitRects[1]);
-  ovc42_drawTextRow("If you fight with valor and guile...", 1);
+  demo_drawTextRow("If you fight with valor and guile...", 1);
   miceBlitRect(&BlitRects[1]);
-  CANCEL_ON_ESCAPE(ovc42_waitAnimated(60), DEMO_CANCELLED, NULL);
+  CANCEL_ON_ESCAPE(demo_waitAnimated(60), DEMO_CANCELLED, NULL);
   GViewMapY--;
   AgntFlag1 = 0;
-  ovc41_redrawGameScreen(0);
+  fight_redrawGameScreen(0);
   miceRestoreArea(&BlitRects[1]);
-  ovc42_drawTextRow("You will truly be master of your...", 2);
+  demo_drawTextRow("You will truly be master of your...", 2);
   miceBlitRect(&BlitRects[1]);
-  CANCEL_ON_ESCAPE(ovc42_waitAnimated(60), DEMO_CANCELLED, NULL);
+  CANCEL_ON_ESCAPE(demo_waitAnimated(60), DEMO_CANCELLED, NULL);
   miceRestoreArea(&BlitRects[1]);
-  ovc40_loadSeasonPalette(0);
+  palette_loadSeasonPalette(0);
 
   /* The title animation and the credits. */
   driver_fillRect(0, 0, 319, 199, 0, VGA_SEG);
   freeLeaderData();
-  CANCEL_ON_ESCAPE(ovc43_playArchiveFli(RES(sky06FliOfs), palette, 4), DEMO_QUIET, palette);
+  CANCEL_ON_ESCAPE(fli_playArchiveFli(RES(sky06FliOfs), palette, 4), DEMO_QUIET, palette);
   TextBlitCycle = BIOS_TICKS;
-  CANCEL_ON_ESCAPE(ovc42_waitKeyOrClick(48), DEMO_QUIET, palette);
-  ovc40_fadePaletteToBlack(palette);
+  CANCEL_ON_ESCAPE(demo_waitKeyOrClick(48), DEMO_QUIET, palette);
+  palette_fadePaletteToBlack(palette);
   gfx = stshLoadGfx(RES(cred01Cut1Ofs));
   memcpy(palette, gfx, PALETTE_BYTES);
   driver_fillRect(0, 0, 319, 199, 0, VGA_SEG);
@@ -637,7 +637,7 @@ unsigned char run_demo(void)
   setSeasonPalette(palette);
   TextBlitCycle = BIOS_TICKS;
   CANCEL_ON_ESCAPE(inputUpdate(180), DEMO_QUIET, palette);
-  ovc40_fadePaletteToBlack(palette);
+  palette_fadePaletteToBlack(palette);
   gfx = stshLoadGfx(RES(cred02Cut1Ofs));
   memcpy(palette, gfx, PALETTE_BYTES);
   driver_fillRect(0, 0, 319, 199, 0, VGA_SEG);
@@ -645,7 +645,7 @@ unsigned char run_demo(void)
   setSeasonPalette(palette);
   TextBlitCycle = BIOS_TICKS;
   CANCEL_ON_ESCAPE(inputUpdate(180), DEMO_QUIET, palette);
-  ovc40_fadePaletteToBlack(palette);
+  palette_fadePaletteToBlack(palette);
   gfx = stshLoadGfx(RES(cred03Cut1Ofs));
   memcpy(palette, gfx, PALETTE_BYTES);
   driver_fillRect(0, 0, 319, 199, 0, VGA_SEG);
@@ -653,7 +653,7 @@ unsigned char run_demo(void)
   setSeasonPalette(palette);
   TextBlitCycle = BIOS_TICKS;
   CANCEL_ON_ESCAPE(inputUpdate(180), DEMO_QUIET, palette);
-  ovc42_endDemo(DEMO_FINISHED, palette);
+  demo_endDemo(DEMO_FINISHED, palette);
   GameRunning = 0;
   CurMusicType = AUDIO_NONE;
   CurSfxType3 = AUDIO_NONE;
@@ -665,7 +665,7 @@ unsigned char run_demo(void)
 
 /* Moves the leaders' agents to their demo positions (the first good leader's and the second's,
    then the class-1 and class-11 agents) and draws them. */
-void ovc42_placeDemoAgents(void)
+void demo_placeDemoAgents(void)
 {
   unsigned char placed;
   int16_t i;

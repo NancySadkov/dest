@@ -1,8 +1,8 @@
 """Can the runtime checkpoints observe the state that the rewritten routines read?
 
 `scripts/compare_runtime.py` compares every matched DGROUP symbol and prints only differences,
-which leaves this question unanswered.  For each table that `ovc15_textError` and
-`ovc23_usesAlignUp43` consume, this reports one of three states:
+which leaves this question unanswered.  For each table that `sprite_textError` and
+`bldrec_usesAlignUp43` consume, this reports one of three states:
 
   not in DGROUP   the table is not part of the 64 KB at DS:0 at all, so a DGROUP dump can never
                   see it regardless of when the dump is taken;
@@ -119,6 +119,6 @@ for k in ("not in DGROUP", "unpopulated", "populated"):
         print("%-14s %d: %s" % (k, len(states[k]), ", ".join(states[k])))
 print()
 print("So a DGROUP-only dump at this checkpoint can observe none of the tables that")
-print("ovc15_textError and ovc23_usesAlignUp43 read: they are behind far pointers or in")
+print("sprite_textError and bldrec_usesAlignUp43 read: they are behind far pointers or in")
 print("segments outside DS.  The instrument has to resolve those pointers, and it has to be")
 print("taken after the game has populated them.")

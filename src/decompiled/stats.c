@@ -365,12 +365,12 @@ void drawAgntStats(agnt_t far *agnt, unsigned char far *palette)
   TextBlitX = 0x87;
   if (agnt->entity->party != NO_PARTY) {
     if ((uint16_t)font_textWidth(GLeaderSheets[agnt->entity->party]->nameText, FONT(Font02)) < 0x30) {
-      blitLabel(ovc45_fitText(text, stsprintf(line, "Loyal to %s",
+      blitLabel(land_fitText(text, stsprintf(line, "Loyal to %s",
                                                GLeaderSheets[agnt->entity->party]->nameText),
                                (char far *)FONT(Font02), 0x56, 3),
                 FONT(Font02), 0xDE, 0xE0);
     } else {
-      blitLabel(ovc45_fitText(text, stsprintf(line, "L. to %s",
+      blitLabel(land_fitText(text, stsprintf(line, "L. to %s",
                                                GLeaderSheets[agnt->entity->party]->nameText),
                                (char far *)FONT(Font02), 0x56, 3),
                 FONT(Font02), 0xDE, 0xE0);
@@ -414,7 +414,7 @@ void drawAgntStats(agnt_t far *agnt, unsigned char far *palette)
     }
   }
   if (agnt->gdata->ai) {
-    blitLabel(stsprintf(text, "XP value %d", ovc41_xpValue(agnt->entity)),
+    blitLabel(stsprintf(text, "XP value %d", fight_xpValue(agnt->entity)),
               FONT(Font02), 0xDE, 0xE0);
   }
 
@@ -479,10 +479,10 @@ char far *stats_readyStatusText(unsigned char agntIndex, char far *text)
 {
   if (!(Agnts[agntIndex].entity->orders & ORDERS_READY)) {
     return stsprintf(text, "  %s is not readied.",
-                     ovc15_copyTextCapitalized(Agnts[agntIndex].gdata->name));
+                     sprite_copyTextCapitalized(Agnts[agntIndex].gdata->name));
   }
   return stsprintf(text, "  %s is ready.",
-                   ovc15_copyTextCapitalized(Agnts[agntIndex].gdata->name));
+                   sprite_copyTextCapitalized(Agnts[agntIndex].gdata->name));
 }
 
 
@@ -525,7 +525,7 @@ void stats_toggleReady(unsigned char agntIndex)
   drawAgntStats(&Agnts[agntIndex], NULL);
   if (!(Agnts[agntIndex].entity->orders & ORDERS_READY)) {
     drawString(stsprintf(text, "%s is no longer ready.",
-                         ovc15_copyTextCapitalized(Agnts[agntIndex].gdata->name)));
+                         sprite_copyTextCapitalized(Agnts[agntIndex].gdata->name)));
   } else {
     drawString(stsprintf(text, "Ready characters are the first to come when attracted.%s",
                          stats_readyStatusText(agntIndex, status)));
@@ -584,7 +584,7 @@ void stats_setAgentBase(unsigned char agntIndex)
   attact_initEntity(owner, 0, 0, dirtyRows);
   drawString(stsprintf(text,
       "%s is now based at (%d, %d). This unit will remain home when attracted.",
-      ovc15_copyTextCapitalized(g->name), alignUp4(GViewMapX), GViewMapY));
+      sprite_copyTextCapitalized(g->name), alignUp4(GViewMapX), GViewMapY));
   drawAgntStats(&Agnts[agntIndex], NULL);
 }
 
@@ -608,7 +608,7 @@ void stats_clearAgentBase(unsigned char agntIndex)
   Entities[owner].orders &= ~ORDERS_HOME;
   attact_initEntity(owner, 0, 0, dirtyRows);
   drawString(stsprintf(text, "%s can now be called away from home.",
-                       ovc15_copyTextCapitalized(g->name)));
+                       sprite_copyTextCapitalized(g->name)));
   drawAgntStats(&Agnts[agntIndex], NULL);
 }
 
@@ -664,7 +664,7 @@ unsigned char stats_prevAgentByOwner(unsigned char agntIndex)
 /* Split agent `agntIndex`'s unit. */
 void stats_splitUnit(unsigned char agntIndex)
 {
-  ovc15_splitEntity(Agnts[agntIndex].owner);
+  sprite_splitEntity(Agnts[agntIndex].owner);
 }
 
 
@@ -757,14 +757,14 @@ void stats_agentActionMenu(unsigned char agntIndex)
       }
       if (expThresholds[kind][Agnts[agntIndex].entity->level] != 0) {
         Agnts[agntIndex].entity->exp = expThresholds[kind][Agnts[agntIndex].entity->level];
-        ovc41_checkLevelUp(Agnts[agntIndex].entity);
+        fight_checkLevelUp(Agnts[agntIndex].entity);
       }
     }
     owner = Agnts[agntIndex].owner;
     stats_openAgentDetail(agntIndex);
     if (Entities[owner].targetY == GViewMapY &&
         alignUp4(Entities[owner].targetX) == alignUp4(GViewMapX)) {
-      ovc39_showAdvisorReport(Agnts[agntIndex].entity->party);
+      advisor_showAdvisorReport(Agnts[agntIndex].entity->party);
     }
 
     do {
@@ -852,11 +852,11 @@ void stats_agentActionMenu(unsigned char agntIndex)
         stats_openAgentDetail(agntIndex);
         if (Entities[owner].targetY == GViewMapY &&
             alignUp4(Entities[owner].targetX) == alignUp4(GViewMapX)) {
-          ovc39_showAdvisorReport(Agnts[agntIndex].entity->party);
+          advisor_showAdvisorReport(Agnts[agntIndex].entity->party);
         }
         break;
       case STATMENU_HELP:
-        ovc50_runTextUi();
+        textui_runTextUi();
         redraw = 1;
         break;
       case STATMENU_NONE:
@@ -870,7 +870,7 @@ void stats_agentActionMenu(unsigned char agntIndex)
 
   if (!Cancelled) {
     stats_openCastlePanel();
-    ovc41_closeMenu();
+    fight_closeMenu();
   }
 }
 

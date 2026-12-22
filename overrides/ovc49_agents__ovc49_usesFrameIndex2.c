@@ -1,9 +1,9 @@
-/* ovc49_usesFrameIndex2 - the extents[0] twin of ovc49_usesFrameIndex;
+/* agentai_usesFrameIndex2 - the extents[0] twin of agentai_usesFrameIndex;
    same local roles (row = y>>1 clamped to 9, x/xEnd clamped scan bounds,
    step = scan direction, radius/side = neighbourhood scan, faction =
    agnt->faction, ok = ovr_agnt_compute4() result).  The grid reads at
    0x8fa/0x4e0 stay raw. */
-undefined1 __cdecl16far ovc49_usesFrameIndex2(agnt_t *agnt,byte *out)
+undefined1 __cdecl16far agentai_usesFrameIndex2(agnt_t *agnt,byte *out)
 
 {
   uint8_t faction;

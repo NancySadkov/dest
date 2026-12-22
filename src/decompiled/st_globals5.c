@@ -1731,7 +1731,7 @@ uint8_t dgroupStrings_5CF2[213] = {
 uint8_t GfxFrameCounts = 0x00;
 uint8_t AnimSeqCounts[3] = { 0x5, 0x7, 0x7 };
 /* GUESS: the four difficulty-indexed base-count tables at 0x5dcb/0x5dd3/
-   0x5ddb/0x5de3 have no symbol in the original image.  ovc30_nextWave reads
+   0x5ddb/0x5de3 have no symbol in the original image.  waves_nextWave reads
    them as the base size of each enemy band (count = base[Difficulty] +
    randBelow(spread[Difficulty] + 1)), so they are named after the spread table
    they pair with.  Bytes are the image's. */
@@ -2824,10 +2824,10 @@ uint8_t dgroupStrings_88BD[57] = {
 uint32_t recordUpdateTick = 0x0;
 uint16_t panel01Cut1Ofs = 0x0000;
 uint16_t panel01Cut1Seg = 0x0000;
-uint8_t IndexPermA[12] = { 0 };  /* 12-byte permutation table (ovc41_initIndexPerms) */
-uint8_t IndexPermB[12] = { 0 };  /* 12-byte permutation table (ovc41_initIndexPerms) */
-uint8_t IndexPermC[12] = { 0 };  /* 12-byte permutation table (ovc41_initIndexPerms) */
-uint8_t IndexPermD[12] = { 0 };  /* 12-byte permutation table (ovc41_initIndexPerms) */
+uint8_t IndexPermA[12] = { 0 };  /* 12-byte permutation table (fight_initIndexPerms) */
+uint8_t IndexPermB[12] = { 0 };  /* 12-byte permutation table (fight_initIndexPerms) */
+uint8_t IndexPermC[12] = { 0 };  /* 12-byte permutation table (fight_initIndexPerms) */
+uint8_t IndexPermD[12] = { 0 };  /* 12-byte permutation table (fight_initIndexPerms) */
 uint8_t CrossBlitFlag = 0x00;
 uint8_t crossAgentIndex = 0x00;
 uint8_t SelectedAgent = 0x00;
@@ -3313,7 +3313,7 @@ cte_t far * GTxtHandles[34] = { 0 };
 bofh_t FBOV_header = { 0x0, 0x0, 0x5D910, 0x14570, 0x5B };
 uint16_t init_textFilenameJumpTable[4] = { 0x1263, 0x1263, 0x1263, 0x1263 };
 uint16_t audioCommandSwitch[6] = { 0x9F4, 0x9FD, 0xA16, 0xA2F, 0xA43, 0xA5C };
-uint16_t ovc28_codeOffsetTable[59] = { 0xFF2, 0xFE0, 0xFD3, 0xFC3, 0xFA3, 0xF93, 0xF89, 0xF7C, 0xF66,
+uint16_t ui_codeOffsetTable[59] = { 0xFF2, 0xFE0, 0xFD3, 0xFC3, 0xFA3, 0xF93, 0xF89, 0xF7C, 0xF66,
      0xF53, 0xF3E, 0xF1C, 0xF0B, 0xEFE, 0xEEB, 0xEDE, 0xED0, 0xEC2, 0xEB5, 0xEA4, 0xE93, 0xE86, 0xE73,
      0xE65, 0xE58, 0xE4A, 0xE3D, 0xE30, 0xE1D, 0xE14, 0xDED, 0xDD7, 0xDC9, 0xDBB, 0xDAE, 0xD97, 0xD8B,
      0xD82, 0xD35, 0xD1F, 0xD11, 0xD01, 0xCF0, 0xCE0, 0xCC1, 0xCB3, 0xCA6, 0xC99, 0xC8C, 0xC7D, 0xC6F,

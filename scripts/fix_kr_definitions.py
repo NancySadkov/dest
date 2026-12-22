@@ -24,7 +24,7 @@ apply = "--apply" in sys.argv
 PROMOTED = [
     "sub_OVC04_0001", "sub_OVC21_manage_c_22DD", "sub_OVC21_manage_c_23C2",
     "sub_OVC21_manage_c_24B1", "manage_usesLitoa103", "manage_usesCurSfxType32",
-    "SUB_5b66_1d94", "ovc27_textCharmed",
+    "SUB_5b66_1d94", "spells_textCharmed",
 ]
 name_alt = "|".join(PROMOTED)
 SIG = re.compile(r"^(?P<ret>[A-Za-z_][\w \*]*?(?:__cdecl16far)?)\s*(?P<name>" +

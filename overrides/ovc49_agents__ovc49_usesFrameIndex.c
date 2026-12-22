@@ -1,10 +1,10 @@
-/* ovc49_usesFrameIndex - stack locals named from their roles in the body
+/* agentai_usesFrameIndex - stack locals named from their roles in the body
    (row = y>>1 clamped to 9, x/xEnd = clamped 0..0x68 scan bounds, step =
    scan direction, radius/side = the two-row neighbourhood scan, faction =
    agnt->faction, ok = ovr_agnt_compute4() result).  The grid reads at
    0x8fa/0x4e0 and the frame record via iVar3 are still raw, so those keep
    their decompiler forms. */
-undefined1 __cdecl16far ovc49_usesFrameIndex(agnt_t *agnt,byte *out)
+undefined1 __cdecl16far agentai_usesFrameIndex(agnt_t *agnt,byte *out)
 
 {
   uint8_t faction;

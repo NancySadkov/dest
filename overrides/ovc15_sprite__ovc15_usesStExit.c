@@ -1,4 +1,4 @@
-void __cdecl16far ovc15_usesStExit(int entityIndex,...)
+void __cdecl16far sprite_usesStExit(int entityIndex,...)
 
 {
   uint8_t *puVar1;

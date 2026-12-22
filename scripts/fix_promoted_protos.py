@@ -18,7 +18,7 @@ apply = "--apply" in sys.argv
 PROMOTED = [
     "sub_OVC04_0001", "sub_OVC21_manage_c_22DD", "sub_OVC21_manage_c_23C2",
     "sub_OVC21_manage_c_24B1", "manage_usesLitoa103", "manage_usesCurSfxType32",
-    "SUB_5b66_1d94", "ovc27_textCharmed", "audio_init_data", "fp_audio_done",
+    "SUB_5b66_1d94", "spells_textCharmed", "audio_init_data", "fp_audio_done",
     "L_OVC21_manage_c_224C", "L_manage_4d05_2543_263F", "L_manage_4d05_2543_26E5",
     "manage_usesLitoa102", "L_OVC44_strong_dat_166E", "L_OVC47_constrct_c_1820",
 ]

@@ -1,4 +1,4 @@
-uint16_t __cdecl16far ovc42_usesMiceBlitRect(byte timeoutTicks)
+uint16_t __cdecl16far demo_usesMiceBlitRect(byte timeoutTicks)
 
 {
   bool bVar1;

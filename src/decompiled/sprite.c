@@ -17,7 +17,7 @@
 #define AGENT_KINDS     42
 #define ARENA_MAX_X     0xd2    /* the arena wraps from ARENA_MAX_X to 0 */
 #define ARENA_MID_X     0x69
-#define ARENA_FREE_Y    0x20    /* "no y chosen yet": placed on the ground by ovc15_agentBaseY */
+#define ARENA_FREE_Y    0x20    /* "no y chosen yet": placed on the ground by sprite_agentBaseY */
 #define GRID_ROWS       10
 #define GRID_COLS       0x69
 #define PIC_WIDTH       320
@@ -263,7 +263,7 @@ void agnt_clear(void)
 /* 4207:0b55 */
 
 /* Fill the column of the agent grid that holds arena x `x` with 0xff. */
-void ovc15_fillGridColumn(uint16_t x)
+void sprite_fillGridColumn(uint16_t x)
 {
   uint16_t row;
   uint16_t col;
@@ -279,7 +279,7 @@ void ovc15_fillGridColumn(uint16_t x)
 
 /* 4207:0b88 */
 
-void ovc15_clearVisited(void)
+void sprite_clearVisited(void)
 {
   int16_t i;
 
@@ -293,7 +293,7 @@ void ovc15_clearVisited(void)
 
 /* Rebuild the arena from the entities of the viewed square: one agent per 16 units, alternating
    between computer- and player-controlled entities; agents left unvisited are removed. */
-void ovc15_refreshAgentGrid(void)
+void sprite_refreshAgentGrid(void)
 {
   int16_t list[MAX_ENTITIES];
   int16_t computerLines;
@@ -303,7 +303,7 @@ void ovc15_refreshAgentGrid(void)
   int16_t player;
   int16_t computer;
 
-  ovc15_clearVisited();
+  sprite_clearVisited();
   count = 0;
   for (i = 0; i < EntityCount; i++) {
     if (GViewMapX - 2 <= Entities[i].x && Entities[i].x <= GViewMapX + 1 &&
@@ -332,11 +332,11 @@ void ovc15_refreshAgentGrid(void)
     }
     while (computerLines != 0 || playerLines != 0) {
       if (computerLines != 0) {
-        ovc15_addEntityAgent(list[computer], 0, !AgntFlag1);
+        sprite_addEntityAgent(list[computer], 0, !AgntFlag1);
         computerLines--;
       }
       if (playerLines != 0) {
-        ovc15_addEntityAgent(list[player], 0, !AgntFlag1);
+        sprite_addEntityAgent(list[player], 0, !AgntFlag1);
         playerLines--;
       }
     }
@@ -349,7 +349,7 @@ void ovc15_refreshAgentGrid(void)
   }
   for (i = 0; i < AgntCount; i++) {
     if (!Agnts[i].visited) {
-      ovc41_removeAgent(i--, 0);
+      fight_removeAgent(i--, 0);
     }
   }
   AgntFlag1 = 1;
@@ -360,7 +360,7 @@ void ovc15_refreshAgentGrid(void)
 
 /* Delete entity `index`: its agents retreat, later entities move down, and its square's unit
    count is updated. */
-void ovc15_removeEntity(uint16_t index)
+void sprite_removeEntity(uint16_t index)
 {
   uint16_t i;
   uint16_t x;
@@ -403,7 +403,7 @@ void ovc15_removeEntity(uint16_t index)
 /* 4207:0ff0 */
 
 /* Whether a player-side entity already stays on the square whose target is (x,y). */
-bool ovc15_findEntityAt(int16_t x, uint16_t y)
+bool sprite_findEntityAt(int16_t x, uint16_t y)
 {
   uint16_t i;
 
@@ -423,7 +423,7 @@ bool ovc15_findEntityAt(int16_t x, uint16_t y)
 
 /* Create an entity of `count` units of kind `gindex` for leader `party` at (x,y), heading for
    (destX,destY).  When the table is nearly full an entity of the biggest leader is evicted. */
-entity_t far *ovc15_spawnEntity(uint16_t x, uint16_t y, uint16_t destX, uint16_t destY,
+entity_t far *sprite_spawnEntity(uint16_t x, uint16_t y, uint16_t destX, uint16_t destY,
                                 uint8_t gindex, uint8_t count, uint8_t party)
 {
   uint16_t index;
@@ -435,11 +435,11 @@ entity_t far *ovc15_spawnEntity(uint16_t x, uint16_t y, uint16_t destX, uint16_t
   mapDirty = 1;
   if (PlayerIndex >= 2) {
     if (EntityCount >= MAX_ENTITIES) {
-      ovc15_removeEntity(ovc15_pickBusyLeaderEntity());
+      sprite_removeEntity(sprite_pickBusyLeaderEntity());
       EntityCount--;
     }
   } else if (EntityCount >= 0x21c) {
-    ovc15_removeEntity(ovc15_pickBusyLeaderEntity());
+    sprite_removeEntity(sprite_pickBusyLeaderEntity());
     EntityCount--;
   }
   _fsetmem(&Entities[EntityCount], sizeof(entity_t), 0);
@@ -471,7 +471,7 @@ entity_t far *ovc15_spawnEntity(uint16_t x, uint16_t y, uint16_t destX, uint16_t
     Entities[EntityCount].hpMax = hp;
   }
   if (!AgntGs[gindex].ai) {
-    if (!ovc15_findEntityAt(destX, destY)) {
+    if (!sprite_findEntityAt(destX, destY)) {
       Entities[EntityCount].orders = ENTO_STAY;
     }
   } else if (destX == x && destY == y) {
@@ -488,7 +488,7 @@ entity_t far *ovc15_spawnEntity(uint16_t x, uint16_t y, uint16_t destX, uint16_t
   if ((GLeaderSheets[party]->flags5d & 0x10) && GEN_START_LEVEL(&AgntGs[gindex]) < 5 &&
       GEN_CLASS(&AgntGs[gindex]) != NO_CLASS) {
     while (Entities[EntityCount].level < 5) {
-      hp = ovc15_rollLevelHitPoints(&Entities[EntityCount]);
+      hp = sprite_rollLevelHitPoints(&Entities[EntityCount]);
       Entities[EntityCount].hp += hp;
       Entities[EntityCount].hpMax += hp;
       Entities[EntityCount].level++;
@@ -507,7 +507,7 @@ entity_t far *ovc15_spawnEntity(uint16_t x, uint16_t y, uint16_t destX, uint16_t
   attact_reportEngagements();
   if (AgntFlag1 && GViewMapX - 2 <= Entities[index].x &&
       Entities[index].x <= GViewMapX + 1 && Entities[index].y == GViewMapY) {
-    ovc15_addEntityAgent(index, 0, 0);
+    sprite_addEntityAgent(index, 0, 0);
   }
   return &Entities[index];
 }
@@ -517,7 +517,7 @@ entity_t far *ovc15_spawnEntity(uint16_t x, uint16_t y, uint16_t destX, uint16_t
 
 /* Turn entity `index` into a fresh entity of kind `gindex` for leader `party`, and update the
    agents that show it in the arena. */
-void ovc15_spawnAgentFromUnit(int16_t index, uint8_t gindex, char party)
+void sprite_spawnAgentFromUnit(int16_t index, uint8_t gindex, char party)
 {
   entity_t far *ent;
   bool alt;
@@ -581,7 +581,7 @@ void ovc15_spawnAgentFromUnit(int16_t index, uint8_t gindex, char party)
 /* 4207:1aae */
 
 /* Split entity `index` in two halves; half of its arena agents follow the new entity. */
-void ovc15_splitEntity(int16_t index)
+void sprite_splitEntity(int16_t index)
 {
   uint16_t newIndex;
   bool toggle;
@@ -619,7 +619,7 @@ void ovc15_splitEntity(int16_t index)
 /* 4207:1c16 */
 
 /* A copy of `text` with its first letter capitalised, in the shared buffer upperTextOfs. */
-char far *ovc15_copyTextCapitalized(char far *text)
+char far *sprite_copyTextCapitalized(char far *text)
 {
   upperTextOfs = stshRealloc(upperTextOfs, strlen(text) + 1);
   strcpy(upperTextOfs, text);
@@ -631,7 +631,7 @@ char far *ovc15_copyTextCapitalized(char far *text)
 /* 4207:1c79 */
 
 /* Copy `src` to `dst` with its first letter capitalised. */
-char far *ovc15_capitalize(char far *dst, char far *src)
+char far *sprite_capitalize(char far *dst, char far *src)
 {
   strcpy(dst, src);
   *dst = toupper(*dst);
@@ -677,7 +677,7 @@ void stshStoreSprite(spr_t far *spr, anm_t far *anms, int16_t nanims)
 
 /* Whether agent `index` (on the ground and inside the arena) still owns every grid cell under
    it, in both grid rows of its position.  Agents in the air or outside count as owning. */
-bool ovc15_ownsFullRow(uint8_t index)
+bool sprite_ownsFullRow(uint8_t index)
 {
   int16_t row;
   int16_t left;
@@ -747,7 +747,7 @@ bool ovc15_ownsFullRow(uint8_t index)
 /* 4207:1f5b */
 
 /* The y at which agent `a` stands on the arena ground at its x. */
-uint8_t ovc15_agentBaseY(agnt_t far *a)
+uint8_t sprite_agentBaseY(agnt_t far *a)
 {
   int16_t y;
   anm_t far *anm;
@@ -770,7 +770,7 @@ uint8_t ovc15_agentBaseY(agnt_t far *a)
 /* Put agent `a` into the arena: entering from the left (side < 0), the right (side > 0) or the
    column of its entity (side == 0) unless `keepPos`, then walking along x until a free spot is
    found.  The agent is inserted into Agnts sorted by y.  Fails when the whole width is full. */
-bool ovc15_tryRandomMove(agnt_t far *a, int16_t side, bool keepPos, bool randomY)
+bool sprite_tryRandomMove(agnt_t far *a, int16_t side, bool keepPos, bool randomY)
 {
   entry_cols_t cols;
   int16_t dir;
@@ -808,8 +808,8 @@ bool ovc15_tryRandomMove(agnt_t far *a, int16_t side, bool keepPos, bool randomY
   } else {
     dir = 1;
   }
-  ovc49_pickAnimation(a);
-  while ((!a->animVariant && ovc49_isOverWater(a->x)) || ovc49_isSpotTaken(a)) {
+  agentai_pickAnimation(a);
+  while ((!a->animVariant && agentai_isOverWater(a->x)) || agentai_isSpotTaken(a)) {
     if (dir < 0) {
       if (a->x == 0) {
         a->x = ARENA_MAX_X;
@@ -829,10 +829,10 @@ bool ovc15_tryRandomMove(agnt_t far *a, int16_t side, bool keepPos, bool randomY
     } else {
       a->y = ARENA_FREE_Y;
     }
-    ovc49_pickAnimation(a);
+    agentai_pickAnimation(a);
   }
   if (a->y == ARENA_FREE_Y) {
-    a->y = ovc15_agentBaseY(a);
+    a->y = sprite_agentBaseY(a);
   }
   for (i = 0; i < AgntCount && Agnts[i].y < a->y; i++) {
   }
@@ -842,7 +842,7 @@ bool ovc15_tryRandomMove(agnt_t far *a, int16_t side, bool keepPos, bool randomY
   a->visited = 1;
   memcpy(&Agnts[i], a, sizeof(agnt_t));
   agnt_shiftGridIndices(i + 1);
-  ovc49_fillGridCells(i + 1, &Agnts[i]);
+  agentai_fillGridCells(i + 1, &Agnts[i]);
   AgntCount++;
   for (j = 0; j < AgntCount; j++) {
     if (Agnts[j].target != 0xff && Agnts[j].target >= i) {
@@ -858,7 +858,7 @@ bool ovc15_tryRandomMove(agnt_t far *a, int16_t side, bool keepPos, bool randomY
 /* Show one more agent of entity `owner` in the arena.  An unvisited agent of the entity is
    reused (moved to a free spot unless it already stands clear); otherwise a new agent is made
    if there is room. */
-bool ovc15_addEntityAgent(int16_t owner, int16_t side, bool randomY)
+bool sprite_addEntityAgent(int16_t owner, int16_t side, bool randomY)
 {
   entity_t far *ent;
   int16_t i;
@@ -869,14 +869,14 @@ bool ovc15_addEntityAgent(int16_t owner, int16_t side, bool randomY)
     for (i = 0; i < AgntCount; i++) {
       if (!Agnts[i].visited && Agnts[i].owner == owner && !(Agnts[i].flags & AF_INACTIVE)) {
         Agnts[i].visited = 1;
-        if ((Agnts[i].animVariant || !ovc49_isOverWater(Agnts[i].x)) &&
-            ovc15_ownsFullRow(i)) {
+        if ((Agnts[i].animVariant || !agentai_isOverWater(Agnts[i].x)) &&
+            sprite_ownsFullRow(i)) {
           return 1;
         }
         _fmemmove(&a, &Agnts[i], sizeof(agnt_t));
         a.target = 0xff;
-        ovc41_removeAgent(i, 0);
-        return ovc15_tryRandomMove(&a, side, 1, randomY);
+        fight_removeAgent(i, 0);
+        return sprite_tryRandomMove(&a, side, 1, randomY);
       }
     }
   }
@@ -889,7 +889,7 @@ bool ovc15_addEntityAgent(int16_t owner, int16_t side, bool randomY)
   a.entity = ent;
   a.owner = owner;
   a.gdata = &AgntGs[ent->gindex];
-  if (!ovc15_cellWindowFlagged()) {
+  if (!sprite_cellWindowFlagged()) {
     ent->hp = ent->hpMax;
   }
   a.strengthMax = ent->hpMax;
@@ -921,7 +921,7 @@ bool ovc15_addEntityAgent(int16_t owner, int16_t side, bool randomY)
   } else {
     a.facing = randBelow(2);
   }
-  return ovc15_tryRandomMove(&a, side, 0, randomY);
+  return sprite_tryRandomMove(&a, side, 0, randomY);
 }
 
 
@@ -929,7 +929,7 @@ bool ovc15_addEntityAgent(int16_t owner, int16_t side, bool randomY)
 
 /* Hit points gained by entity `e` for one level: the class hit die plus the leader's ability
    modifier, or a fixed amount above level 9; at least 1. */
-uint8_t ovc15_rollLevelHitPoints(entity_t far *e)
+uint8_t sprite_rollLevelHitPoints(entity_t far *e)
 {
   int16_t hp;
   uint8_t cls;
@@ -986,7 +986,7 @@ uint8_t ovc15_rollLevelHitPoints(entity_t far *e)
 
 /* `xp` raised by the prime-requisite bonus of entity `e`'s class (0, 5 or 10 percent from its
    leader's ability scores). */
-int32_t ovc15_applyXpBonus(entity_t far *e, int32_t xp)
+int32_t sprite_applyXpBonus(entity_t far *e, int32_t xp)
 {
   char_sheet_t far *sheet;
   uint8_t cls;
@@ -1060,7 +1060,7 @@ int32_t ovc15_applyXpBonus(entity_t far *e, int32_t xp)
 
 /* Whether the four cells around the viewed square together carry both side-occupation bits
    (0x1000 player, 0x2000 computer), i.e. both sides are present. */
-bool ovc15_cellWindowFlagged(void)
+bool sprite_cellWindowFlagged(void)
 {
   uint8_t k;
   uint16_t flags;
@@ -1081,7 +1081,7 @@ bool ovc15_cellWindowFlagged(void)
 /* 4207:28fa */
 
 /* Put the crosshair over the selected agent. */
-void ovc15_positionCrosshair(void)
+void sprite_positionCrosshair(void)
 {
   if (SelectedAgent < AgntCount) {
     CrossBlitX = Agnts[SelectedAgent].screenX;
@@ -1093,7 +1093,7 @@ void ovc15_positionCrosshair(void)
 /* 4207:2961 */
 
 /* Select the agent with the smallest screen position (x, then y). */
-bool ovc15_selectLeftmostAgent(void)
+bool sprite_selectLeftmostAgent(void)
 {
   char best;
   uint16_t bestX;
@@ -1121,7 +1121,7 @@ bool ovc15_selectLeftmostAgent(void)
 /* 4207:2a0e */
 
 /* Select the agent with the largest screen position (x, then y). */
-bool ovc15_selectRightmostAgent(void)
+bool sprite_selectRightmostAgent(void)
 {
   char best;
   uint16_t bestX;
@@ -1149,7 +1149,7 @@ bool ovc15_selectRightmostAgent(void)
 /* 4207:2ab9 */
 
 /* Select the agent following the selected one in screen order (x, then y). */
-bool ovc15_selectNextAgent(void)
+bool sprite_selectNextAgent(void)
 {
   char best;
   uint16_t bestX;
@@ -1181,7 +1181,7 @@ bool ovc15_selectNextAgent(void)
 /* 4207:2c18 */
 
 /* Select the agent preceding the selected one in screen order (x, then y). */
-bool ovc15_selectPrevAgent(void)
+bool sprite_selectPrevAgent(void)
 {
   char best;
   uint16_t bestX;
@@ -1215,7 +1215,7 @@ bool ovc15_selectPrevAgent(void)
 /* The entity to evict when the entity table is full: a random entity, not under the cursor, of
    the computer leader with the most units (if more than 14), else of the player-side leader
    with the most units (if more than 29, and not held by orders), else any random entity. */
-uint16_t ovc15_pickBusyLeaderEntity(void)
+uint16_t sprite_pickBusyLeaderEntity(void)
 {
   uint16_t bestOwn;
   uint16_t bestEnemy;

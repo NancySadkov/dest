@@ -1,6 +1,6 @@
 """Rename decompiler-named locals that the model cannot name.
 
-`param_00` in ovc49_textLongerParalyzed is a *local*, so param_protos.tsv cannot
+`param_00` in agentai_textLongerParalyzed is a *local*, so param_protos.tsv cannot
 reach it.  It is assigned `(uint16_t *)((ulong)agnt >> 0x10)` - the segment half of
 the agnt far pointer - and is used as that segment in every nearby CONCAT22, so
 `agntSeg`.
@@ -15,7 +15,7 @@ apply = "--apply" in sys.argv
 
 # (file, function, old, new, why)
 JOBS = [
-    ("src/decompiled/agentai.c", "ovc49_textLongerParalyzed",
+    ("src/decompiled/agentai.c", "agentai_textLongerParalyzed",
      "param_00", "agntSeg", "segment half of the agnt far pointer"),
 ]
 

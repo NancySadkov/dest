@@ -18,7 +18,7 @@ sample setup
 key 6                    # Sound: Off
 keyread
 until GGameState == 8 4000
-call ovc49_stepAgents 1 2000
+call agentai_stepAgents 1 2000
 key esc                  # cancel the demo: main menu
 keyread
 ticks 200
@@ -205,7 +205,7 @@ pokefar Entities 0x1925 12
 pokefar Entities 0 68
 pokefar Entities 2 13
 # entries (from other modules) of the stronghold and end-of-game routines, stored with every sample
-count ovc24_checkStrongholds ovc40_showBackdropScreen ovc38_storeScoreEntry season_checkEndGame ovc24_runBattles
+count battle_checkStrongholds palette_showBackdropScreen scores_storeScoreEntry season_checkEndGame battle_runBattles
 key f6                   # the keep's panel: Demolish, Done
 keyread
 ticks 40

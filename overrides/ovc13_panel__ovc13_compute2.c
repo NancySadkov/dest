@@ -1,4 +1,4 @@
-void __cdecl16far ovc13_compute2(int x,int y,byte upperMask,byte lowerMask,uint16_t seg)
+void __cdecl16far minimap_compute2(int x,int y,byte upperMask,byte lowerMask,uint16_t seg)
 
 {
   undefined1 *puVar1;

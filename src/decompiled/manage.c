@@ -32,7 +32,7 @@
 #define FIRST_BUILDING_UNIT 0xF8    /* GUnits[] below this are not buildings */
 #define STRUCTURE_KINDS 30          /* GStructures[] */
 #define SHOW_DAMAGED    0xFE        /* structType: damaged buildings; band: all units */
-#define MENU_CANCELLED  0xFE        /* ovc28_choosePagedEntry: Esc */
+#define MENU_CANCELLED  0xFE        /* ui_choosePagedEntry: Esc */
 
 #define FONT02          (*(void far * far *)&Font02)
 #define FAR_PTR_AT(v)   (*(void far * far *)&(v))
@@ -311,7 +311,7 @@ void manage_drawStatPanel(char_sheet_t far *sheet)
     TextBlitX = 21;
     titleWidth = font_textWidth(manage_playerTitle(sheet), FONT02);
     blitLabel(stsprintf(text, "%s%s, ", manage_playerTitle(sheet),
-                        ovc45_fitText(number, (char far *)sheet, FONT02, 125 - titleWidth, 3)),
+                        land_fitText(number, (char far *)sheet, FONT02, 125 - titleWidth, 3)),
               FONT02, 0xde, 0x50);
   }
   if (mask & SHEET_ALIGNMENT) {
@@ -329,7 +329,7 @@ void manage_drawStatPanel(char_sheet_t far *sheet)
   blitLabel("Population", FONT02, 0xde, 0xe0);
   manage_blitLabelRight(stsprintf(number, "%d", sheet->population), 125);
   TextBlitX = 130;
-  ovc22_recomputePartyStats(sheet->charIndex);
+  party_recomputePartyStats(sheet->charIndex);
   blitLabel("Food prod.", FONT02, 0xde, 0xe0);
   manage_blitLabelRight(litoa10(text, (uint16_t)sheet->foodProd), 220);
   TextBlitY += 10;
@@ -374,7 +374,7 @@ void manage_drawStatPanel(char_sheet_t far *sheet)
   TextBlitY += 10;
   TextBlitX = 55;
   blitLabel("Fund Access", FONT02, 0xde, 0xe0);
-  manage_blitLabelRight(litoa10(text, ovc45_fundShare(sheet->charIndex)), 220);
+  manage_blitLabelRight(litoa10(text, land_fundShare(sheet->charIndex)), 220);
   TextBlitY += 10;
   TextBlitX = 55;
   blitLabel("Common fund", FONT02, 0xde, 0xe0);
@@ -629,7 +629,7 @@ char_sheet_t far *chargen(void)
   int16_t count;
 
   fmFreeAudio(1);
-  ovc13_redrawPanelCells();
+  minimap_redrawPanelCells();
   sheet = stshAlloc(sizeof(char_sheet_t));
 
 restart:
@@ -798,7 +798,7 @@ void manage_showSettlementScreen(unsigned char slot)
   manage_settlementScreen(slot);
   if (!Cancelled) {
     stats_openCastlePanel();
-    ovc41_closeMenu();
+    fight_closeMenu();
   }
 }
 
@@ -831,7 +831,7 @@ void manage_leaderMenu(void)
       }
       manage_settlementScreen(i);
       stats_openCastlePanel();
-      ovc41_closeMenu();
+      fight_closeMenu();
       return;
     }
   }
@@ -839,13 +839,13 @@ void manage_leaderMenu(void)
   stats_drawStatsPanel();
   if (PartyCount == 0) {
     if (CurPartySlot >= PartySize) {
-      ovc41_closeMenu();
+      fight_closeMenu();
       return;
     }
     sheet = chargen();
     if (sheet == 0) {
       stats_openCastlePanel();
-      ovc41_closeMenu();
+      fight_closeMenu();
       return;
     }
     /* reuse the first empty sheet, else append one */
@@ -880,7 +880,7 @@ void manage_leaderMenu(void)
   choice = uiInputText(placeItems, 2, 0, 0);
   if (choice != 1) {
     stats_openCastlePanel();
-    ovc41_closeMenu();
+    fight_closeMenu();
     return;
   }
   i = PartyCount - 1;
@@ -889,7 +889,7 @@ void manage_leaderMenu(void)
   } else {
     placeStronghold(1);
   }
-  ovc41_closeMenu();
+  fight_closeMenu();
 }
 
 
@@ -965,7 +965,7 @@ void manage_settlementScreen(unsigned char party)
   int16_t count;
   int16_t popularity;
 
-  ovc13_redrawPanelCells();
+  minimap_redrawPanelCells();
   popularity = manage_meanPopularity();
   stats_drawStatsPanel();
   Seed_2000_d1da = GViewMapX;
@@ -985,7 +985,7 @@ void manage_settlementScreen(unsigned char party)
     }
     partyFilter = party;
     unitTypeFilter = SHOW_DAMAGED;
-    ovc13_redrawPanelCells();
+    minimap_redrawPanelCells();
     partyFilter = 0xff;
     unitTypeFilter = 0xff;
     manage_drawStatPanel(sheet);
@@ -1097,16 +1097,16 @@ void manage_settlementScreen(unsigned char party)
       sheet->flags5d ^= LEADER_NO_AUTOBUILD;
       if (!(sheet->flags5d & LEADER_NO_AUTOBUILD)) {
         stsprintf(message, "%s will now build homes automatically.",
-                  ovc15_capitalize(name, sheet->nameText));
+                  sprite_capitalize(name, sheet->nameText));
       } else {
         stsprintf(message, "%s will no longer build houses automatically.",
-                  ovc15_capitalize(name, sheet->nameText));
+                  sprite_capitalize(name, sheet->nameText));
       }
       keepMessage = 1;
       redraw = 1;
       break;
     case SETTLE_HELP:
-      ovc50_runTextUi();
+      textui_runTextUi();
       redraw = 1;
       break;
     }
@@ -1115,7 +1115,7 @@ void manage_settlementScreen(unsigned char party)
   if (!Cancelled) {
     GViewMapX = Seed_2000_d1da;
     GViewMapY = Seed_2000_d1d8;
-    ovc13_redrawPanelCells();
+    minimap_redrawPanelCells();
     stop_audio();
   }
 }
@@ -1322,7 +1322,7 @@ void manage_propertyScreen(unsigned char party)
       } else {
         sheet = GLeaderSheets[party];
         blitLabel(stsprintf(text, "Buildings belonging to %s%s", manage_playerTitle(sheet),
-                            ovc45_fitText(number, (char far *)sheet, FONT02, 105, 3)),
+                            land_fitText(number, (char far *)sheet, FONT02, 105, 3)),
                   FONT02, 0xde, 0x50);
       }
       TextBlitY += 12;
@@ -1380,7 +1380,7 @@ void manage_propertyScreen(unsigned char party)
       keyboardInputMode = 1;
     }
     CurSfxType3 = SFX_MURM1;
-    choice = ovc28_choosePagedEntry(items, 5 + STRUCTURE_KINDS, 0, &page);
+    choice = ui_choosePagedEntry(items, 5 + STRUCTURE_KINDS, 0, &page);
     keyboardInputMode = 0;
   } while (choice != 0 && choice != PROPERTY_DONE && choice != MENU_CANCELLED);
 
@@ -1413,7 +1413,7 @@ void manage_highlightStructures(unsigned char party, int16_t structType)
   savedY = GViewMapY;
   GViewMapX = Seed_2000_d1da;
   GViewMapY = Seed_2000_d1d8;
-  ovc13_drawTerrainPanel();
+  minimap_drawTerrainPanel();
   GViewMapX = savedX;
   GViewMapY = savedY;
   Highlight1 = 0xff;
@@ -1430,14 +1430,14 @@ void manage_highlightStructures(unsigned char party, int16_t structType)
     if (party != ALL_LEADERS) {
       /* a sheet starts with the leader's name */
       say(stsprintf(text, "The %s belonging to %s the %s are highlighted in red.",
-                    STRUCTURE_NAME(i), GLeaderSheets[party], ovc22_className(party)));
+                    STRUCTURE_NAME(i), GLeaderSheets[party], party_className(party)));
     } else {
       say(stsprintf(text, "The %s belonging to all leaders are highlighted in red.",
                     STRUCTURE_NAME(i)));
     }
   } else if (party != ALL_LEADERS) {
     say(stsprintf(text, "The damaged structures belonging to %s the %s are highlighted in red.",
-                  GLeaderSheets[party], ovc22_className(party)));
+                  GLeaderSheets[party], party_className(party)));
   } else {
     say("The damaged structures belonging to all leaders are highlighted in red.");
   }
@@ -1520,7 +1520,7 @@ void manage_censusScreen(unsigned char party)
         sheet = GLeaderSheets[party];
         blitLabel(stsprintf(text, "%s population, loyal to %s%s", CLASS_NAMES[sheet->cls],
                             manage_playerTitle(sheet),
-                            ovc45_fitText(name, (char far *)sheet, FONT02, 75, 3)),
+                            land_fitText(name, (char far *)sheet, FONT02, 75, 3)),
                   FONT02, 0xde, 0x50);
       }
       TextBlitY += 12;
@@ -1553,7 +1553,7 @@ void manage_censusScreen(unsigned char party)
       manage_applyUnitFilter(party, choice - (CENSUS_ALL_LEVELS + 1), items[choice - 1]);
     }
     CurSfxType3 = SFX_MURM1;
-    choice = ovc28_choosePagedEntry(items, count, 0, &page);
+    choice = ui_choosePagedEntry(items, count, 0, &page);
     keyboardInputMode = 0;
   } while (choice != 0 && choice != CENSUS_DONE && choice != MENU_CANCELLED);
 
@@ -1582,7 +1582,7 @@ void manage_applyUnitFilter(unsigned char party, int16_t band, char far *bandNam
   savedY = GViewMapY;
   GViewMapX = Seed_2000_d1da;
   GViewMapY = Seed_2000_d1d8;
-  ovc13_drawTerrainPanel();
+  minimap_drawTerrainPanel();
   GViewMapX = savedX;
   GViewMapY = savedY;
   unitTypeFilter = 0xff;
@@ -1590,13 +1590,13 @@ void manage_applyUnitFilter(unsigned char party, int16_t band, char far *bandNam
   if (band == SHOW_DAMAGED) {
     if (party != ALL_LEADERS) {
       say(stsprintf(text, "All units loyal to %s the %s are displayed.", GLeaderSheets[party],
-                    ovc22_className(party)));
+                    party_className(party)));
     } else {
       say("All units are displayed.");
     }
   } else if (party != ALL_LEADERS) {
     say(stsprintf(text, "Only units of %s loyal to %s the %s are displayed.", bandName,
-                  GLeaderSheets[party], ovc22_className(party)));
+                  GLeaderSheets[party], party_className(party)));
   } else {
     say(stsprintf(text, "Only units of %s are displayed.", bandName));
   }

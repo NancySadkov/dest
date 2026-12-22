@@ -23,7 +23,7 @@ typedef struct {
 
 /* Print `text` in Font03, word-wrapped to TEXT_WIDTH, one line under the other until it is
    used up or the screen is full. */
-void ovc50_blitWrappedText(char far *text)
+void textui_blitWrappedText(char far *text)
 {
   uint16_t shown;
 
@@ -45,7 +45,7 @@ void ovc50_blitWrappedText(char far *text)
 
 /* Load text file `page` and print it; the last byte of the file is replaced by the
    terminating NUL. */
-void ovc50_loadTextGfx(unsigned char page)
+void textui_loadTextGfx(unsigned char page)
 {
   char far *text;
   void far *data;
@@ -56,7 +56,7 @@ void ovc50_loadTextGfx(unsigned char page)
   text = data;
   if (len != 0) {
     text[len - 1] = '\0';
-    ovc50_blitWrappedText(text);
+    textui_blitWrappedText(text);
   }
 }
 
@@ -65,7 +65,7 @@ void ovc50_loadTextGfx(unsigned char page)
 
 /* Show text page after page in the talk window; the tab menu picks the next page until
    "Done" (or Escape) is chosen. */
-void ovc50_runTextUi(void)
+void textui_runTextUi(void)
 {
   stats_tabs_t tabs;
   unsigned char choice;
@@ -76,7 +76,7 @@ void ovc50_runTextUi(void)
   page = 0;
   do {
     manage_openTalkWindow();
-    ovc50_loadTextGfx(page);
+    textui_loadTextGfx(page);
     choice = uiInputText(tabs.label, STATS_TABS, 0, 0);
     if (choice == TAB_DONE || !choice) {
       done = 1;

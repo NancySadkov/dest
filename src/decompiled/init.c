@@ -905,7 +905,7 @@ void init_resetGameState(void)
   init_generateMap();
   clearSquareRecords();
   clearEntities();
-  ovc24_markEngagedEntities();
+  battle_markEngagedEntities();
   GViewMapX = 0x48;
   GViewMapY = 0x1E;
   SaveAuto = 1;

@@ -1,4 +1,4 @@
-void __cdecl16far ovc41_specialAttack(agnt_t *agnt,int targetIndex,...)
+void __cdecl16far fight_specialAttack(agnt_t *agnt,int targetIndex,...)
 
 {
   uint *puVar1;
@@ -28,7 +28,7 @@ void __cdecl16far ovc41_specialAttack(agnt_t *agnt,int targetIndex,...)
   
   uVar13 = (undefined1)targetIndex;
   uVar14 = (undefined1)((uint)targetIndex >> 8);
-  uVar5 = ovc41_turnUndeadNotice((agnt_t *)CONCAT13(uVar14,CONCAT12(uVar13,agnt)));
+  uVar5 = fight_turnUndeadNotice((agnt_t *)CONCAT13(uVar14,CONCAT12(uVar13,agnt)));
   if ((((char)uVar5 == '\0') && (-1 < in_stack_00000008)) &&
      (in_stack_00000008 < (int)(uint)AgntCount)) {
     uVar10 = (uint16_t)((ulong)((long)in_stack_00000008 * 0x34) >> 0x10);
@@ -73,7 +73,7 @@ void __cdecl16far ovc41_specialAttack(agnt_t *agnt,int targetIndex,...)
             uVar5 = (uint16_t)((ulong)uStack_8 >> 0x10);
             paVar2 = ((agnt_t *)uStack_8)->gdata;
             if (((((agntG_t *)paVar2)->flags2 & 0x10) == 0) || (agnt->gindex != 0x2)) {
-              cStack_3 = ovc41_textParalyzed((agnt_t *)CONCAT22(targetIndex,agnt),(agnt_t *)uStack_8,uVar11,
+              cStack_3 = fight_textParalyzed((agnt_t *)CONCAT22(targetIndex,agnt),(agnt_t *)uStack_8,uVar11,
                                              (char)uStack_8,(char)((ulong)uStack_8 >> 0x10),
                                              (char)uVar11);
               if ((cStack_3 == '\0') &&
@@ -94,7 +94,7 @@ void __cdecl16far ovc41_specialAttack(agnt_t *agnt,int targetIndex,...)
                 ovr_uiNotify(pcVar7,uVar10,(char)uVar10);
                 uVar9 = ovr_audio_panFromX(agnt,uVar13);
                 ovr_play_sfxU(0x55,0,uVar9,0,(char)uVar9);
-                ovc41_settleAgentCombat
+                fight_settleAgentCombat
                           ((agnt_t *)CONCAT13(uVar14,CONCAT12(uVar13,agnt)),(agnt_t *)uStack_8,(char)uStack_8)
                 ;
                 cStack_3 = '\x01';
@@ -243,7 +243,7 @@ void __cdecl16far ovc41_specialAttack(agnt_t *agnt,int targetIndex,...)
       }
     }
     else {
-      ovc41_textOnlyPlaceSingle((agnt_t *)CONCAT13(uVar14,CONCAT12(uVar13,agnt)),in_stack_00000008);
+      fight_textOnlyPlaceSingle((agnt_t *)CONCAT13(uVar14,CONCAT12(uVar13,agnt)),in_stack_00000008);
     }
   }
   return;

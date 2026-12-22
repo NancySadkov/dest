@@ -1,9 +1,9 @@
-/* ovc18_usesAlignUp4 - recovered from STRONG.EXE.
+/* leader_usesAlignUp4 - recovered from STRONG.EXE.
    leaderIdx walks GLeaders (char_sheet_t at index<<2), bestDist is the min-tracked
    distance (tested against 0x1e), inArena is the ovr_draw_textArena() result that
    guards the body.  uVar2..uVar5 are absolute-difference intermediates; uVar5 is
    reused for three roles, so they keep their decompiler names. */
-uint __cdecl16far ovc18_usesAlignUp4(void)
+uint __cdecl16far leader_usesAlignUp4(void)
 
 {
   bool inArena;

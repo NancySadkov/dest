@@ -1,10 +1,10 @@
-/* ovc25_spyReportNotice - per-leader neighbour census: counts entities on
+/* intel_spyReportNotice - per-leader neighbour census: counts entities on
    the tile and within 10 half-cells, records the nearest enemy,
    then the nearest other leader, and finally emits the notice or spawns a
    unit near the leader.  Locals named from those assignments (leaderIdx,
    idx, enemyDist/enemyIdx, leaderX, otherIdx/otherDist, enemyDist2,
    classIdx/classValue, spawnX/spawnY, otherLeaderIdx). */
-void __cdecl16far ovc25_spyReportNotice(void)
+void __cdecl16far intel_spyReportNotice(void)
 
 {
   int *piVar1;
@@ -111,7 +111,7 @@ void __cdecl16far ovc25_spyReportNotice(void)
   for (leaderIdx = 0; (int)leaderIdx < (int)(uint)GLeaderCount; leaderIdx = leaderIdx + 1) {
     if ((*(char *)((int)*(uint32_t *)(leaderIdx << 2) + 0x40) != '\0') &&
        (((char_sheet_t *)((leaderIdx << 2)))->active != '\0')) {
-      ovc25_intelAttackingNotice((byte)leaderIdx);
+      intel_intelAttackingNotice((byte)leaderIdx);
       if (((char_sheet_t *)((leaderIdx << 2)))->nearestEnemy == -1) {
         enemyDist2 = 0xffff;
       }
@@ -130,7 +130,7 @@ void __cdecl16far ovc25_spyReportNotice(void)
         if ((*(char *)((int)*(uint32_t *)(leaderIdx << 2) + 0x49) == -1) ||
            ((((char_sheet_t *)((leaderIdx << 2)))->flags5d & 1) == 0)) {
           if (((char_sheet_t *)((leaderIdx << 2)))->unitsOnTile < 10) {
-            ovc25_usesAlignUp43((byte)leaderIdx,10,
+            intel_usesAlignUp43((byte)leaderIdx,10,
                                 ((char_sheet_t *)((leaderIdx << 2)))->x,
                                 ((char_sheet_t *)((leaderIdx << 2)))->y,'\0');
             ((char_sheet_t *)((leaderIdx << 2)))->reportState = 0;
@@ -138,7 +138,7 @@ void __cdecl16far ovc25_spyReportNotice(void)
           else {
             ((char_sheet_t *)((leaderIdx << 2)))->reportState = 0;
             classIdx = ((char_sheet_t *)((leaderIdx << 2)))->classStr;
-            classValue = ovc25_compute1(classIdx);
+            classValue = intel_compute1(classIdx);
             if ((int)(uint)PlayerCount < classValue) {
               uVar4 = ovr_randBelow(0x28);
               spawnX = ((char_sheet_t *)((leaderIdx << 2)))->x + -0x14 +
@@ -158,15 +158,15 @@ void __cdecl16far ovc25_spyReportNotice(void)
               if (0x3a < (int)spawnY) {
                 spawnY = 0x3a;
               }
-              ovc25_usesAlignUp44((char)leaderIdx,1,spawnX,spawnY);
+              intel_usesAlignUp44((char)leaderIdx,1,spawnX,spawnY);
             }
           }
         }
         else {
-          ovc25_usesEntityCount((byte)leaderIdx);
+          intel_usesEntityCount((byte)leaderIdx);
           otherLeaderIdx = *(byte *)((int)*(uint32_t *)(leaderIdx << 2) + 0x49);
           if (0xe < ((char_sheet_t *)((leaderIdx << 2)))->unitsOnTile) {
-            ovc25_usesAlignUp42((byte)leaderIdx,10,
+            intel_usesAlignUp42((byte)leaderIdx,10,
                                 ((char_sheet_t *)(((uint)otherLeaderIdx << 2)))->x,
                                 ((char_sheet_t *)(((uint)otherLeaderIdx << 2)))->y,
                                 ((char_sheet_t *)((leaderIdx << 2)))->x,
@@ -184,26 +184,26 @@ void __cdecl16far ovc25_spyReportNotice(void)
               ovr_uiNotify(msg,uVar4);
             }
           }
-          ovc25_usesAlignUp43((byte)leaderIdx,0xf,
+          intel_usesAlignUp43((byte)leaderIdx,0xf,
                               ((char_sheet_t *)((leaderIdx << 2)))->x,
                               ((char_sheet_t *)((leaderIdx << 2)))->y,'\0');
           ((char_sheet_t *)((leaderIdx << 2)))->reportState = 2;
         }
       }
       else {
-        ovc25_usesEntityCount((byte)leaderIdx);
+        intel_usesEntityCount((byte)leaderIdx);
         if (9 < ((char_sheet_t *)((leaderIdx << 2)))->unitsOnTile) {
           uVar8 = (uint16_t)((ulong)Entities >> 0x10);
-          ovc25_usesAlignUp43((byte)leaderIdx,5,*(uint16_t *)((int)Entities + enemyIdx * 0x37),
+          intel_usesAlignUp43((byte)leaderIdx,5,*(uint16_t *)((int)Entities + enemyIdx * 0x37),
                               ((entity_t *)Entities)[enemyIdx].base.y,'\x01');
         }
-        ovc25_usesAlignUp43((byte)leaderIdx,10,
+        intel_usesAlignUp43((byte)leaderIdx,10,
                             ((char_sheet_t *)((leaderIdx << 2)))->x,
                             ((char_sheet_t *)((leaderIdx << 2)))->y,'\0');
         ((char_sheet_t *)((leaderIdx << 2)))->reportState = 1;
       }
     }
   }
-  ovc25_clearEntityFlags();
+  intel_clearEntityFlags();
   return;
 }

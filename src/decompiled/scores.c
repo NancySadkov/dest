@@ -30,7 +30,7 @@
 /* 68ac:0000 */
 
 /* Read the table from high.txt, or clear it when the file cannot be opened. */
-void ovc38_loadHighScores(char far * far *scores)
+void scores_loadHighScores(char far * far *scores)
 {
   char path[80];
   int16_t fd;
@@ -53,7 +53,7 @@ void ovc38_loadHighScores(char far * far *scores)
 /* 68ac:008a */
 
 /* Write the non-empty entries of the table to high.txt. */
-void ovc38_saveHighScores(char far * far *scores)
+void scores_saveHighScores(char far * far *scores)
 {
   char path[80];
   int16_t fd;
@@ -74,7 +74,7 @@ void ovc38_saveHighScores(char far * far *scores)
 /* 68ac:00fd */
 
 /* Free every entry and then the table itself. */
-void ovc38_freeScoreTable(char far * far *scores)
+void scores_freeScoreTable(char far * far *scores)
 {
   int16_t i;
 
@@ -90,7 +90,7 @@ void ovc38_freeScoreTable(char far * far *scores)
 /* 68ac:0148 */
 
 /* Show the high-score table until "Done" is chosen. */
-void ovc38_showAchievements(void)
+void scores_showAchievements(void)
 {
   char far *p;
   char far * far *scores;
@@ -100,7 +100,7 @@ void ovc38_showAchievements(void)
   int16_t n;
 
   scores = stshAlloc(SCORE_SLOTS * sizeof(char far *));
-  ovc38_loadHighScores(scores);
+  scores_loadHighScores(scores);
   saveui_blitPanel();
   TextBlitX = SCORE_LEFT;
   TextBlitY = 0xb;
@@ -132,7 +132,7 @@ void ovc38_showAchievements(void)
   _fmemset(items, 0, sizeof(items));
   items[MENU_DONE] = "Done";
   uiMenu(0, items, MENU_DONE + 1);
-  ovc38_freeScoreTable(scores);
+  scores_freeScoreTable(scores);
   saveui_blitPanel();
 }
 
@@ -142,7 +142,7 @@ void ovc38_showAchievements(void)
 /* 1 when table entry `other` ranks strictly above the current game, whose line is `entry`:
    a higher rank character, or the same rank and more strongholds destroyed than
    strongholdsDestroyed.  An empty slot never does. */
-unsigned char ovc38_scoreBeaten(char far *entry, char far *other)
+unsigned char scores_scoreBeaten(char far *entry, char far *other)
 {
   unsigned char entryRank;
   unsigned char otherRank;
@@ -183,7 +183,7 @@ unsigned char ovc38_scoreBeaten(char far *entry, char far *other)
 /* 68ac:03fc */
 
 /* Enter the first surviving leader into the high-score table (once per game). */
-void ovc38_storeScoreEntry(void)
+void scores_storeScoreEntry(void)
 {
   unsigned char leader;
   char far * far *scores;
@@ -198,7 +198,7 @@ void ovc38_storeScoreEntry(void)
     return;
   }
   scores = stshAlloc(SCORE_SLOTS * sizeof(char far *));
-  ovc38_loadHighScores(scores);
+  scores_loadHighScores(scores);
   if (scores[SCORE_SLOTS - 1] != 0) {
     stshFree(scores[SCORE_SLOTS - 1]);
   }
@@ -206,14 +206,14 @@ void ovc38_storeScoreEntry(void)
           manage_playerTitle(GLeaderSheets[leader]), GLeaderSheets[leader]->nameText,
           strongholdsDestroyed);
   for (slot = SCORE_SLOTS - 1; slot > 0; slot--) {
-    if (ovc38_scoreBeaten(line, scores[slot - 1])) {
+    if (scores_scoreBeaten(line, scores[slot - 1])) {
       break;
     }
     scores[slot] = scores[slot - 1];
   }
   scores[slot] = stshAlloc(strlen(line) + 1);
   strcpy(scores[slot], line);
-  ovc38_saveHighScores(scores);
-  ovc38_freeScoreTable(scores);
+  scores_saveHighScores(scores);
+  scores_freeScoreTable(scores);
   GHighScoreSaved = 1;
 }

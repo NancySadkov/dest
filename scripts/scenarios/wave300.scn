@@ -14,7 +14,7 @@ ticks 20
 key 6                    # Sound: Off
 keyread
 until GGameState == 8 4000
-call ovc49_stepAgents 1 2000
+call agentai_stepAgents 1 2000
 key esc                  # cancel the demo: main menu
 keyread
 ticks 200
@@ -64,7 +64,7 @@ sample begin
 key enter                # next leader
 call draw_waitForInput 1 600
 sample leader
-count ovc24_checkStrongholds ovc40_showBackdropScreen ovc38_storeScoreEntry season_checkEndGame ovc30_nextWave inputUpdate land_info
+count battle_checkStrongholds palette_showBackdropScreen scores_storeScoreEntry season_checkEndGame waves_nextWave inputUpdate land_info
 key up
 call draw_waitForInput 1 600
 sample at4_19
@@ -79,7 +79,7 @@ key enter                # Demolish
 keyread
 call draw_waitForInput 1 900
 sample k1_taken
-step 400 stop:ovc40_showBackdropScreen
+step 400 stop:palette_showBackdropScreen
 sample k1_fall
 call audio_scheduleAmbient 1 2000
 step 4 audio_scheduleAmbient
@@ -121,7 +121,7 @@ key enter                # Demolish
 keyread
 call draw_waitForInput 1 900
 sample k2_taken
-step 400 stop:ovc40_showBackdropScreen
+step 400 stop:palette_showBackdropScreen
 sample k2_fall
 call audio_scheduleAmbient 1 2000
 step 4 audio_scheduleAmbient
@@ -171,7 +171,7 @@ key enter                # Demolish
 keyread
 call draw_waitForInput 1 900
 sample k3_taken
-step 400 stop:ovc40_showBackdropScreen
+step 400 stop:palette_showBackdropScreen
 sample k3_fall
 call audio_scheduleAmbient 1 2000
 step 4 audio_scheduleAmbient

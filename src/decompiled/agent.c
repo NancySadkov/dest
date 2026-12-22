@@ -71,14 +71,14 @@ int16_t agnt_clampX(register int16_t x)
 
 /* 3b1d:0079 */
 
-/* 1 when the agent is off the field (or still above it); otherwise whether ovc49_isSpotTaken
+/* 1 when the agent is off the field (or still above it); otherwise whether agentai_isSpotTaken
    finds it a cell. */
 char agnt_spotUnavailable(agnt_t far *agnt)
 {
   if ((agnt->y > 20 && agnt->moveState != 1) || agnt->x > 0xD2 || agnt->x < 0) {
     return 1;
   }
-  return ovc49_isSpotTaken(agnt);
+  return agentai_isSpotTaken(agnt);
 }
 
 
@@ -290,8 +290,8 @@ char agnt_directionTo(agnt_t far *agnt, int16_t far *xDir, int16_t far *yDir, ui
       dist = abs(Agnts[i].x - agnt->x) + abs(Agnts[i].y - agnt->y);
       if (*distance > dist) {
         *distance = dist;
-        *xDir = ovc07_signum(Agnts[i].x - agnt->x);
-        *yDir = ovc07_signum(Agnts[i].y - agnt->y);
+        *xDir = shapes_signum(Agnts[i].x - agnt->x);
+        *yDir = shapes_signum(Agnts[i].y - agnt->y);
       }
     }
   }
@@ -515,7 +515,7 @@ void agnt_setAnimation(agnt_t far *agnt, anm_t far *anim, unsigned char far *fra
   dx = target->screenX - agnt->missileX;
   dy = target->screenY - agnt->missileY - (targetAnim->y >> 1);
   if (abs(dx) < 4 && abs(dy) < 4) {
-    ovc41_resolveSpecialAttack(agnt, agnt->target);
+    fight_resolveSpecialAttack(agnt, agnt->target);
     animBranchCode = 3;
     agnt_resetRecord(agnt);
     return;
@@ -551,7 +551,7 @@ void agnt_setAnimation(agnt_t far *agnt, anm_t far *anim, unsigned char far *fra
   dx = target->screenX - agnt->missileX;
   dy = target->screenY - agnt->missileY - (targetAnim->y >> 1);
   if (abs(dx) < 4 && abs(dy) < 4) {
-    ovc41_resolveSpecialAttack(agnt, agnt->target);
+    fight_resolveSpecialAttack(agnt, agnt->target);
     animBranchCode = 5;
     agnt_resetRecord(agnt);
   } else if ((int16_t)agnt->missileX < -14 || (int16_t)agnt->missileX > 0xE0) {
@@ -807,12 +807,12 @@ void agnt_freeAudioCuts(void)
   SAVED_CUT_BOTTOM = stshRleCut(MK_FP(BlitRects[0].seg, 0), 12, 78, 222, 150);
   GGameState = 0x29;
   if (AgntFlag2) {
-    ovc15_refreshAgentGrid();
+    sprite_refreshAgentGrid();
   }
   AgntFlag2 = 0;
   GSavedBlitSeg = BlitRects[0].seg;
   GGameState = 0x2A;
-  ovc49_stepAgents();
+  agentai_stepAgents();
   if (agnt_isAnimating()) {
     AnimActive = 1;
   }
@@ -848,7 +848,7 @@ void agnt_drawCursorFrame(void)
   if (!agnt_isAnimating()) {
     AnimActive = 0;
   }
-  ovc49_stepAgents();
+  agentai_stepAgents();
   BattleDelay = 0;
   agnt_blitCrossFrame();
   miceBlitRect(view);

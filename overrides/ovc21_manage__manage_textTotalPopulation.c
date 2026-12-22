@@ -191,7 +191,7 @@ char * __cdecl16far manage_textTotalPopulation(byte charIndex,short arg6,char_sh
                       (uint8_t *)
                       CONCAT22(Font02.ofs,(uint8_t *)auStack_11a[iVar9 * 2 + uVar6 * 8 + 1]));
       }
-      ovc27_textCharmed();
+      spells_textCharmed();
       ovr_stsprintf(acStack_13e,(char *)CONCAT13(0x4c,CONCAT12(0xd1,unaff_SS)));
       iVar10 = ovr_font_textWidth(acStack_13e);
       TextBlitX = 0x89 - iVar10;

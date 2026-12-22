@@ -9,7 +9,7 @@ Two fixes over the first passes:
     `far(`/`near(`/`sizeof(` no longer inflate the C side.
 
 A large mismatch means the exported body does not belong to that address range (the Ghidra
-structuring defect that hit ovc18_spawnClassAgent and ovc18_textTypeLen), or that the body is a stub.
+structuring defect that hit leader_spawnClassAgent and leader_textTypeLen), or that the body is a stub.
 
 Usage: python scripts/screen_calls.py [min_mismatch] [max_rows]
 """

@@ -1,4 +1,4 @@
-ovc45_buildPlacementMessage
+land_buildPlacementMessage
           (uint x,uint16_t y,int entityIndex,uint16_t reserved,char flag)
 
 {
@@ -323,14 +323,14 @@ ovc45_buildPlacementMessage
     }
     iVar10 = 0;
     cStack_e = '\0';
-    bVar3 = ovc45_textArena2(bStack_12);
+    bVar3 = land_textArena2(bStack_12);
     uVar28 = (undefined1)y;
     if (bVar3) {
       strcat((char *)CONCAT13(uVar24,CONCAT12(uVar23,&msg))," You can only place a single arena.");
       cStack_e = '\x01';
     }
     else {
-      uVar9 = ovc45_compute1(bStack_12,x,y);
+      uVar9 = land_compute1(bStack_12,x,y);
       if ((uVar9 & 0xff) == 0) {
         strcat((char *)CONCAT13(uVar24,CONCAT12(uVar23,&msg))," Bridges must be near water\'s edge."
               );
@@ -340,12 +340,12 @@ ovc45_buildPlacementMessage
         bVar3 = ovr_bldng_textArena(bStack_12,bStack_11);
         if (bVar3) {
           if ((*(char *)((uint)bStack_12 * 0x27 + 0x11b) == '\x04') &&
-             ((((uVar9 = ovc45_compute4(x - bStack_13,y,uVar28), (uVar9 & 0xff) == 0 ||
-                (uVar9 = ovc45_compute4((x - bStack_13) + 1,y,uVar28),
+             ((((uVar9 = land_compute4(x - bStack_13,y,uVar28), (uVar9 & 0xff) == 0 ||
+                (uVar9 = land_compute4((x - bStack_13) + 1,y,uVar28),
                 (uVar9 & 0xff) == 0)) ||
-               (uVar9 = ovc45_compute4((x - bStack_13) + 2,y,uVar28),
+               (uVar9 = land_compute4((x - bStack_13) + 2,y,uVar28),
                (uVar9 & 0xff) == 0)) ||
-              (uVar9 = ovc45_compute4((x - bStack_13) + 3,y,uVar28), (uVar9 & 0xff) == 0
+              (uVar9 = land_compute4((x - bStack_13) + 3,y,uVar28), (uVar9 & 0xff) == 0
               )))) {
             uVar16 = 0x195d;
             pcVar11 = ovr_stsprintf((char *)&reqMsg);
@@ -356,9 +356,9 @@ ovc45_buildPlacementMessage
           }
           else if (((*(char *)((uint)bStack_12 * 0x27 + 0x11b) == '\x02') &&
                    ((bStack_13 == 3 ||
-                    (uVar9 = ovc45_compute4(x + 1,y,uVar28), (char)uVar9 == '\0')))) &&
+                    (uVar9 = land_compute4(x + 1,y,uVar28), (char)uVar9 == '\0')))) &&
                   ((bStack_13 == 0 ||
-                   (uVar9 = ovc45_compute4(x - 1,y,uVar28), (char)uVar9 == '\0')))) {
+                   (uVar9 = land_compute4(x - 1,y,uVar28), (char)uVar9 == '\0')))) {
             uVar16 = 0x195d;
             pcVar11 = ovr_stsprintf((char *)&reqMsg);
             strcat((char *)CONCAT13(uVar24,CONCAT12(uVar23,&msg)),
@@ -368,7 +368,7 @@ ovc45_buildPlacementMessage
           }
           else {
             uVar26 = 0x19;
-            uVar9 = ovc45_usesGMapFlags5(*(char *)((uint)bStack_12 * 0x27 + 0x11e),x,y);
+            uVar9 = land_usesGMapFlags5(*(char *)((uint)bStack_12 * 0x27 + 0x11e),x,y);
             if ((char)uVar9 == '\0') {
               if (((*(char *)((uint)bStack_12 * 0x27 + 0x11a) == '\x02') ||
                   (*(char *)((uint)bStack_12 * 0x27 + 0x11e) == '\x01')) ||
@@ -389,7 +389,7 @@ ovc45_buildPlacementMessage
                                                 (char)*(uint16_t *)
                                                        ((uint)bStack_12 * 0x27 + 0x125));
                   uVar16 = 0x217a;
-                  iVar18 = ovc45_compute9((char *)&text,
+                  iVar18 = land_compute9((char *)&text,
                                           (char *)CONCAT22(*(uint16_t *)((uint)bStack_11 * 4),
                                                            unaff_SS),
                                           (char *)CONCAT22(Font03.ofs,
@@ -426,13 +426,13 @@ ovc45_buildPlacementMessage
         else {
           uVar26 = 0x19;
           if (*(char *)((uint)bStack_12 * 0x27 + 0x133) == '\x12') {
-            uVar9 = ovc45_compute5();
+            uVar9 = land_compute5();
             if ((char)uVar9 == '\0') {
               strcat((char *)CONCAT13(uVar24,CONCAT12(uVar23,&msg)),
                      " No more outposts are available.");
             }
             else {
-              ovc45_compute5();
+              land_compute5();
               uVar16 = 0x2410;
               pcVar11 = ovr_stsprintf((char *)&reqMsg);
               strcat((char *)CONCAT13(uVar24,CONCAT12(uVar23,&msg)),
@@ -575,9 +575,9 @@ code_r0x00072658:
     ovr_stgFreeTmp(uStack_c);
     break;
   case 2:
-    uVar9 = ovc45_cellBelowBlocked(uVar9 - 1,unaff_DI);
+    uVar9 = land_cellBelowBlocked(uVar9 - 1,unaff_DI);
     if (((uVar9 & 0xff) == 0) &&
-       (uVar9 = ovc45_cellBelowBlocked(iVar18 + 2,y), (uVar9 & 0xff) == 0)) {
+       (uVar9 = land_cellBelowBlocked(iVar18 + 2,y), (uVar9 & 0xff) == 0)) {
       uVar9 = 0;
     }
     else {

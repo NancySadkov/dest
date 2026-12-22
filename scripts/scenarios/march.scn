@@ -17,7 +17,7 @@ sample setup
 key 6                    # Sound: Off
 keyread
 until GGameState == 8 4000
-call ovc49_stepAgents 1 2000
+call agentai_stepAgents 1 2000
 key esc                  # cancel the demo: main menu
 keyread
 ticks 200
@@ -80,7 +80,7 @@ tickjump 6
 key 1
 call draw_waitForInput 1 600
 sample begin
-count ovc25_runLeaderAi   # the leaders' AI, every 10th turn
+count intel_runLeaderAi   # the leaders' AI, every 10th turn
 pokefar GLeaderSheets[3] 0x5d 5   # the skeleton leader (25 units at its stronghold (4,49)): warned
 sample poked
 key space

@@ -1,4 +1,4 @@
-    ovc43_usesFmFreeAudio
+    fli_usesFmFreeAudio
               ((uint32_t)CONCAT22(unaff_SS,&remainingLo),(char_sheet_t *)sheetOfs,sheetSeg);
   }
   return;
@@ -8,7 +8,7 @@
 
 /* 6fbe:01a9 */
 char __cdecl16far
-ovc43_playFliFrames(uint16_t handle,uint16_t paletteOfs,uint16_t paletteSeg,byte delayTicks)
+fli_playFliFrames(uint16_t handle,uint16_t paletteOfs,uint16_t paletteSeg,byte delayTicks)
 
 {
   far_t handle_00;

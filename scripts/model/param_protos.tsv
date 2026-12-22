@@ -1,6 +1,6 @@
 # Prototypes whose parameter names are proven by the body.
 #
-# ovc45_buildPlacementMessage (77eb:0d61):
+# land_buildPlacementMessage (77eb:0d61):
 #   x            used as x-1, x+1 and alignUp4(x)
 #   y            used as `&stack0xfffe + y` and cellBelowBlocked(..., y)
 #   entityIndex  used as `Entities + entityIndex * 0x37 + 0x1a`
@@ -10,14 +10,14 @@
 # malloc (1000:1838):
 #   size         the requested byte count: `size + 0x13` is compared with a block
 #                length before the block is split
-77eb:0d61	uint __cdecl16far ovc45_buildPlacementMessage(uint x,uint16_t y,int entityIndex,undefined2 reserved,char flag)
+77eb:0d61	uint __cdecl16far land_buildPlacementMessage(uint x,uint16_t y,int entityIndex,undefined2 reserved,char flag)
 1000:1838	undefined2 __cdecl16far malloc(uint size)
 
-# ovc15_textError (4207:26bc):
+# sprite_textError (4207:26bc):
 #   partyIndex  read as (byte)partyIndex, compared with 0 and 0xff, and used as
 #               (uint)(byte)partyIndex << 2 to index a 4-byte table
 #   agnt        an agnt_t far pointer, returned unchanged on the error path
-4207:26bc	agnt_t * __cdecl16far ovc15_textError(undefined4 partyIndex,agnt_t *agnt)
+4207:26bc	agnt_t * __cdecl16far sprite_textError(undefined4 partyIndex,agnt_t *agnt)
 
 # SUB_5b66_1d94 (5b66:1d94): grid coordinates and a direction flag.
 #   param_1/param_2 index FillGrid as row*0xa1 + column,
@@ -36,7 +36,7 @@
 
 # --- font text-blitting family (302d) -------------------------------------------------
 # Proven from the callees' frames and from every call site (see
-# overrides/ovc03_font__*.c for the bodies and tmp/asm_*.txt for the disassembly):
+# overrides/font_font__*.c for the bodies and tmp/asm_*.txt for the disassembly):
 #
 #   blitLetter  (302d:028c)  ch @6, widths far @8 (ofs),@a (seg), color @c
 #                            CALL sites: 302d:05e1/0989 style -

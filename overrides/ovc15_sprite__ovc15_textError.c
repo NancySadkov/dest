@@ -1,4 +1,4 @@
-agnt_t * __cdecl16far ovc15_textError(uint32_t partyIndex,agnt_t *agnt)
+agnt_t * __cdecl16far sprite_textError(uint32_t partyIndex,agnt_t *agnt)
 
 {
   undefined1 stk_02c2;   /* stack slot 02c2 */
@@ -511,7 +511,7 @@ L_manage_4d05_2d79_2EE8:
                               CONCAT13(uVar10,CONCAT12((char)Font02.ofs,
                                                        auStackY_11a[iVar39 * 2 + uVar16 * 8 + 1])));
               }
-              ovc27_textCharmed();
+              spells_textCharmed();
               ovr_stsprintf(acStackY_13e);
               iVar20 = ovr_font_textWidth(acStackY_13e);
               TextBlitX = 0x89 - iVar20;

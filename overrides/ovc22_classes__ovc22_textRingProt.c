@@ -1,4 +1,4 @@
-far_t * __cdecl16far ovc22_textRingProt(byte partyIndex,...)
+far_t * __cdecl16far party_textRingProt(byte partyIndex,...)
 
 {
   undefined1 stk_0035;   /* stack slot 0035 */
@@ -488,7 +488,7 @@ far_t * __cdecl16far ovc22_textRingProt(byte partyIndex,...)
                 ovr_blitLabel((char *)auStackY_11a
                                       [(int)puVar49 * 2 + (uint)*(byte *)((int)uVar11 + 0x2f) * 8]);
                 while( true ) {
-                  ovc27_textCharmed();
+                  spells_textCharmed();
                   ovr_stsprintf(acStackY_13e);
                   iVar30 = ovr_font_textWidth(acStackY_13e);
                   TextBlitX = 0x89 - iVar30;
@@ -627,7 +627,7 @@ L_OVC22_5087_0234_323C:
               return pfVar20;
             case (far_t far *)0x9:
               do {
-                ovc22_textRingProt((byte)pfVar20);
+                party_textRingProt((byte)pfVar20);
                 do {
                   uStack_16 =(uint16_t)( (far_t far *)((int)uStack_16 + 1));
                   if ((int)(uint)GLeaderCount <= (int)uStack_16) {
@@ -684,7 +684,7 @@ L_OVC22_5087_4975_4ABE:
                     if ((*(byte *)((int)uVar11 + 0x5d) & 4) != 0) {
                       uStack_6 = (far_t far *)((ulong)uStack_6 | 0x2000000);
                     }
-                    uVar23 = ovc22_searchCellsAround
+                    uVar23 = party_searchCellsAround
                                        ((uint *)CONCAT13((char)((uint)&scratch >> 8),
                                                          CONCAT12((char)&scratch,unaff_SS)),
                                         (uint *)CONCAT13((char)(((uint)partyIndex << 2) >> 8),
@@ -695,7 +695,7 @@ L_OVC22_5087_4975_4ABE:
                       if (pfVar20 != (far_t far *)((int)(uint32_t *)&_DATA + 1U)) {
                         return pfVar20;
                       }
-                      uStack_e =(uint16_t)( (uint *)ovc22_usesRandBelow(partyIndex,(uint16_t)puStack_a,scratch)
+                      uStack_e =(uint16_t)( (uint *)party_usesRandBelow(partyIndex,(uint16_t)puStack_a,scratch)
                       );
                       if (uStack_e == (uint *)0x0) {
                         puStack_a = (uint *)((char_sheet_t *)(((uint)partyIndex << 2)))->x;
@@ -857,7 +857,7 @@ L_OVC22_5087_4975_4ABE:
                             if ((((char_sheet_t *)(((int)puStack_a << 2)))->spyReports != '\0'
                                 ) && (((char_sheet_t *)(((int)puStack_a << 2)))->active !=
                                       '\0')) {
-                              ovc25_intelAttackingNotice((byte)puStack_a);
+                              intel_intelAttackingNotice((byte)puStack_a);
                               if (((char_sheet_t *)(((int)puStack_a << 2)))->nearestEnemy == -1)
                               {
                                 uStack_14 =(uint16_t)( (far_t far *)0xffff);
@@ -880,7 +880,7 @@ L_OVC22_5087_4975_4ABE:
                                      -1) || ((((char_sheet_t *)(((int)puStack_a << 2)))->flags5d & 1) == 0)) {
                                   if (((char_sheet_t *)(((int)puStack_a << 2)))->unitsOnTile <
                                       10) {
-                                    ovc25_usesAlignUp43((byte)puStack_a,10,
+                                    intel_usesAlignUp43((byte)puStack_a,10,
                                                         ((char_sheet_t *)(((int)puStack_a << 2)))->x,((char_sheet_t *)(((int)puStack_a << 2)))->y,'\0');
                                     ((char_sheet_t *)(((int)puStack_a << 2)))->reportState = 0;
                                   }
@@ -888,7 +888,7 @@ L_OVC22_5087_4975_4ABE:
                                     ((char_sheet_t *)(((int)puStack_a << 2)))->reportState = 0;
                                     bVar17 = ((char_sheet_t *)(((int)puStack_a << 2)))->classStr;
                                     uStack_18 = CONCAT11(bVar17,(undefined1)uStack_18);
-                                    iVar30 = ovc25_compute1(bVar17);
+                                    iVar30 = intel_compute1(bVar17);
                                     uStack_6 = (far_t far *)CONCAT22(iVar30,(far_t far *)uStack_6);
                                     if ((int)(uint)PlayerCount < iVar30) {
                                       uVar31 = ovr_randBelow(0x28);
@@ -913,11 +913,11 @@ L_OVC22_5087_4975_4ABE:
                                   }
                                 }
                                 else {
-                                  ovc25_usesEntityCount((byte)puStack_a);
+                                  intel_usesEntityCount((byte)puStack_a);
                                   bVar17 = ((char_sheet_t *)(((int)puStack_a << 2)))->nearestEnemyLeader;
                                   uStack_16 =(uint16_t)( (far_t far *)CONCAT11(bVar17,(undefined1)uStack_16));
                                   if (0xe < ((char_sheet_t *)(((int)puStack_a << 2)))->unitsOnTile) {
-                                    ovc25_usesAlignUp42((byte)puStack_a,10,
+                                    intel_usesAlignUp42((byte)puStack_a,10,
                                                         ((char_sheet_t *)(((uint)bVar17 << 2)))->x,((char_sheet_t *)(((uint)bVar17 << 2)))->y,
                                                         ((char_sheet_t *)(((int)puStack_a << 2)))->x,((char_sheet_t *)(((int)puStack_a << 2)))->y);
                                     if (((char_sheet_t *)(((int)puStack_a << 2)))->reportState
@@ -931,7 +931,7 @@ L_OVC22_5087_4975_4ABE:
                                       ovr_uiNotify(pcVar21);
                                     }
                                   }
-                                  ovc25_usesAlignUp43((byte)puStack_a,0xf,
+                                  intel_usesAlignUp43((byte)puStack_a,0xf,
                                                       ((char_sheet_t *)(((int)puStack_a << 2)))->x,((char_sheet_t *)(((int)puStack_a << 2)))->y,
                                                       '\0');
                                   ((char_sheet_t *)(((int)puStack_a << 2)))->reportState
@@ -939,16 +939,16 @@ L_OVC22_5087_4975_4ABE:
                                 }
                               }
                               else {
-                                ovc25_usesEntityCount((byte)puStack_a);
+                                intel_usesEntityCount((byte)puStack_a);
                                 if (9 < ((char_sheet_t *)(((int)puStack_a << 2)))->unitsOnTile)
                                 {
                                   uVar53 = (uint16_t)((ulong)Entities >> 0x10);
-                                  ovc25_usesAlignUp43((byte)puStack_a,5,
+                                  intel_usesAlignUp43((byte)puStack_a,5,
                                                       (((entity_t *)Entities + (int)unaff_DI)->base
                                                       ).x,((entity_t *)Entities)[(int)unaff_DI].
                                                           base.y,'\x01');
                                 }
-                                ovc25_usesAlignUp43((byte)puStack_a,10,
+                                intel_usesAlignUp43((byte)puStack_a,10,
                                                     ((char_sheet_t *)(((int)puStack_a << 2)))->x,((char_sheet_t *)(((int)puStack_a << 2)))->y,
                                                     '\0');
                                 ((char_sheet_t *)(((int)puStack_a << 2)))->reportState =
@@ -956,7 +956,7 @@ L_OVC22_5087_4975_4ABE:
                               }
                             }
                           }
-                          ovc25_clearEntityFlags();
+                          intel_clearEntityFlags();
                           return pfVar20;
                         }
                       } while (((char_sheet_t *)(((int)puStack_a * 4)))->active == '\0');
@@ -1069,7 +1069,7 @@ L_OVC22_5087_0234_32B8:
               *(uint16_t *)(GRecordCount * 0x12 + 2) = (uint16_t)bStack0006;
               *(uint16_t *)(GRecordCount * 0x12 + 4) = CONCAT11(uStack0009,bStack0008);
               *(byte *)(GRecordCount * 0x12 + 9) = in_stack_0000000e;
-              iVar30 = ovc23_isLargeBuilding((int)bStack0006,CONCAT11(uStack0009,bStack0008));
+              iVar30 = bldrec_isLargeBuilding((int)bStack0006,CONCAT11(uStack0009,bStack0008));
               uVar54 = (uint16_t)((ulong)GUnitGrid >> 0x10);
               uVar53 = (uint16_t)((ulong)GUnits >> 0x10);
               if ((char)iVar30 == '\0') {
@@ -1099,7 +1099,7 @@ L_OVC22_5087_0234_32B8:
               }
               *(uint16_t *)(GRecordCount * 0x12 + 0xf) = GameTick;
               *(uint16_t *)(GRecordCount * 0x12) = 0;
-              uVar53 = ovc23_usesGRecordCount3
+              uVar53 = bldrec_usesGRecordCount3
                                  (*(byte *)((uint)partyIndex * 0x27 + 0x120),in_stack_0000000e,
                                   GRecordCount);
               *(undefined1 *)(GRecordCount * 0x12 + 0xc) = (char)uVar53;
@@ -1107,7 +1107,7 @@ L_OVC22_5087_0234_32B8:
                 *(undefined1 *)(GRecordCount * 0x12 + 0xc) = 1;
               }
               if (partyIndex == 0) {
-                iVar30 = ovc23_isLargeBuilding((int)bStack0006,CONCAT11(uStack0009,bStack0008));
+                iVar30 = bldrec_isLargeBuilding((int)bStack0006,CONCAT11(uStack0009,bStack0008));
                 if ((char)iVar30 != '\0') {
                   piVar4 = (int *)(GRecordCount * 0x12 + 2);
                   *piVar4 = *piVar4 + -1;
@@ -1140,8 +1140,8 @@ L_OVC22_5087_0234_32B8:
                    *(undefined1 *)(GRecordCount * 0x12 + 0xc);
               iVar30 = GRecordCount;
               GRecordCount = GRecordCount + 1;
-              ovc23_abandonConstruction(iVar30);
-              pfVar20 = (far_t far *)ovc23_textAdlibNone(in_stack_0000ffbe,in_stack_0000ffc0,
+              bldrec_abandonConstruction(iVar30);
+              pfVar20 = (far_t far *)bldrec_textAdlibNone(in_stack_0000ffbe,in_stack_0000ffc0,
                                                      in_stack_0000ffc2);
               return pfVar20;
             case (far_t far *)0x12:
@@ -1372,7 +1372,7 @@ L_OVC22_5087_0234_32B8:
           if (0xf7 < (int)puVar49) {
             pcVar21 = ovr_ovc22_textPOPULATION((*(uint8_t *)((uint8_t *)&(uStack_1a) + 1)),partyIndex);
             uStack_20 = uStack_20 + (int)pcVar21;
-            uVar22 = ovc22_seasonalIncome((*(uint8_t *)((uint8_t *)&(uStack_1a) + 1)),partyIndex);
+            uVar22 = party_seasonalIncome((*(uint8_t *)((uint8_t *)&(uStack_1a) + 1)),partyIndex);
             iVar30 = iVar30 + uVar22;
           }
           if (((*(uint *)((uint)(*(uint8_t *)((uint8_t *)&(uStack_1a) + 1)) * 0x27 + 0x121) & 1) != 0) &&
@@ -1486,7 +1486,7 @@ L_OVC22_5087_0234_32B8:
     }
     uVar23 = ovr_ovc36_usesLDIV_at_(partyIndex);
     ((char_sheet_t *)(((uint)partyIndex << 2)))->popularity = (char)uVar23;
-    in_AX = (far_t far *)ovc22_usesPlayerCount(partyIndex);
+    in_AX = (far_t far *)party_usesPlayerCount(partyIndex);
   }
   return in_AX;
 switchD_5000_123d_caseD_2:
@@ -1545,7 +1545,7 @@ switchD_5000_123d_caseD_3:
           if (((*(uint *)((uint)bVar17 * 0x27 + 0x121) & 4) == 0) &&
              ((puVar37[(int)unaff_DI].level == 0 ||
               ((*(uint *)((uint)bVar17 * 0x27 + 0x121) & 0x200) != 0)))) {
-            ovc22_usesGUnits((int)unaff_DI,
+            party_usesGUnits((int)unaff_DI,
                              (uint8_t *)
                              CONCAT13((char)((uint)((int)unaff_DI * 9) >> 8),
                                       CONCAT12(puVar37[(int)unaff_DI].unitType,unaff_SS)));
@@ -1553,7 +1553,7 @@ switchD_5000_123d_caseD_3:
           else if (((((bld_inst_t *)BldInstances + bVar17)->ofs != 0 ||
                      *(int *)((int)&BldInstances[0].seg + (uint)bVar17 * 0xc) != 0) ||
                    (*(char *)((uint)bVar17 * 0x27 + 0x11e) == '\x10')) &&
-                  (uVar53 = ovc22_usesGOngoingBattle2
+                  (uVar53 = party_usesGOngoingBattle2
                                       (*(byte *)&puVar37[(int)unaff_DI].x,
                                        *(byte *)&puVar37[(int)unaff_DI].y), (char)uVar53 != '\0')) {
             cStack_1c = '\x01';
@@ -1619,7 +1619,7 @@ L_upd_units_5087_1d7d_202C:
                      ((iVar29 = 0, puVar37[(int)puVar49].level == 0 ||
                       (iVar29 = ((uint)uStack_20 & 0xff) * 0x27,
                       (*(uint *)(iVar29 + 0x121) & 0x200) != 0)))) {
-                    ovc22_usesGUnits((int)puVar49,
+                    party_usesGUnits((int)puVar49,
                                      (uint8_t *)
                                      CONCAT13((char)((uint)iVar29 >> 8),
                                               CONCAT12((undefined1)uStack_16,unaff_SS)));
@@ -1627,7 +1627,7 @@ L_upd_units_5087_1d7d_202C:
                   else if (((((bld_inst_t *)BldInstances + ((uint)uStack_20 & 0xff))->ofs != 0 ||
                              *(int *)((int)&BldInstances[0].seg + ((uint)uStack_20 & 0xff) * 0xc) !=
                              0) || (*(char *)(((uint)uStack_20 & 0xff) * 0x27 + 0x11e) == '\x10'))
-                          && (uVar53 = ovc22_usesGOngoingBattle2
+                          && (uVar53 = party_usesGOngoingBattle2
                                                  (*(byte *)&puVar37[(int)puVar49].x,
                                                   *(byte *)&puVar37[(int)puVar49].y),
                              (char)uVar53 != '\0')) {
@@ -2038,7 +2038,7 @@ L_upd_units_5087_1d7d_202C:
           ovr_say(pcVar21);
           ovr_inputUpdate((ulong)((uint)MessageDelay * 2 + 0x24));
         }
-        ovc22_usesGUnits((int)puVar49,
+        party_usesGUnits((int)puVar49,
                          (uint8_t *)
                          CONCAT13((char)((uint)((int)puVar49 * 9) >> 8),
                                   CONCAT12(((unit_t *)GUnits)[(int)puVar49].unitType,unaff_SS)));
@@ -2177,7 +2177,7 @@ L_upd_units_5087_1d7d_202C:
           }
         }
       }
-      if ((bVar59) && (uVar23 = ovc22_usesEntities((int)uStack_16), (uVar23 & 0xff) == 0)) {
+      if ((bVar59) && (uVar23 = party_usesEntities((int)uStack_16), (uVar23 & 0xff) == 0)) {
         bVar56 = true;
       }
       if (bVar56) {
@@ -2188,7 +2188,7 @@ L_upd_units_5087_1d7d_202C:
               *(byte *)((int)*(uint32_t *)((uint)bVar16 << 2) + 0x53))) {
             uVar19 = (undefined1)scratch;
             uVar67 = (undefined1)(scratch >> 8);
-            ovc22_usesLUDIV_at_((entity_t *)
+            party_usesLUDIV_at_((entity_t *)
                                 CONCAT13((char)((ulong)Entities >> 0x18),
                                          CONCAT12((char)((ulong)Entities >> 0x10),
                                                   Entities + (int)uStack_16)));
@@ -2198,7 +2198,7 @@ L_upd_units_5087_1d7d_202C:
                      );
             peVar41 = Entities + (int)uStack_16;
             uVar31 = ovr_ovc15_textError();
-            uVar22 = ovc22_usesLUDIV_at_2(uVar31,(uint16_t)peVar41,CONCAT11(uVar67,uVar19));
+            uVar22 = party_usesLUDIV_at_2(uVar31,(uint16_t)peVar41,CONCAT11(uVar67,uVar19));
             uVar53 = (uint16_t)((ulong)Entities >> 0x10);
             peVar42 = (entity_t *)Entities;
             uVar23 = *(uint *)&peVar42[(int)uStack_16].base.health;
@@ -2211,9 +2211,9 @@ L_upd_units_5087_1d7d_202C:
                                                  Entities + (int)uStack_16)));
           }
         }
-        ovc22_usesEntities2((int)uStack_16);
-        ovc22_usesEntities3((int)uStack_16);
-        ovc22_usesEntities4((int)uStack_16);
+        party_usesEntities2((int)uStack_16);
+        party_usesEntities3((int)uStack_16);
+        party_usesEntities4((int)uStack_16);
       }
       animStep = (uint)((entity_t *)Entities)[(int)uStack_16].base.animFrame -
                  (uint)*(byte *)((int)*(uint32_t *)((uint)bVar16 << 2) + 0xa4);

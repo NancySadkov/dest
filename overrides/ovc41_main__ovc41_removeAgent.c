@@ -1,4 +1,4 @@
-void __cdecl16far ovc41_removeAgent(uint agntIndex,int notify,...)
+void __cdecl16far fight_removeAgent(uint agntIndex,int notify,...)
 
 {
   char *pcVar1;

@@ -1,4 +1,4 @@
-void __cdecl16far ovc28_usesBDADailyTimeCounter(int ticks,...)
+void __cdecl16far ui_usesBDADailyTimeCounter(int ticks,...)
 
 {
   int iVar1;

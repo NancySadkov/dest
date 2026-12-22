@@ -132,7 +132,7 @@ void bldng_buildMenuEntries(int16_t far *selectors, char far * far *labels, int1
   for (i = 0; i < count; i++) {
     cost = BuildingTypes[bldng_firstTypeOfList(selectors[i])].cost;
     label = labels[i];
-    if ((int32_t)cost <= ovc45_availableGold(party)
+    if ((int32_t)cost <= land_availableGold(party)
         && bldng_requirementMet(bldng_firstTypeOfList(selectors[i]), party)) {
       *label = MENU_ENABLED;
     } else {

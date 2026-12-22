@@ -1,6 +1,6 @@
 # Strongholds destroyed by the ordinary rule, not the destroy latches: a stronghold falls when
 # units of the other side stand on its square, none of its own side fights there, and its
-# building is gone or no longer a stronghold (ovc24_checkStrongholds, ovc24_strongholdLost).
+# building is gone or no longer a stronghold (battle_checkStrongholds, battle_strongholdLost).
 # STRONG.EXE debug, the debug scenario's set-up (no sound, Message Delay 0, the First City).
 # The state is made with debug keys: Alt-C changes the kind (and so the side) of the units in
 # the viewed square, Alt-B the type of the building there.  First the player's leader Sade loses
@@ -22,7 +22,7 @@ sample setup
 key 6                    # Sound: Off
 keyread
 until GGameState == 8 4000
-call ovc49_stepAgents 1 2000
+call agentai_stepAgents 1 2000
 key esc                  # cancel the demo: main menu
 keyread
 ticks 200
@@ -102,7 +102,7 @@ keyread
 call draw_waitForInput 1 600
 sample view56            # leader 5 (Sade, a mage, the player's side) at (56,47)
 # entries (from other modules) of the stronghold and end-of-game routines, stored with every sample
-count ovc24_checkStrongholds ovc40_showBackdropScreen ovc38_storeScoreEntry ovc38_showAchievements season_checkEndGame ovc30_nextWave ovc24_runBattles
+count battle_checkStrongholds palette_showBackdropScreen scores_storeScoreEntry scores_showAchievements season_checkEndGame waves_nextWave battle_runBattles
 pokefar Entities 0x18e 29   # entity 7 (Sade's mage unit, on that square): one kind short of a wight
 key alt+c                # ... now a wight: a unit of the computer's side
 keyread
@@ -186,7 +186,7 @@ keyread
 call draw_waitForInput 1 600
 sample building
 key space                # the turn: its stronghold check destroys Sade's stronghold
-call ovc24_checkStrongholds 1 3000
+call battle_checkStrongholds 1 3000
 ticks 60
 sample check
 key enter
@@ -403,7 +403,7 @@ keyread
 call draw_waitForInput 1 600
 sample building2
 key space                # the turn: the griffon stronghold destroyed, Ular promoted to Count
-call ovc24_checkStrongholds 1 3000
+call battle_checkStrongholds 1 3000
 ticks 60
 sample check2
 key enter

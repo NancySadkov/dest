@@ -1,4 +1,4 @@
-ovc15_textView(uint32_t param_1,int *param_2,int *param_3,uint16_t param_4,uint16_t param_5,
+sprite_textView(uint32_t param_1,int *param_2,int *param_3,uint16_t param_4,uint16_t param_5,
               int *param_6,int *param_7,int *param_8,int *param_9)
 
 {
@@ -299,7 +299,7 @@ ovc15_textView(uint32_t param_1,int *param_2,int *param_3,uint16_t param_4,uint1
       if (((GfxRndSeed - 2U <= ((peVar13 + iVar17)->base).x) &&
           (((peVar13 + iVar17)->base).x <= GfxRndSeed + 1U)) &&
          (peVar13[iVar17].base.y == GfxRndSeed2)) {
-        ovc15_textArena(iVar17);
+        sprite_textArena(iVar17);
       }
     }
     peVar13 = Entities + iVar17;

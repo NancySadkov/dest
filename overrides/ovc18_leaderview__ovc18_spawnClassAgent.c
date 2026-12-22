@@ -1,4 +1,4 @@
-ovc18_spawnClassAgent
+leader_spawnClassAgent
           (uint16_t x,uint16_t y,uint16_t destX,uint16_t destY,uint8_t classStr,uint8_t partyIndex,
           uint16_t mode)
 

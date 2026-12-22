@@ -17,7 +17,7 @@ sample setup
 key 6                    # Sound: Off
 keyread
 until GGameState == 8 4000
-call ovc49_stepAgents 1 2000
+call agentai_stepAgents 1 2000
 key esc                  # cancel the demo: main menu
 keyread
 ticks 200
@@ -96,7 +96,7 @@ key down
 keyread
 call draw_waitForInput 1 600
 sample view76_48
-count ovc45_excavateMenu ovc45_treeMenu ovc45_waterLevelAt ui_chooseFromList
+count land_excavateMenu land_treeMenu land_waterLevelAt ui_chooseFromList
 key f7                   # (76,48): a square to excavate
 keyread
 ticks 40

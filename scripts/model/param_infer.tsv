@@ -1,12 +1,12 @@
 # Functions whose recovered signature ends in '...'.
 # name	file	named	max_call_arity	class	extra_types	calls_with_extra	calls
 _sprintf	crtl.c	2	2	variadic		0	2
-agnt_usesAnimFrame	ovc12_agnt.c	1	2	extra	uint16_t	8	16
-manage_playerTitle	ovc21_manage.c	1	4	extra	uint16_t,uint16_t,uint16_t	5	5
-mkp	ovc01_driver.c	3	3	variadic		0	31
-ovc41_compute3	ovc41_main.c	1	3	extra	uint16_t,uint16_t	1	5
-ovc41_pluralSuffix	ovc41_main.c	1	7	extra	uint16_t,uint16_t,uint16_t,uint16_t,uint16_t,uint16_t	3	18
-ovc45_compute9	ovc45_unitinfo.c	5	11	extra	uint16_t,uint16_t,uint16_t,uint16_t,uint16_t,uint16_t	25	35
+agnt_usesAnimFrame	agent_agnt.c	1	2	extra	uint16_t	8	16
+manage_playerTitle	manage_manage.c	1	4	extra	uint16_t,uint16_t,uint16_t	5	5
+mkp	driver_driver.c	3	3	variadic		0	31
+fight_compute3	fight_main.c	1	3	extra	uint16_t,uint16_t	1	5
+fight_pluralSuffix	fight_main.c	1	7	extra	uint16_t,uint16_t,uint16_t,uint16_t,uint16_t,uint16_t	3	18
+land_compute9	land_unitinfo.c	5	11	extra	uint16_t,uint16_t,uint16_t,uint16_t,uint16_t,uint16_t	25	35
 printf	crtl.c	1	2	variadic		1	162
-stExit	ovc05_error.c	1	2	variadic		1	81
-stsprintf	ovc17_stash.c	3	8	variadic		108	190
+stExit	error_error.c	1	2	variadic		1	81
+stsprintf	stash_stash.c	3	8	variadic		108	190

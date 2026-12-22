@@ -26,15 +26,15 @@
 /* 69c8:0000 */
 
 /* Draw caption row `row` of the text panel, centred; when `text` is wider than the screen,
-   `altText` (if any) is drawn instead.  In game the caption goes through ovc42_drawCaption. */
-void ovc40_drawLabelRow(char far *text, char far *altText, unsigned char row, unsigned char colour)
+   `altText` (if any) is drawn instead.  In game the caption goes through demo_drawCaption. */
+void palette_drawLabelRow(char far *text, char far *altText, unsigned char row, unsigned char colour)
 {
   int16_t width;
 
   TextBlitFlag = 1;
   TextBlitDstSeg = 0xA000;
   if (GameRunning) {
-    ovc42_drawCaption(text, row);
+    demo_drawCaption(text, row);
   } else {
     TextBlitX = 0;
     TextBlitY = row * 11 + 0x98;
@@ -58,7 +58,7 @@ void ovc40_drawLabelRow(char far *text, char far *altText, unsigned char row, un
 /* 69c8:011e */
 
 /* Fade the screen from `palette` down to black in ten steps, one per BIOS tick. */
-void ovc40_fadePaletteToBlack(unsigned char far *palette)
+void palette_fadePaletteToBlack(unsigned char far *palette)
 {
   int32_t tick;
   unsigned char pal[0x300];
@@ -105,7 +105,7 @@ void setSeasonPalette(unsigned char far *palette)
 
 /* The palette of backdrop `backdrop` with colours 0xBB..0xFF (the text panel) replaced by the
    marble panel's, colours 0xF4..0xF7 of which come from the NWPANEL1 palette. */
-unsigned char far *ovc40_loadBackdropPalette(unsigned char backdrop)
+unsigned char far *palette_loadBackdropPalette(unsigned char backdrop)
 {
   unsigned char far *pal;
   unsigned char panel[0xCF];
@@ -127,7 +127,7 @@ unsigned char far *ovc40_loadBackdropPalette(unsigned char backdrop)
 /* 69c8:0317 */
 
 /* Fade the screen in (fadeIn != 0) or out with the current season's NWPANEL1 palette. */
-void ovc40_loadSeasonPalette(char fadeIn)
+void palette_loadSeasonPalette(char fadeIn)
 {
   unsigned char far *src;
   unsigned char pal[0x300];
@@ -137,7 +137,7 @@ void ovc40_loadSeasonPalette(char fadeIn)
   if (fadeIn) {
     setSeasonPalette(pal);
   } else {
-    ovc40_fadePaletteToBlack(pal);
+    palette_fadePaletteToBlack(pal);
   }
 }
 
@@ -146,7 +146,7 @@ void ovc40_loadSeasonPalette(char fadeIn)
 
 /* Draw the parallax layers of backdrop `backdrop` into the buffer of `rect`, the middle layers
    scrolled by half of `scroll`, the front layers by all of it, then show it. */
-void ovc40_drawBackdrop(unsigned char backdrop, int16_t scroll, brect_t far *rect)
+void palette_drawBackdrop(unsigned char backdrop, int16_t scroll, brect_t far *rect)
 {
   blitLoadRleGfx(CUT_TABLE(back03Cut2Ofs, backdrop), MK_FP(rect->seg, 0));
   blitGfx10(CUT_TABLE(midgrnd5Cut1Ofs, backdrop), -(scroll >> 1), 0, rect, 0);
@@ -160,7 +160,7 @@ void ovc40_drawBackdrop(unsigned char backdrop, int16_t scroll, brect_t far *rec
 /* 69c8:047f */
 
 /* Drain pending keyboard and mouse input, then clear the mouse-button latches. */
-void ovc40_flushInput(void)
+void palette_flushInput(void)
 {
   char pending;
 
@@ -189,7 +189,7 @@ void ovc40_flushInput(void)
    The landscape scrolls for a while (backdrop 4, "you lose", is a still picture), then the
    screen waits for a click on the button or Enter.  Returns 2 when the player cancelled with
    Escape or the right button. */
-unsigned char ovc40_showBackdropScreen(char backdrop, char far *name, char far *detail, unsigned char format)
+unsigned char palette_showBackdropScreen(char backdrop, char far *name, char far *detail, unsigned char format)
 {
   uint16_t mouseX;
   uint16_t mouseY;
@@ -232,13 +232,13 @@ unsigned char ovc40_showBackdropScreen(char backdrop, char far *name, char far *
 
   result = 0;
   stop_audio();
-  ovc40_flushInput();
+  palette_flushInput();
   draw_freeRingBuffers();
   MiceUnkState = 0;
   stashMem = stshAlloc(0xFA0FL);
   rect->seg = FP_SEG(alignToSeg(stashMem));
   if (!GameRunning) {
-    ovc40_loadSeasonPalette(0);
+    palette_loadSeasonPalette(0);
   }
   MiceNeedsUpdate = 1;
   driver_fillRect(0, 0, 319, 199, 0xEC, 0xA000);
@@ -251,11 +251,11 @@ unsigned char ovc40_showBackdropScreen(char backdrop, char far *name, char far *
   if (backdrop == BACKDROP_YOU_LOSE) {
     blitLoadRleGfx(CUT(youlose1Cut2Ofs), MK_FP(0xA000, 0));
   } else if (step < 0) {
-    ovc40_drawBackdrop(backdrop, 0xEF, rect);
+    palette_drawBackdrop(backdrop, 0xEF, rect);
   } else {
-    ovc40_drawBackdrop(backdrop, 0, rect);
+    palette_drawBackdrop(backdrop, 0, rect);
   }
-  palette = ovc40_loadBackdropPalette(backdrop);
+  palette = palette_loadBackdropPalette(backdrop);
   if (format == 4) {
     CurMusicType = MUS_CUE16;
   } else if (format != 0 && format != 6) {
@@ -267,29 +267,29 @@ unsigned char ovc40_showBackdropScreen(char backdrop, char far *name, char far *
   setSeasonPalette(palette);
 
   if (format == 2) {
-    ovc40_drawLabelRow(lines[4], lines[4], 0, CAPTION_COLOUR);
-    ovc40_drawLabelRow(lines[5], lines[5], 1, CAPTION_COLOUR);
-    ovc40_drawLabelRow(lines[14], lines[5], 2, CAPTION_COLOUR);
+    palette_drawLabelRow(lines[4], lines[4], 0, CAPTION_COLOUR);
+    palette_drawLabelRow(lines[5], lines[5], 1, CAPTION_COLOUR);
+    palette_drawLabelRow(lines[14], lines[5], 2, CAPTION_COLOUR);
   } else if (format == 3) {
-    ovc40_drawLabelRow(lines[6], lines[6], 0, CAPTION_COLOUR);
-    ovc40_drawLabelRow(lines[7], lines[7], 1, CAPTION_COLOUR);
-    ovc40_drawLabelRow(lines[8], lines[8], 2, CAPTION_COLOUR);
+    palette_drawLabelRow(lines[6], lines[6], 0, CAPTION_COLOUR);
+    palette_drawLabelRow(lines[7], lines[7], 1, CAPTION_COLOUR);
+    palette_drawLabelRow(lines[8], lines[8], 2, CAPTION_COLOUR);
   } else if (format == 4 || format == 6) {
-    ovc15_capitalize(line2, name);
-    ovc40_drawLabelRow(stsprintf(line1, lines[12], line2), NULL, 1, CAPTION_COLOUR);
+    sprite_capitalize(line2, name);
+    palette_drawLabelRow(stsprintf(line1, lines[12], line2), NULL, 1, CAPTION_COLOUR);
   } else if (format == 5) {
-    ovc15_capitalize(line2, name);
-    ovc40_drawLabelRow(stsprintf(line1, lines[12], line2), NULL, 0, CAPTION_COLOUR);
-    ovc40_drawLabelRow(lines[13], NULL, 1, CAPTION_COLOUR);
+    sprite_capitalize(line2, name);
+    palette_drawLabelRow(stsprintf(line1, lines[12], line2), NULL, 0, CAPTION_COLOUR);
+    palette_drawLabelRow(lines[13], NULL, 1, CAPTION_COLOUR);
   } else {
-    ovc40_drawLabelRow(lines[0], lines[0], 0, CAPTION_COLOUR);
-    ovc40_drawLabelRow(stsprintf(line1, lines[1], name),
+    palette_drawLabelRow(lines[0], lines[0], 0, CAPTION_COLOUR);
+    palette_drawLabelRow(stsprintf(line1, lines[1], name),
                        stsprintf(line2, shortLines[1], name), 1, CAPTION_COLOUR);
-    ovc40_drawLabelRow(stsprintf(line1, lines[format + 2], detail),
+    palette_drawLabelRow(stsprintf(line1, lines[format + 2], detail),
                        stsprintf(line2, shortLines[format + 2], detail), 2, CAPTION_COLOUR);
   }
 
-  ovc40_flushInput();
+  palette_flushInput();
   init2_clearButtonLatches();
   tick = BIOS_TICKS;
   if (backdrop == BACKDROP_YOU_LOSE) {
@@ -309,11 +309,11 @@ unsigned char ovc40_showBackdropScreen(char backdrop, char far *name, char far *
     if (scroll == 100 && format == 2) {
       /* half way through, the second part of the text */
       blitLoadRleGfx(CUT(marbleCut2Ofs), MK_FP(0xA000, 320 * 144));
-      ovc40_drawLabelRow(lines[9], lines[9], 0, CAPTION_COLOUR);
-      ovc40_drawLabelRow(lines[10], lines[10], 1, CAPTION_COLOUR);
-      ovc40_drawLabelRow(lines[11], lines[11], 2, CAPTION_COLOUR);
+      palette_drawLabelRow(lines[9], lines[9], 0, CAPTION_COLOUR);
+      palette_drawLabelRow(lines[10], lines[10], 1, CAPTION_COLOUR);
+      palette_drawLabelRow(lines[11], lines[11], 2, CAPTION_COLOUR);
     }
-    ovc40_drawBackdrop(backdrop, scroll, rect);
+    palette_drawBackdrop(backdrop, scroll, rect);
     if (biosKeyAvail()) {
       key = gameProcessKey();
       if (key == KEY_ESC) {
@@ -338,11 +338,11 @@ unsigned char ovc40_showBackdropScreen(char backdrop, char far *name, char far *
     scroll += step;
   }
   if (step > 0) {
-    ovc40_drawBackdrop(backdrop, 0xEF, rect);
+    palette_drawBackdrop(backdrop, 0xEF, rect);
   } else {
-    ovc40_drawBackdrop(backdrop, 0, rect);
+    palette_drawBackdrop(backdrop, 0, rect);
   }
-  ovc40_flushInput();
+  palette_flushInput();
   rightButtonLatch = 0;
   if (format == 2 || format == 3) {
     TextBlitCycle = BIOS_TICKS;
@@ -382,16 +382,16 @@ done:
   miceRestoreArea(&BlitRects[1]);
   clearMiceProcessed();
   stshFree(stashMem);
-  palette = ovc40_loadBackdropPalette(backdrop);
-  ovc40_fadePaletteToBlack(palette);
+  palette = palette_loadBackdropPalette(backdrop);
+  palette_fadePaletteToBlack(palette);
   stop_audio();
   CurMusicType = AUDIO_NONE;
   init_drawMenuScreen();
   if (!GameRunning) {
-    ovc40_loadSeasonPalette(1);
+    palette_loadSeasonPalette(1);
   }
   ui_drawLeaderPanel();
-  ovc41_closeMenu();
+  fight_closeMenu();
   miceBlitRect(&BlitRects[1]);
   return result;
 }

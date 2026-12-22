@@ -1,4 +1,4 @@
-int __cdecl16far ovc27_rollToHitAgent(uint32_t agnt,byte column,...)
+int __cdecl16far spells_rollToHitAgent(uint32_t agnt,byte column,...)
 
 {
   uint32_t uVar1;

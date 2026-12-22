@@ -1,4 +1,4 @@
-void __cdecl16far ovc38_showAchievements(void)
+void __cdecl16far scores_showAchievements(void)
 
 {
   far_t entries;
@@ -20,7 +20,7 @@ void __cdecl16far ovc38_showAchievements(void)
   fStack_a.seg = in_DX;
   entries.seg = in_DX;
   entries.ofs = fStack_a.ofs;
-  ovc38_loadHighScores(entries);
+  scores_loadHighScores(entries);
   ovr_saveui_blitPanel();
   TextBlitX = 0x16;
   TextBlitY = 0xb;
@@ -61,7 +61,7 @@ void __cdecl16far ovc38_showAchievements(void)
   uStack_64 = 0x2410;
   uStack_66 = 0x6ab4;
   ovr_uiMenu((char *)0x0,far_from_u32((uint32_t)(ZEXT24(&menuState) << 0x10)));
-  ovc38_usesStshFree(fStack_a);
+  scores_usesStshFree(fStack_a);
   ovr_saveui_blitPanel();
   return;
 }

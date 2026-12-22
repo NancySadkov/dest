@@ -304,7 +304,7 @@ void draw_advanceRecordFrames(void)
         if (bldrec_isCursorCell(x, y) && GRecords[i].bldType) {
           play_sfx(MUS_PLACEB5, 0);
         }
-        if (ovc22_isOnScreenRow(x, y)) {
+        if (party_isOnScreenRow(x, y)) {
           redraw = 1;
         }
         if (!bldrec_placeJoined(x, y, GRecords[i].bldType, GRecords[i].party)) {
@@ -347,7 +347,7 @@ void draw_redrawAll(void)
   SET_GAME_STATE(2);
   agnt_drawCursorFrame();
   if (timePassing ||
-      ((!GPaused || (ovc15_cellWindowFlagged() && !GOngoingBattle)) &&
+      ((!GPaused || (sprite_cellWindowFlagged() && !GOngoingBattle)) &&
        attact_tickDelta(GDailyTimeCounter) >= 0x5B)) {
     attact_startTurn();
   }
@@ -356,12 +356,12 @@ void draw_redrawAll(void)
     return;
   }
   SET_GAME_STATE(4);
-  ovc13_flashPalette();
+  minimap_flashPalette();
   SET_GAME_STATE(6);
   draw_advanceRecordFrames();
   SET_GAME_STATE(8);
   if (strongholdCheckPending) {
-    ovc24_checkStrongholds();
+    battle_checkStrongholds();
   }
   DrawBusy = 0;
 }
@@ -398,15 +398,15 @@ uint16_t gameProcessKey(void)
     AudioAssetsReady1 = !AudioAssetsReady1;
   } else if (GDebug) {
     if (key == KEY_ALT_Q) {                /* Alt-Q */
-      ovc30_ditherUnitCells(GViewMapX, GViewMapY);
+      waves_ditherUnitCells(GViewMapX, GViewMapY);
     } else if (key == KEY_ALT_R && VideoFlag_2410_0167 == 0) {    /* Alt-R */
       VideoFlag_2410_0167 = 1;
       miceBlitRect(&BlitRects[1]);
-      ovc40_showBackdropScreen(0, "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW", "Archduchess", 0);
+      palette_showBackdropScreen(0, "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW", "Archduchess", 0);
       miceRestoreArea(&BlitRects[1]);
       VideoFlag_2410_0167 = 0;
     } else if (key == KEY_ALT_Y) {         /* Alt-Y */
-      ovc41_debugStoneAgent();
+      fight_debugStoneAgent();
     } else if (key == KEY_ALT_P && VideoFlag_2410_0167 == 0) {    /* Alt-P */
       VideoFlag_2410_0167 = 1;
       miceBlitRect(&BlitRects[1]);
@@ -418,7 +418,7 @@ uint16_t gameProcessKey(void)
     } else if (key == KEY_ALT_D) {         /* Alt-D */
       DebugVerbose = !DebugVerbose;
     } else if (key == KEY_ALT_F) {         /* Alt-F */
-      ovc41_debugCycleBuilding(10);
+      fight_debugCycleBuilding(10);
     } else if (key == KEY_ALT_G) {         /* Alt-G */
       destroyLatchSide0 = 1;
     } else if (key == KEY_ALT_H) {         /* Alt-H */
@@ -432,11 +432,11 @@ uint16_t gameProcessKey(void)
       say(stsprintf(msg, "Increase by %d levels.  Click on character for higher levels.",
                     GCharLevelsInc));
     } else if (key == KEY_ALT_Z) {         /* Alt-Z */
-      ovc41_debugDefeatEnemies();
+      fight_debugDefeatEnemies();
     } else if (key == KEY_ALT_C) {         /* Alt-C */
       dbgCycleEntityKind();
     } else if (key == KEY_ALT_B) {         /* Alt-B */
-      ovc41_debugCycleBuilding(1);
+      fight_debugCycleBuilding(1);
     } else if (key == KEY_ALT_M) {         /* Alt-M */
       stshDumpCacheLists();
     }
@@ -605,7 +605,7 @@ void draw_toolbarLabels(void)
     blitText("Build", FONT(Font02), 0x13F, 0x0E);
     TextBlitX = 0xEA;
     TextBlitY = 0x62;
-    blitText(ovc45_fitText(name, (char far *)GLeaderSheets[MenuItemEnabled[GMenuItem]],
+    blitText(land_fitText(name, (char far *)GLeaderSheets[MenuItemEnabled[GMenuItem]],
                             FONT(Font03), 0x54, 3),
              FONT(Font03), 0x13F, 0x0E);
     draw_menuCursor(CurSquareRec.cursorX[GMenuItem], CurSquareRec.cursorY[GMenuItem]);
@@ -711,9 +711,9 @@ void draw_pauseMenu(void)
   /* the map view */
   if (MouseX >= 0x0C && MouseX <= 0xDE && MouseY >= 7 && MouseY <= 0x96 && MouseMoved == 0) {
     if (GOngoingBattle) {
-      ovc13_setGridOriginWindow((MouseX - 0x0C) >> 1, MouseY - 7, 0);
+      minimap_setGridOriginWindow((MouseX - 0x0C) >> 1, MouseY - 7, 0);
     } else if (!stats_selectAgentAt(MouseX - 0x0C, MouseY - 7)) {
-      ovc45_showLandInfo(MouseX - 0x0C, MouseY - 7);
+      land_showLandInfo(MouseX - 0x0C, MouseY - 7);
     }
     return;
   }
@@ -722,13 +722,13 @@ void draw_pauseMenu(void)
       ((MouseX >= 0xDF && MouseX <= 0xED && MouseY >= 8 && MouseY <= 0x32) ||
        (GOngoingBattle && MouseX >= 0xEF && MouseX <= 0x134 && MouseY >= 7 && MouseY <= 0x36 &&
         draw_textArena()))) {
-    ovc41_toggleBattleMode();
+    fight_toggleBattleMode();
     return;
   }
   /* the overview map */
   if (MouseMoved == 0 && MouseX >= 0xEF && MouseX <= 0x134 && MouseY >= 7 && MouseY <= 0x36 &&
       (!GOngoingBattle || !draw_textArena())) {
-    ovc13_setGridOrigin((MouseX - 0xEF) >> 1, MouseY - 7, 0);
+    minimap_setGridOrigin((MouseX - 0xEF) >> 1, MouseY - 7, 0);
     return;
   }
   /* the main menu button */
@@ -760,7 +760,7 @@ void draw_pauseMenu(void)
     } else if (dir == 2) {
       dir = 3;
     }
-    ovc41_scrollBackdrop(dir, 0);
+    fight_scrollBackdrop(dir, 0);
     draw_textTalkwin9Lbm();
     return;
   }
@@ -771,7 +771,7 @@ void draw_pauseMenu(void)
     draw_menuCursor(MouseX - 0xF3, MouseY - 0x3B);
     MenuMode = 1;
     draw_textTalkwin9Lbm();
-    ovc41_unitStatusText(GMenuItem);
+    fight_unitStatusText(GMenuItem);
     return;
   }
   /* the unit count slider */
@@ -802,13 +802,13 @@ void draw_pauseMenu(void)
           MenuMode = 1;
           draw_toolbarLabels();
           draw_textTalkwin9Lbm();
-          ovc41_unitStatusText(GMenuItem);
+          fight_unitStatusText(GMenuItem);
           return;
         }
         GMenuItem = row;
         MenuMode = 1;
         draw_toolbarLabels();
-        ovc41_unitStatusText(GMenuItem);
+        fight_unitStatusText(GMenuItem);
         draw_textTalkwin9Lbm();
         return;
       }

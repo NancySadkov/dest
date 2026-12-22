@@ -1,4 +1,4 @@
-byte * __cdecl16far ovc41_textOnlyPlaceSingle(agnt_t *agntPtr,int agntIndex)
+byte * __cdecl16far fight_textOnlyPlaceSingle(agnt_t *agntPtr,int agntIndex)
 
 {
   undefined1 stk_6ffe;   /* stack slot 6ffe */
@@ -213,7 +213,7 @@ byte * __cdecl16far ovc41_textOnlyPlaceSingle(agnt_t *agntPtr,int agntIndex)
             if (agntIndex <= unaff_SI) {
               if (goldPartyIndex != 0xff) {
                 pbVar8 = (byte *)CONCAT11((char)((uint)pbVar8 >> 8),goldPartyIndex);
-                ovc28_drawGold(goldPartyIndex);
+                ui_drawGold(goldPartyIndex);
               }
               return pbVar8;
             }
@@ -532,8 +532,8 @@ L_ui_unit_order_6616_0689_1054:
       (*(uint8_t *)((uint8_t *)&(uStack_8) + 1)) = bVar6;
       uVar10 = ovr_audio_panFromX(paVar17);
       ovr_play_sfxU(0x3b,0,uVar10);
-      ovc41_pluralSuffix((uint)paStack_c->strength);
-      ovc41_pluralSuffix((uint)paStack_c->strength - (uint)(*(uint8_t *)((uint8_t *)&(uStack_8) + 1)));
+      fight_pluralSuffix((uint)paStack_c->strength);
+      fight_pluralSuffix((uint)paStack_c->strength - (uint)(*(uint8_t *)((uint8_t *)&(uStack_8) + 1)));
       (*(uint16_t *)((uint8_t *)&(uStack_132) + 2)) = 0x22f8;
       (*(uint16_t *)((uint8_t *)&(uStack_132))) = (uint16_t)(agnt_t *)0xcb5a;
       ovr_agnt_statusText(paStack_c,

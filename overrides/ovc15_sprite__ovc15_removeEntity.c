@@ -1,4 +1,4 @@
-void __cdecl16far ovc15_removeEntity(uint entityIndex,...)
+void __cdecl16far sprite_removeEntity(uint entityIndex,...)
 
 {
   int *piVar1;

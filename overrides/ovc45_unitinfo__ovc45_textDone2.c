@@ -1,4 +1,4 @@
-ovc45_textDone2(char foundFlag,byte bldType,int entityIndex,uint16_t x,uint16_t outFlag,
+land_textDone2(char foundFlag,byte bldType,int entityIndex,uint16_t x,uint16_t outFlag,
                uint16_t outFlagSeg,...)
 
 {
@@ -69,7 +69,7 @@ ovc45_textDone2(char foundFlag,byte bldType,int entityIndex,uint16_t x,uint16_t 
     puVar5 = (uint16_t *)((uint)*(byte *)((int)Entities + entityIndex * 0x37 + 0x1a) * 4);
     uVar15 = 0x7a;
     uVar8 = puVar5[1];
-    iVar6 = ovc45_compute9((char *)&text,(char *)CONCAT22(*puVar5,unaff_SS),
+    iVar6 = land_compute9((char *)&text,(char *)CONCAT22(*puVar5,unaff_SS),
                            (char *)CONCAT13((char)(Font03.ofs >> 8),CONCAT12((char)Font03.ofs,uVar8)
                                            ),Font03.seg,'U',(char)uVar8,(char)Font03.ofs,0x55,3,
                            pcVar4,uVar14);
@@ -126,7 +126,7 @@ ovc45_textDone2(char foundFlag,byte bldType,int entityIndex,uint16_t x,uint16_t 
       uVar14 = 0x10;
       partyIndex = *(uint8_t *)((int)Entities + entityIndex * 0x37 + 0x1a);
       uStack_18 = ovr_ovc22_seasonalIncome(bStack_11,partyIndex,partyIndex,agnt,(char)GfxRndSeed2);
-      ovc45_compute6((uint16_t)pcStack_16);
+      land_compute6((uint16_t)pcStack_16);
       pcVar4 = ovr_fmVsprintf("Forest claimed. This forest creates %d gold of income and feeds %d %s."
                               ,(char *)CONCAT13((char)((uint)pcStack_16 >> 8),
                                                 CONCAT12((char)pcStack_16,uStack_18)));
@@ -171,7 +171,7 @@ ovc45_textDone2(char foundFlag,byte bldType,int entityIndex,uint16_t x,uint16_t 
       ovr_inputUpdate((ulong)MessageDelay << 1);
     }
     else if (menuActions == 0x3) {
-      uVar8 = ovc45_textChoosePartyBuild(agnt,GfxRndSeed2,&entityIndex,(char)GfxRndSeed2);
+      uVar8 = land_textChoosePartyBuild(agnt,GfxRndSeed2,&entityIndex,(char)GfxRndSeed2);
       cStack_f = (char)uVar8;
       if (cStack_f == -1) {
         cStack_e = '\x01';

@@ -17,7 +17,7 @@ sample setup
 key 6                    # Sound: Off
 keyread
 until GGameState == 8 4000
-call ovc49_stepAgents 1 2000
+call agentai_stepAgents 1 2000
 key esc                  # cancel the demo: main menu
 keyread
 ticks 200
@@ -114,7 +114,7 @@ key left
 keyread
 call draw_waitForInput 1 600
 sample view52_48
-count bldng_selectBuildingType ovc45_placementMenu ui_chooseFromList createConstructionRecordFar
+count bldng_selectBuildingType land_placementMenu ui_chooseFromList createConstructionRecordFar
 key f5                   # the land panel of column 0: Place, Change Building, Done
 keyread
 ticks 40

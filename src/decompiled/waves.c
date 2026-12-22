@@ -3,8 +3,8 @@
  * original: 619c:0000 - 619c:0ae2 (7 functions)
  *
  * An enemy leader is a char_sheet_t in GLeaderSheets built from a generic agent class
- * (ovc30_createLeader).  ovc30_spawnLeaders places a number of them on the map, each with its
- * stronghold building and its starting units; ovc30_nextWave spawns the first wave (three
+ * (waves_createLeader).  waves_spawnLeaders places a number of them on the map, each with its
+ * stronghold building and its starting units; waves_nextWave spawns the first wave (three
  * level bands of classes) and the second wave (the elite band).
  */
 #include "recovered.h"
@@ -13,9 +13,9 @@
 #define SHEET_SIZE      0xae            /* bytes of a char_sheet_t */
 #define SCREEN_SEG      0xa000          /* uiNotify: draw straight to VGA memory */
 
-#define BAND_ELITE      4               /* ovc30_randomClassInBand: the fixed elite class */
+#define BAND_ELITE      4               /* waves_randomClassInBand: the fixed elite class */
 
-/* ovc30_spawnLeaders placement modes. */
+/* waves_spawnLeaders placement modes. */
 #define PLACE_NEAR      0               /* close to the previous leader (demoCenterX/Y) */
 #define PLACE_SCATTER   1               /* anywhere, away from the other leaders */
 #define PLACE_CENTER    2               /* exactly at demoCenterX/Y */
@@ -35,7 +35,7 @@ struct band_levels { unsigned char level[4]; };
 /* 619c:0000 */
 
 /* 60 / the wave-two size of the difficulty level, clamped to 1..10 (10 when it is 0). */
-unsigned char ovc30_difficultyFactor(void)
+unsigned char waves_difficultyFactor(void)
 {
   int16_t factor;
 
@@ -60,7 +60,7 @@ unsigned char ovc30_difficultyFactor(void)
    low band's spread, as in the original); the second wave spawns the elite band and, above
    difficulty 1, one elite leader, and announces itself.  flags bit 0 asks for the "All enemies
    destroyed." notice first, bit 1 suppresses the battle view redraw. */
-void ovc30_nextWave(unsigned char flags)
+void waves_nextWave(unsigned char flags)
 {
   char msg[0x78];
   unsigned char pending;
@@ -72,23 +72,23 @@ void ovc30_nextWave(unsigned char flags)
   if (PlayerIndex == 1) {
     pending = enemyBaseLow[Difficulty] + randBelow(lowIntelEnemies[Difficulty] + 1);
     while (pending-- != 0) {
-      ovc30_spawnLeaders(ovc30_randomClassInBand(0), 1, PLACE_SCATTER, 25);
+      waves_spawnLeaders(waves_randomClassInBand(0), 1, PLACE_SCATTER, 25);
     }
     pending = enemyBaseMed[Difficulty] + randBelow(lowIntelEnemies[Difficulty] + 1);
     while (pending-- != 0) {
-      ovc30_spawnLeaders(ovc30_randomClassInBand(1), 1, PLACE_SCATTER, 25);
+      waves_spawnLeaders(waves_randomClassInBand(1), 1, PLACE_SCATTER, 25);
     }
     pending = enemyBaseHigh[Difficulty] + randBelow(highIntelEnemies[Difficulty] + 1);
     while (pending-- != 0) {
-      ovc30_spawnLeaders(ovc30_randomClassInBand(2), 1, PLACE_SCATTER, 0);
+      waves_spawnLeaders(waves_randomClassInBand(2), 1, PLACE_SCATTER, 0);
     }
   } else {
     pending = enemyBaseWave[Difficulty];
     while (pending-- != 0) {
-      ovc30_spawnLeaders(ovc30_randomClassInBand(3), 1, PLACE_SCATTER, 0);
+      waves_spawnLeaders(waves_randomClassInBand(3), 1, PLACE_SCATTER, 0);
     }
     if (Difficulty > DIFF_PEACEFUL) {
-      ovc30_spawnLeaders(ovc30_randomClassInBand(BAND_ELITE), 1, PLACE_SCATTER, 0);
+      waves_spawnLeaders(waves_randomClassInBand(BAND_ELITE), 1, PLACE_SCATTER, 0);
     }
     if (flags & 1) {
       uiNotify("All enemies destroyed.", SCREEN_SEG);
@@ -107,7 +107,7 @@ void ovc30_nextWave(unsigned char flags)
 
 /* A random computer-controlled class whose level limit lies in level band `band`
    (LevelBandMin[band] .. LevelBandMax[band]); band 4 is always class 0x29. */
-unsigned char ovc30_randomClassInBand(unsigned char band)
+unsigned char waves_randomClassInBand(unsigned char band)
 {
   struct band_levels minLevel;
   struct band_levels maxLevel;
@@ -140,7 +140,7 @@ unsigned char ovc30_randomClassInBand(unsigned char band)
 /* 619c:031d */
 
 /* The level band (0, 1 or 2) of a class level limit. */
-unsigned char ovc30_levelBand(unsigned char level)
+unsigned char waves_levelBand(unsigned char level)
 {
   if (level < 5) {
     return 0;
@@ -156,7 +156,7 @@ unsigned char ovc30_levelBand(unsigned char level)
 
 /* Build the leader sheet of a new enemy leader of class `gindex` at (x, y), reusing a free
    GLeaderSheets slot or allocating a new one.  Returns the leader index. */
-unsigned char ovc30_createLeader(unsigned char gindex, uint16_t x, uint16_t y)
+unsigned char waves_createLeader(unsigned char gindex, uint16_t x, uint16_t y)
 {
   char_sheet_t far *sheet;
   uint16_t slot;
@@ -201,7 +201,7 @@ unsigned char ovc30_createLeader(unsigned char gindex, uint16_t x, uint16_t y)
   sheet->spyReports = 1;
   sheet->gold = 100;
   sheet->partySlot = 0xff;
-  ovc22_recomputePartyStats(slot);
+  party_recomputePartyStats(slot);
   return slot;
 }
 
@@ -212,7 +212,7 @@ unsigned char ovc30_createLeader(unsigned char gindex, uint16_t x, uint16_t y)
    `mode` says where the first one goes (PLACE_*); after each leader the next is scattered with
    a chance of `scatterPercent` %, otherwise placed near it.  Gives up after 500 failed
    placements.  Returns the index of the last leader created (NO_LEADER if none). */
-unsigned char ovc30_spawnLeaders(unsigned char gindex, int16_t count, char mode,
+unsigned char waves_spawnLeaders(unsigned char gindex, int16_t count, char mode,
                                  unsigned char scatterPercent)
 {
   int16_t k;
@@ -230,7 +230,7 @@ unsigned char ovc30_spawnLeaders(unsigned char gindex, int16_t count, char mode,
 
   tries = 1;
   leader = NO_LEADER;
-  rating = ovc25_classRating(gindex);
+  rating = intel_classRating(gindex);
   minLeaderDist = rating * 3 + 15;
   if (minLeaderDist >= 50) {
     minLeaderDist = 50;
@@ -284,24 +284,24 @@ unsigned char ovc30_spawnLeaders(unsigned char gindex, int16_t count, char mode,
     if (constr_checkPlacement(x - 1, y) &&
         constr_checkPlacement(x, y) &&
         !isEntityAtCell(x, y)) {
-      leader = ovc30_createLeader(gindex, x, y);
+      leader = waves_createLeader(gindex, x, y);
       if (PlayerIndex >= 2) {
         GLeaderSheets[leader]->flags5d |= SHEET_SECOND_WAVE;
       }
       if (AgntGs[gindex].flags3 & GCLS_SOLITARY) {
-        ovc15_spawnEntity(x, y, x, y, gindex, 1, leader);
-        for (i = 0; i < ovc30_difficultyFactor() * 2; i++) {
+        sprite_spawnEntity(x, y, x, y, gindex, 1, leader);
+        for (i = 0; i < waves_difficultyFactor() * 2; i++) {
           spawnLeaderParty(leader, x, y, 2);
         }
       } else if (PlayerIndex <= 1) {
-        ovc15_spawnEntity(x, y, x, y, gindex, GLeaderSheets[leader]->squadLimit, leader);
+        sprite_spawnEntity(x, y, x, y, gindex, GLeaderSheets[leader]->squadLimit, leader);
       } else {
-        for (i = 0; i < ovc30_difficultyFactor(); i++) {
-          ovc15_spawnEntity(x, y, x, y, gindex, 10, leader);
+        for (i = 0; i < waves_difficultyFactor(); i++) {
+          sprite_spawnEntity(x, y, x, y, gindex, 10, leader);
         }
       }
       if (AgntGs[gindex].flags3 & GCLS_VEGETATION) {
-        ovc30_ditherUnitCells(x, y);
+        waves_ditherUnitCells(x, y);
       }
       GLeaderSheets[leader]->strongholdKind = 0;
       GUnitGrid[x - 1][y] = GCLS_KEEP_TYPE(gindex);
@@ -332,7 +332,7 @@ unsigned char ovc30_spawnLeaders(unsigned char gindex, int16_t count, char mode,
 
 /* Scatter random vegetation (unit types 0xef..0xf7) over about half of the free cells in the
    25 x 17 block around (centerX, centerY). */
-void ovc30_ditherUnitCells(int16_t centerX, int16_t centerY)
+void waves_ditherUnitCells(int16_t centerX, int16_t centerY)
 {
   int16_t y;
   int16_t dx;
@@ -343,7 +343,7 @@ void ovc30_ditherUnitCells(int16_t centerX, int16_t centerY)
     for (dy = -8; dy <= 8; dy++) {
       x = centerX + dx;
       y = centerY + dy;
-      if (!randBelow(2) && ovc45_cellFreeForBuilding(x, y)) {
+      if (!randBelow(2) && land_cellFreeForBuilding(x, y)) {
         GUnitGrid[x][y] = randBelow(9) + 0xef;
       }
     }

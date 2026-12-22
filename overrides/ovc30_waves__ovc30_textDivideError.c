@@ -1,9 +1,9 @@
-/* ovc30_textDivideError - creates one unit.  It retries up to 500 times:
+/* waves_textDivideError - creates one unit.  It retries up to 500 times:
    pick a random x inside [minBound,maxBound] (demo centre +/- tries*8) and
    a random y (demo centre +/- tries*4), retry up to 100 times while
-   ovr_ovc18_textArena rejects the tile, then ovc30_createLeader and the
+   ovr_ovc18_textArena rejects the tile, then waves_createLeader and the
    per-difficulty escorts.  Local names come from those assignments. */
-byte __cdecl16far ovc30_textDivideError(byte gindex,int frames,char mode,byte percent,...)
+byte __cdecl16far waves_textDivideError(byte gindex,int frames,char mode,byte percent,...)
 
 {
   byte *pbVar1;
@@ -107,7 +107,7 @@ byte __cdecl16far ovc30_textDivideError(byte gindex,int frames,char mode,byte pe
       }
     }
     else {
-      uVar6 = ovc30_createLeader(gindex,uVar8,spawnY);
+      uVar6 = waves_createLeader(gindex,uVar8,spawnY);
       leaderIndex = (byte)uVar6;
       if (1 < PlayerIndex) {
         uVar2 = *(uint32_t *)((uVar6 & 0xff) << 2);
@@ -122,7 +122,7 @@ byte __cdecl16far ovc30_textDivideError(byte gindex,int frames,char mode,byte pe
           ;
         }
         else {
-          for (count = 0; uVar7 = ovc30_difficultyFactor(), count < (int)(uVar7 & 0xff);
+          for (count = 0; uVar7 = waves_difficultyFactor(), count < (int)(uVar7 & 0xff);
               count = count + 1) {
             ovr_ovc15_usesLDIV_at_(uVar8,spawnY,uVar8,spawnY,gindex,0xa,leaderIndex);
           }
@@ -130,13 +130,13 @@ byte __cdecl16far ovc30_textDivideError(byte gindex,int frames,char mode,byte pe
       }
       else {
         ovr_ovc15_usesLDIV_at_(uVar8,spawnY,uVar8,spawnY,gindex,0x1,leaderIndex);
-        for (count = 0; uVar7 = ovc30_difficultyFactor(), iVar4 = (uVar7 & 0xff) * 2,
+        for (count = 0; uVar7 = waves_difficultyFactor(), iVar4 = (uVar7 & 0xff) * 2,
             iVar4 - count != 0 && count <= iVar4; count = count + 1) {
           ovr_ovc18_textTypeLen(leaderIndex,uVar8,spawnY,0x2);
         }
       }
       if ((*(uint *)((int)&worldMenuLabels[7].seg + 1 + (uint)gindex * 0x95) & 0x1000) != 0) {
-        ovc30_usesRandBelow2(uVar8,spawnY);
+        waves_usesRandBelow2(uVar8,spawnY);
       }
       uVar2 = *(uint32_t *)((uVar6 & 0xff) << 2);
       *(undefined1 *)((int)uVar2 + 0x5a) = 0;

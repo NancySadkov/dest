@@ -9,7 +9,7 @@
 
 #define SCREEN_H        200
 
-/* Cohen-Sutherland outcode bits of ovc07_clipAndDrawLine */
+/* Cohen-Sutherland outcode bits of shapes_clipAndDrawLine */
 #define OUT_LEFT        1
 #define OUT_TOP         2
 #define OUT_RIGHT       4
@@ -18,7 +18,7 @@
 
 /* 32c9:0000 */
 
-void ovc07_swapWords(uint16_t far *wordA, uint16_t far *wordB)
+void shapes_swapWords(uint16_t far *wordA, uint16_t far *wordB)
 {
   uint16_t tmp;
 
@@ -31,7 +31,7 @@ void ovc07_swapWords(uint16_t far *wordA, uint16_t far *wordB)
 /* 32c9:0026 */
 
 /* Returns the sign of its argument (-1, 0 or 1). */
-int16_t ovc07_signum(int16_t value)
+int16_t shapes_signum(int16_t value)
 {
   return value < 0 ? -1 : value > 0 ? 1 : 0;
 }
@@ -43,7 +43,7 @@ int16_t ovc07_signum(int16_t value)
    driver's unclipped rasteriser.  Otherwise the vertices are sorted by y and two DDA edge
    walks fill the spans between the long edge (1-3) and the short edges (1-2, then 2-3); the
    spans are clipped by driver_fillSpan. */
-void ovc07_fillTriangle(int16_t x1, int16_t y1, int16_t x2, int16_t y2, int16_t x3, int16_t y3, int16_t colour,
+void shapes_fillTriangle(int16_t x1, int16_t y1, int16_t x2, int16_t y2, int16_t x3, int16_t y3, int16_t colour,
                         brect_t far *clip)
 {
   int16_t shortX;           /* x on the current short edge (1-2, then 2-3) */
@@ -100,14 +100,14 @@ void ovc07_fillTriangle(int16_t x1, int16_t y1, int16_t x2, int16_t y2, int16_t 
       if (y1 != y3) {
         longStep = (x3 - x1) / (y3 - y1);
         longFrac = abs((x3 - x1) % (y3 - y1));
-        longSign = ovc07_signum(x3 - x1);
+        longSign = shapes_signum(x3 - x1);
         longErr = (y3 - y1) >> 1;
       }
 
       /* upper half: edge 1-2 against the long edge */
       shortX = x1;
       shortErr = (y2 - y1) >> 1;
-      shortSign = ovc07_signum(x2 - x1);
+      shortSign = shapes_signum(x2 - x1);
       if (y1 != y2) {
         shortStep = (x2 - x1) / (y2 - y1);
         shortFrac = abs((x2 - x1) % (y2 - y1));
@@ -136,7 +136,7 @@ void ovc07_fillTriangle(int16_t x1, int16_t y1, int16_t x2, int16_t y2, int16_t 
       /* lower half: edge 2-3 against the long edge */
       shortX = x2;
       shortErr = (y3 - y2) >> 1;
-      shortSign = ovc07_signum(x3 - x2);
+      shortSign = shapes_signum(x3 - x2);
       if (y2 != y3) {
         shortStep = (x3 - x2) / (y3 - y2);
         shortFrac = abs((x3 - x2) % (y3 - y2));
@@ -169,7 +169,7 @@ void ovc07_fillTriangle(int16_t x1, int16_t y1, int16_t x2, int16_t y2, int16_t 
 /* 32c9:03c4 */
 
 /* Filled rectangle between two corners in any order, clipped to `clip`. */
-void ovc07_clipFillRect(int16_t x1, int16_t y1, int16_t x2, int16_t y2, int16_t colour, brect_t far *clip)
+void shapes_clipFillRect(int16_t x1, int16_t y1, int16_t x2, int16_t y2, int16_t colour, brect_t far *clip)
 {
   int16_t tmp;
 
@@ -200,7 +200,7 @@ void ovc07_clipFillRect(int16_t x1, int16_t y1, int16_t x2, int16_t y2, int16_t 
 /* 32c9:0466 */
 
 /* Line clipped to `clip` (Cohen-Sutherland); nothing is drawn when it lies wholly outside. */
-void ovc07_clipAndDrawLine(int16_t x1, int16_t y1, int16_t x2, int16_t y2, uint8_t colour, brect_t far *clip)
+void shapes_clipAndDrawLine(int16_t x1, int16_t y1, int16_t x2, int16_t y2, uint8_t colour, brect_t far *clip)
 {
   int16_t tmp;
   int16_t clipLeft;

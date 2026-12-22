@@ -18,7 +18,7 @@ sample setup
 key 6                    # Sound: Off
 keyread
 until GGameState == 8 4000
-call ovc49_stepAgents 1 2000
+call agentai_stepAgents 1 2000
 key esc                  # cancel the demo: main menu
 keyread
 ticks 200
@@ -74,7 +74,7 @@ keyread
 key enter                # Begin Play
 call draw_waitForInput 1 2000
 # entries (from other modules) of the battle routines, stored with every sample and compared
-count ovc24_checkStrongholds ovc40_showBackdropScreen ovc38_storeScoreEntry ovc38_showAchievements season_checkEndGame ovc30_nextWave
+count battle_checkStrongholds palette_showBackdropScreen scores_storeScoreEntry scores_showAchievements season_checkEndGame waves_nextWave
 clock stop               # from here on time moves only by tickjump (see stateharn.py)
 tickjump 2000
 onwrite GDailyTimeCounter 1 900   # the turn the jump starts
@@ -85,7 +85,7 @@ sample begin
 key alt+k
 keyread
 ticks 20
-call ovc24_checkStrongholds 1 3000
+call battle_checkStrongholds 1 3000
 ticks 60
 sample k1_1
 key enter
@@ -109,7 +109,7 @@ keyread
 key alt+k
 keyread
 ticks 20
-call ovc24_checkStrongholds 1 3000
+call battle_checkStrongholds 1 3000
 ticks 60
 sample k2_1
 key enter
@@ -133,7 +133,7 @@ keyread
 key alt+k
 keyread
 ticks 20
-call ovc24_checkStrongholds 1 3000
+call battle_checkStrongholds 1 3000
 ticks 60
 sample k3_1
 key enter
@@ -157,7 +157,7 @@ keyread
 key alt+k
 keyread
 ticks 20
-call ovc24_checkStrongholds 1 3000
+call battle_checkStrongholds 1 3000
 ticks 60
 sample k4_1
 key enter
@@ -181,7 +181,7 @@ keyread
 key alt+k
 keyread
 ticks 20
-call ovc24_checkStrongholds 1 3000
+call battle_checkStrongholds 1 3000
 ticks 60
 sample k5_1
 key enter
@@ -205,7 +205,7 @@ keyread
 key alt+g
 keyread
 ticks 20
-call ovc24_checkStrongholds 1 3000
+call battle_checkStrongholds 1 3000
 ticks 60
 sample g1_1
 key enter

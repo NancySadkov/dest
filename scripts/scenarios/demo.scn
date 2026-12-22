@@ -18,23 +18,23 @@ until GGameState == 8 4000
 # The demo free-runs against the wall clock, and the two builds spend different time in the
 # overlay manager: from here on the sync points are game steps (the Nth call of the agent step
 # routine through its overlay stub), not BIOS ticks.
-call ovc49_stepAgents 1 2000
+call agentai_stepAgents 1 2000
 tickjump 2000            # restart the game's tick pacing in step (see stateharn.py)
-call ovc49_stepAgents 4 2000
+call agentai_stepAgents 4 2000
 sample demo1
 mouse 160 100
 call videoMiceEvent      # the game's INT 33h event handler ran for the move
-call ovc49_stepAgents 5 2000
+call agentai_stepAgents 5 2000
 sample mouse
 click 200 120
-call ovc49_stepAgents 10 2000
+call agentai_stepAgents 10 2000
 sample click
-call ovc49_stepAgents 55 3000
+call agentai_stepAgents 55 3000
 sample demo2
-call ovc49_stepAgents 50 3000
+call agentai_stepAgents 50 3000
 sample demo3
 key enter                # leaves the demo
 keyread 1 600
 until GGameState != 8 2000
-call ovc13_flashPalette 1 600    # an exact point in the idle loop that follows
+call minimap_flashPalette 1 600    # an exact point in the idle loop that follows
 sample left

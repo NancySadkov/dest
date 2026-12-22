@@ -18,15 +18,15 @@ iocall 800               # the intro streams its pictures from disk: sync on the
 sample intro2            # (the two builds spend different time in the overlay manager)
 until GGameState == 8 4000
 # game steps, not BIOS ticks: see demo.scn
-call ovc49_stepAgents 1 2000
+call agentai_stepAgents 1 2000
 # entries of the battle and spell routines, stored with every sample and compared
-count ovc24_runBattles ovc27_castSpell ovc27_applySpellEffect ovc41_applyDamage ovc41_killAgent ovc41_specialAttack ovc41_awardKillXp ovc25_attackingNotice ovc27_energyDrain
+count battle_runBattles spells_castSpell spells_applySpellEffect fight_applyDamage fight_killAgent fight_specialAttack fight_awardKillXp intel_attackingNotice spells_energyDrain
 tickjump 2000            # restart the game's tick pacing in step (see stateharn.py)
-call ovc49_stepAgents 4 2000
+call agentai_stepAgents 4 2000
 sample step5
-call ovc49_stepAgents 70 3000
+call agentai_stepAgents 70 3000
 sample step75
-call ovc49_stepAgents 50 4000
+call agentai_stepAgents 50 4000
 sample step125
-call ovc49_stepAgents 50 4000
+call agentai_stepAgents 50 4000
 sample step175

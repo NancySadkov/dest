@@ -1,4 +1,4 @@
-bool __cdecl16far ovc23_textConstructionAbandoned(char *ofs,uint8_t *seg,byte dir)
+bool __cdecl16far bldrec_textConstructionAbandoned(char *ofs,uint8_t *seg,byte dir)
 
 {
   undefined1 stk_fff6;   /* stack slot fff6 */
@@ -95,7 +95,7 @@ bool __cdecl16far ovc23_textConstructionAbandoned(char *ofs,uint8_t *seg,byte di
         }
       }
       else {
-        uVar36 = ovc23_isCursorAt((uint16_t)in_stack_0000fffc,unaff_SI);
+        uVar36 = bldrec_isCursorAt((uint16_t)in_stack_0000fffc,unaff_SI);
         if ((char)uVar36 != '\0') {
           ovr_say((char *)"Construction abandoned.");
         }
@@ -105,7 +105,7 @@ bool __cdecl16far ovc23_textConstructionAbandoned(char *ofs,uint8_t *seg,byte di
                     (int)(GRecordCount + (-1 - (int)pcVar12)) * 0x12);
         }
         GRecordCount = GRecordCount + -1;
-        pbVar20 = ovc23_textAdlibNone(uVar18,unaff_SI,in_stack_0000fffc);
+        pbVar20 = bldrec_textAdlibNone(uVar18,unaff_SI,in_stack_0000fffc);
       }
       return SUB21(pbVar20,0);
     case (uint16_t)0x3:
@@ -262,7 +262,7 @@ bool __cdecl16far ovc23_textConstructionAbandoned(char *ofs,uint8_t *seg,byte di
                    (0x99 < bVar15 || 0x99 < bVar22) * '`');
     }
     do {
-      ovc23_usesBlitGfxRect2
+      bldrec_usesBlitGfxRect2
                 (unaff_SI,(int)in_stack_0000fffc,(int)unaff_BP,in_stack_00000000,(uint16_t)ofs);
       cVar44 = '\x01';
       do {
@@ -286,7 +286,7 @@ bool __cdecl16far ovc23_textConstructionAbandoned(char *ofs,uint8_t *seg,byte di
             if (((char *)0x28048)[iVar28 * 3 + *(int *)((int)puVar35 * 2)] !=
                 '\0') {
               uVar18 = (uint)((ulong)in_stack_00000000 >> 0x10);
-              iVar17 = ovc23_usesCornerBR(play_id,iVar28);
+              iVar17 = bldrec_usesCornerBR(play_id,iVar28);
               dst.seg = (uint16_t)seg;
               dst.ofs = (uint16_t)ofs;
               in_stack_00000000 = (brect_t *)((ulong)uVar18 << 0x10);
@@ -300,15 +300,15 @@ bool __cdecl16far ovc23_textConstructionAbandoned(char *ofs,uint8_t *seg,byte di
           uVar36 = (uint16_t)((ulong)in_stack_00000000 >> 0x10);
           if (*(char *)(play_id + 0x90ec) != '\0') break;
           iVar28 = 0x6964;
-          ovc23_usesCornerBR2(play_id,(uint)*(byte *)(*(int *)(play_id * 2 + -0x6e25) * 0x12 + 7));
+          bldrec_usesCornerBR2(play_id,(uint)*(byte *)(*(int *)(play_id * 2 + -0x6e25) * 0x12 + 7));
           in_stack_00000000 = (brect_t *)CONCAT22(uVar36,seg);
-          ovc23_usesBlitGfxRect2
+          bldrec_usesBlitGfxRect2
                     ((uint)bandOrigin[0] - iVar28,iVar28,(int)ofs,in_stack_00000000,(uint16_t)ofs);
           cVar44 = '\x01';
         }
       } while (play_id != 0xfffe);
       in_stack_0000fffc = (agnt_t *)((int)&GSeasonNames[1].seg + 1);
-      ovc23_usesCornerBR2(-2,(uint)*(byte *)(iRam0002d2d7 * 0x12 + 7));
+      bldrec_usesCornerBR2(-2,(uint)*(byte *)(iRam0002d2d7 * 0x12 + 7));
       in_stack_00000000 = (brect_t *)CONCAT22(uVar36,seg);
       unaff_SI = (uint)bandOrigin[0] - (int)in_stack_0000fffc;
       unaff_BP = ofs;

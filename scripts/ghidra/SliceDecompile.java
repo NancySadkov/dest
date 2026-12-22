@@ -1,6 +1,6 @@
 // Decompile a huge function in slices by restricting its body to one address range at a time.
 //
-// Some overlay functions (e.g. 8699:18c4 ovc49_body1) are large enough that the decompiler's
+// Some overlay functions (e.g. 8699:18c4 agentai_body1) are large enough that the decompiler's
 // whole-body analysis times out.  Restricting the body to a byte range keeps the analysis local:
 // the decompiler decodes only that range, treats calls outside it as external, and returns quickly
 // enough to be useful.  The original body is restored after every slice.

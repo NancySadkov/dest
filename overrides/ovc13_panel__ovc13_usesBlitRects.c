@@ -1,10 +1,10 @@
-/* ovc13_usesBlitRects - recovered from STRONG.EXE.
+/* minimap_usesBlitRects - recovered from STRONG.EXE.
    row/col walk the 16x0x23 map-cell panel, destX/destY are the destination
    pixel coordinates (0xef/7 stepping by 2/3), cellsBelow/cellsHere and
    flagsHere/flagsAbove are the GMapCells/GMapFlags row cursors, flags/flagsLo
    are the flag word read from flagsHere.  The tail uses of the old iVar7/iVar8
    are separate values and are named offX/offY. */
-void __cdecl16far ovc13_usesBlitRects(void)
+void __cdecl16far minimap_usesBlitRects(void)
 
 {
   byte cornerA;
@@ -97,7 +97,7 @@ void __cdecl16far ovc13_usesBlitRects(void)
         ovr_driver_compute3(destX,(byte)destY,(uint8_t)uVar4,uVar3,uVar9);
       }
       if (((uVar1 | uVar2) & 0xc000) != 0) {
-        ovc13_compute2(destX,destY,(byte)(uVar2 >> 0xe),(byte)(uVar1 >> 0xe),seg);
+        minimap_compute2(destX,destY,(byte)(uVar2 >> 0xe),(byte)(uVar1 >> 0xe),seg);
       }
       destX = destX + 2;
       cornerC = cornerB_00;
@@ -105,7 +105,7 @@ void __cdecl16far ovc13_usesBlitRects(void)
     }
     destY = destY + 3;
   }
-  ovc13_drawPanelLeaders();
+  minimap_drawPanelLeaders();
   offX = (GfxRndSeed - PanelGridX) * 2;
   x1 = offX + 0xea;
   offY = (GfxRndSeed2 - PanelGridY) * 3;
@@ -116,6 +116,6 @@ void __cdecl16far ovc13_usesBlitRects(void)
   ovr_ovc07_usesFillRect(x1,y1,x1,offY + 0xc,0xe0,(brect_t *)(BlitRects + 3),0x2410);
   ovr_ovc07_usesFillRect
             (offX + 0xf3,y1,offX + 0xf3,offY + 0xc,0xe0,(brect_t *)(BlitRects + 3),0x2410);
-  ovc13_drawPanelEntities();
+  minimap_drawPanelEntities();
   return;
 }
