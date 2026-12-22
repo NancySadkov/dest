@@ -213,7 +213,7 @@ music, io) compared at every sample:
 | | scenarios |
 |---|---|
 | clean | 69 of 74 |
-| in scope, clean | 69 of 69 (the five below are out of scope) |
+| in scope, clean | 69 of 69 (the five below are out of scope, as the user decided) |
 | out of scope | `himem`, `setup_gold` (DOS hardware), `debug`, `stashdump`, `forceview` (BIOS text in a graphics mode; game state clean except `forceview`'s typed name) |
 
 `setup_pas`, `setup_pas16`, `setup_pc` and `setup_roland` run clean as well (the port refuses or
