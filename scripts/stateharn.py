@@ -320,9 +320,23 @@ echo done > DONE.FLG
 """
 
 
+def shell_rows_blank(text):
+    """The text screen with the rows of the harness's own batch blanked: once the game has
+    ended, DOS goes on with the batch (`echo done > DONE.FLG` and the prompt after it), which is
+    not the game's output and which the port, having no shell, does not show."""
+    if not text:
+        return text
+    t = bytearray(text)
+    for r in range(len(t) // 160):
+        if bytes(t[r * 160:r * 160 + 48:2]) == b"C:\\>echo done > DONE.FLG":
+            t[r * 160:] = b" \x07" * ((len(t) - r * 160) // 2)
+            break
+    return bytes(t)
+
+
 def drive_files(drive):
     """{relative name: [size, sha1]} of every file on the run's C: drive when the run ended (the
-    executable and the start gate excepted): what the game wrote - saves, configuration, high
+    executable, the start gate and the batch's DONE.FLG excepted): what the game wrote - saves, configuration, high
     scores - is compared like any other state."""
     import hashlib
     out = {}
@@ -331,7 +345,7 @@ def drive_files(drive):
     for root, _, names in os.walk(drive):
         for n in names:
             rel = os.path.relpath(os.path.join(root, n), drive).replace(os.sep, "/").upper()
-            if rel in ("STRONG.EXE", "HGATE.COM"):
+            if rel in ("STRONG.EXE", "HGATE.COM", "DONE.FLG"):
                 continue
             d = open(os.path.join(root, n), "rb").read()
             out[rel] = [len(d), hashlib.sha1(d).hexdigest()]
@@ -428,7 +442,9 @@ UI_RE = re.compile(
     r"msgFormat|selectedPartyIndex|GameRunning)")
 AUDIO_RE = re.compile(r"^(Audio|audio|DIG|Sfx|sfx|CurSfx|CurrentlyPlayingSfx|gameasm_audio)")
 MUSIC_RE = re.compile(r"^(Mus|MUS|Mid|MID|CurMusicType|CurrentTrack|FM)")
-TIMING_RE = re.compile(r"(Tick|tick|Cycle|Deadline|^InputEventTime|^GTimeHi|^GDailyTimeCounter|^FlashToggle$|^BlitFrame$|^CrossBlitCount2$)")
+# BattleDelay: agnt_drawCursorFrame's frame skip (the arena moves at every third call while it
+# animates), a count of calls of a loop the clock paces, like BlitFrame
+TIMING_RE = re.compile(r"(Tick|tick|Cycle|Deadline|^InputEventTime|^GTimeHi|^GDailyTimeCounter|^FlashToggle$|^BlitFrame$|^CrossBlitCount2$|^BattleDelay$)")
 # (CrossBlitCount2 counts the idle loop's passes modulo 3; where a sample falls in that is chance
 # unless the sample is taken at a call of the loop's own routines.)
 # Palette entries minimap_flashPalette toggles every 9 ticks while the game idles (a blink).
@@ -840,6 +856,7 @@ class Runner:
         self.clock_jumps = 0        # waits on the timer ended by a jump (see wait)
         self.clock_jump = CLOCK_JUMP    # its size in ticks (`clock jump N`)
         self.clock_stall = CLOCK_STALL  # real ticks that make a timer wait (`clock stall N`)
+        self.step_stall = 150           # ... and a wait of another kind in `step` (`clock stepstall N`)
         self.counted = {}           # `count`: breakpoint address -> routine name
         self.counted_writes = {}    # `countwrite`: watched address -> count name
         self.writes_wanted = set()
@@ -1296,6 +1313,10 @@ class Runner:
                 self.clock += self.clock_jump
                 self.emu.poke32(BDA_TICKS, self.clock)
                 self.clock_jumps += 1
+                gs = self.row_lin("GGameState")
+                self.say("clock jump %d waiting for %s, %d ticks into the wait, game state %s" %
+                         (self.clock_jumps, what, self.ticks - t0,
+                          "?" if gs is None else self.emu.w16(gs)))
                 last_move = self.ticks
             if max_ticks is not None and self.ticks - t0 >= max_ticks:
                 self.say("TIMEOUT waiting for %s after %d ticks" % (what, max_ticks))
@@ -1546,7 +1567,8 @@ class Runner:
             # cursor square, or a turn of the AI with many leaders, takes several ticks of the
             # emulator.)  A wait of another kind, 150 emulator ticks without either, gets its
             # tick from the emulator's clock instead (counted in the log; such a tick lands at
-            # the same game point in both programs only if the game is waiting on the clock).
+            # the same game point in both programs only if the game is waiting on the clock;
+            # `clock stepstall N` sets that wait for a stretch that computes for longer).
             # `stop:ROUTINE` (any number) ends the steps early at an entry of ROUTINE.
             if self.clock is None:
                 raise HarnError("step: needs `clock stop`")
@@ -1565,7 +1587,7 @@ class Runner:
 
                 def pred(k, l):
                     if (k == "code" and (l in lins or l in stops)
-                            or k == "write" and l == BDA_TICKS and self.ticks > t0[0] + 150):
+                            or k == "write" and l == BDA_TICKS and self.ticks > t0[0] + self.step_stall):
                         got.append((k, l))
                         return True
                     return False
@@ -1603,8 +1625,12 @@ class Runner:
                 # A computation that takes longer than this (a turn with hundreds of units)
                 # would get its jump in the middle, at a place that depends on the CPU speed.
                 self.clock_stall = int(a[1], 0)
+            elif a[0] == "stepstall":
+                # The same for `step`: how many real ticks without a main-view pass or a poll
+                # are taken for a wait of another kind (150 unless set).
+                self.step_stall = int(a[1], 0)
             else:
-                raise HarnError("clock stop|run|jump N|stall N")
+                raise HarnError("clock stop|run|jump N|stall N|stepstall N")
         elif op == "sample":
             self.sample(a[0] if a else "s%d" % len(self.samples))
         elif op == "emu":                          # raw harness command (debugging aid)
@@ -1705,6 +1731,15 @@ class Snapshot:
             self.stack = ((self.loadseg + ss) * 16, sp)
         except (OSError, KeyError, struct.error):
             pass
+        # A run of the SDL3 port (scripts/portharn.py) keeps the DOS memory layout, but a far
+        # pointer it stores is a host address: into the arena that holds DOS memory, or of a game
+        # routine.  far_lin reads both kinds as the DOS linear address they stand for.
+        host = run.get("host") or {}
+        self.host_arena = host.get("arena")
+        self.host_size = host.get("size", 0)
+        self.host_funcs = dict((int(a), l) for a, l in host.get("funcs", {}).items())
+        self.host_data = host.get("data", [])      # [host address, size, DOS linear address]
+        self._host_data_keys = [x[0] for x in self.host_data]
         self.heap = self._walk_heap()
         self.ovrbuf = self._take_overlay_buffer()
         self.dos = self._walk_dos()
@@ -1805,11 +1840,39 @@ class Snapshot:
                 return "dos[%d]+%x" % (j, lin - seg * 16)
         if self.psp * 16 <= lin < self.base:
             return "psp+%x" % (lin - self.psp * 16)
+        if self.stack and self.stack[0] <= lin < self.stack[0] + 0x10000:
+            # above the header's SP: the stack the C start-up set up (_stklen), with the program
+            # name and the arguments copied to its top (argv points there)
+            return "stack+%x" % (lin - self.stack[0])
+        return None
+
+    def far_lin(self, d):
+        """The linear address far pointer value `d` points to."""
+        if self.host_arena is not None:
+            if self.host_arena <= d < self.host_arena + self.host_size:
+                return d - self.host_arena
+            if d in self.host_funcs:
+                return self.host_funcs[d]
+            i = self.host_data_at(d)
+            if i is not None:
+                a, size, lin = self.host_data[i]
+                return lin + d - a
+        return ((d >> 16) * 16 + (d & 0xFFFF)) & 0xFFFFF
+
+    def host_data_at(self, d):
+        """Index in host_data of the port variable that host address `d` falls in, or None."""
+        import bisect
+        i = bisect.bisect_right(self._host_data_keys, d) - 1
+        if i >= 0 and d < self.host_data[i][0] + self.host_data[i][1]:
+            return i
         return None
 
     def norm_far(self, d):
         if d == 0:
             return "NULL"
+        if self.host_arena is not None and (self.host_arena <= d < self.host_arena + self.host_size
+                                            or d in self.host_funcs or self.host_data_at(d) is not None):
+            return self.norm_lin(self.far_lin(d))
         seg, off = d >> 16, d & 0xFFFF
         if not (seg == 0x40 or self.psp <= seg < 0xA000 or 0xA000 <= seg < 0xC000):
             return None
@@ -1835,8 +1898,7 @@ class Snapshot:
         return n if n and n.endswith("+0") else None
 
     def cstr(self, d):
-        seg, off = d >> 16, d & 0xFFFF
-        lin = (seg * 16 + off) & 0xFFFFF
+        lin = self.far_lin(d)
         b = self.mem[lin:lin + 128]
         e = b.find(b"\0")
         if e < 2:
@@ -1888,7 +1950,7 @@ class Snapshot:
         if p is None:
             return None
         v = u32(self.mem, p)
-        return ((v >> 16) * 16 + (v & 0xFFFF)) if v else None
+        return self.far_lin(v) if v else None
 
 
 def ptr_equal(sa, sb, x, y):
@@ -1902,6 +1964,65 @@ def ptr_equal(sa, sb, x, y):
         if ca is not None and ca == cb:
             return True
     return False
+
+
+def adopt_ptrs(a, b, sa, sb):
+    """For a run of the SDL3 port (`sb`): where `b` holds a host pointer to the same place as the
+    DOS far pointer at the same offset of `a`, put `a`'s bytes into `b` (bytearray), so that the
+    heuristics below, which patch single bytes, see one representation."""
+    if sb.host_arena is None or a == b:
+        return
+    n = min(len(a), len(b))
+    i = 0
+    while i < n:
+        j = min(n, i + 256)
+        if a[i:j] == b[i:j]:
+            i = j
+            continue
+        while i < j and a[i] == b[i]:
+            i += 1
+        if i >= j:
+            continue
+        starts = [s for s in range(max(0, i - 3), i + 1) if s + 4 <= n]
+        # an exact pointer first: the torn match is loose and would take a pointer one byte off
+        s = next((s for s in starts if ptr_equal(sa, sb, u32(a, s), u32(b, s))), None)
+        if s is None:
+            s = next((s for s in starts if torn_ptr_equal(a, b, s, sa, sb)), None)
+        if s is None:
+            s = next((s for s in starts if stale_half_ptr_equal(a, b, s, sa, sb)), None)
+        if s is not None:
+            b[s:s + 4] = a[s:s + 4]
+            i = s + 4
+        else:
+            i += 1
+
+
+def torn_ptr_equal(a, b, s, sa, sb):
+    """A pointer whose top byte both programs overwrote with the same byte (stale pointers in
+    freed memory a later block reuses): `b`'s host pointer completed with the arena's top byte
+    against `a`'s DOS pointer with any segment high byte; the three bytes left (offset and the
+    segment's low byte) must agree."""
+    if a[s + 3] != b[s + 3]:
+        return False
+    hb = u32(b, s) & 0xFFFFFF | (sb.host_arena & 0xFF000000)
+    if not sb.host_arena <= hb < sb.host_arena + 0x110000:
+        return False
+    lo = u32(a, s) & 0xFFFFFF
+    return any(ptr_equal(sa, sb, lo | x << 24, hb) for x in range(256))
+
+
+def stale_half_ptr_equal(a, b, s, sa, sb):
+    """A pointer whose offset word both programs overwrote with the same word (a 16-bit store
+    into freed memory a later block reuses): only the segment half is left of the old pointer,
+    a DOS segment in `a` and the top half of a host address in `b`.  Those agree when the 64 KB
+    the DOS segment spans overlaps the 64 KB of the arena the host half spans."""
+    if a[s:s + 2] != b[s:s + 2]:
+        return False
+    lo = (u16(b, s + 2) << 16) - sb.host_arena
+    if not -0xFFFF <= lo < sb.host_size:
+        return False
+    da = u16(a, s + 2) * 16
+    return da <= lo + 0xFFFF and lo <= da + 0xFFFF
 
 
 def first_diff(a, b, sa, sb, stale=()):
@@ -2095,6 +2216,55 @@ ENTITY_SIZE = 0x37             # sizeof(entity_t)
 GREC_SEG, GREC_SIZE, GREC_TIMER_TOL = 0x21F2, 18, 4
 ANIM_RECT = (211, 175, 223, 178)
 CTE_SIZE, CTE_LINKS = 21, (9, 17)
+# The resource cache's most and least recently used records (StshCacheHead / StshCacheTail): the
+# idle animation's picture is touched at each frame, so they follow the frame as the use order does.
+CACHE_END_ROWS = ("Stsh_2410_47f6", "Stsh_2410_47f6.seg", "StshCtPtr2", "StshCtPtr2.seg")
+
+
+# Mixer-output comparison (d) in compare(): the level tolerance, and the interval length under
+# which an interval is all edge and not judged: 15%, half a second.
+# WAV_CAT is the category of a level that differs beyond them: "audio" (a failure) between two
+# DOSBox runs; scripts/portharn.py makes it "driver" (informational) for the port, whose mixer
+# and OPL core are not DOSBox's emulation of the sound cards (what the game asks them to play
+# is still compared: the game's sound and music state rows).
+WAV_TOL = 0.15
+WAV_EDGE_S = 0.5
+WAV_CAT = "audio"
+
+# The music sequence is freed when the MIDI driver reports the song over (audio.c, the caller
+# of midGetSequenceStatus), which the driver decides by playback time: in DOSBox by the emulated
+# timer, which keeps running while the harness holds the game's clock, in the port by its virtual
+# ticks.  SONG_END_CAT is the category of MUSHandle being freed in one program and not yet in the
+# other: None (judged by the row's own category) between two DOSBox runs; scripts/portharn.py
+# makes it "driver".  A handle that differs while held in both is still compared.
+SONG_END_ROWS = ("MUSHandle", "MUSHandle.seg")
+SONG_END_CAT = None
+
+# The count of waits on the timer that a clock jump ended.  Between two DOSBox runs a different
+# count means the programs waited differently ("game").  The port's clock moves by routine
+# entries, not by DOS's CPU, so a long computation can stall past `clock stall` in one program
+# only and take a jump there that changes nothing the game keeps; scripts/portharn.py makes it
+# "timing" (what such a jump does change, the game's state, is still compared).
+JUMPS_CAT = "game"
+
+
+# agnt_t.facing (+0x0F) and agnt_t.missileLeft (+0x0B, copied from facing) of Agnts (1726:0000,
+# 24 records of 0x34 bytes).  agentai_pickAnimation leaves `facing` unset for a stunned agent and a
+# dying one with the 0x12 animation, and the original stores what its stack slot [bp-2] holds: the
+# low byte of the frame pointer agentai_thinkAgent saved there, i.e. of a stack address, which
+# follows the call chain the battle runs under (0xAA, 0xB4, ...).  The game reads both fields only
+# as zero or not (the blitters' mirror flag included), so nonzero values compare equal.
+AGNT_SEG, AGNT_SIZE, AGNT_END, AGNT_BOOL_FIELDS = 0x1726, 0x34, 24 * 0x34, (0x0B, 0x0F)
+
+
+def mask_agent_bools(r, a, b):
+    """Make Agnts' facing/missileLeft bytes that are both nonzero equal."""
+    a, b = bytearray(a), bytearray(b)
+    for i in range(len(a)):
+        o = r.ofs + i
+        if o < AGNT_END and o % AGNT_SIZE in AGNT_BOOL_FIELDS and a[i] != b[i] and a[i] and b[i]:
+            b[i] = a[i]
+    return bytes(a), bytes(b)
 
 
 def mask_build_timers(r, a, b):
@@ -2108,6 +2278,21 @@ def mask_build_timers(r, a, b):
             if first is None:
                 first = (r.ofs + o) // GREC_SIZE
     return bytes(a), bytes(b), first
+
+
+# Runs recorded before the overlay routines were renamed (commit b0add865) count routines under
+# their old names, ovcNN_name: the module the overlay number became.
+OVC_MODULES = dict(enumerate((
+    None, "driver", "draw", "font", "lbm", "error", "blit", "shapes", "cursor", "init", "mapview",
+    "audio", "agent", "minimap", "turn", "sprite", "menu", "stash", "leader", "save", "stcache",
+    "manage", "party", "bldrec", "battle", "intel", "path", "spells", "ui", "anim", "waves",
+    "config", "heap", "stats", "orders", "bldmenu", "rating", "season", "scores", "advisor",
+    "palette", "fight", "demo", "fli", "loadgfx", "land", "lategfx", "bldinfo", "restgfx",
+    "agentai", "textui")))
+
+
+def renamed(name):
+    return re.sub(r"\bovc(\d\d)_", lambda m: (OVC_MODULES.get(int(m.group(1))) or m.group(0)[:-1]) + "_", name)
 
 
 def compare(da, db, out=None, max_list=40, noise=None, collect=None):
@@ -2157,6 +2342,8 @@ def compare(da, db, out=None, max_list=40, noise=None, collect=None):
 
         # (a) static state rows, by category
         owners = {}
+        fa0, fb0 = sa.row_lin("BlitFrame"), sb.row_lin("BlitFrame")
+        idle_shift = None not in (fa0, fb0) and sa.mem[fa0] != sb.mem[fb0]     # see ANIM_RECT
         for r in ROWS:
             if r.key in unmatched_keys:
                 continue
@@ -2166,6 +2353,10 @@ def compare(da, db, out=None, max_list=40, noise=None, collect=None):
                 if rec is not None:
                     hit(Divergence("timing", k, label, "GRecords[%d].buildTimer" % rec, "",
                                    "", "", "wall-clock counter, within %d" % GREC_TIMER_TOL))
+                if a == b:
+                    continue
+            if r.seg == AGNT_SEG and r.ofs < AGNT_END and a != b:
+                a, b = mask_agent_bools(r, a, b)
                 if a == b:
                     continue
             if r.size >= 4 and (r.size == 4 or r.kind in ("farptr", "table")):
@@ -2190,7 +2381,12 @@ def compare(da, db, out=None, max_list=40, noise=None, collect=None):
             if i is not None:
                 w = 4 if r.size >= 4 and r.kind in ("farptr", "table") else min(r.size, 2) if r.size <= 2 else 1
                 s0 = i - i % w if w > 1 else i
-                hit(Divergence(r.cat, k, label, r.name, ("+%d" % i) if r.size > 1 else "",
+                cat = r.cat
+                if SONG_END_CAT and r.name in SONG_END_ROWS and (not any(a) or not any(b)):
+                    cat = SONG_END_CAT             # the song ended in one program only
+                if idle_shift and r.name in CACHE_END_ROWS:
+                    cat = "timing"                 # the idle animation touched another picture last
+                hit(Divergence(cat, k, label, r.name, ("+%d" % i) if r.size > 1 else "",
                                sa.describe(a[s0:s0 + max(w, 1)] if r.size > 4 else a),
                                sb.describe(b[s0:s0 + max(w, 1)] if r.size > 4 else b),
                                "orig %04x:%04x size %d" % (r.seg, r.ofs, r.size)))
@@ -2205,7 +2401,7 @@ def compare(da, db, out=None, max_list=40, noise=None, collect=None):
             fa, fb_ = u32(sa.mem, pa), u32(sb.mem, pb)
             if not fa or not fb_:
                 continue
-            la_, lb_ = (fa >> 16) * 16 + (fa & 0xFFFF), (fb_ >> 16) * 16 + (fb_ & 0xFFFF)
+            la_, lb_ = sa.far_lin(fa), sb.far_lin(fb_)
             for i in range(min(na, nb, 4096)):
                 ea = sa.mem[la_ + i * stride:la_ + (i + 1) * stride]
                 eb = sb.mem[lb_ + i * stride:lb_ + (i + 1) * stride]
@@ -2249,6 +2445,7 @@ def compare(da, db, out=None, max_list=40, noise=None, collect=None):
             # the first bytes of such a header (the same in both programs), its tail can be left:
             # owner 0 and the size of the free block that followed, top of memory - segment - 1.
             a, b = bytearray(a), bytearray(b)
+            adopt_ptrs(a, b, sa, sb)
             for o in range(12, len(a) - 5, 16):
                 for x, y, sx, sgx in ((a, b, sa, sga), (b, a, sb, sgb)):
                     if x[o] in (0x4D, 0x5A) and x[o + 1] == 0 and x[o + 2] == 0 and not any(y[o:o + 5]):
@@ -2325,13 +2522,14 @@ def compare(da, db, out=None, max_list=40, noise=None, collect=None):
                 hit(Divergence("ui", k, label, nm, "", sa.mem[o:o + sz].hex(), sb.mem[o:o + sz].hex()))
 
         ca, cb = ra["samples"][k].get("calls", {}), rb["samples"][k].get("calls", {})
+        ca, cb = ({renamed(nm): v for nm, v in c.items()} for c in (ca, cb))
         for name in sorted(set(ca) | set(cb)):
             if ca.get(name) != cb.get(name):
                 hit(Divergence("game", k, label, "entries of " + name, "", ca.get(name), cb.get(name)))
 
         ja, jb = ra["samples"][k].get("clock_jumps", 0), rb["samples"][k].get("clock_jumps", 0)
         if ja != jb:
-            hit(Divergence("game", k, label, "waits on the timer (clock jumps)", "", ja, jb))
+            hit(Divergence(JUMPS_CAT, k, label, "waits on the timer (clock jumps)", "", ja, jb))
 
         # (c) video: VGA memory as palette colours, palette, mode, text buffer
         va, vb = load_vram(ra["_dir"], k), load_vram(rb["_dir"], k)
@@ -2340,6 +2538,7 @@ def compare(da, db, out=None, max_list=40, noise=None, collect=None):
                 hit(Divergence("video", k, label, "video mode", "", "%d %s" % (va["mode"], va["size"]),
                                "%d %s" % (vb["mode"], vb["size"])))
             elif va["is_text"]:
+                va["text"], vb["text"] = shell_rows_blank(va["text"]), shell_rows_blank(vb["text"])
                 if va["text"] != vb["text"]:
                     j = next(i for i in range(len(va["text"])) if va["text"][i] != vb["text"][i])
                     hit(Divergence("video", k, label, "text screen", "row %d col %d" % (j // 160, j % 160 // 2),
@@ -2382,24 +2581,28 @@ def compare(da, db, out=None, max_list=40, noise=None, collect=None):
             # only expected between two runs of one executable.  The length of the interval is
             # time, not sound; a level within 15% is "the same sounds", and the exact first
             # difference is kept as timing information.
-            ra_, rb_ = _rms(wa), _rms(wb)
+            ra_, rb_ = _arms(wa), _arms(wb)
             close = (min(len(wa), len(wb)) >= 0.5 * max(len(wa), len(wb), 1) and
-                     abs(ra_ - rb_) <= max(0.15 * max(ra_, rb_), 50.0))     # 50: near silence
-            if max(len(wa), len(wb)) < 4 * 11025:  # under half a second: all edge, nothing to judge
+                     abs(ra_ - rb_) <= max(WAV_TOL * max(ra_, rb_), 50.0))  # 50: near silence
+            if max(len(wa), len(wb)) < 4 * 22050 * WAV_EDGE_S:   # too short: all edge, nothing to judge
                 close = True
             if not close:
-                # a sound that straddles the sample point lands in different intervals: judge
-                # this interval together with the one before, and with the one after
-                for kk in (k - 1, k + 1):
-                    xa = wav_data(os.path.join(ra["_dir"], "wav_%03d.wav" % kk)) if 0 <= kk < n else None
-                    xb = wav_data(os.path.join(rb["_dir"], "wav_%03d.wav" % kk)) if 0 <= kk < n else None
-                    if xa is None or xb is None:
-                        continue
-                    ua, ub = (xa + wa, xb + wb) if kk < k else (wa + xa, wb + xb)
-                    if abs(_rms(ua) - _rms(ub)) <= max(0.15 * max(_rms(ua), _rms(ub)), 50.0):
-                        close = True
-            hit(Divergence("timing" if close else "audio", k, label, "mixer output (wav)", "frame %d (%.3f s into the interval)" % (j // 4, j / 4 / 22050.0),
-                           "%d frames, rms %.1f" % (len(wa) // 4, _rms(wa)), "%d frames, rms %.1f" % (len(wb) // 4, _rms(wb))))
+                # a sound that straddles the sample point lands in different intervals, and one
+                # longer than a short interval in several: judge this interval together with up to
+                # two before it and two after it
+                def span(run, lo, hi):
+                    parts = [wav_data(os.path.join(run["_dir"], "wav_%03d.wav" % kk)) for kk in range(lo, hi + 1)]
+                    return None if any(x is None for x in parts) else b"".join(parts)
+                for lo in range(k, max(k - 2, 0) - 1, -1):
+                    for hi in range(k, min(k + 2, n - 1) + 1):
+                        if close or (lo, hi) == (k, k):
+                            continue
+                        ua, ub = span(ra, lo, hi), span(rb, lo, hi)
+                        if ua is not None and ub is not None and \
+                                abs(_arms(ua) - _arms(ub)) <= max(WAV_TOL * max(_arms(ua), _arms(ub)), 50.0):
+                            close = True
+            hit(Divergence("timing" if close else WAV_CAT, k, label, "mixer output (wav)", "frame %d (%.3f s into the interval)" % (j // 4, j / 4 / 22050.0),
+                           "%d frames, level %.1f" % (len(wa) // 4, ra_), "%d frames, level %.1f" % (len(wb) // 4, rb_)))
 
         for c in cats:
             counts[c].append(cur[c])
@@ -2431,8 +2634,25 @@ def compare(da, db, out=None, max_list=40, noise=None, collect=None):
 
     # (y) the files on the drive at the end of the run
     fa, fb = ra.get("files") or {}, rb.get("files") or {}
+    fa, fb = ({k: v for k, v in f.items() if k != "DONE.FLG"} for f in (fa, fb))    # the batch's
+
+    def still_open(r):
+        """The files the game has open when the run ends: what it wrote to them may still sit in
+        the emulator's (host) file buffer and not be on the disk yet."""
+        names = set()
+        for _, op, name, _ in io_stream(r):
+            if op in ("open", "create"):
+                names.add(name)
+            elif op == "close":
+                names.discard(name)
+        return names
+    open_ab = still_open(ra) | still_open(rb)
     for name in sorted(set(fa) | set(fb)):
-        if fa.get(name) != fb.get(name):
+        if fa.get(name) != fb.get(name) and name in open_ab:
+            hit(Divergence("timing", n - 1, "end of run", "file " + name, "",
+                           fa.get(name, "absent"), fb.get(name, "absent"),
+                           "still open: its last writes may not have reached the disk"))
+        elif fa.get(name) != fb.get(name):
             extra = ""
             pa, pb = (os.path.join(r["_dir"], "drive", name) for r in (ra, rb))
             if os.path.exists(pa) and os.path.exists(pb):
@@ -2547,6 +2767,25 @@ def _first_pixel_diff(va, vb, skip=None):
                 if first is None:
                     first = c + i
     return None if first is None else (first, cnt)
+
+
+def _arms(w, blk=2048, floor=40.0):
+    """The level of the sound in w: the RMS over its blocks above near silence.  Two captures of
+    one passage then agree when one holds more silence than the other (an interval that starts
+    or ends at another moment of the music)."""
+    import array
+    a = array.array("h")
+    a.frombytes(w[:len(w) - len(w) % 2])
+    tot = n = 0
+    for i in range(0, len(a), blk):
+        b = a[i:i + blk:7]
+        if not b:
+            continue
+        sq = sum(v * v for v in b)
+        if sq > floor * floor * len(b):
+            tot += sq
+            n += len(b)
+    return (tot / n) ** 0.5 if n else 0.0
 
 
 def _rms(w):

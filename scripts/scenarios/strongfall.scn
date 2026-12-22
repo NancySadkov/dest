@@ -21,7 +21,8 @@ ticks 20
 sample setup
 key 6                    # Sound: Off
 keyread
-until GGameState == 8 4000
+call ui_drawLeaderPanel 1 4000      # the demo's tour of the settlement (exact points, unlike
+call palette_loadSeasonPalette 1 400  # the tick-polled GGameState == 8: see stateharn.py)
 call agentai_stepAgents 1 2000
 key esc                  # cancel the demo: main menu
 keyread
@@ -109,6 +110,8 @@ keyread
 call draw_waitForInput 1 600
 sample wight
 # Alt-B 25 times: the stronghold building (type 121) becomes type 146, no stronghold
+clock stall 64           # the debug keys' redraws compute for more than 8 ticks of the port's
+                         # clock (a jump, hence a turn, in one program only)
 key alt+b
 keyread
 call draw_waitForInput 1 600
@@ -185,6 +188,7 @@ key alt+b
 keyread
 call draw_waitForInput 1 600
 sample building
+clock stall 8
 key space                # the turn: its stronghold check destroys Sade's stronghold
 call battle_checkStrongholds 1 3000
 ticks 60

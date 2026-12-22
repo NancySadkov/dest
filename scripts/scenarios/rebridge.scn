@@ -18,7 +18,8 @@ ticks 20
 sample setup
 key 6                    # Sound: Off
 keyread
-until GGameState == 8 4000
+call ui_drawLeaderPanel 1 4000      # the demo's tour of the settlement (exact points, unlike
+call palette_loadSeasonPalette 1 400  # the tick-polled GGameState == 8: see stateharn.py)
 call agentai_stepAgents 1 2000
 key esc                  # cancel the demo: main menu
 keyread
@@ -90,6 +91,8 @@ key p                    # and go on
 keyread
 ticks 40
 sample resumed
+clock stall 64           # no timer waits in the main view here; its computations (the spawn,
+                         # a redraw after a scroll) must not get a jump half way (see stateharn.py)
 key alt+j                # every leader spawns up to ten units
 keyread
 call draw_waitForInput 1 600

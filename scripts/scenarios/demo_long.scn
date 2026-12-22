@@ -7,16 +7,21 @@ set cycles 20000
 set tick0 0x10000
 set timeseed 0x12345
 set iotrace 1           # log the game's DOS file calls; compared as one sequence
+set assets scripts/assets/nosfx   # no digital sound: sounds are loaded into the stash and the ambient
+                                  # ones drawn from the game's random numbers at moments the sound
+                                  # card's playback decides (audio_scheduleAmbient); see doc/sdl3_port.md
 
 ticks 20
 sample config            # text-mode "ENTER: use previous configuration" prompt
 key enter
 keyread                  # the game consumed the key
-ticks 120
+iocall 400               # half way through the intro: a file call, not 120 ticks (how far
+                         # the streaming gets in a time follows the CPU's speed)
 sample intro1
 iocall 800               # the intro streams its pictures from disk: sync on the 800th file call
 sample intro2            # (the two builds spend different time in the overlay manager)
-until GGameState == 8 4000
+call ui_drawLeaderPanel 1 4000      # the demo's tour of the settlement (exact points, unlike
+call palette_loadSeasonPalette 1 400  # the tick-polled GGameState == 8: see stateharn.py)
 # game steps, not BIOS ticks: see demo.scn
 call agentai_stepAgents 1 2000
 # entries of the battle and spell routines, stored with every sample and compared

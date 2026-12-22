@@ -20,7 +20,8 @@ ticks 20
 sample setup
 key 6                    # Sound: Off
 keyread
-until GGameState == 8 4000
+call ui_drawLeaderPanel 1 4000      # the demo's tour of the settlement (exact points, unlike
+call palette_loadSeasonPalette 1 400  # the tick-polled GGameState == 8: see stateharn.py)
 call agentai_stepAgents 1 2000
 key esc                  # cancel the demo: main menu
 keyread
@@ -78,6 +79,8 @@ key enter                # Begin Play
 call draw_waitForInput 1 2000
 # entries (from other modules) of the battle routines, stored with every sample and compared
 clock stop               # from here on time moves only by tickjump (see stateharn.py)
+clock stall 64           # a turn of the leaders' AI computes for more than 8 ticks: no jump
+                         # half way through it (see stateharn.py)
 tickjump 2000
 onwrite GDailyTimeCounter 1 900   # the turn the jump starts
 tickjump 6
@@ -243,7 +246,7 @@ key alt+p
 keyread
 tickjump 200
 ticks 40
-sample p7                # Emperor: "... the rank of Emperor ...", with Done (the win)
+sample p7                # Prince
 key enter
 keyread
 tickjump 200
@@ -264,12 +267,38 @@ key enter
 keyread
 tickjump 200
 ticks 40
-sample end
+# King (the eighth title) came with the two pairs above; three more pairs promote to the
+# ninth and final title, Emperor, which with every rival inactive wins (season_rivalsDefeated)
+key alt+p
+keyread
+tickjump 200
+ticks 40
 key enter
 keyread
 tickjump 200
 ticks 40
-sample w1                # Great Achievements: "Emperor Ular"; the score is stored
+key alt+p
+keyread
+tickjump 200
+ticks 40
+key enter
+keyread
+tickjump 200
+ticks 40
+key alt+p
+keyread
+tickjump 200
+ticks 40
+key enter
+keyread
+tickjump 200
+ticks 40
+sample end               # the main view: the Emperor screen comes up with the next key
+key enter
+keyread
+tickjump 200
+ticks 40
+sample w1                # the win's backdrop scrolling in, the score stored
 key enter
 keyread
 tickjump 200
@@ -279,7 +308,7 @@ key enter
 keyread
 tickjump 200
 ticks 40
-sample w3
+sample w3                # Emperor: "... the rank of Emperor ..." (the win)
 key enter
 keyread
 tickjump 200
@@ -294,4 +323,4 @@ key enter
 keyread
 tickjump 200
 ticks 40
-sample w6
+sample w6                # Great Achievements, with "You may continue playing ..."

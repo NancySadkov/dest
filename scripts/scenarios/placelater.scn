@@ -6,11 +6,17 @@ set tick0 0x10000
 set timeseed 0x12345
 set iotrace 1
 set noise 0.93           # the party walks in real time once placed
+set assets scripts/assets/quiet   # no digital sound and no music: sounds are loaded into the stash
+                                  # and the ambient ones drawn from the game's random numbers at
+                                  # moments the sound card's playback decides, and a song is freed
+                                  # from the cache when the driver's playback ends it; both move the
+                                  # cache's later blocks; see doc/sdl3_port.md
 
 ticks 20
 key enter                # use the previous configuration
 keyread
-until GGameState == 8 4000
+call ui_drawLeaderPanel 1 4000      # the demo's tour of the settlement (exact points, unlike
+call palette_loadSeasonPalette 1 400  # the tick-polled GGameState == 8: see stateharn.py)
 call agentai_stepAgents 1 2000
 key esc                  # cancel the demo: main menu
 keyread

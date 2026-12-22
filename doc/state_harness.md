@@ -266,6 +266,10 @@ Rules the scenarios follow (each was learned from a false divergence):
   entries of `draw_waitForInput`; the next exact sync is the end of the turn.
 * After `tickjump 2000` a turn runs: wait for it (`onwrite GDailyTimeCounter 1 900`) before the
   next input.
+* A game's main view is reached by exact syncs, `call ui_drawLeaderPanel 1 4000` then
+  `call palette_loadSeasonPalette 1 400`, not by `until GGameState == 8`: `until` is tested once per
+  tick, and the SDL3 port (doc/sdl3_port.md), whose ticks are counted in routine entries, stopped
+  a few agent steps away from DOS.
 
 ## What is compared
 

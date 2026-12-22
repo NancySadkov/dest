@@ -25,7 +25,8 @@ sample k3
 ticks 20
 key 1
 keyread
-until GGameState == 8 4000
+call ui_drawLeaderPanel 1 4000      # the demo's tour of the settlement (exact points, unlike
+call palette_loadSeasonPalette 1 400  # the tick-polled GGameState == 8: see stateharn.py)
 call agentai_stepAgents 1 2000
 sample demo
 call agentai_stepAgents 20 2000

@@ -1,0 +1,295 @@
+# Menu paths no other scenario takes, and the settlement screen's census and property pages
+# (contrived to reach routines the suite missed, see doc/sdl3_port.md).
+#
+# From the main menu: Delete Game deletes the first save; New Game, World 2 with the Custom
+# hostility level, whose four number prompts are answered (2, 1, then 15 corrected with
+# Backspace to 1, and 3).  Begin Play, a fighter created and placed (as in world2), then his
+# settlement screen (O): Census (All Levels, a level band), Property (Damaged, a structure kind),
+# Total Census, All Property, each closed with Esc.
+# Digital sound is off (the game's random numbers would follow its playback, see load2).
+# A key is followed by some ticks: a menu that opens flushes the keys typed ahead.
+set cycles 20000
+set tick0 0x10000
+set timeseed 0x12345
+set iotrace 1
+set assets scripts/assets/nosfx
+
+ticks 20
+key enter                # use the previous configuration
+keyread
+call ui_drawLeaderPanel 1 4000      # the demo's tour of the settlement (exact points, unlike
+call palette_loadSeasonPalette 1 400  # the tick-polled GGameState == 8: see stateharn.py)
+call agentai_stepAgents 1 2000
+key esc                  # cancel the demo: main menu
+keyread
+ticks 200
+sample menu
+key down
+keyread
+ticks 30
+key down
+keyread
+ticks 30
+key down
+keyread
+ticks 30
+key enter                # Delete Game
+keyread
+ticks 30
+sample dlist
+key enter                # the first save
+keyread
+ticks 30
+sample dconfirm
+key enter                # Yes
+keyread
+ticks 60
+sample deleted
+key enter                # New Game
+keyread
+ticks 60
+key enter                # the game is not saved: Yes
+keyread
+ticks 60
+key enter                # the copy protection's word
+keyread
+ticks 60
+sample worlds
+key down
+keyread
+ticks 30
+key down
+keyread
+ticks 30
+key enter                # World 2
+keyread
+ticks 60
+sample hostility
+key down
+keyread
+ticks 30
+key down
+keyread
+ticks 30
+key down
+keyread
+ticks 30
+key enter                # Custom
+keyread
+ticks 60
+sample low
+type 2
+key enter
+keyread
+ticks 60
+sample medium
+type 1
+key enter
+keyread
+ticks 60
+sample high
+type 15
+key backspace
+keyread
+ticks 30
+sample corrected
+key enter
+keyread
+ticks 60
+sample wave
+type 3
+key enter
+keyread
+ticks 400
+sample loaded
+key down
+keyread
+ticks 10
+key down
+keyread
+ticks 10
+key down
+keyread
+ticks 10
+key down
+keyread
+ticks 10
+key down
+keyread
+ticks 10
+key down
+keyread
+ticks 10
+key down
+keyread
+ticks 10
+key enter                # Begin Play
+call draw_waitForInput 1 2000
+sample begin
+key o                    # the leader menu: create a character
+keyread
+ticks 30
+key down
+keyread
+key enter
+keyread
+ticks 30
+key enter
+keyread
+ticks 30
+key enter
+keyread
+ticks 30
+key enter
+keyread
+ticks 30
+key enter
+keyread
+ticks 30
+key b
+keyread
+key o
+keyread
+key r
+keyread
+key i
+keyread
+key n
+keyread
+key enter
+keyread
+ticks 30
+key enter
+keyread
+ticks 30
+key enter                # Place here
+call draw_waitForInput 1 900
+sample leader1
+key o                    # his settlement screen
+keyread
+ticks 40
+sample settlement
+key down
+keyread
+ticks 10
+key enter
+keyread
+ticks 60
+sample census
+key down
+keyread
+ticks 10
+key down
+keyread
+ticks 10
+key enter                # All Levels
+keyread
+ticks 60
+sample census_all
+key down
+keyread
+ticks 10
+key down
+keyread
+ticks 10
+key down
+keyread
+ticks 10
+key enter                # a level band
+keyread
+ticks 60
+sample census_band
+key esc
+keyread
+ticks 60
+sample census_done
+key down
+keyread
+ticks 10
+key down
+keyread
+ticks 10
+key enter
+keyread
+ticks 60
+sample property
+key down
+keyread
+ticks 10
+key down
+keyread
+ticks 10
+key down
+keyread
+ticks 10
+key down
+keyread
+ticks 10
+key enter                # Damaged
+keyread
+ticks 60
+sample property_damaged
+key down
+keyread
+ticks 10
+key down
+keyread
+ticks 10
+key down
+keyread
+ticks 10
+key down
+keyread
+ticks 10
+key down
+keyread
+ticks 10
+key enter                # a structure kind
+keyread
+ticks 60
+sample property_kind
+key esc
+keyread
+ticks 60
+sample property_done
+key down
+keyread
+ticks 10
+key down
+keyread
+ticks 10
+key down
+keyread
+ticks 10
+key enter
+keyread
+ticks 60
+sample total_census
+key esc
+keyread
+ticks 60
+sample total_census_done
+key down
+keyread
+ticks 10
+key down
+keyread
+ticks 10
+key down
+keyread
+ticks 10
+key down
+keyread
+ticks 10
+key enter
+keyread
+ticks 60
+sample all_property
+key esc
+keyread
+ticks 60
+sample all_property_done
+key esc
+keyread
+call draw_waitForInput 1 600
+sample viewdone

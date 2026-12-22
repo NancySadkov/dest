@@ -7,12 +7,24 @@ set cycles 20000
 set tick0 0x10000
 set timeseed 0x12345
 set noise 0.93
+set assets scripts/assets/quiet   # no digital sound and no music: sounds are loaded into the stash
+                                  # and the ambient ones drawn from the game's random numbers at
+                                  # moments the sound card's playback decides; a song is freed from
+                                  # the cache when the driver's playback ends it, which moves the
+                                  # cache's later blocks; see doc/sdl3_port.md
 ticks 20
 sample config            # text-mode "ENTER: use previous configuration" prompt
 key enter
 keyread
-until GGameState == 8 4000
+call ui_drawLeaderPanel 1 4000      # the demo's tour of the settlement (exact points, unlike
+call palette_loadSeasonPalette 1 400  # the tick-polled GGameState == 8: see stateharn.py)
 call agentai_stepAgents 1 2000
+clock stop               # the demo's battles pace themselves by the clock: held, it moves
+clock jump 8             # eight ticks whenever the arena waits for its next step (as in
+clock stall 48           # debug.scn), so their course does not follow the CPU's speed; 48, not
+                         # 16: a change of scene loads and draws for longer than 16 ticks in
+                         # the rebuild, and a jump half way through it changes nothing in one
+                         # program only (see stateharn.py)
 tickjump 2000            # restart the game's tick pacing in step (see stateharn.py)
 sample demo
 call palette_showBackdropScreen 1 40000

@@ -5,11 +5,15 @@ set cycles 20000
 set tick0 0x10000
 set timeseed 0x12345
 set iotrace 1
+set assets scripts/assets/nosfx   # no digital sound: when an ambient sound ends depends on
+                                  # the sound card's playback, and its successor is drawn from the
+                                  # game's random numbers (audio_scheduleAmbient)
 
 ticks 20
 key enter                # use the previous configuration
 keyread
-until GGameState == 8 4000
+call ui_drawLeaderPanel 1 4000      # the demo's tour of the settlement (exact points, unlike
+call palette_loadSeasonPalette 1 400  # the tick-polled GGameState == 8: see stateharn.py)
 call agentai_stepAgents 1 2000
 key esc                  # cancel the demo: main menu
 keyread
@@ -57,102 +61,105 @@ call draw_waitForInput 1 2000
 # entries of the battle and spell routines, stored with every sample and compared
 count battle_runBattles spells_castSpell spells_applySpellEffect fight_applyDamage fight_killAgent fight_specialAttack fight_awardKillXp intel_attackingNotice spells_energyDrain
 clock stop               # from here on time moves only by tickjump (see stateharn.py)
+clock stall 192          # a turn of the leaders' AI computes for more than 64 ticks of the
+                         # port's clock (calls of alignUp4, attact_isBlocked): no jump half way
+                         # through it (see stateharn.py)
 tickjump 2000
 sample begin
 key enter                # next leader
 call draw_waitForInput 1 600
 sample leader
 key space
-onwrite GDailyTimeCounter 1 900
+onwrite GDailyTimeCounter 1 6000
 tickjump 6
 key space
-onwrite GDailyTimeCounter 1 900
+onwrite GDailyTimeCounter 1 6000
 tickjump 6
 key space
-onwrite GDailyTimeCounter 1 900
+onwrite GDailyTimeCounter 1 6000
 tickjump 6
 key space
-onwrite GDailyTimeCounter 1 900
+onwrite GDailyTimeCounter 1 6000
 tickjump 6
 key space
-onwrite GDailyTimeCounter 1 900
+onwrite GDailyTimeCounter 1 6000
 tickjump 6
 key space
-onwrite GDailyTimeCounter 1 900
+onwrite GDailyTimeCounter 1 6000
 tickjump 6
 key space
-onwrite GDailyTimeCounter 1 900
+onwrite GDailyTimeCounter 1 6000
 tickjump 6
 key space
-onwrite GDailyTimeCounter 1 900
+onwrite GDailyTimeCounter 1 6000
 tickjump 6
 key space
-onwrite GDailyTimeCounter 1 900
+onwrite GDailyTimeCounter 1 6000
 tickjump 6
 key space
-onwrite GDailyTimeCounter 1 900
+onwrite GDailyTimeCounter 1 6000
 tickjump 6
 sample turn10
 key space
-onwrite GDailyTimeCounter 1 900
+onwrite GDailyTimeCounter 1 6000
 tickjump 6
 key space
-onwrite GDailyTimeCounter 1 900
+onwrite GDailyTimeCounter 1 6000
 tickjump 6
 key space
-onwrite GDailyTimeCounter 1 900
+onwrite GDailyTimeCounter 1 6000
 tickjump 6
 key space
-onwrite GDailyTimeCounter 1 900
+onwrite GDailyTimeCounter 1 6000
 tickjump 6
 key space
-onwrite GDailyTimeCounter 1 900
+onwrite GDailyTimeCounter 1 6000
 tickjump 6
 key space
-onwrite GDailyTimeCounter 1 900
+onwrite GDailyTimeCounter 1 6000
 tickjump 6
 key space
-onwrite GDailyTimeCounter 1 900
+onwrite GDailyTimeCounter 1 6000
 tickjump 6
 key space
-onwrite GDailyTimeCounter 1 900
+onwrite GDailyTimeCounter 1 6000
 tickjump 6
 key space
-onwrite GDailyTimeCounter 1 900
+onwrite GDailyTimeCounter 1 6000
 tickjump 6
 key space
-onwrite GDailyTimeCounter 1 900
+onwrite GDailyTimeCounter 1 6000
 tickjump 6
 sample turn20
 key space
-onwrite GDailyTimeCounter 1 900
+onwrite GDailyTimeCounter 1 6000
 tickjump 6
 key space
-onwrite GDailyTimeCounter 1 900
+onwrite GDailyTimeCounter 1 6000
 tickjump 6
 key space
-onwrite GDailyTimeCounter 1 900
+onwrite GDailyTimeCounter 1 6000
 tickjump 6
 key space
-onwrite GDailyTimeCounter 1 900
+onwrite GDailyTimeCounter 1 6000
 tickjump 6
 key space
-onwrite GDailyTimeCounter 1 900
+onwrite GDailyTimeCounter 1 6000
 tickjump 6
 key space
-onwrite GDailyTimeCounter 1 900
+onwrite GDailyTimeCounter 1 6000
 tickjump 6
 key space
-onwrite GDailyTimeCounter 1 900
+onwrite GDailyTimeCounter 1 6000
 tickjump 6
 key space
-onwrite GDailyTimeCounter 1 900
+onwrite GDailyTimeCounter 1 6000
 tickjump 6
 key space
-onwrite GDailyTimeCounter 1 900
+onwrite GDailyTimeCounter 1 6000
 tickjump 6
 key space
-onwrite GDailyTimeCounter 1 900
+onwrite GDailyTimeCounter 1 6000
 tickjump 6
 sample turn30
 key enter

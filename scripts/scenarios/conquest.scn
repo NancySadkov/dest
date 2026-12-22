@@ -16,7 +16,8 @@ keyread
 ticks 20
 key 6                    # Sound: Off
 keyread
-until GGameState == 8 4000
+call ui_drawLeaderPanel 1 4000      # the demo's tour of the settlement (exact points, unlike
+call palette_loadSeasonPalette 1 400  # the tick-polled GGameState == 8: see stateharn.py)
 call agentai_stepAgents 1 2000
 key esc                  # cancel the demo: main menu
 keyread
@@ -92,6 +93,8 @@ sample k1_pic
 key enter                # Done
 step 200 stop:draw_waitForInput
 sample k1_ok
+clock stall 64           # the redraws after a scroll compute for more than 8 ticks: no jump
+                         # half way through them (see stateharn.py)
 key right
 call draw_waitForInput 1 600
 key right
@@ -112,6 +115,7 @@ key down
 call draw_waitForInput 1 600
 key down
 call draw_waitForInput 1 600
+clock stall 8
 sample at16_33
 key f6                   # the keep's panel: Demolish, Done
 keyread
@@ -134,6 +138,7 @@ sample k2_pic
 key enter                # Done
 step 200 stop:draw_waitForInput
 sample k2_ok
+clock stall 64           # as after k1_ok
 key right
 call draw_waitForInput 1 600
 key right
@@ -162,6 +167,7 @@ key down
 call draw_waitForInput 1 600
 key down
 call draw_waitForInput 1 600
+clock stall 8
 sample at36_56
 key f6                   # the keep's panel: Demolish, Done
 keyread
@@ -182,7 +188,10 @@ key enter                # the picture: stop scrolling
 step 10 audio_scheduleAmbient
 sample k3_pic
 key enter                # Done
+clock stepstall 600      # the last keep brings the final wave: setting up its leaders
+                         # computes for more than 150 ticks of the port's clock
 step 200 stop:draw_waitForInput
+clock stepstall 150
 sample k3_ok
 key p                    # Resume: the save was left paused
 call draw_waitForInput 1 600

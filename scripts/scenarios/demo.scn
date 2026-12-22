@@ -5,33 +5,50 @@ set cycles 20000
 set tick0 0x10000
 set timeseed 0x12345
 set iotrace 1           # log the game's DOS file calls; compared as one sequence
+set noise 0.93           # the demo's tour after the arena free-runs against the clock: what differs with CPU speed is timing
+set assets scripts/assets/quiet   # no digital sound and no music: sounds are loaded into the stash
+                                  # and the ambient ones drawn from the game's random numbers at
+                                  # moments the sound card's playback decides; a song is freed from
+                                  # the cache when the driver's playback ends it (after the click
+                                  # here), which moves the cache's later blocks; see doc/sdl3_port.md
 
 ticks 20
 sample config            # text-mode "ENTER: use previous configuration" prompt
 key enter
 keyread                  # the game consumed the key
-ticks 120
+iocall 400               # half way through the intro: a file call, not 120 ticks (how far
+                         # the streaming gets in a time follows the CPU's speed)
 sample intro1
 iocall 800               # the intro streams its pictures from disk: sync on the 800th file call
 sample intro2            # (the two builds spend different time in the overlay manager)
-until GGameState == 8 4000
+call ui_drawLeaderPanel 1 4000      # the demo's tour of the settlement (exact points, unlike
+call palette_loadSeasonPalette 1 400  # the tick-polled GGameState == 8: see stateharn.py)
 # The demo free-runs against the wall clock, and the two builds spend different time in the
 # overlay manager: from here on the sync points are game steps (the Nth call of the agent step
 # routine through its overlay stub), not BIOS ticks.
 call agentai_stepAgents 1 2000
+clock stop               # the demo's battle paces itself by the clock: held, it moves eight
+clock jump 8             # ticks whenever the arena waits for its next step (as in debug.scn),
+clock stall 16           # so the course of the demo does not follow the CPU's speed
 tickjump 2000            # restart the game's tick pacing in step (see stateharn.py)
 call agentai_stepAgents 4 2000
 sample demo1
+clock stall 48           # the redraw after the move computes for more than 16 ticks on a slow
+                         # CPU: no jump half way through it (see stateharn.py)
 mouse 160 100
 call videoMiceEvent      # the game's INT 33h event handler ran for the move
 call agentai_stepAgents 5 2000
 sample mouse
+clock stall 16
 click 200 120
-call agentai_stepAgents 10 2000
+call agentai_stepAgents 10 6000
 sample click
-call agentai_stepAgents 55 3000
+# the clock stays held: an agent step waits on it some 27 times, 16 ticks each (the free-running
+# tour, which follows the CPU's speed, is demo_long's)
+call agentai_stepAgents 10 12000
 sample demo2
-call agentai_stepAgents 50 3000
+clock jump 64            # the tour's waits are longer than eight ticks: one jump still ends each
+call agentai_stepAgents 10 12000
 sample demo3
 key enter                # leaves the demo
 keyread 1 600

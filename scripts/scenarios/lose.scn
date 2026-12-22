@@ -17,7 +17,8 @@ ticks 20
 sample setup
 key 6                    # Sound: Off
 keyread
-until GGameState == 8 4000
+call ui_drawLeaderPanel 1 4000      # the demo's tour of the settlement (exact points, unlike
+call palette_loadSeasonPalette 1 400  # the tick-polled GGameState == 8: see stateharn.py)
 call agentai_stepAgents 1 2000
 key esc                  # cancel the demo: main menu
 keyread
@@ -82,159 +83,156 @@ tickjump 6
 key 1
 call draw_waitForInput 1 600
 sample begin
+# The rounds advance by game steps (see `step` in stateharn.py), not by BIOS ticks: with the
+# clock held, a wait of ticks lets the emulator's clock in at points that follow the CPU's speed,
+# and the pictures and notices then read their resources in another order.
 key alt+k
 keyread
-ticks 20
-call battle_checkStrongholds 1 3000
-ticks 60
+step 400 stop:battle_checkStrongholds
+step 60
 sample k1_1
 key enter
 keyread
-ticks 60
+step 60
 sample k1_2
 key enter
 keyread
-ticks 60
+step 60
 sample k1_3
 key enter
 keyread
-ticks 60
+step 60
 sample k1_4
 key enter
 keyread
-ticks 60
+step 60
 sample k1_5
 key enter
 keyread
 key alt+k
 keyread
-ticks 20
-call battle_checkStrongholds 1 3000
-ticks 60
+step 400 stop:battle_checkStrongholds
+step 60
 sample k2_1
 key enter
 keyread
-ticks 60
+step 60
 sample k2_2
 key enter
 keyread
-ticks 60
+step 60
 sample k2_3
 key enter
 keyread
-ticks 60
+step 60
 sample k2_4
 key enter
 keyread
-ticks 60
+step 60
 sample k2_5
 key enter
 keyread
 key alt+k
 keyread
-ticks 20
-call battle_checkStrongholds 1 3000
-ticks 60
+step 400 stop:battle_checkStrongholds
+step 60
 sample k3_1
 key enter
 keyread
-ticks 60
+step 60
 sample k3_2
 key enter
 keyread
-ticks 60
+step 60
 sample k3_3
 key enter
 keyread
-ticks 60
+step 60
 sample k3_4
 key enter
 keyread
-ticks 60
+step 60
 sample k3_5
 key enter
 keyread
 key alt+k
 keyread
-ticks 20
-call battle_checkStrongholds 1 3000
-ticks 60
+step 400 stop:battle_checkStrongholds
+step 60
 sample k4_1
 key enter
 keyread
-ticks 60
+step 60
 sample k4_2
 key enter
 keyread
-ticks 60
+step 60
 sample k4_3
 key enter
 keyread
-ticks 60
+step 60
 sample k4_4
 key enter
 keyread
-ticks 60
+step 60
 sample k4_5
 key enter
 keyread
 key alt+k
 keyread
-ticks 20
-call battle_checkStrongholds 1 3000
-ticks 60
+step 400 stop:battle_checkStrongholds
+step 60
 sample k5_1
 key enter
 keyread
-ticks 60
+step 60
 sample k5_2
 key enter
 keyread
-ticks 60
+step 60
 sample k5_3
 key enter
 keyread
-ticks 60
+step 60
 sample k5_4
 key enter
 keyread
-ticks 60
+step 60
 sample k5_5
 key enter
 keyread
 key alt+g
 keyread
-ticks 20
-call battle_checkStrongholds 1 3000
-ticks 60
+step 400 stop:battle_checkStrongholds
+step 60
 sample g1_1
 key enter
 keyread
-ticks 60
+step 60
 sample g1_2
 key enter
 keyread
-ticks 60
+step 60
 sample g1_3
 key enter
 keyread
-ticks 60
+step 60
 sample g1_4
 key enter
 keyread
-ticks 60
+step 60
 sample g1_5
 key enter
 keyread
-ticks 60
+step 60
 sample g1_6
 key enter
 keyread
-ticks 60
+step 60
 sample g1_7
 key enter
 keyread
-ticks 60
+step 60
 sample g1_8
 key enter
 keyread
