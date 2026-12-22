@@ -132,7 +132,7 @@ void battle_resolveBattle(int16_t index)
     Entities[index].mark = 1;
     side = AgntGs[gindex].ai;
     level = battle_combatLevel(index);
-    power[side] += level * level * Entities[index].troops;
+    power[side] += (int16_t)(level * level * Entities[index].troops);
     if (!(AgntGs[gindex].flags & AGF_NO_WEAPON) && !(AgntGs[gindex].flags2 & AGF2_NO_FIGHT) &&
         bestFightingWeapon[side] < agnt_entityWeaponBonus(&Entities[index])) {
       bestFightingWeapon[side] = agnt_entityWeaponBonus(&Entities[index]);

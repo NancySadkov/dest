@@ -25,9 +25,9 @@
 #define WIN_OFS             (WIN_TOP * SCREEN_W + WIN_LEFT)
 
 /* <dos.h>'s far pointer construction (a _seg pointer plus a near offset). */
-#define SEG_OFS(seg, ofs)   ((unsigned char _seg *)(seg) + (unsigned char near *)(ofs))
+#define SEG_OFS(seg, ofs)   SEGPTR(unsigned char, seg, ofs)
 #define SCREEN_TO_ROW(y)    (((y) - 9) / 3 + MapOriginY)
-#define SCREEN_TO_COL(x)    ((MapOriginX + (((uint16_t)(x) - WIN_LEFT) >> 1) + 2) & 0xFFFC)
+#define SCREEN_TO_COL(x)    ((MapOriginX + ((uint16_t)((uint16_t)(x) - WIN_LEFT) >> 1) + 2) & 0xFFFC)
 
 
 /* Orders picked in the region command (keyprocessor_handleCursorKeys / mouse buttons). */
@@ -192,7 +192,7 @@ unsigned char keyprocessor_handleCursorKeys(int16_t far *x, int16_t far *y, unsi
       if (*y > 10) {
         *y -= 3;
       } else {
-        *y = ((uint16_t)*y - WIN_TOP) % 3 + WIN_TOP;
+        *y = (uint16_t)((uint16_t)*y - WIN_TOP) % 3 + WIN_TOP;
       }
       break;
     case KEY_LEFT:
@@ -224,7 +224,7 @@ unsigned char keyprocessor_handleCursorKeys(int16_t far *x, int16_t far *y, unsi
       if (*y > 0x1F) {
         *y -= 0x18;
       } else {
-        *y = ((uint16_t)*y - WIN_TOP) % 3 + WIN_TOP;
+        *y = (uint16_t)((uint16_t)*y - WIN_TOP) % 3 + WIN_TOP;
       }
       break;
     case KEY_HOME:

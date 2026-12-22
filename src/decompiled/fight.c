@@ -270,7 +270,9 @@ void fight_debugDumpGrids(void)
   if (DebugVerbose) {
     for (row = 0; row < 10; row++) {
       for (col = 0; col < 0x69; col++) {
-        ((char far *)MK_FP(VGA_SEG, row * 320))[col - 0x1280] = AgntArrayA[row][col] + '@';
+        /* the original indexes A000:row*320 by col - 0x1280: the offset wraps within the
+           segment to row 190 + row (0x10000 - 0x1280 = 190 * 320), beside the second grid */
+        ((char far *)MK_FP(VGA_SEG, (row + 190) * 320))[col] = AgntArrayA[row][col] + '@';
       }
     }
     for (row = 0; row < 10; row++) {
@@ -1255,5 +1257,5 @@ uint32_t fight_xpValue(entity_t far *e)
   if (level <= 21) {
     return byLevel[level];
   }
-  return level * 250 - 2750;
+  return (int16_t)(level * 250 - 2750);
 }

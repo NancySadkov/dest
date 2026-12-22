@@ -306,7 +306,7 @@ void sprite_refreshAgentGrid(void)
   sprite_clearVisited();
   count = 0;
   for (i = 0; i < EntityCount; i++) {
-    if (GViewMapX - 2 <= Entities[i].x && Entities[i].x <= GViewMapX + 1 &&
+    if ((uint16_t)(GViewMapX - 2) <= (uint16_t)Entities[i].x && (uint16_t)Entities[i].x <= GViewMapX + 1 &&
         Entities[i].y == GViewMapY) {
       list[count++] = i;
     }
@@ -380,7 +380,7 @@ void sprite_removeEntity(uint16_t index)
   y = Entities[index].destY;
   ai = AgntGs[Entities[index].gindex].ai;
   party = Entities[index].party;
-  if (EntityCount - 1 > index) {
+  if ((uint16_t)(EntityCount - 1) > (uint16_t)index) {
     _fmemmove(&Entities[index], &Entities[index + 1],
               (EntityCount - 1 - index) * sizeof(entity_t));
   }
@@ -505,8 +505,8 @@ entity_t far *sprite_spawnEntity(uint16_t x, uint16_t y, uint16_t destX, uint16_
   }
   index = EntityCount++;
   attact_reportEngagements();
-  if (AgntFlag1 && GViewMapX - 2 <= Entities[index].x &&
-      Entities[index].x <= GViewMapX + 1 && Entities[index].y == GViewMapY) {
+  if (AgntFlag1 && (uint16_t)(GViewMapX - 2) <= (uint16_t)Entities[index].x &&
+      (uint16_t)Entities[index].x <= GViewMapX + 1 && Entities[index].y == GViewMapY) {
     sprite_addEntityAgent(index, 0, 0);
   }
   return &Entities[index];
@@ -541,8 +541,8 @@ void sprite_spawnAgentFromUnit(int16_t index, uint8_t gindex, char party)
     ent->flags |= ENTFL_ALT_SPRITES;
   }
   attact_reportEngagements();
-  if (AgntFlag1 && GViewMapX - 2 <= Entities[index].x &&
-      Entities[index].x <= GViewMapX + 1 && Entities[index].y == GViewMapY) {
+  if (AgntFlag1 && (uint16_t)(GViewMapX - 2) <= (uint16_t)Entities[index].x &&
+      (uint16_t)Entities[index].x <= GViewMapX + 1 && Entities[index].y == GViewMapY) {
     for (i = 0; i < AgntCount; i++) {
       if (Agnts[i].owner != index) {
         continue;
@@ -992,7 +992,7 @@ int32_t sprite_applyXpBonus(entity_t far *e, int32_t xp)
   uint8_t cls;
   int16_t bonus;
 
-  sheet = GLeaderSheets[e->party];
+  sheet = PARTY_SHEET(e->party);
   cls = GEN_CLASS(&AgntGs[e->gindex]);
   if (cls == NO_CLASS) {
     cls = CLASS_FIGHTER;

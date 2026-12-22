@@ -87,11 +87,11 @@ uint16_t party_applyRankBonus(byte partyIndex, uint16_t value)
   if ((uint16_t)GLeaderSheets[partyIndex]->rank >= 10) {
     value = value << 1;
   } else if (GLeaderSheets[partyIndex]->rank != 0) {
-    value = value * (GLeaderSheets[partyIndex]->rank + 10) / 10;
+    value = (uint16_t)(value * (GLeaderSheets[partyIndex]->rank + 10)) / 10;
   }
   switch (GLeaderSheets[partyIndex]->cls) {
   case CLASS_HALFLING:
-    return value * 150 / 100;
+    return (uint16_t)(value * 150) / 100;
   }
   return value;
 }
@@ -142,13 +142,13 @@ uint16_t party_buildingFoodOutput(byte bldType, byte partyIndex, int16_t x, int1
       food = food * 2;
       break;
     case 2:
-      food = food * 3 >> 1;
+      food = (uint16_t)(food * 3) >> 1;
       break;
     case 3:
-      food = food * 3 >> 2;
+      food = (uint16_t)(food * 3) >> 2;
       break;
     case 4:
-      food = food * 3 >> 3;
+      food = (uint16_t)(food * 3) >> 3;
       break;
     }
   }
@@ -493,7 +493,7 @@ byte party_allowedUnitCount(byte partyIndex)
   } else {
     limit = GLeaderSheets[partyIndex]->unitCount / 10 + 2;
     if ((uint16_t)GLeaderSheets[partyIndex]->foodProd >=
-        (uint16_t)GLeaderSheets[partyIndex]->population * 3 / 2) {
+        (uint16_t)((uint16_t)GLeaderSheets[partyIndex]->population * 3) / 2) {
       limit += 2;
     }
   }
@@ -1066,7 +1066,7 @@ void upd_updateUnits(void)
     if (GUnits[unit].timer != 0) {
       continue;
     }
-    if (GLeaderSheets[GUnits[unit].owner]->faction == 0) {
+    if (PARTY_FACTION(GUnits[unit].owner) == 0) {     /* (an unowned mine: no message) */
       play_sfx(MUS_MINE4, 0);
       say(fmVsprintf("Mine exhausted at (%d, %d).", alignUp4(GUnits[unit].x), GUnits[unit].y));
       inputUpdate(MessageDelay * 2 + 36);
@@ -1122,7 +1122,7 @@ void upd_updateUnits(void)
     if (AgntGs[gindex].cls == (char)NO_CLASS) {
       recruit = 1;
     } else {
-      slot = GLeaderSheets[party]->partySlot;
+      slot = PARTY_SHEET(party)->partySlot;
       if (slot <= 4) {
         y = Entities[i].y;
         left = alignUp4(Entities[i].x);
@@ -1182,33 +1182,33 @@ void upd_updateUnits(void)
     }
 
     /* A squad above its leader's limit keeps the excess only while bonus entries last. */
-    over = Entities[i].troops - GLeaderSheets[party]->squadLimit;
+    over = Entities[i].troops - PARTY_SHEET(party)->squadLimit;
     if (over > 0) {
       if (over > 3) {
         over = 3;
       }
       if (over == 3) {
-        if (GLeaderSheets[party]->squadBonus[2] == 0) {
+        if (PARTY_SHEET(party)->squadBonus[2] == 0) {
           over = 2;
         } else {
-          GLeaderSheets[party]->squadBonus[2]--;
+          PARTY_SHEET(party)->squadBonus[2]--;
         }
       }
       if (over == 2) {
-        if (GLeaderSheets[party]->squadBonus[1] == 0) {
+        if (PARTY_SHEET(party)->squadBonus[1] == 0) {
           over = 1;
         } else {
-          GLeaderSheets[party]->squadBonus[1]--;
+          PARTY_SHEET(party)->squadBonus[1]--;
         }
       }
       if (over == 1) {
-        if (GLeaderSheets[party]->squadBonus[0] == 0) {
+        if (PARTY_SHEET(party)->squadBonus[0] == 0) {
           over = 0;
         } else {
-          GLeaderSheets[party]->squadBonus[0]--;
+          PARTY_SHEET(party)->squadBonus[0]--;
         }
       }
-      Entities[i].troops = GLeaderSheets[party]->squadLimit + over;
+      Entities[i].troops = PARTY_SHEET(party)->squadLimit + over;
     }
     if (++scanned >= 200) {
       break;

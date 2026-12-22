@@ -353,8 +353,8 @@ unsigned char ui_hitTestMenu(char far * far *items, uint16_t count)
     return 0;
   }
   if (MouseMoved == 0 && MouseX >= MENU_X && MouseY >= MENU_Y && MouseX <= 0x138) {
-    row = (MouseY - MENU_Y) / MENU_ROW_H;
-    rowOfs = (MouseY - MENU_Y) % MENU_ROW_H;
+    row = (uint16_t)(MouseY - MENU_Y) / MENU_ROW_H;
+    rowOfs = (uint16_t)(MouseY - MENU_Y) % MENU_ROW_H;
     if (row < count && rowOfs <= 0x0B && items[row] != NULL) {
       ui_blitMenuEntry(items, row);
       GMenuItem = row + 1;
@@ -362,8 +362,8 @@ unsigned char ui_hitTestMenu(char far * far *items, uint16_t count)
     }
   }
   if (MouseMoved == 0 && menuBarShown && MouseX >= 0x10 && MouseY >= 0xB3 && MouseY <= 0xBE) {
-    button = (MouseX - 0x10) / MENU_BAR_W;
-    buttonOfs = (MouseX - 0x10) % MENU_BAR_W;
+    button = (uint16_t)(MouseX - 0x10) / MENU_BAR_W;
+    buttonOfs = (uint16_t)(MouseX - 0x10) % MENU_BAR_W;
     if (button < 3 && buttonOfs <= 0x42) {
       GMenuItem = button + ITEM_BAR_FIRST;
       return GMenuItem;
@@ -372,13 +372,13 @@ unsigned char ui_hitTestMenu(char far * far *items, uint16_t count)
   if (keyboardInputMode && MouseMoved == 0 && MouseX >= 0x0C && MouseX <= 0xDE &&
       MouseY >= 7 && MouseY <= 0x96 && MouseMoved == 0) {
     ui_drawLeaderPanel();
-    minimap_setGridOriginWindow((MouseX - 0x0C) >> 1, MouseY - 7, 1);
+    minimap_setGridOriginWindow((uint16_t)(MouseX - 0x0C) >> 1, MouseY - 7, 1);
     return HIT_MAP;
   }
   if (keyboardInputMode && MouseMoved == 0 && MouseX >= 0xEF && MouseX <= 0x134 &&
       MouseY >= 7 && MouseY <= 0x36) {
     ui_drawLeaderPanel();
-    minimap_setGridOrigin((MouseX - 0xEF) >> 1, MouseY - 7, 1);
+    minimap_setGridOrigin((uint16_t)(MouseX - 0xEF) >> 1, MouseY - 7, 1);
     return HIT_MAP;
   }
   return HIT_NONE;

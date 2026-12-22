@@ -530,7 +530,7 @@ void init_check_mem(void)
   uint16_t topSeg;
   int32_t avail;
 
-  topSeg = *(uint16_t far *)((char _seg *)_psp + (char near *)2);     /* PSP: top of memory */
+  topSeg = *(uint16_t far *)SEGPTR(char, _psp, 2);     /* PSP: top of memory */
   avail = ((int32_t)(topSeg - _psp + 1) << 4) + 0x100;
   if (avail >= MIN_MEMORY) {
     return;

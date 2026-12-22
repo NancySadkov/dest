@@ -1076,7 +1076,7 @@ void stshInitPtrs(void)
   StshCacheTail = STSH_TABLE;
   STSH_TABLE->next = 0;
   STSH_TABLE->prev = mkp(STSH_TABLE + 1);
-  for (i = 1; i < StshCount - 1; i++) {
+  for (i = 1; i < (uint16_t)(StshCount - 1); i++) {
     rec = mkp(STSH_TABLE + i);
     rec->prev = mkp(STSH_TABLE + i + 1);
     rec->next = mkp(STSH_TABLE + i - 1);

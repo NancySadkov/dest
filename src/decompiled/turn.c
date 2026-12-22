@@ -27,7 +27,11 @@
 #define ENT_PATH_STEP(e, n) (((e)->path[(n) >> 2] >> (((n) & 3) << 1)) & 3)
 
 /* SquareRecCount is a far global elsewhere; this module addressed it through DS. */
+#if defined(__BORLANDC__) || defined(__TURBOC__)
 #define SQUARE_REC_COUNT (*(uint16_t near *)(uint16_t)&SquareRecCount)
+#else
+#define SQUARE_REC_COUNT SquareRecCount
+#endif
 
 /* The BIOS daily timer (0040:006c). */
 #define BDA_TICKS (**(uint32_t far * far *)&BDA_DailyTimeCounter)
@@ -186,7 +190,7 @@ int16_t attact_countPartyUnits(uint8_t slot)
   }
   for (i = 0; i < EntityCount; i++) {
     if (Entities[i].party == party &&
-        (Entities[i].x < GViewMapX - 2 || Entities[i].x > GViewMapX + 1 ||
+        ((uint16_t)Entities[i].x < (uint16_t)(GViewMapX - 2) || (uint16_t)Entities[i].x > GViewMapX + 1 ||
          Entities[i].y != GViewMapY) &&
         !(Entities[i].orders & ENTF_STAY)) {
       count++;
@@ -634,8 +638,8 @@ void attact_advanceWorld(void)
     if (!AgntFlag1) {
       continue;
     }
-    isHere = (e->x >= GViewMapX - 2 && e->x <= GViewMapX + 1 && e->y == GViewMapY) ? 1 : 0;
-    wasHere = (startX >= GViewMapX - 2 && startX <= GViewMapX + 1 && startY == GViewMapY)
+    isHere = ((uint16_t)e->x >= (uint16_t)(GViewMapX - 2) && (uint16_t)e->x <= GViewMapX + 1 && e->y == GViewMapY) ? 1 : 0;
+    wasHere = ((uint16_t)startX >= (uint16_t)(GViewMapX - 2) && (uint16_t)startX <= GViewMapX + 1 && startY == GViewMapY)
               ? 1 : 0;
     if (!(wasHere | isHere)) {
       continue;
@@ -1127,9 +1131,9 @@ void attact_sumCursorStrength(int32_t far *own, int32_t far *enemy)
     }
     side = AgntGs[Entities[i].gindex].ai;
     if (side != 0) {
-      *enemy += Entities[i].troops * Entities[i].level * Entities[i].level;
+      *enemy += (int16_t)(Entities[i].troops * Entities[i].level * Entities[i].level);
     } else {
-      *own += Entities[i].troops * Entities[i].level * Entities[i].level;
+      *own += (int16_t)(Entities[i].troops * Entities[i].level * Entities[i].level);
     }
   }
 }
@@ -1256,7 +1260,7 @@ void attact_drawAverageBar(void)
       len = (len + agentLen) >> 1;
     }
   }
-  if (0xc4 - len >= 0x9f) {
+  if ((uint16_t)(0xc4 - len) >= 0x9f) {
     driver_fillRect(0xdf, 0x9f, 0xe2, 0xc4 - len, 0x24, 0xa000);
   }
   if (len != 0) {

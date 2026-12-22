@@ -37,6 +37,15 @@ extern int32_t far StshPtrs[544];
 extern int32_t far StshUnused[544];   /* 1ef4:1ba0, never used */
 extern int16_t far StshHandles[544];
 extern char_sheet_t far * far GLeaderSheets[80];
+/* The sheet of party p.  For NO_PARTY (an unowned unit, square or record) the original reads
+   GLeaderSheets[0xFF], past the array: the number 0x003519C0 there (expThresholds[0][35]),
+   taken as a far pointer, is DOS memory 0035:19C0, a table of the DOS the game runs under,
+   the same in every run; its faction byte (+3Fh) is 0xDB, so an unowned thing is nobody's and
+   never the player's.  The port has a copy of that table at the same place (port_bios.c). */
+#define PARTY_SHEET(p) \
+  ((unsigned char)(p) == NO_PARTY ? (char_sheet_t far *)MK_FP(0x0035, 0x19C0) \
+                                  : GLeaderSheets[(unsigned char)(p)])
+#define PARTY_FACTION(p)    (PARTY_SHEET(p)->faction)
 extern uint16_t far AudioFileIds[138];   /* 218e:0000, the audio index list */
 extern int16_t far AudioIsSample[142];   /* 218e:0114, 1 = digitised sound, 0 = music */
 extern uint32_t far expThresholds[7][37];   /* 21b1:0000, [class][level - 1] */

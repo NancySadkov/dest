@@ -31,7 +31,7 @@ typedef struct heapblk {
 
 /* The caller's pointer for the block at paragraph `seg` (seg:0004), built the way <dos.h>'s
    MK_FP does it. */
-#define USER_PTR(seg)   ((void far *)((char _seg *)(seg) + (char near *)4))
+#define USER_PTR(seg)   ((void far *)SEGPTR(char, seg, 4))
 
 #define HEAP_COPY_CHUNK 0xFF00u
 

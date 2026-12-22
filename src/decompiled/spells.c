@@ -84,7 +84,7 @@
 
 /* A byte of the frame buffer that `rect` draws into. */
 #define RECT_PIXEL(rect, ofs) \
-  (*((unsigned char _seg *)(rect)->seg + (unsigned char near *)(ofs)))
+  (*SEGPTR(unsigned char, (rect)->seg, ofs))
 
 
 /* 5ded:0000 */
@@ -385,7 +385,7 @@ char spells_rollSpecialAction(agnt_t far *agnt, register int16_t target)
   if (agnt->gdata->flags & AGF_CLERIC) {
     if (spells_canCastSpell(agnt, &Spells[SPELL_HOLD_PERSON_CLERIC - 1], target)) {
       required = 4;
-    } else if (spells_canCastSpell(agnt, &Spells[10], target)) {
+    } else if (spells_canCastSpell(agnt, &Spells[SPELL_FINGER_OF_DEATH - 1], target)) {
       required = 10;
     } else {
       return 0;

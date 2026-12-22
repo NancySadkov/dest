@@ -4,8 +4,12 @@
 
 /* Our DGROUP segment, taken from a variable the linker places there.
    Used for addresses that were DGROUP-relative in the original. */
+#if defined(__BORLANDC__) || defined(__TURBOC__)
 extern int16_t errno;
 #define ST_DGROUP_SEG ((uint16_t)((uint32_t)(void far *)&errno >> 16))
+#else
+#define ST_DGROUP_SEG 0
+#endif
 
 #define cRam00005e2c (*(char far *)MK_FP(0x05e2, 0x000c))
 #define cRam00033f01 (*(char far *)MK_FP(ST_DGROUP_SEG, 0xfe01))

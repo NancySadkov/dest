@@ -16,7 +16,7 @@
 #define SHEET_SIZE      64000u
 
 /* Borland's MK_FP: a _seg pointer plus a near offset (st_compat.h replaces MK_FP) */
-#define SEG_OFS(seg, ofs)   ((char _seg *)(seg) + (char near *)(ofs))
+#define SEG_OFS(seg, ofs)   SEGPTR(char, seg, ofs)
 
 /* the BIOS tick counter (0040:006C) and the last tick the input loops reacted to */
 #define BIOS_TICKS          (*FAR_T_AS(uint32_t, BDA_DailyTimeCounter))
@@ -111,7 +111,7 @@ font_t far *stshProcessFontSub(unsigned char far *sheet)
     pos++;
   }
 
-  FontSize = dataSize + sizeof(font_t) - 1;
+  FontSize = (uint16_t)(dataSize + sizeof(font_t) - 1);
   font = stshAlloc(FontSize);
   font->height = height;
   for (ch = 0; ch < FONT_CHARS; ch++) {

@@ -37,8 +37,18 @@
 
 /* <dos.h>'s MK_FP adds a near pointer to a _seg pointer, which rejects offsets that are themselves
    (far) pointers; this form accepts any arithmetic or pointer offset. */
+#if defined(__BORLANDC__) || defined(__TURBOC__)
 #undef MK_FP
 #define MK_FP(seg,ofs) ((void far *)(((uint32_t)(uint16_t)(seg) << 16) | (uint16_t)(ofs)))
+#endif
+
+/* A pointer of type T * to seg:ofs.  Turbo C builds it in Borland's own way, a _seg pointer plus
+   a near offset (one segment load, no arithmetic); any other compiler goes through MK_FP. */
+#if defined(__BORLANDC__) || defined(__TURBOC__)
+#define SEGPTR(T, seg, ofs) ((T _seg *)(seg) + (T near *)(ofs))
+#else
+#define SEGPTR(T, seg, ofs) ((T *)MK_FP((seg), (ofs)))
+#endif
 #ifndef true
 #define true 1
 #define false 0

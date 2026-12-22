@@ -374,7 +374,7 @@ char agnt_abilityModifier(unsigned char leader, unsigned char ability)
 {
   unsigned char score;
 
-  score = GLeaderSheets[leader]->stats[ability];
+  score = PARTY_SHEET(leader)->stats[ability];
   if (score <= 3) {
     return -3;
   }

@@ -12,6 +12,8 @@
  */
 #include "recovered.h"
 
+#define FACING_UNSET    0xAA            /* see agentai_pickAnimation */
+
 #define GRID_ROWS       10
 #define GRID_COLS       0x69
 #define ARENA_MAX_X     0xD2
@@ -614,7 +616,10 @@ void agentai_fillGridCells(unsigned char value, agnt_t far *agnt)
 unsigned char agentai_pickAnimation(agnt_t far *agnt)
 {
   unsigned char frame;
-  unsigned char facing;
+  /* A dying agent with the 0x12 death animation and a stunned one (combatState 2) leave the
+     original's `facing` unset, and it stores what that stack slot holds: 0xAA, a byte an
+     earlier call leaves there, in every run. */
+  unsigned char facing = FACING_UNSET;
   spr_t far *sprite;
   anm_t far *anim;
   register int16_t step;
@@ -925,7 +930,7 @@ void agentai_stepAgents(void)
     }
 
     if (agentai_isFleeing(&Agnts[i]) && Agnts[i].y >= 0 &&
-        (Agnts[i].x < 0 || Agnts[i].x > ARENA_MAX_X || Agnts[i].screenY - gfx->y >= 0x96)) {
+        (Agnts[i].x < 0 || Agnts[i].x > ARENA_MAX_X || (uint16_t)(Agnts[i].screenY - gfx->y) >= 0x96)) {
       /* fled off the field */
       Agnts[i].moveState = 2;
     } else if (!Agnts[i].animVariant && agentai_isOverWater(Agnts[i].x)) {

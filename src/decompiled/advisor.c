@@ -116,7 +116,7 @@ void advisor_showAdvisorReport(unsigned char partyIndex)
       unitIndex = advisor_findBuildingAt(centreX + offset, GViewMapY);
       bldType = GUnits[unitIndex].bldType;
       owner = GUnits[unitIndex].owner;
-      if (!remark && !GLeaderSheets[owner]->faction &&
+      if (!remark && !PARTY_FACTION(owner) &&
           unitIndex >= FIRST_FREE_UNIT && GUnits[unitIndex].level < 8) {
         if (BuildingTypes[bldType].flags2 & BLDF2_FARM) {
           text = advisor_loadTextFile(TXT_TEXT1 + 1);
@@ -149,13 +149,13 @@ void advisor_showAdvisorReport(unsigned char partyIndex)
 
   /* food production against the population */
   if (GLeaderSheets[partyIndex]->foodProd >=
-      GLeaderSheets[partyIndex]->population * 3 / 2) {
+      (uint16_t)(GLeaderSheets[partyIndex]->population * 3) / 2) {
     foodLevel = 0;
   } else if (GLeaderSheets[partyIndex]->foodProd >=
              GLeaderSheets[partyIndex]->population) {
     foodLevel = 1;
   } else if (GLeaderSheets[partyIndex]->foodProd >=
-             GLeaderSheets[partyIndex]->population * 3 / 4) {
+             (uint16_t)(GLeaderSheets[partyIndex]->population * 3) / 4) {
     foodLevel = 2;
   } else if (GLeaderSheets[partyIndex]->foodProd >=
              GLeaderSheets[partyIndex]->population / 2) {
@@ -169,19 +169,19 @@ void advisor_showAdvisorReport(unsigned char partyIndex)
 
   /* food in store; a full store makes up for poor production */
   if (GLeaderSheets[partyIndex]->foodStored >=
-      GLeaderSheets[partyIndex]->population * 40) {
+      (uint16_t)(GLeaderSheets[partyIndex]->population * 40)) {
     storedLevel = 0;
   } else if (GLeaderSheets[partyIndex]->foodStored >=
-             GLeaderSheets[partyIndex]->population * 20) {
+             (uint16_t)(GLeaderSheets[partyIndex]->population * 20)) {
     storedLevel = 1;
   } else if (GLeaderSheets[partyIndex]->foodStored >=
-             GLeaderSheets[partyIndex]->population * 60 / 4) {
+             (uint16_t)(GLeaderSheets[partyIndex]->population * 60) / 4) {
     storedLevel = 2;
   } else if (GLeaderSheets[partyIndex]->foodStored >=
-             GLeaderSheets[partyIndex]->population * 20 / 2) {
+             (uint16_t)(GLeaderSheets[partyIndex]->population * 20) / 2) {
     storedLevel = 3;
   } else if (GLeaderSheets[partyIndex]->foodStored >=
-             GLeaderSheets[partyIndex]->population * 20 / 4) {
+             (uint16_t)(GLeaderSheets[partyIndex]->population * 20) / 4) {
     storedLevel = 4;
   } else {
     storedLevel = 5;
@@ -192,13 +192,13 @@ void advisor_showAdvisorReport(unsigned char partyIndex)
 
   /* housing against the population */
   if (GLeaderSheets[partyIndex]->housing >=
-      GLeaderSheets[partyIndex]->population * 3 / 2) {
+      (uint16_t)(GLeaderSheets[partyIndex]->population * 3) / 2) {
     housingLevel = 0;
   } else if (GLeaderSheets[partyIndex]->housing >=
              GLeaderSheets[partyIndex]->population) {
     housingLevel = 1;
   } else if (GLeaderSheets[partyIndex]->housing >=
-             GLeaderSheets[partyIndex]->population * 3 / 4) {
+             (uint16_t)(GLeaderSheets[partyIndex]->population * 3) / 4) {
     housingLevel = 2;
   } else if (GLeaderSheets[partyIndex]->housing >=
              GLeaderSheets[partyIndex]->population / 2) {
@@ -212,7 +212,7 @@ void advisor_showAdvisorReport(unsigned char partyIndex)
 
   /* income against the population */
   if ((uint16_t)GLeaderSheets[partyIndex]->income >=
-      GLeaderSheets[partyIndex]->population * 2) {
+      (uint16_t)(GLeaderSheets[partyIndex]->population * 2)) {
     incomeLevel = 0;
   } else if ((uint16_t)GLeaderSheets[partyIndex]->income >=
              GLeaderSheets[partyIndex]->population) {

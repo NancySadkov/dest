@@ -478,7 +478,7 @@ void intel_spreadUnits(void)
       gindex = Entities[i].gindex;
       faction = AgntGs[gindex].ai;
       if (!((!Entities[i].engaged && !faction) ||
-            (faction && !GLeaderSheets[party]->reportState))) {
+            (faction && !PARTY_SHEET(party)->reportState))) {
         continue;
       }
       column = alignUp4(Entities[i].x);

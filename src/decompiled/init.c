@@ -31,6 +31,12 @@
 
 #define GAME_CFG        "%sgame.cfg"
 
+/* Row y of a map array as the original addresses it: far pointer arithmetic moves only the
+   offset, modulo 64K, so a row before the first (y = -1) is 64K ahead of the array, not just
+   before it. */
+#define MAP_ROW(type, map, y) \
+  ((type far *)MK_FP(FP_SEG(map), FP_OFF(map) + (y) * (uint16_t)sizeof((map)[0])))
+
 /* A far_t global, or an ofs/seg word pair, read as the far pointer it holds. */
 #define FAR_PTR(type, var) (*(type far * far *)&(var))
 
@@ -1071,19 +1077,25 @@ unsigned char init_pickDirection(int16_t x, int16_t y, unsigned char dir, unsign
 /* init_rebuildMapFlags for the single map cell (x, y). */
 void init_flagCellEdges(int16_t x, int16_t y)
 {
-  if (GMapFlags[y][x] & MAPF_FLIPPED) {
-    if (!GMapCells[y + 1][x] && !GMapCells[y][x + 1] && !GMapCells[y][x]) {
-      GMapFlags[y][x] |= MAPF_WATER1;
+  /* a river cell on the top edge asks for row -1: past the arrays, where the original reads
+     and writes 64K ahead of them (in FillGrid), and so does this */
+  int16_t far *flags = MAP_ROW(int16_t, GMapFlags, y);
+  char far *cells = MAP_ROW(char, GMapCells, y);
+  char far *below = MAP_ROW(char, GMapCells, y + 1);
+
+  if (flags[x] & MAPF_FLIPPED) {
+    if (!below[x] && !cells[x + 1] && !cells[x]) {
+      flags[x] |= MAPF_WATER1;
     }
-    if (!GMapCells[y + 1][x] && !GMapCells[y][x + 1] && !GMapCells[y + 1][x + 1]) {
-      GMapFlags[y][x] |= MAPF_WATER2;
+    if (!below[x] && !cells[x + 1] && !below[x + 1]) {
+      flags[x] |= MAPF_WATER2;
     }
   } else {
-    if (!GMapCells[y][x] && !GMapCells[y + 1][x + 1] && !GMapCells[y + 1][x]) {
-      GMapFlags[y][x] |= MAPF_WATER1;
+    if (!cells[x] && !below[x + 1] && !below[x]) {
+      flags[x] |= MAPF_WATER1;
     }
-    if (!GMapCells[y][x] && !GMapCells[y + 1][x + 1] && !GMapCells[y][x + 1]) {
-      GMapFlags[y][x] |= MAPF_WATER2;
+    if (!cells[x] && !below[x + 1] && !cells[x + 1]) {
+      flags[x] |= MAPF_WATER2;
     }
   }
 }

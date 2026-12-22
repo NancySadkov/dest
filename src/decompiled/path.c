@@ -136,7 +136,7 @@ bool path_planPath(int16_t entityIndex)
 
   e = &Entities[entityIndex];
   gindex = e->gindex;
-  if (GameTick - e->tick < STALE_TICKS) {
+  if ((uint16_t)(GameTick - e->tick) < STALE_TICKS) {
     return 0;
   }
   debugStaleTickCount++;

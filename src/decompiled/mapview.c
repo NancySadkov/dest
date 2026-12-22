@@ -362,6 +362,13 @@ void constr_drawMapView(void)
   int16_t bias;
   uint16_t scroll;
   unsigned char shades[6] = { 0x10, 0x0C, 0x06, 0x04, 0x02, 0x01 };
+  /* The table has six entries, but the rows run to 8 and the faces of a row also use the next
+     row's shade: the original reads past the table into the locals above it in its frame
+     (shades at [bp-16h], scroll at [bp-10h], bias at [bp-0Eh]), so rows 6..9 take scroll's
+     low and high byte, then bias's. */
+#define SHADE(i) ((i) < 6 ? shades[i] : (i) == 6 ? (unsigned char)scroll \
+                  : (i) == 7 ? (unsigned char)(scroll >> 8) : (i) == 8 ? (unsigned char)bias \
+                  : (unsigned char)((uint16_t)bias >> 8))
   int16_t heightL;
   int16_t heightR;
   int16_t heightTL;
@@ -495,19 +502,19 @@ void constr_drawMapView(void)
           /* an ordinary building sprite */
           if (BuildingTypes[bldType].flags2 & BLDF2_TREE) {
             blitGfxRect(BLD_GFX[bldType][GSeason], MAP_FAR_LX(sq), bandOrigin[row] - lowest,
-                        &BlitRects[0], shades[row], 0);
+                        &BlitRects[0], SHADE(row), 0);
           } else if (BLD_RUIN[bldType][mapSquareSide[sq]] && row <= 2 && CellBuildingLevel < 8) {
             /* a damaged building: the ruin, with the intact sprite dithered over it */
             blitGfxRect(BLD_RUIN[bldType][mapSquareSide[sq]], MAP_FAR_LX(sq),
-                        bandOrigin[row] - lowest, &BlitRects[0], shades[row], 0);
+                        bandOrigin[row] - lowest, &BlitRects[0], SHADE(row), 0);
             if (CellBuildingLevel > 1) {
               gfxRlePrepare(BLD_GFX[bldType][mapSquareSide[sq]], MAP_FAR_LX(sq),
-                            bandOrigin[row] - lowest, &BlitRects[0], shades[row], 0, 0,
+                            bandOrigin[row] - lowest, &BlitRects[0], SHADE(row), 0, 0,
                             CellBuildingLevel * 255 / 8, 0);
             }
           } else {
             blitGfxRect(BLD_GFX[bldType][mapSquareSide[sq]], MAP_FAR_LX(sq),
-                        bandOrigin[row] - lowest, &BlitRects[0], shades[row], 0);
+                        bandOrigin[row] - lowest, &BlitRects[0], SHADE(row), 0);
           }
           continue;
         }
@@ -518,36 +525,36 @@ void constr_drawMapView(void)
                               MAP_FAR_LX(sq) * (5 - step) / 5 + MAP_FAR_RX(sq) * step / 5,
                               (bandOrigin[row] - heightTL) * (5 - step) / 5 +
                                   (bandOrigin[row] - heightTR) * step / 5,
-                              shades[row],
+                              SHADE(row),
                               MAP_NEAR_LX(sq) * (5 - step) / 5 + MAP_NEAR_RX(sq) * step / 5,
                               (bandOrigin[row + 1] - heightBL) * (5 - step) / 5 +
                                   (bandOrigin[row + 1] - heightBR) * step / 5,
-                              shades[row + 1], &BlitRects[0], CellBuildingLevel);
+                              SHADE(row + 1), &BlitRects[0], CellBuildingLevel);
           }
         }
         if (BuildingTypes[bldType].flags & (BLDF_WALL_NS | BLDF_BRIDGE_NS)) {
           if (MAP_FAR_LX(sq) == MAP_NEAR_LX(sq)) {
             blit_gradientV(BLD_GFX[bldType][1], MAP_FAR_LX(sq), bandOrigin[row] - heightTL,
-                           shades[row], bandOrigin[row + 1] - heightBL, shades[row + 1],
+                           SHADE(row), bandOrigin[row + 1] - heightBL, SHADE(row + 1),
                            &BlitRects[0]);
           } else {
-            blit_gradientLine(BLD_GFX[bldType][0], PT_TL, shades[row], PT_BL, shades[row + 1],
+            blit_gradientLine(BLD_GFX[bldType][0], PT_TL, SHADE(row), PT_BL, SHADE(row + 1),
                               &BlitRects[0], 0);
           }
         }
         if (BuildingTypes[bldType].flags & BLDF_BRIDGE_NS) {
           if (MAP_NEAR_RX(sq) == MAP_FAR_RX(sq)) {
             blit_gradientV(BLD_GFX[bldType][1], MAP_FAR_RX(sq), bandOrigin[row] - heightTR,
-                           shades[row], bandOrigin[row + 1] - heightBR, shades[row + 1],
+                           SHADE(row), bandOrigin[row + 1] - heightBR, SHADE(row + 1),
                            &BlitRects[0]);
           } else {
-            blit_gradientLine(BLD_GFX[bldType][0], PT_TR, shades[row], PT_BR, shades[row + 1],
+            blit_gradientLine(BLD_GFX[bldType][0], PT_TR, SHADE(row), PT_BR, SHADE(row + 1),
                               &BlitRects[0], 0);
           }
         }
         if ((BuildingTypes[bldType].flags & BLDF_BRIDGE_EW) ||
             ((BuildingTypes[bldType].flags & BLDF_WALL_EW) && row != 0)) {
-          blit_gradientLine(BLD_GFX[bldType][0], PT_TL, shades[row], PT_TR, shades[row],
+          blit_gradientLine(BLD_GFX[bldType][0], PT_TL, SHADE(row), PT_TR, SHADE(row),
                             &BlitRects[0], 0);
         }
       }
@@ -623,6 +630,7 @@ void constr_drawMapView(void)
   }
   attact_drawAverageBar();
 }
+#undef SHADE
 
 
 /* 36ce:1db4 */
@@ -954,9 +962,16 @@ unsigned char constr_placementQuality(int16_t x, int16_t y)
   if (flags & MAPF_WATER) {
     return 0;
   }
-  around = GMapFlags[y - 1][x - 1] | GMapFlags[y - 1][x] | GMapFlags[y - 1][x + 1] |
+  /* A cell of the top row asks for row -1.  GMapFlags[y][x] is far pointer arithmetic, which
+     wraps within the array's segment (its offset is 0..15): row -1 is read 64K - 296 bytes past
+     the start of the array, not before it.  MK_FP keeps that wrap where pointers are flat. */
+#define FLAGS_ABOVE(col) \
+    (*(int16_t far *)MK_FP(FP_SEG(GMapFlags), \
+                           FP_OFF(GMapFlags) + (y - 1) * (int16_t)sizeof(*GMapFlags) + (col) * 2))
+  around = FLAGS_ABOVE(x - 1) | FLAGS_ABOVE(x) | FLAGS_ABOVE(x + 1) |
            GMapFlags[y][x - 1] | GMapFlags[y][x + 1] |
            GMapFlags[y + 1][x - 1] | GMapFlags[y + 1][x] | GMapFlags[y + 1][x + 1];
+#undef FLAGS_ABOVE
   if (around & MAPF_WATER) {
     return 1;
   }

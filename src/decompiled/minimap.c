@@ -437,8 +437,8 @@ void minimap_drawWindowEntities(void)
       gindex = Entities[i].gindex;
       if ((Entities[i].engaged != 0 || !AgntGs[gindex].ai || DebugVerbose != 0
            || (GMapFlags[row - 1][x] & CELL_EXPLORED))
-          && x >= MapOriginX && x <= MapOriginX + WIN_COLS - 1u
-          && row >= MapOriginY && row <= MapOriginY + WIN_ROWS - 1u) {
+          && x >= MapOriginX && (uint16_t)x <= (uint16_t)(MapOriginX + WIN_COLS - 1u)
+          && row >= MapOriginY && (uint16_t)row <= (uint16_t)(MapOriginY + WIN_ROWS - 1u)) {
         pixY = (row - MapOriginY) * 3 + 8 - 1u;
         pixX = (x - MapOriginX) * 2 + 13 - 1u;
         colour = minimap_readPixel(pixX, pixY, &BlitRects[0]);
@@ -510,8 +510,8 @@ void minimap_drawWindowEntitiesFiltered(void)
     if ((Entities[i].engaged != 0 || !AgntGs[gindex].ai || DebugVerbose != 0
          || (GMapFlags[row - 1][x] & CELL_EXPLORED))
         && minimap_entityPassesFilter(i)
-        && x >= MapOriginX && x <= MapOriginX + WIN_COLS - 1u
-        && row >= MapOriginY && row <= MapOriginY + WIN_ROWS - 1u) {
+        && x >= MapOriginX && (uint16_t)x <= (uint16_t)(MapOriginX + WIN_COLS - 1u)
+        && row >= MapOriginY && (uint16_t)row <= (uint16_t)(MapOriginY + WIN_ROWS - 1u)) {
       pixY = (row - MapOriginY) * 3 + 8 - 1u;
       pixX = (x - MapOriginX) * 2 + 13 - 1u;
       colour = minimap_readPixel(pixX, pixY, &BlitRects[0]);
@@ -556,8 +556,8 @@ void minimap_drawWindowLeaders(void)
         y = GLeaderSheets[leader]->y;
         if ((!GLeaderSheets[leader]->faction || DebugVerbose != 0
              || (GMapFlags[y][x] & CELL_EXPLORED))
-            && x >= MapOriginX && x <= MapOriginX + WIN_COLS - 1u
-            && y >= MapOriginY && y <= MapOriginY + WIN_ROWS - 1u) {
+            && x >= MapOriginX && (uint16_t)x <= (uint16_t)(MapOriginX + WIN_COLS - 1u)
+            && y >= MapOriginY && (uint16_t)y <= (uint16_t)(MapOriginY + WIN_ROWS - 1u)) {
           pixY = (y - MapOriginY) * 3 + 8 - 1u - 1u + 3u;
           pixX = (x - MapOriginX) * 2 + 13 - 1u - 2u;
           if (selected == leader) {
@@ -610,10 +610,10 @@ void minimap_drawTerrainPanel(void)
   if (MapOriginY < 0) {
     MapOriginY = 0;
   }
-  if (MapOriginX + WIN_COLS - 1u > MAP_W - 2) {
+  if ((uint16_t)(MapOriginX + WIN_COLS - 1u) > MAP_W - 2) {
     MapOriginX = MAP_W - 1 - WIN_COLS;
   }
-  if (MapOriginY + WIN_ROWS - 1u > MAP_H - 2) {
+  if ((uint16_t)(MapOriginY + WIN_ROWS - 1u) > MAP_H - 2) {
     MapOriginY = MAP_H - 1 - WIN_ROWS;
   }
   seg = BlitRects[0].seg;
@@ -794,8 +794,8 @@ void minimap_drawHighlightedUnits(void)
         bldType = GUnits[i].bldType;
         if (((Highlight1 == HIGHLIGHT_DAMAGED && GUnits[i].level < 8)
              || BuildingTypes[bldType].unitType == Highlight1)
-            && x >= MapOriginX && x <= MapOriginX + WIN_COLS - 1u
-            && y >= MapOriginY && y <= MapOriginY + WIN_ROWS - 1u) {
+            && x >= MapOriginX && (uint16_t)x <= (uint16_t)(MapOriginX + WIN_COLS - 1u)
+            && y >= MapOriginY && (uint16_t)y <= (uint16_t)(MapOriginY + WIN_ROWS - 1u)) {
           pixY = (y - MapOriginY) * 3 + 8 - 1u - 1u + 3u;
           pixX = (x - MapOriginX) * 2 + 13 - 1u - 2u + 2u;
           width = BuildingTypes[bldType].size * 2 - 1;

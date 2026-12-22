@@ -308,7 +308,7 @@ void far *stshStoreFile(void far *data)
     sz = ((stgo_t far *)data)->img.sz + 0xe;
     break;
   case STG_SOUND:
-    sz = ((digsnd_t far *)data)->snd.sndlen + DIGSND_HEADER;
+    sz = (uint16_t)(((digsnd_t far *)data)->snd.sndlen + DIGSND_HEADER);
     break;
   case 4:
     sz = ((stgx_t far *)data)->sz + 0x14;

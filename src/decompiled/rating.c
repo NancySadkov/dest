@@ -37,5 +37,5 @@ unsigned char rating_weightedRating(unsigned char party)
   if (income > RATING_TERM_MAX) {
     income = RATING_TERM_MAX;
   }
-  return (food + housing + income) / 6;
+  return (uint16_t)(food + housing + income) / 6;
 }

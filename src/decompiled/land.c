@@ -168,7 +168,7 @@ unsigned char land_findEntityAt(int16_t x, int16_t y, int16_t far *found, unsign
     }
     lastParty = Entities[last].party;
   }
-  if (*found == NO_ENTITY) {
+  if ((uint16_t)*found == NO_ENTITY) {   /* -1 */
     if (selected != NO_ENTITY) {
       *found = selected;
     } else if (last != NO_ENTITY) {
@@ -335,10 +335,10 @@ int16_t land_rankPercent(unsigned char party)
 {
   int16_t percent;
 
-  if ((uint16_t)GLeaderSheets[party]->rank > 10) {
+  if ((uint16_t)PARTY_SHEET(party)->rank > 10) {
     percent = 100;
   } else {
-    percent = GLeaderSheets[party]->rank * 10;
+    percent = PARTY_SHEET(party)->rank * 10;
   }
   return percent;
 }
@@ -922,7 +922,7 @@ unsigned char land_scaleByLevel(unsigned char level, unsigned char value)
 unsigned char land_showLandInfo(int16_t x, int16_t y)
 {
   if (video_pointInButton(x, y)) {
-    land_info((x - 9u) / 0x30);
+    land_info((uint16_t)(x - 9u) / 0x30);
     return 1;
   }
   return 0;

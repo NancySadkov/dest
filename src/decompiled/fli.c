@@ -136,7 +136,7 @@ unsigned char fli_play(int16_t fd, unsigned char far *palette, unsigned char del
   init2_clearButtonLatches();
   start = BIOS_TICKS;
   result = FLI_PLAYING;
-  for (frame = 0; frame < header.frames - 1; frame++) {
+  for (frame = 0; frame < (uint16_t)(header.frames - 1); frame++) {
     for (;;) {
       if (biosKeyAvail()) {
         key = gameProcessKey();

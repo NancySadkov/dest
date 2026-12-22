@@ -123,11 +123,11 @@ void bldrec_updateCursorColumns(void)
     unitIdx = land_getUnitIndex(GViewMapX + i, GViewMapY);
     bldType = land_getUnitType(GViewMapX + i, GViewMapY);
     owner = GUnits[unitIdx].owner;
-    if (unitIdx >= 0xF8 && owner != 0xFF && !GLeaderSheets[owner]->faction &&
+    if (unitIdx >= 0xF8 && !PARTY_FACTION(owner) &&
         GUnits[unitIdx].level <= minLevel) {
       minLevel = GUnits[unitIdx].level;
     }
-    if (!GLeaderSheets[owner]->faction && GUnits[unitIdx].owner != 0xFF) {
+    if (!PARTY_FACTION(owner)) {
       sizeSum += BuildingTypes[bldType].size;
     }
     sfx = BuildingTypes[bldType].sfxType;
@@ -203,7 +203,7 @@ unsigned char bldrec_tickRecordsAt(int16_t x, int16_t y, unsigned char faction)
     if ((uint16_t)(x + 1) < GRecords[i].x) {
       continue;
     }
-    if (GRecords[i].x + GRecords[i].width - 1 < (uint16_t)(x - 2)) {
+    if ((uint16_t)(GRecords[i].x + GRecords[i].width - 1) < (uint16_t)(x - 2)) {
       continue;
     }
     party = GRecords[i].party;
@@ -674,7 +674,7 @@ void createConstructionRecord(unsigned char bldType, int16_t x, int16_t y, unsig
     }
   }
 
-  if (GLeaderSheets[party]->faction != 0) {
+  if (PARTY_FACTION(party) != 0) {
     bldrec_placeBuilding(x, y, bldType, party);
     if (party_isOnScreenRow(x, y)) {
       *onScreen = 1;
@@ -685,14 +685,14 @@ void createConstructionRecord(unsigned char bldType, int16_t x, int16_t y, unsig
       best = NO_RECORD;
       for (i = 0; i < GRecordCount; i++) {
         if (!party_isOnScreenRow(GRecords[i].x, GRecords[i].y) &&
-            GameTick - GRecords[i].tick >= bestAge) {
+            (uint16_t)(GameTick - GRecords[i].tick) >= bestAge) {
           bestAge = GameTick - GRecords[i].tick;
           best = i;
         }
       }
       if (best == NO_RECORD) {
         for (i = 0; i < GRecordCount; i++) {
-          if (GameTick - GRecords[i].tick >= bestAge) {
+          if ((uint16_t)(GameTick - GRecords[i].tick) >= bestAge) {
             bestAge = GameTick - GRecords[i].tick;
             best = i;
           }
@@ -821,25 +821,25 @@ void bldrec_drawLargeSite(int16_t x, int16_t y, int16_t rec, brect_t far *clip)
         gfx = GFX_ENTRY(csite3_5Ofs);
       }
       if (i == 0) {
-        blitGfxRect(WorkerFrames6[(timer + i + GViewMapY) % 14], x + 0xF, sy + 0x65, clip,
+        blitGfxRect(WorkerFrames6[(uint16_t)(timer + i + GViewMapY) % 14], x + 0xF, sy + 0x65, clip,
                     0x10, 1);
       }
       blitGfxRect(gfx, x, sy, clip, 0x10, 0);
       if (((timer + i + GViewMapY + x) & 0x1F) < 0x11) {
-        seed = ((timer + i + GViewMapY + x) >> 5) + i + GViewMapY;
+        seed = ((uint16_t)(timer + i + GViewMapY + x) >> 5) + i + GViewMapY;
         ofs = GfxRndBytes[seed & 0xFF] * 80 / 256;
         blitGfxRect(WorkerFrames5[(timer + i + GViewMapY + x) & 0x1F], x + ofs, sy + 0x40,
                     clip, 0x10, 0);
       }
       if (((timer + i - GViewMapY - x) & 0xF) < 7) {
-        seed = ((timer + i - GViewMapY - x) >> 4) + i - GViewMapY;
+        seed = ((uint16_t)(timer + i - GViewMapY - x) >> 4) + i - GViewMapY;
         ofs = GfxRndBytes[(seed + 0xE) & 0xFF] * 80 / 256;
         blitGfxRect(WorkerFrames4[(timer + i - GViewMapY - x) & 0xF], x + ofs, sy + 0x40,
                     clip, 0x10, 0);
       }
-      blitGfxRect(WorkerFrames3[(timer + 5) % 7], x + 0xA, sy + 0x3C, clip, 0x10, 0);
+      blitGfxRect(WorkerFrames3[(uint16_t)(timer + 5) % 7], x + 0xA, sy + 0x3C, clip, 0x10, 0);
       blitGfxRect(WorkerFrames3[timer % 7], x + 0xE, sy + 0x3C, clip, 0x10, 0);
-      blitGfxRect(WorkerFrames3[(timer + 2) % 7], x + 0x32, sy + 0x3C, clip, 0x10, 0);
+      blitGfxRect(WorkerFrames3[(uint16_t)(timer + 2) % 7], x + 0x32, sy + 0x3C, clip, 0x10, 0);
       blitGfxRect(WorkerFrames2[(timer + 3) & 7], x + 0x46, sy + 0x3C, clip, 0x10, 0);
       blitGfxRect(WorkerFrames2[timer & 7], x + 0x3C, sy + 0x3C, clip, 0x10, 0);
       blitGfxRect(WorkerFrames1[timer % 5], x + 0x28, sy + 0x3C, clip, 0x10, 0);
@@ -902,25 +902,25 @@ void bldrec_drawSite(int16_t x, int16_t y, int16_t rec, brect_t far *clip)
       } else {
         gfx = GFX_ENTRY(csite1_12Ofs);
         if (i == 0) {
-          blitGfxRect(WorkerFrames6[(timer + i + GViewMapY) % 14], x + 0xF, sy + 0xF, clip,
+          blitGfxRect(WorkerFrames6[(uint16_t)(timer + i + GViewMapY) % 14], x + 0xF, sy + 0xF, clip,
                       0x10, 1);
         }
         blitGfxRect(gfx, x, sy, clip, 0x10, 0);
         if (((timer + i + GViewMapY + x) & 0x1F) < 0x11) {
-          seed = ((timer + i + GViewMapY + x) >> 5) + i + GViewMapY;
+          seed = ((uint16_t)(timer + i + GViewMapY + x) >> 5) + i + GViewMapY;
           ofs = GfxRndBytes[seed & 0xFF] * 0x25 >> 8;
           blitGfxRect(WorkerFrames5[(timer + i + GViewMapY + x) & 0x1F], x + ofs + 3, sy - 3,
                       clip, 0x10, 0);
         }
         if (((timer + i - GViewMapY - x) & 0xF) < 7) {
-          seed = ((timer + i - GViewMapY - x) >> 4) + i - GViewMapY;
+          seed = ((uint16_t)(timer + i - GViewMapY - x) >> 4) + i - GViewMapY;
           ofs = GfxRndBytes[(seed + 0xE) & 0xFF] * 0x25 >> 8;
           blitGfxRect(WorkerFrames4[(timer + i - GViewMapY - x) & 0xF], x + ofs + 3, sy - 3,
                       clip, 0x10, 0);
         }
-        blitGfxRect(WorkerFrames3[(timer + 5) % 7], x + 5, sy - 6, clip, 0x10, 0);
+        blitGfxRect(WorkerFrames3[(uint16_t)(timer + 5) % 7], x + 5, sy - 6, clip, 0x10, 0);
         blitGfxRect(WorkerFrames3[timer % 7], x + 7, sy - 6, clip, 0x10, 0);
-        blitGfxRect(WorkerFrames3[(timer + 2) % 7], x + 0x19, sy - 6, clip, 0x10, 0);
+        blitGfxRect(WorkerFrames3[(uint16_t)(timer + 2) % 7], x + 0x19, sy - 6, clip, 0x10, 0);
         blitGfxRect(WorkerFrames2[(timer + 3) & 7], x + 0x23, sy - 6, clip, 0x10, 0);
         blitGfxRect(WorkerFrames2[timer & 7], x + 0x1E, sy - 6, clip, 0x10, 0);
         blitGfxRect(WorkerFrames1[timer % 5], x + 0x14, sy - 6, clip, 0x10, 0);
@@ -966,7 +966,7 @@ void bldrec_checkAbandoned(int16_t rec)
   unsigned char party;
 
   party = GRecords[rec].party;
-  if (GLeaderSheets[party]->faction != 0) {
+  if (PARTY_FACTION(party) != 0) {
     return;
   }
   x = alignUp4(GRecords[rec].x);
@@ -1156,13 +1156,13 @@ unsigned char bldrec_applyBuildBonus(unsigned char amount, unsigned char party, 
     }
   }
   if (GLeaderSheets[party]->buildBonusSlots[2] > used[2]) {
-    value = value * 7 / 10;
+    value = (uint16_t)(value * 7) / 10;
     GRecords[rec].kind |= 0x10;
   } else if (GLeaderSheets[party]->buildBonusSlots[1] > used[1]) {
-    value = (value << 3) / 100;
+    value = (uint16_t)(value << 3) / 100;
     GRecords[rec].kind |= 8;
   } else if (GLeaderSheets[party]->buildBonusSlots[0] > used[0]) {
-    value = value * 9 / 10;
+    value = (uint16_t)(value * 9) / 10;
     GRecords[rec].kind |= 4;
   }
   return value;

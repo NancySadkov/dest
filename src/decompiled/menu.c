@@ -45,7 +45,7 @@
 
 /* A pointer into the VGA frame buffer (<dos.h>'s own MK_FP form: a _seg base plus a near
    offset, which evaluates the segment first). */
-#define VGA_PTR(ofs)        ((void _seg *)VGA_SEG + (void near *)(ofs))
+#define VGA_PTR(ofs)        SEGPTR(void, VGA_SEG, ofs)
 #define ROW_TRIANGLE(row)   VGA_PTR((row) * ROW_H * SCREEN_W + (ROW_TOP * SCREEN_W + ROW_X))
 
 /* The "Cancel" button left of the panel's bottom row.  The original's y test reads
@@ -204,8 +204,8 @@ unsigned char saveui_hitTestRow(char far * far *rows, int16_t count, int16_t ite
   }
   if (MouseMoved == 0 && MouseX >= 0x16 && MouseX <= 0x25 && MouseY >= 0x1A &&
       MouseY <= (count - 1) * ROW_H + 0x28u) {
-    row = (MouseY - 0x1A) / ROW_H;
-    if (MouseY - (row * ROW_H + 0x1A) <= 0xE && rows[row + itemOffset] != NULL) {
+    row = (uint16_t)(MouseY - 0x1A) / ROW_H;
+    if ((uint16_t)(MouseY - (row * ROW_H + 0x1A)) <= 0xE && rows[row + itemOffset] != NULL) {
       saveui_drawRowPanel(rows, row, itemOffset);
       GMenuItem = row + 1;
       return GMenuItem;

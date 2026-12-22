@@ -664,8 +664,8 @@ unsigned char fmOutOfMemory(int32_t nbytes)
   need = ((nbytes + 0x13) >> 4) + HeapPtr;
   limit = need >= 0x10000L ? 0xFFFF : (uint16_t)need;
   /* the second test reads MUSHandle's segment too, as the original does */
-  if (((MUSHandle.ofs | MUSHandle.seg) != 0 && MUSHandle.seg < need) ||
-      ((DIGHandle.ofs | DIGHandle.seg) != 0 && MUSHandle.seg < need)) {
+  if ((FAR_T_AS(char, MUSHandle) != NULL && FP_SEG(FAR_T_AS(char, MUSHandle)) < need) ||
+      (FAR_T_AS(char, DIGHandle) != NULL && FP_SEG(FAR_T_AS(char, MUSHandle)) < need)) {
     fmFreeAudio(1);
   }
   secondLowest = 0xFFFF;

@@ -92,7 +92,7 @@ void land_info(char col)
   if (GUnits[unitIdx].owner != NO_PARTY) {
     holder = GUnits[unitIdx].owner;
   }
-  if (GTileRecords[col] != -1) {
+  if (GTileRecords[col] != 0xFFFF) {   /* -1: no record (unsigned, as in 16-bit int) */
     if (!GRecords[GTileRecords[col]].countdownStart) {
       GRecords[GTileRecords[col]].countdownStart = 1;
     }
@@ -116,7 +116,7 @@ void land_info(char col)
                              100 - GRecords[GTileRecords[tileIdx]].countdown * 100 /
                                    GRecords[GTileRecords[tileIdx]].countdownStart,
                              land_fitText(line1,
-                                           GLeaderSheets[GRecords[GTileRecords[tileIdx]].party]->nameText,
+                                           PARTY_SHEET(GRecords[GTileRecords[tileIdx]].party)->nameText,
                                            FONT03, 0xB9, 2)));
     } else if (GUnits[unitIdx].owner != NO_PARTY) {
       if (BuildingTypes[bldType].durability != 100) {
@@ -171,7 +171,7 @@ void land_info(char col)
                                100 - GRecords[GTileRecords[tileIdx]].countdown * 100 /
                                      GRecords[GTileRecords[tileIdx]].countdownStart,
                                land_fitText(line1,
-                                             GLeaderSheets[GRecords[GTileRecords[tileIdx]].party]->nameText,
+                                             PARTY_SHEET(GRecords[GTileRecords[tileIdx]].party)->nameText,
                                              FONT03, 0x5F, 2),
                                land_fitText(line2,
                                              GLeaderSheets[Entities[entityIdx].party]->nameText,
@@ -182,7 +182,7 @@ void land_info(char col)
                                100 - GRecords[GTileRecords[tileIdx]].countdown * 100 /
                                      GRecords[GTileRecords[tileIdx]].countdownStart,
                                land_fitText(line1,
-                                             GLeaderSheets[GRecords[GTileRecords[tileIdx]].party]->nameText,
+                                             PARTY_SHEET(GRecords[GTileRecords[tileIdx]].party)->nameText,
                                              FONT03, 0x4A, 2),
                                land_fitText(line2,
                                              GLeaderSheets[Entities[entityIdx].party]->nameText,

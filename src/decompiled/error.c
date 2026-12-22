@@ -34,10 +34,10 @@ void stExit(int16_t n)
     midMidiStop();
   }
   if (HANDLE_LOADED(MIDHandle)) {
-    audio_done(MIDHandle.seg);
+    audio_done(FP_SEG(FAR_T_AS(char, MIDHandle)));
   }
   if (HANDLE_LOADED(DigDrvHandle)) {
-    audio_done(DigDrvHandle.seg);
+    audio_done(FP_SEG(FAR_T_AS(char, DigDrvHandle)));
   }
   if (StshStrongDatHnd >= 0) {
     stshClose(StshStrongDatHnd);

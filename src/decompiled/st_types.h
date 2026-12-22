@@ -11,6 +11,11 @@ typedef unsigned long uint32_t;
 #include <stdint.h>
 #endif
 
+/* Records keep their DOS layout (Turbo C packs to the byte) with any other compiler. */
+#if !defined(__TURBOC__) && !defined(__BORLANDC__)
+#pragma pack(push, 1)
+#endif
+
 
 typedef unsigned char    bool;
 typedef unsigned char    byte;
@@ -656,7 +661,9 @@ struct brect_t {
     uint16_t seg;
 };
 
+#if defined(__TURBOC__) || defined(__BORLANDC__)
 typedef uint16_t size_t;
+#endif
 
 /* DIGPAK's SNDSTRUC. */
 typedef struct sndstruc {
@@ -684,3 +691,7 @@ typedef struct stgx {
   unsigned char hdr2[4];
   unsigned char data[1];        /* +14 */
 } stgx_t;
+
+#if !defined(__TURBOC__) && !defined(__BORLANDC__)
+#pragma pack(pop)
+#endif

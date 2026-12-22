@@ -711,7 +711,7 @@ void draw_pauseMenu(void)
   /* the map view */
   if (MouseX >= 0x0C && MouseX <= 0xDE && MouseY >= 7 && MouseY <= 0x96 && MouseMoved == 0) {
     if (GOngoingBattle) {
-      minimap_setGridOriginWindow((MouseX - 0x0C) >> 1, MouseY - 7, 0);
+      minimap_setGridOriginWindow((uint16_t)(MouseX - 0x0C) >> 1, MouseY - 7, 0);
     } else if (!stats_selectAgentAt(MouseX - 0x0C, MouseY - 7)) {
       land_showLandInfo(MouseX - 0x0C, MouseY - 7);
     }
@@ -728,7 +728,7 @@ void draw_pauseMenu(void)
   /* the overview map */
   if (MouseMoved == 0 && MouseX >= 0xEF && MouseX <= 0x134 && MouseY >= 7 && MouseY <= 0x36 &&
       (!GOngoingBattle || !draw_textArena())) {
-    minimap_setGridOrigin((MouseX - 0xEF) >> 1, MouseY - 7, 0);
+    minimap_setGridOrigin((uint16_t)(MouseX - 0xEF) >> 1, MouseY - 7, 0);
     return;
   }
   /* the main menu button */
@@ -766,8 +766,8 @@ void draw_pauseMenu(void)
   }
   /* the order triangle */
   if (GMenuItem <= 4 && MouseX >= 0xF3 && MouseX <= 0x12B && MouseY <= 0x57 && MouseY >= 0x3B &&
-      ((MouseX <= 0x10F && MouseY - 0x3B >= 0x10F - MouseX) ||
-       (MouseX > 0x10F && MouseY - 0x3B >= MouseX - 0xF3 - 0x1C))) {
+      ((MouseX <= 0x10F && (uint16_t)(MouseY - 0x3B) >= (uint16_t)(0x10F - MouseX)) ||
+       (MouseX > 0x10F && (uint16_t)(MouseY - 0x3B) >= (uint16_t)(MouseX - 0xF3 - 0x1C)))) {
     draw_menuCursor(MouseX - 0xF3, MouseY - 0x3B);
     MenuMode = 1;
     draw_textTalkwin9Lbm();
@@ -788,11 +788,11 @@ void draw_pauseMenu(void)
   }
   /* the triangle or the bar of a menu row */
   if (MouseX >= 0x124 && MouseX <= 0x138 && MouseY >= 0x86 && MouseY <= 0xC7) {
-    rem = (MouseY - 0x86) % 13;
+    rem = (uint16_t)(MouseY - 0x86) % 13;
     if (rem <= 8 &&
-        ((MouseX <= 0x12E && 0x12E - MouseX <= rem) ||
-         (MouseX > 0x12E && MouseX - 10 - 0x124 <= rem))) {
-      row = (MouseY - 0x86) / 13;
+        ((MouseX <= 0x12E && (uint16_t)(0x12E - MouseX) <= rem) ||
+         (MouseX > 0x12E && (uint16_t)(MouseX - 10 - 0x124) <= rem))) {
+      row = (uint16_t)(MouseY - 0x86) / 13;
       if (row <= 4 && MenuItemEnabled[row] != MENU_DISABLED) {
         if (GMenuItem == row) {
           if (GOngoingBattle) {
@@ -814,7 +814,7 @@ void draw_pauseMenu(void)
       }
     }
     if (rem == 11) {
-      row = (MouseY - 0x86) / 13;
+      row = (uint16_t)(MouseY - 0x86) / 13;
       if (MenuItemEnabled[row] == MENU_DISABLED) {
         return;
       }
@@ -828,8 +828,8 @@ void draw_pauseMenu(void)
   }
   /* the name of a menu row */
   if (MouseX >= 0xEA && MouseX < 0x124 && MouseY >= 0x86 && MouseY <= 0xC7) {
-    rem = (MouseY - 0x86) % 13;
-    row = (MouseY - 0x86) / 13;
+    rem = (uint16_t)(MouseY - 0x86) % 13;
+    row = (uint16_t)(MouseY - 0x86) / 13;
     if (rem <= 8 && row <= 4 && MenuItemEnabled[row] != MENU_DISABLED) {
       manage_showSettlementScreen(MenuItemEnabled[row]);
       return;

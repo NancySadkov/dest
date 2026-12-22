@@ -19,7 +19,7 @@ typedef int16_t (*rowdecoder_t)(unsigned char far *src, unsigned char far *dst, 
 
 /* The byte at offset `ofs` of the screen segment `seg`. */
 #define SCREEN_PTR(seg, ofs) \
-  ((unsigned char far *)((char _seg *)(seg) + (char near *)(ofs)))
+  ((unsigned char far *)SEGPTR(char, seg, ofs))
 
 /* The row pattern of a scale (1..16). */
 #define SCALE_MASK(scale)       (lineMaskTable[(scale) - 1])
@@ -58,7 +58,7 @@ void far *stshRleSub(unsigned char far *src, uint16_t sx, uint16_t sy, uint16_t 
     dst += rle_line(row, dst, width);
     row += SCREEN_W;
   }
-  written = (uint32_t)FP_OFF(dst) - FP_OFF(start);
+  written = (uint16_t)(dst - start);    /* far pointers: the difference of the offsets */
   if (written > maxSize) {
     stExit(5);
   }
@@ -66,7 +66,7 @@ void far *stshRleSub(unsigned char far *src, uint16_t sx, uint16_t sy, uint16_t 
   gfx->w = width;
   gfx->h = ey - sy + 1;
   gfx->type = STG_RLE;
-  return stshRealloc(block, written + hdrsz - 1);
+  return stshRealloc(block, (uint16_t)(written + hdrsz - 1));
 }
 
 

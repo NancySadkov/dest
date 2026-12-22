@@ -84,7 +84,7 @@ void miceSaveArea(uint16_t x, uint16_t y, brect_t far *rect)
   }
   if (left <= right && top <= bottom) {
     /* Borland MK_FP form: a _seg pointer plus a near offset */
-    src = (char _seg *)rect->seg + (char near *)(left + top * SCREEN_W);
+    src = SEGPTR(char, rect->seg, left + top * SCREEN_W);
     save = (top - y) * SAVE_W + left - x;
     w = right - left + 1;
     h = bottom - top + 1;
