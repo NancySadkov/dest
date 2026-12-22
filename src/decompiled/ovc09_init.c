@@ -25,7 +25,6 @@
 #define MAPF_FLIPPED    0x04            /* the cell is split along its other diagonal */
 #define MAPF_EXIT(dir)  (0x10u << (dir)) /* the cell can be left in direction dir */
 
-#define DIR_NONE        0xFF            /* no direction (directions are 0 N, 1 E, 2 S, 3 W) */
 
 #define MAX_MAP_SQUARES 432             /* mapSquare* entries */
 #define MAX_BAND_SQUARES 36             /* Square* entries */
@@ -269,7 +268,7 @@ void init_game(void)
   init_buffers();
   clean_ring_buffer();
   heapInit();
-  play_sfx(0x53, 0);
+  play_sfx(MUS_VOLUME_1, 0);
 }
 
 

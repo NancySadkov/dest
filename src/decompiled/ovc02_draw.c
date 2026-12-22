@@ -154,22 +154,22 @@ void draw_textTalkwin9Lbm(void)
     stshFree(CROSS_PTR);
   }
   CROSS_PTR = 0;
-  if (MenuMode == 1) {
+  if (MenuMode == MENU_MODE_STATUS) {
     if (GMenuItem == MENU_MOVEMENT) {
       switch (bigcompFrame) {
-      case 0:
+      case BIGCOMP_NORTH:
         CrossBlitX = 0x108;
         CrossBlitY = 0x46;
         break;
-      case 2:
+      case BIGCOMP_EAST:
         CrossBlitX = 0x10C;
         CrossBlitY = 0x49;
         break;
-      case 4:
+      case BIGCOMP_SOUTH:
         CrossBlitX = 0x108;
         CrossBlitY = 0x4D;
         break;
-      case 6:
+      case BIGCOMP_WEST:
         CrossBlitX = 0x103;
         CrossBlitY = 0x49;
         break;
@@ -178,7 +178,7 @@ void draw_textTalkwin9Lbm(void)
       CrossBlitX = CurSquareRec.cursorX[GMenuItem] + 0xED;
       CrossBlitY = CurSquareRec.cursorY[GMenuItem] + 0x3B - 5;
     }
-  } else if (MenuMode == 2) {
+  } else if (MenuMode == MENU_MODE_ORDERS) {
     if (GMenuItem == MENU_MOVEMENT) {
       CrossBlitX = 0x128;
       CrossBlitY = 0x73;
@@ -200,7 +200,7 @@ void draw_textTalkwin9Lbm(void)
                    MK_FP(VGA_SEG, CrossBlitY * SCREEN_W + CrossBlitX));
   }
   if (MouseMoved == 0) {
-    play_sfxU(0, 1, draw_sfxPan(CrossBlitX));
+    play_sfxU(MUS_PING, 1, draw_sfxPan(CrossBlitX));
   }
 }
 
@@ -302,7 +302,7 @@ void draw_advanceRecordFrames(void)
         x = GRecords[i].x;
         y = GRecords[i].y;
         if (bldrec_isCursorCell(x, y) && GRecords[i].bldType) {
-          play_sfx(80, 0);
+          play_sfx(MUS_PLACEB5, 0);
         }
         if (ovc22_isOnScreenRow(x, y)) {
           redraw = 1;
@@ -386,58 +386,58 @@ uint16_t gameProcessKey(void)
   uint16_t key;
 
   key = biosReadKey();
-  if (key == 0x320D) {                  /* Ctrl-M: music */
+  if (key == KEY_CTRL_M) {                  /* Ctrl-M: music */
     if (AudioAssetsReady2) {
       stop_audio();
     }
     AudioAssetsReady2 = !AudioAssetsReady2;
-  } else if (key == 0x1F13) {           /* Ctrl-S: sound */
+  } else if (key == KEY_CTRL_S) {           /* Ctrl-S: sound */
     if (AudioAssetsReady1) {
       stop_audio();
     }
     AudioAssetsReady1 = !AudioAssetsReady1;
   } else if (GDebug) {
-    if (key == 0x1000) {                /* Alt-Q */
+    if (key == KEY_ALT_Q) {                /* Alt-Q */
       ovc30_ditherUnitCells(GViewMapX, GViewMapY);
-    } else if (key == 0x1300 && VideoFlag_2410_0167 == 0) {    /* Alt-R */
+    } else if (key == KEY_ALT_R && VideoFlag_2410_0167 == 0) {    /* Alt-R */
       VideoFlag_2410_0167 = 1;
       miceBlitRect(&BlitRects[1]);
       ovc40_showBackdropScreen(0, "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW", "Archduchess", 0);
       miceRestoreArea(&BlitRects[1]);
       VideoFlag_2410_0167 = 0;
-    } else if (key == 0x1500) {         /* Alt-Y */
+    } else if (key == KEY_ALT_Y) {         /* Alt-Y */
       ovc41_debugStoneAgent();
-    } else if (key == 0x1900 && VideoFlag_2410_0167 == 0) {    /* Alt-P */
+    } else if (key == KEY_ALT_P && VideoFlag_2410_0167 == 0) {    /* Alt-P */
       VideoFlag_2410_0167 = 1;
       miceBlitRect(&BlitRects[1]);
       season_textHalflingCastle(randBelow(2));
       miceRestoreArea(&BlitRects[1]);
       VideoFlag_2410_0167 = 0;
-    } else if (key == 0x1F00) {         /* Alt-S */
+    } else if (key == KEY_ALT_S) {         /* Alt-S */
       GTimeHi = 1;
-    } else if (key == 0x2000) {         /* Alt-D */
+    } else if (key == KEY_ALT_D) {         /* Alt-D */
       DebugVerbose = !DebugVerbose;
-    } else if (key == 0x2100) {         /* Alt-F */
+    } else if (key == KEY_ALT_F) {         /* Alt-F */
       ovc41_debugCycleBuilding(10);
-    } else if (key == 0x2200) {         /* Alt-G */
+    } else if (key == KEY_ALT_G) {         /* Alt-G */
       destroyLatchSide0 = 1;
-    } else if (key == 0x2300) {         /* Alt-H */
+    } else if (key == KEY_ALT_H) {         /* Alt-H */
       say(stsprintf(msg, "The seed is %lx.", GSeed));
-    } else if (key == 0x2400) {         /* Alt-J */
+    } else if (key == KEY_ALT_J) {         /* Alt-J */
       constrct_spawnUnits();
-    } else if (key == 0x2500) {         /* Alt-K */
+    } else if (key == KEY_ALT_K) {         /* Alt-K */
       destroyLatchSide1 = 1;
-    } else if (key == 0x2600) {         /* Alt-L */
+    } else if (key == KEY_ALT_L) {         /* Alt-L */
       GCharLevelsInc++;
       say(stsprintf(msg, "Increase by %d levels.  Click on character for higher levels.",
                     GCharLevelsInc));
-    } else if (key == 0x2C00) {         /* Alt-Z */
+    } else if (key == KEY_ALT_Z) {         /* Alt-Z */
       ovc41_debugDefeatEnemies();
-    } else if (key == 0x2E00) {         /* Alt-C */
+    } else if (key == KEY_ALT_C) {         /* Alt-C */
       dbgCycleEntityKind();
-    } else if (key == 0x3000) {         /* Alt-B */
+    } else if (key == KEY_ALT_B) {         /* Alt-B */
       ovc41_debugCycleBuilding(1);
-    } else if (key == 0x3200) {         /* Alt-M */
+    } else if (key == KEY_ALT_M) {         /* Alt-M */
       stshDumpCacheLists();
     }
   }

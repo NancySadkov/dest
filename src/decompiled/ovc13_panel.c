@@ -166,7 +166,7 @@ void ovc13_drawPanelEntitiesFiltered(void)
       } else if (Entities[i].orders & 1) {
         colour = COL_ALERT;
       } else if (colour != COL_ENGAGED && colour != COL_ALERT && colour != COL_STATUS) {
-        if (AgntGs[Entities[i].gindex].ai != 0) {
+        if (AgntGs[Entities[i].gindex].ai != SIDE_PLAYER) {
           colour = COL_ENEMY;
         } else {
           colour = COL_OWN;
@@ -213,7 +213,7 @@ void ovc13_drawPanelEntities(void)
         } else if (Entities[i].orders & 1) {
           colour = COL_ALERT;
         } else if (colour != COL_ENGAGED && colour != COL_ALERT && colour != COL_STATUS) {
-          if (AgntGs[Entities[i].gindex].ai != 0) {
+          if (AgntGs[Entities[i].gindex].ai != SIDE_PLAYER) {
             colour = COL_ENEMY;
           } else {
             colour = COL_OWN;
@@ -449,7 +449,7 @@ void ovc13_drawWindowEntities(void)
         } else if (Entities[i].orders & 1) {
           colour = COL_ALERT;
         } else if (colour != COL_ENGAGED && colour != COL_ALERT && colour != COL_STATUS) {
-          if (AgntGs[Entities[i].gindex].ai != 0) {
+          if (AgntGs[Entities[i].gindex].ai != SIDE_PLAYER) {
             colour = COL_ENEMY;
           } else {
             colour = COL_OWN;
@@ -522,7 +522,7 @@ void ovc13_drawWindowEntitiesFiltered(void)
       } else if (Entities[i].orders & 1) {
         colour = COL_ALERT;
       } else if (colour != COL_ENGAGED && colour != COL_ALERT && colour != COL_STATUS) {
-        if (AgntGs[Entities[i].gindex].ai != 0) {
+        if (AgntGs[Entities[i].gindex].ai != SIDE_PLAYER) {
           colour = COL_ENEMY;
         } else {
           colour = COL_OWN;

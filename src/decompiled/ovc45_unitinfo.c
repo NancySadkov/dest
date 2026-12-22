@@ -22,17 +22,19 @@
 #define MAX_RECORDS     50              /* GRecords capacity */
 #define FIRST_BUILDING  0xF8            /* GUnits below this index are not buildings */
 
-#define UT_OUTPOST      0x12            /* bldtp_t.unitType of an outpost */
-#define UT_ARENA        0x17            /* bldtp_t.unitType of an arena */
 
-#define BF2_BRIDGE_NS   0x08            /* bldtp_t.flags2: bridge spanning x-1..x+1 */
-#define BF2_BRIDGE_EW   0x10            /* bldtp_t.flags2: bridge spanning y-1..y+1 */
-#define BF2_ON_WATER    0x20            /* bldtp_t.flags2: may be placed on any terrain */
 #define BF3_RANK        0x80            /* bldtp_t.flags3: the rest is a rank, else a level */
 
 
 /* The side bit of an entity's generic class. */
 #define CLASS_SIDE(i)   (AgntGs[Entities[i].gindex].cls)
+
+/* The unit/building action menu: item 1 is the primary action (Excavate, ...), 2 the secondary
+   one, 3 changes the party, 4 is Done */
+#define ACTMENU_PRIMARY         1
+#define ACTMENU_SECONDARY       2
+#define ACTMENU_CHANGE_PARTY    3
+#define ACTMENU_DONE            4
 
 #define FONT03          FAR_T_AS(font_t, Font03)
 #define BIOS_TICKS      (*FAR_T_AS(uint32_t, BDA_DailyTimeCounter))
@@ -146,7 +148,7 @@ unsigned char ovc45_findEntityAt(int16_t x, int16_t y, int16_t far *found, unsig
     if (Entities[i].y != y) {
       continue;
     }
-    if (AgntGs[Entities[i].gindex].ai != 0) {
+    if (AgntGs[Entities[i].gindex].ai != SIDE_PLAYER) {
       return 0;
     }
     if (CLASS_SIDE(i) == (char)NO_CLASS) {
@@ -237,7 +239,7 @@ unsigned char ovc45_cellWaterOrBridge(int16_t x, int16_t y)
   }
   unit = ovc45_getUnitIndex(x, y);
   bldType = GUnits[unit].bldType;
-  if (BuildingTypes[bldType].flags2 & (BF2_BRIDGE_NS | BF2_BRIDGE_EW)) {
+  if (BuildingTypes[bldType].flags2 & (BLDF2_BRIDGE_EW | BLDF2_BRIDGE_NS)) {
     return 1;
   }
   return 0;
@@ -275,7 +277,7 @@ unsigned char ovc45_cellWater(int16_t x, int16_t y)
    be water. */
 unsigned char ovc45_bridgeNearWater(unsigned char bldType, int16_t x, int16_t y)
 {
-  if (BuildingTypes[bldType].flags2 & BF2_BRIDGE_EW) {
+  if (BuildingTypes[bldType].flags2 & BLDF2_BRIDGE_NS) {
     if (!ovc45_cellWaterOrBridge(x, y + 1) && !ovc45_cellWaterOrBridge(x, y)
         && !ovc45_cellWaterOrBridge(x, y - 1)) {
       return 0;
@@ -289,7 +291,7 @@ unsigned char ovc45_bridgeNearWater(unsigned char bldType, int16_t x, int16_t y)
       return 0;
     }
   }
-  if (BuildingTypes[bldType].flags2 & BF2_BRIDGE_NS) {
+  if (BuildingTypes[bldType].flags2 & BLDF2_BRIDGE_EW) {
     if (!ovc45_cellWaterOrBridge(x, y) && !ovc45_cellWaterOrBridge(x - 1, y)
         && !ovc45_cellWaterOrBridge(x + 1, y)) {
       return 0;
@@ -442,13 +444,13 @@ unsigned char ovc45_arenaExists(unsigned char bldType)
   uint16_t unit;
   uint16_t rec;
 
-  if (BuildingTypes[bldType].unitType != UT_ARENA) {
+  if (BuildingTypes[bldType].unitType != BCAT_ARENA) {
     return 0;
   }
   for (unit = FIRST_BUILDING; unit < GUnitCount; unit++) {
     type = GUnits[unit].bldType;
     owner = GUnits[unit].owner;
-    if (BuildingTypes[type].unitType == UT_ARENA && owner != NO_PARTY
+    if (BuildingTypes[type].unitType == BCAT_ARENA && owner != NO_PARTY
         && !GLeaderSheets[owner]->faction) {
       return 1;
     }
@@ -456,7 +458,7 @@ unsigned char ovc45_arenaExists(unsigned char bldType)
   for (rec = 0; rec < GRecordCount; rec++) {
     owner = GRecords[rec].party;
     type = GRecords[rec].bldType;
-    if (BuildingTypes[type].unitType == UT_ARENA && owner != NO_PARTY
+    if (BuildingTypes[type].unitType == BCAT_ARENA && owner != NO_PARTY
         && !GLeaderSheets[owner]->faction) {
       return 1;
     }
@@ -507,7 +509,7 @@ void ovc45_placementMenu(int16_t x, int16_t y, int16_t entityIndex, unsigned cha
       strcat(text, " Bridges must be near water's edge.");
       rejected = 1;
     } else if (!bldng_requirementMet(bldType, party)) {
-      if (BuildingTypes[bldType].unitType == UT_OUTPOST) {
+      if (BuildingTypes[bldType].unitType == BCAT_OUTPOST) {
         if (ovc45_nextOutpostRank()) {
           strcat(text, stsprintf(line, " Next outpost available at rank %s.",
                                  TITLE_NAMES[ovc45_nextOutpostRank() - 1][0]));
@@ -539,12 +541,12 @@ void ovc45_placementMenu(int16_t x, int16_t y, int16_t entityIndex, unsigned cha
     } else if (ovc45_wallAwayFromLand(BuildingTypes[bldType].flags, x, y)) {
       strcat(text, " Walls must be near land.");
       rejected = 1;
-    } else if (BuildingTypes[bldType].kind != 2 && BuildingTypes[bldType].flags != 1
-               && BuildingTypes[bldType].flags != 2 && !attact_twoCellsClear(x, y)) {
+    } else if (BuildingTypes[bldType].kind != BKIND_BRIDGE && BuildingTypes[bldType].flags != BLDF_WALL_EW
+               && BuildingTypes[bldType].flags != BLDF_WALL_NS && !attact_twoCellsClear(x, y)) {
       strcpy(text, "Buildings cannot be placed over water.");
       rejected = 1;
     } else if (constr_checkPlacement(x, y) == 0
-               && !(BuildingTypes[bldType].flags2 & BF2_ON_WATER)
+               && !(BuildingTypes[bldType].flags2 & BLDF2_TREE)
                && BuildingTypes[bldType].flags == 0) {
       strcpy(text, "This location is unsuitable for buildings.");
       rejected = 1;
@@ -558,7 +560,7 @@ void ovc45_placementMenu(int16_t x, int16_t y, int16_t entityIndex, unsigned cha
 
     if (!rejected
         && (constr_checkPlacement(x, y)
-            || (BuildingTypes[bldType].flags2 & BF2_ON_WATER)
+            || (BuildingTypes[bldType].flags2 & BLDF2_TREE)
             || BuildingTypes[bldType].flags != 0)) {
       items[count] = "Place";
       codes[count] = 1;
@@ -584,11 +586,11 @@ void ovc45_placementMenu(int16_t x, int16_t y, int16_t entityIndex, unsigned cha
     }
     done = 0;
     switch (choice) {
-    case 0:
-    case 4:
+    case UIMENU_CANCEL:
+    case ACTMENU_DONE:
       done = 1;
       break;
-    case 1:
+    case ACTMENU_PRIMARY:
       if (ovc45_availableGold(party) < BuildingTypes[bldType].cost) {
         say(stsprintf(line, "Party member %s doesn't have enough gold to construct a %s.",
                       GLeaderSheets[party]->nameText, BuildingTypes[bldType].name));
@@ -607,10 +609,10 @@ void ovc45_placementMenu(int16_t x, int16_t y, int16_t entityIndex, unsigned cha
         if (BuildingTypes[bldType].size == 4) {
           x -= col;
         }
-        if (BuildingTypes[bldType].flags2 & BF2_ON_WATER) {
-          play_sfx(0x56, 0);
+        if (BuildingTypes[bldType].flags2 & BLDF2_TREE) {
+          play_sfx(MUS_PLACE, 0);
         } else {
-          play_sfx(0x4F, 0);
+          play_sfx(MUS_PLACEB3, 0);
         }
         ovc45_payFromGold(party, BuildingTypes[bldType].cost);
         createConstructionRecordFar(bldng_randomTypeOfList(GLeaderSheets[party]->buildType[0]),
@@ -618,12 +620,12 @@ void ovc45_placementMenu(int16_t x, int16_t y, int16_t entityIndex, unsigned cha
         done = 1;
       }
       break;
-    case 2:
+    case ACTMENU_SECONDARY:
       bldng_selectBuildingType(party);
       break;
-    case 3:
+    case ACTMENU_CHANGE_PARTY:
       partyChoice = ovc45_choosePartyAt(x, GViewMapY, &entityIndex);
-      if (partyChoice == 0xFF) {
+      if (partyChoice == NO_PARTY) {
         done = 1;
       }
       break;
@@ -711,23 +713,23 @@ void ovc45_excavateMenu(char allowPartyChange, unsigned char bldType, int16_t en
     if (choice != 0) {
       choice = codes[choice - 1];
     }
-    if (choice == 1) {
+    if (choice == ACTMENU_PRIMARY) {
       if (!ovc45_rollMinerals(entityIndex)) {
-        play_sfx(0x2F, 0);
+        play_sfx(SFX_2, 0);
         say("No minerals were found.");
         createConstructionRecordFar(0, x, GViewMapY, onScreen, Entities[entityIndex].party);
       } else if (!randBelow(16)) {
-        play_sfx(0x2A, 0);
+        play_sfx(MUS_CUE15A, 0);
         say("Gems discovered.");
-        createConstructionRecordFar(0x72, x, GViewMapY, onScreen, Entities[entityIndex].party);
+        createConstructionRecordFar(BT_GEM_MINE, x, GViewMapY, onScreen, Entities[entityIndex].party);
       } else if (randBelow(4)) {
-        play_sfx(0x2A, 0);
+        play_sfx(MUS_CUE15A, 0);
         say("Iron deposits discovered.");
-        createConstructionRecordFar(0x70, x, GViewMapY, onScreen, Entities[entityIndex].party);
+        createConstructionRecordFar(BT_IRON_MINE, x, GViewMapY, onScreen, Entities[entityIndex].party);
       } else {
-        play_sfx(0x2B, 0);
+        play_sfx(MUS_CUE15B, 0);
         say("Gold discovered.");
-        createConstructionRecordFar(0x71, x, GViewMapY, onScreen, Entities[entityIndex].party);
+        createConstructionRecordFar(BT_GOLD_MINE, x, GViewMapY, onScreen, Entities[entityIndex].party);
       }
       inputUpdate(MessageDelay * 2 + 18);
       done = 1;
@@ -821,7 +823,7 @@ void ovc45_treeMenu(char allowPartyChange, unsigned char bldType, int16_t entity
       choice = codes[choice - 1];
     }
     if (choice == 1) {
-      play_sfx(0x56, 0);
+      play_sfx(MUS_PLACE, 0);
       if (BuildingTypes[bldType].resource != 0) {
         forest = bldType;
       } else if (CLASS_SIDE(entityIndex) == CLASS_ELF) {
@@ -840,7 +842,7 @@ void ovc45_treeMenu(char allowPartyChange, unsigned char bldType, int16_t entity
       inputUpdate(MessageDelay * 2);
       done = 1;
     } else if (choice == 2) {
-      play_sfx(0x30, 0);
+      play_sfx(SFX_8, 0);
       createConstructionRecordFar(0, x, GViewMapY, onScreen, Entities[entityIndex].party);
       done = 1;
       party = Entities[entityIndex].party;
@@ -935,7 +937,7 @@ unsigned char ovc45_isPlayerParty(unsigned char party)
   if (party == NO_PARTY) {
     return 0;
   }
-  if (GLeaderSheets[party]->faction != 0) {
+  if (GLeaderSheets[party]->faction != SIDE_PLAYER) {
     return 0;
   }
   return 1;

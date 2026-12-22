@@ -30,11 +30,8 @@
 #define AGF3_MINDARK       0x0800  /* the leader class whose stronghold is Mindark's keep */
 
 /* BuildingTypes[].flags2 */
-#define BLDF2_STRONGHOLD 0x0004         /* the leader's stronghold building */
-#define BLDF2_CURES     0x0100          /* cures diseased units next to it */
 
 /* Agnts[].flags that keep an agent out of the fight */
-#define AF_INACTIVE     0x0AE4
 
 #define ENT_STATUS_DISEASED 0x0001
 
@@ -313,9 +310,9 @@ void ovc24_runBattles(uint8_t far *changed)
         }
         if (a < 0) {
           if (AgntGs[Entities[i].gindex].ai) {
-            play_sfx(0x0B, 0);
+            play_sfx(MUS_ANTKILL, 0);
           } else {
-            play_sfx(0x08, 0);
+            play_sfx(MUS_FALLEN, 0);
           }
           ovc15_removeEntity(i);
         }
@@ -354,7 +351,7 @@ bool ovc24_strongholdLost(uint8_t leader)
   if (GUnits[unit].owner != leader) {
     return 1;
   }
-  if (!(BuildingTypes[bldType].flags2 & BLDF2_STRONGHOLD)) {
+  if (!(BuildingTypes[bldType].flags2 & BLDF2_KEEP)) {
     return 1;
   }
   if (!GLeaderSheets[leader]->faction && !GUnits[unit].level) {
@@ -411,17 +408,17 @@ void ovc24_checkStrongholds(void)
     }
     if ((!(mapFlags & ownMask) && (mapFlags & enemyMask) && ovc24_strongholdLost(leader) &&
          !ovc24_cursorBattleHasFaction(col, y, faction)) ||
-        (destroyLatchSide1 && faction != 0) || (destroyLatchSide0 && !faction)) {
+        (destroyLatchSide1 && faction != SIDE_PLAYER) || (destroyLatchSide0 && !faction)) {
       stop_audio();
       destroyLatchSide1 = 0;
       destroyLatchSide0 = 0;
       firstLeader = manage_findFirstLeader();
-      if (faction != 0) {
-        play_sfx(0x2C, 0);
+      if (faction != SIDE_PLAYER) {
+        play_sfx(MUS_CUEX1, 0);
         strongholdsDestroyed++;
         enemyDestroyed = 1;
       } else {
-        play_sfx(0x44, 0);
+        play_sfx(MUS_CUE16, 0);
       }
       if (AgntGs[gindex].flags3 & AGF3_MINDARK) {
         uiNotify(stsprintf(msg, "Mindark's keep destroyed. (%d, %d)",
@@ -436,13 +433,13 @@ void ovc24_checkStrongholds(void)
       } else {
         createConstructionRecordFar(0, GLeaderSheets[leader]->x - 2, y, &placed, NO_LEADER);
       }
-      CurSfxType3 = 0xFF;
+      CurSfxType3 = AUDIO_NONE;
       GLeaderSheets[leader]->active = 0;
       anyDestroyed = 1;
       manage_mapPartySlots();
       font_waitMessage(0x5A);
       _fmemset(alive, 0, sizeof alive);
-      if (faction != 0) {
+      if (faction != SIDE_PLAYER) {
         if (!(uint8_t)season_checkEndGame(leader)) {  /* tested as unsigned here */
           for (i = 0; i < GLeaderCount; i++) {
             if (GLeaderSheets[i]->active != 0) {
@@ -479,8 +476,8 @@ void ovc24_checkStrongholds(void)
     }
   }
   if (firstLeader == NO_LEADER || !GLeaderSheets[firstLeader]->active) {
-    play_sfx(0x44, 0);
-    CurMusicType = 0x44;
+    play_sfx(MUS_CUE16, 0);
+    CurMusicType = MUS_CUE16;
     uiNotify("Your main stronghold has been destroyed. Game over.", VGA_SEG);
     GGameInProgress = 1;
     ovc38_storeScoreEntry();
@@ -490,7 +487,7 @@ void ovc24_checkStrongholds(void)
     clearMiceProcessed();
     miceBlitRect(&BlitRects[1]);
     stop_audio();
-    CurMusicType = 0xFF;
+    CurMusicType = AUDIO_NONE;
     return;
   }
   if (!alive[1] && PlayerIndex == 1) {
@@ -499,8 +496,8 @@ void ovc24_checkStrongholds(void)
   }
   if (enemyDestroyed != 0 && !alive[1] && PlayerIndex >= 2) {
     stop_audio();
-    CurMusicType = 0x54;
-    play_sfx(0x54, 0);
+    CurMusicType = MUS_CUE9A;
+    play_sfx(MUS_CUE9A, 0);
     uiNotify("You have defeated all enemies.", VGA_SEG);
     font_waitMessage(messageDelayTicks << 4);
     if (noScore != 0) {
@@ -516,7 +513,7 @@ void ovc24_checkStrongholds(void)
     } else {
       inputUpdate(messageDelayTicks << 4);
     }
-    CurMusicType = 0xFF;
+    CurMusicType = AUDIO_NONE;
     stop_audio();
   }
 }
@@ -631,7 +628,7 @@ void ovc24_updateDisease(int16_t index)
     if (!cured) {
       for (i = 0; i < 4; i++) {
         bldType = ovc45_getUnitType(col + i - 2, y);
-        if (BuildingTypes[bldType].flags2 & BLDF2_CURES) {
+        if (BuildingTypes[bldType].flags2 & BLDF2_TEMPLE) {
           cured = 1;
           break;
         }

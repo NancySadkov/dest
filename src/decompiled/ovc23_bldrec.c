@@ -104,7 +104,7 @@ void bldrec_updateCursorColumns(void)
     cursorRecordFound = 1;
   }
 
-  CurSfxType3 = 0xFF;
+  CurSfxType3 = AUDIO_NONE;
   if (!(!GOngoingBattle)) {
     return;
   }
@@ -112,7 +112,7 @@ void bldrec_updateCursorColumns(void)
     return;
   }
   if (cursorRecordFound) {
-    CurSfxType3 = 0x70;
+    CurSfxType3 = SFX_SAW1OUT;
     return;
   }
   sfx = 0;
@@ -138,46 +138,46 @@ void bldrec_updateCursorColumns(void)
       }
     }
     if (sfx) {
-      if (CurSfxType3 == 0xFF) {
+      if (CurSfxType3 == AUDIO_NONE) {
         CurSfxType3 = sfx;
       } else if (!randBelow(2)) {
         CurSfxType3 = sfx;
       }
     }
   }
-  if (sides == 0x1000 && CurSfxType3 == 0xFF && minLevel != 0xFF) {
+  if (sides == 0x1000 && CurSfxType3 == AUDIO_NONE && minLevel != 0xFF) {
     if (minLevel < 5) {
-      CurSfxType3 = 0x61;
+      CurSfxType3 = SFX_UNHAPPY1;
     } else if (sizeSum >= 3) {
-      CurSfxType3 = 0x5E;
+      CurSfxType3 = SFX_OUTDOOR1;
     }
   }
-  if (CurSfxType3 != 0xFF) {
+  if (CurSfxType3 != AUDIO_NONE) {
     return;
   }
   switch (constr_placementQuality(GViewMapX, GViewMapY + 1)) {
   case 0:
-    CurSfxType3 = 0x80;
+    CurSfxType3 = SFX_RIV1;
     break;
   case 1:
-    CurSfxType3 = 0x83;
+    CurSfxType3 = SFX_BROOK1;
     break;
   case 2:
     if (GSeason == SEASON_WINTER) {
-      CurSfxType3 = 0x7A;
+      CurSfxType3 = SFX_HOWL1;
     } else {
-      CurSfxType3 = 0x76;
+      CurSfxType3 = SFX_BIRDSSP;
     }
     break;
   case 3:
     if (GSeason == SEASON_WINTER) {
-      CurSfxType3 = 0x7A;
+      CurSfxType3 = SFX_HOWL1;
     } else {
-      CurSfxType3 = 0x7D;
+      CurSfxType3 = SFX_BREEZE1;
     }
     break;
   case 4:
-    CurSfxType3 = 0x7A;
+    CurSfxType3 = SFX_HOWL1;
     break;
   }
 }
@@ -400,25 +400,25 @@ unsigned char bldrec_linksInDir(int16_t x, int16_t y, unsigned char dir)
   switch (dir) {
   case 0:
     bldType = GUnits[GUnitGrid[x][y - 1]].bldType;
-    if (bldType < 0xF8 && (BuildingTypes[bldType].flags & 1)) {
+    if (bldType < 0xF8 && (BuildingTypes[bldType].flags & BLDF_WALL_EW)) {
       return 1;
     }
     break;
   case 1:
     bldType = GUnits[GUnitGrid[x + 1][y]].bldType;
-    if (bldType < 0xF8 && (BuildingTypes[bldType].flags & 2)) {
+    if (bldType < 0xF8 && (BuildingTypes[bldType].flags & BLDF_WALL_NS)) {
       return 1;
     }
     break;
   case 2:
     bldType = GUnits[GUnitGrid[x][y]].bldType;
-    if (bldType < 0xF8 && (BuildingTypes[bldType].flags & 1)) {
+    if (bldType < 0xF8 && (BuildingTypes[bldType].flags & BLDF_WALL_EW)) {
       return 1;
     }
     break;
   case 3:
     bldType = GUnits[GUnitGrid[x][y]].bldType;
-    if (bldType < 0xF8 && (BuildingTypes[bldType].flags & 2)) {
+    if (bldType < 0xF8 && (BuildingTypes[bldType].flags & BLDF_WALL_NS)) {
       return 1;
     }
     break;
@@ -441,29 +441,29 @@ unsigned char bldrec_linksFlag20InDir(int16_t x, int16_t y, unsigned char dir)
   switch (dir) {
   case 0:
     bldType = GUnits[GUnitGrid[x][y - 1]].bldType;
-    if (bldType < 0xF8 && (BuildingTypes[bldType].flags & 1) &&
-        (BuildingTypes[bldType].flags & 0x20)) {
+    if (bldType < 0xF8 && (BuildingTypes[bldType].flags & BLDF_WALL_EW) &&
+        (BuildingTypes[bldType].flags & BLDF_GATE)) {
       return 1;
     }
     break;
   case 1:
     bldType = GUnits[GUnitGrid[x + 1][y]].bldType;
-    if (bldType < 0xF8 && (BuildingTypes[bldType].flags & 2) &&
-        (BuildingTypes[bldType].flags & 0x20)) {
+    if (bldType < 0xF8 && (BuildingTypes[bldType].flags & BLDF_WALL_NS) &&
+        (BuildingTypes[bldType].flags & BLDF_GATE)) {
       return 1;
     }
     break;
   case 2:
     bldType = GUnits[GUnitGrid[x][y]].bldType;
-    if (bldType < 0xF8 && (BuildingTypes[bldType].flags & 1) &&
-        (BuildingTypes[bldType].flags & 0x20)) {
+    if (bldType < 0xF8 && (BuildingTypes[bldType].flags & BLDF_WALL_EW) &&
+        (BuildingTypes[bldType].flags & BLDF_GATE)) {
       return 1;
     }
     break;
   case 3:
     bldType = GUnits[GUnitGrid[x][y]].bldType;
-    if (bldType < 0xF8 && (BuildingTypes[bldType].flags & 2) &&
-        (BuildingTypes[bldType].flags & 0x20)) {
+    if (bldType < 0xF8 && (BuildingTypes[bldType].flags & BLDF_WALL_NS) &&
+        (BuildingTypes[bldType].flags & BLDF_GATE)) {
       return 1;
     }
     break;
@@ -508,34 +508,34 @@ void bldrec_placeBuilding(int16_t x, int16_t y, unsigned char bldType, unsigned 
 
   oldIdx = GUnitGrid[x][y];
   oldType = GUnits[oldIdx].bldType;
-  if (BuildingTypes[oldType].flags2 & 4) {
+  if (BuildingTypes[oldType].flags2 & BLDF2_KEEP) {
     strongholdCheckPending = 1;
   }
   newIdx = setCellUnit(x, y, bldType, party);
-  if ((BuildingTypes[bldType].flags & 2) == 2) {
+  if ((BuildingTypes[bldType].flags & BLDF_WALL_NS) == 2) {
     bldrec_markCursorDirty(x, y);
   }
-  if ((BuildingTypes[bldType].flags & 0xF) || (BuildingTypes[oldType].flags & 0xF)) {
+  if ((BuildingTypes[bldType].flags & (BLDF_WALL | BLDF_BRIDGE)) || (BuildingTypes[oldType].flags & (BLDF_WALL | BLDF_BRIDGE))) {
     bldrec_updateLinkFlags(x, y);
   }
-  if ((BuildingTypes[oldType].flags & 1) || (BuildingTypes[bldType].flags & 1)) {
+  if ((BuildingTypes[oldType].flags & BLDF_WALL_EW) || (BuildingTypes[bldType].flags & BLDF_WALL_EW)) {
     bldrec_updateLinkFlags(x, y + 1);
   }
-  if ((BuildingTypes[bldType].flags & 2) || (BuildingTypes[oldType].flags & 2)) {
+  if ((BuildingTypes[bldType].flags & BLDF_WALL_NS) || (BuildingTypes[oldType].flags & BLDF_WALL_NS)) {
     bldrec_updateLinkFlags(x - 1, y);
   }
-  if ((BuildingTypes[bldType].flags & 3) == 3 || (BuildingTypes[oldType].flags & 3) == 3) {
+  if ((BuildingTypes[bldType].flags & BLDF_WALL) == 3 || (BuildingTypes[oldType].flags & BLDF_WALL) == 3) {
     bldrec_updateLinkFlags(x + 1, y);
     bldrec_updateLinkFlags(x, y + 1);
   }
 
-  if (BuildingTypes[bldType].kind == 2) {
+  if (BuildingTypes[bldType].kind == BKIND_BRIDGE) {
     /* a bridge drains the water it spans */
     if (GMapFlags[y + 1][x] & MAPF_WATER) {
       GUnits[newIdx].flags |= 4;
       GMapFlags[y + 1][x] &= ~MAPF_WATER;
     }
-    if (BuildingTypes[bldType].flags & 4) {
+    if (BuildingTypes[bldType].flags & BLDF_BRIDGE_EW) {
       if (GMapFlags[y + 1][x - 1] & MAPF_WATER) {
         GUnits[newIdx].flags |= 8;
         GMapFlags[y + 1][x - 1] &= ~MAPF_WATER;
@@ -551,7 +551,7 @@ void bldrec_placeBuilding(int16_t x, int16_t y, unsigned char bldType, unsigned 
         bldrec_updateLinkFlags(x + 2, y);
       }
     }
-    if (BuildingTypes[bldType].flags & 8) {
+    if (BuildingTypes[bldType].flags & BLDF_BRIDGE_NS) {
       if (GMapFlags[y][x] & MAPF_WATER) {
         GUnits[newIdx].flags |= 8;
         GMapFlags[y][x] &= ~MAPF_WATER;
@@ -574,13 +574,13 @@ void bldrec_placeBuilding(int16_t x, int16_t y, unsigned char bldType, unsigned 
     bldrec_updateLinkFlags(x, y + 1);
   }
 
-  if (BuildingTypes[oldType].kind == 2) {
+  if (BuildingTypes[oldType].kind == BKIND_BRIDGE) {
     /* a bridge was removed: the water it drained comes back */
     bldrec_markCursorDirty(x, y);
     if (GUnits[oldIdx].flags & 4) {
       bldrec_floodCell(x, y);
     }
-    if (BuildingTypes[oldType].flags == 4) {
+    if (BuildingTypes[oldType].flags == BLDF_BRIDGE_EW) {
       if (ovc45_getUnitType(x - 1, y) == 0 && (GUnits[oldIdx].flags & 8)) {
         bldrec_markCursorDirty(x - 1, y);
         bldrec_floodCell(x - 1, y);
@@ -595,7 +595,7 @@ void bldrec_placeBuilding(int16_t x, int16_t y, unsigned char bldType, unsigned 
         bldrec_updateLinkFlags(x + 1, y + 1);
         bldrec_updateLinkFlags(x + 2, y);
       }
-    } else if (BuildingTypes[oldType].flags == 8) {
+    } else if (BuildingTypes[oldType].flags == BLDF_BRIDGE_NS) {
       if (ovc45_getUnitType(x, y - 1) == 0 && (GUnits[oldIdx].flags & 8)) {
         bldrec_markCursorDirty(x, y - 1);
         bldrec_floodCell(x, y - 1);
@@ -618,7 +618,7 @@ void bldrec_placeBuilding(int16_t x, int16_t y, unsigned char bldType, unsigned 
     bldrec_updateLinkFlags(x, y + 1);
   }
 
-  if (BuildingTypes[bldType].unitType == 0x12 && ListCount < 5) {
+  if (BuildingTypes[bldType].unitType == BCAT_OUTPOST && ListCount < 5) {
     LeaderSpawnUnits[ListCount] = newIdx;
     ListCount++;
   }
@@ -1018,40 +1018,40 @@ unsigned char bldrec_placeJoined(int16_t x, int16_t y, unsigned char bldType, un
   }
   if (link == 1) {
     nbType = ovc45_getUnitType(x, y - 1);
-    if (BuildingTypes[nbType].flags == 2) {
+    if (BuildingTypes[nbType].flags == BLDF_WALL_NS) {
       bldrec_placeBuilding(x, y, bldType + 2, party);
     } else {
       bldrec_placeBuilding(x, y, bldType, party);
     }
     nbType = ovc45_getUnitType(x - 1, y);
-    if (BuildingTypes[nbType].flags == 2) {
+    if (BuildingTypes[nbType].flags == BLDF_WALL_NS) {
       bldrec_placeBuilding(x - 1, y, nbType + 1, party);
     }
     return 1;
   }
   if (link == 2) {
     nbType = ovc45_getUnitType(x + 1, y);
-    if (BuildingTypes[nbType].flags == 1) {
+    if (BuildingTypes[nbType].flags == BLDF_WALL_EW) {
       bldrec_placeBuilding(x, y, bldType + 1, party);
     } else {
       bldrec_placeBuilding(x, y, bldType, party);
     }
     nbType = ovc45_getUnitType(x, y + 1);
-    if (BuildingTypes[nbType].flags == 1) {
+    if (BuildingTypes[nbType].flags == BLDF_WALL_EW) {
       bldrec_placeBuilding(x, y + 1, nbType + 2, party);
     }
     return 1;
   }
   if (link == 0x21) {
     nbType = ovc45_getUnitType(x - 1, y);
-    if (BuildingTypes[nbType].flags == 2) {
+    if (BuildingTypes[nbType].flags == BLDF_WALL_NS) {
       bldrec_placeBuilding(x - 1, y, nbType + 1, party);
     }
     return 0;
   }
   if (link == 0x22) {
     nbType = ovc45_getUnitType(x, y + 1);
-    if (BuildingTypes[nbType].flags == 1) {
+    if (BuildingTypes[nbType].flags == BLDF_WALL_EW) {
       bldrec_placeBuilding(x, y + 1, nbType + 2, party);
     }
     return 0;

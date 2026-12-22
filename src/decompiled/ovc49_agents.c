@@ -304,17 +304,17 @@ void ovc49_thinkAgent(agnt_t far *agnt, unsigned char index)
   if (agnt->animFrame != 0xFF) {
     return;
   }
-  if ((agnt->flags & 0x200) && !randBelow(12)) {
-    agnt->flags &= ~0x200;
+  if ((agnt->flags & AF_PARALYZED) && !randBelow(12)) {
+    agnt->flags &= ~AF_PARALYZED;
     uiNotify(stsprintf(msg, "%s is no longer paralyzed.",
                        ovc15_copyTextCapitalized(agnt_statusText(agnt, name))),
              GSavedBlitSeg);
     ovc41_advanceAnimFrame(agnt);
     attact_drawAverageBar();
   }
-  if ((agnt->flags & 0x100) &&
+  if ((agnt->flags & AF_WEBBED) &&
       (randBelow(0x40) == 0 || ((agnt->gdata->flags3 & 0x2000) && randBelow(0x20) == 0))) {
-    agnt->flags &= ~0x100;
+    agnt->flags &= ~AF_WEBBED;
     uiNotify(stsprintf(msg, "%s breaks free of the web.",
                        ovc15_copyTextCapitalized(agnt_statusText(agnt, name))),
              GSavedBlitSeg);
@@ -322,7 +322,7 @@ void ovc49_thinkAgent(agnt_t far *agnt, unsigned char index)
     agnt_startHeldOrSleeping(agnt);
     attact_drawAverageBar();
   }
-  if (agnt->flags & 0xBC0) {
+  if (agnt->flags & AF_IMMOBILE) {
     agnt->dirX = 0;
     agnt->dirY = 0;
     agnt->action = ACT_IDLE;
@@ -456,19 +456,19 @@ void ovc49_thinkAgent(agnt_t far *agnt, unsigned char index)
              agnt->action != ACT_SPECIAL4 && agnt->entity->engaged != 0) {
     agnt->action = ACT_SPECIAL4;
     agnt->actionFrame = 0;
-    play_sfxU(0x32, 0, audio_panFromX(&agnt->x));
+    play_sfxU(SFX_WOLF, 0, audio_panFromX(&agnt->x));
   } else if (agnt->y <= FIELD_TOP_Y && randBelow(8) == 0 && (agnt->gdata->flags2 & 0x40) &&
              agnt->action != ACT_SPECIAL5 && ovc49_findEnemyInReach1(agnt, &found) &&
              (Agnts[found - 1].gdata->flags2 & 0x80)) {
-    play_sfxU(0x1E, 0, audio_panFromX(&Agnts[index].x));
+    play_sfxU(SFX_FROG, 0, audio_panFromX(&Agnts[index].x));
     agnt->target = found - 1;
     agnt->action = ACT_SPECIAL5;
     agnt->actionFrame = 0;
   } else if (agnt->y <= FIELD_TOP_Y && (agnt->gdata->flags2 & 0x100) &&
              agnt->action != ACT_SPECIAL6 && ovc49_findEnemyInReach1(agnt, &found) &&
-             agnt_isFacedBy(agnt, &Agnts[found - 1]) && !(Agnts[found - 1].flags & 0x800) &&
+             agnt_isFacedBy(agnt, &Agnts[found - 1]) && !(Agnts[found - 1].flags & AF_STONED) &&
              (Agnts[found - 1].gdata->flags & 4)) {
-    play_sfxU(0x1F, 0, audio_panFromX(&Agnts[index].x));
+    play_sfxU(SFX_RATTLER, 0, audio_panFromX(&Agnts[index].x));
     agnt->target = found - 1;
     agnt->action = ACT_SPECIAL6;
     agnt->actionFrame = 0;
@@ -476,7 +476,7 @@ void ovc49_thinkAgent(agnt_t far *agnt, unsigned char index)
   } else if ((agnt->gdata->flags3 & 0x200) && agnt->strength + 3 <= agnt->strengthMax &&
              randBelow(0x40) == 0) {
     agnt->strength += 3;
-    play_sfxU(0x4A, 0, audio_panFromX(&agnt->x));
+    play_sfxU(SFX_PHOENIX, 0, audio_panFromX(&agnt->x));
     uiNotify(stsprintf(msg, "%s regenerates 3 hitpoints to a total of %d hitpoints.",
                        ovc15_copyTextCapitalized(agnt_statusText(agnt, name)), agnt->strength),
              GSavedBlitSeg);
@@ -557,7 +557,7 @@ void ovc49_thinkAgent(agnt_t far *agnt, unsigned char index)
 unsigned char ovc49_isFleeing(agnt_t far *agnt)
 {
   return agnt->moveState < 2 &&
-         ((agnt->flags & 4) || agnt->moveState == 1 || (agnt->teamCode == 2 && BothFactions));
+         ((agnt->flags & AF_TURNED) || agnt->moveState == 1 || (agnt->teamCode == 2 && BothFactions));
 }
 
 
@@ -731,7 +731,7 @@ unsigned char ovc49_pickAnimation(agnt_t far *agnt)
         frame = 1;
       } else if (agnt->dirY < 0) {
         frame = 2;
-      } else if (!(agnt->flags & 0x100)) {
+      } else if (!(agnt->flags & AF_WEBBED)) {
         frame = 1;
       } else {
         switch (randBelow(3)) {
@@ -958,7 +958,7 @@ void ovc49_stepAgents(void)
       if (Agnts[i].moveState != 2) {
         Agnts[i].x = oldX;
         Agnts[i].y = oldY;
-        if (!(Agnts[i].flags & 0xBC0)) {
+        if (!(Agnts[i].flags & AF_IMMOBILE)) {
           if (Agnts[i].dirX != 0) {
             Agnts[i].dirX = -Agnts[i].dirX;
           } else {
@@ -1029,7 +1029,7 @@ void ovc49_stepAgents(void)
     Agnts[i].screenX = screenX;
     Agnts[i].screenY = screenY;
 
-    if (Agnts[i].flags & 0x800) {
+    if (Agnts[i].flags & AF_STONED) {
       /* drawn dissolving */
       gfxRlePrepare((stgo_t far *)&gfx->type2, screenX, screenY, clip, 0x10, Agnts[i].facing,
                     0xFF, 0, 0);
@@ -1081,7 +1081,7 @@ void ovc49_stepAgents(void)
       agnt_drawSpriteFrame(i, clip);
     }
 
-    if ((Agnts[i].flags & 8) && anim->eventFrame == Agnts[i].actionFrame) {
+    if ((Agnts[i].flags & AF_HEALER) && anim->eventFrame == Agnts[i].actionFrame) {
       ovc41_resolveSpecialAttack(&Agnts[i], Agnts[i].target);
     } else if (anim->eventFrame == Agnts[i].actionFrame && !Agnts[i].combatState &&
                Agnts[i].animFrame == 0xFF) {
@@ -1091,7 +1091,7 @@ void ovc49_stepAgents(void)
           Agnts[i].target = victim - 1;
         } else {
           if (Agnts[i].frameIndex == 3 || Agnts[i].frameIndex == 0xF) {
-            play_sfxU(0x33, 0, audio_panFromX(&Agnts[i].x));
+            play_sfxU(SFX_MISS, 0, audio_panFromX(&Agnts[i].x));
           }
           animBranchCode = 9;
           agnt_advanceAnimFrame(&Agnts[i]);
@@ -1141,16 +1141,16 @@ void ovc49_stepAgents(void)
       } else if (Agnts[i].attack == 3) {
         /* a deadly touch */
         if (agnt_isFacedBy(&Agnts[i], &Agnts[victim - 1]) &&
-            !(Agnts[victim - 1].flags & 0x800)) {
+            !(Agnts[victim - 1].flags & AF_STONED)) {
           if ((Agnts[victim - 1].entity->status & 2) && !randBelow(2) &&
-              (Agnts[i].flags & 0x800)) {
-            play_sfxU(0x1B, 0, audio_panFromX(&Agnts[i].x));
+              (Agnts[i].flags & AF_STONED)) {
+            play_sfxU(SFX_MAGIC, 0, audio_panFromX(&Agnts[i].x));
             ovc41_killAgent(&Agnts[victim - 1]);
-            Agnts[i].flags |= 0x800;
+            Agnts[i].flags |= AF_STONED;
           } else {
             ovc41_killAgent(&Agnts[victim - 1]);
-            Agnts[victim - 1].flags |= 0x800;
-            play_sfxU(0x1B, 0, audio_panFromX(&Agnts[victim - 1].x));
+            Agnts[victim - 1].flags |= AF_STONED;
+            play_sfxU(SFX_MAGIC, 0, audio_panFromX(&Agnts[victim - 1].x));
           }
         }
         animBranchCode = 13;
@@ -1241,8 +1241,8 @@ void ovc49_stepAgents(void)
   side0 = 0;
   side1 = 0;
   for (i = AgntCount - 1; i >= 0; i--) {
-    if (!(Agnts[i].flags & 0xAE4) && Agnts[i].moveState != 2) {
-      if (Agnts[i].faction != 0) {
+    if (!(Agnts[i].flags & AF_INACTIVE) && Agnts[i].moveState != 2) {
+      if (Agnts[i].faction != SIDE_PLAYER) {
         side1 = 1;
       } else {
         side0 = 1;
@@ -1262,19 +1262,19 @@ void ovc49_stepAgents(void)
     if (Agnts[i].moveState == 2) {
       ovc41_removeAgent(i, 0);
       AgentsChanged = 1;
-    } else if (beaten != 0 && (Agnts[i].flags & 0xAE4)) {
+    } else if (beaten != 0 && (Agnts[i].flags & AF_INACTIVE)) {
       /* the charmed and held come free: back to their own side, or they die when it is gone */
       released = 1;
       Agnts[i].state = 0;
-      if ((Agnts[i].flags & 0x800) || (Agnts[i].gdata->ai != 0 && !side1) ||
+      if ((Agnts[i].flags & AF_STONED) || (Agnts[i].gdata->ai != SIDE_PLAYER && !side1) ||
           (!Agnts[i].gdata->ai && !side0)) {
-        Agnts[i].flags &= 0xF51B;
+        Agnts[i].flags &= ~AF_INACTIVE;
         Agnts[i].strength = 0;
         Agnts[i].timer = 10;
         Agnts[i].combatState = 2;
         Agnts[i].actionFrame = 0;
       } else {
-        Agnts[i].flags &= 0xF51B;
+        Agnts[i].flags &= ~AF_INACTIVE;
         Agnts[i].faction = Agnts[i].gdata->ai;
         ovc41_advanceAnimFrame(&Agnts[i]);
       }
@@ -1286,7 +1286,7 @@ void ovc49_stepAgents(void)
     AgentsChanged = 0;
   }
   if (released != 0) {
-    play_sfxU(0x3B, 0, 0x80);
+    play_sfxU(SFX_CLERIC, 0, 0x80);
   }
 
   /* entities under the cursor columns that no longer field an agent leave the battle */

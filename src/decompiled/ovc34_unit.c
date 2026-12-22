@@ -110,9 +110,9 @@ void unit_markVisibility(void)
   for (i = 0; i < EntityCount; i++) {
     gindex = Entities[i].gindex;
     if (!AgntGs[gindex].ai) {
-      if (gindex == 3) {
+      if (gindex == GKIND_THIEF) {
         radius = 15;
-      } else if (gindex == 11) {
+      } else if (gindex == GKIND_HALFLING) {
         radius = 8;
       } else {
         radius = 5;

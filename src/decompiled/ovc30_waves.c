@@ -14,8 +14,6 @@
 #define SCREEN_SEG      0xa000          /* uiNotify: draw straight to VGA memory */
 
 #define BAND_ELITE      4               /* ovc30_randomClassInBand: the fixed elite class */
-#define ELITE_CLASS     0x29
-#define CLASS_COUNT     0x2a            /* generic agent classes a band may pick from */
 
 /* ovc30_spawnLeaders placement modes. */
 #define PLACE_NEAR      0               /* close to the previous leader (demoCenterX/Y) */
@@ -119,14 +117,14 @@ unsigned char ovc30_randomClassInBand(unsigned char band)
   minLevel = *(struct band_levels *)LevelBandMin;
   maxLevel = *(struct band_levels *)LevelBandMax;
   if (band == BAND_ELITE) {
-    return ELITE_CLASS;
+    return GKIND_MINDARK;
   }
   lastPick = pick;      /* dead store of the uninitialised pick, as in the original */
   for (;;) {
     do {
-      pick = randBelow(CLASS_COUNT);
-    } while (pick == ELITE_CLASS);
-    if (AgntGs[pick].ai == 0) {
+      pick = randBelow(NUM_GKINDS);
+    } while (pick == GKIND_MINDARK);
+    if (AgntGs[pick].ai == SIDE_PLAYER) {
       continue;
     }
     if (minLevel.level[band] > AgntGs[pick].levelLimit) {

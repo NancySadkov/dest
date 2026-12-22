@@ -103,7 +103,7 @@ void ovc39_showAdvisorReport(unsigned char partyIndex)
   int16_t unitIndex;
   int16_t offset;
 
-  if (partyIndex == 0xFF || GLeaderSheets[partyIndex]->faction != 0) {
+  if (partyIndex == 0xFF || GLeaderSheets[partyIndex]->faction != SIDE_PLAYER) {
     return;
   }
 
@@ -118,7 +118,7 @@ void ovc39_showAdvisorReport(unsigned char partyIndex)
       owner = GUnits[unitIndex].owner;
       if (!remark && !GLeaderSheets[owner]->faction &&
           unitIndex >= FIRST_FREE_UNIT && GUnits[unitIndex].level < 8) {
-        if (BuildingTypes[bldType].flags2 & 0x80) {
+        if (BuildingTypes[bldType].flags2 & BLDF2_FARM) {
           text = ovc39_loadTextFile(TXT_TEXT1 + 1);
         } else {
           text = ovc39_loadTextFile(TXT_TEXT1);
@@ -127,11 +127,11 @@ void ovc39_showAdvisorReport(unsigned char partyIndex)
         stshFree(text);
         return;
       }
-      if (remark == 1 && unitIndex < FIRST_FREE_UNIT && (BuildingTypes[bldType].flags2 & 0x02)) {
+      if (remark == 1 && unitIndex < FIRST_FREE_UNIT && (BuildingTypes[bldType].flags2 & BLDF2_ROCK)) {
         ADVISE(TXT_TEXT1 + 2);
         return;
       }
-      if (remark == 2 && unitIndex < FIRST_FREE_UNIT && (BuildingTypes[bldType].flags2 & 0x20)) {
+      if (remark == 2 && unitIndex < FIRST_FREE_UNIT && (BuildingTypes[bldType].flags2 & BLDF2_TREE)) {
         ADVISE(TXT_TEXT1 + 3);
         return;
       }
@@ -140,7 +140,7 @@ void ovc39_showAdvisorReport(unsigned char partyIndex)
         return;
       }
       /* never reached: the loop stops after remark 3 */
-      if (remark == 4 && unitIndex < FIRST_FREE_UNIT && (BuildingTypes[bldType].flags2 & 0x400)) {
+      if (remark == 4 && unitIndex < FIRST_FREE_UNIT && (BuildingTypes[bldType].flags2 & BLDF2_SWAMP)) {
         ADVISE(TXT_TEXT1 + 5);
         return;
       }

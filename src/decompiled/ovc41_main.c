@@ -22,15 +22,6 @@
 #define MAP_ROWS            0x3A        /* GViewMapY (view row) range */
 
 /* agnt_t.flags */
-#define AF_TURN_UNDEAD      0x0002      /* a turn-undead attempt is pending */
-#define AF_TURNED           0x0004      /* turned (fleeing) undead */
-#define AF_HEALER           0x0008      /* the next strike casts a cure spell */
-#define AF_CHARMED          0x0020
-#define AF_FIXED_STRENGTH   0x0080      /* any hit takes all of its strength */
-#define AF_PARALYZED        0x0200
-#define AF_STONED           0x0800
-#define AF_NO_LOSS          0x0AE4      /* the entity does not lose a unit when this agent falls */
-#define AF_NO_HEAL          (AF_CHARMED | AF_STONED)
 
 /* agntG_t.flags / flags2 / flags3 */
 #define GF_PARALYZES        0x0040
@@ -50,12 +41,11 @@
 #define COMBAT_HIT          1
 #define COMBAT_FALLEN       2
 
-/* agnt_t.gindex values tested here */
-#define KIND_FIGHTER        0
-#define KIND_ARCHER         2
-#define KIND_DRAGON         4
+/* agnt_t.attack: how the agent attacks */
+#define ATK_MELEE           0       /* agnt_t.attack: hand-to-hand */
+#define ATK_MISSILE         2       /* agnt_t.attack: shoots missiles */
+#define ATK_BREATH          4       /* agnt_t.attack: breath weapon */
 
-#define SFX_HEAL            0x3B
 
 /* The class record's class (unsigned) and kill experience. */
 #define GEN_CLASS(g)        ((uint8_t)(g)->cls)        /* +0x46: NO_CLASS if none */
@@ -156,7 +146,7 @@ void ovc41_markAgentDead(agnt_t far *agnt)
 /* The agent's entity loses one unit, unless the agent is one that does not count. */
 void ovc41_killAgent(agnt_t far *agnt)
 {
-  if ((agnt->flags & AF_NO_LOSS) == 0) {
+  if ((agnt->flags & AF_INACTIVE) == 0) {
     ovc41_markAgentDead(agnt);
   }
 }
@@ -307,7 +297,7 @@ bool ovc41_defeatAgent(agnt_t far *attacker, agnt_t far *victim)
     ovc41_awardKillXp(victim->entity, 1, attacker->entity);
   }
   if (!victim->entity->troops || victim->entity->troops % 16 == 1 ||
-      (victim->flags & AF_NO_LOSS) != 0 || (victim->gdata->flags2 & G2_DIES_OUTRIGHT) != 0) {
+      (victim->flags & AF_INACTIVE) != 0 || (victim->gdata->flags2 & G2_DIES_OUTRIGHT) != 0) {
     victim->strength = 0;
     victim->timer = 10;
     victim->combatState = COMBAT_FALLEN;
@@ -320,7 +310,7 @@ bool ovc41_defeatAgent(agnt_t far *attacker, agnt_t far *victim)
   }
   agnt_resetRecord(victim);
   ovc25_attackingNotice(Entities[victim->owner].party);
-  if ((victim->flags & AF_NO_LOSS) == 0) {
+  if ((victim->flags & AF_INACTIVE) == 0) {
     ovc41_markAgentDead(victim);
     return 1;
   }
@@ -342,7 +332,7 @@ void ovc41_debugStoneAgent(void)
     if ((Agnts[i].flags & AF_STONED) == 0) {
       ovc41_killAgent(&Agnts[i]);
       Agnts[i].flags |= AF_STONED;
-      play_sfxU(0x1B, 0, audio_panFromX(&Agnts[i].x));
+      play_sfxU(SFX_MAGIC, 0, audio_panFromX(&Agnts[i].x));
       attact_markCursorEntities();
       return;
     }
@@ -511,7 +501,7 @@ bool ovc41_turnUndead(agnt_t far *agnt)
     if (Agnts[i].gdata->rank != 0 && Agnts[i].faction != agnt->faction &&
         (Agnts[i].flags & AF_TURNED) == 0 && !Agnts[i].combatState &&
         (!turned || Agnts[i].entity->level <= levels) && Agnts[i].gdata->rank <= rank) {
-      if (Agnts[i].flags & AF_NO_LOSS) {
+      if (Agnts[i].flags & AF_INACTIVE) {
         units = 1;
       } else {
         units = Agnts[i].entity->troops;
@@ -553,7 +543,7 @@ bool ovc41_turnUndead(agnt_t far *agnt)
                          ovc15_copyTextCapitalized(agnt_statusText(agnt, name)), turned),
                GSavedBlitSeg);
     }
-    play_sfxU(SFX_HEAL, 0, audio_panFromX(&agnt->x));
+    play_sfxU(SFX_CLERIC, 0, audio_panFromX(&agnt->x));
   }
   agnt_resetRecord(agnt);
   return 1;
@@ -618,7 +608,7 @@ void ovc41_redrawGameScreen(char playSound)
   draw_freeRingBuffers();
   stop_audio();
   if (playSound && CFG_Sfx != '1' && CFG_Sfx != '4') {
-    play_sfx(6, 0);
+    play_sfx(SFX_THUD2, 0);
   }
   unit_markVisibility();
   GOngoingBattle = GBattleMode;
@@ -700,80 +690,80 @@ void ovc41_scrollBackdrop(uint8_t dir, uint8_t coarse)
   blitLoadRleGfx(FAR_T_AS(stg_t, FontHandle), MK_FP(VGA_SEG, 0xC31D));
   if (coarse) {
     switch (dir) {
-    case 0:
+    case DIR_NORTH:
       if ((int16_t)GViewMapY <= 8) {
         break;
       }
-      bigcompFrame = 0;
+      bigcompFrame = BIGCOMP_NORTH;
       draw_toolbarLabels();
       attact_refreshAgentState();
       GViewMapY -= 8;
-      dir = 0xFF;
+      dir = DIR_NONE;
       break;
-    case 1:
+    case DIR_EAST:
       if ((int16_t)(GViewMapX + 0x11) >= MAP_COLS) {
         break;
       }
-      bigcompFrame = 2;
+      bigcompFrame = BIGCOMP_EAST;
       draw_toolbarLabels();
       attact_refreshAgentState();
       GViewMapX += 0x10;
-      dir = 0xFF;
+      dir = DIR_NONE;
       break;
-    case 2:
+    case DIR_SOUTH:
       if ((int16_t)(GViewMapY + 8) > MAP_ROWS - 1) {
         break;
       }
-      bigcompFrame = 4;
+      bigcompFrame = BIGCOMP_SOUTH;
       draw_toolbarLabels();
       attact_refreshAgentState();
       GViewMapY += 8;
-      dir = 0xFF;
+      dir = DIR_NONE;
       break;
-    case 3:
+    case DIR_WEST:
       if ((int16_t)GViewMapX - 0x11 >= 0) {
-        bigcompFrame = 6;
+        bigcompFrame = BIGCOMP_WEST;
         draw_toolbarLabels();
         attact_refreshAgentState();
         GViewMapX -= 0x10;
-        dir = 0xFF;
+        dir = DIR_NONE;
       }
       break;
     }
   }
   switch (dir) {
-  case 0:
+  case DIR_NORTH:
     if ((int16_t)GViewMapY <= 0) {
       return;
     }
-    bigcompFrame = 0;
+    bigcompFrame = BIGCOMP_NORTH;
     draw_toolbarLabels();
     attact_refreshAgentState();
     GViewMapY--;
     break;
-  case 1:
+  case DIR_EAST:
     if ((int16_t)(GViewMapX + 5) >= MAP_COLS) {
       return;
     }
-    bigcompFrame = 2;
+    bigcompFrame = BIGCOMP_EAST;
     draw_toolbarLabels();
     attact_refreshAgentState();
     GViewMapX += 4;
     break;
-  case 2:
+  case DIR_SOUTH:
     if ((int16_t)(GViewMapY + 1) > MAP_ROWS - 1) {
       return;
     }
-    bigcompFrame = 4;
+    bigcompFrame = BIGCOMP_SOUTH;
     draw_toolbarLabels();
     attact_refreshAgentState();
     GViewMapY++;
     break;
-  case 3:
+  case DIR_WEST:
     if ((int16_t)GViewMapX - 6 < 0) {
       return;
     }
-    bigcompFrame = 6;
+    bigcompFrame = BIGCOMP_WEST;
     draw_toolbarLabels();
     attact_refreshAgentState();
     GViewMapX -= 4;
@@ -959,7 +949,7 @@ bool ovc41_applyDamage(agnt_t far *source, agnt_t far *victim, int16_t damage)
   char sourceName[80];
 
   fell = 0;
-  if (victim->flags & AF_FIXED_STRENGTH) {
+  if (victim->flags & AF_ASLEEP) {
     damage = victim->strength;
   }
   if (victim->strength > damage) {
@@ -973,7 +963,7 @@ bool ovc41_applyDamage(agnt_t far *source, agnt_t far *victim, int16_t damage)
                          ovc15_copyTextCapitalized(agnt_statusText(victim, victimName)),
                          agnt_statusText(source, sourceName)),
                GSavedBlitSeg);
-      play_sfxU(3, 0, audio_panFromX(&victim->x));
+      play_sfxU(SFX_ZOUND006, 0, audio_panFromX(&victim->x));
       ovc41_killAgent(victim);
       victim->flags |= AF_PARALYZED;
       attact_drawAverageBar();
@@ -986,28 +976,28 @@ bool ovc41_applyDamage(agnt_t far *source, agnt_t far *victim, int16_t damage)
                          agnt_statusText(source, sourceName)),
                GSavedBlitSeg);
       victim->flags |= AF_STONED;
-      play_sfxU(0x1B, 0, audio_panFromX(&victim->x));
+      play_sfxU(SFX_MAGIC, 0, audio_panFromX(&victim->x));
       ovc41_killAgent(victim);
       attact_drawAverageBar();
       return fell;
     }
     victim->strength -= damage;
     if ((source->gdata->flags & GF_UNDEAD_SOUND) && (victim->gdata->flags & GF_UNDEAD_SOUND)) {
-      play_sfxU(randBelow(2) + 0x14, 0, audio_panFromX(&victim->x));
+      play_sfxU(randBelow(2) + SFX_CLANK, 0, audio_panFromX(&victim->x));
     } else if (source->gdata->hitSound != 0) {
-      if (source->gdata->hitSound == 0x15) {
+      if (source->gdata->hitSound == SFX_SWORD4) {
         if (!randBelow(2)) {
-          play_sfx(0x15, 0);
+          play_sfx(SFX_SWORD4, 0);
         } else {
-          play_sfx(0x47, 0);
+          play_sfx(SFX_SWORD5, 0);
         }
       } else if (source->gdata->hitSound != 3) {
         play_sfx(source->gdata->hitSound, 0);
       } else {
-        play_sfxU(randBelow(2) + 0x14, 0, audio_panFromX(&victim->x));
+        play_sfxU(randBelow(2) + SFX_CLANK, 0, audio_panFromX(&victim->x));
       }
     } else {
-      play_sfxU(randBelow(2) + 0x3D, 0, audio_panFromX(&victim->x));
+      play_sfxU(randBelow(2) + SFX_HIT1, 0, audio_panFromX(&victim->x));
     }
     if (source->flags & AF_CHARMED) {
       source->flags &= ~AF_CHARMED;
@@ -1022,7 +1012,7 @@ bool ovc41_applyDamage(agnt_t far *source, agnt_t far *victim, int16_t damage)
     if (victim->gdata->actSound != 0xFF) {
       play_sfxU(victim->gdata->actSound, 0, audio_panFromX(&victim->x));
     } else {
-      play_sfxU(4, 0, audio_panFromX(&victim->x));
+      play_sfxU(SFX_ZOUND001, 0, audio_panFromX(&victim->x));
     }
     ovc41_defeatAgent(source, victim);
     fell = 1;
@@ -1088,7 +1078,7 @@ void ovc41_castCureSpell(agnt_t far *caster, int16_t targetIndex)
   if (target->strength == oldStrength) {
     return;
   }
-  play_sfxU(SFX_HEAL, 0, audio_panFromX(&caster->x));
+  play_sfxU(SFX_CLERIC, 0, audio_panFromX(&caster->x));
   uiNotify(stsprintf(text, "%s casts %s on %s to heal %d hitpoint%s for a total of %d hitpoint%s.",
                      ovc15_copyTextCapitalized(agnt_statusText(caster, casterName)),
                      spellNames[spell], agnt_statusText(target, targetName),
@@ -1132,7 +1122,7 @@ void ovc41_specialAttack(agnt_t far *agnt, int16_t targetIndex)
     ovc27_applySpellEffect(agnt, targetIndex);
     return;
   }
-  if (agnt->attack == KIND_DRAGON && (agnt->gdata->flags2 & G2_BREATH)) {
+  if (agnt->attack == ATK_BREATH && (agnt->gdata->flags2 & G2_BREATH)) {
     damage = agnt->strength;
     if (ovc27_resistsBreath(target)) {
       damage >>= 1;
@@ -1151,31 +1141,31 @@ void ovc41_specialAttack(agnt_t far *agnt, int16_t targetIndex)
     uiNotify(stsprintf(text, "%s takes no damage from non-magical weapons.",
                        ovc15_copyTextCapitalized(agnt_statusText(target, targetName))),
              GSavedBlitSeg);
-    play_sfxU(0x16, 0, audio_panFromX(&target->x));
+    play_sfxU(SFX_FOOTS, 0, audio_panFromX(&target->x));
     return;
   }
   if ((target->gdata->flags3 & G3_PLUS2_WEAPONS) && agnt_weaponBonus(agnt) <= 1) {
     uiNotify(stsprintf(text, "%s takes no damage from less than +2 weapons.",
                        ovc15_copyTextCapitalized(agnt_statusText(target, targetName))),
              GSavedBlitSeg);
-    play_sfxU(0x16, 0, audio_panFromX(&target->x));
+    play_sfxU(SFX_FOOTS, 0, audio_panFromX(&target->x));
     return;
   }
-  if ((target->gdata->flags2 & G2_NO_MISSILES) && agnt->attack == KIND_ARCHER) {
+  if ((target->gdata->flags2 & G2_NO_MISSILES) && agnt->attack == ATK_MISSILE) {
     uiNotify(stsprintf(text, "%s takes no damage from missile attacks.",
                        ovc15_copyTextCapitalized(agnt_statusText(target, targetName))),
              GSavedBlitSeg);
-    play_sfxU(0x16, 0, audio_panFromX(&target->x));
+    play_sfxU(SFX_FOOTS, 0, audio_panFromX(&target->x));
     return;
   }
   fell = ovc41_applyDamage(agnt, target, damage);
-  if (!fell && !agnt->attack /* KIND_FIGHTER */ && (agnt->gdata->flags2 & G2_POISONS) &&
+  if (!fell && !agnt->attack /* ATK_MELEE */ && (agnt->gdata->flags2 & G2_POISONS) &&
       !ovc27_savingThrow(target, 0)) {
     uiNotify(stsprintf(text, "%s poisons %s.",
                        ovc15_copyTextCapitalized(agnt_statusText(agnt, targetName)),
                        agnt_statusText(target, agntName)),
              GSavedBlitSeg);
-    play_sfxU(0x55, 0, audio_panFromX(&agnt->x));
+    play_sfxU(SFX_POISON, 0, audio_panFromX(&agnt->x));
     ovc41_defeatAgent(agnt, target);
     fell = 1;
   }
@@ -1185,7 +1175,7 @@ void ovc41_specialAttack(agnt_t far *agnt, int16_t targetIndex)
                        ovc15_copyTextCapitalized(agnt_statusText(agnt, targetName)),
                        agnt_statusText(target, agntName)),
              GSavedBlitSeg);
-    play_sfxU(5, 0, audio_panFromX(&target->x));
+    play_sfxU(SFX_ZOUND005, 0, audio_panFromX(&target->x));
     target->entity->status |= 1;
   }
   if (!fell && (agnt->gdata->flags2 & G2_DRAINS_LEVEL) &&
@@ -1237,7 +1227,7 @@ void ovc41_debugDefeatEnemies(void)
   int16_t i;
 
   for (i = 0; i < AgntCount; i++) {
-    if (Agnts[i].faction != 0) {
+    if (Agnts[i].faction != SIDE_PLAYER) {
       ovc41_defeatAgent(NULL, &Agnts[i]);
     }
   }

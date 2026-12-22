@@ -106,6 +106,314 @@
 #define KEY_PAD9                 0x4939
 #define KEY_PAD_MINUS            0x4A2D
 #define KEY_PAD_PLUS             0x4E2B
+#define KEY_CTRL_M               0x320D    /* Ctrl-M (music toggle) */
+#define KEY_CTRL_S               0x1F13    /* Ctrl-S (sound toggle) */
+#define KEY_ALT_Q                0x1000
+#define KEY_ALT_R                0x1300
+#define KEY_ALT_Y                0x1500
+#define KEY_ALT_P                0x1900
+#define KEY_ALT_S                0x1F00
+#define KEY_ALT_D                0x2000
+#define KEY_ALT_F                0x2100
+#define KEY_ALT_G                0x2200
+#define KEY_ALT_H                0x2300
+#define KEY_ALT_J                0x2400
+#define KEY_ALT_K                0x2500
+#define KEY_ALT_L                0x2600
+#define KEY_ALT_Z                0x2C00
+#define KEY_ALT_C                0x2E00
+#define KEY_ALT_B                0x3000
+#define KEY_ALT_M                0x3200
+
+/* Map directions (scrolling, path steps): */
+#define DIR_NORTH            0
+#define DIR_EAST             1
+#define DIR_SOUTH            2
+#define DIR_WEST             3
+#define DIR_NONE             0xFF
+
+/* bigcompFrame: the toolbar compass picture, two frames per direction */
+#define BIGCOMP_NORTH        0
+#define BIGCOMP_EAST         2
+#define BIGCOMP_SOUTH        4
+#define BIGCOMP_WEST         6
+
+/* MenuMode: what the right-hand panel shows */
+#define MENU_MODE_BROWSE     0
+#define MENU_MODE_STATUS     1
+#define MENU_MODE_ORDERS     2
+
+/* uiMenu() results shared by every menu: 0 = Esc / cancelled; yes/no menus return 1 for yes */
+#define UIMENU_CANCEL        0
+#define ANSWER_YES           1
+
+/* Agent kinds: the AgntGs[] row (agnt_t.gindex, entity gindex), named by the row's name */
+#define GKIND_FIGHTER            0x00
+#define GKIND_MAGE               0x01
+#define GKIND_CLERIC             0x02
+#define GKIND_THIEF              0x03
+#define GKIND_RED_DRAGON         0x04
+#define GKIND_ARCHER             0x05
+#define GKIND_SKELETON           0x06
+#define GKIND_ORC                0x07
+#define GKIND_ELF                0x08
+#define GKIND_EVIL_FIGHTER       0x09
+#define GKIND_DWARF              0x0A
+#define GKIND_HALFLING           0x0B
+#define GKIND_CARRION_CRAWLER    0x0C
+#define GKIND_GIANT_ANT          0x0D
+#define GKIND_HARPY              0x0E
+#define GKIND_DIRE_WOLF          0x0F
+#define GKIND_GIANT_BAT          0x10
+#define GKIND_BLAST_SPORE        0x11
+#define GKIND_KOBOLD             0x12
+#define GKIND_OBSIDIAN_STATUE    0x13
+#define GKIND_GIANT_TOAD         0x14
+#define GKIND_HOBGOBLIN          0x15
+#define GKIND_GOBLIN             0x16
+#define GKIND_MANSCORPION        0x17
+#define GKIND_GIANT_SCORPION     0x18
+#define GKIND_WOOD_GOLEM         0x19
+#define GKIND_EVIL_MAGE          0x1A
+#define GKIND_MEDUSA             0x1B
+#define GKIND_EVIL_CLERIC        0x1C
+#define GKIND_EVIL_THIEF         0x1D
+#define GKIND_WIGHT              0x1E
+#define GKIND_BLUE_DRAGON        0x1F
+#define GKIND_PURPLE_WORM        0x20
+#define GKIND_GRIFFON            0x21
+#define GKIND_STONE_GIANT        0x22
+#define GKIND_TROLL              0x23
+#define GKIND_FIRE_GIANT         0x24
+#define GKIND_LESSER_PHOENIX     0x25
+#define GKIND_MINOTAUR           0x26
+#define GKIND_COCKATRICE         0x27
+#define GKIND_VAMPIRE            0x28
+#define GKIND_MINDARK            0x29
+#define NUM_GKINDS               42
+
+/* Agent state flags: agnt_t.flags */
+#define AF_TURN_UNDEAD       0x0002  /* a turn-undead attempt is pending */
+#define AF_TURNED            0x0004  /* turned (fleeing) undead */
+#define AF_HEALER            0x0008  /* the next strike casts a cure spell */
+#define AF_CHARMED           0x0020
+#define AF_HELD              0x0040  /* hold person */
+#define AF_ASLEEP            0x0080  /* sleep: any hit takes all of its strength */
+#define AF_WEBBED            0x0100
+#define AF_PARALYZED         0x0200  /* recovers with a 1 in 12 chance a tick */
+#define AF_CHARM_FAILED      0x0400
+#define AF_STONED            0x0800  /* turned to stone */
+#define AF_NO_HEAL           (AF_CHARMED | AF_STONED)        /* does not regain strength */
+#define AF_IMMOBILE          (AF_STONED | AF_PARALYZED | AF_WEBBED | AF_ASLEEP | AF_HELD)
+#define AF_INACTIVE          (AF_STONED | AF_PARALYZED | AF_ASLEEP | AF_HELD | AF_CHARMED | AF_TURNED)
+                                     /* out of the fight; its fall costs the entity no unit */
+
+/* Audio ids: the index into AudioFileIds[] (the STRONG.DAT file the id plays).  Sound effects
+   (SFX_, .voc samples) and music (MUS_, .xmi cues, which play_sfx hands to the music driver)
+   share the id space; each is named after its file.  Ambient loops pick a random member of a
+   run of ids (randBelow(3) + SFX_RIV1 ...). */
+#define AUDIO_NONE           0xFF    /* nothing playing / queued */
+#define MUS_PING             0x00    /* ping.xmi, menu click */
+#define SFX_ZOUND007         0x01    /* zound007.voc */
+#define SFX_ZOUND011         0x02    /* zound011.voc */
+#define SFX_ZOUND006         0x03    /* zound006.voc */
+#define SFX_ZOUND001         0x04    /* zound001.voc */
+#define SFX_ZOUND005         0x05    /* zound005.voc */
+#define SFX_THUD2            0x06    /* thud2.voc */
+#define MUS_MAGE             0x07    /* mage.xmi */
+#define MUS_FALLEN           0x08    /* fallen.xmi */
+#define MUS_FALLOOP          0x09    /* falloop.xmi */
+#define MUS_FALOP2           0x0A    /* falop2.xmi */
+#define MUS_ANTKILL          0x0B    /* antkill.xmi */
+#define MUS_ADD              0x0C    /* add.xmi */
+#define MUS_MARCH            0x0D    /* march.xmi */
+#define MUS_ANTS2            0x0E    /* ants2.xmi */
+#define MUS_ANT2LOOP         0x0F    /* ant2loop.xmi */
+#define MUS_MAGELOOP         0x10    /* mageloop.xmi */
+#define MUS_MAGELOP2         0x11    /* magelop2.xmi */
+#define SFX_BAT              0x12    /* bat.voc */
+#define SFX_DRAGON           0x13    /* dragon.voc */
+#define SFX_CLANK            0x14    /* clank.voc */
+#define SFX_SWORD4           0x15    /* sword4.voc */
+#define SFX_FOOTS            0x16    /* foots.voc */
+#define SFX_CLINK            0x17    /* clink.voc */
+#define SFX_CRASH1           0x18    /* crash1.voc */
+#define SFX_FOOTS2           0x19    /* foots2.voc */
+#define SFX_WALK2            0x1A    /* walk2.voc */
+#define SFX_MAGIC            0x1B    /* magic.voc */
+#define SFX_DIES             0x1C    /* dies.voc */
+#define SFX_HARPY            0x1D    /* harpy.voc */
+#define SFX_FROG             0x1E    /* frog.voc */
+#define SFX_RATTLER          0x1F    /* rattler.voc */
+#define MUS_CUE13            0x20    /* cue13.xmi */
+#define MUS_CUE2             0x21    /* cue2.xmi */
+#define MUS_CUE3             0x22    /* cue3.xmi */
+#define MUS_CUE4             0x23    /* cue4.xmi */
+#define MUS_CUE5A            0x24    /* cue5a.xmi */
+#define MUS_CUE6             0x25    /* cue6.xmi */
+#define MUS_CUE7             0x26    /* cue7.xmi */
+#define MUS_CUE8             0x27    /* cue8.xmi */
+#define MUS_CUE10            0x28    /* cue10.xmi */
+#define MUS_CUE12            0x29    /* cue12.xmi */
+#define MUS_CUE15A           0x2A    /* cue15a.xmi */
+#define MUS_CUE15B           0x2B    /* cue15b.xmi */
+#define MUS_CUEX1            0x2C    /* cuex1.xmi */
+#define MUS_CUEX2B           0x2D    /* cuex2b.xmi */
+#define MUS_THEME2           0x2E    /* theme2.xmi, title theme */
+#define SFX_2                0x2F    /* 2.voc */
+#define SFX_8                0x30    /* 8.voc */
+#define SFX_35A              0x31    /* 35a.voc */
+#define SFX_WOLF             0x32    /* wolf.voc */
+#define SFX_MISS             0x33    /* miss.voc */
+#define SFX_18               0x34    /* 18.voc */
+#define SFX_ZERO_1           0x35    /* zero.voc */
+#define SFX_ZERO_2           0x36    /* zero.voc */
+#define SFX_ZERO_3           0x37    /* zero.voc */
+#define SFX_ZERO_4           0x38    /* zero.voc */
+#define SFX_MAGECAST         0x39    /* magecast.voc */
+#define SFX_MAGECST2         0x3A    /* magecst2.voc */
+#define SFX_CLERIC           0x3B    /* cleric.voc */
+#define SFX_MURM1            0x3C    /* murm1.voc */
+#define SFX_HIT1             0x3D    /* hit1.voc */
+#define SFX_HIT2             0x3E    /* hit2.voc */
+#define SFX_45A              0x3F    /* 45a.voc */
+#define SFX_45B              0x40    /* 45b.voc */
+#define SFX_29               0x41    /* 29.voc */
+#define MUS_CUE11            0x42    /* cue11.xmi */
+#define MUS_CUE9B            0x43    /* cue9b.xmi */
+#define MUS_CUE16            0x44    /* cue16.xmi, defeat */
+#define SFX_ZERO_5           0x45    /* zero.voc */
+#define SFX_ZERO_6           0x46    /* zero.voc */
+#define SFX_SWORD5           0x47    /* sword5.voc */
+#define SFX_SPORE2           0x48    /* spore2.voc */
+#define SFX_SPORE3           0x49    /* spore3.voc */
+#define SFX_PHOENIX          0x4A    /* phoenix.voc */
+#define SFX_TROLL            0x4B    /* troll.voc */
+#define SFX_FIRE4            0x4C    /* fire4.voc */
+#define MUS_PLACEB1          0x4D    /* placeb1.xmi */
+#define MUS_PLACEB2          0x4E    /* placeb2.xmi */
+#define MUS_PLACEB3          0x4F    /* placeb3.xmi */
+#define MUS_PLACEB5          0x50    /* placeb5.xmi */
+#define MUS_MINE4            0x51    /* mine4.xmi */
+#define MUS_ATTACK1          0x52    /* attack1.xmi */
+#define MUS_VOLUME_1         0x53    /* volume.xmi, played at start-up */
+#define MUS_CUE9A            0x54    /* cue9a.xmi, victory */
+#define SFX_POISON           0x55    /* poison.voc */
+#define MUS_PLACE            0x56    /* place.xmi */
+#define MUS_VOLUME_2         0x57    /* volume.xmi */
+#define MUS_VOLUME_3         0x58    /* volume.xmi */
+#define MUS_14A              0x59    /* 14a.xmi */
+#define MUS_CUE5B            0x5A    /* cue5b.xmi */
+#define SFX_BOOS             0x5B    /* boos.voc */
+#define SFX_ZERO_7           0x5C    /* zero.voc */
+#define SFX_LIGHTNGN         0x5D    /* lightngn.voc */
+#define SFX_OUTDOOR1         0x5E    /* outdoor1.voc */
+#define SFX_OUTDOOR2         0x5F    /* outdoor2.voc */
+#define SFX_OUTDOOR3         0x60    /* outdoor3.voc */
+#define SFX_UNHAPPY1         0x61    /* unhappy1.voc */
+#define SFX_UNHAPPY2         0x62    /* unhappy2.voc */
+#define SFX_UNHAPPY3         0x63    /* unhappy3.voc */
+#define SFX_TRN1OUT          0x64    /* trn1out.voc */
+#define SFX_TRN2OUT          0x65    /* trn2out.voc */
+#define SFX_TRN3OUT          0x66    /* trn3out.voc */
+#define SFX_MINE1OUT         0x67    /* mine1out.voc */
+#define SFX_MINE2OUT         0x68    /* mine2out.voc */
+#define SFX_MINE3OUT         0x69    /* mine3out.voc */
+#define SFX_MARK1            0x6A    /* mark1.voc */
+#define SFX_MARK2            0x6B    /* mark2.voc */
+#define SFX_MARK3            0x6C    /* mark3.voc */
+#define SFX_FORG3OUT         0x6D    /* forg3out.voc */
+#define SFX_FORG2OUT         0x6E    /* forg2out.voc */
+#define SFX_FORG1OUT         0x6F    /* forg1out.voc */
+#define SFX_SAW1OUT          0x70    /* saw1out.voc */
+#define SFX_SAW2OUT          0x71    /* saw2out.voc */
+#define SFX_SAW3OUT          0x72    /* saw3out.voc */
+#define SFX_CRICK1           0x73    /* crick1.voc */
+#define SFX_CRICK2           0x74    /* crick2.voc */
+#define SFX_CRICK3           0x75    /* crick3.voc */
+#define SFX_BIRDSSP          0x76    /* birdssp.voc */
+#define SFX_BIRDS1           0x77    /* birds1.voc */
+#define SFX_BIRDS2           0x78    /* birds2.voc */
+#define SFX_BIRDS3           0x79    /* birds3.voc */
+#define SFX_HOWL1            0x7A    /* howl1.voc */
+#define SFX_HOWL2            0x7B    /* howl2.voc */
+#define SFX_HOWL3            0x7C    /* howl3.voc */
+#define SFX_BREEZE1          0x7D    /* breeze1.voc */
+#define SFX_BREEZE2          0x7E    /* breeze2.voc */
+#define SFX_BREEZE3          0x7F    /* breeze3.voc */
+#define SFX_RIV1             0x80    /* riv1.voc */
+#define SFX_RIV2             0x81    /* riv2.voc */
+#define SFX_RIV3             0x82    /* riv3.voc */
+#define SFX_BROOK1           0x83    /* brook1.voc */
+#define SFX_BROOK2           0x84    /* brook2.voc */
+#define SFX_BROOK3           0x85    /* brook3.voc */
+#define SFX_FARM1            0x86    /* farm1.voc */
+#define SFX_FARM2            0x87    /* farm2.voc */
+#define SFX_FARM3            0x88    /* farm3.voc */
+#define SFX_THUNSHRT         0x89    /* thunshrt.voc */
+
+/* Building categories: bldtp_t.unitType (every BuildingTypes[] row of a category shares its
+   function; the rows of each are named in the comment) */
+#define BCAT_HOUSE           0x00    /* house, hut, guild residences of each class */
+#define BCAT_FORGE           0x01    /* forge, metalworks, swordmaker */
+#define BCAT_TOWER           0x02    /* tower */
+#define BCAT_FARM            0x03    /* plot, farm, plantation */
+#define BCAT_MARKETPLACE     0x04    /* marketplace */
+#define BCAT_STORAGE         0x05    /* storage shed, storehouse, granary */
+#define BCAT_GUILD           0x06    /* class halls: church, mage school, thieves' guild, drill hall ... */
+#define BCAT_INN             0x07    /* guest house, tavern, inn */
+#define BCAT_KEEP            0x08    /* keeps, castles, lairs, tombs */
+#define BCAT_TREE            0x09    /* trees, groves, forests */
+#define BCAT_IRON_MINE       0x0A    /* iron mine */
+#define BCAT_GOLD_MINE       0x0B    /* gold mine */
+#define BCAT_GEM_MINE        0x0C    /* gem mine */
+#define BCAT_ARROWSMITH      0x0D    /* arrowsmith, fletcher, arrowmaker */
+#define BCAT_BATH_HOUSE      0x0E    /* bath house, public baths, steam bath */
+#define BCAT_MASONRY         0x0F    /* brick kiln, stonemasonry, mason's hall */
+#define BCAT_JEWELER         0x10    /* jeweler, ringmaker */
+#define BCAT_GLASSWORKS      0x11    /* glassworks */
+#define BCAT_OUTPOST         0x12    /* class outposts */
+#define BCAT_BANK            0x13    /* money dealer, bank, vault */
+#define BCAT_FORESTER        0x14    /* forester's camp */
+#define BCAT_BUILDERS_HALL   0x15    /* builder's hall */
+#define BCAT_TRADING_POST    0x16    /* trading post, bazaar, trade faire */
+#define BCAT_ARENA           0x17    /* arena */
+#define BCAT_TOYMAKER        0x18    /* woodcarver, toymaker, puppetmaker */
+#define BCAT_BAKERY          0x19    /* bread shop, bakery, bakehouse */
+#define BCAT_GAMING_HALL     0x1A    /* dice den, card parlor, gaming hall */
+#define BCAT_SCRIBERY        0x1B    /* scribery, clerk, transcriber */
+#define BCAT_ALCHEMIST       0x1C    /* apothecary, alchemist, magic mill */
+#define BCAT_ARMORY          0x1D    /* leatherworks, shieldsmith, armory */
+#define BCAT_NONE            0xFF    /* land, walls, gates, bridges, rocks, ruins */
+
+/* Building flags: bldtp_t.flags (the rows carrying each bit are in the comment) */
+#define BLDF_WALL_EW         0x01    /* e/w walls and gates; corner walls have both wall bits */
+#define BLDF_WALL_NS         0x02    /* n/s walls and gates */
+#define BLDF_WALL            (BLDF_WALL_EW | BLDF_WALL_NS)
+#define BLDF_BRIDGE_EW       0x04    /* e/w bridge */
+#define BLDF_BRIDGE_NS       0x08    /* n/s bridge */
+#define BLDF_BRIDGE          (BLDF_BRIDGE_EW | BLDF_BRIDGE_NS)
+#define BLDF_FARM            0x10    /* plot, farm, plantation */
+#define BLDF_GATE            0x20    /* gates */
+
+/* bldtp_t.flags2 */
+#define BLDF2_GUILD          0x0001  /* class halls (BCAT_GUILD) */
+#define BLDF2_ROCK           0x0002  /* rocks */
+#define BLDF2_KEEP           0x0004  /* keeps, castles, lairs: a leader's stronghold */
+#define BLDF2_BRIDGE_EW      0x0008  /* e/w bridge (spans x - 1 .. x + 1) */
+#define BLDF2_BRIDGE_NS      0x0010  /* n/s bridge (spans y - 1 .. y + 1) */
+#define BLDF2_TREE           0x0020  /* trees, groves, forests */
+#define BLDF2_MINE           0x0040  /* iron, gold and gem mines */
+#define BLDF2_FARM           0x0080  /* plot, farm, plantation */
+#define BLDF2_TEMPLE         0x0100  /* shrine, church, temple: cure diseased units nearby */
+#define BLDF2_MARKET         0x0200  /* marketplace */
+#define BLDF2_SWAMP          0x0400  /* swamp */
+#define BLDF2_GROUND         0x0800  /* farmland and swamp: drawn flat in the ground pass */
+
+/* bldtp_t.kind */
+#define BKIND_NATURAL        0       /* land, trees, rocks, swamp, ruins */
+#define BKIND_BUILDING       1
+#define BKIND_BRIDGE         2
 
 /* Building types: BuildingTypes[] rows ("name" in the comment) */
 #define BT_PLOT                    0x01  /* plot */

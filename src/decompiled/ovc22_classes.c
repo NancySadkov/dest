@@ -104,16 +104,16 @@ uint16_t ovc22_buildingFoodOutput(byte bldType, byte partyIndex, int16_t x, int1
 {
   uint16_t food;
 
-  if (BuildingTypes[bldType].unitType == 0x16) {
+  if (BuildingTypes[bldType].unitType == BCAT_TRADING_POST) {
     return 0;
   }
   if (BuildingTypes[bldType].production == 0) {
     return 0;
   }
   food = 0;
-  if (BuildingTypes[bldType].flags2 & 0x20) {
+  if (BuildingTypes[bldType].flags2 & BLDF2_TREE) {
     food += ovc22_applyDwarfPenalty(partyIndex, BuildingTypes[bldType].production);
-  } else if (BuildingTypes[bldType].flags2 & 0x80) {
+  } else if (BuildingTypes[bldType].flags2 & BLDF2_FARM) {
     food += ovc22_applyRankBonus(partyIndex, BuildingTypes[bldType].production);
   } else {
     food += BuildingTypes[bldType].production;
@@ -121,7 +121,7 @@ uint16_t ovc22_buildingFoodOutput(byte bldType, byte partyIndex, int16_t x, int1
   if (food == 0) {
     return 0;
   }
-  if (BuildingTypes[bldType].unitType == 0x19) {
+  if (BuildingTypes[bldType].unitType == BCAT_BAKERY) {
     switch (GSeason) {
     case SEASON_SPRING:
       if (GTimeLo < 0xf) {
@@ -136,7 +136,7 @@ uint16_t ovc22_buildingFoodOutput(byte bldType, byte partyIndex, int16_t x, int1
     }
     return food;
   }
-  if (BuildingTypes[bldType].flags2 & 0x80) {
+  if (BuildingTypes[bldType].flags2 & BLDF2_FARM) {
     switch (constr_placementQuality(x, y)) {
     case 1:
       food = food * 2;
@@ -173,7 +173,7 @@ uint16_t ovc22_seasonalIncome(byte bldType, byte partyIndex, int16_t x, int16_t 
     return 0;
   }
   income = 0;
-  if (BuildingTypes[bldType].unitType == 0x19) {
+  if (BuildingTypes[bldType].unitType == BCAT_BAKERY) {
     income += BuildingTypes[bldType].income;
     switch (GSeason) {
     case SEASON_SPRING:
@@ -187,9 +187,9 @@ uint16_t ovc22_seasonalIncome(byte bldType, byte partyIndex, int16_t x, int16_t 
       income += income >> 2;
       break;
     }
-  } else if (BuildingTypes[bldType].flags2 & 0x20) {
+  } else if (BuildingTypes[bldType].flags2 & BLDF2_TREE) {
     income += ovc22_applyDwarfPenalty(partyIndex, BuildingTypes[bldType].income);
-  } else if (BuildingTypes[bldType].flags2 & 0x80) {
+  } else if (BuildingTypes[bldType].flags2 & BLDF2_FARM) {
     bonus = ovc22_applyRankBonus(partyIndex, BuildingTypes[bldType].income);
     if (GSeason == SEASON_FALL) {
       bonus += bonus >> 2;
@@ -275,7 +275,7 @@ void ovc22_recomputePartyStats(byte partyIndex)
   partyMask = 0x1000 << SHEET->faction;
   SHEET->tailAD = 0;
   _fmemset(SHEET->tailAA, 0, 3);
-  if (SHEET->faction != 0) {
+  if (SHEET->faction != SIDE_PLAYER) {
     SHEET->flags5d &= ~6;
   } else {
     SHEET->flags5d |= 4;
@@ -311,7 +311,7 @@ void ovc22_recomputePartyStats(byte partyIndex)
       bitsA |= GMapFlags[y][left + k - 2] & 0x3000;
     }
     bitsB = 0;
-    if ((BuildingTypes[bldType].flags & 3) == 1) {
+    if ((BuildingTypes[bldType].flags & BLDF_WALL) == 1) {
       for (k = 0; k < 4; k++) {
         bitsB |= GMapFlags[y + 1][left + k - 2] & 0x3000;
       }
@@ -321,8 +321,8 @@ void ovc22_recomputePartyStats(byte partyIndex)
     }
     GUnits[unit].flags |= 3;
     switch (BuildingTypes[bldType].unitType) {
-    case 23:
-      if (SHEET->faction == 0) {
+    case BCAT_ARENA:
+      if (SHEET->faction == SIDE_PLAYER) {
         GCanPromote = 1;
       }
       break;
@@ -361,21 +361,21 @@ void ovc22_recomputePartyStats(byte partyIndex)
       SHEET->tailAA[BuildingTypes[bldType].resource - 1]++;
       break;
     }
-    if (BuildingTypes[bldType].unitType == 0x13) {
+    if (BuildingTypes[bldType].unitType == BCAT_BANK) {
       totalA += BuildingTypes[bldType].storage;
     } else {
       totalB += BuildingTypes[bldType].storage;
     }
-    if (BuildingTypes[bldType].unitType == 0x1d) {
+    if (BuildingTypes[bldType].unitType == BCAT_ARMORY) {
       if (!altArmorSource) {
         armorMade[BuildingTypes[bldType].resource - 1] += BuildingTypes[bldType].output;
       }
-    } else if (BuildingTypes[bldType].unitType == 0x10) {
+    } else if (BuildingTypes[bldType].unitType == BCAT_JEWELER) {
       if (altArmorSource != 0) {
         armorMade[BuildingTypes[bldType].resource - 1] += BuildingTypes[bldType].output;
       }
     } else if (BuildingTypes[bldType].output != 0) {
-      if (BuildingTypes[bldType].unitType == 0x0d) {
+      if (BuildingTypes[bldType].unitType == BCAT_ARROWSMITH) {
         if (foodBonus != 0) {
           weaponsMade[BuildingTypes[bldType].resource - 1] += BuildingTypes[bldType].output;
         }
@@ -390,14 +390,14 @@ void ovc22_recomputePartyStats(byte partyIndex)
     if (unit >= FIRST_BUILDING) {
       income = income + ovc22_seasonalIncome(bldType, partyIndex, GUnits[unit].x, GUnits[unit].y);
     }
-    if (BuildingTypes[bldType].flags2 & 1) {
+    if (BuildingTypes[bldType].flags2 & BLDF2_GUILD) {
       if (SHEET->cls == NO_CLASS || ((byte)BuildingTypes[bldType].type & (1 << SHEET->cls))) {
         if (BuildingTypes[bldType].resource <= 3) {
           resCount[BuildingTypes[bldType].resource]++;
         }
       }
     }
-    if (BuildingTypes[bldType].flags2 & 0x200) {
+    if (BuildingTypes[bldType].flags2 & BLDF2_MARKET) {
       resourceTotal += BuildingTypes[bldType].resource;
     }
   }
@@ -488,7 +488,7 @@ byte ovc22_allowedUnitCount(byte partyIndex)
 {
   byte limit;
 
-  if (GLeaderSheets[partyIndex]->faction != 0) {
+  if (GLeaderSheets[partyIndex]->faction != SIDE_PLAYER) {
     limit = PlayerCount / 2 + 1;
   } else {
     limit = GLeaderSheets[partyIndex]->unitCount / 10 + 2;
@@ -522,7 +522,7 @@ bool ovc22_recruitIntoSquad(int16_t entityIndex)
     return 0;
   }
   limit = GLeaderSheets[party]->squadLimit;
-  if (GLeaderSheets[party]->faction == 0 &&
+  if (GLeaderSheets[party]->faction == SIDE_PLAYER &&
       (uint16_t)GLeaderSheets[party]->housing < (uint16_t)GLeaderSheets[party]->population) {
     return 0;
   }
@@ -556,7 +556,7 @@ void ovc22_createUnitRecords(int16_t unitIndex, uint8_t far *outFlag, char party
     }
   }
   bldType = GUnits[unitIndex].bldType;
-  if (BuildingTypes[bldType].flags2 & 4) {
+  if (BuildingTypes[bldType].flags2 & BLDF2_KEEP) {
     return;
   }
   if (ovc22_isOnScreenRow((byte)GUnits[unitIndex].x, (byte)GUnits[unitIndex].y)) {
@@ -776,7 +776,7 @@ void upd_updateUnits(void)
       continue;
     }
     party = GUnits[unit].owner;
-    if (party == NO_PARTY || GLeaderSheets[party]->faction == 0) {
+    if (party == NO_PARTY || GLeaderSheets[party]->faction == SIDE_PLAYER) {
       decayChance = 150;
     } else {
       decayChance = 1500;
@@ -789,13 +789,13 @@ void upd_updateUnits(void)
     }
     bldType = GUnits[unit].bldType;
     GUnits[unit].level--;
-    if ((BuildingTypes[bldType].flags2 & 4) == 0 &&
-        (GUnits[unit].level == 0 || (BuildingTypes[bldType].flags2 & 0x200))) {
+    if ((BuildingTypes[bldType].flags2 & BLDF2_KEEP) == 0 &&
+        (GUnits[unit].level == 0 || (BuildingTypes[bldType].flags2 & BLDF2_MARKET))) {
       ovc22_createUnitRecords(unit, &inView, GUnits[unit].owner);
       continue;
     }
     if (FAR_T_AS(void, BldGfxRuin[bldType * 3 + 1]) != 0 ||
-        BuildingTypes[bldType].flags == 0x10) {
+        BuildingTypes[bldType].flags == BLDF_FARM) {
       if (ovc22_isOnScreenRowNear((byte)GUnits[unit].x, (byte)GUnits[unit].y)) {
         inView = 1;
       }
@@ -812,7 +812,7 @@ void upd_updateUnits(void)
     }
     SHEET->foodSold = 0;
     faction = SHEET->faction;
-    if (faction == 0 && (uint16_t)SHEET->foodProd < (uint16_t)SHEET->population >> 1) {
+    if (faction == SIDE_PLAYER && (uint16_t)SHEET->foodProd < (uint16_t)SHEET->population >> 1) {
       starving = 1;
     } else {
       starving = 0;
@@ -829,7 +829,7 @@ void upd_updateUnits(void)
           continue;
         }
         if (SHEET->gold + BuildingTypes[bldType].income < 0) {
-          if (faction != 0) {
+          if (faction != SIDE_PLAYER) {
             continue;
           }
           if (GUnits[unit].level == 0) {
@@ -841,13 +841,13 @@ void upd_updateUnits(void)
           if (GUnits[unit].level != 0) {
             GUnits[unit].level--;
           }
-          if ((BuildingTypes[bldType].flags2 & 4) == 0 &&
-              (GUnits[unit].level == 0 || (BuildingTypes[bldType].flags2 & 0x200))) {
+          if ((BuildingTypes[bldType].flags2 & BLDF2_KEEP) == 0 &&
+              (GUnits[unit].level == 0 || (BuildingTypes[bldType].flags2 & BLDF2_MARKET))) {
             ovc22_createUnitRecords(unit, &inView, i);
             continue;
           }
           if (FAR_T_AS(void, BldGfxRuin[bldType * 3 + 1]) != 0 ||
-              BuildingTypes[bldType].flags == 0x10) {
+              BuildingTypes[bldType].flags == BLDF_FARM) {
             if (ovc22_isOnScreenRowNear((byte)GUnits[unit].x, (byte)GUnits[unit].y)) {
               inView = 1;
             }
@@ -858,7 +858,7 @@ void upd_updateUnits(void)
       }
       SHEET->gold = 0;
     } else {
-      if (faction == 0 && SHEET->income > 0) {
+      if (faction == SIDE_PLAYER && SHEET->income > 0) {
         tax = SHEET->income / 10;
       } else {
         tax = 0;
@@ -892,12 +892,12 @@ void upd_updateUnits(void)
           deficit -= amount;
           SHEET->foodSold = amount;
         }
-        if (faction == 0) {
+        if (faction == SIDE_PLAYER) {
           for (j = 0; deficit != 0 && j < GLeaderCount; j++) {
             if (!GLeaderSheets[j]->active) {
               continue;
             }
-            if (GLeaderSheets[j]->faction != 0) {
+            if (GLeaderSheets[j]->faction != SIDE_PLAYER) {
               continue;
             }
             if (GLeaderSheets[j]->foodStored == 0) {
@@ -1010,7 +1010,7 @@ void upd_updateUnits(void)
       SHEET->armorStock[3] = SHEET->armorMade[2];
     }
     SHEET->tailA7 = SHEET->tailA6;
-    if (SHEET->faction != 0 && SHEET->gold <= 0) {
+    if (SHEET->faction != SIDE_PLAYER && SHEET->gold <= 0) {
       SHEET->gold = 50;
     }
 
@@ -1025,7 +1025,7 @@ void upd_updateUnits(void)
         if (GLeaderSheets[j]->income <= 0) {
           continue;
         }
-        if (GLeaderSheets[j]->faction != 0) {
+        if (GLeaderSheets[j]->faction != SIDE_PLAYER) {
           continue;
         }
         if (j == i) {
@@ -1067,7 +1067,7 @@ void upd_updateUnits(void)
       continue;
     }
     if (GLeaderSheets[GUnits[unit].owner]->faction == 0) {
-      play_sfx(0x51, 0);
+      play_sfx(MUS_MINE4, 0);
       say(fmVsprintf("Mine exhausted at (%d, %d).", alignUp4(GUnits[unit].x), GUnits[unit].y));
       inputUpdate(MessageDelay * 2 + 36);
     }
@@ -1168,7 +1168,7 @@ void upd_updateUnits(void)
     }
     if (train) {
       if (AgntGs[gindex].cls != (char)NO_CLASS && party != NO_PARTY &&
-          (GLeaderSheets[party]->faction != 0 ||
+          (GLeaderSheets[party]->faction != SIDE_PLAYER ||
            GLeaderSheets[party]->levelLimit > Entities[i].level)) {
         Entities[i].exp +=
             ovc22_applyPercent(ovc15_applyXpBonus(&Entities[i],
@@ -1227,7 +1227,7 @@ void upd_updateUnits(void)
       if (Entities[i].troops != 0) {
         continue;
       }
-      if (AgntGs[Entities[i].gindex].ai == 0) {
+      if (AgntGs[Entities[i].gindex].ai == SIDE_PLAYER) {
         uiNotify(fmVsprintf("Intelligence reports %s unit died of starvation. (%d, %d)",
                             AgntGs[Entities[i].gindex].name,
                             alignUp4(Entities[i].x), Entities[i].y),
@@ -1326,10 +1326,10 @@ uint16_t ovc22_canClearUnitCell(int16_t x, int16_t y)
     return 0;
   }
   bldType = GUnits[unit].bldType;
-  if (BuildingTypes[bldType].flags2 & 2) {
+  if (BuildingTypes[bldType].flags2 & BLDF2_ROCK) {
     return bldType;
   }
-  if (BuildingTypes[bldType].flags2 & 0x20) {
+  if (BuildingTypes[bldType].flags2 & BLDF2_TREE) {
     return bldType;
   }
   return 0;
@@ -1356,7 +1356,7 @@ uint16_t ovc22_canClearUnitCellFor(int16_t x, int16_t y, byte partyIndex)
     return 0;
   }
   bldType = GUnits[unit].bldType;
-  if (BuildingTypes[bldType].flags2 & 0x20) {
+  if (BuildingTypes[bldType].flags2 & BLDF2_TREE) {
     if (BuildingTypes[bldType].resource != 0) {
       return bldType;
     }
@@ -1385,7 +1385,7 @@ uint16_t ovc22_buildingTypeAt(int16_t x, int16_t y)
     return 0;
   }
   bldType = GUnits[unit].bldType;
-  if (BuildingTypes[bldType].flags2 & 0x20) {
+  if (BuildingTypes[bldType].flags2 & BLDF2_TREE) {
     return bldType;
   }
   return 0;
@@ -1505,7 +1505,7 @@ bool ovc22_findRecordForClass(uint16_t far *xOut, uint16_t far *yOut, byte party
     if (ovc22_cellMatchesType(*xPtr, *yPtr, partyIndex, mask)) {                        \
       return 0;                                                                         \
     }                                                                                   \
-    if (faction != 0 && ovc22_canClearUnitCell(*xPtr, *yPtr)) {                         \
+    if (faction != SIDE_PLAYER && ovc22_canClearUnitCell(*xPtr, *yPtr)) {                         \
       return 1;                                                                         \
     }                                                                                   \
     if ((modeTest) && ovc22_testMapFlags(*xPtr, *yPtr, mask) &&                         \
@@ -1596,9 +1596,9 @@ uint16_t ovc22_pickBuildingType(byte partyIndex, int16_t x, int16_t y)
   if ((SHEET->flags5d & 2) && (SHEET->flags5d & 4)) {
     return 0;
   }
-  if (SHEET->faction != 0) {
+  if (SHEET->faction != SIDE_PLAYER) {
     feature = ovc22_canClearUnitCell(x, y);
-    if (BuildingTypes[feature].flags2 & 2) {
+    if (BuildingTypes[feature].flags2 & BLDF2_ROCK) {
       if (randBelow(20) == 0) {
         return BT_GEM_MINE;
       }
@@ -1607,7 +1607,7 @@ uint16_t ovc22_pickBuildingType(byte partyIndex, int16_t x, int16_t y)
       }
       return BT_IRON_MINE;
     }
-    if (randBelow(2) == 0 && (BuildingTypes[feature].flags2 & 0x20)) {
+    if (randBelow(2) == 0 && (BuildingTypes[feature].flags2 & BLDF2_TREE)) {
       if (BuildingTypes[feature].resource != 0) {
         return feature;
       }
@@ -1638,7 +1638,7 @@ uint16_t ovc22_pickBuildingType(byte partyIndex, int16_t x, int16_t y)
     return (byte)AgntGs[classIndex].firstBuildingType;
   }
   feature = ovc22_canClearUnitCellFor(x, y, partyIndex);
-  if (BuildingTypes[feature].flags2 & 0x20) {
+  if (BuildingTypes[feature].flags2 & BLDF2_TREE) {
     return feature;
   }
   if (SHEET->flags5d & 2) {
@@ -1686,7 +1686,7 @@ void ovc22_spawnLeaderUnit(byte partyIndex, uint8_t far *onScreen)
       pick = randBelow(SHEET->spawnSiteCount);
       seen = 0;
       for (site = 0; site < ListCount; site++) {
-        if (BuildingTypes[GUnits[LeaderSpawnUnits[site]].bldType].unitType == 0x12 &&
+        if (BuildingTypes[GUnits[LeaderSpawnUnits[site]].bldType].unitType == BCAT_OUTPOST &&
             GUnits[LeaderSpawnUnits[site]].owner == partyIndex) {
           if (seen == pick) {
             break;
@@ -1725,7 +1725,7 @@ void ovc22_spawnLeaderUnit(byte partyIndex, uint8_t far *onScreen)
   case 1:
     bldType = ovc22_pickBuildingType(partyIndex, x, y);
     if (bldType != 0) {
-      if ((BuildingTypes[bldType].flags2 & 0x60) == 0) {
+      if ((BuildingTypes[bldType].flags2 & (BLDF2_TREE | BLDF2_MINE)) == 0) {
         if (SHEET->gold >= BuildingTypes[bldType].cost) {
           SHEET->gold -= BuildingTypes[bldType].cost;
         } else {
@@ -1741,7 +1741,7 @@ void ovc22_spawnLeaderUnit(byte partyIndex, uint8_t far *onScreen)
   default:
     return;
   }
-  if (SHEET->faction != 0) {
+  if (SHEET->faction != SIDE_PLAYER) {
     spawnLeaderParty(partyIndex, 0, 0, 0);
   } else if ((uint16_t)SHEET->housing < (uint16_t)SHEET->population) {
     spawnLeaderParty(partyIndex, x, y, 1);
@@ -1771,12 +1771,12 @@ void ovc22_spawnForLeaders(void)
     if (randBelow(AgntGs[SHEET->classStr].wpnAmmo) >= SHEET->stats[5]) {
       continue;
     }
-    if (SHEET->faction == 0 && (uint16_t)SHEET->housing < (uint16_t)SHEET->population) {
+    if (SHEET->faction == SIDE_PLAYER && (uint16_t)SHEET->housing < (uint16_t)SHEET->population) {
       continue;
     }
     if (EntityCount < SPAWN_ENTITY_LIMIT) {
       ovc22_spawnLeaderUnit(i, &onScreen);
-    } else if (SHEET->faction != 0) {
+    } else if (SHEET->faction != SIDE_PLAYER) {
       if (SHEET->unitsOnTile == 0) {
         ovc22_spawnLeaderUnit(i, &onScreen);
       } else if (SHEET->unitCount < 25) {

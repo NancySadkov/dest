@@ -791,7 +791,7 @@ void manage_showSettlementScreen(unsigned char slot)
   attact_refreshAgentState();
   draw_freeRingBuffers();
   stop_audio();
-  CurMusicType = 0xff;
+  CurMusicType = AUDIO_NONE;
   savedMenuItem = GMenuItem;
   MenuModeSaved = MenuMode;
   TextBlitDstSeg = 0xa000;
@@ -818,7 +818,7 @@ void manage_leaderMenu(void)
   attact_refreshAgentState();
   draw_freeRingBuffers();
   stop_audio();
-  CurMusicType = 0xff;
+  CurMusicType = AUDIO_NONE;
   savedMenuItem = GMenuItem;
   MenuModeSaved = MenuMode;
   TextBlitDstSeg = 0xa000;
@@ -976,7 +976,7 @@ void manage_settlementScreen(unsigned char party)
   do {
     manage_openTalkWindow();
     sheet = GLeaderSheets[party];
-    if (sheet->faction == 0) {
+    if (sheet->faction == SIDE_PLAYER) {
       GViewMapX = sheet->x;
       GViewMapY = sheet->y;
     } else {
@@ -1004,7 +1004,7 @@ void manage_settlementScreen(unsigned char party)
     }
 
     count = 0;
-    if (sheet->faction == 0 && firstLeader != NO_LEADER && firstLeader != party) {
+    if (sheet->faction == SIDE_PLAYER && firstLeader != NO_LEADER && firstLeader != party) {
       items[count] = TITLE_NAMES[GLeaderSheets[firstLeader]->titleIndex - 1]
                                 [GLeaderSheets[firstLeader]->gender];
       codes[count++] = SETTLE_RULER;
@@ -1012,13 +1012,13 @@ void manage_settlementScreen(unsigned char party)
       items[count] = 0;
       codes[count++] = SETTLE_RULER;
     }
-    if (sheet->faction == 0 && manage_findNextLeaderFor(party) != NO_LEADER) {
+    if (sheet->faction == SIDE_PLAYER && manage_findNextLeaderFor(party) != NO_LEADER) {
       items[count] = "Next Leader";
     } else {
       items[count] = 0;
     }
     codes[count++] = SETTLE_NEXT_LEADER;
-    if (sheet->faction == 0) {
+    if (sheet->faction == SIDE_PLAYER) {
       if (!(sheet->flags5d & LEADER_NO_AUTOBUILD)) {
         items[count] = "Auto-build    \x7f";
       } else {
@@ -1030,7 +1030,7 @@ void manage_settlementScreen(unsigned char party)
       items[count] = "Property";
       codes[count++] = SETTLE_PROPERTY;
     }
-    if (sheet->faction == 0 && firstLeader == party) {
+    if (sheet->faction == SIDE_PLAYER && firstLeader == party) {
       items[count] = "Total Census";
       codes[count++] = SETTLE_TOTAL_CENSUS;
       items[count] = "All Property";
@@ -1042,15 +1042,15 @@ void manage_settlementScreen(unsigned char party)
     codes[count++] = SETTLE_DONE;
 
     /* greet the player's leader once, by how popular the leaders are */
-    if (GLeaderSheets[party]->faction == 0 && !soundPlayed) {
+    if (GLeaderSheets[party]->faction == SIDE_PLAYER && !soundPlayed) {
       if (season_getDifficulty() <= popularity) {
-        SfxPending = 0x41;
+        SfxPending = SFX_29;
       } else if (popularity <= 30) {
-        SfxPending = 0x5b;
+        SfxPending = SFX_BOOS;
       } else {
-        SfxPending = 0x3c;
+        SfxPending = SFX_MURM1;
       }
-      CurSfxType3 = 0x3c;
+      CurSfxType3 = SFX_MURM1;
       soundPlayed = 1;
     }
 
@@ -1208,7 +1208,7 @@ uint16_t manage_countBuildings(unsigned char party, unsigned char structType, ui
   for (i = FIRST_BUILDING_UNIT; i < GUnitCount; i++) {
     if (party == ALL_LEADERS) {
       /* GUnits[].owner is the owning leader */
-      if (GUnits[i].owner == NO_LEADER || GLeaderSheets[GUnits[i].owner]->faction != 0) {
+      if (GUnits[i].owner == NO_LEADER || GLeaderSheets[GUnits[i].owner]->faction != SIDE_PLAYER) {
         continue;
       }
       type = GUnits[i].bldType;
@@ -1379,7 +1379,7 @@ void manage_propertyScreen(unsigned char party)
       manage_highlightStructures(party, GStructures[choice - (PROPERTY_DAMAGE + 1)].type);
       keyboardInputMode = 1;
     }
-    CurSfxType3 = 0x3c;
+    CurSfxType3 = SFX_MURM1;
     choice = ovc28_choosePagedEntry(items, 5 + STRUCTURE_KINDS, 0, &page);
     keyboardInputMode = 0;
   } while (choice != 0 && choice != PROPERTY_DONE && choice != MENU_CANCELLED);
@@ -1552,7 +1552,7 @@ void manage_censusScreen(unsigned char party)
       keyboardInputMode = 1;
       manage_applyUnitFilter(party, choice - (CENSUS_ALL_LEVELS + 1), items[choice - 1]);
     }
-    CurSfxType3 = 0x3c;
+    CurSfxType3 = SFX_MURM1;
     choice = ovc28_choosePagedEntry(items, count, 0, &page);
     keyboardInputMode = 0;
   } while (choice != 0 && choice != CENSUS_DONE && choice != MENU_CANCELLED);

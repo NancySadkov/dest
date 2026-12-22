@@ -120,7 +120,7 @@ bool attact_canPlaceUnit(int16_t x, int16_t y)
     return 0;
   }
   bldType = GUnits[GUnitGrid[x][y]].bldType;
-  if ((BuildingTypes[bldType].flags & 3) == 3) {
+  if ((BuildingTypes[bldType].flags & BLDF_WALL) == 3) {
     return 0;
   }
   return 1;
@@ -341,7 +341,7 @@ int16_t attact_spareUnitSlots(int16_t owner)
 
   out = 0;
   for (i = 0; i < AgntCount; i++) {
-    if (Agnts[i].owner == owner && Agnts[i].moveState != 2 && !(Agnts[i].flags & 0xae4)) {
+    if (Agnts[i].owner == owner && Agnts[i].moveState != 2 && !(Agnts[i].flags & AF_INACTIVE)) {
       out++;
     }
   }
@@ -470,7 +470,7 @@ void attact_reportEngagements(void)
       if (Entities[i].engaged) {
         continue;
       }
-      if (!GameRunning && AgntGs[Entities[i].gindex].ai == 0) {
+      if (!GameRunning && AgntGs[Entities[i].gindex].ai == SIDE_PLAYER) {
         uiNotify(stsprintf(msg, "Intelligence reports %s unit engaged in combat. (%d, %d)",
                            AgntGs[Entities[i].gindex].name,
                            alignUp4(Entities[i].x), Entities[i].y), 0xa000);
@@ -479,7 +479,7 @@ void attact_reportEngagements(void)
       if (!bldrec_isCursorCell(Entities[i].x, Entities[i].y)) {
         continue;
       }
-      if (AgntGs[Entities[i].gindex].ai != 0) {
+      if (AgntGs[Entities[i].gindex].ai != SIDE_PLAYER) {
         sawEnemy = 1;
       } else {
         sawPlayer = 1;
@@ -489,10 +489,10 @@ void attact_reportEngagements(void)
         continue;
       }
       if (bldrec_isCursorCell(Entities[i].x, Entities[i].y)) {
-        if (AgntGs[Entities[i].gindex].ai != 0) {
-          play_sfx(0x24, 0);
+        if (AgntGs[Entities[i].gindex].ai != SIDE_PLAYER) {
+          play_sfx(MUS_CUE5A, 0);
         } else {
-          play_sfx(0x26, 0);
+          play_sfx(MUS_CUE7, 0);
         }
       }
       Entities[i].engaged = 0;
@@ -502,12 +502,12 @@ void attact_reportEngagements(void)
   if (sawEnemy || sawPlayer) {
     if (!soundOn) {
       stop_audio();
-      CurSfxType3 = 0xff;
-      play_sfx(0x5a, 0);
+      CurSfxType3 = AUDIO_NONE;
+      play_sfx(MUS_CUE5B, 0);
     } else if (sawPlayer) {
-      play_sfx(0x23, 0);
+      play_sfx(MUS_CUE4, 0);
     } else if (sawEnemy) {
-      play_sfx(0x25, 0);
+      play_sfx(MUS_CUE6, 0);
     }
   }
   GGameState = 0x3d;
@@ -604,7 +604,7 @@ void attact_advanceWorld(void)
           e->pathPos++;
         }
       } else if (!ovc26_buildPathStep(i, &moved, dirtyRows) &&
-                 AgntGs[e->gindex].ai == 0) {
+                 AgntGs[e->gindex].ai == SIDE_PLAYER) {
         attact_initEntity(i, e->targetX, e->targetY, dirtyRows);
       }
     }
@@ -1146,11 +1146,11 @@ void attact_sumAgentStrength(int32_t far *own, int32_t far *enemy)
   *enemy = 0;
   *own = 0;
   for (i = 0; i < AgntCount; i++) {
-    if (Agnts[i].flags & 0xae4) {
+    if (Agnts[i].flags & AF_INACTIVE) {
       continue;
     }
     faction = Agnts[i].faction;
-    if (faction != 0) {
+    if (faction != SIDE_PLAYER) {
       *enemy += Agnts[i].strength;
     } else {
       *own += Agnts[i].strength;

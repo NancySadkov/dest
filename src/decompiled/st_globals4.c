@@ -542,8 +542,8 @@ uint8_t dgroupStrings_0755[73] = {
 };
 far_t DIGHandle = { 0x0, 0x0 };
 far_t MUSHandle = { 0x0, 0x0 };
-uint8_t CurMusicType = 0xFF;
-uint8_t CurSfxType3 = 0xFF;
+uint8_t CurMusicType = AUDIO_NONE;
+uint8_t CurSfxType3 = AUDIO_NONE;
 /* 07a8/07a9: set while play_sfxU / audio_playMusic replace the sample / music buffer, so that
    fmFreeAudio leaves it alone. */
 unsigned char DigLoading = 0x00;

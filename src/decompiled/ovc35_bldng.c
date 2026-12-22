@@ -14,10 +14,8 @@
 #define REQ_BY_TITLE    0x80    /* flags3: requirement is the leader's title, not a unit level */
 #define REQ_LEVEL_MASK  0x7f
 
-#define UNIT_HOSPITAL   0x12    /* bldtp_t.unitType */
-#define UNIT_LEADER     0x17
-#define HOSPITALS_MAX   5
-#define HOSPITAL_TITLE  4       /* each hospital needs a title this much above the count */
+#define OUTPOSTS_MAX   5
+#define OUTPOST_TITLE  4       /* each outpost needs a title this much above the count */
 
 #define SELECTOR_FIRST  7       /* building selectors offered by the menu */
 #define SELECTOR_END    0x31
@@ -53,13 +51,13 @@ unsigned char bldng_getClass(unsigned char party)
 
 /* May leader `party` build type `type`?  Either always, or once one of its units has reached
    the required level, or (REQ_BY_TITLE) once the player's leader holds the required title;
-   hospitals are further limited in number and need a title above their count. */
+   outposts are further limited in number and need a title above their count. */
 unsigned char bldng_requirementMet(unsigned char type, unsigned char party)
 {
   unsigned char required;
   unsigned char leader;
   unsigned char recType;
-  unsigned char hospitals;
+  unsigned char outposts;
   uint16_t i;
 
   required = BuildingTypes[type].flags3;
@@ -75,20 +73,20 @@ unsigned char bldng_requirementMet(unsigned char type, unsigned char party)
     if (GLeaderSheets[leader]->titleIndex < required) {
       return 0;
     }
-    if (BuildingTypes[type].unitType != UNIT_HOSPITAL) {
+    if (BuildingTypes[type].unitType != BCAT_OUTPOST) {
       return 1;
     }
-    hospitals = ListCount;
+    outposts = ListCount;
     for (i = 0; i < GRecordCount; i++) {
       recType = GRecords[i].bldType;
-      if (BuildingTypes[recType].unitType == UNIT_HOSPITAL) {
-        hospitals++;
+      if (BuildingTypes[recType].unitType == BCAT_OUTPOST) {
+        outposts++;
       }
     }
-    if (hospitals >= HOSPITALS_MAX) {
+    if (outposts >= OUTPOSTS_MAX) {
       return 0;
     }
-    if (GLeaderSheets[leader]->titleIndex >= hospitals + HOSPITAL_TITLE) {
+    if (GLeaderSheets[leader]->titleIndex >= outposts + OUTPOST_TITLE) {
       return 1;
     }
     return 0;
@@ -153,7 +151,7 @@ unsigned char bldng_typeAllowedFor(int16_t selector, unsigned char party)
   unsigned char leader;
 
   type = bldng_firstTypeOfList(selector);
-  if (BuildingTypes[type].unitType == UNIT_LEADER) {
+  if (BuildingTypes[type].unitType == BCAT_ARENA) {
     leader = manage_findFirstLeader();
     if (leader == party) {
       return 1;

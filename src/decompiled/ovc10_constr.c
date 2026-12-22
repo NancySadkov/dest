@@ -315,7 +315,7 @@ void constr_drawFrontRow(brect_t far *clip)
       continue;
     }
     heightL = constr_sampleCorner(col, -1, &cellL);
-    if (BuildingTypes[bldType].flags & 2) {
+    if (BuildingTypes[bldType].flags & BLDF_WALL_NS) {
       blit_gradientV(BLD_GFX[bldType][1], MAP_FAR_LX(sq), bandOrigin[0] - heightL, 16, 99, 16,
                      clip);
       ovc15_fillGridColumn(mapSquareFarLeftX[sq] - VIEW_LEFT);
@@ -339,7 +339,7 @@ void constr_blitRowObjects(brect_t far *rect)
       continue;
     }
     bldType = constr_buildingAtOffset(col, 0);
-    if (BuildingTypes[bldType].flags & 5) {
+    if (BuildingTypes[bldType].flags & (BLDF_WALL_EW | BLDF_BRIDGE_EW)) {
       blitGfxRect(BLD_GFX[bldType][2], MAP_FAR_LX(sq), 144, rect, 16, 0);
     }
   }
@@ -464,8 +464,8 @@ void constr_drawMapView(void)
         if (bldType == 0) {
           continue;
         }
-        if (!((!pass && (BuildingTypes[bldType].flags2 & 0x800)) ||
-              (pass && !(BuildingTypes[bldType].flags2 & 0x800)))) {
+        if (!((!pass && (BuildingTypes[bldType].flags2 & BLDF2_GROUND)) ||
+              (pass && !(BuildingTypes[bldType].flags2 & BLDF2_GROUND)))) {
           continue;
         }
         if (BuildingTypes[bldType].size <= 1) {
@@ -493,7 +493,7 @@ void constr_drawMapView(void)
         }
         if (!BuildingTypes[bldType].flags) {
           /* an ordinary building sprite */
-          if (BuildingTypes[bldType].flags2 & 0x20) {
+          if (BuildingTypes[bldType].flags2 & BLDF2_TREE) {
             blitGfxRect(BLD_GFX[bldType][GSeason], MAP_FAR_LX(sq), bandOrigin[row] - lowest,
                         &BlitRects[0], shades[row], 0);
           } else if (BLD_RUIN[bldType][mapSquareSide[sq]] && row <= 2 && CellBuildingLevel < 8) {
@@ -512,7 +512,7 @@ void constr_drawMapView(void)
           continue;
         }
         /* walls and fences, drawn as textured faces along the square's edges */
-        if (BuildingTypes[bldType].flags & 0x10) {
+        if (BuildingTypes[bldType].flags & BLDF_FARM) {
           for (step = 0; step < 6; step++) {
             blit_gradientBand(BLD_GFX[bldType][1], BLD_RUIN[bldType][1],
                               MAP_FAR_LX(sq) * (5 - step) / 5 + MAP_FAR_RX(sq) * step / 5,
@@ -525,7 +525,7 @@ void constr_drawMapView(void)
                               shades[row + 1], &BlitRects[0], CellBuildingLevel);
           }
         }
-        if (BuildingTypes[bldType].flags & 0x0A) {
+        if (BuildingTypes[bldType].flags & (BLDF_WALL_NS | BLDF_BRIDGE_NS)) {
           if (MAP_FAR_LX(sq) == MAP_NEAR_LX(sq)) {
             blit_gradientV(BLD_GFX[bldType][1], MAP_FAR_LX(sq), bandOrigin[row] - heightTL,
                            shades[row], bandOrigin[row + 1] - heightBL, shades[row + 1],
@@ -535,7 +535,7 @@ void constr_drawMapView(void)
                               &BlitRects[0], 0);
           }
         }
-        if (BuildingTypes[bldType].flags & 0x08) {
+        if (BuildingTypes[bldType].flags & BLDF_BRIDGE_NS) {
           if (MAP_NEAR_RX(sq) == MAP_FAR_RX(sq)) {
             blit_gradientV(BLD_GFX[bldType][1], MAP_FAR_RX(sq), bandOrigin[row] - heightTR,
                            shades[row], bandOrigin[row + 1] - heightBR, shades[row + 1],
@@ -545,8 +545,8 @@ void constr_drawMapView(void)
                               &BlitRects[0], 0);
           }
         }
-        if ((BuildingTypes[bldType].flags & 0x04) ||
-            ((BuildingTypes[bldType].flags & 0x01) && row != 0)) {
+        if ((BuildingTypes[bldType].flags & BLDF_BRIDGE_EW) ||
+            ((BuildingTypes[bldType].flags & BLDF_WALL_EW) && row != 0)) {
           blit_gradientLine(BLD_GFX[bldType][0], PT_TL, shades[row], PT_TR, shades[row],
                             &BlitRects[0], 0);
         }
@@ -801,7 +801,7 @@ void constr_drawBandView(void)
         lowest = heightTL - bias < heightTR - bias ? heightTL - bias : heightTR - bias;
       }
       if (!BuildingTypes[bldType].flags) {
-        if (BuildingTypes[bldType].flags2 & 0x20) {
+        if (BuildingTypes[bldType].flags2 & BLDF2_TREE) {
           blitGfxRect(BLD_GFX[bldType][GSeason], BAND_FAR_LX(sq), rowBandOrigin[row] - lowest,
                       &BlitRects[3], shades[row + 2], 0);
         } else if (BLD_RUIN[bldType][squareSide[sq]] && row <= 1 && CellBuildingLevel <= 7) {
@@ -818,7 +818,7 @@ void constr_drawBandView(void)
         }
         continue;
       }
-      if (BuildingTypes[bldType].flags & 0x0A) {
+      if (BuildingTypes[bldType].flags & (BLDF_WALL_NS | BLDF_BRIDGE_NS)) {
         if (BAND_FAR_LX(sq) == BAND_NEAR_LX(sq)) {
           blit_gradientV(BLD_GFX[bldType][1], BAND_FAR_LX(sq), rowBandOrigin[row] - heightTL,
                          shades[row + 2], rowBandOrigin[row + 1] - heightBL, shades[row + 3],
@@ -828,7 +828,7 @@ void constr_drawBandView(void)
                             &BlitRects[3], 0);
         }
       }
-      if (BuildingTypes[bldType].flags & 0x08) {
+      if (BuildingTypes[bldType].flags & BLDF_BRIDGE_NS) {
         if (BAND_NEAR_RX(sq) == BAND_FAR_RX(sq)) {
           blit_gradientV(BLD_GFX[bldType][1], BAND_FAR_RX(sq), rowBandOrigin[row] - heightTR,
                          shades[row + 2], rowBandOrigin[row + 1] - heightBR, shades[row + 3],
@@ -838,8 +838,8 @@ void constr_drawBandView(void)
                             &BlitRects[3], 0);
         }
       }
-      if ((BuildingTypes[bldType].flags & 0x04) ||
-          ((BuildingTypes[bldType].flags & 0x01) && row != 0)) {
+      if ((BuildingTypes[bldType].flags & BLDF_BRIDGE_EW) ||
+          ((BuildingTypes[bldType].flags & BLDF_WALL_EW) && row != 0)) {
         blit_gradientLine(BLD_GFX[bldType][0], PT_TL, shades[row + 2], PT_TR, shades[row + 2],
                           &BlitRects[3], 0);
       }
@@ -885,12 +885,12 @@ void constr_drawBandView(void)
   for (sq = rowBandSquareFirst[0]; sq < (int16_t)rowBandSquareEnd[0]; sq++) {
     col = squareColumn[sq];
     bldType = constr_buildingAtOffset(col, 0);
-    if (BuildingTypes[bldType].flags & 2) {
+    if (BuildingTypes[bldType].flags & BLDF_WALL_NS) {
       heightL = constr_sampleCorner(col, -1, &cellBL) / 3;
       blit_gradientV(BLD_GFX[bldType][1], BAND_FAR_LX(sq), rowBandOrigin[0] - heightL, 6, 39,
                      6, &BlitRects[3]);
     }
-    if (BuildingTypes[bldType].flags & 1) {
+    if (BuildingTypes[bldType].flags & BLDF_WALL_EW) {
       blitGfxRect(BLD_GFX[bldType][2], BAND_FAR_LX(sq), 51, &BlitRects[3], shades[2], 0);
     }
   }

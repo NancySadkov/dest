@@ -41,7 +41,7 @@ char season_rivalsDefeated(void)
   int16_t i;
 
   for (i = 0; i < GLeaderCount; i++) {
-    if (GLeaderSheets[i]->active != 0 && GLeaderSheets[i]->faction != 0) {
+    if (GLeaderSheets[i]->active != 0 && GLeaderSheets[i]->faction != SIDE_PLAYER) {
       return 0;
     }
   }
@@ -95,8 +95,8 @@ char season_textHalflingCastle(unsigned char formatIndex)
 
   if (won) {
     stop_audio();
-    CurMusicType = 0x54;
-    play_sfx(0x54, 0);
+    CurMusicType = MUS_CUE9A;
+    play_sfx(MUS_CUE9A, 0);
     ovc38_storeScoreEntry();
     miceRestoreArea(&BlitRects[1]);
     stats_drawStatsPanel();
@@ -106,7 +106,7 @@ char season_textHalflingCastle(unsigned char formatIndex)
     ovc41_closeMenu();
     miceBlitRect(&BlitRects[1]);
     stop_audio();
-    CurMusicType = 0xff;
+    CurMusicType = AUDIO_NONE;
   }
   return 1;
 }
@@ -154,7 +154,7 @@ void season_countPromotable(void)
   for (i = FIRST_BUILDING_UNIT; i < GUnitCount; i++) {
     owner = GUnits[i].owner;
     bldType = GUnits[i].bldType;
-    if (!(BuildingTypes[bldType].flags2 & 0x60) && owner != NO_LEADER
+    if (!(BuildingTypes[bldType].flags2 & (BLDF2_TREE | BLDF2_MINE)) && owner != NO_LEADER
         && !GLeaderSheets[owner]->faction) {
       x = alignUp4(GUnits[i].x);
       y = GUnits[i].y;

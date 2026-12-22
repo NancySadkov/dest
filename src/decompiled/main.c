@@ -45,9 +45,6 @@ char s__2410_0094[1] = { 0x00 };
 #define MENU_ITEM_DISABLED  0xff
 
 /* MenuMode */
-#define MENU_MODE_BROWSE    0
-#define MENU_MODE_STATUS    1
-#define MENU_MODE_ORDERS    2
 
 #define SCREEN_SEG          0xa000
 
@@ -95,7 +92,7 @@ void main(int16_t argc, char far * far *argv)
   MenuMode = MENU_MODE_STATUS;
   menuEnteredFlag = 1;
   uiMainMenu();
-  play_sfx(7, 0);
+  play_sfx(MUS_MAGE, 0);
 
   while (1) {
     MiceUnkState = 1;

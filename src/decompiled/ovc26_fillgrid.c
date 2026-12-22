@@ -17,12 +17,7 @@
 #define PATH_MAX        80              /* steps a path can hold (20 bytes, 2 bits per step) */
 #define STALE_TICKS     25              /* a path is replanned at most this often */
 
-#define DIR_NORTH       0
-#define DIR_EAST        1
-#define DIR_SOUTH       2
-#define DIR_WEST        3
 
-#define BLDF_BLOCKS_PATH 0x0C           /* BuildingTypes[].flags: cannot be built over */
 #define AGF_STATIONARY  0x80            /* agntG_t.flags: the agent never walks */
 
 #define SPR_PATH_EW     0xA0            /* construction drawn for an east/west step */
@@ -292,7 +287,7 @@ bool ovc26_buildPathStep(int16_t entityIndex, uint8_t far *moved, uint8_t far *d
   }
   unitType = ovc45_getUnitType(x + stepX, y + stepY);
   placed = 0;
-  if (!(BuildingTypes[unitType].flags & BLDF_BLOCKS_PATH)) {
+  if (!(BuildingTypes[unitType].flags & BLDF_BRIDGE)) {
     createConstructionRecordFar(sprite, x + stepX, y + stepY, moved,
                                 Entities[entityIndex].party);
     placed = 1;

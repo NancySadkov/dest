@@ -51,6 +51,31 @@
 /* The "Cancel" button left of the panel's bottom row.  The original's y test reads
    `MouseY <= 0xB5 | 0x0E`, which C parses as `(MouseY <= 0xB5) | 0x0E` - always true, so
    any y from 0xB5 down counts. */
+/* uiMainMenu items */
+#define MAINMENU_NEW_GAME       1
+#define MAINMENU_SAVE_GAME      2
+#define MAINMENU_LOAD_GAME      3
+#define MAINMENU_DELETE_GAME    4
+#define MAINMENU_QUIT_GAME      5
+#define MAINMENU_MESSAGE_DELAY  6
+#define MAINMENU_ACHIEVEMENTS   7
+#define MAINMENU_BEGIN_PLAY     8
+
+/* "Change message delay:" items */
+#define MSGDELAY_DECREASE       1
+#define MSGDELAY_INCREASE       2
+#define MSGDELAY_TEST           3
+#define MSGDELAY_DONE           4
+
+/* "Which new world:" items: 1 First City, 2..6 Worlds 1..5 (fixed seeds), 7 Random, 8 Return.
+   The menu is offered with 7 items, so "Return" cannot be picked; only Esc leaves it. */
+#define WORLD_FIRST_CITY        1
+#define WORLD_RANDOM            7
+#define WORLD_MENU_RETURN       8
+
+/* "Hostility level:" item 5 (DIFF_* are items 1..4) */
+#define HOSTILITY_MENU_RETURN   5
+
 #define CANCEL_HIT() \
   (MouseMoved == 0 && MouseX >= 9 && MouseX <= 0x18 && MouseY >= 0xB5 && \
    (MouseY <= 0xB5 | 0x0E))
@@ -143,7 +168,7 @@ void saveui_startCrossBlit(void)
                          CrossBlitY + 9);
   blitLoadRleGfx(CUT(CrossBlitGfx), VGA_PTR(CrossBlitX + CrossBlitY * SCREEN_W));
   if (MouseMoved == 0) {
-    play_sfxU(0, 1, draw_sfxPan(CrossBlitX));
+    play_sfxU(MUS_PING, 1, draw_sfxPan(CrossBlitX));
   }
 }
 
@@ -610,23 +635,23 @@ void saveui_configureMessageDelay(void)
     items[3] = "Done";
     choice = uiMenuSub("Change message delay:", items, 4, GMenuItem);
     switch (choice) {
-    case 1:
+    case MSGDELAY_DECREASE:
       if (MessageDelay != 0) {
         MessageDelay--;
       }
       break;
-    case 2:
+    case MSGDELAY_INCREASE:
       if (MessageDelay < MAX_MESSAGE_DELAY) {
         MessageDelay++;
       }
       break;
-    case 3:
+    case MSGDELAY_TEST:
       resetTextBlitCycle();
       say(fmVsprintf("This message appears at the message delay of %d.", MessageDelay));
       say("");
       break;
     case 0:
-    case 4:
+    case MSGDELAY_DONE:
       done = 1;
       break;
     }
@@ -693,11 +718,11 @@ void uiMainMenuLoop(void)
     choice = uiMenu("Select an option:", menu, 8);
     say("");
     switch (choice) {
-    case 1:     /* New Game */
+    case MAINMENU_NEW_GAME:     /* New Game */
       saveui_blitPanel();
       confirmed = 0;
       if (SaveAuto && GWantsExit2) {
-        if (uiMenu("Game not saved: Are you sure?", yesNo, 2) == 1) {
+        if (uiMenu("Game not saved: Are you sure?", yesNo, 2) == ANSWER_YES) {
           confirmed = 1;
         }
       } else {
@@ -710,7 +735,7 @@ void uiMainMenuLoop(void)
       }
       break;
 
-    case 2:     /* Save Game: pick a slot (or the "<Empty>" one past the end), name it */
+    case MAINMENU_SAVE_GAME:     /* Save Game: pick a slot (or the "<Empty>" one past the end), name it */
       saveui_blitPanel();
       saveui_freeLines(saves, count);
       count = saveui_readSavesList(saves);
@@ -763,7 +788,7 @@ void uiMainMenuLoop(void)
       saveui_blitPanel();
       break;
 
-    case 3:     /* Load Game */
+    case MAINMENU_LOAD_GAME:     /* Load Game */
       saveui_blitPanel();
       saveui_freeLines(saves, count);
       count = saveui_readSavesList(saves);
@@ -774,7 +799,7 @@ void uiMainMenuLoop(void)
         confirmed = 0;
         if (SaveAuto && GWantsExit2) {
           saveui_blitPanel();
-          if (uiMenu("Game not saved: Are you sure?", yesNo, 2) == 1) {
+          if (uiMenu("Game not saved: Are you sure?", yesNo, 2) == ANSWER_YES) {
             confirmed = 1;
           }
         } else {
@@ -789,7 +814,7 @@ void uiMainMenuLoop(void)
       saveui_blitPanel();
       break;
 
-    case 4:     /* Delete Game */
+    case MAINMENU_DELETE_GAME:     /* Delete Game */
       saveui_blitPanel();
       saveui_freeLines(saves, count);
       count = saveui_readSavesList(saves);
@@ -798,7 +823,7 @@ void uiMainMenuLoop(void)
       saveui_drawFontHandle();
       if (slot != 0) {
         saveui_blitPanel();
-        if (uiMenu(fmVsprintf("Delete %s: Are you sure?", saves[slot - 1]), yesNo, 2) == 1) {
+        if (uiMenu(fmVsprintf("Delete %s: Are you sure?", saves[slot - 1]), yesNo, 2) == ANSWER_YES) {
           save_deleteGameFile(slot);
           stshFree(saves[slot - 1]);
           saves[slot - 1] = NULL;
@@ -811,7 +836,7 @@ void uiMainMenuLoop(void)
       saveui_blitPanel();
       break;
 
-    case 5:     /* Quit Game: autosave to slot 0 */
+    case MAINMENU_QUIT_GAME:     /* Quit Game: autosave to slot 0 */
       saveui_blitPanel();
       if (SaveAuto) {
         stSave(0);
@@ -819,17 +844,17 @@ void uiMainMenuLoop(void)
       stExit(0);
       break;
 
-    case 6:
+    case MAINMENU_MESSAGE_DELAY:
       saveui_configureMessageDelay();
       saveui_blitPanel();
       break;
 
-    case 7:
+    case MAINMENU_ACHIEVEMENTS:
       ovc38_showAchievements();
       break;
 
-    case 0:
-    case 8:     /* Begin Play (or cancel) */
+    case UIMENU_CANCEL:
+    case MAINMENU_BEGIN_PLAY:     /* Begin Play (or cancel) */
       if (!GGameInProgress && SaveAuto) {
         resume = 1;
       }
@@ -862,12 +887,12 @@ void saveui_configureNewWorld(void)
 
   choice = uiMenu("Which new world:", worlds, 7);
   saveui_blitPanel();
-  if (choice == 8 || !choice) {
+  if (choice == WORLD_MENU_RETURN || !choice) {
     return;
   }
-  if (choice == 7) {
+  if (choice == WORLD_RANDOM) {
     GSeed = BIOS_TICKS;
-  } else if (choice == 1) {
+  } else if (choice == WORLD_FIRST_CITY) {
     save_loadArchiveGame();
     return;
   } else {
@@ -877,7 +902,7 @@ void saveui_configureNewWorld(void)
   world = choice - 1;
   choice = uiMenu("Hostility level:", levels, 5);
   saveui_blitPanel();
-  if (choice == 5 || !choice) {
+  if (choice == HOSTILITY_MENU_RETURN || !choice) {
     return;
   }
   if (choice == DIFF_CUSTOM) {

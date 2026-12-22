@@ -239,7 +239,7 @@ void placeStronghold(char kind)
   uint16_t dist;
 
   for (i = 0; i < EntityCount; i++) {
-    if (AgntGs[Entities[i].gindex].ai != 0 &&
+    if (AgntGs[Entities[i].gindex].ai != SIDE_PLAYER &&
         alignUp4(Entities[i].x) == alignUp4(GViewMapX) &&
         Entities[i].y == GViewMapY) {
       stats_openCastlePanel();
@@ -362,8 +362,8 @@ uint16_t setCellUnit(int16_t x, int16_t y, unsigned char bldType, unsigned char 
           /* The original tests BuildingTypes[slot] here (not GUnits[slot]), reading past the
              end of the 248-entry table. */
           do {
-            if ((BuildingTypes[slot].flags2 & 0xa0) || BuildingTypes[slot].unitType == 0 ||
-                BuildingTypes[slot].unitType == 7) {
+            if ((BuildingTypes[slot].flags2 & (BLDF2_TREE | BLDF2_FARM)) || BuildingTypes[slot].unitType == BCAT_HOUSE ||
+                BuildingTypes[slot].unitType == BCAT_INN) {
               break;
             }
             slot++;
@@ -388,7 +388,7 @@ uint16_t setCellUnit(int16_t x, int16_t y, unsigned char bldType, unsigned char 
     GUnits[slot].y = y;
     GUnitGrid[x][y] = slot;
     GMapFlags[y][x] = GMapFlags[y][x] & CELL_UNIT_FLAGS | BuildingTypes[bldType].flags << 14;
-    if (BuildingTypes[bldType].flags2 & 0x40) {
+    if (BuildingTypes[bldType].flags2 & BLDF2_MINE) {
       switch (constr_placementQuality(x, y)) {
       default:
         GUnits[slot].timer = randBelow(20) + 15;
@@ -452,7 +452,7 @@ bool canPlaceStronghold(void)
     return 0;
   }
   for (i = 0; (uint16_t)i < EntityCount; i++) {
-    if (AgntGs[Entities[i].gindex].ai != 0 &&
+    if (AgntGs[Entities[i].gindex].ai != SIDE_PLAYER &&
         alignUp4(Entities[i].x) == alignUp4(GViewMapX) &&
         Entities[i].y == GViewMapY) {
       return 0;

@@ -330,7 +330,7 @@ void ovc28_startCrossBlit(void)
                                               CrossBlitX + 13, CrossBlitY + 9);
   blitLoadRleGfx(GFX(CrossBlitGfx), MK_FP(VGA_SEG, CrossBlitX + CrossBlitY * SCREEN_W));
   if (MouseMoved == 0) {
-    play_sfxU(0, 1, draw_sfxPan(CrossBlitX));
+    play_sfxU(MUS_PING, 1, draw_sfxPan(CrossBlitX));
   }
 }
 

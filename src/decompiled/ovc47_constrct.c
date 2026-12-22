@@ -99,8 +99,8 @@ void land_info(char col)
     tileIdx = col;
     holder = GRecords[GTileRecords[tileIdx]].party;
   }
-  if (!(BuildingTypes[bldType].flags2 & 0x80) && GUnits[unitIdx].level <= 2) {
-    play_sfx(randBelow(2) + 0x3F, 0);
+  if (!(BuildingTypes[bldType].flags2 & BLDF2_FARM) && GUnits[unitIdx].level <= 2) {
+    play_sfx(randBelow(2) + SFX_45A, 0);
   }
   found = ovc45_findEntityAt(GViewMapX, GViewMapY, &entityIdx, &mixed, holder);
   if (found == 0xFF) {
@@ -214,9 +214,9 @@ void land_info(char col)
         again = 1;
       }
     } while (!again);
-  } else if ((BuildingTypes[bldType].flags2 & 2) && unitIdx < NO_UNIT) {
+  } else if ((BuildingTypes[bldType].flags2 & BLDF2_ROCK) && unitIdx < NO_UNIT) {
     ovc45_excavateMenu(mixed, bldType, entityIdx, x, &dirty);
-  } else if ((BuildingTypes[bldType].flags2 & 0x20) && unitIdx < NO_UNIT) {
+  } else if ((BuildingTypes[bldType].flags2 & BLDF2_TREE) && unitIdx < NO_UNIT) {
     ovc45_treeMenu(mixed, bldType, entityIdx, x, &dirty);
   } else if (!bldType) {
     ovc45_placementMenu((int16_t)GViewMapX + col - 2, GViewMapY, entityIdx, found, mixed);
@@ -327,7 +327,7 @@ void constrct_buildingMenu(unsigned char col, unsigned char far *dirty, int16_t 
         income = 0;
         housing = 0;
       }
-      if (BuildingTypes[bldType].unitType == 6) {
+      if (BuildingTypes[bldType].unitType == BCAT_GUILD) {
         trainLevel = TrainingLevelCap[BuildingTypes[bldType].resource - 1];
         switch (GLeaderSheets[party]->cls) {
         case CLASS_ELF:
@@ -348,7 +348,7 @@ void constrct_buildingMenu(unsigned char col, unsigned char far *dirty, int16_t 
         }
         stsprintf(text, "%s: Costs %d gold and provides training to level %d.",
                   BLD_NAME(bldType), -income, trainLevel);
-      } else if (BuildingTypes[bldType].unitType == 1) {
+      } else if (BuildingTypes[bldType].unitType == BCAT_FORGE) {
         if (BuildingTypes[bldType].resource == 1) {
           strcpy(text, fmVsprintf("%s: Costs %d gold of income. Replaces broken weapons.",
                                   BLD_NAME(bldType), -income));
@@ -356,7 +356,7 @@ void constrct_buildingMenu(unsigned char col, unsigned char far *dirty, int16_t 
           strcpy(text, fmVsprintf("%s: Costs %d gold of income. Forges +%d weapons.",
                                   BLD_NAME(bldType), -income, BuildingTypes[bldType].resource - 1));
         }
-      } else if (BuildingTypes[bldType].unitType == 0x1D) {
+      } else if (BuildingTypes[bldType].unitType == BCAT_ARMORY) {
         /* The original tests resource == 1 twice, so the armor class text is never shown. */
         if (BuildingTypes[bldType].resource == 1) {
           strcpy(text, fmVsprintf("%s: Costs %d gold of income. Improves armor.",
@@ -365,7 +365,7 @@ void constrct_buildingMenu(unsigned char col, unsigned char far *dirty, int16_t 
           strcpy(text, fmVsprintf("%s: Costs %d gold of income. Improves armor class by -%d.",
                                   BLD_NAME(bldType), -income, BuildingTypes[bldType].resource));
         }
-      } else if (BuildingTypes[bldType].unitType == 0xD) {
+      } else if (BuildingTypes[bldType].unitType == BCAT_ARROWSMITH) {
         if (BuildingTypes[bldType].resource == 1) {
           strcpy(text, fmVsprintf("%s: Costs %d gold of income. Replaces broken bows.",
                                   BLD_NAME(bldType), -income, BuildingTypes[bldType].resource - 1));
@@ -373,52 +373,52 @@ void constrct_buildingMenu(unsigned char col, unsigned char far *dirty, int16_t 
           strcpy(text, fmVsprintf("%s: Costs %d gold of income. Creates +%d bow and arrows.",
                                   BLD_NAME(bldType), -income, BuildingTypes[bldType].resource - 1));
         }
-      } else if (BuildingTypes[bldType].unitType == 0xE) {
+      } else if (BuildingTypes[bldType].unitType == BCAT_BATH_HOUSE) {
         strcpy(text, fmVsprintf("%s: Costs %d gold. Increases unit size of five units by %d.",
                                 BLD_NAME(bldType), -income, BuildingTypes[bldType].resource));
-      } else if (BuildingTypes[bldType].unitType == 0xF) {
+      } else if (BuildingTypes[bldType].unitType == BCAT_MASONRY) {
         strcpy(text, fmVsprintf("%s: Costs %d gold. Increases building speed by %d0%%.",
                                 BLD_NAME(bldType), -income, BuildingTypes[bldType].resource));
-      } else if (BuildingTypes[bldType].unitType == 0x17) {
+      } else if (BuildingTypes[bldType].unitType == BCAT_ARENA) {
         strcpy(text, fmVsprintf("%s: Costs %d gold. Enhances training by %d%%.",
                                 BLD_NAME(bldType), -income, constrct_trainingBonus()));
-      } else if (BuildingTypes[bldType].unitType == 0x10) {
+      } else if (BuildingTypes[bldType].unitType == BCAT_JEWELER) {
         strcpy(text, fmVsprintf("%s: Costs %d gold. Produces +%d rings of protection.",
                                 BLD_NAME(bldType), -income, BuildingTypes[bldType].resource));
-      } else if (BuildingTypes[bldType].unitType == 0x11) {
+      } else if (BuildingTypes[bldType].unitType == BCAT_GLASSWORKS) {
         strcpy(text, fmVsprintf("%s: Costs %d gold. Produces mirrors for medusae combat. Increases tower range by 5.",
                                 BLD_NAME(bldType), -income));
-      } else if (BuildingTypes[bldType].unitType == 0x12) {
+      } else if (BuildingTypes[bldType].unitType == BCAT_OUTPOST) {
         strcpy(text, fmVsprintf("%s: Costs %d gold. Attracts new units to this location.",
                                 BLD_NAME(bldType), -income));
-      } else if (BuildingTypes[bldType].unitType == 0x13) {
+      } else if (BuildingTypes[bldType].unitType == BCAT_BANK) {
         strcpy(text, fmVsprintf("%s: Costs %d gold. Provides %u units of gold storage.",
                                 BLD_NAME(bldType), -income, BuildingTypes[bldType].storage));
-      } else if (BuildingTypes[bldType].unitType == 0x14) {
+      } else if (BuildingTypes[bldType].unitType == BCAT_FORESTER) {
         strcpy(text, fmVsprintf("%s: Costs %d gold. Claim trees automatically.",
                                 BLD_NAME(bldType), -income));
-      } else if (BuildingTypes[bldType].unitType == 0x15) {
+      } else if (BuildingTypes[bldType].unitType == BCAT_BUILDERS_HALL) {
         strcpy(text, fmVsprintf("%s: Costs %d gold. Repairs buildings at season changes.",
                                 BLD_NAME(bldType), -income));
-      } else if (BuildingTypes[bldType].unitType == 0x16) {
+      } else if (BuildingTypes[bldType].unitType == BCAT_TRADING_POST) {
         strcpy(text, fmVsprintf("%s: Trades %d food for gold. Total trade is %d food.",
                                 BLD_NAME(bldType), BuildingTypes[bldType].production,
                                 GLeaderSheets[party]->maxTrade));
-      } else if (BuildingTypes[bldType].unitType == 4) {
+      } else if (BuildingTypes[bldType].unitType == BCAT_MARKETPLACE) {
         strcpy(text, fmVsprintf("%s: Creates %d gold of income, and accesses %d%% of the market fund.",
                                 BLD_NAME(bldType), income, ovc45_rankPercent(GUnits[unitIdx].owner)));
-      } else if (BuildingTypes[bldType].unitType == 2) {
+      } else if (BuildingTypes[bldType].unitType == BCAT_TOWER) {
         strcpy(text, fmVsprintf("%s: Costs %d gold of income and provides visibility of %d squares n/s, %d squares e/w.",
                                 BLD_NAME(bldType), -income, unit_sightRadius(unitIdx),
                                 unit_sightRadius(unitIdx) * 2));
-      } else if (BuildingTypes[bldType].unitType == 5) {
+      } else if (BuildingTypes[bldType].unitType == BCAT_STORAGE) {
         strcpy(text, fmVsprintf("%s: Costs %d gold of income and provides storage for %u food.",
                                 BLD_NAME(bldType), -income, BuildingTypes[bldType].storage));
-      } else if (BuildingTypes[bldType].unitType == 0x13) {
+      } else if (BuildingTypes[bldType].unitType == BCAT_BANK) {
         /* unreachable: 0x13 is matched above */
         strcpy(text, fmVsprintf("%s: Costs %d gold of income and provides storage for %u gold.",
                                 BLD_NAME(bldType), -income, BuildingTypes[bldType].storage));
-      } else if (BuildingTypes[bldType].unitType == 0) {
+      } else if (BuildingTypes[bldType].unitType == BCAT_HOUSE) {
         if (BuildingTypes[bldType].storage > 0) {
           strcpy(text, fmVsprintf("%s: Provides housing for %d %s and storage for %d food.",
                                   BLD_NAME(bldType), housing, PersonWordPtrs[ovc45_isPlural(housing)],
@@ -427,7 +427,7 @@ void constrct_buildingMenu(unsigned char col, unsigned char far *dirty, int16_t 
           strcpy(text, fmVsprintf("%s: Provides housing for %d %s.",
                                   BLD_NAME(bldType), housing, PersonWordPtrs[ovc45_isPlural(housing)]));
         }
-      } else if (BuildingTypes[bldType].unitType == 8) {
+      } else if (BuildingTypes[bldType].unitType == BCAT_KEEP) {
         if (BuildingTypes[bldType].storage > 0) {
           strcpy(text, fmVsprintf("%s: Provides housing for %d %s and storage for %d food.",
                                   BLD_NAME(bldType), housing, PersonWordPtrs[ovc45_isPlural(housing)],
@@ -436,7 +436,7 @@ void constrct_buildingMenu(unsigned char col, unsigned char far *dirty, int16_t 
           strcpy(text, fmVsprintf("%s: Provides housing for %d %s.",
                                   BLD_NAME(bldType), housing, PersonWordPtrs[ovc45_isPlural(housing)]));
         }
-      } else if (BuildingTypes[bldType].unitType == 9) {
+      } else if (BuildingTypes[bldType].unitType == BCAT_TREE) {
         strcpy(text, fmVsprintf("%s: %s %d gold. Feeds %d %s.",
                                 BLD_NAME(bldType), ovc45_costOrIncomeLabel(income), abs(income),
                                 food, PersonWordPtrs[ovc45_isPlural(food)]));
@@ -470,13 +470,13 @@ void constrct_buildingMenu(unsigned char col, unsigned char far *dirty, int16_t 
     if (BuildingTypes[bldType].action) {
       list[n++] = BuildingTypes[bldType].action;
     } else if (unitIdx >= NO_UNIT && BuildingTypes[bldType].cost > 0 &&
-               !(BuildingTypes[bldType].flags2 & 4)) {
+               !(BuildingTypes[bldType].flags2 & BLDF2_KEEP)) {
       list[n++] = "Salvage";
       if (done) {
         strcat(text, fmVsprintf(" Salvage value %d gold.", salvage));
       }
     } else {
-      if (!(BuildingTypes[bldType].flags2 & 4) || GUnits[unitIdx].owner == NO_PARTY ||
+      if (!(BuildingTypes[bldType].flags2 & BLDF2_KEEP) || GUnits[unitIdx].owner == NO_PARTY ||
           !IS_PLAYER_LEADER(GUnits[unitIdx].owner)) {
         list[n++] = "Demolish";
       }
@@ -499,11 +499,11 @@ void constrct_buildingMenu(unsigned char col, unsigned char far *dirty, int16_t 
       }
     }
     holder = GUnits[unitIdx].owner;
-    if (!(BuildingTypes[bldType].flags2 & 0x400) && holder != NO_PARTY && IS_PLAYER_LEADER(holder)) {
+    if (!(BuildingTypes[bldType].flags2 & BLDF2_SWAMP) && holder != NO_PARTY && IS_PLAYER_LEADER(holder)) {
       codes[n] = 7;
       list[n++] = "Information";
     }
-    if (!(BuildingTypes[bldType].flags2 & 4) && unitIdx >= NO_UNIT &&
+    if (!(BuildingTypes[bldType].flags2 & BLDF2_KEEP) && unitIdx >= NO_UNIT &&
         Entities[entityIdx].party != holder) {
       codes[n] = 6;
       list[n++] = "New Owner";
@@ -534,7 +534,7 @@ void constrct_buildingMenu(unsigned char col, unsigned char far *dirty, int16_t 
           sel = ui_chooseFromList(confirm, 2,
                                   fmVsprintf("%s will be salvaged for %d gold. Are you sure?",
                                              BLD_NAME(bldType), salvage));
-        } else if (BuildingTypes[bldType].flags2 & 4) {
+        } else if (BuildingTypes[bldType].flags2 & BLDF2_KEEP) {
           sel = 1;
         } else {
           sel = ui_chooseFromList(confirm, 2,
@@ -547,21 +547,21 @@ void constrct_buildingMenu(unsigned char col, unsigned char far *dirty, int16_t 
       } else {
         cost = 0;       /* sic: salvage keeps its value, so it is still paid out below */
       }
-      if (BuildingTypes[bldType].flags2 & 4) {
+      if (BuildingTypes[bldType].flags2 & BLDF2_KEEP) {
         constrct_rewardStrongholdCapture(GUnits[unitIdx].owner, entityIdx);
         createConstructionRecordFar(0, x, GViewMapY, dirty, Entities[entityIdx].party);
         salvage = 0;
-      } else if (BuildingTypes[bldType].flags2 & 0x400) {
+      } else if (BuildingTypes[bldType].flags2 & BLDF2_SWAMP) {
         createConstructionRecord(0, x, GViewMapY, dirty, Entities[entityIdx].party, 3);
       } else {
         createConstructionRecordFar(0, x, GViewMapY, dirty, Entities[entityIdx].party);
       }
-      if (BuildingTypes[bldType].flags2 & 0x20) {
-        play_sfx(0x30, 0);
+      if (BuildingTypes[bldType].flags2 & BLDF2_TREE) {
+        play_sfx(SFX_8, 0);
       } else {
-        play_sfx(0x2F, 0);
+        play_sfx(SFX_2, 0);
       }
-      if (BuildingTypes[bldType].flags2 & 0x400) {
+      if (BuildingTypes[bldType].flags2 & BLDF2_SWAMP) {
         say(fmVsprintf("%s is being filled.", BLD_NAME(bldType)));
         inputUpdate(MessageDelay * 2);
       } else if (salvage > 0) {
@@ -576,7 +576,7 @@ void constrct_buildingMenu(unsigned char col, unsigned char far *dirty, int16_t 
         say(fmVsprintf("%s is demolished.", BLD_NAME(bldType)));
         inputUpdate(MessageDelay * 2);
       }
-      if (BuildingTypes[bldType].flags2 & 4) {
+      if (BuildingTypes[bldType].flags2 & BLDF2_KEEP) {
         ovc24_checkStrongholds();
       }
       return;
@@ -588,12 +588,12 @@ void constrct_buildingMenu(unsigned char col, unsigned char far *dirty, int16_t 
         inputUpdate(MessageDelay * 2 + 18);
         return;
       }
-      play_sfx(0x4D, 0);
+      play_sfx(MUS_PLACEB1, 0);
       say(fmVsprintf("%s repaired.", BLD_NAME(bldType)));
       GUnits[unitIdx].level = 8;
       ovc45_payFromGold(Entities[entityIdx].party, cost);
       ruinType = GUnits[unitIdx].bldType;
-      if (FAR_T_AS(void, BldGfxRuin[ruinType * 3 + 1]) != 0 || BuildingTypes[ruinType].flags == 0x10) {
+      if (FAR_T_AS(void, BldGfxRuin[ruinType * 3 + 1]) != 0 || BuildingTypes[ruinType].flags == BLDF_FARM) {
         *dirty = 1;
       }
       inputUpdate(MessageDelay * 2);
@@ -610,7 +610,7 @@ void constrct_buildingMenu(unsigned char col, unsigned char far *dirty, int16_t 
         inputUpdate(MessageDelay * 2 + 18);
         return;
       }
-      play_sfx(0x4E, 0);
+      play_sfx(MUS_PLACEB2, 0);
       say(fmVsprintf("%s upgraded.", BLD_NAME(bldType)));
       createConstructionRecord(bldType + BuildingTypes[bldType].upgradeStep, x, GViewMapY, dirty,
                                GUnits[unitIdx].owner, 0);
@@ -717,7 +717,7 @@ unsigned char constrct_needsHomedUnit(int16_t unitIdx)
     return 0;
   }
   holder = GUnits[unitIdx].owner;
-  if (GLeaderSheets[holder]->faction != 0) {
+  if (GLeaderSheets[holder]->faction != SIDE_PLAYER) {
     return 0;
   }
   x = alignUp4(GUnits[unitIdx].x);

@@ -572,7 +572,7 @@ void ovc15_spawnAgentFromUnit(int16_t index, uint8_t gindex, char party)
       } else {
         Agnts[i].animVariant = 0;
       }
-      play_sfxU(0x1b, 0, audio_panFromX(&Agnts[i].x));
+      play_sfxU(SFX_MAGIC, 0, audio_panFromX(&Agnts[i].x));
     }
   }
 }
@@ -867,7 +867,7 @@ bool ovc15_addEntityAgent(int16_t owner, int16_t side, bool randomY)
 
   if (AgntFlag1) {
     for (i = 0; i < AgntCount; i++) {
-      if (!Agnts[i].visited && Agnts[i].owner == owner && !(Agnts[i].flags & 0xae4)) {
+      if (!Agnts[i].visited && Agnts[i].owner == owner && !(Agnts[i].flags & AF_INACTIVE)) {
         Agnts[i].visited = 1;
         if ((Agnts[i].animVariant || !ovc49_isOverWater(Agnts[i].x)) &&
             ovc15_ownsFullRow(i)) {
@@ -1234,7 +1234,7 @@ uint16_t ovc15_pickBusyLeaderEntity(void)
       ownLeader = leader;
       bestOwn = GLeaderSheets[leader]->unitCount;
     }
-    if (GLeaderSheets[leader]->faction != 0 && GLeaderSheets[leader]->unitCount > bestEnemy) {
+    if (GLeaderSheets[leader]->faction != SIDE_PLAYER && GLeaderSheets[leader]->unitCount > bestEnemy) {
       enemyLeader = leader;
       bestEnemy = GLeaderSheets[leader]->unitCount;
     }

@@ -684,22 +684,22 @@ void stats_openAgentDetail(int16_t agntIndex)
   type = Entities[owner].gindex;
   if (AgntGs[type].ai) {
     if (AgntGs[type].flags3 & 0x0008) {
-      CurMusicType = 0x59;
+      CurMusicType = MUS_14A;
     } else {
-      CurMusicType = 0x29;
+      CurMusicType = MUS_CUE12;
     }
   } else if (G_KIND(&AgntGs[type]) == CLASS_FIGHTER || G_KIND(&AgntGs[type]) == CLASS_DWARF) {
-    CurMusicType = 0x43;
+    CurMusicType = MUS_CUE9B;
   } else if (G_KIND(&AgntGs[type]) == CLASS_CLERIC) {
-    CurMusicType = 0x42;
+    CurMusicType = MUS_CUE11;
   } else if (G_KIND(&AgntGs[type]) == CLASS_ELF || G_KIND(&AgntGs[type]) == CLASS_MAGE) {
-    CurMusicType = 0x27;
+    CurMusicType = MUS_CUE8;
   } else if (G_KIND(&AgntGs[type]) == CLASS_HALFLING) {
-    CurMusicType = 0x28;
+    CurMusicType = MUS_CUE10;
   } else if (G_KIND(&AgntGs[type]) == CLASS_THIEF) {
-    CurMusicType = 0x20;
+    CurMusicType = MUS_CUE13;
   } else {
-    CurMusicType = 0x0C;
+    CurMusicType = MUS_ADD;
   }
   if (!audio_isPlaying()) {
     play_sfx(CurMusicType, 0);
@@ -710,19 +710,19 @@ void stats_openAgentDetail(int16_t agntIndex)
 /* 6386:1c9f */
 
 /* menu codes of stats_agentActionMenu (uiInputText's own results are 0 and 0xfc..0xfe) */
-#define ACT_NONE        0
-#define ACT_READY       1
-#define ACT_HOME        2
-#define ACT_SPLIT       3
-#define ACT_PREVIOUS    4
-#define ACT_NEXT        5
-#define ACT_DONE        6
-#define ACT_LEADER      7
-#define ACT_HOME2       8
-#define ACT_HELP        9
-#define ACT_BTN_READY   0xFC    /* the Ready button */
-#define ACT_BTN_HOME    0xFD    /* the Home button */
-#define ACT_BTN_UNASSIGNED 0xFE /* the Unassigned button */
+#define STATMENU_NONE        0
+#define STATMENU_READY       1
+#define STATMENU_HOME        2
+#define STATMENU_SPLIT       3
+#define STATMENU_PREVIOUS    4
+#define STATMENU_NEXT        5
+#define STATMENU_DONE        6
+#define STATMENU_LEADER      7
+#define STATMENU_HOME2       8
+#define STATMENU_HELP        9
+#define STATMENU_BTN_READY   0xFC    /* the Ready button */
+#define STATMENU_BTN_HOME    0xFD    /* the Home button */
+#define STATMENU_BTN_UNASSIGNED 0xFE /* the Unassigned button */
 
 /* The action menu of agent `agntIndex`: apply pending level-ups, show the agent and let the
    player step through the units, open the leader's settlement screen or the help. */
@@ -747,7 +747,7 @@ void stats_agentActionMenu(unsigned char agntIndex)
   stop_audio();
   savedMenuItem = GMenuItem;
   MenuModeSaved = MenuMode;
-  CurMusicType = 0xFF;
+  CurMusicType = AUDIO_NONE;
 
   do {
     for (; GCharLevelsInc != 0; GCharLevelsInc--) {
@@ -770,28 +770,28 @@ void stats_agentActionMenu(unsigned char agntIndex)
     do {
       count = 0;
       if (stats_prevAgentByOwner(agntIndex) != NO_AGENT) {
-        codes[count] = ACT_PREVIOUS;
+        codes[count] = STATMENU_PREVIOUS;
         items[count++] = "Previous";
       } else {
-        codes[count] = ACT_PREVIOUS;
+        codes[count] = STATMENU_PREVIOUS;
         items[count++] = NULL;
       }
       if (stats_nextAgentByOwner(agntIndex) != NO_AGENT) {
-        codes[count] = ACT_NEXT;
+        codes[count] = STATMENU_NEXT;
         items[count++] = "Next";
       } else {
-        codes[count] = ACT_NEXT;
+        codes[count] = STATMENU_NEXT;
         items[count++] = NULL;
       }
-      codes[count] = ACT_LEADER;
+      codes[count] = STATMENU_LEADER;
       if (Agnts[agntIndex].entity->party != NO_PARTY) {
         items[count++] = "Leader";
       } else {
         items[count++] = NULL;
       }
-      codes[count] = ACT_HELP;
+      codes[count] = STATMENU_HELP;
       items[count++] = "Help";
-      codes[count] = ACT_DONE;
+      codes[count] = STATMENU_DONE;
       items[count++] = "Done";
       if (!Agnts[agntIndex].gdata->ai) {
         menuBarShown = 1;
@@ -804,20 +804,20 @@ void stats_agentActionMenu(unsigned char agntIndex)
       leave = 0;
       redraw = 0;
       switch (choice) {
-      case ACT_READY:
-      case ACT_BTN_READY:
+      case STATMENU_READY:
+      case STATMENU_BTN_READY:
         if (!(Agnts[agntIndex].entity->orders & ORDERS_READY)) {
           stats_toggleReady(agntIndex);
         }
         break;
-      case ACT_HOME:
-      case ACT_HOME2:
-      case ACT_BTN_HOME:
+      case STATMENU_HOME:
+      case STATMENU_HOME2:
+      case STATMENU_BTN_HOME:
         if (!stats_isBasedAtViewCentre(Agnts[agntIndex].owner)) {
           stats_setAgentBase(agntIndex);
         }
         break;
-      case ACT_BTN_UNASSIGNED:
+      case STATMENU_BTN_UNASSIGNED:
         if (Agnts[agntIndex].entity->orders & ORDERS_READY) {
           stats_toggleReady(agntIndex);
         }
@@ -825,24 +825,24 @@ void stats_agentActionMenu(unsigned char agntIndex)
           stats_clearAgentBase(agntIndex);
         }
         break;
-      case ACT_SPLIT:
+      case STATMENU_SPLIT:
         stats_splitUnit(agntIndex);
         redraw = 1;
         break;
-      case ACT_PREVIOUS:
+      case STATMENU_PREVIOUS:
         agntIndex = stats_prevAgentByOwner(agntIndex);
         redraw = 1;
         break;
-      case ACT_NEXT:
+      case STATMENU_NEXT:
         agntIndex = stats_nextAgentByOwner(agntIndex);
         redraw = 1;
         break;
-      case ACT_LEADER:
+      case STATMENU_LEADER:
         if (Agnts[agntIndex].entity->party == NO_PARTY) {
           break;
         }
         stop_audio();
-        CurMusicType = 0xFF;
+        CurMusicType = AUDIO_NONE;
         manage_settlementScreen(Agnts[agntIndex].entity->party);
         if (Cancelled) {
           leave = 1;
@@ -855,12 +855,12 @@ void stats_agentActionMenu(unsigned char agntIndex)
           ovc39_showAdvisorReport(Agnts[agntIndex].entity->party);
         }
         break;
-      case ACT_HELP:
+      case STATMENU_HELP:
         ovc50_runTextUi();
         redraw = 1;
         break;
-      case ACT_NONE:
-      case ACT_DONE:
+      case STATMENU_NONE:
+      case STATMENU_DONE:
         redraw = 1;
         leave = 1;
         break;
@@ -929,7 +929,7 @@ void stats_openCastlePanel(void)
   attact_drawAverageBar();
   stshFree(mem);
   stop_audio();
-  CurMusicType = 0xFF;
+  CurMusicType = AUDIO_NONE;
   ScreenMode = 0;
 }
 

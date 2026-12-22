@@ -257,11 +257,11 @@ unsigned char ovc40_showBackdropScreen(char backdrop, char far *name, char far *
   }
   palette = ovc40_loadBackdropPalette(backdrop);
   if (format == 4) {
-    CurMusicType = 0x44;
+    CurMusicType = MUS_CUE16;
   } else if (format != 0 && format != 6) {
-    CurMusicType = 0x2D;
+    CurMusicType = MUS_CUEX2B;
   } else {
-    CurMusicType = 0x21;
+    CurMusicType = MUS_CUE2;
   }
   play_sfx(CurMusicType, 0);
   setSeasonPalette(palette);
@@ -385,7 +385,7 @@ done:
   palette = ovc40_loadBackdropPalette(backdrop);
   ovc40_fadePaletteToBlack(palette);
   stop_audio();
-  CurMusicType = 0xFF;
+  CurMusicType = AUDIO_NONE;
   init_drawMenuScreen();
   if (!GameRunning) {
     ovc40_loadSeasonPalette(1);

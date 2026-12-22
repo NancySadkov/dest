@@ -200,7 +200,7 @@ char agnt_findPlacementCell(agnt_t far *agnt, unsigned char far *found, unsigned
   int16_t row;
   int16_t col;
 
-  if (agnt->strength < agnt->strengthMax && !(agnt->flags & 0x820) &&
+  if (agnt->strength < agnt->strengthMax && !(agnt->flags & AF_NO_HEAL) &&
       !(agnt->gdata->flags & 0x20)) {
     *found = prev + 1;
     return 1;
@@ -251,7 +251,7 @@ char agnt_findPlacementCell(agnt_t far *agnt, unsigned char far *found, unsigned
             *found = AgntArrayA[row][col];
             if (agnt_cellOccupied(found) &&
                 Agnts[*found - 1].strength < Agnts[*found - 1].strengthMax &&
-                !(Agnts[*found - 1].flags & 0x820)) {
+                !(Agnts[*found - 1].flags & AF_NO_HEAL)) {
               return AgntArrayA[row][col];
             }
           }
@@ -342,25 +342,25 @@ void agnt_advanceAnimFrame(agnt_t far *agnt)
 /* The agent's name, prefixed by its worst condition (formatted into `buf`). */
 char far *agnt_statusText(agnt_t far *agnt, char far *buf)
 {
-  if (agnt->flags & 0x20) {
+  if (agnt->flags & AF_CHARMED) {
     return stsprintf(buf, "charmed %s", agnt->gdata->name);
   }
-  if (agnt->flags & 4) {
+  if (agnt->flags & AF_TURNED) {
     return stsprintf(buf, "turned %s", agnt->gdata->name);
   }
-  if (agnt->flags & 0x800) {
+  if (agnt->flags & AF_STONED) {
     return stsprintf(buf, "stoned %s", agnt->gdata->name);
   }
   if (agnt->entity->status & 1) {
     return stsprintf(buf, "diseased %s", agnt->gdata->name);
   }
-  if (agnt->flags & 0x200) {
+  if (agnt->flags & AF_PARALYZED) {
     return stsprintf(buf, "paralyzed %s", agnt->gdata->name);
   }
-  if (agnt->flags & 0x80) {
+  if (agnt->flags & AF_ASLEEP) {
     return stsprintf(buf, "sleeping %s", agnt->gdata->name);
   }
-  if (agnt->flags & 0x40) {
+  if (agnt->flags & AF_HELD) {
     return stsprintf(buf, "held %s", agnt->gdata->name);
   }
   return agnt->gdata->name;
@@ -617,10 +617,10 @@ void agnt_drawSpriteFrame(unsigned char index, brect_t far *rect)
 void agnt_startHeldOrSleeping(agnt_t far *agnt)
 {
   if (!agnt->state) {
-    if (agnt->flags & 0x100) {
+    if (agnt->flags & AF_WEBBED) {
       agnt->state = 0xD;
       agnt->stateFrame = 5;
-    } else if (agnt->flags & 0x80) {
+    } else if (agnt->flags & AF_ASLEEP) {
       agnt->state = 0xC;
       agnt->stateFrame = 0;
     }
@@ -903,12 +903,12 @@ char agnt_acquireTarget(agnt_t far *agnt, unsigned char far *found)
     return 0;
   }
   for (i = 0; i < AgntCount; i++) {
-    if (Agnts[i].faction != agnt->faction && !(Agnts[i].flags & 0xAE4) &&
+    if (Agnts[i].faction != agnt->faction && !(Agnts[i].flags & AF_INACTIVE) &&
         !Agnts[i].combatState &&
         agnt_canFaceRank(Agnts[i].gdata->rank, agnt->entity->level)) {
       agnt->flags |= 3;
       *found = i + 1;
-      play_sfxU(0x3B, 0, audio_panFromX(&agnt->x));
+      play_sfxU(SFX_CLERIC, 0, audio_panFromX(&agnt->x));
       return 1;
     }
   }

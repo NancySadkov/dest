@@ -59,28 +59,50 @@ These agent proposals did not match the game's data and were not used:
   were often wrong (0xC3 is the builder's hall, not a marketplace). The names now come from the
   table itself.
 
-## Round 2: open
+## Round 2: applied
 
-These candidates are recorded in the research but not applied, because the evidence is weak or
-the proposals conflict:
+Six Haiku agents researched the remaining literals by domain (game state and music, sound
+effects, agent fields, building and sheet fields, menus and keys, world and AI code). Where a game
+table holds the answer, the names were generated from the table rather than taken from the agents.
 
-- **Sound effect ids (`SFX_*`).** 0x3B (heal vs. challenge) and 0x1B (charm vs. enter) are
-  ambiguous.
-- **Game-state values (`GSTATE_*`).** They double as real states and trace markers.
-- **Agent flag bits.**
-  - flags 0x80: `AF_ASLEEP` vs. `AF_FIXED_STRENGTH`.
-  - flags 0x02.
-  - flags3 0x800: `AF3_MINDARK` vs. `GCLS_SOLITARY`.
-- **Building flags.** `flags2` 0x20: on water, vs. tree and dwarf uses.
-- **Unit types.**
-  - 0x12: `UT_OUTPOST` vs. ovc35's `UNIT_HOSPITAL`.
-  - 0x17: `UNIT_LEADER` vs. `UT_ARENA`.
-- **0xF8.** `FIRST_BUILDING` vs. `NO_UNIT`.
-- **`NO_AGENT`.** 0xFF vs. -1.
-- **`ACT_*` names.** They clash between ovc33 and ovc49.
-- **Palette indices.** 0xEC `COL_TEXT_EDGE` vs. `COL_SHADOW`.
-- **Low-confidence domains.** Layout coordinates, animation ids, `GMenuItem` values and building
-  sides (`BLDSIDE`).
+| Domain | Names | Source of truth |
+|---|---|---|
+| Building categories (`bldtp_t.unitType`) | `BCAT_HOUSE` 0 … `BCAT_OUTPOST` 0x12, `BCAT_TRADING_POST` 0x16, `BCAT_ARENA` 0x17, `BCAT_ARMORY` 0x1D, `BCAT_NONE` 0xFF | `BuildingTypes[]`: every row of a category shares one function (forge, metalworks and swordmaker are 1) |
+| Building flags (`flags`, `flags2`, `kind`) | `BLDF_WALL_EW` … `BLDF_GATE`; `BLDF2_GUILD` … `BLDF2_GROUND`; `BKIND_NATURAL`/`BUILDING`/`BRIDGE` | the rows carrying each bit (`flags2` 0x40 only on the three mines, 0x20 only on trees) |
+| Audio ids (`play_sfx`, `CurSfxType3`, `CurMusicType`) | `SFX_<file>` for .voc samples, `MUS_<file>` for .xmi cues, `AUDIO_NONE` 0xFF | `AudioFileIds[]` → `StshNames[]`: the id is the index of the file it plays |
+| Agent kinds (`gindex`) | `GKIND_FIGHTER` 0 … `GKIND_MINDARK` 0x29, `NUM_GKINDS` 42 | the names in `AgntGs[]` |
+| Agent state flags (`agnt_t.flags`) | `AF_TURNED`, `AF_CHARMED`, `AF_HELD`, `AF_ASLEEP`, `AF_WEBBED`, `AF_PARALYZED`, `AF_STONED` …; masks `AF_INACTIVE`, `AF_IMMOBILE`, `AF_NO_HEAL` | the spells and effects that set and clear them (ovc27, ovc41, ovc49) |
+| Sides | `SIDE_PLAYER` for `faction == 0` and `ai == 0` | round 1 |
+| Directions, compass, menu mode | `DIR_*`, `BIGCOMP_*`, `MENU_MODE_*` (moved from module copies) | ovc41 scrolling, ovc26 path steps |
+| Menus | `MAINMENU_*`, `MSGDELAY_*`, `WORLD_*` (ovc16), `ACTMENU_*` (ovc45), `UIMENU_CANCEL`, `ANSWER_YES` | the menu strings |
+| Keys | `KEY_ALT_*`, `KEY_CTRL_M`, `KEY_CTRL_S` | INT 16h scan codes; the hot-key handler in ovc02 |
+
+Corrections from the review:
+
+- **"Hospitals" were outposts.** ovc35's `UNIT_HOSPITAL` (0x12) is the outpost category, and its
+  limit and title rule are about outposts. `UNIT_LEADER` (0x17) is the arena.
+- **Sound names.** 0x3B is `cleric.voc` (turn undead, heal, challenge) and 0x1B is `magic.voc`
+  (charm, stoning, an agent appearing), so the old `SFX_HEAL` and `SFX_CHARM` were renamed after the
+  file. `SFX_ALARM` 0x52 is the music cue `attack1.xmi`.
+- **Bridge directions.** `flags2` 0x08 is set on the e/w bridge, so the old ovc45 names were swapped.
+  `BF2_ON_WATER` (0x20) is the tree bit. ovc26's `BLDF_BLOCKS_PATH` (0x0C) is the bridge mask.
+- **Attack codes.** ovc41's `KIND_FIGHTER/ARCHER/DRAGON` (0/2/4) are `agnt_t.attack` values:
+  `ATK_MELEE`, `ATK_MISSILE`, `ATK_BREATH`.
+- **Name clashes.** ovc33's stats-menu codes `ACT_*` are now `STATMENU_*` (ovc49's `ACT_*` are agent
+  actions). ovc41's `AF_FIXED_STRENGTH` is `AF_ASLEEP`; `AF_NO_LOSS` is `AF_INACTIVE`.
+- **Spells.** The cleric's hold person (spell 9) is `SPELL_HOLD_PERSON_CLERIC`; ovc27's
+  `Spells[8]`/`Spells[10]` are `Spells[SPELL_HOLD_PERSON_CLERIC - 1]` and
+  `Spells[SPELL_FINGER_OF_DEATH - 1]`.
+
+## Not named, on purpose
+
+- **`GGameState`** is written but never read: it is a trace marker that the debug log prints. Its
+  61 values would need names invented by position.
+- **Screen coordinates** (`TextBlitX/Y`, mouse hit boxes): one-off layout numbers.
+- **Low-confidence values**: placement quality codes, construction-record states, the agent
+  `flags` bits 0x01/0x10/0x64, `AgntGs[].flags2` 0x10 and several `flags3` bits, animation frame
+  ids, music cues named only by situation. The research for these is in `tmp/magic/r2_*.md`.
+- **0xF8** (number of building types, first placed-unit index) still has several local names.
 
 ## Possible quirks of the original
 

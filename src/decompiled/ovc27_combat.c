@@ -16,7 +16,6 @@
 
 #define SCREEN_W        320
 #define NO_TARGET       0xFF
-#define NO_SAVE_CLASS   0xFF
 #define FRAME_DONE      0xFF            /* agnt->animFrame: no spell animation running */
 #define FRAME_EFFECT    0xF5            /* first frame of a spell without a missile */
 
@@ -36,12 +35,6 @@
 #define AGF3_UNCHARMABLE 0x0080
 
 /* Agnts[].flags */
-#define AF_CHARMED      0x0020
-#define AF_HELD         0x0040
-#define AF_ASLEEP       0x0080
-#define AF_WEBBED       0x0100
-#define AF_CHARM_FAILED 0x0400
-#define AF_STONED       0x0800
 #define AF_DISABLED     0x07E0
 
 /* Spells[].casterKind */
@@ -58,7 +51,7 @@
 #define SPELL_HOLD_PERSON       6
 #define SPELL_SLEEP             7
 #define SPELL_WEB               8
-#define SPELL_HOLD_PERSON2      9
+#define SPELL_HOLD_PERSON_CLERIC      9
 #define SPELL_CHARM             10
 #define SPELL_FINGER_OF_DEATH   11
 #define SPELL_DEATH             12
@@ -70,10 +63,6 @@
 /* saving throw columns */
 #define SAVE_SPELL      3
 
-#define SFX_RANDOM_CAST '9'             /* Spells[].sfx: play 0x39 or 0x3A */
-#define SFX_CHARM       0x1B
-#define SFX_DRAIN       0x1C
-#define SFX_FIREBALL    0x4C
 
 /* agnt->state */
 #define STATE_ZAPPED    0x0A
@@ -394,7 +383,7 @@ char ovc27_rollSpecialAction(agnt_t far *agnt, register int16_t target)
     return 1;
   }
   if (agnt->gdata->flags & AGF_CLERIC) {
-    if (ovc27_canCastSpell(agnt, &Spells[8], target)) {
+    if (ovc27_canCastSpell(agnt, &Spells[SPELL_HOLD_PERSON_CLERIC - 1], target)) {
       required = 4;
     } else if (ovc27_canCastSpell(agnt, &Spells[10], target)) {
       required = 10;
@@ -483,8 +472,8 @@ char ovc27_castSpell(int16_t index)
                      Spells[spell - 1].preposition, target->gdata->name),
            GSavedBlitSeg);
   agnt->variant = spell;
-  if (Spells[spell - 1].sfx == SFX_RANDOM_CAST) {
-    play_sfxU(randBelow(2) + SFX_RANDOM_CAST, 0, audio_panFromX(&agnt->x));
+  if (Spells[spell - 1].sfx == SFX_MAGECAST) {
+    play_sfxU(randBelow(2) + SFX_MAGECAST, 0, audio_panFromX(&agnt->x));
   } else {
     play_sfxU(Spells[spell - 1].sfx, 0, audio_panFromX(&agnt->x));
   }
@@ -694,7 +683,7 @@ void ovc27_applySpellEffect(agnt_t far *caster, register int16_t victimIndex)
       ovc41_killAgent(victim);
       victim->faction = caster->faction;
       victim->flags |= AF_CHARMED;
-      play_sfxU(SFX_CHARM, 0, audio_panFromX(&victim->x));
+      play_sfxU(SFX_MAGIC, 0, audio_panFromX(&victim->x));
       return;
     }
     uiNotify(stsprintf(msg, "%s fails to charm %s.",
@@ -716,9 +705,9 @@ void ovc27_applySpellEffect(agnt_t far *caster, register int16_t victimIndex)
     victim->faction = caster->faction;
     ovc41_killAgent(victim);
     victim->flags |= AF_CHARMED;
-    play_sfxU(SFX_CHARM, 0, audio_panFromX(&victim->x));
+    play_sfxU(SFX_MAGIC, 0, audio_panFromX(&victim->x));
   } else if (caster->variant == SPELL_FIREBALL) {
-    play_sfxU(SFX_FIREBALL, 0, audio_panFromX(&victim->x));
+    play_sfxU(SFX_FIRE4, 0, audio_panFromX(&victim->x));
     if (victim->gdata->flags3 & AGF3_FIRE_IMMUNE) {
       uiNotify(stsprintf(msg, "%s is immune to fire.",
                          ovc15_copyTextCapitalized(agnt_statusText(victim, name1))),
@@ -760,7 +749,7 @@ void ovc27_applySpellEffect(agnt_t far *caster, register int16_t victimIndex)
     victim->flags |= AF_HELD;
     victim->state = STATE_HELD;
     victim->stateFrame = 0;
-    play_sfxU(SFX_CHARM, 0, audio_panFromX(&victim->x));
+    play_sfxU(SFX_MAGIC, 0, audio_panFromX(&victim->x));
   } else if (caster->variant == SPELL_SLEEP) {
     if (victim->animVariant != 0) {
       return;
@@ -777,7 +766,7 @@ void ovc27_applySpellEffect(agnt_t far *caster, register int16_t victimIndex)
              GSavedBlitSeg);
     ovc41_killAgent(victim);
     victim->flags |= AF_ASLEEP;
-    play_sfxU(SFX_CHARM, 0, audio_panFromX(&victim->x));
+    play_sfxU(SFX_MAGIC, 0, audio_panFromX(&victim->x));
     victim->state = STATE_ASLEEP;
     victim->stateFrame = 0;
   } else if (caster->variant == SPELL_WEB) {
@@ -795,8 +784,8 @@ void ovc27_applySpellEffect(agnt_t far *caster, register int16_t victimIndex)
     victim->state = STATE_WEBBED;
     victim->stateFrame = 5;
     victim->flags |= AF_WEBBED;
-    play_sfxU(SFX_CHARM, 0, audio_panFromX(&victim->x));
-  } else if (caster->variant == SPELL_HOLD_PERSON2) {
+    play_sfxU(SFX_MAGIC, 0, audio_panFromX(&victim->x));
+  } else if (caster->variant == SPELL_HOLD_PERSON_CLERIC) {
     if (victim->flags & AF_HELD) {
       return;
     }
@@ -811,7 +800,7 @@ void ovc27_applySpellEffect(agnt_t far *caster, register int16_t victimIndex)
     victim->flags |= AF_HELD;
     victim->state = STATE_HELD;
     victim->stateFrame = 0;
-    play_sfxU(SFX_CHARM, 0, audio_panFromX(&victim->x));
+    play_sfxU(SFX_MAGIC, 0, audio_panFromX(&victim->x));
   } else if (caster->variant == SPELL_FINGER_OF_DEATH) {
     if (ovc27_savingThrow(victim, SAVE_SPELL)) {
       return;
@@ -848,7 +837,7 @@ void ovc27_applySpellEffect(agnt_t far *caster, register int16_t victimIndex)
     }
     ovc41_killAgent(victim);
     victim->flags |= AF_STONED;
-    play_sfxU(SFX_CHARM, 0, audio_panFromX(&victim->x));
+    play_sfxU(SFX_MAGIC, 0, audio_panFromX(&victim->x));
   } else if (caster->variant == SPELL_MASS_CHARM) {
     /* charm the target and then further enemies, up to 30 levels in all */
     budget = 30;
@@ -862,7 +851,7 @@ void ovc27_applySpellEffect(agnt_t far *caster, register int16_t victimIndex)
         ovc41_killAgent(victim);
         victim->faction = caster->faction;
         victim->flags |= AF_CHARMED;
-        play_sfxU(SFX_CHARM, 0, audio_panFromX(&victim->x));
+        play_sfxU(SFX_MAGIC, 0, audio_panFromX(&victim->x));
       }
       do {
         victim = ovc27_nextSpellTarget(caster, SPELL_MASS_CHARM - 1, budget, &cursor);
@@ -908,7 +897,7 @@ unsigned char ovc27_savingThrow(agnt_t far *agnt, unsigned char kind)
   level = agnt->entity->level;
   saveClass = SAVE_CLASS(agnt->gdata);
   row = SaveTables[saveClass];
-  if (saveClass == NO_SAVE_CLASS) {
+  if (saveClass == NO_CLASS) {
     saveClass = 0;
     if (agnt->gdata->levelLimit <= 3) {
       level >>= 1;
@@ -940,7 +929,7 @@ unsigned char ovc27_entitySavingThrow(entity_t far *e, unsigned char kind)
   level = e->level;
   saveClass = SAVE_CLASS(&AgntGs[e->gindex]);
   row = SaveTables[saveClass];
-  if (saveClass == NO_SAVE_CLASS) {
+  if (saveClass == NO_CLASS) {
     saveClass = 0;
     if (AgntGs[e->gindex].levelLimit <= 3) {
       level >>= 1;
@@ -994,7 +983,7 @@ char ovc27_drainLevels(entity_t far *e, unsigned char levels)
     e->hp = e->hpMax;
   }
   saveClass = SAVE_CLASS(&AgntGs[e->gindex]);
-  if (saveClass == NO_SAVE_CLASS) {
+  if (saveClass == NO_CLASS) {
     saveClass = 0;
   }
   e->exp = expThresholds[saveClass][e->level - 1];
@@ -1028,6 +1017,6 @@ char ovc27_energyDrain(agnt_t far *attacker, agnt_t far *victim, unsigned char l
       Agnts[i].strength = Agnts[i].strengthMax;
     }
   }
-  play_sfxU(SFX_DRAIN, 0, audio_panFromX(&victim->x));
+  play_sfxU(SFX_DIES, 0, audio_panFromX(&victim->x));
   return 1;
 }

@@ -15,7 +15,6 @@
 
 #define NO_ENTITY       0xffffu
 #define SCREEN_SEG      0xa000          /* uiNotify: draw straight to VGA memory */
-#define SFX_ALARM       0x52
 
 /* entity_t.orders bits. */
 #define ORD_MOVING      0x01
@@ -410,7 +409,7 @@ char ovc25_hasBuildingNear(int16_t x, int16_t y)
   }
   for (dx = -2; dx < 2; dx++) {
     bldType = GUnits[GUnitGrid[x + dx][y]].bldType;
-    if (bldType < 0xf8 && BuildingTypes[bldType].kind != 0) {
+    if (bldType < 0xf8 && BuildingTypes[bldType].kind != BKIND_NATURAL) {
       return 1;
     }
   }
@@ -555,7 +554,7 @@ void ovc25_attackingNotice(unsigned char leader)
   if (PlayerCount > rating && !(GLeaderSheets[leader]->flags5d & SHEET_WARNED) &&
       randBelow(100) < PlayerCount - rating) {
     GLeaderSheets[leader]->attackCooldown = 25;
-    play_sfx(SFX_ALARM, 0);
+    play_sfx(MUS_ATTACK1, 0);
     uiNotify(stsprintf(msg, "%s is attacking.",
                        ovc15_copyTextCapitalized(GLeaderSheets[leader]->nameText)),
              GSavedBlitSeg);
@@ -608,7 +607,7 @@ void ovc25_intelAttackingNotice(unsigned char leader)
   } else {
     return;
   }
-  play_sfx(SFX_ALARM, 0);
+  play_sfx(MUS_ATTACK1, 0);
   GLeaderSheets[leader]->attackCooldown = 25;
   uiNotify(stsprintf(msg, "Intelligence reports %s attacking.",
                      ovc15_copyTextCapitalized(GLeaderSheets[leader]->nameText)),

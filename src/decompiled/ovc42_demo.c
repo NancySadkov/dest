@@ -146,8 +146,8 @@ void ovc42_endDemo(char how, unsigned char far *palette)
   SaveAuto = 0;
   AgntFlag1 = 0;
   freeGameResources();
-  CurMusicType = 0xff;
-  CurSfxType3 = 0xff;
+  CurMusicType = AUDIO_NONE;
+  CurSfxType3 = AUDIO_NONE;
   stop_audio();
   if (how != DEMO_FINISHED) {
     ovc40_loadSeasonPalette(1);
@@ -408,7 +408,7 @@ unsigned char run_demo(void)
   vgaSetPalette8bit(palette);
   driver_fillRect(0, 0, 319, 199, 0, VGA_SEG);
   fmFree();
-  play_sfx(0x89, 0);
+  play_sfx(SFX_THUNSHRT, 0);
   CANCEL_ON_ESCAPE(ovc43_playArchiveFli(RES(l9Cut4Ofs), palette, 2), DEMO_QUIET, palette);
   CANCEL_ON_ESCAPE(ovc42_waitKeyOrClick(72), DEMO_QUIET, palette);
   ovc40_fadePaletteToBlack(palette);
@@ -420,7 +420,7 @@ unsigned char run_demo(void)
   CANCEL_ON_ESCAPE(ovc42_waitKeyOrClick(72), DEMO_QUIET, palette);
   ovc40_fadePaletteToBlack(palette);
   fmFree();
-  play_sfx(0x2e, 3);
+  play_sfx(MUS_THEME2, 3);
   GameRunning = 1;
   init_drawMenuScreen();
   gfx = stshLoadGfx(RES(Lbm_nwpanel1));
@@ -655,8 +655,8 @@ unsigned char run_demo(void)
   CANCEL_ON_ESCAPE(inputUpdate(180), DEMO_QUIET, palette);
   ovc42_endDemo(DEMO_FINISHED, palette);
   GameRunning = 0;
-  CurMusicType = 0xff;
-  CurSfxType3 = 0xff;
+  CurMusicType = AUDIO_NONE;
+  CurSfxType3 = AUDIO_NONE;
   return 0;
 }
 

@@ -57,53 +57,53 @@ void audio_scheduleAmbient(void)
   if (GameRunning) {
     if (!audio_isPlaying()) {
       GameRunning = 0;
-      play_sfx(46, PLAY_NOW);
+      play_sfx(MUS_THEME2, PLAY_NOW);
       GameRunning = 1;
     }
   } else {
-    if (MusRunning && CurMusicType != 0xFF && !audio_isPlaying()) {
+    if (MusRunning && CurMusicType != AUDIO_NONE && !audio_isPlaying()) {
       play_sfx(CurMusicType, PLAY_NOW);
     }
-    if (SfxRunning && CurSfxType3 != 0xFF && !digSoundPlaying()) {
+    if (SfxRunning && CurSfxType3 != AUDIO_NONE && !digSoundPlaying()) {
       sfx = CurSfxType3;
-      if (CurSfxType3 == 0x80) {
-        sfx = randBelow(3) + 0x80;
-      } else if (CurSfxType3 == 0x83) {
-        sfx = randBelow(3) + 0x83;
-      } else if (CurSfxType3 == 0x76) {
+      if (CurSfxType3 == SFX_RIV1) {
+        sfx = randBelow(3) + SFX_RIV1;
+      } else if (CurSfxType3 == SFX_BROOK1) {
+        sfx = randBelow(3) + SFX_BROOK1;
+      } else if (CurSfxType3 == SFX_BIRDSSP) {
         /* this one plays after a random pause of 0 or 128..199 ticks */
         if (attact_tickDelta(SfxTick) < SfxDeadline) {
           return;
         }
-        sfx = randBelow(4) + 0x76;
+        sfx = randBelow(4) + SFX_BIRDSSP;
         if (random(2) == 0) {
           SfxDeadline = 0;
         } else {
           SfxDeadline = (unsigned char)randBelow(0x48) + 0x80;
         }
         SfxTick = BIOS_TICKS;
-      } else if (CurSfxType3 == 0x70) {
-        sfx = randBelow(3) + 0x70;
-      } else if (CurSfxType3 == 0x86) {
-        sfx = randBelow(3) + 0x86;
-      } else if (CurSfxType3 == 0x7A) {
-        sfx = randBelow(3) + 0x7A;
-      } else if (CurSfxType3 == 0x7D) {
-        sfx = randBelow(3) + 0x7D;
-      } else if (CurSfxType3 == 0x6A) {
-        sfx = randBelow(3) + 0x6A;
-      } else if (CurSfxType3 == 0x64) {
-        sfx = randBelow(3) + 0x64;
-      } else if (CurSfxType3 == 0x67) {
-        sfx = randBelow(3) + 0x67;
-      } else if (CurSfxType3 == 0x5E) {
-        sfx = randBelow(3) + 0x5E;
-      } else if (CurSfxType3 == 0x61) {
-        sfx = randBelow(6) + 0x5E;
-      } else if (CurSfxType3 == 0x73) {
-        sfx = randBelow(6) + 0x73;
-      } else if (CurSfxType3 == 0x6F) {
-        sfx = randBelow(3) + 0x6D;
+      } else if (CurSfxType3 == SFX_SAW1OUT) {
+        sfx = randBelow(3) + SFX_SAW1OUT;
+      } else if (CurSfxType3 == SFX_FARM1) {
+        sfx = randBelow(3) + SFX_FARM1;
+      } else if (CurSfxType3 == SFX_HOWL1) {
+        sfx = randBelow(3) + SFX_HOWL1;
+      } else if (CurSfxType3 == SFX_BREEZE1) {
+        sfx = randBelow(3) + SFX_BREEZE1;
+      } else if (CurSfxType3 == SFX_MARK1) {
+        sfx = randBelow(3) + SFX_MARK1;
+      } else if (CurSfxType3 == SFX_TRN1OUT) {
+        sfx = randBelow(3) + SFX_TRN1OUT;
+      } else if (CurSfxType3 == SFX_MINE1OUT) {
+        sfx = randBelow(3) + SFX_MINE1OUT;
+      } else if (CurSfxType3 == SFX_OUTDOOR1) {
+        sfx = randBelow(3) + SFX_OUTDOOR1;
+      } else if (CurSfxType3 == SFX_UNHAPPY1) {
+        sfx = randBelow(6) + SFX_OUTDOOR1;
+      } else if (CurSfxType3 == SFX_CRICK1) {
+        sfx = randBelow(6) + SFX_CRICK1;
+      } else if (CurSfxType3 == SFX_FORG1OUT) {
+        sfx = randBelow(3) + SFX_FORG3OUT;
       }
       play_sfx(sfx, PLAY_BACKGROUND);
     }
@@ -148,7 +148,7 @@ void stop_audio(void)
 {
   if (GameRunning == 0) {
     fmFreeAudio(1);
-    CurSfxType3 = 0xFF;
+    CurSfxType3 = AUDIO_NONE;
   }
 }
 
