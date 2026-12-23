@@ -321,6 +321,17 @@ static void find_root(const char *exe, const char *opt)
     snprintf(port_root, 1024, "%s", opt);
     return;
   }
+  /* the exe's own folder first: dropped into the game's folder, it plays from there */
+  if (SDL_GetBasePath()) {
+    FILE *f;
+    snprintf(buf, sizeof(buf), "%sSTRONG.DAT", SDL_GetBasePath());
+    f = fopen(buf, "rb");
+    if (f) {
+      fclose(f);
+      _fullpath(port_root, SDL_GetBasePath(), 1024);
+      return;
+    }
+  }
   cands[0] = "game";
   cands[1] = "..\\..\\game";
   cands[2] = ".";

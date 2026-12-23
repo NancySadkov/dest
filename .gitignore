@@ -75,3 +75,6 @@ audit/dgroup_old_symbols.csv
 __pycache__/
 scripts/fbov/__pycache__/
 
+
+# drop-in Windows build (python port/build.py --release)
+build/

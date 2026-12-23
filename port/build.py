@@ -3,6 +3,7 @@
     python port/build.py               # compile what is stale, link -> tmp/port/StrongSDL.exe
     python port/build.py --force       # recompile everything
     python port/build.py --only a.c b.c  # compile only these (game or port sources), then link
+    python port/build.py --release     # also build/StrongSDL.exe: windowed, plays from the folder it is in
 
 The game sources are src/*.c, unchanged; the port compiles them as C with
 port/include ahead of the system headers (the Turbo C headers MSVC lacks: dos.h, mem.h, alloc.h,
@@ -130,6 +131,8 @@ def main():
     ap.add_argument('--only', nargs='*')
     ap.add_argument('--jobs', type=int, default=os.cpu_count())
     ap.add_argument('--nolink', action='store_true')
+    ap.add_argument('--release', action='store_true',
+                    help='also link a windowed (no console) build/StrongSDL.exe to drop into the game folder')
     a = ap.parse_args()
     os.makedirs(os.path.join(OUT, 'obj'), exist_ok=True)
     env = msvc_env()
@@ -164,6 +167,16 @@ def main():
     lines = [l for l in r.stdout.splitlines() if l.strip()]
     print("\n".join(lines[:4000]))
     print('link %s -> %s' % ('ok' if r.returncode == 0 else 'FAILED', exe))
+    if r.returncode == 0 and a.release:
+        # the same objects, linked as a Windows program: no console window, no debug info
+        dist = os.path.join(ROOT, 'build')
+        os.makedirs(dist, exist_ok=True)
+        rel = os.path.join(dist, 'StrongSDL.exe')
+        cmd = [tool(env, 'link'), '/nologo', '/SUBSYSTEM:WINDOWS', '/OUT:' + rel, '/OPT:NOREF', '/INCREMENTAL:NO',
+               '/BASE:0x5C000000', '/DYNAMICBASE:NO'] + objs + [os.path.join(SDL, 'lib', 'SDL3-static.lib')] + SYSLIBS
+        r = subprocess.run(cmd, env=env, capture_output=True, text=True)
+        print("\n".join(l for l in r.stdout.splitlines() if l.strip()))
+        print('link %s -> %s' % ('ok' if r.returncode == 0 else 'FAILED', rel))
     sys.exit(r.returncode)
 
 
