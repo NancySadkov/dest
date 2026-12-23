@@ -45,6 +45,12 @@ void port_dos_init(int argc, char **argv);
 void port_dos_args(char *argv0, size_t n);
 const char *port_host_path(const char *dospath, char *out, size_t n);
 extern char port_root[];                /* host directory that is DOS drive C:\ */
+#ifdef __EMSCRIPTEN__
+#define PORT_HOST_SEP   '/'
+#else
+#define PORT_HOST_SEP   '\\'
+#endif
+void port_files_changed(void);          /* port_sdl.c: a file on drive C: was written or removed */
 
 /* ---- port_bios.c: keyboard ring, mouse driver, VGA, text console, clock ---- */
 void port_bios_init(void);

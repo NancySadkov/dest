@@ -17,11 +17,54 @@ library and the original's assembly gave them.
   clock and the drivers change), every routine entry calls `_penter` (the harness hook and the
   point where input arrives, as an interrupt would), structs packed as Turbo C packs them.
 * `--root` is the directory with STRONG.EXE's data files (STRONG.DAT, STRONG.FLI, MIDPAK.AD, ...);
-  without it the first of `game`, `..\..\game` and `.` (from the working directory) that holds
-  STRONG.DAT.
+  without it the exe's own folder if it holds STRONG.DAT, else the first of `game`, `..\..\game`
+  and `.` (from the working directory) that does.
+* `python port/build.py --release` also links `build/StrongSDL.exe`, a windowed build to drop into
+  the game's folder.
 * The DOS build must exist first (`python scripts/build_standalone.py`, then
   `WITH_OVERLAY=1 python scripts/link_standalone.py`): `scripts/port_genimage.py` turns
   REBUILT.EXE's load image into `tmp/port/gen/port_image.asm`, the port's DOS memory.
+
+## Browser build (`port/build_web.py`, for itch.io)
+
+    python port/build_web.py              # -> build/web/index.{html,js,data}, build/StrongholdWeb.zip
+    python port/build_web.py --serve      # ... then serve build/web at http://localhost:8000/
+
+The same sources compiled with Emscripten (the emsdk in `$EMSDK`, else `../emsdk`) to JavaScript
+only (`-sWASM=0`: wasm2js, the asm.js-style output; no `.wasm` file), with Emscripten's SDL3.  The
+zip has `index.html` at its top: upload it to itch.io as an HTML game, viewport 960x720 (4:3; the
+page scales the picture to the frame and offers fullscreen through itch's own button).  The
+game's files (STRONG.DAT, STRONG.FLI from `game/`, `--game DIR`) are packed into `index.data`; the
+game plays from an IndexedDB volume (`port/web/pre.js`), so the configuration, saves and high
+scores stay in the player's browser across visits.  The first click on the page gives it the
+keyboard and sound.
+
+What differs from the Windows build:
+
+* One thread.  The game runs on the page's own thread under ASYNCIFY and gives the page a turn
+  (`emscripten_sleep`) at most a frame apart at its poll points: the waits for a key, the mouse, a
+  sound, the retrace (`port_sdl.c` `web_poll`, `port_wait_retrace`).  The BIOS clock and the input
+  are updated there instead of by the window thread.  A few waits spin on the clock word with no
+  call in the loop (`palette.c`'s fades); in this build `port_pre.h` turns the game's far pointer
+  to the clock, `BDA_DailyTimeCounter`, into a call (`port_bda_ticks_ref`) that is a poll point
+  too.  The game sources stay unchanged.
+* Every load and store is byte-aligned (`-sBINARYEN_EXTRA_PASSES=--dealign`).  wasm2js believes
+  the alignment the compiler assumed and reads a `uint32_t` global as `HEAP32[addr >> 2]`; the
+  game's globals sit at their DOS addresses, many of them odd, so without it they read the wrong
+  bytes (the first symptom: `TextBlitCycle` garbage, the menu waiting forever).
+* The game is compiled `-O2 -fno-strict-aliasing -fwrapv` (`--gameopt` overrides): with one thread
+  every change behind the game's back happens inside a call, so the optimiser cannot hoist it.
+* `port/web/port_web.c` stands in for `port_harness.c` (the harness drives the Windows build);
+  `port/web/include` gives the platform layer MSVC's `io.h`/`direct.h` names as POSIX calls; the
+  memory image is LLVM wasm assembly (`port_genimage.py --wasm` -> `tmp/web/gen/port_image.s`).
+* The game's `exit()` (Quit, ESC at the set-up prompt) goes to `port_exit`, which silences the
+  sound, writes the drive back and reloads the page, back to the start.
+* `--debug` keeps function names; `Module.portTrace = 1` in the console then records the call
+  stack of the last page turn in `Module.portLastStack` (where the game is waiting).
+
+Input, both builds: each mouse press and release goes to the driver on its own, and a change of
+the buttons ends the batch drained at a poll point, so the game sees a click shorter than a frame
+(the menus test the button state and want it released, then pressed).
 
 ## How it is put together
 

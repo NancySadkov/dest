@@ -635,7 +635,7 @@ const char *port_host_path(const char *dospath, char *out, size_t n)
   }
   len = (size_t)snprintf(out, n, "%s", port_root);
   for (i = 0; i < np && len < n; i++) {
-    len += (size_t)snprintf(out + len, n - len, "\\%s", parts[i]);
+    len += (size_t)snprintf(out + len, n - len, "%c%s", PORT_HOST_SEP, parts[i]);
   }
   return out;
 }
@@ -648,6 +648,7 @@ const char *port_host_path(const char *dospath, char *out, size_t n)
 #define DOS_HANDLES     20
 #define PORT_O_DENYNONE 0x1000000       /* port_pre.h's O_DENYNONE: DOS sharing mode 40h */
 static int host_fd[DOS_HANDLES];
+static char host_written[DOS_HANDLES];          /* the drive changed through it: see port_close */
 
 static void handles_init(void)
 {
@@ -668,6 +669,7 @@ static int handle_new(int fd)
     if (JFT(h) == 0xFF) {
       JFT(h) = (uint8_t)(h);
       host_fd[h] = fd;
+      host_written[h] = 0;
       return h;
     }
   }
@@ -718,24 +720,30 @@ int port_creat(const char *path, int attrib)
 int port_unlink(const char *path)
 {
   char host[1200];
+  int r;
 
   port_harness_io("delete", 0, 0, 0, path);
   if (!port_host_path(path, host, sizeof(host))) {
     errno = ENOENT;
     return -1;
   }
-  return _unlink(host);
+  r = _unlink(host);
+  port_files_changed();
+  return r;
 }
 
 int port_mkdir(const char *path)
 {
   char host[1200];
+  int r;
 
   if (!port_host_path(path, host, sizeof(host))) {
     errno = ENOENT;
     return -1;
   }
-  return _mkdir(host);
+  r = _mkdir(host);
+  port_files_changed();
+  return r;
 }
 
 int port_chdir(const char *path)
@@ -845,12 +853,13 @@ int port_write(int h, const void *buf, unsigned n)
   if (fd < 0) {
     return -1;
   }
+  host_written[h] = 1;
   return _write(fd, buf, (uint16_t)n);
 }
 
 int port_close(int h)
 {
-  int fd = handle_fd(h);
+  int fd = handle_fd(h), r;
 
   port_harness_io("close", 0, h, 0, NULL);
   if (fd < 0) {
@@ -858,7 +867,11 @@ int port_close(int h)
   }
   host_fd[h] = -1;
   JFT(h) = 0xFF;
-  return _close(fd);
+  r = _close(fd);
+  if (host_written[h]) {
+    port_files_changed();
+  }
+  return r;
 }
 
 long port_lseek(int h, long ofs, int whence)

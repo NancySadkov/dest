@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stronghold</title>
+<style>
+  html, body {
+    margin: 0;
+    width: 100%;
+    height: 100%;
+    background: #000;
+    overflow: hidden;
+  }
+  body {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  /* 4:3, as large as the page (the itch.io frame) allows */
+  #canvas {
+    display: block;
+    width: min(100vw, calc(100vh * 4 / 3));
+    height: min(100vh, calc(100vw * 3 / 4));
+    image-rendering: pixelated;
+    background: #000;
+    outline: none;
+    cursor: none;
+  }
+  #overlay {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #c8c8c8;
+    font: 20px/1.4 sans-serif;
+    text-align: center;
+    background: rgba(0, 0, 0, 0.75);
+    cursor: pointer;
+    user-select: none;
+  }
+</style>
+</head>
+<body>
+<canvas id="canvas" width="960" height="720" tabindex="0"></canvas>
+<div id="overlay">Loading&hellip;</div>
+<script>
+  /* The game draws its own pointer and uses the right button: no context menu.  The first click
+     gives the page the keyboard and lets it play sound (browsers want a gesture for both). */
+  var overlay = document.getElementById('overlay');
+  var canvas = document.getElementById('canvas');
+  window.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+  overlay.addEventListener('click', function () {
+    if (!overlay.dataset.ready)
+      return;
+    overlay.style.display = 'none';
+    canvas.focus();
+  });
+  canvas.addEventListener('mousedown', function () { canvas.focus(); });
+  var Module = {
+    canvas: canvas,
+    setStatus: function (text) {
+      if (!overlay.dataset.ready)
+        overlay.textContent = text || 'Loading…';
+    },
+    onRuntimeInitialized: function () {
+      overlay.dataset.ready = '1';
+      overlay.textContent = 'Click to play';
+    },
+    print: function (t) { console.log(t); },
+    printErr: function (t) { console.error(t); }
+  };
+</script>
+{{{ SCRIPT }}}
+</body>
+</html>

@@ -89,4 +89,16 @@ char *port_fstrstr(const char *s, const char *sub);
 #define _fstrstr port_fstrstr
 int _OvrInitExt(unsigned long extStart, unsigned long extLength);
 int _OvrInitEms(unsigned emsHandle, unsigned emsFirst, unsigned emsPages);
+
+/* The browser build runs the game on the page's only thread, and the BIOS clock moves only when
+   the game gives the page a turn.  Some waits spin on the clock word with no call in the loop
+   (palette.c's fades: while (BIOS_TICKS == tick) {}), so every read of it goes through the far
+   pointer the game keeps to it, BDA_DailyTimeCounter, and here that pointer is fetched by a call
+   (port/src/port_sdl.c) that lets the page run when its time is due. */
+#ifdef __EMSCRIPTEN__
+#define BDA_DailyTimeCounter (*port_bda_ticks_ref())
+/* and leaving the game (Quit, ESC at the set-up prompt) starts the page again */
+void port_exit(int code);
+#define exit port_exit
+#endif
 #endif

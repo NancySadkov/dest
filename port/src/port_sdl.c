@@ -8,13 +8,21 @@
    entry, see port_harness.c), where an interrupt could have come in on the DOS machine.
 
    Under the state harness (--scenario) there is no window and no thread: the game runs on the main
-   thread and the scenario supplies the keys, the mouse and the clock. */
+   thread and the scenario supplies the keys, the mouse and the clock.
+
+   In the browser (port/build_web.py, Emscripten) there is one thread, the page's: the game runs on
+   it, and at its poll points (the waits for a key, the mouse, a sound, the retrace, and every read
+   of the BIOS clock) it does the hardware's work itself and, every frame, gives the page a turn
+   (ASYNCIFY's emscripten_sleep) to show the picture, deliver input and play sound. */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <direct.h>
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_main.h>
+#ifdef __EMSCRIPTEN__
+#include <emscripten.h>
+#endif
 #include "port.h"
 #include "port_vgadata.h"
 
@@ -49,6 +57,7 @@ void port_quit(int code)
 
 typedef struct { int kind, a, b, c; } inev_t;   /* kind 1 key word, 2 mouse x y buttons */
 static SDL_Mutex *in_lock;
+static int input_on;                            /* a window delivers input */
 static inev_t in_q[256];
 static int in_head, in_tail;
 volatile int port_input_pending;
@@ -67,21 +76,29 @@ static void in_push(int kind, int a, int b, int c)
   SDL_UnlockMutex(in_lock);
 }
 
-/* on the game thread: what came in since the last poll */
+/* on the game thread: what came in since the last poll.  A change of the mouse buttons ends the
+   batch (the rest waits for the next poll), so the game, which polls the buttons' state, sees a
+   press even when the release came in right after it. */
 void port_input_drain(void)
 {
-  if (!in_lock) {
+  if (!input_on) {
     return;
   }
   SDL_LockMutex(in_lock);
   port_input_pending = 0;
   while (in_head != in_tail) {
     inev_t e = in_q[in_head];
+    int x, y, buttons;
     in_head = (in_head + 1) & 255;
     if (e.kind == 1) {
       port_kb_push((uint16_t)e.a);
     } else if (e.kind == 2) {
+      port_mouse_get(&x, &y, &buttons);
       port_mouse_set(e.a, e.b, e.c);
+      if (e.c != buttons) {
+        port_input_pending = in_head != in_tail;
+        break;
+      }
     } else if (e.kind == 3) {
       MEM8(BDA_KBFLAGS) = (uint8_t)e.a;
     }
@@ -271,6 +288,131 @@ void port_present(int force)
   SDL_RenderPresent(renderer);
 }
 
+/* ---- the hardware's work: the window's input, the BIOS clock -------------------------------- */
+
+/* the mouse at window position (wx, wy) with these buttons, in the driver's terms */
+static void mouse_push(float wx, float wy, int btn)
+{
+  float lx, ly;
+  int x, y;
+  SDL_RenderCoordinatesFromWindow(renderer, wx, wy, &lx, &ly);
+  x = (int)lx;                                  /* 640 wide: the driver's 0..639 */
+  y = (int)(ly * 200.0f / 480.0f);
+  in_push(2, x < 0 ? 0 : x > 639 ? 639 : x, y < 0 ? 0 : y > 199 ? 199 : y, btn);
+}
+
+/* the window's events into the input queue; every press and release goes in on its own, so a
+   click shorter than a frame still reaches the game */
+static void host_events(void)
+{
+  static int held;                              /* driver buttons: 1 left, 2 right, 4 middle */
+  SDL_Event e;
+  int moved = 0;
+  float mx = 0, my = 0;
+
+  while (SDL_PollEvent(&e)) {
+    switch (e.type) {
+    case SDL_EVENT_QUIT:
+      quitting = 1;
+      break;
+    case SDL_EVENT_KEY_DOWN:
+      shift_flags(e.key.mod);
+      key_down(&e.key);
+      break;
+    case SDL_EVENT_KEY_UP:
+      shift_flags(e.key.mod);
+      break;
+    case SDL_EVENT_MOUSE_MOTION:
+      moved = 1;
+      mx = e.motion.x;
+      my = e.motion.y;
+      break;
+    case SDL_EVENT_MOUSE_BUTTON_DOWN:
+    case SDL_EVENT_MOUSE_BUTTON_UP: {
+      int bit = e.button.button == SDL_BUTTON_LEFT ? 1 : e.button.button == SDL_BUTTON_RIGHT ? 2 :
+                e.button.button == SDL_BUTTON_MIDDLE ? 4 : 0;
+      held = e.button.down ? (held | bit) : (held & ~bit);
+      mouse_push(e.button.x, e.button.y, held);
+      moved = 0;
+      break;
+    }
+    default:
+      break;
+    }
+  }
+  if (moved) {
+    mouse_push(mx, my, held);
+  }
+}
+
+/* IRQ 0: the BIOS clock catches up with the time since start-up */
+static void host_clock(void)
+{
+  static uint64_t ticks_done;
+  uint64_t due = (uint64_t)((double)(SDL_GetTicks() - t0_ms) * TICK_HZ / 1000.0);
+  if (due > ticks_done) {
+    port_tick_advance((uint32_t)(due - ticks_done));
+    ticks_done = due;
+  }
+}
+
+#ifdef __EMSCRIPTEN__
+/* the page's turn: at most one frame (16 ms) apart; the hardware's work at every poll point */
+static uint64_t last_turn_ms;
+
+static void web_page_turn(uint32_t sleep_ms)
+{
+  /* port/build_web.py --debug: where the game was when it last gave the page a turn */
+  EM_ASM({ if (Module.portTrace) Module.portLastStack = new Error().stack; });
+  port_present(0);
+  emscripten_sleep(sleep_ms);
+  last_turn_ms = SDL_GetTicks();
+}
+
+static void web_poll(void)
+{
+  host_events();
+  host_clock();
+  port_input_drain();
+  if (SDL_GetTicks() - last_turn_ms >= 16) {
+    web_page_turn(0);
+    host_events();
+    host_clock();
+    port_input_drain();
+  }
+}
+
+/* port_pre.h: every read of the BIOS clock fetches the game's far pointer to it from here */
+extern uint8_t BDA_DailyTimeCounter[];
+
+void *port_bda_ticks_ref(void)
+{
+  web_poll();
+  return BDA_DailyTimeCounter;
+}
+
+/* the game is over (port_pre.h routes its exit() here): port/web/pre.js silences it and, once the
+   drive is written back, reloads the page, back to the start; until then the game waits here */
+void port_exit(int code)
+{
+  (void)code;
+  EM_ASM({ Module.portQuit(); });
+  for (;;) {
+    emscripten_sleep(1000);
+  }
+}
+
+/* saves outlive the page: drive C: is an IndexedDB volume (port/web/pre.js), written back here */
+void port_files_changed(void)
+{
+  EM_ASM({ Module.portSyncDrive(); });
+}
+#else
+void port_files_changed(void)
+{
+}
+#endif
+
 /* ---- poll points --------------------------------------------------------------------------------- */
 
 void port_idle(void)
@@ -279,7 +421,11 @@ void port_idle(void)
     port_harness_poll();
     return;
   }
+#ifdef __EMSCRIPTEN__
+  web_poll();
+#else
   port_input_drain();
+#endif
 }
 
 /* vgaWaitVerticalRetrace: the next 70 Hz retrace */
@@ -292,7 +438,19 @@ void port_wait_retrace(void)
   {
     uint64_t ns = SDL_GetTicksNS(), period = 1000000000ull / 70;
     uint64_t next = (ns / period + 1) * period;
+#ifdef __EMSCRIPTEN__
+    /* the page's turn now, if the frame's time is up or the wait is long enough to give one */
+    uint32_t ms = (uint32_t)((next - ns) / 1000000u);
+    if (ms >= 4 || SDL_GetTicks() - last_turn_ms >= 16) {
+      web_page_turn(ms);
+    }
+    while (SDL_GetTicksNS() < next) {
+    }
+    host_events();
+    host_clock();
+#else
     SDL_DelayPrecise(next - ns);
+#endif
   }
   port_input_drain();
 }
@@ -321,6 +479,13 @@ static void find_root(const char *exe, const char *opt)
     snprintf(port_root, 1024, "%s", opt);
     return;
   }
+#ifdef __EMSCRIPTEN__
+  /* the IndexedDB volume port/web/pre.js mounts, with the game's files */
+  (void)buf; (void)cands; (void)i; (void)exe;
+  EM_ASM({ Module.portInstallGame(); });
+  snprintf(port_root, 1024, "/game");
+  return;
+#endif
   /* the exe's own folder first: dropped into the game's folder, it plays from there */
   if (SDL_GetBasePath()) {
     FILE *f;
@@ -407,13 +572,23 @@ int main(int argc, char **argv)
     return 1;
   }
   SDL_SetRenderLogicalPresentation(renderer, 640, 480, SDL_LOGICAL_PRESENTATION_LETTERBOX);
-  SDL_SetRenderVSync(renderer, 1);
+#ifndef __EMSCRIPTEN__
+  SDL_SetRenderVSync(renderer, 1);                /* (the browser shows what is drawn at its own pace) */
+#endif
   SDL_HideCursor();
   in_lock = SDL_CreateMutex();
+  input_on = 1;
   port_audio_init(sound);
+#ifdef __EMSCRIPTEN__
+  /* no game thread: the game runs here and gives the page its turns (web_poll); leaving it
+     (Quit, ESC at the set-up prompt) reloads the page, back to the start (port/web/pre.js) */
+  last_turn_ms = SDL_GetTicks();
+  main_game((int16_t)game_argc, game_argv);
+  port_exit(0);
+#else
   {
     SDL_Thread *th = SDL_CreateThread(game_thread, "game", NULL);
-    uint64_t ticks_done = 0, next_shot = 0;
+    uint64_t next_shot = 0;
     const char *autoshot = SDL_getenv("PORT_AUTOSHOT");
     int shot_no = 0;
     if (!th) {
@@ -421,47 +596,8 @@ int main(int argc, char **argv)
       return 1;
     }
     while (!quitting) {
-      SDL_Event e;
-      uint64_t due;
-      int buttons_changed = 0;
-      while (SDL_PollEvent(&e)) {
-        switch (e.type) {
-        case SDL_EVENT_QUIT:
-          quitting = 1;
-          break;
-        case SDL_EVENT_KEY_DOWN:
-          shift_flags(e.key.mod);
-          key_down(&e.key);
-          break;
-        case SDL_EVENT_KEY_UP:
-          shift_flags(e.key.mod);
-          break;
-        case SDL_EVENT_MOUSE_MOTION:
-        case SDL_EVENT_MOUSE_BUTTON_DOWN:
-        case SDL_EVENT_MOUSE_BUTTON_UP:
-          buttons_changed = 1;
-          break;
-        default:
-          break;
-        }
-      }
-      if (buttons_changed) {
-        float mx, my, lx, ly;
-        SDL_MouseButtonFlags b = SDL_GetMouseState(&mx, &my);
-        int x, y, btn = 0;
-        SDL_RenderCoordinatesFromWindow(renderer, mx, my, &lx, &ly);
-        x = (int)lx;                            /* 640 wide: the driver's 0..639 */
-        y = (int)(ly * 200.0f / 480.0f);
-        if (b & SDL_BUTTON_LMASK) btn |= 1;
-        if (b & SDL_BUTTON_RMASK) btn |= 2;
-        if (b & SDL_BUTTON_MMASK) btn |= 4;
-        in_push(2, x < 0 ? 0 : x > 639 ? 639 : x, y < 0 ? 0 : y > 199 ? 199 : y, btn);
-      }
-      due = (uint64_t)((double)(SDL_GetTicks() - t0_ms) * TICK_HZ / 1000.0);
-      if (due > ticks_done) {
-        port_tick_advance((uint32_t)(due - ticks_done));
-        ticks_done = due;
-      }
+      host_events();
+      host_clock();
       port_present(0);
       if (autoshot && SDL_GetTicks() >= next_shot) {
         char path[1100];
@@ -473,4 +609,5 @@ int main(int argc, char **argv)
   }
   port_audio_shutdown();
   exit(0);
+#endif
 }
