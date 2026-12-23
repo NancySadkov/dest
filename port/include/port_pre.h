@@ -97,7 +97,7 @@ int _OvrInitEms(unsigned emsHandle, unsigned emsFirst, unsigned emsPages);
    (port/src/port_sdl.c) that lets the page run when its time is due. */
 #ifdef __EMSCRIPTEN__
 #define BDA_DailyTimeCounter (*port_bda_ticks_ref())
-/* and leaving the game (Quit, ESC at the set-up prompt) starts the page again */
+/* and leaving the game (Quit) starts the page again */
 void port_exit(int code);
 #define exit port_exit
 #endif

@@ -20,6 +20,10 @@ import argparse, concurrent.futures, glob, json, os, subprocess, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PORT = os.path.join(ROOT, 'port')
 GAME = os.path.join(ROOT, 'src')
+# the ports' own versions of game routines, compiled as game code (port/game/port_setup.c), and the
+# game's originals renamed out of their way: the state harness still runs the originals
+PGAME = os.path.join(PORT, 'game')
+RENAME = {'config.c': ['init_base=game_init_base']}
 OUT = os.path.join(ROOT, 'tmp', 'port')
 SDL = os.environ.get('SDL3_DIR', os.path.join(ROOT, 'tools', 'sdl3-x86'))
 VCVARS = os.environ.get('VCVARSALL', r'C:\Program Files\Microsoft Visual Studio\2022\Community\VC\Auxiliary\Build\vcvarsall.bat')
@@ -59,13 +63,14 @@ def tool(env, name):
 def sources():
     game = [p for p in sorted(glob.glob(os.path.join(GAME, '*.c')))
             if os.path.basename(p) not in SKIP and not os.path.basename(p).startswith(SKIP_PREFIX)]
+    game += sorted(glob.glob(os.path.join(PGAME, '*.c')))
     port = sorted(glob.glob(os.path.join(PORT, 'src', '*.c')))
     third = sorted(glob.glob(os.path.join(PORT, 'third_party', '*.cpp')))
     return game, port, third
 
 
 def obj_of(src):
-    tag = 'g_' if os.path.dirname(src) == GAME else 'p_'
+    tag = 'g_' if os.path.dirname(src) in (GAME, PGAME) else 'p_'
     return os.path.join(OUT, 'obj', tag + os.path.splitext(os.path.basename(src))[0] + '.obj')
 
 
@@ -78,7 +83,7 @@ def stale(src, obj, deps):
 
 def compile_one(env, src, debug):
     obj = obj_of(src)
-    game = os.path.dirname(src) == GAME
+    game = os.path.dirname(src) in (GAME, PGAME)
     flags = [tool(env, 'cl'), '/nologo', '/c', '/MT', '/Zi', '/FS', '/Fd' + os.path.join(OUT, 'obj', 'vc.pdb'),
              '/W3', '/utf-8', '/Gy']
     # the game unoptimized: it waits on memory the clock and the drivers change behind its back
@@ -94,6 +99,7 @@ def compile_one(env, src, debug):
         flags += ['/TP', '/EHsc']
     else:
         flags += ['/TC']
+    flags += ['/D' + d for d in RENAME.get(os.path.basename(src), [])]
     flags += ['/DPORT=1', '/D_CRT_SECURE_NO_WARNINGS', '/Fo' + obj, src]
     r = subprocess.run(flags, env=env, capture_output=True, text=True)
     out = '\n'.join(l for l in r.stdout.splitlines() if l.strip() and l.strip() != os.path.basename(src))

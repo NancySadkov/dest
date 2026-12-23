@@ -19,6 +19,10 @@ library and the original's assembly gave them.
 * `--root` is the directory with STRONG.EXE's data files (STRONG.DAT, STRONG.FLI, MIDPAK.AD, ...);
   without it the exe's own folder if it holds STRONG.DAT, else the first of `game`, `..\..\game`
   and `.` (from the working directory) that does.
+* No sound set-up: both builds always have DIGPAK effects and AdLib music (emulated), so
+  `port/game/port_setup.c` writes a Sound Blaster GAME.CFG and skips the original's questions and
+  its "ENTER: use previous configuration" prompt.  Under the state harness the original set-up
+  runs, since the scenarios answer its prompts as on DOS.
 * `python port/build.py --release` also links `build/StrongSDL.exe`, a windowed build to drop into
   the game's folder.
 * The DOS build must exist first (`python scripts/build_standalone.py`, then
@@ -57,7 +61,7 @@ What differs from the Windows build:
 * `port/web/port_web.c` stands in for `port_harness.c` (the harness drives the Windows build);
   `port/web/include` gives the platform layer MSVC's `io.h`/`direct.h` names as POSIX calls; the
   memory image is LLVM wasm assembly (`port_genimage.py --wasm` -> `tmp/web/gen/port_image.s`).
-* The game's `exit()` (Quit, ESC at the set-up prompt) goes to `port_exit`, which silences the
+* The game's `exit()` (Quit) goes to `port_exit`, which silences the
   sound, writes the drive back and reloads the page, back to the start.
 * `--debug` keeps function names; `Module.portTrace = 1` in the console then records the call
   stack of the last page turn in `Module.portLastStack` (where the game is waiting).
@@ -78,6 +82,7 @@ the buttons ends the batch drained at a poll point, so the game sees a click sho
 | `port/src/port_audio.c` | DIGPAK (sampled sound mixed from the game's buffers) and MIDPAK (an XMIDI sequencer driving Nuked OPL3 in OPL2 mode with the instruments of MIDPAK.AD's Global Timbre Library) |
 | `port/src/port_sdl.c` | window, input, 18.2 Hz clock, presenting VGA mode 13h / the text screen |
 | `port/src/port_harness.c` | the `_penter` hook and the state-harness monitor (below) |
+| `port/game/port_setup.c` | `init_base` without the sound-card questions (below), compiled as game code; config.c's own is built as `game_init_base` |
 | `scripts/port_genimage.py` | REBUILT.EXE's image as a MASM data file, with every far pointer of the data turned into a host pointer into the arena and the CRT labels the port needs |
 
 The arena (`port_mem`, 1 MiB + 64 KiB) holds the DOS memory layout byte for byte: the rebuild's

@@ -26,6 +26,10 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PORT = os.path.join(ROOT, 'port')
 WEB = os.path.join(PORT, 'web')
 GAME = os.path.join(ROOT, 'src')
+# the ports' own versions of game routines, compiled as game code (port/game/port_setup.c), and the
+# game's originals renamed out of their way: the state harness still runs the originals
+PGAME = os.path.join(PORT, 'game')
+RENAME = {'config.c': ['init_base=game_init_base']}
 OUT = os.path.join(ROOT, 'tmp', 'web')
 DIST = os.path.join(ROOT, 'build', 'web')
 ZIP = os.path.join(ROOT, 'build', 'StrongholdWeb.zip')
@@ -71,6 +75,7 @@ def emcc():
 def sources():
     game = [p for p in sorted(glob.glob(os.path.join(GAME, '*.c')))
             if os.path.basename(p) not in SKIP and not os.path.basename(p).startswith(SKIP_PREFIX)]
+    game += sorted(glob.glob(os.path.join(PGAME, '*.c')))
     port = [p for p in sorted(glob.glob(os.path.join(PORT, 'src', '*.c'))) if os.path.basename(p) not in SKIP_PORT]
     port += sorted(glob.glob(os.path.join(WEB, '*.c')))
     third = sorted(glob.glob(os.path.join(PORT, 'third_party', '*.cpp')))
@@ -78,7 +83,7 @@ def sources():
 
 
 def obj_of(src):
-    tag = 'g_' if os.path.dirname(src) == GAME else 'p_'
+    tag = 'g_' if os.path.dirname(src) in (GAME, PGAME) else 'p_'
     return os.path.join(OUT, 'obj', tag + os.path.splitext(os.path.basename(src))[0] + '.o')
 
 
@@ -91,7 +96,7 @@ def stale(src, obj, deps):
 
 def compile_one(env, src, gameopt='-O2'):
     obj = obj_of(src)
-    game = os.path.dirname(src) == GAME
+    game = os.path.dirname(src) in (GAME, PGAME)
     flags = [emcc(), '-c', '-sUSE_SDL=3', gameopt if game else '-O2', '-fno-strict-aliasing', '-fwrapv',
              '-fno-delete-null-pointer-checks']
     flags += ['-include', os.path.join(WEB, 'include', 'port_web.h')]
@@ -103,6 +108,7 @@ def compile_one(env, src, gameopt='-O2'):
         # unlike the threaded Windows build it may be optimized
         flags += ['-include', os.path.join(PORT, 'include', 'port_pre.h'), '-fpack-struct=1', '-DPORT_GAME=1']
         flags += NOWARN
+    flags += ['-D' + d for d in RENAME.get(os.path.basename(src), [])]
     flags += ['-DPORT=1', '-o', obj, src]
     r = subprocess.run(flags, env=env, capture_output=True, text=True)
     out = '\n'.join(l for l in (r.stdout + r.stderr).splitlines() if l.strip())

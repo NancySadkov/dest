@@ -581,7 +581,7 @@ int main(int argc, char **argv)
   port_audio_init(sound);
 #ifdef __EMSCRIPTEN__
   /* no game thread: the game runs here and gives the page its turns (web_poll); leaving it
-     (Quit, ESC at the set-up prompt) reloads the page, back to the start (port/web/pre.js) */
+     (Quit) reloads the page, back to the start (port/web/pre.js) */
   last_turn_ms = SDL_GetTicks();
   main_game((int16_t)game_argc, game_argv);
   port_exit(0);

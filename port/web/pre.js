@@ -66,7 +66,7 @@
     });
   };
 
-  /* the game is over (Quit, ESC at the set-up prompt; port_exit in port_sdl.c): silence it, and
+  /* the game is over (Quit; port_exit in port_sdl.c): silence it, and
      once the drive is written back, start again */
   Module.portQuit = function () {
     var sdl = Module.SDL3;
