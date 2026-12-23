@@ -24,7 +24,7 @@ PAT = re.compile(r"\(\s*code\s*\*\s*\)(\s*[A-Za-z_]\w*\s*)\+")
 
 total = 0
 files = 0
-for path in sorted(glob.glob("src/decompiled/*.c")):
+for path in sorted(glob.glob("src/*.c")):
     t = io.open(path, encoding="utf-8", errors="ignore").read()
     new, n = PAT.subn(lambda m: "(char *)" + m.group(1) + "+", t)
     if n:

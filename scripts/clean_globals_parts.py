@@ -9,7 +9,7 @@ import glob
 import os
 import sys
 
-out = sys.argv[1] if len(sys.argv) > 1 else "src/decompiled"
+out = sys.argv[1] if len(sys.argv) > 1 else "src"
 removed = 0
 for p in glob.glob(os.path.join(out, "st_globals[0-9]*.c")):
     name = os.path.basename(p)

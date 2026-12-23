@@ -31,7 +31,7 @@ import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SRC = os.path.join(ROOT, "src", "decompiled")
+SRC = os.path.join(ROOT, "src")
 FILES = ["st_globals.c", "st_globals2.c", "st_globals3.c", "st_globals4.c", "st_globals5.c",
          ]
 TARGET_FILES = ["st_globals3.c", "st_globals4.c", "st_globals5.c"]

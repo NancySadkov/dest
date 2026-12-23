@@ -17,7 +17,7 @@ import re
 import sys
 
 apply = "--apply" in sys.argv
-HEADER = "src/decompiled/st_globals.h"
+HEADER = "src/st_globals.h"
 
 # C names the startup owns (C0.ASM: ___BRKLVL, __PSP, __HEAPBASE, __HEAPTOP,
 # __STARTTIME, _ERRNO, _MUSHANDLE ...).
@@ -31,7 +31,7 @@ decl = re.compile(r"^([A-Za-z_][\w ]*?)[\s\*]([A-Za-z_]\w*)\s*((?:\[[^\]]*\])*)\
 
 need = {}          # name -> "type name dims"
 removed = 0
-for path in sorted(glob.glob("src/decompiled/st_globals*.c")):
+for path in sorted(glob.glob("src/st_globals*.c")):
     lines = io.open(path, encoding="utf-8", errors="ignore").read().split("\n")
     keep = []
     n = 0

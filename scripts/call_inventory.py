@@ -119,7 +119,7 @@ for ins in md.disasm(code, OFS):
         sites.append((ins.address, names.get((SEG, tofs), "near:%04x" % tofs),
                       "call %04x" % tofs))
 
-body_text = io.open(os.path.join(ROOT, "src", "decompiled", SRC), encoding="latin-1").read()
+body_text = io.open(os.path.join(ROOT, "src", SRC), encoding="latin-1").read()
 L = body_text.split("\n")
 marks = [(k, int(m.group(1), 16), int(m.group(2), 16))
          for k in range(len(L)) for m in [MARK.match(L[k].strip())] if m]

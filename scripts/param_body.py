@@ -14,7 +14,7 @@ import os
 import re
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SRC = os.path.join(ROOT, "src", "decompiled")
+SRC = os.path.join(ROOT, "src")
 
 
 def read(p):

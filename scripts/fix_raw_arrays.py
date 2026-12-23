@@ -50,10 +50,10 @@ def find_base(const, stride):
 apply = "--apply" in sys.argv
 total = fixed = skipped = 0
 samples = []
-for name in sorted(os.listdir("src/decompiled")):
+for name in sorted(os.listdir("src")):
     if not name.endswith(".c"):
         continue
-    path = os.path.join("src/decompiled", name)
+    path = os.path.join("src", name)
     text = io.open(path, encoding="utf-8", errors="ignore").read()
     out, pos = [], 0
     for m in PAT.finditer(text):

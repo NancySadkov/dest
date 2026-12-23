@@ -10,7 +10,7 @@ import os
 import re
 import sys
 
-TREE = sys.argv[1] if len(sys.argv) > 1 else "src/decompiled"
+TREE = sys.argv[1] if len(sys.argv) > 1 else "src"
 
 CHECKS = [
     # AGENTS.md lists this first: a name carrying `_uses` was a guess at what a callee

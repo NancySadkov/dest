@@ -7,7 +7,7 @@ such a sweep keeps the old text - which is why 20 overrides still contain
 `stack0x...` addresses that the tree no longer has.
 
 For each overrides/<mod>__<fn>.c this copies the function body out of
-src/decompiled/<mod>.c, keeping the override's leading /* ... */ comment.
+src/<mod>.c, keeping the override's leading /* ... */ comment.
 
 usage: python scripts/refresh_overrides.py [--apply]
 """
@@ -26,7 +26,7 @@ for ovr in sorted(glob.glob("overrides/*.c")):
     if "__" not in base:
         continue
     mod, fn = base.split("__", 1)
-    src = os.path.join("src/decompiled", mod + ".c")
+    src = os.path.join("src", mod + ".c")
     if not os.path.isfile(src):
         continue
     text = io.open(src, encoding="latin-1", errors="ignore").read()

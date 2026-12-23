@@ -106,9 +106,9 @@ samples = []
 unres = []
 
 files = []
-for name in sorted(os.listdir("src/decompiled")):
+for name in sorted(os.listdir("src")):
     if name.endswith(".c"):
-        files.append(os.path.join("src/decompiled", name))
+        files.append(os.path.join("src", name))
 hard = "overrides"   # hand-corrected bodies, outside the generated tree
 if os.path.isdir(hard):
     for name in sorted(os.listdir(hard)):

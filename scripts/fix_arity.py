@@ -17,8 +17,8 @@ import sys
 mod = sys.argv[1]
 srcname = sys.argv[2]
 dry = "dry" in sys.argv[3:]
-SRC = "src/decompiled/" + srcname
-HDR = "src/decompiled/st_functions.h"
+SRC = "src/" + srcname
+HDR = "src/st_functions.h"
 
 log_path = "tmp/buildsrc/%s.log" % mod
 if not os.path.isfile(log_path):

@@ -17,7 +17,7 @@ import re
 import sys
 
 LO, HI = 0x2A87, 0x4228
-P = "src/decompiled/st_globals5.c"
+P = "src/st_globals5.c"
 apply = "--apply" in sys.argv
 
 rows = []
@@ -87,7 +87,7 @@ src = src.replace(anchor, block, 1)
 io.open(P, "w", encoding="latin-1", newline="\n").write(src)
 print("st_globals5.c: %d declarations inserted" % len(entries))
 
-H = "src/decompiled/st_globals.h"
+H = "src/st_globals.h"
 h = io.open(H, encoding="latin-1").read()
 decls = "".join("extern char %s[];\n" % re.match(r"char (\w+)\[", e[1]).group(1)
                 for e in entries)

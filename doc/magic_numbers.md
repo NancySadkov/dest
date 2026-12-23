@@ -1,13 +1,13 @@
 # Named constants (magic numbers)
 
-`src/decompiled/st_consts.h` holds the named values of the game's domain that several modules
+`src/st_consts.h` holds the named values of the game's domain that several modules
 share. A value that only one module uses stays as a `#define` in that module. Each name is
 checked against the game's own tables or code. Where the research agents disagreed, the table
 was trusted over the guess.
 
 ## How the names were found
 
-1. Inventory. Every integer literal above 1 in `src/decompiled/*.c` (comments stripped) was
+1. Inventory. Every integer literal above 1 in `src/*.c` (comments stripped) was
    collected: 4,965 candidate lines.
 2. Research. Ten Haiku agents read the candidates in context and proposed a domain, name,
    confidence and evidence for each, one group of modules per agent: 5,495 rows, 1,890

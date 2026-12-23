@@ -24,7 +24,7 @@ DECL = re.compile(r"^(\s*)undefined4\s+([A-Za-z_]\w*)\s*;\s*$")
 CAST = re.compile(r"\b([A-Za-z_]\w*)\s*=\s*\(\s*([A-Za-z_]\w*)(?:\s+far)?\s*\*\s*\)")
 
 apply = "--apply" in sys.argv
-files = sorted(glob.glob("src/decompiled/*.c")) + sorted(glob.glob("overrides/*.c"))
+files = sorted(glob.glob("src/*.c")) + sorted(glob.glob("overrides/*.c"))
 changed = 0
 files_changed = 0
 

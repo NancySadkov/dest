@@ -21,7 +21,7 @@ import sys
 mod = sys.argv[1]
 srcname = sys.argv[2]
 dry = "dry" in sys.argv[3:]
-SRC = "src/decompiled/" + srcname
+SRC = "src/" + srcname
 
 log_path = "tmp/buildsrc/%s.log" % mod
 if not os.path.isfile(log_path):

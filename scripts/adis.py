@@ -66,7 +66,7 @@ def segsym(seg, off):
 
 # overlay stub -> target names (from ovr_stubs.c comments)
 stub = {}
-for line in io.open(os.path.join(ROOT, "src", "decompiled", "ovr_stubs.c"), encoding="latin-1"):
+for line in io.open(os.path.join(ROOT, "src", "ovr_stubs.c"), encoding="latin-1"):
     m = re.match(r"/\* ([0-9a-f]{4}):([0-9a-f]{4}) -> (\w+) \*/", line)
     if m:
         stub[(int(m.group(1), 16), int(m.group(2), 16))] = m.group(3)

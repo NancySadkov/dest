@@ -147,7 +147,7 @@ for name, (seg, ofs) in ours.items():
 # entries even though the data is present and byte-identical.
 import os as _os
 ALIAS_DIR = _os.path.join(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))),
-                          "src", "decompiled")
+                          "src")
 for _fn in sorted(_os.listdir(ALIAS_DIR)):
     if not _fn.endswith((".h", ".c")):
         continue

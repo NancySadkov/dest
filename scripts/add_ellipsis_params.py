@@ -19,7 +19,7 @@ import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SRC = os.path.join(ROOT, "src", "decompiled")
+SRC = os.path.join(ROOT, "src")
 TSV = os.path.join(ROOT, "scripts", "model", "param_infer.tsv")
 
 dry = "--dry" in sys.argv

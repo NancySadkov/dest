@@ -214,12 +214,12 @@ _C_RET_PTR = {}                 # routine: whether it returns a pointer
 
 def c_params(name):
     """The kinds of the C parameters of game routine `name`, from its definition in
-    src/decompiled: "ptr" (a far pointer), "long" (32 bits) or "word"."""
+    src: "ptr" (a far pointer), "long" (32 bits) or "word"."""
     if not _C_PARAMS:
-        for f in os.listdir(os.path.join(ROOT, "src", "decompiled")):
+        for f in os.listdir(os.path.join(ROOT, "src")):
             if not f.endswith(".c"):
                 continue
-            src = io.open(os.path.join(ROOT, "src", "decompiled", f), encoding="latin-1").read()
+            src = io.open(os.path.join(ROOT, "src", f), encoding="latin-1").read()
             for m in re.finditer(r"^([A-Za-z_][\w \t*]*?)\b(\w+)\(([^;{}()]*)\)\s*\{", src, re.M):
                 _C_RET_PTR.setdefault(m.group(2), "*" in m.group(1))
                 ps = []

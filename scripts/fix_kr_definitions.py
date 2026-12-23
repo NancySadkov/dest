@@ -31,7 +31,7 @@ SIG = re.compile(r"^(?P<ret>[A-Za-z_][\w \*]*?(?:__cdecl16far)?)\s*(?P<name>" +
                  name_alt + r")\s*\((?P<args>[^;{)]*)\)\s*$", re.M)
 
 converted = 0
-for path in sorted(glob.glob("src/decompiled/*.c")):
+for path in sorted(glob.glob("src/*.c")):
     lines = io.open(path, encoding="utf-8", errors="ignore").read().split("\n")
     out = []
     i = 0

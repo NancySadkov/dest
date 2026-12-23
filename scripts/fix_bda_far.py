@@ -21,7 +21,7 @@ import os
 import re
 import sys
 
-GLOBALS = ["src/decompiled/st_globals.c", "src/decompiled/st_globals2.c"]
+GLOBALS = ["src/st_globals.c", "src/st_globals2.c"]
 
 far = set()
 for g in GLOBALS:
@@ -41,7 +41,7 @@ P_OFFSET = re.compile(r"\*\(\s*" + TYPES + r"\s*\*\s*\)\s*\(\s*" + NAME + r"\.of
 P_DIRECT = re.compile(r"\*\(\s*" + TYPES + r"\s*\*\s*\)\s*" + NAME + r"(\.ofs)?\b")
 
 apply = "--apply" in sys.argv
-files = sorted(glob.glob("src/decompiled/*.c")) + sorted(glob.glob("overrides/*.c"))
+files = sorted(glob.glob("src/*.c")) + sorted(glob.glob("overrides/*.c"))
 counts = {"direct": 0, "offset": 0}
 samples = []
 

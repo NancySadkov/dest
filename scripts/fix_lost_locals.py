@@ -28,7 +28,7 @@ DECL = re.compile(r"^\s*extern\s+([A-Za-z_]\w*)\s+([A-Za-z_]\w*)\s*;\s*"
 
 converted = 0
 skipped = []
-for path in sorted(glob.glob("src/decompiled/*.c")):
+for path in sorted(glob.glob("src/*.c")):
     lines = io.open(path, encoding="utf-8", errors="ignore").read().split("\n")
     targets = {}
     for i, line in enumerate(lines):

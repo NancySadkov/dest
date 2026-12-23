@@ -16,8 +16,8 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TSV = os.path.join(HERE, "model", "far_data.tsv")
-HEADER = "src/decompiled/st_globals.h"
-BODIES = tuple(sorted(__import__("glob").glob("src/decompiled/st_globals*.c")))
+HEADER = "src/st_globals.h"
+BODIES = tuple(sorted(__import__("glob").glob("src/st_globals*.c")))
 
 apply = "--apply" in sys.argv
 

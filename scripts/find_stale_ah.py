@@ -20,7 +20,7 @@ import io
 import os
 import re
 
-TREE = 'src/decompiled'
+TREE = 'src'
 FUNC = re.compile(r'^[A-Za-z_][\w \*]*\b(\w+)\s*\([^;]*\)\s*$')
 
 PATTERNS = [

@@ -452,7 +452,7 @@ FLASH_PALETTE = (0xEB, 0xEE, 0xEF)
 CONTROL_CATS = ("game", "ui", "video", "audio", "music", "io")          # divergence here = failure
 INFO_CATS = ("timing", "runtime", "const", "driver")                          # reported, not a failure
 
-# The original's hand-written helpers keep state in code segment 1000 (src/decompiled/gameasm.asm);
+# The original's hand-written helpers keep state in code segment 1000 (src/gameasm.asm);
 # each item is located in the other executable relative to the public routine that follows it.
 CODE_STATE = [  # name, original 1000:offset, size, anchor routine, category
     ("gameasm_audio_init_vec", 0x0264, 4, "audio_init", "audio"),
@@ -698,7 +698,7 @@ class Layout:
         self.stub(name)
         if self._stubpara is None:
             self._stubpara = {}
-            p = os.path.join(ROOT, "src", "decompiled", "ovr_stubs.c")
+            p = os.path.join(ROOT, "src", "ovr_stubs.c")
             for m in re.finditer(r"/\* ([0-9a-f]{4}):([0-9a-f]{4}) -> (\w+) \*/",
                                  io.open(p, encoding="latin-1").read()):
                 self._stubpara.setdefault(m.group(3).upper(), int(m.group(1), 16) - 0x1000)
@@ -707,11 +707,11 @@ class Layout:
     def ovl(self, name):
         """(module, offset in the module's code segment) of an overlaid function: the module is
         the Ghidra segment of its code (original, from the address comment before each function
-        in src/decompiled) or its stub segment (rebuild, from the map).  None for resident code."""
+        in src) or its stub segment (rebuild, from the map).  None for resident code."""
         if self.kind == "orig":
             if self._ovl is None:
                 self._ovl = {}
-                for p in sorted(glob.glob(os.path.join(ROOT, "src", "decompiled", "*.c"))):
+                for p in sorted(glob.glob(os.path.join(ROOT, "src", "*.c"))):
                     for m in re.finditer(r"/\* ([0-9a-f]{4}):([0-9a-f]{4}) \*/\s*\n((?:\s*/\*.*?\*/\s*\n)*)"
                                          r"\s*[^\n;{]*?\b(\w+)\s*\(",
                                          io.open(p, encoding="latin-1").read(), re.S):
@@ -732,7 +732,7 @@ class Layout:
         if self.kind == "orig":
             if self._stubs is None:
                 self._stubs = {}
-                p = os.path.join(ROOT, "src", "decompiled", "ovr_stubs.c")
+                p = os.path.join(ROOT, "src", "ovr_stubs.c")
                 for m in re.finditer(r"/\* ([0-9a-f]{4}):([0-9a-f]{4}) -> (\w+) \*/",
                                      io.open(p, encoding="latin-1").read()):
                     self._stubs.setdefault(m.group(3).upper(),

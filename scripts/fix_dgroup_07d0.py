@@ -15,7 +15,7 @@ The export had MusDrvSeg as a lone word and mouseSaveRect4 as a single
 """
 import io
 
-P = "src/decompiled/st_globals4.c"
+P = "src/st_globals4.c"
 t = io.open(P, encoding="latin-1").read()
 
 old = "uint16_t MusDrvSeg = 0x0000;\n"
@@ -37,7 +37,7 @@ t = t.replace(old2, new2, 1)
 io.open(P, "w", encoding="latin-1", newline="\n").write(t)
 print("st_globals4.c: musDrvExtra[4] + mouseSaveRect4 as brect_t")
 
-H = "src/decompiled/st_globals.h"
+H = "src/st_globals.h"
 h = io.open(H, encoding="latin-1").read()
 if "musDrvExtra" not in h:
     h = h.replace("extern uint16_t MusDrvSeg;",

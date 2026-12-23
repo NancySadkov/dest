@@ -31,7 +31,7 @@ for e in log.splitlines():
         targets[int(m.group(1))] = m.group(3)
 print("target lines:", len(targets))
 
-SRC = "src/decompiled/" + srcname
+SRC = "src/" + srcname
 lines = io.open(SRC, encoding="utf-8", errors="ignore").read().split("\n")
 ASSIGN = re.compile(r"(?<![=!<>+\-*/%&|^])=(?!=)")
 

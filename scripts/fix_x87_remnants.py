@@ -26,7 +26,7 @@ apply = "--apply" in sys.argv
 
 total = 0
 files = 0
-for path in sorted(glob.glob("src/decompiled/*.c")):
+for path in sorted(glob.glob("src/*.c")):
     t = io.open(path, encoding="latin-1").read()
     new = t
     new = new.replace("(long)in_ST0", "0L")

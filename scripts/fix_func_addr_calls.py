@@ -32,7 +32,7 @@ for line in io.open(TSV, encoding="utf-8"):
 
 # which targets does the tree define?
 defined = set()
-for path in glob.glob("src/decompiled/*.c"):
+for path in glob.glob("src/*.c"):
     t = io.open(path, encoding="utf-8", errors="ignore").read()
     for m in re.finditer(r"^[A-Za-z_][\w \*]*?\b([A-Za-z_]\w*)\s*\([^;]*$", t, re.M):
         defined.add(m.group(1))
@@ -48,7 +48,7 @@ for k, v in sorted(missing.items()):
 
 subs = {("func_" + k.lower()): v for k, v in usable.items()}
 total = 0
-for path in sorted(glob.glob("src/decompiled/*.c")) + sorted(glob.glob("overrides/*.c")):
+for path in sorted(glob.glob("src/*.c")) + sorted(glob.glob("overrides/*.c")):
     t = io.open(path, encoding="utf-8", errors="ignore").read()
     orig = t
     for old, new in subs.items():

@@ -9,7 +9,7 @@ import glob
 import io
 import re
 
-hdr = io.open("src/decompiled/st_functions.h", encoding="utf-8",
+hdr = io.open("src/st_functions.h", encoding="utf-8",
               errors="ignore").read()
 # a function the header declares as returning `far_t *`
 near = set()
@@ -20,7 +20,7 @@ for line in hdr.split("\n"):
 print("header says far_t * for", len(near), "functions")
 
 fixed = 0
-for path in sorted(glob.glob("overrides/*.c")) + sorted(glob.glob("src/decompiled/*.c")):
+for path in sorted(glob.glob("overrides/*.c")) + sorted(glob.glob("src/*.c")):
     t = io.open(path, encoding="utf-8", errors="ignore").read()
     lines = t.split("\n")
     out = []

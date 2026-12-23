@@ -20,7 +20,7 @@ import re
 import sys
 
 apply = "--apply" in sys.argv
-HDR = "src/decompiled/st_functions.h"
+HDR = "src/st_functions.h"
 
 declared = set(re.findall(r"\b(ovr_\w+)\s*\(", io.open(HDR, encoding="utf-8",
                                                        errors="ignore").read()))
@@ -29,7 +29,7 @@ print("declared overlay entries:", len(declared))
 # identifiers ending in _<4 hex digits> are the truncated ones
 pat = re.compile(r"\b(ovr_\w+?_[0-9a-f]{4})\b")
 
-files = sorted(glob.glob("src/decompiled/*.c")) + sorted(glob.glob("overrides/*.c"))
+files = sorted(glob.glob("src/*.c")) + sorted(glob.glob("overrides/*.c"))
 resolved, ambiguous = {}, {}
 for path in files:
     t = io.open(path, encoding="utf-8", errors="ignore").read()

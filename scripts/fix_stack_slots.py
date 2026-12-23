@@ -27,7 +27,7 @@ apply = "--apply" in sys.argv
 
 PAT = re.compile(r"\bstack0x([0-9a-fA-F]+)\b")
 
-files = sorted(glob.glob("src/decompiled/*.c"))
+files = sorted(glob.glob("src/*.c"))
 functions = 0
 slots = 0
 files_changed = 0

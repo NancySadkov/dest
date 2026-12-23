@@ -34,7 +34,7 @@ STARTUP_DATA = {
 }
 
 data_dropped = 0
-for path in glob.glob("src/decompiled/st_globals*.c"):
+for path in glob.glob("src/st_globals*.c"):
     lines = io.open(path, encoding="utf-8", errors="ignore").read().split("\n")
     keep = []
     for line in lines:
@@ -50,7 +50,7 @@ for path in glob.glob("src/decompiled/st_globals*.c"):
 print("startup-owned data dropped:", data_dropped)
 
 changed = 0
-for path in glob.glob("src/decompiled/*.c"):
+for path in glob.glob("src/*.c"):
     src = io.open(path, encoding="utf-8", errors="ignore").read()
     lines = src.split("\n")
     out = []

@@ -81,7 +81,7 @@ print("image calls (%d):" % sum(img.values()))
 for k, v in sorted(img.items()):
     print("  %-34s %d" % (k, v))
 
-body = io.open(os.path.join(ROOT, "src", "decompiled", src), encoding="latin-1").read()
+body = io.open(os.path.join(ROOT, "src", src), encoding="latin-1").read()
 s = body.index("/* %04x:%04x */" % (seg, ofs))
 m = re.search(r"/\* [0-9a-f]{4}:[0-9a-f]{4} \*/", body[s + 10:])
 nxt = s + 10 + m.start() if m else len(body)

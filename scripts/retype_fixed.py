@@ -7,7 +7,7 @@ keep their own types; char types and floating point are left alone.  Comments, s
 character constants are not touched.  For Turbo C the new names are typedefs of the old types,
 so the executable is unchanged byte for byte.
 
-    python scripts/retype_fixed.py [files...]     # default: src/decompiled/*.c *.h
+    python scripts/retype_fixed.py [files...]     # default: src/*.c *.h
 """
 import glob, os, re, sys
 
@@ -58,8 +58,8 @@ def convert(text):
 
 
 def main():
-    files = sys.argv[1:] or sorted(glob.glob(os.path.join(ROOT, 'src', 'decompiled', '*.c')) +
-                                   glob.glob(os.path.join(ROOT, 'src', 'decompiled', '*.h')))
+    files = sys.argv[1:] or sorted(glob.glob(os.path.join(ROOT, 'src', '*.c')) +
+                                   glob.glob(os.path.join(ROOT, 'src', '*.h')))
     changed = 0
     for p in files:
         raw = open(p, 'rb').read().decode('latin-1')

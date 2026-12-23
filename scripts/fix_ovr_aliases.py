@@ -21,8 +21,8 @@ import re
 import sys
 
 apply = "--apply" in sys.argv
-FUNC = "src/decompiled/st_functions.h"
-OUT = "src/decompiled/st_ovr.h"
+FUNC = "src/st_functions.h"
+OUT = "src/st_ovr.h"
 
 lines = io.open(FUNC, encoding="utf-8", errors="ignore").read().split("\n")
 

@@ -28,7 +28,7 @@ for row in csv.DictReader(io.open(MAP, encoding="utf-8", errors="replace")):
 # ---- ours --------------------------------------------------------------------
 # name -> (text or None, size)
 ours = {}
-for path in sorted(glob.glob("src/decompiled/st_globals*.c")):
+for path in sorted(glob.glob("src/st_globals*.c")):
     t = io.open(path, encoding="latin-1", errors="ignore").read()
     for m in re.finditer(r'^char ([_0-9A-Za-z]+)\[(\d*)\] = "((?:[^"\\]|\\.)*)";', t, re.M):
         ours[m.group(1)] = (m.group(3), int(m.group(2)) if m.group(2) else len(m.group(3)) + 1)

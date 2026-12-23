@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Compile every staged module of the exported source tree with TC30.
 
-Stages src/decompiled into tmp/buildsrc (8.3 names), writes a batch that
+Stages src into tmp/buildsrc (8.3 names), writes a batch that
 compiles every .c with Turbo C++ 3.0, runs it in DOSBox and summarises the
 result.  This is the "whole tree compiles" gate for the behavioural recovery.
 

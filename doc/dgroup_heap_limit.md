@@ -23,7 +23,7 @@ The decompiled code contains a systematic defect that produces exactly this kind
 large model (`-ml`) plain `T *` is a **far** pointer, so an integer-to-pointer cast
 
 ```c
-*(uint16_t *)((int)expr) = value;      /* 266 such sites in src/decompiled */
+*(uint16_t *)((int)expr) = value;      /* 266 such sites in src */
 ```
 
 is compiled as a far dereference whose segment is the *sign extension* of the integer:

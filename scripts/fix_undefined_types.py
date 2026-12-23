@@ -15,7 +15,7 @@ import io
 import sys
 
 apply = "--apply" in sys.argv
-files = sorted(glob.glob("src/decompiled/*.c")) + sorted(glob.glob("src/decompiled/*.h"))
+files = sorted(glob.glob("src/*.c")) + sorted(glob.glob("src/*.h"))
 files += sorted(glob.glob("overrides/*.c"))
 files = [f for f in files if not f.endswith(("st_types.h", "st_compat.h"))]
 

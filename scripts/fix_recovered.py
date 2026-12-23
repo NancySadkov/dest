@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Post-process the Ghidra export in src/decompiled.
+"""Post-process the Ghidra export in src.
 
 Run this once after a fresh ExportRecovered/ExportData export.  It rewrites
 Ghidra decompiler artifacts into constructs Turbo C++ 3.0 accepts.  It is not
@@ -10,7 +10,7 @@ import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-OUT = os.path.join(ROOT, "src", "decompiled")
+OUT = os.path.join(ROOT, "src")
 
 NS_RE = re.compile(r"switchD_[0-9a-fA-F]+:[0-9a-fA-F]+::(caseD_[0-9]+)")
 
@@ -480,5 +480,5 @@ _sp.run([sys.executable, os.path.join(_HERE, "fix_undefined_types.py"), "--apply
 # The decompiler sometimes unrolls a loop thousands of times, which trips Turbo C's
 # table limit (o02 draw_textTalkwin9Lbm).
 _sp.run([sys.executable, os.path.join(_HERE, "compress_repeats.py"),
-         os.path.join(ROOT if "ROOT" in dir() else ".", "src", "decompiled"),
+         os.path.join(ROOT if "ROOT" in dir() else ".", "src"),
          "8", "--apply"], check=False)

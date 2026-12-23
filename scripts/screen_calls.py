@@ -82,7 +82,7 @@ def count_calls(body):
 
 
 rows = []
-for path in sorted(glob.glob(os.path.join(ROOT, "src", "decompiled", "*.c"))):
+for path in sorted(glob.glob(os.path.join(ROOT, "src", "*.c"))):
     L = io.open(path, encoding="latin-1").read().split("\n")
     marks = []
     for k in range(len(L)):

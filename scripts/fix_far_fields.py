@@ -18,8 +18,8 @@ import io
 import os
 import sys
 
-TYPES = "src/decompiled/st_types.h"
-TSV = "src/decompiled/st_far_fields.tsv"
+TYPES = "src/st_types.h"
+TSV = "src/st_far_fields.tsv"
 
 if not os.path.isfile(TSV):
     print("no far-field table:", TSV)

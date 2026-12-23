@@ -14,8 +14,8 @@ import io
 import os
 import re
 
-SRC = "src/decompiled/crtl.c"
-OUT = "src/decompiled/rthelp.c"
+SRC = "src/crtl.c"
+OUT = "src/rthelp.c"
 
 # the 29 names the link reports, plus the in-file helpers they call
 NAMES = [

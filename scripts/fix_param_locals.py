@@ -15,7 +15,7 @@ apply = "--apply" in sys.argv
 
 # (file, function, old, new, why)
 JOBS = [
-    ("src/decompiled/agentai.c", "agentai_textLongerParalyzed",
+    ("src/agentai.c", "agentai_textLongerParalyzed",
      "param_00", "agntSeg", "segment half of the agnt far pointer"),
 ]
 

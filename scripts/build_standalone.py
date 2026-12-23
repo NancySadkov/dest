@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compile the recovered tree (src/decompiled) with Turbo C++ 3.0, one module
+"""Compile the recovered tree (src) with Turbo C++ 3.0, one module
 at a time, and report a per-module result.
 
 This is the compile ratchet for AGENTS.md step 3: it never claims more than the

@@ -50,7 +50,7 @@ def decode_c(s):
 
 # our declarations: name -> bytes
 ours = {}
-for path in sorted(glob.glob("src/decompiled/st_globals*.c")):
+for path in sorted(glob.glob("src/st_globals*.c")):
     t = io.open(path, encoding="latin-1").read()
     for m in re.finditer(r'^char ([_0-9A-Za-z]+)\[(\d*)\] = "((?:[^"\\]|\\.)*)";', t, re.M):
         size = int(m.group(2)) if m.group(2) else None
@@ -88,7 +88,7 @@ for row in csv.DictReader(io.open("audit/dgroup_data.csv", encoding="utf-8", err
 
 # names in our tree (for the "declared at all" test)
 declared_names = set(ours)
-for path in sorted(glob.glob("src/decompiled/st_globals*.c")):
+for path in sorted(glob.glob("src/st_globals*.c")):
     t = io.open(path, encoding="latin-1").read()
     declared_names.update(re.findall(r"^(?:char|uint8_t|uint16_t|int16_t|uint32_t|"
                                      r"int|undefined1|undefined2|undefined|bool|byte|"

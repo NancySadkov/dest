@@ -1,4 +1,4 @@
-/* The original's hand-written assembly (src/decompiled/gameasm.asm, drvasm.asm, mouseasm.asm) in
+/* The original's hand-written assembly (src/gameasm.asm, drvasm.asm, mouseasm.asm) in
    C for the SDL3 port.  Each routine follows the instructions of its assembly: the same loop
    counts (16-bit, a count of 0 meaning 65536 where the assembly uses LOOP), the same byte
    arithmetic and the same order of reads and writes.  Routines that take a segment address their

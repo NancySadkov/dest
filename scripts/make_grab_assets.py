@@ -9,8 +9,8 @@ interleaved bit-plane ILBM.  Sounds are minimal Creative Voice files (one 8-bit 
 small XMIDI-looking blob, font sheets
 (*font*.lbm) glyph boxes marked as the font cutter expects, (stored as they are), animations a copy of the shipped STRONG.FLI, and
 the text and sound-driver files short placeholders.  The
-files stored under a literal name (dos_files) are found in all of src/decompiled.  The stash names come from stshNamePool in
-src/decompiled/st_globals5.c; the driver and text names from stcache.c and restgfx.c.
+files stored under a literal name (dos_files) are found in all of src.  The stash names come from stshNamePool in
+src/st_globals5.c; the driver and text names from stcache.c and restgfx.c.
 
 Usage: python scripts/make_grab_assets.py [OUTDIR]      (default tmp/grabassets)
 The `grab_full` scenario copies OUTDIR onto the run's drive (`set assets`).
@@ -26,7 +26,7 @@ W, H = 320, 200
 
 
 def stash_names():
-    s = open(os.path.join(ROOT, "src", "decompiled", "st_globals5.c"), encoding="latin-1").read()
+    s = open(os.path.join(ROOT, "src", "st_globals5.c"), encoding="latin-1").read()
     i = s.index("char stshNamePool[] =")
     j = s.index(";", i)
     pool = "".join(p.replace("\\0", "\0").replace("\\\\", "\\")
@@ -37,7 +37,7 @@ def stash_names():
 
 
 def quoted(path, start, end):
-    s = open(os.path.join(ROOT, "src", "decompiled", path), encoding="latin-1").read()
+    s = open(os.path.join(ROOT, "src", path), encoding="latin-1").read()
     return re.findall(r'"([a-z0-9_]+\.[a-z]+)"', s[s.index(start):s.index(end, s.index(start))])
 
 
@@ -45,9 +45,9 @@ def dos_files():
     """The files stored with a literal name (stshStoreDosFile("NAME", ...)) in any module: the
     sound drivers, an animation and a saved game."""
     names = set()
-    for f in os.listdir(os.path.join(ROOT, "src", "decompiled")):
+    for f in os.listdir(os.path.join(ROOT, "src")):
         if f.endswith(".c"):
-            s = open(os.path.join(ROOT, "src", "decompiled", f), encoding="latin-1").read()
+            s = open(os.path.join(ROOT, "src", f), encoding="latin-1").read()
             names |= set(re.findall(r'stshStoreDosFile\("([^"]+)"', s))
     return sorted(names)
 

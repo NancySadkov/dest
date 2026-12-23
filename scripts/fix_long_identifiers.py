@@ -22,7 +22,7 @@ import sys
 CAND = re.compile(r"\bs_[A-Za-z0-9_]{28,}\b")
 
 apply = "--apply" in sys.argv
-files = sorted(glob.glob("src/decompiled/*.c") + glob.glob("src/decompiled/*.h")
+files = sorted(glob.glob("src/*.c") + glob.glob("src/*.h")
                + glob.glob("overrides/*.c"))
 
 long_names = set()

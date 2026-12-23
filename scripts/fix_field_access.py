@@ -21,7 +21,7 @@ import os
 import re
 import sys
 
-HEADER = "src/decompiled/st_types.h"
+HEADER = "src/st_types.h"
 
 SIZES = {
     "uint8_t": 1, "int8_t": 1, "byte": 1, "char": 1, "sbyte": 1, "uchar": 1,
@@ -100,7 +100,7 @@ pat = re.compile(r"\*\(\s*(u?int\d+_t|undefined\d|byte|char|uint|int|ushort|word
                  r"(0x[0-9a-fA-F]+)\s*\)")
 
 apply = "--apply" in sys.argv
-files = sorted(glob.glob("src/decompiled/*.c"))
+files = sorted(glob.glob("src/*.c"))
 total = done = 0
 samples = []
 skipped = 0

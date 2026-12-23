@@ -20,7 +20,7 @@ import io
 import re
 import sys
 
-HDR = "src/decompiled/st_types.h"
+HDR = "src/st_types.h"
 
 SIZES = {
     "uint8_t": 1, "int8_t": 1, "byte": 1, "char": 1, "sbyte": 1, "uchar": 1,
@@ -83,7 +83,7 @@ for name in structs:
 PAT = re.compile(r"\((\s*[A-Za-z_]\w*\s*) \+ (\s*[A-Za-z_]\w*\s*) \* (0x[0-9a-fA-F]+)\)")
 
 apply = "--apply" in sys.argv
-files = sorted(glob.glob("src/decompiled/*.c")) + sorted(glob.glob("overrides/*.c"))
+files = sorted(glob.glob("src/*.c")) + sorted(glob.glob("overrides/*.c"))
 done = skipped = total = 0
 samples = []
 

@@ -28,7 +28,7 @@ SIZES = {
     "uint32_t": 4, "int32_t": 4, "uint32": 4, "undefined4": 4, "dword": 4,
     "ulong": 4, "long": 4, "float": 4, "double": 8, "longdouble": 8,
 }
-types = io.open("src/decompiled/st_types.h", encoding="utf-8", errors="ignore").read()
+types = io.open("src/st_types.h", encoding="utf-8", errors="ignore").read()
 structs = dict(re.findall(r"struct\s+(\w+)\s*\{(.*?)\n\};", types, re.S))
 
 
@@ -85,7 +85,7 @@ PAT = re.compile(r"\(\(\s*([A-Za-z_]\w*)\s*\*\s*\)\s*([A-Za-z_]\w*)\s*\+\s*"
 
 converted = 0
 skipped = []
-for path in sorted(glob.glob("src/decompiled/*.c")):
+for path in sorted(glob.glob("src/*.c")):
     t = io.open(path, encoding="utf-8", errors="ignore").read()
 
     def repl(m):

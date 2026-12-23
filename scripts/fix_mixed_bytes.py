@@ -16,7 +16,7 @@ import io
 import re
 import sys
 
-SRC = "src/decompiled/st_globals.c"
+SRC = "src/st_globals.c"
 
 
 def parse(text):

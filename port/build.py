@@ -4,7 +4,7 @@
     python port/build.py --force       # recompile everything
     python port/build.py --only a.c b.c  # compile only these (game or port sources), then link
 
-The game sources are src/decompiled/*.c, unchanged; the port compiles them as C with
+The game sources are src/*.c, unchanged; the port compiles them as C with
 port/include ahead of the system headers (the Turbo C headers MSVC lacks: dos.h, mem.h, alloc.h,
 dir.h) and port/include/port_pre.h forced in, and links them with port/src (the platform layer:
 DOS memory, VGA, keyboard, mouse, timer, DIGPAK/MIDPAK, the assembly routines, the harness) and
@@ -18,7 +18,7 @@ import argparse, concurrent.futures, glob, json, os, subprocess, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PORT = os.path.join(ROOT, 'port')
-GAME = os.path.join(ROOT, 'src', 'decompiled')
+GAME = os.path.join(ROOT, 'src')
 OUT = os.path.join(ROOT, 'tmp', 'port')
 SDL = os.environ.get('SDL3_DIR', os.path.join(ROOT, 'tools', 'sdl3-x86'))
 VCVARS = os.environ.get('VCVARSALL', r'C:\Program Files\Microsoft Visual Studio\2022\Community\VC\Auxiliary\Build\vcvarsall.bat')

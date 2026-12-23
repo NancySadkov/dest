@@ -43,9 +43,9 @@ def crt_module_data(path, module):
 
 
 def game_globals():
-    """names defined at file scope in src/decompiled/st_globals*.c"""
+    """names defined at file scope in src/st_globals*.c"""
     names = set()
-    for p in glob.glob(os.path.join(ROOT, 'src', 'decompiled', 'st_globals*.c')):
+    for p in glob.glob(os.path.join(ROOT, 'src', 'st_globals*.c')):
         t = open(p, encoding='latin-1').read()
         t = re.sub(r'/\*.*?\*/', '', t, flags=re.S)
         t = re.sub(r'"(?:\\.|[^"\\])*"', '""', t)
@@ -113,7 +113,7 @@ def main():
             struct.pack_into('<H', img, lin, (struct.unpack_from('<H', img, lin)[0] + LOAD_SEG) & 0xFFFF)
     # far pointers to fixed DOS addresses (BIOS data area, VGA, text screen) carry no relocation:
     # the C declarations say which globals hold one
-    for path in sorted(glob.glob(os.path.join(ROOT, 'src', 'decompiled', 'st_globals*.c'))):
+    for path in sorted(glob.glob(os.path.join(ROOT, 'src', 'st_globals*.c'))):
         for m in re.finditer(r'\bfar_t\s+(\w+)\s*=\s*\{\s*(0x[0-9A-Fa-f]+|\d+)\s*,\s*(0x[0-9A-Fa-f]+|\d+)\s*\}',
                              open(path, encoding='latin-1').read()):
             seg = int(m.group(3), 0)

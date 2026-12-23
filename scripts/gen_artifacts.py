@@ -21,7 +21,7 @@ import io
 import os
 import re
 
-OUT = "src/decompiled"
+OUT = "src"
 ST_DGROUP = 0x2410
 
 RAM = re.compile(r"^p?[uic]?Ram(?:0x)?[0-9a-fA-F]{5,8}$", re.I)

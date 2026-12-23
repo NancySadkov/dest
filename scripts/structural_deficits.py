@@ -92,7 +92,7 @@ COMMENTS = re.compile(r"/\*.*?\*/", re.S)
 LOCAL_WRAPPERS = {"stsh_store", "func_0x0007ffe0"}
 
 rows = []
-for path in sorted(glob.glob(os.path.join(ROOT, "src", "decompiled", "*.c"))):
+for path in sorted(glob.glob(os.path.join(ROOT, "src", "*.c"))):
     base = os.path.basename(path)
     L = io.open(path, encoding="latin-1").read().split("\n")
     marks = []

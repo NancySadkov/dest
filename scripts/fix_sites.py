@@ -18,7 +18,7 @@ import sys
 mod = sys.argv[1]
 srcname = sys.argv[2]
 want = sys.argv[3] if len(sys.argv) > 3 else "Nonportable pointer conversion"
-SRC = "src/decompiled/" + srcname
+SRC = "src/" + srcname
 
 log = io.open("tmp/buildsrc/%s.log" % mod, encoding="ascii", errors="replace").read()
 targets = {}

@@ -447,7 +447,7 @@ public class ExportRecovered extends GhidraScript {
         File dir = new File(outdir);
         dir.mkdirs();
         // Hand-corrected function bodies live outside the generated tree, so
-        // src/decompiled stays one flat folder of module .c files.  The store is
+        // src stays one flat folder of module .c files.  The store is
         // <repo>/overrides; a legacy <outdir>/hard is still honoured.
         File ovrDir = new File(dir.getAbsoluteFile().getParentFile().getParentFile(),
                                "overrides");

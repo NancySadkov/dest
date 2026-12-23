@@ -19,7 +19,7 @@ Fixes:
 """
 import io
 
-P = "src/decompiled/st_globals4.c"
+P = "src/st_globals4.c"
 t = io.open(P, encoding="latin-1").read()
 
 old = "undefined1 TextBlitFlag = 0x00;\n"
@@ -40,7 +40,7 @@ t = t.replace("undefined1 timePassing = 0x00;",
 io.open(P, "w", encoding="latin-1", newline="\n").write(t)
 print("st_globals4.c: textBlitTable[5] added, timePassing is uint16_t")
 
-H = "src/decompiled/st_globals.h"
+H = "src/st_globals.h"
 h = io.open(H, encoding="latin-1").read()
 if "textBlitTable" not in h:
     h = h.replace("extern undefined1 TextBlitFlag;",

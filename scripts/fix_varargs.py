@@ -12,7 +12,7 @@ import sys
 
 apply = "--apply" in sys.argv
 TSV = "scripts/model/param_protos.tsv"
-HDR = "src/decompiled/st_functions.h"
+HDR = "src/st_functions.h"
 
 # name -> (address, prototype)
 VA = {

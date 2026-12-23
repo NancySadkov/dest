@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Find the expressions of src/decompiled whose value depends on the width of `int`.
+"""Find the expressions of src whose value depends on the width of `int`.
 
 The game was compiled by Turbo C, whose int is 16 bits; the SDL3 port compiles the same C with
 MSVC, whose int is 32 bits.  Where only 8- and 16-bit values meet, the two compilers can disagree:

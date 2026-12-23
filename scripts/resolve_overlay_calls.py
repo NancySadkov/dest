@@ -45,7 +45,7 @@ def foff(seg, ofs):
 def load_tree():
     """(seg,ofs) -> (file, body)"""
     out = {}
-    for p in glob.glob(os.path.join(ROOT, "src", "decompiled", "*.c")):
+    for p in glob.glob(os.path.join(ROOT, "src", "*.c")):
         L = io.open(p, encoding="latin-1").read().split("\n")
         marks = [(i, int(L[i].strip()[3:7], 16), int(L[i].strip()[8:12], 16))
                  for i in range(len(L)) if MARK.match(L[i].strip())]

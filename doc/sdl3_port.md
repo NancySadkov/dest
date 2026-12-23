@@ -1,6 +1,6 @@
 # SDL3 port (`port/`)
 
-The recovered C of `src/decompiled` built as a native Windows program with SDL3: a window,
+The recovered C of `src` built as a native Windows program with SDL3: a window,
 keyboard and mouse, the VGA picture, sampled sound and AdLib music (Nuked OPL3).  The game
 sources are compiled unchanged; the port supplies what DOS, the BIOS, the drivers, the Turbo C
 library and the original's assembly gave them.

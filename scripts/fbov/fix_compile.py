@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Apply the reproducible subset of compile fixes to src/decompiled.
+"""Apply the reproducible subset of compile fixes to src.
 
-The tree in src/decompiled is the exported Ghidra source plus the fixes made
+The tree in src is the exported Ghidra source plus the fixes made
 while getting it to compile with Turbo C++ 3.0.  This script re-applies the
 mechanical, unambiguous rewrites so that a fresh export can be brought back to
 the same state.  Per-function type fixes that needed judgement live only in
@@ -17,7 +17,7 @@ import os
 import re
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-OUT = os.path.join(ROOT, "src", "decompiled")
+OUT = os.path.join(ROOT, "src")
 
 # Decompiler names/types that Turbo C does not accept, and their meaning.
 SUBS = [

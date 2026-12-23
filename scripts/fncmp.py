@@ -3,7 +3,7 @@
 
 The original was built with Borland C++ 3.0 (-ml).  A faithful C rewrite compiled with the
 same compiler reproduces the original instruction stream almost exactly, so this is the
-per-function equivalence oracle used while rewriting src/decompiled:
+per-function equivalence oracle used while rewriting src:
 
   python scripts/fncmp.py stash                 # every function of a module
   python scripts/fncmp.py stash fmReadIntoHimem # one function, with a diff
@@ -34,7 +34,7 @@ import sys
 import capstone
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SRC = os.path.join(ROOT, "src", "decompiled")
+SRC = os.path.join(ROOT, "src")
 BUILDSRC = os.path.join(ROOT, "tmp", "buildsrc")
 TC = os.path.join(ROOT, "tools", "BC30")
 CFLAGS = os.environ.get("TCFLAGS") or "-ml -1 -G -O -d -c -w- -a- -I. -ID:\\INCLUDE"
@@ -515,8 +515,8 @@ def compiled_function(data, pubs, fix, segnames, name):
 
 # ---------------------------------------------------------------- driver
 def asm_companion(module):
-    """src/decompiled/ovcNNasm.asm holds a module's hand-written assembly routines."""
-    p = os.path.join(ROOT, "src", "decompiled", module.split("_")[0] + "asm.asm")
+    """src/ovcNNasm.asm holds a module's hand-written assembly routines."""
+    p = os.path.join(ROOT, "src", module.split("_")[0] + "asm.asm")
     return p if os.path.isfile(p) else None
 
 
@@ -526,7 +526,7 @@ def compile_module(module):
     Every module gets its own staging tree (tmp/fncmp/<module>) and DOSBox config, so
     several fncmp runs on different modules can proceed at the same time."""
     srcname = None
-    names = sorted(os.listdir(os.path.join(ROOT, "src", "decompiled")))
+    names = sorted(os.listdir(os.path.join(ROOT, "src")))
     if module + ".c" in names:
         srcname = module + ".c"
     for n in names if srcname is None else ():

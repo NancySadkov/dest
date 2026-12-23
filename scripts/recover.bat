@@ -5,7 +5,7 @@ setlocal
 set GHIDRA=C:\soft\ghidra_12.1.3_PUBLIC\support\analyzeHeadless.bat
 set PROJECT=C:\Users\nangl\d\code\dest\gpr
 set SCRIPTDIR=C:\Users\nangl\d\code\dest\scripts\ghidra
-set OUTDIR=C:\Users\nangl\d\code\dest\src\decompiled
+set OUTDIR=C:\Users\nangl\d\code\dest\src
 
 echo === Sanitizing symbol names ===
 call "%GHIDRA%" "%PROJECT%" st -process st.exe -noanalysis -scriptPath "%SCRIPTDIR%" -postScript SanitizeSymbols.java

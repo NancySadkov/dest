@@ -9,7 +9,7 @@ Inputs
                             (address, block, type, length, symbols, default)
     audit/dgroup_2410.bin   original DGROUP image, for byte comparison
     tmp/buildsrc/REBUILT.MAP / .EXE   publics and image of the rebuilt program
-    src/decompiled/*.c|*.h  our declarations (element counts, `#define` aliases)
+    src/*.c|*.h  our declarations (element counts, `#define` aliases)
 
 For every unit/building table it prints the original type and element count, our declared element
 count (or the macro alias that stands in for it), whether the symbol exists, how many of the table's
@@ -44,7 +44,7 @@ DATA_TSV = os.path.join(ROOT, "audit", "data.tsv")
 DGROUP_BIN = os.path.join(ROOT, "audit", "dgroup_2410.bin")
 MAP = os.path.join(ROOT, "tmp", "buildsrc", "REBUILT.MAP")
 EXE = os.path.join(ROOT, "tmp", "buildsrc", "REBUILT.EXE")
-SRC = os.path.join(ROOT, "src", "decompiled")
+SRC = os.path.join(ROOT, "src")
 
 ALL = "--all" in sys.argv
 VERBOSE = "--verbose" in sys.argv

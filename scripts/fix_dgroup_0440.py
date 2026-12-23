@@ -15,7 +15,7 @@ DGROUP addresses after it stay exact.
 """
 import io
 
-P = "src/decompiled/st_globals4.c"
+P = "src/st_globals4.c"
 t = io.open(P, encoding="latin-1").read()
 
 old = "uint16_t __stklen = 0x1400;\n"
@@ -37,7 +37,7 @@ t = t.replace(anchor, table + anchor, 1)
 io.open(P, "w", encoding="latin-1", newline="\n").write(t)
 print("st_globals4.c: 0x43f pad + 0x472 table added")
 
-H = "src/decompiled/st_globals.h"
+H = "src/st_globals.h"
 h = io.open(H, encoding="latin-1").read()
 add = ("extern uint8_t __stklenPad;\n"
        "extern uint16_t lineMaskTable[16];\n")

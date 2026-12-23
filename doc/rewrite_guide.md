@@ -1,8 +1,8 @@
 # Module rewrite guide
 
-How to turn one `src/decompiled/<module>.c` from raw Ghidra output into clean, maintainable C
+How to turn one `src/<module>.c` from raw Ghidra output into clean, maintainable C
 that compiles with the supplied Borland C++ 3.0 and is functionally identical to the original
-STRONG.EXE, function by function. `src/decompiled/stash.c` is the reference result.
+STRONG.EXE, function by function. `src/stash.c` is the reference result.
 
 ## Ground truth
 
@@ -28,7 +28,7 @@ semantics. Known bug classes in it:
 | `python scripts/fncmp.py <module>` | Compiles the module alone, in `tmp/fncmp/<module>`, with the original's compiler flags. It then compares every function instruction by instruction with the original: data and call targets are resolved through the symbol tables, and segment values are masked. Prints `match` or `diff` with a similarity %. |
 | `python scripts/fncmp.py <module> <function>` | The same for one function, plus a unified diff (original `-`, rebuilt `+`). |
 | `python scripts/fncmp.py <module> --keep --audit` | Per function, what it does independently of register allocation and layout: the calls in order, the constants used, whether the original reserves SI/DI, and index sizes that cut the original short (`SIZE`). Data addresses are paired by the bytes they point to (relocated bytes masked). |
-| `grep '^<module>' src/decompiled/index.tsv` | The functions of a module: address, name, size, signature. |
+| `grep '^<module>' src/index.tsv` | The functions of a module: address, name, size, signature. |
 | `audit/symbols.tsv`, `audit/far_globals.tsv` | Original data symbols, and which globals the original declared `far`. |
 
 `fncmp` uses its own staging directory, so modules can be compiled in parallel. Never run
@@ -146,7 +146,7 @@ Overlay 01 is hand-written assembly in `drvasm.asm` (staged as `o01asm.asm`).
 
 ## Ownership rules (several agents work in this checkout at the same time)
 
-- **Yours:** `src/decompiled/<module>.c` and its prototype header `src/decompiled/<module>.h`
+- **Yours:** `src/<module>.c` and its prototype header `src/<module>.h`
   (`main`/`mouse`/`video` → `pmain.h`/`pmouse.h`/`pvideo.h`). Prototypes
   of the functions defined in your module go in your header and must match your definitions.
 - **Shared, edit with care:** `st_types.h` (structs), `st_globals.h` (externs),
@@ -156,14 +156,14 @@ Overlay 01 is hand-written assembly in `drvasm.asm` (staged as `o01asm.asm`).
     layout**. Never change the size, order or initial bytes of data in `st_globals*.c`:
     data must stay byte-exact.
   - You may rename a struct field or a global to a better name only if you update every use
-    in `src/decompiled` (word-boundary replace) in the same step. When you rename a global,
+    in `src` (word-boundary replace) in the same step. When you rename a global,
     append `newName<TAB>2410:offset` (its original address) to `audit/aliases.tsv`. This is
     the one file in `audit/` you may edit, and it lets fncmp resolve the new name.
   - If a call from your module disagrees with another module's prototype, read that
     function's disassembly. If the prototype is wrong, fix that one line in the owner's
     `pNN.h`, then mention it in your report.
   - To rename a function: change its definition, its prototype, every caller in
-    `src/decompiled`, and its `name` column in `src/decompiled/index.tsv`. fncmp matches by
+    `src`, and its `name` column in `src/index.tsv`. fncmp matches by
     that name.
 - Don't touch `scripts/`, `audit/`, `AGENTS.md`, other modules' `.c` files (except
   mechanical renames as above), or git state. **Do not commit.**

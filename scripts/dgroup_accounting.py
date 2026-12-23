@@ -68,10 +68,10 @@ def size_of(ty, count):
 
 
 retained = []
-for fn in sorted(os.listdir(os.path.join(ROOT, "src", "decompiled"))):
+for fn in sorted(os.listdir(os.path.join(ROOT, "src"))):
     if not (fn.startswith("st_globals") and fn.endswith(".c")):
         continue
-    text = io.open(os.path.join(ROOT, "src", "decompiled", fn), encoding="latin-1").read()
+    text = io.open(os.path.join(ROOT, "src", fn), encoding="latin-1").read()
     text = re.sub(r"/\*.*?\*/", "", text, flags=re.S)
     for m in re.finditer(r"^([A-Za-z_][\w \*]*?)\s+(s_[A-Za-z0-9_]*)\s*(\[(\d+)\])?\s*=",
                          text, re.M):

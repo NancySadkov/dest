@@ -42,7 +42,7 @@ PAT = re.compile(r"\(\s*([A-Za-z_]\w*(?:\s+[A-Za-z_]\w*)*)\s*\*\s*\)\s*"
                  r"0x([0-9a-fA-F]{5,8})\b")
 
 apply = "--apply" in sys.argv
-files = sorted(glob.glob("src/decompiled/*.c")) + sorted(glob.glob("overrides/*.c"))
+files = sorted(glob.glob("src/*.c")) + sorted(glob.glob("overrides/*.c"))
 total = named = raw = norm = 0
 samples = []
 

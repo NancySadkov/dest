@@ -43,7 +43,7 @@ DECL = re.compile(r"^[A-Za-z_][\w ]*?[\s\*]([A-Za-z_]\w*)\s*(\[[^\]]*\])?\s*(=|;
 EXTERN = re.compile(r"^extern\s+[A-Za-z_][\w ]*?[\s\*]([A-Za-z_]\w*)\s*(\[[^\]]*\])?\s*;")
 
 removed_def = removed_ext = 0
-for path in sorted(glob.glob("src/decompiled/st_globals*.c")):
+for path in sorted(glob.glob("src/st_globals*.c")):
     lines = io.open(path, encoding="utf-8", errors="ignore").read().split("\n")
     keep = []
     n = 0
@@ -70,7 +70,7 @@ for path in sorted(glob.glob("src/decompiled/st_globals*.c")):
         if apply:
             io.open(path, "w", encoding="utf-8", newline="\n").write("\n".join(keep))
 
-hdr = "src/decompiled/st_globals.h"
+hdr = "src/st_globals.h"
 lines = io.open(hdr, encoding="utf-8", errors="ignore").read().split("\n")
 keep = []
 for l in lines:

@@ -14,7 +14,7 @@ import os
 import re
 import sys
 
-BASE = "src/decompiled/st_globals"
+BASE = "src/st_globals"
 LIMIT = int(sys.argv[1]) if len(sys.argv) > 1 else 45000
 
 SIZES = {

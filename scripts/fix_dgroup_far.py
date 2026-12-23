@@ -15,7 +15,7 @@ usage: python scripts/fix_dgroup_far.py [--dry]
 import csv, glob, io, os, re, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SRC = os.path.join(ROOT, "src", "decompiled")
+SRC = os.path.join(ROOT, "src")
 DG_LO, DG_HI = 0x24100, 0x34100
 
 lin = {}

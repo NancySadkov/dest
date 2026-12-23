@@ -16,7 +16,7 @@ single `undefined` byte instead of 6.
 """
 import io
 
-P = "src/decompiled/st_globals4.c"
+P = "src/st_globals4.c"
 t = io.open(P, encoding="latin-1").read()
 
 old = "uint8_t cornerShadeBias[6] = { 0xD, 0xA, 0x5, 0x3, 0x2, 0x1 };"
@@ -37,7 +37,7 @@ t = t.replace("undefined shadeTable = 0x10;",
 io.open(P, "w", encoding="latin-1", newline="\n").write(t)
 print("st_globals4.c: bandShadeTable[10] + shadeTable[6]")
 
-H = "src/decompiled/st_globals.h"
+H = "src/st_globals.h"
 h = io.open(H, encoding="latin-1").read()
 if "bandShadeTable" not in h:
     h = h.replace("extern uint8_t cornerShadeBias[6];",

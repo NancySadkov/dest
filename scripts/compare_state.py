@@ -6,7 +6,7 @@ has the same state as in the original.  Representation is irrelevant.
 Inputs
   audit/dgroup_2410.bin   the original DGROUP image (Ghidra DumpDgroupBytes.java)
   audit/dgroup_data.csv   per-symbol offset, name, length, C decl, initialiser
-  src/decompiled/st_globals*.c   our declarations
+  src/st_globals*.c   our declarations
 
 For every original symbol this resolves our declaration (address-suffixed name
 first, then the unique name) and compares its initialiser bytes with the image
@@ -113,7 +113,7 @@ def depth_of(layout):
     return layout
 
 
-def load_structs(path="src/decompiled/st_types.h"):
+def load_structs(path="src/st_types.h"):
     """Resolve every struct in dependency order.
 
     A struct can embed another one defined later in the header, so a single pass
@@ -373,7 +373,7 @@ def bytes_from(th, init, size):
 
 
 ours = {}
-for path in sorted(glob.glob("src/decompiled/st_globals*.c")):
+for path in sorted(glob.glob("src/st_globals*.c")):
     t = io.open(path, encoding="latin-1").read()
     for m in DECL.finditer(t):
         th = m.group(1).strip().split()[-1]
@@ -400,7 +400,7 @@ scalars = {}
 
 # every declaration per name, in source order (duplicate symbols share a name)
 occ = {}
-for _p in sorted(glob.glob("src/decompiled/st_globals*.c")):
+for _p in sorted(glob.glob("src/st_globals*.c")):
     for _m in re.finditer(r'^char ([_0-9A-Za-z]+)\[(\d*)\] = "',
                           io.open(_p, encoding="latin-1").read(), re.M):
         occ.setdefault(_m.group(1), []).append(_m.group(1))
@@ -413,7 +413,7 @@ for name in ours:
 
 # scalar values separately (need the type to know the width)
 scalars = {}
-for path in sorted(glob.glob("src/decompiled/st_globals*.c")):
+for path in sorted(glob.glob("src/st_globals*.c")):
     t = io.open(path, encoding="latin-1").read()
     for m in re.finditer(r"^(\w[\w \*]*?) ([_0-9A-Za-z]+) = (0x[0-9A-Fa-f]+|\d+);", t, re.M):
         scalars[m.group(2)] = int(m.group(3), 0)

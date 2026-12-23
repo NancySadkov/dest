@@ -36,7 +36,7 @@ PAT2 = re.compile(r"\(\s*char \*\s*\)\s*0x28ed([0-9a-fA-F])\s*\+\s*"
                   r"([^()\s]+)")
 
 apply = "--apply" in sys.argv
-files = sorted(glob.glob("src/decompiled/*.c")) + sorted(glob.glob("overrides/*.c"))
+files = sorted(glob.glob("src/*.c")) + sorted(glob.glob("overrides/*.c"))
 total = 0
 samples = []
 

@@ -27,7 +27,7 @@ RX = {k: re.compile(v) for k, v in PATTERNS.items()}
 SIG = re.compile(r"^[A-Za-z_][\w \*]*?\b([A-Za-z_]\w*)\s*\([^;]*$")
 
 rows = []
-for path in sorted(glob.glob("src/decompiled/*.c")):
+for path in sorted(glob.glob("src/*.c")):
     lines = io.open(path, encoding="utf-8", errors="ignore").read().split("\n")
     i = 0
     while i < len(lines):

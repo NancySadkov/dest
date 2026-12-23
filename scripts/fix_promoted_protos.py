@@ -26,7 +26,7 @@ name_alt = "|".join(PROMOTED)
 HDR = re.compile(r"^(?P<ret>[^\n;(]*?\b)(" + name_alt + r")\s*\([^;]*\)\s*;", re.M)
 
 changed = 0
-for path in sorted(glob.glob("src/decompiled/*.h")):
+for path in sorted(glob.glob("src/*.h")):
     t = io.open(path, encoding="utf-8", errors="ignore").read()
     new, n = HDR.subn(lambda m: m.group("ret") + m.group(2) + "();", t)
     if n:

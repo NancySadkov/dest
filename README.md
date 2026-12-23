@@ -9,7 +9,7 @@ The project's goal is recovering original code in a form compilable by Borland C
 # Milestones
 * Decompiled small part of the init code and mapped most of the asseta init code.
 * Recovered the raw asset files (LBMs, VOCs, etc), which can be assembled back into the STRONG.DAT stash file by going to assets/ folder and typing `st.exe grab`. The LBM files can be edited with [Deluxe Paint](https://winworldpc.com/product/deluxepaint/2x). These are PBM LBMs, so not many programs support them.
-* **Recovered the full executable into `src/decompiled/`**: every code segment is
+* **Recovered the full executable into `src/`**: every code segment is
   exported as a C module (55 modules, 1021 functions), together with recovered
   types, globals (with original initialisers), prototypes and a function index.
   See `doc/STATUS.md` for the current state and the plan for turning the

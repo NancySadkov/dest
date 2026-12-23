@@ -34,7 +34,7 @@ ORIG = os.path.join(ROOT, "game", "STRONG.EXE")
 OURS = os.path.join(ROOT, "tmp", "buildsrc", "REBUILT.EXE")
 MAP = os.path.join(ROOT, "tmp", "buildsrc", "REBUILT.MAP")
 DATA = os.path.join(ROOT, "audit", "data.tsv")
-SRC = os.path.join(ROOT, "src", "decompiled")
+SRC = os.path.join(ROOT, "src")
 
 orig = io.open(ORIG, "rb").read()
 ours = io.open(OURS, "rb").read()

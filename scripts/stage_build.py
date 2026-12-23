@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Create a DOS/TC30-friendly staging tree with 8.3 filenames.
 
-src/decompiled names each overlay module after what it does (party.c); its header's first
+src names each overlay module after what it does (party.c); its header's first
 line gives the overlay number ("party.c, overlay 22 - ...").  This script copies the tree to
 tmp/buildsrc with the original's overlay numbering (party.c -> o22.c), so objects, code
 segments and the link order do not depend on the file names, and rewrites the single local
@@ -13,7 +13,7 @@ import re
 import shutil
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SRC = os.environ.get("STAGE_SRC") or os.path.join(ROOT, "src", "decompiled")   # a snapshot of the tree
+SRC = os.environ.get("STAGE_SRC") or os.path.join(ROOT, "src")   # a snapshot of the tree
 OUT = os.environ.get("STAGE_OUT") or os.path.join(ROOT, "tmp", "buildsrc")
 # STAGE_ONLY=<source.c> stages the headers plus that one module (fncmp's private builds)
 ONLY = os.environ.get("STAGE_ONLY")
